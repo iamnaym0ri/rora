@@ -1,0 +1,19 @@
+import axios from "axios";
+
+axios.defaults.baseURL = "http://localhost:5000";
+axios.defaults.withCredentials = true;
+
+axios.interceptors.response.use(
+    res => res,
+    err => {
+        if(err.response?.status === 440){
+            console.log("440 error was caught");
+            if(typeof window.onSessionTimeout == "function"){
+                window.onSessionTimeout();
+            }
+        }
+        return Promise.reject(err);
+    }
+);
+
+export default axios; 

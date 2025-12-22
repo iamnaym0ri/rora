@@ -1,0 +1,108 @@
+import {CircleUserRound, Settings2, GalleryVertical, MessageCircleMore, TextSearch, Pencil, Search, Sparkle, ArrowLeft, EllipsisVertical, ChevronDown, Dot, X, LogOut, Image, SquarePlay, SquareUserRound, MessageCirclePlus, Plus, MessageSquareTextIcon} from "lucide-react";
+import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight } from "lucide-react";
+
+export  function ProfileIconS() {
+  return <CircleUserRound size={30} color="#fff" />;
+}
+
+export  function PersonalS() {
+    return <GalleryVertical size={30} color="#fff" />;
+}
+
+export  function MessageS() {
+    return <MessageCircleMore size={30} color="#fff" />;
+}
+
+export  function OverviewS() {
+    return <TextSearch size={30} color="#fff" />;
+}
+
+export function PencilIcon() {
+    return <Pencil size={15} color="#fff" />
+}
+
+export function Settings() {
+    return <Settings2 size={25} color="#fff" />
+}
+
+export function SearchIcon() {
+    return <Search size={20} color="#fff" />
+}
+
+export function SparkleIcon() {
+    return <Sparkle size={30} color="#fff" />
+}
+
+export function Back(){
+    return <ArrowLeft size={45} color="#fff" />
+}
+
+export function Elipse(){
+    return <EllipsisVertical size={20} color="#fff" />
+}
+
+export function ChevronDownI(){
+    return <ChevronDown size={15} color="#fff" />
+}
+
+export function DotI(){
+    return <Dot size={20} color="#fff" />
+}
+
+export function XI(){
+    return <X size={35} color="#ffffffff" />
+}
+
+export function LogOutIcon(){
+    return <LogOut size={17} color="#ff0000ff" />
+}
+
+export function ImageI(){
+    return <Image size={25} color="#ffffffff" />
+}
+
+export function VideoI(){
+    return <SquarePlay size={25} color="#ffffffff" />
+}
+
+export function TagI(){
+    return <SquareUserRound size={25} color="#ffffffff" />
+}
+
+export function PostI(){
+    return <Plus size={25} color="#ffffffff" />
+}
+
+export function TweetI(){
+    return <MessageCirclePlus size={25} color="#ffffffff" />
+}
+
+export function TweetsI(){
+    return <MessageSquareTextIcon size={25} color="#ffffffff" />
+}
+
+export function HeartI({ filled , liked }) {
+  return (
+    <Heart
+      size={23}
+      stroke={filled ||liked  ? "#ff0000ff" : "#ffffffff"}
+      fill={filled || liked ? "#fd0a0aff" : "none"}
+    />
+  );
+}
+
+export function SendI(){
+    return <Send size={23} color="#ffffffff" />
+}
+
+export function CommentI(){
+    return <MessageCircle size={23} color="#ffffffff" />
+}
+
+export function LeftI(){
+    return <ChevronLeft size={25} color="#ffffffff" />
+}
+
+export function RightI(){
+    return <ChevronRight size={25} color="#ffffffff" />
+}

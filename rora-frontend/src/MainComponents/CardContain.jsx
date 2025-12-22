@@ -1,0 +1,62 @@
+import "../App.css";
+import { useNavigate } from "react-router-dom";
+
+export default function CardContain({children, ...props}){
+    const navigate = useNavigate()
+    const {bgColor, width, height, shape, color, dataType, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow} = props;
+    const style = {
+        backgroundColor: transparent ? "transparent" : bgColor || undefined,
+        backgroundImage: background ? `url(${background})`: undefined,
+        backgroundSize: background ? "cover" : undefined,
+        backgroundPosition: background ? "center" : undefined,
+        backgroundRepeat : background ? "no-repeat" : undefined,
+        padding: padding || undefined,
+        margin: margin || undefined,
+        width: dimensions || width || undefined,
+        height: dimensions || height || undefined,
+        color: color || "white",
+        fontSize: size || undefined,
+        textAlign: align || "center",
+        borderRadius: shape == "circle" ? "50%" : (shape === "rectangular" && radius) ? radius : "0px",
+        display: "flex",
+        alignItems: "center",
+        content: content || undefined,
+        border: border || undefined,
+        boxShadow: shadow,
+        transition: "box-shadow 0.1s ease, transform 0.2s ease",
+        justifyContent: align === "left" ? "flex-start" : align === "right" ? "flex-end" : "center"
+    }
+
+    if(type==="button" && task){
+        return(
+            <div className={`card button-style`} style={style} onClick={()=> task()} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){task()}}}>
+                {children ? children : (dataType && dataType === "image" ? (
+                    <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                ) : (
+                    <p>{content}</p>
+                ))}
+                
+            </div>
+        );
+    }else if(type==="button"){
+        return(
+            <div className={`card button-style`} style={style} onClick={() => navigate(route)} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){ navigate(route)}}}>
+                {children ? children : (dataType && dataType === "image" ? (
+                    <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                ) : (
+                    <p>{content}</p>
+                ))}
+            </div>
+        );
+    }else{
+        return(
+          <div className={`card`} style={style}>
+            {children ? children : (dataType && dataType === "image" ? (
+                <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+            ) : (
+                <p>{content}</p>
+            ))}  
+          </div>
+        );
+    }
+}

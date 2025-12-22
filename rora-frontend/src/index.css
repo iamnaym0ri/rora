@@ -1,0 +1,1021 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #3f3c3c;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.noMargin{
+  margin: 0px;
+}
+
+.noPadding{
+  padding: 0px;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  margin: 5px;
+  width: 50%;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #000000;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+.logoutButton{
+  background-color: transparent;
+  border: 1px solid rgba(255, 0, 0, 0.5);
+  color: red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 70%;
+}
+
+.logoutButton:hover{
+  box-shadow: 0 0 1px 1px rgb(255, 0, 0);
+  transition: box-shadow 0.01s ease;
+  cursor: pointer;
+}
+
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+
+.carousel {
+ display: flex;
+ height: 100%;
+ width: fit-content;
+ padding: 0;
+ gap: 10px;
+ align-items: center;
+ justify-content: center;
+ margin-left: 3rem;
+}
+
+.carousel-image-container {
+  position: relative;
+  justify-content: center;
+  width: 25rem;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel-overlay {
+  position: absolute;
+  top: 1;
+  bottom: 1rem;
+  height: fit-content;
+  width: 40%;
+  background-color: rgba(0, 0, 0, 0.671);
+  color: rgb(255, 255, 255);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: .7rem;
+}
+
+.carousel-text h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+}
+
+.carousel-text p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.carousel-btn {
+  width: fit-content;
+  background: rgba(34, 32, 32, 0.863);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 2rem;
+  padding: 1rem;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.carousel-btn:hover {
+  box-shadow: 0 0 1px 1px white;
+  transition: box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.modalPage{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: scroll;
+  border-radius: 10px;
+  background-color: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  width: 35%;
+  height: 80%;
+}
+
+.modalPage form {
+    width: 100%;
+    padding: 15px;
+    margin: 0 auto;
+}
+
+.modalPage textarea {
+    width: 92%;
+    min-height: 120px;
+    padding: 0.75rem;
+    border: 1px solid #cccccc67;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.4;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.modalPage textarea:focus {
+    border-color: #4f46e5; 
+    outline: none;
+}
+
+.modalPage label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    padding: 20px;
+    background-color: #000000;
+    border-radius: 10px;
+    display: block;
+}
+
+.modalPage input[type="file"] {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+.modalPageBtn{
+    background-color:green;
+    color: #fff;
+    padding: 0.75rem 1rem;
+    width: 40%;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+}
+
+.postButton{
+  background-color:rgb(0, 0, 0);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  width: 40%;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s;
+}
+
+.postButton:hover{
+  background-color: #5f0b32;
+  border: 1px solid white;
+}
+
+.tweetButton{
+  background-color:rgb(0, 0, 0);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  width: 40%;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s;
+}
+
+.tweetButton:hover{
+  background-color: #5c0437;
+  border: 1px solid white;
+}
+
+.btnField{
+  display: flex;
+  justify-content: center;
+}
+
+.btnField button:hover {
+    background-color: #10ad1d;
+}
+
+.subPages {
+  height: 100vh;
+  width: 100%;
+  background-color: #111010;
+}
+
+.activity{
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.settingsBox{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0px 20px 20px 20px;
+  justify-content: center;
+}
+
+.settingsTitle{
+  padding-bottom: 20px;
+}
+
+.controls{
+  flex: 0 0 15%;
+  border-radius: 10px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.controlHolder{
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.controlDisplay{
+  flex: 0 0 85%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.verseBaseStyle{
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 24px;
+}
+
+.paddingAdjust{
+  padding-top: 70px;
+}
+
+.paddingAdjust2{
+  padding-top: 95px;
+}
+
+.displayBox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(7px);
+  z-index: 9999; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.userBoxC{
+  display: flex;
+  padding: 10px 0px;
+  background-color: transparent !important;
+}
+
+.userboxc{
+  display: flex;
+  padding: 10px 0px;
+  background-color: transparent !important;
+  justify-content: center;
+}
+
+
+.sendBtn:hover{
+  box-shadow: 0 0 1px 1px rgb(27, 194, 41);
+  transition: box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.cancelBtn:hover{
+  box-shadow: 0 0 1px 1px rgb(255, 28, 28);
+  transition: box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.blurred {
+  filter: blur(5px);
+  pointer-events: none; /* prevents clicking through */
+}
+
+.activityTitle{
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+.none{
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 200px;
+}
+
+.noneP{
+  font-size: xx-large;
+  font-weight: 550;
+  color: rgb(124, 119, 119);
+}
+
+.outerNotificationBox{
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.notificationBox{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 17px;
+  padding: 15px;
+  border-radius: 13px;
+}
+
+.marginAdjust{
+  margin-left: 12.25rem;
+}
+
+.marginAdjust2{
+  margin-left: 9rem;
+}
+
+.eclipse{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+}
+
+.eMarker{
+  display: flex;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.eclipseMenuBox{
+  display: flex;
+  width: 10.5rem;
+  height: 4.5rem;
+  padding: 10px;
+  flex-direction: column;
+  margin-left: 10px;
+  margin-top: 5px;
+  background-color: #000000;
+  border-radius: 9px;
+  justify-content: flex-start;
+}
+
+.eclipseMItems{
+  display: flex;
+  flex-direction: column;
+}
+
+.eclipseI{
+  display: flex;
+  align-items: center;
+}
+
+.removeFr{
+  position: fixed !important;
+  z-index: 1000 !important;
+}
+
+.notificationMsg{
+  font-size: large;
+}
+
+.back{
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: fit-content;
+  padding: 15px;
+  z-index: 9999999;
+}
+
+.backDev{
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: fit-content;
+  z-index: 9999999;
+}
+
+.reviewBtn{
+  width: 20%;
+  margin-left: 5px;
+  background-color: #181717;
+}
+
+.reviewBtn:hover{
+  box-shadow: 0 0 1px 1px rgb(209, 4, 83);
+  transition: box-shadow 0.1s ease;
+  cursor: pointer;
+}
+
+.glow:hover{
+  box-shadow: 0 0 1px 1px rgb(2, 207, 46);
+  transition: box-shadow 0.1s ease;
+  cursor: pointer;
+}
+
+.requestStatus{
+  width: fit-content;
+  height: fit-content;
+  padding: 10px;
+  background-color: #202020;
+  border-radius: 10px;
+}
+
+.outerContain{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0px;
+}
+
+.outerFriendBox{
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+.fix{
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  flex: 1;
+  gap: 1.2rem;
+}
+
+.friends {
+  display: flex;
+  flex-direction: column; 
+  align-items: center;
+  width: 50%;
+  height: 80%;
+  border-radius: 10px;
+  background-color: #0b0c0b;
+  overflow: hidden; 
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.listBox {
+  flex: 1; 
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.friendsTitle{
+  margin-bottom: 1.5rem;
+  margin-top: 0px;
+  font-size: xx-large;
+}
+
+.friendBox{
+  display: flex;
+  align-items: center;
+  gap: 3.5rem;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.layoutAdjust{
+  display: flex;
+  width: 100%;
+}
+
+.friendsUsername{
+  font-size: xx-large;
+}
+
+.noFriends{
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.pad{
+  padding-top: 15px;
+}
+
+.alignment{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.switcher{
+  border-radius: 30px;
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid rgb(255, 255, 255, 0.2) ;
+  padding: 10px 25px;
+  margin: 20px;
+  gap: 10px;
+}
+
+.post{
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 25px;
+  border-radius: 35px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin-bottom: 20px;
+}
+
+.fullView{
+  display: flex;
+  height: 80%;
+  width: 50%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.userProfileBox{
+  flex: 0 0 60%;
+}
+
+.friendsBox{
+  flex: 0 0 40%;
+}
+
+.feedContainer {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  padding: 1rem;
+  align-items: flex-start;
+  padding-left: 5rem;
+}
+
+/* ---------- Post Container ---------- */
+.mainPost{
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.75rem;
+}
+
+.postContainer {
+  color: white;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  padding: 5px;
+}
+
+.postHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.postDisplayUsername{
+  text-align: left;
+  width: fit-content;
+  margin-bottom: 17px;
+  margin-top: 0px;
+  font-size: 35px;
+  font-weight: 100;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.feed-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  width: fit-content;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.feed-btn:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+}
+
+
+/* ---------- Carousel ---------- */
+.carouselContainer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.carouselInner {
+  display: flex;
+  transition: transform 0.4s ease-in-out;
+}
+
+.carouselItem {
+  display: flex;
+  justify-content: center;
+  min-width: 100%;
+  scroll-snap-align: center;
+}
+
+.carouselMedia {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.carouselControl {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 25px;
+  width: fit-content;
+  height: 6rem;
+  z-index: 5;
+}
+
+.carouselControl.left {
+  left: 10px;
+}
+
+.carouselControl.right {
+  right: 10px;
+}
+
+.carouselControl:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.carouselIndicators {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: #555;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.dot.active {
+  background: #fff;
+}
+
+.carouselCounter {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 4px 8px;
+  border-radius: 0.5rem;
+}
+
+.postCaption{
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 10px 5px;
+}
+
+.post-caption {
+  font-size: 1.1rem;
+  width: fit-content;
+  height: fit-content;
+  text-align: left;
+  padding: 0px;
+}
+
+.notif-time-posts{
+  font-size: medium;
+  color: rgb(155, 155, 155);
+  margin-left: 5px;
+}
+
+.postHashtags{
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px;
+  gap: 10px;
+}
+
+/* ---------- Tweet Card ---------- */
+.tweet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #333;
+  color: white;
+  box-sizing: border-box;
+}
+
+.tweetHeader{
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tweetDisplayUsername{
+  font-size: 20px;
+  font-weight: 150;
+}
+/* ---------- Tweet Text ---------- */
+.tweet-text {
+  font-size: 1rem;
+  line-height: 1.4;
+  margin: 0;
+  margin-left: 5px;
+  text-align: left;
+}
+
+/* ---------- Tweet Action Bar ---------- */
+.tweet-actions {
+  display: flex;
+  justify-content: flex-start;
+  font-size: 0.9rem;
+}
+
+/* comment */
+.overlay{
+  width: 38%;
+  height: 95vh;
+}
+
+.modal{
+  width: 100%;
+  height: 100%;
+  background: #0a0a0a;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.interTitle{
+  font-size: 2.5rem;
+  font-weight: 200;
+  margin: 5px;
+}
+
+.modalTop{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-bottom: 1px solid rgba(252, 252, 252, 0.1);
+  padding: 10px;
+}
+
+.modalBottom{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.commentComposer{
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+}
+
+.commentInput{
+  width: 90%;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: #111;
+  color: white;
+  resize: vertical;
+}
+
+.commentSend{
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: #151515;
+  color: white;
+  cursor: pointer;
+}
+
+.commentList{
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  gap: 12px;
+  height: 15rem;
+}
+
+.commentItem{
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.03);
+}
+
+.commentPfp{
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,.20);
+}
+
+.commentBody{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.commentMeta{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.commentUser{ 
+  font-weight: 600;
+  font-size: 1.04rem;
+ }
+.commentTime{ color: rgba(255,255,255,.55); font-size: .85rem; }
+
+.commentText{ 
+  text-align: left;
+  line-height: 1.35;
+ }
+
+.commentActions{
+  display: flex;
+  gap: 10px;
+}
+
+.miniBtn{
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.75);
+  cursor: pointer;
+  padding: 0;
+  width: auto;
+}
+.miniBtn:hover{ color: white; }
+.muted{ color: rgba(255,255,255,.6); }
+
+/* tweets */
+
+.replyList{
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  gap: 12px;
+  height: 100%;
+}
+
+
+.replyItem{
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.02);
+  position: relative;
+}
+
+.replyItem::before{
+  content: "";
+  position: absolute;
+  left: 54px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: rgba(255,255,255,.10);
+  border-radius: 2px;
+}

@@ -1,0 +1,295 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+
+.card {
+  width: 250px;
+  height: 150px;
+  border-radius: 8px;
+  font-family: "pacifico", cursive;
+  font-size:x-large;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.button-style:hover {
+  box-shadow: 0 0 1px 1px white;
+  transition: box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+
+p {
+  margin: 0px;
+}
+
+.bio {
+  text-align: start;
+}
+
+.bannerWrapper {
+  position: relative;
+  width: 100%;
+  height: 10rem;
+  border-bottom: 1px solid black;
+}
+
+.contain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.containR {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  overflow-y: scroll;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.alter{
+  border-radius: 0px;
+  border: none;
+}
+
+.containB {
+  position: absolute;
+  top: 6.5rem;
+  left: 50%;
+  bottom: -75px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1px solid black;
+  border
+  z-index: 1;
+}
+
+.containP {
+  width: 100%;
+  margin-top: 3.7rem;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  padding: 0px 10px;
+}
+
+.containC {
+  margin-bottom: 30px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.containN {
+  display: flex;
+  padding: 5px 70px;
+  gap: 80px;
+  align-items: center;
+  border-radius: 15px;
+  background-color: #161515 !important;
+  border: 1px solid rgb(255, 255, 255, 0.2) ;
+  z-index: 0;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+.messageCard{
+  display: flex; 
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 10px;
+  gap: 10px;
+  border: 1px solid rgb(255, 255, 255, 0.1) ;
+
+}
+
+.usernameBox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.baseStyle{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.navBar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 1 10%; 
+  border-radius: 12px;
+}
+
+.navBarItemOne{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.appContent {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  flex: 1 0 77%; 
+  justify-content: center;
+  align-items: center;
+  background-color: aqua;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 1 13%; 
+  background-color: transparent !important;
+}
+
+.navResults {
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  position: fixed;
+  top: 6%;
+  left: 32%;
+  transform: translate(-60%, -50%);
+}
+
+.search-bar {
+  width: 28rem;
+  height: 55px;
+  max-width: 400px;
+  background-color: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s ease;
+}
+
+.search-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 1rem;
+  margin-left: 10px;
+}
+
+.search-bar input::placeholder {
+  color: #777;
+}
+
+
+.nResults{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.searchResults {
+  position: fixed;
+  top: 10%;
+  left: 19.15%;
+  transform: translate(-50, -50%);
+  border: 1px solid rgb(255, 255, 255, 0.5) ;
+  border-radius: 10px;
+  z-index: 999999;
+}
+
+.searchResults:hover{
+  box-shadow: 0 0 3px 1.5px white;
+  transition: box-shadow 0.01s ease;
+  cursor: pointer;
+}
+
+.nResults:hover {
+  box-shadow: 0 0 1px 1px white;
+  transition: box-shadow 0.01s ease;
+  cursor: pointer;
+}
+
+
+.search-btn{
+  margin: 0;
+  width: 140px;
+  height: fit-content;
+}
+
+.search-btn:hover{
+  box-shadow: 0 0 2px 1px rgb(255, 255, 255);
+  transition: box-shadow 0.1s ease;
+  cursor: pointer;
+}
+
+.shellPayload{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.fullBasis{
+  flex: 0 0 100%;
+}
+
+.sharedBasis{
+  flex: 0 0 80%;
+}
+
+.userProfile{
+  flex: 0 0 20%;
+  margin-right: 5.5rem;
+  width: 100%;
+}
+
+.vContent{
+  display: flex;
+  flex-direction: column;
+  gap: 100px;
+}
+
+
+
+
+
+
+
