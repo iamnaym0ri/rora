@@ -1,4 +1,4 @@
-import { Elipse, ChevronDownI, DotI , XI} from "../assets/svg"
+import { Elipse, DotI , XI} from "../assets/svg"
 import CardContain from "../MainComponents/CardContain"
 import Contain from "../MainComponents/Contain"
 import { useEffect, useState } from "react"
@@ -16,6 +16,8 @@ export default function Friends({close, adapt}){
     const [removeFr, setRemoveFr] = useState(false);
     const [current, setCurrent] = useState({});
     const [friendUsername, setFriendUsername] = useState();
+
+    const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
     //This function fetches friends from the backend in tha database.
     const fetchFreinds = async () => {
@@ -152,12 +154,12 @@ export default function Friends({close, adapt}){
                                     type={!eclipseHovering ? "button" : null}  
                                     bgColor="#000000bb"
                                     classN={`friendBox ${!eclipseHovering ? "glow" : ""} ${adjust === friend.id ? "marginAdjust2" : ""} `}
-                                    task={() => navigate("/viewProfile", {state: {username: friend.username}} )}
+                                    task={() => console.log("Clicked friend")}
                                 >
                                     <div className="outerContain">
                                         <div className="fix" style={adapt ? { gap: ".5rem"}: null}>
                                             <CardContain align="left" bgColor="transparent" dimensions="fit-content"  padding="10px" shape="rectangular"  size={`${adapt ? "1.5rem" : "xx-large"}`} content={`${friends.indexOf(friend) + 1}.`}/>
-                                            <CardContain shape="circle" dimensions={`${adapt ? "3.5rem" : "5rem"}`} dataType="image"  content={friend.pfp} />
+                                            <CardContain shape="circle" dimensions={`${adapt ? "3.5rem" : "5rem"}`} dataType="image" upData={friend.pfp ? true : false} content={friend.pfp || DEFAULT_PFP_URL} />
                                             <CardContain align="left" bgColor="transparent" dimensions="fit-content" shape="rectangular" size={`${adapt ? "1.2rem" : "xx-large"}`} padding="10px"  content={`@${friend.username}`}/>
                                         </div>
                                         <div className="eclipse" onMouseEnter={() => setEclipseHovering(true)} onMouseLeave={() => setEclipseHovering(false)}>

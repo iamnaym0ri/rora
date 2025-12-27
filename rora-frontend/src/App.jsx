@@ -51,6 +51,8 @@ export default function App(){
     const { user } = useAuth();
     const navigate = useNavigate();
 
+    const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+
     let payLoad;
 
     useEffect(() => {
@@ -346,7 +348,7 @@ export default function App(){
                     <Contain classN="messageCard" width="22%" height="55%" bgColor="#0a0a0adc">
                         {previous && <p style={{fontSize: 20}}>You've already sent a friend request to</p>}
                         <CardContain bgColor="transparent" width="fit-content" height="fit-content" shape="rectangular" size="xxx-large" padding="10px" content={`@${username}`} />
-                        <CardContain dataType="image" bgColor="black" width="200px" height="200px" shape="circle" content={profilePic} />
+                        <CardContain dataType="image" bgColor="black" width="200px" height="200px" shape="circle" upData={profilePic ? true : false} content={profilePic || DEFAULT_PFP_URL} />
                         {mutual && (
                             <>
                                 <p style={{fontSize: 20}}>This user already sent you a friend request.<br/> Do You want to add them to the <br/> ✨Friends List✨?</p>
@@ -435,7 +437,7 @@ export default function App(){
                 : 
                 profilePic && username ?
                     <Contain classN="searchResults nResults" width="25rem" height="fit-content" bgColor="#201e1eff" pad="10px" type ="button" task={execute}>
-                        <CardContain dataType="image" bgColor="black" width="60px" height="60px" shape="circle" content={profilePic} />
+                        <CardContain dataType="image" bgColor="black" width="60px" height="60px" shape="circle" upData={profilePic ? true : false} content={profilePic || DEFAULT_PFP_URL} />
                         <CardContain bgColor="transparent" width="fit-content" height="fit-content" shape="rectangular" size="x-large" padding="10px" content={`@${username}`} />
                     </Contain>
                 :

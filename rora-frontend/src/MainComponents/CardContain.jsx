@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 export default function CardContain({children, ...props}){
     const navigate = useNavigate()
-    const {bgColor, width, height, shape, color, dataType, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow} = props;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+    const {bgColor, width, height, shape, color, dataType, upData, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow} = props;
     const style = {
         backgroundColor: transparent ? "transparent" : bgColor || undefined,
         backgroundImage: background ? `url(${background})`: undefined,
@@ -42,7 +43,7 @@ export default function CardContain({children, ...props}){
         return(
             <div className={`card button-style`} style={style} onClick={() => navigate(route)} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){ navigate(route)}}}>
                 {children ? children : (dataType && dataType === "image" ? (
-                    <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                    <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
                     <p>{content}</p>
                 ))}
@@ -51,11 +52,11 @@ export default function CardContain({children, ...props}){
     }else{
         return(
           <div className={`card`} style={style}>
-            {children ? children : (dataType && dataType === "image" ? (
-                <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
-            ) : (
-                <p>{content}</p>
-            ))}  
+                {children ? children : (dataType && dataType === "image" ? (
+                        <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                ) : (
+                    <p>{content}</p>
+                ))}  
           </div>
         );
     }

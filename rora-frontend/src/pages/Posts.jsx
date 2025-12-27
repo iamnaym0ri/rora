@@ -13,6 +13,7 @@ export default function Posts({ data, comment, share, adapt}) {
 
   const media = data.media?.visualMedia || [];
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
   const handleNext = () => {
     setCurrent((prev) => (prev + 1) % media.length);
@@ -146,7 +147,7 @@ export default function Posts({ data, comment, share, adapt}) {
         
         {/*caption */}
         <div className="postCaption">
-          <CardContain dataType="image" shape="circle" dimensions="3rem" border="1px solid rgba(255, 255, 255, 0.9)" content={data.user?.pfp} /> 
+          <CardContain dataType="image" shape="circle" dimensions="3rem" border="1px solid rgba(255, 255, 255, 0.9)" upData={data.user?.pfp ? true : false} content={data.user?.pfp || DEFAULT_PFP_URL} /> 
           <p className="post-caption">{`${data.media?.caption || ""} `}<span className="notif-time-posts">{getRelativeTime(data.created_at)}</span></p> 
         </div>
         
