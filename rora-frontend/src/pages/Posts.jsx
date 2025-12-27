@@ -12,6 +12,7 @@ export default function Posts({ data, comment, share, adapt}) {
   const [current, setCurrent] = useState(0);
 
   const media = data.media?.visualMedia || [];
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const handleNext = () => {
     setCurrent((prev) => (prev + 1) % media.length);
@@ -95,13 +96,13 @@ export default function Posts({ data, comment, share, adapt}) {
                 <div key={i} className="carouselItem">
                   {url.match(/\.(mp4|webm|ogg)$/) ? (
                     <video
-                      src={`http://localhost:5000${url}`}
+                      src={`${API_BASE_URL}${url}`}
                       controls
                       className="carouselMedia"
                     />
                   ) : (
                     <img
-                      src={`http://localhost:5000${url}`}
+                      src={`${API_BASE_URL}${url}`}
                       alt={`post-${i}`}
                       className="carouselMedia"
                     />
