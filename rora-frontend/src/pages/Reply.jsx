@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import CardContain from "../MainComponents/CardContain.jsx";
 import Tweets from "./Tweets.jsx";
 import axios from "../axios.jsx";
 import "../index.css"
+import { Car } from "lucide-react";
 
 export default function Reply({ tweet, enter, leave }) {
   const [replies, setReplies] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false)
+
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
   useEffect(() => {
     let alive = true;
@@ -105,11 +109,8 @@ export default function Reply({ tweet, enter, leave }) {
             ) : (
               replies.map((reply) => (
                 <div key={reply.id} className="replyItem">
-                  <img
-                    className="commentPfp"
-                    src={reply.user?.pfp}
-                    alt=""
-                  />
+
+                  <CardContain dataType="image" shape="circle" dimensions="36px" border="1px solid rgba(255, 255, 255, 0.20)" upData={reply.user?.pfp ? true : false} content={reply.user?.pfp || DEFAULT_PFP_URL} />
 
                   <div className="commentBody">
                     <div className="commentMeta">

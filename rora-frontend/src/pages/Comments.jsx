@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import Posts from "./Posts.jsx";
 import axios from "../axios.jsx";
 import "../index.css"
+import CardContain from "../MainComponents/CardContain.jsx";
 
 export default function Comment({ post, enter, leave }) {
   const [comments, setComments] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
   useEffect(() => {
     let alive = true;
@@ -102,7 +105,7 @@ export default function Comment({ post, enter, leave }) {
                     ) : (
                         comments.map((c) => (
                             <div key={c.id} className="commentItem">
-                                <img className="commentPfp" src={c.user?.pfp || ""} alt="" />
+                                <CardContain dataType="image" shape="circle" dimensions="36px" border="1px solid rgba(255, 255, 255, .20)" upData={c.user?.pfp ? true : false} content={c.user?.pfp || DEFAULT_PFP_URL} />
                                 <div className="commentBody">
                                     <div className="commentMeta">
                                         <span className="commentUser">@{c.user?.username}</span>
