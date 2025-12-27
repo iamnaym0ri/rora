@@ -110,7 +110,7 @@ export default function App(){
             console.log("Handle Search error case");
             setShowResults(true);
             setError(error);
-        }else if(username && pfp){
+        }else if(username || pfp){
             console.log("Handle Search user case");
             setError(null);
             setProfilePic(pfp);
