@@ -14,7 +14,7 @@ import Edit from "./pages/Edit.jsx";
 import Tweet from "./pages/Tweet.jsx";
 import MediaPost from "./pages/Post.jsx";
 import Friends from "./pages/Friends.jsx";
-import Comment from "./pages/comments.jsx";
+import Comment from "./pages/Comments.jsx";
 import Reply from "./pages/Reply.jsx";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./Auth";

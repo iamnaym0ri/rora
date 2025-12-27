@@ -1,25 +1,45 @@
-import { Pool } from "pg";
-import path from "path";
-import dotenv from "dotenv"
-import { fileURLToPath } from "url";
+import { createClient } from "@supabase/supabase-js";
+import dotenv from "dotenv";
+dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+/**
+ * 🔒 ENV VALIDATION (fail fast)
+ */
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value || value.trim() === "") {
+    console.log("value:", value);
+    throw new Error(`❌ Missing required environment variable: ${name}`);
+  }
+  return value;
+}
 
-dotenv.config({
-  path: path.resolve(__dirname, "../.env")
-});
+const SUPABASE_URL = requireEnv("SUPABASE_URL");
+const SUPABASE_ANON_KEY = requireEnv("SUPABASE_ANON_KEY");
 
-export const pool = new Pool({
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    database: process.env.DB_NAME
-});
+/**
+ * 🔗 Create Supabase client
+ */
+export const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: false, // backend only
+      autoRefreshToken: false
+    }
+  }
+);
 
-pool.connect()
-  .then(() => console.log("✅ Connected to Postgres"))
-  .catch(err => console.error("❌ DB Connection Error:", err.message));
+console.log("🔗 Supabase client initialized");
+console.log("→ URL:", SUPABASE_URL);
 
-export const query = (text, params) => pool.query(text, params);
+/**
+ * 🚨 Legacy guard
+ * This prevents old pg-based code from silently running.
+ */
+export async function query() {
+  throw new Error(
+    "❌ Direct SQL queries are disabled. Use Supabase client or RPC functions."
+  );
+}

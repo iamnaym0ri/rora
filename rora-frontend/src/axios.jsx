@@ -1,6 +1,6 @@
 import axios from "axios";
 
-axios.defaults.baseURL = "http://localhost:5000";
+axios.defaults.baseURL = "https://fictional-tribble-q744jgp9qw9739p96-5000.app.github.dev";
 axios.defaults.withCredentials = true;
 
 axios.interceptors.response.use(

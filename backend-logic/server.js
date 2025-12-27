@@ -1,5 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
+dotenv.config();
+
 import cors from "cors";
 import session from "express-session";
 import attachRoutes from "./routes.js";
@@ -10,19 +12,28 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-
 const app = express();
 
-dotenv.config();
+console.log("SS:", process.env.SESSION_SECRET);
 const PORT = Number(process.env.PORT) || 5000;
 const SESSION_SECRET = process.env.SESSION_SECRET || "fallback_secret";
 
+app.use((req, res, next) => {
+  console.log("➡️ Incoming:", req.method, req.path);
+  next();
+});
+
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
-    credentials: true,
+    origin: [
+      "http://localhost:5173",
+      "https://fictional-tribble-q744jgp9qw9739p96-5173.app.github.dev"
+    ],
+    credentials: true
   })
 );
+
 app.use(express.json());
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -35,6 +46,7 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: false,
+      sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24,
     },
   })

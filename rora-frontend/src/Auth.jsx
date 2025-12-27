@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import axios from "../src/axios";
+import axios from "./axios.jsx"
 import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext();
@@ -43,7 +43,7 @@ export default function AuthProvider({children}){
             setUser({ ...res.data.user, source });
             return res.data;
         } catch (err) {
-            console.log("Error inside login:", err.response?.status);
+            console.log("Error inside login:", err);
             throw err; 
         }
     };

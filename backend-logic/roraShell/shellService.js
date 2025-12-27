@@ -35,12 +35,14 @@ export async function register(req, res) {
 
 //logs into rora
 export async function login(req, res) {
+  console.log("login route hit!");
   const { identifier, password } = req.body;
 
   const foundUser = await shellModel.findUserByIdentifier(identifier);
 
   if (!foundUser) {
     console.log("Dont exist");
+    console.log("Found User:",foundUser)
     return res.status(404).json({ message: "User not found." });
   }
 

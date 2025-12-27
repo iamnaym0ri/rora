@@ -69,6 +69,7 @@ router.post("/logout", (req, res) => {
 
 //GET me
 router.get("/me", (req, res) => {
+    console.log("Session in /me:", req.session);
     if(!req.session?.user){
         return res.status(401).json({message: "Not authenticated"});
     }

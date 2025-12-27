@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../Auth";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import axios from "../../axios";
+import axios from "../../axios.jsx";
 import toast from "react-hot-toast";
 
 export default function Form({route, setError, ...props }){
