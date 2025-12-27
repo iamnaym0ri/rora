@@ -1,6 +1,6 @@
 import axios from "axios";
 
-axios.defaults.baseURL = "https://fictional-tribble-q744jgp9qw9739p96-5000.app.github.dev";
+axios.defaults.baseURL = import.meta.env.BACKEND_URL;
 axios.defaults.withCredentials = true;
 
 axios.interceptors.response.use(
