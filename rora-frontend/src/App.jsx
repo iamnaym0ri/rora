@@ -435,7 +435,7 @@ export default function App(){
                         <CardContain bgColor="#222020DC" width="25rem" height="30%" shape="rectangular" padding="10px" radius="9px" content={error} /> 
                     </Contain>
                 : 
-                profilePic && username ?
+                profilePic || username ?
                     <Contain classN="searchResults nResults" width="25rem" height="fit-content" bgColor="#201e1eff" pad="10px" type ="button" task={execute}>
                         <CardContain dataType="image" bgColor="black" width="60px" height="60px" shape="circle" upData={profilePic ? true : false} content={profilePic || DEFAULT_PFP_URL} />
                         <CardContain bgColor="transparent" width="fit-content" height="fit-content" shape="rectangular" size="x-large" padding="10px" content={`@${username}`} />
