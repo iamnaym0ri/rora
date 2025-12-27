@@ -24,15 +24,20 @@ app.use((req, res, next) => {
 });
 
 
-app.use(
-  cors({
-    origin: [
-      "http://localhost:5173",
-      "https://fictional-tribble-q744jgp9qw9739p96-5173.app.github.dev"
-    ],
-    credentials: true
-  })
-);
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error("Not allowed by CORS: " + origin));
+  },
+  credentials: true
+}));
+
 
 app.use(express.json());
 
