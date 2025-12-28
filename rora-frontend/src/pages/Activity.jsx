@@ -22,6 +22,8 @@ export default function Activity(){
     const location = useLocation();
     const { user } = useAuth();
 
+    const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+
     const fetchNotifications = async () => {
         try {
             const result = await axios.get(`/shell/newNotifications?userId=${user.id}`);
@@ -137,7 +139,7 @@ export default function Activity(){
             {accept && 
                 <Contain classN="displayBox" width="27%" height="fit-content" bgColor="#1d1c1cdc">
                     <CardContain bgColor="transparent" width="fit-content" height="fit-content" shape="rectangular" size="xxx-large" padding="10px" content={username} />
-                    <CardContain dataType="image" bgColor="black" width="200px" height="200px" shape="circle" content={userPfp} />
+                    <CardContain dataType="image" bgColor="black" width="200px" height="200px" shape="circle" upData={userPfp ? true : false} content={userPfp || DEFAULT_PFP_URL} />
                     <p style={{fontSize: 20}}>Sent You A Friend Request.</p>
                     <p style={{fontSize: 20}}>Do You want to add them you the <br/> ✨Friends List✨?</p>
                     <Contain classN="userBoxC" width="100%" height="fit-content">
@@ -197,7 +199,7 @@ export default function Activity(){
                                 bgColor="#000000dc"
                             >
                                 <>
-                                    <CardContain dataType="image" width="80px" height="80px" shape="circle" content={n.pfp} />
+                                    <CardContain dataType="image" width="80px" height="80px" shape="circle" upData={n.pfp ? true : false} content={n.pfp || DEFAULT_PFP_URL} />
                                     <p className="notificationMsg">{n.message}</p>
                                     <span className="notif-time">
                                         {getRelativeTime(n.created_at)}
