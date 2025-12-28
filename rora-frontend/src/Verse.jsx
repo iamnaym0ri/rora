@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import Button from "../../pages/Components/button";
+import Button from "./pages/Components/button";
 import axios from "./axios";
 
 export default function Verse() {
