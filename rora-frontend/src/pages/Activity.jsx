@@ -199,7 +199,7 @@ export default function Activity(){
                                 bgColor="#000000dc"
                             >
                                 <>
-                                    <CardContain dataType="image" width="80px" height="80px" shape="circle" upData={n.pfp ? true : false} content={n.pfp || DEFAULT_PFP_URL} />
+                                    <CardContain dataType="image" dimensions="80px" shape="circle" upData={n.pfp ? true : false} content={n.pfp || DEFAULT_PFP_URL} />
                                     <p className="notificationMsg">{n.message}</p>
                                     <span className="notif-time">
                                         {getRelativeTime(n.created_at)}
