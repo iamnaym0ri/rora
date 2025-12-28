@@ -1,6 +1,7 @@
 import express from "express";
 import { upload } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
+import checkHeaders from "../middlewares/checkHeaders.js";
 import * as shellService from "./shellService.js";
 
 const router = express.Router();
@@ -12,7 +13,7 @@ router.post("/register", shellService.register);
 router.post("/login", shellService.login);
 
 //POST createSubAccount
-router.post("/createSubaccount", shellService.createSubaccount);
+router.post("/createSubaccount", checkHeaders, shellService.createSubaccount);
 
 //POST pullUser
 router.post("/pullUser", shellService.searchUser);

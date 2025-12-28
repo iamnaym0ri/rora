@@ -1,18 +1,21 @@
 import axios from "axios";
 
-// Base config: where your internal API lives
 const internalApi = axios.create({
-  baseURL: process.env.INTERNAL_API_URL || "http://localhost:5000",
-  timeout: 5000,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: process.env.INTERNAL_API_URL,
+  timeout: 8000,
+  headers: { "Content-Type": "application/json" }
 });
 
-export const createSubaccount = async ({ user, verseType }) => {
-  const response = await internalApi.post("/shell/createSubaccount", {
-    user,
-    verseType,
-  });
+export const createSubaccount = async ({ userId, verseType }) => {
+  const response = await internalApi.post(
+    "/shell/createSubaccount",
+    { userId, verseType },
+    {
+      headers: {
+        "x-internal-key": process.env.INTERNAL_API_KEY
+      }
+    }
+  );
+
   return response.data;
 };

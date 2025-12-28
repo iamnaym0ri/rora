@@ -1,75 +1,112 @@
 import { Navigate, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
-import "../index.css"
+import { useState, useEffect, useMemo } from "react";
+import "../index.css";
 import Contain from "../MainComponents/Contain";
 import Carousel from "./Components/carousel";
 import ConfirmModal from "./Components/confirm.jsx";
-import axios from "../axios.jsx";
 import { useAuth } from "../Auth"; 
 import { getVersePreviews } from "../../previews.js";
 
+export default function Verses({ open, close, clear, versename, verseid, versetitle }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [error, setError] = useState(null);
 
-export default function Verses({open, close, clear, versename, verseid, versetitle}){
-    const [isOpen, setIsOpen] = useState(false);
-    const [current, setIsCurrent] = useState(0);
-    const { user, loading } = useAuth();
-    const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
 
-    if (loading) return <div>Loading…</div>;
-    if (!user) return <Navigate to="/" />;
+  /* ------------------ AUTH GUARDS ------------------ */
+  if (loading) return <div>Loading…</div>;
+  if (!user) return <Navigate to="/" replace />;
 
-    useEffect(() => {
-        if (open === true) {
-            setIsOpen(true);
-            console.log("verse confirm is opened!")
-        }
-    }, [open]);
+  /* ------------------ PREVIEWS ------------------ */
+  const versePreviews = useMemo(() => {
+    try {
+      const previews = getVersePreviews(user);
+      if (!Array.isArray(previews) || previews.length === 0) {
+        throw new Error("No verse previews available");
+      }
+      return previews;
+    } catch (err) {
+      console.error("Failed to load verse previews:", err);
+      setError("Failed to load verses.");
+      return [];
+    }
+  }, [user]);
 
+  /* ------------------ INDEX SAFETY ------------------ */
+  useEffect(() => {
+    if (current >= versePreviews.length) {
+      setCurrent(0);
+    }
+  }, [current, versePreviews.length]);
 
-    //fetches verse preview data to dispaly on the veses page from previews.js currentlyh in the front end.
-    const versePreviews = getVersePreviews(user);
-    console.log(versePreviews);
+  /* ------------------ MODAL CONTROL ------------------ */
+  useEffect(() => {
+    if (open) setIsOpen(true);
+  }, [open]);
 
-    //verse previews in an array that contains objects, each object is a verse preview.
-    //When state current changes it picks a diffrent object!
-    const verseId = verseid || versePreviews[current].verseId;
-    const verseName = versename || versePreviews[current].name;
+  /* ------------------ DERIVED DATA ------------------ */
+  const activeVerse = versePreviews[current];
 
-    //This function sends verse preview data to backend so verse payload can be fetched.
-    //It also sends sub account creation request to the backend and recieves it then navigates to said verse.
-    const handleOnConfirm = async () => {
-     setIsOpen(false);
-        console.log("Confirmed!");
-        console.log("Animation triggered!");
+  const verseId = verseid ?? activeVerse?.verseId;
+  const verseName = versename ?? activeVerse?.name;
+  const verseTitle = versetitle ?? activeVerse?.title;
 
-        const {data: payload} = await axios.post("/verses/verse", { user, verseId, verseName });
+  /* ------------------ CONFIRM HANDLER ------------------ */
+  const handleOnConfirm = () => {
+    setIsOpen(false);
 
-        const versePayload = payload.verse;
-        const userSubAccount = payload.subAcc;
+    if (!verseId || !verseName) {
+      console.error("Invalid verse navigation attempt:", { verseId, verseName });
+      setError("Invalid verse selection.");
+      return;
+    }
 
-        console.log(`Verse Payload is ${versePayload}`);
-        console.log(`The new user sub account is ${userSubAccount}`);
+    try {
+      navigate(`/verse/${verseName}`, {
+        state: { verseId }
+      });
+    } catch (err) {
+      console.error("Navigation failed:", err);
+      setError("Failed to enter verse.");
+    }
+  };
 
-        console.log("Animation Stopped");
-        console.log("Navigating to verse✨");
-
-        navigate(`/${verseName}`, {
-            state: {
-                versePayload,
-                userSubAccount,
-            },
-        });
-    
-    };
-
-    return(   
-        <>
-            <Contain classN="alignment versesPage" width="100%" height="100%">
-                {isOpen && (<ConfirmModal onConfirm={handleOnConfirm} onCancel={() => {setIsOpen(false), close()}} message={`Do you want to enter the ${versetitle || versePreviews[current].title}`} /> )}
-                <Contain classN="vContent" width="100%" height="100%" pad="10px">
-                    <Carousel slides={versePreviews} clicked={() => {clear(), setIsOpen(true)}} current={current} setCurrent={setIsCurrent}/>
-                </Contain>
-            </Contain>            
-        </>
+  /* ------------------ ERROR STATE ------------------ */
+  if (error) {
+    return (
+      <Contain classN="alignment versesPage">
+        <div style={{ color: "red" }}>{error}</div>
+      </Contain>
     );
+  }
+
+  /* ------------------ RENDER ------------------ */
+  return (
+    <Contain classN="alignment versesPage" width="100%" height="100%">
+      {isOpen && (
+        <ConfirmModal
+          onConfirm={handleOnConfirm}
+          onCancel={() => {
+            setIsOpen(false);
+            close?.();
+          }}
+          message={`Do you want to enter the ${verseTitle}`}
+        />
+      )}
+
+      <Contain classN="vContent" width="100%" height="100%" pad="10px">
+        <Carousel
+          slides={versePreviews}
+          clicked={() => {
+            clear?.();
+            setIsOpen(true);
+          }}
+          current={current}
+          setCurrent={setCurrent}
+        />
+      </Contain>
+    </Contain>
+  );
 }

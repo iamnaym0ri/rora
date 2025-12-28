@@ -2,49 +2,46 @@ import * as verseModel from "./verseModel.js";
 import { createSubaccount } from "../shared/middleman.js";
 
 export async function verse(req, res) {
-  console.log("verse route hit!!");
-  const { user, verseId, verseName } = req.body;
+  const user = req.user;
+  const { verseId } = req.params;
+  const { verseName } = req.body; // verseType
 
   const verseType = verseName;
 
-  if (!user || !verseId) {
-    return res.status(400).json({ error: "Missing userId or verseId" });
+  if (!verseId || !verseType) {
+    return res.status(400).json({ error: "Missing verseId or verseName" });
   }
 
-  const check = await verseModel.fetchSubAccountuser(user.id, verseName);
+  // 1️⃣ Check sub-account
+  let subAcc = await verseModel.fetchSubAccountUser(user.id, verseType);
 
-  let shellResponse = null;
-
-  if (check) {
-    console.log(`✅ User Sub Account Exists:`, check);
-  } else {
-    console.log("Calling createSubaccount...");
-
+  if (!subAcc) {
     try {
-      shellResponse = await createSubaccount({ user, verseType });
-      console.log("✅ Sub Account Creation Succesful!");
-      console.log("createSubaccount returned:", shellResponse);
+      const shellResponse = await createSubaccount({
+        userId: user.id,
+        verseType
+      });
 
-      if (!shellResponse.succesful) {
-        return res.status(500).json({
-          error: "Sub Account Creation failed! Rora Arch response unsuccessful!",
-        });
+      if (!shellResponse?.succesful) {
+        return res.status(500).json({ error: "Subaccount creation failed" });
+      }
+
+      subAcc = await verseModel.fetchSubAccountUser(user.id, verseType);
+      if (!subAcc) {
+        return res.status(500).json({ error: "Subaccount created but not found" });
       }
     } catch (err) {
-      console.error("❌ createSubaccount failed:", err);
+      console.error("createSubaccount failed:", err);
       return res.status(500).json({ error: "createSubaccount threw an error" });
     }
   }
 
+  // 2️⃣ Fetch verse payload by ID (UNCHANGED)
   const versePayload = await verseModel.fetchVersePayload(verseId);
-  const userSubAcc = await verseModel.fetchSubAccountuser(user.id);
-
-  console.log("versePayload:", versePayload);
-  console.log("userSubAcc:", userSubAcc);
 
   return res.status(200).json({
     message: "Verse Payload Acquired!",
-    subAcc: userSubAcc,
-    verse: versePayload,
+    subAcc,
+    verse: versePayload
   });
 }

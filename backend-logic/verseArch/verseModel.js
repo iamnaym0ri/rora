@@ -1,14 +1,24 @@
-import { query } from "../shared/db.js";
+import { supabase } from "../shared/db.js";
 
-export async function fetchVersePayload(verseId){
-    const result = await query("SELECT payload FROM verses WHERE verse_id = $1", [verseId]);
-    const payload = result.rows[0].payload;
-    return payload;
+export async function fetchVersePayload(verseId) {
+  const { data, error } = await supabase
+    .from("verses")
+    .select("payload")
+    .eq("verse_id", verseId)
+    .single();
+
+  if (error) throw error;
+  return data.payload;
 }
 
-export async function fetchSubAccountuser(userId, verseType){
-    const result = await query(`SELECT * FROM verse_sub_accounts WHERE user_id = $1 AND versetype = $2`, [userId, verseType]);
-    const newSubAcc = result.rows[0];
-    return newSubAcc;
+export async function fetchSubAccountUser(userId, verseType) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("versetype", verseType)
+    .maybeSingle(); // better than .single() if it might not exist yet
+
+  if (error) throw error;
+  return data; // null if none
 }
- 
