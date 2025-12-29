@@ -1,4 +1,4 @@
-import { supabase } from "./db";
+import { supabase } from "./db.js";
 
 export async function upload(media, hashtags, tweet, type, userId) {
   const payload =
