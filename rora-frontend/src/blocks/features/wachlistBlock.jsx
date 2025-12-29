@@ -18,6 +18,7 @@ export default function WatchlistBlock({
   return (
     <div className={`watchlist ${variant}`}>
       <h3>My Watchlist</h3>
+      <p>Shounens • Isekais • Fantasy</p>
       {entries.map(entry => (
         <div key={entry.id}>
           <strong>{entry.title}</strong>
