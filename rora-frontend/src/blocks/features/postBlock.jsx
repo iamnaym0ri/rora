@@ -12,13 +12,15 @@ export default function PostsBlock({
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const verseType = verseId;
+
   useEffect(() => {
     if (!verseId) return;
 
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`/verses/posts?verseId=${verseId}`);
+        const res = await axios.get(`/verses/posts?verseId=${verseId}&verseType=${verseType}`);
         setPosts(res.data.posts || []);
       } catch (err) {
         console.error("Failed to load posts", err);

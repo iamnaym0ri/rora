@@ -48,13 +48,28 @@ export async function verse(req, res) {
 
 export async function getVersePosts(req, res) {
   const userId = req.user.id;
-  const { verseId } = req.query;
+  const { verseId, verseType } = req.query;
 
-  if (!verseId) {
-    return res.status(400).json({ posts: [] });
+  if (!verseId || !verseType) {
+    return res.json({ posts: [] , message: "Missing verseId or verseType" });
   }
 
-  const posts = await verseModel.allPostsWithUsersAndLikes(userId);
+  // 1️⃣ Get user’s subaccount for this verse
+  const subAcc = await verseModel.fetchSubAccountUser(
+    userId,
+    verseType
+  );
+
+  if (!subAcc) {
+    return res.json({ posts: [], message: "No subaccount for this verse!" });
+  }
+
+  // 2️⃣ Fetch verse-scoped posts via RPC
+  const posts = await verseModel.getVersePostsForSubaccount(
+    userId,
+    subAcc.id
+  );
+
   return res.json({ posts });
 }
 

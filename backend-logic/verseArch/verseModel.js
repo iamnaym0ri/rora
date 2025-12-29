@@ -28,8 +28,17 @@ export async function upload(media, hashtags, tweet, type, userId) {
   return await sharedModels.upload(media, hashtags, tweet, type, userId);
 }
 
-export async function allPostsWithUsersAndLikes(userId) {
-  return await sharedModels.allPostsWithUsersAndLikes(userId);
+export async function getVersePostsForSubaccount(userId, verseSubaccountId) {
+  const { data, error } = await supabase.rpc(
+    "all_verse_posts_with_users_and_likes",
+    {
+      p_user_id: userId,
+      p_verse_subaccount_id: verseSubaccountId
+    }
+  );
+
+  if (error) throw error;
+  return data;
 }
 
 export async function getInteractionsForPost(postId) {
