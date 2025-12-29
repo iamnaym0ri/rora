@@ -1,4 +1,5 @@
 import { supabase } from "../shared/db.js";
+import * as sharedModels from "../shared/sharedModels.js";
 
 export async function fetchVersePayload(verseId) {
   const { data, error } = await supabase
@@ -21,4 +22,24 @@ export async function fetchSubAccountUser(userId, verseType) {
 
   if (error) throw error;
   return data; // null if none
+}
+
+export async function upload(media, hashtags, tweet, type, userId) {
+  return await sharedModels.upload(media, hashtags, tweet, type, userId);
+}
+
+export async function allPostsWithUsersAndLikes(userId) {
+  return await sharedModels.allPostsWithUsersAndLikes(userId);
+}
+
+export async function getInteractionsForPost(postId) {
+  return await sharedModels.getInteractionsForPost(postId);
+}
+
+export async function createInteraction({ postId, userId, text, parent_comment_id }) {
+  return await sharedModels.createInteraction({ postId, userId, text, parent_comment_id });
+}
+
+export async function toggleLike({ postId, userId }) {
+  return await sharedModels.toggleLike({ postId, userId });
 }

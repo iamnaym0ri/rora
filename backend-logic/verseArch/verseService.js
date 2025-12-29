@@ -45,3 +45,33 @@ export async function verse(req, res) {
     verse: versePayload
   });
 }
+
+export async function getVersePosts(req, res) {
+  const userId = req.user.id;
+  const { verseId } = req.query;
+
+  if (!verseId) {
+    return res.status(400).json({ posts: [] });
+  }
+
+  const posts = await verseModel.allPostsWithUsersAndLikes(userId);
+  return res.json({ posts });
+}
+
+export async function likeVersePost(req, res) {
+  const userId = req.user.id;
+  const { postId } = req.params;
+
+  const payload = await verseModel.toggleLike({ postId, userId });
+  return res.json({ payload });
+}
+
+/* WATCHLIST — SAFE STUB */
+export async function getWatchlist(req, res) {
+  return res.json({ entries: [] });
+}
+
+/* MESSAGING — SAFE STUB */
+export async function getMessages(req, res) {
+  return res.json({ threads: [] });
+}

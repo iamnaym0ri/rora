@@ -7,4 +7,16 @@ const router = express.Router();
 //POST verse
 router.post("/enter/:verseId", requireAuth, verseService.verse);
 
+//GET posts for verse
+router.get("/posts", requireAuth, verseService.getVersePosts);
+
+//POST like a post in a verse
+router.post("/posts/:postId/like", requireAuth, verseService.likeVersePost);
+
+//GET watchlist for anime verse
+router.get("/anime/watchlist", requireAuth, verseService.getWatchlist);
+
+//GET messages for messaging verse
+router.get("/messages", requireAuth, verseService.getMessages);
+
 export default router;
