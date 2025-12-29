@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "../../axios";
 import Contain from "../../MainComponents/Contain";
-import CardContain from "../../MainComponents/CardContain";
 import { SendI, HeartI, CommentI } from "../../assets/svg";
 
 export default function PostsBlock({
@@ -11,16 +10,21 @@ export default function PostsBlock({
   maxWidth = "100%"
 }) {
   const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!verseId) return;
 
     const fetchPosts = async () => {
       try {
-        const res = await axios.get(`/posts?verseId=${verseId}`);
+        setLoading(true);
+        const res = await axios.get(`/verses/posts?verseId=${verseId}`);
         setPosts(res.data.posts || []);
       } catch (err) {
         console.error("Failed to load posts", err);
+        setPosts([]);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -29,7 +33,20 @@ export default function PostsBlock({
 
   return (
     <Contain width={maxWidth} bgColor="transparent" pad="0">
-      {posts.map(post => (
+      {loading && (
+        <div className="posts-empty">
+          <p>Loading posts…</p>
+        </div>
+      )}
+
+      {!loading && posts.length === 0 && (
+        <div className="posts-empty">
+          <p>No posts yet.</p>
+          <span>Be the first to post in this verse.</span>
+        </div>
+      )}
+
+      {!loading && posts.map(post => (
         <PostItem
           key={post.id}
           data={post}
