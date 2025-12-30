@@ -32,7 +32,7 @@ export default function CardContain({children, ...props}){
         return(
             <div className={`card button-style`} style={style} onClick={()=> task()} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){task()}}}>
                 {children ? children : (dataType && dataType === "image" ? (
-                    <img src={content} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                    <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
                     <p>{content}</p>
                 ))}
