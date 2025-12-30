@@ -28,7 +28,8 @@ export async function register(req, res) {
     req.session.lastActivity = Date.now();
 
     return res.status(201).json({ message: "Regestration was succsesful⭐" });
-  } catch (error) {
+  } catch (err) {
+    console.error("The problem is: ", err )
     return res.status(500).json({ message: "Internal Sever Error😞." });
   }
 }
