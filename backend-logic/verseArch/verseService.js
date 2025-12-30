@@ -18,7 +18,7 @@ export async function verse(req, res) {
   if (!subAcc) {
     try {
       const shellResponse = await createSubaccount({
-        userId: user.id,
+        user: user,
         verseType
       });
 

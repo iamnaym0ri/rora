@@ -58,11 +58,12 @@ export async function findUserProfile(userId) {
 export async function subAccCreation(user, type) {
   const defaultSubData = {
     username: user.username,
-    pfp: user.pfp,
-    banner: user.banner,
-    bio: user.bio,
+    pfp: user.pfp ?? null,
+    banner: user.banner ?? null,
+    bio: user.bio ?? null,
     name: user.name
   };
+
 
   const { data, error } = await supabase.rpc("create_sub_account", {
     p_user_id: user.id,

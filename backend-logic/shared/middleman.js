@@ -6,10 +6,10 @@ const internalApi = axios.create({
   headers: { "Content-Type": "application/json" }
 });
 
-export const createSubaccount = async ({ userId, verseType }) => {
+export const createSubaccount = async ({ user, verseType }) => {
   const response = await internalApi.post(
     "/shell/createSubaccount",
-    { userId, verseType },
+    { user, verseType },
     {
       headers: {
         "x-internal-key": process.env.INTERNAL_API_KEY
