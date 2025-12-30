@@ -5,33 +5,48 @@ import { SendI, HeartI, CommentI } from "../../assets/svg";
 
 export default function PostsBlock({
   verseId,
-  variant = "default",        // "default" | "compact"
-  interaction = "full",       // "full" | "readonly"
+  variant = "default",
+  interaction = "full",
   maxWidth = "100%"
 }) {
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const verseType = verseId;
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!verseId) return;
+    if (!verseId) {
+      setLoading(false);
+      setPosts([]);
+      return;
+    }
+
+    let cancelled = false;
 
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`/verses/posts?verseId=${verseId}&verseType=${verseType}`);
-        setPosts(res.data.posts || []);
+        const res = await axios.get(`/verses/posts?verseId=${verseId}`);
+
+        if (!cancelled) {
+          setPosts(res.data.posts || []);
+        }
       } catch (err) {
-        console.error("Failed to load posts", err);
-        setPosts([]);
+        if (!cancelled) {
+          console.error("Failed to load posts", err);
+          setPosts([]);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchPosts();
-  }, [verseId, verseType]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [verseId]);
 
   return (
     <Contain width={maxWidth} bgColor="transparent" pad="0">
@@ -59,6 +74,7 @@ export default function PostsBlock({
     </Contain>
   );
 }
+
 
 function PostItem({ data, variant, interaction }) {
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
