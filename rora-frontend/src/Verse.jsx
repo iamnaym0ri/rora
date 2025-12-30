@@ -1,7 +1,7 @@
 import Button from "./pages/Components/button.jsx";
 import blockPayload from "./blocks/blockPayload.js";
 import { useVerse } from "./verseContext.js";
-import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout } from "./layout.js";
+import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout } from "./layout.jsx";
 
 export default function Verse({ payload }) {
   const { userSubAccount } = useVerse();
