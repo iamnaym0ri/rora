@@ -30,6 +30,7 @@ export default function SearchBar({onSearch, userO, placeholder, searchType, con
 
         if (!user) {
           console.log("user not found❌");
+          console.log("user is: " , user);
           onSearch({ error: "Sorry, User Not Found😔" });
         } else {
           console.log("user found!");
@@ -50,7 +51,7 @@ export default function SearchBar({onSearch, userO, placeholder, searchType, con
 
         const user = response.data.fUser;
 
-        if (!user || !user.pfp) {
+        if (!user) {
           console.log("user not found❌");
           onSearch({ error: "Sorry, User Not Found😔" });
         } else {
