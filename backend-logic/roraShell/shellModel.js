@@ -18,11 +18,12 @@ export async function findUser(email) {
     .from("rora")
     .select("*")
     .eq("email", email)
-    .single();
+    .maybeSingle();
 
   if (error) throw error;
-  return data;
+  return data; // null if not found (this is GOOD)
 }
+
 
 export async function findUserByIdentifier(identifier) {
   console.log("findUserByIdentifier", identifier);

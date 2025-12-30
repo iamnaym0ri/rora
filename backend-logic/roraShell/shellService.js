@@ -6,6 +6,11 @@ import path from "path";
 //registers into rora
 export async function register(req, res) {
   const { username, password, email, name } = req.body;
+
+  if (!email || !password || !username) {
+    return res.status(400).json({ message: "Missing required fields." });
+  }
+
   const exist = await shellModel.findUser(email);
 
   if (exist) {
@@ -29,7 +34,7 @@ export async function register(req, res) {
 
     return res.status(201).json({ message: "Regestration was succsesful⭐" });
   } catch (err) {
-    console.error("The problem is: ", err )
+    console.error("The problem is:", err.message, err.details, err.hint);
     return res.status(500).json({ message: "Internal Sever Error😞." });
   }
 }
