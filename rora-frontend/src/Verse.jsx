@@ -1,107 +1,77 @@
-import { useLocation, useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
-import Button from "./pages/Components/button";
-import axios from "./axios";
-import blockPayload from "./blocks/blockPayload";
+import Button from "./pages/Components/button.jsx";
+import blockPayload from "./blocks/blockPayload.js";
+import { useVerse } from "./verseContext.js";
+import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout } from "./layout.js";
 
-export default function Verse() {
-  const { verseName } = useParams();
-  const { state } = useLocation();
+export default function Verse({ payload }) {
+  const { userSubAccount } = useVerse();
 
-  const [versePayload, setVerse] = useState(null);
-  const [userSubAccount, setSubAcc] = useState(null);
+  const { layout, features, regions } = payload;
 
-  const verseId = state?.verseId;
+  // creates region buckets to hold blocks
+  const regionBuckets = {};
 
-  useEffect(() => {
-    if (!verseId) return;
+  // initializes all declared regions
+  Object.keys(regions || {}).forEach(region => {
+    regionBuckets[region] = [];
+  });
 
-    const fetchVerse = async () => {
-      try {
-        const res = await axios.post(`/verses/enter/${verseId}`, {
-          verseName
-        });
-
-        setVerse(res.data.verse);
-        setSubAcc(res.data.subAcc);
-      } catch (err) {
-        console.error("Failed to load verse:", err);
-      }
-    };
-
-    fetchVerse();
-  }, [verseId, verseName]);
-
-  if (!versePayload || !userSubAccount) {
-    return <div>Entering verse…</div>;
+  if (!regionBuckets.center) {
+    regionBuckets.center = [];
   }
 
-  const { layout, features, slots } = versePayload;
-
-  // Stage buckets
-  const stage = {};
-  slots.forEach(slot => (stage[slot] = []));
-
-  features.forEach((feature, index) => {
+  (features || [])
+  .slice() // avoids mutating original array
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  .forEach((feature, index) => {
     const Block = blockPayload[feature.type];
     if (!Block) {
       console.warn(`Unknown block type: ${feature.type}`);
       return;
     }
 
-    const slot = feature.slot || "main";
-    if (!stage[slot]) return;
+    const region = feature.region || "center";
+    if (!regionBuckets[region]) {
+      console.warn(
+        `Feature "${feature.type}" targets unknown region "${region}"`
+      );
+      return;
+    }
 
-    stage[slot].push(
+    regionBuckets[region].push(
       <Block
         key={`${feature.type}-${index}`}
-        verseId={versePayload.id}
+        verseId={payload.id}
         userSubAccount={userSubAccount}
         {...feature.props}
       />
     );
   });
 
+  const layoutType = layout?.type || "grid";
+
+  function renderLayout() {
+    switch (layoutType) {
+      case "stack":
+        return <StackLayout regions={regionBuckets} layout={layout} />;
+      case "panel":
+        return <PanelLayout regions={regionBuckets} layout={layout} />;
+      case "chat":
+        return <ChatLayout regions={regionBuckets} />;
+      case "freeform":
+        return <FreeformLayout regions={regionBuckets} />;
+      case "grid":
+      default:
+        return <GridLayout regions={regionBuckets} layout={layout} />;
+    }
+
+  }
+
   return (
     <>
-      <div
-        style={{
-          minHeight: "95vh",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center"
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            maxWidth: layout?.maxWidth || "900px",
-            display: "grid",
-            gridTemplateColumns: Array.isArray(stage.sidebar) && stage.sidebar.length > 0 ? "1fr 3fr" : "1fr",
-            gap: "1rem",
-            padding: "1rem"
-          }}
-        >
-          {/* HEADER */}
-          {stage.header && (
-            <div style={{ gridColumn: "1 / -1" }}>
-              {stage.header}
-            </div>
-          )}
-
-          {/* MAIN */}
-          <div>
-            {stage.main}
-          </div>
-
-          {/* SIDEBAR */}
-          {stage.sidebar && (
-            <aside>
-              {stage.sidebar}
-            </aside>
-          )}
-        </div>
-      </div>
+     <div style={{ minHeight: "95vh", display: "flex", justifyContent: "center" }}>
+        {renderLayout()}
+     </div>
 
       <Button type="nav" route="/app">Exit Verse</Button>
     </>

@@ -24,6 +24,21 @@ export async function fetchSubAccountUser(userId, verseType) {
   return data; // null if none
 }
 
+export async function resolveVerseIdByName(verseName) {
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id")
+    .eq("payload->>id", verseName)
+    .single();
+
+  if (error) {
+    console.error("resolveVerseIdByName error:", error);
+    throw error;
+  }
+
+  return data.verse_id;
+}
+
 export async function upload(media, hashtags, tweet, type, userId) {
   return await sharedModels.upload(media, hashtags, tweet, type, userId);
 }

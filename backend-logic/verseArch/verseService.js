@@ -81,6 +81,21 @@ export async function likeVersePost(req, res) {
   return res.json({ payload });
 }
 
+export async function resolveVerse(req, res) {
+  const { verseName } = req.params;
+
+  if (!verseName) {
+    return res.status(400).json({ error: "Missing verseName" });
+  }
+
+  try {
+    const verseId = await verseModel.resolveVerseIdByName(verseName);
+    return res.json({ verseId });
+  } catch (err) {
+    return res.status(404).json({ error: "Verse not found" });
+  }
+}
+
 /* WATCHLIST — SAFE STUB */
 export async function getWatchlist(req, res) {
   return res.json({ entries: [] });

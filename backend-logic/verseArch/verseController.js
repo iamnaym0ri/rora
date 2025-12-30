@@ -19,4 +19,7 @@ router.get("/anime/watchlist", requireAuth, verseService.getWatchlist);
 //GET messages for messaging verse
 router.get("/messages", requireAuth, verseService.getMessages);
 
+//GET resolve verseName to verseId
+router.get("/resolve/:verseName", verseService.resolveVerse);
+
 export default router;

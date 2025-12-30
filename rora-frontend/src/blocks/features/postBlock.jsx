@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import axios from "../../axios";
-import Contain from "../../MainComponents/Contain";
+import axios from "../../axios.jsx";
+import Contain from "../../MainComponents/Contain.jsx";
 import { SendI, HeartI, CommentI } from "../../assets/svg";
 
 export default function PostsBlock({
@@ -31,7 +31,7 @@ export default function PostsBlock({
     };
 
     fetchPosts();
-  }, [verseId]);
+  }, [verseId, verseType]);
 
   return (
     <Contain width={maxWidth} bgColor="transparent" pad="0">
