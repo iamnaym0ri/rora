@@ -1,7 +1,7 @@
 import Button from "./pages/Components/button.jsx";
 import blockPayload from "./blocks/blockPayload.js";
 import { useVerse } from "./verseContext.js";
-import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout } from "./layout.jsx";
+import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
 export default function Verse({ payload }) {
   const { userSubAccount } = useVerse();
@@ -60,6 +60,8 @@ export default function Verse({ payload }) {
         return <ChatLayout regions={regionBuckets} />;
       case "freeform":
         return <FreeformLayout regions={regionBuckets} />;
+      case "masonry":
+        return < MasonryLayout regions={regionBuckets} layout={layout} />
       case "grid":
       default:
         return <GridLayout regions={regionBuckets} layout={layout} />;

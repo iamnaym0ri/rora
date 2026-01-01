@@ -35,6 +35,16 @@ export const getVersePreviews = (user) => [
        backGroundSearch: animeGif,
        description: "Step into the dark and thrilling world of Jujutsu Kaisen — where cursed energy, fierce sorcerers, and sinister spirits collide. Join the fight against the unknown in this gritty, stylish verse inspired by one of animes most explosive series.",
        user: {id: user.id, username: user.username, pfp: user.profile_picture, banner: user.banner, bio: user.bio}
+    },
+    {
+       verseId: 4,
+       image: images3,
+       title: "car Verse",
+       name: "car",
+       searchName: "car verse",
+       backGroundSearch: animeGif,
+       description: "Step into the dark and thrilling world of Jujutsu Kaisen — where cursed energy, fierce sorcerers, and sinister spirits collide. Join the fight against the unknown in this gritty, stylish verse inspired by one of animes most explosive series.",
+       user: {id: user.id, username: user.username, pfp: user.profile_picture, banner: user.banner, bio: user.bio}
     }
 
     

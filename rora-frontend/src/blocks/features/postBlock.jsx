@@ -2,15 +2,21 @@ import { useEffect, useState } from "react";
 import axios from "../../axios.jsx";
 import Contain from "../../MainComponents/Contain.jsx";
 import { SendI, HeartI, CommentI } from "../../assets/svg";
+import { useVerse } from "../../verseContext.js";
 
 export default function PostsBlock({
   verseId,
   variant = "default",
   interaction = "full",
-  maxWidth = "100%"
+  maxWidth = "100%",
 }) {
+  const { emitIntent } = useVerse();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const handleIntent = (type, payload = {}, meta = {}) => {
+    emitIntent({ type, from: "PostsBlock", payload, meta });
+  };
 
   useEffect(() => {
     if (!verseId) {
@@ -25,24 +31,18 @@ export default function PostsBlock({
       try {
         setLoading(true);
         const res = await axios.get(`/verses/posts?verseId=${verseId}`);
-
-        if (!cancelled) {
-          setPosts(res.data.posts || []);
-        }
+        if (!cancelled) setPosts(res.data.posts || []);
       } catch (err) {
         if (!cancelled) {
           console.error("Failed to load posts", err);
           setPosts([]);
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchPosts();
-
     return () => {
       cancelled = true;
     };
@@ -63,20 +63,23 @@ export default function PostsBlock({
         </div>
       )}
 
-      {!loading && posts.map(post => (
-        <PostItem
-          key={post.id}
-          data={post}
-          variant={variant}
-          interaction={interaction}
-        />
-      ))}
+      {!loading &&
+        posts.map(post => (
+          <PostItem
+            key={post.id}
+            data={post}
+            variant={variant}
+            interaction={interaction}
+            onOpenProfile={(userId) => handleIntent("OPEN_PROFILE", { userId })}
+            onOpenComments={(postId) => handleIntent("OPEN_COMMENTS", { postId })}
+            onShare={(postId) => handleIntent("SHARE_POST", { postId })}
+          />
+        ))}
     </Contain>
   );
 }
 
-
-function PostItem({ data, variant, interaction }) {
+function PostItem({ data, variant, interaction, onOpenProfile, onOpenComments, onShare }) {
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
   const [liked, setLiked] = useState(data.liked_by_me ?? false);
 
@@ -84,7 +87,8 @@ function PostItem({ data, variant, interaction }) {
     if (interaction === "readonly") return;
 
     try {
-      setLiked(!liked);
+      // optimistic
+      setLiked(prev => !prev);
       setLikeCount(c => (liked ? c - 1 : c + 1));
 
       const res = await axios.post(`/verses/posts/${data.id}/like`);
@@ -98,12 +102,21 @@ function PostItem({ data, variant, interaction }) {
   return (
     <div className={`post ${variant}`}>
       <div className="postHeader">
-        <h4>@{data.user?.username}</h4>
+        <button type="button" onClick={() => onOpenProfile?.(data.user?.id)}>
+          <h4>@{data.user?.username}</h4>
+        </button>
+
         {interaction === "full" && (
           <div className="postActions">
-            <button onClick={toggleLike}><HeartI /> {likeCount}</button>
-            <button><CommentI /> {data.comment_count}</button>
-            <button><SendI /></button>
+            <button type="button" onClick={toggleLike}>
+              <HeartI /> {likeCount}
+            </button>
+            <button type="button" onClick={() => onOpenComments?.(data.id)}>
+              <CommentI /> {data.comment_count}
+            </button>
+            <button type="button" onClick={() => onShare?.(data.id)}>
+              <SendI />
+            </button>
           </div>
         )}
       </div>

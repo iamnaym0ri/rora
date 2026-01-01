@@ -1,33 +1,38 @@
+import React from "react";
+import "./index.css"
+
+const hasChildren = (node) => React.Children.count(node) > 0;
+
 export function GridLayout({ regions, layout }) {
-  const hasLeft = regions.left?.length > 0;
-  const hasRight = regions.right?.length > 0;
+  const hasLeft = hasChildren(regions.left);
+  const hasRight = hasChildren(regions.right);
+  const hasTopbar = hasChildren(regions.topbar);
+
+  const leftW = layout?.leftWidth || "260px";
+  const rightW = layout?.rightWidth || "320px";
 
   return (
     <div
+      className="layout-grid"
       style={{
-        display: "grid",
+        "--gap": layout?.gap || "1rem",
+        "--maxW": layout?.maxWidth || "1200px",
+        "--leftW": leftW,
+        "--rightW": rightW,
         gridTemplateColumns:
           hasLeft && hasRight
-            ? "260px 1fr 320px"
+            ? "var(--leftW) 1fr var(--rightW)"
             : hasLeft
-            ? "260px 1fr"
+            ? "var(--leftW) 1fr"
             : hasRight
-            ? "1fr 320px"
+            ? "1fr var(--rightW)"
             : "1fr",
-        gap: layout?.gap || "1rem",
-        maxWidth: layout?.maxWidth || "1200px",
-        width: "100%"
       }}
     >
-      {regions.topbar && (
-        <div style={{ gridColumn: "1 / -1" }}>
-          {regions.topbar}
-        </div>
-      )}
-
-      {regions.left && <aside>{regions.left}</aside>}
-      <main>{regions.center}</main>
-      {regions.right && <aside>{regions.right}</aside>}
+      {hasTopbar && <header className="region-topbar">{regions.topbar}</header>}
+      {hasLeft && <aside className="region-left">{regions.left}</aside>}
+      <main className="region-center">{regions.center}</main>
+      {hasRight && <aside className="region-right">{regions.right}</aside>}
     </div>
   );
 }
@@ -51,59 +56,76 @@ export function StackLayout({ regions, layout }) {
   );
 }
 
-export function ChatLayout({ regions }) {
+export function ChatLayout({ regions, layout }) {
+  const hasOverlay = hasChildren(regions.overlay);
+
   return (
     <div
+      className="layout-chat"
       style={{
-        display: "grid",
-        gridTemplateRows: "auto 1fr auto",
-        height: "95vh"
+        "--chatH": layout?.height || "95vh",
       }}
     >
-      <header>{regions.topbar}</header>
+      <header className="region-topbar">{regions.topbar}</header>
 
-      <main style={{ overflowY: "auto" }}>
-        {regions.center}
-      </main>
+      <main className="region-center">{regions.center}</main>
 
-      <footer>{regions.footer}</footer>
+      <footer className="region-footer">{regions.footer}</footer>
 
-      {regions.overlay}
-    </div>
-  );
-}
-
-export function PanelLayout({ regions, layout }) {
-  return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateAreas: `
-          "topbar topbar"
-          "left center"
-          "left right"
-        `,
-        gridTemplateColumns: "300px 1fr",
-        gap: layout?.gap || "1rem",
-        padding: "1rem"
-      }}
-    >
-      <div style={{ gridArea: "topbar" }}>{regions.topbar}</div>
-      <div style={{ gridArea: "left" }}>{regions.left}</div>
-      <div style={{ gridArea: "center" }}>{regions.center}</div>
-      <div style={{ gridArea: "right" }}>{regions.right}</div>
+      {hasOverlay && <div className="region-overlay">{regions.overlay}</div>}
     </div>
   );
 }
 
 export function FreeformLayout({ regions }) {
   return (
-    <div style={{ position: "relative", minHeight: "95vh" }}>
-      {regions.background}
-      {regions.center}
-      {regions.overlay}
-      {regions.floating}
+    <div className="layout-freeform">
+      {regions.background && <div className="region-bg">{regions.background}</div>}
+      <div className="region-center">{regions.center}</div>
+      {regions.floating && <div className="region-floating">{regions.floating}</div>}
+      {regions.overlay && <div className="region-overlay">{regions.overlay}</div>}
     </div>
   );
 }
+
+export function PanelLayout({ regions, layout }) {
+  const hasRight = hasChildren(regions.right);
+
+  return (
+    <div
+      className="layout-panel"
+      style={{
+        "--gap": layout?.gap || "1rem",
+        "--pad": layout?.padding || "1rem",
+        "--leftW": layout?.leftWidth || "300px",
+        "--rightW": layout?.rightWidth || "360px",
+        gridTemplateColumns: hasRight ? "var(--leftW) 1fr var(--rightW)" : "var(--leftW) 1fr",
+      }}
+    >
+      <header className="region-topbar">{regions.topbar}</header>
+      <aside className="region-left">{regions.left}</aside>
+      <main className="region-center">{regions.center}</main>
+      {hasRight && <aside className="region-right">{regions.right}</aside>}
+    </div>
+  );
+}
+
+export function MasonryLayout({ regions, layout }) {
+  const {
+    columns = 3,
+    gap = "1rem",
+    maxWidth = "1200px",
+    padding = "1rem",
+  } = layout || {};
+
+  return (
+    <div className="layout-masonry" style={{ "--mCols": columns, "--mGap": gap, "--mMaxW": maxWidth, "--mPad": padding }}>
+      {regions.topbar && <div className="masonry-topbar">{regions.topbar}</div>}
+      <div className="masonry-grid">{regions.center}</div>
+      {regions.footer && <div className="masonry-footer">{regions.footer}</div>}
+    </div>
+  );
+}
+
+
 

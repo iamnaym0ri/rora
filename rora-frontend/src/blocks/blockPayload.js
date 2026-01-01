@@ -1,15 +1,65 @@
-import PostsBlock from "./features/postBlock";
-import MessagingBlock from "./features/messageBlock";
-import WatchlistBlock from "./features/wachlistBlock";
-import GrungeBoardBlock from "./features/grungeBoardBlock";
-import TechPanelBlock from "./features/techPanelBlock";
+// CORE
+import FeedBlock from "./features/feedBlock.jsx";
+import ChatBlock from "./features/chatBlock.jsx";
+import NewsBlock from "./features/newsBlock.jsx";
+import SettingsBlock from "./features/settingsBlock.jsx";
+import ActivityBlock from "./features/activityBlock.jsx";
+import PostsBlock from "./features/postBlock.jsx";
+import MessagingBlock from "./features/messageBlock.jsx";
+import AestheticDiscoveryBlock from "./features/aestheticDiscovery.jsx";
+import AestheticProfileCanvasBlock from "./features/aestheticProfileCanvas.jsx";
+import AestheticFeedBlock from "./features/aestheticFeedBlock.jsx";
+import AestheticChatBlock from "./features/aestheticChatBlock.jsx";
+import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
+
+// GRUNGE
+import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
+
+// ANIME
+import AnimeTasteProfilerBlock from "./features/anime/animeTasteProfileBlock.jsx";
+import AnimeSeriesHubBlock from "./features/anime/animeSeriesHubBlock.jsx";
+import AnimeArtBlock from "./features/anime/animeArtBlock.jsx";
+import WatchlistBlock from "./features/anime/wachlistBlock.jsx";
+
+// TECH
+import TechInterestProfilerBlock from "./features/tech/techInterestProfilerBlock.jsx";
+import TechLevelGateBlock from "./features/tech/techLevelGateBlock.jsx";
+import TechLongformFeedBlock from "./features/tech/techLongFormFeedBlock.jsx";
+import TechLiveDiscussionBlock from "./features/tech/techLiveDiscussionBlock.jsx";
+import TechProjectPanelBlock from "./features/tech/techProjectPanelBlock.jsx";
+import TechPanelBlock from "./features/tech/techPanelBlock.jsx";
 
 const blockPayload = {
+  // Core substrate
+  feed: FeedBlock,
+  chat: ChatBlock,
+  news: NewsBlock,
+  settings: SettingsBlock,
+  activity: ActivityBlock,
+  aestheticDiscovery: AestheticDiscoveryBlock,
+  aestheticProfileCanvas: AestheticProfileCanvasBlock,
+  aestheticFeed: AestheticFeedBlock,
+  aestheticChat: AestheticChatBlock,
+  aestheticGuidance: AestheticGuidanceBlock,
   posts: PostsBlock,
   messages: MessagingBlock,
-  watchlist: WatchlistBlock,
+
+  // Grunge
   grungeBoard: GrungeBoardBlock,
-  techPanel: TechPanelBlock
+
+  // Anime
+  animeTasteProfiler: AnimeTasteProfilerBlock,
+  animeSeriesHub: AnimeSeriesHubBlock,
+  animeArt: AnimeArtBlock,
+  watchlist: WatchlistBlock,
+
+  // Tech
+  techPanel: TechPanelBlock,
+  techInterestProfiler: TechInterestProfilerBlock,
+  techLevelGate: TechLevelGateBlock,
+  techLongformFeed: TechLongformFeedBlock,
+  techLiveDiscussion: TechLiveDiscussionBlock,
+  techProjectPanel: TechProjectPanelBlock,
 };
 
 export default blockPayload;
