@@ -30,8 +30,8 @@ import TechProjectPanelBlock from "./features/tech/techProjectPanelBlock.jsx";
 import TechPanelBlock from "./features/tech/techPanelBlock.jsx";
 
 //CAR
-import CarDiscoveryBlock from "./features/car/carDiscoveryBLock.jsx";
-import CarSpotlightBlock from "./features/car/CarSpotlightBlock.jsx";
+import CarSpotlightBlock from "./features/car/carSpotlightBlock.jsx";
+import CarDiscoveryBlock from "./features/car/carDiscoveryBlock.jsx";
 
 const blockPayload = {
   // Core substrate
@@ -67,7 +67,7 @@ const blockPayload = {
 
   //Car
   carDiscovery: CarDiscoveryBlock,
-  carSpotLight: CarSpotlightBlock
+  carSpotlight: CarSpotlightBlock
 };
 
 export default blockPayload;

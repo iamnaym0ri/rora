@@ -21,39 +21,78 @@ import "../../index.css";
  * - OPEN_SERIES { seriesId }
  */
 export default function FeedBlock({ verseId: verseIdProp, mode = "default", data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx } = useVerse();
+  const { emitIntent, verseId: verseIdCtx, routeState } = useVerse();
   const verseId = verseIdProp || verseIdCtx;
 
-  const [items, setItems] = useState(Array.isArray(data?.items) ? data.items : []);
+  // If payload pre-provides items we can render instantly
+  const initialItems = useMemo(
+    () => (Array.isArray(data?.items) ? data.items : []),
+    [data?.items]
+  );
+
+  const [items, setItems] = useState(initialItems);
   const [loading, setLoading] = useState(false);
 
-  const cfg = useMemo(() => ({
-    autoFetch: true,
-    endpoint: "/verses/feed",
-    filters: {},
-    ...behavior,
-  }), [behavior]);
+  // ---- Focus / filtering from VerseNav routeState ----
+  const focusItemType = routeState?.focusItem?.itemType || null;
+  const focusItemId = routeState?.focusItem?.itemId || null;
+  const focusLabel = routeState?.focusItem?.label || null;
 
-  const uiCfg = useMemo(() => ({
-    title: ui?.title || "Feed",
-    dense: ui?.dense ?? false,
-  }), [ui]);
+  // Example: carDiscovery emits { itemType:"carLane", itemId:"jdm" }
+  const lane = focusItemType === "carLane" ? focusItemId : null;
+
+  // ---- Config ----
+  const cfg = useMemo(
+    () => ({
+      autoFetch: true,
+      endpoint: "/verses/feed",
+      filters: {},
+      ...(behavior || {})
+    }),
+    [behavior]
+  );
+
+  const uiCfg = useMemo(
+    () => ({
+      title: ui?.title || "Feed",
+      dense: ui?.dense ?? false
+    }),
+    [ui]
+  );
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "FeedBlock", payload, meta });
 
+  // Keep state in sync if parent later injects items
+  useEffect(() => {
+    if (Array.isArray(data?.items)) {
+      setItems(data.items);
+    }
+  }, [data?.items]);
+
+  // ---- Fetch ----
   useEffect(() => {
     if (!cfg.autoFetch) return;
     if (!verseId) return;
+
+    // If parent supplied items, we skip fetching
+    if (Array.isArray(data?.items)) return;
 
     let cancelled = false;
 
     const fetch = async () => {
       try {
         setLoading(true);
+
         const res = await axios.get(cfg.endpoint, {
-          params: { verseId, mode, ...cfg.filters },
+          params: {
+            verseId,
+            mode,
+            ...cfg.filters,
+            ...(lane ? { lane } : {})
+          }
         });
+
         if (!cancelled) setItems(res.data.items || []);
       } catch (e) {
         if (!cancelled) console.error("FeedBlock fetch failed:", e);
@@ -62,11 +101,12 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "default", data
       }
     };
 
-    // Only fetch if items weren’t pre-provided
-    if (!Array.isArray(data?.items)) fetch();
+    fetch();
 
-    return () => { cancelled = true; };
-  }, [verseId, mode, cfg, data?.items]);
+    return () => {
+      cancelled = true;
+    };
+  }, [ verseId, mode, cfg.autoFetch, cfg.endpoint, cfg.filters, data?.items, lane ]);
 
   return (
     <div className={`feed-block mode-${mode} ${uiCfg.dense ? "dense" : ""}`}>
