@@ -29,6 +29,10 @@ import TechLiveDiscussionBlock from "./features/tech/techLiveDiscussionBlock.jsx
 import TechProjectPanelBlock from "./features/tech/techProjectPanelBlock.jsx";
 import TechPanelBlock from "./features/tech/techPanelBlock.jsx";
 
+//CAR
+import CarDiscoveryBlock from "./features/car/carDiscoveryBLock.jsx";
+import CarSpotlightBlock from "./features/car/CarSpotlightBlock.jsx";
+
 const blockPayload = {
   // Core substrate
   feed: FeedBlock,
@@ -60,6 +64,10 @@ const blockPayload = {
   techLongformFeed: TechLongformFeedBlock,
   techLiveDiscussion: TechLiveDiscussionBlock,
   techProjectPanel: TechProjectPanelBlock,
+
+  //Car
+  carDiscovery: CarDiscoveryBlock,
+  carSpotLight: CarSpotlightBlock
 };
 
 export default blockPayload;

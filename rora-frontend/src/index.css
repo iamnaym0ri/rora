@@ -1226,6 +1226,90 @@ button:focus-visible {
   font-style: italic;
 }
 
+/* CAR DISCOVERY */
+.car-discovery {
+  width: 100%;
+}
+
+.car-card {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: 100%;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.car-card img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 16 / 10;
+}
+
+.car-card:hover {
+  transform: translateY(-2px);
+  filter: contrast(1.06);
+}
+
+.car-label {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  color: white;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+}
+
+/* CAR SPOTLIGHT */
+.car-spotlight {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+}
+
+.car-spotlight-media img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 21 / 9;
+}
+
+.car-spotlight-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+}
+
+.car-spotlight-body h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.car-spotlight-body p {
+  margin: 0.25rem 0 0;
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
+
+.car-spotlight-cta {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  color: inherit;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
 
 
 
