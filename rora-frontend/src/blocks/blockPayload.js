@@ -31,7 +31,7 @@ import TechPanelBlock from "./features/tech/techPanelBlock.jsx";
 
 //CAR
 import CarDiscoveryBlock from "./features/car/carDiscovery.jsx";
-import CarSpotlightBlock from "./features/car/CarSpotlightBlock.jsx";
+import CarSpotlightBlock from "./features/car/carSpotLight.jsx";
 
 const blockPayload = {
   // Core substrate
