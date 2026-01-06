@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useVerse } from "../../verseContext.js";
+import image1 from "../../assets/star.png"
 import "../../verse.css";
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
@@ -35,12 +36,12 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
       setLoading(true);
 
       const seed = [
-        { id: "punk-grunge", label: "Punk Grunge", image: "https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?auto=format&fit=crop&w=900&q=60" },
-        { id: "soft-grunge", label: "Soft Grunge", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=60" },
-        { id: "industrial", label: "Industrial", image: "https://images.unsplash.com/photo-1621236501812-e8582b05958a?auto=format&fit=crop&w=900&q=60" },
-        { id: "underground", label: "Underground", image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=60" },
-        { id: "rust-core", label: "Rust Core", image: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=900&q=60" },
-        { id: "band-merch", label: "Band Merch", image: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=900&q=60" },
+        { id: "punk-grunge", label: "Punk Grunge", image: image1 },
+        { id: "soft-grunge", label: "Soft Grunge", image: image1 },
+        { id: "industrial", label: "Industrial", image: image1},
+        { id: "underground", label: "Underground", image: image1 },
+        { id: "rust-core", label: "Rust Core", image: image1 },
+        { id: "band-merch", label: "Band Merch", image: image1 },
       ];
 
       const resolved =
