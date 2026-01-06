@@ -43,9 +43,13 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
         { id: "band-merch", label: "Band Merch", image: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=900&q=60" },
       ];
 
-      const resolved = Array.isArray(data?.items) ? data.items : seed;
+      const resolved =
+        Array.isArray(data?.items) && data.items.length > 0
+          ? data.items
+          : seed;
 
       if (active) {
+        console.log("DISCOVER resolved len:", resolved.length, "data.items:", data?.items);
         setItems(resolved);
         setLoading(false);
       }
