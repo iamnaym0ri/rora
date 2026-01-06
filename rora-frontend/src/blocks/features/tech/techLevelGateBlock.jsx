@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useVerse } from "../../../verseContext.js";
-import "../../../index.css"
+import "../../../verse.css"
 /**
  * TechLevelGateBlock (tech)
  * Intents:

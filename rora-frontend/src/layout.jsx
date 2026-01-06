@@ -1,5 +1,5 @@
 import React from "react";
-import "./index.css"
+import "./verse.css"
 
 const hasChildren = (node) => React.Children.count(node) > 0;
 
@@ -8,25 +8,48 @@ export function GridLayout({ regions, layout }) {
   const hasRight = hasChildren(regions.right);
   const hasTopbar = hasChildren(regions.topbar);
 
-  const leftW = layout?.leftWidth || "260px";
-  const rightW = layout?.rightWidth || "320px";
+  const leftW = layout?.leftWidth || "300px";
+  const rightW = layout?.rightWidth || "360px";
+
+  const cols =
+    hasLeft && hasRight
+      ? `var(--leftW) minmax(0, 1fr) var(--rightW)`
+      : hasLeft
+      ? `var(--leftW) minmax(0, 1fr)`
+      : hasRight
+      ? `minmax(0, 1fr) var(--rightW)`
+      : `minmax(0, 1fr)`;
+
+  const areas = hasTopbar
+    ? hasLeft && hasRight
+      ? `"topbar topbar topbar" "left center right"`
+      : hasLeft
+      ? `"topbar topbar" "left center"`
+      : hasRight
+      ? `"topbar topbar" "center right"`
+      : `"topbar" "center"`
+    : hasLeft && hasRight
+    ? `"left center right"`
+    : hasLeft
+    ? `"left center"`
+    : hasRight
+    ? `"center right"`
+    : `"center"`;
+
+  const rows = hasTopbar ? "auto minmax(0, 1fr)" : "minmax(0, 1fr)";
 
   return (
     <div
       className="layout-grid"
       style={{
-        "--gap": layout?.gap || "1rem",
-        "--maxW": layout?.maxWidth || "1200px",
+        "--gap": layout?.gap || "12px",
+        "--maxW": layout?.maxWidth || "100%",
+        "--pad": layout?.padding || "16px",
         "--leftW": leftW,
         "--rightW": rightW,
-        gridTemplateColumns:
-          hasLeft && hasRight
-            ? "var(--leftW) 1fr var(--rightW)"
-            : hasLeft
-            ? "var(--leftW) 1fr"
-            : hasRight
-            ? "1fr var(--rightW)"
-            : "1fr",
+        gridTemplateColumns: cols,
+        gridTemplateAreas: areas,
+        gridTemplateRows: rows,
       }}
     >
       {hasTopbar && <header className="region-topbar">{regions.topbar}</header>}
@@ -37,16 +60,15 @@ export function GridLayout({ regions, layout }) {
   );
 }
 
+
 export function StackLayout({ regions, layout }) {
   return (
     <div
+      className="layout-stack"
       style={{
-        maxWidth: layout?.maxWidth || "900px",
-        margin: "0 auto",
-        padding: layout?.padding || "1rem",
-        display: "flex",
-        flexDirection: "column",
-        gap: layout?.gap || "1rem"
+        "--maxW": layout?.maxWidth || "100%",
+        "--pad": layout?.padding || "16px",
+        "--gap": layout?.gap || "12px",
       }}
     >
       {regions.topbar}
@@ -97,6 +119,7 @@ export function PanelLayout({ regions, layout }) {
       style={{
         "--gap": layout?.gap || "1rem",
         "--pad": layout?.padding || "1rem",
+        "--maxW": layout?.maxWidth || "1200px",
         "--leftW": layout?.leftWidth || "300px",
         "--rightW": layout?.rightWidth || "360px",
         gridTemplateColumns: hasRight ? "var(--leftW) 1fr var(--rightW)" : "var(--leftW) 1fr",

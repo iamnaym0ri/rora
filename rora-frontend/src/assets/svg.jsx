@@ -1,5 +1,5 @@
 import {CircleUserRound, Settings2, GalleryVertical, MessageCircleMore, TextSearch, Pencil, Search, Sparkle, ArrowLeft, EllipsisVertical, ChevronDown, Dot, X, LogOut, Image, SquarePlay, SquareUserRound, MessageCirclePlus, Plus, MessageSquareTextIcon} from "lucide-react";
-import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight } from "lucide-react";
+import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn } from "lucide-react";
 
 export  function ProfileIconS() {
   return <CircleUserRound size={30} color="#fff" />;
@@ -51,6 +51,10 @@ export function DotI(){
 
 export function XI(){
     return <X size={35} color="#ffffffff" />
+}
+
+export function Xt(){
+    return <X size={25} color="#ffffffff" />
 }
 
 export function LogOutIcon(){
@@ -105,4 +109,8 @@ export function LeftI(){
 
 export function RightI(){
     return <ChevronRight size={25} color="#ffffffff" />
+}
+
+export function ActivityI(){
+    return <ChartNoAxesColumn size={25} color="#ffffffff" />
 }

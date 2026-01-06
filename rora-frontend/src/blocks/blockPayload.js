@@ -11,6 +11,7 @@ import AestheticProfileCanvasBlock from "./features/aestheticProfileCanvas.jsx";
 import AestheticFeedBlock from "./features/aestheticFeedBlock.jsx";
 import AestheticChatBlock from "./features/aestheticChatBlock.jsx";
 import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
+import NavbarBlock from "./features/navBarBlock.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -47,6 +48,7 @@ const blockPayload = {
   aestheticGuidance: AestheticGuidanceBlock,
   posts: PostsBlock,
   messages: MessagingBlock,
+  navbar: NavbarBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,

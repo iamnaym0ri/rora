@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
-import "../../../index.css";
+import "../../../verse.css";
 
 /**
  * TechInterestProfilerBlock (tech)

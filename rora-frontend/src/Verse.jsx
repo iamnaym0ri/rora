@@ -1,5 +1,5 @@
-import Button from "./pages/Components/button.jsx";
 import blockPayload from "./blocks/blockPayload.js";
+import BlockShell from "./blocks/blockShell.jsx";
 import { useVerse } from "./verseContext.js";
 import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
@@ -39,13 +39,22 @@ export default function Verse({ payload }) {
     }
 
     regionBuckets[region].push(
-      <Block
+      <BlockShell
         key={`${feature.type}-${index}`}
-        verseId={payload.id}
-        userSubAccount={userSubAccount}
-        {...feature.props}
-      />
+        title={feature?.props?.ui?.title}
+        chrome={feature?.props?.ui?.chrome || "card"}
+        join={feature?.props?.ui?.join || "none"}
+        pad={feature?.props?.ui?.pad || "md"}
+        className={`block-${feature.type}`}
+      >
+        <Block
+          verseId={payload.id}
+          userSubAccount={userSubAccount}
+          {...feature.props}
+        />
+      </BlockShell>
     );
+
   });
 
   const layoutType = layout?.type || "grid";
@@ -57,7 +66,7 @@ export default function Verse({ payload }) {
       case "panel":
         return <PanelLayout regions={regionBuckets} layout={layout} />;
       case "chat":
-        return <ChatLayout regions={regionBuckets} />;
+        return <ChatLayout regions={regionBuckets} layout={layout} />;
       case "freeform":
         return <FreeformLayout regions={regionBuckets} />;
       case "masonry":
@@ -71,11 +80,9 @@ export default function Verse({ payload }) {
 
   return (
     <>
-     <div style={{ minHeight: "95vh", display: "flex", justifyContent: "center" }}>
+     <div className="verse-surface">
         {renderLayout()}
      </div>
-
-      <Button type="nav" route="/app">Exit Verse</Button>
     </>
   );
 }

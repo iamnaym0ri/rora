@@ -193,6 +193,14 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_CHAT_ROOM": {
+          const { channelKey, label } = payload;
+          if (!channelKey) return console.warn("OPEN_CHAT_ROOM missing channelKey");
+          // route to messages, pass which room to open
+          nav("messages", { chatRoom: { channelKey, label } });
+          break;
+        }
+
         case "SHARE_POST": {
           const postId = payload.postId;
           if (!postId) return console.warn("SHARE_POST missing postId");
@@ -255,11 +263,9 @@ export default function VerseNav() {
           break;
         }
 
-        case "LOGOUT_REQUEST": {
-          try {
-            await axios.post(`/logout`);
-          } catch (_) {}
-          navigate("/"); // adjust to real landing route
+        case "EXIT_VERSE": {
+          console.log("Verse Exited!");
+          navigate("/app"); 
           break;
         }
 
@@ -388,11 +394,29 @@ export default function VerseNav() {
 
         // GRUNGE EXTRA
         case "OPEN_GRUNGE_BOARD": {
-          if (hasRoute("board")) nav("board");
-          else nav("feed", { openBoard: true });
+          const { filter = null, variant } = payload || {};
+          if (hasRoute("board")) nav("board", { boardFilter: filter, boardVariant: variant });
+          else nav("feed", { boardFilter: filter, boardVariant: variant });
           break;
         }
 
+        case "SET_FEED_LANE": {
+          // keep user on feed, just update routeState
+          nav("feed", { feedLane: payload.lane || null });
+          break;
+        }
+
+        case "OPEN_ACTIVITY_OVERLAY": {
+          // preferred: set routeState.overlay = { type:"activity" }
+          nav("feed", { overlay: { type: "activity" } });
+          break;
+        }
+        case "OPEN_VERSE_SETTINGS": {
+          if (hasRoute("settings")) nav("settings");
+          else nav("feed", { openSettings: true });
+          break;
+        }
+        
         default:
           console.warn("Unknown intent:", intent);
       }

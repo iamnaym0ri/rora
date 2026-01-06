@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useVerse } from "../../../verseContext.js";
-import "../../../index.css";
+import "../../../verse.css";
 
 export default function CarSpotlightBlock({ data }) {
   const { emitIntent } = useVerse();

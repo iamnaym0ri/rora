@@ -1,27 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import "../../index.css";
+import "../../verse.css";
 
-/**
- * ChatBlock (core)
- * Modes:
- * - "global": one channel
- * - "threads": list threads -> open thread -> messages
- *
- * Props:
- * - verseId (optional)
- * - mode: "global" | "threads"
- * - data: { channelKey?, threads?, messages? }
- * - behavior: { endpointBase?, channelKey?, autoFetch? }
- *
- * Intents:
- * - OPEN_THREAD { threadId }
- * - CREATE_THREAD { title }
- * - SEND_CHAT_MESSAGE { threadId?, channelKey?, content }
- */
 export default function ChatBlock({ verseId: verseIdProp, mode = "global", data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx } = useVerse();
+  const { emitIntent, verseId: verseIdCtx, routeState } = useVerse();
   const verseId = verseIdProp || verseIdCtx;
 
   const [threads, setThreads] = useState(Array.isArray(data?.threads) ? data.threads : []);
@@ -29,18 +12,23 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [text, setText] = useState("");
 
+  const rooms = Array.isArray(data?.rooms) ? data.rooms : [];
+
+  const roomFromRoute = routeState?.chatRoom?.channelKey || null;
+  const roomLabelFromRoute = routeState?.chatRoom?.label || null;
+
   const cfg = useMemo(() => ({
     endpointBase: "/verses/chat",
     autoFetch: true,
-    channelKey: data?.channelKey || behavior?.channelKey || "global",
+    channelKey: roomFromRoute || data?.channelKey || behavior?.channelKey || "global",
     ...behavior,
-  }), [behavior, data?.channelKey]);
+  }), [behavior, data?.channelKey, roomFromRoute]);
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "ChatBlock", payload, meta });
 
-  // Fetch threads / messages
   useEffect(() => {
+    if (mode === "lobby") return;
     if (!cfg.autoFetch) return;
     if (!verseId) return;
 
@@ -60,7 +48,6 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
       }
     };
 
-    // Only fetch if not provided
     const hasProvided = (mode === "threads" ? Array.isArray(data?.threads) : Array.isArray(data?.messages));
     if (!hasProvided) run();
 
@@ -89,7 +76,6 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
       content,
     });
 
-    // Keep it working today
     try {
       await axios.post(`${cfg.endpointBase}/send`, {
         verseId,
@@ -98,7 +84,7 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
         content,
       });
       setText("");
-      // lightweight refresh
+
       if (mode === "global") {
         const res = await axios.get(`${cfg.endpointBase}/messages`, { params: { verseId, channelKey: cfg.channelKey } });
         setMessages(res.data.messages || []);
@@ -111,6 +97,68 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
     }
   };
 
+  //LOBBY MODE
+  if (mode === "lobby") {
+    const preview = Array.isArray(data?.messages)
+      ? data.messages
+      : [
+          { id: "p1", userHandle: "void", content: "Drop your top 3 pins today." },
+          { id: "p2", userHandle: "dust", content: "Soft grunge fits > everything." },
+          { id: "p3", userHandle: "grain", content: "Industrial palette: black/steel/ash." },
+        ];
+
+    const openRoom = (room) => {
+      handleIntent("OPEN_CHAT_ROOM", { channelKey: room.key, label: room.label });
+    };
+
+    return (
+      <div className="chat-block mode-lobby">
+        <div className="chat-topbar">
+          <div className="chat-titlewrap">
+            <h3>{ui?.title || "Vibe Chat"}</h3>
+            <p className="chat-subline">{ui?.subtitle || "Rooms"}</p>
+          </div>
+        </div>
+
+        <div className="chat-lobby">
+          <div className="chat-rooms">
+            {rooms.map((r) => (
+              <button key={r.key} type="button" className="room-tile" onClick={() => openRoom(r)}>
+                <div className="room-top">
+                  <span className="room-name">{r.label}</span>
+                  <span className="room-count">{r.active ?? ""}</span>
+                </div>
+                <div className="room-desc">{r.desc}</div>
+                <div className="room-key">{r.key}</div>
+              </button>
+            ))}
+            {rooms.length === 0 && <p className="muted">No rooms configured.</p>}
+          </div>
+
+          <div className="chat-preview">
+            <div className="preview-head">
+              <span className="preview-title">Preview</span>
+              <span className="preview-room">{roomLabelFromRoute || cfg.channelKey}</span>
+            </div>
+
+            <div className="chat-messages preview-list">
+              {preview.slice(0, 6).map((m) => (
+                <div key={m.id} className="chat-msg">
+                  <span className="chat-handle">@{m.userHandle || "anon"}</span>
+                  <span className="chat-content">{m.content}</span>
+                </div>
+              ))}
+            </div>
+
+            <button type="button" className="enter-room" onClick={() => handleIntent("OPEN_CHAT_ROOM", { channelKey: cfg.channelKey, label: roomLabelFromRoute })}>
+              Enter Room
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`chat-block mode-${mode}`}>
       <div className="chat-topbar">
@@ -121,8 +169,12 @@ export default function ChatBlock({ verseId: verseIdProp, mode = "global", data,
       {mode === "threads" && (
         <div className="chat-threads">
           {threads.map(t => (
-            <button key={t.id} type="button" className={`thread-pill ${t.id === activeThreadId ? "active" : ""}`}
-              onClick={() => openThread(t.id)}>
+            <button
+              key={t.id}
+              type="button"
+              className={`thread-pill ${t.id === activeThreadId ? "active" : ""}`}
+              onClick={() => openThread(t.id)}
+            >
               {t.title}
             </button>
           ))}

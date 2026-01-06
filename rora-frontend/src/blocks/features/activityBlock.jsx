@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import "../../index.css";
+import "../../verse.css";
 
 /**
  * ActivityBlock (core)

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
-import "../../../index.css";
+import "../../../verse.css";
 
 export default function CarDiscoveryBlock({ mode = "explore", data, ui }) {
   const { emitIntent } = useVerse();
