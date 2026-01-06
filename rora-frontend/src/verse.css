@@ -1532,4 +1532,54 @@
   flex: 0 0 auto;
 }
 
+/* === HOTFIX: force Discovery Rail layout + override global aesthetic-card rules === */
+.block-aestheticDiscovery .aesthetic-discovery { width: 100%; }
+
+.block-aestheticDiscovery .ad-rail{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.block-aestheticDiscovery .aesthetic-card{
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.28);
+  overflow: hidden;
+}
+
+.block-aestheticDiscovery .ad-thumb{
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.block-aestheticDiscovery .ad-thumb img{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* critical: stop the global absolute overlay behavior */
+.block-aestheticDiscovery .aesthetic-label{
+  position: static;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: rgba(255,255,255,0.88);
+  font-weight: 800;
+}
 
