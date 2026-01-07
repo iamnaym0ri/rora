@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useVerse } from "../../verseContext.js";
-import image1 from "../../assets/star.png"
+import starIcon from "../../assets/star.png";
 import "../../verse.css";
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
@@ -8,151 +8,162 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
 
-  const uiConfig = useMemo(() => ({
-    columns: 1,
-    cardRadius: 14,
-    showLabels: true,
-    density: "compact", // compact is perfect for left rail
-    variant: "rail",    // rail | masonry
-    placeholder: "Search vibes…",
-    ...ui,
-  }), [ui]);
+  const cfg = useMemo(
+    () => ({
+      columns: 1,
+      cardRadius: 14,
+      showLabels: true,
+      density: "compact", // compact | spacious
+      variant: "rail",    // rail | masonry
+      placeholder: "Search vibes…",
+      ...ui,
+    }),
+    [ui]
+  );
 
   const activeAestheticId =
-    routeState?.aestheticFilter ||
-    routeState?.aestheticId ||
+    routeState?.aestheticFilter ??
+    routeState?.aestheticId ??
     null;
 
-  const handleIntent = (type, payload = {}, meta = {}) => {
-    emitIntent({ type, from: "AestheticDiscoveryBlock", payload, meta });
-  };
+  const seed = useMemo(
+    () => ([
+      { id: "punk-grunge",  label: "Punk Grunge",  image: starIcon },
+      { id: "soft-grunge",  label: "Soft Grunge",  image: starIcon },
+      { id: "industrial",   label: "Industrial",   image: starIcon },
+      { id: "underground",  label: "Underground",  image: starIcon },
+      { id: "rust-core",    label: "Rust Core",    image: starIcon },
+      { id: "band-merch",   label: "Band Merch",   image: starIcon },
+    ]),
+    []
+  );
 
   useEffect(() => {
-    let active = true;
+    let alive = true;
+    setLoading(true);
 
-    async function load() {
-      setLoading(true);
+    const supplied =
+      Array.isArray(data?.items) && data.items.length > 0
+        ? data.items
+        : null;
 
-      const seed = [
-        { id: "punk-grunge", label: "Punk Grunge", image: image1 },
-        { id: "soft-grunge", label: "Soft Grunge", image: image1 },
-        { id: "industrial", label: "Industrial", image: image1},
-        { id: "underground", label: "Underground", image: image1 },
-        { id: "rust-core", label: "Rust Core", image: image1 },
-        { id: "band-merch", label: "Band Merch", image: image1 },
-      ];
+    const resolved = supplied ?? seed;
 
-      const resolved =
-        Array.isArray(data?.items) && data.items.length > 0
-          ? data.items
-          : seed;
-
-      if (active) {
-        console.log("DISCOVER resolved len:", resolved.length, "data.items:", data?.items);
-        setItems(resolved);
-        setLoading(false);
-      }
+    if (alive) {
+      setItems(resolved);
+      setLoading(false);
     }
 
-    load();
-    return () => { active = false; };
-  }, [mode, data]);
+    return () => { alive = false; };
+  }, [data, seed]);
 
   const filtered = useMemo(() => {
-    const s = q.trim().toLowerCase();
+    const s = query.trim().toLowerCase();
     if (!s) return items;
-    return items.filter(it =>
-      (it.label || "").toLowerCase().includes(s) ||
-      (it.id || "").toLowerCase().includes(s)
-    );
-  }, [items, q]);
 
-  const onPick = (id) => {
-    if (!id) return;
+    return items.filter((it) => {
+      const a = (it.label || "").toLowerCase();
+      const b = (it.id || "").toLowerCase();
+      return a.includes(s) || b.includes(s);
+    });
+  }, [items, query]);
 
-    if (mode === "filter") {
-      // Left rail: change the feed vibe
-      handleIntent("SET_AESTHETIC_FILTER", { aestheticId: id });
-    } else {
-      // Explore: go deep
-      handleIntent("FOCUS_AESTHETIC", { aestheticId: id });
-    }
+  const isRail = cfg.variant === "rail" || cfg.columns === 1;
+
+  const pick = (aestheticId) => {
+    if (!aestheticId) return;
+
+    const type = mode === "filter" ? "SET_AESTHETIC_FILTER" : "FOCUS_AESTHETIC";
+    emitIntent({
+      type,
+      from: "AestheticDiscoveryBlock",
+      payload: { aestheticId },
+      meta: {},
+    });
   };
 
   if (loading) {
     return (
-      <div className="aesthetic-discovery loading">
-        <div className="ad-skeleton">Loading vibes…</div>
+      <div className="aest-disc aest-disc--loading">
+        <div className="aest-disc__skeleton">Loading vibes…</div>
       </div>
     );
   }
 
-  const isRail = uiConfig.variant === "rail" || uiConfig.columns === 1;
-
   return (
     <div
       className={[
-        "aesthetic-discovery",
-        `density-${uiConfig.density}`,
-        isRail ? "variant-rail" : "variant-masonry",
+        "aest-disc",
+        `aest-disc--${isRail ? "rail" : "masonry"}`,
+        `aest-disc--${cfg.density}`,
       ].join(" ")}
       style={{
-        "--ad-radius": `${uiConfig.cardRadius}px`,
-        ...(isRail ? {} : { columnCount: uiConfig.columns, columnGap: "1rem" }),
+        "--aest-disc-radius": `${cfg.cardRadius}px`,
+        "--aest-disc-cols": String(cfg.columns || 1),
       }}
     >
-      {/* Rail search (only when rail) */}
       {isRail && (
-        <div className="ad-search">
+        <div className="aest-disc__search">
           <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={uiConfig.placeholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={cfg.placeholder}
             aria-label="Search aesthetics"
           />
-          {q && (
-            <button type="button" className="ad-clear" onClick={() => setQ("")}>
+          {query ? (
+            <button
+              type="button"
+              className="aest-disc__clear"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+            >
               ×
             </button>
-          )}
+          ) : null}
         </div>
       )}
 
-      <div className={isRail ? "ad-rail" : "ad-masonry"}>
-        {filtered.map(item => {
+      <div className="aest-disc__list" role="list">
+        {filtered.map((item) => {
           const isActive = activeAestheticId === item.id;
 
           return (
             <button
               key={item.id}
               type="button"
-              className={`aesthetic-card ${isActive ? "is-active" : ""}`}
-              onClick={() => onPick(item.id)}
+              className={`aest-disc__card ${isActive ? "is-active" : ""}`}
+              onClick={() => pick(item.id)}
               title={item.label}
+              aria-pressed={isActive}
             >
-              <div className="ad-thumb">
-                <img src={item.image} alt={item.label} loading="lazy" />
-              </div>
+              <span className="aest-disc__thumb" aria-hidden="true">
+                <img
+                  src={item.image}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                />
+              </span>
 
-              {uiConfig.showLabels && (
-                <div className="aesthetic-label">
-                  <span>{item.label}</span>
-                  {isActive && <em className="ad-pill">Active</em>}
-                </div>
-              )}
+              {cfg.showLabels ? (
+                <span className="aest-disc__label">
+                  <span className="aest-disc__labelText">{item.label}</span>
+                  {isActive ? <em className="aest-disc__pill">Active</em> : null}
+                </span>
+              ) : null}
             </button>
           );
         })}
-      </div>
 
-      {isRail && filtered.length === 0 && (
-        <div className="ad-empty">
-          <p>No matches.</p>
-          <span>Try another keyword.</span>
-        </div>
-      )}
+        {isRail && filtered.length === 0 ? (
+          <div className="aest-disc__empty">
+            <p>No matches.</p>
+            <span>Try another keyword.</span>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

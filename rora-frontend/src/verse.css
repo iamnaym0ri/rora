@@ -384,126 +384,156 @@
   margin-top: -1px;
 }
 
-.verse-surface .block-aestheticDiscovery .aesthetic-discovery {
+/* Aesthetic Discovery (adblock-safe) */
+
+.verse-surface .block-aestheticDiscovery .aest-disc{
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   width: 100%;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-search {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 10px 10px 8px;
-  background: rgba(15, 15, 18, 0.55);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+.verse-surface .block-aestheticDiscovery .aest-disc__search{
+  flex: 0 0 auto;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-search input {
-  width: 100%;
-  height: 40px;
-  border-radius: 12px;
+.verse-surface .block-aestheticDiscovery .aest-disc__search input{
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 10px 12px;
+  border-radius: 14px;
   border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.35);
   color: rgba(255,255,255,0.92);
-  padding: 0 40px 0 12px;
   outline: none;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-search input:focus {
+.verse-surface .block-aestheticDiscovery .aest-disc__search input:focus{
   border-color: rgba(255,255,255,0.22);
 }
 
-.verse-surface .block-aestheticDiscovery .ad-clear {
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
+.verse-surface .block-aestheticDiscovery .aest-disc__clear{
+  height: 42px;
+  width: 42px;
+  border-radius: 14px;
   border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.55);
-  color: rgba(255,255,255,0.8);
+  background: rgba(0,0,0,0.35);
+  color: rgba(255,255,255,0.85);
+  font-weight: 900;
   cursor: pointer;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-rail {
+.verse-surface .block-aestheticDiscovery .aest-disc__list{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 10px;
 }
 
-.verse-surface .block-aestheticDiscovery .aesthetic-card {
+/* Rail card */
+.verse-surface .block-aestheticDiscovery .aest-disc__card{
   width: 100%;
   display: grid;
   grid-template-columns: 56px 1fr;
-  align-items: center;
   gap: 10px;
-  border-radius: var(--ad-radius, 14px);
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.35);
+  align-items: center;
+
   padding: 10px;
+  border-radius: var(--aest-disc-radius, 14px);
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.28);
+
   cursor: pointer;
   text-align: left;
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  color: rgba(255,255,255,0.92);
 }
 
-.verse-surface .block-aestheticDiscovery .aesthetic-card:hover {
-  transform: translateY(-1px);
+.verse-surface .block-aestheticDiscovery .aest-disc__card:hover{
   border-color: rgba(255,255,255,0.18);
-  background: rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.34);
 }
 
-.verse-surface .block-aestheticDiscovery .aesthetic-card.is-active {
-  border-color: rgba(255,255,255,0.30);
-  background: rgba(0,0,0,0.55);
+.verse-surface .block-aestheticDiscovery .aest-disc__card.is-active{
+  border-color: rgba(255,255,255,0.26);
+  background: rgba(255,255,255,0.06);
 }
 
-.verse-surface .block-aestheticDiscovery .ad-thumb {
+.verse-surface .block-aestheticDiscovery .aest-disc__thumb{
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.12);
-}
-
-.verse-surface .block-aestheticDiscovery .ad-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.05);
   display: block;
 }
 
-.verse-surface .block-aestheticDiscovery .aesthetic-label {
+.verse-surface .block-aestheticDiscovery .aest-disc__thumb img{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.verse-surface .block-aestheticDiscovery .aest-disc__label{
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: rgba(255,255,255,0.92);
-  font-size: 0.95rem;
-  font-weight: 600;
+  min-width: 0;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-pill {
+.verse-surface .block-aestheticDiscovery .aest-disc__labelText{
+  font-weight: 900;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verse-surface .block-aestheticDiscovery .aest-disc__pill{
   font-style: normal;
+  font-weight: 900;
   font-size: 0.75rem;
-  font-weight: 700;
   padding: 4px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.06);
-  color: rgba(255,255,255,0.82);
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.20);
+  color: rgba(255,255,255,0.86);
+  white-space: nowrap;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-empty {
+.verse-surface .block-aestheticDiscovery .aest-disc__empty,
+.verse-surface .block-aestheticDiscovery .aest-disc__skeleton{
   padding: 12px;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-.verse-surface .block-aestheticDiscovery .ad-skeleton {
-  padding: 12px;
-  opacity: 0.7;
+/* Optional: masonry variant (if you ever want it) */
+.verse-surface .block-aestheticDiscovery .aest-disc--masonry .aest-disc__list{
+  display: block;
+  column-count: var(--aest-disc-cols, 2);
+  column-gap: 12px;
 }
+
+.verse-surface .block-aestheticDiscovery .aest-disc--masonry .aest-disc__card{
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 12px;
+  break-inside: avoid;
+}
+
 
 .verse-surface .block-aestheticFeed .feed-scroll {
   flex: 1 1 auto;
@@ -1465,7 +1495,6 @@
   background: rgba(160, 30, 30, 0.40);
 }
 
-.verse-surface .layout-grid .region-left  > .block-aestheticDiscovery,
 .verse-surface .layout-grid .region-center > .block-aestheticFeed,
 .verse-surface .layout-grid .region-right > .block-aestheticChat {
   flex: 1;
@@ -1474,7 +1503,6 @@
   flex-direction: column;
 }
 
-.verse-surface .block-aestheticDiscovery .v-block-b,
 .verse-surface .block-aestheticFeed .v-block-b,
 .verse-surface .block-aestheticChat .v-block-b {
   flex: 1;
@@ -1518,79 +1546,4 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.verse-surface .block-aestheticDiscovery,
-.verse-surface .block-aestheticFeed,
-.verse-surface .block-aestheticChat {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-
-.verse-surface .block-aestheticFeed .af-toolbar {
-  flex: 0 0 auto;
-}
-
-/* --- HARDEN Aesthetic Discovery Rail (works in prod + dev) --- */
-.block-aestheticDiscovery .ad-rail {
-  display: flex !important;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px;
-  min-height: 0;
-}
-
-.block-aestheticDiscovery .aesthetic-card {
-  width: 100% !important;
-  display: grid !important;
-  grid-template-columns: 56px 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-
-  border-radius: var(--ad-radius, 14px);
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.35);
-
-  text-align: left;
-  cursor: pointer;
-  min-height: 76px; /* prevents 0-height collapse */
-}
-
-.block-aestheticDiscovery .ad-thumb {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.12);
-}
-
-.block-aestheticDiscovery .ad-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* IMPORTANT: override the global absolute label */
-.block-aestheticDiscovery .aesthetic-label {
-  position: static !important;
-  background: none !important;
-  padding: 0 !important;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: rgba(255,255,255,0.92);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-/* Allow the rail to scroll if needed (instead of clipping) */
-.block-aestheticDiscovery .v-block-b {
-  overflow: auto !important;
-  min-height: 0;
 }
