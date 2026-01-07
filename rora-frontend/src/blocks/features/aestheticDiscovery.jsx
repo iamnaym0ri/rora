@@ -28,14 +28,49 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui }) {
     routeState?.aestheticId ??
     null;
 
-  const seed = useMemo(
+ const seed = useMemo(
     () => ([
-      { id: "punk-grunge",  label: "Punk Grunge",  image: starIcon },
-      { id: "soft-grunge",  label: "Soft Grunge",  image: starIcon },
-      { id: "industrial",   label: "Industrial",   image: starIcon },
-      { id: "underground",  label: "Underground",  image: starIcon },
-      { id: "rust-core",    label: "Rust Core",    image: starIcon },
-      { id: "band-merch",   label: "Band Merch",   image: starIcon },
+      // punk crowd / stage energy
+      {
+        id: "punk-grunge",
+        label: "Punk Grunge",
+        image: "https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?auto=format&fit=crop&w=240&h=240&q=60",
+      },
+
+      // muted outfit / soft tones
+      {
+        id: "soft-grunge",
+        label: "Soft Grunge",
+        image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=240&h=240&q=60",
+      },
+
+      // concrete / steel / industrial vibe
+      {
+        id: "industrial",
+        label: "Industrial",
+        image: "https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=240&h=240&q=60",
+      },
+
+      // night / neon / underground
+      {
+        id: "underground",
+        label: "Underground",
+        image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=240&h=240&q=60",
+      },
+
+      // rust / grit / texture
+      {
+        id: "rust-core",
+        label: "Rust Core",
+        image: "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=240&h=240&q=60",
+      },
+
+      // band merch / show culture
+      {
+        id: "band-merch",
+        label: "Band Merch",
+        image: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=240&h=240&q=60",
+      },
     ]),
     []
   );
