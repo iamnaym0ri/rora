@@ -2,9 +2,11 @@ import * as verseModel from "./verseModel.js";
 import { createSubaccount } from "../shared/middleman.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
-const GLOBAL_ROOM_KEY = "aesthetic-global";
+const GLOBAL_ROOM_KEYS = new Set(["aesthetic-global", "aesthetics-global"]);
 
-/* ----------------------------- small utilities ---------------------------- */
+function sanitizeRooms(arr) {
+  return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
+}
 
 function uniqStrings(arr) {
   return Array.from(
@@ -14,12 +16,6 @@ function uniqStrings(arr) {
         .filter(Boolean)
     )
   );
-}
-
-function ensureGlobal(rooms) {
-  const list = uniqStrings(rooms);
-  if (!list.includes(GLOBAL_ROOM_KEY)) list.unshift(GLOBAL_ROOM_KEY);
-  return list;
 }
 
 function getTraceId(req, res) {
@@ -83,7 +79,7 @@ async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
     const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : null;
 
     if (!current) {
-      const nextAcc = { ...acc, chatrooms: [GLOBAL_ROOM_KEY] };
+      const nextAcc = { ...acc, chatrooms: [] };
       subAcc = await verseModel.updateAccSettingsForUserVerse(
         userId,
         AESTHETIC_VERSE_TYPE,
@@ -384,7 +380,7 @@ export async function setAestheticChatrooms(req, res) {
       return res.status(404).json({ error: "No aesthetic subaccount found", traceId });
     }
 
-    const nextRooms = ensureGlobal(rooms);
+    const nextRooms = sanitizeRooms(rooms);
     const nextAcc = {
       ...(subAcc.acc_settings || {}),
       chatrooms: nextRooms,
@@ -444,7 +440,7 @@ export async function addAestheticChatroom(req, res) {
 
     const acc = subAcc.acc_settings || {};
     const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : [];
-    const nextRooms = ensureGlobal([...current, String(roomKey)]);
+    const nextRooms = sanitizeRooms([...current, String(roomKey)]);
 
     const nextAcc = { ...acc, chatrooms: nextRooms };
 
@@ -484,10 +480,6 @@ export async function removeAestheticChatroom(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!roomKey) return res.status(400).json({ error: "Missing roomKey", traceId });
 
-    if (roomKey === GLOBAL_ROOM_KEY) {
-      return res.status(400).json({ error: "Cannot remove global room", traceId });
-    }
-
     let subAcc;
     try {
       subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
@@ -506,7 +498,7 @@ export async function removeAestheticChatroom(req, res) {
 
     const acc = subAcc.acc_settings || {};
     const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : [];
-    const nextRooms = ensureGlobal(current.filter((r) => r !== roomKey));
+    const nextRooms = sanitizeRooms(current.filter((r) => r !== roomKey));
 
     const nextAcc = { ...acc, chatrooms: nextRooms };
 
