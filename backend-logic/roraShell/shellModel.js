@@ -64,10 +64,7 @@ export async function subAccCreation(user, type) {
     name: user.name
   };
 
-  const defaultAccSettings =
-    ( git type === "aesthetics" )
-      ? { chatrooms: [] }
-      : {};
+  const defaultAccSettings = (type === "aesthetics") ? { chatrooms: [] } : {};
 
   const { data, error } = await supabase.rpc("create_sub_account", {
     p_user_id: user.id,
