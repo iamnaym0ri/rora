@@ -67,3 +67,16 @@ export async function createInteraction({ postId, userId, text, parent_comment_i
 export async function toggleLike({ postId, userId }) {
   return await sharedModels.toggleLike({ postId, userId });
 }
+
+export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSettings) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ acc_settings: nextAccSettings })
+    .eq("user_id", userId)
+    .eq("versetype", verseType)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}

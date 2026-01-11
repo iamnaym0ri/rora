@@ -1,199 +1,213 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
-export default function ChatBlock({ verseId: verseIdProp, mode = "global", data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx, routeState } = useVerse();
+export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
+  const { emitIntent, verseId: verseIdCtx, userSubAccount } = useVerse();
   const verseId = verseIdProp || verseIdCtx;
 
-  const [threads, setThreads] = useState(Array.isArray(data?.threads) ? data.threads : []);
-  const [activeThreadId, setActiveThreadId] = useState(null);
-  const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
-  const [text, setText] = useState("");
-
-  const rooms = Array.isArray(data?.rooms) ? data.rooms : [];
-
-  const roomFromRoute = routeState?.chatRoom?.channelKey || null;
-  const roomLabelFromRoute = routeState?.chatRoom?.label || null;
+  const channelKey = data?.channelKey || behavior?.channelKey || "global";
 
   const cfg = useMemo(() => ({
     endpointBase: "/verses/chat",
-    autoFetch: true,
-    channelKey: roomFromRoute || data?.channelKey || behavior?.channelKey || "global",
-    ...behavior,
-  }), [behavior, data?.channelKey, roomFromRoute]);
+    autoFetch: behavior?.autoFetch ?? false,
+  }), [behavior]);
+
+  const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
+  const [text, setText] = useState("");
+  const [replyTo, setReplyTo] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [justSentId, setJustSentId] = useState(null);
+
+  const listRef = useRef(null);
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "ChatBlock", payload, meta });
 
   useEffect(() => {
-    if (mode === "lobby") return;
     if (!cfg.autoFetch) return;
     if (!verseId) return;
 
     let cancelled = false;
 
-    const run = async () => {
+    (async () => {
       try {
-        if (mode === "threads") {
-          const res = await axios.get(`${cfg.endpointBase}/threads`, { params: { verseId, channelKey: cfg.channelKey } });
-          if (!cancelled) setThreads(res.data.threads || []);
-        } else {
-          const res = await axios.get(`${cfg.endpointBase}/messages`, { params: { verseId, channelKey: cfg.channelKey } });
-          if (!cancelled) setMessages(res.data.messages || []);
-        }
+        const res = await axios.get(`${cfg.endpointBase}/messages`, {
+          params: { verseId, channelKey },
+        });
+        if (!cancelled) setMessages(res.data.messages || []);
       } catch (e) {
         if (!cancelled) console.error("ChatBlock fetch failed:", e);
       }
-    };
-
-    const hasProvided = (mode === "threads" ? Array.isArray(data?.threads) : Array.isArray(data?.messages));
-    if (!hasProvided) run();
+    })();
 
     return () => { cancelled = true; };
-  }, [verseId, mode, cfg, data?.threads, data?.messages]);
+  }, [cfg.autoFetch, cfg.endpointBase, verseId, channelKey]);
 
-  const openThread = async (threadId) => {
-    setActiveThreadId(threadId);
-    handleIntent("OPEN_THREAD", { threadId });
+  useEffect(() => {
+    // autoscroll down when messages change
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
 
-    try {
-      const res = await axios.get(`${cfg.endpointBase}/thread`, { params: { verseId, threadId } });
-      setMessages(res.data.messages || []);
-    } catch (e) {
-      console.error("Open thread failed:", e);
-    }
+  const onPickFiles = (e) => {
+    const picked = Array.from(e.target.files || []);
+    if (!picked.length) return;
+    setFiles((prev) => [...prev, ...picked]);
+    e.target.value = "";
+  };
+
+  const removeFile = (idx) => {
+    setFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const send = async () => {
     const content = text.trim();
-    if (!content) return;
+    if (!content && files.length === 0) return;
+
+    const tempId = `tmp-${Date.now()}`;
+    const selfHandle = userSubAccount?.profiledata?.username || "me";
+
+    // optimistic append
+    const optimistic = {
+      id: tempId,
+      userHandle: selfHandle,
+      content,
+      replyToId: replyTo?.id || null,
+      replyToSnippet: replyTo?.content ? String(replyTo.content).slice(0, 80) : null,
+      createdAt: new Date().toISOString(),
+      attachments: files.map((f) => ({ name: f.name, type: f.type })),
+      _optimistic: true,
+    };
+
+    setMessages((m) => [...m, optimistic]);
+    setText("");
+    setFiles([]);
+    setReplyTo(null);
+    setJustSentId(tempId);
 
     handleIntent("SEND_CHAT_MESSAGE", {
-      threadId: mode === "threads" ? activeThreadId : null,
-      channelKey: cfg.channelKey,
+      channelKey,
       content,
+      replyToId: optimistic.replyToId,
+      attachments: optimistic.attachments,
     });
 
+    // backend later (skip for now if not ready)
+    if (!cfg.autoFetch) return;
+
     try {
+      // if you want real uploads later: multipart/form-data
       await axios.post(`${cfg.endpointBase}/send`, {
         verseId,
-        channelKey: cfg.channelKey,
-        threadId: mode === "threads" ? activeThreadId : null,
+        channelKey,
         content,
+        replyToId: optimistic.replyToId,
       });
-      setText("");
 
-      if (mode === "global") {
-        const res = await axios.get(`${cfg.endpointBase}/messages`, { params: { verseId, channelKey: cfg.channelKey } });
-        setMessages(res.data.messages || []);
-      } else if (activeThreadId) {
-        const res = await axios.get(`${cfg.endpointBase}/thread`, { params: { verseId, threadId: activeThreadId } });
-        setMessages(res.data.messages || []);
-      }
+      const res = await axios.get(`${cfg.endpointBase}/messages`, {
+        params: { verseId, channelKey },
+      });
+      setMessages(res.data.messages || []);
     } catch (e) {
       console.error("Send failed:", e);
     }
   };
 
-  //LOBBY MODE
-  if (mode === "lobby") {
-    const preview = Array.isArray(data?.messages)
-      ? data.messages
-      : [
-          { id: "p1", userHandle: "void", content: "Drop your top 3 pins today." },
-          { id: "p2", userHandle: "dust", content: "Soft grunge fits > everything." },
-          { id: "p3", userHandle: "grain", content: "Industrial palette: black/steel/ash." },
-        ];
-
-    const openRoom = (room) => {
-      handleIntent("OPEN_CHAT_ROOM", { channelKey: room.key, label: room.label });
-    };
-
-    return (
-      <div className="chat-block mode-lobby">
-        <div className="chat-topbar">
-          <div className="chat-titlewrap">
-            <h3>{ui?.title || "Vibe Chat"}</h3>
-            <p className="chat-subline">{ui?.subtitle || "Rooms"}</p>
-          </div>
-        </div>
-
-        <div className="chat-lobby">
-          <div className="chat-rooms">
-            {rooms.map((r) => (
-              <button key={r.key} type="button" className="room-tile" onClick={() => openRoom(r)}>
-                <div className="room-top">
-                  <span className="room-name">{r.label}</span>
-                  <span className="room-count">{r.active ?? ""}</span>
-                </div>
-                <div className="room-desc">{r.desc}</div>
-                <div className="room-key">{r.key}</div>
-              </button>
-            ))}
-            {rooms.length === 0 && <p className="muted">No rooms configured.</p>}
-          </div>
-
-          <div className="chat-preview">
-            <div className="preview-head">
-              <span className="preview-title">Preview</span>
-              <span className="preview-room">{roomLabelFromRoute || cfg.channelKey}</span>
-            </div>
-
-            <div className="chat-messages preview-list">
-              {preview.slice(0, 6).map((m) => (
-                <div key={m.id} className="chat-msg">
-                  <span className="chat-handle">@{m.userHandle || "anon"}</span>
-                  <span className="chat-content">{m.content}</span>
-                </div>
-              ))}
-            </div>
-
-            <button type="button" className="enter-room" onClick={() => handleIntent("OPEN_CHAT_ROOM", { channelKey: cfg.channelKey, label: roomLabelFromRoute })}>
-              Enter Room
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className={`chat-block mode-${mode}`}>
-      <div className="chat-topbar">
-        <h3>{ui?.title || (mode === "threads" ? "Discussion" : "Chat")}</h3>
-        <span className="chat-sub">{cfg.channelKey}</span>
+    <div className="v-chat">
+      <div className="v-chat-head">
+        <div className="v-chat-title">
+          <div className="v-chat-name">{ui?.title || "Chat"}</div>
+          <div className="v-chat-sub">{channelKey}</div>
+        </div>
+
+        {ui?.showLeave && (
+          <button
+            type="button"
+            className="v-chat-leave"
+            onClick={() => handleIntent("LEAVE_CHAT_ROOM")}
+          >
+            Leave
+          </button>
+        )}
       </div>
 
-      {mode === "threads" && (
-        <div className="chat-threads">
-          {threads.map(t => (
-            <button
-              key={t.id}
-              type="button"
-              className={`thread-pill ${t.id === activeThreadId ? "active" : ""}`}
-              onClick={() => openThread(t.id)}
-            >
-              {t.title}
-            </button>
-          ))}
-          {!threads.length && <p className="muted">No threads yet.</p>}
+      <div className="v-chat-list" ref={listRef}>
+        {messages.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`v-chat-msg ${m.id === justSentId ? "is-justsent" : ""}`}
+            onClick={() => setReplyTo(m)}
+            title="Click to reply"
+          >
+            <div className="v-chat-meta">
+              <span className="v-chat-handle">@{m.userHandle || "anon"}</span>
+              <span className="v-chat-time">
+                {m.createdAt ? new Date(m.createdAt).toLocaleTimeString() : ""}
+              </span>
+            </div>
+
+            {m.replyToSnippet && (
+              <div className="v-chat-reply">
+                Replying to: <span className="v-chat-reply-snippet">{m.replyToSnippet}</span>
+              </div>
+            )}
+
+            {m.content && <div className="v-chat-text">{m.content}</div>}
+
+            {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+              <div className="v-chat-attachments">
+                {m.attachments.map((a, i) => (
+                  <span key={i} className="v-chat-attachment">{a.name}</span>
+                ))}
+              </div>
+            )}
+          </button>
+        ))}
+
+        {!messages.length && <div className="v-chat-empty">Say something.</div>}
+      </div>
+
+      {replyTo && (
+        <div className="v-chat-replybar">
+          <span>Replying to @{replyTo.userHandle || "anon"}</span>
+          <button type="button" onClick={() => setReplyTo(null)}>×</button>
         </div>
       )}
 
-      <div className="chat-messages">
-        {messages.map(m => (
-          <div key={m.id} className="chat-msg">
-            <span className="chat-handle">@{m.userHandle || "anon"}</span>
-            <span className="chat-content">{m.content}</span>
-          </div>
-        ))}
-        {!messages.length && <p className="muted">Say something.</p>}
-      </div>
+      {files.length > 0 && (
+        <div className="v-chat-files">
+          {files.map((f, idx) => (
+            <div key={idx} className="v-chat-file">
+              <span>{f.name}</span>
+              <button type="button" onClick={() => removeFile(idx)}>Remove</button>
+            </div>
+          ))}
+        </div>
+      )}
 
-      <div className="chat-footer">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type…" />
+      <div className="v-chat-compose">
+        <label className="v-chat-attach">
+          +
+          <input type="file" multiple accept="image/*,video/*" onChange={onPickFiles} />
+        </label>
+
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={ui?.placeholder || "Type…"}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+
         <button type="button" onClick={send}>Send</button>
       </div>
     </div>

@@ -64,12 +64,16 @@ export async function subAccCreation(user, type) {
     name: user.name
   };
 
+  const defaultAccSettings =
+    (type === "aesthetics" || type === "grunge")
+      ? { chatrooms: [] }
+      : {};
 
   const { data, error } = await supabase.rpc("create_sub_account", {
     p_user_id: user.id,
     p_versetype: type,
     p_profiledata: defaultSubData,
-    p_acc_settings: {}
+    p_acc_settings: defaultAccSettings
   });
 
   if (error) throw error;

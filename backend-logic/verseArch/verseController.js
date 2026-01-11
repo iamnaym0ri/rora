@@ -22,4 +22,14 @@ router.get("/messages", requireAuth, verseService.getMessages);
 //GET resolve verseName to verseId
 router.get("/resolve/:verseName", verseService.resolveVerse);
 
+//PATCH chatrooms 
+router.patch("/aesthetic/chatrooms", requireAuth, verseService.setAestheticChatrooms);
+
+//POST add chatroom
+router.post("/aesthetic/chatrooms/add", requireAuth, verseService.addAestheticChatroom);
+
+//POST remove chatroom
+router.post("/aesthetic/chatrooms/remove", requireAuth, verseService.removeAestheticChatroom);
+
+
 export default router;

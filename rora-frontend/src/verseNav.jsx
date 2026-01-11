@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
@@ -21,6 +21,22 @@ export default function VerseNav() {
 
   const location = useLocation();
   const { state } = location;
+
+  // Local UI state (NOT URL navigation). This is what you wanted "setRouteState" to be.
+  const [routeState, setRouteState] = useState(() => state || {});
+  const [subAccState, setSubAccState] = useState(null);
+  const routeStateRef = useRef(routeState);
+
+  // Keep local routeState in sync when navigation updates location.state
+  useEffect(() => {
+    if (state && typeof state === "object") {
+      setRouteState((s) => ({ ...s, ...state }));
+    }
+  }, [state]);
+
+  useEffect(() => {
+    routeStateRef.current = routeState;
+  }, [routeState]);
 
   const navigate = useNavigate();
 
@@ -55,7 +71,9 @@ export default function VerseNav() {
         const res = await axios.post(`/verses/enter/${resolvedVerseId}`, { verseName });
         setRawPayload(res.data);
       } catch (err) {
-        console.error("Failed to load verse:", err);
+        console.error("Failed to load shi:", err);
+        console.log("resolvedVerseId:",resolvedVerseId)
+        console.log(verseName);
       }
     };
 
@@ -63,6 +81,12 @@ export default function VerseNav() {
   }, [resolvedVerseId, verseName]);
 
   const { verse, subAcc } = rawPayload ?? {};
+
+  useEffect(() => {
+    if (subAcc) setSubAccState(subAcc);
+  }, [subAcc]);
+
+  const subAccnt = subAccState;
 
   //helper functions
   const withVerseId = useCallback(
@@ -93,10 +117,20 @@ export default function VerseNav() {
 
   const nav = useCallback(
     (path, extraState = {}) => {
-      navigate(path, { state: { verseId: resolvedVerseId, ...extraState } });
+      const merged = {
+        ...routeStateRef.current,
+        verseId: resolvedVerseId,
+        ...extraState,
+      };
+      navigate(path, { state: merged });
     },
     [navigate, resolvedVerseId]
   );
+
+  const applyUpdatedSubAcc = (res) => {
+    const next = res?.data?.subAcc;
+    if (next) setSubAccState(next);
+  };
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -118,7 +152,7 @@ export default function VerseNav() {
 
         case "OPEN_AESTHETIC_CANVAS": {
           if (hasRoute("profile")) nav("profile");
-          else nav(`profile/${subAcc?.id || "me"}`);
+          else nav(`profile/${subAccnt?.id || "me"}`);
           break;
         }
 
@@ -147,19 +181,6 @@ export default function VerseNav() {
           // Optional persist later
           // await axios.post(`/verses/canvas/remove`, { verseId: resolvedVerseId, ...payload });
           nav("profile", { canvasRemove: payload });
-          break;
-        }
-
-        case "OPEN_PROFILE": {
-          const { userId } = payload;
-          if (!userId) return console.warn("OPEN_PROFILE missing userId");
-
-          // If user is self, prefer /profile route if it exists
-          if ((subAcc?.id && userId === subAcc.id) && hasRoute("profile")) {
-            nav("profile");
-          } else {
-            nav(`profile/${userId}`, { userId });
-          }
           break;
         }
 
@@ -406,14 +427,161 @@ export default function VerseNav() {
           break;
         }
 
-        case "OPEN_ACTIVITY_OVERLAY": {
-          // preferred: set routeState.overlay = { type:"activity" }
-          nav("feed", { overlay: { type: "activity" } });
+        case "OPEN_PROFILE": {
+          const userId = payload.userId ?? subAccnt?.id ?? null;
+
+          setRouteState((s) => ({
+            ...s,
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              right: {
+                type: "avatarProfile",
+                shell: { title: "Profile", chrome: "card", pad: "md" },
+                props: { ui: { showClose: true }, data: { userId } },
+              },
+            },
+          }));
           break;
         }
+
+        case "CLOSE_PROFILE_PANEL": {
+          setRouteState((s) => {
+            const next = { ...(s || {}) };
+            const ro = { ...(next.regionOverride || {}) };
+            delete ro.right;
+            next.regionOverride = ro;
+            return next;
+          });
+          break;
+        }
+        
+        case "OPEN_ACTIVITY_OVERLAY": {
+          setRouteState((s) => ({ ...s, overlay: { type: "activity" } }));
+          break;
+        }
+
         case "OPEN_VERSE_SETTINGS": {
-          if (hasRoute("settings")) nav("settings");
-          else nav("feed", { openSettings: true });
+          setRouteState((s) => ({ ...s, overlay: { type: "settings" } }));
+          break;
+        }
+
+        case "OPEN_DISCOVER_ROOMS": {
+          setRouteState((s) => ({
+            ...s,
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              right: {
+                type: "discoverRooms",
+                shell: { title: "Discover Rooms", chrome: "card", pad: "md" },
+                props: {},
+              },
+            },
+          }));
+          break;
+        }
+
+        case "CLOSE_DISCOVER_ROOMS": {
+          setRouteState((s) => {
+            const next = { ...(s.regionOverride || {}) };
+            delete next.right;
+            return { ...s, regionOverride: next };
+          });
+          break;
+        }
+
+        case "SAVE_JOINED_ROOMS":
+        case "SAVE_CHATROOMS": {
+          const rooms = Array.isArray(payload.rooms) ? payload.rooms : [];
+
+          try {
+            const res = await axios.patch(`/verses/aesthetic/chatrooms`, { rooms });
+            applyUpdatedSubAcc(res);
+          } catch (e) {
+            console.error("SAVE_JOINED_ROOMS failed:", e);
+          }
+
+          // close discover panel (right override)
+          setRouteState((s) => {
+            const next = { ...(s || {}) };
+            const ro = { ...(next.regionOverride || {}) };
+            delete ro.right;
+            next.regionOverride = ro;
+            return next;
+          });
+
+          break;
+        }
+
+        case "REMOVE_CHATROOM":
+        case "REMOVE_JOINED_ROOM": {
+          const roomKey = payload.roomKey || payload.key;
+          if (!roomKey) return console.warn("REMOVE_CHATROOM missing roomKey");
+
+          try {
+            const res = await axios.post(`/verses/aesthetic/chatrooms/remove`, { roomKey });
+            applyUpdatedSubAcc(res);
+          } catch (e) {
+            console.error("REMOVE_CHATROOM failed:", e);
+          }
+          break;
+        }
+
+        case "OPEN_ROOM_GATE": {
+          const room = payload.room;
+          if (!room?.key) return;
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "roomRulesOverlay",
+              shell: { width: "520px" },
+              props: { room },
+            },
+          }));
+          break;
+        }
+
+        case "CLOSE_OVERLAY": {
+          setRouteState((s) => ({ ...s, overlayOverride: null }));
+          break;
+        }
+
+        case "ENTER_CHAT_ROOM": {
+          const channelKey = payload.channelKey;
+          const label = payload.label || channelKey;
+          if (!channelKey) return;
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: null,
+            activeRoomKey: channelKey,
+
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              center: {
+                type: "chat",
+                shell: { title: label, chrome: "surface", pad: "none" },
+                props: {
+                  data: { channelKey },
+                  ui: { title: label, showLeave: true },
+                  behavior: { autoFetch: false }, // flip true when backend exists
+                },
+              },
+            },
+          }));
+          break;
+        }
+
+        case "LEAVE_CHAT_ROOM": {
+          setRouteState((s) => {
+            const next = { ...(s.regionOverride || {}) };
+            delete next.center;
+            return {
+              ...s,
+              regionOverride: next,
+              activeRoomKey: null,
+            };
+          });
           break;
         }
         
@@ -423,18 +591,19 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAcc?.id, navigate]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({
     verseName,
     verseId: resolvedVerseId,
-    userSubAccount: subAcc,
+    userSubAccount: subAccnt,
     navigate,
     emitIntent: handleIntent,
     routeParams: params,
-    routeState: state,
-  }), [verseName, resolvedVerseId, subAcc, navigate, handleIntent, params, state]);
+    routeState, 
+    setRouteState
+  }), [verseName, resolvedVerseId, subAccnt, navigate, handleIntent, params, routeState, setRouteState]);
 
   if (!rawPayload) return <div>Entering verse…</div>;
 

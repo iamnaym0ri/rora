@@ -1,10 +1,12 @@
 import React from "react";
+import CardContain from "../../MainComponents/CardContain.jsx"
+import { useEffect } from "react";
 import { useVerse } from "../../verseContext.js";
 import * as Icons from "../../assets/svg.jsx";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {} }) {
-  const { emitIntent, verseName } = useVerse();
+  const { emitIntent, verseName, userSubAccount } = useVerse();
 
   const title = ui.title ?? verseName ?? "Verse";
   const titlePlacement = ui.titlePlacement === "center" ? "center" : "left";
@@ -17,13 +19,34 @@ export default function NavbarBlock({ ui = {} }) {
     emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
   };
 
+  useEffect(() => {
+    console.log("NavbarBlock render userSubAccount:", userSubAccount);
+  }, [userSubAccount]);
+
   const renderBtn = (it) => {
-    // allow either iconKey ("SettingsI") OR direct component injection (it.icon)
-    const Icon =
-      it.icon ||
-      (it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null);
+    const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
+
+    // Build a React *node* (already-renderable)
+    const iconNode =
+      it.icon === "profile" ? (
+        <CardContain
+          dataType="image"
+          shape="circle"
+          dimensions="3.7rem"
+          type="button" 
+          task={() => handle(it.intent, {}, {itemId: it.id})}
+          margin="0 10px 0 0"
+          upData={true}                
+          content={userSubAccount?.profiledata?.pfp} 
+        />
+      ) : IconComp ? (
+        <IconComp />
+      ) : null;
 
     return (
+      it.icon ? 
+        (<div>{iconNode}</div>)
+      :
       <button
         key={it.id}
         type="button"
@@ -33,9 +56,9 @@ export default function NavbarBlock({ ui = {} }) {
         aria-label={it.ariaLabel || it.label || it.id}
         title={it.label || it.id}
       >
-        {Icon ? (
+        {iconNode ? (
           <span className="v-nav-ic" aria-hidden="true">
-            <Icon />
+            {iconNode}
           </span>
         ) : null}
 
@@ -47,6 +70,7 @@ export default function NavbarBlock({ ui = {} }) {
       </button>
     );
   };
+
 
   const TitleNode = (
     <div className="v-nav-titleText" title={title}>

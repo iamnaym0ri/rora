@@ -39,6 +39,7 @@ export default function ConfirmModal({ onConfirm, onCancel, message, verse }) {
             onClick={onConfirm}
             style={{
               background: "#041d0886",
+              width: "50%",
               color: "white",
               padding: "0.5rem 1rem",
               borderRadius: "7px",
@@ -60,6 +61,7 @@ export default function ConfirmModal({ onConfirm, onCancel, message, verse }) {
             style={{
               background: "#1a040486",
               color: "white",
+              width: "50%",
               padding: "0.5rem 1rem",
               borderRadius: "7px",
               border: "1px solid rgb(255, 255, 255, 0.1)",

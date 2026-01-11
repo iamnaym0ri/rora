@@ -12,9 +12,13 @@ import AestheticFeedBlock from "./features/aestheticFeedBlock.jsx";
 import AestheticChatBlock from "./features/aestheticChatBlock.jsx";
 import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
 import NavbarBlock from "./features/navBarBlock.jsx";
+import ChatLobbyBlock from "./features/chatLobby.jsx";
+import DiscoverRoomsBlock from "./features/discoverRooms.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
+import AvatarProfileBlock from "./features/grunge/avatarProfileBlock.jsx";
+import OutfitRegistryBlock from "./features/grunge/outfitRegistryBlock.jsx";
 
 // ANIME
 import AnimeTasteProfilerBlock from "./features/anime/animeTasteProfileBlock.jsx";
@@ -49,9 +53,13 @@ const blockPayload = {
   posts: PostsBlock,
   messages: MessagingBlock,
   navbar: NavbarBlock,
+  chatLobby: ChatLobbyBlock,
+  discoverRooms: DiscoverRoomsBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,
+  avatarProfile: AvatarProfileBlock,
+  outfitRegistry: OutfitRegistryBlock,
 
   // Anime
   animeTasteProfiler: AnimeTasteProfilerBlock,

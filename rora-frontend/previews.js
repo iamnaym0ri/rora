@@ -12,8 +12,8 @@ export const getVersePreviews = (user) => [
     {
        verseId: 1,
        image: images1,
-       title: "Grunge Verse",
-       name: "grunge",
+       title: "Aesthetics Verse",
+       name: "aesthetics",
        searchName: "grunge verse",
        backGroundSearch: grungeGif,
        description: "a raw, rebellious space where gritty aesthetics, angst-filled vibes, and unapologetic self-expression collide. Its messy, moody, and real — just like grunge itself.",
