@@ -65,7 +65,7 @@ export async function subAccCreation(user, type) {
   };
 
   const defaultAccSettings =
-    (type === "aesthetics" || type === "grunge")
+    ( git type === "aesthetics" )
       ? { chatrooms: [] }
       : {};
 
