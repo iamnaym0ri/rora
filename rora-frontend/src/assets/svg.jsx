@@ -49,8 +49,8 @@ export function DotI(){
     return <Dot size={20} color="#fff" />
 }
 
-export function XI(){
-    return <X size={35} color="#ffffffff" />
+export function XI({size}){
+    return <X size={size || 35} color="#ffffffff" />
 }
 
 export function Xt(){

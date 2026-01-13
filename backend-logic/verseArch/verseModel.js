@@ -80,3 +80,136 @@ export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSe
   if (error) throw error;
   return data;
 }
+
+export async function updateAccSettingsForSubAccId(subAccId, nextAccSettings) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ acc_settings: nextAccSettings })
+    .eq("id", subAccId)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function createDmThreadRow({ verseType, isGroup, title, createdBySubAccId }) {
+  const { data, error } = await supabase
+    .from("dm_threads")
+    .insert({
+      verse_type: verseType,
+      is_group: !!isGroup,
+      title: title || null,
+      created_by_subaccount_id: createdBySubAccId,
+    })
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function addDmMembers({ threadId, subAccIds }) {
+  const rows = (subAccIds || []).map((id) => ({
+    thread_id: threadId,
+    subaccount_id: id,
+  }));
+
+  const { error } = await supabase.from("dm_members").insert(rows);
+  if (error) throw error;
+  return true;
+}
+
+export async function getDmMemberThreadIds({ subAccId }) {
+  const { data, error } = await supabase
+    .from("dm_members")
+    .select("thread_id")
+    .eq("subaccount_id", subAccId);
+
+  if (error) throw error;
+  return (data || []).map((r) => r.thread_id);
+}
+
+export async function getDmThreadsByIds({ threadIds, verseType }) {
+  if (!threadIds?.length) return [];
+
+  const { data, error } = await supabase
+    .from("dm_threads")
+    .select("*")
+    .in("id", threadIds)
+    .eq("verse_type", verseType)
+    .order("updated_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function isSubAccMemberOfThread({ threadId, subAccId }) {
+  const { data, error } = await supabase
+    .from("dm_members")
+    .select("thread_id")
+    .eq("thread_id", threadId)
+    .eq("subaccount_id", subAccId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return !!data;
+}
+
+export async function getDmMessages({ threadId, limit = 50, before }) {
+  let q = supabase
+    .from("dm_messages")
+    .select("*")
+    .eq("thread_id", threadId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (before) q = q.lt("created_at", before);
+
+  const { data, error } = await q;
+  if (error) throw error;
+
+  return data || [];
+}
+
+export async function insertDmMessage({
+  threadId,
+  senderSubAccId,
+  content,
+  mediaUrl,
+  mediaType,
+  replyToMessageId,
+}) {
+  const { data, error } = await supabase
+    .from("dm_messages")
+    .insert({
+      thread_id: threadId,
+      sender_subaccount_id: senderSubAccId,
+      content: content ?? null,
+      media_url: mediaUrl ?? null,
+      media_type: mediaType ?? null,
+      reply_to_message_id: replyToMessageId ?? null,
+    })
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAccId }) {
+  const { data, error } = await supabase
+    .from("dm_threads")
+    .update({
+      updated_at: new Date().toISOString(),
+      last_message_text: lastMessageText ?? null,
+      last_message_at: new Date().toISOString(),
+      last_sender_subaccount_id: lastSenderSubAccId ?? null,
+    })
+    .eq("id", threadId)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}

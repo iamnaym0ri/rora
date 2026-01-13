@@ -388,6 +388,15 @@ button {
   margin-top: -1px;
 }
 
+/* Any block in a region should stretch/fill */
+.verse-surface .region-left > .v-block,
+.verse-surface .region-center > .v-block,
+.verse-surface .region-right > .v-block{
+  flex: 1;
+  min-height: 0;
+}
+
+
 /* Aesthetic Discovery (adblock-safe) */
 
 .verse-surface .block-aestheticDiscovery .aest-disc{
@@ -539,14 +548,16 @@ button {
 }
 
 /* ===== Core chat (v-chat) ===== */
-.v-chat{ width:100%; display:flex; flex-direction:column; gap:10px; }
-.v-chat-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
-.v-chat-name{ font-weight:900; }
-.v-chat-sub{ font-size:.8rem; color:rgba(255,255,255,0.6); margin-top:2px; }
-.v-chat-leave{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:rgba(255,255,255,0.92); padding:8px 10px; font-weight:800; cursor:pointer; }
+.v-chat{ width:100%; height: 100%; display:flex; flex-direction:column; gap:10px; }
+.v-chat-head{ display:flex; align-items:center; flex-direction: row; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.v-chat-name{ font-size:x-large; font-weight:300; font-family: "Playwrite IS", cursive;; }
+.v-chat-leave{ border-radius:12px; border:1px solid rgba(255, 0, 0, 0.068); background:rgba(255, 0, 0, 0.055); color:rgba(255,255,255,0.92); padding:10px; font-weight:500; cursor:pointer; width: fit-content; height: fit-content; }
+.v-chat-leave:hover{border-color:rgba(255, 0, 0, 0.18); transform: translateY(-1px)}
 
 .v-chat-list{ flex:1; overflow:auto; padding:8px 10px; display:flex; flex-direction:column; gap:6px; min-height:240px; }
-.v-chat-msg{ text-align:left; border:0; background:transparent; padding:8px 8px; border-radius:12px; cursor:pointer; }
+.v-chat-center{align-items: center; justify-content: center;}
+.v-chat-start{align-items: start; justify-content: start;}
+.v-chat-msg{ text-align:left; border:1px solid rgba(255,255,255,0.12); background:transparent; padding:11px; border-radius:12px; cursor:pointer; }
 .v-chat-msg:hover{ background:rgba(255,255,255,0.04); }
 .v-chat-msg.is-justsent{ background:rgba(255,255,255,0.06); }
 
@@ -570,12 +581,14 @@ button {
 .v-chat-file{ display:flex; justify-content:space-between; gap:10px; font-size:.85rem; }
 .v-chat-file button{ border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; padding:4px 8px; cursor:pointer; }
 
-.v-chat-compose{ display:flex; gap:8px; padding:10px; border-top:1px solid rgba(255,255,255,0.08); }
+.v-chat-compose{ display:flex; align-items: center; gap:8px; padding:9px; border-top:1px solid rgba(255,255,255,0.08); }
 .v-chat-compose input{ flex:1; border-radius:12px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.25); color:#fff; padding:10px 12px; outline:none; }
-.v-chat-compose button{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:10px 12px; font-weight:900; cursor:pointer; }
-.v-chat-attach{ width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; cursor:pointer; user-select:none; }
-.v-chat-attach input{ display:none; }
+.v-chat-compose button{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(43, 255, 0, 0.075); color:#fff; padding:10px 12px; font-weight:500; cursor:pointer; }
+.v-chat-compose button:hover{border-color:rgba(0, 255, 0, 0.205); transform: translateY(-1px)}
 
+.v-chat-attach{ width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; cursor:pointer; user-select:none; }
+.v-chat-attach input{ display: none; }
+.v-chat-attach:hover{ background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14);}
 .verse-surface .block-aestheticFeed .feed-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -1423,7 +1436,6 @@ button {
 
 .verse-surface .layout-grid,
 .verse-surface .layout-panel {
-  height: 100%;
   min-height: 0;
 }
 
@@ -1932,7 +1944,7 @@ button {
   z-index: 1;
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(10,10,10,0.85);
+  background: rgb(10, 10, 10);
   box-shadow: 0 20px 80px rgba(0,0,0,0.55);
   overflow: hidden;
 }
@@ -1940,17 +1952,18 @@ button {
 /* ===== Lobby ===== */
 .v-lobby{ width:100%; display:flex; flex-direction:column; }
 .v-lobby-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
-.v-lobby-title{ font-weight:900; }
+.v-lobby-title{ font-size: larger; font-weight:500; font-family: "Delius Swash Caps", cursive; }
 .v-lobby-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
-.v-lobby-discover{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:9px 10px; font-weight:900; cursor:pointer; }
+.v-lobby-discover{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:9px 15px; font-weight:500; cursor:pointer; }
+.v-lobby-discover:hover{ border-color:rgba(255,255,255,0.18); transform: translateY(-1px)}
 
 .v-lobby-list{ padding:10px; display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow:auto; }
 
 /* row layout */
 .v-lobby-roomRow{
   display:flex;
+  align-items: center;
   gap:8px;
-  align-items:stretch;
 }
 
 .v-lobby-roomMain{
@@ -1975,13 +1988,16 @@ button {
 }
 
 .v-lobby-roomRemove{
-  width:42px;
+  display: inline-flex;
+  width:fit-content;
+  height: fit-content;
   border-radius:16px;
   border:1px solid rgba(255,255,255,0.10);
-  background:rgba(0,0,0,0.18);
+  background:rgba(255, 0, 0, 0.164);
   color:rgba(255,255,255,0.85);
-  font-size:20px;
+  font-size:15px;
   cursor:pointer;
+  padding: 8px;
   opacity:0;
   transform: translateY(2px);
   transition: opacity .15s ease, transform .15s ease, border-color .15s ease;
@@ -2012,7 +2028,8 @@ button {
 .v-discoverRooms-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
 .v-discoverRooms-title{ font-weight:900; }
 .v-discoverRooms-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
-.v-discoverRooms-close{ border:0; background:transparent; color:#fff; font-size:22px; cursor:pointer; }
+.v-discoverRooms-close{ display: inline-flex; border:1px solid rgba(255,255,255,0.1); border-radius: 13px; padding: 10px; background:transparent; color:#fff;  cursor:pointer; width: fit-content; height: fit-content; }
+.v-discoverRooms-close:hover{border-color:rgba(255,255,255,0.18); transform: translateY(-1px)}
 
 .v-discoverRooms-grid{ padding:10px; display:grid; grid-template-columns:1fr; gap:10px; max-height:62vh; overflow:auto; }
 .v-roomCard{ text-align:left; border-radius:16px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.18); padding:10px 12px; cursor:pointer; }
@@ -2049,3 +2066,27 @@ button {
 }
 .v-roomGate-cancel{ background:rgba(0,0,0,0.35); color:#fff; }
 .v-roomGate-enter{ background:rgba(255,255,255,0.08); color:#fff; }
+
+/*DM threads and empty css */
+
+.v-dmThreads{ width:100%; display:flex; flex-direction:column; }
+.v-dmThreads-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.v-dmThreads-title{ font-weight:900; }
+.v-dmThreads-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
+.v-dmThreads-close{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:9px 10px; font-weight:900; cursor:pointer; }
+
+.v-dmThreads-list{ padding:10px; display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow:auto; }
+.v-dmThreads-empty{ color:rgba(255,255,255,0.65); padding:10px; border:1px dashed rgba(255,255,255,0.12); border-radius:14px; background:rgba(0,0,0,0.18); }
+
+.v-dmThread{ text-align:left; border-radius:16px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.22); padding:10px 12px; cursor:pointer; }
+.v-dmThread:hover{ border-color:rgba(255,255,255,0.18); transform: translateY(-1px); }
+.v-dmThread.is-active{ border-color:rgba(255,255,255,0.22); background:rgba(255,255,255,0.05); }
+
+.v-dmThread-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.v-dmThread-title{ font-weight:900; }
+.v-dmThread-handle{ font-size:.8rem; color:rgba(255,255,255,0.55); }
+.v-dmThread-last{ margin-top:6px; font-size:.88rem; color:rgba(255,255,255,0.70); }
+
+.v-dmEmpty{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; padding:24px; }
+.v-dmEmpty-title{ font-weight:900; font-size:1.1rem; color:rgba(255,255,255,0.92); }
+.v-dmEmpty-sub{ color:rgba(255,255,255,0.65); }

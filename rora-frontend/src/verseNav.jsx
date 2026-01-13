@@ -538,6 +538,7 @@ export default function VerseNav() {
               props: { room },
             },
           }));
+          console.log("complete case!");
           break;
         }
 
@@ -582,6 +583,100 @@ export default function VerseNav() {
               activeRoomKey: null,
             };
           });
+          break;
+        }
+
+        case "OPEN_PRIVATE_MESSAGES": {
+          setRouteState((s) => {
+            const prev = s?.regionOverride || {};
+
+            return {
+              ...s,
+              chatMode: "dm",
+              prevRegionOverrideBeforeDM: prev,
+              prevActiveRoomKey: s?.activeRoomKey || null,
+
+              activeRoomKey: "__pm__",
+              activeDmThreadId: null,
+
+              regionOverride: {
+                ...prev,
+                left: {
+                  type: "dmThreads",
+                  shell: { title: "Messages", chrome: "card", pad: "none" },
+                  props: { ui: { title: "Messages", subtitle: "Select a chat" } },
+                },
+                center: {
+                  type: "dmEmpty",
+                  shell: { title: "", chrome: "surface", pad: "none" },
+                  props: { ui: { title: "No chat selected", subtitle: "Pick a conversation on the left." } },
+                },
+              },
+            };
+          });
+          break;
+        }
+
+        case "CLOSE_PRIVATE_MESSAGES": {
+          setRouteState((s) => {
+            const restored = s?.prevRegionOverrideBeforeDM || (s?.regionOverride || {});
+            const next = { ...s };
+
+            next.chatMode = null;
+            next.activeDmThreadId = null;
+            next.activeRoomKey = s?.prevActiveRoomKey || null;
+
+            delete next.prevRegionOverrideBeforeDM;
+            delete next.prevActiveRoomKey;
+
+            next.regionOverride = restored;
+            return next;
+          });
+          break;
+        }
+
+        case "OPEN_DM_THREAD": {
+          const { threadId, label } = payload;
+          if (!threadId) return console.warn("OPEN_DM_THREAD missing threadId");
+
+          setRouteState((s) => ({
+            ...s,
+            chatMode: "dm",
+            activeDmThreadId: threadId,
+
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              center: {
+                type: "chat",
+                shell: { title: label || "Messages", chrome: "surface", pad: "none" },
+                props: {
+                  ui: { title: label || "Messages", showLeave: false }, // important
+                  behavior: {
+                    kind: "dm",
+                    threadId,
+                    autoFetch: true,
+                    verseType: "aesthetics",
+                  },
+                },
+              },
+            },
+          }));
+          break;
+        }
+
+        case "LEAVE_DM_THREAD": {
+          setRouteState((s) => ({
+            ...s,
+            activeDmThreadId: null,
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              center: {
+                type: "dmEmpty",
+                shell: { title: "", chrome: "surface", pad: "none" },
+                props: { ui: { title: "No chat selected", subtitle: "Pick a conversation on the left." } },
+              },
+            },
+          }));
           break;
         }
         

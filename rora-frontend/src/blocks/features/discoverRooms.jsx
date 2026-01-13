@@ -8,15 +8,18 @@ export default function DiscoverRoomsBlock({ data, ui }) {
 
   const joined = userSubAccount?.acc_settings?.chatrooms || [];
 
-  const available = useMemo(() => (
+const available = useMemo(
+  () =>
     data?.availableRooms || [
-      { key: "scene", label: "Scene", desc: "Bright, loud, iconic." },
-      { key: "pink", label: "Pink", desc: "Cute, soft, dreamy." },
-      { key: "industrial", label: "Industrial", desc: "Steel, ash, grit." },
-      { key: "underground", label: "Underground", desc: "Night energy." },
-      { key: "soft-grunge", label: "Soft", desc: "Muted edge." },
-    ]
-  ), [data]);
+      { key: "grunge", label: "Grunge Aesthetic Chatroom", desc: "Raw layers, worn textures, thrifted edge." },
+      { key: "y2k", label: "The Y2K Aesthetic Chatroom", desc: "Chrome pop, cyber-glam, nostalgic overload." },
+      { key: "softgirl", label: "The Soft Girl Aesthetic Chatroom", desc: "Pastels, cozy fits, gentle vibe." },
+      { key: "scene", label: "The Scene Aesthetic Chatroom", desc: "Neon chaos, heavy eyeliner, internet-era energy." },
+      { key: "pink", label: "The Pink Aesthetic Chatroom", desc: "Sweet, dreamy, playful—bows + blush tones." },
+      { key: "goth", label: "The Goth Aesthetic Chatroom", desc: "Dark romantic, lace + leather, midnight mood." },
+    ],
+  [data]
+);
 
   const [picked, setPicked] = useState(() => {
     // preselect already joined (optional)
@@ -47,7 +50,7 @@ export default function DiscoverRoomsBlock({ data, ui }) {
         </div>
 
         <button type="button" className="v-discoverRooms-close" onClick={() => handleIntent("CLOSE_DISCOVER_ROOMS")}>
-          <XI />
+          <XI size={20} />
         </button>
       </div>
 

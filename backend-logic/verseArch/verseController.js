@@ -31,5 +31,17 @@ router.post("/aesthetic/chatrooms/add", requireAuth, verseService.addAestheticCh
 //POST remove chatroom
 router.post("/aesthetic/chatrooms/remove", requireAuth, verseService.removeAestheticChatroom);
 
+//GET  private msg threads
+router.get("/dm/threads", requireAuth, verseService.getDmThreads);
+
+//POST create thread 
+router.post("/dm/thread", requireAuth, verseService.createDmThread);
+
+//GET messages
+router.get("/dm/messages", requireAuth, verseService.getDmMessages);
+
+//POST messages
+router.post("/dm/message", requireAuth, verseService.sendDmMessage);
+
 
 export default router;

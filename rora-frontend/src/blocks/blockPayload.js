@@ -9,11 +9,15 @@ import MessagingBlock from "./features/messageBlock.jsx";
 import AestheticDiscoveryBlock from "./features/aestheticDiscovery.jsx";
 import AestheticProfileCanvasBlock from "./features/aestheticProfileCanvas.jsx";
 import AestheticFeedBlock from "./features/aestheticFeedBlock.jsx";
-import AestheticChatBlock from "./features/aestheticChatBlock.jsx";
 import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
 import NavbarBlock from "./features/navBarBlock.jsx";
 import ChatLobbyBlock from "./features/chatLobby.jsx";
 import DiscoverRoomsBlock from "./features/discoverRooms.jsx";
+import DmThreadsBlock from "./features/dmThreadBlock.jsx";
+import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
+
+// OVERLAYS
+import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -48,13 +52,17 @@ const blockPayload = {
   aestheticDiscovery: AestheticDiscoveryBlock,
   aestheticProfileCanvas: AestheticProfileCanvasBlock,
   aestheticFeed: AestheticFeedBlock,
-  aestheticChat: AestheticChatBlock,
   aestheticGuidance: AestheticGuidanceBlock,
   posts: PostsBlock,
   messages: MessagingBlock,
   navbar: NavbarBlock,
   chatLobby: ChatLobbyBlock,
   discoverRooms: DiscoverRoomsBlock,
+  dmThreads: DmThreadsBlock,
+  dmEmpty: DmEmptyBlock,
+
+  // Overlays
+  roomRulesOverlay: RoomRulesOverlay,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,

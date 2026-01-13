@@ -4,15 +4,52 @@ import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx, userSubAccount } = useVerse();
+  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName } = useVerse();
   const verseId = verseIdProp || verseIdCtx;
 
+  // kind: "room" (default) or "dm"
+  const kind = behavior?.kind || data?.kind || "room";
+
+  // ROOM
   const channelKey = data?.channelKey || behavior?.channelKey || "global";
 
-  const cfg = useMemo(() => ({
-    endpointBase: "/verses/chat",
-    autoFetch: behavior?.autoFetch ?? false,
-  }), [behavior]);
+  // DM
+  const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName; // "aesthetics"
+  const threadId = behavior?.threadId || data?.threadId || null;
+
+  const cfg = useMemo(() => {
+    if (kind === "dm") {
+      return {
+        kind: "dm",
+        endpointBase: "/verses/dm",
+        autoFetch: behavior?.autoFetch ?? true,
+        verseType,
+        threadId,
+      };
+    }
+
+    return {
+      kind: "room",
+      endpointBase: "/verses/chat",
+      autoFetch: behavior?.autoFetch ?? false,
+      channelKey,
+    };
+  }, [kind, behavior, verseType, threadId, channelKey]);
+
+  const normalizeMessage = (m) => ({
+    id: m.id,
+    userHandle:
+      m.userHandle ||
+      m.user_handle ||
+      m.senderHandle ||
+      m.sender_handle ||
+      (m.sender_subaccount_id != null ? `sub-${m.sender_subaccount_id}` : "anon"),
+    content: m.content || "",
+    createdAt: m.createdAt || m.created_at || null,
+    replyToId: m.replyToId || m.reply_to_message_id || null,
+    replyToSnippet: m.replyToSnippet || null,
+    attachments: m.attachments || [],
+  });
 
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [text, setText] = useState("");
@@ -25,28 +62,58 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "ChatBlock", payload, meta });
 
+  // Fetch messages (DM or room)
   useEffect(() => {
     if (!cfg.autoFetch) return;
-    if (!verseId) return;
 
     let cancelled = false;
 
     (async () => {
       try {
-        const res = await axios.get(`${cfg.endpointBase}/messages`, {
-          params: { verseId, channelKey },
-        });
-        if (!cancelled) setMessages(res.data.messages || []);
+        if (cfg.kind === "dm") {
+          if (!cfg.threadId || !cfg.verseType) return;
+
+          const res = await axios.get(`${cfg.endpointBase}/messages`, {
+            params: { verseType: cfg.verseType, threadId: cfg.threadId, limit: 50 },
+          });
+
+          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+          const normalized = rows.map(normalizeMessage);
+
+          // fill reply snippet locally (best effort)
+          const byId = new Map(normalized.map((x) => [x.id, x]));
+          const withSnippets = normalized.map((mm) => {
+            if (mm.replyToId && !mm.replyToSnippet) {
+              const parent = byId.get(mm.replyToId);
+              if (parent?.content) {
+                return { ...mm, replyToSnippet: String(parent.content).slice(0, 80) };
+              }
+            }
+            return mm;
+          });
+
+          if (!cancelled) setMessages(withSnippets);
+        } else {
+          if (!verseId) return;
+
+          const res = await axios.get(`${cfg.endpointBase}/messages`, {
+            params: { verseId, channelKey: cfg.channelKey },
+          });
+
+          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+          if (!cancelled) setMessages(rows.map(normalizeMessage));
+        }
       } catch (e) {
         if (!cancelled) console.error("ChatBlock fetch failed:", e);
       }
     })();
 
-    return () => { cancelled = true; };
-  }, [cfg.autoFetch, cfg.endpointBase, verseId, channelKey]);
+    return () => {
+      cancelled = true;
+    };
+  }, [cfg, verseId]);
 
   useEffect(() => {
-    // autoscroll down when messages change
     const el = listRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
@@ -70,8 +137,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     const tempId = `tmp-${Date.now()}`;
     const selfHandle = userSubAccount?.profiledata?.username || "me";
 
-    // optimistic append
-    const optimistic = {
+    const optimistic = normalizeMessage({
       id: tempId,
       userHandle: selfHandle,
       content,
@@ -80,7 +146,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       createdAt: new Date().toISOString(),
       attachments: files.map((f) => ({ name: f.name, type: f.type })),
       _optimistic: true,
-    };
+    });
 
     setMessages((m) => [...m, optimistic]);
     setText("");
@@ -89,28 +155,49 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setJustSentId(tempId);
 
     handleIntent("SEND_CHAT_MESSAGE", {
-      channelKey,
+      kind: cfg.kind,
+      channelKey: cfg.kind === "room" ? cfg.channelKey : undefined,
+      threadId: cfg.kind === "dm" ? cfg.threadId : undefined,
       content,
       replyToId: optimistic.replyToId,
       attachments: optimistic.attachments,
     });
 
-    // backend later (skip for now if not ready)
     if (!cfg.autoFetch) return;
 
     try {
-      // if you want real uploads later: multipart/form-data
-      await axios.post(`${cfg.endpointBase}/send`, {
-        verseId,
-        channelKey,
-        content,
-        replyToId: optimistic.replyToId,
-      });
+      if (cfg.kind === "dm") {
+        if (!cfg.threadId || !cfg.verseType) return;
 
-      const res = await axios.get(`${cfg.endpointBase}/messages`, {
-        params: { verseId, channelKey },
-      });
-      setMessages(res.data.messages || []);
+        await axios.post(`${cfg.endpointBase}/message`, {
+          verseType: cfg.verseType,
+          threadId: cfg.threadId,
+          content,
+          replyToMessageId: optimistic.replyToId,
+          // media later
+        });
+
+        const res = await axios.get(`${cfg.endpointBase}/messages`, {
+          params: { verseType: cfg.verseType, threadId: cfg.threadId, limit: 50 },
+        });
+
+        const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+        setMessages(rows.map(normalizeMessage));
+      } else {
+        await axios.post(`${cfg.endpointBase}/send`, {
+          verseId,
+          channelKey: cfg.channelKey,
+          content,
+          replyToId: optimistic.replyToId,
+        });
+
+        const res = await axios.get(`${cfg.endpointBase}/messages`, {
+          params: { verseId, channelKey: cfg.channelKey },
+        });
+
+        const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+        setMessages(rows.map(normalizeMessage));
+      }
     } catch (e) {
       console.error("Send failed:", e);
     }
@@ -121,7 +208,6 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       <div className="v-chat-head">
         <div className="v-chat-title">
           <div className="v-chat-name">{ui?.title || "Chat"}</div>
-          <div className="v-chat-sub">{channelKey}</div>
         </div>
 
         {ui?.showLeave && (
@@ -135,7 +221,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         )}
       </div>
 
-      <div className="v-chat-list" ref={listRef}>
+      <div className={`v-chat-list ${!messages.length ? "v-chat-center" : "v-chat-start"}`} ref={listRef}>
         {messages.map((m) => (
           <button
             key={m.id}
@@ -169,7 +255,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           </button>
         ))}
 
-        {!messages.length && <div className="v-chat-empty">Say something.</div>}
+        {!messages.length && <div className="v-chat-empty ">Be the first to chat!</div>}
       </div>
 
       {replyTo && (
@@ -191,15 +277,15 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       )}
 
       <div className="v-chat-compose">
-        <label className="v-chat-attach">
+        <div className="v-chat-attach" aria-label="add file" title="attach files">
           +
           <input type="file" multiple accept="image/*,video/*" onChange={onPickFiles} />
-        </label>
+        </div>
 
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={ui?.placeholder || "Type…"}
+          placeholder={ui?.placeholder || "Start Yapping"}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
@@ -208,7 +294,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           }}
         />
 
-        <button type="button" onClick={send}>Send</button>
+        <button className="v-chat-sendBtn" type="button" onClick={send}>Send</button>
       </div>
     </div>
   );

@@ -70,6 +70,40 @@ function sendError(res, traceId, status, publicMessage) {
   });
 }
 
+function uniqBigints(arr) {
+  return Array.from(
+    new Set((arr || []).map((x) => Number(x)).filter((n) => Number.isFinite(n)))
+  );
+}
+
+function summarizeThreadsForCache(threads) {
+  return (threads || []).map((t) => ({
+    id: t.id,
+    title: t.title,
+    isGroup: t.is_group,
+    verseType: t.verse_type,
+    updatedAt: t.updated_at,
+    lastMessageText: t.last_message_text,
+    lastMessageAt: t.last_message_at,
+    lastSenderSubAccId: t.last_sender_subaccount_id,
+  }));
+}
+
+async function tryUpdateDmCacheForUser({ userId, verseType, threads }) {
+  try {
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return null;
+
+    const acc = subAcc.acc_settings || {};
+    const nextAcc = { ...acc, dm_threads: summarizeThreadsForCache(threads) };
+
+    return await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextAcc);
+  } catch (_) {
+    // best-effort cache; never fail the request
+    return null;
+  }
+}
+
 async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
   try {
     let subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
@@ -526,3 +560,163 @@ export async function removeAestheticChatroom(req, res) {
     return sendError(res, traceId, 500, "Internal server error");
   }
 }
+
+/**
+ * GET /verses/dm/threads?verseType=aesthetics
+ * Returns true thread list from tables (cache optional)
+ */
+export async function getDmThreads(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
+    const threads = await verseModel.getDmThreadsByIds({ threadIds, verseType });
+
+    // best-effort cache refresh
+    await tryUpdateDmCacheForUser({ userId, verseType, threads });
+
+    return res.json({ threads, subAccId: subAcc.id });
+  } catch (err) {
+    console.error("[getDmThreads] failed:", err);
+    return res.status(500).json({ error: "Failed to load threads" });
+  }
+}
+
+/**
+ * POST /verses/dm/thread
+ * body: { verseType, participantSubAccIds: [..], title?, isGroup? }
+ */
+export async function createDmThread(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, participantSubAccIds, title, isGroup } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const members = uniqBigints([me.id, ...(participantSubAccIds || [])]);
+    if (members.length < 2 && !isGroup) {
+      return res.status(400).json({ error: "DM requires at least 1 other participant" });
+    }
+
+    const thread = await verseModel.createDmThreadRow({
+      verseType,
+      isGroup: !!isGroup,
+      title: title || null,
+      createdBySubAccId: me.id,
+    });
+
+    await verseModel.addDmMembers({ threadId: thread.id, subAccIds: members });
+
+    // cache refresh for creator (best-effort)
+    const myThreadIds = await verseModel.getDmMemberThreadIds({ subAccId: me.id });
+    const myThreads = await verseModel.getDmThreadsByIds({ threadIds: myThreadIds, verseType });
+    await tryUpdateDmCacheForUser({ userId, verseType, threads: myThreads });
+
+    return res.json({ thread });
+  } catch (err) {
+    console.error("[createDmThread] failed:", err);
+    return res.status(500).json({ error: "Failed to create thread" });
+  }
+}
+
+/**
+ * GET /verses/dm/messages?verseType=aesthetics&threadId=...&limit=50&before=ISO
+ */
+export async function getDmMessages(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId, limit, before } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!threadId) return res.status(400).json({ error: "Missing threadId" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const isMember = await verseModel.isSubAccMemberOfThread({
+      threadId,
+      subAccId: subAcc.id,
+    });
+
+    if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+
+    const messages = await verseModel.getDmMessages({
+      threadId,
+      limit: Math.min(Number(limit || 50), 100),
+      before: before || null,
+    });
+
+    // return oldest->newest for UI
+    return res.json({ messages: messages.slice().reverse() });
+  } catch (err) {
+    console.error("[getDmMessages] failed:", err);
+    return res.status(500).json({ error: "Failed to load messages" });
+  }
+}
+
+/**
+ * POST /verses/dm/message
+ * body: { verseType, threadId, content?, mediaUrl?, mediaType?, replyToMessageId? }
+ */
+export async function sendDmMessage(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId, content, mediaUrl, mediaType, replyToMessageId } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!threadId) return res.status(400).json({ error: "Missing threadId" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const isMember = await verseModel.isSubAccMemberOfThread({
+      threadId,
+      subAccId: subAcc.id,
+    });
+
+    if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+
+    const trimmed = typeof content === "string" ? content.trim() : "";
+    const hasText = !!trimmed;
+    const hasMedia = !!mediaUrl;
+
+    if (!hasText && !hasMedia) {
+      return res.status(400).json({ error: "Message must include content or media" });
+    }
+
+    const msg = await verseModel.insertDmMessage({
+      threadId,
+      senderSubAccId: subAcc.id,
+      content: hasText ? trimmed : null,
+      mediaUrl: mediaUrl || null,
+      mediaType: mediaType || null,
+      replyToMessageId: replyToMessageId || null,
+    });
+
+    // denormalize thread sidebar fields
+    await verseModel.touchDmThread({
+      threadId,
+      lastMessageText: hasText ? trimmed.slice(0, 280) : "[media]",
+      lastSenderSubAccId: subAcc.id,
+    });
+
+    return res.json({ message: msg });
+  } catch (err) {
+    console.error("[sendDmMessage] failed:", err);
+    return res.status(500).json({ error: "Failed to send message" });
+  }
+}
+

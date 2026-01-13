@@ -1,5 +1,5 @@
-import { useVerse } from "../../verseContext.js";
-import "../../verse.css";
+import { useVerse } from "../../../verseContext.js";
+import "../../../verse.css";
 
 export default function RoomRulesOverlay({ room }) {
   const { emitIntent } = useVerse();
