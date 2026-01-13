@@ -90,7 +90,7 @@ export default function DmThreadsBlock({ data, ui }) {
         </button>
       </div>
 
-      <div className="v-dmThreads-list">
+      <div className={`v-dmThreads-list ${!threads.length ? "v-dmThreads-center" : ""}`}>
         {!threads.length && (
           <div className="v-dmThreads-empty">You don’t have any chats yet.</div>
         )}

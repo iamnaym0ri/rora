@@ -2069,14 +2069,16 @@ button {
 
 /*DM threads and empty css */
 
-.v-dmThreads{ width:100%; display:flex; flex-direction:column; }
+.v-dmThreads{ width:100%; height: 100%; display:flex; flex-direction:column; }
 .v-dmThreads-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
 .v-dmThreads-title{ font-weight:900; }
 .v-dmThreads-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
 .v-dmThreads-close{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:9px 10px; font-weight:900; cursor:pointer; }
 
-.v-dmThreads-list{ padding:10px; display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow:auto; }
-.v-dmThreads-empty{ color:rgba(255,255,255,0.65); padding:10px; border:1px dashed rgba(255,255,255,0.12); border-radius:14px; background:rgba(0,0,0,0.18); }
+.v-dmThreads-list{ padding:10px; display:flex; flex-direction:column;  gap:10px; max-height:100vh; height: 100%; overflow:auto; }
+.v-dmThreads-empty{ color:rgba(255,255,255,0.65); padding:10px; }
+.v-dmThreads-center{ justify-content: center; }
+
 
 .v-dmThread{ text-align:left; border-radius:16px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.22); padding:10px 12px; cursor:pointer; }
 .v-dmThread:hover{ border-color:rgba(255,255,255,0.18); transform: translateY(-1px); }
