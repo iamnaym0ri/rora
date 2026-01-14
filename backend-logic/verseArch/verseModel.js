@@ -243,19 +243,6 @@ export async function fetchSubAccountById({ subAccId }) {
   return data;
 }
 
-export async function updateAccSettingsForUserVerse(userId, verseType, accSettings) {
-  const { data, error } = await supabase
-    .from("verse_sub_accounts")
-    .update({ acc_settings: accSettings })
-    .eq("user_id", userId)
-    .eq("versetype", verseType)
-    .select("*")
-    .maybeSingle();
-
-  if (error) throw error;
-  return data;
-}
-
 export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
   const { data, error } = await supabase
     .from("verse_sub_accounts")
