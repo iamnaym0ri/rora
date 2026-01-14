@@ -54,6 +54,18 @@ export default function AvatarProfileBlock({ data, ui }) {
     bannerUrl: resolveUrl(pd?.banner),
   };
 
+  // ...inside AvatarProfileBlock component (near identity resolution)
+
+  const acc = userSubAccount?.acc_settings || {};
+  const followersCount =
+    (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
+    (Array.isArray(acc.followers) ? acc.followers.length : 0);
+
+  const followingCount =
+    (typeof acc.following_count === "number" ? acc.following_count : null) ??
+    (Array.isArray(acc.following) ? acc.following.length : 0);
+
+
   // ---- Boards: from props if present, else fallback seed ----
   const seedBoards = useMemo(
     () => ([
@@ -129,6 +141,18 @@ export default function AvatarProfileBlock({ data, ui }) {
 
             {/* optional: small hint line */}
             <div className="aest-prof__miniHint">Avatar + studio evolves from your boards.</div>
+
+            <div className="aest-prof__boardRow" style={{ marginTop: 10 }}>
+              <div className="aest-prof__boardChip aest-prof__statChip" role="group" aria-label="Followers">
+                <span>Followers</span>
+                <span className="aest-prof__boardCount">{followersCount}</span>
+              </div>
+
+              <div className="aest-prof__boardChip aest-prof__statChip" role="group" aria-label="Following">
+                <span>Following</span>
+                <span className="aest-prof__boardCount">{followingCount}</span>
+              </div>
+            </div>
           </div>
         )}
 

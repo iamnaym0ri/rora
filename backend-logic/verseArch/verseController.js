@@ -43,5 +43,14 @@ router.get("/dm/messages", requireAuth, verseService.getDmMessages);
 //POST messages
 router.post("/dm/message", requireAuth, verseService.sendDmMessage);
 
+//GET  USERS (search + profile)
+router.get("/users/search", requireAuth, verseService.searchVerseUsers);
+
+router.get("/users/subacc/:subAccId", requireAuth, verseService.getVerseUserProfile);
+
+//POST FOLLOW (jsonb-based MVP)
+router.post("/users/follow/toggle", requireAuth, verseService.toggleFollowUser);
+
+
 
 export default router;

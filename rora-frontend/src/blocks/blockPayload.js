@@ -18,6 +18,7 @@ import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
+import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -63,6 +64,7 @@ const blockPayload = {
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,
+  userDisplay: UserDisplayOverlayBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,

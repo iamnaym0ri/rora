@@ -679,7 +679,22 @@ export default function VerseNav() {
           }));
           break;
         }
-        
+
+        case "OPEN_USER_OVERLAY": {
+          const { subAccId, verseType } = payload;
+          if (!subAccId) return;
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "userDisplay",
+              shell: { width: "560px" },
+              props: { subAccId, verseType },
+            },
+          }));
+          break;
+        }
+
         default:
           console.warn("Unknown intent:", intent);
       }

@@ -64,7 +64,21 @@ export async function subAccCreation(user, type) {
     name: user.name
   };
 
-  const defaultAccSettings = (type === "aesthetics") ? { chatrooms: [] } : {};
+  const aestheticsVerse ={
+    prefs: {
+      dm_allow: "all",
+      profile_visibility: "public"
+    },
+    blocked: [],
+    chatrooms: [],
+    followers: [],
+    following: [],
+    dm_threads: [],
+    followers_count: 0,
+    following_count: 0
+  }
+
+  const defaultAccSettings = (type === "aesthetics") ? aestheticsVerse : {};
 
   const { data, error } = await supabase.rpc("create_sub_account", {
     p_user_id: user.id,

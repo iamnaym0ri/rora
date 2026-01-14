@@ -1302,6 +1302,8 @@ button {
   transform: translateY(1px);
 }
 
+/*navbar block css */
+
 .v-navbar {
   width: 100%;
   box-sizing: border-box;
@@ -1418,6 +1420,90 @@ button {
 
 .v-nav-btn.is-danger:hover {
   background: rgba(160, 30, 30, 0.40);
+}
+
+/* ===== Navbar: user search (additive) ===== */
+.v-nav-titleWrap{
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.v-nav-searchWrap{
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 180px;
+  max-width: 320px;
+  flex: 0 1 320px;
+}
+
+.v-nav-search{
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.25);
+  color: rgba(255,255,255,0.92);
+  outline: none;
+}
+
+.v-nav-search:focus{
+  border-color: rgba(255,255,255,0.22);
+}
+
+.v-nav-searchDrop{
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(10,10,10,0.92);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+  overflow: hidden;
+}
+
+.v-nav-searchHint{
+  padding: 10px 12px;
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.v-nav-userRow{
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: rgba(255,255,255,0.92);
+}
+
+.v-nav-userRow:hover{
+  background: rgba(255,255,255,0.06);
+}
+
+.v-nav-userMeta{
+  min-width: 0;
+}
+
+.v-nav-userName{
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v-nav-userHandle{
+  margin-top: 2px;
+  font-size: 0.85rem;
+  opacity: 0.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .verse-surface .layout-grid .region-center > .block-aestheticFeed{
@@ -1562,6 +1648,12 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.aest-prof__statChip{
+  cursor: default;
+  pointer-events: none;
+  opacity: .95;
 }
 
 /* Studio card */
@@ -2092,3 +2184,19 @@ button {
 .v-dmEmpty{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; padding:24px; }
 .v-dmEmpty-title{ font-weight:900; font-size:1.1rem; color:rgba(255,255,255,0.92); }
 .v-dmEmpty-sub{ color:rgba(255,255,255,0.65); }
+
+
+/*user profile display*/
+
+.v-userOverlay{ padding:16px; display:flex; flex-direction:column; gap:14px; }
+.v-userOverlay-name{ font-weight:900; font-size:1.15rem; }
+.v-userOverlay-handle{ color:rgba(255,255,255,0.65); }
+.v-userOverlay-stats{ display:flex; gap:12px; }
+.v-userOverlay-stat{ flex:1; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.20); border-radius:14px; padding:10px; text-align:center; }
+.v-userOverlay-statNum{ font-weight:900; font-size:1.1rem; }
+.v-userOverlay-statLab{ font-size:.85rem; color:rgba(255,255,255,0.65); }
+.v-userOverlay-actions{ display:flex; gap:10px; }
+.v-userOverlay-follow, .v-userOverlay-chat{
+  flex:1; height:44px; border-radius:14px; border:1px solid rgba(255,255,255,0.12);
+  background:rgba(0,0,0,0.35); color:#fff; font-weight:900; cursor:pointer;
+}

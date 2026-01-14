@@ -213,3 +213,71 @@ export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAc
   if (error) throw error;
   return data;
 }
+
+export async function searchSubAccounts({ verseType, query, limit = 8 }) {
+  const q = String(query || "").trim();
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, versetype, profiledata, acc_settings")
+    .eq("versetype", verseType)
+    .or(
+      [
+        `profiledata->>username.ilike.%${q}%`,
+        `profiledata->>name.ilike.%${q}%`,
+      ].join(",")
+    )
+    .limit(limit);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function fetchSubAccountById({ subAccId }) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("*")
+    .eq("id", subAccId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateAccSettingsForUserVerse(userId, verseType, accSettings) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ acc_settings: accSettings })
+    .eq("user_id", userId)
+    .eq("versetype", verseType)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ acc_settings: accSettings })
+    .eq("id", subAccId)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function findDirectDmThreadIdBetweenRpc({ verseType, meSubAccId, targetSubAccId }) {
+  if (!verseType || !meSubAccId || !targetSubAccId) return null;
+
+  const { data, error } = await supabase.rpc("find_direct_dm_thread_id", {
+    p_verse_type: verseType,
+    p_me_subaccount_id: Number(meSubAccId),     // or BigInt -> Number if safe in your range
+    p_target_subaccount_id: Number(targetSubAccId),
+  });
+
+  if (error) throw error;
+
+  return data || null; // `data` is a text thread id or null
+}

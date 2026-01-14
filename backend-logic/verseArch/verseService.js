@@ -720,3 +720,146 @@ export async function sendDmMessage(req, res) {
   }
 }
 
+export async function searchVerseUsers(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, q, limit } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const query = String(q || "").trim();
+    if (query.length < 1) return res.json({ users: [] });
+
+    const users = await verseModel.searchSubAccounts({
+      verseType,
+      query,
+      limit: Math.min(Number(limit || 8), 20),
+    });
+
+    // sanitize output: only what UI needs for dropdown
+    const safe = (users || []).map((u) => ({
+      id: u.id,
+      versetype: u.versetype,
+      profiledata: u.profiledata || {},
+      // optional: return counts if you want
+      followers_count: u.acc_settings?.followers_count ?? 0,
+      following_count: u.acc_settings?.following_count ?? 0,
+    }));
+
+    return res.json({ users: safe });
+  } catch (err) {
+    console.error("[searchVerseUsers] failed:", err);
+    return res.status(500).json({ error: "Failed to search users" });
+  }
+}
+
+export async function getVerseUserProfile(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { subAccId } = req.params;
+    const { verseType } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!subAccId) return res.status(400).json({ error: "Missing subAccId" });
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const target = await verseModel.fetchSubAccountById({ subAccId });
+    if (!target) return res.status(404).json({ error: "User not found" });
+
+    // must be same verseType
+    if (target.versetype !== verseType) {
+      return res.status(400).json({ error: "User is not in this verseType" });
+    }
+
+    const meFollowing = Array.isArray(me.acc_settings?.following)
+      ? me.acc_settings.following.map(String)
+      : [];
+
+    const isFollowing = meFollowing.includes(String(target.id));
+
+    const dmThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({
+      verseType,
+      meSubAccId: me.id,
+      targetSubAccId: target.id,
+    });
+
+    return res.json({
+      me: { id: me.id },
+      user: {
+        id: target.id,
+        versetype: target.versetype,
+        profiledata: target.profiledata || {},
+        acc_settings: {
+          followers_count: target.acc_settings?.followers_count ?? 0,
+          following_count: target.acc_settings?.following_count ?? 0,
+        },
+      },
+      isFollowing,
+      dmThreadId,
+    });
+  } catch (err) {
+    console.error("[getVerseUserProfile] failed:", err);
+    return res.status(500).json({ error: "Failed to load profile" });
+  }
+}
+
+export async function toggleFollowUser(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, targetSubAccId } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!targetSubAccId) return res.status(400).json({ error: "Missing targetSubAccId" });
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const target = await verseModel.fetchSubAccountById({ subAccId: targetSubAccId });
+    if (!target) return res.status(404).json({ error: "Target not found" });
+    if (String(target.id) === String(me.id)) return res.status(400).json({ error: "Cannot follow yourself" });
+    if (target.versetype !== verseType) return res.status(400).json({ error: "Target not in this verseType" });
+
+    const meAcc = me.acc_settings || {};
+    const targetAcc = target.acc_settings || {};
+
+    const following = Array.isArray(meAcc.following) ? meAcc.following.map(String) : [];
+    const isFollowing = following.includes(String(target.id));
+
+    const nextFollowing = isFollowing
+      ? following.filter((x) => x !== String(target.id))
+      : [...following, String(target.id)];
+
+    const delta = isFollowing ? -1 : 1;
+
+    const nextMeAcc = {
+      ...meAcc,
+      following: nextFollowing,
+      following_count: Math.max(0, (meAcc.following_count ?? following.length) + delta),
+    };
+
+    const nextTargetAcc = {
+      ...targetAcc,
+      followers_count: Math.max(0, (targetAcc.followers_count ?? 0) + delta),
+    };
+
+    // NOTE: this is 2 writes; for “perfect” atomicity you’d wrap in a Postgres RPC.
+    const updatedMe = await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextMeAcc);
+    const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
+
+    return res.json({
+      isFollowing: !isFollowing,
+      me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
+      user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
+    });
+  } catch (err) {
+    console.error("[toggleFollowUser] failed:", err);
+    return res.status(500).json({ error: "Failed to toggle follow" });
+  }
+}
+
+

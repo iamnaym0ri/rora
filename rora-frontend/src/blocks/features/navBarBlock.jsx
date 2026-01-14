@@ -1,7 +1,7 @@
-import React from "react";
-import CardContain from "../../MainComponents/CardContain.jsx"
-import { useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import CardContain from "../../MainComponents/CardContain.jsx";
 import { useVerse } from "../../verseContext.js";
+import axios from "../../axios.jsx";
 import * as Icons from "../../assets/svg.jsx";
 import "../../verse.css";
 
@@ -19,34 +19,102 @@ export default function NavbarBlock({ ui = {} }) {
     emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
   };
 
+  const searchCfg = ui.userSearch || {};
+  const searchEnabled = searchCfg.enabled ?? true;
+  const searchPlaceholder = searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
+  const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
+  const debounceMs = Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
+
+  const verseType =
+    searchCfg.verseType ||
+    ui.verseType ||
+    userSubAccount?.versetype ||
+    verseName ||
+    "aesthetics";
+
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const tRef = useRef(null);
+  const wrapRef = useRef(null);
+
   useEffect(() => {
-    console.log("NavbarBlock render userSubAccount:", userSubAccount);
-  }, [userSubAccount]);
+    const onDown = (e) => {
+      if (!wrapRef.current) return;
+      if (!wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  useEffect(() => {
+    const query = q.trim();
+
+    if (!searchEnabled) return;
+
+    if (!query) {
+      setResults([]);
+      setOpen(false);
+      return;
+    }
+
+    if (tRef.current) clearTimeout(tRef.current);
+
+    tRef.current = setTimeout(async () => {
+      try {
+        setLoading(true);
+        const res = await axios.get("/verses/users/search", {
+          params: { verseType, q: query, limit: searchLimit },
+        });
+
+        const users = Array.isArray(res.data?.users) ? res.data.users : [];
+        setResults(users);
+        setOpen(true);
+      } catch (e) {
+        console.error("User search failed:", e);
+        setResults([]);
+        setOpen(false);
+      } finally {
+        setLoading(false);
+      }
+    }, debounceMs);
+
+    return () => {
+      if (tRef.current) clearTimeout(tRef.current);
+    };
+  }, [q, verseType, searchEnabled, searchLimit, debounceMs]);
+
+  const pickUser = (u) => {
+    setOpen(false);
+    setQ("");
+    setResults([]);
+    handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
+  };
 
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
 
-    // Build a React *node* (already-renderable)
     const iconNode =
       it.icon === "profile" ? (
         <CardContain
           dataType="image"
           shape="circle"
           dimensions="3.7rem"
-          type="button" 
-          task={() => handle(it.intent, {}, {itemId: it.id})}
+          type="button"
+          task={() => handle(it.intent, {}, { itemId: it.id })}
           margin="0 10px 0 0"
-          upData={true}                
-          content={userSubAccount?.profiledata?.pfp} 
+          upData={true}
+          content={userSubAccount?.profiledata?.pfp}
         />
       ) : IconComp ? (
         <IconComp />
       ) : null;
 
-    return (
-      it.icon ? 
-        (<div>{iconNode}</div>)
-      :
+    return it.icon ? (
+      <div key={it.id}>{iconNode}</div>
+    ) : (
       <button
         key={it.id}
         type="button"
@@ -71,7 +139,6 @@ export default function NavbarBlock({ ui = {} }) {
     );
   };
 
-
   const TitleNode = (
     <div className="v-nav-titleText" title={title}>
       {title}
@@ -81,17 +148,67 @@ export default function NavbarBlock({ ui = {} }) {
   return (
     <div className={`v-navbar title-${titlePlacement}`}>
       <div className="v-nav-left">
-        {titlePlacement === "left" && TitleNode}
+        {titlePlacement === "left" && <div className="v-nav-titleWrap">{TitleNode}</div>}
+
+        {searchEnabled && (
+          <div className="v-nav-searchWrap" ref={wrapRef}>
+            <input
+              className="v-nav-search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={searchPlaceholder}
+              onFocus={() => (results.length ? setOpen(true) : null)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setOpen(false);
+              }}
+            />
+
+            {open && (
+              <div className="v-nav-searchDrop">
+                {loading && <div className="v-nav-searchHint">Searching…</div>}
+
+                {!loading && results.length === 0 && (
+                  <div className="v-nav-searchHint">No users found.</div>
+                )}
+
+                {!loading &&
+                  results.map((u) => {
+                    const name =
+                      u.profiledata?.name ||
+                      u.profiledata?.username ||
+                      "User";
+
+                    const handleTxt = u.profiledata?.username
+                      ? `@${u.profiledata.username}`
+                      : "";
+
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        className="v-nav-userRow"
+                        onClick={() => pickUser(u)}
+                      >
+                        <div className="v-nav-userMeta">
+                          <div className="v-nav-userName">{name}</div>
+                          <div className="v-nav-userHandle">{handleTxt}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        )}
+
         {leftItems.map(renderBtn)}
       </div>
 
       <div className="v-nav-center">
-        {titlePlacement === "center" && TitleNode}
+        {titlePlacement === "center" && <div className="v-nav-titleWrap">{TitleNode}</div>}
       </div>
 
-      <div className="v-nav-right">
-        {rightItems.map(renderBtn)}
-      </div>
+      <div className="v-nav-right">{rightItems.map(renderBtn)}</div>
     </div>
   );
 }
