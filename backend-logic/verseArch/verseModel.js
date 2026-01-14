@@ -81,17 +81,18 @@ export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSe
   return data;
 }
 
-export async function updateAccSettingsForSubAccId(subAccId, nextAccSettings) {
+export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
   const { data, error } = await supabase
     .from("verse_sub_accounts")
-    .update({ acc_settings: nextAccSettings })
+    .update({ acc_settings: accSettings })
     .eq("id", subAccId)
     .select("*")
-    .maybeSingle();
+    .single(); // <- important
 
   if (error) throw error;
   return data;
 }
+
 
 export async function createDmThreadRow({ verseType, isGroup, title, createdBySubAccId }) {
   const { data, error } = await supabase
@@ -237,18 +238,6 @@ export async function fetchSubAccountById({ subAccId }) {
     .from("verse_sub_accounts")
     .select("*")
     .eq("id", subAccId)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data;
-}
-
-export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
-  const { data, error } = await supabase
-    .from("verse_sub_accounts")
-    .update({ acc_settings: accSettings })
-    .eq("id", subAccId)
-    .select("*")
     .maybeSingle();
 
   if (error) throw error;
