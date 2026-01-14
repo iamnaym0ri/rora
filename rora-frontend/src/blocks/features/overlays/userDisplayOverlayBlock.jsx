@@ -1,9 +1,9 @@
 // UserDisplayOverlayBlock.jsx
 import { useEffect, useMemo, useState } from "react";
-import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import axios from "../../../axios.jsx";
+import { useVerse } from "../../../verseContext.js";
 import { XI } from "../../../assets/svg.jsx";
-import "../../verse.css";
+import "../../../verse.css";
 
 export default function UserDisplayOverlayBlock({ subAccId, verseType }) {
   const { emitIntent } = useVerse();
