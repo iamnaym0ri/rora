@@ -316,7 +316,6 @@ button {
 
 .verse-surface .v-block.chrome-card {
   border-radius: var(--r);
-  overflow: hidden;
 }
 
 .verse-surface .v-block.chrome-surface {
@@ -1315,7 +1314,6 @@ button {
   border-radius: 16px;
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.08);
-  overflow: hidden;
 }
 
 .v-nav-left,
@@ -1330,7 +1328,10 @@ button {
 }
 
 .v-nav-left {
-  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  overflow: visible; 
 }
 
 .v-nav-center {
@@ -1352,9 +1353,9 @@ button {
   font-weight: 350;
   letter-spacing: 0.5px;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+  width: fit-content;
 }
 
 .v-navbar.title-left .v-nav-center {
@@ -1424,8 +1425,8 @@ button {
 
 /* ===== Navbar: user search (additive) ===== */
 .v-nav-titleWrap{
+  flex: 1 1 0;     /* <- makes the title take its own row */
   min-width: 0;
-  flex: 0 1 auto;
 }
 
 .v-nav-searchWrap{
@@ -1433,8 +1434,8 @@ button {
   display: flex;
   align-items: center;
   min-width: 180px;
-  max-width: 320px;
-  flex: 0 1 320px;
+  max-width: 600px;
+  width: 300px;
 }
 
 .v-nav-search{
@@ -1553,7 +1554,6 @@ button {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 

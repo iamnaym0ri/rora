@@ -215,16 +215,24 @@ export async function touchDmThread({ threadId, lastMessageText, lastSenderSubAc
   return data;
 }
 
-export async function searchSubAccounts({ verseType, query, limit = 8 }) {
-  const q = String(query || "").trim();
-  const { data, error } = await supabase
+export async function searchSubAccounts({ verseType, query, limit = 8, excludeUserId }) {
+  const qRaw = String(query || "").trim();
+  const q = qRaw.replace(/[%_,]/g, ""); 
+
+  if (!q) return [];
+
+  let qb = supabase
     .from("verse_sub_accounts")
-    .select("id, versetype, profiledata, acc_settings")
-    .eq("versetype", verseType)
+    .select("id, user_id, versetype, profiledata, acc_settings")
+    .eq("versetype", verseType);
+
+  if (excludeUserId) qb = qb.neq("user_id", excludeUserId);
+
+  const { data, error } = await qb
     .or(
       [
-        `profiledata->>username.ilike.%${q}%`,
-        `profiledata->>name.ilike.%${q}%`,
+        `profiledata->>username.ilike.${q}%`,
+        `profiledata->>name.ilike.${q}%`,
       ].join(",")
     )
     .limit(limit);
@@ -232,6 +240,7 @@ export async function searchSubAccounts({ verseType, query, limit = 8 }) {
   if (error) throw error;
   return data || [];
 }
+
 
 export async function fetchSubAccountById({ subAccId }) {
   const { data, error } = await supabase

@@ -735,14 +735,14 @@ export async function searchVerseUsers(req, res) {
       verseType,
       query,
       limit: Math.min(Number(limit || 8), 20),
+      excludeUserId: userId,
     });
 
-    // sanitize output: only what UI needs for dropdown
+    // output sanitization
     const safe = (users || []).map((u) => ({
       id: u.id,
       versetype: u.versetype,
       profiledata: u.profiledata || {},
-      // optional: return counts if you want
       followers_count: u.acc_settings?.followers_count ?? 0,
       following_count: u.acc_settings?.following_count ?? 0,
     }));
@@ -847,7 +847,6 @@ export async function toggleFollowUser(req, res) {
       followers_count: Math.max(0, (targetAcc.followers_count ?? 0) + delta),
     };
 
-    // NOTE: this is 2 writes; for “perfect” atomicity you’d wrap in a Postgres RPC.
     const updatedMe = await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextMeAcc);
     const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
 
