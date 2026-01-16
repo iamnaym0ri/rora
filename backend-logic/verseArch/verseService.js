@@ -577,7 +577,7 @@ export async function getDmThreads(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
-    const threads = await verseModel.getDmThreadsByIds({ threadIds, verseType });
+    const threads = await verseModel.getDmThreadsByIds({ threadIds, verseType, selfSubAccId: subAcc.id });
 
     // best-effort cache refresh
     await tryUpdateDmCacheForUser({ userId, verseType, threads });
@@ -860,5 +860,112 @@ export async function toggleFollowUser(req, res) {
     return res.status(500).json({ error: "Failed to toggle follow" });
   }
 }
+
+export async function getChatMessages(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, channelKey, limit, before } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const messages = await verseModel.getRoomMessages({
+      verseType,
+      channelKey,
+      limit: Math.min(Number(limit || 50), 100),
+      before: before || null,
+    });
+
+    return res.json({ messages: messages.slice().reverse() });
+  } catch (err) {
+    console.error("[getChatMessages] failed:", err);
+    return res.status(500).json({ error: "Failed to load messages" });
+  }
+}
+
+export async function sendChatMessage(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, channelKey, content, replyToId } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+
+    const text = String(content || "").trim();
+    if (!text) return res.status(400).json({ error: "Missing content" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const msg = await verseModel.sendRoomMessage({
+      verseType,
+      channelKey,
+      senderSubAccId: subAcc.id,
+      content: text,
+      replyToId: replyToId || null,
+    });
+
+    return res.json({ message: msg });
+  } catch (err) {
+    console.error("[sendChatMessage] failed:", err);
+    return res.status(500).json({ error: "Failed to send message" });
+  }
+}
+
+export async function heartbeatChatPresence(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, channelKey } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    await verseModel.upsertChatPresence({ verseType, channelKey, subAccId: subAcc.id });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[heartbeatChatPresence] failed:", err);
+    return res.status(500).json({ error: "Failed to heartbeat presence" });
+  }
+}
+
+export async function getActiveChatMembers(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, channelKey, windowSec, limit } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+
+    const rows = await verseModel.getActiveChatMembers({
+      verseType,
+      channelKey,
+      windowSec: Math.min(Math.max(Number(windowSec || 60), 10), 300),
+      limit: Math.min(Number(limit || 50), 200),
+    });
+
+    const users = rows.map((u) => ({
+      id: u.id,
+      versetype: u.versetype,
+      profiledata: u.profiledata || {},
+      lastSeenAt: u.last_seen_at,
+    }));
+
+    return res.json({ users });
+  } catch (err) {
+    console.error("[getActiveChatMembers] failed:", err);
+    return res.status(500).json({ error: "Failed to load active members" });
+  }
+}
+
 
 

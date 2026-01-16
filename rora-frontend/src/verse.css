@@ -2171,15 +2171,90 @@ button {
 .v-dmThreads-empty{ color:rgba(255,255,255,0.65); padding:10px; }
 .v-dmThreads-center{ justify-content: center; }
 
+.v-dmThread{
+  text-align:left;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.10);
+  background:rgba(0,0,0,0.22);
+  padding:10px 12px;
+  cursor:pointer;
 
-.v-dmThread{ text-align:left; border-radius:16px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.22); padding:10px 12px; cursor:pointer; }
-.v-dmThread:hover{ border-color:rgba(255,255,255,0.18); transform: translateY(-1px); }
-.v-dmThread.is-active{ border-color:rgba(255,255,255,0.22); background:rgba(255,255,255,0.05); }
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
 
-.v-dmThread-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
-.v-dmThread-title{ font-weight:900; }
-.v-dmThread-handle{ font-size:.8rem; color:rgba(255,255,255,0.55); }
-.v-dmThread-last{ margin-top:6px; font-size:.88rem; color:rgba(255,255,255,0.70); }
+.v-dmThread:hover{
+  border-color:rgba(255,255,255,0.18);
+  transform: translateY(-1px);
+}
+
+.v-dmThread.is-active{
+  border-color:rgba(255,255,255,0.22);
+  background:rgba(255,255,255,0.05);
+}
+
+.v-dmThread-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
+
+.v-dmThread-avatar{
+  width:44px;
+  height:44px;
+  border-radius:999px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.10);
+  flex:0 0 auto;
+  background:rgba(0,0,0,0.25);
+}
+
+.v-dmThread-avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.v-dmThread-avatarFallback{
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  color:rgba(255,255,255,0.85);
+}
+
+.v-dmThread-main{
+  flex:1;
+  min-width:0;
+}
+
+.v-dmThread-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.v-dmThread-title{
+  font-weight:900;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.v-dmThread-last{
+  margin-top:4px;
+  font-size:.88rem;
+  color:rgba(255,255,255,0.70);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 
 .v-dmEmpty{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; padding:24px; }
 .v-dmEmpty-title{ font-weight:900; font-size:1.1rem; color:rgba(255,255,255,0.92); }
@@ -2200,3 +2275,56 @@ button {
   flex:1; height:44px; border-radius:14px; border:1px solid rgba(255,255,255,0.12);
   background:rgba(0,0,0,0.35); color:#fff; font-weight:900; cursor:pointer;
 }
+
+.v-chat-msg{
+  display: flex;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 10px 8px;
+  border-radius: 12px;
+}
+
+.v-chat-msg:hover{
+  background: rgba(255,255,255,0.04);
+}
+
+.v-chat-avatar{
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.v-chat-body{ min-width: 0; flex: 1; }
+
+.v-chat-meta{
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.v-chat-displayName{ font-weight: 900; }
+.v-chat-handle{ opacity: 0.65; font-weight: 700; }
+
+.v-roomMembers { height: 100%; display: flex; flex-direction: column; }
+.v-roomMembers-head { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.v-roomMembers-title { font-weight: 900; }
+.v-roomMembers-sub { opacity: 0.65; font-size: 12px; margin-top: 2px; }
+
+.v-roomMembers-list { padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+.v-roomMembers-hint { opacity: 0.65; padding: 10px; }
+
+.v-roomMembers-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: transparent; border: 0; text-align: left; }
+.v-roomMembers-row:hover { background: rgba(255,255,255,0.04); }
+
+.v-roomMembers-avatar { width: 34px; height: 34px; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.10); flex: 0 0 auto; }
+.v-roomMembers-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v-roomMembers-avatarFallback { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 900; }
+
+.v-roomMembers-meta { min-width: 0; flex: 1; }
+.v-roomMembers-name { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-roomMembers-handle { opacity: 0.65; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.v-roomMembers-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(120, 255, 140, 0.95); box-shadow: 0 0 0 3px rgba(120, 255, 140, 0.12); }

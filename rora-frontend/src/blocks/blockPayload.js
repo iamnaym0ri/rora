@@ -15,6 +15,7 @@ import ChatLobbyBlock from "./features/chatLobby.jsx";
 import DiscoverRoomsBlock from "./features/discoverRooms.jsx";
 import DmThreadsBlock from "./features/dmThreadBlock.jsx";
 import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
+import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
@@ -61,6 +62,7 @@ const blockPayload = {
   discoverRooms: DiscoverRoomsBlock,
   dmThreads: DmThreadsBlock,
   dmEmpty: DmEmptyBlock,
+  chatroomMembers: ChatRoomMembersBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

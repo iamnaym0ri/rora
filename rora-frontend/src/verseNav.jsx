@@ -550,6 +550,7 @@ export default function VerseNav() {
         case "ENTER_CHAT_ROOM": {
           const channelKey = payload.channelKey;
           const label = payload.label || channelKey;
+          const verseType = payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
           if (!channelKey) return;
 
           setRouteState((s) => ({
@@ -559,19 +560,44 @@ export default function VerseNav() {
 
             regionOverride: {
               ...(s.regionOverride || {}),
+
+              left: {
+                type: "chatroomMembers", 
+                shell: { title: "Members", chrome: "surface", pad: "none" },
+                props: {
+                  data: { channelKey, verseType },
+                  ui: { title: "Active", subtitle: `#${label}` },
+                  behavior: {
+                    channelKey,
+                    verseType,
+                    pollMs: 3000,
+                    heartbeatMs: 20000,
+                    windowSec: 60,
+                    limit: 80,
+                  },
+                },
+              },
+
               center: {
                 type: "chat",
                 shell: { title: label, chrome: "surface", pad: "none" },
                 props: {
-                  data: { channelKey },
+                  data: { channelKey, verseType, kind: "room" },
                   ui: { title: label, showLeave: true },
-                  behavior: { autoFetch: false }, // flip true when backend exists
+                  behavior: {
+                    kind: "room",
+                    channelKey,
+                    verseType,
+                    autoFetch: true, // <-- set true now that backend exists
+                    pollMs: 2500,    // optional: match ChatBlock polling
+                  },
                 },
               },
             },
           }));
           break;
         }
+
 
         case "LEAVE_CHAT_ROOM": {
           setRouteState((s) => {

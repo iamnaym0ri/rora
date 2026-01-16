@@ -46,10 +46,25 @@ router.post("/dm/message", requireAuth, verseService.sendDmMessage);
 //GET  USERS (search + profile)
 router.get("/users/search", requireAuth, verseService.searchVerseUsers);
 
+//GET USERS subaccounts by id
 router.get("/users/subacc/:subAccId", requireAuth, verseService.getVerseUserProfile);
 
 //POST FOLLOW (jsonb-based MVP)
 router.post("/users/follow/toggle", requireAuth, verseService.toggleFollowUser);
+
+//GET chatroom messages
+router.get("/verses/chat/messages", requireAuth, verseService.getChatMessages);
+
+//POST chatroom messages
+router.post("/verses/chat/send", requireAuth, verseService.sendChatMessage);
+
+//POST heartbeat for chat presence
+router.post("/verses/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatPresence);
+
+//GET active 
+router.get("/verses/chat/active", requireAuth, verseService.getActiveChatMembers);
+
+
 
 
 

@@ -41,15 +41,23 @@ export default function DmThreadsBlock({ data, ui }) {
 
         const rows = Array.isArray(res.data?.threads) ? res.data.threads : [];
 
-        // Map DB thread row -> UI thread card
-        const mapped = rows.map((t) => ({
-          id: t.id,
-          title: t.title || (t.is_group ? "Group" : "Direct Message"),
-          last: t.last_message_text || "",
-          handle: "", // later: enrich with participant handles
-          updatedAt: t.updated_at,
-          lastAt: t.last_message_at,
-        }));
+        const mapped = rows.map((t) => {
+          const pd = t.other?.profiledata || {};
+          const username = pd.username || "";
+          const name = pd.name || username || t.title || "Direct Message";
+          const pfp = pd.pfp || null;
+
+          return {
+            id: t.id,
+            title: name,
+            handle: username ? `@${username}` : "",
+            pfp,
+            last: t.last_message_text || "",
+            updatedAt: t.updated_at,
+            lastAt: t.last_message_at,
+            isGroup: !!t.is_group,
+          };
+        });
 
         if (!cancelled) setThreads(mapped);
       } catch (e) {
@@ -102,11 +110,24 @@ export default function DmThreadsBlock({ data, ui }) {
             className={`v-dmThread ${active === t.id ? "is-active" : ""}`}
             onClick={() => intent("OPEN_DM_THREAD", { threadId: t.id, label: t.title })}
           >
-            <div className="v-dmThread-top">
-              <span className="v-dmThread-title">{t.title}</span>
-              <span className="v-dmThread-handle">{t.handle || ""}</span>
+            <div className="v-dmThread-row">
+              <div className="v-dmThread-avatar">
+                {t.pfp ? (
+                  <img src={t.pfp} alt="" />
+                ) : (
+                  <div className="v-dmThread-avatarFallback">{(t.title || "?")[0]}</div>
+                )}
+              </div>
+
+              <div className="v-dmThread-main">
+                <div className="v-dmThread-top">
+                  <span className="v-dmThread-title">{t.title}</span>
+                  {/* optional */}
+                  <span className="v-dmThread-time">{t.lastAt ? new Date(t.lastAt).toLocaleTimeString() : ""}</span> 
+                </div>
+                <div className="v-dmThread-last">{t.last || "…"}</div>
+              </div>
             </div>
-            <div className="v-dmThread-last">{t.last || "…"}</div>
           </button>
         ))}
       </div>

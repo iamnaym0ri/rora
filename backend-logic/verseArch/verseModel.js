@@ -131,19 +131,66 @@ export async function getDmMemberThreadIds({ subAccId }) {
   return (data || []).map((r) => r.thread_id);
 }
 
-export async function getDmThreadsByIds({ threadIds, verseType }) {
+export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) {
   if (!threadIds?.length) return [];
 
-  const { data, error } = await supabase
+  // 1) threads
+  const { data: threads, error: tErr } = await supabase
     .from("dm_threads")
     .select("*")
     .in("id", threadIds)
     .eq("verse_type", verseType)
     .order("updated_at", { ascending: false });
 
-  if (error) throw error;
-  return data || [];
+  if (tErr) throw tErr;
+  if (!threads?.length) return [];
+
+  // 2) members for those threads
+  const { data: members, error: mErr } = await supabase
+    .from("dm_members")
+    .select("thread_id, subaccount_id")
+    .in("thread_id", threadIds);
+
+  if (mErr) throw mErr;
+
+  // 3) For each thread, pick "other" participant (first non-self). Group threads can have many.
+  const otherIds = new Set();
+  const othersByThread = new Map();
+
+  for (const r of members || []) {
+    if (r.subaccount_id === selfSubAccId) continue;
+    if (!othersByThread.has(r.thread_id)) othersByThread.set(r.thread_id, []);
+    othersByThread.get(r.thread_id).push(r.subaccount_id);
+    otherIds.add(r.subaccount_id);
+  }
+
+  // 4) Fetch other subaccounts profiles
+  let otherSubs = [];
+  if (otherIds.size) {
+    const { data: subs, error: sErr } = await supabase
+      .from("verse_sub_accounts")
+      .select("id, profiledata")
+      .in("id", Array.from(otherIds));
+
+    if (sErr) throw sErr;
+    otherSubs = subs || [];
+  }
+
+  const subById = new Map(otherSubs.map((s) => [s.id, s]));
+
+  // 5) Attach `other` (for 1:1) + `others` (for later group UI if you want)
+  return (threads || []).map((t) => {
+    const ids = othersByThread.get(t.id) || [];
+    const others = ids.map((id) => subById.get(id)).filter(Boolean);
+
+    return {
+      ...t,
+      other: others[0] || null,     // 1:1 convenience
+      others: others || [],         // optional (groups)
+    };
+  });
 }
+
 
 export async function isSubAccMemberOfThread({ threadId, subAccId }) {
   const { data, error } = await supabase
@@ -160,7 +207,20 @@ export async function isSubAccMemberOfThread({ threadId, subAccId }) {
 export async function getDmMessages({ threadId, limit = 50, before }) {
   let q = supabase
     .from("dm_messages")
-    .select("*")
+    .select(`
+      id,
+      thread_id,
+      sender_subaccount_id,
+      content,
+      media_url,
+      media_type,
+      reply_to_message_id,
+      created_at,
+      sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey (
+        id,
+        profiledata
+      )
+    `)
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -169,7 +229,6 @@ export async function getDmMessages({ threadId, limit = 50, before }) {
 
   const { data, error } = await q;
   if (error) throw error;
-
   return data || [];
 }
 
@@ -266,3 +325,111 @@ export async function findDirectDmThreadIdBetweenRpc({ verseType, meSubAccId, ta
 
   return data || null; // `data` is a text thread id or null
 }
+
+export async function getRoomMessages({ verseType, channelKey, limit = 50, before }) {
+  let q = supabase
+    .from("verse_chat_messages")
+    .select(`
+      id,
+      verse_type,
+      channel_key,
+      sender_subaccount_id,
+      content,
+      reply_to_message_id,
+      media_url,
+      media_type,
+      created_at,
+      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
+        id,
+        profiledata
+      )
+    `)
+    .eq("verse_type", verseType)
+    .eq("channel_key", channelKey)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (before) q = q.lt("created_at", before);
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+export async function sendRoomMessage({ verseType, channelKey, senderSubAccId, content, replyToId = null }) {
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .insert([{
+      verse_type: verseType,
+      channel_key: channelKey,
+      sender_subaccount_id: senderSubAccId,
+      content,
+      reply_to_message_id: replyToId,
+    }])
+    .select(`
+      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, created_at,
+      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
+    `)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertChatPresence({ verseType, channelKey, subAccId }) {
+  const now = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from("verse_chat_presence")
+    .upsert(
+      [
+        {
+          verse_type: verseType,
+          channel_key: channelKey,
+          subaccount_id: subAccId,
+          last_seen_at: now,
+        },
+      ],
+      { onConflict: "verse_type,channel_key,subaccount_id" }
+    )
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getActiveChatMembers({ verseType, channelKey, windowSec = 60, limit = 50 }) {
+  const cutoff = new Date(Date.now() - windowSec * 1000).toISOString();
+
+  const { data: pres, error } = await supabase
+    .from("verse_chat_presence")
+    .select("subaccount_id,last_seen_at")
+    .eq("verse_type", verseType)
+    .eq("channel_key", channelKey)
+    .gte("last_seen_at", cutoff)
+    .order("last_seen_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+
+  const ids = (pres || []).map((p) => p.subaccount_id);
+  if (!ids.length) return [];
+
+  const { data: subs, error: err2 } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, versetype, profiledata, acc_settings")
+    .in("id", ids);
+
+  if (err2) throw err2;
+
+  const byId = new Map((subs || []).map((s) => [s.id, s]));
+  return (pres || [])
+    .map((p) => {
+      const s = byId.get(p.subaccount_id);
+      return s ? { ...s, last_seen_at: p.last_seen_at } : null;
+    })
+    .filter(Boolean);
+}
+
+
