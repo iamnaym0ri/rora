@@ -9,6 +9,9 @@ export default function DmThreadsBlock({ data, ui }) {
   // verseType for backend
   const verseType = data?.verseType || userSubAccount?.versetype || verseName; // e.g. "aesthetics"
 
+  //base url
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
   // initial fallback: cache -> seed
   const initialThreads = useMemo(() => {
     const fromAcc = userSubAccount?.acc_settings?.dm_threads;
@@ -113,7 +116,7 @@ export default function DmThreadsBlock({ data, ui }) {
             <div className="v-dmThread-row">
               <div className="v-dmThread-avatar">
                 {t.pfp ? (
-                  <img src={t.pfp} alt="" />
+                  <img src={`${API_BASE_URL}${t.pfp}`} alt="avatar" />
                 ) : (
                   <div className="v-dmThread-avatarFallback">{(t.title || "?")[0]}</div>
                 )}

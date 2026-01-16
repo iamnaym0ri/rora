@@ -30,7 +30,7 @@ export default function RoomRulesOverlay({ room }) {
         <button
           type="button"
           className="v-roomGate-enter"
-          onClick={() => intent("ENTER_CHAT_ROOM", { channelKey: room.key, label: room.label })}
+          onClick={() => intent("ENTER_CHAT_ROOM", { channelKey: room.key, label: room.label, verseType: room.verseType })}
         >
           I Understand
         </button>

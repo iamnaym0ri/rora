@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import CardContain from "../../MainComponents/CardContain.jsx";
 import "../../verse.css";
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
@@ -20,6 +21,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const channelKey = data?.channelKey || behavior?.channelKey || "global";
   const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
   const threadId = behavior?.threadId || data?.threadId || null;
+
+  //base url for images
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const normalizeMessage = (m) => {
     const pd =
@@ -91,8 +95,6 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
           if (!cancelled) setMessages(rows.map(normalizeMessage));
         } else {
-          if (!verseId) return;
-
           const res = await axios.get("/verses/chat/messages", {
             params: { verseType, channelKey, limit: 50 },
           });
@@ -259,8 +261,8 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             onClick={() => setReplyTo(m)}
             title="Click to reply"
           >
-            <div className="v-chat-avatar">
-              {m.pfp ? <img src={m.pfp} alt="" /> : <div className="v-chat-avatarFallback">{(m.displayName||"?")[0]}</div>}
+            <div >
+              {m.pfp ? <CardContain dataType="image" dimensions="3rem" border="1px solid rgba(255,255,255,0.10)" shape="circle" upData={true} content={m.pfp} /> : <div className="v-chat-avatarFallback">{(m.displayName||"?")[0]}</div>}
             </div>
 
             <div className="v-chat-body">

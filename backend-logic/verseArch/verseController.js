@@ -53,16 +53,16 @@ router.get("/users/subacc/:subAccId", requireAuth, verseService.getVerseUserProf
 router.post("/users/follow/toggle", requireAuth, verseService.toggleFollowUser);
 
 //GET chatroom messages
-router.get("/verses/chat/messages", requireAuth, verseService.getChatMessages);
+router.get("/chat/messages", requireAuth, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/verses/chat/send", requireAuth, verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, verseService.sendChatMessage);
 
 //POST heartbeat for chat presence
-router.post("/verses/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatPresence);
+router.post("/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatPresence);
 
 //GET active 
-router.get("/verses/chat/active", requireAuth, verseService.getActiveChatMembers);
+router.get("/chat/active", requireAuth, verseService.getActiveChatMembers);
 
 
 
