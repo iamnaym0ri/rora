@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import CardContain from "../../MainComponents/CardContain.jsx";
 import "../../verse.css";
 
 export default function ChatRoomMembersBlock({ data, behavior, ui }) {
@@ -114,9 +115,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
               className="v-roomMembers-row"
               onClick={() => openProfile(u.id)}
             >
-              <div className="v-roomMembers-avatar">
-                {pfp ? <img src={pfp} alt="" /> : <div className="v-roomMembers-avatarFallback">{name[0]}</div>}
-              </div>
+              <CardContain dataType="image" dimensions="3.5rem" shape="circle" upData={true} content={pfp} />
 
               <div className="v-roomMembers-meta">
                 <div className="v-roomMembers-name">{name}</div>

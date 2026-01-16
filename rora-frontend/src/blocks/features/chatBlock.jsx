@@ -22,9 +22,6 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
   const threadId = behavior?.threadId || data?.threadId || null;
 
-  //base url for images
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-
   const normalizeMessage = (m) => {
     const pd =
       m.sender?.profiledata ||
