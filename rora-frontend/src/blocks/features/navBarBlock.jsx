@@ -8,6 +8,8 @@ import "../../verse.css";
 export default function NavbarBlock({ ui = {} }) {
   const { emitIntent, verseName, userSubAccount } = useVerse();
 
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL;
+
   const title = ui.title ?? verseName ?? "Verse";
   const titlePlacement = ui.titlePlacement === "center" ? "center" : "left";
 
@@ -177,6 +179,8 @@ export default function NavbarBlock({ ui = {} }) {
                       u.profiledata?.name ||
                       u.profiledata?.username ||
                       "User";
+                    
+                    const pfp = u.profiledata.pfp 
 
                     const handleTxt = u.profiledata?.username
                       ? `@${u.profiledata.username}`
@@ -189,6 +193,7 @@ export default function NavbarBlock({ ui = {} }) {
                         className="v-nav-userRow"
                         onClick={() => pickUser(u)}
                       >
+                        <CardContain dataType="image" shape="circle" dimensions="3.4rem" border="1px solid rgba(255,255,255,.20)" upData={pfp ? true : false} content={pfp ? pfp : DEFAULT_PFP_URL} />
                         <div className="v-nav-userMeta">
                           <div className="v-nav-userName">{name}</div>
                           <div className="v-nav-userHandle">{handleTxt}</div>

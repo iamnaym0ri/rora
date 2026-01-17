@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
@@ -22,11 +22,8 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
   const threadId = behavior?.threadId || data?.threadId || null;
 
-  const normalizeMessage = (m) => {
-    const pd =
-      m.sender?.profiledata ||
-      m.profiledata ||
-      {};
+  const normalizeMessage = useCallback((m) => {
+    const pd = m.sender?.profiledata || m.profiledata || {};
 
     const username =
       m.userHandle ||
@@ -45,9 +42,38 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       createdAt: m.createdAt || m.created_at || null,
       replyToId: m.replyToId || m.reply_to_message_id || null,
       replyToSnippet: m.replyToSnippet || null,
+      replyToName: m.replyToName || null,
+      replyToHandle: m.replyToHandle || null,
       attachments: m.attachments || [],
     };
-  };
+  }, []);
+
+  const enrichReplies = useCallback((normalized) => {
+    const byId = new Map(normalized.map((x) => [String(x.id), x]));
+
+    return normalized.map((m) => {
+      if (!m.replyToId) return m;
+
+      const parent = byId.get(String(m.replyToId));
+      if (!parent) {
+        return {
+          ...m,
+          replyToName: m.replyToName || "Message",
+          replyToHandle: m.replyToHandle || "",
+          replyToSnippet: m.replyToSnippet || "Reply",
+        };
+      }
+
+      return {
+        ...m,
+        replyToName: parent.displayName || parent.userHandle || "User",
+        replyToHandle: parent.userHandle || "",
+        replyToSnippet:
+          parent.content?.trim()?.slice(0, 120) ||
+          (parent.attachments?.length ? "[attachment]" : "[message]"),
+      };
+    });
+  }, []);
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "ChatBlock", payload, meta });
@@ -90,14 +116,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           });
 
           const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          if (!cancelled) setMessages(rows.map(normalizeMessage));
+          const normalized = rows.map(normalizeMessage);
+          const withReplies = enrichReplies(normalized);
+          if (!cancelled) setMessages(withReplies);
         } else {
           const res = await axios.get("/verses/chat/messages", {
             params: { verseType, channelKey, limit: 50 },
           });
 
           const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          if (!cancelled) setMessages(rows.map(normalizeMessage));
+          const normalized = rows.map(normalizeMessage);
+          const withReplies = enrichReplies(normalized);
+          if (!cancelled) setMessages(withReplies);
         }
       } catch (e) {
         if (!cancelled) console.error("ChatBlock fetch failed:", e);
@@ -114,10 +144,13 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     console.log(cfg);
   }, []);
 
+  const isNearBottom = (el, px = 80) =>
+    el.scrollHeight - el.scrollTop - el.clientHeight < px;
+
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
+    if (isNearBottom(el)) el.scrollTop = el.scrollHeight;
   }, [messages.length]);
 
   const pollMs = behavior?.pollMs ?? 2500;
@@ -144,11 +177,13 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       id: tempId,
       userHandle: selfHandle,
       content,
-      replyToId: replyTo?.id || null,
-      replyToSnippet: replyTo?.content ? String(replyTo.content).slice(0, 80) : null,
       createdAt: new Date().toISOString(),
       attachments: files.map((f) => ({ name: f.name, type: f.type })),
       _optimistic: true,
+      replyToId: replyTo?.id || null,
+      replyToSnippet: replyTo?.content?.trim()?.slice(0, 120) || (replyTo?.attachments?.length ? "[attachment]" : "[message]"),
+      replyToName: replyTo?.displayName || replyTo?.userHandle || null,
+      replyToHandle: replyTo?.userHandle || null,
     });
 
     setMessages((m) => [...m, optimistic]);
@@ -185,7 +220,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         });
 
         const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-        setMessages(rows.map(normalizeMessage));
+        const normalized = rows.map(normalizeMessage);
+        const withReplies = enrichReplies(normalized);
+        setMessages(withReplies);
       } else {
         await axios.post(`${cfg.endpointBase}/send`, {
           verseType, channelKey, content, replyToId: optimistic.replyToId 
@@ -196,7 +233,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         });
 
         const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-        setMessages(rows.map(normalizeMessage));
+        const normalized = rows.map(normalizeMessage);
+        const withReplies = enrichReplies(normalized);
+        setMessages(withReplies);
       }
     } catch (e) {
       console.error("Send failed:", e);
@@ -219,11 +258,15 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         if (kind === "dm") {
           const res = await axios.get("/verses/dm/messages", { params: { verseType, threadId, limit: 50 }});
           const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          setMessages(rows.map(normalizeMessage));
+          const normalized = rows.map(normalizeMessage);
+          const withReplies = enrichReplies(normalized);
+          setMessages(withReplies);
         } else {
           const res = await axios.get("/verses/chat/messages", { params: { verseType, channelKey, limit: 50 }});
           const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          setMessages(rows.map(normalizeMessage));
+          const normalized = rows.map(normalizeMessage);
+          const withReplies = enrichReplies(normalized);
+          setMessages(withReplies);
         }
       } catch (e) {}
     }, pollMs);
@@ -269,6 +312,20 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                 <span className="v-chat-time">{m.createdAt ? new Date(m.createdAt).toLocaleTimeString() : ""}</span>
               </div>
 
+              {m.replyToId && (
+                <div className="v-chat-replyPreview">
+                  <div className="v-chat-replyPreviewLine" />
+                  <div className="v-chat-replyPreviewBody">
+                    <div className="v-chat-replyPreviewAuthor">
+                      {m.replyToName ? m.replyToName : (m.replyToHandle ? `@${m.replyToHandle}` : "Message")}
+                    </div>
+                    <div className="v-chat-replyPreviewText">
+                      {m.replyToSnippet || "Reply"}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {m.content && <div className="v-chat-text">{m.content}</div>}
             </div>
 
@@ -287,8 +344,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
       {replyTo && (
         <div className="v-chat-replybar">
-          <span>Replying to @{replyTo.userHandle || "anon"}</span>
-          <button type="button" onClick={() => setReplyTo(null)}>×</button>
+          <div className="v-chat-replybarMeta">
+            <div className="v-chat-replybarTop">
+              Replying to <span className="v-chat-replybarName">@{replyTo.userHandle || "anon"}</span>
+            </div>
+            <div className="v-chat-replybarSnippet">
+              {(replyTo.content || "").slice(0, 140) || "[message]"}
+            </div>
+          </div>
+
+          <button type="button" className="v-chat-replybarClose" onClick={() => setReplyTo(null)}>
+            ×
+          </button>
         </div>
       )}
 
