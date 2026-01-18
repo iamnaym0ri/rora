@@ -2778,19 +2778,18 @@ button {
 .v-postSaves-userHandle{ font-size:.85rem; color:rgba(255,255,255,0.55); }
 
 /* Responsive: collapse to 1 column if needed */
-@media (max-width: 1100px){
-  .v-postFocus-grid{ grid-template-columns: 1fr; }
+@media (max-width: 1350px){
+  .v-postFocus-grid{
+    grid-template-columns: 320px minmax(0,1fr);
+    grid-template-areas:
+      "center center"
+      "left right";
+  }
+  .v-postFocus-left{ grid-area:left; }
+  .v-postFocus-center{ grid-area:center; }
+  .v-postFocus-right{ grid-area:right; }
 }
 
-.fc-stats{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  font-size:.78rem;
-  color:rgba(255,255,255,0.85);
-  padding:6px 10px;
-  border-radius:999px;
-  background:rgba(0,0,0,0.38);
-  border:1px solid rgba(255,255,255,0.10);
-  backdrop-filter: blur(6px);
+@media (max-width: 900px){
+  .v-postFocus-grid{ grid-template-columns: 1fr; grid-template-areas: none; }
 }

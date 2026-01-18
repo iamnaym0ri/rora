@@ -17,10 +17,6 @@ import DmThreadsBlock from "./features/dmThreadBlock.jsx";
 import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 
-//DATA DISPLAY
-import PostCommentsDisplayBlock from "./features/dataDisplay/postCommentsDisplayBlock.jsx";
-import PostBoardSavesDisplayBlock from "./features/dataDisplay/postBoardSavesDisplayBlock.jsx";
-
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -68,10 +64,6 @@ const blockPayload = {
   dmThreads: DmThreadsBlock,
   dmEmpty: DmEmptyBlock,
   chatroomMembers: ChatRoomMembersBlock,
-
-  // Data Display
-  postCommentDisplay: PostCommentsDisplayBlock,
-  postBoardDisplay: PostBoardSavesDisplayBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

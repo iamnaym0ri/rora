@@ -2,23 +2,17 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
-import PostCommentsDisplayBlock from "./PostCommentsDisplayBlock.jsx";
-import PostBoardSavesDisplayBlock from "./PostBoardSavesDisplayBlock.jsx";
 import "../../../verse.css";
 
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName } = useVerse();
 
-  // You can pass either: data.post (full object) or data.postId (fetch later)
   const initialPost = data?.post || null;
   const [post, setPost] = useState(initialPost);
-  const [activePostId, setActivePostId] = useState(
-    data?.postId || initialPost?.id || null
-  );
+  const [activePostId, setActivePostId] = useState(data?.postId || initialPost?.id || null);
 
-  // Local overrides (left + right)
   const [leftView, setLeftView] = useState("stats"); // stats | comments | saves
-  const [rightView, setRightView] = useState("breakdown"); // breakdown | future
+  const [rightView, setRightView] = useState("breakdown");
   const [related, setRelated] = useState(Array.isArray(data?.related) ? data.related : []);
   const [loading, setLoading] = useState(false);
   const [liking, setLiking] = useState(false);
@@ -34,37 +28,34 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     return {
       endpointBase,
       autoFetch: behavior?.autoFetch ?? true,
-
-      // Default endpoints (adjust if your backend differs)
       endpoints: {
-        // Should return: { post }
         getPost: behavior?.endpoints?.getPost || `${endpointBase}/posts/:postId`,
-
-        // Should return: { items } (related posts)
-        getRelated:
-          behavior?.endpoints?.getRelated || `${endpointBase}/feed/related`,
-
-        // Existing in your backend: POST /verses/posts/:postId/like
-        toggleLike:
-          behavior?.endpoints?.toggleLike ||
-          `${endpointBase}/posts/:postId/like`,
+        getRelated: behavior?.endpoints?.getRelated || `${endpointBase}/feed/related`,
+        toggleLike: behavior?.endpoints?.toggleLike || `${endpointBase}/posts/:postId/like`,
+      },
+      comments: {
+        getComments: behavior?.commentsBehavior?.getComments || `${endpointBase}/posts/:postId/comments`,
+        addComment: behavior?.commentsBehavior?.addComment || `${endpointBase}/posts/:postId/comments`,
+        autoFetch: behavior?.commentsBehavior?.autoFetch ?? true,
+      },
+      saves: {
+        getSaves: behavior?.savesBehavior?.getSaves || `${endpointBase}/posts/:postId/saves`,
+        autoFetch: behavior?.savesBehavior?.autoFetch ?? true,
       },
     };
   }, [behavior]);
 
   const handleIntent = useCallback(
-    (type, payload = {}, meta = {}) =>
-      emitIntent({ type, from: "PostFocusBlock", payload, meta }),
+    (type, payload = {}, meta = {}) => emitIntent({ type, from: "PostFocusBlock", payload, meta }),
     [emitIntent]
   );
 
   const buildUrl = (tpl, params) =>
-    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => params?.[k] ?? `:${k}`);
+    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
 
   const normalizePost = (p) => {
     if (!p) return null;
 
-    // Supports your RPC shape (user_profile, like_count, comment_count, liked_by_me)
     const profile = p.user_profile || p.userProfile || p.author || {};
     const media = p.media || null;
 
@@ -77,7 +68,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       likeCount: p.like_count ?? p.likeCount ?? 0,
       commentCount: p.comment_count ?? p.commentCount ?? 0,
-      saveCount: p.save_count ?? p.saveCount ?? 0, // may not exist yet
+      saveCount: p.save_count ?? p.saveCount ?? 0,
 
       likedByMe: !!(p.liked_by_me ?? p.likedByMe),
 
@@ -88,15 +79,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         pfp: profile.pfp || profile.profile_picture || null,
       },
 
-      media, // raw (we’ll extract below)
+      media,
     };
   };
 
   const extractMediaItems = (rawMedia) => {
-    // Your media is jsonb; handle common shapes safely:
-    // - array of items: [{url,type}, ...]
-    // - object with items: { items: [...] }
-    // - single item: { url, type }
     if (!rawMedia) return [];
 
     if (Array.isArray(rawMedia)) {
@@ -111,23 +98,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     if (Array.isArray(rawMedia.items)) return extractMediaItems(rawMedia.items);
 
     if (rawMedia.url || rawMedia.src) {
-      return [
-        {
-          url: rawMedia.url || rawMedia.src,
-          type: rawMedia.type || "image",
-        },
-      ];
+      return [{ url: rawMedia.url || rawMedia.src, type: rawMedia.type || "image" }];
     }
 
     return [];
   };
 
-  const mediaItems = useMemo(
-    () => extractMediaItems(post?.media),
-    [post?.media]
-  );
+  const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media]);
 
-  // Fetch post (optional) + related
+  // Fetch post + related
   useEffect(() => {
     if (!cfg.autoFetch) return;
     if (!activePostId) return;
@@ -138,10 +117,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       try {
         setLoading(true);
 
-        // If you already pass full `data.post`, skip fetching unless you want refresh.
-        // We’ll fetch if post is missing or mismatched.
         const shouldFetchPost = !post || String(post.id) !== String(activePostId);
-
         let nextPost = post;
 
         if (shouldFetchPost && cfg.endpoints.getPost?.includes(":postId")) {
@@ -150,7 +126,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           nextPost = normalizePost(res.data?.post || res.data);
         }
 
-        // Related (optional endpoint)
         let nextRelated = related;
         try {
           if (cfg.endpoints.getRelated) {
@@ -159,9 +134,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             });
             nextRelated = Array.isArray(rel.data?.items) ? rel.data.items : [];
           }
-        } catch (_) {
-          // best-effort
-        }
+        } catch (_) {}
 
         if (!cancelled) {
           if (nextPost) setPost(nextPost);
@@ -177,24 +150,18 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     };
 
     run();
-    return () => {
-      cancelled = true;
-    };
-  }, [cfg, activePostId, verseType]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cfg.autoFetch, cfg.endpoints.getPost, cfg.endpoints.getRelated, activePostId, verseType]);
 
   const toggleLike = async () => {
-    if (!post?.id) return;
-    if (liking) return;
+    if (!post?.id || liking) return;
 
-    // Optimistic UI
     const nextLiked = !post.likedByMe;
+
     setPost((p) =>
       p
-        ? {
-            ...p,
-            likedByMe: nextLiked,
-            likeCount: Math.max(0, (p.likeCount || 0) + (nextLiked ? 1 : -1)),
-          }
+        ? { ...p, likedByMe: nextLiked, likeCount: Math.max(0, (p.likeCount || 0) + (nextLiked ? 1 : -1)) }
         : p
     );
 
@@ -203,21 +170,16 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });
       const res = await axios.post(url, { verseType });
 
-      // If backend returns counts, reconcile
       const server = res.data?.post || res.data;
       if (server) {
         const normalized = normalizePost(server);
         if (normalized) setPost(normalized);
       }
     } catch (e) {
-      // Rollback on failure
+      // rollback
       setPost((p) =>
         p
-          ? {
-              ...p,
-              likedByMe: !nextLiked,
-              likeCount: Math.max(0, (p.likeCount || 0) + (!nextLiked ? 1 : -1)),
-            }
+          ? { ...p, likedByMe: !nextLiked, likeCount: Math.max(0, (p.likeCount || 0) + (!nextLiked ? 1 : -1)) }
           : p
       );
       console.error("[PostFocus] toggleLike failed:", e);
@@ -228,19 +190,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const openProfile = (subAccIdOrUserId) => {
     if (!subAccIdOrUserId) return;
-    handleIntent("OPEN_USER_OVERLAY", {
-      subAccId: subAccIdOrUserId,
-      verseType,
-    });
+    handleIntent("OPEN_USER_OVERLAY", { subAccId: subAccIdOrUserId, verseType });
   };
 
-  const close = () => {
-    handleIntent("CLOSE_POST_FOCUS");
-  };
+  const close = () => handleIntent("CLOSE_POST_FOCUS");
 
   const focusRelated = (id) => {
     if (!id) return;
-    // Keep user inside session loop (no route change required)
     setActivePostId(id);
   };
 
@@ -250,9 +206,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
-        <button type="button" className="v-postFocus-back" onClick={close}>
-          ←
-        </button>
+        <button type="button" className="v-postFocus-back" onClick={close}>←</button>
 
         <div className="v-postFocus-headMeta">
           <div className="v-postFocus-title">{title}</div>
@@ -269,14 +223,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           >
             ♥
           </button>
-          <button
-            type="button"
-            className="v-postFocus-close"
-            onClick={close}
-            title="Close"
-          >
-            ×
-          </button>
+          <button type="button" className="v-postFocus-close" onClick={close} title="Close">×</button>
         </div>
       </div>
 
@@ -285,7 +232,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         <aside className="v-postFocus-panel v-postFocus-left">
           <div className="v-postFocus-panelHead">
             <div className="v-postFocus-panelTitle">Activity</div>
-
             <div className="v-postFocus-tabs">
               <button
                 type="button"
@@ -298,6 +244,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 type="button"
                 className={`v-postFocus-tab ${leftView === "comments" ? "is-on" : ""}`}
                 onClick={() => setLeftView("comments")}
+                disabled={!post?.id}
               >
                 Comments
               </button>
@@ -305,6 +252,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 type="button"
                 className={`v-postFocus-tab ${leftView === "saves" ? "is-on" : ""}`}
                 onClick={() => setLeftView("saves")}
+                disabled={!post?.id}
               >
                 Saves
               </button>
@@ -328,13 +276,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 </div>
 
                 <div className="v-postFocus-quickActions">
-                  <button type="button" className="v-postFocus-action" onClick={toggleLike}>
+                  <button type="button" className="v-postFocus-action" onClick={toggleLike} disabled={!post?.id}>
                     {post?.likedByMe ? "Unlike" : "Like"}
                   </button>
-                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("comments")}>
+                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("comments")} disabled={!post?.id}>
                     View comments
                   </button>
-                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("saves")}>
+                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("saves")} disabled={!post?.id}>
                     View saves
                   </button>
                 </div>
@@ -342,18 +290,20 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             ) : null}
 
             {leftView === "comments" ? (
-              <PostCommentsDisplayBlock
-                data={{ postId: post?.id, verseType }}
-                behavior={behavior?.commentsBehavior}
-                ui={{ title: "Comments" }}
+              <PostFocusCommentsPanel
+                postId={post?.id}
+                verseType={verseType}
+                cfg={cfg.comments}
+                onOpenProfile={openProfile}
               />
             ) : null}
 
             {leftView === "saves" ? (
-              <PostBoardSavesDisplayBlock
-                data={{ postId: post?.id, verseType }}
-                behavior={behavior?.savesBehavior}
-                ui={{ title: "Board saves" }}
+              <PostFocusSavesPanel
+                postId={post?.id}
+                verseType={verseType}
+                cfg={cfg.saves}
+                onOpenProfile={openProfile}
               />
             ) : null}
           </div>
@@ -362,18 +312,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         {/* CENTER PANEL */}
         <main className="v-postFocus-panel v-postFocus-center">
           <div className="v-postFocus-panelScroll v-postFocus-centerScroll">
-            {loading && !post ? (
-              <div className="v-postFocus-loading">Loading…</div>
-            ) : null}
+            {loading && !post ? <div className="v-postFocus-loading">Loading…</div> : null}
 
             {post ? (
               <>
                 <div className="v-postFocus-authorRow">
-                  <button
-                    type="button"
-                    className="v-postFocus-author"
-                    onClick={() => openProfile(post.author?.id)}
-                  >
+                  <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.id)}>
                     {post.author?.pfp ? (
                       <CardContain
                         dataType="image"
@@ -384,25 +328,17 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         content={post.author.pfp}
                       />
                     ) : (
-                      <div className="v-postFocus-authorFallback">
-                        {(post.author?.name || "?")[0]}
-                      </div>
+                      <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
                     )}
                     <div className="v-postFocus-authorMeta">
                       <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
-                      <div className="v-postFocus-authorHandle">
-                        {post.author?.username ? `@${post.author.username}` : ""}
-                      </div>
+                      <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
                     </div>
                   </button>
 
                   <div className="v-postFocus-authorRight">
                     <div className="v-postFocus-pill">{post.postType}</div>
-                    {post.createdAt ? (
-                      <div className="v-postFocus-time">
-                        {new Date(post.createdAt).toLocaleString()}
-                      </div>
-                    ) : null}
+                    {post.createdAt ? <div className="v-postFocus-time">{new Date(post.createdAt).toLocaleString()}</div> : null}
                   </div>
                 </div>
 
@@ -410,38 +346,28 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <div className="v-postFocus-media">
                     {mediaItems.map((m, idx) => (
                       <div key={idx} className="v-postFocus-mediaItem">
-                        {/* MVP: assume images; extend for video */}
                         <img src={m.url} alt="" loading="lazy" />
                       </div>
                     ))}
                   </div>
                 ) : null}
 
-                {post.text ? (
-                  <div className="v-postFocus-text">{post.text}</div>
-                ) : null}
+                {post.text ? <div className="v-postFocus-text">{post.text}</div> : null}
 
                 {Array.isArray(post.hashtags) && post.hashtags.length ? (
                   <div className="v-postFocus-tags">
                     {post.hashtags.map((t, i) => (
-                      <span key={i} className="v-postFocus-tag">
-                        #{String(t).replace(/^#/, "")}
-                      </span>
+                      <span key={i} className="v-postFocus-tag">#{String(t).replace(/^#/, "")}</span>
                     ))}
                   </div>
                 ) : null}
 
-                {/* RELATED LOOP */}
                 {Array.isArray(related) && related.length ? (
                   <div className="v-postFocus-related">
                     <div className="v-postFocus-relatedHead">More like this</div>
                     <div className="v-postFocus-relatedGrid">
                       {related.slice(0, 12).map((it) => {
-                        const thumb =
-                          it.image ||
-                          it.media?.[0]?.url ||
-                          it.media?.url ||
-                          null;
+                        const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
 
                         return (
                           <button
@@ -480,8 +406,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               >
                 Insight
               </button>
-              {/* Future override slots */}
-              {/* <button ...>Boards</button> */}
             </div>
           </div>
 
@@ -490,24 +414,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               <div className="v-postFocus-breakdown">
                 <div className="v-postFocus-breakTitle">What’s going on here</div>
                 <div className="v-postFocus-breakText">
-                  {/* MVP placeholder until your verse AI endpoint exists */}
                   This is where your verse AI will explain the vibe, motifs, and how it could
                   strengthen <span className="v-postFocus-breakStrong">your</span> aesthetic profile.
                 </div>
 
                 <div className="v-postFocus-breakList">
-                  <div className="v-postFocus-breakItem">
-                    <span className="v-postFocus-dot" />
-                    Key motifs: texture, contrast, silhouette (placeholder)
-                  </div>
-                  <div className="v-postFocus-breakItem">
-                    <span className="v-postFocus-dot" />
-                    Matches boards: Soft Pink / Rock (placeholder)
-                  </div>
-                  <div className="v-postFocus-breakItem">
-                    <span className="v-postFocus-dot" />
-                    Suggestion: save to “Studio” to reinforce your palette (placeholder)
-                  </div>
+                  <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Key motifs (placeholder)</div>
+                  <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Matches boards (placeholder)</div>
+                  <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Suggestion (placeholder)</div>
                 </div>
 
                 <button
@@ -522,6 +436,214 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             ) : null}
           </div>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+/* -----------------------------
+   INTERNAL PANELS (not blocks)
+------------------------------*/
+
+function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
+  const [rows, setRows] = useState([]);
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const buildUrl = (tpl, params) =>
+    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
+
+  useEffect(() => {
+    if (!cfg?.autoFetch) return;
+    if (!postId) return;
+    if (!cfg.getComments?.includes(":postId")) return;
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        setLoading(true);
+        const url = buildUrl(cfg.getComments, { postId });
+        const res = await axios.get(url, { params: { verseType, limit: 60 } });
+        const list = Array.isArray(res.data?.comments) ? res.data.comments : [];
+        if (!cancelled) setRows(list);
+      } catch (_) {
+        if (!cancelled) setRows([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [cfg?.autoFetch, cfg?.getComments, postId, verseType]);
+
+  const send = async () => {
+    const t = text.trim();
+    if (!t || !postId) return;
+    if (sending) return;
+    if (!cfg.addComment?.includes(":postId")) return;
+
+    setSending(true);
+    setText("");
+
+    try {
+      const url = buildUrl(cfg.addComment, { postId });
+      await axios.post(url, { verseType, text: t });
+
+      // refresh
+      const ref = await axios.get(buildUrl(cfg.getComments, { postId }), {
+        params: { verseType, limit: 60 },
+      });
+      const list = Array.isArray(ref.data?.comments) ? ref.data.comments : [];
+      setRows(list);
+    } catch (_) {
+      setText(t);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="v-postComments">
+      <div className="v-postComments-head">
+        <div className="v-postComments-title">Comments</div>
+      </div>
+
+      <div className="v-postComments-list">
+        {loading && !rows.length ? <div className="v-postComments-hint">Loading…</div> : null}
+        {!loading && !rows.length ? <div className="v-postComments-hint">No comments yet.</div> : null}
+
+        {rows.map((c) => {
+          const pd = c.profiledata || c.user_profile || {};
+          const name = pd.name || pd.username || "user";
+          const username = pd.username || "user";
+          const profileId = c.user_id || c.subAccId || pd.id;
+
+          return (
+            <button
+              key={c.id}
+              type="button"
+              className="v-postComments-row"
+              onClick={() => onOpenProfile?.(profileId)}
+              title="Open profile"
+            >
+              <div className="v-postComments-meta">
+                <div className="v-postComments-name">{name}</div>
+                <div className="v-postComments-handle">@{username}</div>
+              </div>
+              <div className="v-postComments-text">{c.text || c.content || ""}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="v-postComments-compose">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Add a comment…"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <button type="button" onClick={send} disabled={!text.trim() || sending}>
+          {sending ? "…" : "Send"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
+  const [payload, setPayload] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const buildUrl = (tpl, params) =>
+    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
+
+  useEffect(() => {
+    if (!cfg?.autoFetch) return;
+    if (!postId) return;
+    if (!cfg.getSaves?.includes(":postId")) return;
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        setLoading(true);
+        const url = buildUrl(cfg.getSaves, { postId });
+        const res = await axios.get(url, { params: { verseType, limit: 80 } });
+        if (!cancelled) setPayload(res.data || null);
+      } catch (_) {
+        if (!cancelled) setPayload(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseType]);
+
+  const boards = Array.isArray(payload?.boards) ? payload.boards : [];
+  const users = Array.isArray(payload?.users) ? payload.users : [];
+  const total = payload?.total ?? users.length ?? 0;
+
+  return (
+    <div className="v-postSaves">
+      <div className="v-postSaves-head">
+        <div className="v-postSaves-title">Board saves</div>
+        <div className="v-postSaves-sub">{total} saves</div>
+      </div>
+
+      <div className="v-postSaves-list">
+        {loading && !payload ? <div className="v-postSaves-hint">Loading…</div> : null}
+        {!loading && payload && !boards.length && !users.length ? (
+          <div className="v-postSaves-hint">No saves yet.</div>
+        ) : null}
+        {!loading && !payload ? <div className="v-postSaves-hint">Not wired yet.</div> : null}
+
+        {boards.length ? (
+          <div className="v-postSaves-section">
+            <div className="v-postSaves-sectionTitle">Boards</div>
+            <div className="v-postSaves-chips">
+              {boards.map((b, i) => (
+                <span key={b.id || `${b.name || "board"}-${i}`} className="v-postSaves-chip">
+                  {b.name || b.title || "Board"}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {users.length ? (
+          <div className="v-postSaves-section">
+            <div className="v-postSaves-sectionTitle">People</div>
+            <div className="v-postSaves-users">
+              {users.map((u, i) => {
+                const pd = u.profiledata || u.user_profile || {};
+                const name = pd.name || pd.username || "user";
+                const username = pd.username || "user";
+                const id = u.id || pd.id || `${username}-${i}`;
+
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="v-postSaves-user"
+                    onClick={() => onOpenProfile?.(u.id || pd.id)}
+                  >
+                    <div className="v-postSaves-userName">{name}</div>
+                    <div className="v-postSaves-userHandle">@{username}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
