@@ -4,6 +4,91 @@ import { createSubaccount } from "../shared/middleman.js";
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(["aesthetic-global", "aesthetics-global"]);
 
+const AESTHETICS = [
+  { id: "grunge",  keywords: ["grunge","distressed","chains","punk","riot","rust","industrial","denim","garage","concrete"] },
+  { id: "y2k",     keywords: ["y2k","chrome","cyber","bling","futuristic","2000","glossy","metallic"] },
+  { id: "softgirl",keywords: ["softgirl","pastel","cozy","cute","gentle","minimal","makeup","bows","blush"] },
+  { id: "scene",   keywords: ["scene","neon","emo","alt","myspace","hair","striped","rawr"] },
+  { id: "pink",    keywords: ["pink","princess","barbie","gloss","sparkle","rosy"] },
+  { id: "goth",    keywords: ["goth","black","dark","lace","vamp","cathedral","noir"] },
+];
+
+//vector utilities functions
+function emptyVec() {
+  const v = {};
+  for (const a of AESTHETICS) v[a.id] = 0;
+  return v;
+}
+
+function normalizeVec(vec) {
+  let sum = 0;
+  for (const k of Object.keys(vec)) sum += Math.max(0, Number(vec[k] || 0));
+  if (sum <= 0) return vec;
+  const out = {};
+  for (const k of Object.keys(vec)) out[k] = Number(vec[k] || 0) / sum;
+  return out;
+}
+
+function dot(a, b) {
+  let s = 0;
+  for (const k of Object.keys(a)) s += (Number(a[k] || 0) * Number(b[k] || 0));
+  return s;
+}
+
+function topAesthetics(vec, n = 2) {
+  return Object.entries(vec)
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, n)
+    .map(([k]) => k);
+}
+
+//post aesthetic verctor extract and compute functions
+function extractTextSignals(post) {
+  const caption = String(post.tweet || post.caption || post.content || "").toLowerCase();
+  const hashtagsArr = Array.isArray(post.hashtags) ? post.hashtags : [];
+  const hashtags = hashtagsArr.join(" ").toLowerCase();
+  return `${caption} ${hashtags}`.trim();
+}
+
+function computeAestheticVec(post) {
+  const text = extractTextSignals(post);
+  const v = emptyVec();
+
+  if (!text) return v;
+
+  for (const a of AESTHETICS) {
+    let score = 0;
+    for (const kw of a.keywords) {
+      if (text.includes(kw)) score += 1;
+    }
+    v[a.id] = score;
+  }
+
+  return normalizeVec(v);
+}
+
+//user taste update functions
+function blendTaste(oldVec, postVec, alpha) {
+  const out = emptyVec();
+  for (const k of Object.keys(out)) {
+    out[k] = (Number(oldVec?.[k] || 0) * (1 - alpha)) + (Number(postVec?.[k] || 0) * alpha);
+  }
+  return normalizeVec(out);
+}
+
+function eventAlpha(eventType, weight = 1) {
+  const base =
+    eventType === "view" ? 0.05 :
+    eventType === "open" ? 0.12 :
+    eventType === "like" ? 0.22 :
+    eventType === "save" ? 0.28 :
+    eventType === "comment" ? 0.25 :
+    eventType === "dwell" ? 0.10 :
+    0.08;
+  return Math.min(0.35, base * (weight || 1));
+}
+
+
 function sanitizeRooms(arr) {
   return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
 }
@@ -18,6 +103,7 @@ function uniqStrings(arr) {
   );
 }
 
+//error handling functions
 function getTraceId(req, res) {
   // Prefer upstream IDs (CDN/proxy) if present
   const fromHeader =
@@ -134,6 +220,7 @@ async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
   }
 }
 
+//export functions 
 export async function verse(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -966,6 +1053,209 @@ export async function getActiveChatMembers(req, res) {
     return res.status(500).json({ error: "Failed to load active members" });
   }
 }
+
+export async function getFeed(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, aestheticId, limit = 60 } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+
+    // ensure features exist (MVP: compute on demand)
+    const postIds = posts.map((p) => p.id);
+    const existing = await verseModel.getFeedPostFeatures(postIds, verseType);
+    const byPostId = new Map(existing.map((r) => [String(r.post_id), r]));
+
+    for (const p of posts) {
+      const key = String(p.id);
+      if (byPostId.has(key)) continue;
+
+      const vec = computeAestheticVec(p);
+      const tops = topAesthetics(vec, 3);
+      const row = await verseModel.upsertFeedPostFeatures({
+        postId: p.id,
+        verseType,
+        aestheticVec: vec,
+        topAesthetics: tops,
+      });
+      byPostId.set(key, row);
+    }
+
+    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const tasteVec = profile?.taste_vec || emptyVec();
+
+    // filter by aesthetic if requested (from DiscoveryBlock)
+    let candidates = posts.map((p) => {
+      const feat = byPostId.get(String(p.id));
+      const vec = feat?.aesthetic_vec || emptyVec();
+      return { post: p, vec, feat };
+    });
+
+    if (aestheticId) {
+      candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
+    }
+
+    // score
+    const now = Date.now();
+    const scored = candidates.map(({ post, vec, feat }) => {
+      const createdAt = new Date(post.created_at || post.createdAt || now).getTime();
+      const ageHrs = Math.max(0, (now - createdAt) / 36e5);
+      const recency = Math.exp(-ageHrs / 48); // ~2 day half-life-ish
+
+      const likeCount = Number(post.like_count || post.likes_count || 0);
+      const pop = Math.log(1 + likeCount) / 5;
+
+      const sim = dot(normalizeVec(vec), normalizeVec(tasteVec));
+
+      // explore: small randomness so you don’t lock in too hard
+      const explore = Math.random() * 0.03;
+
+      const score = (0.58 * sim) + (0.25 * recency) + (0.14 * pop) + explore;
+
+      return { post, vec, feat, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const items = scored.slice(0, Number(limit)).map(({ post, vec, feat }) => ({
+      id: post.id,
+      type: "pin",
+      caption: post.tweet || post.caption || "",
+      image: post.media_url || post.image || post.media || null,
+      userHandle: post.user_handle || post.userHandle || post.username || "user",
+      userId: post.user_id || post.userId || null,
+      aestheticId: (feat?.top_aesthetics?.[0]) || topAesthetics(vec, 1)[0] || null,
+      aestheticVec: vec,
+      createdAt: post.created_at || null,
+      likeCount: Number(post.like_count || 0),
+    }));
+
+    return res.json({ items });
+  } catch (err) {
+    console.error("[getFeed] failed:", err);
+    return res.status(500).json({ error: "Failed to fetch feed" });
+  }
+}
+
+export async function logFeedEvent(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, postId, eventType, sessionId, weight, meta } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+    if (!eventType) return res.status(400).json({ error: "Missing eventType" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    // event log
+    await verseModel.insertFeedEvent({
+      subAccId: subAcc.id,
+      verseType,
+      postId,
+      sessionId,
+      eventType,
+      weight,
+      meta,
+    });
+
+    // update taste
+    const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+    const postVec = feats?.[0]?.aesthetic_vec || emptyVec();
+
+    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const oldTaste = profile?.taste_vec || emptyVec();
+
+    const alpha = eventAlpha(eventType, weight);
+    const nextTaste = blendTaste(oldTaste, postVec, alpha);
+
+    await verseModel.upsertFeedUserProfile({
+      subAccId: subAcc.id,
+      verseType,
+      tasteVec: nextTaste,
+    });
+
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[logFeedEvent] failed:", err);
+    return res.status(500).json({ error: "Failed to log event" });
+  }
+}
+
+export async function getFeedItem(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, postId, relatedLimit = 24 } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    // pull posts list (MVP). Later: add a model function "getPostById".
+    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const post = posts.find((p) => String(p.id) === String(postId));
+    if (!post) return res.status(404).json({ error: "Post not found" });
+
+    const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+    const vec = feats?.[0]?.aesthetic_vec || computeAestheticVec(post);
+    const tops = topAesthetics(vec, 3);
+
+    const breakdown = {
+      topAesthetics: tops,
+      text:
+        `Vibe read: ${tops.join(" • ")}.\n` +
+        `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.`,
+    };
+
+    // related by similarity
+    const allFeats = await verseModel.getFeedPostFeatures(posts.map((p) => p.id), verseType);
+    const featMap = new Map(allFeats.map((r) => [String(r.post_id), r.aesthetic_vec]));
+
+    const related = posts
+      .filter((p) => String(p.id) !== String(postId))
+      .map((p) => {
+        const pv = featMap.get(String(p.id)) || computeAestheticVec(p);
+        return { p, s: dot(normalizeVec(vec), normalizeVec(pv)) };
+      })
+      .sort((a, b) => b.s - a.s)
+      .slice(0, Number(relatedLimit))
+      .map(({ p }) => ({
+        id: p.id,
+        caption: p.tweet || "",
+        image: p.media_url || null,
+        userHandle: p.user_handle || "user",
+      }));
+
+    return res.json({
+      item: {
+        id: post.id,
+        caption: post.tweet || "",
+        image: post.media_url || null,
+        userHandle: post.user_handle || "user",
+        createdAt: post.created_at || null,
+        likeCount: Number(post.like_count || 0),
+      },
+      breakdown,
+      related,
+    });
+  } catch (err) {
+    console.error("[getFeedItem] failed:", err);
+    return res.status(500).json({ error: "Failed to fetch item" });
+  }
+}
+
+
 
 
 

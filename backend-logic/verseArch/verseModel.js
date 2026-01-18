@@ -432,4 +432,87 @@ export async function getActiveChatMembers({ verseType, channelKey, windowSec = 
     .filter(Boolean);
 }
 
+export async function getFeedUserProfile(subAccId, verseType) {
+  const { data, error } = await supabase
+    .from("verse_feed_user_profiles")
+    .select("*")
+    .eq("subaccount_id", subAccId)
+    .eq("verse_type", verseType)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertFeedUserProfile({ subAccId, verseType, tasteVec }) {
+  const { data, error } = await supabase
+    .from("verse_feed_user_profiles")
+    .upsert(
+      {
+        subaccount_id: subAccId,
+        verse_type: verseType,
+        taste_vec: tasteVec,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "subaccount_id,verse_type" }
+    )
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getFeedPostFeatures(postIds, verseType) {
+  if (!postIds?.length) return [];
+  const { data, error } = await supabase
+    .from("verse_feed_post_features")
+    .select("*")
+    .eq("verse_type", verseType)
+    .in("post_id", postIds);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function upsertFeedPostFeatures({ postId, verseType, aestheticVec, topAesthetics }) {
+  const { data, error } = await supabase
+    .from("verse_feed_post_features")
+    .upsert(
+      {
+        post_id: postId,
+        verse_type: verseType,
+        aesthetic_vec: aestheticVec,
+        top_aesthetics: topAesthetics || [],
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "post_id,verse_type" }
+    )
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function insertFeedEvent({ subAccId, verseType, postId, sessionId, eventType, weight, meta }) {
+  const { data, error } = await supabase
+    .from("verse_feed_events")
+    .insert({
+      subaccount_id: subAccId,
+      verse_type: verseType,
+      post_id: postId,
+      session_id: sessionId || null,
+      event_type: eventType,
+      weight: weight ?? 1,
+      meta: meta || {},
+    })
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+
 

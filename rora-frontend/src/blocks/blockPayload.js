@@ -17,6 +17,10 @@ import DmThreadsBlock from "./features/dmThreadBlock.jsx";
 import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 
+//DATA DISPLAY
+import PostCommentsDisplayBlock from "./features/dataDisplay/postCommentsDisplayBlock.jsx";
+import PostBoardSavesDisplayBlock from "./features/dataDisplay/postBoardSavesDisplayBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -25,6 +29,7 @@ import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
 import AvatarProfileBlock from "./features/grunge/avatarProfileBlock.jsx";
 import OutfitRegistryBlock from "./features/grunge/outfitRegistryBlock.jsx";
+import PostFocusBlock from "./features/grunge/postFocusBlock.jsx";
 
 // ANIME
 import AnimeTasteProfilerBlock from "./features/anime/animeTasteProfileBlock.jsx";
@@ -64,6 +69,10 @@ const blockPayload = {
   dmEmpty: DmEmptyBlock,
   chatroomMembers: ChatRoomMembersBlock,
 
+  // Data Display
+  postCommentDisplay: PostCommentsDisplayBlock,
+  postBoardDisplay: PostBoardSavesDisplayBlock,
+
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,
   userDisplay: UserDisplayOverlayBlock,
@@ -72,6 +81,7 @@ const blockPayload = {
   grungeBoard: GrungeBoardBlock,
   avatarProfile: AvatarProfileBlock,
   outfitRegistry: OutfitRegistryBlock,
+  postFocus: PostFocusBlock,
 
   // Anime
   animeTasteProfiler: AnimeTasteProfilerBlock,

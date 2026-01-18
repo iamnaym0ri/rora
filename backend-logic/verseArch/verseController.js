@@ -64,8 +64,14 @@ router.post("/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatP
 //GET active 
 router.get("/chat/active", requireAuth, verseService.getActiveChatMembers);
 
+//GET feed for posts
+router.get("/feed", requireAuth, verseService.getFeed);
 
+//GET individual feed item
+router.get("/feed/item", requireAuth, verseService.getFeedItem);
 
+//POST feed event
+router.post("/feed/event", requireAuth, verseService.logFeedEvent);
 
 
 export default router;
