@@ -116,15 +116,24 @@ export default function VerseNav() {
   );
 
   const nav = useCallback(
-    (path, extraState = {}) => {
+    (subpath = "", extraState = {}) => {
       const merged = {
         ...routeStateRef.current,
         verseId: resolvedVerseId,
         ...extraState,
       };
-      navigate(path, { state: merged });
+
+      // If caller passes an absolute path, honor it
+      if (typeof subpath === "string" && subpath.startsWith("/")) {
+        navigate(subpath, { state: merged });
+        return;
+      }
+
+      const clean = String(subpath || "").replace(/^\/+/, "");
+      const next = clean ? `/verse/${verseSlug}/${clean}` : `/verse/${verseSlug}`;
+      navigate(next, { state: merged });
     },
-    [navigate, resolvedVerseId]
+    [navigate, resolvedVerseId, verseName]
   );
 
   const applyUpdatedSubAcc = (res) => {

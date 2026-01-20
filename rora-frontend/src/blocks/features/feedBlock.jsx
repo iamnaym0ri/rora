@@ -153,12 +153,14 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   );
 
   // Reset + refetch when filter context changes
+  const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
+
   useEffect(() => {
     setItems([]);
     setCursor(null);
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, fetchPage]);
+  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit]);
 
   // Infinite scroll
   useEffect(() => {

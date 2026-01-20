@@ -56,6 +56,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   const [exploreSeed, setExploreSeed] = useState(null); // {id,title,seedText,seedTags}
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
+  const effectiveAestheticId = exploreSeed ? null : activeAestheticId;
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "AestheticFeedBlock", payload, meta });
@@ -66,10 +67,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     setExploreSeed(seed);
     setView("feed");
 
-    // Optional: clear the vibe filter so explore acts like a new “query”
-    handleIntent("SET_AESTHETIC_FILTER", { aestheticId: null });
-
-    // Optional: log to backend (best-effort)
+    // log to backend (best-effort)
     try {
       await axios.post("/verses/feed/event", {
         verseType: behavior?.verseType || "aesthetics",
@@ -81,13 +79,13 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         },
       });
     } catch (_) {}
-  }, [handleIntent]);
+  }, [behavior?.verseType]);
 
   const filters = useMemo(() => {
     const base = { ...(behavior?.filters || {}) };
 
     // normal vibe filter (left rail)
-    if (activeAestheticId) base.aestheticId = activeAestheticId;
+    if (effectiveAestheticId) base.aestheticId = effectiveAestheticId;
 
     // explore seed filter (vector query)
     if (exploreSeed?.seedText) base.seedText = exploreSeed.seedText;
@@ -99,7 +97,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     if (hiddenIds.length) base.excludeIds = hiddenIds.join(",");
 
     return base;
-  }, [behavior?.filters, activeAestheticId, exploreSeed, hiddenIds]);
+  }, [behavior?.filters, effectiveAestheticId, exploreSeed, hiddenIds]);
 
   const onHidePost = useCallback(async (post) => {
     if (!post?.id) return;

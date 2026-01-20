@@ -80,11 +80,11 @@ function eventAlpha(eventType, weight = 1) {
   const base =
     eventType === "view" ? 0.05 :
     eventType === "open" ? 0.12 :
+    eventType === "explore_pick" ? 0.14 : 
     eventType === "like" ? 0.22 :
     eventType === "save" ? 0.28 :
     eventType === "comment" ? 0.25 :
     eventType === "dwell" ? 0.10 :
-    eventType === "explore_pick" ? 0.10 :
     0.08;
   return Math.min(0.35, base * (weight || 1));
 }
@@ -1225,15 +1225,19 @@ export async function logFeedEvent(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     // event log (allow null postId for explore_pick)
-    await verseModel.insertFeedEvent({
-      subAccId: subAcc.id,
-      verseType,
-      postId: isExplorePick ? null : postId,
-      sessionId,
-      eventType,
-      weight,
-      meta,
-    });
+    try {
+      await verseModel.insertFeedEvent({
+        subAccId: subAcc.id,
+        verseType,
+        postId: isExplorePick ? null : postId,
+        sessionId,
+        eventType,
+        weight,
+        meta,
+      });
+    } catch (e) {
+      console.warn("[logFeedEvent] insertFeedEvent failed (continuing):", e?.message || e);
+    }
 
     // --- taste update ---
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
