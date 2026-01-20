@@ -4,7 +4,7 @@ import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import "../../verse.css";
 
-export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior }) {
+export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
   const {
     emitIntent,
     verseId: verseIdCtx,
@@ -44,19 +44,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     [ui, mode]
   );
 
-  // Endpoint + paging
-  const cfg = useMemo(
-    () => ({
-      autoFetch: behavior?.autoFetch ?? true,
-      // 👇 change this to your real algo route
-      endpoint: behavior?.endpoint || "/verses/feed/recommend",
-      limit: behavior?.limit ?? 48,
-      // optional: pass extra filters into backend
-      filters: behavior?.filters || {},
-    }),
-    [behavior]
-  );
-
   const [items, setItems] = useState(Array.isArray(data?.items) ? data.items : []);
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(true);
@@ -68,48 +55,53 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "FeedBlock", payload, meta });
 
-  const getCoverUrl = (media) => {
-    // supports: jsonb array [{url}] OR object {url} OR legacy string
-    if (!media) return null;
-    if (typeof media === "string") return media;
-    if (Array.isArray(media)) return media?.[0]?.url || media?.[0]?.src || null;
-    if (typeof media === "object") return media.url || media.src || null;
-    return null;
-  };
+  const cfg = useMemo(() => ({
+    autoFetch: behavior?.autoFetch ?? true,
+    endpoint: behavior?.endpoint || "/verses/feed",
+    limit: behavior?.limit ?? 48,
+    filters: behavior?.filters || {},
+  }), [behavior]);
+
+  const hiddenSet = useMemo(() => {
+    const ids = interaction?.hiddenIds || [];
+    return new Set(ids.map(String));
+  }, [interaction?.hiddenIds]);
 
   const normalizePost = (p) => {
-    const profile = p.user_profile || p.userProfile || {};
+    // supports your getFeed() shape AND RPC shape
+    const cover =
+      p.image ||
+      (p.media && (typeof p.media === "string" ? p.media : (Array.isArray(p.media) ? p.media?.[0]?.url : p.media?.url))) ||
+      null;
+
+    const username =
+      p.userHandle ||
+      p.user_handle ||
+      p.user_profile?.username ||
+      p.userProfile?.username ||
+      "anon";
+
     return {
       id: p.id,
       verseSubaccountId: p.verse_subaccount_id ?? p.verseSubaccountId ?? null,
       userId: p.user_id ?? p.userId ?? null,
-
-      // content
-      postType: p.post_type ?? p.postType ?? "media",
-      text: p.text_content ?? p.textContent ?? "",
-      hashtags: p.hashtags ?? [],
-
-      media: p.media ?? null,
-      coverUrl: getCoverUrl(p.media),
-
-      // counts
+      postType: p.post_type ?? p.postType ?? p.type ?? "media",
+      text: p.text_content ?? p.textContent ?? p.caption ?? p.text ?? "",
+      coverUrl: cover,
       likeCount: p.like_count ?? p.likeCount ?? 0,
       commentCount: p.comment_count ?? p.commentCount ?? 0,
       likedByMe: p.liked_by_me ?? p.likedByMe ?? false,
-
-      // author
-      author: {
-        id: profile.id ?? p.user_id ?? null,
-        username: profile.username ?? "anon",
-        name: profile.name ?? profile.username ?? "anon",
-        pfp: profile.pfp ?? null,
-      },
-
-      // algo (optional)
+      author: { username },
       score: p.score ?? null,
-      reasons: p.reasons ?? p.reasonTags ?? null,
+      reasons: p.reasons ?? null,
     };
   };
+
+  const visibleItems = useMemo(
+    () => items.filter((p) => !hiddenSet.has(String(p.id))),
+    [items, hiddenSet]
+  );
+
 
   const fetchPage = useCallback(
     async ({ reset = false } = {}) => {
@@ -184,7 +176,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   }, [hasMore, loadingMore, loading, fetchPage]);
 
   return (
-    <div className={`feed-block mode-${mode} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""}`}>
+    <div className={`feed-block mode-${mode} ${items.length === 0 ? "feedBlock-empty" : ""} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""}`}>
       {uiCfg.title ? (
         <div className="feed-header">
           <h3>{uiCfg.title}</h3>
@@ -199,29 +191,22 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         </div>
       )}
 
-      {!loading && items.length === 0 && (
+      {!loading && visibleItems.length === 0 && (
         <div className="feed-empty">
-          <p>Nothing here yet.</p>
-          <span>Try another aesthetic or check back later.</span>
+          <p>No posts Yet</p>
         </div>
       )}
 
-      {!loading && (
+      {!loading && visibleItems.length != 0 && (
         <div className="feed-scroll" ref={scrollRef}>
           <div className="feed-list">
-            {items.map((p) => (
+            {visibleItems.map((p) => (
               <FeedCard
                 key={p.id}
                 post={p}
-                card={uiCfg.card}
-                onOpen={() =>
-                  handleIntent("OPEN_POST_FOCUS", {
-                    postId: p.id,
-                    verseType,
-                    // optional: pass the post so PostFocus can render instantly
-                    post: p,
-                  })
-                }
+                actionMode={interaction?.mode || "open"}  // "open" | "hide"
+                onHide={() => interaction?.onHide?.(p)}
+                onOpen={() => handleIntent("OPEN_POST_FOCUS", { postId: p.id, verseType, post: p })}
                 onUser={() =>
                   handleIntent("OPEN_USER_OVERLAY", {
                     subAccId: p.verseSubaccountId,
@@ -244,15 +229,18 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   );
 }
 
-function FeedCard({ post, card = "media", onOpen, onUser }) {
+function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media" }) {  
   const isMedia = card === "media";
+
+  const onClick = () => (actionMode === "hide" ? onHide?.() : onOpen?.());
 
   return (
     <article
       className={`feed-card card-${card} type-${post.postType}`}
-      onClick={onOpen}
+      onClick={onClick}
       role="button"
       tabIndex={0}
+      title={actionMode === "hide" ? "Click to hide" : "Open"}
     >
       {isMedia && post.coverUrl ? (
         <div className="fc-media">
@@ -277,6 +265,8 @@ function FeedCard({ post, card = "media", onOpen, onUser }) {
             </div>
 
             {post.text ? <div className="fc-caption">{post.text}</div> : null}
+
+            {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
           </div>
         </div>
       ) : (

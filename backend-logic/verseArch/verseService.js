@@ -84,6 +84,7 @@ function eventAlpha(eventType, weight = 1) {
     eventType === "save" ? 0.28 :
     eventType === "comment" ? 0.25 :
     eventType === "dwell" ? 0.10 :
+    eventType === "explore_pick" ? 0.10 :
     0.08;
   return Math.min(0.35, base * (weight || 1));
 }
@@ -1057,7 +1058,17 @@ export async function getActiveChatMembers(req, res) {
 export async function getFeed(req, res) {
   try {
     const userId = req.user?.id;
-    const { verseType, aestheticId, limit = 60 } = req.query;
+
+    const {
+      verseType,
+      aestheticId,
+      limit = 60,
+
+      // NEW (optional)
+      seedText,
+      seedTags,
+      excludeIds,
+    } = req.query;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -1067,7 +1078,7 @@ export async function getFeed(req, res) {
 
     const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
 
-    // ensure features exist (MVP: compute on demand)
+    // Ensure features exist (MVP: compute on demand)
     const postIds = posts.map((p) => p.id);
     const existing = await verseModel.getFeedPostFeatures(postIds, verseType);
     const byPostId = new Map(existing.map((r) => [String(r.post_id), r]));
@@ -1078,65 +1089,116 @@ export async function getFeed(req, res) {
 
       const vec = computeAestheticVec(p);
       const tops = topAesthetics(vec, 3);
+
       const row = await verseModel.upsertFeedPostFeatures({
         postId: p.id,
         verseType,
         aestheticVec: vec,
         topAesthetics: tops,
       });
+
       byPostId.set(key, row);
     }
 
+    // User taste vec
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const tasteVec = profile?.taste_vec || emptyVec();
 
-    // filter by aesthetic if requested (from DiscoveryBlock)
-    let candidates = posts.map((p) => {
-      const feat = byPostId.get(String(p.id));
-      const vec = feat?.aesthetic_vec || emptyVec();
-      return { post: p, vec, feat };
-    });
+    // Explore seed vec (CONDITIONAL)
+    const seedTagsArr =
+      typeof seedTags === "string"
+        ? seedTags.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+
+    const hasSeedSignals =
+      (typeof seedText === "string" && seedText.trim().length > 0) ||
+      seedTagsArr.length > 0;
+
+    const MIN_POSTS_FOR_SEED = 25; // <-- tune this (keeps early MVP sane)
+
+    let seedVec = null;
+    let seedTop = null;
+
+    if (hasSeedSignals && posts.length >= MIN_POSTS_FOR_SEED) {
+      // reuse your existing vectorizer by making a “pseudo post”
+      seedVec = computeAestheticVec({
+        tweet: seedText || "",
+        hashtags: seedTagsArr,
+      });
+      seedTop = topAesthetics(seedVec, 3);
+    }
+
+    // Exclude IDs (hide mode)
+    const excludeSet = new Set(
+      typeof excludeIds === "string"
+        ? excludeIds.split(",").map((x) => String(x).trim()).filter(Boolean)
+        : []
+    );
+
+    // Build candidates (+ optional aesthetic filter)
+    let candidates = posts
+      .filter((p) => !excludeSet.has(String(p.id)))
+      .map((p) => {
+        const feat = byPostId.get(String(p.id));
+        const vec = feat?.aesthetic_vec || emptyVec();
+        return { post: p, vec, feat };
+      });
 
     if (aestheticId) {
       candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
     }
 
-    // score
+    // Score
     const now = Date.now();
+
     const scored = candidates.map(({ post, vec, feat }) => {
       const createdAt = new Date(post.created_at || post.createdAt || now).getTime();
       const ageHrs = Math.max(0, (now - createdAt) / 36e5);
-      const recency = Math.exp(-ageHrs / 48); // ~2 day half-life-ish
+      const recency = Math.exp(-ageHrs / 48); // ~2 day decay
 
       const likeCount = Number(post.like_count || post.likes_count || 0);
       const pop = Math.log(1 + likeCount) / 5;
 
-      const sim = dot(normalizeVec(vec), normalizeVec(tasteVec));
+      const simTaste = dot(normalizeVec(vec), normalizeVec(tasteVec));
 
-      // explore: small randomness so you don’t lock in too hard
-      const explore = Math.random() * 0.03;
+      // If seedVec exists, bias toward it. If not, normal taste sim.
+      const simSeed = seedVec ? dot(normalizeVec(vec), normalizeVec(seedVec)) : 0;
 
-      const score = (0.58 * sim) + (0.25 * recency) + (0.14 * pop) + explore;
+      const sim =
+        seedVec
+          ? (0.72 * simSeed) + (0.28 * simTaste)  // explore = “like this”
+          : simTaste;                              // normal = “like me”
 
-      return { post, vec, feat, score };
+      // randomness only when NOT in seed mode (seed mode should feel stable)
+      const exploreJitter = seedVec ? 0 : (Math.random() * 0.03);
+
+      const score = (0.58 * sim) + (0.25 * recency) + (0.14 * pop) + exploreJitter;
+
+      // lightweight reasons for debugging/UI later
+      const reasonTags =
+        seedVec
+          ? seedTop
+          : (feat?.top_aesthetics || topAesthetics(vec, 3));
+
+      return { post, vec, feat, score, reasonTags };
     });
 
     scored.sort((a, b) => b.score - a.score);
 
-    const items = scored.slice(0, Number(limit)).map(({ post, vec, feat }) => ({
-      id: post.id,
-      type: "pin",
-      caption: post.tweet || post.caption || "",
-      image: post.media_url || post.image || post.media || null,
-      userHandle: post.user_handle || post.userHandle || post.username || "user",
-      userId: post.user_id || post.userId || null,
-      aestheticId: (feat?.top_aesthetics?.[0]) || topAesthetics(vec, 1)[0] || null,
-      aestheticVec: vec,
-      createdAt: post.created_at || null,
-      likeCount: Number(post.like_count || 0),
+    const items = scored.slice(0, Number(limit)).map(({ post, score, reasonTags }) => ({
+      ...post,            
+      score,              
+      reasonTags,         
     }));
 
-    return res.json({ items });
+    return res.json({
+      items,
+      meta: {
+        seedApplied: Boolean(seedVec),
+        seedTop: seedTop || null,
+        totalPosts: posts.length,
+      },
+    });
   } catch (err) {
     console.error("[getFeed] failed:", err);
     return res.status(500).json({ error: "Failed to fetch feed" });
@@ -1150,32 +1212,60 @@ export async function logFeedEvent(req, res) {
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!postId) return res.status(400).json({ error: "Missing postId" });
     if (!eventType) return res.status(400).json({ error: "Missing eventType" });
+
+    const isExplorePick = eventType === "explore_pick";
+
+    // Only require postId for events that target a post
+    if (!isExplorePick && !postId) {
+      return res.status(400).json({ error: "Missing postId" });
+    }
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    // event log
+    // event log (allow null postId for explore_pick)
     await verseModel.insertFeedEvent({
       subAccId: subAcc.id,
       verseType,
-      postId,
+      postId: isExplorePick ? null : postId,
       sessionId,
       eventType,
       weight,
       meta,
     });
 
-    // update taste
-    const feats = await verseModel.getFeedPostFeatures([postId], verseType);
-    const postVec = feats?.[0]?.aesthetic_vec || emptyVec();
-
+    // --- taste update ---
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const oldTaste = profile?.taste_vec || emptyVec();
 
+    let targetVec = null;
+
+    if (isExplorePick) {
+      const seedText = typeof meta?.seedText === "string" ? meta.seedText : "";
+      const seedTagsArr = Array.isArray(meta?.seedTags)
+        ? meta.seedTags.map(String).map(s => s.trim()).filter(Boolean)
+        : (typeof meta?.seedTags === "string"
+            ? meta.seedTags.split(",").map(s => s.trim()).filter(Boolean)
+            : []);
+
+      const hasSignals = (seedText && seedText.trim().length > 0) || seedTagsArr.length > 0;
+      if (hasSignals) {
+        // pseudo post => reuse your vectorizer
+        targetVec = computeAestheticVec({ tweet: seedText, hashtags: seedTagsArr });
+      }
+    } else {
+      // normal post-based update
+      const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+      targetVec = feats?.[0]?.aesthetic_vec || emptyVec();
+    }
+
+    if (!targetVec) {
+      return res.json({ ok: true, tasteUpdated: false });
+    }
+
     const alpha = eventAlpha(eventType, weight);
-    const nextTaste = blendTaste(oldTaste, postVec, alpha);
+    const nextTaste = blendTaste(oldTaste, targetVec, alpha);
 
     await verseModel.upsertFeedUserProfile({
       subAccId: subAcc.id,
@@ -1183,7 +1273,7 @@ export async function logFeedEvent(req, res) {
       tasteVec: nextTaste,
     });
 
-    return res.json({ ok: true });
+    return res.json({ ok: true, tasteUpdated: true, alpha });
   } catch (err) {
     console.error("[logFeedEvent] failed:", err);
     return res.status(500).json({ error: "Failed to log event" });

@@ -203,12 +203,6 @@ export default function VerseNav() {
           break;
         }
 
-        case "OPEN_POST": {
-          // future route: post/:id
-          nav("feed", { focusPostId: payload.postId || payload.itemId });
-          break;
-        }
-
         case "OPEN_COMMENTS": {
           nav("feed", { openCommentsFor: payload.postId });
           break;
@@ -716,10 +710,11 @@ export default function VerseNav() {
           }));
           break;
         }
+        
+        // POST FOCUS (center override only)
 
-        // POST FOCUS (center override + internal left-pane override)
         case "OPEN_POST_FOCUS":
-        case "OPEN_POST": { // optional: keep OPEN_POST working
+        case "OPEN_POST": {
           const postId = payload.postId || payload.itemId;
           if (!postId) return console.warn("OPEN_POST_FOCUS missing postId");
 
@@ -733,17 +728,9 @@ export default function VerseNav() {
               ...s,
               overlayOverride: null,
 
-              // lightweight "session" state for PostFocus
-              postFocus: {
-                postId,
-                verseType,
-                openedAt: Date.now(),
-              },
+              // optional: keep lightweight session state
+              postFocus: { postId, verseType, openedAt: Date.now() },
 
-              // left pane inside PostFocus (NOT the Verse left region)
-              postFocusLeftOverride: null,
-
-              // restore if you had a center override before opening focus
               prevCenterOverrideBeforePostFocus: prevCenter,
 
               regionOverride: {
@@ -776,70 +763,10 @@ export default function VerseNav() {
               ...s,
               regionOverride: ro,
               postFocus: null,
-              postFocusLeftOverride: null,
             };
 
             delete next.prevCenterOverrideBeforePostFocus;
             return next;
-          });
-
-          break;
-        }
-
-        // Left pane (inside PostFocus) = default stats panel
-        case "POSTFOCUS_SHOW_STATS": {
-          setRouteState((s) => ({
-            ...s,
-            postFocusLeftOverride: null,
-          }));
-          break;
-        }
-
-        // Left pane (inside PostFocus) = comments
-        case "POSTFOCUS_SHOW_COMMENTS": {
-          setRouteState((s) => {
-            const postId = payload.postId || s?.postFocus?.postId;
-            if (!postId) return s;
-
-            const verseType =
-              payload.verseType || s?.postFocus?.verseType || s.activeVerseType || s.verseType || "aesthetics";
-
-            return {
-              ...s,
-              postFocusLeftOverride: {
-                type: "postCommentDisplay",
-                props: {
-                  data: { postId, verseType },
-                  ui: { title: "Comments" },
-                  behavior: payload.behavior || {},
-                },
-              },
-            };
-          });
-
-          break;
-        }
-
-        // Left pane (inside PostFocus) = board saves
-        case "POSTFOCUS_SHOW_BOARD_SAVES": {
-          setRouteState((s) => {
-            const postId = payload.postId || s?.postFocus?.postId;
-            if (!postId) return s;
-
-            const verseType =
-              payload.verseType || s?.postFocus?.verseType || s.activeVerseType || s.verseType || "aesthetics";
-
-            return {
-              ...s,
-              postFocusLeftOverride: {
-                type: "postBoardDisplay",
-                props: {
-                  data: { postId, verseType },
-                  ui: { title: "Board Saves" },
-                  behavior: payload.behavior || {},
-                },
-              },
-            };
           });
 
           break;
@@ -852,12 +779,12 @@ export default function VerseNav() {
 
           setRouteState((s) => {
             const verseType =
-              payload.verseType || s?.postFocus?.verseType || s.activeVerseType || s.verseType || "aesthetics";
+              payload.verseType ||
+              s?.postFocus?.verseType ||
+              s.activeVerseType ||
+              s.verseType ||
+              "aesthetics";
 
-            // update session state
-            const nextPostFocus = { ...(s.postFocus || {}), postId, verseType };
-
-            // also update the actual center override props if it exists
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center;
 
@@ -877,8 +804,7 @@ export default function VerseNav() {
 
             return {
               ...s,
-              postFocus: nextPostFocus,
-              postFocusLeftOverride: null, // reset left pane when switching posts
+              postFocus: { ...(s.postFocus || {}), postId, verseType },
               regionOverride: ro,
             };
           });
