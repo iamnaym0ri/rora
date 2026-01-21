@@ -514,5 +514,68 @@ export async function insertFeedEvent({ subAccId, verseType, postId, sessionId, 
   return data;
 }
 
+export async function listSearchHistory(subAccId, verseType, limit = 30) {
+  const { data, error } = await supabase
+    .from("verse_search_history")
+    .select("id, query_text, use_count, last_used_at, created_at, meta")
+    .eq("sub_acc_id", subAccId)
+    .eq("verse_type", verseType)
+    .order("last_used_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function findSearchHistoryByNorm(subAccId, verseType, queryNorm) {
+  const { data, error } = await supabase
+    .from("verse_search_history")
+    .select("*")
+    .eq("sub_acc_id", subAccId)
+    .eq("verse_type", verseType)
+    .eq("query_norm", queryNorm)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data; // null if not found
+}
+
+export async function insertSearchHistoryEntry(row) {
+  const { data, error } = await supabase
+    .from("verse_search_history")
+    .insert(row)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateSearchHistoryEntry(id, patch) {
+  const { data, error } = await supabase
+    .from("verse_search_history")
+    .update(patch)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteSearchHistoryEntry(id, subAccId, verseType) {
+  const { error } = await supabase
+    .from("verse_search_history")
+    .delete()
+    .eq("id", id)
+    .eq("sub_acc_id", subAccId)
+    .eq("verse_type", verseType);
+
+  if (error) throw error;
+  return true;
+}
+
+
+
 
 

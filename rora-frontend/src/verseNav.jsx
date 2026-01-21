@@ -141,6 +141,20 @@ export default function VerseNav() {
     if (next) setSubAccState(next);
   };
 
+  const patchState = useCallback(
+    (extraState = {}) => {
+      const merged = {
+        ...routeStateRef.current,
+        verseId: resolvedVerseId,
+        ...extraState,
+      };
+
+      // stays on the same path, updates location.state
+      navigate(".", { replace: true, state: merged, relative: "path" });
+    },
+    [navigate, resolvedVerseId]
+  );
+
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
       console.warn("Bad intent:", intent);
@@ -162,12 +176,6 @@ export default function VerseNav() {
         case "OPEN_AESTHETIC_CANVAS": {
           if (hasRoute("profile")) nav("profile");
           else nav(`profile/${subAccnt?.id || "me"}`);
-          break;
-        }
-
-        case "SET_AESTHETIC_FILTER": {
-          // Route-level filter state (blocks can read via useLocation() later if you want)
-          nav("feed", { aestheticFilter: payload.aestheticId || null });
           break;
         }
 
@@ -818,6 +826,32 @@ export default function VerseNav() {
             };
           });
 
+          break;
+        }
+
+        case "SET_AESTHETIC_FILTER": {
+          const next = payload?.aestheticId ?? null;
+
+          // if we're already on /feed, do NOT nav("feed") (that caused /feed/feed)
+          if (hasRoute("feed")) {
+            patchState({ aestheticFilter: next, feedSeed: null });
+          } else {
+            nav("feed", { aestheticFilter: next, feedSeed: null });
+          }
+          break;
+        }
+
+        case "SET_FEED_SEED": {
+          // seed = { kind, title, seedText, seedTags }
+          patchState({
+            feedSeed: payload?.seed || null,
+            aestheticFilter: null, // search/explore overrides vibe filter
+          });
+          break;
+        }
+
+        case "CLEAR_FEED_SEED": {
+          patchState({ feedSeed: null });
           break;
         }
 

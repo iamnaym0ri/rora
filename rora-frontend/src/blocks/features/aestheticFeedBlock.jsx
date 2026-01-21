@@ -63,41 +63,56 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
 
   const clearExploreSeed = useCallback(() => setExploreSeed(null), []);
 
+  const feedSeed = routeState?.feedSeed || null;
+
+  const clearFeedSeed = useCallback(() => {
+    emitIntent({ type: "CLEAR_FEED_SEED", from: "AestheticFeedBlock", payload: {}, meta: {} });
+  }, [emitIntent]);
+
   const onPickExplore = useCallback(async (seed) => {
-    setExploreSeed(seed);
     setView("feed");
 
-    // log to backend (best-effort)
+    emitIntent({
+      type: "SET_FEED_SEED",
+      from: "AestheticFeedBlock",
+      payload: {
+        seed: {
+          kind: "explore",
+          title: seed.title,
+          seedId: seed.id,
+          seedText: seed.seedText,
+          seedTags: seed.seedTags,
+        }
+      },
+      meta: {},
+    });
+
+    // best-effort taste update
     try {
       await axios.post("/verses/feed/event", {
         verseType: behavior?.verseType || "aesthetics",
         eventType: "explore_pick",
-        meta: {
-          seedId: seed.id,
-          seedText: seed.seedText,
-          seedTags: seed.seedTags,
-        },
+        meta: { seedId: seed.id, seedText: seed.seedText, seedTags: seed.seedTags },
       });
     } catch (_) {}
-  }, [behavior?.verseType]);
+  }, [emitIntent, behavior?.verseType]);
 
   const filters = useMemo(() => {
     const base = { ...(behavior?.filters || {}) };
 
-    // normal vibe filter (left rail)
-    if (effectiveAestheticId) base.aestheticId = effectiveAestheticId;
-
-    // explore seed filter (vector query)
-    if (exploreSeed?.seedText) base.seedText = exploreSeed.seedText;
-    if (Array.isArray(exploreSeed?.seedTags) && exploreSeed.seedTags.length) {
-      base.seedTags = exploreSeed.seedTags.join(",");
+    if (activeAestheticId) {
+      base.aestheticId = activeAestheticId;
+      return base;
     }
 
-    // hide mode: keep backend from returning these again (optional)
-    if (hiddenIds.length) base.excludeIds = hiddenIds.join(",");
+    if (feedSeed?.seedText) base.seedText = feedSeed.seedText;
+    if (Array.isArray(feedSeed?.seedTags) && feedSeed.seedTags.length) {
+      base.seedTags = feedSeed.seedTags.join(",");
+    }
 
+    if (hiddenIds.length) base.excludeIds = hiddenIds.join(",");
     return base;
-  }, [behavior?.filters, effectiveAestheticId, exploreSeed, hiddenIds]);
+  }, [behavior?.filters, activeAestheticId, feedSeed, hiddenIds]);
 
   const onHidePost = useCallback(async (post) => {
     if (!post?.id) return;

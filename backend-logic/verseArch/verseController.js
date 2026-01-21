@@ -73,5 +73,15 @@ router.get("/feed/item", requireAuth, verseService.getFeedItem);
 //POST feed event
 router.post("/feed/event", requireAuth, verseService.logFeedEvent);
 
+//GET Search history
+router.get("/search/history", requireAuth, verseService.getSearchHistory);
+
+//POST search
+router.post("/search/submit", requireAuth, verseService.submitSearch);
+
+//DELETE search
+router.delete("/search/history/:id", requireAuth, verseService.deleteSearchHistory);
+
+
 
 export default router;

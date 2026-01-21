@@ -13,6 +13,19 @@ const AESTHETICS = [
   { id: "goth",    keywords: ["goth","black","dark","lace","vamp","cathedral","noir"] },
 ];
 
+const AESTHETIC_KW = AESTHETICS.map((a) => ({
+  id: a.id,
+  // split keywords into single tokens vs phrases
+  tokens: new Set(
+    (a.keywords || [])
+      .filter((kw) => kw && !String(kw).includes(" "))
+      .map((kw) => String(kw).toLowerCase())
+  ),
+  phrases: (a.keywords || [])
+    .filter((kw) => kw && String(kw).includes(" "))
+    .map((kw) => String(kw).toLowerCase()),
+}));
+
 //vector utilities functions
 function emptyVec() {
   const v = {};
@@ -23,15 +36,32 @@ function emptyVec() {
 function normalizeVec(vec) {
   let sum = 0;
   for (const k of Object.keys(vec)) sum += Math.max(0, Number(vec[k] || 0));
-  if (sum <= 0) return vec;
+
   const out = {};
-  for (const k of Object.keys(vec)) out[k] = Number(vec[k] || 0) / sum;
+  if (sum <= 0) {
+    for (const k of Object.keys(vec)) out[k] = 0;
+    return out;
+  }
+
+  for (const k of Object.keys(vec)) {
+    out[k] = Math.max(0, Number(vec[k] || 0)) / sum;
+  }
   return out;
 }
 
+
 function dot(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    let s = 0;
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) s += (Number(a[i] || 0) * Number(b[i] || 0));
+    return s;
+  }
+
   let s = 0;
-  for (const k of Object.keys(a)) s += (Number(a[k] || 0) * Number(b[k] || 0));
+  for (const k of Object.keys(a || {})) {
+    s += Number(a?.[k] || 0) * Number(b?.[k] || 0);
+  }
   return s;
 }
 
@@ -42,27 +72,122 @@ function topAesthetics(vec, n = 2) {
     .map(([k]) => k);
 }
 
-//post aesthetic verctor extract and compute functions
 function extractTextSignals(post) {
-  const caption = String(post.tweet || post.caption || post.content || "").toLowerCase();
-  const hashtagsArr = Array.isArray(post.hashtags) ? post.hashtags : [];
-  const hashtags = hashtagsArr.join(" ").toLowerCase();
-  return `${caption} ${hashtags}`.trim();
+  if (!post) return "";
+
+  const rawText =
+    post.tweet ??
+    post.text_content ??     
+    post.textContent ??
+    post.caption ??
+    post.text ??
+    post.content ??
+    post.body ??
+    post.title ??
+    "";
+
+  const caption = String(rawText).toLowerCase();
+
+  let hashtagsArr = [];
+  if (Array.isArray(post.hashtags)) hashtagsArr = post.hashtags;
+  else if (typeof post.hashtags === "string") hashtagsArr = post.hashtags.split(",");
+  else if (Array.isArray(post.tags)) hashtagsArr = post.tags;
+  else if (typeof post.tags === "string") hashtagsArr = post.tags.split(",");
+
+  const hashtags = hashtagsArr
+    .map((x) => String(x).trim().replace(/^#/, ""))
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  const mediaHints = [];
+  const media = post.media;
+
+  if (typeof media === "string" && media) {
+    mediaHints.push(media);
+  } else if (Array.isArray(media)) {
+    for (const m of media) {
+      if (!m) continue;
+      if (typeof m === "string") mediaHints.push(m);
+      else if (typeof m === "object") {
+        if (m.url) mediaHints.push(m.url);
+        if (m.src) mediaHints.push(m.src);
+        if (m.alt) mediaHints.push(m.alt);
+      }
+    }
+  } else if (media && typeof media === "object") {
+    if (media.url) mediaHints.push(media.url);
+    if (media.src) mediaHints.push(media.src);
+    if (media.alt) mediaHints.push(media.alt);
+  }
+
+  const mediaText = mediaHints
+    .join(" ")
+    .toLowerCase()
+    // strip to lightweight tokens (avoid long URLs dominating)
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[^\w\s#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  //Return combined signals
+  return `${caption} ${hashtags} ${mediaText}`.replace(/\s+/g, " ").trim();
+}
+
+function tokenizeSignals(text) {
+  // keep # for hashtags; strip urls; normalize punctuation
+  const clean = String(text || "")
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[^\w\s#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!clean) return { clean: "", tokens: new Set() };
+
+  const tokens = new Set(
+    clean
+      .split(" ")
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((t) => t.replace(/^#/, "")) // normalize hashtags
+  );
+
+  return { clean, tokens };
 }
 
 function computeAestheticVec(post) {
   const text = extractTextSignals(post);
   const v = emptyVec();
-
   if (!text) return v;
 
-  for (const a of AESTHETICS) {
+  const { clean, tokens } = tokenizeSignals(text);
+  if (!clean) return v;
+
+  let total = 0;
+
+  for (const a of AESTHETIC_KW) {
     let score = 0;
-    for (const kw of a.keywords) {
-      if (text.includes(kw)) score += 1;
+
+    // token matches
+    for (const kw of a.tokens) {
+      if (tokens.has(kw)) score += 1;
     }
-    v[a.id] = score;
+
+    // phrase matches (still includes, but fewer)
+    for (const ph of a.phrases) {
+      if (clean.includes(ph)) score += 1;
+    }
+
+    if (score > 0) {
+      v[a.id] = score;
+      total += score;
+    }
   }
+
+  // Guard: if barely any signal, don't normalize into fake certainty
+  // return empty vec => post won't match any aesthetic filters and won't dominate similarity
+  if (total < 1) return emptyVec();
 
   return normalizeVec(v);
 }
@@ -70,38 +195,47 @@ function computeAestheticVec(post) {
 //user taste update functions
 function blendTaste(oldVec, postVec, alpha) {
   const out = emptyVec();
+
+  // small floor prevents permanent zeros
+  const EPS = 1e-6;
+
   for (const k of Object.keys(out)) {
-    out[k] = (Number(oldVec?.[k] || 0) * (1 - alpha)) + (Number(postVec?.[k] || 0) * alpha);
+    const a = Number(oldVec?.[k] || 0);
+    const b = Number(postVec?.[k] || 0);
+    out[k] = (a * (1 - alpha)) + (b * alpha) + EPS;
   }
+
   return normalizeVec(out);
 }
 
+
 function eventAlpha(eventType, weight = 1) {
+  const w = Math.max(0.25, Math.min(3, Number(weight) || 1)); // clamp
+
   const base =
     eventType === "view" ? 0.05 :
     eventType === "open" ? 0.12 :
-    eventType === "explore_pick" ? 0.14 : 
+    eventType === "explore_pick" ? 0.10 :   // <- I'd reduce a bit
     eventType === "like" ? 0.22 :
     eventType === "save" ? 0.28 :
     eventType === "comment" ? 0.25 :
     eventType === "dwell" ? 0.10 :
     0.08;
-  return Math.min(0.35, base * (weight || 1));
-}
 
-
-function sanitizeRooms(arr) {
-  return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
+  return Math.min(0.35, base * w);
 }
 
 function uniqStrings(arr) {
-  return Array.from(
-    new Set(
-      (arr || [])
-        .map((x) => String(x ?? "").trim())
-        .filter(Boolean)
-    )
-  );
+  const set = new Set();
+  for (const x of arr || []) {
+    const s = String(x ?? "").trim();
+    if (s) set.add(s);
+  }
+  return Array.from(set);
+}
+
+function sanitizeRooms(arr) {
+  return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
 }
 
 //error handling functions
@@ -220,6 +354,13 @@ async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
     return null;
   }
 }
+
+const normQuery = (s) =>
+  String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .slice(0, 160);
 
 //export functions 
 export async function verse(req, res) {
@@ -1346,6 +1487,126 @@ export async function getFeedItem(req, res) {
   } catch (err) {
     console.error("[getFeedItem] failed:", err);
     return res.status(500).json({ error: "Failed to fetch item" });
+  }
+}
+
+export async function getSearchHistory(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const rows = await verseModel.listSearchHistory(subAcc.id, verseType, 40);
+    return res.json({ items: rows });
+  } catch (err) {
+    console.error("[getSearchHistory] failed:", err);
+    return res.status(500).json({ error: "Failed to fetch search history" });
+  }
+}
+
+export async function submitSearch(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, query } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+
+    const q = String(query || "").trim();
+    if (!q) return res.status(400).json({ error: "Missing query" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    // --- vector build (reuse your existing helpers) ---
+    const vec = computeAestheticVec({ tweet: q, hashtags: [] });
+    const top = topAesthetics(vec, 3);            // e.g. ["goth","grunge","scene"]
+    const queryNorm = q.toLowerCase();
+
+    // --- upsert history (manual so we can increment use_count) ---
+    const existing = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
+
+    let entry;
+    if (existing) {
+      entry = await verseModel.updateSearchHistoryEntry(existing.id, {
+        query_text: q, // keep original casing updated
+        query_vec: vec,
+        top_aesthetics: top,
+        use_count: (existing.use_count || 1) + 1,
+        last_used_at: new Date().toISOString(),
+      });
+    } else {
+      entry = await verseModel.insertSearchHistoryEntry({
+        sub_acc_id: subAcc.id,
+        verse_type: verseType,
+        query_text: q,
+        query_vec: vec,
+        top_aesthetics: top,
+        use_count: 1,
+        last_used_at: new Date().toISOString(),
+      });
+    }
+
+    // --- adaptive taste update (search should affect taste) ---
+    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const oldTaste = profile?.taste_vec || emptyVec();
+
+    const alpha = eventAlpha("search_submit", 1);
+    const nextTaste = blendTaste(oldTaste, vec, alpha);
+
+    await verseModel.upsertFeedUserProfile({
+      subAccId: subAcc.id,
+      verseType,
+      tasteVec: nextTaste,
+    });
+
+    // return a small “seed object” the UI can store + pass to FeedBlock filters
+    return res.json({
+      ok: true,
+      entry: {
+        id: entry.id,
+        queryText: entry.query_text,
+        useCount: entry.use_count,
+        lastUsedAt: entry.last_used_at,
+      },
+      seed: {
+        kind: "search",
+        title: q,
+        seedText: q,
+        seedTags: top,     // IMPORTANT: seedTags are your strongest keywords (top aesthetics)
+        seedTop: top,
+      },
+      alpha,
+    });
+  } catch (err) {
+    console.error("[submitSearch] failed:", err);
+    return res.status(500).json({ error: "Failed to submit search" });
+  }
+}
+
+export async function deleteSearchHistory(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.query;
+    const { id } = req.params;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!id) return res.status(400).json({ error: "Missing id" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    await verseModel.deleteSearchHistoryEntry(id, subAcc.id, verseType);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[deleteSearchHistory] failed:", err);
+    return res.status(500).json({ error: "Failed to delete search history entry" });
   }
 }
 
