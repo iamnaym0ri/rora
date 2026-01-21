@@ -130,7 +130,7 @@ export default function VerseNav() {
       }
 
       const clean = String(subpath || "").replace(/^\/+/, "");
-      const next = clean ? `/verse/${verseSlug}/${clean}` : `/verse/${verseSlug}`;
+      const next = clean ? `/verse/${verseName}/${clean}` : `/verse/${verseName}`;
       navigate(next, { state: merged });
     },
     [navigate, resolvedVerseId, verseName]
@@ -852,6 +852,50 @@ export default function VerseNav() {
 
         case "CLEAR_FEED_SEED": {
           patchState({ feedSeed: null });
+          break;
+        }
+
+        case "OPEN_POST_MODAL": {
+          const {
+            mode = "create",        // "create" | "edit"
+            postId = null,          // if edit
+            seed = null,            // optional: { title, seedText, seedTags }
+            presetAesthetic = null, // optional: "grunge" etc
+          } = payload || {};
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "postCuration",
+              shell: {
+                width: "860px",
+                maxWidth: "96vw",
+                maxHeight: "90vh",
+              },
+              props: {
+                data: { mode, postId, seed, presetAesthetic },
+                ui: { title: mode === "edit" ? "Edit post" : "Create post" },
+                behavior: {
+                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+                  // You can override these later without rewriting the block
+                  createEndpoint: "/verses/aesthetic/posts/create",
+                  updateEndpoint: "/verses/aesthetic/posts/update",
+                  fetchEndpoint: "/verses/aesthetic/posts/get",
+                  maxFiles: 10,
+                },
+              },
+            },
+          }));
+
+          break;
+        }
+
+        case "POST_CREATED": {
+          // Keeps you on the same route, updates location.state
+          patchState({
+            feedNonce: Date.now(),
+            lastCreatedPostId: payload?.postId || null,
+          });
           break;
         }
 

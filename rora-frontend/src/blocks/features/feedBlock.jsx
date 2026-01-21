@@ -67,12 +67,37 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return new Set(ids.map(String));
   }, [interaction?.hiddenIds]);
 
+  const pickCoverUrl = (p) => {
+    if (p.image) return p.image;
+
+    const m = p.media;
+    if (!m) return null;
+
+    // media may be json string (rpc) or array (normal) or object (single)
+    let arr = null;
+
+    if (Array.isArray(m)) {
+      arr = m;
+    } else if (typeof m === "string") {
+      try {
+        const parsed = JSON.parse(m);
+        arr = Array.isArray(parsed) ? parsed : null;
+        if (!arr && typeof parsed === "string") return parsed; 
+      } catch {
+        return m;
+      }
+    } else if (typeof m === "object") {
+      return m.url || m.src || m.image || null;
+    }
+
+    if (!arr || arr.length === 0) return null;
+
+    const cover = arr.find((x) => x?.isCover) || arr[0];
+    return cover?.url || cover?.src || cover?.image || null;
+  };
+
   const normalizePost = (p) => {
-    // supports your getFeed() shape AND RPC shape
-    const cover =
-      p.image ||
-      (p.media && (typeof p.media === "string" ? p.media : (Array.isArray(p.media) ? p.media?.[0]?.url : p.media?.url))) ||
-      null;
+    const cover = pickCoverUrl(p);
 
     const username =
       p.userHandle ||
@@ -206,6 +231,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
               <FeedCard
                 key={p.id}
                 post={p}
+                card={uiCfg.card}              
                 actionMode={interaction?.mode || "open"}  // "open" | "hide"
                 onHide={() => interaction?.onHide?.(p)}
                 onOpen={() => handleIntent("OPEN_POST_FOCUS", { postId: p.id, verseType, post: p })}

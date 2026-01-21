@@ -96,3 +96,63 @@ export async function toggleLike({ postId, userId }) {
 
   return data[0];
 }
+
+export async function createVersePost({
+  userId,
+  verseSubaccountId,
+  verseType,
+  verseId,
+  caption,
+  media,
+  hashtags,
+  visibility,
+  metadata
+}) {
+  const { data, error } = await supabase.rpc("create_verse_post", {
+    p_user_id: userId,
+    p_verse_subaccount_id: verseSubaccountId,
+    p_verse_type: verseType,
+    p_verse_id: verseId,
+    p_caption: caption,
+    p_media: media,
+    p_hashtags: hashtags,
+    p_visibility: visibility,
+    p_metadata: metadata
+  });
+
+  if (error) throw error;
+  return data; // return row or {id}
+}
+
+export async function updateVersePost({
+  userId,
+  postId,
+  caption,
+  media,
+  hashtags,
+  visibility,
+  metadata
+}) {
+  const { data, error } = await supabase.rpc("update_verse_post", {
+    p_user_id: userId,
+    p_post_id: postId,
+    p_caption: caption,
+    p_media: media,
+    p_hashtags: hashtags,
+    p_visibility: visibility,
+    p_metadata: metadata
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getVersePost({ userId, postId }) {
+  const { data, error } = await supabase.rpc("get_verse_post", {
+    p_user_id: userId,
+    p_post_id: postId
+  });
+
+  if (error) throw error;
+  return data;
+}

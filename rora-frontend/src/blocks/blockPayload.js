@@ -20,6 +20,7 @@ import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
+import PostCurationBlock from "./features/overlays/postCuration.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -68,6 +69,7 @@ const blockPayload = {
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,
   userDisplay: UserDisplayOverlayBlock,
+  postCuration: PostCurationBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,

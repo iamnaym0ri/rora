@@ -432,13 +432,16 @@ button {
 }
 
 .verse-surface .block-aestheticDiscovery .aest-disc__clear{
-  height: 42px;
-  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  height: fit-content;
   border-radius: 14px;
+  padding: 13px;
   border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.35);
+  background: rgba(255, 0, 0, 0.144);
   color: rgba(255,255,255,0.85);
-  font-weight: 900;
   cursor: pointer;
 }
 
@@ -558,12 +561,13 @@ button {
 /* optional "Go" button */
 .verse-surface .block-aestheticDiscovery .aest-disc__go{
   height: 42px;
-  padding: 0 14px;
+  padding: 0 10px;
+  margin: 0;
   border-radius: 14px;
   border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.35);
+  background: rgba(9, 255, 0, 0.123);
   color: rgba(255,255,255,0.88);
-  font-weight: 900;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -603,16 +607,23 @@ button {
 /* section headers */
 .verse-surface .block-aestheticDiscovery .aest-disc__sectionHead{
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
   gap: 10px;
   padding: 8px 12px 2px;
+  border: 1px solid rgba(255,255,255,0.10);
   opacity: 0.85;
+  border-radius: 10px;
+  margin: 10px;
+  height: 12.5rem;
 }
 
 .verse-surface .block-aestheticDiscovery .aest-disc__sectionTitle{
-  font-weight: 900;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: "Delius Swash Caps", cursive;
+  margin-top: 10px;
 }
 
 .verse-surface .block-aestheticDiscovery .aest-disc__sectionHint{
@@ -623,8 +634,8 @@ button {
 /* divider */
 .verse-surface .block-aestheticDiscovery .aest-disc__divider{
   height: 1px;
-  background: rgba(255,255,255,0.08);
-  margin: 10px 12px;
+  background: rgba(255, 255, 255, 0.384);
+  margin: 5px 12px;
 }
 
 /* history list */
@@ -831,6 +842,9 @@ button {
 .af-right{ display:flex; align-items:center; gap:8px; }
 
 .af-btn{
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
   border-radius:12px;
   border:1px solid rgba(255,255,255,0.12);
   background:rgba(0,0,0,0.35);
@@ -839,6 +853,12 @@ button {
   font-weight:900;
   cursor:pointer;
 }
+
+.af-btn:hover{
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.14);
+}
+
 .af-btn.is-on{
   background:rgba(255,255,255,0.07);
   border-color:rgba(255,255,255,0.22);
@@ -3046,6 +3066,133 @@ button {
 .v-postSaves-user:hover{ background:rgba(255,255,255,0.04); }
 .v-postSaves-userName{ font-weight:900; }
 .v-postSaves-userHandle{ font-size:.85rem; color:rgba(255,255,255,0.55); }
+
+
+.pc-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  color: rgba(255,255,255,0.92);
+}
+
+.pc-root * {
+  box-sizing: border-box;
+}
+
+.pc-root ::placeholder {
+  color: rgba(255,255,255,0.45);
+}
+
+/* Card surface pattern used in the block */
+.pc-root .pc-surface {
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+}
+
+/* If you keep inline styles, this still helps inputs and buttons look consistent */
+.pc-root input,
+.pc-root textarea,
+.pc-root select {
+  outline: none;
+  color: inherit;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.25);
+}
+
+.pc-root input:focus,
+.pc-root textarea:focus,
+.pc-root select:focus {
+  border-color: rgba(255,255,255,0.22);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.06);
+}
+
+/* Buttons (fallback styling if your app-wide .btn isn’t defined) */
+.pc-root .btn {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.92);
+  padding: 9px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 90ms ease, background 90ms ease, border-color 90ms ease;
+}
+
+.pc-root .btn:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.18);
+}
+
+.pc-root .btn:active {
+  transform: translateY(1px);
+}
+
+.pc-root .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pc-root .btn-primary {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.18);
+}
+
+.pc-root .btn-primary:hover {
+  background: rgba(255,255,255,0.16);
+}
+
+/* Chips */
+.pc-root .chip {
+  user-select: none;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.9);
+  cursor: pointer;
+}
+
+.pc-root .chip:hover {
+  border-color: rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.05);
+}
+
+/* Media thumb buttons */
+.pc-root .pc-thumb {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  padding: 0;
+}
+
+.pc-root .pc-thumb.is-active {
+  border-color: rgba(255,255,255,0.30);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.05);
+}
+
+.pc-root .pc-thumb img,
+.pc-root .pc-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Range inputs */
+.pc-root input[type="range"] {
+  width: 100%;
+  accent-color: rgba(255,255,255,0.65);
+}
+
+/* Responsive: stack columns into one */
+@media (max-width: 860px) {
+  .pc-root .pc-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 
 /* Responsive: collapse to 1 column if needed */
 @media (max-width: 1350px){

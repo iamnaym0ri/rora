@@ -77,7 +77,7 @@ function extractTextSignals(post) {
 
   const rawText =
     post.tweet ??
-    post.text_content ??     
+    post.text_content ??
     post.textContent ??
     post.caption ??
     post.text ??
@@ -124,14 +124,47 @@ function extractTextSignals(post) {
   const mediaText = mediaHints
     .join(" ")
     .toLowerCase()
-    // strip to lightweight tokens (avoid long URLs dominating)
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/[^\w\s#-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-  //Return combined signals
-  return `${caption} ${hashtags} ${mediaText}`.replace(/\s+/g, " ").trim();
+  const meta = post.metadata && typeof post.metadata === "object" ? post.metadata : null;
+
+  const metaHints = [];
+
+  const vibeTags = meta?.vibeTags;
+  if (Array.isArray(vibeTags)) {
+    for (const t of vibeTags) {
+      const s = String(t || "").trim();
+      if (s) metaHints.push(s);
+    }
+  }
+
+  const primary = meta?.primaryAesthetic;
+  if (typeof primary === "string" && primary.trim()) {
+    metaHints.push(primary.trim());
+  }
+
+  // optional: mood/location/style layout can be helpful signals
+  const mood = meta?.mood;
+  if (typeof mood === "string" && mood.trim()) metaHints.push(mood.trim());
+
+  const location = meta?.location;
+  if (typeof location === "string" && location.trim()) metaHints.push(location.trim());
+
+  const layout = meta?.style?.layout;
+  if (typeof layout === "string" && layout.trim()) metaHints.push(layout.trim());
+
+  const metaText = metaHints
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^\w\s#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  // Return combined signals
+  return `${caption} ${hashtags} ${mediaText} ${metaText}`.replace(/\s+/g, " ").trim();
 }
 
 function tokenizeSignals(text) {
@@ -193,36 +226,45 @@ function computeAestheticVec(post) {
 }
 
 //user taste update functions
-function blendTaste(oldVec, postVec, alpha) {
-  const out = emptyVec();
+function blendTaste(tasteVec, postVec, alpha) {
+  const out = { ...tasteVec };
+  const keys = Object.keys(AESTHETICS); // or a constant array
 
-  // small floor prevents permanent zeros
-  const EPS = 1e-6;
-
-  for (const k of Object.keys(out)) {
-    const a = Number(oldVec?.[k] || 0);
-    const b = Number(postVec?.[k] || 0);
-    out[k] = (a * (1 - alpha)) + (b * alpha) + EPS;
+  for (const k of keys) {
+    const tv = Number(out[k] || 0);
+    const pv = Number(postVec?.[k] || 0);
+    out[k] = tv + alpha * pv;
   }
 
-  return normalizeVec(out);
-}
+  for (const k of keys) if (out[k] < 0) out[k] = 0;
 
+  const normed = normalizeVec(out);
+
+  // guard: if everything went to 0, don’t return NaNs
+  return normed && Object.values(normed).some((v) => v > 0) ? normed : emptyVec();
+}
 
 function eventAlpha(eventType, weight = 1) {
   const w = Math.max(0.25, Math.min(3, Number(weight) || 1)); // clamp
 
+  // Magnitudes
   const base =
     eventType === "view" ? 0.05 :
     eventType === "open" ? 0.12 :
-    eventType === "explore_pick" ? 0.10 :   // <- I'd reduce a bit
+    eventType === "explore_pick" ? 0.10 :
     eventType === "like" ? 0.22 :
     eventType === "save" ? 0.28 :
     eventType === "comment" ? 0.25 :
     eventType === "dwell" ? 0.10 :
+    eventType === "hide" ? 0.18 :         // magnitude for repel
     0.08;
 
-  return Math.min(0.35, base * w);
+  const a = Math.min(0.35, base * w);
+
+  // Direction: hide is negative
+  if (eventType === "hide") return -a;
+
+  return a;
 }
 
 function uniqStrings(arr) {
@@ -238,7 +280,170 @@ function sanitizeRooms(arr) {
   return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
 }
 
-//error handling functions
+//Aesthetic posts heler functions
+function safeJsonParse(str, fallback = {}) {
+  try {
+    return JSON.parse(str || "");
+  } catch {
+    return fallback;
+  }
+}
+
+function relUploadUrl(filename) {
+  return `/uploads/${filename}`; // matches your "store relative path" contract
+}
+
+function normalizeHashtags(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr
+    .map((t) => String(t || "").replace(/^#/, "").trim())
+    .filter(Boolean)
+    .slice(0, 24);
+}
+
+function enforceSingleCover(media) {
+  if (!media.length) return media;
+
+  // if none marked, make first cover
+  if (!media.some((m) => m.isCover)) media[0].isCover = true;
+
+  // if multiple marked, keep first only
+  let seen = false;
+  for (const m of media) {
+    if (m.isCover && !seen) {
+      seen = true;
+    } else if (m.isCover && seen) {
+      m.isCover = false;
+    }
+  }
+  return media;
+}
+
+/**
+ * Merge ordered meta list with uploaded files.
+ * Strategy:
+ *  - meta.mediaMeta is the *canonical order*
+ *  - entries with url set => keep (existing hosted)
+ *  - entries with url null/undefined => consume next uploaded file in order
+ *  - extra uploaded files (if any) append
+ */
+function buildMediaFromMetaAndFiles(mediaMeta, files) {
+  const metas = Array.isArray(mediaMeta) ? mediaMeta : [];
+  const f = Array.isArray(files) ? files : [];
+
+  let fileIdx = 0;
+
+  const out = metas
+    .map((m) => {
+      // existing hosted media
+      if (m?.url) {
+        return {
+          id: m.id || null,
+          kind: m.kind || "image",
+          url: m.url, // already relative or hosted
+          name: m.name || "media",
+          size: Number(m.size || 0),
+          alt: m.alt || "",
+          isCover: !!m.isCover,
+        };
+      }
+
+      // needs a new uploaded file
+      const file = f[fileIdx++];
+      if (!file) return null;
+
+      return {
+        id: m?.id || null,
+        kind: m?.kind || (file.mimetype?.startsWith("video") ? "video" : "image"),
+        url: relUploadUrl(file.filename),
+        name: file.originalname,
+        size: file.size,
+        alt: m?.alt || "",
+        isCover: !!m?.isCover,
+      };
+    })
+    .filter(Boolean);
+
+  // append any extra files not represented in meta
+  for (; fileIdx < f.length; fileIdx++) {
+    const file = f[fileIdx];
+    out.push({
+      id: null,
+      kind: file.mimetype?.startsWith("video") ? "video" : "image",
+      url: relUploadUrl(file.filename),
+      name: file.originalname,
+      size: file.size,
+      alt: "",
+      isCover: false,
+    });
+  }
+
+  return enforceSingleCover(out);
+}
+
+function getAuthIds(req) {
+  // adjust to your auth shape
+  const userId = req.user?.id || req.user?.user_id;
+  const verseSubaccountId =
+    req.user?.verse_subaccount_id ||
+    req.user?.subaccount_id ||
+    req.user?.active_subaccount_id;
+
+  if (!userId) throw new Error("Missing userId (auth)");
+  // verseSubaccountId might be null depending on your system; allow it if needed
+  return { userId, verseSubaccountId: verseSubaccountId || null };
+}
+
+//Cursor helper functions
+function encodeCursor(obj) {
+  return Buffer.from(JSON.stringify(obj), "utf8").toString("base64url");
+}
+
+function decodeCursor(cur) {
+  if (!cur) return null;
+  try {
+    const json = Buffer.from(String(cur), "base64url").toString("utf8");
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+function b64urlEncode(obj) {
+  const s = JSON.stringify(obj);
+  return Buffer.from(s, "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function b64urlDecode(str) {
+  if (!str) return null;
+  try {
+    const b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const json = Buffer.from(b64 + pad, "base64").toString("utf8");
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+// deterministic jitter in [0,1)
+function stableUnitFloatFromString(s) {
+  // FNV-1a-ish tiny hash -> [0,1)
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  // unsigned -> [0,1)
+  return (h >>> 0) / 4294967296;
+}
+
+
+//Error handling functions
 function getTraceId(req, res) {
   // Prefer upstream IDs (CDN/proxy) if present
   const fromHeader =
@@ -362,7 +567,9 @@ const normQuery = (s) =>
     .replace(/\s+/g, " ")
     .slice(0, 160);
 
-//export functions 
+
+
+//Export Functions 
 export async function verse(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -1205,10 +1412,11 @@ export async function getFeed(req, res) {
       aestheticId,
       limit = 60,
 
-      // NEW (optional)
       seedText,
       seedTags,
       excludeIds,
+
+      cursor,
     } = req.query;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -1248,21 +1456,21 @@ export async function getFeed(req, res) {
     // Explore seed vec (CONDITIONAL)
     const seedTagsArr =
       typeof seedTags === "string"
-        ? seedTags.split(",").map((s) => s.trim()).filter(Boolean)
+        ? seedTags.split(",").map((s) => s.replace(/^#/, "").trim()).filter(Boolean)
         : [];
 
     const hasSeedSignals =
       (typeof seedText === "string" && seedText.trim().length > 0) ||
       seedTagsArr.length > 0;
 
-    const MIN_POSTS_FOR_SEED = 25; // <-- tune this (keeps early MVP sane)
+    const MIN_POSTS_FOR_SEED = 25;
 
     let seedVec = null;
     let seedTop = null;
 
     if (hasSeedSignals && posts.length >= MIN_POSTS_FOR_SEED) {
-      // reuse your existing vectorizer by making a “pseudo post”
       seedVec = computeAestheticVec({
+        // if your extractTextSignals is robust, this is fine; otherwise swap to text_content
         tweet: seedText || "",
         hashtags: seedTagsArr,
       });
@@ -1289,51 +1497,98 @@ export async function getFeed(req, res) {
       candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
     }
 
-    // Score
-    const now = Date.now();
+    //  decode cursor + freeze "now" across pages
+    const cur = b64urlDecode(cursor);
+    const now = cur?.n ? Number(cur.n) : Date.now();
 
+    // Score
     const scored = candidates.map(({ post, vec, feat }) => {
-      const createdAt = new Date(post.created_at || post.createdAt || now).getTime();
-      const ageHrs = Math.max(0, (now - createdAt) / 36e5);
-      const recency = Math.exp(-ageHrs / 48); // ~2 day decay
+      const createdAtMs = new Date(post.created_at || post.createdAt || now).getTime();
+      const ageHrs = Math.max(0, (now - createdAtMs) / 36e5);
+      const recency = Math.exp(-ageHrs / 48);
 
       const likeCount = Number(post.like_count || post.likes_count || 0);
       const pop = Math.log(1 + likeCount) / 5;
 
       const simTaste = dot(normalizeVec(vec), normalizeVec(tasteVec));
-
-      // If seedVec exists, bias toward it. If not, normal taste sim.
       const simSeed = seedVec ? dot(normalizeVec(vec), normalizeVec(seedVec)) : 0;
 
       const sim =
         seedVec
-          ? (0.72 * simSeed) + (0.28 * simTaste)  // explore = “like this”
-          : simTaste;                              // normal = “like me”
+          ? (0.72 * simSeed) + (0.28 * simTaste)
+          : simTaste;
 
-      // randomness only when NOT in seed mode (seed mode should feel stable)
-      const exploreJitter = seedVec ? 0 : (Math.random() * 0.03);
+      // deterministic jitter (still only when NOT in seed mode)
+      const exploreJitter = seedVec
+        ? 0
+        : (stableUnitFloatFromString(`${userId}:${post.id}`) * 0.03);
 
       const score = (0.58 * sim) + (0.25 * recency) + (0.14 * pop) + exploreJitter;
 
-      // lightweight reasons for debugging/UI later
       const reasonTags =
         seedVec
           ? seedTop
           : (feat?.top_aesthetics || topAesthetics(vec, 3));
 
-      return { post, vec, feat, score, reasonTags };
+      return { post, vec, feat, score, reasonTags, createdAtMs };
     });
 
-    scored.sort((a, b) => b.score - a.score);
+    // stable sort with tie-breakers
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
 
-    const items = scored.slice(0, Number(limit)).map(({ post, score, reasonTags }) => ({
-      ...post,            
-      score,              
-      reasonTags,         
+      const ia = BigInt(String(a.post.id));
+      const ib = BigInt(String(b.post.id));
+      return ib > ia ? 1 : ib < ia ? -1 : 0;
+    });
+
+    // ✅ NEW: cursor gating (score, createdAtMs, id)
+    let gated = scored;
+    if (cur && typeof cur.s === "number" && typeof cur.t === "number" && cur.i != null) {
+      const lastScore = Number(cur.s);
+      const lastTime = Number(cur.t);
+      const lastId = BigInt(String(cur.i));
+
+      gated = scored.filter((x) => {
+        const s = Number(x.score || 0);
+        const t = Number(x.createdAtMs || 0);
+        const i = BigInt(String(x.post.id));
+
+        if (s < lastScore) return true;
+        if (s > lastScore) return false;
+
+        if (t < lastTime) return true;
+        if (t > lastTime) return false;
+
+        return i < lastId;
+      });
+    }
+
+    const pageSize = Math.max(6, Math.min(96, Number(limit) || 60));
+    const page = gated.slice(0, pageSize);
+
+    // nextCursor
+    let nextCursor = null;
+    if (page.length === pageSize && gated.length > pageSize) {
+      const last = page[page.length - 1];
+      nextCursor = b64urlEncode({
+        s: Number(last.score || 0),
+        t: Number(last.createdAtMs || 0),
+        i: String(last.post.id),
+        n: now, // freeze scoring window across pages
+      });
+    }
+
+    const items = page.map(({ post, score, reasonTags }) => ({
+      ...post,
+      score,
+      reasonTags,
     }));
 
     return res.json({
       items,
+      nextCursor, 
       meta: {
         seedApplied: Boolean(seedVec),
         seedTop: seedTop || null,
@@ -1397,12 +1652,27 @@ export async function logFeedEvent(req, res) {
       const hasSignals = (seedText && seedText.trim().length > 0) || seedTagsArr.length > 0;
       if (hasSignals) {
         // pseudo post => reuse your vectorizer
-        targetVec = computeAestheticVec({ tweet: seedText, hashtags: seedTagsArr });
-      }
+        targetVec = computeAestheticVec({ text_content: seedText, hashtags: seedTagsArr });      }
     } else {
-      // normal post-based update
       const feats = await verseModel.getFeedPostFeatures([postId], verseType);
-      targetVec = feats?.[0]?.aesthetic_vec || emptyVec();
+      targetVec = feats?.[0]?.aesthetic_vec || null;
+
+      if (!targetVec) {
+        // fetch post + compute vec
+        const post = await verseModel.getVersePostById({ userId, postId }); // implement thin wrapper using shared getVersePost RPC
+        if (post) {
+          targetVec = computeAestheticVec(post);
+
+          // optional cache so it’s not recomputed
+          try {
+            await verseModel.upsertFeedPostFeatures([
+              { postId, verseType, aestheticVec: targetVec }
+            ]);
+          } catch (_) {}
+        }
+      }
+
+      if (!targetVec) targetVec = emptyVec();
     }
 
     if (!targetVec) {
@@ -1442,6 +1712,37 @@ export async function getFeedItem(req, res) {
     const post = posts.find((p) => String(p.id) === String(postId));
     if (!post) return res.status(404).json({ error: "Post not found" });
 
+    // ---------- helpers (local to this fn) ----------
+    const pickCoverUrl = (p) => {
+      const m = p?.media;
+      if (!m) return null;
+
+      // media might already be array, or a JSON string depending on RPC
+      let arr = m;
+      if (typeof m === "string") {
+        try { arr = JSON.parse(m); } catch { arr = null; }
+      }
+      if (!Array.isArray(arr) || arr.length === 0) return null;
+
+      const cover = arr.find((x) => x?.isCover) || arr[0];
+      return cover?.url || cover?.image || cover?.src || null;
+    };
+
+    const pickUserHandle = (p) =>
+      p?.user_profile?.username ||
+      p?.userProfile?.username ||
+      p?.user_handle ||
+      p?.userHandle ||
+      "anon";
+
+    const pickCaption = (p) =>
+      p?.text_content ??
+      p?.textContent ??
+      p?.caption ??
+      p?.text ??
+      "";
+
+    // ---------- breakdown ----------
     const feats = await verseModel.getFeedPostFeatures([postId], verseType);
     const vec = feats?.[0]?.aesthetic_vec || computeAestheticVec(post);
     const tops = topAesthetics(vec, 3);
@@ -1453,7 +1754,7 @@ export async function getFeedItem(req, res) {
         `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.`,
     };
 
-    // related by similarity
+    // ---------- related by similarity ----------
     const allFeats = await verseModel.getFeedPostFeatures(posts.map((p) => p.id), verseType);
     const featMap = new Map(allFeats.map((r) => [String(r.post_id), r.aesthetic_vec]));
 
@@ -1467,17 +1768,17 @@ export async function getFeedItem(req, res) {
       .slice(0, Number(relatedLimit))
       .map(({ p }) => ({
         id: p.id,
-        caption: p.tweet || "",
-        image: p.media_url || null,
-        userHandle: p.user_handle || "user",
+        caption: pickCaption(p),
+        image: pickCoverUrl(p),
+        userHandle: pickUserHandle(p),
       }));
 
     return res.json({
       item: {
         id: post.id,
-        caption: post.tweet || "",
-        image: post.media_url || null,
-        userHandle: post.user_handle || "user",
+        caption: pickCaption(post),
+        image: pickCoverUrl(post),
+        userHandle: pickUserHandle(post),
         createdAt: post.created_at || null,
         likeCount: Number(post.like_count || 0),
       },
@@ -1489,6 +1790,7 @@ export async function getFeedItem(req, res) {
     return res.status(500).json({ error: "Failed to fetch item" });
   }
 }
+
 
 export async function getSearchHistory(req, res) {
   try {
@@ -1607,6 +1909,101 @@ export async function deleteSearchHistory(req, res) {
   } catch (err) {
     console.error("[deleteSearchHistory] failed:", err);
     return res.status(500).json({ error: "Failed to delete search history entry" });
+  }
+}
+
+export async function createAestheticPost(req, res) {
+  try {
+    const { userId, verseSubaccountId } = getAuthIds(req);
+
+    const meta = safeJsonParse(req.body?.meta, {});
+    const files = req.files || [];
+
+    const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
+    const caption = String(meta.caption || "").trim();
+    const hashtags = normalizeHashtags(meta.hashtags);
+
+    // MVP validation (tune as you like)
+    if (!caption && media.length === 0) {
+      throw new Error("Post must include media or caption.");
+    }
+
+    const post = await verseModel.createVersePost({
+      userId,
+      verseSubaccountId,
+      verseType: meta.verseType || "aesthetics",
+      verseId: meta.verseId || "aesthetics",
+      caption,
+      media,
+      hashtags,
+      visibility: meta.visibility || "public",
+      metadata: {
+        primaryAesthetic: meta.primaryAesthetic || null,
+        vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+        style: meta.style || {},
+        allowComments: meta.allowComments ?? true,
+        allowRemix: meta.allowRemix ?? true,
+        contentWarning: meta.contentWarning ?? false,
+        seed: meta.seed || null,
+      },
+    });
+
+    res.json({ ok: true, postId: post.id, post });
+  } catch (e) {
+    console.error("createAestheticPost failed:", e);
+    res.status(400).json({ ok: false, error: e.message || "create failed" });
+  }
+}
+
+export async function updateAestheticPost(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+
+    const meta = safeJsonParse(req.body?.meta, {});
+    const files = req.files || [];
+
+    const postId = meta.postId;
+    if (!postId) throw new Error("Missing postId");
+
+    const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
+    const caption = String(meta.caption || "").trim();
+    const hashtags = normalizeHashtags(meta.hashtags);
+
+    const post = await verseModel.updateVersePost({
+      userId,
+      postId,
+      caption,
+      media,
+      hashtags,
+      visibility: meta.visibility || "public",
+      metadata: {
+        primaryAesthetic: meta.primaryAesthetic || null,
+        vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [],
+        style: meta.style || {},
+        allowComments: meta.allowComments ?? true,
+        allowRemix: meta.allowRemix ?? true,
+        contentWarning: meta.contentWarning ?? false,
+      },
+    });
+
+    res.json({ ok: true, postId: post.id, post });
+  } catch (e) {
+    console.error("updateAestheticPost failed:", e);
+    res.status(400).json({ ok: false, error: e.message || "update failed" });
+  }
+}
+
+export async function getAestheticPost(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    const postId = req.query?.postId;
+    if (!postId) throw new Error("Missing postId");
+
+    const post = await verseModel.getVersePost({ userId, postId });
+    res.json({ ok: true, post });
+  } catch (e) {
+    console.error("getAestheticPost failed:", e);
+    res.status(400).json({ ok: false, error: e.message || "get failed" });
   }
 }
 

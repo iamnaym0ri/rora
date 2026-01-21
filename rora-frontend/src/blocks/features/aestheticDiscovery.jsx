@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
+import { XI } from "../../assets/svg.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
@@ -282,7 +283,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
                 }}
                 aria-label="Clear search"
               >
-                ×
+                <XI size={12} />
               </button>
             ) : null}
 
@@ -311,17 +312,14 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
             disabled={busy || !query.trim()}
             title="Search"
           >
-            {busy ? "…" : "Go"}
+            {busy ? "…" : "Enter"}
           </button>
         </div>
       )}
 
-      <div className="aest-disc__list" role="list">
-        {/* HISTORY SECTION (top, no image, has X) */}
-        <div className="aest-disc__sectionHead">
-          <div className="aest-disc__sectionTitle">Search history</div>
-          {loadingHist ? <div className="aest-disc__sectionHint">Loading…</div> : null}
-        </div>
+      <div className="aest-disc__sectionHead">
+        <div className="aest-disc__sectionTitle">Search history</div>
+        {loadingHist ? <div className="aest-disc__sectionHint">Loading…</div> : null}
 
         {history.length === 0 && !loadingHist ? (
           <div className="aest-disc__empty">
@@ -354,15 +352,15 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
             ))}
           </div>
         )}
+      </div>
 
-        <div className="aest-disc__divider" />
+      {/* IMAGE SEEDS (below) */}
+      <div className="aest-disc__sectionT">
+        <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
+        <div className="aest-disc__sectionHint">Click to explore</div>
+      </div>
 
-        {/* IMAGE SEEDS (below) */}
-        <div className="aest-disc__sectionHead">
-          <div className="aest-disc__sectionTitle">Vibes</div>
-          <div className="aest-disc__sectionHint">Click to filter</div>
-        </div>
-
+      <div className="aest-disc__list" role="list">
         {IMAGE_SEEDS.map((item) => {
           const isActive = activeAestheticId === item.id;
 

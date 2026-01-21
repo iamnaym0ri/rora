@@ -82,6 +82,14 @@ router.post("/search/submit", requireAuth, verseService.submitSearch);
 //DELETE search
 router.delete("/search/history/:id", requireAuth, verseService.deleteSearchHistory);
 
+//POST create
+router.post("/aesthetic/posts/create", requireAuth, upload.array("media", 10), verseService.createAestheticPost);
+
+//POST update
+router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), verseService.updateAestheticPost);
+
+//GET posts
+router.get("/aesthetic/posts/get", requireAuth, verseService.getAestheticPost);
 
 
 export default router;

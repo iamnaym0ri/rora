@@ -575,6 +575,18 @@ export async function deleteSearchHistoryEntry(id, subAccId, verseType) {
   return true;
 }
 
+export async function createVersePost(args) {
+  return await sharedModels.createVersePost(args); // RPC: create_verse_post
+}
+
+export async function updateVersePost(args) {
+  return await sharedModels.updateVersePost(args); // RPC: update_verse_post
+}
+
+export async function getVersePost(args) {
+  return await sharedModels.getVersePost(args); // RPC: get_verse_post
+}
+
 
 
 

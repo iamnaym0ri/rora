@@ -1,6 +1,7 @@
 import FeedBlock from "./feedBlock.jsx";
 import { useMemo, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
+import { ImageI, EyeOffI, SparklesI, PostI } from "../../assets/svg.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
@@ -56,14 +57,14 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   const [exploreSeed, setExploreSeed] = useState(null); // {id,title,seedText,seedTags}
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
-  const effectiveAestheticId = exploreSeed ? null : activeAestheticId;
-
+  
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "AestheticFeedBlock", payload, meta });
 
   const clearExploreSeed = useCallback(() => setExploreSeed(null), []);
 
   const feedSeed = routeState?.feedSeed || null;
+  const feedNonce = routeState?.feedNonce || 0;
 
   const clearFeedSeed = useCallback(() => {
     emitIntent({ type: "CLEAR_FEED_SEED", from: "AestheticFeedBlock", payload: {}, meta: {} });
@@ -97,22 +98,25 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     } catch (_) {}
   }, [emitIntent, behavior?.verseType]);
 
-  const filters = useMemo(() => {
+ const filters = useMemo(() => {
     const base = { ...(behavior?.filters || {}) };
 
     if (activeAestheticId) {
       base.aestheticId = activeAestheticId;
-      return base;
-    }
-
-    if (feedSeed?.seedText) base.seedText = feedSeed.seedText;
-    if (Array.isArray(feedSeed?.seedTags) && feedSeed.seedTags.length) {
-      base.seedTags = feedSeed.seedTags.join(",");
+    } else {
+      if (feedSeed?.seedText) base.seedText = feedSeed.seedText;
+      if (Array.isArray(feedSeed?.seedTags) && feedSeed.seedTags.length) {
+        base.seedTags = feedSeed.seedTags.join(",");
+      }
     }
 
     if (hiddenIds.length) base.excludeIds = hiddenIds.join(",");
+
+    // 🔥 this is the whole point: force FeedBlock to see "new filters" after posting
+    base._nonce = feedNonce;
+
     return base;
-  }, [behavior?.filters, activeAestheticId, feedSeed, hiddenIds]);
+  }, [behavior?.filters, activeAestheticId, feedSeed, hiddenIds, feedNonce]);
 
   const onHidePost = useCallback(async (post) => {
     if (!post?.id) return;
@@ -159,7 +163,15 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
               </button>
             </span>
           ) : (
-            <span className="af-hint">Pick a vibe on the left or hit Explore.</span>
+            <button
+              type="button"
+              className={`af-btn af-btnIcon ${view === "explore" ? "is-on" : ""}`}
+              onClick={() => setView((v) => (v === "explore" ? "feed" : "explore"))}
+              title="Explore"
+            >
+              Explore
+              <SparklesI />
+            </button>
           )}
         </div>
 
@@ -167,27 +179,27 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
           <button
             type="button"
             className={`af-btn af-btnIcon ${view === "explore" ? "is-on" : ""}`}
-            onClick={() => setView((v) => (v === "explore" ? "feed" : "explore"))}
-            title="Explore"
+            onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
+            title="Post"
           >
-            Explore
+            <PostI />
           </button>
-
           <button
             type="button"
             className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
             onClick={() => setHideMode((x) => !x)}
             title="Hide mode"
           >
-            Hide
+            <EyeOffI />
           </button>
 
           <button
             type="button"
             className="af-btn"
+            title="Boards"
             onClick={() => handleIntent("OPEN_GRUNGE_BOARD")}
           >
-            Board
+            <ImageI />
           </button>
         </div>
       </div>
@@ -197,6 +209,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         <ExploreView seeds={EXPLORE_SEEDS} onPick={onPickExplore} />
       ) : (
         <FeedBlock
+          key={`feed-${feedNonce}`}
           mode={behavior?.mode || "media"}
           data={data}
           ui={{
