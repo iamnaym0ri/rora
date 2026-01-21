@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import axios from "../axios.jsx";
-import { useVerse } from "../verseContext.js";
+import axios from "../../../axios.jsx";
+import "../../../verse.css"
+import { useVerse } from "../../../verseContext.js";
 
 const DEFAULT_AESTHETICS = [
   { key: "grunge", label: "Grunge" },
