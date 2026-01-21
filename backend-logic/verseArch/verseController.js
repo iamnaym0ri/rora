@@ -1,6 +1,7 @@
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
+import { upload } from "../middlewares/multer.js";
 
 const router = express.Router();
 
