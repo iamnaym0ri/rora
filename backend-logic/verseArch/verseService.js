@@ -746,37 +746,6 @@ export async function getVersePosts(req, res) {
   }
 }
 
-export async function likeVersePost(req, res) {
-  const traceId = getTraceId(req, res);
-
-  try {
-    const userId = req.user?.id;
-    const { postId } = req.params;
-
-    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!postId) return res.status(400).json({ error: "Missing postId", traceId });
-
-    let payload;
-    try {
-      payload = await verseModel.toggleLike({ postId, userId });
-    } catch (err) {
-      logError({
-        traceId,
-        where: "likeVersePost.toggleLike",
-        req,
-        extra: { postId, userId },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to toggle like");
-    }
-
-    return res.json({ payload, traceId });
-  } catch (err) {
-    logError({ traceId, where: "likeVersePost.unhandled", req, err });
-    return sendError(res, traceId, 500, "Internal server error");
-  }
-}
-
 export async function resolveVerse(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -1774,7 +1743,7 @@ export async function getFeedItem(req, res) {
       }));
 
     return res.json({
-      item: {
+      post: {
         id: post.id,
         caption: pickCaption(post),
         image: pickCoverUrl(post),
@@ -2017,6 +1986,166 @@ export async function getAestheticPost(req, res) {
   } catch (e) {
     console.error("getAestheticPost failed:", e);
     res.status(400).json({ ok: false, error: e.message || "get failed" });
+  }
+}
+
+// like post, comment and retrive comments functions
+export async function likeVersePost(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { postId } = req.params;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!/^\d+$/.test(String(postId))) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    // 1) toggle
+    let payload;
+    try {
+      payload = await verseModel.toggleLike({ postId, userId });
+      // payload = { liked: boolean, like_count: number }
+    } catch (err) {
+      logError({
+        traceId,
+        where: "likeVersePost.toggleLike",
+        req,
+        extra: { postId, userId },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to toggle like");
+    }
+
+    // 2) fetch post (full row) so frontend doesn’t lose fields
+    let post;
+    try {
+      const raw = await verseModel.getVersePost({ userId, postId });
+      post = Array.isArray(raw) ? raw[0] : raw;
+    } catch (err) {
+      logError({
+        traceId,
+        where: "likeVersePost.getVersePost",
+        req,
+        extra: { postId, userId },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to fetch post after like");
+    }
+
+    // 3) merge server truth
+    const merged = {
+      ...(post || {}),
+      like_count: payload?.like_count ?? post?.like_count ?? 0,
+      liked_by_me: payload?.liked ?? post?.liked_by_me ?? false,
+    };
+
+    return res.json({
+      post: merged,
+      liked: merged.liked_by_me,
+      likeCount: merged.like_count,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "likeVersePost.unhandled", req, err });
+    return sendError(res, traceId, 500, "Internal server error");
+  }
+}
+
+export async function getVersePostComments(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { postId } = req.params;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!/^\d+$/.test(String(postId))) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    let items;
+    try {
+      items = await verseModel.getInteractionsForPost(postId);
+    } catch (err) {
+      logError({
+        traceId,
+        where: "getVersePostComments.getInteractionsForPost",
+        req,
+        extra: { postId, userId },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to fetch comments");
+    }
+
+    return res.json({ items: items || [], traceId });
+  } catch (err) {
+    logError({ traceId, where: "getVersePostComments.unhandled", req, err });
+    return sendError(res, traceId, 500, "Internal server error");
+  }
+}
+
+export async function createVersePostComment(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { postId } = req.params;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!/^\d+$/.test(String(postId))) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const text = String(req.body?.text || "").trim();
+    const parent_comment_id =
+      req.body?.parent_comment_id == null ? null : String(req.body.parent_comment_id);
+
+    if (!text) return res.status(400).json({ error: "Missing text", traceId });
+    if (parent_comment_id !== null && !/^\d+$/.test(parent_comment_id)) {
+      return res.status(400).json({ error: "Invalid parent_comment_id", traceId });
+    }
+
+    // Optional: enforce allowComments from metadata
+    try {
+      const raw = await verseModel.getVersePost({ userId, postId });
+      const post = Array.isArray(raw) ? raw[0] : raw;
+
+      let md = post?.metadata;
+      if (typeof md === "string") {
+        try { md = JSON.parse(md); } catch { md = {}; }
+      }
+      if (md?.allowComments === false) {
+        return res.status(403).json({ error: "Comments disabled for this post", traceId });
+      }
+    } catch (_) {
+      // if this check fails, don’t brick commenting. MVP life.
+    }
+
+    let item;
+    try {
+      item = await verseModel.createInteraction({
+        postId,
+        userId,
+        text,
+        parent_comment_id: parent_comment_id === null ? null : parent_comment_id,
+      });
+    } catch (err) {
+      logError({
+        traceId,
+        where: "createVersePostComment.createInteraction",
+        req,
+        extra: { postId, userId },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to create comment");
+    }
+
+    return res.json({ item, traceId });
+  } catch (err) {
+    logError({ traceId, where: "createVersePostComment.unhandled", req, err });
+    return sendError(res, traceId, 500, "Internal server error");
   }
 }
 

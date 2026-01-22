@@ -758,7 +758,14 @@ export default function VerseNav() {
                   props: {
                     data: { postId, verseType },
                     ui: { title: "" },
-                    behavior: { verseType },
+                    behavior: {
+                      verseType,
+                      endpoints: {
+                        getPost: "/verses/feed/item",
+                        getRelated: null,
+                        toggleLike: "/verses/posts/:postId/like",
+                      },
+                    },
                   },
                 },
               },

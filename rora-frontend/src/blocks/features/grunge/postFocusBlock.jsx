@@ -29,8 +29,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       endpointBase,
       autoFetch: behavior?.autoFetch ?? true,
       endpoints: {
-        getPost: behavior?.endpoints?.getPost || `${endpointBase}/posts/:postId`,
-        getRelated: behavior?.endpoints?.getRelated || `${endpointBase}/feed/related`,
+        getPost: behavior?.endpoints?.getPost || `${endpointBase}/feed/item`,
         toggleLike: behavior?.endpoints?.toggleLike || `${endpointBase}/posts/:postId/like`,
       },
       comments: {
@@ -57,12 +56,19 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     if (!p) return null;
 
     const profile = p.user_profile || p.userProfile || p.author || {};
-    const media = p.media || null;
+    const username = profile.username || p.userHandle || p.user_handle || "anon";
+
+    // support getFeedItem `image` when no `media`
+    const media = p.media || (p.image ? [{ url: p.image, type: "image" }] : null);
 
     return {
       id: p.id,
+      verseSubaccountId: p.verse_subaccount_id ?? p.verseSubaccountId ?? null,
       postType: p.post_type || p.postType || "post",
-      text: p.text_content || p.text || "",
+
+      // ✅ caption fallback
+      text: p.text_content || p.textContent || p.caption || p.text || "",
+
       hashtags: p.hashtags || [],
       createdAt: p.created_at || p.createdAt || null,
 
@@ -73,9 +79,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       likedByMe: !!(p.liked_by_me ?? p.likedByMe),
 
       author: {
-        id: profile.id,
-        username: profile.username,
-        name: profile.name || profile.username,
+        id: profile.id ?? p.user_id ?? p.userId ?? null,
+        username,
+        name: profile.name || username,
         pfp: profile.pfp || profile.profile_picture || null,
       },
 
@@ -117,27 +123,21 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       try {
         setLoading(true);
 
-        const shouldFetchPost = !post || String(post.id) !== String(activePostId);
-        let nextPost = post;
+        const res = await axios.get(cfg.endpoints.getPost, {
+          params: { verseType, postId: activePostId, relatedLimit: 24 },
+        });
 
-        if (shouldFetchPost && cfg.endpoints.getPost?.includes(":postId")) {
-          const url = buildUrl(cfg.endpoints.getPost, { postId: activePostId });
-          const res = await axios.get(url, { params: { verseType } });
-          nextPost = normalizePost(res.data?.post || res.data);
-        }
+        const payloadPost =
+          res.data?.post ||
+          res.data?.item?.post ||
+          res.data?.item ||
+          res.data;
 
-        let nextRelated = related;
-        try {
-          if (cfg.endpoints.getRelated) {
-            const rel = await axios.get(cfg.endpoints.getRelated, {
-              params: { verseType, postId: activePostId, limit: 24 },
-            });
-            nextRelated = Array.isArray(rel.data?.items) ? rel.data.items : [];
-          }
-        } catch (_) {}
+        const nextPost = normalizePost(payloadPost);
+        const nextRelated = Array.isArray(res.data?.related) ? res.data.related : [];
 
         if (!cancelled) {
-          if (nextPost) setPost(nextPost);
+          setPost(nextPost);
           setRelated(nextRelated);
           setLeftView("stats");
           setRightView("breakdown");
@@ -151,8 +151,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     run();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg.autoFetch, cfg.endpoints.getPost, cfg.endpoints.getRelated, activePostId, verseType]);
+  }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType]);
+
 
   const toggleLike = async () => {
     if (!post?.id || liking) return;
@@ -362,9 +362,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   </div>
                 ) : null}
 
-                {Array.isArray(related) && related.length ? (
-                  <div className="v-postFocus-related">
-                    <div className="v-postFocus-relatedHead">More like this</div>
+                <div className="v-postFocus-related">
+                  <div className="v-postFocus-relatedHead">More like this</div>
+
+                  {Array.isArray(related) && related.length >= 3 ? (
                     <div className="v-postFocus-relatedGrid">
                       {related.slice(0, 12).map((it) => {
                         const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
@@ -385,8 +386,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         );
                       })}
                     </div>
-                  </div>
-                ) : null}
+                  ) : (
+                    <div className="v-postFocus-relatedEmpty">
+                      {Array.isArray(related) && related.length > 0
+                        ? "Not enough related posts yet. Post a few more and the similarity stuff will kick in."
+                        : "No related posts yet. You currently have one lonely post in this verse. Make it some friends."}
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               !loading && <div className="v-postFocus-empty">No post selected.</div>

@@ -65,7 +65,7 @@ router.post("/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatP
 //GET active 
 router.get("/chat/active", requireAuth, verseService.getActiveChatMembers);
 
-//GET feed for posts
+//GET feed 
 router.get("/feed", requireAuth, verseService.getFeed);
 
 //GET individual feed item
@@ -91,6 +91,16 @@ router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), v
 
 //GET posts
 router.get("/aesthetic/posts/get", requireAuth, verseService.getAestheticPost);
+
+//POST like 
+router.post("/posts/:postId/like", likeVersePost);
+
+//GET comments
+router.get("/posts/:postId/comments", getVersePostComments);
+
+//POST comment
+router.post("/posts/:postId/comments", createVersePostComment);
+
 
 
 export default router;

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import CardContain from "../../MainComponents/CardContain.jsx";
 import "../../verse.css";
 
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
@@ -261,6 +260,7 @@ function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media
   const isMedia = card === "media";
 
   const onClick = () => (actionMode === "hide" ? onHide?.() : onOpen?.());
+  const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   return (
     <article
@@ -272,7 +272,7 @@ function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media
     >
       {isMedia && post.coverUrl ? (
         <div className="fc-media">
-          <img className="fc-img" src={post.coverUrl} alt={post.text || ""} loading="lazy" />
+          <img className="fc-img" src={`${BASE_URL}${post.coverUrl}`} alt={post.text || ""} loading="lazy" />
           <div className="fc-overlay">
             <div className="fc-meta">
               <button

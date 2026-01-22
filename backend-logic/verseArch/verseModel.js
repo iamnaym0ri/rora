@@ -56,16 +56,24 @@ export async function getVersePostsForSubaccount(userId, verseSubaccountId) {
   return data;
 }
 
-export async function getInteractionsForPost(postId) {
-  return await sharedModels.getInteractionsForPost(postId);
-}
-
-export async function createInteraction({ postId, userId, text, parent_comment_id }) {
-  return await sharedModels.createInteraction({ postId, userId, text, parent_comment_id });
-}
-
 export async function toggleLike({ postId, userId }) {
-  return await sharedModels.toggleLike({ postId, userId });
+  return await sharedModels.toggleLike({
+    postId: String(postId),
+    userId: String(userId),
+  });
+}
+
+export async function createInteraction({ postId, userId, text, parent_comment_id = null }) {
+  return await sharedModels.createInteraction({
+    postId: String(postId),
+    userId: String(userId),
+    text,
+    parent_comment_id,
+  });
+}
+
+export async function getInteractionsForPost(postId) {
+  return await sharedModels.getInteractionsForPost(String(postId));
 }
 
 export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSettings) {
@@ -583,8 +591,11 @@ export async function updateVersePost(args) {
   return await sharedModels.updateVersePost(args); 
 }
 
-export async function getVersePost(args) {
-  return await sharedModels.getVersePost(args); 
+export async function getVersePost({ userId, postId }) {
+  return await sharedModels.getVersePost({
+    userId: String(userId),
+    postId: String(postId),
+  });
 }
 
 
