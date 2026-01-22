@@ -117,8 +117,8 @@ export default function Verse({ payload }) {
             style={{
               width: shell.width || "560px",
               maxWidth: shell.maxWidth || "92vw",
-              height: shell.height || "auto",
-              maxHeight: shell.maxHeight || "85vh",
+              height: shell.height || "90vh",
+              maxHeight: shell.maxHeight || "100vh",
             }}
           >
             <OverlayBlock

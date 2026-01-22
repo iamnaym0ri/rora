@@ -1962,8 +1962,10 @@ export async function updateAestheticPost(req, res) {
     const meta = safeJsonParse(req.body?.meta, {});
     const files = req.files || [];
 
-    const postId = meta.postId;
     if (!postId) throw new Error("Missing postId");
+
+    const postId = Number(meta.postId); // or String(meta.postId) if you prefer
+    if (!Number.isFinite(postId)) throw new Error("Invalid postId");
 
     const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
     const caption = String(meta.caption || "").trim();
@@ -1996,7 +1998,10 @@ export async function updateAestheticPost(req, res) {
 export async function getAestheticPost(req, res) {
   try {
     const { userId } = getAuthIds(req);
+
     const postId = req.query?.postId;
+    if (!/^\d+$/.test(String(postId))) throw new Error("Invalid postId");
+
     if (!postId) throw new Error("Missing postId");
 
     const post = await verseModel.getVersePost({ userId, postId });

@@ -336,6 +336,8 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         if (m.file) fd.append("media", m.file, m.file.name);
       });
 
+      console.log("payload data is: ", fd);
+
       const res = await axios.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
@@ -381,441 +383,388 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }
 
   return (
-    <div className="pc-root" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 16 }}>
-      {/* header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 18, fontWeight: 700 }}>{ui?.title || "Create post"}</div>
-          <div style={{ fontSize: 12, opacity: 0.75 }}>
-            Curate vibe • set cover • tweak style • publish
+    <div className="pc-root">
+      {/* Sticky header */}
+      <div className="pc-header">
+        <div className="pc-headerLeft">
+          <div className="pc-titleRow">
+            <div className="pc-title">{ui?.title || "Create post"}</div>
+            <div className={`pc-pill ${draft.mode === "edit" ? "is-edit" : "is-create"}`}>
+              {draft.mode === "edit" ? "Editing" : "New"}
+            </div>
           </div>
+          <div className="pc-subtitle">Curate vibe • set cover • tweak style • publish</div>
         </div>
 
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button className="btn" onClick={close} disabled={loading}>
+        <div className="pc-actions">
+          <button className="pc-btn pc-btn--ghost" onClick={close} disabled={loading} type="button">
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={submit} disabled={!canPost || loading}>
+          <button
+            className="pc-btn pc-btn--primary"
+            onClick={submit}
+            disabled={!canPost || loading}
+            type="button"
+          >
             {loading ? "Posting…" : draft.mode === "edit" ? "Save" : "Post"}
           </button>
         </div>
       </div>
 
+      {/* Error banner */}
       {error && (
-        <div style={{ padding: 10, borderRadius: 10, background: "rgba(255,0,0,0.08)" }}>
-          <div style={{ fontSize: 12 }}>{error}</div>
+        <div className="pc-alert pc-alert--error" role="alert">
+          <div className="pc-alertTitle">Couldn’t publish</div>
+          <div className="pc-alertMsg">{error}</div>
         </div>
       )}
 
-      {/* body */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.2fr 0.8fr",
-          gap: 12,
-          minHeight: 0,
-        }}
-      >
-        {/* LEFT: Media + caption */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }}>
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.03)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
-              <div style={{ fontWeight: 700 }}>Media</div>
-              <label className="btn" style={{ cursor: "pointer" }}>
-                Add
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*,video/*"
-                  style={{ display: "none" }}
-                  onChange={(e) => addFiles(e.target.files)}
-                />
-              </label>
-            </div>
-
-            {(draft.media || []).length === 0 ? (
-              <div style={{ padding: 14, borderRadius: 12, opacity: 0.75 }}>
-                No media yet. Add images/videos — or post text-only if you want.
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-                {(draft.media || []).map((m) => {
-                  const selected = m.id === activeMediaId;
-                  return (
-                    <button
-                      key={m.id}
-                      onClick={() => setActiveMediaId(m.id)}
-                      style={{
-                        borderRadius: 12,
-                        overflow: "hidden",
-                        border: selected ? "1px solid rgba(255,255,255,0.35)" : "1px solid rgba(255,255,255,0.08)",
-                        background: "rgba(255,255,255,0.02)",
-                        position: "relative",
-                        aspectRatio: "1/1",
-                        padding: 0,
-                        cursor: "pointer",
-                      }}
-                      title={m.isCover ? "Cover" : "Media"}
-                    >
-                      {m.kind === "video" ? (
-                        <video src={m.url} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
-                      ) : (
-                        <img src={m.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                      )}
-
-                      {m.isCover && (
-                        <div
-                          style={{
-                            position: "absolute",
-                            left: 6,
-                            top: 6,
-                            fontSize: 10,
-                            padding: "2px 6px",
-                            borderRadius: 999,
-                            background: "rgba(0,0,0,0.55)",
-                          }}
-                        >
-                          Cover
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* active media controls */}
-            {activeMedia && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button className="btn" onClick={() => setCover(activeMedia.id)} disabled={loading}>
-                    Set cover
-                  </button>
-                  <button className="btn" onClick={() => moveMedia(activeMedia.id, "up")} disabled={loading}>
-                    Up
-                  </button>
-                  <button className="btn" onClick={() => moveMedia(activeMedia.id, "down")} disabled={loading}>
-                    Down
-                  </button>
-                  <button className="btn" onClick={() => removeMedia(activeMedia.id)} disabled={loading}>
-                    Remove
-                  </button>
+      {/* Scrollable body */}
+      <div className="pc-body">
+        <div className="pc-body-scroll">
+          <div className="pc-col">
+            {/* Media */}
+            <section className="pc-card pc-card--media">
+              <div className="pc-cardHeader">
+                <div>
+                  <div className="pc-cardTitle">Media</div>
+                  <div className="pc-cardHint">Upload up to {maxFiles} images/videos</div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <div style={{ fontSize: 12, opacity: 0.8 }}>Alt text (optional)</div>
+                <label className={`pc-btn pc-btn--ghost pc-fileBtn ${loading ? "is-disabled" : ""}`}>
+                  Add media
                   <input
-                    value={activeMedia.alt || ""}
-                    onChange={(e) => updateMediaAlt(activeMedia.id, e.target.value)}
-                    placeholder="Describe the image for accessibility"
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      borderRadius: 12,
-                      border: "1px solid rgba(255,255,255,0.10)",
-                      background: "rgba(0,0,0,0.25)",
-                      color: "inherit",
-                    }}
+                    type="file"
+                    multiple
+                    accept="image/*,video/*"
+                    onChange={(e) => addFiles(e.target.files)}
+                    disabled={loading}
+                  />
+                </label>
+              </div>
+
+              {(draft.media || []).length === 0 ? (
+                <div className="pc-empty">
+                  <div className="pc-emptyTitle">No media yet</div>
+                  <div className="pc-emptyMsg">Add images/videos — or post text-only if you want.</div>
+                </div>
+              ) : (
+                <>
+                  {/* Big preview */}
+                  <div className="pc-preview">
+                    {activeMedia?.kind === "video" ? (
+                      <video
+                        src={activeMedia.url}
+                        className="pc-previewMedia"
+                        muted
+                        controls
+                        playsInline
+                      />
+                    ) : (
+                      <img src={activeMedia?.url} alt="" className="pc-previewMedia" />
+                    )}
+
+                    {activeMedia?.isCover && <div className="pc-badge">Cover</div>}
+                  </div>
+
+                  {/* Thumbs strip */}
+                  <div className="pc-thumbs" aria-label="Media thumbnails">
+                    {(draft.media || []).map((m) => {
+                      const selected = m.id === activeMediaId;
+                      return (
+                        <button
+                          key={m.id}
+                          onClick={() => setActiveMediaId(m.id)}
+                          className={`pc-thumb ${selected ? "is-active" : ""}`}
+                          title={m.isCover ? "Cover" : "Media"}
+                          type="button"
+                        >
+                          {m.kind === "video" ? (
+                            <video src={m.url} muted className="pc-thumbMedia" />
+                          ) : (
+                            <img src={m.url} alt="" className="pc-thumbMedia" />
+                          )}
+                          {m.isCover && <span className="pc-thumbBadge">Cover</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Media controls */}
+                  {activeMedia && (
+                    <div className="pc-mediaControls">
+                      <div className="pc-row pc-row--wrap">
+                        <button
+                          className="pc-btn pc-btn--ghost"
+                          onClick={() => setCover(activeMedia.id)}
+                          disabled={loading}
+                          type="button"
+                        >
+                          Set cover
+                        </button>
+                        <button
+                          className="pc-btn pc-btn--ghost"
+                          onClick={() => moveMedia(activeMedia.id, "up")}
+                          disabled={loading}
+                          type="button"
+                        >
+                          Move up
+                        </button>
+                        <button
+                          className="pc-btn pc-btn--ghost"
+                          onClick={() => moveMedia(activeMedia.id, "down")}
+                          disabled={loading}
+                          type="button"
+                        >
+                          Move down
+                        </button>
+                        <button
+                          className="pc-btn pc-btn--danger"
+                          onClick={() => removeMedia(activeMedia.id)}
+                          disabled={loading}
+                          type="button"
+                        >
+                          Remove
+                        </button>
+                      </div>
+
+                      <div className="pc-field">
+                        <div className="pc-labelRow">
+                          <div className="pc-label">Alt text</div>
+                          <div className="pc-help">Optional • improves accessibility</div>
+                        </div>
+                        <input
+                          className="pc-input"
+                          value={activeMedia.alt || ""}
+                          onChange={(e) => updateMediaAlt(activeMedia.id, e.target.value)}
+                          placeholder="Describe the image for accessibility"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+
+            {/* Caption */}
+            <section className="pc-card">
+              <div className="pc-cardHeader pc-cardHeader--tight">
+                <div className="pc-cardTitle">Caption</div>
+                <div className="pc-counter">{(draft.caption || "").length}/2200</div>
+              </div>
+
+              <textarea
+                className="pc-textarea"
+                value={draft.caption}
+                onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))}
+                placeholder="Say something. Drop #tags. Set the tone."
+                rows={7}
+              />
+
+              {(draft.hashtags || []).length > 0 && (
+                <div className="pc-chipRow" aria-label="Hashtags">
+                  {(draft.hashtags || []).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => removeHashtag(t)}
+                      className="pc-chip pc-chip--removable"
+                      title="Remove"
+                      type="button"
+                    >
+                      <span className="pc-chipText">#{t}</span>
+                      <span className="pc-chipX">×</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+             {/* Aesthetic */}
+            <section className="pc-card">
+              <div className="pc-cardTitle">Aesthetic</div>
+
+              <div className="pc-field">
+                <div className="pc-labelRow">
+                  <div className="pc-label">Primary vibe</div>
+                  <div className="pc-help">Optional</div>
+                </div>
+                <select
+                  className="pc-select"
+                  value={draft.primaryAesthetic}
+                  onChange={(e) => setDraft((d) => ({ ...d, primaryAesthetic: e.target.value }))}
+                >
+                  <option value="">(none)</option>
+                  {DEFAULT_AESTHETICS.map((a) => (
+                    <option key={a.key} value={a.key}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <VibeTagsEditor
+                vibeTags={draft.vibeTags}
+                addVibeTag={addVibeTag}
+                removeVibeTag={removeVibeTag}
+                seed={data?.seed}
+                disabled={loading}
+              />
+            </section>
+
+            {/* Style */}
+            <section className="pc-card">
+              <div className="pc-cardTitle">Style</div>
+
+              <div className="pc-field">
+                <div className="pc-labelRow">
+                  <div className="pc-label">Layout</div>
+                  <div className="pc-help">How media is presented</div>
+                </div>
+                <select
+                  className="pc-select"
+                  value={draft.style.layout}
+                  onChange={(e) => setDraft((d) => ({ ...d, style: { ...d.style, layout: e.target.value } }))}
+                >
+                  <option value="carousel">Carousel</option>
+                  <option value="collage">Collage</option>
+                  <option value="single">Single</option>
+                </select>
+              </div>
+
+              <div className="pc-sliders">
+                <Slider
+                  label="Grain"
+                  value={draft.style.grain}
+                  onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, grain: v } }))}
+                  disabled={loading}
+                />
+                <Slider
+                  label="Blur"
+                  value={draft.style.blur}
+                  onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, blur: v } }))}
+                  max={20}
+                  disabled={loading}
+                />
+                <Slider
+                  label="Contrast"
+                  value={draft.style.contrast}
+                  onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, contrast: v } }))}
+                  max={30}
+                  disabled={loading}
+                />
+              </div>
+            </section>
+
+            {/* Settings */}
+            <section className="pc-card">
+              <div className="pc-cardTitle">Settings</div>
+
+              <div className="pc-field">
+                <div className="pc-labelRow">
+                  <div className="pc-label">Visibility</div>
+                  <div className="pc-help">Who can see this post</div>
+                </div>
+                <select
+                  className="pc-select"
+                  value={draft.visibility}
+                  onChange={(e) => setDraft((d) => ({ ...d, visibility: e.target.value }))}
+                >
+                  <option value="public">Public</option>
+                  <option value="followers">Followers</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+
+              <div className="pc-toggles">
+                <ToggleRow
+                  label="Allow comments"
+                  value={draft.allowComments}
+                  onChange={(v) => setDraft((d) => ({ ...d, allowComments: v }))}
+                  disabled={loading}
+                />
+                <ToggleRow
+                  label="Allow remix"
+                  value={draft.allowRemix}
+                  onChange={(v) => setDraft((d) => ({ ...d, allowRemix: v }))}
+                  disabled={loading}
+                />
+                <ToggleRow
+                  label="Content warning"
+                  value={draft.contentWarning}
+                  onChange={(v) => setDraft((d) => ({ ...d, contentWarning: v }))}
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="pc-metaGrid">
+                <div className="pc-field">
+                  <div className="pc-label">Location</div>
+                  <input
+                    className="pc-input"
+                    value={draft.location}
+                    onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
+                    placeholder="Optional"
+                    disabled={loading}
+                  />
+                </div>
+                <div className="pc-field">
+                  <div className="pc-label">Mood</div>
+                  <input
+                    className="pc-input"
+                    value={draft.mood}
+                    onChange={(e) => setDraft((d) => ({ ...d, mood: e.target.value }))}
+                    placeholder="Optional"
+                    disabled={loading}
                   />
                 </div>
               </div>
-            )}
+            </section>
           </div>
-
-          {/* Caption */}
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.03)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
-              <div style={{ fontWeight: 700 }}>Caption</div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{(draft.caption || "").length}/2200</div>
-            </div>
-
-            <textarea
-              value={draft.caption}
-              onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))}
-              placeholder="Say something. Drop #tags. Set the tone."
-              rows={6}
-              style={{
-                width: "100%",
-                resize: "vertical",
-                padding: 12,
-                borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.10)",
-                background: "rgba(0,0,0,0.25)",
-                color: "inherit",
-              }}
-            />
-
-            {/* hashtags chips */}
-            {(draft.hashtags || []).length > 0 && (
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {(draft.hashtags || []).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => removeHashtag(t)}
-                    className="chip"
-                    style={{
-                      padding: "6px 10px",
-                      borderRadius: 999,
-                      border: "1px solid rgba(255,255,255,0.10)",
-                      background: "rgba(255,255,255,0.03)",
-                      cursor: "pointer",
-                      fontSize: 12,
-                    }}
-                    title="Click to remove"
-                  >
-                    #{t}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+         
         </div>
-
-        {/* RIGHT: Aesthetic + settings */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }}>
-          {/* Aesthetic */}
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.03)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>Aesthetic</div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>Primary vibe</div>
-              <select
-                value={draft.primaryAesthetic}
-                onChange={(e) => setDraft((d) => ({ ...d, primaryAesthetic: e.target.value }))}
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(0,0,0,0.25)",
-                  color: "inherit",
-                }}
-              >
-                <option value="">(none)</option>
-                {DEFAULT_AESTHETICS.map((a) => (
-                  <option key={a.key} value={a.key}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <VibeTagsEditor
-              vibeTags={draft.vibeTags}
-              addVibeTag={addVibeTag}
-              removeVibeTag={removeVibeTag}
-              seed={data?.seed}
-            />
-          </div>
-
-          {/* Style */}
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.03)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>Style</div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>Layout</div>
-              <select
-                value={draft.style.layout}
-                onChange={(e) => setDraft((d) => ({ ...d, style: { ...d.style, layout: e.target.value } }))}
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(0,0,0,0.25)",
-                  color: "inherit",
-                }}
-              >
-                <option value="carousel">Carousel</option>
-                <option value="collage">Collage</option>
-                <option value="single">Single</option>
-              </select>
-            </div>
-
-            <Slider
-              label="Grain"
-              value={draft.style.grain}
-              onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, grain: v } }))}
-            />
-            <Slider
-              label="Blur"
-              value={draft.style.blur}
-              onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, blur: v } }))}
-              max={20}
-            />
-            <Slider
-              label="Contrast"
-              value={draft.style.contrast}
-              onChange={(v) => setDraft((d) => ({ ...d, style: { ...d.style, contrast: v } }))}
-              max={30}
-            />
-          </div>
-
-          {/* Settings */}
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 14,
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "rgba(255,255,255,0.03)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-            }}
-          >
-            <div style={{ fontWeight: 700 }}>Settings</div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>Visibility</div>
-              <select
-                value={draft.visibility}
-                onChange={(e) => setDraft((d) => ({ ...d, visibility: e.target.value }))}
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(0,0,0,0.25)",
-                  color: "inherit",
-                }}
-              >
-                <option value="public">Public</option>
-                <option value="followers">Followers</option>
-                <option value="private">Private</option>
-              </select>
-            </div>
-
-            <ToggleRow
-              label="Allow comments"
-              value={draft.allowComments}
-              onChange={(v) => setDraft((d) => ({ ...d, allowComments: v }))}
-            />
-            <ToggleRow
-              label="Allow remix"
-              value={draft.allowRemix}
-              onChange={(v) => setDraft((d) => ({ ...d, allowRemix: v }))}
-            />
-            <ToggleRow
-              label="Content warning"
-              value={draft.contentWarning}
-              onChange={(v) => setDraft((d) => ({ ...d, contentWarning: v }))}
-            />
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              <input
-                value={draft.location}
-                onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))}
-                placeholder="Location (optional)"
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(0,0,0,0.25)",
-                  color: "inherit",
-                }}
-              />
-              <input
-                value={draft.mood}
-                onChange={(e) => setDraft((d) => ({ ...d, mood: e.target.value }))}
-                placeholder="Mood (optional)"
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.10)",
-                  background: "rgba(0,0,0,0.25)",
-                  color: "inherit",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* footer quick tips */}
-      <div style={{ fontSize: 12, opacity: 0.7 }}>
-        Tip: make the first image the strongest. That’s your cover.
-      </div>
+      </div>      
     </div>
   );
 }
 
-function Slider({ label, value, onChange, min = 0, max = 100 }) {
+function Slider({ label, value, onChange, min = 0, max = 100, disabled = false }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.85 }}>
-        <span>{label}</span>
-        <span>{value}</span>
+    <div className={`pc-slider ${disabled ? "is-disabled" : ""}`}>
+      <div className="pc-sliderTop">
+        <span className="pc-sliderLabel">{label}</span>
+        <span className="pc-sliderValue">{Number(value || 0)}</span>
       </div>
       <input
+        className="pc-range"
         type="range"
         min={min}
         max={max}
         value={Number(value || 0)}
         onChange={(e) => onChange(Number(e.target.value))}
+        disabled={disabled}
       />
     </div>
   );
 }
 
-function ToggleRow({ label, value, onChange }) {
+function ToggleRow({ label, value, onChange, disabled = false }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-      <div style={{ fontSize: 13, opacity: 0.9 }}>{label}</div>
+    <div className={`pc-toggleRow ${disabled ? "is-disabled" : ""}`}>
+      <div className="pc-toggleLabel">{label}</div>
       <button
-        className="btn"
-        onClick={() => onChange(!value)}
-        style={{ minWidth: 86 }}
         type="button"
+        className={`pc-switch ${value ? "is-on" : ""}`}
+        role="switch"
+        aria-checked={value}
+        onClick={() => onChange(!value)}
+        disabled={disabled}
       >
-        {value ? "On" : "Off"}
+        <span className="pc-switchKnob" />
       </button>
     </div>
   );
 }
 
-function VibeTagsEditor({ vibeTags, addVibeTag, removeVibeTag, seed }) {
+function VibeTagsEditor({ vibeTags, addVibeTag, removeVibeTag, seed, disabled = false }) {
   const [input, setInput] = useState("");
 
   const suggested = useMemo(() => {
@@ -824,22 +773,19 @@ function VibeTagsEditor({ vibeTags, addVibeTag, removeVibeTag, seed }) {
   }, [seed]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ fontSize: 12, opacity: 0.8 }}>Vibe tags</div>
+    <div className="pc-vibes">
+      <div className="pc-labelRow">
+        <div className="pc-label">Vibe tags</div>
+        <div className="pc-help">Press Enter to add</div>
+      </div>
 
-      <div style={{ display: "flex", gap: 8 }}>
+      <div className="pc-vibeInputRow">
         <input
+          className="pc-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Add tag (e.g. distressed, chrome, lace)"
-          style={{
-            flex: 1,
-            padding: "10px 12px",
-            borderRadius: 12,
-            border: "1px solid rgba(255,255,255,0.10)",
-            background: "rgba(0,0,0,0.25)",
-            color: "inherit",
-          }}
+          placeholder="distressed, chrome, lace…"
+          disabled={disabled}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -849,58 +795,47 @@ function VibeTagsEditor({ vibeTags, addVibeTag, removeVibeTag, seed }) {
           }}
         />
         <button
-          className="btn"
+          className="pc-btn pc-btn--ghost"
           onClick={() => {
             addVibeTag(input);
             setInput("");
           }}
           type="button"
+          disabled={disabled}
         >
           Add
         </button>
       </div>
 
       {(vibeTags || []).length > 0 && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div className="pc-chipRow" aria-label="Vibe tags">
           {(vibeTags || []).map((t) => (
             <button
               key={t}
               onClick={() => removeVibeTag(t)}
-              style={{
-                padding: "6px 10px",
-                borderRadius: 999,
-                border: "1px solid rgba(255,255,255,0.10)",
-                background: "rgba(255,255,255,0.03)",
-                cursor: "pointer",
-                fontSize: 12,
-              }}
-              title="Click to remove"
+              className="pc-chip pc-chip--removable"
+              title="Remove"
               type="button"
+              disabled={disabled}
             >
-              {t}
+              <span className="pc-chipText">{t}</span>
+              <span className="pc-chipX">×</span>
             </button>
           ))}
         </div>
       )}
 
       {suggested.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontSize: 12, opacity: 0.65 }}>Suggested (from search seed)</div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div className="pc-suggest">
+          <div className="pc-suggestTitle">Suggested</div>
+          <div className="pc-suggestRow">
             {suggested.map((t) => (
               <button
                 key={t}
                 onClick={() => addVibeTag(t)}
-                style={{
-                  padding: "6px 10px",
-                  borderRadius: 999,
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  background: "rgba(0,0,0,0.18)",
-                  cursor: "pointer",
-                  fontSize: 12,
-                  opacity: 0.9,
-                }}
+                className="pc-suggestBtn"
                 type="button"
+                disabled={disabled}
               >
                 + {t}
               </button>
