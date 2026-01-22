@@ -1914,24 +1914,28 @@ export async function deleteSearchHistory(req, res) {
 
 export async function createAestheticPost(req, res) {
   try {
-    const { userId, verseSubaccountId } = getAuthIds(req);
+    const { userId } = getAuthIds(req);
 
     const meta = safeJsonParse(req.body?.meta, {});
     const files = req.files || [];
+
+    const verseType = meta.verseType || "aesthetics";
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) throw new Error("No subaccount found for verseType");
 
     const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
-    // MVP validation (tune as you like)
     if (!caption && media.length === 0) {
       throw new Error("Post must include media or caption.");
     }
 
     const post = await verseModel.createVersePost({
       userId,
-      verseSubaccountId,
-      verseType: meta.verseType || "aesthetics",
+      verseSubaccountId: subAcc.id, 
+      verseType,
       verseId: meta.verseId || "aesthetics",
       caption,
       media,
@@ -1962,10 +1966,12 @@ export async function updateAestheticPost(req, res) {
     const meta = safeJsonParse(req.body?.meta, {});
     const files = req.files || [];
 
-    if (!postId) throw new Error("Missing postId");
+    const postIdRaw = meta.postId;
+    if (postIdRaw == null) throw new Error("Missing postId");
 
-    const postId = Number(meta.postId); // or String(meta.postId) if you prefer
-    if (!Number.isFinite(postId)) throw new Error("Invalid postId");
+    // int8 id — Number is fine for now since your ids are small
+    const postId = Number(postIdRaw);
+    if (!Number.isFinite(postId) || postId <= 0) throw new Error("Invalid postId");
 
     const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
     const caption = String(meta.caption || "").trim();
@@ -1999,10 +2005,12 @@ export async function getAestheticPost(req, res) {
   try {
     const { userId } = getAuthIds(req);
 
-    const postId = req.query?.postId;
-    if (!/^\d+$/.test(String(postId))) throw new Error("Invalid postId");
+    const postIdRaw = req.query?.postId;
+    if (postIdRaw == null) throw new Error("Missing postId");
+    if (!/^\d+$/.test(String(postIdRaw))) throw new Error("Invalid postId");
 
-    if (!postId) throw new Error("Missing postId");
+    const postId = Number(postIdRaw);
+    if (!Number.isFinite(postId) || postId <= 0) throw new Error("Invalid postId");
 
     const post = await verseModel.getVersePost({ userId, postId });
     res.json({ ok: true, post });
@@ -2011,6 +2019,7 @@ export async function getAestheticPost(req, res) {
     res.status(400).json({ ok: false, error: e.message || "get failed" });
   }
 }
+
 
 
 
