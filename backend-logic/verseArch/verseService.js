@@ -1676,17 +1676,14 @@ export async function getFeedItem(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    // pull posts list (MVP). Later: add a model function "getPostById".
     const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
     const post = posts.find((p) => String(p.id) === String(postId));
     if (!post) return res.status(404).json({ error: "Post not found" });
 
-    // ---------- helpers (local to this fn) ----------
     const pickCoverUrl = (p) => {
       const m = p?.media;
       if (!m) return null;
 
-      // media might already be array, or a JSON string depending on RPC
       let arr = m;
       if (typeof m === "string") {
         try { arr = JSON.parse(m); } catch { arr = null; }
@@ -1710,6 +1707,9 @@ export async function getFeedItem(req, res) {
       p?.caption ??
       p?.text ??
       "";
+
+    // ✅ include whether THIS user liked this post
+    const likedByMe = await verseModel.hasUserLikedPost(post.id, userId);
 
     // ---------- breakdown ----------
     const feats = await verseModel.getFeedPostFeatures([postId], verseType);
@@ -1742,14 +1742,32 @@ export async function getFeedItem(req, res) {
         userHandle: pickUserHandle(p),
       }));
 
+    // ✅ return a post object PostFocus can actually use
     return res.json({
       post: {
         id: post.id,
+        post_type: post.post_type || "post",
+
+        // text/caption
         caption: pickCaption(post),
-        image: pickCoverUrl(post),
-        userHandle: pickUserHandle(post),
-        createdAt: post.created_at || null,
-        likeCount: Number(post.like_count || 0),
+        text_content: post.text_content ?? null,
+
+        // ✅ keep media, not just cover image
+        media: post.media,
+
+        // author-ish (minimal, but enough for UI)
+        user_id: post.user_id ?? null,
+        user_profile: post.user_profile || { id: post.user_id ?? null, username: pickUserHandle(post), pfp: null },
+
+        created_at: post.created_at || null,
+
+        // ✅ consistent like fields
+        like_count: Number(post.like_count || 0),
+        likeCount: Number(post.like_count || 0), // optional
+        liked_by_me: likedByMe,
+        liked: likedByMe, // optional (helps your normalizePost if you support it)
+
+        comment_count: Number(post.comment_count || 0),
       },
       breakdown,
       related,
@@ -1759,6 +1777,7 @@ export async function getFeedItem(req, res) {
     return res.status(500).json({ error: "Failed to fetch item" });
   }
 }
+
 
 
 export async function getSearchHistory(req, res) {

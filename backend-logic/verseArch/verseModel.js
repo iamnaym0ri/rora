@@ -63,6 +63,18 @@ export async function toggleLike({ postId, userId }) {
   });
 }
 
+export async function hasUserLikedPost(postId, userId) {
+  const { data, error } = await supabase
+    .from("rora_post_likes")
+    .select("post_id")
+    .eq("post_id", postId)
+    .eq("user_id", userId)
+    .limit(1);
+
+  if (error) throw error;
+  return Array.isArray(data) && data.length > 0;
+}
+
 export async function createInteraction({ postId, userId, text, parent_comment_id = null }) {
   return await sharedModels.createInteraction({
     postId: String(postId),

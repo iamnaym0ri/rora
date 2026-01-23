@@ -8,7 +8,6 @@ import "../index.css";
 export default function Tweets({ data, replies, share , adapt }) {
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
   const [liked, setLiked] = useState(data.liked_by_me ?? false);
-  const [previouslyLiked, setPreviously] = useState(false);
 
   const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
@@ -44,7 +43,6 @@ export default function Tweets({ data, replies, share , adapt }) {
 
       setLiked(res.data.payload.liked);
       setLikeCount(res.data.payload.like_count);
-      setPreviously(res.data.payload.exists);
 
     } catch (e) {
       // rollback if server fails
@@ -67,7 +65,7 @@ export default function Tweets({ data, replies, share , adapt }) {
 
       <div className="tweet-actions">
         <button onClick={toggleLike} className="feed-btn">
-          <HeartI filled={liked} liked={previouslyLiked}/> {likeCount}
+          <HeartI filled={liked} /> {likeCount}
         </button>
         <button className="feed-btn" onClick={() => replies(data)}>
           <CommentI /> {data.comment_count}

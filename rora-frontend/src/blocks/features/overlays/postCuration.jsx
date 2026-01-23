@@ -355,6 +355,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       setError(e?.response?.data?.error || e?.message || "Failed to publish post");
     } finally {
       setLoading(false);
+      close();
     }
   };
 

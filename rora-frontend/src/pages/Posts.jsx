@@ -8,7 +8,6 @@ import { SendI, HeartI, CommentI, LeftI, RightI } from "../assets/svg";
 export default function Posts({ data, comment, share, adapt}) {
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
   const [liked, setLiked] = useState(data.liked_by_me ?? false);
-  const [previouslyLiked, setPreviously] = useState(false);
   const [current, setCurrent] = useState(0);
 
   const media = data.media?.visualMedia || [];
@@ -47,6 +46,7 @@ export default function Posts({ data, comment, share, adapt}) {
 
   const toggleLike = async () => {
   try {
+    console.log("toggle activated");
     // optimistic UI
     setLiked(prev => !prev);
     setLikeCount(c => liked ? c - 1 : c + 1);
@@ -55,8 +55,6 @@ export default function Posts({ data, comment, share, adapt}) {
 
     setLiked(res.data.payload.liked);
     setLikeCount(res.data.payload.like_count);
-    setPreviously(res.data.payload.exists);
-    console.log("This is the exists: ",res.data.payload.exists);
 
   } catch (e) {
     // rollback if server fails
@@ -74,7 +72,7 @@ export default function Posts({ data, comment, share, adapt}) {
           <h3 className="postDisplayUsername">{`@${data.user?.username}`}</h3>
           <div className="post-actions">
             <button onClick={toggleLike} className="feed-btn">
-              <HeartI filled={liked} liked={previouslyLiked} /> {likeCount}
+              <HeartI filled={liked} /> {likeCount}
             </button>
             {!adapt && (
               <button className="feed-btn" onClick={() => comment(data)}>

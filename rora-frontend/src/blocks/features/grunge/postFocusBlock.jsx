@@ -3,9 +3,12 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
+import { HeartI, StarI, CommentI } from "../../../assets/svg.jsx";
 
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName } = useVerse();
+
+  const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   const initialPost = data?.post || null;
   const [post, setPost] = useState(initialPost);
@@ -56,32 +59,25 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     if (!p) return null;
 
     const profile = p.user_profile || p.userProfile || p.author || {};
-    const username = profile.username || p.userHandle || p.user_handle || "anon";
-
-    // support getFeedItem `image` when no `media`
-    const media = p.media || (p.image ? [{ url: p.image, type: "image" }] : null);
+    const media = p.media || null;
 
     return {
       id: p.id,
-      verseSubaccountId: p.verse_subaccount_id ?? p.verseSubaccountId ?? null,
       postType: p.post_type || p.postType || "post",
-
-      // ✅ caption fallback
-      text: p.text_content || p.textContent || p.caption || p.text || "",
-
+      text: p.text_content || p.text || p.caption || "",
       hashtags: p.hashtags || [],
       createdAt: p.created_at || p.createdAt || null,
 
-      likeCount: p.like_count ?? p.likeCount ?? 0,
-      commentCount: p.comment_count ?? p.commentCount ?? 0,
-      saveCount: p.save_count ?? p.saveCount ?? 0,
+      likeCount: Number(p.like_count ?? p.likeCount ?? 0),
+      commentCount: Number(p.comment_count ?? p.commentCount ?? 0),
+      saveCount: Number(p.save_count ?? p.saveCount ?? 0),
 
-      likedByMe: !!(p.liked_by_me ?? p.likedByMe),
+      likedByMe: !!(p.liked_by_me ?? p.likedByMe ?? p.liked ?? false),
 
       author: {
-        id: profile.id ?? p.user_id ?? p.userId ?? null,
-        username,
-        name: profile.name || username,
+        id: profile.id,
+        username: profile.username,
+        name: profile.name || profile.username,
         pfp: profile.pfp || profile.profile_picture || null,
       },
 
@@ -159,6 +155,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     const nextLiked = !post.likedByMe;
 
+    console.log(nextLiked)
+    console.log("this is post liked by me: ", post.likedByMe);
+
     setPost((p) =>
       p
         ? { ...p, likedByMe: nextLiked, likeCount: Math.max(0, (p.likeCount || 0) + (nextLiked ? 1 : -1)) }
@@ -232,59 +231,22 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         <aside className="v-postFocus-panel v-postFocus-left">
           <div className="v-postFocus-panelHead">
             <div className="v-postFocus-panelTitle">Activity</div>
-            <div className="v-postFocus-tabs">
-              <button
-                type="button"
-                className={`v-postFocus-tab ${leftView === "stats" ? "is-on" : ""}`}
-                onClick={() => setLeftView("stats")}
-              >
-                Stats
-              </button>
-              <button
-                type="button"
-                className={`v-postFocus-tab ${leftView === "comments" ? "is-on" : ""}`}
-                onClick={() => setLeftView("comments")}
-                disabled={!post?.id}
-              >
-                Comments
-              </button>
-              <button
-                type="button"
-                className={`v-postFocus-tab ${leftView === "saves" ? "is-on" : ""}`}
-                onClick={() => setLeftView("saves")}
-                disabled={!post?.id}
-              >
-                Saves
-              </button>
-            </div>
           </div>
 
           <div className="v-postFocus-panelScroll">
             {leftView === "stats" ? (
               <div className="v-postFocus-stats">
-                <div className="v-postFocus-statRow">
-                  <div className="v-postFocus-statLabel">Likes</div>
+                <div className="v-postFocus-statRow" onClick={toggleLike}>
+                  <div className="v-postFocus-statLabel">{<HeartI filled={!!post?.likedByMe}  />}</div>
                   <div className="v-postFocus-statValue">{post?.likeCount ?? 0}</div>
                 </div>
-                <div className="v-postFocus-statRow">
-                  <div className="v-postFocus-statLabel">Comments</div>
+                <div className="v-postFocus-statRow" onClick={() => setLeftView("comments")}>
+                  <div className="v-postFocus-statLabel">{<CommentI />}</div>
                   <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
                 </div>
                 <div className="v-postFocus-statRow">
-                  <div className="v-postFocus-statLabel">Saves</div>
+                  <div className="v-postFocus-statLabel" onClick={() => setLeftView("saves")}><StarI /></div>
                   <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
-                </div>
-
-                <div className="v-postFocus-quickActions">
-                  <button type="button" className="v-postFocus-action" onClick={toggleLike} disabled={!post?.id}>
-                    {post?.likedByMe ? "Unlike" : "Like"}
-                  </button>
-                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("comments")} disabled={!post?.id}>
-                    View comments
-                  </button>
-                  <button type="button" className="v-postFocus-action" onClick={() => setLeftView("saves")} disabled={!post?.id}>
-                    View saves
-                  </button>
                 </div>
               </div>
             ) : null}
@@ -346,7 +308,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <div className="v-postFocus-media">
                     {mediaItems.map((m, idx) => (
                       <div key={idx} className="v-postFocus-mediaItem">
-                        <img src={m.url} alt="" loading="lazy" />
+                        <img src={`${BASE_URL}${m.url}`} alt="" loading="lazy" />
                       </div>
                     ))}
                   </div>
