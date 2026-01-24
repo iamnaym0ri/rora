@@ -75,17 +75,20 @@ export async function hasUserLikedPost(postId, userId) {
   return Array.isArray(data) && data.length > 0;
 }
 
-export async function createInteraction({ postId, userId, text, parent_comment_id = null }) {
-  return await sharedModels.createInteraction({
+export async function getInteractionsForPost({ postId, scope = "verse", verseType = null, verseId = null }) {
+  return sharedModels.getInteractionsForPost({ postId: String(postId), scope, verseType, verseId });
+}
+
+export async function createInteraction({ postId, userId, text, parent_comment_id, scope = "verse", verseType = null, verseId = null }) {
+  return sharedModels.createInteraction({
     postId: String(postId),
     userId: String(userId),
     text,
-    parent_comment_id,
+    parent_comment_id: parent_comment_id == null ? null : String(parent_comment_id),
+    scope,
+    verseType,
+    verseId,
   });
-}
-
-export async function getInteractionsForPost(postId) {
-  return await sharedModels.getInteractionsForPost(String(postId));
 }
 
 export async function updateAccSettingsForUserVerse(userId, verseType, nextAccSettings) {
@@ -610,6 +613,12 @@ export async function getVersePost({ userId, postId }) {
   });
 }
 
+export async function recordPostView({ postId, userId }) {
+  return await sharedModels.recordPostView({
+    postId: String(postId),
+    userId: String(userId),
+  });
+}
 
 
 

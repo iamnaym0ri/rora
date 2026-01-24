@@ -50,6 +50,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const [loadingMore, setLoadingMore] = useState(false);
 
   const scrollRef = useRef(null);
+  const viewedOnceRef = useRef(new Set()); 
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "FeedBlock", payload, meta });
@@ -115,6 +116,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       likeCount: p.like_count ?? p.likeCount ?? 0,
       commentCount: p.comment_count ?? p.commentCount ?? 0,
       likedByMe: p.liked_by_me ?? p.likedByMe ?? false,
+      viewCount: Number(p.view_count ?? p.viewCount ?? 0),
       author: { username },
       score: p.score ?? null,
       reasons: p.reasons ?? null,
@@ -176,6 +178,17 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items]
   );
 
+  const onOpen = async (p) => {
+    const key = `${userSubAccount?.id || "me"}:${p.id}`;
+
+    if (!viewedOnceRef.current.has(key)) {
+      viewedOnceRef.current.add(key);
+      axios.post(`/verses/posts/${p.id}/view`).catch(() => {});
+    }
+
+    handleIntent("OPEN_POST_FOCUS", { postId: p.id, verseType, post: p });
+  };
+
   // Reset + refetch when filter context changes
   const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
 
@@ -233,7 +246,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                 card={uiCfg.card}              
                 actionMode={interaction?.mode || "open"}  // "open" | "hide"
                 onHide={() => interaction?.onHide?.(p)}
-                onOpen={() => handleIntent("OPEN_POST_FOCUS", { postId: p.id, verseType, post: p })}
+                onOpen={() => onOpen(p)}
                 onUser={() =>
                   handleIntent("OPEN_USER_OVERLAY", {
                     subAccId: p.verseSubaccountId,

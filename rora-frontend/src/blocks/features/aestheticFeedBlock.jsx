@@ -133,6 +133,8 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     } catch (_) {}
   }, []);
 
+  const title = ui?.title || post?.author?.name || "Post";
+
   return (
     <div className="aesthetic-feed-block">
       {/* Sticky toolbar */}
@@ -173,6 +175,10 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
               <SparklesI />
             </button>
           )}
+        </div>
+
+        <div className="af-center">
+          <div className="af-title">{title}</div>
         </div>
 
         <div className="af-right">

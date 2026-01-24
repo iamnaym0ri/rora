@@ -1,5 +1,5 @@
 import {CircleUserRound, Settings2, GalleryVertical, MessageCircleMore, TextSearch, Pencil, Search, Sparkle, ArrowLeft, EllipsisVertical, ChevronDown, Dot, X, LogOut, Image, SquarePlay, SquareUserRound, MessageCirclePlus, Plus, MessageSquareTextIcon} from "lucide-react";
-import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star } from "lucide-react";
+import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star, Eye } from "lucide-react";
 
 export  function ProfileIconS() {
   return <CircleUserRound size={30} color="#fff" />;
@@ -33,8 +33,8 @@ export function SparkleIcon() {
     return <Sparkle size={30} color="#fff" />
 }
 
-export function Back(){
-    return <ArrowLeft size={45} color="#fff" />
+export function Back({size}){
+    return <ArrowLeft size={size || 45} color="#fff" />
 }
 
 export function Elipse(){
@@ -125,4 +125,8 @@ export function EyeOffI(){
 
 export function StarI(){
     return <Star size={25} color="#ffffffff" />
+}
+
+export function EyeI(){
+    return <Eye size={25} color="#ffffffff" />
 }

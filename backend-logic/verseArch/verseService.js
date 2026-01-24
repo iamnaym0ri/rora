@@ -1768,6 +1768,7 @@ export async function getFeedItem(req, res) {
         liked: likedByMe, // optional (helps your normalizePost if you support it)
 
         comment_count: Number(post.comment_count || 0),
+        viewCount: Number(post.view_count || 0),
       },
       breakdown,
       related,
@@ -2021,54 +2022,17 @@ export async function likeVersePost(req, res) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    // 1) toggle
-    let payload;
-    try {
-      payload = await verseModel.toggleLike({ postId, userId });
-      // payload = { liked: boolean, like_count: number }
-    } catch (err) {
-      logError({
-        traceId,
-        where: "likeVersePost.toggleLike",
-        req,
-        extra: { postId, userId },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to toggle like");
-    }
+    const payload = await verseModel.toggleLike({ postId, userId });
+    // payload = { liked: boolean, like_count: number }
 
-    // 2) fetch post (full row) so frontend doesn’t lose fields
-    let post;
-    try {
-      const raw = await verseModel.getVersePost({ userId, postId });
-      post = Array.isArray(raw) ? raw[0] : raw;
-    } catch (err) {
-      logError({
-        traceId,
-        where: "likeVersePost.getVersePost",
-        req,
-        extra: { postId, userId },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to fetch post after like");
-    }
-
-    // 3) merge server truth
-    const merged = {
-      ...(post || {}),
-      like_count: payload?.like_count ?? post?.like_count ?? 0,
-      liked_by_me: payload?.liked ?? post?.liked_by_me ?? false,
-    };
-
-    return res.json({
-      post: merged,
-      liked: merged.liked_by_me,
-      likeCount: merged.like_count,
+    return res.status(200).json({
+      message: payload.liked ? "Post liked" : "Post unliked",
+      payload,
       traceId,
     });
   } catch (err) {
     logError({ traceId, where: "likeVersePost.unhandled", req, err });
-    return sendError(res, traceId, 500, "Internal server error");
+    return sendError(res, traceId, 500, "Failed to toggle like");
   }
 }
 
@@ -2078,32 +2042,26 @@ export async function getVersePostComments(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
+    const verseType = req.query?.verseType; // frontend already sends it
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    let items;
-    try {
-      items = await verseModel.getInteractionsForPost(postId);
-    } catch (err) {
-      logError({
-        traceId,
-        where: "getVersePostComments.getInteractionsForPost",
-        req,
-        extra: { postId, userId },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to fetch comments");
-    }
+    const comments = await verseModel.getInteractionsForPost({
+      postId,
+      scope: "verse",
+      verseType, // optional but nice for validation
+    });
 
-    return res.json({ items: items || [], traceId });
+    return res.json({ comments: comments || [], traceId });
   } catch (err) {
     logError({ traceId, where: "getVersePostComments.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
   }
 }
+
 
 export async function createVersePostComment(req, res) {
   const traceId = getTraceId(req, res);
@@ -2161,13 +2119,39 @@ export async function createVersePostComment(req, res) {
       return sendError(res, traceId, 500, "Failed to create comment");
     }
 
-    return res.json({ item, traceId });
+    return res.json({ comment: item, traceId });
   } catch (err) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
   }
 }
 
+export async function viewVersePost(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { postId } = req.params;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!/^\d+$/.test(String(postId))) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const payload = await verseModel.recordPostView({ postId, userId });
+    // payload = { viewed: boolean, view_count: number }
+
+    return res.json({
+      ok: true,
+      viewed: !!payload.viewed,
+      viewCount: Number(payload.view_count || 0),
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "viewVersePost", req, err });
+    return sendError(res, traceId, 500, "Failed to record view");
+  }
+}
 
 
 

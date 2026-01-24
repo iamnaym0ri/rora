@@ -757,13 +757,15 @@ export default function VerseNav() {
                   shell: { title: "", chrome: "surface", pad: "none" },
                   props: {
                     data: { postId, verseType },
-                    ui: { title: "" },
+                    ui: { title: "Aesthetic Feed" },
                     behavior: {
                       verseType,
                       endpoints: {
                         getPost: "/verses/feed/item",
                         getRelated: null,
                         toggleLike: "/verses/posts/:postId/like",
+                        getComments: "/verses/posts/:postId/comments",
+                        addComments: "/verses/posts/:postId/comments"
                       },
                     },
                   },

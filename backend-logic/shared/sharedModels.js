@@ -53,38 +53,42 @@ export async function allPostsWithUsersAndLikes(userId) {
   }));
 }
 
-export async function getInteractionsForPost(postId) {
-  const { data, error } = await supabase.rpc(
-    "get_interactions_for_post",
-    { p_post_id: postId }
-  );
-
-  if (error) throw error;
-
-  // keep frontend contract intact
-  return data.map(comment => ({
-    ...comment,
-    user: comment.user_profile,
-    user_profile: undefined
-  }));
-}
-
-export async function createInteraction({ postId, userId, text, parent_comment_id }) {
-  const { data, error } = await supabase.rpc("create_interaction", {
+export async function getInteractionsForPost({ postId, scope = null, verseType = null, verseId = null }) {
+  const { data, error } = await supabase.rpc("get_interactions_for_post", {
     p_post_id: postId,
-    p_user_id: userId,
-    p_text: text,
-    p_parent_comment_id: parent_comment_id
+    p_scope: scope,
+    p_verse_type: verseType,
+    p_verse_id: verseId,
   });
 
   if (error) throw error;
 
-  return {
-    ...data[0],
-    user: data[0].user_profile,
-    user_profile: undefined
-  };
+  return (data || []).map(({ user_profile, ...rest }) => ({
+    ...rest,
+    user: user_profile,
+  }));
 }
+
+export async function createInteraction({ postId, userId, text, parent_comment_id, scope = null, verseType = null, verseId = null }) {
+  const { data, error } = await supabase.rpc("create_interaction", {
+    p_post_id: postId,
+    p_user_id: userId,
+    p_text: text,
+    p_parent_comment_id: parent_comment_id,
+    p_scope: scope,
+    p_verse_type: verseType,
+    p_verse_id: verseId,
+  });
+
+  if (error) throw error;
+
+  const row = (data || [])[0];
+  if (!row) return null;
+
+  const { user_profile, ...rest } = row;
+  return { ...rest, user: user_profile };
+}
+
 
 export async function toggleLike({ postId, userId }) {
   const { data, error } = await supabase.rpc("toggle_like", {
@@ -155,4 +159,14 @@ export async function getVersePost({ userId, postId }) {
 
   if (error) throw error;
   return data;
+}
+
+export async function recordPostView({ postId, userId }) {
+  const { data, error } = await supabase.rpc("record_post_view", {
+    p_post_id: Number(postId),
+    p_user_id: Number(userId),
+  });
+
+  if (error) throw error;
+  return data?.[0] || { viewed: false, view_count: 0 };
 }

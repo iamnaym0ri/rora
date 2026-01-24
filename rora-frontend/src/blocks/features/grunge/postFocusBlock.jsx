@@ -3,7 +3,7 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back } from "../../../assets/svg.jsx";
 
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName } = useVerse();
@@ -36,8 +36,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         toggleLike: behavior?.endpoints?.toggleLike || `${endpointBase}/posts/:postId/like`,
       },
       comments: {
-        getComments: behavior?.commentsBehavior?.getComments || `${endpointBase}/posts/:postId/comments`,
-        addComment: behavior?.commentsBehavior?.addComment || `${endpointBase}/posts/:postId/comments`,
+        getComments: behavior?.endpoints?.getComments || `${endpointBase}/posts/:postId/comments`,
+        addComment: behavior?.endpoints?.addComment || `${endpointBase}/posts/:postId/comments`,
         autoFetch: behavior?.commentsBehavior?.autoFetch ?? true,
       },
       saves: {
@@ -73,6 +73,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       saveCount: Number(p.save_count ?? p.saveCount ?? 0),
 
       likedByMe: !!(p.liked_by_me ?? p.likedByMe ?? p.liked ?? false),
+      viewCount: Number(p.view_count ?? p.viewCount ?? 0),
 
       author: {
         id: profile.id,
@@ -135,8 +136,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         if (!cancelled) {
           setPost(nextPost);
           setRelated(nextRelated);
-          setLeftView("stats");
-          setRightView("breakdown");
         }
       } catch (e) {
         if (!cancelled) console.error("[PostFocus] fetch failed:", e);
@@ -149,38 +148,39 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     return () => { cancelled = true; };
   }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType]);
 
+  useEffect(() => {
+    setLeftView("stats");
+    setRightView("breakdown");
+  }, [activePostId]);
+
+    useEffect(() => {
+    console.log(leftView)
+  }, [leftView]);
 
   const toggleLike = async () => {
     if (!post?.id || liking) return;
 
-    const nextLiked = !post.likedByMe;
+    const prevLiked = !!post.likedByMe;
+    const prevCount = Number(post.likeCount || 0);
 
-    console.log(nextLiked)
-    console.log("this is post liked by me: ", post.likedByMe);
+    const optimisticLiked = !prevLiked;
+    const optimisticCount = Math.max(0, prevCount + (optimisticLiked ? 1 : -1));
 
-    setPost((p) =>
-      p
-        ? { ...p, likedByMe: nextLiked, likeCount: Math.max(0, (p.likeCount || 0) + (nextLiked ? 1 : -1)) }
-        : p
-    );
-
+    setPost((p) => (p ? { ...p, likedByMe: optimisticLiked, likeCount: optimisticCount } : p));
     setLiking(true);
+
     try {
       const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });
       const res = await axios.post(url, { verseType });
 
-      const server = res.data?.post || res.data;
-      if (server) {
-        const normalized = normalizePost(server);
-        if (normalized) setPost(normalized);
-      }
+      const payload = res.data?.payload || {};
+      const liked = !!payload.liked;
+      const likeCount = Number(payload.like_count ?? optimisticCount);
+
+      setPost((p) => (p ? { ...p, likedByMe: liked, likeCount } : p));
     } catch (e) {
       // rollback
-      setPost((p) =>
-        p
-          ? { ...p, likedByMe: !nextLiked, likeCount: Math.max(0, (p.likeCount || 0) + (!nextLiked ? 1 : -1)) }
-          : p
-      );
+      setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));
       console.error("[PostFocus] toggleLike failed:", e);
     } finally {
       setLiking(false);
@@ -199,30 +199,24 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setActivePostId(id);
   };
 
+  const onBack = () => {
+    if (leftView !== "stats") setLeftView("stats");
+    else close();
+  };
+
   const title = ui?.title || post?.author?.name || "Post";
-  const subtitle = ui?.subtitle || (post?.author?.username ? `@${post.author.username}` : "");
 
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
-        <button type="button" className="v-postFocus-back" onClick={close}>←</button>
+        <button type="button" className="v-postFocus-back action" onClick={onBack}><Back size={20} /></button>
 
         <div className="v-postFocus-headMeta">
           <div className="v-postFocus-title">{title}</div>
-          <div className="v-postFocus-sub">{subtitle}</div>
         </div>
 
         <div className="v-postFocus-headActions">
-          <button
-            type="button"
-            className={`v-postFocus-like ${post?.likedByMe ? "is-on" : ""}`}
-            onClick={toggleLike}
-            disabled={!post?.id}
-            title="Like"
-          >
-            ♥
-          </button>
-          <button type="button" className="v-postFocus-close" onClick={close} title="Close">×</button>
+          <button type="button" className="v-postFocus-close action" onClick={close} title="Close"><XI size={15} /></button>
         </div>
       </div>
 
@@ -236,16 +230,16 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           <div className="v-postFocus-panelScroll">
             {leftView === "stats" ? (
               <div className="v-postFocus-stats">
-                <div className="v-postFocus-statRow" onClick={toggleLike}>
-                  <div className="v-postFocus-statLabel">{<HeartI filled={!!post?.likedByMe}  />}</div>
-                  <div className="v-postFocus-statValue">{post?.likeCount ?? 0}</div>
+                <div className="v-postFocus-statRow-T">
+                  <div className="v-postFocus-statLabel-T action" onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
+                  <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
                 </div>
-                <div className="v-postFocus-statRow" onClick={() => setLeftView("comments")}>
-                  <div className="v-postFocus-statLabel">{<CommentI />}</div>
+                <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
+                  <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
                   <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
                 </div>
-                <div className="v-postFocus-statRow">
-                  <div className="v-postFocus-statLabel" onClick={() => setLeftView("saves")}><StarI /></div>
+                <div className="v-postFocus-statRow action">
+                  <div className="v-postFocus-statLabel" onClick={() => setLeftView("saves")}><StarI /><p>Board Saves</p></div>
                   <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
                 </div>
               </div>
@@ -283,7 +277,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                     {post.author?.pfp ? (
                       <CardContain
                         dataType="image"
-                        dimensions="2.6rem"
+                        dimensions="3rem"
                         border="1px solid rgba(255,255,255,0.10)"
                         shape="circle"
                         upData={true}
@@ -297,11 +291,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                       <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
                     </div>
                   </button>
-
-                  <div className="v-postFocus-authorRight">
-                    <div className="v-postFocus-pill">{post.postType}</div>
-                    {post.createdAt ? <div className="v-postFocus-time">{new Date(post.createdAt).toLocaleString()}</div> : null}
-                  </div>
                 </div>
 
                 {mediaItems.length ? (
@@ -314,7 +303,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   </div>
                 ) : null}
 
-                {post.text ? <div className="v-postFocus-text">{post.text}</div> : null}
+                <div className="v-postFocus-caption">
+                  {post.createdAt && post.text ? 
+                    <>
+                      <div className="v-postFocus-authorHandle v-no-padding">{post.author?.username ? `@${post.author.username} :` : ""}</div>
+                      <div className="v-postFocus-text v-no-padding">{post.text}<span className="v-postFocus-time v-no-padding">{getRelativeTime(post.createdAt)}</span></div>
+                    </>
+                    : null
+                  }
+                </div>
 
                 {Array.isArray(post.hashtags) && post.hashtags.length ? (
                   <div className="v-postFocus-tags">
@@ -410,10 +407,30 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   );
 }
 
-/* -----------------------------
-   INTERNAL PANELS (not blocks)
-------------------------------*/
+//HELPER
+ function getRelativeTime(timestamp) {
+    const now = new Date();
+    const then = new Date(timestamp);
+    const diffInSeconds = Math.floor((now - then) / 1000);
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    const diffInHours = Math.floor(diffInSeconds / 3600);
+    const diffInDays = Math.floor(diffInSeconds / 86400);
+    const diffInWeeks = Math.floor(diffInSeconds / 604800);
 
+    if (diffInSeconds < 60) return "Just now";
+    if (diffInSeconds < 3600) return `${diffInMinutes}m`;
+    if (diffInSeconds < 86400) return `${diffInHours}h`;
+
+    const isYesterday =
+        diffInDays === 1 &&
+        now.getDate() !== then.getDate(); 
+
+    if (isYesterday) return "Yesterday";
+    if (diffInSeconds < 604800) return `${diffInDays}d`;
+    return `${diffInWeeks}w`;
+}
+   
+/*INTERNAL PANELS (not blocks)*/
 function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
   const [rows, setRows] = useState([]);
   const [text, setText] = useState("");
@@ -435,7 +452,10 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
         setLoading(true);
         const url = buildUrl(cfg.getComments, { postId });
         const res = await axios.get(url, { params: { verseType, limit: 60 } });
-        const list = Array.isArray(res.data?.comments) ? res.data.comments : [];
+        const list =
+          Array.isArray(res.data?.comments) ? res.data.comments :
+          Array.isArray(res.data?.items) ? res.data.items :
+          [];
         if (!cancelled) setRows(list);
       } catch (_) {
         if (!cancelled) setRows([]);
@@ -449,25 +469,30 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
 
   const send = async () => {
     const t = text.trim();
-    if (!t || !postId) return;
-    if (sending) return;
-    if (!cfg.addComment?.includes(":postId")) return;
+    if (!t || !postId || sending) return;
+
+    const canPost = cfg.addComment?.includes(":postId");
+    const canGet = cfg.getComments?.includes(":postId");
+    if (!canPost || !canGet) return;
 
     setSending(true);
     setText("");
 
     try {
-      const url = buildUrl(cfg.addComment, { postId });
-      await axios.post(url, { verseType, text: t });
+      const postUrl = buildUrl(cfg.addComment, { postId });
+      await axios.post(postUrl, { verseType, text: t });
 
-      // refresh
-      const ref = await axios.get(buildUrl(cfg.getComments, { postId }), {
-        params: { verseType, limit: 60 },
-      });
-      const list = Array.isArray(ref.data?.comments) ? ref.data.comments : [];
+      const getUrl = buildUrl(cfg.getComments, { postId });
+      const ref = await axios.get(getUrl, { params: { verseType, limit: 60 } });
+
+      const list =
+        Array.isArray(ref.data?.comments) ? ref.data.comments :
+        Array.isArray(ref.data?.items) ? ref.data.items :
+        [];
+
       setRows(list);
-    } catch (_) {
-      setText(t);
+    } catch (e) {
+      setText(t); // restore text if failure
     } finally {
       setSending(false);
     }
@@ -479,19 +504,20 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
         <div className="v-postComments-title">Comments</div>
       </div>
 
-      <div className="v-postComments-list">
+      <div className={`v-postComments-list ${loading || !rows.length ? "v-postComment-list-empty" : ""}`}>
         {loading && !rows.length ? <div className="v-postComments-hint">Loading…</div> : null}
-        {!loading && !rows.length ? <div className="v-postComments-hint">No comments yet.</div> : null}
+        {!loading && !rows.length ? <div className="v-postComments-hint">Be the first to comment!</div> : null}
 
         {rows.map((c) => {
           const pd = c.profiledata || c.user_profile || {};
           const name = pd.name || pd.username || "user";
           const username = pd.username || "user";
           const profileId = c.user_id || c.subAccId || pd.id;
+          const pfp = pd.pfp;
 
           return (
             <button
-              key={c.id}
+              key={c.id} 
               type="button"
               className="v-postComments-row"
               onClick={() => onOpenProfile?.(profileId)}
