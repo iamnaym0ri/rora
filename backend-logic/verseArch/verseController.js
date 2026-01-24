@@ -102,6 +102,6 @@ router.get("/posts/:postId/comments", requireAuth, verseService.getVersePostComm
 router.post("/posts/:postId/comments", requireAuth, verseService.createVersePostComment);
 
 //POST unique views
-router.post("/verses/posts/:postId/view", requireAuth, viewVersePost);
+router.post("/verses/posts/:postId/view", requireAuth, verseService.viewVersePost);
 
 export default router;
