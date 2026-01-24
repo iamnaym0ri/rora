@@ -181,22 +181,23 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const onOpen = async (p) => {
     const key = `${userSubAccount?.id || "me"}:${p.id}`;
 
-    console.log(viewedOnceRef.current.has(key))
+    let vc = p.viewCount; // default
 
-   if (!viewedOnceRef.current.has(key)) {
+    if (!viewedOnceRef.current.has(key)) {
       viewedOnceRef.current.add(key);
       try {
         const r = await axios.post(`/verses/posts/${p.id}/view`);
-        const vc = r.data?.viewCount;
+        vc = r.data?.viewCount ?? vc;
         console.log("view rpc:", r.data);
       } catch (e) {
         console.error("view failed:", e?.response?.data || e.message);
       }
     }
+
     handleIntent("OPEN_POST_FOCUS", {
       postId: p.id,
       verseType,
-      post: { ...p, viewCount: vc ?? p.viewCount }
+      post: { ...p, viewCount: vc }
     });
   };
 
