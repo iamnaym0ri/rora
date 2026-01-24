@@ -457,6 +457,7 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
           Array.isArray(res.data?.items) ? res.data.items :
           [];
         if (!cancelled) setRows(list);
+        console.log("list is : ",list)
       } catch (_) {
         if (!cancelled) setRows([]);
       } finally {
@@ -509,10 +510,10 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
         {!loading && !rows.length ? <div className="v-postComments-hint">Be the first to comment!</div> : null}
 
         {rows.map((c) => {
-          const pd = c.profiledata || c.user_profile || {};
+          const pd = c.user || {};
           const name = pd.name || pd.username || "user";
           const username = pd.username || "user";
-          const profileId = c.user_id || c.subAccId || pd.id;
+          const profileId = c.subAccId ?? c.user?.id ?? pd?.id ?? c.user_id;
           const pfp = pd.pfp;
 
           return (
@@ -523,11 +524,14 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
               onClick={() => onOpenProfile?.(profileId)}
               title="Open profile"
             >
-              <div className="v-postComments-meta">
-                <div className="v-postComments-name">{name}</div>
-                <div className="v-postComments-handle">@{username}</div>
+              <CardContain dataType="image" shape="circle" dimensions="2rem" upData={true} content={pfp} />
+              <div className="v-postComments-container">
+                <div className="v-postComments-meta">
+                  <div className="v-postComments-name">{name}</div>
+                  <div className="v-postComments-handle">@{username}</div>
+                </div>
+                <div className="v-postComments-text">{c.text || c.content || ""}</div>
               </div>
-              <div className="v-postComments-text">{c.text || c.content || ""}</div>
             </button>
           );
         })}

@@ -1665,21 +1665,19 @@ export async function logFeedEvent(req, res) {
 }
 
 export async function getFeedItem(req, res) {
+  const traceId = getTraceId(req, res);
+
   try {
     const userId = req.user?.id;
     const { verseType, postId, relatedLimit = 24 } = req.query;
 
-    if (!userId) return res.status(401).json({ error: "Unauthorized" });
-    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!postId) return res.status(400).json({ error: "Missing postId" });
+    // ---------- guards ----------
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!postId) return sendError(res, traceId, 400, "Missing postId");
+    if (!/^\d+$/.test(String(postId))) return sendError(res, traceId, 400, "Invalid postId");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
-    const post = posts.find((p) => String(p.id) === String(postId));
-    if (!post) return res.status(404).json({ error: "Post not found" });
-
+    // ---------- helpers ----------
     const pickCoverUrl = (p) => {
       const m = p?.media;
       if (!m) return null;
@@ -1708,78 +1706,161 @@ export async function getFeedItem(req, res) {
       p?.text ??
       "";
 
-    // ✅ include whether THIS user liked this post
-    const likedByMe = await verseModel.hasUserLikedPost(post.id, userId);
+    // ---------- 1) subaccount ----------
+    let subAcc;
+    try {
+      subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    } catch (err) {
+      logError({
+        traceId,
+        where: "getFeedItem.fetchSubAccountUser",
+        req,
+        extra: { userId, verseType },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to fetch subaccount");
+    }
 
-    // ---------- breakdown ----------
-    const feats = await verseModel.getFeedPostFeatures([postId], verseType);
-    const vec = feats?.[0]?.aesthetic_vec || computeAestheticVec(post);
-    const tops = topAesthetics(vec, 3);
+    if (!subAcc) {
+      return sendError(res, traceId, 404, "No subaccount found for verseType");
+    }
 
-    const breakdown = {
-      topAesthetics: tops,
-      text:
-        `Vibe read: ${tops.join(" • ")}.\n` +
-        `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.`,
-    };
+    // ---------- 2) posts list ----------
+    let posts;
+    try {
+      posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    } catch (err) {
+      logError({
+        traceId,
+        where: "getFeedItem.getVersePostsForSubaccount",
+        req,
+        extra: { userId, verseType, subAccId: subAcc.id },
+        err,
+      });
+      return sendError(res, traceId, 500, "Failed to fetch posts");
+    }
 
-    // ---------- related by similarity ----------
-    const allFeats = await verseModel.getFeedPostFeatures(posts.map((p) => p.id), verseType);
-    const featMap = new Map(allFeats.map((r) => [String(r.post_id), r.aesthetic_vec]));
+    if (!Array.isArray(posts) || posts.length === 0) {
+      return res.json({ post: null, breakdown: null, related: [], traceId });
+    }
 
-    const related = posts
-      .filter((p) => String(p.id) !== String(postId))
-      .map((p) => {
-        const pv = featMap.get(String(p.id)) || computeAestheticVec(p);
-        return { p, s: dot(normalizeVec(vec), normalizeVec(pv)) };
-      })
-      .sort((a, b) => b.s - a.s)
-      .slice(0, Number(relatedLimit))
-      .map(({ p }) => ({
-        id: p.id,
-        caption: pickCaption(p),
-        image: pickCoverUrl(p),
-        userHandle: pickUserHandle(p),
-      }));
+    const post = posts.find((p) => String(p.id) === String(postId));
+    if (!post) return sendError(res, traceId, 404, "Post not found");
 
-    // ✅ return a post object PostFocus can actually use
+    // ---------- 3) likedByMe ----------
+    let likedByMe = false;
+    try {
+      likedByMe = await verseModel.hasUserLikedPost(post.id, userId);
+    } catch (err) {
+      // not fatal, but log it so you can see it
+      logError({
+        traceId,
+        where: "getFeedItem.hasUserLikedPost",
+        req,
+        extra: { userId, postId: post.id },
+        err,
+      });
+      likedByMe = false;
+    }
+
+    // ---------- 4) breakdown features ----------
+    let vec;
+    let breakdown;
+    try {
+      const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+      vec = feats?.[0]?.aesthetic_vec || computeAestheticVec(post);
+      const tops = topAesthetics(vec, 3);
+
+      breakdown = {
+        topAesthetics: tops,
+        text:
+          `Vibe read: ${tops.join(" • ")}.\n` +
+          `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.`,
+      };
+    } catch (err) {
+      logError({
+        traceId,
+        where: "getFeedItem.breakdown",
+        req,
+        extra: { userId, verseType, postId },
+        err,
+      });
+      // non-fatal, return post anyway
+      breakdown = null;
+      vec = computeAestheticVec(post);
+    }
+
+    // ---------- 5) related ----------
+    let related = [];
+    try {
+      const ids = posts.map((p) => p.id);
+      const allFeats = await verseModel.getFeedPostFeatures(ids, verseType);
+      const featMap = new Map(allFeats.map((r) => [String(r.post_id), r.aesthetic_vec]));
+
+      related = posts
+        .filter((p) => String(p.id) !== String(postId))
+        .map((p) => {
+          const pv = featMap.get(String(p.id)) || computeAestheticVec(p);
+          return { p, s: dot(normalizeVec(vec), normalizeVec(pv)) };
+        })
+        .sort((a, b) => b.s - a.s)
+        .slice(0, Number(relatedLimit))
+        .map(({ p }) => ({
+          id: p.id,
+          caption: pickCaption(p),
+          image: pickCoverUrl(p),
+          userHandle: pickUserHandle(p),
+        }));
+    } catch (err) {
+      logError({
+        traceId,
+        where: "getFeedItem.related",
+        req,
+        extra: { userId, verseType, postId, relatedLimit, postsCount: posts.length },
+        err,
+      });
+      related = [];
+    }
+
+    // ---------- 6) respond ----------
+    const username = pickUserHandle(post);
+
     return res.json({
+      traceId,
       post: {
         id: post.id,
         post_type: post.post_type || "post",
 
-        // text/caption
-        caption: pickCaption(post),
+        // keep both variants because your normalize functions bounce between them
         text_content: post.text_content ?? null,
+        caption: pickCaption(post),
 
-        // ✅ keep media, not just cover image
-        media: post.media,
+        media: post.media ?? null,
 
-        // author-ish (minimal, but enough for UI)
         user_id: post.user_id ?? null,
-        user_profile: post.user_profile || { id: post.user_id ?? null, username: pickUserHandle(post), pfp: null },
+        user_profile:
+          post.user_profile ||
+          post.userProfile ||
+          { id: post.user_id ?? null, username, name: username, pfp: null },
 
         created_at: post.created_at || null,
 
-        // ✅ consistent like fields
         like_count: Number(post.like_count || 0),
-        likeCount: Number(post.like_count || 0), // optional
-        liked_by_me: likedByMe,
-        liked: likedByMe, // optional (helps your normalizePost if you support it)
+        liked_by_me: !!likedByMe,
 
         comment_count: Number(post.comment_count || 0),
-        viewCount: Number(post.view_count || 0),
+
+        // IMPORTANT: your DB column is view_count, not viewCount
+        view_count: Number(post.view_count || 0),
       },
       breakdown,
       related,
     });
   } catch (err) {
-    console.error("[getFeedItem] failed:", err);
-    return res.status(500).json({ error: "Failed to fetch item" });
+    logError({ traceId, where: "getFeedItem.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to fetch item");
   }
 }
-
-
 
 export async function getSearchHistory(req, res) {
   try {
@@ -2102,11 +2183,15 @@ export async function createVersePostComment(req, res) {
 
     let item;
     try {
+      const verseType = req.body?.verseType || req.query?.verseType || null;
+
       item = await verseModel.createInteraction({
         postId,
         userId,
         text,
         parent_comment_id: parent_comment_id === null ? null : parent_comment_id,
+        scope: "verse",
+        verseType,
       });
     } catch (err) {
       logError({

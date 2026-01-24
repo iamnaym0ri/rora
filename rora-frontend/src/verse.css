@@ -3726,6 +3726,9 @@ button {
 }
 .v-postComments-subhint{ margin-top:6px; font-size:.85rem; color:rgba(255,255,255,0.45); }
 .v-postComments-row{
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
   text-align:left;
   border-radius:12px;
   border:1px solid rgba(255,255,255,0.10);
@@ -3733,6 +3736,7 @@ button {
   color:#fff;
   padding:10px 10px;
   cursor:pointer;
+  width: 90%;
 }
 .v-postComments-row:hover{ background:rgba(255,255,255,0.04); }
 .v-postComments-meta{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
