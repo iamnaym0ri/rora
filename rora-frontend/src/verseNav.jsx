@@ -141,15 +141,19 @@ export default function VerseNav() {
     if (next) setSubAccState(next);
   };
 
+ const stripEphemeral = (s) => {
+    const { overlayOverride, overlay, ...rest } = s || {};
+    return rest;
+  };
+
   const patchState = useCallback(
     (extraState = {}) => {
       const merged = {
-        ...routeStateRef.current,
+        ...stripEphemeral(routeStateRef.current),
         verseId: resolvedVerseId,
         ...extraState,
       };
 
-      // stays on the same path, updates location.state
       navigate(".", { replace: true, state: merged, relative: "path" });
     },
     [navigate, resolvedVerseId]
@@ -554,55 +558,55 @@ export default function VerseNav() {
         }
 
         case "CLOSE_OVERLAY": {
-          setRouteState((s) => ({ ...s, overlayOverride: null }));
+          patchState({ overlayOverride: null });
           break;
         }
 
-       case "ENTER_CHAT_ROOM": {
-        const channelKey = payload.channelKey;
-        const label = payload.label || channelKey;
+        case "ENTER_CHAT_ROOM": {
+          const channelKey = payload.channelKey;
+          const label = payload.label || channelKey;
 
-        if (!channelKey) return;
+          if (!channelKey) return;
 
-        setRouteState((s) => {
-          const verseType =
-            payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
+          setRouteState((s) => {
+            const verseType =
+              payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
 
-          return {
-            ...s,
-            overlayOverride: null,
-            activeRoomKey: channelKey,
+            return {
+              ...s,
+              overlayOverride: null,
+              activeRoomKey: channelKey,
 
-            regionOverride: {
-              ...(s.regionOverride || {}),
+              regionOverride: {
+                ...(s.regionOverride || {}),
 
-              left: {
-                type: "chatroomMembers",
-                shell: { title: "Members", chrome: "surface", pad: "none" },
-                props: {
-                  data: { channelKey, verseType },
-                  ui: { title: "Active", subtitle: `#${label}` },
-                  behavior: { channelKey, verseType, pollMs: 3000, heartbeatMs: 20000, windowSec: 60, limit: 80 },
+                left: {
+                  type: "chatroomMembers",
+                  shell: { title: "Members", chrome: "surface", pad: "none" },
+                  props: {
+                    data: { channelKey, verseType },
+                    ui: { title: "Active", subtitle: `#${label}` },
+                    behavior: { channelKey, verseType, pollMs: 3000, heartbeatMs: 20000, windowSec: 60, limit: 80 },
+                  },
+                },
+
+                center: {
+                  type: "chat",
+                  shell: { title: label, chrome: "surface", pad: "none" },
+                  props: {
+                    data: { channelKey, verseType, kind: "room" },
+                    ui: { title: label, showLeave: true },
+                    behavior: { kind: "room", channelKey, verseType, autoFetch: true, pollMs: 2500 },
+                  },
                 },
               },
+            };
+          });
 
-              center: {
-                type: "chat",
-                shell: { title: label, chrome: "surface", pad: "none" },
-                props: {
-                  data: { channelKey, verseType, kind: "room" },
-                  ui: { title: label, showLeave: true },
-                  behavior: { kind: "room", channelKey, verseType, autoFetch: true, pollMs: 2500 },
-                },
-              },
-            },
-          };
-        });
+          break;
+        }
 
-        break;
-      }
-
-       case "LEAVE_CHAT_ROOM": {
+        case "LEAVE_CHAT_ROOM": {
           setRouteState((s) => {
             const next = { ...(s.regionOverride || {}) };
 
@@ -900,16 +904,16 @@ export default function VerseNav() {
         }
 
         case "POST_CREATED": {
-          // Keeps you on the same route, updates location.state
           patchState({
             feedNonce: Date.now(),
             lastCreatedPostId: payload?.postId || null,
+            overlayOverride: null,
           });
           break;
         }
 
         default:
-          console.warn("Unknown intent:", intent);
+          console.warn("Unknown Intent:", intent);
       }
     } catch (e) {
       console.error("Intent handler failed:", intent, e);

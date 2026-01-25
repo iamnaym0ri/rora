@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI, EyeI, XI, Back } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back, LeftI, RightI } from "../../../assets/svg.jsx";
 
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName } = useVerse();
@@ -54,6 +54,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
+
+  const bumpCommentCount = useCallback((delta = 1) => {
+    setPost((p) =>
+      p ? { ...p, commentCount: Math.max(0, Number(p.commentCount || 0) + delta) } : p
+    );
+  }, []);
 
   const normalizePost = (p) => {
     if (!p) return null;
@@ -130,11 +136,23 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           res.data?.item ||
           res.data;
 
+        console.log("feed/item view fields:", {
+          view_count: payloadPost?.view_count,
+          viewCount: payloadPost?.viewCount,
+          full: payloadPost,
+        });
+
         const nextPost = normalizePost(payloadPost);
         const nextRelated = Array.isArray(res.data?.related) ? res.data.related : [];
 
         if (!cancelled) {
-          setPost(nextPost);
+          setPost(prev => {
+            if (!prev) return nextPost;
+            return {
+              ...nextPost,
+              viewCount: Math.max(Number(prev.viewCount || 0), Number(nextPost.viewCount || 0)),
+            };
+          });
           setRelated(nextRelated);
         }
       } catch (e) {
@@ -251,6 +269,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 verseType={verseType}
                 cfg={cfg.comments}
                 onOpenProfile={openProfile}
+                onOptimisticAdd={() => bumpCommentCount(1)}
+                onOptimisticRollback={() => bumpCommentCount(-1)}
               />
             ) : null}
 
@@ -294,19 +314,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 </div>
 
                 {mediaItems.length ? (
-                  <div className="v-postFocus-media">
-                    {mediaItems.map((m, idx) => (
-                      <div key={idx} className="v-postFocus-mediaItem">
-                        <img src={`${BASE_URL}${m.url}`} alt="" loading="lazy" />
-                      </div>
-                    ))}
-                  </div>
+                  <PostMediaCarousel items={mediaItems} baseUrl={BASE_URL} postId={post?.id} />
                 ) : null}
 
                 <div className="v-postFocus-caption">
                   {post.createdAt && post.text ? 
                     <>
-                      <div className="v-postFocus-authorHandle v-no-padding">{post.author?.username ? `@${post.author.username} :` : ""}</div>
+                      <div className="v-postFocus-authorHandle v-no-padding">{post.author?.username ? `@${post.author.username}: ` : ""}</div>
                       <div className="v-postFocus-text v-no-padding">{post.text}<span className="v-postFocus-time v-no-padding">{getRelativeTime(post.createdAt)}</span></div>
                     </>
                     : null
@@ -430,15 +444,39 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     return `${diffInWeeks}w`;
 }
    
-/*INTERNAL PANELS (not blocks)*/
-function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
+/*INTERNAL PANELS*/
+function PostFocusCommentsPanel({
+  postId,
+  verseType,
+  cfg,
+  onOpenProfile,
+  onOptimisticAdd,
+  onOptimisticRollback,
+}) {
   const [rows, setRows] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
 
+  // reply mode
+  const [replyTo, setReplyTo] = useState(null); // { id, username } | null
+
+  // dropdown: which parent ids are expanded
+  const [openReplies, setOpenReplies] = useState(() => new Set());
+
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
+
+  const parseList = (data) =>
+    Array.isArray(data?.comments) ? data.comments :
+    Array.isArray(data?.items) ? data.items :
+    [];
+
+  const refresh = useCallback(async () => {
+    const url = buildUrl(cfg.getComments, { postId });
+    const res = await axios.get(url, { params: { verseType, limit: 200 } });
+    setRows(parseList(res.data));
+  }, [cfg.getComments, postId, verseType]);
 
   useEffect(() => {
     if (!cfg?.autoFetch) return;
@@ -446,19 +484,14 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
     if (!cfg.getComments?.includes(":postId")) return;
 
     let cancelled = false;
-
     (async () => {
       try {
         setLoading(true);
         const url = buildUrl(cfg.getComments, { postId });
-        const res = await axios.get(url, { params: { verseType, limit: 60 } });
-        const list =
-          Array.isArray(res.data?.comments) ? res.data.comments :
-          Array.isArray(res.data?.items) ? res.data.items :
-          [];
+        const res = await axios.get(url, { params: { verseType, limit: 200 } });
+        const list = parseList(res.data);
         if (!cancelled) setRows(list);
-        console.log("list is : ",list)
-      } catch (_) {
+      } catch {
         if (!cancelled) setRows([]);
       } finally {
         if (!cancelled) setLoading(false);
@@ -467,6 +500,64 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
 
     return () => { cancelled = true; };
   }, [cfg?.autoFetch, cfg?.getComments, postId, verseType]);
+
+  // --- build threaded structure ---
+  const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
+    const parents = [];
+    const repliesByParent = new Map();
+    const replyCountByParent = new Map();
+
+    for (const c of rows) {
+      const pid = c.parent_comment_id;
+      if (pid == null) {
+        parents.push(c);
+      } else {
+        const key = String(pid);
+        if (!repliesByParent.has(key)) repliesByParent.set(key, []);
+        repliesByParent.get(key).push(c);
+      }
+    }
+
+    for (const p of parents) {
+      const key = String(p.id);
+      const count = (repliesByParent.get(key) || []).length;
+      replyCountByParent.set(key, count);
+    }
+
+    // newest parents last or first, your choice
+    parents.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    // replies oldest -> newest feels IG-ish
+    for (const [k, list] of repliesByParent.entries()) {
+      list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      repliesByParent.set(k, list);
+    }
+
+    return { parents, repliesByParent, replyCountByParent };
+  }, [rows]);
+
+  const toggleReplies = (parentId) => {
+    setOpenReplies((prev) => {
+      const next = new Set(prev);
+      const key = String(parentId);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const startReply = (comment) => {
+    const u = comment?.user || comment?.user_profile || {};
+    const username = u.username || "user";
+    setReplyTo({ id: comment.id, username });
+    // optionally focus input if you have a ref
+  };
+
+  const cancelReply = () => setReplyTo(null);
+
+  const optimisticInsert = (newComment) => {
+    setRows((prev) => [...prev, newComment]);
+  };
 
   const send = async () => {
     const t = text.trim();
@@ -479,24 +570,90 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
     setSending(true);
     setText("");
 
+    const parentId = replyTo?.id ?? null;
+
+    // Only bump post.commentCount for top-level
+    if (parentId == null) onOptimisticAdd?.();
+
+    // --- optimistic UI comment (so it appears instantly) ---
+    // If you want true instant render w/out refresh, we need local shape.
+    // We don't have current user's profile here easily, so we’ll just refresh after,
+    // but we’ll still insert a placeholder to feel instant.
+    const tempId = `tmp_${Date.now()}`;
+    const temp = {
+      id: tempId,
+      post_id: Number(postId),
+      user_id: null,
+      text: t,
+      parent_comment_id: parentId,
+      created_at: new Date().toISOString(),
+      user: { username: "you", name: "you", pfp: null }, // replace if you have actual data
+    };
+    optimisticInsert(temp);
+
     try {
       const postUrl = buildUrl(cfg.addComment, { postId });
-      await axios.post(postUrl, { verseType, text: t });
+      await axios.post(postUrl, { verseType, text: t, parent_comment_id: parentId });
 
-      const getUrl = buildUrl(cfg.getComments, { postId });
-      const ref = await axios.get(getUrl, { params: { verseType, limit: 60 } });
+      // refresh with real ids + user profiles
+      await refresh();
 
-      const list =
-        Array.isArray(ref.data?.comments) ? ref.data.comments :
-        Array.isArray(ref.data?.items) ? ref.data.items :
-        [];
+      // if we just replied, auto-open the thread
+      if (parentId != null) {
+        setOpenReplies((prev) => {
+          const next = new Set(prev);
+          next.add(String(parentId));
+          return next;
+        });
+      }
 
-      setRows(list);
+      // leave reply mode on (IG does) OR clear it (cleaner)
+      setReplyTo(null);
     } catch (e) {
-      setText(t); // restore text if failure
+      // rollback optimistic placeholder
+      setRows((prev) => prev.filter((x) => x.id !== tempId));
+
+      if (parentId == null) onOptimisticRollback?.();
+      setText(t);
     } finally {
       setSending(false);
     }
+  };
+
+  const renderCommentRow = (c, { isReply = false } = {}) => {
+    const pd = c.user || c.user_profile || {};
+    const name = pd.displayName || pd.name || pd.username || "user";
+    const username = pd.username || "user";
+    const profileId = c.subAccId ?? pd?.id ?? c.user_id;
+    const pfp = pd.pfp;
+
+    return (
+      <div key={c.id} className={`v-postComments-rowWrap ${isReply ? "is-reply" : ""}`}>
+        <button
+          type="button"
+          className="v-postComments-row"
+          onClick={() => onOpenProfile?.(profileId)}
+          title="Open profile"
+        >
+          <CardContain
+            dataType="image"
+            shape="circle"
+            dimensions={isReply ? "2rem" : "2.5rem"}
+            border="1px solid rgba(255, 255, 255, 0.45)"
+            upData={true}
+            content={pfp}
+          />
+          <div className="v-postComments-container">
+            <div className="v-postComments-meta">
+              <div className="v-postComments-name">{name}</div>
+              <div className="v-postComments-handle">@{username}</div>
+            </div>
+            <div className="v-postComments-text">{c.text || c.content || ""}</div>
+            <span onClick={(e) => { e.stopPropagation(); startReply(c); }} className="v-postComments-replyTrigger">reply</span>
+          </div>
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -505,51 +662,79 @@ function PostFocusCommentsPanel({ postId, verseType, cfg, onOpenProfile }) {
         <div className="v-postComments-title">Comments</div>
       </div>
 
-      <div className={`v-postComments-list ${loading || !rows.length ? "v-postComment-list-empty" : ""}`}>
-        {loading && !rows.length ? <div className="v-postComments-hint">Loading…</div> : null}
-        {!loading && !rows.length ? <div className="v-postComments-hint">Be the first to comment!</div> : null}
+      <div className={`v-postComments-list ${loading || !parents.length ? "v-postComment-list-empty" : ""}`}>
+        {loading && !parents.length ? <div className="v-postComments-hint">Loading…</div> : null}
+        {!loading && !parents.length ? <div className="v-postComments-hint">Be the first to comment!</div> : null}
 
-        {rows.map((c) => {
-          const pd = c.user || {};
-          const name = pd.name || pd.username || "user";
-          const username = pd.username || "user";
-          const profileId = c.subAccId ?? c.user?.id ?? pd?.id ?? c.user_id;
-          const pfp = pd.pfp;
+        {parents.map((p) => {
+          const pid = String(p.id);
+          const count = replyCountByParent.get(pid) || 0;
+          const isOpen = openReplies.has(pid);
+          const replies = repliesByParent.get(pid) || [];
 
           return (
-            <button
-              key={c.id} 
-              type="button"
-              className="v-postComments-row"
-              onClick={() => onOpenProfile?.(profileId)}
-              title="Open profile"
-            >
-              <CardContain dataType="image" shape="circle" dimensions="2rem" upData={true} content={pfp} />
-              <div className="v-postComments-container">
-                <div className="v-postComments-meta">
-                  <div className="v-postComments-name">{name}</div>
-                  <div className="v-postComments-handle">@{username}</div>
-                </div>
-                <div className="v-postComments-text">{c.text || c.content || ""}</div>
+            <div key={p.id} className="v-postComments-thread">
+              {renderCommentRow(p)}
+
+              <div className="v-postComments-threadMeta">
+                {count > 0 ? (
+                  <span onClick={() => toggleReplies(p.id)} className="v-postComments-viewReplies">
+                    {isOpen ? `Hide replies` : `View ${count} repl${count === 1 ? "y" : "ies"}`}
+                  </span>
+                ) : (
+                  <div className="v-postComments-noReplies" />
+                )}
               </div>
-            </button>
+
+              {isOpen && replies.length > 0 ? (
+                <div className="v-postComments-replies">
+                  {replies.map((r) => renderCommentRow(r, { isReply: true }))}
+                </div>
+              ) : null}
+            </div>
           );
         })}
       </div>
 
+      {/* Reply mode banner */}
+      {replyTo ? (
+        <div className="v-postComments-replyMode">
+          <div className="v-postComments-replyText">
+            <button onClick={cancelReply} className="v-postComments-cancelReply"><XI size={12} /></button>
+            <div className="v-postComments-replyInidcator">{`Replying to @${replyTo.username}`}</div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="v-postComments-compose">
         <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Add a comment…"
+          value={replyTo ? `@${replyTo.username}: ${text}` : text}
+          onChange={(e) => {
+            const v = e.target.value;
+
+            // If in reply mode, keep the prefix stable
+            if (replyTo) {
+              const prefix = `@${replyTo.username}: `;
+              if (v.startsWith(prefix)) setText(v.slice(prefix.length));
+              else setText(v); // if user deletes prefix, whatever, let it happen
+            } else {
+              setText(v);
+            }
+          }}
+          placeholder={replyTo ? `Reply to @${replyTo.username}…` : "leave a comment!"}
           onKeyDown={(e) => {
+            if (e.key === "Escape" && replyTo) {
+              e.preventDefault();
+              cancelReply();
+              return;
+            }
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
               send();
             }
           }}
         />
-        <button type="button" onClick={send} disabled={!text.trim() || sending}>
+        <button type="button" className={`v-postComments-sendBtn ${!text.trim() || sending ? "" : "action"}`} onClick={send} disabled={!text.trim() || sending}>
           {sending ? "…" : "Send"}
         </button>
       </div>
@@ -647,3 +832,120 @@ function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
     </div>
   );
 }
+
+function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
+  const viewportRef = useRef(null);
+  const rafRef = useRef(null);
+  const [idx, setIdx] = useState(0);
+
+  const count = items.length;
+
+  const clamp = (n) => Math.max(0, Math.min(count - 1, n));
+
+  const scrollToIndex = useCallback((next) => {
+    const i = clamp(next);
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    const w = vp.clientWidth || 1;
+    vp.scrollTo({ left: i * w, behavior: "smooth" });
+    setIdx(i);
+  }, [count]);
+
+  // reset when opening a different post
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    vp.scrollTo({ left: 0, behavior: "auto" });
+    setIdx(0);
+  }, [postId]);
+
+  const onScroll = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const vp = viewportRef.current;
+      if (!vp) return;
+      const w = vp.clientWidth || 1;
+      const nextIdx = clamp(Math.round(vp.scrollLeft / w));
+      setIdx(nextIdx);
+    });
+  }, [count]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const canNav = count > 1;
+
+  return (
+    <div className="v-carousel">
+      {canNav ? (
+        <button
+          type="button"
+          className="v-carouselNav is-prev action"
+          onClick={() => scrollToIndex(idx - 1)}
+          aria-label="Previous"
+        >
+          ‹
+        </button>
+      ) : null}
+
+      <div
+        ref={viewportRef}
+        className="v-carouselViewport"
+        onScroll={onScroll}
+      >
+        {items.map((m, i) => (
+          <div key={i} className="v-carouselSlide">
+            <div className="v-carouselFrame">
+              {String(m.type || "image").startsWith("video") ? (
+                <video
+                  className="v-carouselMedia"
+                  src={`${baseUrl}${m.url}`}
+                  controls
+                  playsInline
+                />
+              ) : (
+                <img
+                  className="v-carouselMedia"
+                  src={`${baseUrl}${m.url}`}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {canNav ? (
+        <button
+          type="button"
+          className="v-carouselNav is-next action"
+          onClick={() => scrollToIndex(idx + 1)}
+          aria-label="Next"
+        >
+          ›
+        </button>
+      ) : null}
+
+      {canNav ? (
+        <div className="v-carouselHud">
+          <div className="v-carouselDots">
+            {items.map((_, i) => (
+              <span key={i} className={`v-carouselDot ${i === idx ? "is-on" : ""}`} onClick={() => scrollToIndex(i)} aria-label={`Go to media ${i + 1}`}></span>
+            ))}
+          </div>
+
+          <div className="v-carouselCount">
+            {idx + 1}/{count}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

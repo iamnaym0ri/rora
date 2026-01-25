@@ -85,11 +85,11 @@ export function TweetsI(){
     return <MessageSquareTextIcon size={25} color="#ffffffff" />
 }
 
-export function HeartI({ filled , liked }) {
+export function HeartI({ filled , liked, size }) {
   return (
     <Heart
-      size={23}
-      stroke={filled ||liked  ? "#ff0000ff" : "#ffffffff"}
+      size={size || 23}
+      stroke={filled || liked ? "#ff0000ff" : "#ffffffff"}
       fill={filled || liked ? "#fd0a0aff" : "none"}
     />
   );
@@ -99,16 +99,16 @@ export function SendI(){
     return <Send size={23} color="#ffffffff" />
 }
 
-export function CommentI(){
-    return <MessageCircle size={23} color="#ffffffff" />
+export function CommentI({size}){
+    return <MessageCircle size={size || 23} color="#ffffffff" />
 }
 
-export function LeftI(){
-    return <ChevronLeft size={25} color="#ffffffff" />
+export function LeftI({size}){
+    return <ChevronLeft size={size || 25} color="#ffffffff" />
 }
 
-export function RightI(){
-    return <ChevronRight size={25} color="#ffffffff" />
+export function RightI({size}){
+    return <ChevronRight size={size || 25} color="#ffffffff" />
 }
 
 export function ActivityI(){

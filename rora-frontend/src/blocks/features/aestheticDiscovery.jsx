@@ -5,12 +5,12 @@ import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
 const IMAGE_SEEDS = [
-  { id: "grunge", label: "Grunge Aesthetic", image: "https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=240&h=240&q=60" },
-  { id: "y2k", label: "Y2K Aesthetic", image: "https://images.unsplash.com/photo-1520975682034-5c0e6a27cfd8?auto=format&fit=crop&w=240&h=240&q=60" },
-  { id: "soft-girl", label: "Soft Girl Aesthetic", image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=240&h=240&q=60" },
-  { id: "scene", label: "Scene Aesthetic", image: "https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?auto=format&fit=crop&w=240&h=240&q=60" },
-  { id: "pink", label: "Pink Aesthetic", image: "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=240&h=240&q=60" },
-  { id: "goth", label: "Goth Aesthetic", image: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=240&h=240&q=60" },
+  { id: "grunge", label: "Grunge Aesthetic", image: "https://i.pinimg.com/736x/b7/e4/63/b7e4634c91d5e9e5f39130c671bca31b.jpg" },
+  { id: "y2k", label: "Y2K Aesthetic", image: "https://i.pinimg.com/736x/06/0a/58/060a58eeae55e536397645f0e2931cbe.jpg" },
+  { id: "soft-girl", label: "Soft Girl Aesthetic", image: "https://i.pinimg.com/736x/af/41/bf/af41bfe8954eafaa0c203085e1abf31f.jpg" },
+  { id: "scene", label: "Scene Aesthetic", image: "https://i.pinimg.com/736x/73/05/7d/73057dde92e4d44533c4a730ec032b52.jpg" },
+  { id: "pink", label: "Pink Aesthetic", image: "https://i.pinimg.com/736x/12/df/be/12dfbefee9f0933e38c607d983613ebd.jpg" },
+  { id: "goth", label: "Goth Aesthetic", image: "https://i.pinimg.com/736x/70/6e/fb/706efbf7f7c9a3f4051b6aba3f1bf67f.jpg" },
 ];
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior }) {

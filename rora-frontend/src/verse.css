@@ -511,7 +511,7 @@ button {
 .verse-surface .block-aestheticDiscovery .aest-disc__labelText{
   font-weight: 900;
   font-size: 0.95rem;
-  line-height: 1.1;
+  font-family: "Playwrite IS", cursive;  line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1072,6 +1072,18 @@ button {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.verse-surface .block-aestheticFeed .fc-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .7rem;
+}
+
+.fc-stats span{
+  display: inline-flex;
+  gap: 5px;
 }
 
 .verse-surface .block-aestheticFeed .fc-caption {
@@ -3370,9 +3382,7 @@ button {
 
 .v-roomMembers-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(120, 255, 140, 0.95); box-shadow: 0 0 0 3px rgba(120, 255, 140, 0.12); }
 
-/* =========================
-   Post Focus (3-panel)
-   ========================= */
+/*Post Focus (3-panel)*/
 .v-postFocus{
   width:100%;
   height:100%;
@@ -3478,8 +3488,9 @@ button {
 
 .v-postFocus-caption{
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
+  margin-top: .7rem;
 }
 
 .v-no-padding{
@@ -3500,6 +3511,113 @@ button {
 .v-postFocus-tab.is-on{
   border-color:rgba(255,255,255,0.20);
   background:rgba(255,255,255,0.06);
+}
+
+/* --- Carousel --- */
+.v-carousel{
+  position: relative;
+  margin-top: 10px;
+}
+
+.v-carouselViewport{
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 16px;
+  scrollbar-width: none; /* Firefox */
+}
+.v-carouselViewport::-webkit-scrollbar{ display:none; } /* Chrome */
+
+.v-carouselSlide{
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  padding: 0;
+}
+
+.v-carouselFrame{
+  width: 100%;
+  aspect-ratio: 4 / 5; /* tweak: 1/1, 4/5, 16/9 */
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.30);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.v-carouselMedia{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+/* Nav buttons */
+.v-carouselNav{
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.35);
+  color: rgba(255,255,255,0.92);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.v-carouselNav.is-prev{ left: 10px; }
+.v-carouselNav.is-next{ right: 10px; }
+
+/* HUD */
+.v-carouselHud{
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.v-carouselDots{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: auto;
+}
+.v-carouselDot{
+  width: 11px;
+  height: 11px;
+  border-radius: 51%;
+  border: 1px solid rgba(255,255,255,0.30);
+  background: rgba(0,0,0,0.5);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.v-carouselDot.is-on{
+  width: 14px;
+  height: 14px;
+  border-radius: 54%;
+  background: rgba(255,255,255,0.55);
+  border-color: rgba(255,255,255,0.55);
+}
+
+.v-carouselCount{
+  pointer-events: none;
+  font-size: .78rem;
+  color: rgba(255,255,255,0.82);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(10px);
 }
 
 /* Left: stats */
@@ -3577,7 +3695,7 @@ button {
 }
 .v-postFocus-authorMeta{ display:flex; flex-direction:column; gap:2px; }
 .v-postFocus-authorName{ font-weight:550; font-size: large; }
-.v-postFocus-authorHandle{ font-size:1rem; color:rgba(255,255,255,0.55); }
+.v-postFocus-authorHandle{ width: fit-content; font-size:1rem; color:rgba(255,255,255,0.55); }
 .v-postFocus-authorFallback{
   width:2.6rem;
   height:2.6rem;
@@ -3621,6 +3739,7 @@ button {
 }
 
 .v-postFocus-text{
+  text-align: start;
   color:rgba(255,255,255,0.90);
   line-height:1.35;
 }
@@ -3709,7 +3828,7 @@ button {
 
 .v-postComments-list{
   flex:1; min-height:0;
-  display:flex; flex-direction:column; gap:8px;
+  display:flex; flex-direction:column;
   overflow:auto;
   padding-right:2px;
   align-items: flex-start;
@@ -3727,8 +3846,9 @@ button {
 .v-postComments-subhint{ margin-top:6px; font-size:.85rem; color:rgba(255,255,255,0.45); }
 .v-postComments-row{
   display: inline-flex;
-  gap: .5rem;
+  gap: .6rem;
   align-items: center;
+  justify-content: flex-start;
   text-align:left;
   border-radius:12px;
   border:1px solid rgba(255,255,255,0.10);
@@ -3736,36 +3856,123 @@ button {
   color:#fff;
   padding:10px 10px;
   cursor:pointer;
-  width: 90%;
+  width: 98%;
 }
 .v-postComments-row:hover{ background:rgba(255,255,255,0.04); }
-.v-postComments-meta{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-.v-postComments-name{ font-weight:900; }
+.v-postComments-meta{ display:flex; align-items:baseline; justify-content:flex-start; gap:10px; }
+.v-postComments-name{ font-weight:620; font-size: small; }
 .v-postComments-handle{ font-size:.85rem; color:rgba(255,255,255,0.55); }
-.v-postComments-text{ margin-top:6px; color:rgba(255,255,255,0.78); line-height:1.25; }
+.v-postComments-text{ margin-top:3px; color:rgba(255,255,255,0.8); line-height:1.25; }
+
+.v-postComments-sendBtn{
+  width: fit-content;
+  padding: 11px;
+  font-size: small;
+  border-radius: 13px;
+  border:1px solid rgba(255,255,255,0.10);
+}
+
+.v-postComments-container{
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+}
 
 .v-postComments-compose{
   display:flex;
-  gap:8px;
+  gap:3px;
   margin-top:10px;
 }
 .v-postComments-compose input{
-  flex:1;
+  flex:1 1 auto;
   border-radius:12px;
   border:1px solid rgba(255,255,255,0.10);
   background:rgba(0,0,0,0.25);
   color:#fff;
   padding:10px 12px;
 }
-.v-postComments-compose button{
-  border-radius:12px;
-  border:1px solid rgba(255,255,255,0.12);
-  background:rgba(0,0,0,0.35);
-  color:#fff;
-  padding:10px 12px;
-  font-weight:900;
-  cursor:pointer;
+
+.v-postComments-thread { margin: 0px; }
+
+.v-postComments-threadMeta { margin-bottom: 9px; }
+
+.v-postComments-viewReplies {
+  font-size:.85rem; 
+  color:rgba(255,255,255,0.55);
+  cursor: pointer;
 }
+
+.v-postComments-viewReplies:hover{
+  color:rgba(255,255,255,0.85);
+}
+
+.v-postComments-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  background:rgba(255,255,255,0.01);
+  padding: 3px 4px 10px 0px;
+  margin-bottom: 1rem;
+}
+
+.v-postComments-rowWrap.is-reply .v-postComments-row {
+  opacity: 0.95;
+  
+}
+
+.v-postComments-replyTrigger{
+  font-size:.85rem;
+  color:rgba(255,255,255,0.55);
+  width: fit-content;
+}
+
+.v-postComments-replyTrigger:hover{
+   color:rgba(255,255,255,0.9);
+}
+
+.v-postComments-replyMode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 3px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  opacity: 0.9;
+}
+
+.v-postComments-replyText{
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 1.7rem;
+  border: 1px solid rgba(255,255,255,0.25);
+  width: fit-content;
+  gap: 7px;
+}
+
+.v-postComments-cancelReply{
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  padding: 5px;
+  margin: 0;
+  background-color: #0b0b0d;
+  border: 1px solid rgba(255,255,255,0.3);
+  width: fit-content;
+  height: fit-content;
+}
+
+.v-postComments-cancelReply:hover{ 
+  border-color:rgba(255,255,255,0.18);
+  transform: translateY(-1px); 
+}
+
+.v-postComments-replyUser { font-weight: 600; }
 
 /* Saves panel */
 .v-postSaves{ height:100%; display:flex; flex-direction:column; min-height:0; }

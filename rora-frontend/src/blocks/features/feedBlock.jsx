@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import { HeartI, CommentI } from "../../assets/svg.jsx";
 import "../../verse.css";
 
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
@@ -184,15 +185,17 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     let vc = p.viewCount; // default
 
     if (!viewedOnceRef.current.has(key)) {
-      viewedOnceRef.current.add(key);
       try {
+        console.log("new view count!")
         const r = await axios.post(`/verses/posts/${p.id}/view`);
+        viewedOnceRef.current.add(key);
         vc = r.data?.viewCount ?? vc;
-        console.log("view rpc:", r.data);
       } catch (e) {
         console.error("view failed:", e?.response?.data || e.message);
       }
     }
+
+    console.log("view count is: ", vc);
 
     handleIntent("OPEN_POST_FOCUS", {
       postId: p.id,
@@ -312,8 +315,8 @@ function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media
               </button>
 
               <div className="fc-stats">
-                <span>❤ {post.likeCount}</span>
-                <span>💬 {post.commentCount}</span>
+                <span><HeartI size={25} />{post.likeCount}</span>
+                <span><CommentI size={25} /> {post.commentCount}</span>
               </div>
             </div>
 
