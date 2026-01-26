@@ -1,5 +1,7 @@
+import crypto from "crypto";
 import * as verseModel from "./verseModel.js";
 import { createSubaccount } from "../shared/middleman.js";
+import { uploadToBucket } from "../shared/mediaUpload.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(["aesthetic-global", "aesthetics-global"]);
@@ -46,7 +48,7 @@ function normalizeVec(vec) {
   for (const k of Object.keys(vec)) {
     out[k] = Math.max(0, Number(vec[k] || 0)) / sum;
   }
-  return out;
+  return enforceSingleCover(out);
 }
 
 
@@ -289,10 +291,6 @@ function safeJsonParse(str, fallback = {}) {
   }
 }
 
-function relUploadUrl(filename) {
-  return `/uploads/${filename}`; // matches your "store relative path" contract
-}
-
 function normalizeHashtags(arr) {
   if (!Array.isArray(arr)) return [];
   return arr
@@ -317,68 +315,6 @@ function enforceSingleCover(media) {
     }
   }
   return media;
-}
-
-/**
- * Merge ordered meta list with uploaded files.
- * Strategy:
- *  - meta.mediaMeta is the *canonical order*
- *  - entries with url set => keep (existing hosted)
- *  - entries with url null/undefined => consume next uploaded file in order
- *  - extra uploaded files (if any) append
- */
-function buildMediaFromMetaAndFiles(mediaMeta, files) {
-  const metas = Array.isArray(mediaMeta) ? mediaMeta : [];
-  const f = Array.isArray(files) ? files : [];
-
-  let fileIdx = 0;
-
-  const out = metas
-    .map((m) => {
-      // existing hosted media
-      if (m?.url) {
-        return {
-          id: m.id || null,
-          kind: m.kind || "image",
-          url: m.url, // already relative or hosted
-          name: m.name || "media",
-          size: Number(m.size || 0),
-          alt: m.alt || "",
-          isCover: !!m.isCover,
-        };
-      }
-
-      // needs a new uploaded file
-      const file = f[fileIdx++];
-      if (!file) return null;
-
-      return {
-        id: m?.id || null,
-        kind: m?.kind || (file.mimetype?.startsWith("video") ? "video" : "image"),
-        url: relUploadUrl(file.filename),
-        name: file.originalname,
-        size: file.size,
-        alt: m?.alt || "",
-        isCover: !!m?.isCover,
-      };
-    })
-    .filter(Boolean);
-
-  // append any extra files not represented in meta
-  for (; fileIdx < f.length; fileIdx++) {
-    const file = f[fileIdx];
-    out.push({
-      id: null,
-      kind: file.mimetype?.startsWith("video") ? "video" : "image",
-      url: relUploadUrl(file.filename),
-      name: file.originalname,
-      size: file.size,
-      alt: "",
-      isCover: false,
-    });
-  }
-
-  return enforceSingleCover(out);
 }
 
 function getAuthIds(req) {
@@ -560,13 +496,39 @@ async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
   }
 }
 
-const normQuery = (s) =>
-  String(s || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .slice(0, 160);
+async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder } = {}) {
+  const safeMeta = Array.isArray(mediaMeta) ? mediaMeta : [];
+  const out = [];
 
+  // existing meta items with URLs stay as-is
+  for (const m of safeMeta) {
+    if (m?.url && typeof m.url === "string") {
+      out.push(m);
+    }
+  }
+
+  const pendingMeta = safeMeta.filter(m => !m?.url);
+
+  // any newly uploaded files become new media items
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const meta = pendingMeta[i] || {};
+    const uploaded = await uploadToBucket({ file: f, folder });
+
+    out.push({
+      id: meta.id || crypto.randomUUID(),
+      alt: meta.alt || "",
+      kind: meta.kind || (f.mimetype?.startsWith("video") ? "video" : "image"),
+      name: meta.name || f.originalname || "media",
+      size: Number(meta.size || f.size || 0),
+      isCover: !!meta.isCover,
+      url: uploaded.publicUrl,
+      storagePath: uploaded.objectKey,
+    });
+  }
+
+  return enforceSingleCover(out);
+}
 
 
 //Export Functions 
@@ -1987,14 +1949,17 @@ export async function createAestheticPost(req, res) {
     const { userId } = getAuthIds(req);
 
     const meta = safeJsonParse(req.body?.meta, {});
-    const files = req.files || [];
 
     const verseType = meta.verseType || "aesthetics";
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) throw new Error("No subaccount found for verseType");
 
-    const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
+    const files = Array.isArray(req.files) ? req.files : [];
+    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+      folder: `verse/${verseType}/posts/${userId}`,
+    });
+
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
@@ -2034,16 +1999,19 @@ export async function updateAestheticPost(req, res) {
     const { userId } = getAuthIds(req);
 
     const meta = safeJsonParse(req.body?.meta, {});
-    const files = req.files || [];
+    const verseType = meta.verseType || "aesthetics";
+    const files = Array.isArray(req.files) ? req.files : [];
 
     const postIdRaw = meta.postId;
     if (postIdRaw == null) throw new Error("Missing postId");
 
-    // int8 id — Number is fine for now since your ids are small
     const postId = Number(postIdRaw);
     if (!Number.isFinite(postId) || postId <= 0) throw new Error("Invalid postId");
 
-    const media = buildMediaFromMetaAndFiles(meta.mediaMeta, files);
+    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+      folder: `verse/${verseType}/posts/${userId}`,
+    });
+
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
@@ -2064,10 +2032,10 @@ export async function updateAestheticPost(req, res) {
       },
     });
 
-    res.json({ ok: true, postId: post.id, post });
+    return res.json({ ok: true, postId: post.id, post });
   } catch (e) {
     console.error("updateAestheticPost failed:", e);
-    res.status(400).json({ ok: false, error: e.message || "update failed" });
+    return res.status(400).json({ ok: false, error: e.message || "update failed" });
   }
 }
 

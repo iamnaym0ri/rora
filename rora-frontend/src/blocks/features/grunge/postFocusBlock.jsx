@@ -5,6 +5,19 @@ import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, LeftI, RightI } from "../../../assets/svg.jsx";
 
+function resolveMediaUrl(url, baseUrl = "") {
+  if (!url) return "";
+  const u = String(url);
+
+  // already absolute or special schemes
+  if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+
+  // relative path => prefix base
+  if (!baseUrl) return u;
+  if (u.startsWith("/")) return `${baseUrl}${u}`;
+  return `${baseUrl}/${u}`;
+}
+
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName } = useVerse();
 
@@ -351,7 +364,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                             onClick={() => focusRelated(it.id)}
                             title="Open"
                           >
-                            {thumb ? <img src={thumb} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
+                            {thumb ? <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
                             <div className="v-postFocus-relatedCap">
                               {it.caption || it.text_content || it.text || ""}
                             </div>
@@ -903,14 +916,14 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
               {String(m.type || "image").startsWith("video") ? (
                 <video
                   className="v-carouselMedia"
-                  src={`${baseUrl}${m.url}`}
+                  src={resolveMediaUrl(m.url, baseUrl)}
                   controls
                   playsInline
                 />
               ) : (
                 <img
                   className="v-carouselMedia"
-                  src={`${baseUrl}${m.url}`}
+                  src={resolveMediaUrl(m.url, baseUrl)}
                   alt=""
                   loading="lazy"
                   draggable={false}

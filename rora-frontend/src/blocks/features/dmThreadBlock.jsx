@@ -11,6 +11,14 @@ export default function DmThreadsBlock({ data, ui }) {
 
   //base url
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const resolveMediaUrl = (url) => {
+    if (!url) return "";
+    const u = String(url);
+    if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+    if (!API_BASE_URL) return u;
+    if (u.startsWith("/")) return `${API_BASE_URL}${u}`;
+    return `${API_BASE_URL}/${u}`;
+  };
 
   // initial fallback: cache -> seed
   const initialThreads = useMemo(() => {
@@ -116,7 +124,7 @@ export default function DmThreadsBlock({ data, ui }) {
             <div className="v-dmThread-row">
               <div className="v-dmThread-avatar">
                 {t.pfp ? (
-                  <img src={`${API_BASE_URL}${t.pfp}`} alt="avatar" />
+                  <img src={resolveMediaUrl(t.pfp)} alt="avatar" />
                 ) : (
                   <div className="v-dmThread-avatarFallback">{(t.title || "?")[0]}</div>
                 )}

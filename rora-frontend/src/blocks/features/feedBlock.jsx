@@ -4,6 +4,19 @@ import { useVerse } from "../../verseContext.js";
 import { HeartI, CommentI } from "../../assets/svg.jsx";
 import "../../verse.css";
 
+function resolveMediaUrl(url, baseUrl = "") {
+  if (!url) return "";
+  const u = String(url);
+
+  // already absolute or special schemes
+  if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+
+  // relative path => prefix base
+  if (!baseUrl) return u;
+  if (u.startsWith("/")) return `${baseUrl}${u}`;
+  return `${baseUrl}/${u}`;
+}
+
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
   const {
     emitIntent,
@@ -300,7 +313,7 @@ function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media
     >
       {isMedia && post.coverUrl ? (
         <div className="fc-media">
-          <img className="fc-img" src={`${BASE_URL}${post.coverUrl}`} alt={post.text || ""} loading="lazy" />
+          <img className="fc-img" src={resolveMediaUrl(post.coverUrl, BASE_URL)} alt={post.text || ""} loading="lazy" />
           <div className="fc-overlay">
             <div className="fc-meta">
               <button

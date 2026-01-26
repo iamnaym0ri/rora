@@ -4,7 +4,18 @@ import { useNavigate } from "react-router-dom";
 export default function CardContain({children, ...props}){
     const navigate = useNavigate()
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
+    const resolveMediaUrl = (url) => {
+        if (!url) return "";
+        const u = String(url);
+        if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+        if (!API_BASE_URL) return u;
+        if (u.startsWith("/")) return `${API_BASE_URL}${u}`;
+        return `${API_BASE_URL}/${u}`;
+    };
+    
     const {bgColor, width, height, shape, color, dataType, upData, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow} = props;
+    const imgSrc = upData ? resolveMediaUrl(content) : content;
     const style = {
         backgroundColor: transparent ? "transparent" : bgColor || undefined,
         backgroundImage: background ? `url(${background})`: undefined,
@@ -32,7 +43,7 @@ export default function CardContain({children, ...props}){
         return(
             <div className={`card button-style`} style={style} onClick={()=> task()} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){task()}}}>
                 {children ? children : (dataType && dataType === "image" ? (
-                    <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                    <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
                     <p>{content}</p>
                 ))}
@@ -43,7 +54,7 @@ export default function CardContain({children, ...props}){
         return(
             <div className={`card button-style`} style={style} onClick={() => navigate(route)} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){ navigate(route)}}}>
                 {children ? children : (dataType && dataType === "image" ? (
-                    <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                    <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
                     <p>{content}</p>
                 ))}
@@ -53,7 +64,7 @@ export default function CardContain({children, ...props}){
         return(
           <div className={`card`} style={style}>
                 {children ? children : (dataType && dataType === "image" ? (
-                        <img src={`${upData ? API_BASE_URL : ""}${content}`} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
+                        <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
                     <p>{content}</p>
                 ))}  

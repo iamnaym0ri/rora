@@ -1,5 +1,6 @@
 import * as shellModel from "./shellModel.js";
 import bcrypt from "bcrypt";
+import { uploadToBucket } from "../shared/mediaUpload.js";
 import { error } from "console";
 import path from "path";
 
@@ -106,14 +107,25 @@ export async function createSubaccount(req, res) {
 export async function updateProfile(req, res) {
   const user = JSON.parse(req.body.user);
   const bio = req.body.bio;
-  const pfp = req.files?.pfp?.[0]?.filename;
-  const banner = req.files?.banner?.[0]?.filename;
-  const baseURL = process.env.BASE_URL;
 
   const profile = await shellModel.findUserProfile(user.id);
 
-  const pfpUrl = pfp ? `${baseURL}/uploads/${pfp}` : profile.profile_picture;
-  const bannerUrl = banner ? `${baseURL}/uploads/${banner}` : profile.banner_picture;
+  let pfpUrl = profile.profile_picture;
+  let bannerUrl = profile.banner_picture;
+
+  const pfpFile = req.files?.pfp?.[0];
+  const bannerFile = req.files?.banner?.[0];
+
+ if (pfpFile) {
+    const up = await uploadToBucket({ file: pfpFile, folder: `users/${user.id}/pfp` });
+    pfpUrl = up.publicUrl;
+  }
+
+  if (bannerFile) {
+    const up = await uploadToBucket({ file: bannerFile, folder: `users/${user.id}/banner` });
+    bannerUrl = up.publicUrl;
+  }
+
   const updateBio = bio ? bio : profile.bio;
 
   const update = await shellModel.editUserProfile(updateBio, pfpUrl, bannerUrl, user.id);
@@ -396,49 +408,64 @@ export async function removeFr(req, res) {
 
 export async function post(req, res) {
   try {
-    const uploadedFiles = req.files || [];
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    const urls = [];
 
-    const {caption, hashtags, tweet, type, user} = req.body;
+    const { caption, hashtags, tweet, type, user } = req.body;
 
+    // parse user first
     let parsedUser = user;
-
     try {
-      if (typeof user === "string") {
-        parsedUser = JSON.parse(user);
-        console.log(parsedUser);
-      }
+      if (typeof user === "string") parsedUser = JSON.parse(user);
     } catch (err) {
       console.warn("Failed to parse user JSON:", err.message);
       parsedUser = null;
     }
 
-
-    //media(array) caption(string) hashtags(string) tweet(string) attachment(string 'url') type("string") user(object)
+    if (!parsedUser?.id) {
+      return res.status(400).json({ error: "Missing user" });
+    }
 
     const hashtagArray =
       typeof hashtags === "string" && hashtags.trim().length > 0
         ? hashtags
             .split(/\s+/)
-            .filter(tag => tag.startsWith("#"))
-            .map(tag => tag.toLowerCase())
+            .filter((tag) => tag.startsWith("#"))
+            .map((tag) => tag.toLowerCase())
         : [];
 
-    const fileUrls = uploadedFiles.map(f => `/uploads/${f.filename}`);
-
-    const mediaPayload = {
-      visualMedia: fileUrls, //array of image url's or video urls
-      caption: caption //text
+    for (const file of uploadedFiles) {
+      try {
+        const up = await uploadToBucket({ file, folder: `shell/posts/${parsedUser.id}` });
+        urls.push(up.publicUrl);
+      } catch (e) {
+        console.error("uploadToBucket failed:", {
+          name: file.originalname,
+          mime: file.mimetype,
+          size: file.size,
+          err: e?.message,
+        });
+        throw e;
+      }
     }
 
-    const result = await shellModel.upload(mediaPayload, hashtagArray, tweet, type, parsedUser.id);
+    const mediaPayload = { visualMedia: urls, caption };
+
+    const result = await shellModel.upload(
+      mediaPayload,
+      hashtagArray,
+      tweet,
+      type,
+      parsedUser.id
+    );
 
     if (result) {
-      console.log("Post has been uploaded!");
-      return res.status(200).json({ message: "Post has been saved to the database", post: result });
-    } else {
-      return res.status(500).json({ message: "shellModel did not save post to database" });
+      return res
+        .status(200)
+        .json({ message: "Post has been saved to the database", post: result });
     }
 
+    return res.status(500).json({ message: "shellModel did not save post to database" });
   } catch (err) {
     console.error("upload error(shellService):", err.message);
     return res.status(500).json({

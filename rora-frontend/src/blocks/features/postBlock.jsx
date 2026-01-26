@@ -87,6 +87,15 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
   const [liked, setLiked] = useState(data.liked_by_me ?? false);
   const [busy, setBusy] = useState(false);
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const resolveMediaUrl = (url) => {
+    if (!url) return "";
+    const u = String(url);
+    if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+    if (!API_BASE_URL) return u;
+    if (u.startsWith("/")) return `${API_BASE_URL}${u}`;
+    return `${API_BASE_URL}/${u}`;
+  };
 
   const username = data.user?.username || "unknown";
   const userId = data.user?.id;
@@ -192,7 +201,7 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
 
       {mediaUrl && (
         <div className="v-post-media">
-          <img className="v-post-img" src={mediaUrl} alt="" loading="lazy" />
+          <img className="v-post-img" src={resolveMediaUrl(mediaUrl)} alt="" loading="lazy" />
         </div>
       )}
 

@@ -13,6 +13,14 @@ export default function Posts({ data, comment, share, adapt}) {
   const media = data.media?.visualMedia || [];
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+  const resolveMediaUrl = (url) => {
+    if (!url) return "";
+    const u = String(url);
+    if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+    if (!API_BASE_URL) return u;
+    if (u.startsWith("/")) return `${API_BASE_URL}${u}`;
+    return `${API_BASE_URL}/${u}`;
+  };
 
   const handleNext = () => {
     setCurrent((prev) => (prev + 1) % media.length);
@@ -95,13 +103,13 @@ export default function Posts({ data, comment, share, adapt}) {
                 <div key={i} className="carouselItem">
                   {url.match(/\.(mp4|webm|ogg)$/) ? (
                     <video
-                      src={`${API_BASE_URL}${url}`}
+                      src={resolveMediaUrl(url)}
                       controls
                       className="carouselMedia"
                     />
                   ) : (
                     <img
-                      src={`${API_BASE_URL}${url}`}
+                      src={resolveMediaUrl(url)}
                       alt={`post-${i}`}
                       className="carouselMedia"
                     />
