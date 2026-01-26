@@ -317,6 +317,75 @@ async function migrateRoraPostsMedia(cache) {
   }
 }
 
+async function migrateVerseSubAccountsProfileData(cache) {
+  console.log("\n== Migrating verse_sub_accounts.profiledata (jsonb) ==");
+
+  const COL = "profiledata"; // <- your column name
+
+  const rows = await fetchInPages({
+    table: "verse_sub_accounts",
+    select: `id, ${COL}`,
+    whereFn: (q) => q.not(COL, "is", null),
+  });
+
+  const candidates = rows.filter((r) => {
+    const v = r[COL];
+    return JSON.stringify(v || "").includes("/uploads/");
+  });
+
+  console.log("Found candidates:", candidates.length);
+
+  for (const r of candidates) {
+    let pd = r[COL];
+    if (!pd) continue;
+
+    // If it somehow comes back as a string instead of an object, handle it
+    if (typeof pd === "string") {
+      try {
+        pd = JSON.parse(pd);
+      } catch {
+        continue;
+      }
+    }
+
+    if (typeof pd !== "object" || Array.isArray(pd)) continue;
+
+    let changed = false;
+    const next = { ...pd };
+
+    // migrate pfp
+    if (typeof next.pfp === "string") {
+      const m = await migrateUrlString(next.pfp, { folder: `legacy/verse_sub_accounts/${r.id}/pfp` }, cache);
+      if (m.changed) {
+        next.pfp = m.next;
+        changed = true;
+      }
+    }
+
+    // migrate banner
+    if (typeof next.banner === "string") {
+      const m = await migrateUrlString(next.banner, { folder: `legacy/verse_sub_accounts/${r.id}/banner` }, cache);
+      if (m.changed) {
+        next.banner = m.next;
+        changed = true;
+      }
+    }
+
+    if (!changed) continue;
+
+    console.log("→ Updating verse_sub_accounts:", r.id);
+
+    if (!dryRun) {
+      const { error } = await sb
+        .from("verse_sub_accounts")
+        .update({ [COL]: next })
+        .eq("id", r.id);
+
+      if (error) throw error;
+    }
+  }
+}
+
 // ---------- main ----------
 async function main() {
   const cache = new Map(); // filename -> { publicUrl, objectKey }
@@ -330,6 +399,7 @@ async function main() {
 
   await migrateUserProfiles(cache);
   await migrateRoraPostsMedia(cache);
+  await migrateVerseSubAccountsProfileData(cache);
 
   console.log("\n✅ Migration complete.");
   if (dryRun) console.log("NOTE: DRY_RUN was true, so no DB writes or uploads occurred.");
