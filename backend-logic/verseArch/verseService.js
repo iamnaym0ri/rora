@@ -227,6 +227,110 @@ function computeAestheticVec(post) {
   return normalizeVec(v);
 }
 
+// Embeddings worker 
+// We keep embeddings in pgvector columns, but Node treats them as plain arrays/strings.
+// The Python worker does heavy compute; Node only calls it for query/text embeddings and queues jobs.
+
+const EMBED_WORKER_URL = process.env.EMBED_WORKER_URL || process.env.RORA_EMBED_WORKER_URL || "";
+const EMBED_WORKER_TOKEN = process.env.EMBED_WORKER_TOKEN || "";
+
+function toVectorLiteral(arr) {
+  // Postgres pgvector literal format: '[0.1,0.2,...]'
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+  // keep it compact but deterministic
+  return "[" + arr.map(v => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "0";
+    // 6 decimals is plenty; CLIP embeddings are noisy anyway
+    return n.toFixed(6);
+  }).join(",") + "]";
+}
+
+function parseVectorLiteral(v) {
+  // Supabase can return vector columns as "[...]" strings (or occasionally arrays)
+  if (!v) return null;
+  if (Array.isArray(v)) return v.map(Number);
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s.startsWith("[") || !s.endsWith("]")) return null;
+  const body = s.slice(1, -1).trim();
+  if (!body) return [];
+  return body.split(",").map(x => Number(x.trim())).filter(n => Number.isFinite(n));
+}
+
+function l2Normalize(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return arr;
+  let sum = 0;
+  for (const x of arr) sum += x * x;
+  const norm = Math.sqrt(sum) || 1;
+  return arr.map(x => x / norm);
+}
+
+function blendEmb(oldEmb, targetEmb, alpha) {
+  if (!Array.isArray(targetEmb) || targetEmb.length === 0) return oldEmb;
+  const t = l2Normalize(targetEmb);
+  let o = Array.isArray(oldEmb) && oldEmb.length === t.length ? oldEmb : null;
+  if (!o) {
+    // initialize (and normalize)
+    return t.slice();
+  }
+  const out = new Array(t.length);
+  const a = Number(alpha);
+  const keep = 1 - a;
+  for (let i = 0; i < t.length; i++) out[i] = (o[i] * keep) + (t[i] * a);
+  return l2Normalize(out);
+}
+
+async function embedTextViaWorker(text, { traceId } = {}) {
+  const q = String(text || "").trim();
+  if (!q || !EMBED_WORKER_URL) return null;
+
+  try {
+    const resp = await fetch(EMBED_WORKER_URL.replace(/\/$/, "") + "/embed/text", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(EMBED_WORKER_TOKEN ? { "Authorization": `Bearer ${EMBED_WORKER_TOKEN}` } : {}),
+        ...(traceId ? { "X-Trace-Id": traceId } : {}),
+      },
+      body: JSON.stringify({ text: q }),
+    });
+
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => "");
+      console.warn("[embedTextViaWorker] non-OK:", resp.status, body?.slice?.(0, 200));
+      return null;
+    }
+
+    const data = await resp.json().catch(() => null);
+    const emb = data?.embedding;
+    if (!Array.isArray(emb) || emb.length < 32) return null; // sanity check
+    return emb.map(Number);
+  } catch (err) {
+    console.warn("[embedTextViaWorker] failed:", err?.message || err);
+    return null;
+  }
+}
+
+
+
+function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId } = {}) {
+  // Option B: event-driven worker. Call /process to wake it and chew queued jobs.
+  if (!EMBED_WORKER_URL) return;
+
+  const base = EMBED_WORKER_URL.replace(/\/$/, "");
+  const url = `${base}/process?max_jobs=${encodeURIComponent(maxJobs)}&max_seconds=${encodeURIComponent(maxSeconds)}`;
+
+  // Fire-and-forget: we don't want post creation to wait on embeddings.
+  fetch(url, {
+    method: "POST",
+    headers: {
+      ...(EMBED_WORKER_TOKEN ? { "Authorization": `Bearer ${EMBED_WORKER_TOKEN}` } : {}),
+      ...(traceId ? { "X-Trace-Id": traceId } : {}),
+    },
+  }).catch(() => {});
+}
+
 //user taste update functions
 function blendTaste(tasteVec, postVec, alpha) {
   const out = { ...tasteVec };
@@ -1619,6 +1723,61 @@ export async function logFeedEvent(req, res) {
       tasteVec: nextTaste,
     });
 
+    // --- embedding taste update (optional) ---
+    try {
+      let targetEmb = null;
+
+      if (isExplorePick) {
+        const seedText = typeof meta?.seedText === "string" ? meta.seedText : "";
+        const seedTagsArr = Array.isArray(meta?.seedTags)
+          ? meta.seedTags.map(String).map(s => s.trim()).filter(Boolean)
+          : (typeof meta?.seedTags === "string"
+              ? meta.seedTags.split(",").map(s => s.trim()).filter(Boolean)
+              : []);
+
+        const q = [seedText, ...seedTagsArr.map(t => `#${t}`)].join(" ").trim();
+        if (q) targetEmb = await embedTextViaWorker(q);
+      } else {
+        const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+        // worker writes img_emb/txt_emb into this row
+        targetEmb = parseVectorLiteral(feats?.[0]?.img_emb) || parseVectorLiteral(feats?.[0]?.txt_emb) || null;
+      }
+
+      if (targetEmb) {
+        const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
+        const nextTasteEmb = blendEmb(oldTasteEmb, targetEmb, alpha);
+        const tasteEmbText = toVectorLiteral(nextTasteEmb);
+        if (tasteEmbText) {
+          await verseModel.upsertFeedUserTasteEmb({ subAccId: subAcc.id, verseType, tasteEmbText });
+        }
+      }
+    } catch (e) {
+      console.warn("[logFeedEvent] embedding taste update failed (continuing):", e?.message || e);
+    }
+
+    // --- embedding taste update (optional, needs EMBED_WORKER_URL + pgvector columns + RPC) ---
+    let tasteEmbUpdated = false;
+    try {
+      const queryEmb = await embedTextViaWorker(q);
+      if (queryEmb) {
+        const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
+        const nextTasteEmb = blendEmb(oldTasteEmb, queryEmb, alpha);
+        const tasteEmbText = toVectorLiteral(nextTasteEmb);
+        if (tasteEmbText) {
+          await verseModel.upsertFeedUserTasteEmb({ subAccId: subAcc.id, verseType, tasteEmbText });
+          tasteEmbUpdated = true;
+        }
+
+        // store the query embedding in search history meta (so you can inspect/debug later)
+        try {
+          const metaPatch = { ...(entry?.meta || {}), query_emb: nextTasteEmb };
+          await verseModel.updateSearchHistoryEntry(entry.id, { meta: metaPatch });
+        } catch (_) {}
+      }
+    } catch (e) {
+      console.warn("[submitSearch] embedding taste update failed (continuing):", e?.message || e);
+    }
+
     return res.json({ ok: true, tasteUpdated: true, alpha });
   } catch (err) {
     console.error("[logFeedEvent] failed:", err);
@@ -1916,6 +2075,7 @@ export async function submitSearch(req, res) {
         seedTop: top,
       },
       alpha,
+      tasteEmbUpdated,
     });
   } catch (err) {
     console.error("[submitSearch] failed:", err);
@@ -1947,6 +2107,8 @@ export async function deleteSearchHistory(req, res) {
 export async function createAestheticPost(req, res) {
   try {
     const { userId } = getAuthIds(req);
+
+    const traceId = getTraceId(req);
 
     const meta = safeJsonParse(req.body?.meta, {});
 
@@ -1986,6 +2148,26 @@ export async function createAestheticPost(req, res) {
         seed: meta.seed || null,
       },
     });
+    // Queue embeddings job + trigger worker (Option B: event-driven)
+    try {
+      const captionForEmb = [
+        caption,
+        ...(Array.isArray(hashtags) ? hashtags.map(h => `#${h}`) : []),
+      ].join(" ").trim();
+
+      await verseModel.upsertEmbeddingJob({
+        postId: post.id,
+        verseType,
+        payload: { media, caption: captionForEmb },
+        status: "pending",
+      });
+
+      triggerEmbedWorkerProcess({ maxJobs: 3, maxSeconds: 25, traceId });
+    } catch (err) {
+      console.warn("[createAestheticPost] enqueue embeddings failed:", err?.message || err);
+    }
+
+
 
     res.json({ ok: true, postId: post.id, post });
   } catch (e) {

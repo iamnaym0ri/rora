@@ -620,6 +620,58 @@ export async function recordPostView({ postId, userId }) {
   });
 }
 
+// Embeddings pipeline 
+// Queue (or re-queue) an embedding job for a post (worker will compute CLIP embeddings + write to verse_feed_post_features)
+export async function upsertEmbeddingJob({ postId, verseType, payload = {}, status = "pending" }) {
+  const row = {
+    post_id: postId,
+    verse_type: verseType,
+    status,
+    payload,
+    updated_at: new Date().toISOString(),
+    locked_at: null,
+    locked_by: null,
+    last_error: null,
+  };
 
+  const { data, error } = await supabase
+    .from("verse_embedding_jobs")
+    .upsert(row, { onConflict: "post_id,verse_type" })
+    .select("*")
+    .single();
 
+  if (error) throw error;
+  return data;
+}
 
+// KNN helpers (DB does cosine math; Node just maps ids -> post objects)
+export async function aestheticKnnPostIds({ verseType, queryEmbText, limit = 200 }) {
+  const { data, error } = await supabase.rpc("aesthetic_knn_post_ids", {
+    p_verse_type: verseType,
+    p_query: queryEmbText,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function aestheticRelatedPostIds({ verseType, postId, limit = 24 }) {
+  const { data, error } = await supabase.rpc("aesthetic_related_post_ids", {
+    p_verse_type: verseType,
+    p_post_id: postId,
+    p_limit: limit,
+  });
+  if (error) throw error;
+  return data || [];
+}
+
+// Update user taste embedding (pass vector literal string: "[0.1,0.2,...]")
+export async function upsertFeedUserTasteEmb({ subAccId, verseType, tasteEmbText }) {
+  const { error } = await supabase.rpc("upsert_feed_user_taste_emb", {
+    p_subaccount_id: subAccId,
+    p_verse_type: verseType,
+    p_taste_emb: tasteEmbText,
+  });
+  if (error) throw error;
+  return true;
+}

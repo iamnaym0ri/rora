@@ -30,6 +30,9 @@ WORKER_ID = os.environ.get("WORKER_ID", f"rora-embed-{uuid.uuid4().hex[:8]}")
 POLL_INTERVAL_SEC = float(os.environ.get("POLL_INTERVAL_SEC", "1.0"))
 MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "4"))
 
+RUN_POLLER = os.environ.get("RUN_POLLER", "0").strip() in ("1","true","yes","on")
+LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip() in ("1","true","yes","on")
+
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -84,7 +87,9 @@ def load_model():
 
 @app.on_event("startup")
 def _startup():
-    load_model()
+    # Option B: keep startup light. Only load the model if explicitly requested.
+    if LOAD_MODEL_ON_STARTUP:
+        load_model()
 
 
 # ---------------- API ----------------
@@ -152,6 +157,97 @@ def health():
     return {"ok": True, "worker_id": WORKER_ID, "device": DEVICE}
 
 
+
+class ProcessResp(BaseModel):
+    ok: bool
+    claimed: int
+    done: int
+    errors: int
+    worker_id: str
+
+
+@app.post("/process")
+def process_queue(
+    max_jobs: int = 3,
+    max_seconds: float = 25.0,
+    authorization: Optional[str] = Header(default=None),
+):
+    """
+    Option B: event-driven processor. Call this endpoint to claim+process jobs.
+    Safe to call concurrently; job claiming uses SKIP LOCKED.
+    """
+    _check_auth(authorization)
+
+    if not DATABASE_URL:
+        raise HTTPException(status_code=500, detail="DATABASE_URL not set")
+
+    max_jobs = int(max(1, min(max_jobs, 50)))
+    max_seconds = float(max(1.0, min(max_seconds, 120.0)))
+
+    t0 = time.time()
+    claimed = 0
+    done = 0
+    errors = 0
+
+    while claimed < max_jobs and (time.time() - t0) < max_seconds:
+        # claim a batch of remaining jobs in one shot
+        remaining = max_jobs - claimed
+        rows = []
+        try:
+            with psycopg.connect(DATABASE_URL, autocommit=False) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(CLAIM_BATCH_SQL, (remaining, WORKER_ID))
+                    rows = cur.fetchall() or []
+                conn.commit()
+        except Exception as e:
+            # DB hiccup; don't spin forever
+            raise HTTPException(status_code=500, detail=f"DB claim failed: {str(e)[:200]}")
+
+        if not rows:
+            break
+
+        claimed += len(rows)
+
+        # process each job sequentially (keep it simple + memory-safe)
+        for (job_id, post_id, verse_type, payload) in rows:
+            try:
+                payload = payload or {}
+                feats = compute_post_embeddings(payload)
+                img_lit = vec_literal(feats["img_emb"])
+                txt_lit = vec_literal(feats["txt_emb"])
+
+                with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            UPSERT_FEATURES_SQL,
+                            (
+                                int(post_id),
+                                str(verse_type),
+                                img_lit,
+                                txt_lit,
+                                feats["emb_model"],
+                                int(feats["emb_version"]),
+                            ),
+                        )
+                        cur.execute(DONE_SQL, (int(job_id),))
+
+                done += 1
+            except Exception as e:
+                errors += 1
+                err_msg = str(e)[:900]
+                try:
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            cur.execute(ERROR_SQL, (err_msg, int(job_id)))
+                except Exception:
+                    # swallow secondary failures
+                    pass
+
+        # small safety: if we’re close to the max_seconds budget, stop
+        if (time.time() - t0) >= max_seconds:
+            break
+
+    return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
 # ---------------- job loop ----------------
 
 CLAIM_SQL = """
@@ -371,6 +467,9 @@ def run_forever():
 # If you want the poller running in the same process as the API:
 # run with:  python worker.py
 if __name__ == "__main__":
-    # lightweight: run the poller only. For FastAPI, use uvicorn:
-    #   uvicorn worker:app --host 0.0.0.0 --port 8000
-    run_forever()
+    # Local/debug usage only. In Railway you should run:
+    #   uvicorn rora_embed_worker:app --host 0.0.0.0 --port $PORT
+    if RUN_POLLER:
+        run_forever()
+    else:
+        print("[main] RUN_POLLER is false; start with uvicorn to use the HTTP API.")
