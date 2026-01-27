@@ -1,32 +1,24 @@
 # rora_embed_worker.py
 # Option B: HTTP-triggered processor (scale-to-zero friendly)
-# - POST /process claims+processes embedding jobs
-# - POST /embed/text returns a CLIP text embedding (for search queries)
-# - POST /embed/image returns a CLIP image embedding (debug/diagnostics)
+#
+# IMPORTANT: This file is intentionally "lazy-import" hardened.
+# Why? Because Railway's "Could not import module" error often means:
+#   - the module exists, but a dependency inside (torch/open_clip/psycopg/Pillow) failed to import
+# With lazy imports, the app can boot and you can hit /debug/imports to see what's missing.
 
 import os
 import time
 import json
 import uuid
+import traceback
 from typing import Any, Dict, List, Optional
-
-import requests
-from PIL import Image
-
-import torch
-import open_clip
-import psycopg
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
-
 # ---------------- config ----------------
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-if not DATABASE_URL:
-    print("[WARN] DATABASE_URL is not set. /process will not work without it.")
-
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "ViT-B-32")
 EMBED_PRETRAINED = os.environ.get("EMBED_PRETRAINED", "laion2b_s34b_b79k")
 WORKER_ID = os.environ.get("WORKER_ID", f"rora-embed-{uuid.uuid4().hex[:8]}")
@@ -34,15 +26,9 @@ MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "4"))
 
 # Poller is optional (debug only). For serverless, leave this off.
 RUN_POLLER = os.environ.get("RUN_POLLER", "0").strip().lower() in ("1", "true", "yes", "on")
-
-# For serverless, keep this off. Model loads on first request.
 LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().lower() in ("1", "true", "yes", "on")
 
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-torch.set_grad_enabled(False)
-
 
 # ---------------- app + model cache ----------------
 
@@ -51,6 +37,7 @@ app = FastAPI()
 _model = None
 _preprocess = None
 _tokenizer = None
+_device = None  # computed lazily
 
 
 def _check_auth(auth_header: Optional[str]):
@@ -63,11 +50,58 @@ def _check_auth(auth_header: Optional[str]):
         raise HTTPException(status_code=403, detail="Invalid token")
 
 
-def _l2_normalize(x: torch.Tensor) -> torch.Tensor:
+# ---------------- lazy imports + helpers ----------------
+
+def _import_or_500(module_name: str, pip_hint: str):
+    """Import a module with a useful error if it's missing."""
+    try:
+        return __import__(module_name)
+    except Exception as e:
+        msg = (
+            f"Failed to import '{module_name}': {type(e).__name__}: {str(e)}. "
+            f"Install it via requirements.txt. Hint: {pip_hint}"
+        )
+        raise HTTPException(status_code=500, detail=msg)
+
+
+def _lazy_torch_openclip():
+    torch = _import_or_500("torch", "torch (CPU) + consider setting PIP_EXTRA_INDEX_URL to PyTorch CPU wheels")
+    open_clip = _import_or_500("open_clip", "open_clip_torch (provides 'open_clip' module)")
+    return torch, open_clip
+
+
+def _lazy_requests_pil():
+    requests = _import_or_500("requests", "requests")
+    PIL = _import_or_500("PIL", "pillow (module name is PIL)")
+    return requests, PIL
+
+
+def _lazy_psycopg():
+    return _import_or_500("psycopg", "psycopg[binary]")
+
+
+def _get_device() -> str:
+    global _device
+    if _device is not None:
+        return _device
+    torch, _ = _lazy_torch_openclip()
+    try:
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+    except Exception:
+        dev = "cpu"
+    _device = dev
+    try:
+        torch.set_grad_enabled(False)
+    except Exception:
+        pass
+    return _device
+
+
+def _l2_normalize(x, torch):
     return x / (x.norm(dim=-1, keepdim=True) + 1e-12)
 
 
-def _as_float_list(x: torch.Tensor) -> List[float]:
+def _as_float_list(x) -> List[float]:
     return [float(v) for v in x.tolist()]
 
 
@@ -76,27 +110,33 @@ def load_model():
     if _model is not None:
         return
 
-    print(f"[model] loading {EMBED_MODEL} / {EMBED_PRETRAINED} on {DEVICE} ...")
-    model, _, preprocess = open_clip.create_model_and_transforms(
-        EMBED_MODEL,
-        pretrained=EMBED_PRETRAINED,
-        device=DEVICE,
-    )
-    tokenizer = open_clip.get_tokenizer(EMBED_MODEL)
+    torch, open_clip = _lazy_torch_openclip()
+    device = _get_device()
 
-    model.eval()
-    _model = model
-    _preprocess = preprocess
-    _tokenizer = tokenizer
+    print(f"[model] loading {EMBED_MODEL} / {EMBED_PRETRAINED} on {device} ...", flush=True)
+    try:
+        model, _, preprocess = open_clip.create_model_and_transforms(
+            EMBED_MODEL,
+            pretrained=EMBED_PRETRAINED,
+            device=device,
+        )
+        tokenizer = open_clip.get_tokenizer(EMBED_MODEL)
+        model.eval()
+        _model = model
+        _preprocess = preprocess
+        _tokenizer = tokenizer
+    except Exception as e:
+        tb = traceback.format_exc()
+        print("[model] load failed:\n", tb, flush=True)
+        raise HTTPException(status_code=500, detail=f"Model load failed: {type(e).__name__}: {str(e)}")
 
-    # Sanity: print embedding dim (non-fatal)
     try:
         with torch.no_grad():
-            t = tokenizer(["test"]).to(DEVICE)
-            emb = _l2_normalize(model.encode_text(t))
-            print("[model] text emb dim:", emb.shape[-1])
+            t = _tokenizer(["test"]).to(device)
+            emb = _l2_normalize(_model.encode_text(t), torch)
+            print("[model] text emb dim:", emb.shape[-1], flush=True)
     except Exception as e:
-        print("[model] dim check failed:", e)
+        print("[model] dim check failed:", e, flush=True)
 
 
 @app.on_event("startup")
@@ -127,7 +167,45 @@ class ProcessResp(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "worker_id": WORKER_ID, "device": DEVICE}
+    return {
+        "ok": True,
+        "worker_id": WORKER_ID,
+        "device": _device or "unknown",
+        "has_db": bool(DATABASE_URL),
+        "model_loaded": _model is not None,
+    }
+
+
+@app.get("/debug/imports")
+def debug_imports():
+    out = {}
+
+    def check(name: str, hint: str):
+        try:
+            m = __import__(name)
+            ver = getattr(m, "__version__", None)
+            out[name] = {"ok": True, "version": ver}
+        except Exception as e:
+            out[name] = {"ok": False, "error": f"{type(e).__name__}: {str(e)}", "hint": hint}
+
+    check("torch", "pip install torch (CPU wheels may need PIP_EXTRA_INDEX_URL)")
+    check("open_clip", "pip install open_clip_torch (module name is open_clip)")
+    check("psycopg", "pip install psycopg[binary]")
+    check("requests", "pip install requests")
+    check("PIL", "pip install pillow (module name is PIL)")
+
+    return {"ok": True, "imports": out}
+
+
+@app.get("/debug/sys")
+def debug_sys():
+    import sys as _sys
+    return {
+        "ok": True,
+        "cwd": os.getcwd(),
+        "files_here": sorted([f for f in os.listdir(".")])[:50],
+        "sys_path_head": _sys.path[:8],
+    }
 
 
 @app.post("/embed/text")
@@ -138,11 +216,20 @@ def embed_text(req: TextReq, authorization: Optional[str] = Header(default=None)
         raise HTTPException(status_code=400, detail="Missing text")
 
     load_model()
-    with torch.no_grad():
-        tokens = _tokenizer([text]).to(DEVICE)
-        emb = _l2_normalize(_model.encode_text(tokens))[0].detach().cpu()
+    torch, _ = _lazy_torch_openclip()
+    device = _get_device()
 
-    return {"embedding": _as_float_list(emb)}
+    try:
+        with torch.no_grad():
+            tokens = _tokenizer([text]).to(device)
+            emb = _l2_normalize(_model.encode_text(tokens), torch)[0].detach().cpu()
+        return {"embedding": _as_float_list(emb)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        tb = traceback.format_exc()
+        print("[embed/text] error:\n", tb, flush=True)
+        raise HTTPException(status_code=500, detail=f"embed/text failed: {type(e).__name__}: {str(e)}")
 
 
 @app.post("/embed/image")
@@ -153,15 +240,24 @@ def embed_image(req: ImageReq, authorization: Optional[str] = Header(default=Non
         raise HTTPException(status_code=400, detail="Missing url")
 
     load_model()
+    torch, _ = _lazy_torch_openclip()
+    device = _get_device()
+
     img = fetch_image(url)
     if img is None:
         raise HTTPException(status_code=400, detail="Failed to fetch image")
 
-    with torch.no_grad():
-        inp = _preprocess(img).unsqueeze(0).to(DEVICE)
-        emb = _l2_normalize(_model.encode_image(inp))[0].detach().cpu()
-
-    return {"embedding": _as_float_list(emb)}
+    try:
+        with torch.no_grad():
+            inp = _preprocess(img).unsqueeze(0).to(device)
+            emb = _l2_normalize(_model.encode_image(inp), torch)[0].detach().cpu()
+        return {"embedding": _as_float_list(emb)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        tb = traceback.format_exc()
+        print("[embed/image] error:\n", tb, flush=True)
+        raise HTTPException(status_code=500, detail=f"embed/image failed: {type(e).__name__}: {str(e)}")
 
 
 @app.post("/process", response_model=ProcessResp)
@@ -170,10 +266,6 @@ def process_queue(
     max_seconds: float = 25.0,
     authorization: Optional[str] = Header(default=None),
 ):
-    """
-    Option B: event-driven processor. Call this endpoint to claim+process jobs.
-    Safe to call concurrently; claiming uses SKIP LOCKED.
-    """
     _check_auth(authorization)
 
     if not DATABASE_URL:
@@ -187,10 +279,11 @@ def process_queue(
     done = 0
     errors = 0
 
+    psycopg = _lazy_psycopg()
+
     while claimed < max_jobs and (time.time() - t0) < max_seconds:
         remaining = max_jobs - claimed
 
-        # claim a batch
         try:
             with psycopg.connect(DATABASE_URL, autocommit=False) as conn:
                 with conn.cursor() as cur:
@@ -198,20 +291,20 @@ def process_queue(
                     rows = cur.fetchall() or []
                 conn.commit()
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"DB claim failed: {str(e)[:200]}")
+            tb = traceback.format_exc()
+            print("[process] DB claim failed:\n", tb, flush=True)
+            raise HTTPException(status_code=500, detail=f"DB claim failed: {type(e).__name__}: {str(e)[:200]}")
 
         if not rows:
             break
 
         claimed += len(rows)
 
-        # process sequentially (memory-safe)
         for (job_id, post_id, verse_type, payload) in rows:
             try:
                 payload = payload or {}
                 feats = compute_post_embeddings(payload)
 
-                # Upsert embeddings (or NULLs) into features
                 img_lit = vec_literal(feats.get("img_emb"))
                 txt_lit = vec_literal(feats.get("txt_emb"))
 
@@ -229,10 +322,13 @@ def process_queue(
                             ),
                         )
                         cur.execute(DONE_SQL, (int(job_id),))
+
                 done += 1
             except Exception as e:
                 errors += 1
-                err_msg = str(e)[:900]
+                tb = traceback.format_exc()
+                print(f"[process] ERROR job_id={job_id} post_id={post_id}:\n", tb, flush=True)
+                err_msg = f"{type(e).__name__}: {str(e)}"[:900]
                 try:
                     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
                         with conn.cursor() as cur:
@@ -314,7 +410,9 @@ def io_bytes(b: bytes):
     return io.BytesIO(b)
 
 
-def fetch_image(url: str) -> Optional[Image.Image]:
+def fetch_image(url: str):
+    requests, PIL = _lazy_requests_pil()
+    Image = PIL.Image
     try:
         r = requests.get(url, timeout=15)
         if r.status_code != 200:
@@ -326,12 +424,10 @@ def fetch_image(url: str) -> Optional[Image.Image]:
 
 
 def compute_post_embeddings(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    payload expected shape (from Node):
-      { "media": [ { "url": "...", "kind": "image", ... }, ... ],
-        "caption": "..." }
-    """
     load_model()
+
+    torch, _ = _lazy_torch_openclip()
+    device = _get_device()
 
     media = payload.get("media")
     if isinstance(media, str):
@@ -363,24 +459,24 @@ def compute_post_embeddings(payload: Dict[str, Any]) -> Dict[str, Any]:
     caption = str(payload.get("caption") or "").strip()
 
     img_emb = None
-    img_embs: List[torch.Tensor] = []
+    img_embs = []
     for u in urls:
         img = fetch_image(u)
         if img is None:
             continue
         with torch.no_grad():
-            inp = _preprocess(img).unsqueeze(0).to(DEVICE)
-            emb = _l2_normalize(_model.encode_image(inp))[0].detach().cpu()
+            inp = _preprocess(img).unsqueeze(0).to(device)
+            emb = _l2_normalize(_model.encode_image(inp), torch)[0].detach().cpu()
             img_embs.append(emb)
 
     if img_embs:
-        img_emb = _l2_normalize(torch.stack(img_embs, dim=0).mean(dim=0))
+        img_emb = _l2_normalize(torch.stack(img_embs, dim=0).mean(dim=0), torch)
 
     txt_emb = None
     if caption:
         with torch.no_grad():
-            tokens = _tokenizer([caption]).to(DEVICE)
-            txt_emb = _l2_normalize(_model.encode_text(tokens))[0].detach().cpu()
+            tokens = _tokenizer([caption]).to(device)
+            txt_emb = _l2_normalize(_model.encode_text(tokens), torch)[0].detach().cpu()
 
     return {
         "img_emb": _as_float_list(img_emb) if img_emb is not None else None,
@@ -396,19 +492,22 @@ def vec_literal(arr: Optional[List[float]]) -> Optional[str]:
     return "[" + ",".join(f"{float(x):.6f}" for x in arr) + "]"
 
 
-# ---------------- optional poller (debug) ----------------
+# ---------------- optional poller (debug only) ----------------
 
 def run_forever(poll_interval_sec: float = 1.0):
     if not DATABASE_URL:
         print("[poller] disabled (no DATABASE_URL)")
         return
-    print(f"[poller] starting as {WORKER_ID} ...")
+    print(f"[poller] starting as {WORKER_ID} ...", flush=True)
     while True:
         try:
-            # Just call /process logic in-process to avoid duplication.
-            process_queue(max_jobs=3, max_seconds=25.0, authorization=(f"Bearer {AUTH_TOKEN}" if AUTH_TOKEN else None))
+            process_queue(
+                max_jobs=3,
+                max_seconds=25.0,
+                authorization=(f"Bearer {AUTH_TOKEN}" if AUTH_TOKEN else None),
+            )
         except Exception as e:
-            print("[poller] loop error:", e)
+            print("[poller] loop error:", e, flush=True)
         time.sleep(max(1.0, float(poll_interval_sec)))
 
 
@@ -416,4 +515,4 @@ if __name__ == "__main__":
     if RUN_POLLER:
         run_forever()
     else:
-        print("[main] RUN_POLLER is false; start with uvicorn to use the HTTP API.")
+        print("[main] RUN_POLLER is false; start with uvicorn to use the HTTP API.", flush=True)
