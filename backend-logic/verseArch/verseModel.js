@@ -499,18 +499,18 @@ export async function getFeedPostFeatures(postIds, verseType) {
 }
 
 export async function upsertFeedPostFeatures({ postId, verseType, aestheticVec, topAesthetics }) {
+  const patch = {
+    post_id: postId,
+    verse_type: verseType,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (aestheticVec !== undefined) patch.aesthetic_vec = aestheticVec;
+  if (topAesthetics !== undefined) patch.top_aesthetics = topAesthetics;
+
   const { data, error } = await supabase
     .from("verse_feed_post_features")
-    .upsert(
-      {
-        post_id: postId,
-        verse_type: verseType,
-        aesthetic_vec: aestheticVec,
-        top_aesthetics: topAesthetics || [],
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "post_id,verse_type" }
-    )
+    .upsert(patch, { onConflict: "post_id,verse_type" })
     .select("*")
     .single();
 
