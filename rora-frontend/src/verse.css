@@ -3446,13 +3446,18 @@ button {
   cursor:pointer;
 }
 
+.v-postFocus-scroll{
+  height: 100%;
+  overflow:auto;
+  padding: 10px;
+}
+
 .v-postFocus-grid{
   flex:1;
   min-height:0;
   display:grid;
   grid-template-columns: 290px minmax(0,1fr) 330px;
   gap:12px;
-  padding:12px;
 }
 
 .v-postFocus-panel{
@@ -3760,13 +3765,39 @@ button {
 }
 
 /* Related */
-.v-postFocus-related{ margin-top:16px; }
-.v-postFocus-relatedHead{ font-weight:900; margin-bottom:8px; }
+.v-postFocus-related{
+   display: flex;
+   flex-direction: column;
+   border:1px solid rgba(255,255,255,0.10);
+   margin-top:12px; 
+   border-radius: 12px;
+   height: 50%;
+}
+.v-postFocus-relatedHead{ 
+  font-weight:600; 
+  font-size: x-large;
+  font-family: "Delius Swash Caps", cursive ;
+  margin-bottom:8px; 
+  padding: 5px;
+}
 .v-postFocus-relatedGrid{
   display:grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap:10px;
 }
+
+.v-postFocus-relatedEmpty{
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.v-postFocus-related-E-text{
+  color: rgba(255,255,255,0.55);
+}
+
 .v-postFocus-relatedCard{
   text-align:left;
   padding:0;
