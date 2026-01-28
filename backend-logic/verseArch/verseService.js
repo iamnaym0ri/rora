@@ -70,8 +70,9 @@ function dot(a, b) {
 }
 
 function topAesthetics(vec, n = 2) {
-  return Object.entries(vec)
-    .sort((x, y) => y[1] - x[1])
+  return Object.entries(vec || {})
+    .filter(([,v]) => Number(v) > 0)
+    .sort((a,b) => b[1] - a[1])
     .slice(0, n)
     .map(([k]) => k);
 }
@@ -284,6 +285,27 @@ function blendEmb(oldEmb, targetEmb, alpha) {
   return l2Normalize(out);
 }
 
+let _lastKickAt = 0;
+const KICK_THROTTLE_MS = 30_000;
+
+async function maybeKickEmbedWorker({ traceId, verseType } = {}) {
+  if (!EMBED_WORKER_URL) return;
+
+  const now = Date.now();
+  if (now - _lastKickAt < KICK_THROTTLE_MS) return;
+  _lastKickAt = now;
+
+  try {
+    const pending = await verseModel.countPendingEmbeddingJobs({ verseType });
+    if (pending > 0) {
+      // drain faster than 3-at-a-time
+      triggerEmbedWorkerProcess({ maxJobs: 25, maxSeconds: 60, traceId });
+    }
+  } catch (e) {
+    console.error("embed worker kicker error: ", e?.message || e);
+  }
+}
+
 async function chunkedGetFeedPostFeatures(postIds, verseType, chunkSize = 500) {
   const out = [];
   for (let i = 0; i < postIds.length; i += chunkSize) {
@@ -384,24 +406,36 @@ async function embedTextViaWorker(text, { traceId, timeoutMs = 6000 } = {}) {
   }
 }
 
-function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId } = {}) {
-  if (!EMBED_WORKER_URL) return;
+async function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId } = {}) {
+  if (!EMBED_WORKER_URL) {
+    console.warn("[embedWorker] EMBED_WORKER_URL missing, cannot wake worker");
+    return;
+  }
 
   const base = EMBED_WORKER_URL.replace(/\/$/, "");
   const url = `${base}/process?max_jobs=${encodeURIComponent(maxJobs)}&max_seconds=${encodeURIComponent(maxSeconds)}`;
 
-  fetchWithTimeout(
-    url,
-    {
+  try {
+    const resp = await fetch(url, {
       method: "POST",
       headers: {
         ...(EMBED_WORKER_TOKEN ? { Authorization: `Bearer ${EMBED_WORKER_TOKEN}` } : {}),
         ...(traceId ? { "X-Trace-Id": traceId } : {}),
       },
-    },
-    1500
-  ).catch(() => {});
+    });
+
+    const txt = await resp.text().catch(() => "");
+    if (!resp.ok) {
+      console.warn("[embedWorker] /process failed:", resp.status, txt.slice(0, 300));
+      return;
+    }
+
+    console.log("[embedWorker] /process ok:", txt.slice(0, 300));
+  } catch (e) {
+    console.warn("[embedWorker] /process fetch error:", e?.message || e);
+  }
 }
+
 
 //user taste update functions
 function blendTaste(tasteVec, postVec, alpha) {
@@ -1524,6 +1558,8 @@ export async function getFeed(req, res) {
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    await maybeKickEmbedWorker({ traceId, verseType });
 
     const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
 

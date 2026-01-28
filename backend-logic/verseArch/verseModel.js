@@ -675,3 +675,16 @@ export async function upsertFeedUserTasteEmb({ subAccId, verseType, tasteEmbText
   if (error) throw error;
   return true;
 }
+
+//kicker model <3
+export async function countPendingEmbeddingJobs({ verseType }) {
+  const { count, error } = await supabase
+    .from("verse_embedding_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending")
+    .eq("verse_type", verseType);
+
+  if (error) throw error;
+  return Number(count || 0);
+}
+
