@@ -104,4 +104,7 @@ router.post("/posts/:postId/comments", requireAuth, verseService.createVersePost
 //POST unique views
 router.post("/posts/:postId/view", requireAuth, verseService.viewVersePost);
 
+//GET explore
+router.get("/aesthetics/explore", requireAuth, verseService.getAestheticExplore);
+
 export default router;

@@ -15,6 +15,15 @@ const AESTHETICS = [
   { id: "goth",    keywords: ["goth","black","dark","lace","vamp","cathedral","noir"] },
 ];
 
+const EXPLORE_SEED_META = {
+  grunge:  { title: "Grunge",   subtitle: "Rust, riot, denim",  image: "https://images.unsplash.com/photo-1520975969651-7dd7f7d9f4b8?auto=format&fit=crop&w=1200&q=70" },
+  y2k:     { title: "Y2K",      subtitle: "Chrome + glossy + cyber", image: "https://images.unsplash.com/photo-1520975958225-2dd5a321b64c?auto=format&fit=crop&w=1200&q=70" },
+  softgirl:{ title: "Soft Girl",subtitle: "Pastel, cozy, cute", image: "https://images.unsplash.com/photo-1520975861423-19c1d07bba32?auto=format&fit=crop&w=1200&q=70" },
+  scene:   { title: "Scene",    subtitle: "Neon, emo, loud",    image: "https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=70" },
+  pink:    { title: "Pink",     subtitle: "Gloss + sparkle",    image: "https://images.unsplash.com/photo-1520975866105-35cfbe38b7c0?auto=format&fit=crop&w=1200&q=70" },
+  goth:    { title: "Goth",     subtitle: "Noir, lace, cathedral", image: "https://images.unsplash.com/photo-1520975915071-7a9a6fe7b2d2?auto=format&fit=crop&w=1200&q=70" },
+};
+
 const AESTHETIC_IDS = AESTHETICS.map((a) => a.id);
 
 const AESTHETIC_KW = AESTHETICS.map((a) => ({
@@ -250,16 +259,21 @@ function toVectorLiteral(arr) {
 }
 
 function parseVectorLiteral(v) {
-  // Supabase can return vector columns as "[...]" strings (or occasionally arrays)
   if (!v) return null;
-  if (Array.isArray(v)) return v.map(Number);
+  if (Array.isArray(v)) return v.map((x) => Number(x));
   if (typeof v !== "string") return null;
+
   const s = v.trim();
   if (!s.startsWith("[") || !s.endsWith("]")) return null;
+
   const body = s.slice(1, -1).trim();
   if (!body) return [];
-  return body.split(",").map(x => Number(x.trim())).filter(n => Number.isFinite(n));
+
+  const arr = body.split(",").map((x) => Number(x.trim()));
+  if (arr.some((n) => !Number.isFinite(n))) return null;
+  return arr;
 }
+
 
 function l2Normalize(arr) {
   if (!Array.isArray(arr) || arr.length === 0) return arr;
@@ -285,6 +299,180 @@ function blendEmb(oldEmb, targetEmb, alpha) {
   return l2Normalize(out);
 }
 
+//CLIP helpers
+function getAestheticPrompt(aestheticId) {
+  const a = (AESTHETICS || []).find((x) => x.id === aestheticId);
+  if (!a) return String(aestheticId || "").trim();
+
+  // A text prompt that CLIP can actually understand
+  return [a.id, ...(a.keywords || [])].join(" ").trim();
+}
+
+function getFeatEmbedding(feat) {
+  // prefer image embedding, fallback to text embedding
+  const raw =
+    parseVectorLiteral(feat?.img_emb) ||
+    parseVectorLiteral(feat?.txt_emb) ||
+    null;
+
+  if (!Array.isArray(raw) || raw.length < 32) return null;
+  return l2Normalize(raw);
+}
+
+function isSameDim(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.length >= 32;
+}
+
+async function chunkedGetFeedPostFeatures(postIds, verseType, chunkSize = 400) {
+  const ids = Array.isArray(postIds) ? postIds : [];
+  const out = [];
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize);
+    const rows = await verseModel.getFeedPostFeatures(chunk, verseType);
+    if (Array.isArray(rows)) out.push(...rows);
+  }
+  return out;
+}
+
+
+//emergent styles
+
+function parseSeedPostId(seedText) {
+  const s = typeof seedText === "string" ? seedText.trim() : "";
+  const m = s.match(/^__post:(\d+)$/);
+  return m ? Number(m[1]) : null;
+}
+
+function toTitle(s) {
+  const x = String(s || "").trim();
+  if (!x) return "";
+  return x.charAt(0).toUpperCase() + x.slice(1);
+}
+
+function pickCoverUrlFromPost(p) {
+  const m = p?.media;
+  if (!m) return null;
+
+  let arr = m;
+  if (typeof m === "string") {
+    try { arr = JSON.parse(m); } catch { arr = null; }
+  }
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+
+  const cover = arr.find((x) => x?.isCover) || arr[0];
+  return cover?.url || cover?.image || cover?.src || null;
+}
+
+function pickCaptionFromPost(p) {
+  return (
+    p?.text_content ??
+    p?.textContent ??
+    p?.caption ??
+    p?.text ??
+    ""
+  );
+}
+
+function pickUserHandleFromPost(p) {
+  return (
+    p?.user_profile?.username ||
+    p?.userProfile?.username ||
+    p?.user_handle ||
+    p?.userHandle ||
+    "anon"
+  );
+}
+
+function engagementScore(p) {
+  const likes = Number(p?.like_count || p?.likes_count || 0);
+  const comments = Number(p?.comment_count || 0);
+  const views = Number(p?.view_count || 0);
+
+  // log keeps it sane
+  return (Math.log1p(likes) * 0.70) + (Math.log1p(comments) * 0.35) + (Math.log1p(views) * 0.10);
+}
+
+function buildExploreSeedFromAesthetic(aestheticId) {
+  const meta = EXPLORE_SEED_META?.[aestheticId] || {};
+  return {
+    id: `seed_${aestheticId}`,
+    kind: "aesthetic",
+    title: meta.title || toTitle(aestheticId),
+    subtitle: meta.subtitle || "Curated vibe",
+    image: meta.image || null,
+    seedText: getAestheticPrompt(aestheticId), // CLIP text prompt
+    seedTags: [aestheticId],
+  };
+}
+
+// Pick diverse representatives in embedding space (farthest-first), then build “emergent mix” seeds.
+// Returned seeds use seedText="__post:<id>" so getFeed can use that post's CLIP embedding as the query.
+function buildEmergentSeedsFromEmbeddings({ userId, posts, featsByPostId, k = 6, pool = 160 } = {}) {
+  const scored = (posts || [])
+    .map((p) => {
+      const feat = featsByPostId.get(String(p.id));
+      const emb = getFeatEmbedding(feat);
+      if (!emb) return null;
+      return { p, feat, emb, s: engagementScore(p) };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, pool);
+
+  if (scored.length < 12) return []; // too little data -> don’t pretend
+
+  const chosen = [];
+  chosen.push(scored[0]);
+
+  while (chosen.length < Math.min(k, scored.length)) {
+    let best = null;
+    let bestD = -1;
+
+    for (const cand of scored) {
+      if (chosen.some((c) => String(c.p.id) === String(cand.p.id))) continue;
+
+      let minDist = Infinity;
+      for (const c of chosen) {
+        const sim = dot(cand.emb, c.emb);   // cosine sim (already normalized)
+        const dist = 1 - sim;
+        if (dist < minDist) minDist = dist;
+      }
+
+      const jitter = stableUnitFloatFromString(`${userId}:${cand.p.id}`) * 0.02;
+      const d = minDist + jitter;
+
+      if (d > bestD) {
+        bestD = d;
+        best = cand;
+      }
+    }
+
+    if (!best) break;
+    chosen.push(best);
+  }
+
+  return chosen.map(({ p, feat }) => {
+    const vec = ensureNormalizedAestheticVec(feat?.aesthetic_vec || computeAestheticVec(p));
+    const tops = topAesthetics(vec, 3);
+    const [a, b] = tops;
+
+    const title =
+      a && b ? `${toTitle(a)} × ${toTitle(b)}` :
+      a ? toTitle(a) :
+      "New vibe";
+
+    return {
+      id: `em_${p.id}`,
+      kind: "emergent",
+      title,
+      subtitle: "Discovered from CLIP similarity",
+      image: pickCoverUrlFromPost(p),
+      seedText: `__post:${p.id}`,     // IMPORTANT: special seed
+      seedTags: tops,
+    };
+  });
+}
+
 let _lastKickAt = 0;
 const KICK_THROTTLE_MS = 30_000;
 
@@ -304,16 +492,6 @@ async function maybeKickEmbedWorker({ traceId, verseType } = {}) {
   } catch (e) {
     console.error("embed worker kicker error: ", e?.message || e);
   }
-}
-
-async function chunkedGetFeedPostFeatures(postIds, verseType, chunkSize = 500) {
-  const out = [];
-  for (let i = 0; i < postIds.length; i += chunkSize) {
-    const slice = postIds.slice(i, i + chunkSize);
-    const rows = await verseModel.getFeedPostFeatures(slice, verseType);
-    if (Array.isArray(rows)) out.push(...rows);
-  }
-  return out;
 }
 
 async function mapLimit(items, limit, fn) {
@@ -490,17 +668,18 @@ function sanitizeRooms(arr) {
   return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
 }
 
-//Aesthetic posts heler functions
-function safeJsonParse(str, fallback = {}) {
-  try {
-    return JSON.parse(str || "");
-  } catch {
-    return fallback;
-  }
+function safeJsonParse(val, fallback = {}) {
+  if (val && typeof val === "object") return val;
+  if (typeof val !== "string") return fallback;
+  try { return JSON.parse(val); } catch { return fallback; }
 }
 
-function normalizeHashtags(arr) {
-  if (!Array.isArray(arr)) return [];
+
+function normalizeHashtags(x) {
+  const arr =
+    Array.isArray(x) ? x :
+    (typeof x === "string" ? x.split(",") : []);
+
   return arr
     .map((t) => String(t || "").replace(/^#/, "").trim())
     .filter(Boolean)
@@ -633,6 +812,12 @@ function sendError(res, traceId, status, publicMessage) {
     error: publicMessage,
     traceId,
   });
+}
+
+function logFeedDebug(traceId, payload) {
+  try {
+    console.info("[feedDebug]", JSON.stringify({ traceId, ...payload }));
+  } catch (_) {}
 }
 
 function uniqBigints(arr) {
@@ -1559,74 +1744,114 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    await maybeKickEmbedWorker({ traceId, verseType });
+    // optional: keep your kick (safe even if worker is asleep)
+    if (typeof maybeKickEmbedWorker === "function") {
+      await maybeKickEmbedWorker({ traceId, verseType }).catch(() => {});
+    }
 
     const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
 
-    // --- excludes (early) ---
     const excludeSet = new Set(
       typeof excludeIds === "string"
         ? excludeIds.split(",").map((x) => String(x).trim()).filter(Boolean)
         : []
     );
 
-    // --- seed parsing ---
+    // seed tags
     const seedTagsArr =
       typeof seedTags === "string"
         ? seedTags.split(",").map((s) => s.replace(/^#/, "").trim()).filter(Boolean)
         : [];
 
+    const seedTextStr = typeof seedText === "string" ? seedText.trim() : "";
+    const seedPostMatch = seedTextStr.match(/^__post:(\d+)$/);
+    const seedPostId = seedPostMatch ? Number(seedPostMatch[1]) : null;
+
     const hasSeedSignals =
-      (typeof seedText === "string" && seedText.trim().length > 0) ||
+      !!seedPostId ||
+      (seedTextStr.length > 0) ||
       seedTagsArr.length > 0;
 
-    // --- keyword seed vec ---
+    const discoveryMode = Boolean(aestheticId) && !hasSeedSignals;
+
+    // If seed is a post-id seed, pull its feature row once (to get its embedding + vec)
+    let seedPostFeat = null;
+    let seedPost = null;
+
+    if (seedPostId) {
+      seedPost = posts.find((p) => String(p.id) === String(seedPostId)) || null;
+      try {
+        const rows = await verseModel.getFeedPostFeatures([seedPostId], verseType);
+        seedPostFeat = rows?.[0] || null;
+      } catch (_) {
+        seedPostFeat = null;
+      }
+    }
+
+
+    // ---------- keyword seed vec ----------
     const MIN_POSTS_FOR_SEED = 25;
     let seedVec = null;
     let seedTop = null;
 
-    if (hasSeedSignals && posts.length >= MIN_POSTS_FOR_SEED) {
-      seedVec = computeAestheticVec({
-        tweet: seedText || "",
-        hashtags: seedTagsArr,
-      });
-      seedVec = ensureNormalizedAestheticVec(seedVec);
+    if ((hasSeedSignals || discoveryMode) && posts.length >= MIN_POSTS_FOR_SEED) {
+      if (seedPostId) {
+        seedVec = ensureNormalizedAestheticVec(seedPostFeat?.aesthetic_vec || (seedPost ? computeAestheticVec(seedPost) : emptyVec()));
+      } else {
+        const seedTextForKW = hasSeedSignals ? String(seedTextStr || "").trim() : getAestheticPrompt(String(aestheticId));
+        const seedTagsForKW = hasSeedSignals ? seedTagsArr : [];
+        seedVec = computeAestheticVec({ tweet: seedTextForKW, hashtags: seedTagsForKW });
+        seedVec = ensureNormalizedAestheticVec(seedVec);
+      }
       seedTop = topAesthetics(seedVec, 3);
     }
 
-    // --- CLIP seed embedding (for search ranking) ---
+    // ---------- CLIP query embedding ----------
     let seedEmb = null;
-    if (hasSeedSignals) {
-      const q = [String(seedText || "").trim(), ...seedTagsArr.map((t) => `#${t}`)]
-        .join(" ")
-        .trim();
+
+    if (seedPostId) {
+      // Use that post's stored embedding as the query embedding
+      seedEmb = getFeatEmbedding(seedPostFeat);
+
+      // fallback: if missing embedding, embed its caption (best-effort)
+      if (!seedEmb && seedPost) {
+        const fallbackQ = [
+          pickCaptionFromPost(seedPost),
+          ...(Array.isArray(seedTagsArr) ? seedTagsArr.map((t) => `#${t}`) : []),
+        ].join(" ").trim();
+        if (fallbackQ) seedEmb = await embedTextViaWorker(fallbackQ, { traceId });
+      }
+    } else if (hasSeedSignals) {
+      const q = [seedTextStr, ...seedTagsArr.map((t) => `#${t}`)].join(" ").trim();
       seedEmb = await embedTextViaWorker(q, { traceId });
+    } else if (discoveryMode) {
+      const prompt = getAestheticPrompt(String(aestheticId));
+      seedEmb = await embedTextViaWorker(prompt, { traceId });
     }
 
-    // --- user taste vectors ---
+    // ---------- user taste ----------
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
     const tasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
 
-    // rank target: seedEmb if searching, else tasteEmb
+    // query embedding priority:
+    // - search/discovery query (seedEmb)
+    // - otherwise user taste embedding (tasteEmb)
     const queryEmbRaw = seedEmb || tasteEmb;
     const qEmb = queryEmbRaw ? l2Normalize(queryEmbRaw) : null;
 
-    // precompute vec norms once
-    const tasteVecNorm = tasteVec; // already normalized above
     const seedVecNorm = seedVec || null;
+    const tasteVecNorm = tasteVec;
 
-    // --- features cache (READ only; no write loop here) ---
+    // ---------- features ----------
     const postIds = posts.map((p) => p.id);
     const existing = await chunkedGetFeedPostFeatures(postIds, verseType);
     const byPostId = new Map(existing.map((r) => [String(r.post_id), r]));
 
-    // cursor freeze
     const cur = b64urlDecode(cursor);
     const now = cur?.n ? Number(cur.n) : Date.now();
 
-    // Build candidates with in-memory vec/top if missing (NO DB writes yet)
-    const pendingBackfill = new Map(); // postId -> { vec, tops }
+    const pendingBackfill = new Map();
     let candidates = posts
       .filter((p) => !excludeSet.has(String(p.id)))
       .map((p) => {
@@ -1639,22 +1864,32 @@ export async function getFeed(req, res) {
         const vec = ensureNormalizedAestheticVec(hasVec ? feat.aesthetic_vec : computeAestheticVec(p));
         const tops = hasTop ? feat.top_aesthetics : topAesthetics(vec, 3);
 
-        // only mark for potential backfill if missing something
-        if (!hasVec || !hasTop) {
-          pendingBackfill.set(key, { vec, tops });
-        }
+        if (!hasVec || !hasTop) pendingBackfill.set(key, { vec, tops });
 
-        return { post: p, vec, feat: feat ? { ...feat, aesthetic_vec: vec, top_aesthetics: tops } : { aesthetic_vec: vec, top_aesthetics: tops } };
+        return {
+          post: p,
+          vec,
+          feat: feat ? { ...feat, aesthetic_vec: vec, top_aesthetics: tops } : { aesthetic_vec: vec, top_aesthetics: tops },
+        };
       });
 
     if (aestheticId) {
-      candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
+      candidates = candidates.filter((x) => {
+        if (!discoveryMode) return Number(x.vec?.[aestheticId] || 0) > 0.03;
+
+        const pEmb = getFeatEmbedding(x.feat);
+        if (pEmb) return true;
+
+        return Number(x.vec?.[aestheticId] || 0) > 0.03;
+      });
     }
 
-    // --- scoring ---
+    // scoring
+    let postsWithEmb = 0;
+    let usedEmbCount = 0;
+
     const scored = candidates.map(({ post, vec, feat }) => {
       let createdAtMs = new Date(post.created_at || post.createdAt || 0).getTime();
-
       if (!Number.isFinite(createdAtMs)) createdAtMs = now;
 
       const ageHrs = Math.max(0, (now - createdAtMs) / 36e5);
@@ -1663,44 +1898,40 @@ export async function getFeed(req, res) {
       const likeCount = Number(post.like_count || post.likes_count || 0);
       const pop = Math.log(1 + likeCount) / 5;
 
-      // keyword similarities (NO normalizeVec calls inside loop)
+      // keyword sim
       const simTasteKW = dotAesthetic(vec, tasteVecNorm);
       const simSeedKW = seedVecNorm ? dotAesthetic(vec, seedVecNorm) : 0;
 
-      const simKW = seedVecNorm
-        ? (0.72 * simSeedKW) + (0.28 * simTasteKW)
-        : simTasteKW;
+      // if seedVec exists, bias toward it; otherwise taste
+      const simKW = seedVecNorm ? (0.72 * simSeedKW + 0.28 * simTasteKW) : simTasteKW;
 
-      // CLIP similarity (if we have both sides)
-      const postEmb =
-        parseVectorLiteral(feat?.img_emb) ||
-        parseVectorLiteral(feat?.txt_emb) ||
-        null;
+      // embedding sim
+      const pEmb = getFeatEmbedding(feat);
+      if (pEmb) postsWithEmb += 1;
 
-      const pEmb = postEmb ? l2Normalize(postEmb) : null;
+      const useEmb = isSameDim(qEmb, pEmb);
+      const simEmb = useEmb ? dot(qEmb, pEmb) : 0;
 
-      const simEmb =
-        qEmb && pEmb && qEmb.length === pEmb.length
-          ? dot(qEmb, pEmb)
-          : 0;
+      if (useEmb) usedEmbCount += 1;
 
-      const hasEmbSignals = !!(qEmb && pEmb && qEmb.length === pEmb.length);
-      const sim = hasEmbSignals
-        ? (0.74 * simEmb) + (0.26 * simKW)
-        : simKW;
+      // CLIP-first weighting
+      // stronger when user is actively searching/discovering
+      const wEmb = seedEmb ? 0.86 : 0.78;
+      const sim = useEmb ? (wEmb * simEmb + (1 - wEmb) * simKW) : simKW;
 
-      const exploreJitter = seedVecNorm
-        ? 0
-        : (stableUnitFloatFromString(`${userId}:${post.id}`) * 0.03);
+      // tiny aesthetic boost (keywords as “cherry”)
+      const aestheticBoost = aestheticId ? Math.min(0.06, Number(vec?.[aestheticId] || 0) * 0.06) : 0;
 
-      const score = (0.58 * sim) + (0.25 * recency) + (0.14 * pop) + exploreJitter;
+      const exploreJitter = seedVecNorm ? 0 : (stableUnitFloatFromString(`${userId}:${post.id}`) * 0.03);
+
+      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + exploreJitter;
 
       const reasonTags =
         seedVecNorm
-          ? seedTop
+          ? (seedTop || topAesthetics(seedVecNorm, 3))
           : (feat?.top_aesthetics || topAesthetics(vec, 3));
 
-      return { post, vec, feat, score, reasonTags, createdAtMs };
+      return { post, score, reasonTags, createdAtMs, _dbg: { useEmb, simEmb, simKW } };
     });
 
     scored.sort((a, b) => {
@@ -1745,8 +1976,7 @@ export async function getFeed(req, res) {
       });
     }
 
-    // --- backfill only top-K (NOT whole corpus), concurrency-limited ---
-    // This makes cold cache safe without turning getFeed into a migration job.
+    // optional: keep your top-K backfill logic unchanged (keyword vec / top_aesthetics)
     const BACKFILL_K = Math.max(100, pageSize * 2);
     const backfillTargets = gated.slice(0, BACKFILL_K);
 
@@ -1769,11 +1999,21 @@ export async function getFeed(req, res) {
       pendingBackfill.delete(String(id));
     });
 
-    const items = page.map(({ post, score, reasonTags }) => ({
-      ...post,
-      score,
-      reasonTags,
-    }));
+    // ---- PROOF LOGS ----
+    logFeedDebug(traceId, {
+      where: "getFeed",
+      verseType,
+      totalPosts: posts.length,
+      candidates: candidates.length,
+      queryEmb: Boolean(qEmb),
+      querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
+      postsWithEmb,
+      usedEmbCount,
+      usedEmbRate: candidates.length ? Number((usedEmbCount / candidates.length).toFixed(3)) : 0,
+      top3: page.slice(0, 3).map((x) => ({ id: x.post.id, score: Number(x.score.toFixed(4)), useEmb: x._dbg?.useEmb, simEmb: Number((x._dbg?.simEmb || 0).toFixed(4)) })),
+    });
+
+    const items = page.map(({ post, score, reasonTags }) => ({ ...post, score, reasonTags }));
 
     return res.json({
       items,
@@ -1782,7 +2022,10 @@ export async function getFeed(req, res) {
         seedApplied: Boolean(seedVecNorm),
         seedTop: seedTop || null,
         totalPosts: posts.length,
-        clipApplied: Boolean(queryEmbRaw),
+        clipApplied: Boolean(qEmb),
+        clipUsedCount: usedEmbCount,
+        clipCoverage: candidates.length ? usedEmbCount / candidates.length : 0,
+        querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
       },
     });
   } catch (err) {
@@ -1833,16 +2076,54 @@ export async function logFeedEvent(req, res) {
     let targetVec = null;
 
     if (isExplorePick) {
-      const seedText = typeof meta?.seedText === "string" ? meta.seedText : "";
+      const seedTextRaw = typeof meta?.seedText === "string" ? meta.seedText : "";
+      const seedText = seedTextRaw.trim();
+
       const seedTagsArr = Array.isArray(meta?.seedTags)
         ? meta.seedTags.map(String).map((s) => s.trim()).filter(Boolean)
         : (typeof meta?.seedTags === "string"
             ? meta.seedTags.split(",").map((s) => s.trim()).filter(Boolean)
             : []);
 
-      const hasSignals = (seedText && seedText.trim().length > 0) || seedTagsArr.length > 0;
-      if (hasSignals) {
-        targetVec = computeAestheticVec({ text_content: seedText, hashtags: seedTagsArr });
+      // NEW: handle emergent post-seed (seedText="__post:<id>")
+      const seedPostId = parseSeedPostId(seedText);
+
+      if (seedPostId) {
+        // Prefer stored aesthetic_vec for the seed post (fast + consistent)
+        try {
+          const seedFeats = await verseModel.getFeedPostFeatures([seedPostId], verseType);
+          targetVec = seedFeats?.[0]?.aesthetic_vec || null;
+        } catch (_) {
+          targetVec = null;
+        }
+
+        // Fallback: compute from the post itself if missing
+        if (!targetVec) {
+          try {
+            const seedPost = await verseModel.getVersePost({ userId, postId: seedPostId });
+            if (seedPost) {
+              targetVec = computeAestheticVec(seedPost);
+              // best-effort cache
+              try {
+                await verseModel.upsertFeedPostFeatures({
+                  postId: seedPostId,
+                  verseType,
+                  aestheticVec: targetVec,
+                  topAesthetics: topAesthetics(targetVec, 3),
+                });
+              } catch (e) {console.error("logFeedEvent seedPost try catch: ", e.message);}
+            }
+          } catch (e) {console.error("logFeedEvent !target vector try catch: ", e.message);}
+        }
+
+        if (!targetVec) targetVec = emptyVec();
+      }else{
+        const hasSignals = (seedText && seedText.length > 0) || seedTagsArr.length > 0;
+        if (hasSignals) {
+          targetVec = computeAestheticVec({ text_content: seedText, hashtags: seedTagsArr });
+        } else {
+          targetVec = emptyVec();
+        }
       }
     } else {
       const feats = await verseModel.getFeedPostFeatures([postId], verseType);
@@ -1878,17 +2159,61 @@ export async function logFeedEvent(req, res) {
     let tasteEmbUpdated = false;
     try {
       let targetEmb = null;
-
+      
       if (isExplorePick) {
-        const seedText = typeof meta?.seedText === "string" ? meta.seedText : "";
+        const seedTextRaw = typeof meta?.seedText === "string" ? meta.seedText : "";
+        const seedText = seedTextRaw.trim();
+
         const seedTagsArr = Array.isArray(meta?.seedTags)
           ? meta.seedTags.map(String).map((s) => s.trim()).filter(Boolean)
           : (typeof meta?.seedTags === "string"
               ? meta.seedTags.split(",").map((s) => s.trim()).filter(Boolean)
               : []);
 
-        const q = [seedText, ...seedTagsArr.map((t) => `#${t}`)].join(" ").trim();
-        if (q) targetEmb = await embedTextViaWorker(q, { traceId });
+        // NEW: handle emergent post-seed (seedText="__post:<id>")
+        const seedPostId = parseSeedPostId(seedText);
+
+        if (seedPostId) {
+          // Prefer stored CLIP embeddings from features table
+          try {
+            const seedFeats = await verseModel.getFeedPostFeatures([seedPostId], verseType);
+            targetEmb =
+              parseVectorLiteral(seedFeats?.[0]?.img_emb) ||
+              parseVectorLiteral(seedFeats?.[0]?.txt_emb) ||
+              null;
+          } catch (_) {
+            targetEmb = null;
+          }
+
+          // Fallback: if no stored embedding yet, embed caption text best-effort
+          if (!targetEmb) {
+            try {
+              const seedPost = await verseModel.getVersePostById({ userId, postId: seedPostId });
+              if (seedPost) {
+                const caption = String(
+                  seedPost?.text_content ??
+                  seedPost?.textContent ??
+                  seedPost?.caption ??
+                  seedPost?.text ??
+                  ""
+                ).trim();
+
+                const hashtagsArr = Array.isArray(seedPost?.hashtags)
+                  ? seedPost.hashtags
+                  : (typeof seedPost?.hashtags === "string" ? seedPost.hashtags.split(",") : []);
+
+                const tags = hashtagsArr.map((t) => String(t).replace(/^#/, "").trim()).filter(Boolean);
+                const q = [caption, ...tags.map((t) => `#${t}`)].join(" ").trim();
+
+                if (q) targetEmb = await embedTextViaWorker(q, { traceId });
+              }
+            } catch (_) {}
+          }
+        } else {
+          // Existing behavior: query-based explore seed
+          const q = [seedText, ...seedTagsArr.map((t) => `#${t}`)].join(" ").trim();
+          if (q) targetEmb = await embedTextViaWorker(q, { traceId });
+        }
       } else {
         const feats = await verseModel.getFeedPostFeatures([postId], verseType);
         targetEmb =
@@ -1929,23 +2254,19 @@ export async function getFeedItem(req, res) {
     const userId = req.user?.id;
     const { verseType, postId, relatedLimit = 24 } = req.query;
 
-    // ---------- guards ----------
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!postId) return sendError(res, traceId, 400, "Missing postId");
     if (!/^\d+$/.test(String(postId))) return sendError(res, traceId, 400, "Invalid postId");
 
-    // ---------- helpers ----------
     const pickCoverUrl = (p) => {
       const m = p?.media;
       if (!m) return null;
-
       let arr = m;
       if (typeof m === "string") {
         try { arr = JSON.parse(m); } catch { arr = null; }
       }
       if (!Array.isArray(arr) || arr.length === 0) return null;
-
       const cover = arr.find((x) => x?.isCover) || arr[0];
       return cover?.url || cover?.image || cover?.src || null;
     };
@@ -1964,37 +2285,22 @@ export async function getFeedItem(req, res) {
       p?.text ??
       "";
 
-    // ---------- 1) subaccount ----------
+    // 1) subaccount
     let subAcc;
     try {
       subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     } catch (err) {
-      logError({
-        traceId,
-        where: "getFeedItem.fetchSubAccountUser",
-        req,
-        extra: { userId, verseType },
-        err,
-      });
+      logError({ traceId, where: "getFeedItem.fetchSubAccountUser", req, extra: { userId, verseType }, err });
       return sendError(res, traceId, 500, "Failed to fetch subaccount");
     }
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    if (!subAcc) {
-      return sendError(res, traceId, 404, "No subaccount found for verseType");
-    }
-
-    // ---------- 2) posts list ----------
+    // 2) posts
     let posts;
     try {
       posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
     } catch (err) {
-      logError({
-        traceId,
-        where: "getFeedItem.getVersePostsForSubaccount",
-        req,
-        extra: { userId, verseType, subAccId: subAcc.id },
-        err,
-      });
+      logError({ traceId, where: "getFeedItem.getVersePostsForSubaccount", req, extra: { userId, verseType, subAccId: subAcc.id }, err });
       return sendError(res, traceId, 500, "Failed to fetch posts");
     }
 
@@ -2005,63 +2311,81 @@ export async function getFeedItem(req, res) {
     const post = posts.find((p) => String(p.id) === String(postId));
     if (!post) return sendError(res, traceId, 404, "Post not found");
 
-    // ---------- 3) likedByMe ----------
+    // 3) likedByMe
     let likedByMe = false;
     try {
       likedByMe = await verseModel.hasUserLikedPost(post.id, userId);
     } catch (err) {
-      // not fatal, but log it so you can see it
-      logError({
-        traceId,
-        where: "getFeedItem.hasUserLikedPost",
-        req,
-        extra: { userId, postId: post.id },
-        err,
-      });
+      logError({ traceId, where: "getFeedItem.hasUserLikedPost", req, extra: { userId, postId: post.id }, err });
       likedByMe = false;
     }
 
-    // ---------- 4) breakdown features ----------
-    let vec;
-    let breakdown;
+    // 4) breakdown (keep keyword-based, but also log emb presence)
+    let vec = computeAestheticVec(post);
+    let breakdown = null;
+
+    let targetFeat = null;
+    let targetEmb = null;
+
     try {
       const feats = await verseModel.getFeedPostFeatures([postId], verseType);
-      vec = feats?.[0]?.aesthetic_vec || computeAestheticVec(post);
+      targetFeat = feats?.[0] || null;
+
+      vec = (targetFeat?.aesthetic_vec ? targetFeat.aesthetic_vec : vec);
       const tops = topAesthetics(vec, 3);
+
+      targetEmb = getFeatEmbedding(targetFeat);
 
       breakdown = {
         topAesthetics: tops,
         text:
           `Vibe read: ${tops.join(" • ")}.\n` +
-          `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.`,
+          `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.` +
+          (targetEmb ? `\nCLIP: on.` : `\nCLIP: missing (fallback mode).`),
       };
     } catch (err) {
-      logError({
-        traceId,
-        where: "getFeedItem.breakdown",
-        req,
-        extra: { userId, verseType, postId },
-        err,
-      });
-      // non-fatal, return post anyway
+      logError({ traceId, where: "getFeedItem.breakdown", req, extra: { userId, verseType, postId }, err });
       breakdown = null;
-      vec = computeAestheticVec(post);
     }
 
-    // ---------- 5) related ----------
+    // 5) related (CLIP heavy)
     let related = [];
     try {
       const ids = posts.map((p) => p.id);
-      const allFeats = await verseModel.getFeedPostFeatures(ids, verseType);
-      const featMap = new Map(allFeats.map((r) => [String(r.post_id), r.aesthetic_vec]));
+      const allFeats = await chunkedGetFeedPostFeatures(ids, verseType);
+
+      const featMap = new Map(allFeats.map((r) => [String(r.post_id), r]));
+
+      // if targetEmb is missing, try keyword-only related
+      const targetVecNorm = ensureNormalizedAestheticVec(vec);
+
+      let candidatesWithEmb = 0;
+      let usedEmb = 0;
 
       related = posts
         .filter((p) => String(p.id) !== String(postId))
         .map((p) => {
-          const pv = featMap.get(String(p.id)) || computeAestheticVec(p);
-          return { p, s: dot(normalizeVec(vec), normalizeVec(pv)) };
+          const f = featMap.get(String(p.id));
+          const pv = ensureNormalizedAestheticVec(f?.aesthetic_vec || computeAestheticVec(p));
+
+          const simKW = dotAesthetic(targetVecNorm, pv);
+
+          const pEmb = getFeatEmbedding(f);
+          if (pEmb) candidatesWithEmb += 1;
+
+          const canUseEmb = targetEmb && pEmb && isSameDim(targetEmb, pEmb);
+          const simEmb = canUseEmb ? dot(targetEmb, pEmb) : 0;
+
+          if (canUseEmb) usedEmb += 1;
+
+          // CLIP first, keywords add a little structure
+          const score = canUseEmb
+            ? (0.90 * simEmb + 0.10 * simKW)
+            : simKW;
+
+          return { p, score };
         })
-        .sort((a, b) => b.s - a.s)
+        .sort((a, b) => b.score - a.score)
         .slice(0, Number(relatedLimit))
         .map(({ p }) => ({
           id: p.id,
@@ -2069,18 +2393,22 @@ export async function getFeedItem(req, res) {
           image: pickCoverUrl(p),
           userHandle: pickUserHandle(p),
         }));
-    } catch (err) {
-      logError({
-        traceId,
+
+      logFeedDebug(traceId, {
         where: "getFeedItem.related",
-        req,
-        extra: { userId, verseType, postId, relatedLimit, postsCount: posts.length },
-        err,
+        verseType,
+        postId: String(postId),
+        targetEmb: Boolean(targetEmb),
+        candidates: posts.length - 1,
+        candidatesWithEmb,
+        usedEmb,
+        usedEmbRate: (posts.length > 1) ? Number((usedEmb / (posts.length - 1)).toFixed(3)) : 0,
       });
+    } catch (err) {
+      logError({ traceId, where: "getFeedItem.related", req, extra: { userId, verseType, postId, relatedLimit, postsCount: posts.length }, err });
       related = [];
     }
 
-    // ---------- 6) respond ----------
     const username = pickUserHandle(post);
 
     return res.json({
@@ -2088,11 +2416,8 @@ export async function getFeedItem(req, res) {
       post: {
         id: post.id,
         post_type: post.post_type || "post",
-
-        // keep both variants because your normalize functions bounce between them
         text_content: post.text_content ?? null,
         caption: pickCaption(post),
-
         media: post.media ?? null,
 
         user_id: post.user_id ?? null,
@@ -2102,13 +2427,9 @@ export async function getFeedItem(req, res) {
           { id: post.user_id ?? null, username, name: username, pfp: null },
 
         created_at: post.created_at || null,
-
         like_count: Number(post.like_count || 0),
         liked_by_me: !!likedByMe,
-
         comment_count: Number(post.comment_count || 0),
-
-        // IMPORTANT: your DB column is view_count, not viewCount
         view_count: Number(post.view_count || 0),
       },
       breakdown,
@@ -2119,6 +2440,7 @@ export async function getFeedItem(req, res) {
     return sendError(res, traceId, 500, "Failed to fetch item");
   }
 }
+
 
 export async function getSearchHistory(req, res) {
   try {
@@ -2155,12 +2477,12 @@ export async function submitSearch(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
-    // --- vector build (reuse your existing helpers) ---
+    //vector build 
     const vec = computeAestheticVec({ tweet: q, hashtags: [] });
     const top = topAesthetics(vec, 3); // e.g. ["goth","grunge","scene"]
     const queryNorm = q.toLowerCase();
 
-    // --- upsert history (manual so we can increment use_count) ---
+    //upsert history 
     const existing = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
 
     let entry;
@@ -2184,7 +2506,7 @@ export async function submitSearch(req, res) {
       });
     }
 
-    // --- adaptive taste update (keyword vec) ---
+    // adaptive taste update (keyword vec)
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const oldTaste = profile?.taste_vec || emptyVec();
 
@@ -2197,10 +2519,9 @@ export async function submitSearch(req, res) {
       tasteVec: nextTaste,
     });
 
-    // --- embedding taste update (CLIP) ---
+    // embedding taste update (CLIP) 
     let tasteEmbUpdated = false;
     try {
-      // include top aesthetics as hashtags to “anchor” the embedding a bit
       const embQuery = [q, ...top.map((t) => `#${t}`)].join(" ").trim();
 
       const queryEmb = await embedTextViaWorker(embQuery, { traceId });
@@ -2218,9 +2539,8 @@ export async function submitSearch(req, res) {
           tasteEmbUpdated = true;
         }
 
-        // best-effort: stash embedding in search history meta for debugging
         try {
-          const metaPatch = { ...(entry?.meta || {}), query_emb: nextTasteEmb };
+          const metaPatch = { ...(entry?.meta || {}), query_emb: queryEmb };
           await verseModel.updateSearchHistoryEntry(entry.id, { meta: metaPatch });
         } catch (_) {}
       }
@@ -2241,7 +2561,7 @@ export async function submitSearch(req, res) {
         kind: "search",
         title: q,
         seedText: q,
-        seedTags: top, // strongest keywords
+        seedTags: top, 
         seedTop: top,
       },
       alpha,
@@ -2558,7 +2878,73 @@ export async function viewVersePost(req, res) {
   }
 }
 
+export async function getAestheticExplore(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.query;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const limitTrending = Math.min(Number(req.query.limitTrending || 24), 60);
+    const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
+
+    // All posts visible in the verse for this subaccount
+    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+
+    // Taste row (known aesthetics)
+    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
+    const topTaste = topAesthetics(tasteVec, 3);
+
+    const tasteRow = topTaste.length
+      ? topTaste.map((id) => buildExploreSeedFromAesthetic(id))
+      : AESTHETIC_IDS.slice(0, 3).map((id) => buildExploreSeedFromAesthetic(id));
+
+    // Trending (simple engagement rank)
+    const trending = (posts || [])
+      .slice()
+      .sort((a, b) => engagementScore(b) - engagementScore(a))
+      .slice(0, limitTrending)
+      .map((p) => {
+        const vec = ensureNormalizedAestheticVec(computeAestheticVec(p));
+        const tops = topAesthetics(vec, 3);
+        return {
+          id: p.id,
+          caption: pickCaptionFromPost(p),
+          image: pickCoverUrlFromPost(p),
+          userHandle: pickUserHandleFromPost(p),
+          like_count: Number(p.like_count || p.likes_count || 0),
+          comment_count: Number(p.comment_count || 0),
+          view_count: Number(p.view_count || 0),
+          top_aesthetics: tops.map((id) => ({ id })),
+          aesthetic_id: tops[0] || null,
+        };
+      });
 
 
+    // Features for emergent (needs embeddings)
+    const ids = (posts || []).map((p) => p.id);
+    const feats = await chunkedGetFeedPostFeatures(ids, verseType);
+    const featsByPostId = new Map((feats || []).map((r) => [String(r.post_id), r]));
 
+    const emergent = buildEmergentSeedsFromEmbeddings({
+      userId,
+      posts,
+      featsByPostId,
+      k: limitEmergent,
+      pool: 160,
+    });
+
+    return res.json({ tasteRow, trending, emergent, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getAestheticExplore.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to build explore");
+  }
+}
 

@@ -154,10 +154,16 @@ export default function VerseNav() {
         ...extraState,
       };
 
+      // ✅ update local state immediately (Verse.jsx uses this)
+      routeStateRef.current = merged;
+      setRouteState(merged);
+
+      // ✅ also persist into location.state (optional but consistent)
       navigate(".", { replace: true, state: merged, relative: "path" });
     },
     [navigate, resolvedVerseId]
   );
+
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -845,23 +851,86 @@ export default function VerseNav() {
         case "SET_AESTHETIC_FILTER": {
           const next = payload?.aestheticId ?? null;
 
-          // if we're already on /feed, do NOT nav("feed") (that caused /feed/feed)
+          const cur = routeStateRef.current || {};
+          let extra = {};
+          let ro = { ...(cur.regionOverride || {}) };
+
+          //explore teardown
+          const center0 = ro?.center || null;
+          const exploreOpen =
+            center0?.type === "explore" || center0?.type === "aestheticExplore";
+
+          if (exploreOpen) {
+            const prev = cur?.prevCenterOverrideBeforeExplore || null;
+            if (prev) ro.center = prev;
+            else delete ro.center;
+
+            extra.prevCenterOverrideBeforeExplore = null; 
+          }
+
+          //postFocus override
+          const center1 = ro?.center || null; 
+          const postFocusOpen = center1?.type === "postFocus" || !!cur?.postFocus;
+
+          if (postFocusOpen) {
+            const prevCenter = cur?.prevCenterOverrideBeforePostFocus || null;
+            if (prevCenter) ro.center = prevCenter;
+            else delete ro.center;
+
+            extra.postFocus = null;
+            extra.prevCenterOverrideBeforePostFocus = null; 
+          }
+
+          if (exploreOpen || postFocusOpen) {
+            extra.regionOverride = ro;
+          }
+
           if (hasRoute("feed")) {
-            patchState({ aestheticFilter: next, feedSeed: null });
+            patchState({ ...extra, aestheticFilter: next, feedSeed: null });
           } else {
-            nav("feed", { aestheticFilter: next, feedSeed: null });
+            nav("feed", { ...extra, aestheticFilter: next, feedSeed: null });
           }
           break;
         }
 
         case "SET_FEED_SEED": {
-          // seed = { kind, title, seedText, seedTags }
-          patchState({
+          const current = routeStateRef.current || {};
+
+          // start from current, apply seed
+          let next = {
+            ...current,
+            verseId: resolvedVerseId,
             feedSeed: payload?.seed || null,
-            aestheticFilter: null, // search/explore overrides vibe filter
-          });
+            aestheticFilter: null,
+          };
+
+          // ✅ if PostFocus is active, tear it down
+          const center = next?.regionOverride?.center;
+          const postFocusOpen = center?.type === "postFocus" || !!next?.postFocus;
+
+          if (postFocusOpen) {
+            const ro = { ...(next.regionOverride || {}) };
+            const prevCenter = next?.prevCenterOverrideBeforePostFocus || null;
+
+            if (prevCenter) ro.center = prevCenter;
+            else delete ro.center;
+
+            next = {
+              ...next,
+              regionOverride: ro,
+              postFocus: null,
+              prevCenterOverrideBeforePostFocus: null, // IMPORTANT: null, not delete (because shallow merges)
+            };
+          }
+
+          // ✅ commit
+          routeStateRef.current = next;
+          setRouteState(next);
+          navigate(".", { replace: true, state: next, relative: "path" });
+
           break;
         }
+
 
         case "CLEAR_FEED_SEED": {
           patchState({ feedSeed: null });
@@ -909,6 +978,71 @@ export default function VerseNav() {
             lastCreatedPostId: payload?.postId || null,
             overlayOverride: null,
           });
+          break;
+        }
+
+        case "OPEN_EXPLORE": {
+          setRouteState((s) => {
+            const ro = { ...(s.regionOverride || {}) };
+            const center = ro.center || null;
+
+            // already open
+            if (center?.type === "aestheticExplore") return s;
+
+            // if PostFocus is open, tear it down first (same logic you use elsewhere)
+            const postFocusOpen = center?.type === "postFocus" || !!s?.postFocus;
+            let restoredCenter = center;
+
+            if (postFocusOpen) {
+              restoredCenter = s?.prevCenterOverrideBeforePostFocus || null;
+
+              if (restoredCenter) ro.center = restoredCenter;
+              else delete ro.center;
+            }
+
+            // store previous center so we can restore on close
+            const prevCenterForExplore = postFocusOpen ? restoredCenter : center;
+
+            return {
+              ...s,
+              // clean up postFocus if it was open
+              ...(postFocusOpen
+                ? { postFocus: null, prevCenterOverrideBeforePostFocus: null }
+                : {}),
+
+              prevCenterOverrideBeforeExplore: prevCenterForExplore,
+
+              regionOverride: {
+                ...ro,
+                center: {
+                  type: "explore",
+                  shell: { title: "", chrome: "surface", pad: "none" },
+                  props: {
+                    data: {},
+                    ui: { title: "Explore" },
+                    behavior: { verseType: "aesthetics" },
+                  },
+                },
+              },
+            };
+          });
+
+          break;
+        }
+
+        case "CLOSE_EXPLORE": {
+          setRouteState((s) => {
+            const ro = { ...(s.regionOverride || {}) };
+            const prev = s?.prevCenterOverrideBeforeExplore || null;
+
+            if (prev) ro.center = prev;
+            else delete ro.center;
+
+            const next = { ...s, regionOverride: ro };
+            delete next.prevCenterOverrideBeforeExplore;
+            return next;
+          });
+
           break;
         }
 

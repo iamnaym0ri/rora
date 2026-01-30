@@ -8,7 +8,7 @@ import PostsBlock from "./features/postBlock.jsx";
 import MessagingBlock from "./features/messageBlock.jsx";
 import AestheticDiscoveryBlock from "./features/aestheticDiscovery.jsx";
 import AestheticProfileCanvasBlock from "./features/aestheticProfileCanvas.jsx";
-import AestheticFeedBlock from "./features/aestheticFeedBlock.jsx";
+import AestheticFeedBlock from "./features/grunge/aestheticFeedBlock.jsx";
 import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
 import NavbarBlock from "./features/navBarBlock.jsx";
 import ChatLobbyBlock from "./features/chatLobby.jsx";
@@ -16,6 +16,7 @@ import DiscoverRoomsBlock from "./features/discoverRooms.jsx";
 import DmThreadsBlock from "./features/dmThreadBlock.jsx";
 import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
+import ExploreBlock from "./features/exploreBlock.jsx";
 
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
@@ -47,7 +48,7 @@ import CarDiscoveryBlock from "./features/car/carDiscovery.jsx";
 import CarSpotlightBlock from "./features/car/carSpotLight.jsx";
 
 const blockPayload = {
-  // Core substrate
+  // Core 
   feed: FeedBlock,
   chat: ChatBlock,
   news: NewsBlock,
@@ -55,7 +56,6 @@ const blockPayload = {
   activity: ActivityBlock,
   aestheticDiscovery: AestheticDiscoveryBlock,
   aestheticProfileCanvas: AestheticProfileCanvasBlock,
-  aestheticFeed: AestheticFeedBlock,
   aestheticGuidance: AestheticGuidanceBlock,
   posts: PostsBlock,
   messages: MessagingBlock,
@@ -65,6 +65,7 @@ const blockPayload = {
   dmThreads: DmThreadsBlock,
   dmEmpty: DmEmptyBlock,
   chatroomMembers: ChatRoomMembersBlock,
+  explore: ExploreBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,
@@ -76,6 +77,7 @@ const blockPayload = {
   avatarProfile: AvatarProfileBlock,
   outfitRegistry: OutfitRegistryBlock,
   postFocus: PostFocusBlock,
+  aestheticFeed: AestheticFeedBlock,
 
   // Anime
   animeTasteProfiler: AnimeTasteProfilerBlock,

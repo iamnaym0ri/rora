@@ -1,0 +1,317 @@
+//exploreBlock.jsx
+import { useEffect, useMemo, useCallback, useState } from "react";
+import axios from "../../axios.jsx";
+import { SparklesI, XI } from "../../assets/svg.jsx";
+import { useVerse } from "../../verseContext.js";
+import "../../verse.css";
+
+const FALLBACK_SEEDS = [
+  {
+    id: "goth",
+    title: "Goth",
+    subtitle: "Black lace, silver, cathedrals",
+    image:
+      "https://images.unsplash.com/photo-1520975661595-6453be3f7070?auto=format&fit=crop&w=1400&q=60",
+    seedText: "goth black lace cathedral silver dark",
+    seedTags: ["goth", "dark", "black", "lace", "cathedral"],
+  },
+  {
+    id: "y2k",
+    title: "Y2K",
+    subtitle: "Chrome pop, cyber-glam, flash",
+    image:
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=60",
+    seedText: "y2k chrome glossy cyber glam flash",
+    seedTags: ["y2k", "chrome", "glossy", "cyber", "flash"],
+  },
+  {
+    id: "softgirl",
+    title: "Soft Girl",
+    subtitle: "Pastels, cozy minimal, cute",
+    image:
+      "https://images.unsplash.com/photo-1521334884684-d80222895322?auto=format&fit=crop&w=1400&q=60",
+    seedText: "soft girl pastel cozy minimal cute blush",
+    seedTags: ["softgirl", "pastel", "cozy", "cute"],
+  },
+  {
+    id: "grunge",
+    title: "Grunge",
+    subtitle: "Rust, chains, flash, distortion",
+    image:
+      "https://images.unsplash.com/photo-1520975958225-8fbf1b1a4c8a?auto=format&fit=crop&w=1400&q=60",
+    seedText: "grunge rust chains flash distortion band merch",
+    seedTags: ["grunge", "rust", "chains", "distortion"],
+  },
+  {
+    id: "pink",
+    title: "Pink",
+    subtitle: "Sweet, dreamy, glossy charm",
+    image:
+      "https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1400&q=60",
+    seedText: "pink dreamy glossy bows blush sweet",
+    seedTags: ["pink", "dreamy", "glossy", "sweet"],
+  },
+];
+
+function pickPostImage(p) {
+  return (
+    p?.media?.[0]?.url ||
+    p?.media?.[0]?.publicUrl ||
+    p?.media_url ||
+    p?.image ||
+    null
+  );
+}
+
+export default function ExploreBlock({ data, ui, behavior }) {
+  const { emitIntent } = useVerse();
+
+  const verseType = behavior?.verseType || "aesthetics";
+
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(null);
+
+  const [tasteRow, setTasteRow] = useState([]);
+  const [trending, setTrending] = useState([]);
+  const [emergent, setEmergent] = useState([]);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setErr(null);
+
+    try {
+      const r = await axios.get("/verses/aesthetics/explore", {
+        params: {
+          verseType,
+          limitTrending: behavior?.limitTrending ?? 18,
+          limitEmergent: behavior?.limitEmergent ?? 8,
+        },
+      });
+
+      const payload = r?.data || {};
+      setTasteRow(Array.isArray(payload.tasteRow) ? payload.tasteRow : []);
+      setTrending(Array.isArray(payload.trending) ? payload.trending : []);
+      setEmergent(Array.isArray(payload.emergent) ? payload.emergent : []);
+    } catch (e) {
+      setErr(e?.response?.data?.error || "Failed to load explore");
+      setTasteRow(FALLBACK_SEEDS.slice(0, 3));
+      setTrending([]);
+      setEmergent(FALLBACK_SEEDS.slice(1, 5));
+    } finally {
+      setLoading(false);
+    }
+  }, [verseType, behavior?.limitTrending, behavior?.limitEmergent]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const onClose = useCallback(() => {
+    emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
+  }, [emitIntent]);
+
+  const onPickSeed = useCallback(
+    async (seed) => {
+      if (!seed?.id) return;
+
+      emitIntent({
+        type: "SET_FEED_SEED",
+        from: "AestheticExploreBlock",
+        payload: {
+          seed: {
+            kind: seed.kind || "explore",
+            title: seed.title,
+            seedId: seed.id,
+            seedText: seed.seedText,
+            seedTags: seed.seedTags,
+            seedVec: seed.seedVec || null,
+          },
+        },
+        meta: {},
+      });
+
+      emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
+
+      try {
+        await axios.post("/verses/feed/event", {
+          verseType,
+          eventType: "explore_pick",
+          meta: {
+            seedId: seed.id,
+            kind: seed.kind || "explore",
+            seedText: seed.seedText || "",
+            seedTags: seed.seedTags || [],
+          },
+        });
+
+      } catch (e) {console.error("error sending request in explore block: ", e.message);}
+    },
+    [emitIntent, verseType]
+  );
+
+  const onOpenPost = useCallback(
+    (post) => {
+      if (!post?.id) return;
+
+      // swap intent name if yours differs
+      emitIntent({
+        type: "OPEN_POST_FOCUS",
+        from: "AestheticExploreBlock",
+        payload: { postId: post.id },
+        meta: { src: "explore_trending" },
+      });
+    },
+    [emitIntent]
+  );
+
+  const title = ui?.title || "Explore";
+
+  const hero = useMemo(() => {
+    const row = tasteRow?.length ? tasteRow : FALLBACK_SEEDS.slice(0, 3);
+    return row.slice(0, 3);
+  }, [tasteRow]);
+
+  return (
+    <div className="aesthetic-explore-block">
+      <div className="af-toolbar">
+        <div className="af-left">
+          <span className="af-chip-ex" title={title}>
+            <span className="af-chip-label">{title}</span>
+            <SparklesI />
+          </span>
+        </div>
+
+        <div className="af-center">
+          <div className="af-title">Aesthetic Feed</div>
+        </div>
+
+        <div className="af-right">
+          <button type="button" className="af-btn" onClick={refresh} title="Refresh">
+            Refresh
+          </button>
+          <button type="button" className="af-btn af-btnIcon" onClick={onClose} title="Close">
+            <XI size={20} />
+          </button>
+        </div>
+      </div>
+
+      <div className="af-explore">
+        <div className="af-exploreHero af-ex">
+          <div className="af-exploreTitle">Explore</div>
+          <div className="af-exploreSub">
+            Tap a theme to re-tune the feed.
+            {err ? <span style={{ marginLeft: 10, opacity: 0.7 }}>({err})</span> : null}
+          </div>
+
+          <div className="af-carousel">
+            {hero.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="af-heroCard"
+                onClick={() => onPickSeed(s)}
+                title={s.title}
+                disabled={loading}
+              >
+                <img src={s.image} alt="" loading="lazy" />
+                <div className="af-heroOverlay">
+                  <div className="af-heroName">{s.title}</div>
+                  <div className="af-heroDesc">{s.subtitle}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ExploreTrending loading={loading} items={trending} onOpen={onOpenPost} />
+        <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} />
+      </div>
+    </div>
+  );
+}
+
+function ExploreTrending({ loading, items, onOpen }) {
+  return (
+    <div className="af-exploreSection af-ex">
+      <div className="af-exploreSectionHead">
+        <div className="af-exploreTitle">Trending</div>
+        <p style={{ opacity: 0.7 }}>Check out some of the posts others mess with!</p>
+      </div>
+
+      {loading ? (
+        <div className="af-postCarousel">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="af-trendingCard is-skeleton" />
+          ))}
+        </div>
+      ) : items?.length ? (
+        <div className="af-postCarousel">
+          {items.map((p) => {
+            const img = pickPostImage(p);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className="af-trendingCard"
+                onClick={() => onOpen(p)}
+                title="Open post"
+              >
+                {img ? <img src={img} alt="" loading="lazy" /> : null}
+                <div className="af-trendingOverlay">
+                  <div className="af-trendingTitle">
+                    {p?.aesthetic_id || p?.aestheticId || p?.top_aesthetics?.[0]?.id || "Trending"}
+                  </div>
+                  <div className="af-trendingMeta">
+                    <span>❤ {Number(p?.like_count ?? p?.likes_count ?? 0) || 0}</span>
+                    <span>💬 {Number(p?.comment_count ?? 0) || 0}</span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="af-exploreEmpty" style={{ opacity: 0.7 }}>
+          <p>No posts yet bro :(</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ExploreStyles({ loading, items, onPick }) {
+  return (
+    <div className="af-exploreSection af-ex">
+      <div className="af-exploreSectionHead">
+        <div className="af-exploreTitle">Styles</div>
+        <p style={{ opacity: 0.7 }}>New styles u never seen before..maybe!</p>
+      </div>
+
+      {loading ? (
+        <div className="af-exploreGrid">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="af-exploreTile is-skeleton" />
+          ))}
+        </div>
+      ) : (
+        <div className="af-exploreGrid">
+          {(items || []).map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="af-exploreTile"
+              onClick={() => onPick(s)}
+              title={s.title}
+            >
+              <img src={s.image} alt="" loading="lazy" />
+              <div className="af-exploreTileOverlay">
+                <div className="af-exploreTileTitle">{s.title}</div>
+                <div className="af-exploreTileSub">{s.subtitle}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
