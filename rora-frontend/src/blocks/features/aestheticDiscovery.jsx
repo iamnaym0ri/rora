@@ -7,7 +7,7 @@ import "../../verse.css";
 const IMAGE_SEEDS = [
   { id: "grunge", label: "Grunge Aesthetic", image: "https://i.pinimg.com/736x/b7/e4/63/b7e4634c91d5e9e5f39130c671bca31b.jpg" },
   { id: "y2k", label: "Y2K Aesthetic", image: "https://i.pinimg.com/736x/06/0a/58/060a58eeae55e536397645f0e2931cbe.jpg" },
-  { id: "soft-girl", label: "Soft Girl Aesthetic", image: "https://i.pinimg.com/736x/af/41/bf/af41bfe8954eafaa0c203085e1abf31f.jpg" },
+  { id: "softgirl", label: "Soft Girl Aesthetic", image: "https://i.pinimg.com/736x/af/41/bf/af41bfe8954eafaa0c203085e1abf31f.jpg" },
   { id: "scene", label: "Scene Aesthetic", image: "https://i.pinimg.com/736x/73/05/7d/73057dde92e4d44533c4a730ec032b52.jpg" },
   { id: "pink", label: "Pink Aesthetic", image: "https://i.pinimg.com/736x/12/df/be/12dfbefee9f0933e38c607d983613ebd.jpg" },
   { id: "goth", label: "Goth Aesthetic", image: "https://i.pinimg.com/736x/70/6e/fb/706efbf7f7c9a3f4051b6aba3f1bf67f.jpg" },
@@ -183,7 +183,9 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       if (String(id).startsWith("local-")) return;
 
       try {
-        await axios.delete(`${cfg.endpoints.historyDelete}/${id}`);
+        await axios.delete(`${cfg.endpoints.historyDelete}/${id}`, {
+          params: { verseType },
+        });
       } catch (e) {
         console.warn("delete history failed:", e);
       }

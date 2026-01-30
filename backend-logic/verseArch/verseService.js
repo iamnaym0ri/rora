@@ -643,8 +643,9 @@ function eventAlpha(eventType, weight = 1) {
     eventType === "like" ? 0.22 :
     eventType === "save" ? 0.28 :
     eventType === "comment" ? 0.25 :
+    eventType === "search_submit" ? 0.14 :
     eventType === "dwell" ? 0.10 :
-    eventType === "hide" ? 0.18 :         // magnitude for repel
+    eventType === "hide" ? 0.18 :   
     0.08;
 
   const a = Math.min(0.35, base * w);
@@ -1837,7 +1838,7 @@ export async function getFeed(req, res) {
     // query embedding priority:
     // - search/discovery query (seedEmb)
     // - otherwise user taste embedding (tasteEmb)
-    const queryEmbRaw = seedEmb || tasteEmb;
+    const queryEmbRaw = seedEmb || (discoveryMode ? null : tasteEmb);;
     const qEmb = queryEmbRaw ? l2Normalize(queryEmbRaw) : null;
 
     const seedVecNorm = seedVec || null;
@@ -1874,14 +1875,52 @@ export async function getFeed(req, res) {
       });
 
     if (aestheticId) {
-      candidates = candidates.filter((x) => {
-        if (!discoveryMode) return Number(x.vec?.[aestheticId] || 0) > 0.03;
+      const clipMode = discoveryMode && seedEmb && qEmb; 
 
-        const pEmb = getFeatEmbedding(x.feat);
-        if (pEmb) return true;
+      if (clipMode) {
+        const enriched = candidates.map((x) => {
+          const kw = Number(x.vec?.[aestheticId] || 0);
 
-        return Number(x.vec?.[aestheticId] || 0) > 0.03;
-      });
+          const pEmb = getFeatEmbedding(x.feat);
+          const simEmb = isSameDim(qEmb, pEmb) ? dot(qEmb, pEmb) : null;
+
+          return { ...x, _kw: kw, _simEmb: simEmb };
+        });
+
+        const sims = enriched
+          .map((x) => x._simEmb)
+          .filter((v) => typeof v === "number" && Number.isFinite(v))
+          .sort((a, b) => b - a);
+
+        // Keep top slice by CLIP similarity (tune these)
+        const KEEP_FRAC = 0.45;                
+        const HARD_FLOOR = 0.16;               
+        const KEEP_MIN = 18;                   
+
+        let cutoff = HARD_FLOOR;
+        if (sims.length) {
+          const idx = Math.min(
+            sims.length - 1,
+            Math.max(KEEP_MIN - 1, Math.floor(sims.length * KEEP_FRAC) - 1)
+          );
+          cutoff = Math.max(HARD_FLOOR, sims[idx]);
+        }
+
+        const SOFT_MARGIN = 0.02; //near-miss if keywords strongly agree
+
+        candidates = enriched.filter((x) => {
+          // If CLIP sim for the post, CLIP decides
+          if (typeof x._simEmb === "number"){
+            if (x._simEmb >= cutoff) return true;
+            return x._simEmb >= (cutoff - SOFT_MARGIN) && x._kw > 0.12;
+          }
+
+          return x._kw > 0.05; //fallback
+        });
+      } else {
+        // No CLIP query available -> keyword-only filter
+        candidates = candidates.filter((x) => Number(x.vec?.[aestheticId] || 0) > 0.05);
+      }
     }
 
     // scoring
@@ -2551,21 +2590,21 @@ export async function submitSearch(req, res) {
     return res.json({
       ok: true,
       traceId,
-      entry: {
+      historyItem: {
         id: entry.id,
-        queryText: entry.query_text,
+        query: entry.query_text,
+        seedText: q,
+        seedTags: top,
+        createdAt: entry.last_used_at,
         useCount: entry.use_count,
-        lastUsedAt: entry.last_used_at,
       },
       seed: {
         kind: "search",
         title: q,
         seedText: q,
-        seedTags: top, 
+        seedTags: top,
         seedTop: top,
       },
-      alpha,
-      tasteEmbUpdated,
     });
   } catch (err) {
     console.error("[submitSearch] failed:", err);
@@ -2652,7 +2691,8 @@ export async function createAestheticPost(req, res) {
         status: "pending",
       });
 
-      triggerEmbedWorkerProcess({ maxJobs: 3, maxSeconds: 25, traceId });
+      triggerEmbedWorkerProcess({ maxJobs: 25, maxSeconds: 60, traceId }).catch((e) => console.warn("[embedWorker] kick failed:", e?.message || e));
+
     } catch (err) {
       console.warn("[createAestheticPost] enqueue embeddings failed:", err?.message || err);
     }
