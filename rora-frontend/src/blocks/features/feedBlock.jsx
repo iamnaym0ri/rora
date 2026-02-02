@@ -57,6 +57,28 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     [ui, mode]
   );
 
+  // --- seed from routeState (SET_FEED_SEED) ---
+  const feedSeed = routeState?.feedSeed || null;
+
+  // Normalize seed fields
+  const seedIdQ = feedSeed?.seedId || undefined;
+
+  const seedKindQ = feedSeed?.kind || (seedIdQ ? "aesthetic" : undefined);
+
+  const seedTextQ = feedSeed?.seedText || undefined;
+
+  const seedTagsQRaw = feedSeed?.seedTags || undefined;
+  const seedTagsQ =
+    Array.isArray(seedTagsQRaw)
+      ? seedTagsQRaw.map((t) => String(t).replace(/^#/, "").trim()).filter(Boolean).join(",")
+      : (typeof seedTagsQRaw === "string" ? seedTagsQRaw : undefined);
+
+  // use this to trigger refetches when the seed changes
+  const seedKey = useMemo(
+    () => JSON.stringify({ seedIdQ, seedKindQ, seedTextQ, seedTagsQ }),
+    [seedIdQ, seedKindQ, seedTextQ, seedTagsQ]
+  );
+
   const [items, setItems] = useState(Array.isArray(data?.items) ? data.items : []);
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(true);
@@ -166,6 +188,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
             limit: cfg.limit,
             cursor: reset ? null : cursor,
             aestheticId: aestheticId || undefined,
+            seedId: seedIdQ,
+            seedKind: seedKindQ,
+            seedText: seedTextQ,
+            seedTags: seedTagsQ,
             ...cfg.filters,
           },
         });
@@ -189,7 +215,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         setLoadingMore(false);
       }
     },
-    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items]
+    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
   );
 
   const onOpen = async (p) => {
@@ -217,15 +243,25 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     });
   };
 
+  useEffect(() => {
+    if (!Array.isArray(data?.items)) return;
+    setItems(data.items.map(normalizePost));
+    setCursor(null);
+    setHasMore(false); 
+  }, [data?.items]);
+
+
   // Reset + refetch when filter context changes
   const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
 
   useEffect(() => {
+    if (Array.isArray(data?.items)) return;
+
     setItems([]);
     setCursor(null);
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit]);
+  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
 
   // Infinite scroll
   useEffect(() => {

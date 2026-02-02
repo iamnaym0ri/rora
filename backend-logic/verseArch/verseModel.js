@@ -1,6 +1,13 @@
 import { supabase } from "../shared/db.js";
 import * as sharedModels from "../shared/sharedModels.js";
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(x) {
+  return UUID_RE.test(String(x || "").trim());
+}
+
 export async function fetchVersePayload(verseId) {
   const { data, error } = await supabase
     .from("verses")
@@ -687,4 +694,33 @@ export async function countPendingEmbeddingJobs({ verseType }) {
   if (error) throw error;
   return Number(count || 0);
 }
+
+export async function getSearchHistoryById(id, subAccId, verseType) {
+  if (!isUuid(id)) return null;
+
+  const { data, error } = await supabase
+    .from("verse_search_history")
+    .select("*")
+    .eq("id", id)
+    .eq("sub_acc_id", subAccId)
+    .eq("verse_type", verseType)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data; 
+}
+
+export async function getAestheticSeedById(verseType, seedId) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")      
+    .select("*")
+    .eq("verse_type", verseType)
+    .eq("seed_key", seedId)              
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+
 

@@ -31,27 +31,9 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
 
   const filters = useMemo(() => {
     const base = { ...(behavior?.filters || {}) };
-
-    if (activeAestheticId) {
-      base.aestheticId = activeAestheticId;
-    } else {
-      if (feedSeed?.seedText) base.seedText = feedSeed.seedText;
-      if (Array.isArray(feedSeed?.seedTags) && feedSeed.seedTags.length) {
-        base.seedTags = feedSeed.seedTags.join(",");
-      }
-
-      // optional: Explore sends this
-      if (feedSeed?.seedVec && typeof feedSeed.seedVec === "object") {
-        try {
-          base.seedVec = JSON.stringify(feedSeed.seedVec);
-        } catch (_) {}
-      }
-    }
-
     if (hiddenIds.length) base.excludeIds = hiddenIds.join(",");
-    base._nonce = feedNonce;
     return base;
-  }, [behavior?.filters, activeAestheticId, feedSeed, hiddenIds, feedNonce]);
+  }, [behavior?.filters, hiddenIds]);
 
   const onHidePost = useCallback(async (post) => {
     if (!post?.id) return;

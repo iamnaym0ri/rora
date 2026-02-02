@@ -63,10 +63,26 @@ function pickPostImage(p) {
   );
 }
 
+function resolveMediaUrl(url, baseUrl = "") {
+  if (!url) return "";
+  const u = String(url);
+  if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
+  if (!baseUrl) return u;
+  if (u.startsWith("/")) return `${baseUrl}${u}`;
+  return `${baseUrl}/${u}`;
+}
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 export default function ExploreBlock({ data, ui, behavior }) {
   const { emitIntent } = useVerse();
 
-  const verseType = behavior?.verseType || "aesthetics";
+  const verseType =
+    behavior?.verseType ||
+    data?.verseType ||
+    userSubAccount?.versetype ||
+    verseName ||
+    "aesthetics";
 
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
@@ -75,12 +91,18 @@ export default function ExploreBlock({ data, ui, behavior }) {
   const [trending, setTrending] = useState([]);
   const [emergent, setEmergent] = useState([]);
 
+  const endpointBase = behavior?.endpointBase || "/verses";
+  const endpoints = {
+    explore: behavior?.endpoints?.explore || `${endpointBase}/aesthetics/explore`,
+    feedEvent: behavior?.endpoints?.feedEvent || `${endpointBase}/feed/event`,
+  };
+
   const refresh = useCallback(async () => {
     setLoading(true);
     setErr(null);
 
     try {
-      const r = await axios.get("/verses/aesthetics/explore", {
+      const r = await axios.get(endpoints.explore, {
         params: {
           verseType,
           limitTrending: behavior?.limitTrending ?? 18,
@@ -119,7 +141,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
         from: "AestheticExploreBlock",
         payload: {
           seed: {
-            kind: seed.kind || "explore",
+            kind: seed.kind || "aesthetic",
             title: seed.title,
             seedId: seed.id,
             seedText: seed.seedText,
@@ -133,12 +155,12 @@ export default function ExploreBlock({ data, ui, behavior }) {
       emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
       try {
-        await axios.post("/verses/feed/event", {
+        await axios.post(endpoints.feedEvent, {
           verseType,
           eventType: "explore_pick",
           meta: {
             seedId: seed.id,
-            kind: seed.kind || "explore",
+            kind: seed.kind || "aesthetic",
             seedText: seed.seedText || "",
             seedTags: seed.seedTags || [],
           },
@@ -247,7 +269,7 @@ function ExploreTrending({ loading, items, onOpen }) {
       ) : items?.length ? (
         <div className="af-postCarousel">
           {items.map((p) => {
-            const img = pickPostImage(p);
+            const img = resolveMediaUrl(pickPostImage(p), BASE_URL );
             return (
               <button
                 key={p.id}

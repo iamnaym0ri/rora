@@ -11,7 +11,7 @@ import time
 import json
 import uuid
 import traceback
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
@@ -29,6 +29,10 @@ RUN_POLLER = os.environ.get("RUN_POLLER", "0").strip().lower() in ("1", "true", 
 LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().lower() in ("1", "true", "yes", "on")
 
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
+
+# NEW: canonical matching controls (safe defaults)
+AESTHETIC_MATCH_THRESH = float(os.environ.get("AESTHETIC_MATCH_THRESH", "0.34"))
+AESTHETIC_TOPK = int(os.environ.get("AESTHETIC_TOPK", "3"))
 
 # ---------------- app + model cache ----------------
 
@@ -173,6 +177,8 @@ def health():
         "device": _device or "unknown",
         "has_db": bool(DATABASE_URL),
         "model_loaded": _model is not None,
+        "aesthetic_match_thresh": AESTHETIC_MATCH_THRESH,
+        "aesthetic_topk": AESTHETIC_TOPK,
     }
 
 
@@ -308,8 +314,24 @@ def process_queue(
                 img_lit = vec_literal(feats.get("img_emb"))
                 txt_lit = vec_literal(feats.get("txt_emb"))
 
+                # NEW: canonical matching (uses img_emb first, then txt_emb)
+                query_lit = img_lit or txt_lit
+
+                top_aesthetic = None
+                top_aesthetics = None
+                top_sim = None
+
                 with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
                     with conn.cursor() as cur:
+                        if query_lit:
+                            top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+                                cur=cur,
+                                verse_type=str(verse_type),
+                                emb_lit=query_lit,
+                                topk=max(1, AESTHETIC_TOPK),
+                                thresh=AESTHETIC_MATCH_THRESH,
+                            )
+
                         cur.execute(
                             UPSERT_FEATURES_SQL,
                             (
@@ -319,6 +341,9 @@ def process_queue(
                                 txt_lit,
                                 feats["emb_model"],
                                 int(feats["emb_version"]),
+                                top_aesthetic,
+                                top_aesthetics,
+                                top_sim,
                             ),
                         )
                         cur.execute(DONE_SQL, (int(job_id),))
@@ -380,16 +405,31 @@ set status = 'error',
 where id = %s;
 """
 
+# NEW: top-k canonical lookup (pgvector cosine distance via <=>)
+TOPK_CANON_SQL = """
+select seed_key,
+       (1 - (seed_emb <=> %s::vector(512))) as sim
+from verse_aesthetics_seed
+where verse_type = %s
+  and kind = 'canonical'
+  and is_active = true
+  and seed_emb is not null
+order by seed_emb <=> %s::vector(512)
+limit %s;
+"""
+
 UPSERT_FEATURES_SQL = """
 insert into verse_feed_post_features (
   post_id, verse_type,
   img_emb, txt_emb,
   emb_model, emb_version, emb_updated_at,
+  top_aesthetic, top_aesthetics, top_aesthetic_sim,
   updated_at
 ) values (
   %s, %s,
   %s::vector(512), %s::vector(512),
   %s, %s, now(),
+  %s, %s, %s,
   now()
 )
 on conflict (post_id, verse_type)
@@ -399,8 +439,49 @@ do update set
   emb_model = excluded.emb_model,
   emb_version = excluded.emb_version,
   emb_updated_at = excluded.emb_updated_at,
+  top_aesthetic = excluded.top_aesthetic,
+  top_aesthetics = excluded.top_aesthetics,
+  top_aesthetic_sim = excluded.top_aesthetic_sim,
   updated_at = excluded.updated_at;
 """
+
+
+# ---------------- canonical matching helper ----------------
+
+def classify_aesthetic(
+    cur,
+    verse_type: str,
+    emb_lit: str,
+    topk: int = 3,
+    thresh: float = 0.34
+) -> Tuple[Optional[str], Optional[float], Optional[List[str]]]:
+    """
+    Returns:
+      top_aesthetic (str or None),
+      top_sim (float or None),
+      top_aesthetics (list[str] or None)
+    """
+    try:
+        cur.execute(TOPK_CANON_SQL, (emb_lit, verse_type, emb_lit, int(topk)))
+        rows = cur.fetchall() or []
+        if not rows:
+            return (None, None, None)
+
+        # rows: [(seed_key, sim), ...]
+        top_key = rows[0][0]
+        top_sim = float(rows[0][1]) if rows[0][1] is not None else None
+        top_list = [r[0] for r in rows if r and r[0]]
+
+        if top_sim is not None and top_sim >= float(thresh):
+            return (str(top_key), float(top_sim), top_list)
+
+        # below threshold: keep top_list + sim for debugging, label is NULL (emergent pool)
+        return (None, float(top_sim) if top_sim is not None else None, top_list)
+
+    except Exception as e:
+        # fail-safe: don't crash the worker just because matching had an issue
+        print("[classify] error:", type(e).__name__, str(e)[:200], flush=True)
+        return (None, None, None)
 
 
 # ---------------- embedding helpers ----------------
