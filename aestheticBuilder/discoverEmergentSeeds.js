@@ -49,7 +49,16 @@ const EMBED_DIM = Number(process.env.EMBED_DIM || 512);
 const WINDOW_HOURS = Number(args.windowHours || process.env.WINDOW_HOURS || 336); // default 14d
 const MAX_CANDIDATES = Number(args.maxCandidates || process.env.MAX_CANDIDATES || 2000);
 
+// Base size gate (still used), but now we ALSO gate on cohesion + novelty.
 const MIN_CLUSTER_SIZE = Number(args.minClusterSize || process.env.MIN_CLUSTER_SIZE || 12);
+
+// NEW: emergent quality gates
+const MIN_EMERGENT_P10 = Number(args.minEmergentP10 || process.env.MIN_EMERGENT_P10 || 0.30);
+// optional: keep low default so p10 is the main cohesion gate
+const MIN_EMERGENT_MEAN = Number(args.minEmergentMean || process.env.MIN_EMERGENT_MEAN || 0.0);
+
+// NEW: novelty gate vs canonical (skip minting if too close to existing canonical)
+const NOVELTY_MAX_CANON_SIM = Number(args.noveltyMaxCanonSim || process.env.NOVELTY_MAX_CANON_SIM || 0.45);
 
 const NEIGHBORS_K = Number(args.neighborsK || process.env.NEIGHBORS_K || 30);
 const LINK_SIM_THRESH = Number(args.linkSimThresh || process.env.LINK_SIM_THRESH || 0.34);
@@ -473,6 +482,9 @@ async function main() {
   console.log(`min_cluster_size: ${MIN_CLUSTER_SIZE}`);
   console.log(`neighbors_k: ${NEIGHBORS_K}`);
   console.log(`link_sim_thresh: ${LINK_SIM_THRESH}`);
+  console.log(`min_emergent_p10: ${MIN_EMERGENT_P10}`);
+  console.log(`min_emergent_mean: ${MIN_EMERGENT_MEAN}`);
+  console.log(`novelty_max_canon_sim: ${NOVELTY_MAX_CANON_SIM}`);
   console.log(`promote_min_size: ${PROMOTE_MIN_SIZE}`);
   console.log(`promote_min_runs: ${PROMOTE_MIN_RUNS}`);
   console.log(`promote_min_p10: ${PROMOTE_MIN_P10}`);
@@ -537,7 +549,7 @@ async function main() {
     let groups = uf.groups();
     groups.sort((a, b) => b.length - a.length);
 
-    // filter by size
+    // filter by size (base gate)
     groups = groups.filter((g) => g.length >= MIN_CLUSTER_SIZE);
     console.log(`clusters >= ${MIN_CLUSTER_SIZE}: ${groups.length}`);
 
@@ -571,13 +583,18 @@ async function main() {
 
       const centroidLit = toVectorLiteral(centroid);
 
-      // nearest canon is for metadata + naming context, NOT for skipping
+      // nearest canon is for metadata + naming context
       const canonRes = await client.query(SQL_CANON_NEAREST, [centroidLit, VERSE_TYPE, 5]);
       const nearestCanon = (canonRes.rows || []).map((r) => ({
         seed_key: r.seed_key,
         title: r.title,
         sim: Number(r.sim),
       }));
+
+      const bestCanonSim =
+        nearestCanon?.[0]?.sim != null && Number.isFinite(Number(nearestCanon[0].sim))
+          ? Number(nearestCanon[0].sim)
+          : null;
 
       // representative post (max sim to centroid)
       let rep = vecs[0].postId;
@@ -592,6 +609,33 @@ async function main() {
 
       const thumbUrl = await tryGetThumbUrl(client, rep);
       const stats = simStats(vecs.map((x) => x.v), centroid);
+
+      // --- NEW: emergent quality gates (cohesion + novelty) ---
+      const p10 = stats?.p10 != null ? Number(stats.p10) : null;
+      const mean = stats?.mean != null ? Number(stats.mean) : null;
+
+      if (!stats || p10 == null || mean == null) {
+        console.log(`- skip cluster (no stats) | size=${vecs.length}`);
+        continue;
+      }
+
+      if (p10 < MIN_EMERGENT_P10) {
+        console.log(`- skip cluster (weak cohesion p10=${p10.toFixed(4)} < ${MIN_EMERGENT_P10}) | size=${vecs.length}`);
+        continue;
+      }
+
+      if (MIN_EMERGENT_MEAN > 0 && mean < MIN_EMERGENT_MEAN) {
+        console.log(`- skip cluster (weak mean=${mean.toFixed(4)} < ${MIN_EMERGENT_MEAN}) | size=${vecs.length}`);
+        continue;
+      }
+
+      if (bestCanonSim != null && bestCanonSim >= NOVELTY_MAX_CANON_SIM) {
+        console.log(
+          `- skip cluster (not novel, bestCanonSim=${bestCanonSim.toFixed(4)} >= ${NOVELTY_MAX_CANON_SIM}) | size=${vecs.length} | nearest=${nearestCanon?.[0]?.seed_key || "n/a"}`
+        );
+        continue;
+      }
+      // -------------------------------------------------------
 
       const seedKey = buildStableSeedKey({ verseType: VERSE_TYPE, centroid });
 
@@ -642,6 +686,9 @@ async function main() {
           link_sim_thresh: LINK_SIM_THRESH,
           min_cluster_size: MIN_CLUSTER_SIZE,
           neighbors_k: NEIGHBORS_K,
+          min_emergent_p10: MIN_EMERGENT_P10,
+          min_emergent_mean: MIN_EMERGENT_MEAN,
+          novelty_max_canon_sim: NOVELTY_MAX_CANON_SIM,
         },
         member_count: vecs.length,
 
@@ -663,6 +710,7 @@ async function main() {
           : null,
 
         nearest_canonical: nearestCanon,
+        best_canonical_sim: bestCanonSim,
         sample_post_ids: memberIds.slice(0, 50),
         naming: {
           used_api: Boolean(name),
@@ -671,7 +719,7 @@ async function main() {
       };
 
       console.log(
-        `+ upsert emergent ${seedKey} | size=${vecs.length} | runs=${meta.runs_seen} | p10=${meta.stats?.p10 ?? "n/a"} | thumb=${thumbUrl ? "yes" : "no"}`
+        `+ upsert emergent ${seedKey} | size=${vecs.length} | runs=${meta.runs_seen} | p10=${meta.stats?.p10 ?? "n/a"} | canonSim=${bestCanonSim != null ? bestCanonSim.toFixed(4) : "n/a"} | thumb=${thumbUrl ? "yes" : "no"}`
       );
 
       // seed_vec kept empty for MVP (you can add text vec / tag vec later)
