@@ -31,8 +31,12 @@ LOAD_MODEL_ON_STARTUP = os.environ.get("LOAD_MODEL_ON_STARTUP", "0").strip().low
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", os.environ.get("EMBED_WORKER_TOKEN", "")).strip()
 
 # NEW: canonical matching controls (safe defaults)
-AESTHETIC_MATCH_THRESH = float(os.environ.get("AESTHETIC_MATCH_THRESH", "0.34"))
+AESTHETIC_MATCH_THRESH = float(os.environ.get("AESTHETIC_MATCH_THRESH", "0.24"))
 AESTHETIC_TOPK = int(os.environ.get("AESTHETIC_TOPK", "3"))
+
+# NEW: embedding + labeling versions (keeps experiments cheap)
+EMB_VERSION = int(os.environ.get("EMB_VERSION", "1"))
+LABEL_VERSION = int(os.environ.get("LABEL_VERSION", "1"))
 
 # ---------------- app + model cache ----------------
 
@@ -179,6 +183,8 @@ def health():
         "model_loaded": _model is not None,
         "aesthetic_match_thresh": AESTHETIC_MATCH_THRESH,
         "aesthetic_topk": AESTHETIC_TOPK,
+        "emb_version": EMB_VERSION,
+        "label_version": LABEL_VERSION,
     }
 
 
@@ -309,6 +315,89 @@ def process_queue(
         for (job_id, post_id, verse_type, payload) in rows:
             try:
                 payload = payload or {}
+
+                # mode:
+                #   - "embed": compute embeddings + label (old behavior)
+                #   - "label": ONLY re-label using existing embeddings in verse_feed_post_features
+                #   - "auto": prefer label-only if embeddings exist and are up-to-date, else embed
+                mode = str(payload.get("mode") or "embed").strip().lower()
+                force_embed = bool(payload.get("force_embed") or False)
+
+                # allow per-job overrides (optional)
+                thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
+                topk = int(payload.get("topk") or AESTHETIC_TOPK)
+
+                # ---------------- label-only / auto path ----------------
+                if mode in ("label", "auto") and not force_embed:
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            cur.execute(GET_EXISTING_EMB_SQL, (int(post_id), str(verse_type)))
+                            row = cur.fetchone()
+
+                            img_lit = row[0] if row else None
+                            txt_lit = row[1] if row else None
+                            existing_emb_version = row[2] if row else None
+
+                            has_existing = bool(img_lit or txt_lit)
+
+                            if mode == "label" and not has_existing:
+                                raise Exception("label mode but no existing embeddings found in verse_feed_post_features")
+
+                            # if existing embeddings exist and are up to date, relabel and finish
+                            up_to_date = False
+                            if has_existing:
+                                try:
+                                    up_to_date = (existing_emb_version is None) or (int(existing_emb_version) >= int(EMB_VERSION))
+                                except Exception:
+                                    up_to_date = True  # if parsing fails, still allow relabel
+
+                            if has_existing and up_to_date:
+                                query_lit = img_lit or txt_lit
+
+                                top_aesthetic = None
+                                top_aesthetics = None
+                                top_sim = None
+
+                                if query_lit:
+                                    top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+                                        cur=cur,
+                                        verse_type=str(verse_type),
+                                        emb_lit=str(query_lit),
+                                        topk=max(1, topk),
+                                        thresh=float(thresh),
+                                    )
+
+                                    # update ONLY label fields; do NOT touch embeddings
+                                    try:
+                                        cur.execute(
+                                            UPDATE_LABEL_SQL_WITH_VERSION,
+                                            (
+                                                top_aesthetic,
+                                                top_aesthetics,
+                                                top_sim,
+                                                int(LABEL_VERSION),
+                                                int(post_id),
+                                                str(verse_type),
+                                            ),
+                                        )
+                                    except Exception:
+                                        cur.execute(
+                                            UPDATE_LABEL_SQL,
+                                            (
+                                                top_aesthetic,
+                                                top_aesthetics,
+                                                top_sim,
+                                                int(post_id),
+                                                str(verse_type),
+                                            ),
+                                        )
+
+                                cur.execute(DONE_SQL, (int(job_id),))
+
+                                done += 1
+                                continue  # next job
+
+                # ---------------- embed path (old behavior) ----------------
                 feats = compute_post_embeddings(payload)
 
                 img_lit = vec_literal(feats.get("img_emb"))
@@ -328,8 +417,8 @@ def process_queue(
                                 cur=cur,
                                 verse_type=str(verse_type),
                                 emb_lit=query_lit,
-                                topk=max(1, AESTHETIC_TOPK),
-                                thresh=AESTHETIC_MATCH_THRESH,
+                                topk=max(1, topk),
+                                thresh=float(thresh),
                             )
 
                         cur.execute(
@@ -349,6 +438,7 @@ def process_queue(
                         cur.execute(DONE_SQL, (int(job_id),))
 
                 done += 1
+
             except Exception as e:
                 errors += 1
                 tb = traceback.format_exc()
@@ -403,6 +493,38 @@ set status = 'error',
     last_error = %s,
     updated_at = now()
 where id = %s;
+"""
+
+# NEW: fetch existing embeddings for label-only mode
+GET_EXISTING_EMB_SQL = """
+select
+  img_emb::text,
+  txt_emb::text,
+  emb_version
+from verse_feed_post_features
+where post_id = %s and verse_type = %s
+limit 1;
+"""
+
+# Try to update label_version/label_updated_at if present, fallback otherwise
+UPDATE_LABEL_SQL_WITH_VERSION = """
+update verse_feed_post_features
+set top_aesthetic = %s,
+    top_aesthetics = %s,
+    top_aesthetic_sim = %s,
+    label_version = %s,
+    label_updated_at = now(),
+    updated_at = now()
+where post_id = %s and verse_type = %s;
+"""
+
+UPDATE_LABEL_SQL = """
+update verse_feed_post_features
+set top_aesthetic = %s,
+    top_aesthetics = %s,
+    top_aesthetic_sim = %s,
+    updated_at = now()
+where post_id = %s and verse_type = %s;
 """
 
 # NEW: top-k canonical lookup (pgvector cosine distance via <=>)
@@ -563,7 +685,7 @@ def compute_post_embeddings(payload: Dict[str, Any]) -> Dict[str, Any]:
         "img_emb": _as_float_list(img_emb) if img_emb is not None else None,
         "txt_emb": _as_float_list(txt_emb) if txt_emb is not None else None,
         "emb_model": f"{EMBED_MODEL}/{EMBED_PRETRAINED}",
-        "emb_version": 1,
+        "emb_version": EMB_VERSION,
     }
 
 

@@ -2371,7 +2371,7 @@ export async function getFeedItem(req, res) {
       likedByMe = false;
     }
 
-    // 4) breakdown (keep keyword-based, but also log emb presence)
+    // 4) breakdown
     let vec = computeAestheticVec(post);
     let breakdown = null;
 
@@ -2399,7 +2399,7 @@ export async function getFeedItem(req, res) {
       breakdown = null;
     }
 
-    // 5) related (CLIP heavy, but prefer canonical seed)
+    // 5) related (CLIP-first, canonical when labeled; fallback only when unlabeled)
     let related = [];
 
     try {
@@ -2407,147 +2407,73 @@ export async function getFeedItem(req, res) {
       const allFeats = await chunkedGetFeedPostFeatures(ids, verseType);
       const featMap = new Map(allFeats.map((r) => [String(r.post_id), r]));
 
-      // --- resolve canonical seed for THIS post ---
-      const md = safeJsonParse(post?.metadata, {});
-      const seedRaw = md?.seed && typeof md.seed === "object" ? md.seed : null;
+      const normStr = (x) => {
+        const s = String(x ?? "").trim();
+        return s ? s : null;
+      };
 
-      async function resolveCanonicalSeed({ seed, verseType, subAcc, posts, traceId }) {
-        if (!seed) return { seedEmb: null, seedVec: null, seedSource: "none" };
+      // STRICT: emergent if worker did NOT label it (top_aesthetic is null/empty)
+      const topAestheticId = normStr(targetFeat?.top_aesthetic ?? targetFeat?.topAesthetic ?? null);
+      const topSim = Number(targetFeat?.top_aesthetic_sim ?? targetFeat?.topAestheticSim ?? NaN);
+      const hasTopSim = Number.isFinite(topSim);
 
-        const seedKind = String(seed.kind || seed.seedKind || seed.seed_kind || "").toLowerCase();
+      const isEmergent = !topAestheticId;
 
-        const seedId =
-          seed.seedId ??
-          seed.id ??
-          seed.seed_key ??
-          seed.seedKey ??
-          seed.searchId ??
-          null;
+      async function resolveAestheticCanonicalSeed(aestheticId) {
+        if (!aestheticId) return { seedEmb: null, seedVec: null, seedSource: "none" };
+        try {
+          const row = await verseModel.getAestheticSeedById(verseType, String(aestheticId));
+          const rawEmb =
+            parseVectorLiteral(row?.seed_emb) ||
+            (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
+            null;
 
-        const aestheticId =
-          seed.aestheticId ??
-          seed.aesthetic_id ??
-          (seedKind === "aesthetic" ? seedId : null) ??
-          null;
+          const seedEmb = rawEmb ? l2Normalize(rawEmb) : null;
 
-        const seedText = String(seed.seedText || seed.text || seed.query || "").trim();
+          // stable keyword vec for structure (small weight anyway)
+          const seedVec = computeAestheticVec({
+            tweet: getAestheticPrompt(String(aestheticId)),
+            hashtags: [String(aestheticId)],
+          });
 
-        const seedTagsArr =
-          Array.isArray(seed.seedTags) ? seed.seedTags :
-          (typeof seed.seedTags === "string" ? seed.seedTags.split(",") : []);
-
-        const seedTags = seedTagsArr
-          .map((s) => String(s).replace(/^#/, "").trim())
-          .filter(Boolean)
-          .slice(0, 24);
-
-        // 1) post-seed: "__post:<id>"
-        const seedPostId = parseSeedPostId(seedText);
-        if (seedPostId) {
-          try {
-            const rows = await verseModel.getFeedPostFeatures([seedPostId], verseType);
-            const feat = rows?.[0] || null;
-            const emb = getFeatEmbedding(feat);
-
-            // vec from features if available; else compute from post object if present
-            const seedPost = posts?.find((p) => String(p.id) === String(seedPostId)) || null;
-            const v = feat?.aesthetic_vec || (seedPost ? computeAestheticVec(seedPost) : null);
-
-            return {
-              seedEmb: emb || null,
-              seedVec: v || null,
-              seedSource: "seedPost",
-            };
-          } catch (_) {
-            // fall through
-          }
+          return { seedEmb, seedVec, seedSource: "aestheticSeed:topAesthetic" };
+        } catch (_) {
+          return { seedEmb: null, seedVec: null, seedSource: "aestheticSeed:missing" };
         }
-
-        // 2) aesthetic canonical seed
-        if (aestheticId) {
-          try {
-            const row = await verseModel.getAestheticSeedById(verseType, String(aestheticId));
-            const rawEmb =
-              parseVectorLiteral(row?.seed_emb) ||
-              (Array.isArray(row?.seed_emb_arr) ? row.seed_emb_arr : null) ||
-              null;
-
-            const seedEmb = rawEmb ? l2Normalize(rawEmb) : null;
-
-            // keyword vec from prompt + tag (cheap + consistent)
-            const seedVec = computeAestheticVec({
-              tweet: getAestheticPrompt(String(aestheticId)),
-              hashtags: [String(aestheticId)],
-            });
-
-            return {
-              seedEmb,
-              seedVec,
-              seedSource: "aestheticSeed",
-            };
-          } catch (_) {
-            // fall through
-          }
-        }
-
-        // 3) search/history canonical seed
-        if (seedId) {
-          try {
-            const h = await verseModel.getSearchHistoryById(String(seedId), subAcc.id, verseType);
-            const rawEmb =
-              (h?.meta && Array.isArray(h.meta.query_emb) ? h.meta.query_emb : null) ||
-              parseVectorLiteral(h?.query_emb) ||
-              null;
-
-            const seedEmb = rawEmb ? l2Normalize(rawEmb) : null;
-
-            const qText = seedText || String(h?.query_text || "").trim();
-            const qTags =
-              seedTags.length ? seedTags :
-              (Array.isArray(h?.meta?.seedTags) ? h.meta.seedTags : []);
-
-            const seedVec = (qText || (qTags && qTags.length))
-              ? computeAestheticVec({ tweet: qText, hashtags: qTags })
-              : null;
-
-            return {
-              seedEmb,
-              seedVec,
-              seedSource: "searchSeed",
-            };
-          } catch (_) {
-            // fall through
-          }
-        }
-
-        // 4) last resort: if seedText exists, try embedding worker (best-effort, short timeout)
-        if (seedText && EMBED_WORKER_URL) {
-          try {
-            const q = [seedText, ...seedTags.map((t) => `#${t}`)].join(" ").trim();
-            const emb = q ? await embedTextViaWorker(q, { traceId, timeoutMs: 2500 }) : null;
-
-            const seedVec = (seedText || seedTags.length)
-              ? computeAestheticVec({ tweet: seedText, hashtags: seedTags })
-              : null;
-
-            return {
-              seedEmb: emb ? l2Normalize(emb) : null,
-              seedVec,
-              seedSource: "seedTextEmbedded",
-            };
-          } catch (_) {}
-        }
-
-        return { seedEmb: null, seedVec: null, seedSource: "none" };
       }
 
-      const canon = await resolveCanonicalSeed({ seed: seedRaw, verseType, subAcc, posts, traceId });
+      // Canonical only when worker labeled the post with top_aesthetic
+      let canon = { seedEmb: null, seedVec: null, seedSource: "none" };
+      if (!isEmergent && topAestheticId) {
+        canon = await resolveAestheticCanonicalSeed(topAestheticId);
+      }
 
-      // Use canonical seed emb if available, else the clicked post emb (old behavior)
-      const queryEmb = canon.seedEmb || targetEmb || null;
+      const canonEmb = canon.seedEmb ? l2Normalize(canon.seedEmb) : null;
+      const clickEmb = targetEmb ? l2Normalize(targetEmb) : null;
 
-      // keyword vec used for structure (canonical if available)
-      const baseVec = canon.seedVec || vec;
+      // agreement gate (prevents canonical seed hijacking when it doesn't match clicked post)
+      const canonAgreement =
+        (canonEmb && clickEmb && isSameDim(canonEmb, clickEmb))
+          ? dot(canonEmb, clickEmb)
+          : null;
+
+      const CANON_MIN_AGREE = 0.12;
+
+      const useCanon =
+        !isEmergent &&
+        canonEmb &&
+        (!clickEmb || (canonAgreement != null && canonAgreement >= CANON_MIN_AGREE));
+
+      // Query embedding:
+      // - if canonical labeled + agrees -> canonical
+      // - else -> clicked post emb
+      // - else -> canonical emb (if click missing)
+      const queryEmb = useCanon ? canonEmb : (clickEmb || canonEmb || null);
+
+      // keyword vec for structure:
+      // - canonical seed vec (if using canonical)
+      // - else clicked post vec
+      const baseVec = (useCanon && canon.seedVec) ? canon.seedVec : vec;
       const targetVecNorm = ensureNormalizedAestheticVec(baseVec);
 
       let candidatesWithEmb = 0;
@@ -2558,7 +2484,6 @@ export async function getFeedItem(req, res) {
         .map((p) => {
           const f = featMap.get(String(p.id));
           const pv = ensureNormalizedAestheticVec(f?.aesthetic_vec || computeAestheticVec(p));
-
           const simKW = dotAesthetic(targetVecNorm, pv);
 
           const pEmb = getFeatEmbedding(f);
@@ -2566,7 +2491,6 @@ export async function getFeedItem(req, res) {
 
           const canUseEmb = queryEmb && pEmb && isSameDim(queryEmb, pEmb);
           const simEmb = canUseEmb ? dot(queryEmb, pEmb) : 0;
-
           if (canUseEmb) usedEmb += 1;
 
           const score = canUseEmb
@@ -2588,8 +2512,18 @@ export async function getFeedItem(req, res) {
         where: "getFeedItem.related",
         verseType,
         postId: String(postId),
+
+        top_aesthetic: topAestheticId,
+        top_aesthetic_sim: hasTopSim ? Number(topSim.toFixed(4)) : null,
+        isEmergent,
+
         queryEmb: Boolean(queryEmb),
-        querySource: canon.seedSource || (targetEmb ? "clickedPost" : "none"),
+        usedCanon: Boolean(useCanon),
+        canonAgreement: canonAgreement != null ? Number(canonAgreement.toFixed(4)) : null,
+        querySource: useCanon
+          ? (canon.seedSource || "aestheticSeed:topAesthetic")
+          : (clickEmb ? "clickedPost:emergentFallback" : (canonEmb ? "canonicalOnly:noClickEmb" : "none")),
+
         candidates: posts.length - 1,
         candidatesWithEmb,
         usedEmb,
@@ -2599,7 +2533,6 @@ export async function getFeedItem(req, res) {
       logError({ traceId, where: "getFeedItem.related", req, extra: { userId, verseType, postId, relatedLimit, postsCount: posts.length }, err });
       related = [];
     }
-
 
     const username = pickUserHandle(post);
 
@@ -2632,7 +2565,6 @@ export async function getFeedItem(req, res) {
     return sendError(res, traceId, 500, "Failed to fetch item");
   }
 }
-
 
 export async function getSearchHistory(req, res) {
   const traceId = getTraceId(req, res);
