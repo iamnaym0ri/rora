@@ -180,11 +180,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType]);
 
   useEffect(() => {
-    setLeftView("stats");
+    setLeftView(data?.initialLeftView || "stats");
     setRightView("breakdown");
-  }, [activePostId]);
+  }, [activePostId, data?.initialLeftView]);
 
-    useEffect(() => {
+  useEffect(() => {
     console.log(leftView)
   }, [leftView]);
 

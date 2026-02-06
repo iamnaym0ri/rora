@@ -1931,6 +1931,21 @@ button {
   text-overflow: ellipsis;
 }
 
+.v-nav-btn {
+  position: relative;
+}
+
+.v-nav-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ff3b3b;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.35);
+}
+
 .verse-surface .layout-grid .region-center > .block-aestheticFeed{
   flex: 1;
   min-height: 0;
@@ -3119,6 +3134,7 @@ button {
 }
 
 /* ===== Overlay system (generic) ===== */
+/* ===== Overlay system (generic) ===== */
 .v-overlay-root{
   position: fixed;
   inset: 0;
@@ -3131,6 +3147,23 @@ button {
 .v-overlay-backdrop{
   position: absolute;
   inset: 0;
+  /* default is blur modal */
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(10px);
+}
+
+/* Backdrop variants */
+.v-overlay-backdrop.backdrop-none{
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.v-overlay-backdrop.backdrop-dim{
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: none;
+}
+
+.v-overlay-backdrop.backdrop-blur{
   background: rgba(0,0,0,0.55);
   backdrop-filter: blur(10px);
 }
@@ -3144,6 +3177,20 @@ button {
   box-shadow: 0 20px 80px rgba(0,0,0,0.55);
   overflow: hidden;
 }
+
+/* Popover tweaks */
+.v-overlay-root.variant-popover{
+  place-items: start;   /* stop “centered modal” vibes */
+  padding: 0;           /* popover is positioned explicitly */
+}
+
+.v-overlay-root.variant-popover .v-overlay-panel{
+  margin: 0;
+  box-shadow: 0 50px 100px rgba(0, 0, 0, 0.63);
+  border: 1px solid rgba(255, 255, 255, 0.103);
+  border-radius: 16px;
+}
+
 
 /* ===== Lobby ===== */
 .v-lobby{ width:100%; display:flex; flex-direction:column; }
@@ -4259,3 +4306,69 @@ button {
   border:1px solid rgba(255,255,255,0.08);
   background:rgba(255,255,255,0.04);
 }
+
+/*activity block css*/
+.activity-pop { height: 100%; background: rgba(16,16,18,0.98); color: #eee; display:flex; flex-direction:column; }
+.activity-top { display:flex; align-items:center; justify-content:space-between; padding: 14px 14px 10px; }
+.activity-title { font-size: 23px; font-weight: 600; letter-spacing: 0.2px; font-family: "Playwrite IS", cursive; }
+.activity-actions { display:flex; gap: 8px; }
+.activity-btn { display: inline-flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color:#eee; padding:8px 10px; border-radius: 10px; cursor:pointer; }
+.activity-btn:hover{
+  border-color:rgba(255,255,255,0.18);
+  transform: translateY(-1px); 
+}
+.activity-btn:disabled { opacity: 0.6; cursor: default; }
+
+.activity-tabs { display:flex; justify-content: space-around; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1);; align-items: center; gap: 8px; padding: 9px; }
+.activity-tab {  width: 35%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07); color:#ddd;  border-radius: 15px; cursor:pointer; }
+.activity-tab.active { background: rgba(255,255,255,0.10); color:#fff; }
+
+.activity-list { overflow:auto; padding: 8px; height: 100% ; display:flex; flex-direction:column; justify-content: center; align-items: center; gap: 8px; }
+.activity-empty {  opacity: 0.75; }
+
+.activity-item { 
+  width:100%; text-align:left; display:flex; gap: 10px; padding: 12px; border-radius: 14px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); color:#eee; cursor:pointer;
+}
+.activity-item.unread { background: rgba(255,255,255,0.07); border-color: rgba(255,120,180,0.22); }
+
+.activity-left { display:flex; flex-direction:column; align-items:center; gap: 8px; width: 44px; }
+.activity-avatar { width: 34px; height: 34px; border-radius: 12px; overflow:hidden; background: rgba(255,255,255,0.06); }
+.activity-avatar img { width:100%; height:100%; object-fit:cover; }
+.activity-avatar-fallback { width:100%; height:100%; background: rgba(255,255,255,0.08); }
+
+.activity-icon { opacity: 0.9; }
+
+.activity-mid { flex:1; display:flex; flex-direction:column; gap: 4px; min-width:0; }
+.activity-line1 { display:flex; align-items:center; justify-content:space-between; gap: 12px; }
+.activity-text { font-weight: 700; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+.activity-time { opacity: 0.65; font-size: 12px; }
+.activity-line2 { opacity: 0.85; font-size: 13px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+
+.activity-right { display:flex; align-items:center; opacity: 0.75; }
+
+.nav-dot {
+  position:absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ff3b6b;
+  box-shadow: 0 0 0 3px rgba(16,16,18,0.95);
+}
+
+
+.is-danger{
+  background: rgba(120, 20, 20, 0.35);
+  border-color: rgba(255, 80, 80, 0.22);
+}
+
+.activity-avatarStack { position: relative; width: 42px; height: 34px; }
+.activity-avatarMini { position: absolute; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); }
+.activity-avatarMini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.activity-avatarMini.i-0 { left: 0; top: 6px; }
+.activity-avatarMini.i-1 { left: 10px; top: 0; }
+.activity-avatarMini.i-2 { left: 20px; top: 8px; opacity: .95; }
+
+

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import { useVerse } from "../../verseContext.js";
 import axios from "../../axios.jsx";
@@ -39,9 +39,13 @@ export default function NavbarBlock({ ui = {} }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // ✅ unread activity count
+  const [unread, setUnread] = useState(0);
+
   const tRef = useRef(null);
   const wrapRef = useRef(null);
 
+  // close search dropdown on outside click
   useEffect(() => {
     const onDown = (e) => {
       if (!wrapRef.current) return;
@@ -51,9 +55,33 @@ export default function NavbarBlock({ ui = {} }) {
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
+  // ✅ fetch unread activity count (polling is optional; keep it lightweight)
+  useEffect(() => {
+    let alive = true;
+
+    async function fetchUnreadOnce() {
+      try {
+        const res = await axios.get("/verses/activity/unread-count", {
+          params: { verseType },
+        });
+        const n = Number(res.data?.unread || 0);
+        if (alive) setUnread(Number.isFinite(n) ? n : 0);
+      } catch (e) {
+        // don’t spam logs for a badge
+      }
+    }
+
+    fetchUnreadOnce();
+    const iv = setInterval(fetchUnreadOnce, 12000); // 12s feels fine
+    return () => {
+      alive = false;
+      clearInterval(iv);
+    };
+  }, [verseType]);
+
+  // user search
   useEffect(() => {
     const query = q.trim();
-
     if (!searchEnabled) return;
 
     if (!query) {
@@ -95,10 +123,15 @@ export default function NavbarBlock({ ui = {} }) {
     handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
   };
 
+  const isActivityItem = (it) =>
+    it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
+
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
 
-    const iconNode =
+    const showDot = isActivityItem(it) && unread > 0;
+
+    const iconProfile = 
       it.icon === "profile" ? (
         <CardContain
           dataType="image"
@@ -110,34 +143,85 @@ export default function NavbarBlock({ ui = {} }) {
           upData={true}
           content={userSubAccount?.profiledata?.pfp}
         />
-      ) : IconComp ? (
-        <IconComp />
       ) : null;
 
-    return it.icon ? (
-      <div key={it.id}>{iconNode}</div>
-    ) : (
-      <button
-        key={it.id}
-        type="button"
-        className={`v-nav-btn ${it.variant ? `is-${it.variant}` : ""}`}
-        onClick={() => handle(it.intent, it.payload || {}, { itemId: it.id })}
-        disabled={!!it.disabled}
-        aria-label={it.ariaLabel || it.label || it.id}
-        title={it.label || it.id}
-      >
-        {iconNode ? (
-          <span className="v-nav-ic" aria-hidden="true">
-            {iconNode}
+    const iconNode = IconComp ? <IconComp /> : null;
+
+    // unify click so we can capture anchorRect for activity
+    const onClick = (e) => {
+      if (isActivityItem(it)) {
+        const r = e.currentTarget.getBoundingClientRect();
+        handle(
+          it.intent,
+          {
+            ...(it.payload || {}),
+            anchorRect: { x: r.left, y: r.top, w: r.width, h: r.height },
+            verseType,
+          },
+          { itemId: it.id }
+        );
+        // optimistic: clear dot when user opens inbox
+        setUnread(0);
+        return;
+      }
+
+      handle(it.intent, it.payload || {}, { itemId: it.id });
+    };
+
+    // if you truly need icon-only buttons, still render as a button so we can position dot
+    const iconOnly = !!it.icon && !it.label && it.icon !== "profile";
+
+    if (iconOnly) {
+      return (
+        <button
+          key={it.id}
+          type="button"
+          className={`v-nav-btn v-nav-iconOnly ${it.variant ? `is-${it.variant}` : ""}`}
+          onClick={onClick}
+          disabled={!!it.disabled}
+          aria-label={it.ariaLabel || it.id}
+          title={it.label || it.id}
+        >
+          <span className="v-nav-ic" aria-hidden="true">{iconNode}</span>
+          {showDot ? <span className="v-nav-dot" /> : null}
+        </button>
+      );
+    }
+
+    return (
+      <>
+        {iconProfile ? (
+          <span className="v-nav-ic" aria-label={true} title="open profile">
+            {iconProfile}
           </span>
-        ) : null}
+        ) : (
+          <button
+            key={it.id}
+            type="button"
+            className={`v-nav-btn ${it.variant ? `is-${it.variant}` : ""}`}
+            onClick={onClick}
+            disabled={!!it.disabled}
+            aria-label={it.ariaLabel || it.label || it.id}
+            title={it.label || it.id}
+          >
+            {iconNode ? (
+              <span className="v-nav-ic" aria-hidden="true">
+                {iconNode}
+              </span>
+              ) : null
+            }
 
-        {it.label ? <span className="v-nav-label">{it.label}</span> : null}
+            {it.label ? <span className="v-nav-label">{it.label}</span> : null}
 
-        {typeof it.badge === "number" ? (
-          <span className="v-nav-badge">{it.badge}</span>
-        ) : null}
-      </button>
+            {showDot ? <span className="v-nav-dot" /> : null}
+
+            {typeof it.badge === "number" ? (
+              <span className="v-nav-badge">{it.badge}</span>
+            ) : null}
+          </button>
+        )}
+      </>
+      
     );
   };
 
@@ -179,8 +263,8 @@ export default function NavbarBlock({ ui = {} }) {
                       u.profiledata?.name ||
                       u.profiledata?.username ||
                       "User";
-                    
-                    const pfp = u.profiledata.pfp 
+
+                    const pfp = u.profiledata?.pfp;
 
                     const handleTxt = u.profiledata?.username
                       ? `@${u.profiledata.username}`
@@ -193,7 +277,14 @@ export default function NavbarBlock({ ui = {} }) {
                         className="v-nav-userRow"
                         onClick={() => pickUser(u)}
                       >
-                        <CardContain dataType="image" shape="circle" dimensions="3.4rem" border="1px solid rgba(255,255,255,.20)" upData={pfp ? true : false} content={pfp ? pfp : DEFAULT_PFP_URL} />
+                        <CardContain
+                          dataType="image"
+                          shape="circle"
+                          dimensions="3.4rem"
+                          border="1px solid rgba(255,255,255,.20)"
+                          upData={!!pfp}
+                          content={pfp || DEFAULT_PFP_URL}
+                        />
                         <div className="v-nav-userMeta">
                           <div className="v-nav-userName">{name}</div>
                           <div className="v-nav-userHandle">{handleTxt}</div>

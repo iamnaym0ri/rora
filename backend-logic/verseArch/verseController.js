@@ -107,4 +107,17 @@ router.post("/posts/:postId/view", requireAuth, verseService.viewVersePost);
 //GET explore
 router.get("/aesthetics/explore", requireAuth, verseService.getAestheticExplore);
 
+//GET activity
+router.get("/activity", requireAuth, verseService.getActivity);
+
+//GET activity count
+router.get("/activity/unread-count", requireAuth, verseService.getActivityUnreadCount);
+
+//POST activity
+router.post("/activity/read", requireAuth, verseService.markActivityRead);
+
+//POST activity read all
+router.post("/activity/read-all", requireAuth, verseService.markAllActivityRead);
+
+
 export default router;

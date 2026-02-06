@@ -475,11 +475,6 @@ export default function VerseNav() {
           });
           break;
         }
-        
-        case "OPEN_ACTIVITY_OVERLAY": {
-          setRouteState((s) => ({ ...s, overlay: { type: "activity" } }));
-          break;
-        }
 
         case "OPEN_VERSE_SETTINGS": {
           setRouteState((s) => ({ ...s, overlay: { type: "settings" } }));
@@ -743,6 +738,7 @@ export default function VerseNav() {
         case "OPEN_POST_FOCUS":
         case "OPEN_POST": {
           const postId = payload.postId || payload.itemId;
+          const initialLeftView = payload.initialLeftView || null;
           if (!postId) return console.warn("OPEN_POST_FOCUS missing postId");
 
           setRouteState((s) => {
@@ -766,7 +762,7 @@ export default function VerseNav() {
                   type: "postFocus",
                   shell: { title: "", chrome: "surface", pad: "none" },
                   props: {
-                    data: { postId, verseType },
+                    data: { postId, verseType, initialLeftView },
                     ui: { title: "Aesthetic Feed" },
                     behavior: {
                       verseType,
@@ -1045,6 +1041,32 @@ export default function VerseNav() {
 
           break;
         }
+
+        case "OPEN_ACTIVITY_OVERLAY": {
+          const rect = intent?.anchorRect || null;
+
+          setRouteState((prev) => ({
+            ...prev,
+            overlayOverride: {
+              type: "activity",              
+              shell: {
+                variant: "popover",
+                backdrop: "none",
+                width: "600px",
+                height: "400px",
+                anchorRect: rect,
+                offset: 5,
+                nudgeX: 15,  
+                nudgeY: 60,  
+              },
+              props: {
+                verseType: prev?.verseType || "aesthetics",
+              },
+            },
+          }));
+          return;
+        }
+
 
         default:
           console.warn("Unknown Intent:", intent);

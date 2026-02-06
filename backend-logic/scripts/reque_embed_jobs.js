@@ -16,25 +16,21 @@ const DRY_RUN = String(process.env.DRY_RUN || "").toLowerCase() === "1";
 
 // NEW: job mode controls
 const MODE = String(process.env.MODE || process.env.EMBED_MODE || "embed").toLowerCase(); // label|embed
-const THRESH = process.env.THRESH != null && String(process.env.THRESH).trim() !== "" ? Number(process.env.THRESH) : null;
-const TOPK = process.env.TOPK != null && String(process.env.TOPK).trim() !== "" ? Number(process.env.TOPK) : null;
+const THRESH =
+  process.env.THRESH != null && String(process.env.THRESH).trim() !== ""
+    ? Number(process.env.THRESH)
+    : null;
+const TOPK =
+  process.env.TOPK != null && String(process.env.TOPK).trim() !== ""
+    ? Number(process.env.TOPK)
+    : null;
 
 const RELABEL_ALL = String(process.env.RELABEL_ALL || "").toLowerCase() === "1";
 const LABEL_VERSION = Number(process.env.LABEL_VERSION || 1);
 
 // candidates (edit if your schema differs)
-const POSTS_TABLE_CANDIDATES = [
-  "verse_posts",
-  "rora_posts",
-  "verse_posts_v2",
-  "verse_posts_table",
-];
-
-const FEATURES_TABLE_CANDIDATES = [
-  "verse_feed_post_features",
-  "verse_post_features",
-];
-
+const POSTS_TABLE_CANDIDATES = ["verse_posts", "rora_posts", "verse_posts_v2", "verse_posts_table"];
+const FEATURES_TABLE_CANDIDATES = ["verse_feed_post_features", "verse_post_features"];
 const JOBS_TABLE = "verse_embedding_jobs";
 
 function isSafeIdent(name) {
@@ -85,7 +81,10 @@ function normalizeHashtags(raw) {
         return [];
       }
     }
-    return s.split(",").map((x) => x.trim()).filter(Boolean);
+    return s
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean);
   }
   // jsonb may come as object-ish
   return [];
@@ -108,7 +107,8 @@ async function main() {
 
   try {
     const featsTable = await firstExistingTable(client, FEATURES_TABLE_CANDIDATES);
-    if (!featsTable) throw new Error(`No features table found. Tried: ${FEATURES_TABLE_CANDIDATES.join(", ")}`);
+    if (!featsTable)
+      throw new Error(`No features table found. Tried: ${FEATURES_TABLE_CANDIDATES.join(", ")}`);
 
     // Only require posts table when doing embed jobs
     const postsTable = MODE === "label" ? null : await firstExistingTable(client, POSTS_TABLE_CANDIDATES);
@@ -138,7 +138,9 @@ async function main() {
 
     if (MODE === "label") {
       if (!hasImgEmb && !hasTxtEmb) {
-        throw new Error(`Features table ${featsTable} has no img_emb/txt_emb columns; label-only mode needs stored embeddings`);
+        throw new Error(
+          `Features table ${featsTable} has no img_emb/txt_emb columns; label-only mode needs stored embeddings`
+        );
       }
 
       const whereParts = [];
@@ -146,9 +148,17 @@ async function main() {
       // Only relabel posts that already have embeddings stored
       whereParts.push(`(f.img_emb is not null or f.txt_emb is not null)`);
 
+      // Build params dynamically (this is the bug fix)
+      const labelParams = [VERSE_TYPE];
+      let labelVersionParamIdx = null;
+
       if (!RELABEL_ALL) {
         // If you track label_version/label_updated_at, relabel when stale; otherwise relabel missing sim.
-        if (hasLabelVersion) whereParts.push(`(f.label_version is null or f.label_version < $2)`);
+        if (hasLabelVersion) {
+          labelVersionParamIdx = labelParams.length + 1; // next $N
+          labelParams.push(LABEL_VERSION);
+          whereParts.push(`(f.label_version is null or f.label_version < $${labelVersionParamIdx})`);
+        }
         if (hasLabelUpdated) whereParts.push(`f.label_updated_at is null`);
         if (hasTopSim) whereParts.push(`f.top_aesthetic_sim is null`);
       }
@@ -166,10 +176,10 @@ async function main() {
         ${limitSql};
       `;
 
-      rows = (await client.query(labelSql, [VERSE_TYPE, LABEL_VERSION])).rows || [];
+      rows = (await client.query(labelSql, labelParams)).rows || [];
       console.log(`[requeue] posts needing re-label: ${rows.length} (verse_type=${VERSE_TYPE})`);
     } else {
-      // MODE === "embed" (old behavior + your existing re-embed conditions)
+      // MODE === "embed"
       const postCols = await getColumns(client, postsTable);
 
       const postIdCol = pickFirstCol(postCols, ["id"]);
@@ -183,15 +193,17 @@ async function main() {
       if (!postMediaCol) throw new Error(`Could not find media column on ${postsTable}`);
       if (!postCaptionCol) throw new Error(`Could not find caption/text column on ${postsTable}`);
 
-      // select posts that need re-embed
-      // condition:
-      //   - missing features row OR
-      //   - top_aesthetic_sim is null OR
-      //   - emb_version < EMB_VERSION OR
-      //   - emb_updated_at is null
+      // Build params dynamically (same class of bug)
+      const embedParams = [VERSE_TYPE];
+      let embVersionParamIdx = null;
+
       const whereParts = [];
       if (hasTopSim) whereParts.push(`f.top_aesthetic_sim is null`);
-      if (hasEmbVersion) whereParts.push(`(f.emb_version is null or f.emb_version < $2)`);
+      if (hasEmbVersion) {
+        embVersionParamIdx = embedParams.length + 1; // next $N
+        embedParams.push(EMB_VERSION);
+        whereParts.push(`(f.emb_version is null or f.emb_version < $${embVersionParamIdx})`);
+      }
       if (hasEmbUpdated) whereParts.push(`f.emb_updated_at is null`);
       whereParts.push(`f.${qi(featPostIdCol)} is null`);
 
@@ -214,7 +226,7 @@ async function main() {
         ${limitSql};
       `;
 
-      rows = (await client.query(selectSql, [VERSE_TYPE, EMB_VERSION])).rows || [];
+      rows = (await client.query(selectSql, embedParams)).rows || [];
       console.log(`[requeue] posts needing re-embed: ${rows.length} (verse_type=${VERSE_TYPE})`);
     }
 
@@ -248,11 +260,7 @@ async function main() {
       vals.push("null");
     }
 
-    const upsertSets = [
-      `payload = excluded.payload`,
-      `status = 'pending'`,
-      `updated_at = now()`,
-    ];
+    const upsertSets = [`payload = excluded.payload`, `status = 'pending'`, `updated_at = now()`];
     if (jobCols.has("locked_at")) upsertSets.push(`locked_at = null`);
     if (jobCols.has("locked_by")) upsertSets.push(`locked_by = null`);
     if (jobCols.has("last_error")) upsertSets.push(`last_error = null`);
@@ -298,7 +306,7 @@ async function main() {
     await client.end();
   }
 }
-
+1   
 main().catch((e) => {
   console.error("requeue failed:", e);
   process.exit(1);

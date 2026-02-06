@@ -96,10 +96,81 @@ export default function Verse({ payload }) {
     ];
   });
 
-    // ---- GENERIC OVERLAY OVERRIDE (data-driven) ----
+  // ---- GENERIC OVERLAY OVERRIDE (data-driven) ----
+
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function parsePx(val, fallback) {
+    if (val == null) return fallback;
+    if (typeof val === "number" && Number.isFinite(val)) return val;
+    const n = Number(String(val).replace("px", ""));
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function pickAnchorRect(overlay, shell, props) {
+    const r =
+      shell?.anchorRect ||
+      overlay?.anchorRect ||
+      props?.anchorRect ||
+      overlay?.props?.anchorRect ||
+      null;
+
+    if (!r || typeof r.x !== "number" || typeof r.y !== "number") return null;
+    return r;
+  }
+
+  function computePopoverStyle({ overlay, shell, props }) {
+    const offset = Number(shell?.offset ?? 8);
+
+    // NEW: tiny manual nudges
+    const nudgeX = Number(shell?.nudgeX ?? 0);
+    const nudgeY = Number(shell?.nudgeY ?? 0);
+
+    // NEW: optional alignment (discord-ish default is "end")
+    const align = (shell?.align || "end").toLowerCase(); // "start" | "center" | "end"
+
+    const fallback = { x: window.innerWidth - 60, y: 16, w: 32, h: 32 };
+    const r = pickAnchorRect(overlay, shell, props) || fallback;
+
+    const w = parsePx(shell?.width, 360);
+    const h = parsePx(shell?.height, 520);
+
+    // horizontal placement
+    let left;
+    if (align === "start") left = r.x;
+    else if (align === "center") left = r.x + (r.w / 2) - (w / 2);
+    else left = r.x + r.w - w; // "end"
+
+    // vertical placement (prefer below)
+    let top = r.y + r.h + offset;
+
+    // flip above if bottom clipped
+    const EDGE = 8;
+    if (top + h > window.innerHeight - EDGE) {
+      top = r.y - h - offset;
+    }
+
+    // apply nudges (this is where “slight move” happens)
+    left += nudgeX;
+    top += nudgeY;
+
+    // clamp within viewport
+    left = clamp(left, EDGE, window.innerWidth - w - EDGE);
+    top = clamp(top, EDGE, window.innerHeight - h - EDGE);
+
+    return {
+      position: "fixed",
+      left: `${left}px`,
+      top: `${top}px`,
+    };                    
+  }
+
   const overlay = routeState?.overlayOverride || null;
 
   let OverlayNode = null;
+
   if (overlay?.type) {
     const OverlayBlock = blockPayload?.[overlay.type];
 
@@ -109,28 +180,44 @@ export default function Verse({ payload }) {
       const shell = overlay.shell || {};
       const props = overlay.props || {};
 
+      const variant = shell.variant || "modal"; // "modal" | "popover"
+      const backdrop = shell.backdrop || (variant === "popover" ? "none" : "blur");
+
+      const panelBaseStyle = {
+        width: shell.width || "560px",
+        maxWidth: shell.maxWidth || "92vw",
+        height: shell.height || "90vh",
+        maxHeight: shell.maxHeight || "100vh",
+      };
+
+      const popStyle =
+        variant === "popover"
+          ? computePopoverStyle({ overlay, shell, props })
+          : null;
+
       OverlayNode = (
-        <div className="v-overlay-root" role="dialog" aria-modal="true">
-          <div className="v-overlay-backdrop" onClick={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })} />
+        <div
+          className={`v-overlay-root variant-${variant}`}
+          role="dialog"
+          aria-modal={variant === "modal" ? "true" : "false"}
+        >
+          <div
+            className={`v-overlay-backdrop backdrop-${backdrop}`}
+            onMouseDown={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })}
+          />
           <div
             className="v-overlay-panel"
             style={{
-              width: shell.width || "560px",
-              maxWidth: shell.maxWidth || "92vw",
-              height: shell.height || "90vh",
-              maxHeight: shell.maxHeight || "100vh",
+              ...panelBaseStyle,
+              ...(popStyle || {}),
             }}
           >
-            <OverlayBlock
-              verseId={payload.id}
-              {...props}
-            />
+            <OverlayBlock verseId={payload.id} {...props} />
           </div>
         </div>
       );
     }
   }
-
 
   const layoutType = layout?.type || "grid";
 

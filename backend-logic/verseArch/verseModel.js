@@ -722,5 +722,260 @@ export async function getAestheticSeedById(verseType, seedId) {
   return data;
 }
 
+// activity
+
+export async function upsertActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId = null,
+  activityType,
+  objectType = null,
+  objectId = null,
+  payload = {},
+  dedupeKey = null,
+}) {
+  const q = `
+    insert into verse_activities (
+      verse_type, recipient_sub_acc_id, actor_sub_acc_id,
+      activity_type, object_type, object_id,
+      payload, dedupe_key
+    )
+    values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8)
+    on conflict (recipient_sub_acc_id, dedupe_key)
+    do update set
+      actor_sub_acc_id = excluded.actor_sub_acc_id,
+      activity_type = excluded.activity_type,
+      object_type = excluded.object_type,
+      object_id = excluded.object_id,
+      payload = excluded.payload,
+      rollup_count = verse_activities.rollup_count + 1,
+      is_read = false,
+      read_at = null,
+      updated_at = now()
+    returning *;
+  `;
+
+  const params = [
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType,
+    objectType,
+    objectId,
+    JSON.stringify(payload || {}),
+    dedupeKey, // can be null
+  ];
+
+  const { rows } = await db.query(q, params);
+  return rows[0] || null;
+}
+
+//likes
+export async function upsertLikePostActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId,
+  postId,
+  actor = {},          // {id, username, name, pfp}
+  intent = null,       // { type, payload }
+  windowSec = 120,     // rollup window (tune this)
+}) {
+  const now = Date.now();
+  const bucket = Math.floor(now / (windowSec * 1000));
+  const dedupeKey = `like_post:${postId}:${bucket}`;
+
+  const payload = {
+    actorId: String(actorSubAccId),
+    actor,
+    // seed arrays for first insert
+    actors: [actor],
+    actorIds: [String(actorSubAccId)],
+    postId: Number(postId),
+    intent: intent || {
+      type: "OPEN_POST_FOCUS",
+      payload: { postId: Number(postId), verseType },
+    },
+  };
+
+  const q = `
+    insert into verse_activities (
+      verse_type, recipient_sub_acc_id, actor_sub_acc_id,
+      activity_type, object_type, object_id,
+      payload, dedupe_key
+    )
+    values ($1,$2,$3,'like_post','post',$4,$5::jsonb,$6)
+    on conflict (recipient_sub_acc_id, dedupe_key)
+    do update set
+      actor_sub_acc_id = excluded.actor_sub_acc_id,
+      activity_type = excluded.activity_type,
+      object_type = excluded.object_type,
+      object_id = excluded.object_id,
+
+      payload = case
+        -- if this actor already exists in actorIds, don't duplicate; just update "latest actor"
+        when (coalesce(verse_activities.payload->'actorIds','[]'::jsonb) ? (excluded.payload->>'actorId'))
+        then jsonb_set(verse_activities.payload, '{actor}', excluded.payload->'actor', true)
+
+        else
+          -- prepend actor into actors (cap 3), prepend actorId into actorIds (cap 10), update "latest actor"
+          jsonb_set(
+            jsonb_set(
+              jsonb_set(
+                verse_activities.payload,
+                '{actor}',
+                excluded.payload->'actor',
+                true
+              ),
+              '{actors}',
+              coalesce((
+                select jsonb_agg(value) from (
+                  select value
+                  from jsonb_array_elements(
+                    jsonb_build_array(excluded.payload->'actor')
+                    || coalesce(verse_activities.payload->'actors','[]'::jsonb)
+                  )
+                  limit 3
+                ) t
+              ), '[]'::jsonb),
+              true
+            ),
+            '{actorIds}',
+            coalesce((
+              select jsonb_agg(value) from (
+                select value
+                from jsonb_array_elements(
+                  jsonb_build_array(to_jsonb(excluded.payload->>'actorId'))
+                  || coalesce(verse_activities.payload->'actorIds','[]'::jsonb)
+                )
+                limit 10
+              ) t2
+            ), '[]'::jsonb),
+            true
+          )
+      end,
+
+      rollup_count = case
+        when (coalesce(verse_activities.payload->'actorIds','[]'::jsonb) ? (excluded.payload->>'actorId'))
+        then verse_activities.rollup_count
+        else verse_activities.rollup_count + 1
+      end,
+
+      is_read = false,
+      read_at = null,
+      updated_at = now()
+    returning *;
+  `;
+
+  const { rows } = await db.query(q, [
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    Number(postId),
+    JSON.stringify(payload),
+    dedupeKey,
+  ]);
+
+  return rows?.[0] || null;
+}
+
+
+export async function listActivities({
+  verseType,
+  recipientSubAccId,
+  unreadOnly = false,
+  limit = 50,
+  beforeAt = null,  // timestamptz ISO
+  beforeId = null,  // bigint
+}) {
+  const lim = Math.max(10, Math.min(Number(limit || 50), 100));
+
+  const q = `
+    select
+      id, verse_type, recipient_sub_acc_id, actor_sub_acc_id,
+      activity_type, object_type, object_id,
+      payload, is_read, read_at, rollup_count,
+      created_at, updated_at
+    from verse_activities
+    where recipient_sub_acc_id = $1
+      and verse_type = $2
+      and ($3::boolean = false or is_read = false)
+      and (
+        $4::timestamptz is null
+        or created_at < $4::timestamptz
+        or (created_at = $4::timestamptz and id < coalesce($5::bigint, 9223372036854775807))
+      )
+    order by created_at desc, id desc
+    limit $6;
+  `;
+
+  const { rows } = await db.query(q, [
+    recipientSubAccId,
+    verseType,
+    !!unreadOnly,
+    beforeAt,
+    beforeId,
+    lim,
+  ]);
+
+  return rows || [];
+}
+
+export async function markActivitiesRead({ recipientSubAccId, ids = [] }) {
+  const arr = (ids || []).map((x) => Number(x)).filter((n) => Number.isFinite(n));
+  if (!arr.length) return 0;
+
+  const q = `
+    update verse_activities
+    set is_read = true, read_at = now(), updated_at = now()
+    where recipient_sub_acc_id = $1
+      and id = any($2::bigint[])
+      and is_read = false;
+  `;
+
+  const r = await db.query(q, [recipientSubAccId, arr]);
+  return r.rowCount || 0;
+}
+
+export async function markAllActivitiesRead({ recipientSubAccId, verseType }) {
+  const q = `
+    update verse_activities
+    set is_read = true, read_at = now(), updated_at = now()
+    where recipient_sub_acc_id = $1
+      and verse_type = $2
+      and is_read = false;
+  `;
+  const r = await db.query(q, [recipientSubAccId, verseType]);
+  return r.rowCount || 0;
+}
+
+export async function countUnreadActivities({ recipientSubAccId, verseType }) {
+  const q = `
+    select count(*)::int as n
+    from verse_activities
+    where recipient_sub_acc_id = $1
+      and verse_type = $2
+      and is_read = false;
+  `;
+  const { rows } = await db.query(q, [recipientSubAccId, verseType]);
+  return rows?.[0]?.n ?? 0;
+}
+
+export async function getActivityByDedupeKey({ verseType, recipientSubAccId, dedupeKey }) {
+  const { rows } = await db.query(
+    `
+    SELECT id, payload, rollup_count
+    FROM verse_activities
+    WHERE verse_type = $1
+      AND recipient_sub_acc_id = $2
+      AND dedupe_key = $3
+    LIMIT 1
+    `,
+    [verseType, recipientSubAccId, dedupeKey]
+  );
+
+  return rows[0] || null;
+}
+
+
 
 

@@ -473,25 +473,45 @@ function buildEmergentSeedsFromEmbeddings({ userId, posts, featsByPostId, k = 6,
   });
 }
 
-let _lastKickAt = 0;
-const KICK_THROTTLE_MS = 30_000;
+//activity helpers
+const ACTIVITY_ROLLUP_WINDOW_SEC = 3; // you said 1–2 sec, this is close but less brittle
 
-async function maybeKickEmbedWorker({ traceId, verseType } = {}) {
-  if (!EMBED_WORKER_URL) return;
+function activityBucket(windowSec = ACTIVITY_ROLLUP_WINDOW_SEC) {
+  return Math.floor(Date.now() / (windowSec * 1000));
+}
 
-  const now = Date.now();
-  if (now - _lastKickAt < KICK_THROTTLE_MS) return;
-  _lastKickAt = now;
+function makeDedupeKey({ verseType, activityType, objectType, objectId, windowSec }) {
+  return `${verseType}:${activityType}:${objectType}:${objectId}:${activityBucket(windowSec)}`;
+}
 
-  try {
-    const pending = await verseModel.countPendingEmbeddingJobs({ verseType });
-    if (pending > 0) {
-      // drain faster than 3-at-a-time
-      triggerEmbedWorkerProcess({ maxJobs: 25, maxSeconds: 60, traceId });
-    }
-  } catch (e) {
-    console.error("embed worker kicker error: ", e?.message || e);
+function safeJson(x) {
+  if (!x) return null;
+  if (typeof x === "object") return x;
+  try { return JSON.parse(x); } catch { return null; }
+}
+
+function subAccToActor(subAcc) {
+  const pd = safeJson(subAcc?.profiledata) || {};
+  return {
+    subAccId: subAcc?.id || null,
+    name: pd?.displayName || pd?.name || subAcc?.username || "Someone",
+    username: pd?.username || subAcc?.username || null,
+    pfp: pd?.pfp || pd?.avatar || pd?.profilePic || null,
+  };
+}
+
+function mergeActors(existingActors, nextActor, max = 3) {
+  const out = [];
+  const seen = new Set();
+
+  for (const a of [nextActor, ...(existingActors || [])]) {
+    const key = a?.subAccId || a?.id || a?.username || a?.name;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(a);
+    if (out.length >= max) break;
   }
+  return out;
 }
 
 async function mapLimit(items, limit, fn) {
@@ -761,6 +781,30 @@ function stableUnitFloatFromString(s) {
   return (h >>> 0) / 4294967296;
 }
 
+//activity helpers
+
+// Helper you can call from anywhere in verseService (likes, follows, dm, etc)
+async function pushActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId = null,
+  activityType,
+  objectType = null,
+  objectId = null,
+  payload = {},
+  dedupeKey = null,
+}) {
+  return await verseModel.upsertActivity({
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType,
+    objectType,
+    objectId,
+    payload,
+    dedupeKey,
+  });
+}
 
 //Error handling functions
 function getTraceId(req, res) {
@@ -1605,6 +1649,29 @@ export async function toggleFollowUser(req, res) {
 
     const updatedMe = await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextMeAcc);
     const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
+
+    if (!isFollowing) {
+      try {
+        await pushActivity({
+          verseType,
+          recipientSubAccId: target.id,     // the person being followed 
+          actorSubAccId: me.id,             // the follower 
+          activityType: "follow",
+          entityType: "sub_account",
+          entityId: String(me.id),
+          dedupeKey: `follow:${me.id}`,     // one follow notif per follower per target
+          payload: {
+            actor: getSubAccPublic(me),
+            open: {
+              intent: "OPEN_USER_OVERLAY", 
+              payload: { subAccId: me.id },
+            },
+          },
+        });
+      } catch (e) {
+        console.error("[toggleFollowUser] activity write failed:", e);
+      }
+    }
 
     return res.json({
       isFollowing: !isFollowing,
@@ -2916,14 +2983,24 @@ export async function likeVersePost(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
+    const { verseType } = req.body; 
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
     const payload = await verseModel.toggleLike({ postId, userId });
     // payload = { liked: boolean, like_count: number }
+
+    if (payload?.liked) {
+      await recordLikeActivity({
+        verseType,
+        postId: Number(postId),
+        actorUserId: userId,
+      });
+    }
 
     return res.status(200).json({
       message: payload.liked ? "Post liked" : "Post unliked",
@@ -3012,6 +3089,21 @@ export async function createVersePostComment(req, res) {
         scope: "verse",
         verseType,
       });
+      // after item is created successfully
+      try {
+        const verseType = req.body?.verseType || req.query?.verseType || null;
+        if (verseType) {
+          await recordCommentActivity({
+            verseType,
+            postId: Number(postId),
+            actorUserId: userId,
+            commentText: text,          // optional, nice for preview
+            commentId: item?.id || null // optional
+          });
+        }
+      } catch (e) {
+      }
+
     } catch (err) {
       logError({
         traceId,
@@ -3126,4 +3218,192 @@ export async function getAestheticExplore(req, res) {
     return sendError(res, traceId, 500, "Failed to build explore");
   }
 }
+
+// GET /verses/activity?verseType=aesthetics&unreadOnly=0&limit=50&beforeAt=&beforeId=
+export async function getActivity(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType, unreadOnly, limit, beforeAt, beforeId } = req.query;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const items = await verseModel.listActivities({
+      verseType,
+      recipientSubAccId: subAcc.id,
+      unreadOnly: String(unreadOnly) === "1" || String(unreadOnly) === "true",
+      limit: Number(limit || 50),
+      beforeAt: beforeAt || null,
+      beforeId: beforeId || null,
+    });
+
+    return res.json({ ok: true, items, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getActivity.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to load activity");
+  }
+}
+
+// GET /verses/activity/unread-count?verseType=aesthetics
+export async function getActivityUnreadCount(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.query;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const n = await verseModel.countUnreadActivities({ recipientSubAccId: subAcc.id, verseType });
+    return res.json({ ok: true, unread: n, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getActivityUnreadCount.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to load unread count");
+  }
+}
+
+// POST /verses/activity/read  body: { verseType, ids:[...] }
+export async function markActivityRead(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType, ids } = req.body;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const updated = await verseModel.markActivitiesRead({
+      recipientSubAccId: subAcc.id,
+      ids: Array.isArray(ids) ? ids : [],
+    });
+
+    return res.json({ ok: true, updated, traceId });
+  } catch (err) {
+    logError({ traceId, where: "markActivityRead.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to mark read");
+  }
+}
+
+// POST /verses/activity/read-all  body: { verseType }
+export async function markAllActivityRead(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType } = req.body;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const updated = await verseModel.markAllActivitiesRead({
+      recipientSubAccId: subAcc.id,
+      verseType,
+    });
+
+    return res.json({ ok: true, updated, traceId });
+  } catch (err) {
+    logError({ traceId, where: "markAllActivityRead.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to mark all read");
+  }
+}
+
+export async function recordCommentActivity({
+  verseType,
+  postId,
+  actorUserId,
+  commentText = null,
+  commentId = null,
+}) {
+  if (!verseType || !postId || !actorUserId) return null;
+
+  // 1) Fetch post so we can find owner
+  const raw = await verseModel.getVersePost({ userId: actorUserId, postId });
+  const post = Array.isArray(raw) ? raw[0] : raw;
+
+  const ownerUserId =
+    post?.user_id ?? post?.userId ?? post?.owner_user_id ?? post?.author_user_id ?? null;
+
+  if (!ownerUserId) return null;
+  if (Number(ownerUserId) === Number(actorUserId)) return null; // no self-notifs
+
+  // 2) Resolve subaccounts (recipient + actor)
+  const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+  const actorSubAcc = await verseModel.fetchSubAccountUser(actorUserId, verseType);
+
+  if (!recipientSubAcc?.id || !actorSubAcc?.id) return null;
+
+  const actor = subAccToActor(actorSubAcc);
+
+  // 3) Rollup key (short window)
+  const dedupeKey = makeDedupeKey({
+    verseType,
+    activityType: "comment_post",
+    objectType: "post",
+    objectId: postId,
+    windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
+  });
+
+  // 4) Merge actors if an activity already exists for this bucket
+  let actors = [actor];
+  try {
+    const existing = await verseModel.getActivityByDedupeKey({
+      verseType,
+      recipientSubAccId: recipientSubAcc.id,
+      dedupeKey,
+    });
+
+    const prevPayload = existing?.payload || {};
+    const prevActors =
+      Array.isArray(prevPayload?.actors) ? prevPayload.actors :
+      prevPayload?.actor ? [prevPayload.actor] : [];
+
+    actors = mergeActors(prevActors, actor, 3);
+  } catch {}
+
+  // 5) Build payload for ActivityOverlayBlock + intent
+  const payload = {
+    actor,     // latest actor (useful for single-avatar mode)
+    actors,    // top 1–3 actors for stacked UI + title building
+    postId,
+    commentId,
+    commentPreview: commentText ? String(commentText).slice(0, 120) : null,
+    intent: {
+      type: "OPEN_POST_FOCUS",
+      payload: {
+        postId,
+        verseType,
+        initialLeftView: "comments", // 👈 makes comments open on click
+      },
+    },
+  };
+
+  return pushActivity({
+    verseType,
+    recipientSubAccId: recipientSubAcc.id,
+    actorSubAccId: actorSubAcc.id,
+    activityType: "comment_post",
+    objectType: "post",
+    objectId: postId,
+    dedupeKey,
+    payload,
+  });
+}
+
+
 

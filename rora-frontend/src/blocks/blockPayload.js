@@ -3,7 +3,6 @@ import FeedBlock from "./features/feedBlock.jsx";
 import ChatBlock from "./features/chatBlock.jsx";
 import NewsBlock from "./features/newsBlock.jsx";
 import SettingsBlock from "./features/settingsBlock.jsx";
-import ActivityBlock from "./features/activityBlock.jsx";
 import PostsBlock from "./features/postBlock.jsx";
 import MessagingBlock from "./features/messageBlock.jsx";
 import AestheticDiscoveryBlock from "./features/aestheticDiscovery.jsx";
@@ -22,6 +21,7 @@ import ExploreBlock from "./features/exploreBlock.jsx";
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
 import PostCurationBlock from "./features/overlays/postCuration.jsx";
+import ActivityOverlayBlock from "./features/overlays/activityBlock.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -53,7 +53,6 @@ const blockPayload = {
   chat: ChatBlock,
   news: NewsBlock,
   settings: SettingsBlock,
-  activity: ActivityBlock,
   aestheticDiscovery: AestheticDiscoveryBlock,
   aestheticProfileCanvas: AestheticProfileCanvasBlock,
   aestheticGuidance: AestheticGuidanceBlock,
@@ -71,6 +70,7 @@ const blockPayload = {
   roomRulesOverlay: RoomRulesOverlay,
   userDisplay: UserDisplayOverlayBlock,
   postCuration: PostCurationBlock,
+  activity: ActivityOverlayBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,
