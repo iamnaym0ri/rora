@@ -140,14 +140,14 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
 
     await markReadOne(it.id);
     setItems(prev => prev.map(x => x.id === it.id ? { ...x, is_read: true } : x));
-    
-    // If the notif carries an intent, we just emit it. Clean architecture, minimal coupling.
-    if (intent?.type) {
-      emitIntent(intent);
-    }
 
-    // Always close the popover after click (Discord behavior)
+    // close the activity popover first
     emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" });
+
+    // then trigger the target action
+    if (intent?.type) {
+      queueMicrotask(() => emitIntent(intent));
+    }
   }
 
   const emptyText = loading ? "Loading..." : (unreadOnly ? "No unread activity." : "No activity yet.");
