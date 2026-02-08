@@ -1652,21 +1652,17 @@ export async function toggleFollowUser(req, res) {
 
     if (!isFollowing) {
       try {
-        await pushActivity({
+        const actor = subAccToActor(me); // or target shape you want
+        await verseModel.upsertFollowActivity({
           verseType,
-          recipientSubAccId: target.id,     // the person being followed 
-          actorSubAccId: me.id,             // the follower 
-          activityType: "follow",
-          entityType: "sub_account",
-          entityId: String(me.id),
-          dedupeKey: `follow:${me.id}`,     // one follow notif per follower per target
-          payload: {
-            actor: getSubAccPublic(me),
-            open: {
-              intent: "OPEN_USER_OVERLAY", 
-              payload: { subAccId: me.id },
-            },
+          recipientSubAccId: target.id,
+          actorSubAccId: me.id,
+          actor,
+          intent: {
+            type: "OPEN_USER_OVERLAY",
+            payload: { subAccId: me.id },
           },
+          dedupeKey: `follow:${me.id}`, // one-per-follower per target (ever)
         });
       } catch (e) {
         console.error("[toggleFollowUser] activity write failed:", e);
@@ -2995,11 +2991,72 @@ export async function likeVersePost(req, res) {
     // payload = { liked: boolean, like_count: number }
 
     if (payload?.liked) {
-      await recordLikeActivity({
-        verseType,
-        postId: Number(postId),
-        actorUserId: userId,
-      });
+      // best-effort: never let activity logging break likes
+      try {
+        const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+        const post = Array.isArray(raw) ? raw[0] : raw;
+
+        // Prefer post’s author subaccount id (fast)
+        let recipientSubAccId =
+          post?.verse_subaccount_id ??
+          post?.verseSubaccountId ??
+          null;
+
+        // Fallback: resolve by owner user id (slower but safe)
+        if (!recipientSubAccId) {
+          const ownerUserId = post?.user_id ?? post?.userId ?? null;
+          if (ownerUserId) {
+            const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+            recipientSubAccId = recipientSubAcc?.id ?? null;
+          }
+        }
+
+        const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+
+        // no self notifs
+        if (recipientSubAccId && actorSubAcc?.id && String(recipientSubAccId) !== String(actorSubAcc.id)) {
+          // reuse your helper shape but map to what the RPC expects
+          const dedupeKey = makeDedupeKey({
+            verseType,
+            activityType: "like_post",
+            objectType: "post",
+            objectId: Number(postId),
+            windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
+          });
+
+          let actors = [subAccToActor(actorSubAcc)];
+          try {
+            const existing = await verseModel.getActivityByDedupeKey({
+              verseType,
+              recipientSubAccId: Number(recipientSubAccId),
+              dedupeKey,
+            });
+
+            const prev = existing?.payload || {};
+            const prevActors =
+              Array.isArray(prev.actors) ? prev.actors :
+              prev.actor ? [prev.actor] : [];
+
+            actors = mergeActors(prevActors, subAccToActor(actorSubAcc), 3);
+          } catch {}
+
+          await verseModel.upsertLikePostActivity({
+            verseType,
+            recipientSubAccId: Number(recipientSubAccId),
+            actorSubAccId: actorSubAcc.id,
+            postId: Number(postId),
+            actor: subAccToActor(actorSubAcc),
+            actors,
+            intent: {
+              type: "OPEN_POST_FOCUS",
+              payload: { postId: Number(postId), verseType, initialLeftView: "likes" },
+            },
+            dedupeKey,
+          });
+        }
+      } catch (e) {
+        console.warn("[likeVersePost] activity write failed (continuing):", e?.message || e);
+      }
     }
 
     return res.status(200).json({
@@ -3286,8 +3343,9 @@ export async function markActivityRead(req, res) {
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const updated = await verseModel.markActivitiesRead({
+      verseType,
       recipientSubAccId: subAcc.id,
-      ids: Array.isArray(ids) ? ids : [],
+      activityIds: Array.isArray(ids) ? ids : [],
     });
 
     return res.json({ ok: true, updated, traceId });

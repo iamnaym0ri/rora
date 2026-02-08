@@ -722,156 +722,229 @@ export async function getAestheticSeedById(verseType, seedId) {
   return data;
 }
 
-// activity
+// ------------------------------------------------------------
+// Activities (Supabase)
+// ------------------------------------------------------------
+
 export async function upsertActivity({
   verseType,
   recipientSubAccId,
-  actorSubAccId = null,
+  actorSubAccId,
   activityType,
-  objectType = null,
-  objectId = null,
+  objectType,
+  objectId,
   payload = {},
   dedupeKey = null,
 }) {
-  const { data, error } = await supabase.rpc("upsert_activity", {
-    p_verse_type: verseType,
-    p_recipient_sub_acc_id: recipientSubAccId,
-    p_actor_sub_acc_id: actorSubAccId,
-    p_activity_type: activityType,
-    p_object_type: objectType,
-    p_object_id: objectId,
-    p_payload: payload || {},
-    p_dedupe_key: dedupeKey,
-  });
+  if (!verseType) throw new Error("upsertActivity missing verseType");
+  if (!recipientSubAccId) throw new Error("upsertActivity missing recipientSubAccId");
+  if (!activityType) throw new Error("upsertActivity missing activityType");
+  if (!objectType) throw new Error("upsertActivity missing objectType");
+  if (objectId === undefined || objectId === null) throw new Error("upsertActivity missing objectId");
 
-  if (error) throw error;
-  return data || null;
-}
+  // If we have a dedupeKey, do a read-then-update so we can increment rollup_count
+  if (dedupeKey) {
+    const { data: existing, error: selErr } = await supabase
+      .from("verse_activities")
+      .select("id, rollup_count")
+      .eq("verse_type", verseType)
+      .eq("recipient_sub_acc_id", recipientSubAccId)
+      .eq("dedupe_key", dedupeKey)
+      .maybeSingle();
 
-// likes (rollup, actor stacking)
-export async function upsertLikePostActivity({
-  verseType,
-  recipientSubAccId,
-  actorSubAccId,
-  postId,
-  actor = {},          // {id, username, name, pfp}
-  intent = null,       // { type, payload }
-  windowSec = 120,
-}) {
-  const { data, error } = await supabase.rpc("upsert_like_post_activity", {
-    p_verse_type: verseType,
-    p_recipient_sub_acc_id: recipientSubAccId,
-    p_actor_sub_acc_id: actorSubAccId,
-    p_post_id: Number(postId),
-    p_actor: actor || {},
-    p_intent: intent,
-    p_window_sec: Number(windowSec),
-  });
+    if (selErr) throw selErr;
 
-  if (error) throw error;
-  return data || null;
-}
+    if (existing?.id) {
+      const nextRollup = Number(existing.rollup_count || 1) + 1;
 
-export async function listActivities({
-  verseType,
-  recipientSubAccId,
-  unreadOnly = false,
-  limit = 50,
-  beforeAt = null,
-  beforeId = null,
-}) {
-  const lim = Math.max(10, Math.min(Number(limit || 50), 100));
+      const { data, error } = await supabase
+        .from("verse_activities")
+        .update({
+          actor_sub_acc_id: actorSubAccId,
+          activity_type: activityType,
+          object_type: objectType,
+          object_id: String(objectId),
+          payload,
+          dedupe_key: dedupeKey,
+          rollup_count: nextRollup,
+          is_read: false,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id)
+        .select("*")
+        .single();
 
-  let q = supabase
-    .from("verse_activities")
-    .select(`
-      id, verse_type, recipient_sub_acc_id, actor_sub_acc_id,
-      activity_type, object_type, object_id,
-      payload, is_read, read_at, rollup_count,
-      created_at, updated_at
-    `)
-    .eq("recipient_sub_acc_id", recipientSubAccId)
-    .eq("verse_type", verseType)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(lim);
-
-  if (unreadOnly) q = q.eq("is_read", false);
-
-  // cursor pagination: created_at < beforeAt OR (created_at = beforeAt AND id < beforeId)
-  if (beforeAt) {
-    const safeBeforeId =
-      beforeId != null ? Number(beforeId) : 9223372036854775807;
-    q = q.or(
-      `created_at.lt.${beforeAt},and(created_at.eq.${beforeAt},id.lt.${safeBeforeId})`
-    );
+      if (error) throw error;
+      return data;
+    }
   }
 
-  const { data, error } = await q;
-  if (error) throw error;
-  return data || [];
-}
-
-export async function markActivitiesRead({ recipientSubAccId, ids = [] }) {
-  const arr = (ids || [])
-    .map((x) => Number(x))
-    .filter((n) => Number.isFinite(n));
-
-  if (!arr.length) return 0;
-
-  const now = new Date().toISOString();
-
   const { data, error } = await supabase
     .from("verse_activities")
-    .update({ is_read: true, read_at: now, updated_at: now })
-    .eq("recipient_sub_acc_id", recipientSubAccId)
-    .eq("is_read", false)
-    .in("id", arr)
-    .select("id");
+    .insert([
+      {
+        verse_type: verseType,
+        recipient_sub_acc_id: recipientSubAccId,
+        actor_sub_acc_id: actorSubAccId,
+        activity_type: activityType,
+        object_type: objectType,
+        object_id: String(objectId),
+        payload,
+        dedupe_key: dedupeKey,
+        rollup_count: 1,
+        is_read: false,
+      },
+    ])
+    .select("*")
+    .single();
 
   if (error) throw error;
-  return (data || []).length;
-}
-
-export async function markAllActivitiesRead({ recipientSubAccId, verseType }) {
-  const now = new Date().toISOString();
-
-  const { data, error } = await supabase
-    .from("verse_activities")
-    .update({ is_read: true, read_at: now, updated_at: now })
-    .eq("recipient_sub_acc_id", recipientSubAccId)
-    .eq("verse_type", verseType)
-    .eq("is_read", false)
-    .select("id");
-
-  if (error) throw error;
-  return (data || []).length;
-}
-
-export async function countUnreadActivities({ recipientSubAccId, verseType }) {
-  const { count, error } = await supabase
-    .from("verse_activities")
-    .select("id", { count: "exact", head: true })
-    .eq("recipient_sub_acc_id", recipientSubAccId)
-    .eq("verse_type", verseType)
-    .eq("is_read", false);
-
-  if (error) throw error;
-  return Number(count || 0);
+  return data;
 }
 
 export async function getActivityByDedupeKey({ verseType, recipientSubAccId, dedupeKey }) {
   const { data, error } = await supabase
     .from("verse_activities")
-    .select("id, payload, rollup_count")
+    .select("*")
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId)
     .eq("dedupe_key", dedupeKey)
     .maybeSingle();
 
   if (error) throw error;
-  return data || null;
+  return data;
 }
 
+// “Like upsert” style wrappers (what you asked for)
+export async function upsertLikePostActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId,
+  postId,
+  actor = null,
+  actors = null,
+  intent = null,
+  dedupeKey = null,
+}) {
+  return upsertActivity({
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType: "like_post",
+    objectType: "post",
+    objectId: postId,
+    payload: { actor, actors, intent },
+    dedupeKey,
+  });
+}
 
+export async function upsertCommentPostActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId,
+  postId,
+  commentId = null,
+  commentPreview = null,
+  actor = null,
+  actors = null,
+  intent = null,
+  dedupeKey = null,
+}) {
+  return upsertActivity({
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType: "comment_post",
+    objectType: "post",
+    objectId: postId,
+    payload: { commentId, commentPreview, actor, actors, intent },
+    dedupeKey,
+  });
+}
 
+export async function upsertFollowActivity({
+  verseType,
+  recipientSubAccId, // the person being followed
+  actorSubAccId, // the follower
+  actor = null,
+  intent = null,
+  dedupeKey = null,
+}) {
+  return upsertActivity({
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType: "follow",
+    objectType: "sub_account",
+    objectId: actorSubAccId, // object = the follower
+    payload: { actor, intent },
+    dedupeKey,
+  });
+}
+
+// Optional but useful for your notifications UI
+export async function listActivities({ verseType, recipientSubAccId, limit = 30, beforeAt = null, beforeId = null, unreadOnly = false }) {
+  let q = supabase
+    .from("verse_activities")
+    .select("*")
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId);
+
+  if (unreadOnly) q = q.eq("is_read", false);
+
+  if (beforeAt && beforeId) {
+    q = q.or(`created_at.lt.${beforeAt},and(created_at.eq.${beforeAt},id.lt.${beforeId})`);
+  } else if (beforeAt) {
+    q = q.lt("created_at", beforeAt);
+  } else if (beforeId) {
+    q = q.lt("id", beforeId);
+  }
+
+  const { data, error } = await q
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function countUnreadActivities({ verseType, recipientSubAccId }) {
+  const { count, error } = await supabase
+    .from("verse_activities")
+    .select("id", { head: true, count: "exact" })
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .eq("is_read", false);
+
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function markActivitiesRead({ verseType, recipientSubAccId, activityIds = [] }) {
+  if (!Array.isArray(activityIds) || activityIds.length === 0) return 0;
+
+  const { data, error } = await supabase
+    .from("verse_activities")
+    .update({ is_read: true, updated_at: new Date().toISOString() })
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .in("id", activityIds)
+    .select("id");
+
+  if (error) throw error;
+  return data?.length || 0;
+}
+
+export async function markAllActivitiesRead({ verseType, recipientSubAccId }) {
+  const { data, error } = await supabase
+    .from("verse_activities")
+    .update({ is_read: true, updated_at: new Date().toISOString() })
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .eq("is_read", false)
+    .select("id");
+
+  if (error) throw error;
+  return data?.length || 0;
+}
