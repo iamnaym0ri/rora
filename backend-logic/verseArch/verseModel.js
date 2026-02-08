@@ -722,9 +722,7 @@ export async function getAestheticSeedById(verseType, seedId) {
   return data;
 }
 
-// ------------------------------------------------------------
 // Activities (Supabase)
-// ------------------------------------------------------------
 
 export async function upsertActivity({
   verseType,
@@ -745,7 +743,7 @@ export async function upsertActivity({
   // If we have a dedupeKey, do a read-then-update so we can increment rollup_count
   if (dedupeKey) {
     const { data: existing, error: selErr } = await supabase
-      .from("verse_activities")
+      .from("verse_activity_events")
       .select("id, rollup_count")
       .eq("verse_type", verseType)
       .eq("recipient_sub_acc_id", recipientSubAccId)
@@ -758,7 +756,7 @@ export async function upsertActivity({
       const nextRollup = Number(existing.rollup_count || 1) + 1;
 
       const { data, error } = await supabase
-        .from("verse_activities")
+        .from("verse_activity_events")
         .update({
           actor_sub_acc_id: actorSubAccId,
           activity_type: activityType,
@@ -780,7 +778,7 @@ export async function upsertActivity({
   }
 
   const { data, error } = await supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .insert([
       {
         verse_type: verseType,
@@ -804,7 +802,7 @@ export async function upsertActivity({
 
 export async function getActivityByDedupeKey({ verseType, recipientSubAccId, dedupeKey }) {
   const { data, error } = await supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .select("*")
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId)
@@ -885,7 +883,7 @@ export async function upsertFollowActivity({
 // Optional but useful for your notifications UI
 export async function listActivities({ verseType, recipientSubAccId, limit = 30, beforeAt = null, beforeId = null, unreadOnly = false }) {
   let q = supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .select("*")
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId);
@@ -911,7 +909,7 @@ export async function listActivities({ verseType, recipientSubAccId, limit = 30,
 
 export async function countUnreadActivities({ verseType, recipientSubAccId }) {
   const { count, error } = await supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .select("id", { head: true, count: "exact" })
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId)
@@ -925,7 +923,7 @@ export async function markActivitiesRead({ verseType, recipientSubAccId, activit
   if (!Array.isArray(activityIds) || activityIds.length === 0) return 0;
 
   const { data, error } = await supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .update({ is_read: true, updated_at: new Date().toISOString() })
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId)
@@ -938,7 +936,7 @@ export async function markActivitiesRead({ verseType, recipientSubAccId, activit
 
 export async function markAllActivitiesRead({ verseType, recipientSubAccId }) {
   const { data, error } = await supabase
-    .from("verse_activities")
+    .from("verse_activity_events")
     .update({ is_read: true, updated_at: new Date().toISOString() })
     .eq("verse_type", verseType)
     .eq("recipient_sub_acc_id", recipientSubAccId)
