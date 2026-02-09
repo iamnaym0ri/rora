@@ -884,6 +884,132 @@ function summarizeThreadsForCache(threads) {
   }));
 }
 
+
+// -------------------- ACTIVITY DEBUGGING --------------------
+const ACTIVITY_DEBUG = ["1", "true", "yes", "on"].includes(
+  String(process.env.ACTIVITY_DEBUG || "").toLowerCase()
+);
+
+function logActivityDebug(traceId, level, where, data = {}) {
+  const payload = {
+    level,
+    traceId,
+    where,
+    ...data,
+    ts: new Date().toISOString(),
+  };
+
+  // Keep normal prod logs clean unless explicitly enabled
+  if (!ACTIVITY_DEBUG && level === "info") return;
+
+  const line = "[activityDebug] " + JSON.stringify(payload);
+
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.info(line);
+}
+
+function activityHintFromErr(err) {
+  const msg = String(err?.message || "");
+
+  // Supabase/PostgREST schema cache mismatch
+  if (msg.toLowerCase().includes("schema cache")) {
+    return "Schema cache mismatch: your table/columns don’t match what the API thinks exists. Common: recipient_subacc_id vs recipient_sub_acc_id, entity_* vs object_*. Restart/redeploy can help, but usually it’s a column name mismatch.";
+  }
+
+  // Postgres missing column
+  const mCol = msg.match(/column \"([^\"]+)\".*does not exist/i);
+  if (mCol) {
+    const col = mCol[1];
+    const map = {
+      recipient_sub_acc_id: "recipient_subacc_id",
+      actor_sub_acc_id: "actor_subacc_id",
+      object_type: "entity_type",
+      object_id: "entity_id",
+    };
+    const guess = map[col]
+      ? `Looks like you might have named it "${map[col]}" instead of "${col}".`
+      : "Likely column name mismatch.";
+
+    return `DB column mismatch (${col}). ${guess}`;
+  }
+
+  // Missing table
+  const mRel = msg.match(/relation \"([^\"]+)\" does not exist/i);
+  if (mRel) return `Missing table: ${mRel[1]} (wrong DB/schema/env vars).`;
+
+  return null;
+}
+
+function asPositiveInt(x) {
+  const n = Number(x);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+async function activityGuardedWrite(traceId, where, ctx, fn) {
+  const start = Date.now();
+
+  // Validate tiny misalignments before you even hit DB
+  const problems = [];
+  if (!ctx?.verseType) problems.push("missing verseType");
+  if (ctx?.recipientSubAccId != null && asPositiveInt(ctx.recipientSubAccId) == null) problems.push("invalid recipientSubAccId");
+  if (ctx?.actorSubAccId != null && asPositiveInt(ctx.actorSubAccId) == null) problems.push("invalid actorSubAccId");
+  if (ctx?.objectId != null && asPositiveInt(ctx.objectId) == null) problems.push("invalid objectId");
+
+  if (problems.length) {
+    logActivityDebug(traceId, "warn", where + ".skip", {
+      reason: "guard_failed",
+      problems,
+      ctx,
+    });
+    return null;
+  }
+
+  logActivityDebug(traceId, "info", where + ".attempt", { ctx });
+
+  try {
+    const out = await fn();
+    const ms = Date.now() - start;
+
+    // “Success but suspiciously empty” gets flagged
+    const outShape = out && typeof out === "object"
+      ? {
+          id: out.id ?? null,
+          dedupe_key: out.dedupe_key ?? out.dedupeKey ?? null,
+          rollup_count: out.rollup_count ?? out.rollupCount ?? null,
+          is_read: out.is_read ?? out.isRead ?? null,
+        }
+      : null;
+
+    logActivityDebug(traceId, "info", where + ".success", { ms, outShape });
+
+    if (!out) {
+      logActivityDebug(traceId, "warn", where + ".weird", {
+        reason: "write_returned_null",
+        ms,
+        ctx,
+      });
+    }
+
+    return out;
+  } catch (err) {
+    const ms = Date.now() - start;
+    const hint = activityHintFromErr(err);
+    logActivityDebug(traceId, "error", where + ".failed", {
+      ms,
+      ctx,
+      err: safeErr(err),
+      hint,
+    });
+
+    // Don’t break the main action (like/comment/follow), but do scream in logs.
+    return null;
+  }
+}
+// ------------------ END ACTIVITY DEBUGGING -------------------
+
+
+
 async function tryUpdateDmCacheForUser({ userId, verseType, threads }) {
   try {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
@@ -1651,22 +1777,30 @@ export async function toggleFollowUser(req, res) {
     const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
 
     if (!isFollowing) {
-      try {
-        const actor = subAccToActor(me); // or target shape you want
-        await verseModel.upsertFollowActivity({
+      await activityGuardedWrite(
+        getTraceId(req, res),
+        "toggleFollowUser.activity",
+        {
           verseType,
           recipientSubAccId: target.id,
           actorSubAccId: me.id,
-          actor,
-          intent: {
-            type: "OPEN_USER_OVERLAY",
-            payload: { subAccId: me.id },
-          },
-          dedupeKey: `follow:${me.id}`, // one-per-follower per target (ever)
-        });
-      } catch (e) {
-        console.error("[toggleFollowUser] activity write failed:", e);
-      }
+          objectId: me.id,
+        },
+        async () => {
+          const actor = subAccToActor(me);
+          return verseModel.upsertFollowActivity({
+            verseType,
+            recipientSubAccId: target.id,
+            actorSubAccId: me.id,
+            actor,
+            intent: {
+              type: "OPEN_USER_OVERLAY",
+              payload: { subAccId: me.id },
+            },
+            dedupeKey: `follow:${me.id}`,
+          });
+        }
+      );
     }
 
     return res.json({
@@ -2991,31 +3125,63 @@ export async function likeVersePost(req, res) {
     // payload = { liked: boolean, like_count: number }
 
     if (payload?.liked) {
-      // best-effort: never let activity logging break likes
-      try {
-        const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
-        const post = Array.isArray(raw) ? raw[0] : raw;
+      await activityGuardedWrite(
+        traceId,
+        "likeVersePost.activity",
+        { verseType, objectId: Number(postId) },
+        async () => {
+          const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+          const post = Array.isArray(raw) ? raw[0] : raw;
 
-        // Prefer post’s author subaccount id (fast)
-        let recipientSubAccId =
-          post?.verse_subaccount_id ??
-          post?.verseSubaccountId ??
-          null;
-
-        // Fallback: resolve by owner user id (slower but safe)
-        if (!recipientSubAccId) {
-          const ownerUserId = post?.user_id ?? post?.userId ?? null;
-          if (ownerUserId) {
-            const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
-            recipientSubAccId = recipientSubAcc?.id ?? null;
+          if (!post) {
+            logActivityDebug(traceId, "warn", "likeVersePost.activity.skip", {
+              reason: "post_missing",
+              postId: Number(postId),
+            });
+            return null;
           }
-        }
 
-        const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+          let recipientSubAccId =
+            post?.verse_subaccount_id ??
+            post?.verseSubaccountId ??
+            null;
 
-        // no self notifs
-        if (recipientSubAccId && actorSubAcc?.id && String(recipientSubAccId) !== String(actorSubAcc.id)) {
-          // reuse your helper shape but map to what the RPC expects
+          if (!recipientSubAccId) {
+            const ownerUserId = post?.user_id ?? post?.userId ?? null;
+            if (ownerUserId) {
+              const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+              recipientSubAccId = recipientSubAcc?.id ?? null;
+            }
+          }
+
+          const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+
+          logActivityDebug(traceId, "info", "likeVersePost.activity.resolved", {
+            postId: Number(postId),
+            recipientSubAccId,
+            actorSubAccId: actorSubAcc?.id ?? null,
+            // shows you if you’re missing the expected fields
+            postKeys: ACTIVITY_DEBUG ? Object.keys(post || {}) : undefined,
+          });
+
+          if (!recipientSubAccId || !actorSubAcc?.id) {
+            logActivityDebug(traceId, "warn", "likeVersePost.activity.skip", {
+              reason: "missing_recipient_or_actor",
+              recipientSubAccId,
+              actorSubAccId: actorSubAcc?.id ?? null,
+            });
+            return null;
+          }
+
+          if (String(recipientSubAccId) === String(actorSubAcc.id)) {
+            logActivityDebug(traceId, "info", "likeVersePost.activity.skip", {
+              reason: "self_notification",
+              recipientSubAccId,
+              actorSubAccId: actorSubAcc.id,
+            });
+            return null;
+          }
+
           const dedupeKey = makeDedupeKey({
             verseType,
             activityType: "like_post",
@@ -3024,23 +3190,30 @@ export async function likeVersePost(req, res) {
             windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
           });
 
+          // Try to read existing rollup, but LOG if it fails instead of silently eating it
           let actors = [subAccToActor(actorSubAcc)];
-          try {
-            const existing = await verseModel.getActivityByDedupeKey({
-              verseType,
-              recipientSubAccId: Number(recipientSubAccId),
-              dedupeKey,
-            });
+          const existing = await activityGuardedWrite(
+            traceId,
+            "likeVersePost.activity.getExisting",
+            { verseType, recipientSubAccId: Number(recipientSubAccId), objectId: Number(postId) },
+            async () =>
+              verseModel.getActivityByDedupeKey({
+                verseType,
+                recipientSubAccId: Number(recipientSubAccId),
+                dedupeKey,
+              })
+          );
 
-            const prev = existing?.payload || {};
+          if (existing?.payload) {
+            const prev = existing.payload || {};
             const prevActors =
               Array.isArray(prev.actors) ? prev.actors :
               prev.actor ? [prev.actor] : [];
-
             actors = mergeActors(prevActors, subAccToActor(actorSubAcc), 3);
-          } catch {}
+          }
 
-          await verseModel.upsertLikePostActivity({
+          // The actual write, with loud logs on failure + schema mismatch hints
+          return await verseModel.upsertLikePostActivity({
             verseType,
             recipientSubAccId: Number(recipientSubAccId),
             actorSubAccId: actorSubAcc.id,
@@ -3054,9 +3227,7 @@ export async function likeVersePost(req, res) {
             dedupeKey,
           });
         }
-      } catch (e) {
-        console.warn("[likeVersePost] activity write failed (continuing):", e?.message || e);
-      }
+      );
     }
 
     return res.status(200).json({
@@ -3150,15 +3321,34 @@ export async function createVersePostComment(req, res) {
       try {
         const verseType = req.body?.verseType || req.query?.verseType || null;
         if (verseType) {
-          await recordCommentActivity({
-            verseType,
-            postId: Number(postId),
-            actorUserId: userId,
-            commentText: text,          // optional, nice for preview
-            commentId: item?.id || null // optional
+          await activityGuardedWrite(
+            traceId,
+            "createVersePostComment.activity",
+            { verseType, objectId: Number(postId) },
+            async () =>
+              recordCommentActivity({
+                verseType,
+                postId: Number(postId),
+                actorUserId: userId,
+                commentText: text,
+                commentId: item?.id || null,
+                traceId, // add this param below
+              })
+          );
+        } else {
+          logActivityDebug(traceId, "warn", "createVersePostComment.activity.skip", {
+            reason: "missing_verseType",
           });
         }
       } catch (e) {
+        // This outer catch should basically never trigger now, but keep it noisy if it does.
+        logError({
+          traceId,
+          where: "createVersePostComment.activity.unhandled",
+          req,
+          extra: { postId, userId },
+          err: e,
+        });
       }
 
     } catch (err) {
@@ -3280,6 +3470,9 @@ export async function getAestheticExplore(req, res) {
 export async function getActivity(req, res) {
   const traceId = getTraceId(req, res);
 
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+
   try {
     const userId = req.user?.id;
     const { verseType, unreadOnly, limit, beforeAt, beforeId } = req.query;
@@ -3309,6 +3502,9 @@ export async function getActivity(req, res) {
 // GET /verses/activity/unread-count?verseType=aesthetics
 export async function getActivityUnreadCount(req, res) {
   const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
 
   try {
     const userId = req.user?.id;
@@ -3387,28 +3583,87 @@ export async function recordCommentActivity({
   actorUserId,
   commentText = null,
   commentId = null,
+  traceId = null,
 }) {
-  if (!verseType || !postId || !actorUserId) return null;
+  const tId = traceId || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`;
 
-  // 1) Fetch post so we can find owner
-  const raw = await verseModel.getVersePost({ userId: actorUserId, postId });
-  const post = Array.isArray(raw) ? raw[0] : raw;
+  if (!verseType || !postId || !actorUserId) {
+    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
+      reason: "missing_required",
+      verseType,
+      postId,
+      actorUserId,
+    });
+    return null;
+  }
+
+  let post = null;
+  try {
+    const raw = await verseModel.getVersePost({ userId: actorUserId, postId });
+    post = Array.isArray(raw) ? raw[0] : raw;
+  } catch (err) {
+    logActivityDebug(tId, "error", "recordCommentActivity.getVersePost.failed", {
+      err: safeErr(err),
+      verseType,
+      postId,
+      actorUserId,
+    });
+    return null;
+  }
+
+  if (!post) {
+    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
+      reason: "post_missing",
+      postId,
+    });
+    return null;
+  }
 
   const ownerUserId =
     post?.user_id ?? post?.userId ?? post?.owner_user_id ?? post?.author_user_id ?? null;
 
-  if (!ownerUserId) return null;
-  if (Number(ownerUserId) === Number(actorUserId)) return null; // no self-notifs
+  if (!ownerUserId) {
+    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
+      reason: "ownerUserId_missing",
+      postKeys: ACTIVITY_DEBUG ? Object.keys(post || {}) : undefined,
+    });
+    return null;
+  }
 
-  // 2) Resolve subaccounts (recipient + actor)
-  const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
-  const actorSubAcc = await verseModel.fetchSubAccountUser(actorUserId, verseType);
+  if (Number(ownerUserId) === Number(actorUserId)) {
+    logActivityDebug(tId, "info", "recordCommentActivity.skip", {
+      reason: "self_notification",
+      ownerUserId,
+      actorUserId,
+    });
+    return null;
+  }
 
-  if (!recipientSubAcc?.id || !actorSubAcc?.id) return null;
+  const recipientSubAcc = await activityGuardedWrite(
+    tId,
+    "recordCommentActivity.fetchRecipientSubAcc",
+    { verseType },
+    async () => verseModel.fetchSubAccountUser(ownerUserId, verseType)
+  );
+
+  const actorSubAcc = await activityGuardedWrite(
+    tId,
+    "recordCommentActivity.fetchActorSubAcc",
+    { verseType },
+    async () => verseModel.fetchSubAccountUser(actorUserId, verseType)
+  );
+
+  if (!recipientSubAcc?.id || !actorSubAcc?.id) {
+    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
+      reason: "missing_subaccounts",
+      recipientSubAccId: recipientSubAcc?.id ?? null,
+      actorSubAccId: actorSubAcc?.id ?? null,
+    });
+    return null;
+  }
 
   const actor = subAccToActor(actorSubAcc);
 
-  // 3) Rollup key (short window)
   const dedupeKey = makeDedupeKey({
     verseType,
     activityType: "comment_post",
@@ -3417,51 +3672,63 @@ export async function recordCommentActivity({
     windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
   });
 
-  // 4) Merge actors if an activity already exists for this bucket
   let actors = [actor];
-  try {
-    const existing = await verseModel.getActivityByDedupeKey({
-      verseType,
-      recipientSubAccId: recipientSubAcc.id,
-      dedupeKey,
-    });
 
-    const prevPayload = existing?.payload || {};
+  const existing = await activityGuardedWrite(
+    tId,
+    "recordCommentActivity.getExisting",
+    { verseType, recipientSubAccId: recipientSubAcc.id, objectId: postId },
+    async () =>
+      verseModel.getActivityByDedupeKey({
+        verseType,
+        recipientSubAccId: recipientSubAcc.id,
+        dedupeKey,
+      })
+  );
+
+  if (existing?.payload) {
+    const prevPayload = existing.payload || {};
     const prevActors =
       Array.isArray(prevPayload?.actors) ? prevPayload.actors :
       prevPayload?.actor ? [prevPayload.actor] : [];
-
     actors = mergeActors(prevActors, actor, 3);
-  } catch {}
+  }
 
-  // 5) Build payload for ActivityOverlayBlock + intent
   const payload = {
-    actor,     // latest actor (useful for single-avatar mode)
-    actors,    // top 1–3 actors for stacked UI + title building
+    actor,
+    actors,
     postId,
     commentId,
     commentPreview: commentText ? String(commentText).slice(0, 120) : null,
     intent: {
       type: "OPEN_POST_FOCUS",
-      payload: {
-        postId,
-        verseType,
-        initialLeftView: "comments", // 👈 makes comments open on click
-      },
+      payload: { postId, verseType, initialLeftView: "comments" },
     },
   };
 
-  return pushActivity({
-    verseType,
-    recipientSubAccId: recipientSubAcc.id,
-    actorSubAccId: actorSubAcc.id,
-    activityType: "comment_post",
-    objectType: "post",
-    objectId: postId,
-    dedupeKey,
-    payload,
-  });
+  return await activityGuardedWrite(
+    tId,
+    "recordCommentActivity.upsert",
+    {
+      verseType,
+      recipientSubAccId: recipientSubAcc.id,
+      actorSubAccId: actorSubAcc.id,
+      objectId: postId,
+    },
+    async () =>
+      pushActivity({
+        verseType,
+        recipientSubAccId: recipientSubAcc.id,
+        actorSubAccId: actorSubAcc.id,
+        activityType: "comment_post",
+        objectType: "post",
+        objectId: postId,
+        dedupeKey,
+        payload,
+      })
+  );
 }
+
 
 
 
