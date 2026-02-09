@@ -3631,9 +3631,11 @@ export async function getActivity(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
 
   try {
-    const userId = req.user?.id;
+    const { userId } = getAuthIds(req);
     const { verseType, unreadOnly, limit, beforeAt, beforeId } = req.query;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
@@ -3664,17 +3666,20 @@ export async function getActivityUnreadCount(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
 
   try {
     const { userId } = getAuthIds(req);
     const { verseType } = req.query;
 
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const n = await verseModel.countUnreadActivities({ recipientSubAccId: subAcc.id, verseType });
+    
     return res.json({ ok: true, unread: n, traceId });
   } catch (err) {
     logError({ traceId, where: "getActivityUnreadCount.unhandled", req, err });
@@ -3686,8 +3691,12 @@ export async function getActivityUnreadCount(req, res) {
 export async function markActivityRead(req, res) {
   const traceId = getTraceId(req, res);
 
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
   try {
-    const userId = req.user?.id;
+    const { userId } = getAuthIds(req);
     const { verseType, ids } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
@@ -3713,8 +3722,12 @@ export async function markActivityRead(req, res) {
 export async function markAllActivityRead(req, res) {
   const traceId = getTraceId(req, res);
 
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
   try {
-    const userId = req.user?.id;
+    const { userId } = getAuthIds(req);
     const { verseType } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");

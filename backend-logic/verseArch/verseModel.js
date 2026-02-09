@@ -726,17 +726,14 @@ export async function getAestheticSeedById(verseType, seedId) {
 
 export async function upsertActivity(args) {
   const {
-    verseType,
-    recipientSubAccId,
-    actorSubAccId,
-    activityType,
-    objectType,
-    objectId,
-    payload = {},
-    dedupeKey = null,
+    verseType, recipientSubAccId, actorSubAccId,
+    activityType, objectType, objectId,
+    payload = {}, dedupeKey = null,
   } = args;
 
-  if (!dedupeKey) {
+  const dk = (dedupeKey && String(dedupeKey).trim()) || null;
+
+  if (!dk) {
     const { data, error } = await supabase
       .from("verse_activity_events")
       .insert([{
@@ -753,6 +750,7 @@ export async function upsertActivity(args) {
       }])
       .select("*")
       .single();
+
     if (error) throw error;
     return data;
   }
@@ -765,11 +763,14 @@ export async function upsertActivity(args) {
     p_object_type: objectType,
     p_object_id: String(objectId),
     p_payload: payload,
-    p_dedupe_key: dedupeKey,
+    p_dedupe_key: dk,
   });
 
   if (error) throw error;
-  return data;
+
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error("upsertActivity rpc returned null/empty");
+  return row;
 }
 
 export async function getActivityByDedupeKey({ verseType, recipientSubAccId, dedupeKey }) {
@@ -888,7 +889,7 @@ export async function countUnreadActivities({ verseType, recipientSubAccId }) {
   .eq("is_read", false);
 
   if (error) throw error;
-  return count || 0;
+  return Number(count || 0);
 }
 
 export async function markActivitiesRead({ verseType, recipientSubAccId, activityIds = [] }) {
