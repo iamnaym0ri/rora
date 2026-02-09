@@ -724,63 +724,22 @@ export async function getAestheticSeedById(verseType, seedId) {
 
 // Activities (Supabase)
 
-export async function upsertActivity({
-  verseType,
-  recipientSubAccId,
-  actorSubAccId,
-  activityType,
-  objectType,
-  objectId,
-  payload = {},
-  dedupeKey = null,
-}) {
-  if (!verseType) throw new Error("upsertActivity missing verseType");
-  if (!recipientSubAccId) throw new Error("upsertActivity missing recipientSubAccId");
-  if (!activityType) throw new Error("upsertActivity missing activityType");
-  if (!objectType) throw new Error("upsertActivity missing objectType");
-  if (objectId === undefined || objectId === null) throw new Error("upsertActivity missing objectId");
+export async function upsertActivity(args) {
+  const {
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType,
+    objectType,
+    objectId,
+    payload = {},
+    dedupeKey = null,
+  } = args;
 
-  // If we have a dedupeKey, do a read-then-update so we can increment rollup_count
-  if (dedupeKey) {
-    const { data: existing, error: selErr } = await supabase
+  if (!dedupeKey) {
+    const { data, error } = await supabase
       .from("verse_activity_events")
-      .select("id, rollup_count")
-      .eq("verse_type", verseType)
-      .eq("recipient_sub_acc_id", recipientSubAccId)
-      .eq("dedupe_key", dedupeKey)
-      .maybeSingle();
-
-    if (selErr) throw selErr;
-
-    if (existing?.id) {
-      const nextRollup = Number(existing.rollup_count || 1) + 1;
-
-      const { data, error } = await supabase
-        .from("verse_activity_events")
-        .update({
-          actor_sub_acc_id: actorSubAccId,
-          activity_type: activityType,
-          object_type: objectType,
-          object_id: String(objectId),
-          payload,
-          dedupe_key: dedupeKey,
-          rollup_count: nextRollup,
-          is_read: false,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", existing.id)
-        .select("*")
-        .single();
-
-      if (error) throw error;
-      return data;
-    }
-  }
-
-  const { data, error } = await supabase
-    .from("verse_activity_events")
-    .insert([
-      {
+      .insert([{
         verse_type: verseType,
         recipient_sub_acc_id: recipientSubAccId,
         actor_sub_acc_id: actorSubAccId,
@@ -788,13 +747,26 @@ export async function upsertActivity({
         object_type: objectType,
         object_id: String(objectId),
         payload,
-        dedupe_key: dedupeKey,
+        dedupe_key: null,
         rollup_count: 1,
         is_read: false,
-      },
-    ])
-    .select("*")
-    .single();
+      }])
+      .select("*")
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  const { data, error } = await supabase.rpc("upsert_activity_event_rollup", {
+    p_verse_type: verseType,
+    p_recipient_sub_acc_id: recipientSubAccId,
+    p_actor_sub_acc_id: actorSubAccId,
+    p_activity_type: activityType,
+    p_object_type: objectType,
+    p_object_id: String(objectId),
+    p_payload: payload,
+    p_dedupe_key: dedupeKey,
+  });
 
   if (error) throw error;
   return data;
@@ -909,14 +881,14 @@ export async function listActivities({ verseType, recipientSubAccId, limit = 30,
 
 export async function countUnreadActivities({ verseType, recipientSubAccId }) {
   const { count, error } = await supabase
-    .from("verse_activity_events")
-    .select("id", { head: true, count: "exact" })
-    .eq("verse_type", verseType)
-    .eq("recipient_sub_acc_id", recipientSubAccId)
-    .eq("is_read", false);
+  .from("verse_activity_events")
+  .select("id", { count: "exact", head: true })
+  .eq("verse_type", verseType)
+  .eq("recipient_subacc_id", recipientSubAccId)
+  .eq("is_read", false);
 
   if (error) throw error;
-  return Number(count || 0);
+  return count || 0;
 }
 
 export async function markActivitiesRead({ verseType, recipientSubAccId, activityIds = [] }) {
@@ -945,4 +917,23 @@ export async function markAllActivitiesRead({ verseType, recipientSubAccId }) {
 
   if (error) throw error;
   return data?.length || 0;
+}
+
+export async function getPostOwnerMeta({ postId }) {
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id,user_id,verse_subaccount_id,verse_type")
+    .eq("id", postId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data) return null;
+
+  return {
+    postId: data.id,
+    ownerUserId: data.user_id ?? null,
+    ownerSubAccId: data.verse_subaccount_id ?? null,
+    verseType: data.verse_type ?? null,
+  };
 }

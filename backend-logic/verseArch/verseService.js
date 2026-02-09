@@ -334,6 +334,115 @@ async function chunkedGetFeedPostFeatures(postIds, verseType, chunkSize = 400) {
   return out;
 }
 
+//Activity helpers
+async function recordCommentActivity({
+  actorUserId,
+  postId,
+  commentId,
+  verseType,
+  commentText,
+  traceId,
+}) {
+  const t0 = Date.now();
+
+  // actor subaccount (required)
+  const actorSubAcc = await verseModel.fetchSubAccountUser(actorUserId, verseType);
+  if (!actorSubAcc?.id) {
+    logActivityDebug(traceId, "warn", "recordCommentActivity.skip", {
+      reason: "actorSubAcc_missing",
+      ctx: { verseType, postId, actorUserId },
+    });
+    return null;
+  }
+
+  // owner meta (best source of truth)
+  let ownerUserId = null;
+  let ownerSubAccId = null;
+
+  try {
+    const meta = await verseModel.getPostOwnerMeta({ postId: Number(postId) });
+    ownerUserId = meta?.ownerUserId ?? null;
+    ownerSubAccId = meta?.ownerSubAccId ?? null;
+  } catch (err) {
+    logActivityDebug(traceId, "error", "recordCommentActivity.ownerMeta.error", {
+      ctx: { postId, verseType },
+      err,
+    });
+  }
+
+  // fallback: if we only got ownerUserId, resolve their subacc
+  if (!ownerSubAccId && ownerUserId) {
+    try {
+      const ownerSub = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+      ownerSubAccId = ownerSub?.id ?? null;
+    } catch (err) {
+      logActivityDebug(traceId, "error", "recordCommentActivity.ownerSubAcc.error", {
+        ctx: { postId, verseType, ownerUserId },
+        err,
+      });
+    }
+  }
+
+  const recipientSubAccId = ownerSubAccId;
+
+  if (!recipientSubAccId) {
+    logActivityDebug(traceId, "warn", "recordCommentActivity.skip", {
+      reason: "recipient_missing",
+      ms: Date.now() - t0,
+      ctx: { verseType, postId, ownerUserId, ownerSubAccId },
+    });
+    return null;
+  }
+
+  // don't notify yourself
+  if (String(recipientSubAccId) === String(actorSubAcc.id)) return null;
+
+  const dedupeKey = makeDedupeKey({
+    verseType,
+    activityType: "comment_post",
+    objectType: "post",
+    objectId: Number(postId),
+    windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
+  });
+
+  // optional: rollup actors
+  let actors = [subAccToActor(actorSubAcc)];
+  try {
+    const existing = await verseModel.getActivityByDedupeKey({
+      verseType,
+      recipientSubAccId: Number(recipientSubAccId),
+      dedupeKey,
+    });
+    const prevActors =
+      Array.isArray(existing?.payload?.actors) ? existing.payload.actors :
+      existing?.payload?.actor ? [existing.payload.actor] :
+      [];
+    actors = mergeActors(prevActors, subAccToActor(actorSubAcc), 3);
+  } catch (_) {}
+
+  const row = await verseModel.upsertCommentPostActivity({
+    verseType,
+    recipientSubAccId: Number(recipientSubAccId),
+    actorSubAccId: Number(actorSubAcc.id),
+    postId: Number(postId),
+    commentId: commentId ? Number(commentId) : null,
+    commentPreview: String(commentText || "").slice(0, 280),
+    actor: subAccToActor(actorSubAcc),
+    actors,
+    intent: {
+      type: "OPEN_POST_FOCUS",
+      payload: { postId: Number(postId), verseType, initialLeftView: "comments" },
+    },
+    dedupeKey,
+  });
+
+  logActivityDebug(traceId, row?.id ? "info" : "warn", "recordCommentActivity.write.done", {
+    ms: Date.now() - t0,
+    ctx: { verseType, postId, activityId: row?.id ?? null },
+  });
+
+  return row;
+}
 
 //emergent styles
 
@@ -884,30 +993,80 @@ function summarizeThreadsForCache(threads) {
   }));
 }
 
+function logActivityDebug(...args) {
+  // style A: logActivityDebug({ level, traceId, where, reason, ms, ctx, err })
+  if (args.length === 1 && args[0] && typeof args[0] === "object") {
+    const { level = "info", traceId, where, reason, ms, ctx, err } = args[0];
+    const data = {
+      ...(reason ? { reason } : {}),
+      ...(ms != null ? { ms } : {}),
+      ...(ctx ? { ctx } : {}),
+      ...(err ? { err: safeErr(err) } : {}),
+    };
+    return logActivityDebug(traceId, level, where, data); // forward to style B
+  }
+
+  // style B: logActivityDebug(traceId, level, where, data)
+  const [traceId, level = "info", where, data = {}] = args;
+
+  const payload = { level, traceId, where, ...data, ts: new Date().toISOString() };
+
+  // keep prod cleaner unless enabled
+  const ACTIVITY_DEBUG = ["1", "true", "yes", "on"].includes(
+    String(process.env.ACTIVITY_DEBUG || "").toLowerCase()
+  );
+  if (!ACTIVITY_DEBUG && level === "info") return;
+
+  const line = "[activityDebug] " + JSON.stringify(payload);
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.info(line);
+}
+
+function pickOwnerUserIdFromPost(post) {
+  if (!post) return null;
+  return (
+    post.user_id ??
+    post.userId ??
+    post.owner_user_id ??
+    post.author_user_id ??
+    post.user_profile?.user_id ??
+    post.userProfile?.user_id ??
+    post.user_profile?.id ??        // sometimes “profile id” is actually user_id in your shapes
+    post.userProfile?.id ??
+    null
+  );
+}
+
+function pickOwnerSubAccIdFromPost(post) {
+  if (!post) return null;
+  return (
+    post.verse_subaccount_id ??
+    post.verseSubaccountId ??
+    post.owner_verse_subaccount_id ??
+    post.author_verse_subaccount_id ??
+    null
+  );
+}
+
+function summarizePostShape(post) {
+  if (!post) return { post: null };
+  return {
+    id: post.id,
+    keys: Object.keys(post).slice(0, 40),
+    ownerUserId_guess: pickOwnerUserIdFromPost(post),
+    ownerSubAccId_guess: pickOwnerSubAccIdFromPost(post),
+    user_profile_keys: post.user_profile ? Object.keys(post.user_profile).slice(0, 25) : null,
+    userProfile_keys: post.userProfile ? Object.keys(post.userProfile).slice(0, 25) : null,
+  };
+}
+
+
 
 // -------------------- ACTIVITY DEBUGGING --------------------
 const ACTIVITY_DEBUG = ["1", "true", "yes", "on"].includes(
   String(process.env.ACTIVITY_DEBUG || "").toLowerCase()
 );
-
-function logActivityDebug(traceId, level, where, data = {}) {
-  const payload = {
-    level,
-    traceId,
-    where,
-    ...data,
-    ts: new Date().toISOString(),
-  };
-
-  // Keep normal prod logs clean unless explicitly enabled
-  if (!ACTIVITY_DEBUG && level === "info") return;
-
-  const line = "[activityDebug] " + JSON.stringify(payload);
-
-  if (level === "error") console.error(line);
-  else if (level === "warn") console.warn(line);
-  else console.info(line);
-}
 
 function activityHintFromErr(err) {
   const msg = String(err?.message || "");
@@ -1797,7 +1956,7 @@ export async function toggleFollowUser(req, res) {
               type: "OPEN_USER_OVERLAY",
               payload: { subAccId: me.id },
             },
-            dedupeKey: `follow:${me.id}`,
+            dedupeKey: `${verseType}:follow:${target.id}:${me.id}`
           });
         }
       );
@@ -3507,10 +3666,9 @@ export async function getActivityUnreadCount(req, res) {
   res.setHeader("Pragma", "no-cache");
 
   try {
-    const userId = req.user?.id;
+    const { userId } = getAuthIds(req);
     const { verseType } = req.query;
 
-    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
@@ -3577,157 +3735,6 @@ export async function markAllActivityRead(req, res) {
   }
 }
 
-export async function recordCommentActivity({
-  verseType,
-  postId,
-  actorUserId,
-  commentText = null,
-  commentId = null,
-  traceId = null,
-}) {
-  const tId = traceId || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-
-  if (!verseType || !postId || !actorUserId) {
-    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
-      reason: "missing_required",
-      verseType,
-      postId,
-      actorUserId,
-    });
-    return null;
-  }
-
-  let post = null;
-  try {
-    const raw = await verseModel.getVersePost({ userId: actorUserId, postId });
-    post = Array.isArray(raw) ? raw[0] : raw;
-  } catch (err) {
-    logActivityDebug(tId, "error", "recordCommentActivity.getVersePost.failed", {
-      err: safeErr(err),
-      verseType,
-      postId,
-      actorUserId,
-    });
-    return null;
-  }
-
-  if (!post) {
-    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
-      reason: "post_missing",
-      postId,
-    });
-    return null;
-  }
-
-  const ownerUserId =
-    post?.user_id ?? post?.userId ?? post?.owner_user_id ?? post?.author_user_id ?? null;
-
-  if (!ownerUserId) {
-    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
-      reason: "ownerUserId_missing",
-      postKeys: ACTIVITY_DEBUG ? Object.keys(post || {}) : undefined,
-    });
-    return null;
-  }
-
-  if (Number(ownerUserId) === Number(actorUserId)) {
-    logActivityDebug(tId, "info", "recordCommentActivity.skip", {
-      reason: "self_notification",
-      ownerUserId,
-      actorUserId,
-    });
-    return null;
-  }
-
-  const recipientSubAcc = await activityGuardedWrite(
-    tId,
-    "recordCommentActivity.fetchRecipientSubAcc",
-    { verseType },
-    async () => verseModel.fetchSubAccountUser(ownerUserId, verseType)
-  );
-
-  const actorSubAcc = await activityGuardedWrite(
-    tId,
-    "recordCommentActivity.fetchActorSubAcc",
-    { verseType },
-    async () => verseModel.fetchSubAccountUser(actorUserId, verseType)
-  );
-
-  if (!recipientSubAcc?.id || !actorSubAcc?.id) {
-    logActivityDebug(tId, "warn", "recordCommentActivity.skip", {
-      reason: "missing_subaccounts",
-      recipientSubAccId: recipientSubAcc?.id ?? null,
-      actorSubAccId: actorSubAcc?.id ?? null,
-    });
-    return null;
-  }
-
-  const actor = subAccToActor(actorSubAcc);
-
-  const dedupeKey = makeDedupeKey({
-    verseType,
-    activityType: "comment_post",
-    objectType: "post",
-    objectId: postId,
-    windowSec: ACTIVITY_ROLLUP_WINDOW_SEC,
-  });
-
-  let actors = [actor];
-
-  const existing = await activityGuardedWrite(
-    tId,
-    "recordCommentActivity.getExisting",
-    { verseType, recipientSubAccId: recipientSubAcc.id, objectId: postId },
-    async () =>
-      verseModel.getActivityByDedupeKey({
-        verseType,
-        recipientSubAccId: recipientSubAcc.id,
-        dedupeKey,
-      })
-  );
-
-  if (existing?.payload) {
-    const prevPayload = existing.payload || {};
-    const prevActors =
-      Array.isArray(prevPayload?.actors) ? prevPayload.actors :
-      prevPayload?.actor ? [prevPayload.actor] : [];
-    actors = mergeActors(prevActors, actor, 3);
-  }
-
-  const payload = {
-    actor,
-    actors,
-    postId,
-    commentId,
-    commentPreview: commentText ? String(commentText).slice(0, 120) : null,
-    intent: {
-      type: "OPEN_POST_FOCUS",
-      payload: { postId, verseType, initialLeftView: "comments" },
-    },
-  };
-
-  return await activityGuardedWrite(
-    tId,
-    "recordCommentActivity.upsert",
-    {
-      verseType,
-      recipientSubAccId: recipientSubAcc.id,
-      actorSubAccId: actorSubAcc.id,
-      objectId: postId,
-    },
-    async () =>
-      pushActivity({
-        verseType,
-        recipientSubAccId: recipientSubAcc.id,
-        actorSubAccId: actorSubAcc.id,
-        activityType: "comment_post",
-        objectType: "post",
-        objectId: postId,
-        dedupeKey,
-        payload,
-      })
-  );
-}
 
 
 
