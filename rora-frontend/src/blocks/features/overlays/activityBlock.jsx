@@ -97,7 +97,14 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
       const r = await fetch(`/verses/activity?${qs.toString()}`, {
         credentials: "include",
       });
-      const j = await r.json();
+      let j = null;
+      try { j = await r.json(); } catch {}
+
+      if (!r.ok || j?.error) {
+        console.warn("[activity] load failed", { status: r.status, j });
+        setItems([]);
+        return;
+      }
       setItems(Array.isArray(j?.items) ? j.items : []);
     } catch {
       setItems([]);
