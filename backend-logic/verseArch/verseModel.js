@@ -884,7 +884,7 @@ export async function countUnreadActivities({ verseType, recipientSubAccId }) {
   .from("verse_activity_events")
   .select("id", { count: "exact", head: true })
   .eq("verse_type", verseType)
-  .eq("recipient_subacc_id", recipientSubAccId)
+  .eq("recipient_sub_acc_id", recipientSubAccId)
   .eq("is_read", false);
 
   if (error) throw error;

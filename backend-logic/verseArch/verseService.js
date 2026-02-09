@@ -932,15 +932,15 @@ function getTraceId(req, res) {
 }
 
 function safeErr(err) {
+  if (!err) return { message: "" };
+  if (err instanceof Error) {
+    return { name: err.name, message: err.message, stack: err.stack };
+  }
   return {
-    name: err?.name,
-    message: err?.message,
+    message: err?.message ?? String(err),
     code: err?.code,
-    status: err?.status,
-    statusCode: err?.statusCode,
     details: err?.details,
     hint: err?.hint,
-    stack: err?.stack,
   };
 }
 
