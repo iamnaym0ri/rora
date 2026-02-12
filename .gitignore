@@ -17,6 +17,7 @@ out/
 
 # OS
 .DS_Store
+nul
 
 # Logs
 logs/

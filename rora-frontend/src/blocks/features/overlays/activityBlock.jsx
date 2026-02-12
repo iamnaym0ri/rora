@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI } from "../../../assets/svg.jsx";
+import axios from "../../../axios.jsx";
 
 function timeAgo(ts) {
   const t = new Date(ts).getTime();
@@ -78,35 +79,10 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   async function load() {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({
-        verseType,
-        unreadOnly: unreadOnly ? "1" : "0",
-        limit: "60",
+      const { data: j } = await axios.get("/verses/activity", {
+        params: { verseType, unreadOnly: unreadOnly ? "1" : "0", limit: "60" },
       });
-
-      const r = await fetch(`/verses/activity?${qs.toString()}`, {
-        credentials: "include",
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      });
-
-      const ct = r.headers.get("content-type") || "";
-      if (!ct.includes("application/json")) {
-        const head = (await r.text()).slice(0, 200);
-        console.warn("[activity] non-json response", { url: r.url, status: r.status, ct, head });
-        setItems([]);
-        return;
-      }
-
-      const j = await r.json();
-      if (!r.ok || j?.error) {
-        console.warn("[activity] load failed", { url: r.url, status: r.status, j });
-        setItems([]);
-        return;
-      }
-
       setItems(Array.isArray(j?.items) ? j.items : []);
-      // clear selection mode when reloading
       setMode(null);
       setSelected(new Set());
     } catch (e) {
@@ -126,13 +102,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     try {
       // optimistic update
       setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, is_read: true } : it));
-      await fetch(`/verses/activity/read`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ verseType, ids }),
-      });
-      // reload to be safe
+      await axios.post("/verses/activity/read", { verseType, ids });
       await load();
     } catch (e) {
       console.warn("submitMarkRead failed", e);
@@ -154,15 +124,10 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
         // remove read items from list immediately if showing unread-only view
         setItems(prev => prev.filter(it => !ids.includes(it.id)));
       } else {
-        setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, is_read: true } : it));
+        setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, is_read: false } : it));
       }
       
-      await fetch(`/verses/activity/unread`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ verseType, ids }),
-      });
+      await axios.post("/verses/activity/unread", { verseType, ids });
       await load();
     } catch (e) {
       console.warn("submitMarkUnread failed", e);
@@ -179,12 +144,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     try {
       // optimistic
       setItems(prev => prev.map(x => x.id === id ? { ...x, is_read: true } : x));
-      await fetch(`/verses/activity/read`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ verseType, ids: [id] }),
-      });
+      await axios.post("/verses/activity/read", { verseType, ids: [id] });
     } catch {}
   }
 
