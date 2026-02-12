@@ -141,7 +141,7 @@ export default function VerseNav() {
     if (next) setSubAccState(next);
   };
 
- const stripEphemeral = (s) => {
+  const stripEphemeral = (s) => {
     const { overlayOverride, overlay, ...rest } = s || {};
     return rest;
   };
@@ -163,7 +163,6 @@ export default function VerseNav() {
     },
     [navigate, resolvedVerseId]
   );
-
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -745,38 +744,61 @@ export default function VerseNav() {
             const verseType =
               payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
 
-            const prevCenter = s?.regionOverride?.center || null;
+            const ro = { ...(s.regionOverride || {}) };
+            const center = ro.center;
+
+            // ✅ If PostFocus is already open, just swap the post
+            if (center?.type === "postFocus") {
+              ro.center = {
+                ...center,
+                key: `pf-${postId}`,
+                props: {
+                  ...(center.props || {}),
+                  data: {
+                    ...((center.props && center.props.data) || {}),
+                    postId,
+                    verseType,
+                    initialLeftView,
+                  },
+                },
+              };
+
+              return {
+                ...s,
+                overlayOverride: null,
+                postFocus: { ...(s.postFocus || {}), postId, verseType },
+                regionOverride: ro,
+              };
+            }
+
+            const prevCenter = center || null;
+
+            ro.center = {
+              type: "postFocus",
+              key: `pf-${postId}`,
+              shell: { title: "", chrome: "surface", pad: "none" },
+              props: {
+                data: { postId, verseType, initialLeftView },
+                ui: { title: "Aesthetic Feed" },
+                behavior: {
+                  verseType,
+                  endpoints: {
+                    getPost: "/verses/feed/item",
+                    getRelated: null,
+                    toggleLike: "/verses/posts/:postId/like",
+                    getComments: "/verses/posts/:postId/comments",
+                    addComments: "/verses/posts/:postId/comments",
+                  },
+                },
+              },
+            };
 
             return {
               ...s,
               overlayOverride: null,
-
-              // optional: keep lightweight session state
               postFocus: { postId, verseType, openedAt: Date.now() },
-
               prevCenterOverrideBeforePostFocus: prevCenter,
-
-              regionOverride: {
-                ...(s.regionOverride || {}),
-                center: {
-                  type: "postFocus",
-                  shell: { title: "", chrome: "surface", pad: "none" },
-                  props: {
-                    data: { postId, verseType, initialLeftView },
-                    ui: { title: "Aesthetic Feed" },
-                    behavior: {
-                      verseType,
-                      endpoints: {
-                        getPost: "/verses/feed/item",
-                        getRelated: null,
-                        toggleLike: "/verses/posts/:postId/like",
-                        getComments: "/verses/posts/:postId/comments",
-                        addComments: "/verses/posts/:postId/comments"
-                      },
-                    },
-                  },
-                },
-              },
+              regionOverride: ro,
             };
           });
 
@@ -1052,8 +1074,8 @@ export default function VerseNav() {
               shell: {
                 variant: "popover",
                 backdrop: "none",
-                width: "600px",
-                height: "400px",
+                width: "650px",
+                height: "430px",
                 anchorRect: rect,
                 offset: 5,
                 nudgeX: 15,  

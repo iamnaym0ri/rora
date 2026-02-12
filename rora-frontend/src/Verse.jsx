@@ -84,7 +84,7 @@ export default function Verse({ payload }) {
 
     regionBuckets[regionKey] = [
       <BlockShell
-        key={`override-${regionKey}-${type || ov.key}`}
+        key={`override-${regionKey}-${type}-${ov?.key || ""}`}
         title={shell.title}
         chrome={shell.chrome || "card"}
         join={shell.join || "none"}

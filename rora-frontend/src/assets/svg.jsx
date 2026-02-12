@@ -45,8 +45,8 @@ export function ChevronDownI(){
     return <ChevronDown size={15} color="#fff" />
 }
 
-export function DotI({size}){
-    return <Dot size={size || 20} color="#fff" />
+export function DotI({size, color}){
+    return <Dot size={size || 20} color={color ? "rgb(207, 20, 20)" : ""} />
 }
 
 export function XI({size}){

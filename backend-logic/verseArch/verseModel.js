@@ -920,6 +920,22 @@ export async function markAllActivitiesRead({ verseType, recipientSubAccId }) {
   return data?.length || 0;
 }
 
+export async function markActivitiesUnread({ verseType, recipientSubAccId, activityIds = [] }) {
+  if (!Array.isArray(activityIds) || activityIds.length === 0) return 0;
+
+  const { data, error } = await supabase
+    .from("verse_activity_events")
+    .update({ is_read: false, updated_at: new Date().toISOString() })
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .in("id", activityIds)
+    .select("id");
+
+  if (error) throw error;
+  return data?.length || 0;
+}
+
+
 export async function getPostOwnerMeta({ postId }) {
   const { data, error } = await supabase
     .from("rora_posts")

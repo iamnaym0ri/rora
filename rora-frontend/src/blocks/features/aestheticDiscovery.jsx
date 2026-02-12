@@ -339,7 +339,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
                   aria-label={`Remove search: ${h.query}`}
                   title="Remove"
                 >
-                  ×
+                  <XI size={12} />
                 </button>
 
                 <button

@@ -119,5 +119,8 @@ router.post("/activity/read", requireAuth, verseService.markActivityRead);
 //POST activity read all
 router.post("/activity/read-all", requireAuth, verseService.markAllActivityRead);
 
+//POST unread
+router.post("/activity/unread", requireAuth, verseService.markActivityUnread);
+
 
 export default router;
