@@ -182,8 +182,13 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
 
     // close overlay and navigate
     if (intent?.type) {
-      // emit navigation intent first so routeState updates properly
       emitIntent(intent);
+    } else if (it.object_type === "post" && it.object_id) {
+      // fallback: navigate to the post even if intent is missing
+      emitIntent({
+        type: "OPEN_POST_FOCUS",
+        payload: { postId: Number(it.object_id), verseType },
+      });
     }
     // close overlay after tick to give routeState a chance
     setTimeout(() => emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" }), 0);

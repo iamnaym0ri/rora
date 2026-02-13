@@ -549,7 +549,7 @@ export default function VerseNav() {
             ...s,
             overlayOverride: {
               type: "roomRulesOverlay",
-              shell: { width: "520px" },
+              shell: { width: "520px", height: "fit-content" },
               props: { room },
             },
           }));
@@ -720,12 +720,12 @@ export default function VerseNav() {
         case "OPEN_USER_OVERLAY": {
           const { subAccId, verseType } = payload;
           if (!subAccId) return;
-
+          
           setRouteState((s) => ({
             ...s,
             overlayOverride: {
               type: "userDisplay",
-              shell: { width: "560px" },
+              shell: { width: "560px", height: "fit-content" },
               props: { subAccId, verseType },
             },
           }));
