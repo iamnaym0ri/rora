@@ -4094,7 +4094,7 @@ export async function patchVerseSettings(req, res) {
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
-    if (!isPlainObject(patch)) return sendError(res, traceId, 400, "patch must be an object");
+    if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
@@ -4134,7 +4134,7 @@ export async function replaceVerseSettings(req, res) {
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
-    if (!isPlainObject(settings)) return sendError(res, traceId, 400, "settings must be an object");
+    if (!isPlainObj(settings)) return sendError(res, traceId, 400, "settings must be an object");
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
