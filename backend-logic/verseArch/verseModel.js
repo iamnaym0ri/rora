@@ -10,6 +10,10 @@ function isUuid(x) {
   return typeof x === "string" && UUID_RE.test(x);
 }
 
+function isValidUserId(x) {
+  return typeof x === "number" && Number.isInteger(x) && x > 0;
+}
+
 function assertOk(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -1058,7 +1062,7 @@ export const DEFAULTS_BY_VERSE_TYPE = {
 // ---------- Core reads/writes ----------
 
 export async function getVerseSettingsRow({ userId, verseType = "aesthetics" }) {
-  assertOk(isUuid(userId), "getVerseSettingsRow: userId must be a uuid");
+  assertOk(isValidUserId(userId), "getVerseSettingsRow: userId must be a positive integer");
   assertOk(typeof verseType === "string" && verseType.length, "getVerseSettingsRow: verseType required");
 
   const { data, error } = await supabase
@@ -1088,7 +1092,7 @@ export async function upsertVerseSettings({
   verseType = "aesthetics",
   settings, // full settings object
 }) {
-  assertOk(isUuid(userId), "upsertVerseSettings: userId must be a uuid");
+  assertOk(isValidUserId(userId), "upsertVerseSettings: userId must be a positive integer");
   assertOk(typeof verseType === "string" && verseType.length, "upsertVerseSettings: verseType required");
   assertOk(settings && typeof settings === "object", "upsertVerseSettings: settings must be an object");
 
@@ -1115,7 +1119,7 @@ export async function patchVerseSettings({
   patch, // partial settings object
   defaults = DEFAULTS_BY_VERSE_TYPE[verseType] || {},
 }) {
-  assertOk(isUuid(userId), "patchVerseSettings: userId must be a uuid");
+  assertOk(isValidUserId(userId), "patchVerseSettings: userId must be a positive integer");
   assertOk(typeof verseType === "string" && verseType.length, "patchVerseSettings: verseType required");
   assertOk(patch && typeof patch === "object", "patchVerseSettings: patch must be an object");
 
@@ -1161,7 +1165,7 @@ export async function deleteVerseSettingPath({
 
 // Optional: for debugging/admin screens
 export async function listVerseSettingsForUser({ userId }) {
-  assertOk(isUuid(userId), "listVerseSettingsForUser: userId must be a uuid");
+  assertOk(isValidUserId(userId), "listVerseSettingsForUser: userId must be a positive integer");
 
   const { data, error } = await supabase
     .from(SETTINGS_TABLE)
