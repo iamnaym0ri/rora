@@ -2020,6 +2020,64 @@ button {
   border-color: rgba(255,255,255,0.18);
 }
 
+/* ===========================
+   Navbar polish (additive)
+   =========================== */
+
+.v-navbar {
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+}
+
+/* Better focus visibility (keyboard-friendly) */
+.v-nav-btn:focus-visible,
+.v-nav-search:focus-visible,
+.v-nav-vertSearch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.18);
+  border-color: rgba(255, 90, 180, 0.35);
+}
+
+/* Buttons feel less “flat” */
+.v-nav-btn {
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.v-nav-btn:active {
+  transform: translateY(1px);
+}
+
+/* Search dropdown feels premium */
+.v-nav-searchDrop {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(12,12,12,0.88);
+  backdrop-filter: blur(12px);
+}
+
+/* Vertical mode: make it feel like a real settings sidebar */
+.v-navbar-vertical {
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.035);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+  backdrop-filter: blur(14px);
+}
+
+.v-nav-vertHeader {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.v-nav-vertList {
+  padding-top: 10px;
+}
+
+/* Active item: slightly more deliberate */
+.v-nav-vertItem.is-active .v-nav-btn {
+  box-shadow: 0 10px 22px rgba(0,0,0,0.28);
+}
+
+
 .verse-surface .layout-grid .region-center > .block-aestheticFeed{
   flex: 1;
   min-height: 0;
@@ -4462,60 +4520,147 @@ button {
 }
 
 /*SETTINGS CSS*/
-.vs-root { height: 100%; min-height: 0; }
+/* ===========================
+   Verse Settings (Sleek v1)
+   Keeps existing class names
+   =========================== */
+
+.vs-root {
+  height: 100%;
+  min-height: 0;
+  /* subtle system polish */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Design tokens (scoped so it won’t nuke other pages) */
+.vs-root {
+  --vs-radius-lg: 18px;
+  --vs-radius-md: 14px;
+  --vs-radius-sm: 12px;
+
+  --vs-bg: rgba(255, 255, 255, 0.035);
+  --vs-panel: rgba(255, 255, 255, 0.045);
+  --vs-panel-2: rgba(255, 255, 255, 0.06);
+
+  --vs-border: rgba(255, 255, 255, 0.10);
+  --vs-border-soft: rgba(255, 255, 255, 0.07);
+
+  --vs-text: rgba(255, 255, 255, 0.92);
+  --vs-muted: rgba(255, 255, 255, 0.62);
+
+  /* Accent hook for later (ui.accent) */
+  --vs-accent: rgba(255, 90, 180, 0.95);
+
+  --vs-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --vs-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
 .vs-shell {
   height: 100%;
   min-height: 0;
   display: grid;
   grid-template-columns: 280px 1fr;
   overflow: hidden;
-  border-radius: 16px;
-}
 
-.vs-left {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  border-radius: var(--vs-radius-lg);
+  background: var(--vs-bg);
+  border: 1px solid var(--vs-border);
+  box-shadow: var(--vs-shadow-soft);
+  backdrop-filter: blur(14px);
 }
-
-.vs-left-header { padding: 14px 14px 10px; }
-.vs-title { font-weight: 700; font-size: 16px; }
-.vs-subtitle { opacity: 0.7; font-size: 12px; margin-top: 2px; }
-
-.vs-nav {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.vs-nav-item {
-  text-align: left;
-  padding: 10px 10px;
-  border-radius: 10px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.vs-nav-item.is-active { background: rgba(255,255,255,0.08); }
 
 .vs-shell.vs-shell-noAside {
   display: block;
 }
 
-.vs-back {
-  width: 100%;
-  padding: 10px;
-  border-radius: 10px;
-  border: 0;
-  background: rgba(255,255,255,0.06);
-  cursor: pointer;
+/* Left aside (if you ever re-enable it) */
+.vs-left {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--vs-border-soft);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
 }
 
+.vs-left-header {
+  padding: 16px 16px 10px;
+}
+
+.vs-title {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+  color: var(--vs-text);
+}
+
+.vs-subtitle {
+  opacity: 0.75;
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--vs-muted);
+}
+
+.vs-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-nav-item {
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: var(--vs-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+
+  color: var(--vs-text);
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.vs-nav-item:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.vs-nav-item.is-active {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+.vs-left-footer {
+  padding: 12px;
+  border-top: 1px solid var(--vs-border-soft);
+}
+
+.vs-back {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--vs-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  color: var(--vs-text);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.vs-back:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Right */
 .vs-right {
   min-height: 0;
   display: flex;
@@ -4523,76 +4668,285 @@ button {
   overflow: hidden;
 }
 
+/* Make header feel like a real panel header */
 .vs-right-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--vs-border-soft);
+
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+
+  /* sticky inside right column */
+  position: sticky;
+  top: 0;
+  z-index: 5;
+
+  background: linear-gradient(
+    180deg,
+    rgba(12, 12, 12, 0.65) 0%,
+    rgba(12, 12, 12, 0.35) 100%
+  );
+  backdrop-filter: blur(10px);
 }
-.vs-section-title { font-weight: 700; font-size: 16px; }
-.vs-section-meta { opacity: 0.7; font-size: 12px; }
+
+.vs-section-title {
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+  color: var(--vs-text);
+}
+
+.vs-section-meta {
+  opacity: 0.8;
+  font-size: 12px;
+  color: var(--vs-muted);
+}
 
 .vs-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.vs-group { padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.04); }
-.vs-group-title { font-weight: 700; font-size: 13px; margin-bottom: 10px; opacity: 0.9; }
+/* Section groups look like premium cards */
+.vs-group {
+  padding: 16px;
+  border-radius: var(--vs-radius-md);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+}
 
-.vs-group-body { display: flex; flex-direction: column; gap: 10px; }
+.vs-group-title {
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  opacity: 0.75;
+  color: var(--vs-text);
+}
 
-.vs-field {
+.vs-group-body {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
 }
-.vs-field-text { flex: 1; min-width: 0; }
-.vs-field-label { font-weight: 600; font-size: 13px; }
-.vs-field-desc { opacity: 0.7; font-size: 12px; margin-top: 2px; }
 
-.vs-toggle input[type="checkbox"] { width: 44px; height: 22px; }
-
-.vs-input, .vs-select {
-  min-width: 220px;
+/* Field rows */
+.vs-field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
   padding: 10px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(0,0,0,0.25);
+  border-radius: var(--vs-radius-sm);
+  border: 1px solid transparent;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
+.vs-field:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.vs-field-text {
+  flex: 1;
+  min-width: 0;
+  padding-right: 10px;
+}
+
+.vs-field-label {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--vs-text);
+  line-height: 1.25;
+}
+
+.vs-field-desc {
+  opacity: 0.75;
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--vs-muted);
+  line-height: 1.35;
+}
+
+/* Inputs */
+.vs-input,
+.vs-select {
+  min-width: 240px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: var(--vs-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--vs-text);
+  outline: none;
+
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.vs-input:hover,
+.vs-select:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.vs-input:focus,
+.vs-select:focus {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.18);
+}
+
+/* Checkbox → real toggle (no markup changes needed) */
+.vs-toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.22);
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.vs-toggle input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+  transition: left 140ms ease, background 140ms ease;
+}
+
+.vs-toggle input[type="checkbox"]:checked {
+  background: rgba(255, 90, 180, 0.22);
+  border-color: rgba(255, 90, 180, 0.35);
+  box-shadow: 0 0 0 3px rgba(255, 90, 180, 0.12);
+}
+
+.vs-toggle input[type="checkbox"]:checked::after {
+  left: 23px;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Save bar: premium “floating” feel */
 .vs-savebar {
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--vs-border-soft);
   padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+
   transform: translateY(110%);
-  transition: transform 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  background: rgba(12, 12, 12, 0.72);
+  backdrop-filter: blur(12px);
 }
-.vs-savebar.is-open { transform: translateY(0); }
 
+.vs-savebar.is-open {
+  transform: translateY(0);
+  box-shadow: var(--vs-shadow);
+}
+
+.vs-savebar-left {
+  color: var(--vs-muted);
+  font-size: 12px;
+}
+
+.vs-savebar-right {
+  display: flex;
+  gap: 10px;
+}
+
+/* Buttons */
 .vs-btn {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 0;
-  background: rgba(255,255,255,0.08);
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--vs-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
+  color: var(--vs-text);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
-.vs-btn.primary { background: rgba(255,255,255,0.16); font-weight: 700; }
-.vs-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.10); }
 
-.vs-state { padding: 24px; opacity: 0.8; }
-.vs-error { opacity: 1; }
-.vs-error-text { margin-bottom: 12px; }
+.vs-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+}
 
+.vs-btn:active {
+  transform: translateY(1px);
+}
 
+.vs-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vs-btn.primary {
+  background: rgba(255, 90, 180, 0.16);
+  border-color: rgba(255, 90, 180, 0.28);
+}
+
+.vs-btn.primary:hover {
+  background: rgba(255, 90, 180, 0.22);
+  border-color: rgba(255, 90, 180, 0.38);
+}
+
+.vs-btn.ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* States */
+.vs-state {
+  padding: 26px;
+  opacity: 0.9;
+  color: var(--vs-muted);
+}
+
+.vs-error {
+  opacity: 1;
+}
+
+.vs-error-text {
+  margin-bottom: 12px;
+  color: rgba(255, 180, 180, 0.95);
+}
+
+/* Responsive: stack controls when space is tight */
+@media (max-width: 720px) {
+  .vs-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vs-input,
+  .vs-select {
+    min-width: 0;
+    width: 100%;
+  }
+}

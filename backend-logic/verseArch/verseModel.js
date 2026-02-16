@@ -87,6 +87,47 @@ function deleteAtPath(obj, pathArr) {
   return out;
 }
 
+function _isObj(x) {
+  return x && typeof x === "object" && !Array.isArray(x);
+}
+
+function _safeJson(x) {
+  if (_isObj(x)) return x;
+  if (typeof x === "string") {
+    try { return JSON.parse(x); } catch { return {}; }
+  }
+  return {};
+}
+
+export function extractVerseSettingsFromSubAccRow(subAccRow) {
+  const row = subAccRow || {};
+  const direct =
+    row.settings ??
+    row.verse_settings ??
+    row.verseSettings ??
+    null;
+
+  if (direct != null) return _safeJson(direct);
+
+  const acc = _safeJson(row.acc_settings);
+  const nested =
+    acc.settings ??
+    acc.verse_settings ??
+    acc.verseSettings ??
+    null;
+
+  return _safeJson(nested);
+}
+
+export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
+  const row = await fetchSubAccountById({ subAccId });
+  if (!row) return null;
+  if (verseType && String(row.versetype) !== String(verseType)) return null;
+  return extractVerseSettingsFromSubAccRow(row);
+}
+
+
+//MAIN MODEL FUNCTONS
 export async function fetchVersePayload(verseId) {
   const { data, error } = await supabase
     .from("verses")
@@ -1036,25 +1077,36 @@ export async function getPostOwnerMeta({ postId }) {
 
 //settings model functions
 
-// Keep defaults in ONE place so frontend + backend don’t drift into chaos.
+// Keep defaults in ONE place so frontend + backend don't drift into chaos.
 export const DEFAULTS_BY_VERSE_TYPE = {
   aesthetics: {
     ui: {
       theme: "dark",
       accent: "pink",
       reduceMotion: false,
+      compactMode: false,
     },
     feed: {
-      mode: "media",
-      hideNSFW: true,
+      defaultLane: "fits",
       autoplay: false,
+      showSensitive: false,
+      defaultSort: "trending",
+    },
+    discovery: {
+      showEmergentStyles: true,
+      showTasteRow: true,
+      saveSearchHistory: true,
     },
     notifications: {
-      enabled: true,
       likes: true,
       comments: true,
       follows: true,
       dms: true,
+    },
+    privacy: {
+      allowDMs: "followers",
+      allowFollows: true,
+      profileVisibility: "everyone",
     },
   },
 };
@@ -1176,3 +1228,29 @@ export async function listVerseSettingsForUser({ userId }) {
   if (error) throw error;
   return data || [];
 }
+
+export async function getVerseSettingsForUserVerse({ userId, verseType }) {
+  const subAcc = await fetchSubAccountUser(userId, verseType);
+  const acc = subAcc?.acc_settings || {};
+  return acc?.verse_settings || {};
+}
+
+export async function setVerseSettingsForUserVerse({ userId, verseType, settings }) {
+  const subAcc = await fetchSubAccountUser(userId, verseType);
+  if (!subAcc?.id) return null;
+
+  const nextAcc = { ...(subAcc.acc_settings || {}) };
+  nextAcc.verse_settings = settings || {};
+
+  const updated = await updateAccSettingsForUserVerse(userId, verseType, nextAcc);
+
+  return updated?.acc_settings?.verse_settings || {};
+}
+
+export async function resetVerseSettingsForUserVerse({ userId, verseType }) {
+  // Reset just clears stored settings; defaults are applied in service
+  return setVerseSettingsForUserVerse({ userId, verseType, settings: {} });
+}
+
+
+

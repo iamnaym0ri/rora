@@ -47,6 +47,229 @@ function buildPatchFromDirtyPaths(draft, dirtyPaths) {
 // This is a sane default so the block is usable immediately.
 function defaultSectionsFor(verseType) {
   // Keep it generic: other verses can pass props.sections to fully replace.
+
+  // Aesthetics Verse MVP sections (Blueprint)
+  if (String(verseType || "").toLowerCase() === "aesthetics") {
+    return [
+      {
+        id: "general",
+        label: "General",
+        groups: [
+          {
+            title: "Appearance",
+            fields: [
+              {
+                path: "ui.theme",
+                kind: "select",
+                label: "Theme",
+                desc: "Light, dark, or system.",
+                defaultValue: "dark",
+                options: [
+                  { value: "system", label: "System" },
+                  { value: "dark", label: "Dark" },
+                  { value: "light", label: "Light" },
+                ],
+              },
+              {
+                path: "ui.accent",
+                kind: "select",
+                label: "Accent color",
+                desc: "UI highlight color.",
+                defaultValue: "pink",
+                options: [
+                  { value: "pink", label: "Pink" },
+                  { value: "goth-black", label: "Goth black" },
+                  { value: "y2k-chrome", label: "Y2K chrome" },
+                  { value: "neon-green", label: "Neon green" },
+                  { value: "pastel-lilac", label: "Pastel lilac" },
+                ],
+              },
+            ],
+          },
+          {
+            title: "Motion & density",
+            fields: [
+              {
+                path: "ui.reduceMotion",
+                kind: "toggle",
+                label: "Reduce motion",
+                desc: "Cuts down animations and transitions.",
+                defaultValue: false,
+              },
+              {
+                path: "ui.compactMode",
+                kind: "toggle",
+                label: "Compact mode",
+                desc: "Denser spacing across the verse UI.",
+                defaultValue: false,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "feed",
+        label: "Feed",
+        groups: [
+          {
+            title: "Browsing",
+            fields: [
+              {
+                path: "feed.defaultLane",
+                kind: "select",
+                label: "Default lane",
+                desc: "Which lane opens first.",
+                defaultValue: "fits",
+                options: [
+                  { value: "fits", label: "Fits" },
+                  { value: "bands", label: "Bands" },
+                  { value: "albums", label: "Albums" },
+                  { value: "textures", label: "Textures" },
+                  { value: "tattoos", label: "Tattoos" },
+                  { value: "photos", label: "Photos" },
+                ],
+              },
+              {
+                path: "feed.autoplay",
+                kind: "toggle",
+                label: "Autoplay media",
+                desc: "Auto-play videos/GIFs while scrolling.",
+                defaultValue: false,
+              },
+              {
+                path: "feed.showSensitive",
+                kind: "toggle",
+                label: "Show sensitive content",
+                desc: "If off, sensitive posts are blurred.",
+                defaultValue: false,
+              },
+              {
+                path: "feed.defaultSort",
+                kind: "select",
+                label: "Default sort",
+                desc: "How the feed is sorted when you open it.",
+                defaultValue: "trending",
+                options: [
+                  { value: "trending", label: "Trending" },
+                  { value: "latest", label: "Latest" },
+                  { value: "for_you", label: "For You" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "discovery",
+        label: "Discovery",
+        groups: [
+          {
+            title: "Explore",
+            fields: [
+              {
+                path: "discovery.showEmergentStyles",
+                kind: "toggle",
+                label: "Show emerging styles",
+                desc: "Display AI-discovered aesthetic trends in Explore.",
+                defaultValue: true,
+              },
+              {
+                path: "discovery.showTasteRow",
+                kind: "toggle",
+                label: "Show my taste profile",
+                desc: "Display your top aesthetics at the top of Explore.",
+                defaultValue: true,
+              },
+              {
+                path: "discovery.saveSearchHistory",
+                kind: "toggle",
+                label: "Save search history",
+                desc: "Remember your aesthetic searches for quick access.",
+                defaultValue: true,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "notifications",
+        label: "Notifications",
+        groups: [
+          {
+            title: "Activity",
+            fields: [
+              {
+                path: "notifications.likes",
+                kind: "toggle",
+                label: "Likes",
+                defaultValue: true,
+              },
+              {
+                path: "notifications.comments",
+                kind: "toggle",
+                label: "Comments",
+                defaultValue: true,
+              },
+              {
+                path: "notifications.follows",
+                kind: "toggle",
+                label: "Follows",
+                defaultValue: true,
+              },
+              {
+                path: "notifications.dms",
+                kind: "toggle",
+                label: "Direct messages",
+                defaultValue: true,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "privacy",
+        label: "Privacy",
+        groups: [
+          {
+            title: "Controls",
+            fields: [
+              {
+                path: "privacy.allowDMs",
+                kind: "select",
+                label: "Who can DM you",
+                defaultValue: "followers",
+                options: [
+                  { value: "everyone", label: "Everyone" },
+                  { value: "followers", label: "Followers only" },
+                  { value: "no_one", label: "No one" },
+                ],
+              },
+              {
+                path: "privacy.allowFollows",
+                kind: "toggle",
+                label: "Allow follows",
+                defaultValue: true,
+              },
+              {
+                path: "privacy.profileVisibility",
+                kind: "select",
+                label: "Profile visibility",
+                desc: "Who can see your aesthetic canvas.",
+                defaultValue: "everyone",
+                options: [
+                  { value: "everyone", label: "Everyone" },
+                  { value: "followers", label: "Followers only" },
+                  { value: "no_one", label: "No one" },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+  }
+
+  // Generic fallback (non-aesthetics)
   return [
     {
       id: "general",
@@ -68,109 +291,6 @@ function defaultSectionsFor(verseType) {
               label: "Compact mode",
               desc: "Denser spacing across the verse UI.",
               defaultValue: false,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "feed",
-      label: "Feed",
-      groups: [
-        {
-          title: "Browsing",
-          fields: [
-            {
-              path: "feed.autoplay",
-              kind: "toggle",
-              label: "Autoplay media",
-              desc: "Automatically plays media while scrolling.",
-              defaultValue: true,
-            },
-            {
-              path: "feed.showSensitive",
-              kind: "toggle",
-              label: "Show sensitive content",
-              desc: "If disabled, sensitive content is hidden/blurred.",
-              defaultValue: true,
-            },
-            {
-              path: "feed.defaultLane",
-              kind: "select",
-              label: "Default lane",
-              desc: "Which feed lane opens by default.",
-              defaultValue: "fits",
-              options: [
-                { value: "fits", label: "Fits" },
-                { value: "bands", label: "Bands" },
-                { value: "albums", label: "Albums" },
-                { value: "textures", label: "Textures" },
-                { value: "tattoos", label: "Tattoos" },
-                { value: "photos", label: "Photos" }
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "notifications",
-      label: "Notifications",
-      groups: [
-        {
-          title: "Activity",
-          fields: [
-            {
-              path: "notif.likes",
-              kind: "toggle",
-              label: "Likes",
-              defaultValue: true,
-            },
-            {
-              path: "notif.comments",
-              kind: "toggle",
-              label: "Comments",
-              defaultValue: true,
-            },
-            {
-              path: "notif.follows",
-              kind: "toggle",
-              label: "Follows",
-              defaultValue: true,
-            },
-            {
-              path: "notif.dms",
-              kind: "toggle",
-              label: "Direct messages",
-              defaultValue: true,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "privacy",
-      label: "Privacy",
-      groups: [
-        {
-          title: "Controls",
-          fields: [
-            {
-              path: "privacy.allowDMs",
-              kind: "select",
-              label: "Who can DM you",
-              defaultValue: "followers",
-              options: [
-                { value: "everyone", label: "Everyone" },
-                { value: "followers", label: "Followers only" },
-                { value: "no_one", label: "No one" }
-              ],
-            },
-            {
-              path: "privacy.allowFollows",
-              kind: "toggle",
-              label: "Allow follows",
-              defaultValue: true,
             },
           ],
         },

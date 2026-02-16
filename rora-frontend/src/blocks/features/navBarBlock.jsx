@@ -16,15 +16,19 @@ export default function NavbarBlock({ ui = {} }) {
   const leftItems = Array.isArray(ui.leftItems) ? ui.leftItems : [];
   const rightItems = Array.isArray(ui.rightItems) ? ui.rightItems : [];
 
-  const mode = (ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
+  const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
 
-  const activeId = ui.activeId ?? (ui.activeFrom === "settings.section" ? routeState?.settings?.section : null);
+  const activeId =
+    ui.activeId ??
+    (ui.activeFrom === "settings.section" ? routeState?.settings?.section : null);
 
   const searchCfg = ui.userSearch || {};
   const searchEnabled = searchCfg.enabled ?? true;
-  const searchPlaceholder = searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
+  const searchPlaceholder =
+    searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
   const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
-  const debounceMs = Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
+  const debounceMs =
+    Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
 
   const verseType =
     searchCfg.verseType ||
@@ -38,11 +42,23 @@ export default function NavbarBlock({ ui = {} }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // ✅ unread activity count
+  // unread activity count
   const [unread, setUnread] = useState(0);
 
   const tRef = useRef(null);
   const wrapRef = useRef(null);
+
+  const handle = (intent, payload = {}, meta = {}) => {
+    if (!intent) return;
+    emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
+  };
+
+  const pickUser = (u) => {
+    setOpen(false);
+    setQ("");
+    setResults([]);
+    handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
+  };
 
   // close search dropdown on outside click
   useEffect(() => {
@@ -54,7 +70,7 @@ export default function NavbarBlock({ ui = {} }) {
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
 
-  // ✅ fetch unread activity count (polling is optional; keep it lightweight)
+  // fetch unread activity count (light polling)
   useEffect(() => {
     let alive = true;
 
@@ -66,18 +82,19 @@ export default function NavbarBlock({ ui = {} }) {
         const n = Number(res.data?.unread || 0);
         if (alive) setUnread(Number.isFinite(n) ? n : 0);
       } catch (e) {
-        // don’t spam logs for a badge
+        // ignore badge fetch failures
       }
     }
 
     fetchUnreadOnce();
-    const iv = setInterval(fetchUnreadOnce, 12000); // 12s feels fine
+    const iv = setInterval(fetchUnreadOnce, 12000);
     return () => {
       alive = false;
       clearInterval(iv);
     };
   }, [verseType]);
 
+  // if user search disabled, clear query + dropdown
   useEffect(() => {
     if (!searchEnabled) {
       setQ("");
@@ -86,17 +103,19 @@ export default function NavbarBlock({ ui = {} }) {
     }
   }, [searchEnabled]);
 
-  //clear states when mode switching
+  // clear when mode switches so vertical search and user search don't bleed into each other
   useEffect(() => {
     setQ("");
     setResults([]);
     setOpen(false);
   }, [mode]);
 
-  // user search
+  // user search (horizontal mode only)
   useEffect(() => {
-    const query = q.trim();
     if (!searchEnabled) return;
+    if (mode === "vertical") return;
+
+    const query = q.trim();
 
     if (!query) {
       setResults([]);
@@ -128,29 +147,16 @@ export default function NavbarBlock({ ui = {} }) {
     return () => {
       if (tRef.current) clearTimeout(tRef.current);
     };
-  }, [q, verseType, searchEnabled, searchLimit, debounceMs]);
-
-  const pickUser = (u) => {
-    setOpen(false);
-    setQ("");
-    setResults([]);
-    handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
-  };
-
-  const handle = (intent, payload = {}, meta = {}) => {
-    if (!intent) return;
-    emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
-  };
+  }, [q, verseType, mode, searchEnabled, searchLimit, debounceMs]);
 
   const isActivityItem = (it) =>
     it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
 
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
-
     const showDot = isActivityItem(it) && unread > 0;
 
-    const iconProfile = 
+    const iconProfile =
       it.icon === "profile" ? (
         <CardContain
           dataType="image"
@@ -166,7 +172,6 @@ export default function NavbarBlock({ ui = {} }) {
 
     const iconNode = IconComp ? <IconComp /> : null;
 
-    // unify click so we can capture anchorRect for activity
     const onClick = (e) => {
       if (isActivityItem(it)) {
         const r = e.currentTarget.getBoundingClientRect();
@@ -179,17 +184,13 @@ export default function NavbarBlock({ ui = {} }) {
           },
           { itemId: it.id }
         );
-        // optimistic: clear dot when user opens inbox
         setUnread(0);
         return;
       }
 
-      console.log("intent is: ", it.intent);
-
       handle(it.intent, it.payload || {}, { itemId: it.id });
     };
 
-    // if you truly need icon-only buttons, still render as a button so we can position dot
     const iconOnly = !!it.icon && !it.label && it.icon !== "profile";
 
     if (iconOnly) {
@@ -197,13 +198,17 @@ export default function NavbarBlock({ ui = {} }) {
         <button
           key={it.id}
           type="button"
-          className={`v-nav-btn v-nav-iconOnly ${it.variant ? `is-${it.variant}` : ""}`}
+          className={`v-nav-btn v-nav-iconOnly ${
+            it.variant ? `is-${it.variant}` : ""
+          }`}
           onClick={onClick}
           disabled={!!it.disabled}
           aria-label={it.ariaLabel || it.id}
           title={it.label || it.id}
         >
-          <span className="v-nav-ic" aria-hidden="true">{iconNode}</span>
+          <span className="v-nav-ic" aria-hidden="true">
+            {iconNode}
+          </span>
           {showDot ? <span className="v-nav-dot" /> : null}
         </button>
       );
@@ -229,8 +234,7 @@ export default function NavbarBlock({ ui = {} }) {
               <span className="v-nav-ic" aria-hidden="true">
                 {iconNode}
               </span>
-              ) : null
-            }
+            ) : null}
 
             {it.label ? <span className="v-nav-label">{it.label}</span> : null}
 
@@ -242,7 +246,6 @@ export default function NavbarBlock({ ui = {} }) {
           </button>
         )}
       </>
-      
     );
   };
 
@@ -252,6 +255,7 @@ export default function NavbarBlock({ ui = {} }) {
     </div>
   );
 
+  // Vertical nav (used for Settings sidebar)
   if (mode === "vertical") {
     const verticalItems = Array.isArray(ui.verticalItems)
       ? ui.verticalItems
@@ -286,13 +290,15 @@ export default function NavbarBlock({ ui = {} }) {
               );
             }
 
-            const isActive = activeId && it?.payload?.section === activeId;
+            const isActive =
+              activeId && (it?.payload?.section || it?.payload?.sectionId) === activeId;
 
-            // reuse your existing renderer but add isActive class via wrapper
             return (
               <div
                 key={it.id}
-                className={isActive ? "v-nav-vertItem is-active" : "v-nav-vertItem"}
+                className={
+                  isActive ? "v-nav-vertItem is-active" : "v-nav-vertItem"
+                }
               >
                 {renderBtn(it)}
               </div>
@@ -303,10 +309,13 @@ export default function NavbarBlock({ ui = {} }) {
     );
   }
 
+  // Horizontal nav (main verse top bar)
   return (
     <div className={`v-navbar title-${titlePlacement}`}>
       <div className="v-nav-left">
-        {titlePlacement === "left" && <div className="v-nav-titleWrap">{TitleNode}</div>}
+        {titlePlacement === "left" && (
+          <div className="v-nav-titleWrap">{TitleNode}</div>
+        )}
 
         {searchEnabled && (
           <div className="v-nav-searchWrap" ref={wrapRef}>
@@ -337,7 +346,6 @@ export default function NavbarBlock({ ui = {} }) {
                       "User";
 
                     const pfp = u.profiledata?.pfp;
-
                     const handleTxt = u.profiledata?.username
                       ? `@${u.profiledata.username}`
                       : "";
@@ -373,7 +381,9 @@ export default function NavbarBlock({ ui = {} }) {
       </div>
 
       <div className="v-nav-center">
-        {titlePlacement === "center" && <div className="v-nav-titleWrap">{TitleNode}</div>}
+        {titlePlacement === "center" && (
+          <div className="v-nav-titleWrap">{TitleNode}</div>
+        )}
       </div>
 
       <div className="v-nav-right">{rightItems.map(renderBtn)}</div>

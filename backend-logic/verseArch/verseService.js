@@ -1248,52 +1248,23 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   return enforceSingleCover(out);
 }
 
-//settings helper
-const DEFAULTS_BY_VERSE = {
-  aesthetics: {
-    ui: {
-      theme: "dark",
-      compactMode: false,
-      reduceMotion: false,
-    },
-    feed: {
-      autoplay: true,
-      blurNsfw: true,
-      showCaptions: true,
-    },
-    notifications: {
-      enabled: true,
-    },
-  },
-  default: {
-    ui: {
-      theme: "dark",
-      compactMode: false,
-      reduceMotion: false,
-    },
-  },
-};
+//settings helpers
 
 function normalizeVerseType(vt) {
   return String(vt ?? "aesthetics").trim().toLowerCase();
 }
 
-function getVerseSettingsDefaults(verseType) {
-  return DEFAULTS_BY_VERSE[verseType] ?? DEFAULTS_BY_VERSE.default ?? {};
-}
-
-function isPlainObject(x) {
+function isPlainObj(x) {
   return !!x && typeof x === "object" && !Array.isArray(x);
 }
 
-function deepMerge(base, patch) {
-  if (!isPlainObject(base)) return patch;
-  if (!isPlainObject(patch)) return patch;
-
-  const out = { ...base };
-  for (const [k, v] of Object.entries(patch)) {
-    if (isPlainObject(v) && isPlainObject(out[k])) out[k] = deepMerge(out[k], v);
-    else out[k] = v;
+function deepMerge(a, b) {
+  if (!isPlainObj(a) || !isPlainObj(b)) return b ?? a;
+  const out = { ...a };
+  for (const k of Object.keys(b)) {
+    const av = out[k];
+    const bv = b[k];
+    out[k] = isPlainObj(av) && isPlainObj(bv) ? deepMerge(av, bv) : bv;
   }
   return out;
 }
@@ -1306,6 +1277,107 @@ function sanitizeAny(x) {
     return null;
   }
 }
+
+function getVerseSettingsDefaults(verseType) {
+  const vt = String(verseType || "").toLowerCase();
+
+  if (vt === "aesthetics") {
+    return {
+      ui: {
+        theme: "dark",
+        accent: "pink",
+        reduceMotion: false,
+        compactMode: false,
+      },
+      feed: {
+        defaultLane: "fits",
+        autoplay: false,
+        showSensitive: false,
+        defaultSort: "trending",
+      },
+      discovery: {
+        showEmergentStyles: true,
+        showTasteRow: true,
+        saveSearchHistory: true,
+      },
+      notifications: {
+        likes: true,
+        comments: true,
+        follows: true,
+        dms: true,
+      },
+      privacy: {
+        allowDMs: "followers", // everyone | followers | no_one
+        allowFollows: true,
+        profileVisibility: "everyone", // everyone | followers | no_one
+      },
+    };
+  }
+
+  // generic fallback
+  return {
+    ui: { reduceMotion: false, compactMode: false },
+    notifications: { likes: true, comments: true, follows: true, dms: true },
+    privacy: { allowDMs: "followers", allowFollows: true, profileVisibility: "everyone" },
+  };
+}
+
+function isObj(x) {
+  return x && typeof x === "object" && !Array.isArray(x);
+}
+
+function getAtPath(obj, path) {
+  if (!path) return obj;
+  const parts = String(path).split(".");
+  let cur = obj;
+  for (const p of parts) {
+    if (!isObj(cur) && !Array.isArray(cur)) return undefined;
+    cur = cur?.[p];
+  }
+  return cur;
+}
+
+async function shouldNotify(recipientSubAccId, verseType, kind) {
+  try {
+    const s = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: recipientSubAccId,
+      verseType,
+    });
+
+    const v = getAtPath(s || {}, `notifications.${kind}`);
+    return v === undefined ? true : !!v;
+  } catch (_) {
+    return true;
+  }
+}
+
+function canViewCanvas({ visibility, isSelf, isFollowing }) {
+  const v = String(visibility || "everyone");
+  if (isSelf) return true;
+  if (v === "everyone") return true;
+  if (v === "followers") return !!isFollowing;
+  if (v === "no_one") return false;
+  return true;
+}
+
+function stripCanvasFields(profiledata) {
+  const pd = isObj(profiledata) ? { ...profiledata } : {};
+  // Only strip obvious canvas-like fields. Keep the rest of profile overlay intact.
+  if ("canvas" in pd) pd.canvas = null;
+  if ("aestheticCanvas" in pd) pd.aestheticCanvas = null;
+  if ("aesthetic_canvas" in pd) pd.aesthetic_canvas = null;
+  return pd;
+}
+
+function canDmTarget({ allowDMs, isSelf, isFollowing }) {
+  const v = String(allowDMs || "followers");
+  if (isSelf) return true;
+  if (v === "everyone") return true;
+  if (v === "followers") return !!isFollowing;
+  if (v === "no_one") return false;
+  return false;
+}
+
 
 
 //Export Functions 
@@ -1753,6 +1825,40 @@ export async function createDmThread(req, res) {
       return res.status(400).json({ error: "DM requires at least 1 other participant" });
     }
 
+    const meFollowing = Array.isArray(me.acc_settings?.following)
+      ? me.acc_settings.following.map(String)
+      : [];
+
+    // Enforce allowDMs for all non-self participants
+    for (const subAccId of members) {
+      if (String(subAccId) === String(me.id)) continue;
+
+      const target = await verseModel.fetchSubAccountById({ subAccId });
+      if (!target) return res.status(404).json({ error: "Participant not found" });
+      if (String(target.versetype) !== String(verseType)) {
+        return res.status(400).json({ error: "Participant not in this verseType" });
+      }
+
+      const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
+      const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
+
+      const isFollowing = meFollowing.includes(String(target.id));
+      const ok = canDmTarget({
+        allowDMs,
+        isSelf: false,
+        isFollowing,
+      });
+
+      if (!ok) {
+        return res.status(403).json({
+          error:
+            allowDMs === "no_one"
+              ? "This user is not accepting DMs"
+              : "This user only accepts DMs from followers",
+        });
+      }
+    }
+
     const thread = await verseModel.createDmThreadRow({
       verseType,
       isGroup: !!isGroup,
@@ -1925,6 +2031,25 @@ export async function getVerseUserProfile(req, res) {
 
     const isFollowing = meFollowing.includes(String(target.id));
 
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: target.id,
+      verseType,
+    });
+
+    const profileVisibility =
+      getAtPath(targetSettings || {}, "privacy.profileVisibility") || "everyone";
+
+    const canView = canViewCanvas({
+      visibility: profileVisibility,
+      isSelf: String(me.id) === String(target.id),
+      isFollowing,
+    });
+
+    const safeProfiledata = canView
+      ? (target.profiledata || {})
+      : stripCanvasFields(target.profiledata || {});
+
+
     const dmThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({
       verseType,
       meSubAccId: me.id,
@@ -1936,10 +2061,14 @@ export async function getVerseUserProfile(req, res) {
       user: {
         id: target.id,
         versetype: target.versetype,
-        profiledata: target.profiledata || {},
+        profiledata: safeProfiledata,
         acc_settings: {
           followers_count: target.acc_settings?.followers_count ?? 0,
           following_count: target.acc_settings?.following_count ?? 0,
+        },
+        privacy: {
+          profileVisibility,
+          canViewCanvas: canView,
         },
       },
       isFollowing,
@@ -1974,6 +2103,19 @@ export async function toggleFollowUser(req, res) {
     const following = Array.isArray(meAcc.following) ? meAcc.following.map(String) : [];
     const isFollowing = following.includes(String(target.id));
 
+    // Enforce allowFollows only when FOLLOWING (unfollow always allowed)
+    if (!isFollowing) {
+      const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+        subAccId: target.id,
+        verseType,
+      });
+
+      const allowFollows = getAtPath(targetSettings || {}, "privacy.allowFollows");
+      if (allowFollows === false) {
+        return res.status(403).json({ error: "This user is not accepting follows" });
+      }
+    }
+
     const nextFollowing = isFollowing
       ? following.filter((x) => x !== String(target.id))
       : [...following, String(target.id)];
@@ -1995,30 +2137,34 @@ export async function toggleFollowUser(req, res) {
     const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
 
     if (!isFollowing) {
-      await activityGuardedWrite(
-        getTraceId(req, res),
-        "toggleFollowUser.activity",
-        {
-          verseType,
-          recipientSubAccId: target.id,
-          actorSubAccId: me.id,
-          objectId: me.id,
-        },
-        async () => {
-          const actor = subAccToActor(me);
-          return verseModel.upsertFollowActivity({
+      const okNotify = await shouldNotify(target.id, verseType, "follows");
+
+      if (okNotify) {
+        await activityGuardedWrite(
+          getTraceId(req, res),
+          "toggleFollowUser.activity",
+          {
             verseType,
             recipientSubAccId: target.id,
             actorSubAccId: me.id,
-            actor,
-            intent: {
-              type: "OPEN_USER_OVERLAY",
-              payload: { subAccId: me.id },
-            },
-            dedupeKey: `${verseType}:follow:${target.id}:${me.id}`
-          });
-        }
-      );
+            objectId: me.id,
+          },
+          async () => {
+            const actor = subAccToActor(me);
+            return verseModel.upsertFollowActivity({
+              verseType,
+              recipientSubAccId: target.id,
+              actorSubAccId: me.id,
+              actor,
+              intent: {
+                type: "OPEN_USER_OVERLAY",
+                payload: { subAccId: me.id },
+              },
+              dedupeKey: `${verseType}:follow:${target.id}:${me.id}`,
+            });
+          }
+        );
+      }
     }
 
     return res.json({
@@ -3031,15 +3177,16 @@ export async function submitSearch(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
+    const mySettings = verseModel.extractVerseSettingsFromSubAccRow(subAcc);
+    const saveSearchHistory = getAtPath(mySettings, "discovery.saveSearchHistory");
+    const allowHistoryWrite = saveSearchHistory !== false;
+
     // 1) Resolve existing history entry either by searchId OR by query_norm
     let existing = null;
 
     if (searchId) {
-      // you need this model function:
-      // getSearchHistoryById(id, subAccId, verseType)
       existing = await verseModel.getSearchHistoryById(searchId, subAcc.id, verseType);
       if (!existing) {
-        // don't silently trust random ids
         return res.status(404).json({ error: "Search not found", traceId });
       }
     }
@@ -3047,7 +3194,7 @@ export async function submitSearch(req, res) {
     const q = existing?.query_text || qRaw;
     const queryNorm = String(q).toLowerCase().trim().replace(/\s+/g, " ");
 
-    if (!existing) {
+    if (!existing && allowHistoryWrite) {
       existing = await verseModel.findSearchHistoryByNorm(subAcc.id, verseType, queryNorm);
     }
 
@@ -3059,30 +3206,32 @@ export async function submitSearch(req, res) {
     let entry;
     const nowIso = new Date().toISOString();
 
-    const prevMeta = existing?.meta || {};
+    if(allowHistoryWrite){
+      const prevMeta = existing?.meta || {};
 
-    if (existing) {
-      entry = await verseModel.updateSearchHistoryEntry(existing.id, {
-        query_text: q,
-        query_vec: vec,
-        top_aesthetics: top,
-        use_count: (existing.use_count || 0) + 1,
-        last_used_at: nowIso,
-        query_norm: existing.query_norm || queryNorm,
-        meta: { ...prevMeta, seedText: q, seedTags: top }, // ✅ preserve query_emb
-      });
-    } else {
-      entry = await verseModel.insertSearchHistoryEntry({
-        sub_acc_id: subAcc.id,
-        verse_type: verseType,
-        query_text: q,
-        query_norm: queryNorm,
-        query_vec: vec,
-        top_aesthetics: top,
-        use_count: 1,
-        last_used_at: nowIso,
-        meta: { seedText: q, seedTags: top },   // ✅
-      });
+      if (existing) {
+        entry = await verseModel.updateSearchHistoryEntry(existing.id, {
+          query_text: q,
+          query_vec: vec,
+          top_aesthetics: top,
+          use_count: (existing.use_count || 0) + 1,
+          last_used_at: nowIso,
+          query_norm: existing.query_norm || queryNorm,
+          meta: { ...prevMeta, seedText: q, seedTags: top },
+        });
+      } else {
+        entry = await verseModel.insertSearchHistoryEntry({
+          sub_acc_id: subAcc.id,
+          verse_type: verseType,
+          query_text: q,
+          query_norm: queryNorm,
+          query_vec: vec,
+          top_aesthetics: top,
+          use_count: 1,
+          last_used_at: nowIso,
+          meta: { seedText: q, seedTags: top },
+        });
+      }
     }
 
     // 4) Taste vec update (keyword vec)
@@ -3099,65 +3248,68 @@ export async function submitSearch(req, res) {
     });
 
     // 5) CLIP text emb for this query (compute once, cache forever)
-    try {
-      const metaFromEntry = entry?.meta || {};
-      const metaFromExisting = existing?.meta || {};
-      let queryEmb =
-        (Array.isArray(metaFromEntry.query_emb) && metaFromEntry.query_emb.length >= 32)
-          ? metaFromEntry.query_emb
-          : (Array.isArray(metaFromExisting.query_emb) && metaFromExisting.query_emb.length >= 32)
-            ? metaFromExisting.query_emb
-            : null;
+    if(allowHistoryWrite && entry){
+      try {
+        const metaFromEntry = entry?.meta || {};
+        const metaFromExisting = existing?.meta || {};
+        let queryEmb =
+          (Array.isArray(metaFromEntry.query_emb) && metaFromEntry.query_emb.length >= 32)
+            ? metaFromEntry.query_emb
+            : (Array.isArray(metaFromExisting.query_emb) && metaFromExisting.query_emb.length >= 32)
+              ? metaFromExisting.query_emb
+              : null;
 
-      if (!queryEmb) {
-        const embQuery = [q, ...top.map((t) => `#${t}`)].join(" ").trim();
-        queryEmb = await embedTextViaWorker(embQuery, { traceId });
+        if (!queryEmb) {
+          const embQuery = [q, ...top.map((t) => `#${t}`)].join(" ").trim();
+          queryEmb = await embedTextViaWorker(embQuery, { traceId });
 
+          if (queryEmb) {
+            const metaPatch = { ...metaFromEntry, seedText: q, seedTags: top,  query_emb: queryEmb };
+            await verseModel.updateSearchHistoryEntry(entry.id, { meta: metaPatch });
+            entry.meta = metaPatch; // keep local consistent
+          }
+        }
+
+        // Optional: also blend user taste_emb (CLIP) if you want
         if (queryEmb) {
-          const metaPatch = { ...metaFromEntry, seedText: q, seedTags: top,  query_emb: queryEmb };
-          await verseModel.updateSearchHistoryEntry(entry.id, { meta: metaPatch });
-          entry.meta = metaPatch; // keep local consistent
-        }
-      }
+          const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
+          const nextTasteEmb = blendEmb(oldTasteEmb, queryEmb, alpha);
+          const tasteEmbText = toVectorLiteral(nextTasteEmb);
 
-      // Optional: also blend user taste_emb (CLIP) if you want
-      if (queryEmb) {
-        const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
-        const nextTasteEmb = blendEmb(oldTasteEmb, queryEmb, alpha);
-        const tasteEmbText = toVectorLiteral(nextTasteEmb);
-
-        if (tasteEmbText) {
-          await verseModel.upsertFeedUserTasteEmb({
-            subAccId: subAcc.id,
-            verseType,
-            tasteEmbText,
-          });
+          if (tasteEmbText) {
+            await verseModel.upsertFeedUserTasteEmb({
+              subAccId: subAcc.id,
+              verseType,
+              tasteEmbText,
+            });
+          }
         }
+      } catch (e) {
+        console.warn("[submitSearch] embedding step failed (continuing):", e?.message || e);
       }
-    } catch (e) {
-      console.warn("[submitSearch] embedding step failed (continuing):", e?.message || e);
     }
 
     return res.json({
       ok: true,
       traceId,
-      historyItem: {
-        id: entry.id,
-        query: q,
-        query_text: q,
-        seedText: q,
-        seedTags: top,
-        createdAt: entry.created_at ?? null,
-        useCount: entry.use_count ?? 1,
-      },
+      historyItem: entry
+        ? {
+            id: entry.id,
+            query: q,
+            query_text: q,
+            seedText: q,
+            seedTags: top,
+            createdAt: entry.created_at ?? null,
+            useCount: entry.use_count ?? 1,
+          }
+        : null,
       seed: {
         kind: "search",
         title: q,
         seedText: q,
-        seedId: entry.id,
+        seedId: entry?.id ?? null,
         seedTags: top,
         seedTop: top,
-        // seedVec optional later, but not needed yet
       },
     });
   } catch (err) {
@@ -3400,6 +3552,16 @@ export async function likeVersePost(req, res) {
             return null;
           }
 
+          const okNotify = await shouldNotify(Number(recipientSubAccId), verseType, "likes");
+          if (!okNotify) {
+            logActivityDebug(traceId, "info", "likeVersePost.activity.skip", {
+              reason: "recipient_opted_out",
+              kind: "likes",
+              recipientSubAccId,
+            });
+            return null;
+          }
+
           const dedupeKey = makeDedupeKey({
             verseType,
             activityType: "like_post",
@@ -3488,6 +3650,7 @@ export async function getVersePostComments(req, res) {
 
 export async function createVersePostComment(req, res) {
   const traceId = getTraceId(req, res);
+  let postForComment = null;
 
   try {
     const userId = req.user?.id;
@@ -3511,6 +3674,7 @@ export async function createVersePostComment(req, res) {
     try {
       const raw = await verseModel.getVersePost({ userId, postId });
       const post = Array.isArray(raw) ? raw[0] : raw;
+      postForComment = post;
 
       let md = post?.metadata;
       if (typeof md === "string") {
@@ -3539,20 +3703,44 @@ export async function createVersePostComment(req, res) {
       try {
         const verseType = req.body?.verseType || req.query?.verseType || null;
         if (verseType) {
-          await activityGuardedWrite(
-            traceId,
-            "createVersePostComment.activity",
-            { verseType, objectId: Number(postId) },
-            async () =>
-              recordCommentActivity({
-                verseType,
-                postId: Number(postId),
-                actorUserId: userId,
-                commentText: text,
-                commentId: item?.id || null,
-                traceId, // add this param below
-              })
-          );
+          // resolve recipient (post owner)
+          let recipientSubAccId =
+            postForComment?.verse_subaccount_id ??
+            postForComment?.verseSubaccountId ??
+            null;
+
+          if (!recipientSubAccId) {
+            const ownerUserId = postForComment?.user_id ?? postForComment?.userId ?? null;
+            if (ownerUserId) {
+              const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+              recipientSubAccId = recipientSubAcc?.id ?? null;
+            }
+          }
+
+          // skip if missing or self
+          const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+
+          if(!recipientSubAccId || !actorSubAcc?.id || String(recipientSubAccId) === String(actorSubAcc.id)){
+            console.log("no activity. Origin: createVersePostComment");
+          }else{
+            const okNotify = await shouldNotify(Number(recipientSubAccId), verseType, "comments");
+            if (okNotify) {
+              await activityGuardedWrite(
+                traceId,
+                "createVersePostComment.activity",
+                { verseType, objectId: Number(postId) },
+                async () =>
+                  recordCommentActivity({
+                    verseType,
+                    postId: Number(postId),
+                    actorUserId: userId,
+                    commentText: text,
+                    commentId: item?.id || null,
+                    traceId,
+                  })
+              );
+            }
+          }
         } else {
           logActivityDebug(traceId, "warn", "createVersePostComment.activity.skip", {
             reason: "missing_verseType",
@@ -4091,3 +4279,87 @@ export async function deleteVerseSettingPath(req, res) {
     return sendError(res, traceId, 500, "Failed to delete setting");
   }
 }
+
+// GET /verses/settings?verseType=aesthetics
+export async function getVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const { userId } = getAuthIds(req, res);
+    const verseType = String(req.query?.verseType || "aesthetics");
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
+
+    const defaults = getVerseSettingsDefaults(verseType);
+    const stored = subAcc?.acc_settings?.verse_settings || {};
+    const settings = deepMerge(defaults, stored);
+
+    return res.json({ settings, defaults, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to load settings");
+  }
+}
+
+// PATCH /verses/settings  { verseType, patch }
+export async function patchVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const { userId } = getAuthIds(req, res);
+    const verseType = String(req.body?.verseType || "aesthetics");
+    const patch = req.body?.patch;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!patch || typeof patch !== "object") {
+      return sendError(res, traceId, 400, "Missing patch");
+    }
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
+
+    const defaults = getVerseSettingsDefaults(verseType);
+    const stored = subAcc?.acc_settings?.verse_settings || {};
+    const nextStored = deepMerge(stored, patch); // store only user choices
+
+    const updatedStored = await verseModel.setVerseSettingsForUserVerse({
+      userId,
+      verseType,
+      settings: nextStored,
+    });
+
+    const settings = deepMerge(defaults, updatedStored || {});
+
+    return res.json({ settings, traceId });
+  } catch (err) {
+    logError({ traceId, where: "patchVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to save settings");
+  }
+}
+
+// POST /verses/settings/reset { verseType }
+export async function resetVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const { userId } = getAuthIds(req, res);
+    const verseType = String(req.body?.verseType || "aesthetics");
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
+
+    await verseModel.resetVerseSettingsForUserVerse({ userId, verseType });
+
+    const defaults = getVerseSettingsDefaults(verseType);
+    return res.json({ settings: defaults, traceId });
+  } catch (err) {
+    logError({ traceId, where: "resetVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to reset settings");
+  }
+}
+
