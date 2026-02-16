@@ -4027,10 +4027,6 @@ export async function markActivityUnread(req, res) {
 
 //settings
 
-// ==========================
-// Verse Settings endpoints
-// ==========================
-
 export async function getVerseSettings(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -4277,89 +4273,6 @@ export async function deleteVerseSettingPath(req, res) {
   } catch (err) {
     logError({ traceId, where: "deleteVerseSettingPath.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to delete setting");
-  }
-}
-
-// GET /verses/settings?verseType=aesthetics
-export async function getVerseSettings(req, res) {
-  const traceId = getTraceId(req, res);
-
-  try {
-    const { userId } = getAuthIds(req, res);
-    const verseType = String(req.query?.verseType || "aesthetics");
-
-    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
-
-    const defaults = getVerseSettingsDefaults(verseType);
-    const stored = subAcc?.acc_settings?.verse_settings || {};
-    const settings = deepMerge(defaults, stored);
-
-    return res.json({ settings, defaults, traceId });
-  } catch (err) {
-    logError({ traceId, where: "getVerseSettings.unhandled", req, err });
-    return sendError(res, traceId, 500, "Failed to load settings");
-  }
-}
-
-// PATCH /verses/settings  { verseType, patch }
-export async function patchVerseSettings(req, res) {
-  const traceId = getTraceId(req, res);
-
-  try {
-    const { userId } = getAuthIds(req, res);
-    const verseType = String(req.body?.verseType || "aesthetics");
-    const patch = req.body?.patch;
-
-    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!patch || typeof patch !== "object") {
-      return sendError(res, traceId, 400, "Missing patch");
-    }
-
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
-
-    const defaults = getVerseSettingsDefaults(verseType);
-    const stored = subAcc?.acc_settings?.verse_settings || {};
-    const nextStored = deepMerge(stored, patch); // store only user choices
-
-    const updatedStored = await verseModel.setVerseSettingsForUserVerse({
-      userId,
-      verseType,
-      settings: nextStored,
-    });
-
-    const settings = deepMerge(defaults, updatedStored || {});
-
-    return res.json({ settings, traceId });
-  } catch (err) {
-    logError({ traceId, where: "patchVerseSettings.unhandled", req, err });
-    return sendError(res, traceId, 500, "Failed to save settings");
-  }
-}
-
-// POST /verses/settings/reset { verseType }
-export async function resetVerseSettings(req, res) {
-  const traceId = getTraceId(req, res);
-
-  try {
-    const { userId } = getAuthIds(req, res);
-    const verseType = String(req.body?.verseType || "aesthetics");
-
-    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc?.id) return sendError(res, traceId, 404, "No subaccount for this verse");
-
-    await verseModel.resetVerseSettingsForUserVerse({ userId, verseType });
-
-    const defaults = getVerseSettingsDefaults(verseType);
-    return res.json({ settings: defaults, traceId });
-  } catch (err) {
-    logError({ traceId, where: "resetVerseSettings.unhandled", req, err });
-    return sendError(res, traceId, 500, "Failed to reset settings");
   }
 }
 
