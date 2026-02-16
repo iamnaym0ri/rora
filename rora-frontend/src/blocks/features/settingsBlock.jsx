@@ -1,90 +1,429 @@
-import { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import "../../verse.css";
 
-export default function SettingsBlock({ data, ui }) {
-  const { emitIntent, userSubAccount, verseName } = useVerse();
-  const [prefs, setPrefs] = useState(() => (data?.prefs || {}));
+function isObj(x) {
+  return x && typeof x === "object" && !Array.isArray(x);
+}
 
-  const handleIntent = (type, payload = {}, meta = {}) =>
-    emitIntent({ type, from: "SettingsBlock", payload, meta });
+function deepClone(x) {
+  return JSON.parse(JSON.stringify(x ?? {}));
+}
 
-  const items = useMemo(
-    () => [
-      { key: "nsfw", label: "Content sensitivity", hint: "Filter harsher content" },
-      { key: "autoplay", label: "Autoplay media", hint: "Clips start automatically" },
-      { key: "notifications", label: "Notifications", hint: "Verse updates + mentions" },
-    ],
-    []
-  );
+function getAtPath(obj, path) {
+  if (!path) return obj;
+  const parts = String(path).split(".");
+  let cur = obj;
+  for (const p of parts) {
+    if (!isObj(cur) && !Array.isArray(cur)) return undefined;
+    cur = cur?.[p];
+  }
+  return cur;
+}
 
-  const toggle = (key) => {
-    const nextVal = !prefs[key];
-    const next = { ...prefs, [key]: nextVal };
-    setPrefs(next);
-    handleIntent("UPDATE_VERSE_PREF", { key, value: nextVal });
-  };
+function setAtPath(obj, path, value) {
+  const parts = String(path).split(".");
+  const root = isObj(obj) ? obj : {};
+  let cur = root;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (!isObj(cur[k])) cur[k] = {};
+    cur = cur[k];
+  }
+  cur[parts[parts.length - 1]] = value;
+  return root;
+}
 
-  const title = ui?.title || "Settings";
+function buildPatchFromDirtyPaths(draft, dirtyPaths) {
+  const patch = {};
+  for (const path of dirtyPaths) {
+    const v = getAtPath(draft, path);
+    setAtPath(patch, path, v);
+  }
+  return patch;
+}
+
+// You can override these per-verse via payload props later.
+// This is a sane default so the block is usable immediately.
+function defaultSectionsFor(verseType) {
+  // Keep it generic: other verses can pass props.sections to fully replace.
+  return [
+    {
+      id: "general",
+      label: "General",
+      groups: [
+        {
+          title: "Basics",
+          fields: [
+            {
+              path: "ui.reduceMotion",
+              kind: "toggle",
+              label: "Reduce motion",
+              desc: "Cuts down animations and transitions.",
+              defaultValue: false,
+            },
+            {
+              path: "ui.compactMode",
+              kind: "toggle",
+              label: "Compact mode",
+              desc: "Denser spacing across the verse UI.",
+              defaultValue: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "feed",
+      label: "Feed",
+      groups: [
+        {
+          title: "Browsing",
+          fields: [
+            {
+              path: "feed.autoplay",
+              kind: "toggle",
+              label: "Autoplay media",
+              desc: "Automatically plays media while scrolling.",
+              defaultValue: true,
+            },
+            {
+              path: "feed.showSensitive",
+              kind: "toggle",
+              label: "Show sensitive content",
+              desc: "If disabled, sensitive content is hidden/blurred.",
+              defaultValue: true,
+            },
+            {
+              path: "feed.defaultLane",
+              kind: "select",
+              label: "Default lane",
+              desc: "Which feed lane opens by default.",
+              defaultValue: "fits",
+              options: [
+                { value: "fits", label: "Fits" },
+                { value: "bands", label: "Bands" },
+                { value: "albums", label: "Albums" },
+                { value: "textures", label: "Textures" },
+                { value: "tattoos", label: "Tattoos" },
+                { value: "photos", label: "Photos" }
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "notifications",
+      label: "Notifications",
+      groups: [
+        {
+          title: "Activity",
+          fields: [
+            {
+              path: "notif.likes",
+              kind: "toggle",
+              label: "Likes",
+              defaultValue: true,
+            },
+            {
+              path: "notif.comments",
+              kind: "toggle",
+              label: "Comments",
+              defaultValue: true,
+            },
+            {
+              path: "notif.follows",
+              kind: "toggle",
+              label: "Follows",
+              defaultValue: true,
+            },
+            {
+              path: "notif.dms",
+              kind: "toggle",
+              label: "Direct messages",
+              defaultValue: true,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "privacy",
+      label: "Privacy",
+      groups: [
+        {
+          title: "Controls",
+          fields: [
+            {
+              path: "privacy.allowDMs",
+              kind: "select",
+              label: "Who can DM you",
+              defaultValue: "followers",
+              options: [
+                { value: "everyone", label: "Everyone" },
+                { value: "followers", label: "Followers only" },
+                { value: "no_one", label: "No one" }
+              ],
+            },
+            {
+              path: "privacy.allowFollows",
+              kind: "toggle",
+              label: "Allow follows",
+              defaultValue: true,
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+function Field({ field, value, onChange }) {
+  const kind = field.kind;
+
+  if (kind === "toggle") {
+    return (
+      <label className="vs-field vs-toggle">
+        <div className="vs-field-text">
+          <div className="vs-field-label">{field.label}</div>
+          {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+        </div>
+        <input
+          type="checkbox"
+          checked={!!value}
+          onChange={(e) => onChange(!!e.target.checked)}
+        />
+      </label>
+    );
+  }
+
+  if (kind === "select") {
+    return (
+      <div className="vs-field">
+        <div className="vs-field-text">
+          <div className="vs-field-label">{field.label}</div>
+          {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+        </div>
+        <select
+          className="vs-select"
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {(field.options || []).map((opt) => (
+            <option key={String(opt.value)} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
+
+  if (kind === "text") {
+    return (
+      <div className="vs-field">
+        <div className="vs-field-text">
+          <div className="vs-field-label">{field.label}</div>
+          {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+        </div>
+        <input
+          className="vs-input"
+          type="text"
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+    );
+  }
+
+  if (kind === "number") {
+    return (
+      <div className="vs-field">
+        <div className="vs-field-text">
+          <div className="vs-field-label">{field.label}</div>
+          {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+        </div>
+        <input
+          className="vs-input"
+          type="number"
+          value={Number.isFinite(value) ? value : ""}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export default function VerseSettingsBlock(props) {
+  const { routeState, emitIntent, verseName, userSubAccount } = useVerse();
+
+  const verseType =
+    props.verseType ||
+    userSubAccount?.versetype ||
+    verseName ||
+    "aesthetics";
+
+  const sections = useMemo(() => {
+    return Array.isArray(props.sections) && props.sections.length > 0
+      ? props.sections
+      : defaultSectionsFor(verseType);
+  }, [props.sections, verseType]);
+
+  const activeSectionId =
+    routeState?.settings?.section ||
+    sections?.[0]?.id ||
+    "general";
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState("");
+  const [serverSettings, setServerSettings] = useState({});
+  const [draft, setDraft] = useState({});
+  const dirtyRef = useRef(new Set());
+
+  const dirtyCount = dirtyRef.current.size;
+
+  async function load() {
+    setErr("");
+    setLoading(true);
+    try {
+      const r = await axios.get("/verses/settings", {
+        params: { verseType },
+      });
+
+      const settings = r?.data?.settings ?? {};
+      setServerSettings(settings);
+      setDraft(deepClone(settings));
+      dirtyRef.current = new Set();
+    } catch (e) {
+      setErr(e?.response?.data?.error || e?.message || "Failed to load settings");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verseType]);
+
+  function setField(path, value) {
+    setDraft((prev) => {
+      const next = deepClone(prev);
+      setAtPath(next, path, value);
+      return next;
+    });
+    dirtyRef.current.add(path);
+  }
+
+  async function save() {
+    if (dirtyRef.current.size === 0) return;
+    setErr("");
+    setSaving(true);
+    try {
+      const patch = buildPatchFromDirtyPaths(draft, dirtyRef.current);
+
+      const r = await axios.patch("/verses/settings", {
+        verseType,
+        patch,
+      });
+
+      const nextSettings = r?.data?.settings ?? deepClone(draft);
+      setServerSettings(nextSettings);
+      setDraft(deepClone(nextSettings));
+      dirtyRef.current = new Set();
+    } catch (e) {
+      setErr(e?.response?.data?.error || e?.message || "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function reset() {
+    setErr("");
+    setSaving(true);
+    try {
+      const r = await axios.post("/verses/settings/reset", { verseType });
+      const nextSettings = r?.data?.settings ?? {};
+      setServerSettings(nextSettings);
+      setDraft(deepClone(nextSettings));
+      dirtyRef.current = new Set();
+    } catch (e) {
+      setErr(e?.response?.data?.error || e?.message || "Failed to reset settings");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const activeSection = sections.find((s) => s.id === activeSectionId) || sections[0];
 
   return (
-    <div className="v-settings">
-      <div className="v-settings-head">
-        <div className="v-settings-title">{title}</div>
-        <div className="v-settings-meta">
-          <span className="v-settings-pill">{verseName}</span>
-          <span className="v-settings-pill">@{userSubAccount?.username || "unknown"}</span>
-        </div>
-      </div>
-
-      <div className="v-settings-list">
-        {items.map((it) => {
-          const on = Boolean(prefs[it.key]);
-          return (
-            <div key={it.key} className="v-settings-row">
-              <div className="v-settings-left">
-                <div className="v-settings-label">{it.label}</div>
-                <div className="v-settings-hint muted">{it.hint}</div>
-              </div>
-
-              <button
-                type="button"
-                className={`v-toggle ${on ? "is-on" : "is-off"}`}
-                onClick={() => toggle(it.key)}
-                aria-pressed={on}
-              >
-                <span className="v-toggle-dot" />
-                <span className="v-toggle-text">{on ? "On" : "Off"}</span>
+    <div className="vs-root">
+      <div className="vs-shell vs-shell-noAside">
+        <main className="vs-right">
+          {loading ? (
+            <div className="vs-state">Loading…</div>
+          ) : err ? (
+            <div className="vs-state vs-error">
+              <div className="vs-error-text">{err}</div>
+              <button className="vs-btn" onClick={load}>
+                Retry
               </button>
             </div>
-          );
-        })}
-      </div>
+          ) : (
+            <>
+              <div className="vs-right-header">
+                <div className="vs-section-title">{activeSection?.label}</div>
+                <div className="vs-section-meta">
+                  {dirtyCount > 0 ? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}` : "Up to date"}
+                </div>
+              </div>
 
-      <div className="v-settings-actions">
-        <button
-          type="button"
-          className="v-action v-action-ghost"
-          onClick={() => handleIntent("OPEN_TOS")}
-        >
-          Terms
-        </button>
+              <div className="vs-content">
+                {(activeSection?.groups || []).map((g) => (
+                  <div key={g.title} className="vs-group">
+                    <div className="vs-group-title">{g.title}</div>
 
-        <button
-          type="button"
-          className="v-action v-action-primary"
-          onClick={() => handleIntent("SUBSCRIBE_VERSE", { tier: "pro" })}
-        >
-          Upgrade
-        </button>
+                    <div className="vs-group-body">
+                      {(g.fields || []).map((f) => {
+                        const v =
+                          getAtPath(draft, f.path) ??
+                          getAtPath(serverSettings, f.path) ??
+                          f.defaultValue;
 
-        <button
-          type="button"
-          className="v-action v-action-danger"
-          onClick={() => handleIntent("LOGOUT_REQUEST")}
-        >
-          Logout
-        </button>
+                        return (
+                          <Field
+                            key={f.path}
+                            field={f}
+                            value={v}
+                            onChange={(val) => setField(f.path, val)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className={`vs-savebar ${dirtyCount > 0 ? "is-open" : ""}`}>
+                <div className="vs-savebar-left">
+                  {saving ? "Working…" : dirtyCount > 0 ? "You have unsaved changes." : ""}
+                </div>
+                <div className="vs-savebar-right">
+                  <button className="vs-btn ghost" disabled={saving} onClick={reset}>
+                    Reset
+                  </button>
+                  <button className="vs-btn primary" disabled={saving || dirtyCount === 0} onClick={save}>
+                    Save
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </main>
       </div>
     </div>
   );

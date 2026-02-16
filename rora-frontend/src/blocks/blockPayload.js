@@ -2,7 +2,7 @@
 import FeedBlock from "./features/feedBlock.jsx";
 import ChatBlock from "./features/chatBlock.jsx";
 import NewsBlock from "./features/newsBlock.jsx";
-import SettingsBlock from "./features/settingsBlock.jsx";
+import VerseSettingsBlock from "./features/settingsBlock.jsx";
 import PostsBlock from "./features/postBlock.jsx";
 import MessagingBlock from "./features/messageBlock.jsx";
 import AestheticDiscoveryBlock from "./features/aestheticDiscovery.jsx";
@@ -52,7 +52,7 @@ const blockPayload = {
   feed: FeedBlock,
   chat: ChatBlock,
   news: NewsBlock,
-  settings: SettingsBlock,
+  settings: VerseSettingsBlock,
   aestheticDiscovery: AestheticDiscoveryBlock,
   aestheticProfileCanvas: AestheticProfileCanvasBlock,
   aestheticGuidance: AestheticGuidanceBlock,

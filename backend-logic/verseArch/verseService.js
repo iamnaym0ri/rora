@@ -1248,6 +1248,65 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
   return enforceSingleCover(out);
 }
 
+//settings helper
+const DEFAULTS_BY_VERSE = {
+  aesthetics: {
+    ui: {
+      theme: "dark",
+      compactMode: false,
+      reduceMotion: false,
+    },
+    feed: {
+      autoplay: true,
+      blurNsfw: true,
+      showCaptions: true,
+    },
+    notifications: {
+      enabled: true,
+    },
+  },
+  default: {
+    ui: {
+      theme: "dark",
+      compactMode: false,
+      reduceMotion: false,
+    },
+  },
+};
+
+function normalizeVerseType(vt) {
+  return String(vt ?? "aesthetics").trim().toLowerCase();
+}
+
+function getVerseSettingsDefaults(verseType) {
+  return DEFAULTS_BY_VERSE[verseType] ?? DEFAULTS_BY_VERSE.default ?? {};
+}
+
+function isPlainObject(x) {
+  return !!x && typeof x === "object" && !Array.isArray(x);
+}
+
+function deepMerge(base, patch) {
+  if (!isPlainObject(base)) return patch;
+  if (!isPlainObject(patch)) return patch;
+
+  const out = { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    if (isPlainObject(v) && isPlainObject(out[k])) out[k] = deepMerge(out[k], v);
+    else out[k] = v;
+  }
+  return out;
+}
+
+// JSON-sanitize: drops undefined/functions/symbols and anything non-serializable.
+function sanitizeAny(x) {
+  try {
+    return JSON.parse(JSON.stringify(x));
+  } catch (e) {
+    return null;
+  }
+}
+
 
 //Export Functions 
 export async function verse(req, res) {
@@ -3778,8 +3837,257 @@ export async function markActivityUnread(req, res) {
   }
 }
 
+//settings
 
+// ==========================
+// Verse Settings endpoints
+// ==========================
 
+export async function getVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
 
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
 
+  try {
+    const { userId } = getAuthIds(req);
+    const verseType = normalizeVerseType(req.query?.verseType);
 
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    // Keep consistent with the rest of the verse layer: resolve subaccount first.
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const row = await verseModel.getVerseSettingsRow({ userId, verseType });
+
+    if (!row) {
+      const defaults = getVerseSettingsDefaults(verseType);
+      const created = await verseModel.upsertVerseSettings({
+        userId,
+        verseType,
+        settings: defaults,
+      });
+
+      return res.json({
+        ok: true,
+        verseType,
+        settings: defaults,
+        updatedAt: created?.updated_at ?? null,
+        traceId,
+      });
+    }
+
+    const defaults = getVerseSettingsDefaults(verseType);
+    const resolved = deepMerge(defaults, row.settings ?? {});
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: resolved,
+      updatedAt: row.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to get settings");
+  }
+}
+
+export async function patchVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType: rawVerseType, patch } = req.body ?? {};
+    const verseType = normalizeVerseType(rawVerseType);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!isPlainObject(patch)) return sendError(res, traceId, 400, "patch must be an object");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const cleanPatch = sanitizeAny(patch);
+    const row = await verseModel.patchVerseSettings({
+      userId,
+      verseType,
+      patch: cleanPatch,
+      defaults: getVerseSettingsDefaults(verseType),
+    });
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: row?.settings ?? deepMerge(getVerseSettingsDefaults(verseType), cleanPatch),
+      updatedAt: row?.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "patchVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to patch settings");
+  }
+}
+
+export async function replaceVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType: rawVerseType, settings } = req.body ?? {};
+    const verseType = normalizeVerseType(rawVerseType);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!isPlainObject(settings)) return sendError(res, traceId, 400, "settings must be an object");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const clean = sanitizeAny(settings);
+    const row = await verseModel.upsertVerseSettings({
+      userId,
+      verseType,
+      settings: clean,
+    });
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: row?.settings ?? clean,
+      updatedAt: row?.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "replaceVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to replace settings");
+  }
+}
+
+export async function resetVerseSettings(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType: rawVerseType } = req.body ?? {};
+    const verseType = normalizeVerseType(rawVerseType);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const defaults = getVerseSettingsDefaults(verseType);
+    const row = await verseModel.upsertVerseSettings({
+      userId,
+      verseType,
+      settings: defaults,
+    });
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: row?.settings ?? defaults,
+      updatedAt: row?.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "resetVerseSettings.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to reset settings");
+  }
+}
+
+export async function setVerseSettingPath(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType: rawVerseType, path, value } = req.body ?? {};
+    const verseType = normalizeVerseType(rawVerseType);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!path) return sendError(res, traceId, 400, "Missing path");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const row = await verseModel.setVerseSettingPath({
+      userId,
+      verseType,
+      path,
+      value: sanitizeAny(value),
+      defaults: getVerseSettingsDefaults(verseType),
+    });
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: row?.settings ?? null,
+      updatedAt: row?.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "setVerseSettingPath.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to set setting");
+  }
+}
+
+export async function deleteVerseSettingPath(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType: rawVerseType, path } = req.body ?? {};
+    const verseType = normalizeVerseType(rawVerseType);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!path) return sendError(res, traceId, 400, "Missing path");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const row = await verseModel.deleteVerseSettingPath({
+      userId,
+      verseType,
+      path,
+      defaults: getVerseSettingsDefaults(verseType),
+    });
+
+    return res.json({
+      ok: true,
+      verseType,
+      settings: row?.settings ?? null,
+      updatedAt: row?.updated_at ?? null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "deleteVerseSettingPath.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to delete setting");
+  }
+}

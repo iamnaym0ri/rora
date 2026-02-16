@@ -122,5 +122,23 @@ router.post("/activity/read-all", requireAuth, verseService.markAllActivityRead)
 //POST unread
 router.post("/activity/unread", requireAuth, verseService.markActivityUnread);
 
+// GET /verses/settings?verseType=aesthetics
+router.get("/settings", requireAuth, verseService.getVerseSettings);
+
+// PATCH /verses/settings
+router.patch("/settings", requireAuth, verseService.patchVerseSettings);
+
+// PUT /verses/settings
+router.put("/settings", requireAuth, verseService.replaceVerseSettings);
+
+// POST /verses/settings/reset
+router.post("/settings/reset", requireAuth, verseService.resetVerseSettings);
+
+// POST /verses/settings/path
+router.post("/settings/path", requireAuth, verseService.setVerseSettingPath);
+
+// POST /verses/settings/path/delete
+router.post("/settings/path/delete", requireAuth, verseService.deleteVerseSettingPath);
+
 
 export default router;

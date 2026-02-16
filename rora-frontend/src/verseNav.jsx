@@ -475,11 +475,6 @@ export default function VerseNav() {
           break;
         }
 
-        case "OPEN_VERSE_SETTINGS": {
-          setRouteState((s) => ({ ...s, overlay: { type: "settings" } }));
-          break;
-        }
-
         case "OPEN_DISCOVER_ROOMS": {
           setRouteState((s) => ({
             ...s,
@@ -1089,6 +1084,50 @@ export default function VerseNav() {
           return;
         }
 
+        case "OPEN_VERSE_SETTINGS": {
+          const sectionId =
+            intent?.payload?.sectionId ||
+            intent?.payload?.section ||
+            routeState?.settings?.section ||
+            "general";
+
+          // remember where we came from so CLOSE can go back
+          const backTo = location.pathname;
+
+          nav("settings", {
+            settings: { ...(routeState?.settings || {}), section: String(sectionId) },
+            settingsReturnTo: backTo,
+          });
+          break;
+        }
+
+        case "OPEN_VERSE_SETTINGS_SECTION": {
+          const sectionId = String(
+            intent?.payload?.sectionId || intent?.payload?.section || ""
+          );
+          if (!sectionId) break;
+
+          patchState({
+            settings: { ...(routeState?.settings || {}), section: sectionId },
+          });
+          break;
+        }
+
+        case "CLOSE_VERSE_SETTINGS": {
+          const backTo = routeState?.settingsReturnTo;
+
+          const nextState = { ...(routeState || {}) };
+          delete nextState.settingsReturnTo;
+          delete nextState.settings;
+
+          if (typeof backTo === "string" && backTo.length > 0) {
+            navigate(backTo, { replace: true, state: nextState });
+          } else {
+            nav("feed", nextState);
+          }
+          break;
+        }
+
 
         default:
           console.warn("Unknown Intent:", intent);
@@ -1138,6 +1177,9 @@ export default function VerseNav() {
         <Route path="series/:seriesId" element={routeEl("series")} />
         <Route path="project/:projectId" element={routeEl("project")} />
         <Route path="project/new" element={routeEl("project")} />
+
+        {/*Settings */}
+        <Route path="settings" element={routeEl("settings")} />
       </Routes>
     </VerseContext.Provider>
   );

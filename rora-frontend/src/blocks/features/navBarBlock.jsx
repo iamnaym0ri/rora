@@ -6,7 +6,7 @@ import * as Icons from "../../assets/svg.jsx";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {} }) {
-  const { emitIntent, verseName, userSubAccount } = useVerse();
+  const { emitIntent, verseName, userSubAccount, routeState } = useVerse();
 
   const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL;
 
@@ -16,10 +16,9 @@ export default function NavbarBlock({ ui = {} }) {
   const leftItems = Array.isArray(ui.leftItems) ? ui.leftItems : [];
   const rightItems = Array.isArray(ui.rightItems) ? ui.rightItems : [];
 
-  const handle = (intent, payload = {}, meta = {}) => {
-    if (!intent) return;
-    emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
-  };
+  const mode = (ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
+
+  const activeId = ui.activeId ?? (ui.activeFrom === "settings.section" ? routeState?.settings?.section : null);
 
   const searchCfg = ui.userSearch || {};
   const searchEnabled = searchCfg.enabled ?? true;
@@ -79,6 +78,21 @@ export default function NavbarBlock({ ui = {} }) {
     };
   }, [verseType]);
 
+  useEffect(() => {
+    if (!searchEnabled) {
+      setQ("");
+      setResults([]);
+      setOpen(false);
+    }
+  }, [searchEnabled]);
+
+  //clear states when mode switching
+  useEffect(() => {
+    setQ("");
+    setResults([]);
+    setOpen(false);
+  }, [mode]);
+
   // user search
   useEffect(() => {
     const query = q.trim();
@@ -123,6 +137,11 @@ export default function NavbarBlock({ ui = {} }) {
     handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
   };
 
+  const handle = (intent, payload = {}, meta = {}) => {
+    if (!intent) return;
+    emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
+  };
+
   const isActivityItem = (it) =>
     it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
 
@@ -164,6 +183,8 @@ export default function NavbarBlock({ ui = {} }) {
         setUnread(0);
         return;
       }
+
+      console.log("intent is: ", it.intent);
 
       handle(it.intent, it.payload || {}, { itemId: it.id });
     };
@@ -230,6 +251,57 @@ export default function NavbarBlock({ ui = {} }) {
       {title}
     </div>
   );
+
+  if (mode === "vertical") {
+    const verticalItems = Array.isArray(ui.verticalItems)
+      ? ui.verticalItems
+      : [...leftItems, ...rightItems];
+
+    return (
+      <div className="v-navbar v-navbar-vertical">
+        <div className="v-nav-vertHeader">
+          <div className="v-nav-vertTitle">{title}</div>
+
+          {ui.subtitle ? (
+            <div className="v-nav-vertSubtitle">{ui.subtitle}</div>
+          ) : null}
+
+          {ui.search?.enabled ? (
+            <input
+              className="v-nav-vertSearch"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={ui.search.placeholder || "Search settings…"}
+            />
+          ) : null}
+        </div>
+
+        <div className="v-nav-vertList">
+          {verticalItems.map((it) => {
+            if (it?.kind === "header") {
+              return (
+                <div key={it.id || it.label} className="v-nav-groupTitle">
+                  {it.label}
+                </div>
+              );
+            }
+
+            const isActive = activeId && it?.payload?.section === activeId;
+
+            // reuse your existing renderer but add isActive class via wrapper
+            return (
+              <div
+                key={it.id}
+                className={isActive ? "v-nav-vertItem is-active" : "v-nav-vertItem"}
+              >
+                {renderBtn(it)}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`v-navbar title-${titlePlacement}`}>

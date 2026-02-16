@@ -9,7 +9,8 @@
       "Bash(cmd /c \"dir \"\"%LOCALAPPDATA%\\\\AnthropicClaude\"\"\")",
       "mcp__supabase__list_projects",
       "mcp__supabase__execute_sql",
-      "Bash(git -C:*)"
+      "Bash(git -C:*)",
+      "Bash(dir:*)"
     ]
   }
 }

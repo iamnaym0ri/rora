@@ -4,8 +4,83 @@ import * as sharedModels from "../shared/sharedModels.js";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const SETTINGS_TABLE = "verse_user_settings";
+
 function isUuid(x) {
-  return UUID_RE.test(String(x || "").trim());
+  return typeof x === "string" && UUID_RE.test(x);
+}
+
+function assertOk(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+// Simple deep merge:
+// - objects merge recursively
+// - arrays are replaced (not merged)
+// - primitives overwrite
+function deepMerge(base, patch) {
+  if (patch === null || patch === undefined) return base;
+
+  const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+  if (!isObj(base) || !isObj(patch)) {
+    // arrays/primitives: replace
+    return patch;
+  }
+
+  const out = { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    out[k] = deepMerge(base[k], v);
+  }
+  return out;
+}
+
+function getAtPath(obj, pathArr) {
+  let cur = obj;
+  for (const key of pathArr) {
+    if (!cur || typeof cur !== "object") return undefined;
+    cur = cur[key];
+  }
+  return cur;
+}
+
+function setAtPath(obj, pathArr, value) {
+  const out = Array.isArray(obj) ? obj.slice() : { ...(obj || {}) };
+  let cur = out;
+
+  for (let i = 0; i < pathArr.length; i++) {
+    const key = pathArr[i];
+    const isLast = i === pathArr.length - 1;
+
+    if (isLast) {
+      cur[key] = value;
+    } else {
+      const next = cur[key];
+      cur[key] = typeof next === "object" && next !== null ? (Array.isArray(next) ? next.slice() : { ...next }) : {};
+      cur = cur[key];
+    }
+  }
+  return out;
+}
+
+function deleteAtPath(obj, pathArr) {
+  if (!obj || typeof obj !== "object") return obj;
+  if (pathArr.length === 0) return obj;
+
+  const out = Array.isArray(obj) ? obj.slice() : { ...obj };
+  let cur = out;
+
+  for (let i = 0; i < pathArr.length - 1; i++) {
+    const key = pathArr[i];
+    const next = cur[key];
+    if (!next || typeof next !== "object") return out; // nothing to delete
+    cur[key] = Array.isArray(next) ? next.slice() : { ...next };
+    cur = cur[key];
+  }
+
+  delete cur[pathArr[pathArr.length - 1]];
+  return out;
 }
 
 export async function fetchVersePayload(verseId) {
@@ -953,4 +1028,147 @@ export async function getPostOwnerMeta({ postId }) {
     ownerSubAccId: data.verse_subaccount_id ?? null,
     verseType: data.verse_type ?? null,
   };
+}
+
+//settings model functions
+
+// Keep defaults in ONE place so frontend + backend don’t drift into chaos.
+export const DEFAULTS_BY_VERSE_TYPE = {
+  aesthetics: {
+    ui: {
+      theme: "dark",
+      accent: "pink",
+      reduceMotion: false,
+    },
+    feed: {
+      mode: "media",
+      hideNSFW: true,
+      autoplay: false,
+    },
+    notifications: {
+      enabled: true,
+      likes: true,
+      comments: true,
+      follows: true,
+      dms: true,
+    },
+  },
+};
+
+// ---------- Core reads/writes ----------
+
+export async function getVerseSettingsRow({ userId, verseType = "aesthetics" }) {
+  assertOk(isUuid(userId), "getVerseSettingsRow: userId must be a uuid");
+  assertOk(typeof verseType === "string" && verseType.length, "getVerseSettingsRow: verseType required");
+
+  const { data, error } = await supabase
+    .from(SETTINGS_TABLE)
+    .select("*")
+    .eq("user_id", userId)
+    .eq("verse_type", verseType)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data; // can be null if missing
+}
+
+export async function getVerseSettings({
+  userId,
+  verseType = "aesthetics",
+  defaults = DEFAULTS_BY_VERSE_TYPE[verseType] || {},
+}) {
+  const row = await getVerseSettingsRow({ userId, verseType });
+  const settings = row?.settings ?? {};
+  return deepMerge(defaults, settings);
+}
+
+// Overwrite the whole settings blob (still safe because UNIQUE(user_id, verse_type))
+export async function upsertVerseSettings({
+  userId,
+  verseType = "aesthetics",
+  settings, // full settings object
+}) {
+  assertOk(isUuid(userId), "upsertVerseSettings: userId must be a uuid");
+  assertOk(typeof verseType === "string" && verseType.length, "upsertVerseSettings: verseType required");
+  assertOk(settings && typeof settings === "object", "upsertVerseSettings: settings must be an object");
+
+  const payload = {
+    user_id: userId,
+    verse_type: verseType,
+    settings,
+  };
+
+  const { data, error } = await supabase
+    .from(SETTINGS_TABLE)
+    .upsert(payload, { onConflict: "user_id,verse_type" })
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// Merge a partial patch into existing settings (read -> merge -> write)
+export async function patchVerseSettings({
+  userId,
+  verseType = "aesthetics",
+  patch, // partial settings object
+  defaults = DEFAULTS_BY_VERSE_TYPE[verseType] || {},
+}) {
+  assertOk(isUuid(userId), "patchVerseSettings: userId must be a uuid");
+  assertOk(typeof verseType === "string" && verseType.length, "patchVerseSettings: verseType required");
+  assertOk(patch && typeof patch === "object", "patchVerseSettings: patch must be an object");
+
+  const current = await getVerseSettings({ userId, verseType, defaults });
+  const merged = deepMerge(current, patch);
+
+  // If you want to store ONLY user overrides (not defaults), merge against row.settings instead.
+  // This version stores the final resolved settings for simplicity.
+  return upsertVerseSettings({ userId, verseType, settings: merged });
+}
+
+// Set one nested key like: path = "ui.theme"
+export async function setVerseSettingPath({
+  userId,
+  verseType = "aesthetics",
+  path, // "a.b.c"
+  value,
+  defaults = DEFAULTS_BY_VERSE_TYPE[verseType] || {},
+}) {
+  assertOk(typeof path === "string" && path.length, "setVerseSettingPath: path required");
+
+  const current = await getVerseSettings({ userId, verseType, defaults });
+  const pathArr = path.split(".").filter(Boolean);
+  const next = setAtPath(current, pathArr, value);
+
+  return upsertVerseSettings({ userId, verseType, settings: next });
+}
+
+export async function deleteVerseSettingPath({
+  userId,
+  verseType = "aesthetics",
+  path, // "a.b.c"
+  defaults = DEFAULTS_BY_VERSE_TYPE[verseType] || {},
+}) {
+  assertOk(typeof path === "string" && path.length, "deleteVerseSettingPath: path required");
+
+  const current = await getVerseSettings({ userId, verseType, defaults });
+  const pathArr = path.split(".").filter(Boolean);
+  const next = deleteAtPath(current, pathArr);
+
+  return upsertVerseSettings({ userId, verseType, settings: next });
+}
+
+// Optional: for debugging/admin screens
+export async function listVerseSettingsForUser({ userId }) {
+  assertOk(isUuid(userId), "listVerseSettingsForUser: userId must be a uuid");
+
+  const { data, error } = await supabase
+    .from(SETTINGS_TABLE)
+    .select("*")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
 }
