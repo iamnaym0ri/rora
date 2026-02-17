@@ -2528,9 +2528,10 @@ export async function getFeed(req, res) {
       });
 
     // lane-based filtering (feed.defaultLane): match against post hashtags/tags
+    // Soft filter: if no posts match the lane tag, skip the filter entirely
     if (lane && typeof lane === "string" && lane.trim()) {
       const laneLC = lane.trim().toLowerCase();
-      candidates = candidates.filter(({ post }) => {
+      const laneFiltered = candidates.filter(({ post }) => {
         let tags = [];
         if (Array.isArray(post.hashtags)) tags = post.hashtags;
         else if (typeof post.hashtags === "string") tags = post.hashtags.split(",");
@@ -2539,6 +2540,10 @@ export async function getFeed(req, res) {
         const normalized = tags.map((t) => String(t).replace(/^#/, "").trim().toLowerCase()).filter(Boolean);
         return normalized.includes(laneLC);
       });
+      // Only apply if at least some posts match; otherwise show everything
+      if (laneFiltered.length > 0) {
+        candidates = laneFiltered;
+      }
     }
 
     if (aestheticId) {

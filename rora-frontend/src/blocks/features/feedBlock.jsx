@@ -98,8 +98,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const cfg = useMemo(() => {
     const baseFilters = behavior?.filters || {};
-    // Apply defaultSort from settings only when no explicit sort filter is set
-    const sort = baseFilters.sort || verseSettings?.feed?.defaultSort || undefined;
+    // Apply defaultSort from settings only when it's a non-default value
+    // and no explicit sort filter is already set by the block behavior
+    const settingsSort = verseSettings?.feed?.defaultSort;
+    const sort = baseFilters.sort || (settingsSort && settingsSort !== "trending" ? settingsSort : undefined);
     return {
       autoFetch: behavior?.autoFetch ?? true,
       endpoint: behavior?.endpoint || "/verses/feed",
@@ -227,7 +229,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         setLoadingMore(false);
       }
     },
-    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
+    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
   );
 
   const onOpen = async (p) => {
@@ -273,7 +275,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     setCursor(null);
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, defaultLane, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
+  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
 
   // Infinite scroll
   useEffect(() => {
