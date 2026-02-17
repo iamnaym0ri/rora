@@ -378,7 +378,7 @@ function Field({ field, value, onChange }) {
 }
 
 export default function VerseSettingsBlock(props) {
-  const { routeState, emitIntent, verseName, userSubAccount } = useVerse();
+  const { routeState, emitIntent, verseName, userSubAccount, refetchVerseSettings } = useVerse();
 
   const verseType =
     props.verseType ||
@@ -455,6 +455,7 @@ export default function VerseSettingsBlock(props) {
       setServerSettings(nextSettings);
       setDraft(deepClone(nextSettings));
       dirtyRef.current = new Set();
+      refetchVerseSettings?.();
     } catch (e) {
       setErr(e?.response?.data?.error || e?.message || "Failed to save settings");
     } finally {
@@ -471,6 +472,7 @@ export default function VerseSettingsBlock(props) {
       setServerSettings(nextSettings);
       setDraft(deepClone(nextSettings));
       dirtyRef.current = new Set();
+      refetchVerseSettings?.();
     } catch (e) {
       setErr(e?.response?.data?.error || e?.message || "Failed to reset settings");
     } finally {

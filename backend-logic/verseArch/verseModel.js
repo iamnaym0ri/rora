@@ -973,6 +973,39 @@ export async function upsertFollowActivity({
   });
 }
 
+export async function upsertDmMessageActivity({
+  verseType,
+  recipientSubAccId,
+  actorSubAccId,
+  threadId,
+  messagePreview,
+  actor = null,
+  actors = null,
+  intent = null,
+  dedupeKey = null,
+}) {
+  return upsertActivity({
+    verseType,
+    recipientSubAccId,
+    actorSubAccId,
+    activityType: "dm_message",
+    objectType: "dm_thread",
+    objectId: threadId,
+    payload: { messagePreview, actor, actors, intent },
+    dedupeKey,
+  });
+}
+
+export async function getDmThreadMemberSubAccIds({ threadId }) {
+  const { data, error } = await supabase
+    .from("dm_members")
+    .select("subaccount_id")
+    .eq("thread_id", threadId);
+
+  if (error) throw error;
+  return (data || []).map((r) => r.subaccount_id);
+}
+
 // Optional but useful for your notifications UI
 export async function listActivities({ verseType, recipientSubAccId, limit = 30, beforeAt = null, beforeId = null, unreadOnly = false }) {
   let q = supabase

@@ -1369,6 +1369,20 @@ function stripCanvasFields(profiledata) {
   return pd;
 }
 
+function stripProfileContent(profiledata) {
+  const pd = isObj(profiledata) ? { ...profiledata } : {};
+  // Strip personal content — keep only username and pfp for basic identification
+  if ("canvas" in pd) pd.canvas = null;
+  if ("aestheticCanvas" in pd) pd.aestheticCanvas = null;
+  if ("aesthetic_canvas" in pd) pd.aesthetic_canvas = null;
+  if ("bio" in pd) pd.bio = null;
+  if ("banner" in pd) pd.banner = null;
+  if ("interests" in pd) pd.interests = null;
+  if ("links" in pd) pd.links = null;
+  if ("location" in pd) pd.location = null;
+  return pd;
+}
+
 function canDmTarget({ allowDMs, isSelf, isFollowing }) {
   const v = String(allowDMs || "followers");
   if (isSelf) return true;
@@ -1939,6 +1953,33 @@ export async function sendDmMessage(req, res) {
 
     if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
 
+    // Re-check privacy.allowDMs for all other members (setting may have changed since thread creation)
+    const meFollowing = Array.isArray(subAcc.acc_settings?.following)
+      ? subAcc.acc_settings.following.map(String)
+      : [];
+
+    const memberIds = await verseModel.getDmThreadMemberSubAccIds({ threadId });
+    for (const recipientId of memberIds) {
+      if (String(recipientId) === String(subAcc.id)) continue;
+
+      const recipientSettings = await verseModel.getVerseSettingsForSubAccId({
+        subAccId: recipientId,
+        verseType,
+      });
+
+      const allowDMs = getAtPath(recipientSettings || {}, "privacy.allowDMs") || "followers";
+      const isFollowing = meFollowing.includes(String(recipientId));
+      const isSelf = false;
+
+      if (!canDmTarget({ allowDMs, isSelf, isFollowing })) {
+        return res.status(403).json({
+          error: allowDMs === "no_one"
+            ? "A participant is no longer accepting DMs"
+            : "A participant only accepts DMs from followers",
+        });
+      }
+    }
+
     const trimmed = typeof content === "string" ? content.trim() : "";
     const hasText = !!trimmed;
     const hasMedia = !!mediaUrl;
@@ -1957,11 +1998,45 @@ export async function sendDmMessage(req, res) {
     });
 
     // denormalize thread sidebar fields
+    const preview = hasText ? trimmed.slice(0, 280) : "[media]";
     await verseModel.touchDmThread({
       threadId,
-      lastMessageText: hasText ? trimmed.slice(0, 280) : "[media]",
+      lastMessageText: preview,
       lastSenderSubAccId: subAcc.id,
     });
+
+    // notify recipients (gated by notifications.dms setting)
+    try {
+      const memberIds = await verseModel.getDmThreadMemberSubAccIds({ threadId });
+      const actor = subAccToActor(subAcc);
+
+      for (const recipientId of memberIds) {
+        if (String(recipientId) === String(subAcc.id)) continue; // skip sender
+
+        const okNotify = await shouldNotify(Number(recipientId), verseType, "dms");
+        if (!okNotify) continue;
+
+        await activityGuardedWrite(
+          getTraceId(req, res),
+          "sendDmMessage.activity",
+          { verseType, recipientSubAccId: Number(recipientId), actorSubAccId: subAcc.id, objectId: threadId },
+          async () =>
+            verseModel.upsertDmMessageActivity({
+              verseType,
+              recipientSubAccId: Number(recipientId),
+              actorSubAccId: subAcc.id,
+              threadId,
+              messagePreview: preview.slice(0, 120),
+              actor,
+              intent: { type: "OPEN_DM_THREAD", payload: { threadId, label: actor.name || "DM" } },
+              dedupeKey: `${verseType}:dm:${threadId}:${subAcc.id}`,
+            })
+        );
+      }
+    } catch (e) {
+      // notification failure should not block message delivery
+      console.error("[sendDmMessage] activity write failed:", e);
+    }
 
     return res.json({ message: msg });
   } catch (err) {
@@ -2039,15 +2114,18 @@ export async function getVerseUserProfile(req, res) {
     const profileVisibility =
       getAtPath(targetSettings || {}, "privacy.profileVisibility") || "everyone";
 
+    const isSelf = String(me.id) === String(target.id);
+
     const canView = canViewCanvas({
       visibility: profileVisibility,
-      isSelf: String(me.id) === String(target.id),
+      isSelf,
       isFollowing,
     });
 
+    // When restricted: strip all personal content, not just canvas fields
     const safeProfiledata = canView
       ? (target.profiledata || {})
-      : stripCanvasFields(target.profiledata || {});
+      : stripProfileContent(target.profiledata || {});
 
 
     const dmThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({
@@ -2298,8 +2376,10 @@ export async function getFeed(req, res) {
       seedTags,
       excludeIds,
       cursor,
-      seedId, 
-      seedKind
+      seedId,
+      seedKind,
+      sort,
+      lane,
     } = req.query;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -2447,8 +2527,22 @@ export async function getFeed(req, res) {
         };
       });
 
+    // lane-based filtering (feed.defaultLane): match against post hashtags/tags
+    if (lane && typeof lane === "string" && lane.trim()) {
+      const laneLC = lane.trim().toLowerCase();
+      candidates = candidates.filter(({ post }) => {
+        let tags = [];
+        if (Array.isArray(post.hashtags)) tags = post.hashtags;
+        else if (typeof post.hashtags === "string") tags = post.hashtags.split(",");
+        else if (Array.isArray(post.tags)) tags = post.tags;
+        else if (typeof post.tags === "string") tags = post.tags.split(",");
+        const normalized = tags.map((t) => String(t).replace(/^#/, "").trim().toLowerCase()).filter(Boolean);
+        return normalized.includes(laneLC);
+      });
+    }
+
     if (aestheticId) {
-      const clipMode = discoveryMode && seedEmb && qEmb; 
+      const clipMode = discoveryMode && seedEmb && qEmb;
 
       if (clipMode) {
         const enriched = candidates.map((x) => {
@@ -2546,13 +2640,23 @@ export async function getFeed(req, res) {
       return { post, score, reasonTags, createdAtMs, _dbg: { useEmb, simEmb, simKW } };
     });
 
-    scored.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
-      const ia = BigInt(String(a.post.id));
-      const ib = BigInt(String(b.post.id));
-      return ib > ia ? 1 : ib < ia ? -1 : 0;
-    });
+    // sort=latest → pure chronological; otherwise score-based (trending / for_you)
+    if (sort === "latest") {
+      scored.sort((a, b) => {
+        if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
+        const ia = BigInt(String(a.post.id));
+        const ib = BigInt(String(b.post.id));
+        return ib > ia ? 1 : ib < ia ? -1 : 0;
+      });
+    } else {
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
+        const ia = BigInt(String(a.post.id));
+        const ib = BigInt(String(b.post.id));
+        return ib > ia ? 1 : ib < ia ? -1 : 0;
+      });
+    }
 
     // cursor gating
     let gated = scored;

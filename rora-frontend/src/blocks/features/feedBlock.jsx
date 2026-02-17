@@ -25,6 +25,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     routeParams,
     userSubAccount,
     verseName,
+    verseSettings,
   } = useVerse();
 
   const verseId = verseIdProp || verseIdCtx;
@@ -46,6 +47,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     routeState?.aestheticFilter ||
     routeParams?.id ||
     null;
+
+  // defaultLane is a feed category (fits, bands, albums…), not an aestheticId.
+  // Pass it as a separate filter param so the backend can use it independently.
+  const defaultLane = verseSettings?.feed?.defaultLane || null;
 
   const uiCfg = useMemo(
     () => ({
@@ -91,12 +96,17 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "FeedBlock", payload, meta });
 
-  const cfg = useMemo(() => ({
-    autoFetch: behavior?.autoFetch ?? true,
-    endpoint: behavior?.endpoint || "/verses/feed",
-    limit: behavior?.limit ?? 48,
-    filters: behavior?.filters || {},
-  }), [behavior]);
+  const cfg = useMemo(() => {
+    const baseFilters = behavior?.filters || {};
+    // Apply defaultSort from settings only when no explicit sort filter is set
+    const sort = baseFilters.sort || verseSettings?.feed?.defaultSort || undefined;
+    return {
+      autoFetch: behavior?.autoFetch ?? true,
+      endpoint: behavior?.endpoint || "/verses/feed",
+      limit: behavior?.limit ?? 48,
+      filters: sort ? { ...baseFilters, sort } : baseFilters,
+    };
+  }, [behavior, verseSettings?.feed?.defaultSort]);
 
   const hiddenSet = useMemo(() => {
     const ids = interaction?.hiddenIds || [];
@@ -156,6 +166,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       author: { username },
       score: p.score ?? null,
       reasons: p.reasons ?? null,
+      sensitive: p.sensitive ?? p.is_sensitive ?? false,
     };
   };
 
@@ -188,6 +199,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
             limit: cfg.limit,
             cursor: reset ? null : cursor,
             aestheticId: aestheticId || undefined,
+            lane: defaultLane || undefined,
             seedId: seedIdQ,
             seedKind: seedKindQ,
             seedText: seedTextQ,
@@ -215,7 +227,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         setLoadingMore(false);
       }
     },
-    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
+    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
   );
 
   const onOpen = async (p) => {
@@ -261,7 +273,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     setCursor(null);
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
+  }, [verseId, verseType, mode, aestheticId, defaultLane, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
 
   // Infinite scroll
   useEffect(() => {
@@ -307,8 +319,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
               <FeedCard
                 key={p.id}
                 post={p}
-                card={uiCfg.card}              
+                card={uiCfg.card}
                 actionMode={interaction?.mode || "open"}  // "open" | "hide"
+                showSensitive={verseSettings?.feed?.showSensitive ?? true}
+                autoPlay={verseSettings?.feed?.autoplay ?? false}
                 onHide={() => interaction?.onHide?.(p)}
                 onOpen={() => onOpen(p)}
                 onUser={() =>
@@ -333,23 +347,42 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   );
 }
 
-function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media" }) {  
+function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media", showSensitive=true, autoPlay=false }) {
   const isMedia = card === "media";
+  const isSensitiveBlurred = post.sensitive && !showSensitive;
+  const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(post.coverUrl || "");
 
   const onClick = () => (actionMode === "hide" ? onHide?.() : onOpen?.());
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   return (
     <article
-      className={`feed-card card-${card} type-${post.postType}`}
+      className={`feed-card card-${card} type-${post.postType}${isSensitiveBlurred ? " is-sensitive" : ""}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
       title={actionMode === "hide" ? "Click to hide" : "Open"}
     >
+      {isSensitiveBlurred && (
+        <div className="fc-sensitive-overlay">
+          <span>Sensitive content</span>
+        </div>
+      )}
       {isMedia && post.coverUrl ? (
         <div className="fc-media">
-          <img className="fc-img" src={resolveMediaUrl(post.coverUrl, BASE_URL)} alt={post.text || ""} loading="lazy" />
+          {isVideo ? (
+            <video
+              className="fc-img"
+              src={resolveMediaUrl(post.coverUrl, BASE_URL)}
+              autoPlay={autoPlay}
+              muted
+              loop
+              playsInline
+              loading="lazy"
+            />
+          ) : (
+            <img className="fc-img" src={resolveMediaUrl(post.coverUrl, BASE_URL)} alt={post.text || ""} loading="lazy" />
+          )}
           <div className="fc-overlay">
             <div className="fc-meta">
               <button

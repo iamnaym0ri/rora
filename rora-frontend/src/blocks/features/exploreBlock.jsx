@@ -75,7 +75,7 @@ function resolveMediaUrl(url, baseUrl = "") {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function ExploreBlock({ data, ui, behavior }) {
-  const { emitIntent } = useVerse();
+  const { emitIntent, verseSettings } = useVerse();
 
   const verseType =
     behavior?.verseType ||
@@ -218,6 +218,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
       </div>
 
       <div className="af-explore">
+        {verseSettings?.discovery?.showTasteRow !== false && (
         <div className="af-exploreHero af-ex">
           <div className="af-exploreTitle">Explore</div>
           <div className="af-exploreSub">
@@ -244,9 +245,12 @@ export default function ExploreBlock({ data, ui, behavior }) {
             ))}
           </div>
         </div>
+        )}
 
         <ExploreTrending loading={loading} items={trending} onOpen={onOpenPost} />
-        <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} />
+        {verseSettings?.discovery?.showEmergentStyles !== false && (
+          <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} />
+        )}
       </div>
     </div>
   );

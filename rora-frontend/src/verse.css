@@ -58,6 +58,10 @@
   border-radius: 5px;
 }
 
+.no-border{
+  border: none;
+}
+
 .verse-surface .layout-chat {
   max-width: var(--maxW, 100%);
   margin: 0 auto;
@@ -920,7 +924,7 @@ button {
   padding:12px;
   display:flex;
   flex-direction:column;
-  justify-content: center;
+  justify-content: flex-start;
   gap:14px;
 }
 
@@ -1727,6 +1731,28 @@ button {
   transform: translateY(1px);
 }
 
+/* --- Fix: navbar search dropdown appearing behind feed --- */
+.verse-surface .region-topbar{
+  position: relative;     /* create a controllable stacking layer */
+  z-index: 200;           /* must be > af-toolbar (30) */
+  overflow: visible;      /* let dropdown spill into next row */
+}
+
+.verse-surface .region-topbar > *{
+  overflow: visible;      /* in case a wrapper is clipping */
+}
+
+/* make navbar itself a top layer too (backdrop-filter creates stacking context) */
+.v-navbar{
+  position: relative;
+  z-index: 210;
+}
+
+/* keep dropdown high within navbar */
+.v-nav-searchDrop{
+  z-index: 999;
+}
+
 /*navbar block css */
 
 .v-navbar {
@@ -1884,8 +1910,7 @@ button {
   top: calc(100% + 10px);
   left: 0;
   right: 0;
-  z-index: 50;
-
+  z-index: 100;
   border-radius: 16px;
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(10,10,10,0.92);
@@ -1971,8 +1996,9 @@ button {
 }
 
 .v-nav-vertTitle {
-  font-weight: 900;
-  font-size: 16px;
+  font-weight: 600;
+  font-size: 23px;
+  font-family: "Playwrite IS", cursive;
   opacity: 0.95;
 }
 
@@ -1998,16 +2024,23 @@ button {
   gap: 8px;
   overflow: auto;
   padding-right: 4px;
+  height: 100%;
+  align-items: flex-start;
 }
 
 .v-nav-groupTitle {
   margin-top: 10px;
   padding: 6px 8px;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   opacity: 0.55;
+  width: 100%;
+}
+
+.v-nav-vertItem{
+  width: 90%;
 }
 
 .v-nav-vertItem .v-nav-btn {
@@ -4692,8 +4725,9 @@ button {
 }
 
 .vs-section-title {
-  font-weight: 900;
-  font-size: 16px;
+  font-family: "Playwrite IS", cursive;;
+  font-weight: 600;
+  font-size: 25px;
   letter-spacing: 0.2px;
   color: var(--vs-text);
 }
@@ -4724,8 +4758,8 @@ button {
 }
 
 .vs-group-title {
-  font-weight: 900;
-  font-size: 12px;
+  font-weight: 550;
+  font-size: 20px;
   letter-spacing: 0.7px;
   text-transform: uppercase;
   margin-bottom: 12px;
@@ -4742,7 +4776,7 @@ button {
 /* Field rows */
 .vs-field {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
   padding: 10px 10px;
@@ -4763,18 +4797,21 @@ button {
 }
 
 .vs-field-label {
-  font-weight: 800;
-  font-size: 13px;
+  font-weight: 500;
+  font-family: "Playwrite IS", cursive;
+  font-size: 20px;
+  width: fit-content;
   color: var(--vs-text);
   line-height: 1.25;
 }
 
 .vs-field-desc {
   opacity: 0.75;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 4px;
   color: var(--vs-muted);
   line-height: 1.35;
+  width: fit-content;
 }
 
 /* Inputs */
@@ -4949,4 +4986,137 @@ button {
     min-width: 0;
     width: 100%;
   }
+}
+
+/* ==========================================================
+   THEME / ACCENT / MOTION / DENSITY overrides
+   (consumed via data-theme, data-accent, .reduce-motion, .compact-mode)
+   ========================================================== */
+
+/* ── Light theme ── */
+.verse-surface[data-theme="light"] {
+  --bg: #f5f5f7;
+  --panel: rgba(0, 0, 0, 0.05);
+  --text: rgba(0, 0, 0, 0.88);
+  --muted: rgba(0, 0, 0, 0.55);
+}
+
+.verse-surface[data-theme="light"] .vs-root {
+  --vs-bg: rgba(0, 0, 0, 0.03);
+  --vs-panel: rgba(0, 0, 0, 0.04);
+  --vs-panel-2: rgba(0, 0, 0, 0.06);
+  --vs-border: rgba(0, 0, 0, 0.10);
+  --vs-border-soft: rgba(0, 0, 0, 0.06);
+  --vs-text: rgba(0, 0, 0, 0.88);
+  --vs-muted: rgba(0, 0, 0, 0.55);
+  --vs-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+  --vs-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.verse-surface[data-theme="light"] .region-left,
+.verse-surface[data-theme="light"] .region-right,
+.verse-surface[data-theme="light"] .region-center {
+  border-color: rgba(0, 0, 0, 0.10);
+}
+
+/* ── System theme (follows OS preference) ── */
+@media (prefers-color-scheme: light) {
+  .verse-surface[data-theme="system"] {
+    --bg: #f5f5f7;
+    --panel: rgba(0, 0, 0, 0.05);
+    --text: rgba(0, 0, 0, 0.88);
+    --muted: rgba(0, 0, 0, 0.55);
+  }
+
+  .verse-surface[data-theme="system"] .vs-root {
+    --vs-bg: rgba(0, 0, 0, 0.03);
+    --vs-panel: rgba(0, 0, 0, 0.04);
+    --vs-panel-2: rgba(0, 0, 0, 0.06);
+    --vs-border: rgba(0, 0, 0, 0.10);
+    --vs-border-soft: rgba(0, 0, 0, 0.06);
+    --vs-text: rgba(0, 0, 0, 0.88);
+    --vs-muted: rgba(0, 0, 0, 0.55);
+    --vs-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+    --vs-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .verse-surface[data-theme="system"] .region-left,
+  .verse-surface[data-theme="system"] .region-right,
+  .verse-surface[data-theme="system"] .region-center {
+    border-color: rgba(0, 0, 0, 0.10);
+  }
+}
+
+/* ── Accent colors ── */
+/* pink is the default — no override needed */
+.verse-surface[data-accent="goth-black"] .vs-root  { --vs-accent: #1a1a1a; }
+.verse-surface[data-accent="y2k-chrome"] .vs-root   { --vs-accent: #c0c0c0; }
+.verse-surface[data-accent="neon-green"] .vs-root    { --vs-accent: #39ff14; }
+.verse-surface[data-accent="pastel-lilac"] .vs-root  { --vs-accent: #c8a2c8; }
+
+/* ── Reduce motion ── */
+.verse-surface.reduce-motion,
+.verse-surface.reduce-motion *,
+.verse-surface.reduce-motion *::before,
+.verse-surface.reduce-motion *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* ── Compact mode ── */
+.verse-surface.compact-mode .layout-grid,
+.verse-surface.compact-mode .layout-panel {
+  gap: 6px;
+  padding: 8px;
+}
+
+.verse-surface.compact-mode .block-shell {
+  padding: 8px;
+}
+
+.verse-surface.compact-mode .feed-list {
+  gap: 6px;
+}
+
+.verse-surface.compact-mode .feed-card {
+  margin-bottom: 0;
+}
+
+.verse-surface.compact-mode .vs-content {
+  gap: 10px;
+}
+
+.verse-surface.compact-mode .vs-group {
+  padding: 8px 0;
+}
+
+.verse-surface.compact-mode .aesthetic-card {
+  margin-bottom: 0.5rem;
+}
+
+/* ── Sensitive content blur overlay ── */
+.feed-card.is-sensitive {
+  position: relative;
+  overflow: hidden;
+}
+
+.feed-card.is-sensitive .fc-media img,
+.feed-card.is-sensitive .feed-card-body {
+  filter: blur(20px);
+}
+
+.fc-sensitive-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  font-weight: 500;
+  pointer-events: none;
 }

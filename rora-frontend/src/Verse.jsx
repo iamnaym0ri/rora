@@ -4,7 +4,7 @@ import { useVerse } from "./verseContext.js";
 import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
 export default function Verse({ payload }) {
-  const { routeState, emitIntent } = useVerse();
+  const { routeState, emitIntent, verseSettings } = useVerse();
 
   const { layout, features, regions } = payload;
 
@@ -243,7 +243,15 @@ export default function Verse({ payload }) {
     <>
      {OverlayNode}
 
-     <div className="verse-surface">
+     <div
+       className={[
+         "verse-surface",
+         verseSettings?.ui?.reduceMotion ? "reduce-motion" : "",
+         verseSettings?.ui?.compactMode ? "compact-mode" : "",
+       ].filter(Boolean).join(" ")}
+       data-theme={verseSettings?.ui?.theme || "dark"}
+       data-accent={verseSettings?.ui?.accent || "pink"}
+     >
         {renderLayout()}
      </div>
     </>

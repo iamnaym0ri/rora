@@ -82,6 +82,33 @@ export default function VerseNav() {
 
   const { verse, subAcc } = rawPayload ?? {};
 
+  // ── Verse settings (theme, accent, feed defaults, etc.) ──
+  const [verseSettings, setVerseSettings] = useState({});
+
+  const fetchVerseSettings = useCallback(async () => {
+    if (!resolvedVerseId) return;
+    const vt =
+      subAccState?.versetype ||
+      verseName ||
+      "aesthetics";
+    try {
+      const r = await axios.get("/verses/settings", { params: { verseType: vt } });
+      setVerseSettings(r?.data?.settings ?? {});
+    } catch (_) {
+      // settings are optional; silently fall back to defaults
+    }
+  }, [resolvedVerseId, subAccState?.versetype, verseName]);
+
+  // Fetch settings once the verse payload is ready
+  useEffect(() => {
+    if (rawPayload) fetchVerseSettings();
+  }, [rawPayload, fetchVerseSettings]);
+
+  // Re-fetch when subAccState changes (e.g. after settingsBlock save)
+  useEffect(() => {
+    if (subAccState) fetchVerseSettings();
+  }, [subAccState, fetchVerseSettings]);
+
   useEffect(() => {
     if (subAcc) setSubAccState(subAcc);
   }, [subAcc]);
@@ -1145,9 +1172,11 @@ export default function VerseNav() {
     navigate,
     emitIntent: handleIntent,
     routeParams: params,
-    routeState, 
-    setRouteState
-  }), [verseName, resolvedVerseId, subAccnt, navigate, handleIntent, params, routeState, setRouteState]);
+    routeState,
+    setRouteState,
+    verseSettings,
+    refetchVerseSettings: fetchVerseSettings,
+  }), [verseName, resolvedVerseId, subAccnt, navigate, handleIntent, params, routeState, setRouteState, verseSettings, fetchVerseSettings]);
 
   if (!rawPayload) return <div>Entering verse…</div>;
 
