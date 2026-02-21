@@ -509,7 +509,7 @@ export default function VerseNav() {
               type: "aestheticProfileExpanded", // <- must match blockPayload key
               shell: {
                 variant: "modal",
-                width: "min(1180px, 96vw)",
+                width: "60vw",
                 maxWidth: "96vw",
                 height: "min(88vh, 900px)",
                 maxHeight: "88vh",

@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { XI } from "../../../assets/svg.jsx";
 import "../../../verse.css";
+
+function safeUrl(apiBase, u) {
+  if (!u) return null;
+  if (/^(https?:)?\/\//i.test(u)) return u;
+  if (u.startsWith("data:")) return u;
+  const path = u.startsWith("/") ? u : `/${u}`;
+  return `${apiBase}${path}`;
+}
 
 export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: verseTypeProp = "aesthetics" }) {
   const { emitIntent, userSubAccount } = useVerse();
@@ -12,12 +20,24 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
   const verseType = verseTypeProp || "aesthetics";
 
   const [name, setName] = useState("");
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [boards, setBoards] = useState([]);
   const [error, setError] = useState("");
 
-  const canSubmit = !!String(name || "").trim();
+  const canSubmit = !!String(name || "").trim() && !!subAccId;
+
+  useEffect(() => {
+    if (!file) {
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   const fetchBoards = useCallback(async () => {
     if (!subAccId) return;
@@ -38,8 +58,15 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
     fetchBoards();
   }, [fetchBoards]);
 
+  const onFileChange = (e) => {
+    const f = e.target.files?.[0] || null;
+    setFile(f);
+  };
+
   const resetForm = () => {
     setName("");
+    setFile(null);
+    setPreview(null);
     setError("");
   };
 
@@ -51,9 +78,14 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
     setError("");
 
     try {
-      const res = await axios.post("/verses/boards", {
-        verseType,
-        name: trimmed,
+      const fd = new FormData();
+      fd.append("verseType", verseType);
+      fd.append("name", trimmed);
+      if (subAccId) fd.append("subAccId", String(subAccId));
+      if (file) fd.append("coverImage", file);
+
+      const res = await axios.post("/verses/boards", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       const created = res.data?.board || res.data?.item || null;
@@ -118,6 +150,35 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
               }
             }}
           />
+
+          <div className="boardCreate__label" style={{ marginTop: 12 }}>
+            Display image <span className="boardCreate__muted">(optional)</span>
+          </div>
+
+          <label className="boardCreate__upload">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={onFileChange}
+              hidden
+            />
+            <span className="boardCreate__uploadBtn">Choose image</span>
+            <span className="boardCreate__uploadHint">
+              Custom board cover instead of using first post image
+            </span>
+          </label>
+
+          <div className="boardCreate__preview">
+            {preview ? (
+              <img src={preview} alt="" />
+            ) : (
+              <div className="boardCreate__previewFallback">
+                <div className="boardCreate__previewName">
+                  {name.trim() || "Board Preview"}
+                </div>
+              </div>
+            )}
+          </div>
 
           {error ? <div className="boardCreate__error">{error}</div> : null}
 

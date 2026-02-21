@@ -144,6 +144,19 @@ function _boardPickFirstMediaUrl(media) {
   return null;
 }
 
+function _boardGetDisplayImageUrl(boardRow) {
+  if (!boardRow || typeof boardRow !== "object") return null;
+  return (
+    boardRow.displayImageUrl ||
+    boardRow.display_image_url ||
+    boardRow.coverImageUrl ||
+    boardRow.cover_image_url ||
+    boardRow.coverUrl ||
+    boardRow.cover_url ||
+    null
+  );
+}
+
 function _boardPostToItem(postRow) {
   if (!postRow) return null;
   return {
@@ -1402,7 +1415,7 @@ export async function listProfileBoards({
 
   const bq = await supabase
     .from("verse_boards")
-    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .select("*")
     .eq("verse_type", verseType)
     .eq("subaccount_id", subAccId)
     .order("sort_index", { ascending: true })
@@ -1450,6 +1463,7 @@ export async function listProfileBoards({
       name: b.name,
       description: b.description ?? "",
       isPrivate: !!b.is_private,
+      displayImageUrl: _boardGetDisplayImageUrl(b),
       itemCount: rows.length,
       createdAt: b.created_at,
       updatedAt: b.updated_at,
@@ -1470,7 +1484,7 @@ export async function getBoardDetail({
 }) {
   const bq = await supabase
     .from("verse_boards")
-    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .select("*")
     .eq("id", boardId)
     .maybeSingle();
 
@@ -1529,6 +1543,7 @@ export async function getBoardDetail({
     name: board.name,
     description: board.description ?? "",
     isPrivate: !!board.is_private,
+    displayImageUrl: _boardGetDisplayImageUrl(board),
     ownerSubAccId: board.subaccount_id,
     verseType: board.verse_type,
     createdAt: board.created_at,
@@ -1547,6 +1562,8 @@ export async function createBoard({
   name,
   description = "",
   isPrivate = false,
+  displayImageUrl = null,
+  coverStoragePath = null,
 }) {
   const cleanName = String(name || "").trim();
   if (!cleanName) {
@@ -1562,12 +1579,36 @@ export async function createBoard({
     description: String(description || "").trim() || null,
     is_private: !!isPrivate,
   };
+  if (displayImageUrl) payload.display_image_url = String(displayImageUrl);
+  if (coverStoragePath) payload.cover_storage_path = String(coverStoragePath);
 
-  const q = await supabase
+  let q = await supabase
     .from("verse_boards")
     .insert(payload)
-    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .select("*")
     .single();
+
+  // Backward-compatible fallback if schema doesn't have optional cover columns yet.
+  const insertMsg = String(q?.error?.message || "").toLowerCase();
+  const coverColumnMissing =
+    q?.error &&
+    (insertMsg.includes("display_image_url") || insertMsg.includes("cover_storage_path"));
+
+  if (coverColumnMissing) {
+    const fallbackPayload = {
+      verse_type: verseType,
+      subaccount_id: ownerSubAccId,
+      name: cleanName,
+      description: String(description || "").trim() || null,
+      is_private: !!isPrivate,
+    };
+
+    q = await supabase
+      .from("verse_boards")
+      .insert(fallbackPayload)
+      .select("*")
+      .single();
+  }
 
   // allow duplicate-name clarity
   if (q.error && (q.error.code === "23505" || /duplicate/i.test(q.error.message || ""))) {
@@ -1583,6 +1624,7 @@ export async function createBoard({
     name: q.data.name,
     description: q.data.description ?? "",
     isPrivate: !!q.data.is_private,
+    displayImageUrl: _boardGetDisplayImageUrl(q.data) || (displayImageUrl || null),
     itemCount: 0,
     items: [],
     createdAt: q.data.created_at,
@@ -1625,7 +1667,7 @@ export async function updateBoard({
     .from("verse_boards")
     .update(next)
     .eq("id", boardId)
-    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .select("*")
     .single();
 
   if (q.error && (q.error.code === "23505" || /duplicate/i.test(q.error.message || ""))) {
@@ -1641,6 +1683,7 @@ export async function updateBoard({
     name: q.data.name,
     description: q.data.description ?? "",
     isPrivate: !!q.data.is_private,
+    displayImageUrl: _boardGetDisplayImageUrl(q.data),
     createdAt: q.data.created_at,
     updatedAt: q.data.updated_at,
   };
@@ -1753,6 +1796,35 @@ export async function listSubAccountPosts({ verseType, subAccId, limit = 50, off
   if (q.error) throw q.error;
 
   return (q.data || []).map(_boardPostToItem);
+}
+
+/**
+ * Which of the caller's boards already contain a given post.
+ * Returns an array of board IDs (numbers).
+ */
+export async function getMyBoardSavesForPost({ postId, verseType, ownerSubAccId }) {
+  // Step 1: all board_items rows for this post
+  const iq = await supabase
+    .from("verse_board_items")
+    .select("board_id")
+    .eq("post_id", postId);
+
+  if (iq.error) throw iq.error;
+
+  const allBoardIds = (iq.data || []).map((r) => r.board_id);
+  if (!allBoardIds.length) return [];
+
+  // Step 2: of those boards, which ones belong to the calling user?
+  const bq = await supabase
+    .from("verse_boards")
+    .select("id")
+    .in("id", allBoardIds)
+    .eq("subaccount_id", ownerSubAccId)
+    .eq("verse_type", verseType);
+
+  if (bq.error) throw bq.error;
+
+  return (bq.data || []).map((r) => r.id);
 }
 
 /**

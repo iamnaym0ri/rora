@@ -446,7 +446,8 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen }) {
   if (media) {
     return (
       <button type="button" className="aprof__card" onClick={onOpen}>
-        <div className="aprof__media" style={{ backgroundImage: `url(${media})` }}>
+        <div className="aprof__media">
+          <img className="aprof__mediaImg" src={media} alt="" loading="lazy" draggable={false} />
           <div className="aprof__mediaShade" />
           <div className="aprof__mediaOverlay">
             <div className="aprof__mediaUser">@{identity.username}</div>

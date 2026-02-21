@@ -53,6 +53,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [boardsError, setBoardsError] = useState("");
   const [boardsLoaded, setBoardsLoaded] = useState(false);
   const [availableBoards, setAvailableBoards] = useState([]);
+  const [savedBoardIds, setSavedBoardIds] = useState(new Set());
   const [savingBoardId, setSavingBoardId] = useState(null);
   const [saveFeedback, setSaveFeedback] = useState(null);
   const savePickerRef = useRef(null);
@@ -95,7 +96,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     [availableBoards]
   );
 
-  const fetchBoardsForPicker = useCallback(async () => {
+  const fetchBoardsForPicker = useCallback(async (postId) => {
     if (!verseType) return;
 
     try {
@@ -103,24 +104,38 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       setBoardsError("");
       setBoardsLoaded(false);
 
-      const res = await axios.get("/verses/boards", {
-        params: {
-          verseType,
-          subAccId: subAccId || undefined,
-          previewPerBoard: 0,
-          limit: 80,
-        },
-      });
+      const [boardsRes, savesRes] = await Promise.allSettled([
+        axios.get("/verses/boards", {
+          params: { verseType, subAccId: subAccId || undefined, previewPerBoard: 0, limit: 80 },
+        }),
+        postId
+          ? axios.get("/verses/boards/my-saves", { params: { verseType, postId } })
+          : Promise.resolve(null),
+      ]);
 
-      setAvailableBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
+      setAvailableBoards(
+        boardsRes.status === "fulfilled" && Array.isArray(boardsRes.value?.data?.boards)
+          ? boardsRes.value.data.boards
+          : []
+      );
+
+      if (savesRes.status === "fulfilled" && savesRes.value) {
+        const ids = savesRes.value.data?.boardIds;
+        setSavedBoardIds(new Set((Array.isArray(ids) ? ids : []).map(String)));
+      }
+
+      if (boardsRes.status === "rejected") {
+        const e = boardsRes.reason;
+        setBoardsError(
+          e?.response?.data?.error ||
+            e?.response?.data?.message ||
+            "Could not load boards right now."
+        );
+      }
     } catch (e) {
       console.error("[PostFocus] fetch boards failed:", e);
       setAvailableBoards([]);
-      setBoardsError(
-        e?.response?.data?.error ||
-          e?.response?.data?.message ||
-          "Could not load boards right now."
-      );
+      setBoardsError("Could not load boards right now.");
     } finally {
       setBoardsLoading(false);
       setBoardsLoaded(true);
@@ -250,8 +265,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   useEffect(() => {
     if (!boardPickerOpen) return;
-    fetchBoardsForPicker();
-  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce]);
+    fetchBoardsForPicker(post?.id);
+  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce, post?.id]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
@@ -282,6 +297,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setBoardPickerOpen(false);
     setSaveFeedback(null);
     setSavingBoardId(null);
+    setSavedBoardIds(new Set());
   }, [activePostId]);
 
   const toggleLike = async () => {
@@ -349,6 +365,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const savePostToBoard = async (board) => {
     const boardId = board?.id;
     if (!boardId || !post?.id || !verseType || savingBoardId) return;
+    if (savedBoardIds.has(String(boardId))) return; // already saved, no-op
 
     try {
       setSavingBoardId(boardId);
@@ -358,6 +375,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         verseType,
         postId: post.id,
       });
+
+      // Update frontend state immediately — don't wait for a re-fetch
+      setPost((p) => (p ? { ...p, saveCount: (p.saveCount || 0) + 1 } : p));
+      setSavedBoardIds((prev) => new Set([...prev, String(boardId)]));
 
       setBoardPickerOpen(false);
       setSaveFeedback({
@@ -545,34 +566,43 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         ) : null}
 
                         {!boardsLoading && activeBoards.length > 0 ? (
-                          <div className="v-postFocus-saveList">
-                            {activeBoards.map((board, idx) => {
-                              const id = board?.id || `board-${idx}`;
-                              const count = getBoardItemCount(board);
-                              const isSaving =
-                                savingBoardId != null &&
-                                String(savingBoardId) === String(board?.id);
+                          <>
+                            <div className="v-postFocus-saveBoardTitle">Pick a board</div>
+                            <div className="v-postFocus-saveList">
+                              {activeBoards.map((board, idx) => {
+                                const id = board?.id || `board-${idx}`;
+                                const count = getBoardItemCount(board);
+                                const alreadySaved = savedBoardIds.has(String(board?.id));
+                                const isSaving =
+                                  savingBoardId != null &&
+                                  String(savingBoardId) === String(board?.id);
 
-                              return (
-                                <button
-                                  key={id}
-                                  type="button"
-                                  className="v-postFocus-saveOption action"
-                                  onClick={() => savePostToBoard(board)}
-                                  disabled={!board?.id || !!savingBoardId}
-                                >
-                                  <span className="v-postFocus-saveBoardName">
-                                    {board?.name || "Untitled board"}
-                                  </span>
-                                  <span className="v-postFocus-saveBoardMeta">
-                                    {isSaving
-                                      ? "Saving..."
-                                      : `${count} item${count === 1 ? "" : "s"}`}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
+                                return (
+                                  <button
+                                    key={id}
+                                    type="button"
+                                    className={`v-postFocus-saveOption${alreadySaved ? " is-saved" : " action"}`}
+                                    onClick={() => savePostToBoard(board)}
+                                    disabled={!board?.id || !!savingBoardId || alreadySaved}
+                                  >
+                                    <span className="v-postFocus-saveBoardStar">
+                                      <StarI filled={alreadySaved} size={16} />
+                                    </span>
+                                    <span className="v-postFocus-saveBoardName">
+                                      {board?.name || "Untitled board"}
+                                    </span>
+                                    <span className="v-postFocus-saveBoardMeta">
+                                      {isSaving
+                                        ? "Saving..."
+                                        : alreadySaved
+                                        ? "Saved"
+                                        : `${count} item${count === 1 ? "" : "s"}`}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </>
                         ) : null}
 
                         {!boardsLoading && boardsLoaded && !boardsError && activeBoards.length === 0 ? (

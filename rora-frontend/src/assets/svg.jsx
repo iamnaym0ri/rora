@@ -123,8 +123,14 @@ export function EyeOffI(){
     return <EyeOff size={25} color="#ffffffff" />
 }
 
-export function StarI(){
-    return <Star size={25} color="#ffffffff" />
+export function StarI({ filled, size }) {
+  return (
+    <Star
+      size={size || 25}
+      stroke={filled ? "#f5a623" : "#ffffff"}
+      fill={filled ? "#f5a623" : "none"}
+    />
+  );
 }
 
 export function EyeI(){

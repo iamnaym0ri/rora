@@ -4494,6 +4494,7 @@ export async function createBoard(req, res) {
     const name = req.body?.name;
     const description = req.body?.description ?? "";
     const isPrivate = !!req.body?.isPrivate;
+    const file = req.file || null;
 
     if (!verseType) {
       return res.status(400).json({ error: "verseType is required" });
@@ -4504,12 +4505,29 @@ export async function createBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
+    let displayImageUrl = null;
+    let coverStoragePath = null;
+    if (file) {
+      if (!String(file.mimetype || "").startsWith("image/")) {
+        return res.status(400).json({ error: "Board cover must be an image file" });
+      }
+
+      const uploaded = await uploadToBucket({
+        file,
+        folder: `verse/${verseType}/boards/${userId}`,
+      });
+      displayImageUrl = uploaded.publicUrl || null;
+      coverStoragePath = uploaded.objectKey || null;
+    }
+
     const board = await verseModel.createBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       name,
       description,
       isPrivate,
+      displayImageUrl,
+      coverStoragePath,
     });
 
     return res.status(201).json({ ok: true, board });
@@ -4714,6 +4732,37 @@ export async function getPostSaves(req, res) {
     });
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to get post saves" });
+  }
+}
+
+export async function getMyBoardSavesForPost(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const postId = String(req.query.postId || "").trim();
+    const verseType = String(req.query.verseType || "").trim();
+
+    if (!postId) return res.status(400).json({ error: "postId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) return res.status(404).json({ error: "Verse subaccount not found" });
+
+    const boardIds = await verseModel.getMyBoardSavesForPost({
+      postId,
+      verseType,
+      ownerSubAccId: subAcc.id,
+    });
+
+    return res.json({ ok: true, boardIds });
+  } catch (err) {
+    console.error("[verseService] error getMyBoardSavesForPost", {
+      message: err?.message,
+      stack: err?.stack,
+      query: req.query,
+    });
+    return res.status(500).json({ error: err?.message || "Failed to check saved boards" });
   }
 }
 

@@ -2298,24 +2298,28 @@ button {
 }
 
 .aprof__stats{
-  margin-top: 10px;
+  margin-top: 15px;
   display:flex;
+  justify-content: space-around;
   gap: 10px;
 }
 
 .aprof__stat{
   display:flex;
-  gap: 6px;
+  gap: 10px;
   align-items:center;
   padding: 8px 10px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.26);
+  background: transparent;
   color: rgba(255,255,255,0.92);
 }
 
 .aprof__statNum{ font-weight: 700; }
-.aprof__statLbl{ opacity: 0.72; font-weight: 650; font-size: .9rem; }
+.aprof__statLbl{ 
+  opacity: 0.72;
+  font-weight: 650; 
+  font-size: .95rem; 
+  font-family: "Playwrite IS", cursive;
+}
 
 /* Boards carousel */
 .aprof__section{
@@ -2351,6 +2355,8 @@ button {
 
 .aprof__carousel{
   display:flex;
+  justify-content: flex-start;
+  align-items: center;
   gap: 10px;
   overflow-x:auto;
   padding: 0px;
@@ -2359,7 +2365,7 @@ button {
 
 .aprof__boardCard{
   flex: 0 0 168px;
-  height: 96px;
+  height: 7rem;
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.10);
   background:
@@ -2373,9 +2379,7 @@ button {
 }
 
 .aprof__boardShade{
-  position:absolute;
-  inset:0;
-  background: rgb(20, 20, 20);
+  display: none;
 }
 
 .aprof__boardMeta{
@@ -2384,13 +2388,14 @@ button {
   right: 10px;
   bottom: 10px;
   display:flex;
-  align-items:flex-end;
+  align-items:center;
   justify-content:space-between;
   gap: 10px;
 }
 
 .aprof__boardName{
-  font-weight: 900;
+  font-weight: 700;
+  font-family: "Playwrite IS", cursive;
   color: rgba(255,255,255,0.92);
   text-shadow: 0 8px 18px rgba(0,0,0,0.35);
   overflow:hidden;
@@ -2409,7 +2414,7 @@ button {
   top: 0;
   z-index: 3;
   padding: 10px 12px;
-  background: rgba(0,0,0,0.55);
+  background: rgba(0,0,0,0.80);
   backdrop-filter: blur(10px);
   border-top: 1px solid rgba(255,255,255,0.06);
   border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -2438,15 +2443,18 @@ button {
 
 /* Feed cards */
 .aprof__feed{
-  padding: 20px;
-  display:flex;
-  justify-content: center;
-  align-items: center;
-  height: fit-content;
-  gap: 12px;
+  padding: 10px 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
 }
 
 .aprof__card{
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  padding: 0;
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(0,0,0,0.26);
@@ -2456,10 +2464,19 @@ button {
 }
 
 .aprof__media{
-  height: 210px;
-  background-size: cover;
-  background-position:center;
+  width: 100%;
+  height: 100%;
   position:relative;
+  overflow: hidden;
+}
+
+.aprof__mediaImg{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .aprof__mediaShade{
@@ -2505,12 +2522,35 @@ button {
 }
 
 .aprof__tweet{
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
   padding: 12px;
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(0,0,0,0.26);
   cursor:pointer;
   text-align:left;
+}
+
+.aprof__feed .aprof__mediaOverlay,
+.aprof__feed .aprof__cardRow{
+  display: none;
+}
+
+.aprof__feed .aprof__tweet{
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.aprof__feed .aprof__tweetText{
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .aprof__tweetTop{
@@ -2752,7 +2792,8 @@ button {
 
 /* Empty posts CTA */
 .aprof__emptyCta {
-  width: 80%;
+  width: 100%;
+  grid-column: 1 / -1;
   min-height: 92px;
   border-radius: 16px;
   border: 1px dashed rgba(255,255,255,0.14);
@@ -4511,6 +4552,14 @@ button {
   gap:8px;
 }
 
+.v-postFocus-saveBoardTitle{
+  font-size: 1rem;
+  width: 100%;
+  height: fit-content;
+  padding: 5px;
+  font-family: "Playwrite IS", cursive;
+}
+
 .v-postFocus-saveDropdown{
   position:absolute;
   top:calc(100% + 8px);
@@ -4530,13 +4579,14 @@ button {
 .v-postFocus-saveList{
   display:flex;
   flex-direction:column;
+  align-items: center;
   gap:6px;
   max-height:220px;
   overflow:auto;
 }
 
 .v-postFocus-saveOption{
-  width:100%;
+  width:95%;
   text-align:left;
   display:flex;
   align-items:center;
@@ -4562,7 +4612,8 @@ button {
 }
 
 .v-postFocus-saveBoardName{
-  font-weight:700;
+  font-weight:600;
+  font-family: "Playwrite IS", cursive;
 }
 
 .v-postFocus-saveBoardMeta{
@@ -5641,6 +5692,8 @@ button {
   flex-direction: column;
   gap: 12px;
   height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .aprofX2__card,
@@ -5653,23 +5706,25 @@ button {
 }
 
 .aprofX2__card1{
-  height: 20%;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  flex: 0 0 auto;
+  min-height: 148px;
 }
 
 .aprofX2__leftSection {
   padding: 6px;
-  min-height: 0;
-  flex: 1 1 auto;
+  min-height: 20rem;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
+  overflow: visible;
 }
 
 /* Profile header */
 .aprofX2__profileCard {
   overflow: hidden;
+  flex: 0 0 auto;
 }
 
 .aprofX2__banner {
@@ -5788,6 +5843,7 @@ button {
 .aprofX2__boardCard {
   position: relative;
   height: 110px;
+  width: 13rem;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.10);
@@ -5800,9 +5856,7 @@ button {
 }
 
 .aprofX2__boardShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.55));
+  display: none;
 }
 
 .aprof__hover:hover{
@@ -5815,14 +5869,16 @@ button {
   position: absolute;
   inset: auto 8px 8px 8px;
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 5px;
 }
 
 .aprofX2__boardName {
-  font-weight: 900;
-  font-size: 0.84rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-family: "Playwrite IS", cursive;
   line-height: 1.2;
   max-width: 130px;
   display: -webkit-box;
@@ -5831,16 +5887,7 @@ button {
   overflow: hidden;
 }
 .aprofX2__boardCount {
-  min-width: 24px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(0,0,0,0.35);
+  font-weight: 600;
 }
 
 /* Left tabs + compact feed */
@@ -5874,26 +5921,38 @@ button {
 .aprofX2__compactGrid {
   margin-top: 10px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
+  min-height: auto;
   align-content: start;
-  overflow: auto;
+  overflow: visible;
 }
 
 .aprofX2__compactTile {
   position: relative;
-  min-height: 118px;
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 10rem;
+  min-height: 0;
+  padding: 0;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.08);
   overflow: hidden;
   background:
     radial-gradient(circle at 20% 15%, rgba(255,255,255,0.08), transparent 50%),
     rgba(255,255,255,0.02);
-  background-size: cover;
-  background-position: center;
   text-align: left;
+}
+
+.aprofX2__compactImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .aprofX2__compactShade {
@@ -5906,7 +5965,7 @@ button {
   top: 8px;
   left: 8px;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.10);
@@ -5934,7 +5993,9 @@ button {
 }
 
 .aprofX2__compactText {
-  min-height: 118px;
+  width: 100%;
+  margin: 0;
+  min-height: 108px;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.08);
   background: rgba(0,0,0,0.20);
@@ -5969,6 +6030,7 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
 }
 
 .aprofX2__paneHead {
@@ -5985,8 +6047,9 @@ button {
   font-weight: 700;
 }
 .aprofX2__paneTitle {
-  font-weight: 900;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.3rem;
+  font-family: "Playwrite IS", cursive;
 }
 .aprofX2__paneMeta {
   font-size: 0.82rem;
@@ -6054,9 +6117,9 @@ button {
   gap: 10px;
 }
 .aprofX2__postAuthorPfp {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
   overflow: hidden;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.10);
@@ -6067,7 +6130,8 @@ button {
   object-fit: cover;
 }
 .aprofX2__postAuthorName {
-  font-weight: 900;
+  font-weight: 600;
+  font-family: "Playwrite IS", cursive;
   line-height: 1.15;
 }
 .aprofX2__postAuthorUser {
@@ -6091,7 +6155,7 @@ button {
   width: 100%;
   max-height: 62vh;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
   background: rgba(0,0,0,0.55);
 }
 
@@ -6101,15 +6165,21 @@ button {
   right: 10px;
   bottom: 10px;
   border-radius: 12px;
+  width: fit-content;
+  height: fit-content;
   padding: 10px;
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(0,0,0,0.42);
-  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.45);
+  padding: 8px 20px;
 }
 
 .aprofX2__viewerCaptionText {
-  font-size: 0.9rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: start;
   line-height: 1.35;
+  font-family: "Playwrite IS", cursive;
 }
 
 .aprofX2__captionToggle {
@@ -6128,6 +6198,14 @@ button {
 
 .aprofX2__viewerMeta {
   padding: 10px;
+}
+
+.viewetStatsStyle{
+  display: inline-flex;
+  padding: 5px;
+  gap: 13px;
+  align-items: center;
+  font-weight: 700;
 }
 .aprofX2__viewerStats {
   display: flex;
@@ -6226,6 +6304,22 @@ button {
 
   .aprofX2__boardGrid {
     columns: 2 180px;
+  }
+
+  .aprofX2__compactGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .aprofX2__compactGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .aprof__feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

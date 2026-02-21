@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse } from "../../../verseContext.js";
-import { XI } from "../../../assets/svg.jsx";
+import { XI, HeartI, CommentI, EyeI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import "../../../verse.css";
 
@@ -238,11 +238,6 @@ export default function AestheticProfileExpandedBlock({
     return findPostById(rightPane.postId);
   }, [findPostById, rightPane]);
 
-  const activePostMedia = useMemo(
-    () => safeUrl(API_BASE, firstMediaUrl(activePost)),
-    [API_BASE, activePost]
-  );
-
   const rightIsBoardPost = rightPane?.type === "post" && rightPane?.source === "board";
   const canBackToBoard = rightIsBoardPost && rightPane?.fromBoardId;
 
@@ -465,9 +460,9 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
               key={`${it.kind || "post"}:${it.id}`}
               type="button"
               className="aprofX2__compactTile"
-              style={{ backgroundImage: `url(${media})` }}
               onClick={() => onOpenItem?.(it)}
             >
+              <img className="aprofX2__compactImg" src={media} alt="" loading="lazy" draggable={false} />
               <div className="aprofX2__compactShade" />
               <div className="aprofX2__compactTop">@{username}</div>
               <div className="aprofX2__compactBottom">
@@ -629,9 +624,9 @@ function PostViewerPane({
 
         <div className="aprofX2__viewerMeta">
           <div className="aprofX2__viewerStats">
-            <span>♡ {counts.likes}</span>
-            <span>💬 {counts.comments}</span>
-            <span>👁 {counts.views}</span>
+            <span className="viewetStatsStyle"><HeartI />{counts.likes}</span>
+            <span className="viewetStatsStyle"><CommentI /> {counts.comments}</span>
+            <span className="viewetStatsStyle"><EyeI /> {counts.views}</span>
           </div>
 
           {!showCaptionOverlay && caption ? (
