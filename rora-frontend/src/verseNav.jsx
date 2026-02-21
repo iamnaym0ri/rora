@@ -482,12 +482,117 @@ export default function VerseNav() {
             regionOverride: {
               ...(s.regionOverride || {}),
               right: {
-                type: "avatarProfile",
+                type: "aestheticProfile",
                 shell: { title: "Profile", chrome: "card", pad: "md" },
                 props: { ui: { showClose: true }, data: { userId } },
               },
             },
           }));
+          break;
+        }
+
+        case "OPEN_PROFILE_EXPANDED": {
+          const {
+            subAccId = null,
+            tab = "posts",
+            focus = null, // { kind: "board" | "post" | "tweet" | "tagged", id }
+            identity = null,
+            boards = [],
+            posts = [],
+            tweets = [],
+            tagged = [],
+          } = payload || {};
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "aestheticProfileExpanded", // <- must match blockPayload key
+              shell: {
+                variant: "modal",
+                width: "min(1180px, 96vw)",
+                maxWidth: "96vw",
+                height: "min(88vh, 900px)",
+                maxHeight: "88vh",
+              },
+              props: {
+                subAccId,
+                tab,
+                focus,
+                identity,
+                boards,
+                posts,
+                tweets,
+                tagged,
+              },
+            },
+          }));
+          break;
+        }
+
+        case "PROFILE_EXPANDED_GO_TO_POST": {
+          const postId = payload?.postId;
+          if (!postId) return console.warn("PROFILE_EXPANDED_GO_TO_POST missing postId");
+
+          setRouteState((s) => {
+            const verseType =
+              payload?.verseType || s.activeVerseType || s.verseType || "aesthetics";
+
+            const ro = { ...(s.regionOverride || {}) };
+            const center = ro.center;
+
+            // If postFocus is already open, reuse/swap
+            if (center?.type === "postFocus") {
+              ro.center = {
+                ...center,
+                key: `pf-${postId}`,
+                props: {
+                  ...(center.props || {}),
+                  data: {
+                    ...((center.props && center.props.data) || {}),
+                    postId,
+                    verseType,
+                  },
+                },
+              };
+
+              return {
+                ...s,
+                overlayOverride: null,
+                postFocus: { ...(s.postFocus || {}), postId, verseType },
+                regionOverride: ro,
+              };
+            }
+
+            const prevCenter = center || null;
+
+            ro.center = {
+              type: "postFocus",
+              key: `pf-${postId}`,
+              shell: { title: "", chrome: "surface", pad: "none" },
+              props: {
+                data: { postId, verseType },
+                ui: { title: "Post" },
+                behavior: {
+                  verseType,
+                  endpoints: {
+                    getPost: "/verses/feed/item",
+                    toggleLike: "/verses/posts/:postId/like",
+                    getComments: "/verses/posts/:postId/comments",
+                    addComment: "/verses/posts/:postId/comments",
+                  },
+                },
+              },
+            };
+
+            return {
+              ...s,
+              overlayOverride: null,
+              postFocus: { postId, verseType, openedAt: Date.now() },
+              prevCenterOverrideBeforePostFocus: prevCenter,
+              regionOverride: ro,
+            };
+          });
+
           break;
         }
 
@@ -1155,6 +1260,47 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_BOARD_CREATION": {
+          const subAccId =
+            intent?.payload?.subAccId ||
+            state?.userSubAccount?.id ||
+            null;
+
+          const verseType =
+            intent?.payload?.verseType ||
+            state?.verseName ||
+            "aesthetics";
+
+          patchState({
+            overlayOverride: {
+              type: "boardCreation", // <- register in blockPayload
+              shell: {
+                variant: "modal",
+                width: "640px",
+                maxWidth: "92vw",
+                height: "min(760px, 88vh)",
+                maxHeight: "88vh",
+                backdrop: "blur",
+              },
+              props: {
+                subAccId,
+                verseType,
+              },
+            },
+          });
+          return;
+        }
+
+        case "BOARD_CREATED": {
+          // Keep overlay open so user can create multiple boards.
+          // Just bump a nonce so AestheticProfileBlock re-fetches boards.
+          const nextNonce = Number(routeState?.profileBoardsNonce || 0) + 1;
+
+          patchState({
+            profileBoardsNonce: nextNonce,
+          });
+          return;
+        }
 
         default:
           console.warn("Unknown Intent:", intent);

@@ -1,0 +1,644 @@
+import { useMemo, useState, useEffect, useCallback, useRef } from "react";
+import { useVerse } from "../../../verseContext.js";
+import { XI } from "../../../assets/svg.jsx";
+import axios from "../../../axios.jsx";
+import "../../../verse.css";
+
+function safeUrl(apiBase, u) {
+  if (!u) return null;
+  if (/^(https?:)?\/\//i.test(u)) return u;
+  if (u.startsWith("data:") || u.startsWith("blob:")) return u;
+  const path = u.startsWith("/") ? u : `/${u}`;
+  return `${apiBase}${path}`;
+}
+
+function formatCount(n) {
+  const v = Number(n || 0);
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(".0", "")}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(1).replace(".0", "")}K`;
+  return String(v);
+}
+
+function firstMediaUrl(item) {
+  if (!item) return null;
+
+  if (item.mediaUrl) return item.mediaUrl;
+  if (item.media) {
+    if (typeof item.media === "string") return item.media;
+    if (Array.isArray(item.media) && item.media[0]?.url) return item.media[0].url;
+    if (item.media?.url) return item.media.url;
+    if (Array.isArray(item.media?.items) && item.media.items[0]?.url) return item.media.items[0].url;
+  }
+  if (item.thumb) return item.thumb;
+  if (item.image) return item.image;
+  return null;
+}
+
+function itemCaption(item) {
+  return item?.caption || item?.text || item?.text_content || "";
+}
+
+function getItemCounts(item) {
+  return {
+    likes: Number(item?.likeCount ?? item?.like_count ?? 0),
+    comments: Number(item?.commentCount ?? item?.comment_count ?? 0),
+    views: Number(item?.viewCount ?? item?.view_count ?? 0),
+  };
+}
+
+function getBoardItemPostId(x) {
+  return x?.postId || x?.post_id || x?.id || null;
+}
+
+export default function AestheticProfileExpandedBlock({
+  subAccId,
+  focus, // { kind, id } | null
+  tab = "posts",
+  identity: identityProp,
+  boards: boardsProp,
+  posts: postsProp,
+  tweets: tweetsProp,
+  tagged: taggedProp,
+}) {
+  const { emitIntent, userSubAccount } = useVerse();
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
+  const identity = useMemo(() => {
+    if (identityProp) return identityProp;
+
+    const pd =
+      userSubAccount?.profiledata ||
+      userSubAccount?.profileData ||
+      userSubAccount?.profile ||
+      {};
+
+    const acc = userSubAccount?.acc_settings || {};
+
+    return {
+      subAccId: subAccId || userSubAccount?.id || null,
+      username: pd?.username ?? "user",
+      displayName: pd?.name ?? "Unnamed",
+      bio: pd?.bio ?? "",
+      bannerUrl: safeUrl(API_BASE, pd?.banner),
+      pfpUrl: safeUrl(API_BASE, pd?.pfp),
+      followersCount:
+        (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
+        (Array.isArray(acc.followers) ? acc.followers.length : 0),
+      followingCount:
+        (typeof acc.following_count === "number" ? acc.following_count : null) ??
+        (Array.isArray(acc.following) ? acc.following.length : 0),
+    };
+  }, [API_BASE, identityProp, subAccId, userSubAccount]);
+
+  const boards = useMemo(() => (Array.isArray(boardsProp) ? boardsProp : []), [boardsProp]);
+  const posts = useMemo(() => (Array.isArray(postsProp) ? postsProp : []), [postsProp]);
+  const tweets = useMemo(() => (Array.isArray(tweetsProp) ? tweetsProp : []), [tweetsProp]);
+  const tagged = useMemo(() => (Array.isArray(taggedProp) ? taggedProp : []), [taggedProp]);
+
+  // Full-item board cache: boardId → board object with all items loaded
+  const [fullBoardCache, setFullBoardCache] = useState({});
+  const fetchingBoardRef = useRef(new Set());
+
+  const fetchFullBoard = useCallback(async (boardId) => {
+    if (!boardId || fetchingBoardRef.current.has(boardId)) return;
+    fetchingBoardRef.current.add(boardId);
+    try {
+      const res = await axios.get(`/verses/boards/${boardId}`, {
+        params: { verseType: "aesthetics" },
+      });
+      const board = res.data?.board;
+      if (board) {
+        setFullBoardCache((prev) => ({ ...prev, [boardId]: board }));
+      }
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] fetchFullBoard failed", err);
+    } finally {
+      fetchingBoardRef.current.delete(boardId);
+    }
+  }, []);
+
+  const mediaOnly = useMemo(
+    () => posts.filter((p) => !!firstMediaUrl(p)),
+    [posts]
+  );
+
+  const allItemsById = useMemo(() => {
+    const m = new Map();
+    [...posts, ...tweets, ...tagged].forEach((x) => {
+      if (x?.id != null) m.set(String(x.id), x);
+    });
+    return m;
+  }, [posts, tweets, tagged]);
+
+  const [leftTab, setLeftTab] = useState(tab || "posts");
+  useEffect(() => setLeftTab(tab || "posts"), [tab]);
+
+  const leftList = useMemo(() => {
+    if (leftTab === "posts") return posts;
+    if (leftTab === "tweets") return tweets;
+    if (leftTab === "media") return mediaOnly;
+    if (leftTab === "tagged") return tagged;
+    return posts;
+  }, [leftTab, posts, tweets, mediaOnly, tagged]);
+
+  const findBoardById = useCallback(
+    (id) => {
+      if (!id) return null;
+      const key = String(id);
+      // Prefer fully-loaded board from cache
+      if (fullBoardCache[key]) return fullBoardCache[key];
+      return boards.find((b) => String(b?.id) === key) || null;
+    },
+    [boards, fullBoardCache]
+  );
+
+  const findPostById = useCallback(
+    (id) => {
+      const key = String(id);
+      const fromProfile = allItemsById.get(key);
+      if (fromProfile) return fromProfile;
+      // Also search fully-loaded board cache items (board item data has mediaUrl, caption etc.)
+      for (const board of Object.values(fullBoardCache)) {
+        const found = (board?.items || []).find((x) => String(x.id) === key);
+        if (found) return found;
+      }
+      return null;
+    },
+    [allItemsById, fullBoardCache]
+  );
+
+  // right pane state:
+  // { type:'empty' }
+  // { type:'board', boardId }
+  // { type:'post', postId, source:'board'|'profile', fromBoardId?:any }
+  const buildInitialRightPane = useCallback(() => {
+    if (focus?.kind === "board" && focus?.id) {
+      return { type: "board", boardId: focus.id };
+    }
+
+    if (focus?.kind && focus?.id) {
+      return { type: "post", postId: focus.id, source: "profile" };
+    }
+
+    const firstMediaPost = posts.find((p) => !!firstMediaUrl(p));
+    if (firstMediaPost?.id != null) {
+      return { type: "post", postId: firstMediaPost.id, source: "profile" };
+    }
+
+    const firstAnyPost = posts[0] || tweets[0] || tagged[0] || null;
+    if (firstAnyPost?.id != null) {
+      return { type: "post", postId: firstAnyPost.id, source: "profile" };
+    }
+
+    if (boards[0]?.id != null) {
+      return { type: "board", boardId: boards[0].id };
+    }
+
+    return { type: "empty" };
+  }, [boards, focus, posts, tagged, tweets]);
+
+  const [rightPane, setRightPane] = useState(buildInitialRightPane);
+  useEffect(() => {
+    const initial = buildInitialRightPane();
+    setRightPane(initial);
+    // Eagerly fetch full board if the overlay opened focused on a board
+    if (initial.type === "board" && initial.boardId) {
+      fetchFullBoard(initial.boardId);
+    }
+  }, [buildInitialRightPane, fetchFullBoard]);
+
+  const [showCaptionOverlay, setShowCaptionOverlay] = useState(true);
+
+  const openBoardOnRight = (boardId) => {
+    if (!boardId) return;
+    setRightPane({ type: "board", boardId });
+    // Fetch full items if not already cached
+    if (!fullBoardCache[String(boardId)]) {
+      fetchFullBoard(boardId);
+    }
+  };
+
+  const openPostOnRight = (postId, opts = {}) => {
+    if (!postId) return;
+    setRightPane({
+      type: "post",
+      postId,
+      source: opts.source || "profile",
+      fromBoardId: opts.fromBoardId || null,
+    });
+  };
+
+  const activeBoard = useMemo(() => {
+    if (rightPane?.type !== "board") return null;
+    return findBoardById(rightPane.boardId);
+  }, [findBoardById, rightPane]);
+
+  const activePost = useMemo(() => {
+    if (rightPane?.type !== "post") return null;
+    return findPostById(rightPane.postId);
+  }, [findPostById, rightPane]);
+
+  const activePostMedia = useMemo(
+    () => safeUrl(API_BASE, firstMediaUrl(activePost)),
+    [API_BASE, activePost]
+  );
+
+  const rightIsBoardPost = rightPane?.type === "post" && rightPane?.source === "board";
+  const canBackToBoard = rightIsBoardPost && rightPane?.fromBoardId;
+
+  const closeOverlay = () =>
+    emitIntent({ type: "CLOSE_OVERLAY", from: "AestheticProfileExpandedBlock" });
+
+  const goToPostFocus = () => {
+    if (!activePost?.id) return;
+    emitIntent({
+      type: "PROFILE_EXPANDED_GO_TO_POST",
+      from: "AestheticProfileExpandedBlock",
+      payload: {
+        postId: activePost.id,
+        verseType: "aesthetics",
+      },
+    });
+  };
+
+  return (
+    <div className="aprofX2">
+      <div className="aprofX2__topbar">
+        <div className="aprofX2__title">
+          {identity?.displayName ? `${identity.displayName}'s Profile` : "Profile"}
+        </div>
+
+        <button
+          type="button"
+          className="aprofX2__iconBtn"
+          onClick={closeOverlay}
+          aria-label="Close"
+          title="Close"
+        >
+          <span className="v-nav-ic" aria-hidden="true">
+            <XI />
+          </span>
+        </button>
+      </div>
+
+      <div className="aprofX2__split">
+        {/* LEFT REGION */}
+        <aside className="aprofX2__left">
+          <div className="aprofX2__leftScroll">
+            <ProfileHeaderCard identity={identity} />
+
+            <BoardsCarouselCard
+              apiBase={API_BASE}
+              boards={boards}
+              onOpenBoard={openBoardOnRight}
+            />
+
+            <div className="aprofX2__leftSection">
+              <div className="aprofX2__tabs">
+                <TabBtn label="Posts" active={leftTab === "posts"} onClick={() => setLeftTab("posts")} />
+                <TabBtn label="Media" active={leftTab === "media"} onClick={() => setLeftTab("media")} />
+                <TabBtn label="Tagged" active={leftTab === "tagged"} onClick={() => setLeftTab("tagged")} />
+              </div>
+
+              <CompactFeedGrid
+                apiBase={API_BASE}
+                items={leftList}
+                username={identity?.username}
+                onOpenItem={(item) =>
+                  openPostOnRight(item?.id, { source: "profile" })
+                }
+              />
+            </div>
+          </div>
+        </aside>
+
+        {/* RIGHT REGION */}
+        <main className="aprofX2__right">
+          <div className="aprofX2__rightScroll">
+            {rightPane?.type === "board" ? (
+              <BoardFocusPane
+                apiBase={API_BASE}
+                board={activeBoard}
+                onOpenBoardItem={(boardItem) => {
+                  const postId = getBoardItemPostId(boardItem);
+                  if (!postId) return;
+                  openPostOnRight(postId, { source: "board", fromBoardId: activeBoard?.id });
+                }}
+              />
+            ) : null}
+
+            {rightPane?.type === "post" ? (
+              <PostViewerPane
+                apiBase={API_BASE}
+                item={activePost}
+                identity={identity}
+                showCaptionOverlay={showCaptionOverlay}
+                onToggleCaption={() => setShowCaptionOverlay((v) => !v)}
+                showBack={!!canBackToBoard}
+                onBack={canBackToBoard ? () => openBoardOnRight(rightPane.fromBoardId) : null}
+                showGoToPost={!!rightIsBoardPost}
+                onGoToPost={rightIsBoardPost ? goToPostFocus : null}
+              />
+            ) : null}
+
+            {rightPane?.type === "empty" ? (
+              <div className="aprofX2__empty">
+                <div className="aprofX2__emptyTitle">Click something to preview</div>
+                <div className="aprofX2__emptySub">
+                  Boards and posts you click on the left will open here.
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- mini components -------------------- */
+
+function TabBtn({ label, active, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`aprofX2__tab ${active ? "is-active" : ""}`}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ProfileHeaderCard({ identity }) {
+  return (
+    <section className=" aprofX2__card aprofX2__profileCard">
+      <div
+        className="aprofX2__banner"
+        style={identity?.bannerUrl ? { backgroundImage: `url(${identity.bannerUrl})` } : undefined}
+      >
+        <div className="aprofX2__bannerShade" />
+        <div className="aprofX2__pfpRing">
+          <div className="aprofX2__pfp">
+            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+          </div>
+        </div>
+      </div>
+
+      <div className="aprofX2__meta">
+        <div className="aprofX2__display">{identity?.displayName || "Unnamed"}</div>
+        <div className="aprofX2__user">@{identity?.username || "user"}</div>
+        {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
+
+        <div className="aprofX2__stats">
+          <div className="aprofX2__stat">
+            <span className="aprofX2__statNum">{formatCount(identity?.followersCount)}</span>
+            <span className="aprofX2__statLbl">Followers</span>
+          </div>
+          <div className="aprofX2__stat">
+            <span className="aprofX2__statNum">{formatCount(identity?.followingCount)}</span>
+            <span className="aprofX2__statLbl">Following</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BoardsCarouselCard({ boards = [], apiBase, onOpenBoard }) {
+  return (
+    <section className="aprofX2__card aprofX2__card1">
+      <div className="aprofX2__sectionHead">
+        <div className="aprofX2__sectionTitle">Boards</div>
+      </div>
+
+      {!boards.length ? (
+        <div className="aprofX2__hint">No boards yet.</div>
+      ) : (
+        <div className="aprofX2__carousel">
+          {boards.map((b) => {
+            const first = Array.isArray(b?.items) ? b.items[0] : null;
+            const cover = safeUrl(
+              apiBase,
+              first?.coverUrl || first?.thumb || first?.mediaUrl || first?.media || first?.image || null
+            );
+            const count = Array.isArray(b?.items) ? b.items.length : 0;
+
+            return (
+              <button
+                key={b.id}
+                type="button"
+                className="aprofX2__boardCard"
+                style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                onClick={() => onOpenBoard?.(b.id)}
+                title={b?.name || "Board"}
+              >
+                <div className="aprofX2__boardShade" />
+                <div className="aprofX2__boardOverlay">
+                  <div className="aprofX2__boardName">{b?.name || "Untitled"}</div>
+                  <div className="aprofX2__boardCount">{count}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
+  if (!items.length) {
+    return <div className="aprofX2__hint">Nothing here yet.</div>;
+  }
+
+  return (
+    <div className="aprofX2__compactGrid">
+      {items.map((it) => {
+        const media = safeUrl(apiBase, firstMediaUrl(it));
+        const cap = itemCaption(it);
+        const counts = getItemCounts(it);
+
+        if (media) {
+          return (
+            <button
+              key={`${it.kind || "post"}:${it.id}`}
+              type="button"
+              className="aprofX2__compactTile"
+              style={{ backgroundImage: `url(${media})` }}
+              onClick={() => onOpenItem?.(it)}
+            >
+              <div className="aprofX2__compactShade" />
+              <div className="aprofX2__compactTop">@{username}</div>
+              <div className="aprofX2__compactBottom">
+                {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
+                <div className="aprofX2__compactStats">♡ {counts.likes} • 💬 {counts.comments}</div>
+              </div>
+            </button>
+          );
+        }
+
+        return (
+          <button
+            key={`${it.kind || "post"}:${it.id}`}
+            type="button"
+            className="aprofX2__compactText"
+            onClick={() => onOpenItem?.(it)}
+          >
+            <div className="aprofX2__compactTextTop">
+              <span>@{username}</span>
+              <span>{it?.kind || "post"}</span>
+            </div>
+            <div className="aprofX2__compactTextBody">{cap || "…"}</div>
+            <div className="aprofX2__compactTextStats">♡ {counts.likes} • 💬 {counts.comments}</div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function BoardFocusPane({ board, apiBase, onOpenBoardItem }) {
+  if (!board) {
+    return (
+      <div className="aprofX2__empty">
+        <div className="aprofX2__emptyTitle">Board not found</div>
+      </div>
+    );
+  }
+
+  const items = Array.isArray(board.items) ? board.items : [];
+
+  return (
+    <section className="aprofX2__pane">
+      <div className="aprofX2__paneHead">
+        <div>
+          <div className="aprofX2__paneEyebrow">Board</div>
+          <div className="aprofX2__paneTitle">{board.name || "Untitled Board"}</div>
+        </div>
+        <div className="aprofX2__paneMeta">{items.length} items</div>
+      </div>
+
+      {!items.length ? (
+        <div className="aprofX2__hint">This board is empty.</div>
+      ) : (
+        <div className="aprofX2__boardGrid">
+          {items.map((x, i) => {
+            const media = safeUrl(
+              apiBase,
+              x?.thumb || x?.coverUrl || x?.mediaUrl || x?.media || x?.image || null
+            );
+
+            return (
+              <button
+                key={`${x?.id || i}`}
+                type="button"
+                className="aprofX2__boardGridItem"
+                onClick={() => onOpenBoardItem?.(x)}
+                title={x?.caption || "Open"}
+              >
+                {media ? (
+                  <img src={media} alt="" loading="lazy" draggable={false} />
+                ) : (
+                  <div className="aprofX2__boardGridFallback" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PostViewerPane({
+  item,
+  identity,
+  apiBase,
+  showCaptionOverlay,
+  onToggleCaption,
+  showBack,
+  onBack,
+  showGoToPost,
+  onGoToPost,
+}) {
+  if (!item) {
+    return (
+      <div className="aprofX2__empty">
+        <div className="aprofX2__emptyTitle">Post not found</div>
+      </div>
+    );
+  }
+
+  const media = safeUrl(apiBase, firstMediaUrl(item));
+  const caption = itemCaption(item);
+  const counts = getItemCounts(item);
+
+  return (
+    <section className="aprofX2__pane">
+      <div className="aprofX2__paneHead">
+        <div className="aprofX2__postAuthor">
+          <div className="aprofX2__postAuthorPfp">
+            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+          </div>
+          <div className="aprofX2__postAuthorMeta">
+            <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
+            <div className="aprofX2__postAuthorUser">@{identity?.username || "user"}</div>
+          </div>
+        </div>
+
+        <div className="aprofX2__paneActions">
+          {showBack ? (
+            <button type="button" className="aprofX2__actionBtn" onClick={onBack}>
+              Back to board
+            </button>
+          ) : null}
+          {showGoToPost ? (
+            <button type="button" className="aprofX2__actionBtn is-primary" onClick={onGoToPost}>
+              Go to post
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="aprofX2__viewer">
+        {media ? (
+          <div className="aprofX2__viewerMediaWrap">
+            <img className="aprofX2__viewerMedia" src={media} alt="" draggable={false} />
+
+            {showCaptionOverlay && caption ? (
+              <div className="aprofX2__viewerCaptionOverlay">
+                <div className="aprofX2__viewerCaptionText">{caption}</div>
+              </div>
+            ) : null}
+
+            <button
+              type="button"
+              className="aprofX2__captionToggle"
+              onClick={onToggleCaption}
+              title={showCaptionOverlay ? "Hide caption overlay" : "Show caption overlay"}
+            >
+              {showCaptionOverlay ? "Hide caption" : "Show caption"}
+            </button>
+          </div>
+        ) : (
+          <div className="aprofX2__viewerTextOnly">
+            <div className="aprofX2__viewerTextOnlyBody">{caption || "No media, just vibes."}</div>
+          </div>
+        )}
+
+        <div className="aprofX2__viewerMeta">
+          <div className="aprofX2__viewerStats">
+            <span>♡ {counts.likes}</span>
+            <span>💬 {counts.comments}</span>
+            <span>👁 {counts.views}</span>
+          </div>
+
+          {!showCaptionOverlay && caption ? (
+            <div className="aprofX2__viewerCaptionBelow">{caption}</div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}

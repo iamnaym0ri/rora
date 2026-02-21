@@ -4385,3 +4385,358 @@ export async function deleteVerseSettingPath(req, res) {
   }
 }
 
+// =========================
+// Boards endpoints
+// =========================
+
+export async function listBoards(req, res) {
+  try {
+    const verseType = String(req.query.verseType || "").trim();
+    if (!verseType) {
+      return res.status(400).json({ error: "verseType is required" });
+    }
+
+    // You can list boards for any profile if subAccId is passed.
+    // Otherwise default to caller's subaccount in this verse.
+    let subAccId = String(req.query.subAccId || "").trim() || null;
+
+    if (!subAccId) {
+      const { userId } = getAuthIds(req);
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+      subAccId = subAcc?.id || null;
+      if (!subAccId) {
+        return res.status(404).json({ error: "Verse subaccount not found" });
+      }
+    }
+
+    const previewPerBoard = Number(req.query.previewPerBoard ?? 1);
+    const limit = Number(req.query.limit ?? 24);
+
+    const boards = await verseModel.listProfileBoards({
+      verseType,
+      subAccId,
+      previewPerBoard,
+      limit,
+    });
+
+    return res.json({ ok: true, boards });
+  } catch (err) {
+    console.error("[verseService] error listBoards", {
+      message: err?.message,
+      stack: err?.stack,
+      query: req.query,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to list boards" });
+  }
+}
+
+export async function getBoard(req, res) {
+  try {
+    const boardId = String(req.params.boardId || "").trim();
+    const verseType = String(req.query.verseType || "").trim();
+
+    if (!boardId) {
+      return res.status(400).json({ error: "boardId is required" });
+    }
+
+    // viewer subaccount is optional (future private boards)
+    let viewerSubAccId = null;
+    const { userId } = getAuthIds(req);
+    if (userId && verseType) {
+      try {
+        const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAccId = subAcc?.id || null;
+      } catch {
+        viewerSubAccId = null;
+      }
+    }
+
+    const limit = Number(req.query.limit ?? 120);
+    const offset = Number(req.query.offset ?? 0);
+
+    const board = await verseModel.getBoardDetail({
+      boardId,
+      verseType: verseType || undefined,
+      viewerSubAccId,
+      limit,
+      offset,
+    });
+
+    if (!board) {
+      return res.status(404).json({ error: "Board not found" });
+    }
+
+    return res.json({ ok: true, board });
+  } catch (err) {
+    console.error("[verseService] error getBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      query: req.query,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to get board" });
+  }
+}
+
+export async function createBoard(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const verseType = String(req.body?.verseType || "").trim();
+    const name = req.body?.name;
+    const description = req.body?.description ?? "";
+    const isPrivate = !!req.body?.isPrivate;
+
+    if (!verseType) {
+      return res.status(400).json({ error: "verseType is required" });
+    }
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) {
+      return res.status(404).json({ error: "Verse subaccount not found" });
+    }
+
+    const board = await verseModel.createBoard({
+      verseType,
+      ownerSubAccId: subAcc.id,
+      name,
+      description,
+      isPrivate,
+    });
+
+    return res.status(201).json({ ok: true, board });
+  } catch (err) {
+    console.error("[verseService] error createBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      body: req.body,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to create board" });
+  }
+}
+
+export async function updateBoard(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const boardId = String(req.params.boardId || "").trim();
+    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+
+    if (!boardId) return res.status(400).json({ error: "boardId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) {
+      return res.status(404).json({ error: "Verse subaccount not found" });
+    }
+
+    const board = await verseModel.updateBoard({
+      verseType,
+      ownerSubAccId: subAcc.id,
+      boardId,
+      patch: {
+        name: req.body?.name,
+        description: req.body?.description,
+        isPrivate: req.body?.isPrivate,
+      },
+    });
+
+    return res.json({ ok: true, board });
+  } catch (err) {
+    console.error("[verseService] error updateBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      body: req.body,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to update board" });
+  }
+}
+
+export async function deleteBoard(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const boardId = String(req.params.boardId || "").trim();
+    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+
+    if (!boardId) return res.status(400).json({ error: "boardId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) {
+      return res.status(404).json({ error: "Verse subaccount not found" });
+    }
+
+    await verseModel.deleteBoard({
+      verseType,
+      ownerSubAccId: subAcc.id,
+      boardId,
+    });
+
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[verseService] error deleteBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      query: req.query,
+      body: req.body,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to delete board" });
+  }
+}
+
+export async function addPostToBoard(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const boardId = String(req.params.boardId || "").trim();
+    const verseType = String(req.body?.verseType || "").trim();
+    const postId = String(req.body?.postId || "").trim();
+
+    if (!boardId) return res.status(400).json({ error: "boardId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+    if (!postId) return res.status(400).json({ error: "postId is required" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) {
+      return res.status(404).json({ error: "Verse subaccount not found" });
+    }
+
+    await verseModel.addPostToBoard({
+      verseType,
+      ownerSubAccId: subAcc.id,
+      boardId,
+      postId,
+    });
+
+    // Return fresh board summary so UI can update without a second request if desired
+    const board = await verseModel.getBoardDetail({
+      boardId,
+      verseType,
+      viewerSubAccId: subAcc.id,
+      limit: 120,
+      offset: 0,
+    });
+
+    return res.json({ ok: true, board });
+  } catch (err) {
+    console.error("[verseService] error addPostToBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      body: req.body,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to add post to board" });
+  }
+}
+
+export async function removePostFromBoard(req, res) {
+  try {
+    const { userId } = getAuthIds(req);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const boardId = String(req.params.boardId || "").trim();
+    const postId = String(req.params.postId || req.body?.postId || "").trim();
+    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+
+    if (!boardId) return res.status(400).json({ error: "boardId is required" });
+    if (!postId) return res.status(400).json({ error: "postId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc?.id) {
+      return res.status(404).json({ error: "Verse subaccount not found" });
+    }
+
+    await verseModel.removePostFromBoard({
+      verseType,
+      ownerSubAccId: subAcc.id,
+      boardId,
+      postId,
+    });
+
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("[verseService] error removePostFromBoard", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      query: req.query,
+      body: req.body,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to remove post from board" });
+  }
+}
+
+export async function getPostSaves(req, res) {
+  try {
+    const { postId } = req.params;
+    const verseType = String(req.query.verseType || "").trim() || null;
+    const limit = Number(req.query.limit ?? 80);
+
+    if (!postId) return res.status(400).json({ error: "postId is required" });
+
+    const result = await verseModel.getPostSaves({ postId, verseType, limit });
+
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[verseService] error getPostSaves", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      query: req.query,
+    });
+    const status = Number(err?.status) || 500;
+    return res.status(status).json({ error: err?.message || "Failed to get post saves" });
+  }
+}
+
+export async function getSubAccountPosts(req, res) {
+  try {
+    const { subAccId } = req.params;
+    const verseType = String(req.query.verseType || "").trim();
+    const limit = Number(req.query.limit ?? 50);
+    const offset = Number(req.query.offset ?? 0);
+
+    if (!subAccId) return res.status(400).json({ error: "subAccId is required" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const posts = await verseModel.listSubAccountPosts({ verseType, subAccId, limit, offset });
+
+    return res.json({ ok: true, posts });
+  } catch (err) {
+    console.error("[verseService] error getSubAccountPosts", {
+      message: err?.message,
+      stack: err?.stack,
+      params: req.params,
+      query: req.query,
+    });
+    return res.status(500).json({ error: err?.message || "Failed to get posts" });
+  }
+}

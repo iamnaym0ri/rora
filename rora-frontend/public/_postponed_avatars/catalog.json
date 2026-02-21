@@ -1,0 +1,30 @@
+{
+  "bases": [
+    { "id": "male", "label": "Male", "url": "/avatars/bases/base_male_N.vrm" },
+    { "id": "female", "label": "Female", "url": "/avatars/bases/base_female_N.vrm" }
+  ],
+  "hair": [
+    {
+      "id": "hair01",
+      "label": "Hair 1",
+      "slot": "hair",
+      "url": "/avatars/items/hairs/hair01v2.glb",
+      "format": "glb-item",
+      "attachBone": "head",
+      "refEyeDist": 0.065,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 0]
+    },
+    {
+      "id": "hair02",
+      "label": "Hair 2",
+      "slot": "hair",
+      "url": "/avatars/items/hairs/hair02v2.glb",
+      "format": "glb-item",
+      "attachBone": "head",
+      "refEyeDist": 0.065,
+      "offset": [0, 0, 0],
+      "rotDeg": [0, 0, 0]
+    }
+  ]
+}

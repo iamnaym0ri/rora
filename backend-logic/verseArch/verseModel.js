@@ -99,6 +99,112 @@ function _safeJson(x) {
   return {};
 }
 
+
+function _boardPickFirstMediaUrl(media) {
+  if (!media) return null;
+
+  let m = media;
+
+  // Sometimes media is stored as JSON string
+  if (typeof m === "string") {
+    const s = m.trim();
+    if (!s) return null;
+
+    // plain URL string
+    if (/^(https?:)?\/\//i.test(s) || s.startsWith("/")) return s;
+
+    try {
+      m = JSON.parse(s);
+    } catch {
+      return s; // fallback if it is some relative path-ish string
+    }
+  }
+
+  if (Array.isArray(m)) {
+    const first = m[0];
+    if (!first) return null;
+    if (typeof first === "string") return first;
+    if (typeof first === "object") {
+      return (
+        first.publicUrl ||
+        first.url ||
+        first.src ||
+        first.path ||
+        first.mediaUrl ||
+        null
+      );
+    }
+    return null;
+  }
+
+  if (typeof m === "object") {
+    return m.publicUrl || m.url || m.src || m.path || m.mediaUrl || null;
+  }
+
+  return null;
+}
+
+function _boardPostToItem(postRow) {
+  if (!postRow) return null;
+  return {
+    id: postRow.id,
+    kind: "post",
+    caption: postRow.text_content ?? postRow.caption ?? "",
+    mediaUrl: _boardPickFirstMediaUrl(postRow.media),
+    likeCount: postRow.like_count ?? 0,
+    commentCount: postRow.comment_count ?? 0,
+    saveCount: postRow.save_count ?? 0,
+    createdAt: postRow.created_at ?? null,
+    subAccId: postRow.verse_subaccount_id ?? null,
+  };
+}
+
+async function _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType }) {
+  const q = await supabase
+    .from("verse_boards")
+    .select("*")
+    .eq("id", boardId)
+    .maybeSingle();
+
+  assertOk(q, "verse_boards.select.one");
+
+  const board = q.data || null;
+  if (!board) {
+    const e = new Error("Board not found");
+    e.status = 404;
+    throw e;
+  }
+  if (board.subaccount_id !== ownerSubAccId) {
+    const e = new Error("You do not own this board");
+    e.status = 403;
+    throw e;
+  }
+  if (String(board.verse_type) !== String(verseType)) {
+    const e = new Error("Board verse mismatch");
+    e.status = 400;
+    throw e;
+  }
+  return board;
+}
+
+async function _boardFetchPostsByIds(postIds = []) {
+  const ids = Array.from(new Set((postIds || []).filter(Boolean)));
+  if (!ids.length) return new Map();
+
+  const q = await supabase
+    .from("rora_posts")
+    .select(
+      "id, verse_type, verse_subaccount_id, text_content, media, like_count, comment_count, save_count, created_at"
+    )
+    .in("id", ids);
+
+  assertOk(q, "rora_posts.select.by_ids");
+
+  const map = new Map();
+  for (const row of q.data || []) map.set(row.id, row);
+  return map;
+}
+
 export function extractVerseSettingsFromSubAccRow(subAccRow) {
   const row = subAccRow || {};
   const direct =
@@ -1283,6 +1389,434 @@ export async function setVerseSettingsForUserVerse({ userId, verseType, settings
 export async function resetVerseSettingsForUserVerse({ userId, verseType }) {
   // Reset just clears stored settings; defaults are applied in service
   return setVerseSettingsForUserVerse({ userId, verseType, settings: {} });
+}
+
+export async function listProfileBoards({
+  verseType,
+  subAccId,
+  previewPerBoard = 1,
+  limit = 24,
+}) {
+  const lim = Math.max(1, Math.min(Number(limit) || 24, 100));
+  const previewN = Math.max(0, Math.min(Number(previewPerBoard) || 1, 12));
+
+  const bq = await supabase
+    .from("verse_boards")
+    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .eq("verse_type", verseType)
+    .eq("subaccount_id", subAccId)
+    .order("sort_index", { ascending: true })
+    .order("created_at", { ascending: false })
+    .limit(lim);
+
+  assertOk(bq, "verse_boards.select.profile_list");
+
+  const boards = bq.data || [];
+  if (!boards.length) return [];
+
+  const boardIds = boards.map((b) => b.id);
+
+  const iq = await supabase
+    .from("verse_board_items")
+    .select("id, board_id, post_id, sort_index, added_at")
+    .in("board_id", boardIds)
+    .order("sort_index", { ascending: true })
+    .order("added_at", { ascending: false });
+
+  assertOk(iq, "verse_board_items.select.profile_list");
+
+  const items = iq.data || [];
+
+  const itemsByBoard = new Map();
+  const postIds = [];
+  for (const row of items) {
+    if (!itemsByBoard.has(row.board_id)) itemsByBoard.set(row.board_id, []);
+    itemsByBoard.get(row.board_id).push(row);
+    if (row.post_id) postIds.push(row.post_id);
+  }
+
+  const postsById = await _boardFetchPostsByIds(postIds);
+
+  return boards.map((b) => {
+    const rows = itemsByBoard.get(b.id) || [];
+    const previewRows = previewN > 0 ? rows.slice(0, previewN) : [];
+
+    const previewItems = previewRows
+      .map((row) => _boardPostToItem(postsById.get(row.post_id)))
+      .filter(Boolean);
+
+    return {
+      id: b.id,
+      name: b.name,
+      description: b.description ?? "",
+      isPrivate: !!b.is_private,
+      itemCount: rows.length,
+      createdAt: b.created_at,
+      updatedAt: b.updated_at,
+      items: previewItems,
+    };
+  });
+}
+
+/**
+ * Get one board + full items for expanded overlay grid
+ */
+export async function getBoardDetail({
+  boardId,
+  verseType,
+  viewerSubAccId = null, // optional, for private board access checks later
+  limit = 120,
+  offset = 0,
+}) {
+  const bq = await supabase
+    .from("verse_boards")
+    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .eq("id", boardId)
+    .maybeSingle();
+
+  assertOk(bq, "verse_boards.select.detail");
+
+  const board = bq.data || null;
+  if (!board) return null;
+
+  if (verseType && String(board.verse_type) !== String(verseType)) {
+    const e = new Error("Board verse mismatch");
+    e.status = 400;
+    throw e;
+  }
+
+  // If you later support private boards, enforce here.
+  if (board.is_private && viewerSubAccId && viewerSubAccId !== board.subaccount_id) {
+    const e = new Error("Board is private");
+    e.status = 403;
+    throw e;
+  }
+
+  const lim = Math.max(1, Math.min(Number(limit) || 120, 500));
+  const off = Math.max(0, Number(offset) || 0);
+
+  const iq = await supabase
+    .from("verse_board_items")
+    .select("id, board_id, post_id, sort_index, added_at")
+    .eq("board_id", board.id)
+    .order("sort_index", { ascending: true })
+    .order("added_at", { ascending: false })
+    .range(off, off + lim - 1);
+
+  assertOk(iq, "verse_board_items.select.detail");
+
+  const itemRows = iq.data || [];
+  const postsById = await _boardFetchPostsByIds(itemRows.map((x) => x.post_id));
+
+  const items = itemRows
+    .map((row) => {
+      const post = postsById.get(row.post_id);
+      const normalized = _boardPostToItem(post);
+      if (!normalized) return null;
+
+      return {
+        ...normalized,
+        boardItemId: row.id,
+        boardId: row.board_id,
+        sortIndex: row.sort_index ?? 0,
+        addedAt: row.added_at ?? null,
+      };
+    })
+    .filter(Boolean);
+
+  return {
+    id: board.id,
+    name: board.name,
+    description: board.description ?? "",
+    isPrivate: !!board.is_private,
+    ownerSubAccId: board.subaccount_id,
+    verseType: board.verse_type,
+    createdAt: board.created_at,
+    updatedAt: board.updated_at,
+    itemCount: items.length, // if you paginate later, return total separately
+    items,
+  };
+}
+
+/**
+ * Create board (owner is the caller's subaccount in that verse)
+ */
+export async function createBoard({
+  verseType,
+  ownerSubAccId,
+  name,
+  description = "",
+  isPrivate = false,
+}) {
+  const cleanName = String(name || "").trim();
+  if (!cleanName) {
+    const e = new Error("Board name is required");
+    e.status = 400;
+    throw e;
+  }
+
+  const payload = {
+    verse_type: verseType,
+    subaccount_id: ownerSubAccId,
+    name: cleanName,
+    description: String(description || "").trim() || null,
+    is_private: !!isPrivate,
+  };
+
+  const q = await supabase
+    .from("verse_boards")
+    .insert(payload)
+    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .single();
+
+  // allow duplicate-name clarity
+  if (q.error && (q.error.code === "23505" || /duplicate/i.test(q.error.message || ""))) {
+    const e = new Error("You already have a board with that name");
+    e.status = 409;
+    throw e;
+  }
+
+  assertOk(q, "verse_boards.insert");
+
+  return {
+    id: q.data.id,
+    name: q.data.name,
+    description: q.data.description ?? "",
+    isPrivate: !!q.data.is_private,
+    itemCount: 0,
+    items: [],
+    createdAt: q.data.created_at,
+    updatedAt: q.data.updated_at,
+  };
+}
+
+export async function updateBoard({
+  verseType,
+  ownerSubAccId,
+  boardId,
+  patch = {},
+}) {
+  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+
+  const next = {};
+  if (patch.name != null) {
+    const cleanName = String(patch.name || "").trim();
+    if (!cleanName) {
+      const e = new Error("Board name cannot be empty");
+      e.status = 400;
+      throw e;
+    }
+    next.name = cleanName;
+  }
+  if (patch.description != null) {
+    next.description = String(patch.description || "").trim() || null;
+  }
+  if (patch.isPrivate != null) {
+    next.is_private = !!patch.isPrivate;
+  }
+
+  if (!Object.keys(next).length) {
+    const e = new Error("No board changes provided");
+    e.status = 400;
+    throw e;
+  }
+
+  const q = await supabase
+    .from("verse_boards")
+    .update(next)
+    .eq("id", boardId)
+    .select("id, verse_type, subaccount_id, name, description, is_private, sort_index, created_at, updated_at")
+    .single();
+
+  if (q.error && (q.error.code === "23505" || /duplicate/i.test(q.error.message || ""))) {
+    const e = new Error("You already have a board with that name");
+    e.status = 409;
+    throw e;
+  }
+
+  assertOk(q, "verse_boards.update");
+
+  return {
+    id: q.data.id,
+    name: q.data.name,
+    description: q.data.description ?? "",
+    isPrivate: !!q.data.is_private,
+    createdAt: q.data.created_at,
+    updatedAt: q.data.updated_at,
+  };
+}
+
+export async function deleteBoard({
+  verseType,
+  ownerSubAccId,
+  boardId,
+}) {
+  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+
+  const q = await supabase
+    .from("verse_boards")
+    .delete()
+    .eq("id", boardId);
+
+  assertOk(!q.error, `verse_boards.delete: ${q.error?.message}`);
+
+  return { ok: true };
+}
+
+/**
+ * Add a post to a board (board owner only)
+ */
+export async function addPostToBoard({
+  verseType,
+  ownerSubAccId,
+  boardId,
+  postId,
+}) {
+  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+
+  // Validate post exists + verse match
+  const pq = await supabase
+    .from("rora_posts")
+    .select("id, verse_type")
+    .eq("id", postId)
+    .maybeSingle();
+
+  assertOk(pq, "rora_posts.select.one_for_board_add");
+
+  const post = pq.data || null;
+  if (!post) {
+    const e = new Error("Post not found");
+    e.status = 404;
+    throw e;
+  }
+  if (String(post.verse_type) !== String(verseType)) {
+    const e = new Error("Post verse mismatch");
+    e.status = 400;
+    throw e;
+  }
+
+  // idempotent insert
+  const iq = await supabase
+    .from("verse_board_items")
+    .upsert(
+      {
+        board_id: boardId,
+        post_id: postId,
+      },
+      {
+        onConflict: "board_id,post_id",
+        ignoreDuplicates: true,
+      }
+    );
+
+  assertOk(!iq.error, `verse_board_items.upsert: ${iq.error?.message}`);
+
+  return { ok: true };
+}
+
+export async function removePostFromBoard({
+  verseType,
+  ownerSubAccId,
+  boardId,
+  postId,
+}) {
+  await _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType });
+
+  const dq = await supabase
+    .from("verse_board_items")
+    .delete()
+    .eq("board_id", boardId)
+    .eq("post_id", postId);
+
+  assertOk(!dq.error, `verse_board_items.delete: ${dq.error?.message}`);
+
+  return { ok: true };
+}
+
+/**
+ * List posts by a specific subaccount (for profile panel display)
+ */
+export async function listSubAccountPosts({ verseType, subAccId, limit = 50, offset = 0 }) {
+  const lim = Math.max(1, Math.min(Number(limit) || 50, 200));
+  const off = Math.max(0, Number(offset) || 0);
+
+  const q = await supabase
+    .from("rora_posts")
+    .select(
+      "id, verse_type, verse_subaccount_id, post_type, text_content, media, like_count, comment_count, save_count, created_at"
+    )
+    .eq("verse_type", verseType)
+    .eq("verse_subaccount_id", subAccId)
+    .order("created_at", { ascending: false })
+    .range(off, off + lim - 1);
+
+  if (q.error) throw q.error;
+
+  return (q.data || []).map(_boardPostToItem);
+}
+
+/**
+ * Who saved a post to their boards (for the Board Saves panel)
+ * Returns: { total, boards: [{id, name}], users: [{id, profiledata}] }
+ */
+export async function getPostSaves({ postId, verseType, limit = 80 }) {
+  const lim = Math.max(1, Math.min(Number(limit) || 80, 200));
+
+  // board_items for this post → join boards → join sub_accounts
+  const iq = await supabase
+    .from("verse_board_items")
+    .select(
+      "board_id, post_id, verse_boards!inner(id, name, verse_type, subaccount_id)"
+    )
+    .eq("post_id", postId)
+    .limit(lim);
+
+  assertOk(iq, "verse_board_items.select.saves");
+
+  const rows = iq.data || [];
+
+  // filter by verseType if provided
+  const filtered = verseType
+    ? rows.filter((r) => String(r.verse_boards?.verse_type) === String(verseType))
+    : rows;
+
+  if (!filtered.length) return { total: 0, boards: [], users: [] };
+
+  // unique boards
+  const boardsMap = new Map();
+  const subAccIds = [];
+  for (const r of filtered) {
+    const b = r.verse_boards;
+    if (b && !boardsMap.has(b.id)) {
+      boardsMap.set(b.id, { id: b.id, name: b.name });
+      if (b.subaccount_id) subAccIds.push(b.subaccount_id);
+    }
+  }
+
+  // fetch sub_account profiles for the savers
+  const uniqueSubAccIds = [...new Set(subAccIds)];
+  let users = [];
+
+  if (uniqueSubAccIds.length) {
+    const sq = await supabase
+      .from("verse_sub_accounts")
+      .select("id, profiledata, versetype")
+      .in("id", uniqueSubAccIds);
+
+    if (!sq.error && Array.isArray(sq.data)) {
+      users = sq.data.map((s) => ({
+        id: s.id,
+        profiledata: s.profiledata || {},
+        versetype: s.versetype,
+      }));
+    }
+  }
+
+  return {
+    total: filtered.length,
+    boards: [...boardsMap.values()],
+    users,
+  };
 }
 
 

@@ -140,5 +140,24 @@ router.post("/settings/path", requireAuth, verseService.setVerseSettingPath);
 // POST /verses/settings/path/delete
 router.post("/settings/path/delete", requireAuth, verseService.deleteVerseSettingPath);
 
+//GET post saves (who saved this post to their boards)
+router.get("/posts/:postId/saves", requireAuth, verseService.getPostSaves);
+
+//GET posts by subaccount (for profile panel)
+router.get("/users/subacc/:subAccId/posts", requireAuth, verseService.getSubAccountPosts);
+
+//GET boards
+router.get("/boards", verseService.listBoards);
+router.get("/boards/:boardId", verseService.getBoard);
+
+//POST create board
+router.post("/boards", requireAuth, verseService.createBoard);
+router.patch("/boards/:boardId", requireAuth, verseService.updateBoard);
+router.delete("/boards/:boardId", requireAuth, verseService.deleteBoard);
+
+//POST board items
+router.post("/boards/:boardId/items", requireAuth, verseService.addPostToBoard);
+router.delete("/boards/:boardId/items/:postId", requireAuth, verseService.removePostFromBoard);
+
 
 export default router;

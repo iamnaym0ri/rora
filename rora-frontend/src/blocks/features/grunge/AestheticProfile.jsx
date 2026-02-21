@@ -1,0 +1,478 @@
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { FullI } from "../../../assets/svg.jsx";
+import { useVerse } from "../../../verseContext.js";
+import { XI } from "../../../assets/svg.jsx";
+import axios from "../../../axios.jsx";
+import "../../../verse.css";
+
+function safeUrl(apiBase, u) {
+  if (!u) return null;
+  if (/^(https?:)?\/\//i.test(u)) return u; // absolute
+  if (u.startsWith("data:")) return u;
+  // backend-served relative like /uploads/...
+  const path = u.startsWith("/") ? u : `/${u}`;
+  return `${apiBase}${path}`;
+}
+
+function formatCount(n) {
+  if (n == null) return "0";
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".0", "")}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(".0", "")}K`;
+  return String(n);
+}
+
+/**
+ * AestheticProfileBlock (RIGHT PANEL)
+ * Props:
+ *  - data?: { boards?, posts?, tweets?, bio?, bannerUrl?, pfpUrl?, displayName?, username? }
+ *  - ui?: { showClose?, showExpand?, defaultTab? }
+ *
+ * NOTE: This is intentionally UI-first.
+ * Hook your real posts/tweets later via props or routeState injection.
+ */
+export default function AestheticProfileBlock({ data, ui }) {
+  const { emitIntent, routeState, userSubAccount } = useVerse();
+
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+
+  const cfg = useMemo(
+    () => ({
+      showClose: ui?.showClose ?? true,
+      showExpand: ui?.showExpand ?? true,
+      defaultTab: ui?.defaultTab ?? "posts", // posts | tweets | media | tagged
+    }),
+    [ui]
+  );
+
+  // ---- identity (prefer props > subaccount profiledata) ----
+  const pd =
+    userSubAccount?.profiledata ||
+    userSubAccount?.profileData ||
+    userSubAccount?.profile ||
+    {};
+
+  const acc = userSubAccount?.acc_settings || {};
+
+  const identity = useMemo(() => {
+    const username = data?.username ?? pd?.username ?? "user";
+    const displayName = data?.displayName ?? pd?.name ?? "Unnamed";
+    const bio = data?.bio ?? pd?.bio ?? "";
+
+    const bannerUrl =
+      data?.bannerUrl ??
+      safeUrl(API_BASE, pd?.banner) ??
+      null;
+
+    const pfpUrl =
+      data?.pfpUrl ??
+      safeUrl(API_BASE, pd?.pfp) ??
+      null;
+
+    const followersCount =
+      (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
+      (Array.isArray(acc.followers) ? acc.followers.length : 0);
+
+    const followingCount =
+      (typeof acc.following_count === "number" ? acc.following_count : null) ??
+      (Array.isArray(acc.following) ? acc.following.length : 0);
+
+    return {
+      subAccId: userSubAccount?.id ?? "me",
+      username,
+      displayName,
+      bio,
+      bannerUrl,
+      pfpUrl,
+      followersCount,
+      followingCount,
+    };
+  }, [API_BASE, acc, data, pd, userSubAccount?.id]);
+
+  // ---- posts — fetched from backend ----
+  const [fetchedPosts, setFetchedPosts] = useState(null);
+
+  const fetchPosts = useCallback(async () => {
+    const subAccId = identity.subAccId;
+    if (!subAccId || subAccId === "me") return;
+    try {
+      const res = await axios.get(`/verses/users/subacc/${subAccId}/posts`, {
+        params: { verseType: "aesthetics", limit: 50 },
+      });
+      setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
+    } catch (err) {
+      console.error("[AestheticProfileBlock] fetchPosts failed", err);
+      setFetchedPosts([]);
+    }
+  }, [identity.subAccId]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
+
+  // ---- boards (carousel) — fetched from backend ----
+  const [fetchedBoards, setFetchedBoards] = useState(null);
+
+  const fetchBoards = useCallback(async () => {
+    const subAccId = identity.subAccId;
+    if (!subAccId || subAccId === "me") return;
+    try {
+      const res = await axios.get("/verses/boards", {
+        params: { verseType: "aesthetics", subAccId, previewPerBoard: 1 },
+      });
+      if (Array.isArray(res.data?.boards)) {
+        setFetchedBoards(res.data.boards);
+      } else {
+        setFetchedBoards([]);
+      }
+    } catch (err) {
+      console.error("[AestheticProfileBlock] fetchBoards failed", err);
+      setFetchedBoards([]);
+    }
+  }, [identity.subAccId]);
+
+  useEffect(() => {
+    fetchBoards();
+  }, [fetchBoards, routeState?.profileBoardsNonce]);
+
+  const boards = useMemo(() => {
+    const b = data?.boards ?? routeState?.profileBoards ?? fetchedBoards ?? null;
+    if (Array.isArray(b) && b.length) return b;
+    return [];
+  }, [data?.boards, routeState?.profileBoards, fetchedBoards]);
+
+  const getBoardCover = (board) => {
+    const direct =
+      board?.displayImageUrl ||
+      board?.cover_image_url ||
+      board?.coverUrl ||
+      board?.cover ||
+      null;
+
+    if (direct) return safeUrl(API_BASE, direct);
+
+    const first = Array.isArray(board?.items) ? board.items[0] : null;
+    const fallback =
+      first?.coverUrl ||
+      first?.thumb ||
+      first?.mediaUrl ||
+      first?.media ||
+      null;
+
+    return safeUrl(API_BASE, fallback);
+  };
+
+  // ---- timeline items (posts/tweets/media/tagged) ----
+  const [tab, setTab] = useState(cfg.defaultTab);
+
+  useEffect(() => {
+    setTab(cfg.defaultTab);
+  }, [cfg.defaultTab]);
+
+  const posts = useMemo(() => {
+    const p = data?.posts ?? routeState?.profilePosts ?? fetchedPosts ?? null;
+    return Array.isArray(p) ? p : [];
+  }, [data?.posts, routeState?.profilePosts, fetchedPosts]);
+
+  const tweets = useMemo(() => {
+    const t = data?.tweets ?? routeState?.profileTweets ?? null;
+    return Array.isArray(t) ? t : [];
+  }, [data?.tweets, routeState?.profileTweets]);
+
+  const media = useMemo(() => {
+    // basic derive: anything with mediaUrl
+    return posts.filter((p) => !!p.mediaUrl);
+  }, [posts]);
+
+  const tagged = useMemo(() => {
+    const tg = data?.tagged ?? routeState?.profileTagged ?? null;
+    return Array.isArray(tg) ? tg : [];
+  }, [data?.tagged, routeState?.profileTagged]);
+
+  const timeline = useMemo(() => {
+    if (tab === "posts") return posts;
+    if (tab === "tweets") return tweets;
+    if (tab === "media") return media;
+    if (tab === "tagged") return tagged;
+    return posts;
+  }, [media, posts, tab, tagged, tweets]);
+
+  const openBoardCreation = () => {
+    emitIntent({
+      type: "OPEN_BOARD_CREATION",
+      from: "AestheticProfileBlock",
+      payload: {
+        subAccId: identity.subAccId,
+        verseType: "aesthetics",
+      },
+    });
+  };
+
+  const openExpanded = ({ focus = null, initialTab = tab } = {}) => {
+    emitIntent({
+      type: "OPEN_PROFILE_EXPANDED",
+      from: "AestheticProfileBlock",
+      payload: {
+        subAccId: identity.subAccId,
+        tab: initialTab,
+        focus, // { kind:'post'|'tweet'|'board', id }
+        // Optional: pass minimal identity if you want overlay to not refetch
+        identity: {
+          username: identity.username,
+          displayName: identity.displayName,
+          bio: identity.bio,
+          bannerUrl: identity.bannerUrl,
+          pfpUrl: identity.pfpUrl,
+          followersCount: identity.followersCount,
+          followingCount: identity.followingCount,
+        },
+        // Optional: pass current lists
+        boards,
+        posts,
+        tweets,
+        tagged,
+      },
+    });
+  };
+
+  const boardsCarouselItems = useMemo(() => {
+    return [
+      {
+        id: "__create_board__",
+        isCreateTile: true,
+        name: "Create Board",
+        items: [],
+      },
+      ...(Array.isArray(boards) ? boards : []),
+    ];
+  }, [boards]);
+
+  return (
+    <div className="aprof">
+      {/* top bar */}
+      <div className="aprof__topbar">
+        <div className="aprof__title">Profile</div>
+
+        <div className="aprof__topActions">
+          {cfg.showExpand && (
+            <button
+              type="button"
+              className="aprof__btn"
+              onClick={() => openExpanded({ focus: null })}
+              title="Expand"
+            >
+              <FullI size={15} />
+            </button>
+          )}
+
+          {cfg.showClose && (
+            <button
+              type="button"
+              className="aprof__iconBtn"
+              onClick={() =>
+                emitIntent({ type: "CLOSE_PROFILE_PANEL", from: "AestheticProfileBlock" })
+              }
+              aria-label="Close"
+              title="Close"
+            >
+              <span className="v-nav-ic" aria-hidden="true">
+                <XI />
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="aprof__scroll">
+        {/* banner */}
+        <div
+          className="aprof__banner"
+          style={identity.bannerUrl ? { backgroundImage: `url(${identity.bannerUrl})` } : undefined}
+        >
+          <div className="aprof__bannerShade" />
+
+          {/* pfp overlaps banner like twitter/discord */}
+          <div className="aprof__pfpRing">
+            <div className="aprof__pfp">
+              {identity.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+            </div>
+          </div>
+        </div>
+
+        {/* identity block */}
+        <div className="aprof__meta">
+          <div className="aprof__names">
+            <div className="aprof__display">{identity.displayName}</div>
+            <div className="aprof__user">@{identity.username}</div>
+          </div>
+
+          {identity.bio ? <div className="aprof__bio">{identity.bio}</div> : null}
+
+          <div className="aprof__stats">
+            <button className="aprof__stat" type="button">
+              <span className="aprof__statNum">{formatCount(identity.followersCount)}</span>
+              <span className="aprof__statLbl">Followers</span>
+            </button>
+            <button className="aprof__stat" type="button">
+              <span className="aprof__statNum">{formatCount(identity.followingCount)}</span>
+              <span className="aprof__statLbl">Following</span>
+            </button>
+          </div>
+        </div>
+
+        {/* boards carousel */}
+        <div className="aprof__section">
+          <div className="aprof__sectionHead">
+            <div className="aprof__sectionTitle">Boards</div>
+            <button className="aprof__linkBtn" type="button" onClick={() => openExpanded({ focus: { kind: "board", id: boards?.[0]?.id } })}>
+              View all
+            </button>
+          </div>
+
+          <div className="aprof__carousel">
+            {boardsCarouselItems.map((b) => {
+              if (b.isCreateTile) {
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className="aprof__boardCard aprof__hover aprof__boardCard--create"
+                    onClick={openBoardCreation}
+                    title="Create Board"
+                  >
+                    <div className="aprof__boardShade" />
+                    <div className="aprof__createBoardInner">
+                      <div className="aprof__createBoardPlus">+</div>
+                      <div className="aprof__createBoardText">Create a board</div>
+                    </div>
+                  </button>
+                );
+              }
+
+              const cover = getBoardCover(b);
+              const count = Array.isArray(b.items) ? b.items.length : 0;
+
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  className="aprof__boardCard"
+                  style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                  onClick={() =>
+                    openExpanded({
+                      focus: { kind: "board", id: b.id },
+                      initialTab: "posts",
+                    })
+                  }
+                  title={b.name}
+                >
+                  <div className="aprof__boardShade" />
+                  <div className="aprof__boardMeta">
+                    <div className="aprof__boardName">{b.name}</div>
+                    <div className="aprof__boardCount">{count}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* tabs */}
+        <div className="aprof__tabs">
+          <TabBtn label="Posts" active={tab === "posts"} onClick={() => setTab("posts")} />
+          <TabBtn label="Media" active={tab === "media"} onClick={() => setTab("media")} />
+          <TabBtn label="Tagged" active={tab === "tagged"} onClick={() => setTab("tagged")} />
+        </div>
+
+        {/* timeline */}
+        <div className="aprof__feed">
+          {timeline.length ? (
+            timeline.map((it) => (
+              <ProfileEntryCard
+                key={`${it.kind || "post"}:${it.id}`}
+                identity={identity}
+                item={it}
+                apiBase={API_BASE}
+                onOpen={() =>
+                  openExpanded({
+                    focus: { kind: it.kind || "post", id: it.id },
+                    initialTab: tab,
+                  })
+                }
+              />
+            ))
+          ) : (
+            <button
+              type="button"
+              className="aprof__emptyCta"
+              onClick={() =>
+                emitIntent({
+                  type: "OPEN_POST_MODAL",
+                  from: "AestheticProfileBlock",
+                  payload: { verseType: "aesthetics" },
+                })
+              }
+            >
+              <span className="aprof__emptyCtaPlus">+</span>
+              <span className="aprof__emptyCtaText">
+                No posts yet. Create your first post
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TabBtn({ label, active, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`aprof__tab ${active ? "is-active" : ""}`}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function ProfileEntryCard({ identity, item, apiBase, onOpen }) {
+  const media = safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
+  const caption = item?.caption || item?.text || "";
+  const likeCount = item?.likeCount ?? 0;
+  const commentCount = item?.commentCount ?? 0;
+
+  // Media card (instagram-ish)
+  if (media) {
+    return (
+      <button type="button" className="aprof__card" onClick={onOpen}>
+        <div className="aprof__media" style={{ backgroundImage: `url(${media})` }}>
+          <div className="aprof__mediaShade" />
+          <div className="aprof__mediaOverlay">
+            <div className="aprof__mediaUser">@{identity.username}</div>
+            {caption ? <div className="aprof__mediaCaption">{caption}</div> : null}
+          </div>
+        </div>
+        <div className="aprof__cardRow">
+          <span>♡ {likeCount}</span>
+          <span>💬 {commentCount}</span>
+        </div>
+      </button>
+    );
+  }
+
+  // Tweet-ish text card
+  return (
+    <button type="button" className="aprof__tweet" onClick={onOpen}>
+      <div className="aprof__tweetTop">
+        <span className="aprof__tweetUser">@{identity.username}</span>
+        <span className="aprof__tweetKind">{item?.kind === "tweet" ? "tweet" : "post"}</span>
+      </div>
+      <div className="aprof__tweetText">{caption || "…"}</div>
+      <div className="aprof__tweetRow">
+        <span>♡ {likeCount}</span>
+        <span>💬 {commentCount}</span>
+      </div>
+    </button>
+  );
+}

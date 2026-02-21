@@ -3,7 +3,7 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI, EyeI, XI, Back, LeftI, RightI } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back } from "../../../assets/svg.jsx";
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -18,8 +18,24 @@ function resolveMediaUrl(url, baseUrl = "") {
   return `${baseUrl}/${u}`;
 }
 
+function isBoardActive(board) {
+  if (!board || typeof board !== "object") return false;
+  if (board.isActive === false) return false;
+  if (board.active === false) return false;
+  if (board.archived === true) return false;
+  if (String(board.status || "").toLowerCase() === "inactive") return false;
+  return true;
+}
+
+function getBoardItemCount(board) {
+  const itemCount = Number(board?.itemCount ?? board?.item_count);
+  if (Number.isFinite(itemCount)) return Math.max(0, itemCount);
+  if (Array.isArray(board?.items)) return board.items.length;
+  return 0;
+}
+
 export default function PostFocusBlock({ data, ui, behavior }) {
-  const { emitIntent, userSubAccount, verseName } = useVerse();
+  const { emitIntent, userSubAccount, verseName, routeState } = useVerse();
 
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -32,12 +48,21 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [related, setRelated] = useState(Array.isArray(data?.related) ? data.related : []);
   const [loading, setLoading] = useState(false);
   const [liking, setLiking] = useState(false);
+  const [boardPickerOpen, setBoardPickerOpen] = useState(false);
+  const [boardsLoading, setBoardsLoading] = useState(false);
+  const [boardsError, setBoardsError] = useState("");
+  const [boardsLoaded, setBoardsLoaded] = useState(false);
+  const [availableBoards, setAvailableBoards] = useState([]);
+  const [savingBoardId, setSavingBoardId] = useState(null);
+  const [saveFeedback, setSaveFeedback] = useState(null);
+  const savePickerRef = useRef(null);
 
   const verseType =
     behavior?.verseType ||
     data?.verseType ||
     userSubAccount?.versetype ||
     verseName;
+  const subAccId = userSubAccount?.id || null;
 
   const cfg = useMemo(() => {
     const endpointBase = behavior?.endpointBase || "/verses";
@@ -64,6 +89,43 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     (type, payload = {}, meta = {}) => emitIntent({ type, from: "PostFocusBlock", payload, meta }),
     [emitIntent]
   );
+
+  const activeBoards = useMemo(
+    () => (Array.isArray(availableBoards) ? availableBoards.filter(isBoardActive) : []),
+    [availableBoards]
+  );
+
+  const fetchBoardsForPicker = useCallback(async () => {
+    if (!verseType) return;
+
+    try {
+      setBoardsLoading(true);
+      setBoardsError("");
+      setBoardsLoaded(false);
+
+      const res = await axios.get("/verses/boards", {
+        params: {
+          verseType,
+          subAccId: subAccId || undefined,
+          previewPerBoard: 0,
+          limit: 80,
+        },
+      });
+
+      setAvailableBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
+    } catch (e) {
+      console.error("[PostFocus] fetch boards failed:", e);
+      setAvailableBoards([]);
+      setBoardsError(
+        e?.response?.data?.error ||
+          e?.response?.data?.message ||
+          "Could not load boards right now."
+      );
+    } finally {
+      setBoardsLoading(false);
+      setBoardsLoaded(true);
+    }
+  }, [subAccId, verseType]);
 
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
@@ -187,8 +249,40 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, [activePostId, data?.initialLeftView]);
 
   useEffect(() => {
-    console.log(leftView)
-  }, [leftView]);
+    if (!boardPickerOpen) return;
+    fetchBoardsForPicker();
+  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce]);
+
+  useEffect(() => {
+    if (!boardPickerOpen) return;
+
+    const closeOnOutside = (event) => {
+      const root = savePickerRef.current;
+      if (root && !root.contains(event.target)) {
+        setBoardPickerOpen(false);
+      }
+    };
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setBoardPickerOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", closeOnOutside);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutside);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [boardPickerOpen]);
+
+  useEffect(() => {
+    setBoardPickerOpen(false);
+    setSaveFeedback(null);
+    setSavingBoardId(null);
+  }, [activePostId]);
 
   const toggleLike = async () => {
     if (!post?.id || liking) return;
@@ -235,6 +329,53 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const onBack = () => {
     if (leftView !== "stats") setLeftView("stats");
     else close();
+  };
+
+  const toggleBoardPicker = () => {
+    if (!post?.id) return;
+    setSaveFeedback(null);
+    setBoardPickerOpen((prev) => !prev);
+  };
+
+  const openCreateBoard = () => {
+    setBoardPickerOpen(false);
+    setSaveFeedback({
+      tone: "info",
+      text: "Create a board, then tap Save to board again.",
+    });
+    handleIntent("OPEN_BOARD_CREATION", { subAccId, verseType });
+  };
+
+  const savePostToBoard = async (board) => {
+    const boardId = board?.id;
+    if (!boardId || !post?.id || !verseType || savingBoardId) return;
+
+    try {
+      setSavingBoardId(boardId);
+      setBoardsError("");
+
+      await axios.post(`/verses/boards/${boardId}/items`, {
+        verseType,
+        postId: post.id,
+      });
+
+      setBoardPickerOpen(false);
+      setSaveFeedback({
+        tone: "success",
+        text: `Saved to ${board?.name || "board"}.`,
+      });
+    } catch (e) {
+      console.error("[PostFocus] save to board failed:", e);
+      setSaveFeedback({
+        tone: "error",
+        text:
+          e?.response?.data?.error ||
+          e?.response?.data?.message ||
+          "Could not save this post to that board.",
+      });
+    } finally {
+      setSavingBoardId(null);
+    }
   };
 
   const title = ui?.title || post?.author?.name || "Post";
@@ -387,14 +528,75 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                     <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Suggestion (placeholder)</div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="v-postFocus-primary"
-                    onClick={() => handleIntent("SAVE_POST_FLOW", { postId: post?.id, verseType })}
-                    disabled={!post?.id}
-                  >
-                    Save to board
-                  </button>
+                  <div className="v-postFocus-saveFlow" ref={savePickerRef}>
+                    <button
+                      type="button"
+                      className="v-postFocus-primary"
+                      onClick={toggleBoardPicker}
+                      disabled={!post?.id || !!savingBoardId}
+                    >
+                      Save to board
+                    </button>
+
+                    {boardPickerOpen ? (
+                      <div className="v-postFocus-saveDropdown">
+                        {boardsLoading ? (
+                          <div className="v-postFocus-saveHint">Loading boards...</div>
+                        ) : null}
+
+                        {!boardsLoading && activeBoards.length > 0 ? (
+                          <div className="v-postFocus-saveList">
+                            {activeBoards.map((board, idx) => {
+                              const id = board?.id || `board-${idx}`;
+                              const count = getBoardItemCount(board);
+                              const isSaving =
+                                savingBoardId != null &&
+                                String(savingBoardId) === String(board?.id);
+
+                              return (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  className="v-postFocus-saveOption action"
+                                  onClick={() => savePostToBoard(board)}
+                                  disabled={!board?.id || !!savingBoardId}
+                                >
+                                  <span className="v-postFocus-saveBoardName">
+                                    {board?.name || "Untitled board"}
+                                  </span>
+                                  <span className="v-postFocus-saveBoardMeta">
+                                    {isSaving
+                                      ? "Saving..."
+                                      : `${count} item${count === 1 ? "" : "s"}`}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+
+                        {!boardsLoading && boardsLoaded && !boardsError && activeBoards.length === 0 ? (
+                          <button
+                            type="button"
+                            className="v-postFocus-saveCreate action"
+                            onClick={openCreateBoard}
+                          >
+                            Create a board
+                          </button>
+                        ) : null}
+
+                        {boardsError ? (
+                          <div className="v-postFocus-saveHint is-error">{boardsError}</div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {saveFeedback?.text ? (
+                      <div className={`v-postFocus-saveFeedback is-${saveFeedback.tone || "info"}`}>
+                        {saveFeedback.text}
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -626,7 +828,7 @@ function PostFocusCommentsPanel({
 
       // leave reply mode on (IG does) OR clear it (cleaner)
       setReplyTo(null);
-    } catch (e) {
+    } catch {
       // rollback optimistic placeholder
       setRows((prev) => prev.filter((x) => x.id !== tempId));
 
@@ -779,7 +981,7 @@ function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
         const url = buildUrl(cfg.getSaves, { postId });
         const res = await axios.get(url, { params: { verseType, limit: 80 } });
         if (!cancelled) setPayload(res.data || null);
-      } catch (_) {
+      } catch {
         if (!cancelled) setPayload(null);
       } finally {
         if (!cancelled) setLoading(false);

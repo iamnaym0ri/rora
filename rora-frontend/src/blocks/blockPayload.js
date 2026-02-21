@@ -22,10 +22,12 @@ import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
 import PostCurationBlock from "./features/overlays/postCuration.jsx";
 import ActivityOverlayBlock from "./features/overlays/activityBlock.jsx";
+import AestheticProfileExpandedBlock from "./features/grunge/AestheticProfileExpandedBlock.jsx";
+import BoardCreationBlock from "./features/overlays/boardCreation.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
-import AvatarProfileBlock from "./features/grunge/avatarProfileBlock.jsx";
+import AestheticProfileBlock from "./features/grunge/AestheticProfile.jsx";
 import OutfitRegistryBlock from "./features/grunge/outfitRegistryBlock.jsx";
 import PostFocusBlock from "./features/grunge/postFocusBlock.jsx";
 
@@ -71,10 +73,12 @@ const blockPayload = {
   userDisplay: UserDisplayOverlayBlock,
   postCuration: PostCurationBlock,
   activity: ActivityOverlayBlock,
+  aestheticProfileExpanded: AestheticProfileExpandedBlock,
+  boardCreation: BoardCreationBlock,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,
-  avatarProfile: AvatarProfileBlock,
+  aestheticProfile: AestheticProfileBlock,
   outfitRegistry: OutfitRegistryBlock,
   postFocus: PostFocusBlock,
   aestheticFeed: AestheticFeedBlock,
