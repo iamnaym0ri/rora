@@ -139,6 +139,42 @@ export default function AestheticProfileBlock({ data, ui }) {
     if (Array.isArray(b) && b.length) return b;
     return [];
   }, [data?.boards, routeState?.profileBoards, fetchedBoards]);
+  const [boardRemoveMode, setBoardRemoveMode] = useState(false);
+  const [deletingBoardIds, setDeletingBoardIds] = useState(() => new Set());
+  const [deletedBoardIds, setDeletedBoardIds] = useState(() => new Set());
+
+  const visibleBoards = useMemo(
+    () => boards.filter((b) => !deletedBoardIds.has(String(b?.id))),
+    [boards, deletedBoardIds]
+  );
+
+  useEffect(() => {
+    if (!visibleBoards.length) setBoardRemoveMode(false);
+  }, [visibleBoards.length]);
+
+  const deleteBoardFromCarousel = useCallback(async (boardId) => {
+    if (!boardId) return;
+
+    const key = String(boardId);
+    setDeletingBoardIds((prev) => new Set([...prev, key]));
+    try {
+      await axios.delete(`/verses/boards/${boardId}`, {
+        params: { verseType: "aesthetics" },
+      });
+      setDeletedBoardIds((prev) => new Set([...prev, key]));
+      setFetchedBoards((prev) =>
+        Array.isArray(prev) ? prev.filter((b) => String(b?.id) !== key) : prev
+      );
+    } catch (err) {
+      console.error("[AestheticProfileBlock] deleteBoardFromCarousel failed", err);
+    } finally {
+      setDeletingBoardIds((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, []);
 
   const getBoardCover = (board) => {
     const direct =
@@ -207,7 +243,7 @@ export default function AestheticProfileBlock({ data, ui }) {
     });
   };
 
-  const openExpanded = ({ focus = null, initialTab = tab } = {}) => {
+  const openExpanded = useCallback(({ focus = null, initialTab = tab } = {}) => {
     emitIntent({
       type: "OPEN_PROFILE_EXPANDED",
       from: "AestheticProfileBlock",
@@ -226,13 +262,13 @@ export default function AestheticProfileBlock({ data, ui }) {
           followingCount: identity.followingCount,
         },
         // Optional: pass current lists
-        boards,
+        boards: visibleBoards,
         posts,
         tweets,
         tagged,
       },
     });
-  };
+  }, [emitIntent, identity, posts, tab, tagged, tweets, visibleBoards]);
 
   const boardsCarouselItems = useMemo(() => {
     return [
@@ -242,9 +278,9 @@ export default function AestheticProfileBlock({ data, ui }) {
         name: "Create Board",
         items: [],
       },
-      ...(Array.isArray(boards) ? boards : []),
+      ...(Array.isArray(visibleBoards) ? visibleBoards : []),
     ];
-  }, [boards]);
+  }, [visibleBoards]);
 
   return (
     <div className="aprof">
@@ -323,9 +359,34 @@ export default function AestheticProfileBlock({ data, ui }) {
         <div className="aprof__section">
           <div className="aprof__sectionHead">
             <div className="aprof__sectionTitle">Boards</div>
-            <button className="aprof__linkBtn" type="button" onClick={() => openExpanded({ focus: { kind: "board", id: boards?.[0]?.id } })}>
-              View all
-            </button>
+            <div className="aprof__sectionHeadActions">
+              {visibleBoards.length ? (
+                !boardRemoveMode ? (
+                  <button
+                    className="aprof__linkBtn"
+                    type="button"
+                    onClick={() => setBoardRemoveMode(true)}
+                  >
+                    Delete boards
+                  </button>
+                ) : (
+                  <button
+                    className="aprof__linkBtn"
+                    type="button"
+                    onClick={() => setBoardRemoveMode(false)}
+                  >
+                    Done
+                  </button>
+                )
+              ) : null}
+              <button
+                className="aprof__linkBtn"
+                type="button"
+                onClick={() => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
+              >
+                View all
+              </button>
+            </div>
           </div>
 
           <div className="aprof__carousel">
@@ -335,8 +396,8 @@ export default function AestheticProfileBlock({ data, ui }) {
                   <button
                     key={b.id}
                     type="button"
-                    className="aprof__boardCard aprof__hover aprof__boardCard--create"
-                    onClick={openBoardCreation}
+                    className={`aprof__boardCard aprof__hover aprof__boardCard--create${boardRemoveMode ? " is-remove-mode" : ""}`}
+                    onClick={!boardRemoveMode ? openBoardCreation : undefined}
                     title="Create Board"
                   >
                     <div className="aprof__boardShade" />
@@ -349,28 +410,44 @@ export default function AestheticProfileBlock({ data, ui }) {
               }
 
               const cover = getBoardCover(b);
-              const count = Array.isArray(b.items) ? b.items.length : 0;
+              const count = b?.itemCount ?? (Array.isArray(b.items) ? b.items.length : 0);
+              const deleting = deletingBoardIds.has(String(b?.id));
 
               return (
-                <button
-                  key={b.id}
-                  type="button"
-                  className="aprof__boardCard"
-                  style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-                  onClick={() =>
-                    openExpanded({
-                      focus: { kind: "board", id: b.id },
-                      initialTab: "posts",
-                    })
-                  }
-                  title={b.name}
-                >
-                  <div className="aprof__boardShade" />
-                  <div className="aprof__boardMeta">
-                    <div className="aprof__boardName">{b.name}</div>
-                    <div className="aprof__boardCount">{count}</div>
-                  </div>
-                </button>
+                <div key={b.id} className="aprof__boardCardWrap">
+                  <button
+                    type="button"
+                    className={`aprof__boardCard${boardRemoveMode ? " is-remove-mode" : ""}`}
+                    style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                    onClick={
+                      !boardRemoveMode
+                        ? () =>
+                            openExpanded({
+                              focus: { kind: "board", id: b.id },
+                              initialTab: "posts",
+                            })
+                        : undefined
+                    }
+                    title={!boardRemoveMode ? b.name : undefined}
+                  >
+                    <div className="aprof__boardShade" />
+                    <div className="aprof__boardMeta">
+                      <div className="aprof__boardName">{b.name}</div>
+                      <div className="aprof__boardCount">{count}</div>
+                    </div>
+                  </button>
+                  {boardRemoveMode ? (
+                    <button
+                      type="button"
+                      className="aprof__boardRemoveBtn"
+                      onClick={() => deleteBoardFromCarousel(b.id)}
+                      disabled={deleting}
+                      title="Delete board"
+                    >
+                      {deleting ? "…" : <XI size={12} />}
+                    </button>
+                  ) : null}
+                </div>
               );
             })}
           </div>

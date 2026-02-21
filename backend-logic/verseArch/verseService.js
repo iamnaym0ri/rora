@@ -4401,7 +4401,12 @@ export async function listBoards(req, res) {
     let subAccId = String(req.query.subAccId || "").trim() || null;
 
     if (!subAccId) {
-      const { userId } = getAuthIds(req);
+      let userId = null;
+      try {
+        ({ userId } = getAuthIds(req));
+      } catch {
+        userId = null;
+      }
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
@@ -4445,7 +4450,12 @@ export async function getBoard(req, res) {
 
     // viewer subaccount is optional (future private boards)
     let viewerSubAccId = null;
-    const { userId } = getAuthIds(req);
+    let userId = null;
+    try {
+      ({ userId } = getAuthIds(req));
+    } catch {
+      userId = null;
+    }
     if (userId && verseType) {
       try {
         const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);

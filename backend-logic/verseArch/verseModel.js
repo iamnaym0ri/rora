@@ -180,7 +180,7 @@ async function _boardGetOwnedBoardOrThrow({ boardId, ownerSubAccId, verseType })
     .eq("id", boardId)
     .maybeSingle();
 
-  assertOk(q, "verse_boards.select.one");
+  assertOk(!q.error, `verse_boards.select.one: ${q.error?.message}`);
 
   const board = q.data || null;
   if (!board) {
@@ -212,7 +212,7 @@ async function _boardFetchPostsByIds(postIds = []) {
     )
     .in("id", ids);
 
-  assertOk(q, "rora_posts.select.by_ids");
+  assertOk(!q.error, `rora_posts.select.by_ids: ${q.error?.message}`);
 
   const map = new Map();
   for (const row of q.data || []) map.set(row.id, row);
@@ -1423,7 +1423,7 @@ export async function listProfileBoards({
     .order("created_at", { ascending: false })
     .limit(lim);
 
-  assertOk(bq, "verse_boards.select.profile_list");
+  assertOk(!bq.error, `verse_boards.select.profile_list: ${bq.error?.message}`);
 
   const boards = bq.data || [];
   if (!boards.length) return [];
@@ -1437,7 +1437,7 @@ export async function listProfileBoards({
     .order("sort_index", { ascending: true })
     .order("added_at", { ascending: false });
 
-  assertOk(iq, "verse_board_items.select.profile_list");
+  assertOk(!iq.error, `verse_board_items.select.profile_list: ${iq.error?.message}`);
 
   const items = iq.data || [];
 
@@ -1489,7 +1489,7 @@ export async function getBoardDetail({
     .eq("id", boardId)
     .maybeSingle();
 
-  assertOk(bq, "verse_boards.select.detail");
+  assertOk(!bq.error, `verse_boards.select.detail: ${bq.error?.message}`);
 
   const board = bq.data || null;
   if (!board) return null;
@@ -1500,11 +1500,15 @@ export async function getBoardDetail({
     throw e;
   }
 
-  // If you later support private boards, enforce here.
-  if (board.is_private && viewerSubAccId && viewerSubAccId !== board.subaccount_id) {
-    const e = new Error("Board is private");
-    e.status = 403;
-    throw e;
+  if (board.is_private) {
+    const viewer = viewerSubAccId != null ? String(viewerSubAccId) : null;
+    const owner = board.subaccount_id != null ? String(board.subaccount_id) : null;
+
+    if (!viewer || viewer !== owner) {
+      const e = new Error("Board is private");
+      e.status = 403;
+      throw e;
+    }
   }
 
   const lim = Math.max(1, Math.min(Number(limit) || 120, 500));
@@ -1518,7 +1522,7 @@ export async function getBoardDetail({
     .order("added_at", { ascending: false })
     .range(off, off + lim - 1);
 
-  assertOk(iq, "verse_board_items.select.detail");
+  assertOk(!iq.error, `verse_board_items.select.detail: ${iq.error?.message}`);
 
   const itemRows = iq.data || [];
   const postsById = await _boardFetchPostsByIds(itemRows.map((x) => x.post_id));
@@ -1728,7 +1732,7 @@ export async function addPostToBoard({
     .eq("id", postId)
     .maybeSingle();
 
-  assertOk(pq, "rora_posts.select.one_for_board_add");
+  assertOk(!pq.error, `rora_posts.select.one_for_board_add: ${pq.error?.message}`);
 
   const post = pq.data || null;
   if (!post) {

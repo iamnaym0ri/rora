@@ -2333,6 +2333,12 @@ button {
   margin-bottom: 10px;
 }
 
+.aprof__sectionHeadActions{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .aprof__sectionTitle{ 
   font-weight: 600; 
   font-size: larger;
@@ -2376,6 +2382,48 @@ button {
   overflow:hidden;
   scroll-snap-align: start;
   cursor:pointer;
+}
+
+.aprof__boardCardWrap{
+  position: relative;
+  flex: 0 0 168px;
+  height: 7rem;
+}
+
+.aprof__boardCardWrap .aprof__boardCard{
+  width: 100%;
+  height: 100%;
+}
+
+.aprof__boardCard.is-remove-mode{
+  opacity: 0.62;
+  cursor: default;
+}
+
+.aprof__boardRemoveBtn{
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(0,0,0,0.74);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.aprof__boardRemoveBtn:hover:not(:disabled){
+  background: rgba(200,30,30,0.85);
+}
+
+.aprof__boardRemoveBtn:disabled{
+  opacity: 0.55;
+  cursor: default;
 }
 
 .aprof__boardShade{
@@ -5822,6 +5870,12 @@ button {
   padding: 10px 10px 0;
   height: fit-content;
 }
+
+.aprofX2__sectionHeadActions{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .aprofX2__sectionTitle {
   font-weight: 600;
   font-size: 1.1rem;
@@ -5853,6 +5907,41 @@ button {
   background-size: cover;
   background-position: center;
   text-align: left;
+}
+
+.aprofX2__boardCardWrap{
+  position: relative;
+}
+
+.aprofX2__boardCard.is-remove-mode{
+  opacity: 0.62;
+  cursor: default;
+}
+
+.aprofX2__boardCardRemove{
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(0,0,0,0.74);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.aprofX2__boardCardRemove:hover:not(:disabled){
+  background: rgba(200,30,30,0.85);
+}
+
+.aprofX2__boardCardRemove:disabled{
+  opacity: 0.55;
+  cursor: default;
 }
 
 .aprofX2__boardShade {

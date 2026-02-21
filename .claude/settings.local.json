@@ -14,7 +14,8 @@
       "mcp__supabase__apply_migration",
       "mcp__supabase__get_advisors",
       "Bash(npx vite build:*)",
-      "Bash(node -c:*)"
+      "Bash(node -c:*)",
+      "mcp__supabase__get_logs"
     ]
   }
 }

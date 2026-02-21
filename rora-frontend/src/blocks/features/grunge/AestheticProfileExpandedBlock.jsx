@@ -95,7 +95,11 @@ export default function AestheticProfileExpandedBlock({
     };
   }, [API_BASE, identityProp, subAccId, userSubAccount]);
 
-  const boards = useMemo(() => (Array.isArray(boardsProp) ? boardsProp : []), [boardsProp]);
+  const [boards, setBoards] = useState(() => (Array.isArray(boardsProp) ? boardsProp : []));
+  useEffect(() => {
+    setBoards(Array.isArray(boardsProp) ? boardsProp : []);
+  }, [boardsProp]);
+
   const posts = useMemo(() => (Array.isArray(postsProp) ? postsProp : []), [postsProp]);
   const tweets = useMemo(() => (Array.isArray(tweetsProp) ? tweetsProp : []), [tweetsProp]);
   const tagged = useMemo(() => (Array.isArray(taggedProp) ? taggedProp : []), [taggedProp]);
@@ -107,6 +111,8 @@ export default function AestheticProfileExpandedBlock({
   // Remove-from-board mode
   const [removeModeForBoard, setRemoveModeForBoard] = useState(null); // boardId | null
   const [removingIds, setRemovingIds] = useState(new Set());
+  const [boardRemoveMode, setBoardRemoveMode] = useState(false);
+  const [deletingBoardIds, setDeletingBoardIds] = useState(() => new Set());
 
   const enterRemoveMode = useCallback((boardId) => setRemoveModeForBoard(String(boardId)), []);
   const exitRemoveMode = useCallback(() => setRemoveModeForBoard(null), []);
@@ -130,6 +136,19 @@ export default function AestheticProfileExpandedBlock({
           },
         };
       });
+      setBoards((prev) =>
+        prev.map((b) => {
+          if (String(b?.id) !== String(boardId)) return b;
+          const nextItems = Array.isArray(b?.items)
+            ? b.items.filter((x) => String(x?.id) !== key)
+            : b?.items;
+          return {
+            ...b,
+            items: nextItems,
+            itemCount: Math.max(0, Number(b?.itemCount || 0) - 1),
+          };
+        })
+      );
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] removeItemFromBoard failed", err);
     } finally {
@@ -140,6 +159,70 @@ export default function AestheticProfileExpandedBlock({
       });
     }
   }, []);
+
+  const deleteBoardFromCarousel = useCallback(async (boardId) => {
+    if (!boardId) return;
+
+    const key = String(boardId);
+    setDeletingBoardIds((prev) => new Set([...prev, key]));
+
+    try {
+      await axios.delete(`/verses/boards/${boardId}`, {
+        params: { verseType: "aesthetics" },
+      });
+
+      setBoards((prev) => {
+        const nextBoards = prev.filter((b) => String(b?.id) !== key);
+
+        setRightPane((prevPane) => {
+          const deletingOpenBoard =
+            prevPane?.type === "board" && String(prevPane?.boardId) === key;
+          const deletingOriginBoard =
+            prevPane?.type === "post" && String(prevPane?.fromBoardId ?? "") === key;
+
+          if (!deletingOpenBoard && !deletingOriginBoard) return prevPane;
+
+          const firstMediaPost = posts.find((p) => !!firstMediaUrl(p));
+          if (firstMediaPost?.id != null) {
+            return { type: "post", postId: firstMediaPost.id, source: "profile" };
+          }
+
+          const firstAnyPost = posts[0] || tweets[0] || tagged[0] || null;
+          if (firstAnyPost?.id != null) {
+            return { type: "post", postId: firstAnyPost.id, source: "profile" };
+          }
+
+          if (nextBoards[0]?.id != null) {
+            return { type: "board", boardId: nextBoards[0].id };
+          }
+
+          return { type: "empty" };
+        });
+
+        return nextBoards;
+      });
+
+      setFullBoardCache((prev) => {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+
+      emitIntent({
+        type: "BOARD_CREATED",
+        from: "AestheticProfileExpandedBlock",
+      });
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] deleteBoardFromCarousel failed", err);
+    } finally {
+      setDeletingBoardIds((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, [emitIntent, posts, tagged, tweets]);
 
   const fetchFullBoard = useCallback(async (boardId) => {
     if (!boardId || fetchingBoardRef.current.has(boardId)) return;
@@ -153,7 +236,11 @@ export default function AestheticProfileExpandedBlock({
         setFullBoardCache((prev) => ({ ...prev, [boardId]: board }));
       }
     } catch (err) {
-      console.error("[AestheticProfileExpandedBlock] fetchFullBoard failed", err);
+      console.error("[AestheticProfileExpandedBlock] fetchFullBoard failed", {
+        message: err?.message,
+        status: err?.response?.status,
+        data: err?.response?.data,
+      });
     } finally {
       fetchingBoardRef.current.delete(boardId);
     }
@@ -214,7 +301,11 @@ export default function AestheticProfileExpandedBlock({
   // { type:'board', boardId }
   // { type:'post', postId, source:'board'|'profile', fromBoardId?:any }
   const buildInitialRightPane = useCallback(() => {
-    if (focus?.kind === "board" && focus?.id) {
+    if (
+      focus?.kind === "board" &&
+      focus?.id &&
+      boards.some((b) => String(b?.id) === String(focus.id))
+    ) {
       return { type: "board", boardId: focus.id };
     }
 
@@ -249,12 +340,17 @@ export default function AestheticProfileExpandedBlock({
     }
   }, [buildInitialRightPane, fetchFullBoard]);
 
+  useEffect(() => {
+    if (!boards.length) setBoardRemoveMode(false);
+  }, [boards.length]);
+
   const [showCaptionOverlay, setShowCaptionOverlay] = useState(true);
 
   const openBoardOnRight = (boardId) => {
     if (!boardId) return;
     setRightPane({ type: "board", boardId });
     setRemoveModeForBoard(null);
+    setBoardRemoveMode(false);
     // Fetch full items if not already cached
     if (!fullBoardCache[String(boardId)]) {
       fetchFullBoard(boardId);
@@ -329,6 +425,11 @@ export default function AestheticProfileExpandedBlock({
               apiBase={API_BASE}
               boards={boards}
               onOpenBoard={openBoardOnRight}
+              removeMode={boardRemoveMode}
+              deletingBoardIds={deletingBoardIds}
+              onEnableRemoveMode={() => setBoardRemoveMode(true)}
+              onDisableRemoveMode={() => setBoardRemoveMode(false)}
+              onDeleteBoard={deleteBoardFromCarousel}
             />
 
             <div className="aprofX2__leftSection">
@@ -449,11 +550,41 @@ function ProfileHeaderCard({ identity }) {
   );
 }
 
-function BoardsCarouselCard({ boards = [], apiBase, onOpenBoard }) {
+function BoardsCarouselCard({
+  boards = [],
+  apiBase,
+  onOpenBoard,
+  removeMode = false,
+  deletingBoardIds,
+  onEnableRemoveMode,
+  onDisableRemoveMode,
+  onDeleteBoard,
+}) {
   return (
     <section className="aprofX2__card aprofX2__card1">
       <div className="aprofX2__sectionHead">
         <div className="aprofX2__sectionTitle">Boards</div>
+        {boards.length ? (
+          <div className="aprofX2__sectionHeadActions">
+            {!removeMode ? (
+              <button
+                type="button"
+                className="aprofX2__removeModeBtn"
+                onClick={onEnableRemoveMode}
+              >
+                Delete boards
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="aprofX2__removeModeBtn is-done"
+                onClick={onDisableRemoveMode}
+              >
+                Done
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {!boards.length ? (
@@ -464,25 +595,48 @@ function BoardsCarouselCard({ boards = [], apiBase, onOpenBoard }) {
             const first = Array.isArray(b?.items) ? b.items[0] : null;
             const cover = safeUrl(
               apiBase,
-              first?.coverUrl || first?.thumb || first?.mediaUrl || first?.media || first?.image || null
+              b?.displayImageUrl ||
+                b?.cover_image_url ||
+                b?.coverUrl ||
+                first?.coverUrl ||
+                first?.thumb ||
+                first?.mediaUrl ||
+                first?.media ||
+                first?.image ||
+                null
             );
             const count = b?.itemCount ?? (Array.isArray(b?.items) ? b.items.length : 0);
+            const key = String(b?.id);
+            const deleting = deletingBoardIds?.has(key);
 
             return (
-              <button
-                key={b.id}
-                type="button"
-                className="aprofX2__boardCard"
-                style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-                onClick={() => onOpenBoard?.(b.id)}
-                title={b?.name || "Board"}
-              >
-                <div className="aprofX2__boardShade" />
-                <div className="aprofX2__boardOverlay">
-                  <div className="aprofX2__boardName">{b?.name || "Untitled"}</div>
-                  <div className="aprofX2__boardCount">{count}</div>
-                </div>
-              </button>
+              <div key={b.id} className="aprofX2__boardCardWrap">
+                <button
+                  type="button"
+                  className={`aprofX2__boardCard${removeMode ? " is-remove-mode" : ""}`}
+                  style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                  onClick={!removeMode ? () => onOpenBoard?.(b.id) : undefined}
+                  title={!removeMode ? (b?.name || "Board") : undefined}
+                >
+                  <div className="aprofX2__boardShade" />
+                  <div className="aprofX2__boardOverlay">
+                    <div className="aprofX2__boardName">{b?.name || "Untitled"}</div>
+                    <div className="aprofX2__boardCount">{count}</div>
+                  </div>
+                </button>
+
+                {removeMode ? (
+                  <button
+                    type="button"
+                    className="aprofX2__boardCardRemove"
+                    onClick={() => onDeleteBoard?.(b.id)}
+                    disabled={deleting}
+                    title="Delete board"
+                  >
+                    {deleting ? "…" : <XI size={12} />}
+                  </button>
+                ) : null}
+              </div>
             );
           })}
         </div>
