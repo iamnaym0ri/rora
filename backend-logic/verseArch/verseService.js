@@ -4530,7 +4530,20 @@ export async function createBoard(req, res) {
       coverStoragePath,
     });
 
-    return res.status(201).json({ ok: true, board });
+    const warning =
+      file && board?.coverPersisted === false
+        ? "Board created, but cover image was not persisted."
+        : null;
+
+    if (warning) {
+      console.warn("[verseService] createBoard warning:", {
+        warning,
+        verseType,
+        userId,
+      });
+    }
+
+    return res.status(201).json({ ok: true, board, warning });
   } catch (err) {
     console.error("[verseService] error createBoard", {
       message: err?.message,

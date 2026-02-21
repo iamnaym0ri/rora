@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse } from "../../../verseContext.js";
-import { XI, HeartI, CommentI, EyeI } from "../../../assets/svg.jsx";
+import { XI, HeartI, CommentI, EyeI, StarI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import "../../../verse.css";
 
@@ -43,7 +43,12 @@ function getItemCounts(item) {
     likes: Number(item?.likeCount ?? item?.like_count ?? 0),
     comments: Number(item?.commentCount ?? item?.comment_count ?? 0),
     views: Number(item?.viewCount ?? item?.view_count ?? 0),
+    saves: Number(item?.saveCount ?? item?.save_count ?? 0),
   };
+}
+
+function getLikedByMe(item) {
+  return !!(item?.likedByMe ?? item?.liked_by_me ?? item?.liked ?? false);
 }
 
 function getBoardItemPostId(x) {
@@ -98,6 +103,43 @@ export default function AestheticProfileExpandedBlock({
   // Full-item board cache: boardId → board object with all items loaded
   const [fullBoardCache, setFullBoardCache] = useState({});
   const fetchingBoardRef = useRef(new Set());
+
+  // Remove-from-board mode
+  const [removeModeForBoard, setRemoveModeForBoard] = useState(null); // boardId | null
+  const [removingIds, setRemovingIds] = useState(new Set());
+
+  const enterRemoveMode = useCallback((boardId) => setRemoveModeForBoard(String(boardId)), []);
+  const exitRemoveMode = useCallback(() => setRemoveModeForBoard(null), []);
+
+  const removeItemFromBoard = useCallback(async (boardId, postId) => {
+    const key = String(postId);
+    setRemovingIds((prev) => new Set([...prev, key]));
+    try {
+      await axios.delete(`/verses/boards/${boardId}/items/${postId}`, {
+        params: { verseType: "aesthetics" },
+      });
+      setFullBoardCache((prev) => {
+        const board = prev[String(boardId)];
+        if (!board) return prev;
+        return {
+          ...prev,
+          [String(boardId)]: {
+            ...board,
+            items: (board.items || []).filter((x) => String(x.id) !== key),
+            itemCount: Math.max(0, (board.itemCount || 0) - 1),
+          },
+        };
+      });
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] removeItemFromBoard failed", err);
+    } finally {
+      setRemovingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, []);
 
   const fetchFullBoard = useCallback(async (boardId) => {
     if (!boardId || fetchingBoardRef.current.has(boardId)) return;
@@ -212,6 +254,7 @@ export default function AestheticProfileExpandedBlock({
   const openBoardOnRight = (boardId) => {
     if (!boardId) return;
     setRightPane({ type: "board", boardId });
+    setRemoveModeForBoard(null);
     // Fetch full items if not already cached
     if (!fullBoardCache[String(boardId)]) {
       fetchFullBoard(boardId);
@@ -314,6 +357,11 @@ export default function AestheticProfileExpandedBlock({
               <BoardFocusPane
                 apiBase={API_BASE}
                 board={activeBoard}
+                removeMode={removeModeForBoard === String(activeBoard?.id)}
+                removingIds={removingIds}
+                onEnterRemoveMode={() => enterRemoveMode(activeBoard?.id)}
+                onExitRemoveMode={exitRemoveMode}
+                onRemoveItem={(postId) => removeItemFromBoard(activeBoard?.id, postId)}
                 onOpenBoardItem={(boardItem) => {
                   const postId = getBoardItemPostId(boardItem);
                   if (!postId) return;
@@ -327,6 +375,7 @@ export default function AestheticProfileExpandedBlock({
                 apiBase={API_BASE}
                 item={activePost}
                 identity={identity}
+                verseType="aesthetics"
                 showCaptionOverlay={showCaptionOverlay}
                 onToggleCaption={() => setShowCaptionOverlay((v) => !v)}
                 showBack={!!canBackToBoard}
@@ -417,7 +466,7 @@ function BoardsCarouselCard({ boards = [], apiBase, onOpenBoard }) {
               apiBase,
               first?.coverUrl || first?.thumb || first?.mediaUrl || first?.media || first?.image || null
             );
-            const count = Array.isArray(b?.items) ? b.items.length : 0;
+            const count = b?.itemCount ?? (Array.isArray(b?.items) ? b.items.length : 0);
 
             return (
               <button
@@ -467,7 +516,7 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
               <div className="aprofX2__compactTop">@{username}</div>
               <div className="aprofX2__compactBottom">
                 {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
-                <div className="aprofX2__compactStats">♡ {counts.likes} • 💬 {counts.comments}</div>
+                <div className="aprofX2__compactStats">♡ {counts.likes} • 💬 {counts.comments} • ★ {counts.saves}</div>
               </div>
             </button>
           );
@@ -485,7 +534,7 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
               <span>{it?.kind || "post"}</span>
             </div>
             <div className="aprofX2__compactTextBody">{cap || "…"}</div>
-            <div className="aprofX2__compactTextStats">♡ {counts.likes} • 💬 {counts.comments}</div>
+            <div className="aprofX2__compactTextStats">♡ {counts.likes} • 💬 {counts.comments} • ★ {counts.saves}</div>
           </button>
         );
       })}
@@ -493,7 +542,16 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
   );
 }
 
-function BoardFocusPane({ board, apiBase, onOpenBoardItem }) {
+function BoardFocusPane({
+  board,
+  apiBase,
+  onOpenBoardItem,
+  removeMode = false,
+  removingIds,
+  onEnterRemoveMode,
+  onExitRemoveMode,
+  onRemoveItem,
+}) {
   if (!board) {
     return (
       <div className="aprofX2__empty">
@@ -511,7 +569,28 @@ function BoardFocusPane({ board, apiBase, onOpenBoardItem }) {
           <div className="aprofX2__paneEyebrow">Board</div>
           <div className="aprofX2__paneTitle">{board.name || "Untitled Board"}</div>
         </div>
-        <div className="aprofX2__paneMeta">{items.length} items</div>
+        <div className="aprofX2__paneMeta">
+          <span>{items.length} items</span>
+          {items.length > 0 ? (
+            !removeMode ? (
+              <button
+                type="button"
+                className="aprofX2__removeModeBtn"
+                onClick={onEnterRemoveMode}
+              >
+                Remove items
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="aprofX2__removeModeBtn is-done"
+                onClick={onExitRemoveMode}
+              >
+                Done
+              </button>
+            )
+          ) : null}
+        </div>
       </div>
 
       {!items.length ? (
@@ -523,21 +602,35 @@ function BoardFocusPane({ board, apiBase, onOpenBoardItem }) {
               apiBase,
               x?.thumb || x?.coverUrl || x?.mediaUrl || x?.media || x?.image || null
             );
+            const postId = getBoardItemPostId(x);
+            const isRemoving = removingIds?.has(String(postId));
 
             return (
-              <button
-                key={`${x?.id || i}`}
-                type="button"
-                className="aprofX2__boardGridItem"
-                onClick={() => onOpenBoardItem?.(x)}
-                title={x?.caption || "Open"}
-              >
-                {media ? (
-                  <img src={media} alt="" loading="lazy" draggable={false} />
-                ) : (
-                  <div className="aprofX2__boardGridFallback" />
-                )}
-              </button>
+              <div key={`${x?.id || i}`} className="aprofX2__boardGridItemWrap">
+                <button
+                  type="button"
+                  className={`aprofX2__boardGridItem${removeMode ? " is-remove-mode" : ""}`}
+                  onClick={!removeMode ? () => onOpenBoardItem?.(x) : undefined}
+                  title={!removeMode ? (x?.caption || "Open") : undefined}
+                >
+                  {media ? (
+                    <img src={media} alt="" loading="lazy" draggable={false} />
+                  ) : (
+                    <div className="aprofX2__boardGridFallback" />
+                  )}
+                </button>
+                {removeMode ? (
+                  <button
+                    type="button"
+                    className="aprofX2__boardGridRemove"
+                    onClick={() => onRemoveItem?.(postId)}
+                    disabled={isRemoving}
+                    title="Remove from board"
+                  >
+                    {isRemoving ? "…" : <XI size={12} />}
+                  </button>
+                ) : null}
+              </div>
             );
           })}
         </div>
@@ -550,6 +643,7 @@ function PostViewerPane({
   item,
   identity,
   apiBase,
+  verseType = "aesthetics",
   showCaptionOverlay,
   onToggleCaption,
   showBack,
@@ -557,6 +651,18 @@ function PostViewerPane({
   showGoToPost,
   onGoToPost,
 }) {
+  const [likedByMe, setLikedByMe] = useState(getLikedByMe(item));
+  const [counts, setCounts] = useState(() => getItemCounts(item));
+  const [liking, setLiking] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+
+  useEffect(() => {
+    setLikedByMe(getLikedByMe(item));
+    setCounts(getItemCounts(item));
+    setCommentsOpen(false);
+    setLiking(false);
+  }, [item]);
+
   if (!item) {
     return (
       <div className="aprofX2__empty">
@@ -567,7 +673,35 @@ function PostViewerPane({
 
   const media = safeUrl(apiBase, firstMediaUrl(item));
   const caption = itemCaption(item);
-  const counts = getItemCounts(item);
+
+  const toggleLike = async () => {
+    if (!item?.id || liking) return;
+
+    const prevLiked = likedByMe;
+    const prevLikes = counts.likes;
+    const optimisticLiked = !prevLiked;
+    const optimisticLikes = Math.max(0, prevLikes + (optimisticLiked ? 1 : -1));
+
+    setLikedByMe(optimisticLiked);
+    setCounts((prev) => ({ ...prev, likes: optimisticLikes }));
+    setLiking(true);
+
+    try {
+      const res = await axios.post(`/verses/posts/${item.id}/like`, { verseType });
+      const payload = res.data?.payload || {};
+      const nextLiked = !!payload.liked;
+      const nextLikes = Number(payload.like_count ?? optimisticLikes);
+
+      setLikedByMe(nextLiked);
+      setCounts((prev) => ({ ...prev, likes: nextLikes }));
+    } catch (err) {
+      console.error("[AestheticProfileExpanded] toggleLike failed", err);
+      setLikedByMe(prevLiked);
+      setCounts((prev) => ({ ...prev, likes: prevLikes }));
+    } finally {
+      setLiking(false);
+    }
+  };
 
   return (
     <section className="aprofX2__pane">
@@ -624,16 +758,180 @@ function PostViewerPane({
 
         <div className="aprofX2__viewerMeta">
           <div className="aprofX2__viewerStats">
-            <span className="viewetStatsStyle"><HeartI />{counts.likes}</span>
-            <span className="viewetStatsStyle"><CommentI /> {counts.comments}</span>
+            <button
+              type="button"
+              className={`viewetStatsStyle aprofX2__viewerStatBtn ${likedByMe ? "is-on" : ""}`}
+              onClick={toggleLike}
+              disabled={liking}
+              title={likedByMe ? "Unlike" : "Like"}
+            >
+              <HeartI filled={likedByMe} size={20} />
+              {counts.likes}
+            </button>
+            <button
+              type="button"
+              className={`viewetStatsStyle aprofX2__viewerStatBtn ${commentsOpen ? "is-on" : ""}`}
+              onClick={() => setCommentsOpen((v) => !v)}
+              title={commentsOpen ? "Hide comments" : "View comments"}
+            >
+              <CommentI size={20} />
+              {counts.comments}
+            </button>
             <span className="viewetStatsStyle"><EyeI /> {counts.views}</span>
+            <span className="viewetStatsStyle"><StarI size={20} /> {counts.saves}</span>
           </div>
 
           {!showCaptionOverlay && caption ? (
             <div className="aprofX2__viewerCaptionBelow">{caption}</div>
           ) : null}
+
+          {commentsOpen ? (
+            <PostCommentsDropdown
+              postId={item?.id}
+              verseType={verseType}
+              apiBase={apiBase}
+            />
+          ) : null}
         </div>
       </div>
     </section>
+  );
+}
+
+function PostCommentsDropdown({ postId, verseType = "aesthetics", apiBase = "" }) {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [openReplies, setOpenReplies] = useState(() => new Set());
+
+  useEffect(() => {
+    if (!postId) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const res = await axios.get(`/verses/posts/${postId}/comments`, {
+          params: { verseType, limit: 200 },
+        });
+        const list = Array.isArray(res.data?.comments)
+          ? res.data.comments
+          : Array.isArray(res.data?.items)
+            ? res.data.items
+            : [];
+        if (!cancelled) setRows(list);
+      } catch (err) {
+        console.error("[AestheticProfileExpanded] fetch comments failed", err);
+        if (!cancelled) {
+          setRows([]);
+          setError("Could not load comments.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [postId, verseType]);
+
+  const { parents, repliesByParent } = useMemo(() => {
+    const parentRows = [];
+    const byParent = new Map();
+
+    for (const c of rows) {
+      const pid = c?.parent_comment_id == null ? null : String(c.parent_comment_id);
+      if (pid == null) {
+        parentRows.push(c);
+      } else {
+        if (!byParent.has(pid)) byParent.set(pid, []);
+        byParent.get(pid).push(c);
+      }
+    }
+
+    parentRows.sort((a, b) => new Date(b?.created_at || 0) - new Date(a?.created_at || 0));
+    for (const [k, list] of byParent.entries()) {
+      list.sort((a, b) => new Date(a?.created_at || 0) - new Date(b?.created_at || 0));
+      byParent.set(k, list);
+    }
+
+    return { parents: parentRows, repliesByParent: byParent };
+  }, [rows]);
+
+  const toggleReplies = (parentId) => {
+    setOpenReplies((prev) => {
+      const key = String(parentId);
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const renderRow = (c, { isReply = false } = {}) => {
+    const pd = c?.user || c?.user_profile || c?.profiledata || {};
+    const username = pd?.username || "user";
+    const name = pd?.displayName || pd?.name || username;
+    const pfp = safeUrl(apiBase, pd?.pfp || pd?.profile_picture || null);
+    const text = c?.text || c?.content || "";
+    const key = c?.id ?? `${username}-${c?.created_at || c?.createdAt || text}`;
+
+    return (
+      <div key={key} className={`aprofX2__commentRow ${isReply ? "is-reply" : ""}`}>
+        <div className="aprofX2__commentAvatar">
+          {pfp ? <img src={pfp} alt="" /> : <span>{String(name || "?").slice(0, 1)}</span>}
+        </div>
+        <div className="aprofX2__commentBody">
+          <div className="aprofX2__commentMeta">
+            <span className="aprofX2__commentName">{name}</span>
+            <span className="aprofX2__commentUser">@{username}</span>
+          </div>
+          <div className="aprofX2__commentText">{text}</div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="aprofX2__commentsDrop">
+      {loading ? <div className="aprofX2__commentsHint">Loading comments…</div> : null}
+      {!loading && error ? <div className="aprofX2__commentsHint">{error}</div> : null}
+      {!loading && !error && !parents.length ? (
+        <div className="aprofX2__commentsHint">No comments yet.</div>
+      ) : null}
+
+      {!loading && !error ? (
+        <div className="aprofX2__commentsList">
+          {parents.map((p) => {
+            const pid = String(p?.id);
+            const replies = repliesByParent.get(pid) || [];
+            const isOpen = openReplies.has(pid);
+
+            return (
+              <div key={pid} className="aprofX2__commentThread">
+                {renderRow(p)}
+                {replies.length ? (
+                  <button
+                    type="button"
+                    className="aprofX2__commentRepliesToggle"
+                    onClick={() => toggleReplies(pid)}
+                  >
+                    {isOpen ? "Hide replies" : `View ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+                  </button>
+                ) : null}
+
+                {isOpen && replies.length ? (
+                  <div className="aprofX2__commentReplies">
+                    {replies.map((r) => renderRow(r, { isReply: true }))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
   );
 }

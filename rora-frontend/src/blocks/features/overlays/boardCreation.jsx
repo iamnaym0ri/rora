@@ -84,11 +84,10 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
       if (subAccId) fd.append("subAccId", String(subAccId));
       if (file) fd.append("coverImage", file);
 
-      const res = await axios.post("/verses/boards", fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await axios.post("/verses/boards", fd);
 
       const created = res.data?.board || res.data?.item || null;
+      const warning = String(res.data?.warning || "").trim();
 
       // refresh own list
       await fetchBoards();
@@ -102,6 +101,7 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
 
       // keep overlay open so user can create multiple
       resetForm();
+      if (warning) setError(warning);
     } catch (e) {
       console.error("[BoardCreationBlock] createBoard failed", e);
       setError(

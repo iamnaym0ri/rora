@@ -166,6 +166,7 @@ function _boardPostToItem(postRow) {
     mediaUrl: _boardPickFirstMediaUrl(postRow.media),
     likeCount: postRow.like_count ?? 0,
     commentCount: postRow.comment_count ?? 0,
+    viewCount: postRow.view_count ?? 0,
     saveCount: postRow.save_count ?? 0,
     createdAt: postRow.created_at ?? null,
     subAccId: postRow.verse_subaccount_id ?? null,
@@ -207,7 +208,7 @@ async function _boardFetchPostsByIds(postIds = []) {
   const q = await supabase
     .from("rora_posts")
     .select(
-      "id, verse_type, verse_subaccount_id, text_content, media, like_count, comment_count, save_count, created_at"
+      "id, verse_type, verse_subaccount_id, text_content, media, like_count, comment_count, view_count, save_count, created_at"
     )
     .in("id", ids);
 
@@ -1579,22 +1580,24 @@ export async function createBoard({
     description: String(description || "").trim() || null,
     is_private: !!isPrivate,
   };
-  if (displayImageUrl) payload.display_image_url = String(displayImageUrl);
-  if (coverStoragePath) payload.cover_storage_path = String(coverStoragePath);
+  if (displayImageUrl) payload.cover_image_url = String(displayImageUrl);
+  if (coverStoragePath) payload.cover_image_object_key = String(coverStoragePath);
 
   let q = await supabase
     .from("verse_boards")
     .insert(payload)
     .select("*")
     .single();
+  let coverPersisted = !!displayImageUrl;
 
   // Backward-compatible fallback if schema doesn't have optional cover columns yet.
   const insertMsg = String(q?.error?.message || "").toLowerCase();
   const coverColumnMissing =
     q?.error &&
-    (insertMsg.includes("display_image_url") || insertMsg.includes("cover_storage_path"));
+    (insertMsg.includes("cover_image_url") || insertMsg.includes("cover_image_object_key"));
 
   if (coverColumnMissing) {
+    coverPersisted = false;
     const fallbackPayload = {
       verse_type: verseType,
       subaccount_id: ownerSubAccId,
@@ -1625,6 +1628,7 @@ export async function createBoard({
     description: q.data.description ?? "",
     isPrivate: !!q.data.is_private,
     displayImageUrl: _boardGetDisplayImageUrl(q.data) || (displayImageUrl || null),
+    coverPersisted,
     itemCount: 0,
     items: [],
     createdAt: q.data.created_at,
@@ -1786,7 +1790,7 @@ export async function listSubAccountPosts({ verseType, subAccId, limit = 50, off
   const q = await supabase
     .from("rora_posts")
     .select(
-      "id, verse_type, verse_subaccount_id, post_type, text_content, media, like_count, comment_count, save_count, created_at"
+      "id, verse_type, verse_subaccount_id, post_type, text_content, media, like_count, comment_count, view_count, save_count, created_at"
     )
     .eq("verse_type", verseType)
     .eq("verse_subaccount_id", subAccId)

@@ -265,8 +265,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   useEffect(() => {
     if (!boardPickerOpen) return;
-    fetchBoardsForPicker(post?.id);
-  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce, post?.id]);
+    fetchBoardsForPicker(activePostId);
+  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce, activePostId]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
