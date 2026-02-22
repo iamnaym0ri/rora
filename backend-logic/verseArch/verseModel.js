@@ -219,6 +219,28 @@ async function _boardFetchPostsByIds(postIds = []) {
   return map;
 }
 
+async function _syncPostSaveCount(postId) {
+  const cq = await supabase
+    .from("verse_board_items")
+    .select("id", { count: "exact", head: true })
+    .eq("post_id", postId);
+
+  assertOk(!cq.error, `verse_board_items.count.post_saves: ${cq.error?.message}`);
+
+  const nextCount = Math.max(0, Number(cq.count || 0));
+
+  const uq = await supabase
+    .from("rora_posts")
+    .update({ save_count: nextCount })
+    .eq("id", postId)
+    .select("save_count")
+    .maybeSingle();
+
+  assertOk(!uq.error, `rora_posts.update.save_count: ${uq.error?.message}`);
+
+  return Math.max(0, Number(uq.data?.save_count ?? nextCount));
+}
+
 export function extractVerseSettingsFromSubAccRow(subAccRow) {
   const row = subAccRow || {};
   const direct =
@@ -1746,23 +1768,38 @@ export async function addPostToBoard({
     throw e;
   }
 
-  // idempotent insert
-  const iq = await supabase
+  const eq = await supabase
     .from("verse_board_items")
-    .upsert(
-      {
+    .select("id")
+    .eq("board_id", boardId)
+    .eq("post_id", postId)
+    .maybeSingle();
+
+  assertOk(!eq.error, `verse_board_items.select.existing: ${eq.error?.message}`);
+
+  let added = false;
+
+  if (!eq.data) {
+    const iq = await supabase
+      .from("verse_board_items")
+      .insert({
         board_id: boardId,
         post_id: postId,
-      },
-      {
-        onConflict: "board_id,post_id",
-        ignoreDuplicates: true,
-      }
-    );
+      })
+      .select("id")
+      .maybeSingle();
 
-  assertOk(!iq.error, `verse_board_items.upsert: ${iq.error?.message}`);
+    // Unique constraint race: treat as "already saved" and keep endpoint idempotent.
+    if (iq.error && iq.error.code !== "23505") {
+      assertOk(false, `verse_board_items.insert: ${iq.error?.message}`);
+    }
 
-  return { ok: true };
+    added = !iq.error;
+  }
+
+  const postSaveCount = await _syncPostSaveCount(postId);
+
+  return { ok: true, added, postSaveCount };
 }
 
 export async function removePostFromBoard({
@@ -1777,11 +1814,15 @@ export async function removePostFromBoard({
     .from("verse_board_items")
     .delete()
     .eq("board_id", boardId)
-    .eq("post_id", postId);
+    .eq("post_id", postId)
+    .select("id");
 
   assertOk(!dq.error, `verse_board_items.delete: ${dq.error?.message}`);
 
-  return { ok: true };
+  const removed = Array.isArray(dq.data) && dq.data.length > 0;
+  const postSaveCount = await _syncPostSaveCount(postId);
+
+  return { ok: true, removed, postSaveCount };
 }
 
 /**

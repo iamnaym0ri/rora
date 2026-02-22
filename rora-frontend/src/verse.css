@@ -2331,6 +2331,12 @@ button {
   align-items:center;
   justify-content:space-between;
   margin-bottom: 10px;
+  background: rgba(0,0,0,0.80);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 3px 15px;
+  border-radius: 20px;
 }
 
 .aprof__sectionHeadActions{
@@ -2345,12 +2351,13 @@ button {
   font-family: "Playwrite IS", cursive;
  }
 .aprof__linkBtn{
+  display: inline-flex;
   background: transparent;
   color: rgba(255,255,255,0.72);
   font-weight: 500;
   border: 1px solid rgba(255,255,255,0.10);
   border-radius: 15px;
-  padding: 7px 17px;
+  padding: 8px 13px;
   cursor: pointer;
 }
 
@@ -2360,18 +2367,28 @@ button {
 }
 
 .aprof__carousel{
+  --aprof-board-w: 168px;
+  --aprof-board-h: 110px;
   display:flex;
   justify-content: flex-start;
   align-items: center;
   gap: 10px;
-  overflow-x:auto;
-  padding: 0px;
+  height: calc(var(--aprof-board-h) + 12px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: none;
+  touch-action: pan-x;
   scroll-snap-type: x mandatory;
+  scrollbar-gutter: stable;
+  margin-top: 15px;
+  margin-bottom: 3px;
 }
 
 .aprof__boardCard{
-  flex: 0 0 168px;
-  height: 7rem;
+  flex: 0 0 var(--aprof-board-w);
+  width: var(--aprof-board-w);
+  height: var(--aprof-board-h);
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,0.10);
   background:
@@ -2379,6 +2396,7 @@ button {
   background-size: cover;
   background-position:center;
   position:relative;
+  display: block;
   overflow:hidden;
   scroll-snap-align: start;
   cursor:pointer;
@@ -2386,8 +2404,15 @@ button {
 
 .aprof__boardCardWrap{
   position: relative;
-  flex: 0 0 168px;
-  height: 7rem;
+  flex: 0 0 var(--aprof-board-w);
+  width: var(--aprof-board-w);
+  height: var(--aprof-board-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  align-self: center;
 }
 
 .aprof__boardCardWrap .aprof__boardCard{
@@ -2461,7 +2486,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 3;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: rgba(0,0,0,0.80);
   backdrop-filter: blur(10px);
   border-top: 1px solid rgba(255,255,255,0.06);
@@ -2469,7 +2494,7 @@ button {
   display:flex;
   justify-content: space-between;
   margin: 8px;
-  border-radius: 10px;
+  border-radius: 20px;
 }
 
 .aprof__tab{
@@ -2794,10 +2819,10 @@ button {
 /* Create-board tile in profile carousel */
 .aprof__boardCard--create {
   position: relative;
-  min-width: 180px;
-  width: 180px;
-  height: 110px;
-  border-radius: 16px;
+  min-width: 0;
+  width: var(--aprof-board-w);
+  height: var(--aprof-board-h);
+  border-radius: 18px;
   border: 1px dashed rgba(255,255,255,0.18);
   background:
     radial-gradient(circle at 20% 15%, rgba(255,255,255,0.10), rgba(255,255,255,0.02)),
@@ -2805,6 +2830,11 @@ button {
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+
+.aprof__boardCardWrap--create .aprof__boardCard {
+  width: 100%;
+  height: 100%;
 }
 
 .aprof__createBoardInner {
@@ -4900,6 +4930,9 @@ button {
 
 .v-postSaves-users{ display:flex; flex-direction:column; gap:8px; }
 .v-postSaves-user{
+  display:flex;
+  align-items:center;
+  gap:10px;
   text-align:left;
   border-radius:12px;
   border:1px solid rgba(255,255,255,0.10);
@@ -4907,9 +4940,43 @@ button {
   color:#fff;
   padding:10px 10px;
   cursor:pointer;
+  width: 100%;
+}
+.v-postSaves-user:disabled{
+  opacity: 0.6;
+  cursor: default;
 }
 .v-postSaves-user:hover{ background:rgba(255,255,255,0.04); }
-.v-postSaves-userName{ font-weight:900; }
+.v-postSaves-avatar{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  flex: 0 0 auto;
+}
+.v-postSaves-avatar img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v-postSaves-userMeta{
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.v-postSaves-userName{
+  font-weight:900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .v-postSaves-userHandle{ font-size:.85rem; color:rgba(255,255,255,0.55); }
 
 /* Responsive: stack columns into one */
@@ -5731,7 +5798,8 @@ button {
 .aprofX2__rightScroll {
   height: 100%;
   min-height: 0;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px;
 }
 
@@ -6124,6 +6192,15 @@ button {
   height: 100%;
 }
 
+.aprofX2__pane--post {
+  height: auto;
+  min-height: 100%;
+}
+
+.aprofX2__pane--post .aprofX2__viewer {
+  overflow: visible;
+}
+
 .aprofX2__paneHead {
   display: flex;
   align-items: center;
@@ -6165,6 +6242,8 @@ button {
   color: rgba(255,255,255,0.92);
   font-weight: 800;
   font-size: 0.8rem;
+  font-family: "Playwrite IS", cursive;
+
 }
 .aprofX2__actionBtn.is-primary {
   background: rgba(255,255,255,0.08);
@@ -6310,6 +6389,7 @@ button {
 .aprofX2__viewerMediaWrap {
   position: relative;
   background: rgba(0,0,0,0.35);
+  margin: 10px;
 }
 
 .aprofX2__viewerMedia {
@@ -6318,6 +6398,7 @@ button {
   display: block;
   object-fit: cover;
   background: rgba(0,0,0,0.55);
+  border-radius: 12px;
 }
 
 .aprofX2__viewerCaptionOverlay {
@@ -6348,17 +6429,22 @@ button {
   top: 10px;
   right: 10px;
   height: 32px;
-  padding: 0 10px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.50);
   color: rgba(255,255,255,0.92);
-  font-weight: 800;
-  font-size: 0.78rem;
 }
 
 .aprofX2__viewerMeta {
   padding: 10px;
+}
+
+.aprofX2__pane--post .aprofX2__viewerMeta {
+  overflow: visible;
 }
 
 .viewetStatsStyle{
@@ -6396,14 +6482,30 @@ button {
   font-size: 0.84rem;
 }
 
+.aprofX2__commentDropDownContain{
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.10);
+  margin-top: 1.5rem;
+}
+
+.aprofX2__commentDropDownContain_r{
+  border: none;
+  padding: 0px;
+  margin: 0px;
+}
+
+.aprofX2__commentDropDownTitle{
+  font-size: larger;
+  font-family: "Delius Swash Caps", cursive;
+}
+
 .aprofX2__commentsDrop{
   margin-top: 10px;
-  border: 1px solid rgba(255,255,255,0.10);
   border-radius: 12px;
   background: rgba(0,0,0,0.20);
-  padding: 8px;
-  max-height: 260px;
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .aprofX2__commentsHint{
@@ -6428,7 +6530,7 @@ button {
 .aprofX2__commentRow{
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
 
 .aprofX2__commentRow.is-reply{
@@ -6436,8 +6538,8 @@ button {
 }
 
 .aprofX2__commentAvatar{
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.05);
@@ -6478,6 +6580,7 @@ button {
 }
 
 .aprofX2__commentText{
+  text-align: start;
   margin-top: 3px;
   font-size: 0.84rem;
   line-height: 1.28;

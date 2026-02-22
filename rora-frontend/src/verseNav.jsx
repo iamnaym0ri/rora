@@ -1291,13 +1291,16 @@ export default function VerseNav() {
           return;
         }
 
-        case "BOARD_CREATED": {
-          // Keep overlay open so user can create multiple boards.
-          // Just bump a nonce so AestheticProfileBlock re-fetches boards.
-          const nextNonce = Number(routeState?.profileBoardsNonce || 0) + 1;
+        case "BOARD_CREATED":
+        case "BOARD_CONTENT_UPDATED": {
+          // Broadcast board mutations (create/delete/add/remove) to interested blocks.
+          const cur = routeStateRef.current || {};
+          const nextBoardsNonce = Number(cur.profileBoardsNonce || 0) + 1;
+          const nextMutationNonce = Number(cur.boardMutationNonce || 0) + 1;
 
           patchState({
-            profileBoardsNonce: nextNonce,
+            profileBoardsNonce: nextBoardsNonce,
+            boardMutationNonce: nextMutationNonce,
           });
           return;
         }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { FullI } from "../../../assets/svg.jsx";
+import { FullI, TrashI } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { XI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
@@ -107,7 +107,7 @@ export default function AestheticProfileBlock({ data, ui }) {
 
   useEffect(() => {
     fetchPosts();
-  }, [fetchPosts]);
+  }, [fetchPosts, routeState?.boardMutationNonce]);
 
   // ---- boards (carousel) — fetched from backend ----
   const [fetchedBoards, setFetchedBoards] = useState(null);
@@ -132,7 +132,7 @@ export default function AestheticProfileBlock({ data, ui }) {
 
   useEffect(() => {
     fetchBoards();
-  }, [fetchBoards, routeState?.profileBoardsNonce]);
+  }, [fetchBoards, routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
 
   const boards = useMemo(() => {
     const b = data?.boards ?? routeState?.profileBoards ?? fetchedBoards ?? null;
@@ -165,6 +165,11 @@ export default function AestheticProfileBlock({ data, ui }) {
       setFetchedBoards((prev) =>
         Array.isArray(prev) ? prev.filter((b) => String(b?.id) !== key) : prev
       );
+      emitIntent({
+        type: "BOARD_CONTENT_UPDATED",
+        from: "AestheticProfileBlock",
+        payload: { boardId, verseType: "aesthetics", action: "delete" },
+      });
     } catch (err) {
       console.error("[AestheticProfileBlock] deleteBoardFromCarousel failed", err);
     } finally {
@@ -174,7 +179,11 @@ export default function AestheticProfileBlock({ data, ui }) {
         return next;
       });
     }
-  }, []);
+  }, [emitIntent]);
+
+  useEffect(() => {
+    setDeletedBoardIds(new Set());
+  }, [routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
 
   const getBoardCover = (board) => {
     const direct =
@@ -366,8 +375,10 @@ export default function AestheticProfileBlock({ data, ui }) {
                     className="aprof__linkBtn"
                     type="button"
                     onClick={() => setBoardRemoveMode(true)}
+                    aria-label="Delete Board"
+                    title="Delete Board"
                   >
-                    Delete boards
+                    <TrashI size={19} />
                   </button>
                 ) : (
                   <button
@@ -393,19 +404,20 @@ export default function AestheticProfileBlock({ data, ui }) {
             {boardsCarouselItems.map((b) => {
               if (b.isCreateTile) {
                 return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className={`aprof__boardCard aprof__hover aprof__boardCard--create${boardRemoveMode ? " is-remove-mode" : ""}`}
-                    onClick={!boardRemoveMode ? openBoardCreation : undefined}
-                    title="Create Board"
-                  >
-                    <div className="aprof__boardShade" />
-                    <div className="aprof__createBoardInner">
-                      <div className="aprof__createBoardPlus">+</div>
-                      <div className="aprof__createBoardText">Create a board</div>
-                    </div>
-                  </button>
+                  <div key={b.id} className="aprof__boardCardWrap aprof__boardCardWrap--create">
+                    <button
+                      type="button"
+                      className={`aprof__boardCard aprof__hover aprof__boardCard--create${boardRemoveMode ? " is-remove-mode" : ""}`}
+                      onClick={!boardRemoveMode ? openBoardCreation : undefined}
+                      title="Create Board"
+                    >
+                      <div className="aprof__boardShade" />
+                      <div className="aprof__createBoardInner">
+                        <div className="aprof__createBoardPlus">+</div>
+                        <div className="aprof__createBoardText">Create a board</div>
+                      </div>
+                    </button>
+                  </div>
                 );
               }
 

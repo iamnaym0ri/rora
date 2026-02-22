@@ -1,5 +1,5 @@
 import {CircleUserRound, Settings2, GalleryVertical, MessageCircleMore, TextSearch, Pencil, Search, Sparkle, ArrowLeft, EllipsisVertical, ChevronDown, Dot, X, LogOut, Image, SquarePlay, SquareUserRound, MessageCirclePlus, Plus, MessageSquareTextIcon} from "lucide-react";
-import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star, Eye, Check, Bell, MoveDiagonal } from "lucide-react";
+import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star, Eye, Check, Bell, MoveDiagonal, Trash2 } from "lucide-react";
 
 export  function ProfileIconS() {
   return <CircleUserRound size={30} color="#fff" />;
@@ -119,8 +119,8 @@ export function SparklesI(){
     return <Sparkles size={18} color="#ffffffff" />
 }
 
-export function EyeOffI(){
-    return <EyeOff size={25} color="#ffffffff" />
+export function EyeOffI({size}){
+    return <EyeOff size={size || 25} color="#ffffffff" />
 }
 
 export function StarI({ filled, size }) {
@@ -133,8 +133,8 @@ export function StarI({ filled, size }) {
   );
 }
 
-export function EyeI(){
-    return <Eye size={25} color="#ffffffff" />
+export function EyeI({size}){
+    return <Eye size={size || 25} color="#ffffffff" />
 }
 
 export function CheckI({size}){
@@ -147,4 +147,8 @@ export function BellI({size}){
 
 export function FullI({size}){
     return <MoveDiagonal size={size || 25} color="#ffffffff" />
+}
+
+export function TrashI({size}){
+    return <Trash2 size={size || 25} color="#ffffffff" />
 }

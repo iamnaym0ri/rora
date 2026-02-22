@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse } from "../../../verseContext.js";
-import { XI, HeartI, CommentI, EyeI, StarI } from "../../../assets/svg.jsx";
+import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import "../../../verse.css";
 
@@ -65,7 +65,7 @@ export default function AestheticProfileExpandedBlock({
   tweets: tweetsProp,
   tagged: taggedProp,
 }) {
-  const { emitIntent, userSubAccount } = useVerse();
+  const { emitIntent, userSubAccount, routeState } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const identity = useMemo(() => {
@@ -94,13 +94,23 @@ export default function AestheticProfileExpandedBlock({
         (Array.isArray(acc.following) ? acc.following.length : 0),
     };
   }, [API_BASE, identityProp, subAccId, userSubAccount]);
+  const profileSubAccId = subAccId || identity?.subAccId || userSubAccount?.id || null;
 
+  const [fetchedBoards, setFetchedBoards] = useState(null);
   const [boards, setBoards] = useState(() => (Array.isArray(boardsProp) ? boardsProp : []));
   useEffect(() => {
+    if (Array.isArray(fetchedBoards)) {
+      setBoards(fetchedBoards);
+      return;
+    }
     setBoards(Array.isArray(boardsProp) ? boardsProp : []);
-  }, [boardsProp]);
+  }, [boardsProp, fetchedBoards]);
 
-  const posts = useMemo(() => (Array.isArray(postsProp) ? postsProp : []), [postsProp]);
+  const [fetchedPosts, setFetchedPosts] = useState(null);
+  const posts = useMemo(() => {
+    if (Array.isArray(fetchedPosts)) return fetchedPosts;
+    return Array.isArray(postsProp) ? postsProp : [];
+  }, [fetchedPosts, postsProp]);
   const tweets = useMemo(() => (Array.isArray(tweetsProp) ? tweetsProp : []), [tweetsProp]);
   const tagged = useMemo(() => (Array.isArray(taggedProp) ? taggedProp : []), [taggedProp]);
 
@@ -149,6 +159,21 @@ export default function AestheticProfileExpandedBlock({
           };
         })
       );
+      setFetchedPosts((prev) =>
+        Array.isArray(prev)
+          ? prev.map((p) => {
+              if (String(p?.id) !== key) return p;
+              const cur = Number(p?.saveCount ?? p?.save_count ?? 0);
+              const next = Math.max(0, cur - 1);
+              return { ...p, saveCount: next, save_count: next };
+            })
+          : prev
+      );
+      emitIntent({
+        type: "BOARD_CONTENT_UPDATED",
+        from: "AestheticProfileExpandedBlock",
+        payload: { boardId, postId, verseType: "aesthetics", action: "remove-item" },
+      });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] removeItemFromBoard failed", err);
     } finally {
@@ -158,7 +183,7 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, []);
+  }, [emitIntent]);
 
   const deleteBoardFromCarousel = useCallback(async (boardId) => {
     if (!boardId) return;
@@ -210,8 +235,9 @@ export default function AestheticProfileExpandedBlock({
       });
 
       emitIntent({
-        type: "BOARD_CREATED",
+        type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileExpandedBlock",
+        payload: { boardId, verseType: "aesthetics", action: "delete" },
       });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] deleteBoardFromCarousel failed", err);
@@ -223,6 +249,44 @@ export default function AestheticProfileExpandedBlock({
       });
     }
   }, [emitIntent, posts, tagged, tweets]);
+
+  const fetchBoards = useCallback(async () => {
+    const targetSubAccId = profileSubAccId;
+    if (!targetSubAccId || targetSubAccId === "me") return;
+
+    try {
+      const res = await axios.get("/verses/boards", {
+        params: { verseType: "aesthetics", subAccId: targetSubAccId, previewPerBoard: 1, limit: 80 },
+      });
+      setFetchedBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] fetchBoards failed", err);
+      setFetchedBoards(null);
+    }
+  }, [profileSubAccId]);
+
+  const fetchPosts = useCallback(async () => {
+    const targetSubAccId = profileSubAccId;
+    if (!targetSubAccId || targetSubAccId === "me") return;
+
+    try {
+      const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
+        params: { verseType: "aesthetics", limit: 60 },
+      });
+      setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] fetchPosts failed", err);
+      setFetchedPosts(null);
+    }
+  }, [profileSubAccId]);
+
+  useEffect(() => {
+    fetchBoards();
+  }, [fetchBoards, routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts, routeState?.boardMutationNonce]);
 
   const fetchFullBoard = useCallback(async (boardId) => {
     if (!boardId || fetchingBoardRef.current.has(boardId)) return;
@@ -343,6 +407,11 @@ export default function AestheticProfileExpandedBlock({
   useEffect(() => {
     if (!boards.length) setBoardRemoveMode(false);
   }, [boards.length]);
+
+  useEffect(() => {
+    if (rightPane?.type !== "board" || !rightPane?.boardId) return;
+    fetchFullBoard(rightPane.boardId);
+  }, [rightPane?.type, rightPane?.boardId, fetchFullBoard, routeState?.boardMutationNonce]);
 
   const [showCaptionOverlay, setShowCaptionOverlay] = useState(true);
 
@@ -809,6 +878,7 @@ function PostViewerPane({
   const [counts, setCounts] = useState(() => getItemCounts(item));
   const [liking, setLiking] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const commentsAnchorRef = useRef(null);
 
   useEffect(() => {
     setLikedByMe(getLikedByMe(item));
@@ -816,6 +886,17 @@ function PostViewerPane({
     setCommentsOpen(false);
     setLiking(false);
   }, [item]);
+
+  useEffect(() => {
+    if (!commentsOpen) return;
+    const raf = requestAnimationFrame(() => {
+      commentsAnchorRef.current?.scrollIntoView({
+        block: "start",
+        behavior: "smooth",
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [commentsOpen, item?.id]);
 
   if (!item) {
     return (
@@ -858,7 +939,7 @@ function PostViewerPane({
   };
 
   return (
-    <section className="aprofX2__pane">
+    <section className="aprofX2__pane aprofX2__pane--post">
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
@@ -901,7 +982,7 @@ function PostViewerPane({
               onClick={onToggleCaption}
               title={showCaptionOverlay ? "Hide caption overlay" : "Show caption overlay"}
             >
-              {showCaptionOverlay ? "Hide caption" : "Show caption"}
+              {showCaptionOverlay ? <EyeOffI size={18} /> : <EyeI size={18} />}
             </button>
           </div>
         ) : (
@@ -939,13 +1020,18 @@ function PostViewerPane({
             <div className="aprofX2__viewerCaptionBelow">{caption}</div>
           ) : null}
 
-          {commentsOpen ? (
-            <PostCommentsDropdown
-              postId={item?.id}
-              verseType={verseType}
-              apiBase={apiBase}
-            />
-          ) : null}
+          <div className={`${commentsOpen ? "aprofX2__commentDropDownContain" : "aprofX2__commentDropDownContain_r"}`} ref={commentsAnchorRef}>
+            {commentsOpen ? (
+                <>
+                  <div className="aprofX2__commentDropDownTitle">Comments</div>
+                  <PostCommentsDropdown
+                    postId={item?.id}
+                    verseType={verseType}
+                    apiBase={apiBase}
+                  />
+                </>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

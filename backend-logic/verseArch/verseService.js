@@ -4665,7 +4665,7 @@ export async function addPostToBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
-    await verseModel.addPostToBoard({
+    const result = await verseModel.addPostToBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       boardId,
@@ -4681,7 +4681,12 @@ export async function addPostToBoard(req, res) {
       offset: 0,
     });
 
-    return res.json({ ok: true, board });
+    return res.json({
+      ok: true,
+      board,
+      added: result?.added !== false,
+      postSaveCount: Number(result?.postSaveCount ?? 0),
+    });
   } catch (err) {
     console.error("[verseService] error addPostToBoard", {
       message: err?.message,
@@ -4714,14 +4719,18 @@ export async function removePostFromBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
-    await verseModel.removePostFromBoard({
+    const result = await verseModel.removePostFromBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       boardId,
       postId,
     });
 
-    return res.json({ ok: true });
+    return res.json({
+      ok: true,
+      removed: result?.removed !== false,
+      postSaveCount: Number(result?.postSaveCount ?? 0),
+    });
   } catch (err) {
     console.error("[verseService] error removePostFromBoard", {
       message: err?.message,

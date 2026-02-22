@@ -56,6 +56,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [savedBoardIds, setSavedBoardIds] = useState(new Set());
   const [savingBoardId, setSavingBoardId] = useState(null);
   const [saveFeedback, setSaveFeedback] = useState(null);
+  const [savesRefreshTick, setSavesRefreshTick] = useState(0);
   const savePickerRef = useRef(null);
 
   const verseType =
@@ -254,7 +255,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     run();
     return () => { cancelled = true; };
-  }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType]);
+  }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType, routeState?.boardMutationNonce]);
 
   useEffect(() => {
     const valid = ["stats", "comments", "saves"];
@@ -265,8 +266,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   useEffect(() => {
     if (!boardPickerOpen) return;
+    if (!activePostId) return;
     fetchBoardsForPicker(activePostId);
-  }, [boardPickerOpen, fetchBoardsForPicker, routeState?.profileBoardsNonce, activePostId]);
+  }, [boardPickerOpen, fetchBoardsForPicker, activePostId]);
+
+  useEffect(() => {
+    if (!activePostId) return;
+    fetchBoardsForPicker(activePostId);
+  }, [activePostId, fetchBoardsForPicker, routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
@@ -298,6 +305,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setSaveFeedback(null);
     setSavingBoardId(null);
     setSavedBoardIds(new Set());
+    setSavesRefreshTick(0);
   }, [activePostId]);
 
   const toggleLike = async () => {
@@ -367,25 +375,106 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     if (!boardId || !post?.id || !verseType || savingBoardId) return;
     if (savedBoardIds.has(String(boardId))) return; // already saved, no-op
 
+    const boardKey = String(boardId);
+    const prevSaveCount = Math.max(0, Number(post?.saveCount || 0));
+    const prevBoardCount = Number(
+      board?.itemCount ?? board?.item_count ?? getBoardItemCount(board)
+    );
+
     try {
       setSavingBoardId(boardId);
       setBoardsError("");
+      setSaveFeedback(null);
 
-      await axios.post(`/verses/boards/${boardId}/items`, {
+      // Optimistic: mark board as saved and bump visible save count instantly.
+      setSavedBoardIds((prev) => {
+        const next = new Set(prev);
+        next.add(boardKey);
+        return next;
+      });
+      setPost((p) =>
+        p ? { ...p, saveCount: Math.max(0, Number(p.saveCount || 0) + 1) } : p
+      );
+      setAvailableBoards((prev) =>
+        (Array.isArray(prev) ? prev : []).map((b) =>
+          String(b?.id) === boardKey
+            ? {
+                ...b,
+                itemCount: Math.max(
+                  0,
+                  Number(b?.itemCount ?? b?.item_count ?? 0) + 1
+                ),
+              }
+            : b
+        )
+      );
+
+      const res = await axios.post(`/verses/boards/${boardId}/items`, {
         verseType,
         postId: post.id,
       });
 
-      // Update frontend state immediately — don't wait for a re-fetch
-      setPost((p) => (p ? { ...p, saveCount: (p.saveCount || 0) + 1 } : p));
-      setSavedBoardIds((prev) => new Set([...prev, String(boardId)]));
+      const added = res?.data?.added !== false;
+      const nextSaveCount = Number(res?.data?.postSaveCount);
+      const nextBoard = res?.data?.board || null;
 
-      setBoardPickerOpen(false);
-      setSaveFeedback({
-        tone: "success",
-        text: `Saved to ${board?.name || "board"}.`,
+      if (nextBoard?.id) {
+        setAvailableBoards((prev) =>
+          (Array.isArray(prev) ? prev : []).map((b) =>
+            String(b?.id) === String(nextBoard.id)
+              ? {
+                  ...b,
+                  itemCount: Number(nextBoard.itemCount ?? b?.itemCount ?? 0),
+                  items: Array.isArray(nextBoard.items) ? nextBoard.items : b?.items,
+                }
+              : b
+          )
+        );
+      }
+
+      setPost((p) => {
+        if (!p) return p;
+        if (Number.isFinite(nextSaveCount)) {
+          return { ...p, saveCount: Math.max(0, nextSaveCount) };
+        }
+        return { ...p, saveCount: prevSaveCount };
       });
+
+      if (added) {
+        setSavesRefreshTick((n) => n + 1);
+        handleIntent("BOARD_CONTENT_UPDATED", {
+          boardId,
+          postId: post.id,
+          verseType,
+          action: "add",
+        });
+        setBoardPickerOpen(false);
+        setSaveFeedback({
+          tone: "success",
+          text: `Saved to ${board?.name || "board"}.`,
+        });
+      } else {
+        setSaveFeedback({
+          tone: "info",
+          text: `Already saved in ${board?.name || "that board"}.`,
+        });
+      }
     } catch (e) {
+      // Roll back optimistic updates on failure.
+      setSavedBoardIds((prev) => {
+        const next = new Set(prev);
+        next.delete(boardKey);
+        return next;
+      });
+      setPost((p) => (p ? { ...p, saveCount: prevSaveCount } : p));
+      setAvailableBoards((prev) =>
+        (Array.isArray(prev) ? prev : []).map((b) =>
+          String(b?.id) === boardKey
+            ? { ...b, itemCount: Math.max(0, prevBoardCount) }
+            : b
+        )
+      );
+
       console.error("[PostFocus] save to board failed:", e);
       setSaveFeedback({
         tone: "error",
@@ -434,8 +523,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                     <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
                     <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
                   </div>
-                  <div className="v-postFocus-statRow action">
-                    <div className="v-postFocus-statLabel" onClick={() => setLeftView("saves")}><StarI /><p>Board Saves</p></div>
+                  <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
+                    <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
                     <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
                   </div>
                 </div>
@@ -458,6 +547,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   verseType={verseType}
                   cfg={cfg.saves}
                   onOpenProfile={openProfile}
+                  apiBase={BASE_URL}
+                  refreshKey={`${routeState?.boardMutationNonce || 0}:${savesRefreshTick}`}
                 />
               ) : null}
             </div>
@@ -991,7 +1082,14 @@ function PostFocusCommentsPanel({
   );
 }
 
-function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
+function PostFocusSavesPanel({
+  postId,
+  verseType,
+  cfg,
+  onOpenProfile,
+  apiBase = "",
+  refreshKey = 0,
+}) {
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -1019,11 +1117,29 @@ function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
     })();
 
     return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseType]);
+  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseType, refreshKey]);
 
-  const boards = Array.isArray(payload?.boards) ? payload.boards : [];
-  const users = Array.isArray(payload?.users) ? payload.users : [];
-  const total = payload?.total ?? users.length ?? 0;
+  const users = useMemo(() => {
+    const list = Array.isArray(payload?.users) ? payload.users : [];
+    const byKey = new Map();
+
+    for (const raw of list) {
+      const pd = raw?.profiledata || raw?.user_profile || {};
+      const usernameRaw = pd?.username || raw?.username || "user";
+      const username = String(usernameRaw || "user");
+      const name = pd?.name || pd?.displayName || username;
+      const id = raw?.id ?? raw?.subAccId ?? pd?.id ?? null;
+      const pfp = pd?.pfp || pd?.profile_picture || raw?.pfp || null;
+      const key = id != null ? `id:${id}` : `user:${username.toLowerCase()}`;
+
+      if (byKey.has(key)) continue;
+      byKey.set(key, { id, username, name, pfp });
+    }
+
+    return [...byKey.values()];
+  }, [payload?.users]);
+
+  const total = Number(payload?.total ?? users.length ?? 0);
 
   return (
     <div className="v-postSaves">
@@ -1034,43 +1150,40 @@ function PostFocusSavesPanel({ postId, verseType, cfg, onOpenProfile }) {
 
       <div className="v-postSaves-list">
         {loading && !payload ? <div className="v-postSaves-hint">Loading…</div> : null}
-        {!loading && payload && !boards.length && !users.length ? (
+        {!loading && payload && !users.length ? (
           <div className="v-postSaves-hint">No saves yet.</div>
         ) : null}
         {!loading && !payload ? <div className="v-postSaves-hint">Not wired yet.</div> : null}
-
-        {boards.length ? (
-          <div className="v-postSaves-section">
-            <div className="v-postSaves-sectionTitle">Boards</div>
-            <div className="v-postSaves-chips">
-              {boards.map((b, i) => (
-                <span key={b.id || `${b.name || "board"}-${i}`} className="v-postSaves-chip">
-                  {b.name || b.title || "Board"}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
 
         {users.length ? (
           <div className="v-postSaves-section">
             <div className="v-postSaves-sectionTitle">People</div>
             <div className="v-postSaves-users">
               {users.map((u, i) => {
-                const pd = u.profiledata || u.user_profile || {};
-                const name = pd.name || pd.username || "user";
-                const username = pd.username || "user";
-                const id = u.id || pd.id || `${username}-${i}`;
+                const name = u?.name || u?.username || "user";
+                const username = u?.username || "user";
+                const id = u?.id || `${username}-${i}`;
+                const pfp = u?.pfp || null;
 
                 return (
                   <button
                     key={id}
                     type="button"
                     className="v-postSaves-user"
-                    onClick={() => onOpenProfile?.(u.id || pd.id)}
+                    onClick={() => onOpenProfile?.(u?.id)}
+                    disabled={!u?.id}
                   >
-                    <div className="v-postSaves-userName">{name}</div>
-                    <div className="v-postSaves-userHandle">@{username}</div>
+                    <div className="v-postSaves-avatar">
+                      {pfp ? (
+                        <img src={resolveMediaUrl(pfp, apiBase)} alt="" loading="lazy" />
+                      ) : (
+                        <span>{String(name).slice(0, 1)}</span>
+                      )}
+                    </div>
+                    <div className="v-postSaves-userMeta">
+                      <div className="v-postSaves-userName">{name}</div>
+                      <div className="v-postSaves-userHandle">@{username}</div>
+                    </div>
                   </button>
                 );
               })}
