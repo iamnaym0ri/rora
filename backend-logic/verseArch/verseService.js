@@ -3226,6 +3226,7 @@ export async function getFeedItem(req, res) {
         liked_by_me: !!likedByMe,
         comment_count: Number(post.comment_count || 0),
         view_count: Number(post.view_count || 0),
+        save_count: Number(post.save_count || 0),
       },
       breakdown,
       related,
