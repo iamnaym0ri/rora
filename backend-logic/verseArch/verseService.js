@@ -4398,12 +4398,9 @@ export async function listBoards(req, res) {
       return res.status(400).json({ error: "verseType is required" });
     }
 
-    let userId = null;
-    try {
-      ({ userId } = getAuthIds(req));
-    } catch {
-      userId = null;
-    }
+    // Route has no requireAuth, so req.user is not set. Read from session directly.
+    const sessionUser = req.session?.user || req.user || null;
+    let userId = sessionUser?.id || sessionUser?.user_id || null;
 
     let viewerSubAccId = null;
     if (userId) {
