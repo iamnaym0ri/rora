@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { FullI, TrashI } from "../../../assets/svg.jsx";
+import { FullI, TrashI, XI, PrivateI } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
-import { XI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import "../../../verse.css";
 
@@ -19,6 +18,28 @@ function formatCount(n) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".0", "")}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(".0", "")}K`;
   return String(n);
+}
+
+function isBoardPrivate(board) {
+  const privateFlag = board?.isPrivate ?? board?.is_private;
+  if (privateFlag === true || String(privateFlag).toLowerCase() === "true") return true;
+
+  if (board?.isPublic === false || board?.public === false) return true;
+
+  const visibility = String(board?.visibility || board?.privacy || board?.access || "").toLowerCase();
+  return visibility === "private";
+}
+
+function sortBoardsPrivateFirst(list = []) {
+  return list
+    .map((board, index) => ({ board, index }))
+    .sort((a, b) => {
+      const aRank = isBoardPrivate(a.board) ? 0 : 1;
+      const bRank = isBoardPrivate(b.board) ? 0 : 1;
+      if (aRank !== bRank) return aRank - bRank;
+      return a.index - b.index;
+    })
+    .map(({ board }) => board);
 }
 
 /**
@@ -136,7 +157,7 @@ export default function AestheticProfileBlock({ data, ui }) {
 
   const boards = useMemo(() => {
     const b = data?.boards ?? routeState?.profileBoards ?? fetchedBoards ?? null;
-    if (Array.isArray(b) && b.length) return b;
+    if (Array.isArray(b) && b.length) return sortBoardsPrivateFirst(b);
     return [];
   }, [data?.boards, routeState?.profileBoards, fetchedBoards]);
   const [boardRemoveMode, setBoardRemoveMode] = useState(false);
@@ -423,6 +444,7 @@ export default function AestheticProfileBlock({ data, ui }) {
 
               const cover = getBoardCover(b);
               const count = b?.itemCount ?? (Array.isArray(b.items) ? b.items.length : 0);
+              const isPrivateBoard = isBoardPrivate(b);
               const deleting = deletingBoardIds.has(String(b?.id));
 
               return (
@@ -443,6 +465,15 @@ export default function AestheticProfileBlock({ data, ui }) {
                     title={!boardRemoveMode ? b.name : undefined}
                   >
                     <div className="aprof__boardShade" />
+                    {isPrivateBoard ? (
+                      <span
+                        className="aprof__boardPrivateBadge"
+                        style={boardRemoveMode ? { right: "36px" } : undefined}
+                        title="Private board"
+                      >
+                        <PrivateI size={14} />
+                      </span>
+                    ) : null}
                     <div className="aprof__boardMeta">
                       <div className="aprof__boardName">{b.name}</div>
                       <div className="aprof__boardCount">{count}</div>

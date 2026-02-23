@@ -1,150 +1,271 @@
-// UserDisplayOverlayBlock.jsx
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
-import { XI } from "../../../assets/svg.jsx";
+import { XI, SendI, FollowI, UnfollowI } from "../../../assets/svg.jsx";
+import AestheticProfileExpandedBlock from "../grunge/AestheticProfileExpandedBlock.jsx";
 import "../../../verse.css";
 
-export default function UserDisplayOverlayBlock({ subAccId, verseType }) {
-  const { emitIntent } = useVerse();
+function safeUrl(apiBase, u) {
+  if (!u) return null;
+  if (/^(https?:)?\/\//i.test(u)) return u;
+  if (u.startsWith("data:") || u.startsWith("blob:")) return u;
+  const path = u.startsWith("/") ? u : `/${u}`;
+  return `${apiBase}${path}`;
+}
 
-  const [user, setUser] = useState(null);
+export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthetics" }) {
+  const { emitIntent, routeState } = useVerse();
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const resolvedVerseType = String(verseType || "aesthetics").trim() || "aesthetics";
+
+  const [profilePayload, setProfilePayload] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+
   const [isFollowing, setIsFollowing] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  // if backend can return an existing threadId, we’ll use it; otherwise we set it after creation
+  const [followBusy, setFollowBusy] = useState(false);
+  const [messageBusy, setMessageBusy] = useState(false);
   const [dmThreadId, setDmThreadId] = useState(null);
 
-  // boards/avatars can be returned by API later; we fallback safely
-  const [activeBoardId, setActiveBoardId] = useState(null);
+  const [boards, setBoards] = useState([]);
+  const [posts, setPosts] = useState([]);
+  const [boardsLoading, setBoardsLoading] = useState(false);
+  const [, setPostsLoading] = useState(false);
+  const [boardsError, setBoardsError] = useState("");
+  const [, setPostsError] = useState("");
 
-  const intent = (type, payload = {}) =>
-    emitIntent({ type, from: "UserDisplayOverlayBlock", payload });
-
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const resolveUrl = (u) => {
-    if (!u) return null;
-    if (/^https?:\/\//i.test(u)) return u;
-    const path = u.startsWith("/") ? u : `/${u}`;
-    return `${API_BASE}${path}`;
-  };
+  const closeOverlay = useCallback(() => {
+    emitIntent({ type: "CLOSE_OVERLAY", from: "UserDisplayOverlayBlock" });
+  }, [emitIntent]);
 
   useEffect(() => {
-    if (!subAccId || !verseType) return;
+    if (!subAccId) {
+      setProfilePayload(null);
+      setProfileLoading(false);
+      setProfileError("Profile target is missing.");
+      return;
+    }
+
     let cancelled = false;
+
+    setProfileLoading(true);
+    setProfileError("");
+    setProfilePayload(null);
+    setIsFollowing(false);
+    setDmThreadId(null);
+    setBoards([]);
+    setPosts([]);
 
     (async () => {
       try {
         const res = await axios.get(`/verses/users/subacc/${subAccId}`, {
-          params: { verseType },
+          params: { verseType: resolvedVerseType },
         });
         if (cancelled) return;
 
-        const nextUser = res.data?.user || null;
-        setUser(nextUser);
-        setIsFollowing(!!res.data?.isFollowing);
-
-        // optional: if you return this from backend (recommended)
-        setDmThreadId(res.data?.dmThreadId || res.data?.threadId || null);
-
-        // default board selection
-        const boards = Array.isArray(res.data?.boards) ? res.data.boards : [];
-        if (boards.length) setActiveBoardId(boards[0].id);
-      } catch (e) {
-        if (!cancelled) console.error("UserDisplayOverlayBlock load failed:", e);
+        const payload = res.data || null;
+        setProfilePayload(payload);
+        setIsFollowing(!!payload?.isFollowing);
+        setDmThreadId(payload?.dmThreadId || payload?.threadId || null);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[UserDisplayOverlayBlock] profile load failed", err);
+        setProfileError(err?.response?.data?.error || "Failed to load profile.");
+      } finally {
+        if (!cancelled) setProfileLoading(false);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [subAccId, verseType]);
+  }, [resolvedVerseType, subAccId]);
 
-  const cfg = useMemo(
-    () => ({
-      showClose: true,
-      studioTitle: "Studio",
-    }),
-    []
-  );
+  const targetSubAccId = profilePayload?.user?.id ?? subAccId ?? null;
+  const viewerSubAccId = profilePayload?.me?.id ?? null;
+  const isSelf =
+    targetSubAccId != null &&
+    viewerSubAccId != null &&
+    String(targetSubAccId) === String(viewerSubAccId);
 
-  const toggleFollow = async () => {
-    if (!subAccId || !verseType) return;
-    setBusy(true);
+  useEffect(() => {
+    if (!targetSubAccId) return;
+    let cancelled = false;
+
+    (async () => {
+      setBoardsLoading(true);
+      setBoardsError("");
+      try {
+        const res = await axios.get("/verses/boards", {
+          params: {
+            verseType: resolvedVerseType,
+            subAccId: targetSubAccId,
+            previewPerBoard: 1,
+            limit: 80,
+          },
+        });
+        if (cancelled) return;
+        setBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[UserDisplayOverlayBlock] boards load failed", err);
+        setBoardsError("Could not load boards.");
+        setBoards([]);
+      } finally {
+        if (!cancelled) setBoardsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedVerseType, routeState?.profileBoardsNonce, routeState?.boardMutationNonce, targetSubAccId]);
+
+  useEffect(() => {
+    if (!targetSubAccId) return;
+    let cancelled = false;
+
+    (async () => {
+      setPostsLoading(true);
+      setPostsError("");
+      try {
+        const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
+          params: { verseType: resolvedVerseType, limit: 60 },
+        });
+        if (cancelled) return;
+        setPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[UserDisplayOverlayBlock] posts load failed", err);
+        setPostsError("Could not load posts.");
+        setPosts([]);
+      } finally {
+        if (!cancelled) setPostsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedVerseType, routeState?.boardMutationNonce, targetSubAccId]);
+
+  const identity = useMemo(() => {
+    const pd = profilePayload?.user?.profiledata || {};
+    const acc = profilePayload?.user?.acc_settings || {};
+
+    return {
+      subAccId: targetSubAccId || null,
+      username: pd?.username ?? "user",
+      displayName: pd?.name ?? pd?.displayName ?? "Unnamed",
+      bio: pd?.bio ?? "",
+      bannerUrl: safeUrl(API_BASE, pd?.banner),
+      pfpUrl: safeUrl(API_BASE, pd?.pfp),
+      followersCount:
+        (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
+        (Array.isArray(acc.followers) ? acc.followers.length : 0),
+      followingCount:
+        (typeof acc.following_count === "number" ? acc.following_count : null) ??
+        (Array.isArray(acc.following) ? acc.following.length : 0),
+    };
+  }, [API_BASE, profilePayload, targetSubAccId]);
+
+  const publicAwareBoards = useMemo(() => {
+    if (isSelf) return boards;
+    return boards.filter((b) => !b?.isPrivate);
+  }, [boards, isSelf]);
+
+  const boardTitle = isSelf ? "Boards" : "Public Boards";
+  const boardHint = boardsLoading
+    ? "Loading boards…"
+    : boardsError || (isSelf ? "No boards yet." : "No public boards available.");
+
+  const openThreadUi = useCallback((threadId) => {
+    if (!threadId) return;
+    const label = identity?.displayName || identity?.username || "Messages";
+
+    emitIntent({ type: "CLOSE_OVERLAY", from: "UserDisplayOverlayBlock" });
+    emitIntent({ type: "OPEN_PRIVATE_MESSAGES", from: "UserDisplayOverlayBlock" });
+    // Queue thread-open after PM shell init so behavior matches the Private Messages button flow.
+    setTimeout(() => {
+      emitIntent({
+        type: "OPEN_DM_THREAD",
+        from: "UserDisplayOverlayBlock",
+        payload: { threadId, label },
+      });
+    }, 0);
+  }, [emitIntent, identity?.displayName, identity?.username]);
+
+  const openMessage = useCallback(async () => {
+    if (!targetSubAccId || isSelf || messageBusy) return;
+    if (dmThreadId) {
+      openThreadUi(dmThreadId);
+      return;
+    }
+
+    setMessageBusy(true);
+    try {
+      const res = await axios.post("/verses/dm/thread", {
+        verseType: resolvedVerseType,
+        participantSubAccIds: [targetSubAccId],
+        isGroup: false,
+      });
+      const threadId = res.data?.thread?.id;
+      if (!threadId) return;
+      setDmThreadId(threadId);
+      openThreadUi(threadId);
+    } catch (err) {
+      console.error("[UserDisplayOverlayBlock] openMessage failed", err);
+    } finally {
+      setMessageBusy(false);
+    }
+  }, [dmThreadId, isSelf, messageBusy, openThreadUi, resolvedVerseType, targetSubAccId]);
+
+  const toggleFollow = useCallback(async () => {
+    if (!targetSubAccId || isSelf || followBusy) return;
+
+    setFollowBusy(true);
     try {
       const res = await axios.post("/verses/users/follow/toggle", {
-        verseType,
-        targetSubAccId: subAccId,
+        verseType: resolvedVerseType,
+        targetSubAccId,
       });
-
       setIsFollowing(!!res.data?.isFollowing);
 
-      // update counts locally (target followers count changes)
-      setUser((u) => {
-        if (!u) return u;
+      setProfilePayload((prev) => {
+        if (!prev?.user) return prev;
+
         const nextFollowers =
           res.data?.user?.acc_settings?.followers_count ??
-          res.data?.followers_count ??
-          u.acc_settings?.followers_count;
+          prev.user?.acc_settings?.followers_count ??
+          0;
 
         return {
-          ...u,
-          acc_settings: {
-            ...(u.acc_settings || {}),
-            followers_count: nextFollowers ?? 0,
+          ...prev,
+          user: {
+            ...prev.user,
+            acc_settings: {
+              ...(prev.user.acc_settings || {}),
+              followers_count: nextFollowers,
+            },
           },
         };
       });
-    } catch (e) {
-      console.error("toggleFollow failed:", e);
+    } catch (err) {
+      console.error("[UserDisplayOverlayBlock] toggleFollow failed", err);
     } finally {
-      setBusy(false);
+      setFollowBusy(false);
     }
-  };
+  }, [followBusy, isSelf, resolvedVerseType, targetSubAccId]);
 
-  const openThreadUI = (threadId) => {
-    if (!threadId) return;
-    const pd = user?.profiledata || {};
-    const label = pd?.name || pd?.username || "Messages";
-
-    intent("CLOSE_OVERLAY");
-    intent("OPEN_PRIVATE_MESSAGES");
-    intent("OPEN_DM_THREAD", { threadId, label });
-  };
-
-  const newChatOrMessage = async () => {
-    if (dmThreadId) return openThreadUI(dmThreadId);
-    if (!subAccId || !verseType) return;
-
-    setBusy(true);
-    try {
-      const res = await axios.post("/verses/dm/thread", {
-        verseType,
-        participantSubAccIds: [subAccId],
-        isGroup: false,
-      });
-
-      const threadId = res.data?.thread?.id;
-      if (!threadId) return;
-
-      setDmThreadId(threadId);
-      openThreadUI(threadId);
-    } catch (e) {
-      console.error("newChat failed:", e);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (!user) {
+  if (profileLoading && !profilePayload) {
     return (
-      <div className="avatar-profile-block aest-prof">
-        <div className="aest-prof__topbar">
-          <p className="aest-prof__topbarTitle">Aesthetic Profile</p>
+      <div className="aprofX2">
+        <div className="aprofX2__topbar">
+          <div className="aprofX2__title">Profile</div>
           <button
             type="button"
-            className="aest-prof__close"
-            onClick={() => intent("CLOSE_OVERLAY")}
+            className="aprofX2__iconBtn"
+            onClick={closeOverlay}
             aria-label="Close"
             title="Close"
           >
@@ -153,55 +274,22 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType }) {
             </span>
           </button>
         </div>
-        <div className="aest-prof__body">
-          <div style={{ opacity: 0.75, padding: 8 }}>Loading…</div>
+        <div className="aprofX2__empty">
+          <div className="aprofX2__emptyTitle">Loading profile…</div>
         </div>
       </div>
     );
   }
 
-  const pd = user.profiledata || {};
-  const identity = {
-    username: pd?.username ?? "user",
-    name: pd?.name ?? "Unnamed",
-    pfpUrl: resolveUrl(pd?.pfp),
-    bannerUrl: resolveUrl(pd?.banner),
-  };
-
-  const followers = user.acc_settings?.followers_count ?? 0;
-  const following = user.acc_settings?.following_count ?? 0;
-
-  // Optional: if backend later returns these, we’ll render them.
-  // Keep same shape as your AvatarProfileBlock expects.
-  const seedBoards = [
-    { id: "b1", name: "Soft Pink", items: [{ id: "p1" }] },
-    { id: "b2", name: "Scene / Y2K", items: [{ id: "p2" }] },
-    { id: "b3", name: "Rock", items: [{ id: "p3" }] },
-  ];
-
-  const boards = Array.isArray(user?.acc_settings?.boards) && user.acc_settings.boards.length
-    ? user.acc_settings.boards
-    : seedBoards;
-
-  const activeId = activeBoardId ?? boards?.[0]?.id ?? null;
-  const activeBoard = boards.find((b) => b.id === activeId) ?? boards?.[0] ?? null;
-
-  // Avatar + registry (optional)
-  const avatar = user?.acc_settings?.avatar ?? { base: null, slots: {} };
-  const registryById = user?.acc_settings?.registryById ?? {};
-
-  const studioBg = identity.bannerUrl ?? null;
-
-  return (
-    <div className="avatar-profile-block aest-prof">
-      <div className="aest-prof__topbar">
-        <p className="aest-prof__topbarTitle">Aesthetic Profile</p>
-
-        {cfg.showClose && (
+  if (profileError && !profilePayload) {
+    return (
+      <div className="aprofX2">
+        <div className="aprofX2__topbar">
+          <div className="aprofX2__title">Profile</div>
           <button
             type="button"
-            className="aest-prof__close"
-            onClick={() => intent("CLOSE_OVERLAY")}
+            className="aprofX2__iconBtn"
+            onClick={closeOverlay}
             aria-label="Close"
             title="Close"
           >
@@ -209,169 +297,63 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType }) {
               <XI />
             </span>
           </button>
-        )}
-      </div>
-
-      <div className="aest-prof__body">
-        {/* Studio FIRST (same as AvatarProfileBlock) */}
-        <StudioCard
-          title={cfg.studioTitle}
-          bg={studioBg}
-          avatar={avatar}
-          registryById={registryById}
-        />
-
-        {/* Identity BELOW studio (same structure, then add social/actions) */}
-        <div className="aest-prof__identity">
-          <div className="aest-prof__who">
-            <div className="aest-prof__pfp">
-              {identity.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
-            </div>
-
-            <div className="aest-prof__whoText">
-              <div className="aest-prof__user">@{identity.username}</div>
-              <div className="aest-prof__name">{identity.name}</div>
-            </div>
-          </div>
-
-          <div className="aest-prof__miniHint">Avatar + studio evolves from your boards.</div>
-
-          {/* Social stats reusing chip styling */}
-          <div className="aest-prof__boardRow" style={{ marginTop: 10 }}>
-            <div className="aest-prof__boardChip aest-prof__statChip">
-              <span>Followers</span>
-              <span className="aest-prof__boardCount">{followers}</span>
-            </div>
-            <div className="aest-prof__boardChip aest-prof__statChip">
-              <span>Following</span>
-              <span className="aest-prof__boardCount">{following}</span>
-            </div>
-          </div>
-
-          {/* Actions row reusing existing buttons */}
-          <div className="aest-prof__actions">
-            <button
-              type="button"
-              className="aest-prof__btn"
-              onClick={toggleFollow}
-              disabled={busy}
-              title={isFollowing ? "Unfollow" : "Follow"}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
-
-            <button
-              type="button"
-              className="aest-prof__btn is-primary"
-              onClick={newChatOrMessage}
-              disabled={busy}
-              title={dmThreadId ? "Open messages" : "Create chat"}
-            >
-              {dmThreadId ? "Message" : "New Chat"}
-            </button>
-          </div>
         </div>
-
-        {/* Boards LAST (same style) */}
-        <div className="aest-prof__boards">
-          <div className="aest-prof__sectionTitle">
-            <span>Boards</span>
-            {activeBoard?.name ? (
-              <em className="aest-prof__muted">Active: {activeBoard.name}</em>
-            ) : null}
-          </div>
-
-          <div className="aest-prof__boardRow">
-            {boards.map((b) => {
-              const isActive = b.id === activeId;
-              const count = Array.isArray(b.items) ? b.items.length : 0;
-
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={`aest-prof__boardChip ${isActive ? "is-active" : ""}`}
-                  onClick={() => setActiveBoardId(b.id)}
-                  title={b.name}
-                  aria-pressed={isActive}
-                >
-                  <span className="aest-prof__boardName">{b.name}</span>
-                  <span className="aest-prof__boardCount">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Later: you can replace these with "View Posts" / "Open Board" intents */}
+        <div className="aprofX2__empty">
+          <div className="aprofX2__emptyTitle">Profile unavailable</div>
+          <div className="aprofX2__emptySub">{profileError}</div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function StudioCard({ title, bg, avatar, registryById }) {
-  return (
-    <div className="aest-prof__studio">
-      <div className="aest-prof__studioTop">
-        <div className="aest-prof__studioTitle">{title}</div>
-        <div className="aest-prof__studioHint">Avatar + space snapshot</div>
-      </div>
-
-      <div
-        className="aest-prof__studioCanvas"
-        style={bg ? { backgroundImage: `url(${bg})` } : undefined}
-      >
-        <div className="aest-prof__avatarWrap">
-          <AvatarRenderer avatar={avatar} registryById={registryById} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AvatarRenderer({ avatar, registryById }) {
-  const slotSrc = (slot) => {
-    const id = avatar?.slots?.[slot];
-    if (!id) return null;
-    const item = registryById?.[id];
-    return item?.layerSrc || item?.thumb || null;
-  };
-
-  const baseSrc = (() => {
-    const baseId = avatar?.base || avatar?.slots?.base;
-    if (!baseId) return null;
-    const item = registryById?.[baseId];
-    return (
-      item?.layerSrc ||
-      item?.thumb ||
-      (typeof baseId === "string" && /^https?:\/\//.test(baseId) ? baseId : null)
     );
-  })();
+  }
 
-  const layers = [
-    baseSrc,
-    slotSrc("hair"),
-    slotSrc("top"),
-    slotSrc("bottom"),
-    slotSrc("shoes"),
-    slotSrc("accessory"),
-    slotSrc("aura"),
-  ].filter(Boolean);
+  const profileActions = !isSelf ? (
+    <div className="aprofX2__profileActions">
+      <button
+        type="button"
+        className={`aprofX2__actionBtn ${!isFollowing ? "is-primary" : ""}`}
+        onClick={toggleFollow}
+        disabled={followBusy}
+      >
+        {followBusy ? "…" : (
+          <span className="aprofX2__btnLabel">
+            <span>{isFollowing ? "Unfollow" : "Follow"}</span>
+            <span className="aprofX2__btnIcon" aria-hidden="true">
+              {isFollowing ? <UnfollowI size={16} /> : <FollowI size={16} />}
+            </span>
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        className="aprofX2__actionBtn"
+        onClick={openMessage}
+        disabled={messageBusy}
+      >
+        {messageBusy ? "…" : (
+          <span className="aprofX2__btnLabel">
+            <span>Message</span>
+            <span className="aprofX2__btnIcon" aria-hidden="true">
+              <SendI size={16} />
+            </span>
+          </span>
+        )}
+      </button>
+    </div>
+  ) : null;
 
   return (
-    <div className="aest-prof__avatar">
-      {layers.length === 0 ? <div className="aest-prof__avatarBase" /> : null}
-
-      {layers.map((src, i) => (
-        <img
-          key={`${src}-${i}`}
-          className="aest-prof__layer"
-          src={src}
-          alt=""
-          draggable={false}
-          loading="lazy"
-        />
-      ))}
-    </div>
+    <AestheticProfileExpandedBlock
+      subAccId="me"
+      tab="posts"
+      identity={identity}
+      boards={publicAwareBoards}
+      posts={posts}
+      tweets={[]}
+      tagged={[]}
+      profileActions={profileActions}
+      boardsTitle={boardTitle}
+      boardsEmptyHint={boardHint}
+      rootClassName="userDisplayReadOnly"
+    />
   );
 }

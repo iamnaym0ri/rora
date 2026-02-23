@@ -1686,6 +1686,12 @@ export async function updateBoard({
   if (patch.isPrivate != null) {
     next.is_private = !!patch.isPrivate;
   }
+  if (patch.displayImageUrl !== undefined) {
+    next.cover_image_url = patch.displayImageUrl ? String(patch.displayImageUrl) : null;
+  }
+  if (patch.coverStoragePath !== undefined) {
+    next.cover_image_object_key = patch.coverStoragePath ? String(patch.coverStoragePath) : null;
+  }
 
   if (!Object.keys(next).length) {
     const e = new Error("No board changes provided");

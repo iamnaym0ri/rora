@@ -3216,6 +3216,7 @@ export async function getFeedItem(req, res) {
         media: post.media ?? null,
 
         user_id: post.user_id ?? null,
+        verse_subaccount_id: post.verse_subaccount_id ?? null,
         user_profile:
           post.user_profile ||
           post.userProfile ||
@@ -4397,22 +4398,32 @@ export async function listBoards(req, res) {
       return res.status(400).json({ error: "verseType is required" });
     }
 
+    let userId = null;
+    try {
+      ({ userId } = getAuthIds(req));
+    } catch {
+      userId = null;
+    }
+
+    let viewerSubAccId = null;
+    if (userId) {
+      try {
+        const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAccId = viewerSubAcc?.id || null;
+      } catch {
+        viewerSubAccId = null;
+      }
+    }
+
     // You can list boards for any profile if subAccId is passed.
     // Otherwise default to caller's subaccount in this verse.
     let subAccId = String(req.query.subAccId || "").trim() || null;
 
     if (!subAccId) {
-      let userId = null;
-      try {
-        ({ userId } = getAuthIds(req));
-      } catch {
-        userId = null;
-      }
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-      subAccId = subAcc?.id || null;
+      subAccId = viewerSubAccId;
       if (!subAccId) {
         return res.status(404).json({ error: "Verse subaccount not found" });
       }
@@ -4428,7 +4439,15 @@ export async function listBoards(req, res) {
       limit,
     });
 
-    return res.json({ ok: true, boards });
+    const canSeePrivateBoards =
+      viewerSubAccId != null &&
+      String(viewerSubAccId) === String(subAccId);
+
+    const safeBoards = canSeePrivateBoards
+      ? boards
+      : (boards || []).filter((b) => !b?.isPrivate);
+
+    return res.json({ ok: true, boards: safeBoards });
   } catch (err) {
     console.error("[verseService] error listBoards", {
       message: err?.message,
@@ -4449,14 +4468,11 @@ export async function getBoard(req, res) {
       return res.status(400).json({ error: "boardId is required" });
     }
 
-    // viewer subaccount is optional (future private boards)
+    // viewer subaccount is optional (for private board access checks)
+    // Read directly from session since this route has no requireAuth middleware
+    const sessionUser = req.session?.user || req.user || null;
+    const userId = sessionUser?.id || sessionUser?.user_id || null;
     let viewerSubAccId = null;
-    let userId = null;
-    try {
-      ({ userId } = getAuthIds(req));
-    } catch {
-      userId = null;
-    }
     if (userId && verseType) {
       try {
         const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
@@ -4504,7 +4520,11 @@ export async function createBoard(req, res) {
     const verseType = String(req.body?.verseType || "").trim();
     const name = req.body?.name;
     const description = req.body?.description ?? "";
-    const isPrivate = !!req.body?.isPrivate;
+    const rawIsPrivate = req.body?.isPrivate;
+    const isPrivate =
+      rawIsPrivate === "true" ? true :
+      rawIsPrivate === "false" ? false :
+      !!rawIsPrivate;
     const file = req.file || null;
 
     if (!verseType) {
@@ -4574,7 +4594,12 @@ export async function updateBoard(req, res) {
     }
 
     const boardId = String(req.params.boardId || "").trim();
-    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+    // Text fields are sent as query params (most reliable for PATCH + multer).
+    // Fall back to req.body for backwards compat if body parser ever runs first.
+    const q = req.query || {};
+    const b = req.body || {};
+    const verseType = String(q.verseType || b.verseType || "").trim();
+    const file = req.file || null;
 
     if (!boardId) return res.status(400).json({ error: "boardId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
@@ -4584,15 +4609,47 @@ export async function updateBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
+    let displayImageUrl = undefined;
+    let coverStoragePath = undefined;
+
+    if (file) {
+      if (!String(file.mimetype || "").startsWith("image/")) {
+        return res.status(400).json({ error: "Board cover must be an image file" });
+      }
+      const uploaded = await uploadToBucket({
+        file,
+        folder: `verse/${verseType}/boards/${userId}`,
+      });
+      displayImageUrl = uploaded.publicUrl || null;
+      coverStoragePath = uploaded.objectKey || null;
+    }
+
+    // Clear cover image if user explicitly requested it (no new file uploaded)
+    const clearCoverImage = (q.clearCoverImage || b.clearCoverImage) === "true";
+    if (!file && clearCoverImage) {
+      displayImageUrl = null;
+      coverStoragePath = null;
+    }
+
+    const rawIsPrivate = q.isPrivate ?? b.isPrivate;
+    const parsedIsPrivate =
+      rawIsPrivate === "true" ? true :
+      rawIsPrivate === "false" ? false :
+      rawIsPrivate != null ? !!rawIsPrivate : undefined;
+
+    const patch = {
+      name: q.name || b.name || undefined,
+      description: q.description ?? b.description,
+      isPrivate: parsedIsPrivate,
+    };
+    if (displayImageUrl !== undefined) patch.displayImageUrl = displayImageUrl;
+    if (coverStoragePath !== undefined) patch.coverStoragePath = coverStoragePath;
+
     const board = await verseModel.updateBoard({
       verseType,
       ownerSubAccId: subAcc.id,
       boardId,
-      patch: {
-        name: req.body?.name,
-        description: req.body?.description,
-        isPrivate: req.body?.isPrivate,
-      },
+      patch,
     });
 
     return res.json({ ok: true, board });

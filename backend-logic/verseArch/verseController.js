@@ -154,7 +154,7 @@ router.get("/boards/:boardId", verseService.getBoard);
 
 //POST create board
 router.post("/boards", requireAuth, upload.single("coverImage"), verseService.createBoard);
-router.patch("/boards/:boardId", requireAuth, verseService.updateBoard);
+router.patch("/boards/:boardId", requireAuth, upload.single("coverImage"), verseService.updateBoard);
 router.delete("/boards/:boardId", requireAuth, verseService.deleteBoard);
 
 //POST board items

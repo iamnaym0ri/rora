@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { XI } from "../../../assets/svg.jsx";
@@ -12,35 +12,68 @@ function safeUrl(apiBase, u) {
   return `${apiBase}${path}`;
 }
 
-export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: verseTypeProp = "aesthetics" }) {
+/**
+ * BoardCreationBlock
+ *
+ * Props:
+ *   subAccId      – override logged-in user's subaccount id
+ *   verseType     – defaults to "aesthetics"
+ *   editBoard     – (optional) board object to pre-fill (edit mode)
+ *   onSaved       – (optional) called with updated board after a successful edit save
+ */
+export default function BoardCreationBlock({
+  subAccId: subAccIdProp,
+  verseType: verseTypeProp = "aesthetics",
+  editBoard = null,
+  onSaved = null,
+}) {
   const { emitIntent, userSubAccount } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const subAccId = subAccIdProp || userSubAccount?.id || null;
   const verseType = verseTypeProp || "aesthetics";
 
-  const [name, setName] = useState("");
+  const isEditMode = !!editBoard;
+
+  // ── form state ─────────────────────────────────────────────────────────────
+  const [name, setName] = useState(() =>
+    isEditMode ? String(editBoard?.name || "") : ""
+  );
+  const [isPrivate, setIsPrivate] = useState(() =>
+    isEditMode ? !!editBoard?.isPrivate : false
+  );
   const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = useState(() => {
+    if (isEditMode) {
+      return (
+        safeUrl(API_BASE, editBoard?.displayImageUrl || editBoard?.cover_image_url || editBoard?.coverUrl) || null
+      );
+    }
+    return null;
+  });
+  // track whether existing image was cleared in edit mode
+  const [imageClearedInEdit, setImageClearedInEdit] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [boards, setBoards] = useState([]);
   const [error, setError] = useState("");
 
+  const fileInputRef = useRef(null);
+
   const canSubmit = !!String(name || "").trim() && !!subAccId;
 
+  // ── file preview ────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
+    if (!file) return;
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  // ── board list (only shown in create mode) ──────────────────────────────────
   const fetchBoards = useCallback(async () => {
-    if (!subAccId) return;
+    if (!subAccId || isEditMode) return;
     try {
       setLoading(true);
       const res = await axios.get("/verses/boards", {
@@ -52,24 +85,38 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
     } finally {
       setLoading(false);
     }
-  }, [subAccId, verseType]);
+  }, [subAccId, verseType, isEditMode]);
 
   useEffect(() => {
     fetchBoards();
   }, [fetchBoards]);
 
+  // ── file input ──────────────────────────────────────────────────────────────
   const onFileChange = (e) => {
     const f = e.target.files?.[0] || null;
     setFile(f);
+    setImageClearedInEdit(false);
   };
 
-  const resetForm = () => {
-    setName("");
+  const clearImage = () => {
     setFile(null);
     setPreview(null);
-    setError("");
+    setImageClearedInEdit(true);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  // ── reset (create mode only) ────────────────────────────────────────────────
+  const resetForm = () => {
+    setName("");
+    setIsPrivate(false);
+    setFile(null);
+    setPreview(null);
+    setImageClearedInEdit(false);
+    setError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  // ── create board ────────────────────────────────────────────────────────────
   const createBoard = async () => {
     const trimmed = String(name || "").trim();
     if (!trimmed || !subAccId || saving) return;
@@ -81,6 +128,7 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
       const fd = new FormData();
       fd.append("verseType", verseType);
       fd.append("name", trimmed);
+      fd.append("isPrivate", isPrivate ? "true" : "false");
       if (subAccId) fd.append("subAccId", String(subAccId));
       if (file) fd.append("coverImage", file);
 
@@ -89,17 +137,14 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
       const created = res.data?.board || res.data?.item || null;
       const warning = String(res.data?.warning || "").trim();
 
-      // refresh own list
       await fetchBoards();
 
-      // notify profile panel to refresh carousel
       emitIntent({
         type: "BOARD_CREATED",
         from: "BoardCreationBlock",
         payload: { board: created || null, subAccId, verseType },
       });
 
-      // keep overlay open so user can create multiple
       resetForm();
       if (warning) setError(warning);
     } catch (e) {
@@ -114,17 +159,77 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
     }
   };
 
+  // ── save edits ──────────────────────────────────────────────────────────────
+  const saveEdit = async () => {
+    const trimmed = String(name || "").trim();
+    if (!trimmed || !subAccId || saving || !editBoard?.id) return;
+
+    setSaving(true);
+    setError("");
+
+    try {
+      // Send all text fields as query params — multer only reliably populates
+      // req.body for multipart when a file is present; query params always work.
+      const params = new URLSearchParams({
+        verseType,
+        name: trimmed,
+        isPrivate: isPrivate ? "true" : "false",
+      });
+      if (imageClearedInEdit && !file) params.append("clearCoverImage", "true");
+
+      const fd = new FormData();
+      if (file) fd.append("coverImage", file);
+
+      const res = await axios.patch(
+        `/verses/boards/${editBoard.id}?${params.toString()}`,
+        fd
+      );
+      const updated = res.data?.board || null;
+
+      emitIntent({
+        type: "BOARD_CONTENT_UPDATED",
+        from: "BoardCreationBlock",
+        payload: { boardId: editBoard.id, board: updated, subAccId, verseType },
+      });
+
+      if (onSaved) onSaved(updated);
+    } catch (e) {
+      console.error("[BoardCreationBlock] saveEdit failed", e);
+      setError(
+        e?.response?.data?.error ||
+          e?.response?.data?.message ||
+          "Could not save changes."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const close = () =>
     emitIntent({ type: "CLOSE_OVERLAY", from: "BoardCreationBlock" });
 
+  // ── existing cover preview (edit mode, before user picks a new file) ────────
+  const existingCover =
+    isEditMode && !file && !imageClearedInEdit
+      ? safeUrl(
+          API_BASE,
+          editBoard?.displayImageUrl || editBoard?.cover_image_url || editBoard?.coverUrl
+        )
+      : null;
+
+  const shownPreview = file ? preview : existingCover;
+
+  // ── render ──────────────────────────────────────────────────────────────────
   return (
     <div className="boardCreate">
       <div className="boardCreate__topbar">
-        <div className="boardCreate__title">Create Boards</div>
+        <div className="boardCreate__title">
+          {isEditMode ? "Edit Board" : "Create Boards"}
+        </div>
         <button
           type="button"
           className="boardCreate__iconBtn"
-          onClick={close}
+          onClick={isEditMode && onSaved ? () => onSaved(null) : close}
           aria-label="Close"
           title="Close"
         >
@@ -136,7 +241,9 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
 
       <div className="boardCreate__scroll">
         <div className="boardCreate__panel">
-          <div className="boardCreate__label">Board name <span className="boardCreate__req">*</span></div>
+          <div className="boardCreate__label">
+            Board name <span className="boardCreate__req">*</span>
+          </div>
           <input
             className="boardCreate__input"
             value={name}
@@ -146,10 +253,33 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                createBoard();
+                isEditMode ? saveEdit() : createBoard();
               }
             }}
           />
+
+          {/* ── Private / Public toggle ── */}
+          <div className="boardCreate__toggleRow">
+            <div className="boardCreate__toggleInfo">
+              <div className="boardCreate__label" style={{ margin: 0 }}>
+                {isPrivate ? "Private" : "Public"}
+              </div>
+              <div className="boardCreate__toggleHint">
+                {isPrivate
+                  ? "Only you can see this board"
+                  : "Anyone visiting your profile can see this board"}
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`boardCreate__toggle${isPrivate ? " is-on" : ""}`}
+              onClick={() => setIsPrivate((v) => !v)}
+              aria-pressed={isPrivate}
+              aria-label="Toggle private board"
+            >
+              <span className="boardCreate__toggleKnob" />
+            </button>
+          </div>
 
           <div className="boardCreate__label" style={{ marginTop: 12 }}>
             Display image <span className="boardCreate__muted">(optional)</span>
@@ -157,20 +287,33 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
 
           <label className="boardCreate__upload">
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
               onChange={onFileChange}
               hidden
             />
-            <span className="boardCreate__uploadBtn">Choose image</span>
+            <span className="boardCreate__uploadBtn">
+              {shownPreview ? "Change image" : "Choose image"}
+            </span>
             <span className="boardCreate__uploadHint">
               Custom board cover instead of using first post image
             </span>
           </label>
 
           <div className="boardCreate__preview">
-            {preview ? (
-              <img src={preview} alt="" />
+            {shownPreview ? (
+              <div className="boardCreate__previewImgWrap">
+                <img src={shownPreview} alt="" />
+                <button
+                  type="button"
+                  className="boardCreate__clearImg"
+                  onClick={clearImage}
+                  title="Remove image"
+                >
+                  <XI />
+                </button>
+              </div>
             ) : (
               <div className="boardCreate__previewFallback">
                 <div className="boardCreate__previewName">
@@ -186,74 +329,88 @@ export default function BoardCreationBlock({ subAccId: subAccIdProp, verseType: 
             <button
               type="button"
               className="boardCreate__btn"
-              onClick={resetForm}
+              onClick={isEditMode ? () => onSaved?.(null) : resetForm}
               disabled={saving}
             >
-              Reset
+              {isEditMode ? "Cancel" : "Reset"}
             </button>
 
             <button
               type="button"
               className="boardCreate__btn is-primary"
-              onClick={createBoard}
+              onClick={isEditMode ? saveEdit : createBoard}
               disabled={!canSubmit || saving}
             >
-              {saving ? "Creating..." : "Create board"}
+              {saving
+                ? isEditMode
+                  ? "Saving..."
+                  : "Creating..."
+                : isEditMode
+                ? "Save changes"
+                : "Create board"}
             </button>
           </div>
         </div>
 
-        <div className="boardCreate__panel">
-          <div className="boardCreate__sectionHead">
-            <div className="boardCreate__sectionTitle">Your boards</div>
-            <button
-              type="button"
-              className="boardCreate__miniBtn"
-              onClick={fetchBoards}
-              disabled={loading}
-            >
-              {loading ? "..." : "Refresh"}
-            </button>
-          </div>
-
-          {!boards.length && !loading ? (
-            <div className="boardCreate__empty">
-              No boards yet. Make the first one and pretend this wasn’t the plan all along ✨
+        {/* ── Board list (create mode only) ── */}
+        {!isEditMode && (
+          <div className="boardCreate__panel">
+            <div className="boardCreate__sectionHead">
+              <div className="boardCreate__sectionTitle">Your boards</div>
+              <button
+                type="button"
+                className="boardCreate__miniBtn"
+                onClick={fetchBoards}
+                disabled={loading}
+              >
+                {loading ? "..." : "Refresh"}
+              </button>
             </div>
-          ) : null}
 
-          <div className="boardCreate__list">
-            {boards.map((b) => {
-              const cover =
-                safeUrl(API_BASE, b?.displayImageUrl || b?.cover_image_url || b?.coverUrl) ||
-                safeUrl(API_BASE, b?.items?.[0]?.coverUrl || b?.items?.[0]?.mediaUrl);
+            {!boards.length && !loading ? (
+              <div className="boardCreate__empty">
+                No boards yet. Make the first one and pretend this wasn't the plan all along ✨
+              </div>
+            ) : null}
 
-              const count = Array.isArray(b?.items) ? b.items.length : Number(b?.item_count || 0);
+            <div className="boardCreate__list">
+              {boards.map((b) => {
+                const cover =
+                  safeUrl(API_BASE, b?.displayImageUrl || b?.cover_image_url || b?.coverUrl) ||
+                  safeUrl(API_BASE, b?.items?.[0]?.coverUrl || b?.items?.[0]?.mediaUrl);
 
-              return (
-                <div key={b.id} className="boardCreate__row">
-                  <div
-                    className="boardCreate__thumb"
-                    style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-                  >
-                    {!cover ? <span>{(b?.name || "B").slice(0, 1)}</span> : null}
+                const count = Array.isArray(b?.items) ? b.items.length : Number(b?.item_count || 0);
+
+                return (
+                  <div key={b.id} className="boardCreate__row">
+                    <div
+                      className="boardCreate__thumb"
+                      style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                    >
+                      {!cover ? <span>{(b?.name || "B").slice(0, 1)}</span> : null}
+                    </div>
+
+                    <div className="boardCreate__rowMeta">
+                      <div className="boardCreate__rowName">{b?.name || "Untitled Board"}</div>
+                      <div className="boardCreate__rowSub">
+                        {count} item{count === 1 ? "" : "s"}
+                        {b?.isPrivate || b?.is_private ? (
+                          <span className="boardCreate__privateBadge"> · Private</span>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
 
-                  <div className="boardCreate__rowMeta">
-                    <div className="boardCreate__rowName">{b?.name || "Untitled Board"}</div>
-                    <div className="boardCreate__rowSub">{count} item{count === 1 ? "" : "s"}</div>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="boardCreate__footer">
+              <button type="button" className="boardCreate__btn is-primary" onClick={close}>
+                Done
+              </button>
+            </div>
           </div>
-
-          <div className="boardCreate__footer">
-            <button type="button" className="boardCreate__btn is-primary" onClick={close}>
-              Done
-            </button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

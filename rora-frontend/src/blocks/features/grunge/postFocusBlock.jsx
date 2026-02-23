@@ -3,7 +3,7 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI, EyeI, XI, Back } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI } from "../../../assets/svg.jsx";
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -42,6 +42,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const initialPost = data?.post || null;
   const [post, setPost] = useState(initialPost);
   const [activePostId, setActivePostId] = useState(data?.postId || initialPost?.id || null);
+  const [navStack, setNavStack] = useState([]); // history of postIds for back navigation
 
   const [leftView, setLeftView] = useState("stats"); // stats | comments | saves
   const [rightView, setRightView] = useState("breakdown");
@@ -58,6 +59,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [saveFeedback, setSaveFeedback] = useState(null);
   const [savesRefreshTick, setSavesRefreshTick] = useState(0);
   const savePickerRef = useRef(null);
+  const focusScrollRef = useRef(null);
+  const relatedScrollRef = useRef(null);
+  const pendingRelatedScrollResetRef = useRef(false);
 
   const verseType =
     behavior?.verseType ||
@@ -146,6 +150,30 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
 
+  const restoreFocusScrollTop = useCallback((behavior = "smooth") => {
+    const root = focusScrollRef.current;
+    if (!root) return;
+
+    try {
+      root.scrollTo({ top: 0, left: 0, behavior });
+    } catch {
+      root.scrollTop = 0;
+      root.scrollLeft = 0;
+    }
+  }, []);
+
+  const restoreRelatedScrollTop = useCallback((behavior = "smooth") => {
+    const relatedRoot = relatedScrollRef.current;
+    if (!relatedRoot) return;
+
+    try {
+      relatedRoot.scrollTo({ top: 0, left: 0, behavior });
+    } catch {
+      relatedRoot.scrollTop = 0;
+      relatedRoot.scrollLeft = 0;
+    }
+  }, []);
+
   const bumpCommentCount = useCallback((delta = 1) => {
     setPost((p) =>
       p ? { ...p, commentCount: Math.max(0, Number(p.commentCount || 0) + delta) } : p
@@ -158,8 +186,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     const profile = p.user_profile || p.userProfile || p.author || {};
     const media = p.media || null;
 
+    const subAccId = p.verse_subaccount_id ?? p.verseSubaccountId ?? profile.verse_subaccount_id ?? null;
+
     return {
       id: p.id,
+      subAccId,
       postType: p.post_type || p.postType || "post",
       text: p.text_content || p.text || p.caption || "",
       hashtags: p.hashtags || [],
@@ -174,6 +205,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       author: {
         id: profile.id,
+        subAccId,
         username: profile.username,
         name: profile.name || profile.username,
         pfp: profile.pfp || profile.profile_picture || null,
@@ -257,6 +289,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     return () => { cancelled = true; };
   }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType, routeState?.boardMutationNonce]);
 
+  // Reset nav stack + active post when the block is opened for a new source post
+  const sourcePostId = data?.postId || initialPost?.id || null;
+  useEffect(() => {
+    setNavStack([]);
+    // Only reset activePostId to source if it has actually changed from the source
+    setActivePostId(sourcePostId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourcePostId]);
+
   useEffect(() => {
     const valid = ["stats", "comments", "saves"];
     const requested = data?.initialLeftView;
@@ -308,6 +349,25 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setSavesRefreshTick(0);
   }, [activePostId]);
 
+  useEffect(() => {
+    if (!pendingRelatedScrollResetRef.current) return;
+    pendingRelatedScrollResetRef.current = false;
+
+    const raf = requestAnimationFrame(() => {
+      restoreFocusScrollTop("smooth");
+      restoreRelatedScrollTop("smooth");
+    });
+    const settle = setTimeout(() => {
+      restoreFocusScrollTop("auto");
+      restoreRelatedScrollTop("auto");
+    }, 220);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(settle);
+    };
+  }, [activePostId, restoreFocusScrollTop, restoreRelatedScrollTop]);
+
   const toggleLike = async () => {
     if (!post?.id || liking) return;
 
@@ -347,12 +407,28 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const focusRelated = (id) => {
     if (!id) return;
+    // Push current post to the back stack before navigating
+    if (activePostId) setNavStack((prev) => [...prev, activePostId]);
+    pendingRelatedScrollResetRef.current = true;
     setActivePostId(id);
   };
 
   const onBack = () => {
-    if (leftView !== "stats") setLeftView("stats");
-    else close();
+    // Step 1: if left panel is open (comments/saves), collapse it first
+    if (leftView !== "stats") {
+      setLeftView("stats");
+      return;
+    }
+    // Step 2: if there's post history, go back to the previous post
+    if (navStack.length > 0) {
+      const next = [...navStack];
+      const prevPostId = next.pop();
+      setNavStack(next);
+      setActivePostId(prevPostId);
+      return;
+    }
+    // Step 3: nothing left — close the focus view
+    close();
   };
 
   const toggleBoardPicker = () => {
@@ -493,7 +569,23 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
-        <button type="button" className="v-postFocus-back action" onClick={onBack}><Back size={20} /></button>
+        <button
+          type="button"
+          className="v-postFocus-back action"
+          onClick={onBack}
+          title={
+            leftView !== "stats"
+              ? "Back to stats"
+              : navStack.length > 0
+              ? `Back (${navStack.length})`
+              : "Close"
+          }
+        >
+          <Back size={20} />
+          {navStack.length > 0 && leftView === "stats" ? (
+            <span className="v-postFocus-backCount">{navStack.length}</span>
+          ) : null}
+        </button>
 
         <div className="v-postFocus-headMeta">
           <div className="v-postFocus-title">{title}</div>
@@ -504,7 +596,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
       </div>
 
-      <div className="v-postFocus-scroll">
+      <div className="v-postFocus-scroll" ref={focusScrollRef}>
         <div className="v-postFocus-grid">
           {/* LEFT PANEL */}
           <aside className="v-postFocus-panel v-postFocus-left">
@@ -536,6 +628,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   verseType={verseType}
                   cfg={cfg.comments}
                   onOpenProfile={openProfile}
+                  postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
+                  postOwnerUsername={post?.author?.username || null}
                   onOptimisticAdd={() => bumpCommentCount(1)}
                   onOptimisticRollback={() => bumpCommentCount(-1)}
                 />
@@ -562,7 +656,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               {post ? (
                 <>
                   <div className="v-postFocus-authorRow">
-                    <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.id)}>
+                    <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.subAccId || post.author?.id)}>
                       {post.author?.pfp ? (
                         <CardContain
                           dataType="image"
@@ -723,7 +817,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             </div>
           </aside>
         </div>
-        <div className="v-postFocus-related">
+        <div className="v-postFocus-related" ref={relatedScrollRef}>
           <div className="v-postFocus-relatedHead">More Aesthetics like this</div>
 
           {Array.isArray(related) && related.length >= 3 ? (
@@ -790,6 +884,8 @@ function PostFocusCommentsPanel({
   verseType,
   cfg,
   onOpenProfile,
+  postOwnerSubAccId = null,
+  postOwnerUsername = null,
   onOptimisticAdd,
   onOptimisticRollback,
 }) {
@@ -811,6 +907,41 @@ function PostFocusCommentsPanel({
     Array.isArray(data?.comments) ? data.comments :
     Array.isArray(data?.items) ? data.items :
     [];
+
+  const isPostOwnerComment = useCallback((comment) => {
+    if (!comment || typeof comment !== "object") return false;
+
+    const pd = comment?.user || comment?.user_profile || comment?.profiledata || {};
+    const username = pd?.username || comment?.username || "";
+    const commenterSubAccId =
+      comment?.subAccId ??
+      comment?.sub_acc_id ??
+      comment?.verse_subaccount_id ??
+      pd?.id ??
+      comment?.user_id ??
+      comment?.userId ??
+      null;
+
+    const isById =
+      postOwnerSubAccId != null &&
+      commenterSubAccId != null &&
+      String(commenterSubAccId) === String(postOwnerSubAccId);
+    const isByUsername =
+      !isById &&
+      postOwnerUsername &&
+      username &&
+      String(username).toLowerCase() === String(postOwnerUsername).toLowerCase();
+
+    return isById || isByUsername;
+  }, [postOwnerSubAccId, postOwnerUsername]);
+
+  const byOwnerFirstThenCreatedAt = useCallback((a, b) => {
+    const ownerA = isPostOwnerComment(a);
+    const ownerB = isPostOwnerComment(b);
+    if (ownerA !== ownerB) return ownerA ? -1 : 1;
+
+    return new Date(a?.created_at || 0) - new Date(b?.created_at || 0);
+  }, [isPostOwnerComment]);
 
   const refresh = useCallback(async () => {
     const url = buildUrl(cfg.getComments, { postId });
@@ -864,17 +995,16 @@ function PostFocusCommentsPanel({
       replyCountByParent.set(key, count);
     }
 
-    // newest parents last or first, your choice
-    parents.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    parents.sort(byOwnerFirstThenCreatedAt);
 
     // replies oldest -> newest feels IG-ish
     for (const [k, list] of repliesByParent.entries()) {
-      list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      list.sort(byOwnerFirstThenCreatedAt);
       repliesByParent.set(k, list);
     }
 
     return { parents, repliesByParent, replyCountByParent };
-  }, [rows]);
+  }, [rows, byOwnerFirstThenCreatedAt]);
 
   const toggleReplies = (parentId) => {
     setOpenReplies((prev) => {
@@ -965,7 +1095,25 @@ function PostFocusCommentsPanel({
     const name = pd.displayName || pd.name || pd.username || "user";
     const username = pd.username || "user";
     const profileId = c.subAccId ?? pd?.id ?? c.user_id;
+    const commenterSubAccId =
+      c?.subAccId ??
+      c?.sub_acc_id ??
+      c?.verse_subaccount_id ??
+      pd?.id ??
+      c?.user_id ??
+      c?.userId ??
+      null;
     const pfp = pd.pfp;
+    const isPostOwnerById =
+      postOwnerSubAccId != null &&
+      commenterSubAccId != null &&
+      String(commenterSubAccId) === String(postOwnerSubAccId);
+    const isPostOwnerByUsername =
+      !isPostOwnerById &&
+      postOwnerUsername &&
+      username &&
+      String(username).toLowerCase() === String(postOwnerUsername).toLowerCase();
+    const isPostOwner = isPostOwnerById || isPostOwnerByUsername;
 
     return (
       <div key={c.id} className={`v-postComments-rowWrap ${isReply ? "is-reply" : ""}`}>
@@ -986,7 +1134,14 @@ function PostFocusCommentsPanel({
           <div className="v-postComments-container">
             <div className="v-postComments-meta">
               <div className="v-postComments-name">{name}</div>
-              <div className="v-postComments-handle">@{username}</div>
+              <div className="v-postComments-handleWrap">
+                <div className="v-postComments-handle">@{username}</div>
+                {isPostOwner ? (
+                  <span className="v-postComments-ownerBadge" title="Post author">
+                    <CrownI size={12} />
+                  </span>
+                ) : null}
+              </div>
             </div>
             <div className="v-postComments-text">{c.text || c.content || ""}</div>
             <span onClick={(e) => { e.stopPropagation(); startReply(c); }} className="v-postComments-replyTrigger">reply</span>
@@ -1148,7 +1303,7 @@ function PostFocusSavesPanel({
         <div className="v-postSaves-sub">{total} saves</div>
       </div>
 
-      <div className="v-postSaves-list">
+      <div className={`${(loading && !payload) || !loading && payload && !users.length ? "v-postSaves-listEmpty" : "v-postSaves-list" }`}>
         {loading && !payload ? <div className="v-postSaves-hint">Loading…</div> : null}
         {!loading && payload && !users.length ? (
           <div className="v-postSaves-hint">No saves yet.</div>
@@ -1157,7 +1312,7 @@ function PostFocusSavesPanel({
 
         {users.length ? (
           <div className="v-postSaves-section">
-            <div className="v-postSaves-sectionTitle">People</div>
+            <div className="v-postSaves-sectionTitle">Users who saved this post</div>
             <div className="v-postSaves-users">
               {users.map((u, i) => {
                 const name = u?.name || u?.username || "user";
@@ -1199,6 +1354,8 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
   const viewportRef = useRef(null);
   const rafRef = useRef(null);
   const [idx, setIdx] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [mediaRatios, setMediaRatios] = useState({});
 
   const count = items.length;
 
@@ -1220,7 +1377,12 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
     if (!vp) return;
     vp.scrollTo({ left: 0, behavior: "auto" });
     setIdx(0);
+    setMediaRatios({});
   }, [postId]);
+
+  useEffect(() => {
+    setIdx((prev) => clamp(prev));
+  }, [count]);
 
   const onScroll = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -1238,6 +1400,52 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    const updateWidth = () => {
+      setViewportWidth(vp.clientWidth || 0);
+    };
+    updateWidth();
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateWidth);
+      ro.observe(vp);
+    }
+
+    window.addEventListener("resize", updateWidth);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateWidth);
+    };
+  }, [postId]);
+
+  const onMediaSize = useCallback((i, w, h) => {
+    const width = Number(w);
+    const height = Number(h);
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
+
+    const ratio = height / width;
+    setMediaRatios((prev) => {
+      if (Number.isFinite(prev[i])) return prev;
+      return { ...prev, [i]: ratio };
+    });
+  }, []);
+
+  const maxHeightRatio = useMemo(() => {
+    const vals = Object.values(mediaRatios).filter((v) => Number.isFinite(v) && v > 0);
+    if (!vals.length) return null;
+    return Math.max(...vals);
+  }, [mediaRatios]);
+
+  const normalizedFrameHeight = useMemo(() => {
+    if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return null;
+    if (!Number.isFinite(maxHeightRatio) || maxHeightRatio <= 0) return null;
+    return Math.max(1, Math.round(viewportWidth * maxHeightRatio));
+  }, [viewportWidth, maxHeightRatio]);
 
   const canNav = count > 1;
 
@@ -1259,28 +1467,48 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
         className="v-carouselViewport"
         onScroll={onScroll}
       >
-        {items.map((m, i) => (
-          <div key={i} className="v-carouselSlide">
-            <div className="v-carouselFrame">
-              {String(m.type || "image").startsWith("video") ? (
-                <video
-                  className="v-carouselMedia"
-                  src={resolveMediaUrl(m.url, baseUrl)}
-                  controls
-                  playsInline
-                />
-              ) : (
-                <img
-                  className="v-carouselMedia"
-                  src={resolveMediaUrl(m.url, baseUrl)}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                />
-              )}
+        {items.map((m, i) => {
+          const mediaSrc = resolveMediaUrl(m.url, baseUrl);
+          const mediaType = String(m.type || "image").toLowerCase();
+          const isVideo = mediaType.startsWith("video");
+
+          return (
+            <div key={`${postId || "post"}:${i}`} className="v-carouselSlide">
+              <div
+                className="v-carouselFrame v-postFocus-carouselFrame"
+                style={
+                  normalizedFrameHeight
+                    ? { height: `${normalizedFrameHeight}px`, aspectRatio: "auto" }
+                    : undefined
+                }
+              >
+                {isVideo ? (
+                  <video
+                    className="v-carouselMedia"
+                    src={mediaSrc}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(e) =>
+                      onMediaSize(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight)
+                    }
+                  />
+                ) : (
+                  <img
+                    className="v-carouselMedia"
+                    src={mediaSrc}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    onLoad={(e) =>
+                      onMediaSize(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+                    }
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {canNav ? (

@@ -852,7 +852,13 @@ export default function VerseNav() {
             ...s,
             overlayOverride: {
               type: "userDisplay",
-              shell: { width: "560px", height: "fit-content" },
+              shell: {
+                variant: "modal",
+                width: "60vw",
+                maxWidth: "96vw",
+                height: "min(88vh, 900px)",
+                maxHeight: "88vh",
+              },
               props: { subAccId, verseType },
             },
           }));

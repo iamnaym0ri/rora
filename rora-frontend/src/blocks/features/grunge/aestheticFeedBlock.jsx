@@ -104,10 +104,6 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
           >
             <EyeOffI />
           </button>
-
-          <button type="button" className="af-btn" title="Boards" onClick={() => handleIntent("OPEN_GRUNGE_BOARD")}>
-            <ImageI />
-          </button>
         </div>
       </div>
 
