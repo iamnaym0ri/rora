@@ -147,10 +147,10 @@ router.get("/posts/:postId/saves", requireAuth, verseService.getPostSaves);
 router.get("/users/subacc/:subAccId/posts", requireAuth, verseService.getSubAccountPosts);
 
 //GET boards
-router.get("/boards", verseService.listBoards);
+router.get("/boards", requireAuth, verseService.listBoards);
 // must be BEFORE /boards/:boardId to avoid wildcard capture
 router.get("/boards/my-saves", requireAuth, verseService.getMyBoardSavesForPost);
-router.get("/boards/:boardId", verseService.getBoard);
+router.get("/boards/:boardId", requireAuth, verseService.getBoard);
 
 //POST create board
 router.post("/boards", requireAuth, upload.single("coverImage"), verseService.createBoard);
