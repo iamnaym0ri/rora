@@ -75,7 +75,7 @@ function resolveMediaUrl(url, baseUrl = "") {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function ExploreBlock({ data, ui, behavior }) {
-  const { emitIntent, verseSettings } = useVerse();
+  const { emitIntent, verseSettings, userSubAccount, verseName } = useVerse();
 
   const verseType =
     behavior?.verseType ||
@@ -260,8 +260,8 @@ function ExploreTrending({ loading, items, onOpen }) {
   return (
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">
-        <div className="af-exploreTitle">Trending</div>
-        <p style={{ opacity: 0.7 }}>Check out some of the posts others mess with!</p>
+        <div className="af-exploreTitle">Trending For You</div>
+        <p style={{ opacity: 0.7 }}>Popular posts weighted toward your current aesthetic taste.</p>
       </div>
 
       {loading ? (
@@ -310,7 +310,7 @@ function ExploreStyles({ loading, items, onPick }) {
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">
         <div className="af-exploreTitle">Styles</div>
-        <p style={{ opacity: 0.7 }}>New styles u never seen before..maybe!</p>
+        <p style={{ opacity: 0.7 }}>Emergent styles ranked by how well they match your vibe profile.</p>
       </div>
 
       {loading ? (

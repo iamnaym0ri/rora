@@ -34,6 +34,16 @@ const DEFAULT_POST_STYLE = {
   grain: 20,
 };
 
+const STYLE_ADJUSTMENT_OPTIONS = [
+  { key: "blur", label: "Blur", min: 0, max: 30, step: 1 },
+  { key: "contrast", label: "Contrast", min: 40, max: 220, step: 1 },
+  { key: "brightness", label: "Brightness", min: 40, max: 220, step: 1 },
+  { key: "saturate", label: "Saturation", min: 0, max: 220, step: 1 },
+  { key: "zoom", label: "Zoom", min: 100, max: 220, step: 1 },
+  { key: "positionX", label: "Horizontal focus", min: 0, max: 100, step: 1 },
+  { key: "positionY", label: "Vertical focus", min: 0, max: 100, step: 1 },
+];
+
 function uid() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
   return `id_${Math.random().toString(16).slice(2)}_${Date.now()}`;
@@ -127,6 +137,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const [stageIndex, setStageIndex] = useState(0);
   const [activeMediaId, setActiveMediaId] = useState(null);
   const [draggingMediaId, setDraggingMediaId] = useState(null);
+  const [styleAdjustKey, setStyleAdjustKey] = useState("blur");
 
   const bodyScrollRef = useRef(null);
   const dragStateRef = useRef(null);
@@ -451,6 +462,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const onCropDragMove = useCallback((event) => {
     const st = dragStateRef.current;
     if (!st) return;
+    if (st.pointerId != null && event.pointerId != null && st.pointerId !== event.pointerId) return;
 
     const dxPct = ((event.clientX - st.startX) / st.width) * 100;
     const dyPct = ((event.clientY - st.startY) / st.height) * 100;
@@ -461,6 +473,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [updateMediaStyle]);
 
   const endCropDrag = useCallback(() => {
+    const st = dragStateRef.current;
+    if (st?.targetEl && st?.pointerId != null) {
+      try {
+        st.targetEl.releasePointerCapture(st.pointerId);
+      } catch {
+        // no-op
+      }
+    }
     dragStateRef.current = null;
     setDraggingMediaId(null);
     window.removeEventListener("pointermove", onCropDragMove);
@@ -472,6 +492,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     if (!media || media.kind !== "image") return;
     if (event.button != null && event.button !== 0) return;
 
+    const targetEl = event.currentTarget;
     const rect = event.currentTarget.getBoundingClientRect();
     const style = mergeMediaStyle(media.style);
     dragStateRef.current = {
@@ -482,12 +503,23 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       height: Math.max(1, rect.height),
       originX: clamp(style.positionX, 0, 100),
       originY: clamp(style.positionY, 0, 100),
+      pointerId: event.pointerId ?? null,
+      targetEl: targetEl || null,
     };
+
+    if (targetEl && event.pointerId != null) {
+      try {
+        targetEl.setPointerCapture(event.pointerId);
+      } catch {
+        // no-op
+      }
+    }
 
     setDraggingMediaId(media.id);
     window.addEventListener("pointermove", onCropDragMove);
     window.addEventListener("pointerup", endCropDrag);
     window.addEventListener("pointercancel", endCropDrag);
+    event.stopPropagation();
     event.preventDefault();
   }, [endCropDrag, onCropDragMove]);
 
@@ -522,6 +554,18 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     () => mergeMediaStyle(activeMedia?.style || {}),
     [activeMedia?.style]
   );
+
+  const activeAdjustment = useMemo(() => {
+    return (
+      STYLE_ADJUSTMENT_OPTIONS.find((opt) => opt.key === styleAdjustKey) ||
+      STYLE_ADJUSTMENT_OPTIONS[0]
+    );
+  }, [styleAdjustKey]);
+
+  const activeAdjustmentValue = useMemo(() => {
+    if (!activeAdjustment) return 0;
+    return Number(activeMediaStyle?.[activeAdjustment.key] ?? 0);
+  }, [activeAdjustment, activeMediaStyle]);
 
   const canPost = useMemo(() => {
     const hasMedia = (draft.media || []).length > 0;
@@ -941,6 +985,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                     <PostCurationFrame
                       media={activeMedia}
                       aspectRatio={normalizedAspectRatio}
+                      compact
                       isDraggable={activeMedia?.kind === "image"}
                       isDragging={draggingMediaId === activeMedia?.id}
                       onPointerStart={startCropDrag}
@@ -998,59 +1043,31 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                     </div>
 
                     <div className="pc-sliders">
+                      <div className="pc-field">
+                        <div className="pc-labelRow">
+                          <div className="pc-label">Adjustment target</div>
+                          <div className="pc-help">One slider controls selected target</div>
+                        </div>
+                        <select
+                          className="pc-select"
+                          value={activeAdjustment?.key || STYLE_ADJUSTMENT_OPTIONS[0].key}
+                          onChange={(e) => setStyleAdjustKey(e.target.value)}
+                        >
+                          {STYLE_ADJUSTMENT_OPTIONS.map((opt) => (
+                            <option key={opt.key} value={opt.key}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
                       <Slider
-                        label="Blur"
-                        value={activeMediaStyle.blur}
-                        max={30}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { blur: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Contrast"
-                        value={activeMediaStyle.contrast}
-                        min={40}
-                        max={220}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { contrast: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Brightness"
-                        value={activeMediaStyle.brightness}
-                        min={40}
-                        max={220}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { brightness: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Saturation"
-                        value={activeMediaStyle.saturate}
-                        min={0}
-                        max={220}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { saturate: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Zoom"
-                        value={activeMediaStyle.zoom}
-                        min={100}
-                        max={220}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { zoom: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Horizontal focus"
-                        value={activeMediaStyle.positionX}
-                        min={0}
-                        max={100}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { positionX: v })}
-                        disabled={loading}
-                      />
-                      <Slider
-                        label="Vertical focus"
-                        value={activeMediaStyle.positionY}
-                        min={0}
-                        max={100}
-                        onChange={(v) => updateMediaStyle(activeMedia.id, { positionY: v })}
+                        label={activeAdjustment?.label || "Adjust"}
+                        value={activeAdjustmentValue}
+                        min={activeAdjustment?.min ?? 0}
+                        max={activeAdjustment?.max ?? 100}
+                        step={activeAdjustment?.step ?? 1}
+                        onChange={(v) => updateMediaStyle(activeMedia.id, { [activeAdjustment.key]: v })}
                         disabled={loading}
                       />
                     </div>
@@ -1257,6 +1274,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 function PostCurationFrame({
   media = null,
   aspectRatio = 16 / 9,
+  compact = false,
   showVideoControls = false,
   isDraggable = false,
   isDragging = false,
@@ -1283,7 +1301,7 @@ function PostCurationFrame({
 
   return (
     <div
-      className={`pc-preview pc-preview--framed ${isDraggable ? "is-draggable" : ""} ${isDragging ? "is-dragging" : ""}`}
+      className={`pc-preview pc-preview--framed ${compact ? "is-compact" : ""} ${isDraggable ? "is-draggable" : ""} ${isDragging ? "is-dragging" : ""}`}
       style={{ aspectRatio }}
       onPointerDown={isDraggable ? (e) => onPointerStart?.(e, media) : undefined}
       title={isDraggable ? "Drag to adjust visible area" : undefined}
@@ -1317,7 +1335,7 @@ function PostCurationFrame({
   );
 }
 
-function Slider({ label, value, onChange, min = 0, max = 100, disabled = false }) {
+function Slider({ label, value, onChange, min = 0, max = 100, step = 1, disabled = false }) {
   return (
     <div className={`pc-slider ${disabled ? "is-disabled" : ""}`}>
       <div className="pc-sliderTop">
@@ -1329,6 +1347,7 @@ function Slider({ label, value, onChange, min = 0, max = 100, disabled = false }
         type="range"
         min={min}
         max={max}
+        step={step}
         value={Number(value || 0)}
         onChange={(e) => onChange(Number(e.target.value))}
         disabled={disabled}

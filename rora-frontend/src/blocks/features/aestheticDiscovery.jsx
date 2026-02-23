@@ -4,7 +4,7 @@ import { XI } from "../../assets/svg.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
-const IMAGE_SEEDS = [
+const FALLBACK_IMAGE_SEEDS = [
   { id: "grunge", label: "Grunge Aesthetic", image: "https://i.pinimg.com/736x/b7/e4/63/b7e4634c91d5e9e5f39130c671bca31b.jpg" },
   { id: "y2k", label: "Y2K Aesthetic", image: "https://i.pinimg.com/736x/06/0a/58/060a58eeae55e536397645f0e2931cbe.jpg" },
   { id: "softgirl", label: "Soft Girl Aesthetic", image: "https://i.pinimg.com/736x/af/41/bf/af41bfe8954eafaa0c203085e1abf31f.jpg" },
@@ -12,6 +12,133 @@ const IMAGE_SEEDS = [
   { id: "pink", label: "Pink Aesthetic", image: "https://i.pinimg.com/736x/12/df/be/12dfbefee9f0933e38c607d983613ebd.jpg" },
   { id: "goth", label: "Goth Aesthetic", image: "https://i.pinimg.com/736x/70/6e/fb/706efbf7f7c9a3f4051b6aba3f1bf67f.jpg" },
 ];
+
+const FALLBACK_IMAGE_BY_ID = Object.fromEntries(
+  FALLBACK_IMAGE_SEEDS.map((x) => [String(x.id).toLowerCase(), x.image])
+);
+
+const FALLBACK_DISCOVERY = FALLBACK_IMAGE_SEEDS.map((x, i) => ({
+  key: `fallback-${x.id}-${i}`,
+  id: x.id,
+  label: x.label,
+  image: x.image,
+  seedText: x.id,
+  seedTags: [x.id],
+}));
+
+function nonEmptyString(value) {
+  if (typeof value !== "string") return "";
+  return value.trim();
+}
+
+function titleCase(value) {
+  const v = nonEmptyString(value);
+  if (!v) return "";
+  return v
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function prettifyAestheticId(id) {
+  const raw = nonEmptyString(id);
+  if (!raw) return "";
+  return titleCase(
+    raw
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+  );
+}
+
+function pickDiscoveryImage(row, aestheticId, index) {
+  const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
+  const candidates = [
+    row?.image,
+    row?.imageUrl,
+    row?.image_url,
+    row?.thumb,
+    row?.thumbnail,
+    row?.thumbnailUrl,
+    row?.thumbnail_url,
+    row?.coverImage,
+    row?.cover_image,
+    row?.coverImageUrl,
+    row?.cover_image_url,
+    meta?.image,
+    meta?.imageUrl,
+    meta?.image_url,
+    meta?.thumb,
+    meta?.thumbnail,
+    meta?.thumbnailUrl,
+    meta?.thumbnail_url,
+    meta?.coverImageUrl,
+    meta?.cover_image_url,
+    meta?.previewImageUrl,
+    meta?.preview_image_url,
+    meta?.representativeImageUrl,
+    meta?.representative_image_url,
+    meta?.topClipImageUrl,
+    meta?.top_clip_image_url,
+  ]
+    .map(nonEmptyString)
+    .filter(Boolean);
+
+  if (candidates.length) return candidates[0];
+
+  const idKey = nonEmptyString(aestheticId).toLowerCase();
+  if (idKey && FALLBACK_IMAGE_BY_ID[idKey]) return FALLBACK_IMAGE_BY_ID[idKey];
+
+  return FALLBACK_IMAGE_SEEDS[index % FALLBACK_IMAGE_SEEDS.length]?.image || "";
+}
+
+function normalizeSeedTags(row) {
+  const raw = row?.seedTags ?? row?.seed_tags ?? row?.tags ?? row?.meta?.seedTags ?? row?.meta?.seed_tags ?? [];
+  if (!Array.isArray(raw)) return [];
+  return raw.map((x) => nonEmptyString(String(x))).filter(Boolean);
+}
+
+function normalizeDiscoveryList(rows = []) {
+  const src = Array.isArray(rows) ? rows : [];
+  return src
+    .map((row, index) => {
+      const id =
+        nonEmptyString(row?.id) ||
+        nonEmptyString(row?.aestheticId) ||
+        nonEmptyString(row?.aesthetic_id) ||
+        nonEmptyString(row?.seedId) ||
+        nonEmptyString(row?.seed_id) ||
+        nonEmptyString(row?.seedKey) ||
+        nonEmptyString(row?.seed_key) ||
+        "";
+
+      const titleCandidate =
+        nonEmptyString(row?.title) ||
+        nonEmptyString(row?.label) ||
+        nonEmptyString(row?.name) ||
+        "";
+
+      const prettyId = prettifyAestheticId(id);
+      const labelBase = titleCandidate || prettyId || `Aesthetic ${index + 1}`;
+      const label = /aesthetic/i.test(labelBase) ? labelBase : `${labelBase} Aesthetic`;
+
+      return {
+        key: id || `aesthetic-${index}`,
+        id: id || null,
+        label,
+        image: pickDiscoveryImage(row, id, index),
+        seedText:
+          nonEmptyString(row?.seedText) ||
+          nonEmptyString(row?.seed_text) ||
+          nonEmptyString(row?.meta?.seedText) ||
+          nonEmptyString(row?.meta?.seed_text) ||
+          id,
+        seedTags: normalizeSeedTags(row),
+      };
+    })
+    .filter((item) => item.image && item.label);
+}
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior }) {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
@@ -23,8 +150,8 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     verseName ||
     "aesthetics";
 
-  const cfg = useMemo(
-    () => ({
+  const cfg = useMemo(() => {
+    const defaults = {
       columns: 1,
       cardRadius: 14,
       showLabels: true,
@@ -32,16 +159,29 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       variant: "rail",
       placeholder: "Search vibes…",
       maxSuggest: 8,
+      discoveryLimit: 8,
       endpoints: {
         historyList: "/verses/search/history",
         search: "/verses/search/submit",
         historyDelete: "/verses/search/history", // will call `${historyDelete}/${id}`
+        discovery: "/verses/aesthetic/discovery",
       },
-      ...ui,
+    };
+
+    const merged = {
+      ...defaults,
+      ...(ui || {}),
       ...(behavior || {}),
-    }),
-    [ui, behavior, verseType]
-  );
+    };
+
+    merged.endpoints = {
+      ...defaults.endpoints,
+      ...(ui?.endpoints || {}),
+      ...(behavior?.endpoints || {}),
+    };
+
+    return merged;
+  }, [ui, behavior]);
 
   const normHist = (r) => ({
     id: r.id,
@@ -62,9 +202,67 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
   const [history, setHistory] = useState([]); // [{id, query, seedText, seedTags, createdAt}]
   const [loadingHist, setLoadingHist] = useState(true);
   const [busy, setBusy] = useState(false);
+  const payloadDiscovery = useMemo(() => {
+    const rows =
+      data?.discovery ??
+      data?.aesthetics ??
+      data?.items ??
+      [];
+    return normalizeDiscoveryList(rows);
+  }, [data]);
+  const [discovery, setDiscovery] = useState(
+    payloadDiscovery.length ? payloadDiscovery : FALLBACK_DISCOVERY
+  );
+  const [loadingDiscovery, setLoadingDiscovery] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState("");
 
   const [suggestOpen, setSuggestOpen] = useState(false);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (payloadDiscovery.length) setDiscovery(payloadDiscovery);
+  }, [payloadDiscovery]);
+
+  // --- load dynamic aesthetic discovery rows ---
+  useEffect(() => {
+    let alive = true;
+
+    (async () => {
+      setLoadingDiscovery(true);
+      setDiscoveryError("");
+      try {
+        const res = await axios.get(cfg.endpoints.discovery, {
+          params: {
+            verseType,
+            limit: Number(cfg.discoveryLimit) || 8,
+          },
+        });
+
+        const rows = normalizeDiscoveryList(
+          res.data?.discovery ?? res.data?.items ?? []
+        );
+
+        if (!alive) return;
+
+        if (rows.length) {
+          setDiscovery(rows);
+        } else if (!payloadDiscovery.length) {
+          setDiscovery(FALLBACK_DISCOVERY);
+        }
+      } catch (e) {
+        console.warn("aesthetic discovery failed:", e);
+        if (!alive) return;
+        setDiscoveryError(e?.response?.data?.error || "Discovery unavailable");
+        if (!payloadDiscovery.length) setDiscovery(FALLBACK_DISCOVERY);
+      } finally {
+        if (alive) setLoadingDiscovery(false);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [cfg.endpoints.discovery, cfg.discoveryLimit, verseType, payloadDiscovery.length]);
 
   // --- load history ---
   useEffect(() => {
@@ -190,7 +388,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         console.warn("delete history failed:", e);
       }
     },
-    [cfg.endpoints.historyDelete]
+    [cfg.endpoints.historyDelete, verseType]
   );
 
   // --- clicking a history entry: re-apply without rebuilding (if it has seedText/tags), else rebuild ---
@@ -356,27 +554,49 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         )}
       </div>
 
-      {/* IMAGE SEEDS (below) */}
+      {/* Dynamic aesthetic rows */}
       <div className="aest-disc__sectionT">
         <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
-        <div className="aest-disc__sectionHint">Click to explore</div>
+        <div className="aest-disc__sectionHint">
+          {loadingDiscovery ? "Refreshing…" : "Click to explore"}
+          {discoveryError ? " (showing fallback list)" : ""}
+        </div>
       </div>
 
       <div className="aest-disc__list" role="list">
-        {IMAGE_SEEDS.map((item) => {
-          const isActive = activeAestheticId === item.id;
+        {loadingDiscovery && discovery.length === 0 ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <div key={`disc-skeleton-${i}`} className="aest-disc__card aest-disc__skeleton" />
+          ))
+        ) : discovery.map((item, index) => {
+          const itemId = nonEmptyString(item.id);
+          const fallbackImage = pickDiscoveryImage(item, itemId, index);
+          const isActive =
+            nonEmptyString(activeAestheticId).toLowerCase() === itemId.toLowerCase();
 
           return (
             <button
-              key={item.id}
+              key={item.key}
               type="button"
               className={`aest-disc__card ${isActive ? "is-active" : ""}`}
-              onClick={() => pickAesthetic(item.id)}
+              onClick={() => pickAesthetic(itemId)}
               title={item.label}
               aria-pressed={isActive}
+              disabled={!itemId}
             >
               <span className="aest-disc__thumb" aria-hidden="true">
-                <img src={item.image} alt="" loading="lazy" draggable={false} />
+                <img
+                  src={item.image || fallbackImage}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                  onError={(e) => {
+                    if (e.currentTarget.src !== fallbackImage) {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = fallbackImage;
+                    }
+                  }}
+                />
               </span>
 
               {cfg.showLabels ? (

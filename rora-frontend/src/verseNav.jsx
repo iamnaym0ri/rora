@@ -163,11 +163,6 @@ export default function VerseNav() {
     [navigate, resolvedVerseId, verseName]
   );
 
-  const applyUpdatedSubAcc = (res) => {
-    const next = res?.data?.subAcc;
-    if (next) setSubAccState(next);
-  };
-
   const stripEphemeral = (s) => {
     const { overlayOverride, overlay, ...rest } = s || {};
     return rest;
@@ -614,7 +609,7 @@ export default function VerseNav() {
               ...(s.regionOverride || {}),
               right: {
                 type: "discoverRooms",
-                shell: { title: "Discover Rooms", chrome: "card", pad: "md" },
+                shell: { title: "Discover", chrome: "card", pad: "md" },
                 props: {},
               },
             },
@@ -633,16 +628,6 @@ export default function VerseNav() {
 
         case "SAVE_JOINED_ROOMS":
         case "SAVE_CHATROOMS": {
-          const rooms = Array.isArray(payload.rooms) ? payload.rooms : [];
-
-          try {
-            const res = await axios.patch(`/verses/aesthetic/chatrooms`, { rooms });
-            applyUpdatedSubAcc(res);
-          } catch (e) {
-            console.error("SAVE_JOINED_ROOMS failed:", e);
-          }
-
-          // close discover panel (right override)
           setRouteState((s) => {
             const next = { ...(s || {}) };
             const ro = { ...(next.regionOverride || {}) };
@@ -651,20 +636,34 @@ export default function VerseNav() {
             return next;
           });
 
+          console.warn("SAVE_JOINED_ROOMS is deprecated. Chatrooms are now tracker-routed.");
+
           break;
         }
 
         case "REMOVE_CHATROOM":
         case "REMOVE_JOINED_ROOM": {
-          const roomKey = payload.roomKey || payload.key;
-          if (!roomKey) return console.warn("REMOVE_CHATROOM missing roomKey");
+          console.warn("REMOVE_JOINED_ROOM is deprecated. Chatrooms are now tracker-routed.");
+          break;
+        }
 
-          try {
-            const res = await axios.post(`/verses/aesthetic/chatrooms/remove`, { roomKey });
-            applyUpdatedSubAcc(res);
-          } catch (e) {
-            console.error("REMOVE_CHATROOM failed:", e);
-          }
+        case "OPEN_AESTHETIC_TRACKER": {
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "aestheticTrackerOverlay",
+              shell: {
+                variant: "modal",
+                width: "760px",
+                maxWidth: "96vw",
+                height: "min(88vh, 920px)",
+                maxHeight: "88vh",
+              },
+              props: {
+                verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+              },
+            },
+          }));
           break;
         }
 

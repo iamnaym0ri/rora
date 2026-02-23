@@ -24,6 +24,7 @@ import PostCurationBlock from "./features/overlays/postCuration.jsx";
 import ActivityOverlayBlock from "./features/overlays/activityBlock.jsx";
 import AestheticProfileExpandedBlock from "./features/grunge/AestheticProfileExpandedBlock.jsx";
 import BoardCreationBlock from "./features/overlays/boardCreation.jsx";
+import AestheticTrackerOverlay from "./features/overlays/aestheticTrackerOverlay.jsx";
 
 // GRUNGE
 import GrungeBoardBlock from "./features/grunge/grungeBoardBlock.jsx";
@@ -75,6 +76,7 @@ const blockPayload = {
   activity: ActivityOverlayBlock,
   aestheticProfileExpanded: AestheticProfileExpandedBlock,
   boardCreation: BoardCreationBlock,
+  aestheticTrackerOverlay: AestheticTrackerOverlay,
 
   // Grunge
   grungeBoard: GrungeBoardBlock,

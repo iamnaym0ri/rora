@@ -755,6 +755,58 @@ export async function upsertFeedUserProfile({ subAccId, verseType, tasteVec }) {
   return data;
 }
 
+export async function fetchSubAccountsByIds({ subAccIds = [], verseType = null }) {
+  const ids = Array.from(new Set((subAccIds || []).filter((x) => x != null)));
+  if (!ids.length) return [];
+
+  let q = supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, profiledata, acc_settings")
+    .in("id", ids);
+
+  if (verseType) q = q.eq("versetype", verseType);
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+export async function countFeedEventsForSubAcc({ subAccId, verseType, windowDays = null }) {
+  let q = supabase
+    .from("verse_feed_events")
+    .select("id", { count: "exact", head: true })
+    .eq("subaccount_id", subAccId)
+    .eq("verse_type", verseType);
+
+  if (windowDays != null && Number(windowDays) > 0) {
+    const cutoff = new Date(Date.now() - (Number(windowDays) * 86400 * 1000)).toISOString();
+    q = q.gte("created_at", cutoff);
+  }
+
+  const { count, error } = await q;
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function listFeedUserProfilesByVerse({
+  verseType,
+  excludeSubAccId = null,
+  limit = 220,
+}) {
+  let q = supabase
+    .from("verse_feed_user_profiles")
+    .select("subaccount_id, verse_type, taste_vec, updated_at")
+    .eq("verse_type", verseType)
+    .order("updated_at", { ascending: false })
+    .limit(Math.max(1, Math.min(Number(limit) || 220, 500)));
+
+  if (excludeSubAccId != null) q = q.neq("subaccount_id", excludeSubAccId);
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
 export async function getFeedPostFeatures(postIds, verseType) {
   if (!postIds?.length) return [];
   const { data, error } = await supabase
@@ -981,6 +1033,56 @@ export async function getAestheticSeedById(verseType, seedId) {
     .maybeSingle();
 
   if (error) throw error;
+  return data;
+}
+
+// Dynamic aesthetic registry queries
+
+export async function getActiveCanonicalAesthetics(verseType) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")
+    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta")
+    .eq("verse_type", verseType)
+    .eq("kind", "canonical")
+    .eq("is_active", true)
+    .order("seed_key");
+
+  if (error) {
+    console.error("[verseModel] getActiveCanonicalAesthetics error:", error.message);
+    return null;
+  }
+  return data;
+}
+
+export async function getActiveEmergentAesthetics(verseType) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")
+    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind")
+    .eq("verse_type", verseType)
+    .eq("kind", "emergent")
+    .eq("is_active", true)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("[verseModel] getActiveEmergentAesthetics error:", error.message);
+    return null;
+  }
+  return data;
+}
+
+export async function getAllActiveAesthetics(verseType) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")
+    .select("seed_key, title, subtitle, seed_tags, seed_text, image_url, seed_emb, meta, kind")
+    .eq("verse_type", verseType)
+    .eq("is_active", true)
+    .order("kind")
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("[verseModel] getAllActiveAesthetics error:", error.message);
+    return null;
+  }
   return data;
 }
 
@@ -1425,6 +1527,40 @@ export async function setVerseSettingsForUserVerse({ userId, verseType, settings
 export async function resetVerseSettingsForUserVerse({ userId, verseType }) {
   // Reset just clears stored settings; defaults are applied in service
   return setVerseSettingsForUserVerse({ userId, verseType, settings: {} });
+}
+
+export async function listPublicBoardsBySubAccIds({
+  verseType,
+  subAccIds = [],
+  limit = 24,
+}) {
+  const ids = Array.from(new Set((subAccIds || []).filter((x) => x != null)));
+  if (!ids.length) return [];
+
+  const lim = Math.max(1, Math.min(Number(limit) || 24, 80));
+
+  const bq = await supabase
+    .from("verse_boards")
+    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
+    .eq("verse_type", verseType)
+    .in("subaccount_id", ids)
+    .eq("is_private", false)
+    .order("updated_at", { ascending: false })
+    .limit(lim);
+
+  assertOk(!bq.error, `verse_boards.select.public_by_subacc: ${bq.error?.message}`);
+
+  return (bq.data || []).map((b) => ({
+    id: b.id,
+    subAccId: b.subaccount_id,
+    verseType: b.verse_type,
+    name: b.name || "Untitled board",
+    description: b.description || "",
+    isPrivate: !!b.is_private,
+    displayImageUrl: b.cover_image_url || null,
+    createdAt: b.created_at || null,
+    updatedAt: b.updated_at || null,
+  }));
 }
 
 export async function listProfileBoards({

@@ -79,10 +79,10 @@ const NAME_API_TOKEN = String(args.nameApiToken || process.env.NAME_API_TOKEN ||
 const NAME_API_TIMEOUT_MS = Number(args.nameApiTimeoutMs || process.env.NAME_API_TIMEOUT_MS || 12000);
 
 // posts/media lookup (best effort)
-const POSTS_TABLE = String(args.postsTable || process.env.POSTS_TABLE || "verse_feed_posts");
+const POSTS_TABLE = String(args.postsTable || process.env.POSTS_TABLE || "rora_posts");
 const POSTS_ID_COL = String(args.postsIdCol || process.env.POSTS_ID_COL || "id");
 const POSTS_MEDIA_COL = String(args.postsMediaCol || process.env.POSTS_MEDIA_COL || "media");
-const POSTS_CAPTION_COL = String(args.postsCaptionCol || process.env.POSTS_CAPTION_COL || "caption");
+const POSTS_CAPTION_COL = String(args.postsCaptionCol || process.env.POSTS_CAPTION_COL || "text_content");
 
 // ---------------- utils ----------------
 function sha1(s) {
@@ -215,7 +215,7 @@ class UnionFind {
 }
 
 // ---------------- SQL ----------------
-const SQL_ROTATE_OUT_EMERGENTS = `
+const SQL_ROTATE_OUT_STALE_EMERGENTS = `
 update public.verse_aesthetics_seed
 set is_active = false,
     updated_at = now(),
@@ -225,7 +225,8 @@ set is_active = false,
     )
 where verse_type = $1
   and kind = 'emergent'
-  and is_active = true;
+  and is_active = true
+  and (meta->>'run_id') is distinct from $2;
 `;
 
 const SQL_CANDIDATES = `
@@ -490,14 +491,13 @@ async function main() {
   console.log(`promote_min_p10: ${PROMOTE_MIN_P10}`);
   console.log(`name_api: ${NAME_API_URL ? "on" : "off"}\n`);
 
-  const client = new Client({ connectionString: DATABASE_URL });
+  const client = new Client({
+    connectionString: DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+  });
   await client.connect();
 
   try {
-    // 0) Rotate out existing active emergents so Explore refreshes each run.
-    const rot = await client.query(SQL_ROTATE_OUT_EMERGENTS, [VERSE_TYPE, RUN_ID]);
-    console.log(`rotated out emergents: ${rot.rowCount || 0}`);
-
     // 1) Load candidate embeddings (NULL pool)
     const candRes = await client.query(SQL_CANDIDATES, [VERSE_TYPE, String(WINDOW_HOURS), MAX_CANDIDATES]);
     const candidates = candRes.rows || [];
@@ -740,8 +740,12 @@ async function main() {
       ]);
     }
 
-    // 5) Promotion step: emergent -> canonical if stable + strong
-    console.log(`\nPromotion pass (emergent -> canonical)...`);
+    // 5) Rotate out stale emergents (those NOT minted/refreshed in this run)
+    const rot = await client.query(SQL_ROTATE_OUT_STALE_EMERGENTS, [VERSE_TYPE, RUN_ID]);
+    console.log(`\nrotated out stale emergents: ${rot.rowCount || 0}`);
+
+    // 6) Promotion step: emergent -> canonical if stable + strong
+    console.log(`Promotion pass (emergent -> canonical)...`);
 
     // pull active emergents we just minted/reactivated
     const promos = await client.query(

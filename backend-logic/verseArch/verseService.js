@@ -2,47 +2,93 @@ import crypto from "crypto";
 import * as verseModel from "./verseModel.js";
 import { createSubaccount } from "../shared/middleman.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
+import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
+import {
+  buildTrackerSnapshot,
+  deriveChatRouting,
+  isTrackerSnapshotSoftStale,
+  isTrackerSnapshotStale,
+  normalizeTasteVec,
+  toTrackerTheme,
+} from "./aestheticTrackerEngine.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
-const GLOBAL_ROOM_KEYS = new Set(["aesthetic-global", "aesthetics-global"]);
+const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
 
-const AESTHETICS = [
-  { id: "grunge",  keywords: ["grunge","distressed","chains","punk","riot","rust","industrial","denim","garage","concrete"] },
-  { id: "y2k",     keywords: ["y2k","chrome","cyber","bling","futuristic","2000","glossy","metallic"] },
-  { id: "softgirl",keywords: ["softgirl","pastel","cozy","cute","gentle","minimal","makeup","bows","blush"] },
-  { id: "scene",   keywords: ["scene","neon","emo","alt","myspace","hair","striped","rawr"] },
-  { id: "pink",    keywords: ["pink","princess","barbie","gloss","sparkle","rosy"] },
-  { id: "goth",    keywords: ["goth","black","dark","lace","vamp","cathedral","noir"] },
+// Bootstrap fallback aesthetics (used until first successful DB load)
+const BOOTSTRAP_AESTHETICS = [
+  { id: "grunge",   keywords: ["grunge","distressed","chains","punk","riot","rust","industrial","denim","garage","concrete"] },
+  { id: "y2k",      keywords: ["y2k","chrome","cyber","bling","futuristic","2000","glossy","metallic"] },
+  { id: "softgirl", keywords: ["softgirl","pastel","cozy","cute","gentle","minimal","makeup","bows","blush"] },
+  { id: "scene",    keywords: ["scene","neon","emo","alt","myspace","hair","striped","rawr"] },
+  { id: "pink",     keywords: ["pink","princess","barbie","gloss","sparkle","rosy"] },
+  { id: "goth",     keywords: ["goth","black","dark","lace","vamp","cathedral","noir"] },
 ];
 
-const EXPLORE_SEED_META = {
-  grunge:  { title: "Grunge",   subtitle: "Rust, riot, denim",  image: "https://images.unsplash.com/photo-1520975969651-7dd7f7d9f4b8?auto=format&fit=crop&w=1200&q=70" },
-  y2k:     { title: "Y2K",      subtitle: "Chrome + glossy + cyber", image: "https://images.unsplash.com/photo-1520975958225-2dd5a321b64c?auto=format&fit=crop&w=1200&q=70" },
-  softgirl:{ title: "Soft Girl",subtitle: "Pastel, cozy, cute", image: "https://images.unsplash.com/photo-1520975861423-19c1d07bba32?auto=format&fit=crop&w=1200&q=70" },
-  scene:   { title: "Scene",    subtitle: "Neon, emo, loud",    image: "https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=70" },
-  pink:    { title: "Pink",     subtitle: "Gloss + sparkle",    image: "https://images.unsplash.com/photo-1520975866105-35cfbe38b7c0?auto=format&fit=crop&w=1200&q=70" },
-  goth:    { title: "Goth",     subtitle: "Noir, lace, cathedral", image: "https://images.unsplash.com/photo-1520975915071-7a9a6fe7b2d2?auto=format&fit=crop&w=1200&q=70" },
+// --- Dynamic aesthetic registry (refreshed from DB every 5 min) ---
+let _aesthetics = BOOTSTRAP_AESTHETICS;
+let _aestheticIds = _aesthetics.map((a) => a.id);
+let _aestheticKW = _buildAestheticKW(_aesthetics);
+let _lastAestheticRefresh = 0;
+const AESTHETIC_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 min
+const _trackerRefreshInFlight = new Set();
+const _trackerLastBackgroundKick = new Map();
+const EXPLORE_PERSONALIZATION = {
+  // Tunable explore ranking weights (kept centralized for calibration)
+  trending: {
+    tasteWeight: 0.66,
+    engagementWeight: 0.22,
+    recencyWeight: 0.12,
+    recencyHalfLifeHours: 96,
+  },
+  emergent: {
+    tagWeight: 0.62,
+    embeddingWeight: 0.30,
+    noveltyWeight: 0.08,
+  },
 };
 
-const AESTHETIC_IDS = AESTHETICS.map((a) => a.id);
+function _buildAestheticKW(aesthetics) {
+  return (aesthetics || []).map((a) => ({
+    id: a.id,
+    tokens: new Set(
+      (a.keywords || [])
+        .filter((kw) => kw && !String(kw).includes(" "))
+        .map((kw) => String(kw).toLowerCase())
+    ),
+    phrases: (a.keywords || [])
+      .filter((kw) => kw && String(kw).includes(" "))
+      .map((kw) => String(kw).toLowerCase()),
+  }));
+}
 
-const AESTHETIC_KW = AESTHETICS.map((a) => ({
-  id: a.id,
-  // split keywords into single tokens vs phrases
-  tokens: new Set(
-    (a.keywords || [])
-      .filter((kw) => kw && !String(kw).includes(" "))
-      .map((kw) => String(kw).toLowerCase())
-  ),
-  phrases: (a.keywords || [])
-    .filter((kw) => kw && String(kw).includes(" "))
-    .map((kw) => String(kw).toLowerCase()),
-}));
+async function refreshAestheticsIfNeeded() {
+  if (Date.now() - _lastAestheticRefresh < AESTHETIC_REFRESH_INTERVAL) return;
+  try {
+    const rows = await verseModel.getActiveCanonicalAesthetics("aesthetics");
+    if (rows?.length) {
+      _aesthetics = rows.map((r) => ({
+        id: r.seed_key,
+        keywords: Array.isArray(r.seed_tags) ? r.seed_tags : [],
+        title: r.title || r.seed_key,
+        subtitle: r.subtitle || "",
+        image: r.image_url || null,
+        meta: r.meta || {},
+      }));
+      _aestheticIds = _aesthetics.map((a) => a.id);
+      _aestheticKW = _buildAestheticKW(_aesthetics);
+    }
+    _lastAestheticRefresh = Date.now();
+  } catch (e) {
+    console.error("[aesthetics] registry refresh failed:", e?.message);
+    // keep stale cache, retry next time
+  }
+}
 
 //vector utilities functions
 function emptyVec() {
   const v = {};
-  for (const a of AESTHETICS) v[a.id] = 0;
+  for (const id of _aestheticIds) v[id] = 0;
   return v;
 }
 
@@ -213,7 +259,7 @@ function computeAestheticVec(post) {
 
   let total = 0;
 
-  for (const a of AESTHETIC_KW) {
+  for (const a of _aestheticKW) {
     let score = 0;
 
     // token matches
@@ -301,7 +347,7 @@ function blendEmb(oldEmb, targetEmb, alpha) {
 
 //CLIP helpers
 function getAestheticPrompt(aestheticId) {
-  const a = (AESTHETICS || []).find((x) => x.id === aestheticId);
+  const a = (_aesthetics || []).find((x) => x.id === aestheticId);
   if (!a) return String(aestheticId || "").trim();
 
   // A text prompt that CLIP can actually understand
@@ -502,13 +548,13 @@ function engagementScore(p) {
 }
 
 function buildExploreSeedFromAesthetic(aestheticId) {
-  const meta = EXPLORE_SEED_META?.[aestheticId] || {};
+  const a = (_aesthetics || []).find((x) => x.id === aestheticId);
   return {
     id: `seed_${aestheticId}`,
     kind: "aesthetic",
-    title: meta.title || toTitle(aestheticId),
-    subtitle: meta.subtitle || "Curated vibe",
-    image: meta.image || null,
+    title: a?.title || toTitle(aestheticId),
+    subtitle: a?.subtitle || "Curated vibe",
+    image: a?.image || null,
     seedText: getAestheticPrompt(aestheticId), // CLIP text prompt
     seedTags: [aestheticId],
   };
@@ -578,6 +624,7 @@ function buildEmergentSeedsFromEmbeddings({ userId, posts, featsByPostId, k = 6,
       image: pickCoverUrlFromPost(p),
       seedText: `__post:${p.id}`,     // IMPORTANT: special seed
       seedTags: tops,
+      sourcePostId: p.id,
     };
   });
 }
@@ -640,7 +687,7 @@ async function mapLimit(items, limit, fn) {
 
 function sumPosAesthetic(vec) {
   let s = 0;
-  for (const k of AESTHETIC_IDS) s += Math.max(0, Number(vec?.[k] || 0));
+  for (const k of Object.keys(vec || {})) s += Math.max(0, Number(vec[k] || 0));
   return s;
 }
 
@@ -648,14 +695,14 @@ function ensureNormalizedAestheticVec(vec) {
   const v = vec && typeof vec === "object" ? vec : emptyVec();
   const s = sumPosAesthetic(v);
   if (s <= 0) return emptyVec();
-  // cheap “is it already normalized?” check (only 6 dims)
   if (s > 0.99 && s < 1.01) return v;
   return normalizeVec(v);
 }
 
 function dotAesthetic(a, b) {
   let s = 0;
-  for (const k of AESTHETIC_IDS) s += Number(a?.[k] || 0) * Number(b?.[k] || 0);
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  for (const k of keys) s += Number(a?.[k] || 0) * Number(b?.[k] || 0);
   return s;
 }
 
@@ -748,13 +795,18 @@ async function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId
 function blendTaste(tasteVec, postVec, alpha) {
   const out = { ...(tasteVec || emptyVec()) };
 
-  for (const k of AESTHETIC_IDS) {
+  // Extend: add any new aesthetic keys from postVec not yet in taste
+  for (const k of Object.keys(postVec || {})) {
+    if (!(k in out)) out[k] = 0;
+  }
+
+  for (const k of Object.keys(out)) {
     const tv = Number(out[k] || 0);
     const pv = Number(postVec?.[k] || 0);
     out[k] = tv + alpha * pv;
   }
 
-  for (const k of AESTHETIC_IDS) if (out[k] < 0) out[k] = 0;
+  for (const k of Object.keys(out)) if (out[k] < 0) out[k] = 0;
 
   const normed = normalizeVec(out);
   return normed && Object.values(normed).some((v) => v > 0) ? normed : emptyVec();
@@ -785,23 +837,537 @@ function eventAlpha(eventType, weight = 1) {
   return a;
 }
 
-function uniqStrings(arr) {
-  const set = new Set();
-  for (const x of arr || []) {
-    const s = String(x ?? "").trim();
-    if (s) set.add(s);
-  }
-  return Array.from(set);
-}
-
-function sanitizeRooms(arr) {
-  return uniqStrings(arr).filter((k) => !GLOBAL_ROOM_KEYS.has(k));
-}
-
 function safeJsonParse(val, fallback = {}) {
   if (val && typeof val === "object") return val;
   if (typeof val !== "string") return fallback;
   try { return JSON.parse(val); } catch { return fallback; }
+}
+
+function trackerLog(traceId, event, payload = {}) {
+  try {
+    console.log(
+      "[aestheticTracker]",
+      JSON.stringify({
+        traceId: traceId || null,
+        event,
+        ...payload,
+        ts: new Date().toISOString(),
+      })
+    );
+  } catch (_) {}
+}
+
+function getTrackerFromAccSettings(accSettings = {}) {
+  const acc = accSettings || {};
+  return acc.aesthetic_tracker || acc.aestheticTracker || null;
+}
+
+function getTrackerHistoryFromAccSettings(accSettings = {}) {
+  const acc = accSettings || {};
+  const fromSnake = Array.isArray(acc.aesthetic_tracker_history) ? acc.aesthetic_tracker_history : null;
+  const fromCamel = Array.isArray(acc.aestheticTrackerHistory) ? acc.aestheticTrackerHistory : null;
+  return fromSnake || fromCamel || [];
+}
+
+function clamp01(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return 0;
+  if (v < 0) return 0;
+  if (v > 1) return 1;
+  return v;
+}
+
+function trackerSummaryFromSnapshot(snapshot = null) {
+  if (!snapshot) {
+    return {
+      status: "forming",
+      identity: null,
+      quickSignal: null,
+      chatRouting: null,
+    };
+  }
+
+  const identity = snapshot.identity || null;
+  const quickSignal =
+    snapshot.status === "ready"
+      ? {
+          confidence: clamp01(identity?.confidence || 0),
+          evolutionStatus: snapshot?.signals?.evolutionStatus || "evolving",
+          distinctiveness: clamp01(snapshot?.signals?.distinctiveness || 0),
+          stability: clamp01(snapshot?.signals?.stability || 0),
+        }
+      : null;
+
+  return {
+    status: snapshot.status || "forming",
+    identity,
+    quickSignal,
+    chatRouting: snapshot.chatRouting || null,
+  };
+}
+
+function buildFallbackTrackerSnapshot(verseType, reason = "tracker_unavailable") {
+  const nowIso = new Date().toISOString();
+  return {
+    version: TRACKER_CONFIG.version,
+    status: "forming",
+    computedAt: nowIso,
+    staleAfter: nowIso,
+    identity: {
+      primaryAestheticId: null,
+      label: null,
+      subtitle: "",
+      image: null,
+      confidence: 0,
+      clarity: 0,
+      blend: [],
+      isBlend: false,
+    },
+    signals: {
+      distinctiveness: 0.5,
+      distinctivenessSource: reason,
+      nearestSimilarity: null,
+      stability: 0,
+      delta: 0,
+      evolutionStatus: "evolving",
+    },
+    explanation: {
+      headline: "Your aesthetic identity is still forming.",
+      bullets: ["Keep interacting with posts to help us learn your taste profile."],
+      formingReason: reason,
+    },
+    stats: {
+      interactionCount: 0,
+      nonZeroTasteKeys: 0,
+    },
+    tasteVec: {},
+    chatRouting: {
+      channelKey: `${verseType}-${TRACKER_CONFIG.chatRouting.fallbackSuffix}`,
+      source: "fallback",
+      reason,
+      primaryAestheticId: null,
+    },
+    history: [],
+    theme: toTrackerTheme(null, _aesthetics),
+    lastReason: reason,
+  };
+}
+
+async function refreshAestheticTrackerSnapshot({
+  userId,
+  subAcc = null,
+  verseType = AESTHETIC_VERSE_TYPE,
+  traceId = null,
+  reason = "manual",
+  force = false,
+}) {
+  try {
+    await refreshAestheticsIfNeeded();
+
+    let resolvedSubAcc = subAcc;
+    if (!resolvedSubAcc) {
+      resolvedSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+      if (!resolvedSubAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount" };
+    }
+
+    const acc = resolvedSubAcc.acc_settings || {};
+    const existingSnapshot = getTrackerFromAccSettings(acc);
+    const existingHistory = getTrackerHistoryFromAccSettings(acc);
+
+    if (!force && existingSnapshot && !isTrackerSnapshotStale(existingSnapshot)) {
+      return {
+        subAcc: resolvedSubAcc,
+        snapshot: existingSnapshot,
+        source: "cached_fresh",
+      };
+    }
+
+    trackerLog(traceId, "compute_started", {
+      userId,
+      subAccId: resolvedSubAcc.id,
+      verseType,
+      reason,
+      hadSnapshot: !!existingSnapshot,
+    });
+
+    const profile = await verseModel.getFeedUserProfile(resolvedSubAcc.id, verseType);
+    const interactionCount = await verseModel.countFeedEventsForSubAcc({
+      subAccId: resolvedSubAcc.id,
+      verseType,
+      windowDays: 60,
+    });
+
+    const population = await verseModel.listFeedUserProfilesByVerse({
+      verseType,
+      excludeSubAccId: resolvedSubAcc.id,
+      limit: TRACKER_CONFIG.distinctiveness.populationSampleLimit,
+    });
+
+    const nowIso = new Date().toISOString();
+    const snapshot = buildTrackerSnapshot({
+      verseType,
+      tasteVec: profile?.taste_vec || {},
+      interactionCount,
+      aesthetics: _aesthetics || [],
+      previousSnapshot: existingSnapshot,
+      previousHistory: existingHistory,
+      population,
+      nowIso,
+    });
+
+    snapshot.theme = toTrackerTheme(snapshot, _aesthetics);
+    snapshot.staleAfter = new Date(Date.parse(nowIso) + TRACKER_CONFIG.staleSoftMs).toISOString();
+    snapshot.lastReason = String(reason || "unknown");
+
+    const nextAcc = {
+      ...acc,
+      aesthetic_tracker: snapshot,
+      aesthetic_tracker_history: Array.isArray(snapshot.history) ? snapshot.history : existingHistory,
+    };
+
+    const updatedSubAcc = await verseModel.updateAccSettingsForSubAccId(resolvedSubAcc.id, nextAcc);
+
+    trackerLog(traceId, "compute_completed", {
+      userId,
+      subAccId: resolvedSubAcc.id,
+      verseType,
+      reason,
+      status: snapshot.status,
+      primary: snapshot?.identity?.primaryAestheticId || null,
+      confidence: snapshot?.identity?.confidence ?? null,
+      clarity: snapshot?.identity?.clarity ?? null,
+      distinctiveness: snapshot?.signals?.distinctiveness ?? null,
+      stability: snapshot?.signals?.stability ?? null,
+      evolutionStatus: snapshot?.signals?.evolutionStatus ?? null,
+      interactionCount: snapshot?.stats?.interactionCount ?? 0,
+      formingReason: snapshot?.explanation?.formingReason || null,
+      chatRoutingSource: snapshot?.chatRouting?.source || "fallback",
+      chatRoutingKey: snapshot?.chatRouting?.channelKey || null,
+    });
+
+    return { subAcc: updatedSubAcc, snapshot, source: "fresh" };
+  } catch (err) {
+    trackerLog(traceId, "compute_failed", {
+      userId,
+      verseType,
+      reason,
+      err: safeErr(err),
+    });
+    throw err;
+  }
+}
+
+async function ensureTrackerSnapshot({
+  userId,
+  verseType = AESTHETIC_VERSE_TYPE,
+  traceId = null,
+  forceRefresh = false,
+}) {
+  const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+  if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
+
+  const cached = getTrackerFromAccSettings(subAcc.acc_settings || {});
+
+  if (forceRefresh || !cached) {
+    try {
+      const fresh = await refreshAestheticTrackerSnapshot({
+        userId,
+        subAcc,
+        verseType,
+        traceId,
+        reason: forceRefresh ? "force_refresh" : "cache_miss",
+        force: true,
+      });
+
+      return {
+        subAcc: fresh.subAcc || subAcc,
+        snapshot: fresh.snapshot || cached || buildFallbackTrackerSnapshot(verseType, "refresh_empty"),
+        source: fresh.source || "fresh",
+        stale: false,
+      };
+    } catch (err) {
+      trackerLog(traceId, "ensure_refresh_failed", {
+        userId,
+        verseType,
+        err: safeErr(err),
+      });
+
+      return {
+        subAcc,
+        snapshot: cached || buildFallbackTrackerSnapshot(verseType, "refresh_failed"),
+        source: "refresh_failed_fallback",
+        stale: true,
+      };
+    }
+  }
+
+  const stale = isTrackerSnapshotStale(cached);
+  const softStale = isTrackerSnapshotSoftStale(cached);
+
+  if (stale) {
+    // Background refresh: return stale immediately, refresh asynchronously.
+    const refreshKey = `${verseType}:${subAcc.id}`;
+    const lastKick = Number(_trackerLastBackgroundKick.get(refreshKey) || 0);
+    const now = Date.now();
+    const shouldKick = !_trackerRefreshInFlight.has(refreshKey) && (now - lastKick > 60 * 1000);
+
+    if (shouldKick) {
+      _trackerRefreshInFlight.add(refreshKey);
+      _trackerLastBackgroundKick.set(refreshKey, now);
+
+      refreshAestheticTrackerSnapshot({
+        userId,
+        subAcc,
+        verseType,
+        traceId,
+        reason: "stale_background",
+        force: true,
+      })
+        .catch((err) => {
+          trackerLog(traceId, "background_refresh_failed", {
+            userId,
+            verseType,
+            err: safeErr(err),
+          });
+        })
+        .finally(() => {
+          _trackerRefreshInFlight.delete(refreshKey);
+        });
+    }
+  }
+
+  return {
+    subAcc,
+    snapshot: cached,
+    source: stale ? "cached_stale" : "cached",
+    stale: softStale,
+  };
+}
+
+function scorePopulationByTaste(myVec, rows = []) {
+  const mine = normalizeTasteVec(myVec || {});
+  const keysMine = Object.keys(mine);
+  if (!keysMine.length) return [];
+
+  const cosine = (otherRaw) => {
+    const other = normalizeTasteVec(otherRaw || {});
+    const keys = new Set([...Object.keys(mine), ...Object.keys(other)]);
+    if (!keys.size) return 0;
+
+    let dotp = 0;
+    let a2 = 0;
+    let b2 = 0;
+    for (const k of keys) {
+      const a = Number(mine[k] || 0);
+      const b = Number(other[k] || 0);
+      dotp += a * b;
+      a2 += a * a;
+      b2 += b * b;
+    }
+    if (a2 <= 0 || b2 <= 0) return 0;
+    return dotp / (Math.sqrt(a2) * Math.sqrt(b2));
+  };
+
+  return (rows || [])
+    .map((row) => ({
+      subAccId: row?.subaccount_id,
+      score: clamp01(cosine(row?.taste_vec || {})),
+      tasteVec: row?.taste_vec || {},
+      updatedAt: row?.updated_at || null,
+    }))
+    .filter((x) => x.subAccId != null && Number.isFinite(x.score))
+    .sort((a, b) => b.score - a.score);
+}
+
+function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
+  if (!sub) return null;
+  const pd = sub.profiledata || {};
+  const tracker = getTrackerFromAccSettings(sub.acc_settings || {}) || {};
+
+  return {
+    subAccId: sub.id,
+    username: pd.username || `user-${sub.id}`,
+    displayName: pd.name || pd.username || `User ${sub.id}`,
+    pfp: pd.pfp || null,
+    bio: pd.bio || "",
+    similarity: clamp01(scoreObj?.score || 0),
+    primaryAestheticId: tracker?.identity?.primaryAestheticId || null,
+    primaryAestheticLabel: tracker?.identity?.label || null,
+    bucket,
+    updatedAt: scoreObj?.updatedAt || null,
+  };
+}
+
+function compactHistory(history = []) {
+  const arr = Array.isArray(history) ? history : [];
+  return arr
+    .slice(-8)
+    .map((h) => ({
+      at: h?.at || null,
+      status: h?.status || null,
+      primaryAestheticId: h?.primaryAestheticId || null,
+      confidence: clamp01(h?.confidence || 0),
+      stability: clamp01(h?.stability || 0),
+      blend: Array.isArray(h?.blend) ? h.blend.slice(0, 2) : [],
+    }));
+}
+
+async function buildTrackerDetails({
+  userId,
+  subAcc,
+  verseType,
+  snapshot,
+  traceId = null,
+}) {
+  const out = {
+    social: { similarUsers: [], nearbyUsers: [], contrastUsers: [] },
+    recommendations: { boards: [], posts: [] },
+    history: compactHistory(snapshot?.history || []),
+  };
+
+  try {
+    const scored = scorePopulationByTaste(
+      snapshot?.tasteVec || {},
+      await verseModel.listFeedUserProfilesByVerse({
+        verseType,
+        excludeSubAccId: subAcc.id,
+        limit: TRACKER_CONFIG.recommendations.populationScanLimit,
+      })
+    );
+
+    const similar = scored.slice(0, TRACKER_CONFIG.recommendations.similarUsers);
+
+    const nearby = scored
+      .filter(
+        (x) =>
+          x.score >= TRACKER_CONFIG.recommendations.nearbyMinSimilarity &&
+          x.score <= TRACKER_CONFIG.recommendations.nearbyMaxSimilarity
+      )
+      .sort(
+        (a, b) =>
+          Math.abs(TRACKER_CONFIG.recommendations.nearbyTargetSimilarity - a.score) -
+          Math.abs(TRACKER_CONFIG.recommendations.nearbyTargetSimilarity - b.score)
+      )
+      .slice(0, TRACKER_CONFIG.recommendations.nearbyUsers);
+
+    const contrast = scored
+      .slice()
+      .reverse()
+      .slice(0, TRACKER_CONFIG.recommendations.contrastUsers);
+
+    const candidateIds = Array.from(
+      new Set([...similar, ...nearby, ...contrast].map((x) => x.subAccId).filter(Boolean))
+    );
+
+    const candidateSubs = await verseModel.fetchSubAccountsByIds({
+      subAccIds: candidateIds,
+      verseType,
+    });
+
+    const byId = new Map((candidateSubs || []).map((s) => [String(s.id), s]));
+
+    out.social.similarUsers = similar
+      .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "similar"))
+      .filter(Boolean);
+
+    out.social.nearbyUsers = nearby
+      .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "nearby"))
+      .filter(Boolean);
+
+    out.social.contrastUsers = contrast
+      .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "contrast"))
+      .filter(Boolean);
+
+    const boardSubAccIds = out.social.similarUsers.map((u) => u.subAccId);
+    const boards = await verseModel.listPublicBoardsBySubAccIds({
+      verseType,
+      subAccIds: boardSubAccIds,
+      limit: TRACKER_CONFIG.recommendations.boards,
+    });
+
+    out.recommendations.boards = (boards || []).map((b) => {
+      const owner = byId.get(String(b.subAccId));
+      const ownerPd = owner?.profiledata || {};
+      return {
+        id: b.id,
+        name: b.name,
+        description: b.description,
+        displayImageUrl: b.displayImageUrl,
+        subAccId: b.subAccId,
+        ownerUsername: ownerPd.username || null,
+        ownerDisplayName: ownerPd.name || ownerPd.username || null,
+      };
+    });
+
+    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const postIds = (posts || []).map((p) => p.id).filter(Boolean);
+    const feats = await chunkedGetFeedPostFeatures(postIds, verseType);
+    const featByPostId = new Map((feats || []).map((f) => [String(f.post_id), f]));
+
+    const tasteVec = normalizeTasteVec(snapshot?.tasteVec || {});
+    const rankedPosts = (posts || [])
+      .map((p) => {
+        const feat = featByPostId.get(String(p.id));
+        const vec = feat?.aesthetic_vec || computeAestheticVec(p);
+        const sim = dotAesthetic(normalizeTasteVec(vec || {}), tasteVec);
+        const pop = Math.min(1, (Number(p.like_count || 0) * 0.06) + (Number(p.comment_count || 0) * 0.08));
+        const score =
+          (sim * TRACKER_CONFIG.recommendations.postTasteWeight) +
+          (pop * TRACKER_CONFIG.recommendations.postPopularityWeight);
+        return { post: p, score };
+      })
+      .filter((x) => Number.isFinite(x.score))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, TRACKER_CONFIG.recommendations.posts);
+
+    out.recommendations.posts = rankedPosts.map(({ post, score }) => ({
+      id: post.id,
+      caption: pickCaptionFromPost(post),
+      image: pickCoverUrlFromPost(post),
+      userHandle: pickUserHandleFromPost(post),
+      score: Number(score.toFixed(4)),
+      topAestheticId:
+        featByPostId.get(String(post.id))?.top_aesthetic ||
+        topAesthetics(computeAestheticVec(post), 1)?.[0] ||
+        null,
+      likeCount: Number(post.like_count || 0),
+      commentCount: Number(post.comment_count || 0),
+      viewCount: Number(post.view_count || 0),
+    }));
+  } catch (err) {
+    trackerLog(traceId, "details_build_failed", {
+      userId,
+      verseType,
+      err: safeErr(err),
+    });
+  }
+
+  return out;
+}
+
+function resolveChatChannelForSnapshot({ verseType, requestedChannelKey, snapshot }) {
+  const reqKey = String(requestedChannelKey || "").trim().toLowerCase();
+  if (!reqKey) return null;
+
+  const isGlobalAlias =
+    GLOBAL_ROOM_KEYS.has(reqKey) ||
+    reqKey === `${verseType}-global` ||
+    reqKey === "global";
+
+  if (!isGlobalAlias) return {
+    channelKey: String(requestedChannelKey),
+    source: "requested",
+    reason: "explicit_channel",
+    primaryAestheticId: null,
+  };
+
+  const routing = deriveChatRouting({
+    verseType,
+    snapshot: snapshot || { status: "forming", identity: {}, stats: {} },
+    previousRouting: snapshot?.chatRouting || null,
+  });
+
+  return routing;
 }
 
 
@@ -1184,28 +1750,20 @@ async function tryUpdateDmCacheForUser({ userId, verseType, threads }) {
   }
 }
 
-async function ensureAestheticChatroomsInitialized(userId, traceId, reqForLog) {
+async function ensureAestheticTrackerInitialized(userId, traceId, reqForLog) {
   try {
-    let subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
-    if (!subAcc) return null;
+    const ensured = await ensureTrackerSnapshot({
+      userId,
+      verseType: AESTHETIC_VERSE_TYPE,
+      traceId,
+      forceRefresh: false,
+    });
 
-    const acc = subAcc.acc_settings || {};
-    const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : null;
-
-    if (!current) {
-      const nextAcc = { ...acc, chatrooms: [] };
-      subAcc = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        AESTHETIC_VERSE_TYPE,
-        nextAcc
-      );
-    }
-
-    return subAcc;
+    return ensured?.subAcc || null;
   } catch (err) {
     logError({
       traceId,
-      where: "ensureAestheticChatroomsInitialized",
+      where: "ensureAestheticTrackerInitialized",
       req: reqForLog,
       extra: { userId, verseType: AESTHETIC_VERSE_TYPE },
       err,
@@ -1489,7 +2047,7 @@ export async function verse(req, res) {
     }
 
     if (verseType === AESTHETIC_VERSE_TYPE) {
-      subAcc = (await ensureAestheticChatroomsInitialized(user.id, traceId, req)) || subAcc;
+      subAcc = (await ensureAestheticTrackerInitialized(user.id, traceId, req)) || subAcc;
     }
 
     // Fetch verse payload by ID (UNCHANGED)
@@ -1612,182 +2170,190 @@ export async function getMessages(req, res) {
   return res.json({ threads: [], traceId });
 }
 
-/* SET rooms array (Discover “Save”) */
+export async function getAestheticTracker(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    await refreshAestheticsIfNeeded();
+
+    const userId = req.user?.id;
+    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const forceRefresh = String(req.query?.forceRefresh || "0").toLowerCase() === "1";
+    const detail = String(req.query?.detail || "0").toLowerCase() === "1";
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const ensured = await ensureTrackerSnapshot({
+      userId,
+      verseType,
+      traceId,
+      forceRefresh,
+    });
+
+    if (!ensured?.subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const snapshot = ensured.snapshot || null;
+    const details = detail
+      ? await buildTrackerDetails({
+          userId,
+          subAcc: ensured.subAcc,
+          verseType,
+          snapshot,
+          traceId,
+        })
+      : null;
+
+    trackerLog(traceId, "details_fetch", {
+      userId,
+      verseType,
+      source: ensured.source,
+      stale: !!ensured.stale,
+      detailRequested: detail,
+      status: snapshot?.status || "forming",
+      primary: snapshot?.identity?.primaryAestheticId || null,
+      confidence: snapshot?.identity?.confidence ?? null,
+      evolutionStatus: snapshot?.signals?.evolutionStatus || null,
+    });
+
+    return res.json({
+      ok: true,
+      traceId,
+      source: ensured.source,
+      stale: !!ensured.stale,
+      tracker: {
+        status: snapshot?.status || "forming",
+        summary: trackerSummaryFromSnapshot(snapshot),
+        snapshot,
+        details,
+      },
+    });
+  } catch (err) {
+    logError({ traceId, where: "getAestheticTracker.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to load tracker");
+  }
+}
+
+export async function refreshAestheticTracker(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    await refreshAestheticsIfNeeded();
+
+    const userId = req.user?.id;
+    const verseType = String(req.body?.verseType || req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const fresh = await refreshAestheticTrackerSnapshot({
+      userId,
+      subAcc: null,
+      verseType,
+      traceId,
+      reason: "manual_refresh_endpoint",
+      force: true,
+    });
+
+    trackerLog(traceId, "manual_refresh", {
+      userId,
+      verseType,
+      status: fresh?.snapshot?.status || "forming",
+      primary: fresh?.snapshot?.identity?.primaryAestheticId || null,
+      confidence: fresh?.snapshot?.identity?.confidence ?? null,
+    });
+
+    return res.json({
+      ok: true,
+      traceId,
+      source: fresh?.source || "fresh",
+      tracker: {
+        status: fresh?.snapshot?.status || "forming",
+        summary: trackerSummaryFromSnapshot(fresh?.snapshot || null),
+        snapshot: fresh?.snapshot || null,
+      },
+      subAcc: fresh?.subAcc || null,
+    });
+  } catch (err) {
+    logError({ traceId, where: "refreshAestheticTracker.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to refresh tracker");
+  }
+}
+
+/* Deprecated: aesthetic chatrooms were replaced by tracker-driven global chat routing. */
 export async function setAestheticChatrooms(req, res) {
   const traceId = getTraceId(req, res);
-
   try {
     const userId = req.user?.id;
-    const { rooms } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
-    if (!Array.isArray(rooms)) {
-      return res.status(400).json({ error: "rooms must be an array", traceId });
-    }
+    const subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
+    trackerLog(traceId, "deprecated_chatrooms_endpoint", {
+      endpoint: "setAestheticChatrooms",
+      userId,
+    });
 
-    let subAcc;
-    try {
-      subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
-    } catch (err) {
-      logError({
-        traceId,
-        where: "setAestheticChatrooms.fetchSubAccountUser",
-        req,
-        extra: { userId, verseType: AESTHETIC_VERSE_TYPE },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to load aesthetic subaccount");
-    }
-
-    if (!subAcc) {
-      return res.status(404).json({ error: "No aesthetic subaccount found", traceId });
-    }
-
-    const nextRooms = sanitizeRooms(rooms);
-    const nextAcc = {
-      ...(subAcc.acc_settings || {}),
-      chatrooms: nextRooms,
-    };
-
-    let updated;
-    try {
-      updated = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        AESTHETIC_VERSE_TYPE,
-        nextAcc
-      );
-    } catch (err) {
-      logError({
-        traceId,
-        where: "setAestheticChatrooms.updateAccSettingsForUserVerse",
-        req,
-        extra: { userId, verseType: AESTHETIC_VERSE_TYPE, nextRoomsCount: nextRooms.length },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to update chatrooms");
-    }
-
-    return res.json({ subAcc: updated, traceId });
+    return res.status(410).json({
+      ok: false,
+      deprecated: true,
+      traceId,
+      message: "Aesthetic chatrooms have been replaced by tracker-driven global chat.",
+      subAcc: subAcc || null,
+    });
   } catch (err) {
-    logError({ traceId, where: "setAestheticChatrooms.unhandled", req, err });
-    return sendError(res, traceId, 500, "Internal server error");
+    logError({ traceId, where: "setAestheticChatrooms.deprecated", req, err });
+    return sendError(res, traceId, 500, "Failed to process request");
   }
 }
 
-/* ADD single room */
 export async function addAestheticChatroom(req, res) {
   const traceId = getTraceId(req, res);
-
   try {
     const userId = req.user?.id;
-    const { roomKey } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!roomKey) return res.status(400).json({ error: "Missing roomKey", traceId });
 
-    let subAcc;
-    try {
-      subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
-    } catch (err) {
-      logError({
-        traceId,
-        where: "addAestheticChatroom.fetchSubAccountUser",
-        req,
-        extra: { userId, verseType: AESTHETIC_VERSE_TYPE },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to load aesthetic subaccount");
-    }
+    const subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
+    trackerLog(traceId, "deprecated_chatrooms_endpoint", {
+      endpoint: "addAestheticChatroom",
+      userId,
+    });
 
-    if (!subAcc) return res.status(404).json({ error: "No aesthetic subaccount found", traceId });
-
-    const acc = subAcc.acc_settings || {};
-    const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : [];
-    const nextRooms = sanitizeRooms([...current, String(roomKey)]);
-
-    const nextAcc = { ...acc, chatrooms: nextRooms };
-
-    let updated;
-    try {
-      updated = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        AESTHETIC_VERSE_TYPE,
-        nextAcc
-      );
-    } catch (err) {
-      logError({
-        traceId,
-        where: "addAestheticChatroom.updateAccSettingsForUserVerse",
-        req,
-        extra: { userId, roomKey: String(roomKey), nextRoomsCount: nextRooms.length },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to add chatroom");
-    }
-
-    return res.json({ subAcc: updated, traceId });
+    return res.status(410).json({
+      ok: false,
+      deprecated: true,
+      traceId,
+      message: "Aesthetic chatrooms have been replaced by tracker-driven global chat.",
+      subAcc: subAcc || null,
+    });
   } catch (err) {
-    logError({ traceId, where: "addAestheticChatroom.unhandled", req, err });
-    return sendError(res, traceId, 500, "Internal server error");
+    logError({ traceId, where: "addAestheticChatroom.deprecated", req, err });
+    return sendError(res, traceId, 500, "Failed to process request");
   }
 }
 
-/* REMOVE single room (cannot remove global) */
 export async function removeAestheticChatroom(req, res) {
   const traceId = getTraceId(req, res);
-
   try {
     const userId = req.user?.id;
-    const { roomKey } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!roomKey) return res.status(400).json({ error: "Missing roomKey", traceId });
 
-    let subAcc;
-    try {
-      subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
-    } catch (err) {
-      logError({
-        traceId,
-        where: "removeAestheticChatroom.fetchSubAccountUser",
-        req,
-        extra: { userId, verseType: AESTHETIC_VERSE_TYPE },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to load aesthetic subaccount");
-    }
+    const subAcc = await verseModel.fetchSubAccountUser(userId, AESTHETIC_VERSE_TYPE);
+    trackerLog(traceId, "deprecated_chatrooms_endpoint", {
+      endpoint: "removeAestheticChatroom",
+      userId,
+    });
 
-    if (!subAcc) return res.status(404).json({ error: "No aesthetic subaccount found", traceId });
-
-    const acc = subAcc.acc_settings || {};
-    const current = Array.isArray(acc.chatrooms) ? acc.chatrooms : [];
-    const nextRooms = sanitizeRooms(current.filter((r) => r !== roomKey));
-
-    const nextAcc = { ...acc, chatrooms: nextRooms };
-
-    let updated;
-    try {
-      updated = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        AESTHETIC_VERSE_TYPE,
-        nextAcc
-      );
-    } catch (err) {
-      logError({
-        traceId,
-        where: "removeAestheticChatroom.updateAccSettingsForUserVerse",
-        req,
-        extra: { userId, roomKey: String(roomKey), nextRoomsCount: nextRooms.length },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to remove chatroom");
-    }
-
-    return res.json({ subAcc: updated, traceId });
+    return res.status(410).json({
+      ok: false,
+      deprecated: true,
+      traceId,
+      message: "Aesthetic chatrooms have been replaced by tracker-driven global chat.",
+      subAcc: subAcc || null,
+    });
   } catch (err) {
-    logError({ traceId, where: "removeAestheticChatroom.unhandled", req, err });
-    return sendError(res, traceId, 500, "Internal server error");
+    logError({ traceId, where: "removeAestheticChatroom.deprecated", req, err });
+    return sendError(res, traceId, 500, "Failed to process request");
   }
 }
 
@@ -2258,6 +2824,7 @@ export async function toggleFollowUser(req, res) {
 
 export async function getChatMessages(req, res) {
   try {
+    const traceId = getTraceId(req, res);
     const userId = req.user?.id;
     const { verseType, channelKey, limit, before } = req.query;
 
@@ -2265,17 +2832,50 @@ export async function getChatMessages(req, res) {
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = resolveChatChannelForSnapshot({
+      verseType,
+      requestedChannelKey: channelKey,
+      snapshot,
+    });
+
+    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+
+    trackerLog(traceId, "chat_routing", {
+      endpoint: "getChatMessages",
+      userId,
+      verseType,
+      requestedChannelKey: String(channelKey),
+      resolvedChannelKey,
+      source: routing?.source || "requested",
+      reason: routing?.reason || null,
+    });
 
     const messages = await verseModel.getRoomMessages({
       verseType,
-      channelKey,
+      channelKey: resolvedChannelKey,
       limit: Math.min(Number(limit || 50), 100),
       before: before || null,
     });
 
-    return res.json({ messages: messages.slice().reverse() });
+    return res.json({
+      messages: messages.slice().reverse(),
+      routing: {
+        requestedChannelKey: String(channelKey),
+        resolvedChannelKey,
+        source: routing?.source || "requested",
+        reason: routing?.reason || null,
+      },
+    });
   } catch (err) {
     console.error("[getChatMessages] failed:", err);
     return res.status(500).json({ error: "Failed to load messages" });
@@ -2284,6 +2884,7 @@ export async function getChatMessages(req, res) {
 
 export async function sendChatMessage(req, res) {
   try {
+    const traceId = getTraceId(req, res);
     const userId = req.user?.id;
     const { verseType, channelKey, content, replyToId } = req.body;
 
@@ -2294,18 +2895,51 @@ export async function sendChatMessage(req, res) {
     const text = String(content || "").trim();
     if (!text) return res.status(400).json({ error: "Missing content" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = resolveChatChannelForSnapshot({
+      verseType,
+      requestedChannelKey: channelKey,
+      snapshot,
+    });
+
+    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+
+    trackerLog(traceId, "chat_routing", {
+      endpoint: "sendChatMessage",
+      userId,
+      verseType,
+      requestedChannelKey: String(channelKey),
+      resolvedChannelKey,
+      source: routing?.source || "requested",
+      reason: routing?.reason || null,
+    });
 
     const msg = await verseModel.sendRoomMessage({
       verseType,
-      channelKey,
+      channelKey: resolvedChannelKey,
       senderSubAccId: subAcc.id,
       content: text,
       replyToId: replyToId || null,
     });
 
-    return res.json({ message: msg });
+    return res.json({
+      message: msg,
+      routing: {
+        requestedChannelKey: String(channelKey),
+        resolvedChannelKey,
+        source: routing?.source || "requested",
+        reason: routing?.reason || null,
+      },
+    });
   } catch (err) {
     console.error("[sendChatMessage] failed:", err);
     return res.status(500).json({ error: "Failed to send message" });
@@ -2314,6 +2948,7 @@ export async function sendChatMessage(req, res) {
 
 export async function heartbeatChatPresence(req, res) {
   try {
+    const traceId = getTraceId(req, res);
     const userId = req.user?.id;
     const { verseType, channelKey } = req.body;
 
@@ -2321,11 +2956,33 @@ export async function heartbeatChatPresence(req, res) {
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    await verseModel.upsertChatPresence({ verseType, channelKey, subAccId: subAcc.id });
-    return res.json({ ok: true });
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = resolveChatChannelForSnapshot({
+      verseType,
+      requestedChannelKey: channelKey,
+      snapshot,
+    });
+    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+
+    await verseModel.upsertChatPresence({ verseType, channelKey: resolvedChannelKey, subAccId: subAcc.id });
+    return res.json({
+      ok: true,
+      routing: {
+        requestedChannelKey: String(channelKey),
+        resolvedChannelKey,
+        source: routing?.source || "requested",
+        reason: routing?.reason || null,
+      },
+    });
   } catch (err) {
     console.error("[heartbeatChatPresence] failed:", err);
     return res.status(500).json({ error: "Failed to heartbeat presence" });
@@ -2334,6 +2991,7 @@ export async function heartbeatChatPresence(req, res) {
 
 export async function getActiveChatMembers(req, res) {
   try {
+    const traceId = getTraceId(req, res);
     const userId = req.user?.id;
     const { verseType, channelKey, windowSec, limit } = req.query;
 
@@ -2341,9 +2999,26 @@ export async function getActiveChatMembers(req, res) {
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = resolveChatChannelForSnapshot({
+      verseType,
+      requestedChannelKey: channelKey,
+      snapshot,
+    });
+    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+
     const rows = await verseModel.getActiveChatMembers({
       verseType,
-      channelKey,
+      channelKey: resolvedChannelKey,
       windowSec: Math.min(Math.max(Number(windowSec || 60), 10), 300),
       limit: Math.min(Number(limit || 50), 200),
     });
@@ -2355,7 +3030,15 @@ export async function getActiveChatMembers(req, res) {
       lastSeenAt: u.last_seen_at,
     }));
 
-    return res.json({ users });
+    return res.json({
+      users,
+      routing: {
+        requestedChannelKey: String(channelKey),
+        resolvedChannelKey,
+        source: routing?.source || "requested",
+        reason: routing?.reason || null,
+      },
+    });
   } catch (err) {
     console.error("[getActiveChatMembers] failed:", err);
     return res.status(500).json({ error: "Failed to load active members" });
@@ -2366,6 +3049,7 @@ export async function getFeed(req, res) {
   const traceId = (req.headers["x-request-id"] || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`).toString();
 
   try {
+    await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
 
     const {
@@ -2759,6 +3443,7 @@ export async function logFeedEvent(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
+    await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
     const { verseType, postId, eventType, sessionId, weight, meta } = req.body;
 
@@ -2960,6 +3645,22 @@ export async function logFeedEvent(req, res) {
     } catch (e) {
       console.warn("[logFeedEvent] embedding taste update failed (continuing):", e?.message || e);
     }
+
+    refreshAestheticTrackerSnapshot({
+      userId,
+      subAcc,
+      verseType,
+      traceId,
+      reason: `feed_event:${eventType}`,
+      force: true,
+    }).catch((err) => {
+      trackerLog(traceId, "refresh_after_feed_event_failed", {
+        userId,
+        verseType,
+        eventType,
+        err: safeErr(err),
+      });
+    });
 
     return res.json({ ok: true, traceId, tasteUpdated: true, tasteEmbUpdated, alpha });
   } catch (err) {
@@ -3399,6 +4100,21 @@ export async function submitSearch(req, res) {
         console.warn("[submitSearch] embedding step failed (continuing):", e?.message || e);
       }
     }
+
+    refreshAestheticTrackerSnapshot({
+      userId,
+      subAcc,
+      verseType,
+      traceId,
+      reason: "search_submit",
+      force: true,
+    }).catch((err) => {
+      trackerLog(traceId, "refresh_after_search_failed", {
+        userId,
+        verseType,
+        err: safeErr(err),
+      });
+    });
 
     return res.json({
       ok: true,
@@ -3917,6 +4633,7 @@ export async function getAestheticExplore(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
+    await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
     const { verseType } = req.query;
 
@@ -3935,40 +4652,93 @@ export async function getAestheticExplore(req, res) {
     // Taste row (known aesthetics)
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
+    const tasteEmb = l2Normalize(parseVectorLiteral(profile?.taste_emb) || null);
+    const hasTaste = Object.values(tasteVec).some((v) => Number(v) > 0);
     const topTaste = topAesthetics(tasteVec, 3);
 
     const tasteRow = topTaste.length
       ? topTaste.map((id) => buildExploreSeedFromAesthetic(id))
-      : AESTHETIC_IDS.slice(0, 3).map((id) => buildExploreSeedFromAesthetic(id));
+      : _aestheticIds.slice(0, 3).map((id) => buildExploreSeedFromAesthetic(id));
 
-    // Trending (simple engagement rank)
-    const trending = (posts || [])
-      .slice()
-      .sort((a, b) => engagementScore(b) - engagementScore(a))
-      .slice(0, limitTrending)
-      .map((p) => {
-        const vec = ensureNormalizedAestheticVec(computeAestheticVec(p));
-        const tops = topAesthetics(vec, 3);
-        return {
-          id: p.id,
-          caption: pickCaptionFromPost(p),
-          image: pickCoverUrlFromPost(p),
-          userHandle: pickUserHandleFromPost(p),
-          like_count: Number(p.like_count || p.likes_count || 0),
-          comment_count: Number(p.comment_count || 0),
-          view_count: Number(p.view_count || 0),
-          top_aesthetics: tops.map((id) => ({ id })),
-          aesthetic_id: tops[0] || null,
-        };
-      });
-
-
-    // Features for emergent (needs embeddings)
+    // Features (used by both personalized trending + emergent ranking)
     const ids = (posts || []).map((p) => p.id);
     const feats = await chunkedGetFeedPostFeatures(ids, verseType);
     const featsByPostId = new Map((feats || []).map((r) => [String(r.post_id), r]));
 
-    const emergent = buildEmergentSeedsFromEmbeddings({
+    // Trending (taste-aligned for this user; engagement still contributes)
+    const nowMs = Date.now();
+    const baseTrending = (posts || []).map((p) => {
+      const feat = featsByPostId.get(String(p.id));
+      const vec = ensureNormalizedAestheticVec(feat?.aesthetic_vec || computeAestheticVec(p));
+      const tops = Array.isArray(feat?.top_aesthetics) && feat.top_aesthetics.length
+        ? feat.top_aesthetics
+        : topAesthetics(vec, 3);
+
+      const affinity = hasTaste ? dotAesthetic(vec, tasteVec) : 0;
+      const engagement = engagementScore(p);
+      const createdAtMs = Number(new Date(p.created_at || p.createdAt || 0).getTime()) || nowMs;
+      const ageHours = Math.max(0, (nowMs - createdAtMs) / 36e5);
+      const recency = Math.exp(-ageHours / EXPLORE_PERSONALIZATION.trending.recencyHalfLifeHours);
+
+      return { p, tops, affinity, engagement, recency };
+    });
+
+    const maxEngagement = Math.max(
+      1,
+      ...baseTrending.map((x) => Number(x.engagement || 0))
+    );
+
+    const trending = baseTrending
+      .map((row) => {
+        const engagementNorm = Number(row.engagement || 0) / maxEngagement;
+        const score = hasTaste
+          ? (
+              row.affinity * EXPLORE_PERSONALIZATION.trending.tasteWeight +
+              engagementNorm * EXPLORE_PERSONALIZATION.trending.engagementWeight +
+              row.recency * EXPLORE_PERSONALIZATION.trending.recencyWeight
+            )
+          : (
+              engagementNorm * (EXPLORE_PERSONALIZATION.trending.tasteWeight + EXPLORE_PERSONALIZATION.trending.engagementWeight) +
+              row.recency * EXPLORE_PERSONALIZATION.trending.recencyWeight
+            );
+
+        return { ...row, score };
+      })
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.engagement !== a.engagement) return b.engagement - a.engagement;
+        return Number(b.p?.id || 0) - Number(a.p?.id || 0);
+      })
+      .slice(0, limitTrending)
+      .map(({ p, tops, affinity }) => ({
+        id: p.id,
+        caption: pickCaptionFromPost(p),
+        image: pickCoverUrlFromPost(p),
+        userHandle: pickUserHandleFromPost(p),
+        like_count: Number(p.like_count || p.likes_count || 0),
+        comment_count: Number(p.comment_count || 0),
+        view_count: Number(p.view_count || 0),
+        top_aesthetics: tops.map((id) => ({ id })),
+        aesthetic_id: tops[0] || null,
+        affinity: Number((affinity || 0).toFixed(4)),
+      }));
+
+    // Emergent seeds from the aesthetic builder (DB)
+    const emergentDBRows = await verseModel.getActiveEmergentAesthetics(verseType);
+    const emergentFromDB = (emergentDBRows || []).map((row) => ({
+      id: row.seed_key,
+      kind: "emergent",
+      title: row.title || "New vibe",
+      subtitle: row.subtitle || "Emergent aesthetic",
+      image: row.image_url || null,
+      seedText: row.seed_text || row.seed_key,
+      seedTags: Array.isArray(row.seed_tags) ? row.seed_tags : [],
+      // keep raw seed embedding available for scoring; do not expose in response
+      _seedEmb: parseVectorLiteral(row.seed_emb) || null,
+    }));
+
+    // Emergent seeds from farthest-first embedding diversity
+    const emergentFromEmbeddings = buildEmergentSeedsFromEmbeddings({
       userId,
       posts,
       featsByPostId,
@@ -3976,10 +4746,198 @@ export async function getAestheticExplore(req, res) {
       pool: 160,
     });
 
+    // Merge + dedupe first
+    const emergentMerged = [...emergentFromDB, ...emergentFromEmbeddings];
+    const byId = new Map();
+    for (const seed of emergentMerged) {
+      if (!seed?.id || byId.has(seed.id)) continue;
+      byId.set(seed.id, seed);
+    }
+
+    // Personalize emergent picks to user taste (tags + optional embedding affinity)
+    const emergentRanked = [...byId.values()].map((seed) => {
+      const tags = (Array.isArray(seed.seedTags) ? seed.seedTags : [])
+        .map((t) => String(t || "").trim())
+        .filter(Boolean);
+      const uniqueTags = [...new Set(tags)];
+      const scoreTags = uniqueTags.map((t) => t.toLowerCase());
+      const tagOverlap = hasTaste
+        ? scoreTags.reduce((sum, t) => sum + Number(tasteVec?.[t] || 0), 0)
+        : 0;
+      const tagAffinity = Math.max(0, Math.min(1, tagOverlap));
+
+      let seedEmb =
+        Array.isArray(seed._seedEmb) && seed._seedEmb.length >= 32
+          ? l2Normalize(seed._seedEmb)
+          : null;
+
+      if (!seedEmb) {
+        const sourcePostId = seed.sourcePostId || parseSeedPostId(seed.seedText);
+        if (sourcePostId) {
+          seedEmb = getFeatEmbedding(featsByPostId.get(String(sourcePostId))) || null;
+        }
+      }
+
+      const embAffinity =
+        hasTaste && isSameDim(tasteEmb, seedEmb)
+          ? Math.max(0, Number(dot(tasteEmb, seedEmb) || 0))
+          : 0;
+
+      const novelty = seed.kind === "emergent" ? 1 : 0.35;
+      const score = hasTaste
+        ? (
+            tagAffinity * EXPLORE_PERSONALIZATION.emergent.tagWeight +
+            embAffinity * EXPLORE_PERSONALIZATION.emergent.embeddingWeight +
+            novelty * EXPLORE_PERSONALIZATION.emergent.noveltyWeight
+          )
+        : novelty;
+
+      const fallbackImageTag = scoreTags[0];
+      const fallbackImage = fallbackImageTag
+        ? buildExploreSeedFromAesthetic(fallbackImageTag)?.image
+        : null;
+
+      return {
+        ...seed,
+        image: seed.image || fallbackImage || null,
+        _score: score,
+      };
+    });
+
+    const emergent = emergentRanked
+      .sort((a, b) => b._score - a._score)
+      .slice(0, limitEmergent)
+      .map((seed) => ({
+        id: seed.id,
+        kind: seed.kind,
+        title: seed.title,
+        subtitle: seed.subtitle,
+        image: seed.image || null,
+        seedText: seed.seedText || seed.id,
+        seedTags: Array.isArray(seed.seedTags) ? seed.seedTags : [],
+        affinity: Number((seed._score || 0).toFixed(4)),
+      }));
+
     return res.json({ tasteRow, trending, emergent, traceId });
   } catch (err) {
     logError({ traceId, where: "getAestheticExplore.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to build explore");
+  }
+}
+
+// GET /verses/aesthetic/discovery?verseType=aesthetics&limit=6
+// Returns personalized aesthetic suggestions based on user's taste vector.
+// Scores all active aesthetics (canonical + emergent) against the user's taste,
+// then picks a mix: some aligned with current taste, some exploratory.
+export async function getAestheticDiscovery(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    await refreshAestheticsIfNeeded();
+
+    const userId = req.user?.id;
+    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const limit = Math.min(Math.max(Number(req.query?.limit) || 6, 1), 12);
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    const tasteVec = normalizeTasteVec(profile?.taste_vec || {});
+    const hasTaste = Object.values(tasteVec).some((v) => v > 0);
+
+    // Fetch every active aesthetic from DB (canonical + emergent)
+    const allSeeds = await verseModel.getAllActiveAesthetics(verseType);
+
+    // Build scored list
+    const scored = (allSeeds || []).map((row) => {
+      const id = row.seed_key;
+      const seedTags = Array.isArray(row.seed_tags) ? row.seed_tags : [];
+
+      // Build a keyword vec for this aesthetic to compare against taste
+      const seedKWVec = {};
+      seedKWVec[id] = 1; // direct match if taste has this key
+      const kwScore = hasTaste ? dotAesthetic(normalizeTasteVec(seedKWVec), tasteVec) : 0;
+
+      // Also check if user has any taste signal for this aesthetic's tags
+      let tagOverlap = 0;
+      for (const tag of seedTags) {
+        if (tasteVec[tag] > 0) tagOverlap += tasteVec[tag];
+      }
+
+      // Combined affinity: direct taste key match + tag overlap
+      const affinity = kwScore + tagOverlap * 0.5;
+
+      return {
+        id,
+        kind: row.kind || "canonical",
+        title: row.title || id,
+        subtitle: row.subtitle || "",
+        image: row.image_url || null,
+        seedText: row.seed_text || id,
+        seedTags,
+        affinity,
+        meta: row.meta || {},
+      };
+    });
+
+    let picks;
+
+    if (!hasTaste || scored.length <= limit) {
+      // No taste yet or few aesthetics — return top by kind (canonical first), then shuffle
+      picks = scored
+        .sort((a, b) => (a.kind === "canonical" ? 0 : 1) - (b.kind === "canonical" ? 0 : 1))
+        .slice(0, limit);
+    } else {
+      // Split: top aligned + some exploratory (low affinity but not zero, or different kind)
+      const sorted = scored.slice().sort((a, b) => b.affinity - a.affinity);
+
+      const alignedCount = Math.ceil(limit * 0.5);  // half aligned with taste
+      const exploreCount = limit - alignedCount;     // half exploratory
+
+      const aligned = sorted.slice(0, alignedCount);
+      const alignedIds = new Set(aligned.map((a) => a.id));
+
+      // Exploratory: pick from the middle-to-low affinity range, prefer emergent/novel
+      const remaining = sorted.filter((s) => !alignedIds.has(s.id));
+      const exploratory = [];
+
+      // Prefer emergent aesthetics the user hasn't strongly engaged with
+      const emergentPool = remaining.filter((s) => s.kind === "emergent");
+      const canonicalPool = remaining.filter((s) => s.kind !== "emergent");
+
+      // Interleave: emergent first, then canonical backfill
+      const explorePool = [...emergentPool, ...canonicalPool];
+      for (let i = 0; i < explorePool.length && exploratory.length < exploreCount; i++) {
+        exploratory.push(explorePool[i]);
+      }
+
+      picks = [...aligned, ...exploratory];
+    }
+
+    // Shuffle the picks so aligned/exploratory aren't in predictable order
+    for (let i = picks.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [picks[i], picks[j]] = [picks[j], picks[i]];
+    }
+
+    const discovery = picks.map((s) => ({
+      id: s.id,
+      kind: s.kind,
+      title: s.title,
+      subtitle: s.subtitle,
+      image: s.image,
+      seedText: s.seedText,
+      seedTags: s.seedTags,
+      affinity: Math.round(s.affinity * 1000) / 1000,
+    }));
+
+    return res.json({ ok: true, traceId, discovery });
+  } catch (err) {
+    logError({ traceId, where: "getAestheticDiscovery.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to build discovery");
   }
 }
 

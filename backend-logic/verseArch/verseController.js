@@ -32,6 +32,15 @@ router.post("/aesthetic/chatrooms/add", requireAuth, verseService.addAestheticCh
 //POST remove chatroom
 router.post("/aesthetic/chatrooms/remove", requireAuth, verseService.removeAestheticChatroom);
 
+//GET tracker summary/details
+router.get("/aesthetic/tracker", requireAuth, verseService.getAestheticTracker);
+
+//POST force refresh tracker snapshot
+router.post("/aesthetic/tracker/refresh", requireAuth, verseService.refreshAestheticTracker);
+
+//GET personalized aesthetic discovery (taste-adapted suggestions)
+router.get("/aesthetic/discovery", requireAuth, verseService.getAestheticDiscovery);
+
 //GET  private msg threads
 router.get("/dm/threads", requireAuth, verseService.getDmThreads);
 
