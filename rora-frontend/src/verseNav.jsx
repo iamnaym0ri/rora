@@ -142,31 +142,68 @@ export default function VerseNav() {
     [verse?.routes, withVerseId]
   );
 
+  const stripEphemeral = (s) => {
+    const { overlayOverride, overlay, ...rest } = s || {};
+    return rest;
+  };
+
+  const isMessagesPath = (path) => /\/messages(?:[/?#]|$)/i.test(String(path || ""));
+
+  const stripLiveChatState = useCallback((state) => {
+    const s = { ...(state || {}) };
+    const ro = { ...(s.regionOverride || {}) };
+
+    const leftType = ro?.left?.type || null;
+    const centerType = ro?.center?.type || null;
+
+    if (leftType === "chatroomMembers" || leftType === "dmThreads") {
+      delete ro.left;
+    }
+
+    if (centerType === "chat" || centerType === "dmEmpty") {
+      delete ro.center;
+    }
+
+    s.regionOverride = ro;
+    s.chatMode = null;
+    s.activeRoomKey = null;
+    s.activeDmThreadId = null;
+    delete s.prevRegionOverrideBeforeDM;
+    delete s.prevActiveRoomKey;
+
+    return s;
+  }, []);
+
   const nav = useCallback(
     (subpath = "", extraState = {}) => {
-      const merged = {
-        ...routeStateRef.current,
-        verseId: resolvedVerseId,
-        ...extraState,
-      };
-
       // If caller passes an absolute path, honor it
       if (typeof subpath === "string" && subpath.startsWith("/")) {
+        const baseState = isMessagesPath(subpath)
+          ? (routeStateRef.current || {})
+          : stripLiveChatState(routeStateRef.current || {});
+        const merged = {
+          ...baseState,
+          verseId: resolvedVerseId,
+          ...extraState,
+        };
         navigate(subpath, { state: merged });
         return;
       }
 
       const clean = String(subpath || "").replace(/^\/+/, "");
       const next = clean ? `/verse/${verseName}/${clean}` : `/verse/${verseName}`;
+      const baseState = isMessagesPath(next)
+        ? (routeStateRef.current || {})
+        : stripLiveChatState(routeStateRef.current || {});
+      const merged = {
+        ...baseState,
+        verseId: resolvedVerseId,
+        ...extraState,
+      };
       navigate(next, { state: merged });
     },
-    [navigate, resolvedVerseId, verseName]
+    [navigate, resolvedVerseId, verseName, stripLiveChatState]
   );
-
-  const stripEphemeral = (s) => {
-    const { overlayOverride, overlay, ...rest } = s || {};
-    return rest;
-  };
 
   const patchState = useCallback(
     (extraState = {}) => {
@@ -185,6 +222,28 @@ export default function VerseNav() {
     },
     [navigate, resolvedVerseId]
   );
+
+  useEffect(() => {
+    if (isMessagesPath(location.pathname)) return;
+
+    setRouteState((s) => {
+      const ro = s?.regionOverride || {};
+      const leftType = ro?.left?.type || null;
+      const centerType = ro?.center?.type || null;
+      const hasLiveChatUi =
+        leftType === "chatroomMembers" ||
+        leftType === "dmThreads" ||
+        centerType === "chat" ||
+        centerType === "dmEmpty";
+
+      const hasLiveChatState = Boolean(
+        s?.chatMode || s?.activeRoomKey || s?.activeDmThreadId || hasLiveChatUi
+      );
+
+      if (!hasLiveChatState) return s;
+      return stripLiveChatState(s);
+    });
+  }, [location.pathname, stripLiveChatState]);
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -701,7 +760,11 @@ export default function VerseNav() {
             return {
               ...s,
               overlayOverride: null,
+              chatMode: null,
+              activeDmThreadId: null,
               activeRoomKey: channelKey,
+              prevRegionOverrideBeforeDM: null,
+              prevActiveRoomKey: null,
 
               regionOverride: {
                 ...(s.regionOverride || {}),
@@ -733,37 +796,23 @@ export default function VerseNav() {
         }
 
         case "LEAVE_CHAT_ROOM": {
-          setRouteState((s) => {
-            const next = { ...(s.regionOverride || {}) };
-
-            // remove room UI
-            delete next.center;
-            delete next.left; 
-
-            return {
-              ...s,
-              regionOverride: next,
-              activeRoomKey: null,
-            };
-          });
+          setRouteState((s) => stripLiveChatState(s));
           break;
         }
 
         case "OPEN_PRIVATE_MESSAGES": {
           setRouteState((s) => {
-            const prev = s?.regionOverride || {};
+            const base = stripLiveChatState(s);
+            const ro = { ...(base?.regionOverride || {}) };
 
             return {
-              ...s,
+              ...base,
               chatMode: "dm",
-              prevRegionOverrideBeforeDM: prev,
-              prevActiveRoomKey: s?.activeRoomKey || null,
-
               activeRoomKey: "__pm__",
               activeDmThreadId: null,
 
               regionOverride: {
-                ...prev,
+                ...ro,
                 left: {
                   type: "dmThreads",
                   shell: { title: "Messages", chrome: "card", pad: "none" },
@@ -781,20 +830,7 @@ export default function VerseNav() {
         }
 
         case "CLOSE_PRIVATE_MESSAGES": {
-          setRouteState((s) => {
-            const restored = s?.prevRegionOverrideBeforeDM || (s?.regionOverride || {});
-            const next = { ...s };
-
-            next.chatMode = null;
-            next.activeDmThreadId = null;
-            next.activeRoomKey = s?.prevActiveRoomKey || null;
-
-            delete next.prevRegionOverrideBeforeDM;
-            delete next.prevActiveRoomKey;
-
-            next.regionOverride = restored;
-            return next;
-          });
+          setRouteState((s) => stripLiveChatState(s));
           break;
         }
 
@@ -878,6 +914,8 @@ export default function VerseNav() {
 
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center;
+            const isExploreCenter =
+              center?.type === "explore" || center?.type === "aestheticExplore";
 
             // ✅ If PostFocus is already open, just swap the post
             if (center?.type === "postFocus") {
@@ -903,7 +941,9 @@ export default function VerseNav() {
               };
             }
 
-            const prevCenter = center || null;
+            const prevCenter = isExploreCenter
+              ? (s?.prevCenterOverrideBeforeExplore || null)
+              : (center || null);
 
             ro.center = {
               type: "postFocus",
@@ -930,6 +970,7 @@ export default function VerseNav() {
               overlayOverride: null,
               postFocus: { postId, verseType, openedAt: Date.now() },
               prevCenterOverrideBeforePostFocus: prevCenter,
+              prevCenterOverrideBeforeExplore: isExploreCenter ? null : s?.prevCenterOverrideBeforeExplore,
               regionOverride: ro,
             };
           });
@@ -1054,9 +1095,33 @@ export default function VerseNav() {
             aestheticFilter: null,
           };
 
+          // ✅ if Explore is active, tear it down first
+          {
+            const center = next?.regionOverride?.center;
+            const exploreOpen =
+              center?.type === "explore" || center?.type === "aestheticExplore";
+
+            if (exploreOpen) {
+              const ro = { ...(next.regionOverride || {}) };
+              const prevCenter = next?.prevCenterOverrideBeforeExplore || null;
+              const prevIsExplore =
+                prevCenter?.type === "explore" || prevCenter?.type === "aestheticExplore";
+
+              if (prevCenter && !prevIsExplore) ro.center = prevCenter;
+              else delete ro.center;
+
+              next = {
+                ...next,
+                regionOverride: ro,
+                prevCenterOverrideBeforeExplore: null,
+              };
+            }
+          }
+
           // ✅ if PostFocus is active, tear it down
-          const center = next?.regionOverride?.center;
-          const postFocusOpen = center?.type === "postFocus" || !!next?.postFocus;
+          const centerAfterExploreTeardown = next?.regionOverride?.center;
+          const postFocusOpen =
+            centerAfterExploreTeardown?.type === "postFocus" || !!next?.postFocus;
 
           if (postFocusOpen) {
             const ro = { ...(next.regionOverride || {}) };
@@ -1137,7 +1202,7 @@ export default function VerseNav() {
             const center = ro.center || null;
 
             // already open
-            if (center?.type === "aestheticExplore") return s;
+            if (center?.type === "aestheticExplore" || center?.type === "explore") return s;
 
             // if PostFocus is open, tear it down first (same logic you use elsewhere)
             const postFocusOpen = center?.type === "postFocus" || !!s?.postFocus;
@@ -1184,12 +1249,17 @@ export default function VerseNav() {
           setRouteState((s) => {
             const ro = { ...(s.regionOverride || {}) };
             const prev = s?.prevCenterOverrideBeforeExplore || null;
+            const prevIsExplore =
+              prev?.type === "explore" || prev?.type === "aestheticExplore";
 
-            if (prev) ro.center = prev;
+            if (prev && !prevIsExplore) ro.center = prev;
             else delete ro.center;
 
-            const next = { ...s, regionOverride: ro };
-            delete next.prevCenterOverrideBeforeExplore;
+            const next = {
+              ...s,
+              regionOverride: ro,
+              prevCenterOverrideBeforeExplore: null,
+            };
             return next;
           });
 
@@ -1316,7 +1386,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState, stripLiveChatState]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

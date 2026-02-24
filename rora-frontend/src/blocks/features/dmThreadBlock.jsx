@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
@@ -36,6 +36,11 @@ export default function DmThreadsBlock({ data, ui }) {
 
   const [threads, setThreads] = useState(initialThreads);
   const [loading, setLoading] = useState(false);
+  const [loadedOnce, setLoadedOnce] = useState(false);
+  const autoSelectedRef = useRef(false);
+  const hasCachedDmThreads =
+    Array.isArray(userSubAccount?.acc_settings?.dm_threads) &&
+    userSubAccount.acc_settings.dm_threads.length > 0;
 
   // Fetch from DM tables (source of truth)
   useEffect(() => {
@@ -45,6 +50,7 @@ export default function DmThreadsBlock({ data, ui }) {
 
     (async () => {
       setLoading(true);
+      setLoadedOnce(false);
       try {
         const res = await axios.get(`/verses/dm/threads`, {
           params: { verseType },
@@ -75,7 +81,10 @@ export default function DmThreadsBlock({ data, ui }) {
         if (!cancelled) console.error("DmThreadsBlock fetch failed:", e);
         // keep whatever we had (cache/seed) on error
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setLoadedOnce(true);
+        }
       }
     })();
 
@@ -85,9 +94,31 @@ export default function DmThreadsBlock({ data, ui }) {
   }, [verseType]);
 
   const active = routeState?.activeDmThreadId || null;
+  const chatMode = routeState?.chatMode || null;
 
   const intent = (type, payload = {}) =>
     emitIntent({ type, from: "DmThreadsBlock", payload });
+
+  useEffect(() => {
+    if (chatMode !== "dm") {
+      autoSelectedRef.current = false;
+    }
+  }, [chatMode]);
+
+  useEffect(() => {
+    if (chatMode !== "dm") return;
+    if (!loadedOnce) return;
+    if (active) return;
+    if (!threads.length) return;
+    if (autoSelectedRef.current) return;
+
+    const first = threads[0];
+    if (!first?.id) return;
+    if (!hasCachedDmThreads && /^dm-\d+$/i.test(String(first.id))) return;
+
+    autoSelectedRef.current = true;
+    intent("OPEN_DM_THREAD", { threadId: first.id, label: first.title });
+  }, [chatMode, active, threads, loadedOnce, hasCachedDmThreads]);
 
   return (
     <div className="v-dmThreads">

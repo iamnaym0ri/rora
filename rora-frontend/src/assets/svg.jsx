@@ -1,5 +1,5 @@
 import {CircleUserRound, Settings2, GalleryVertical, MessageCircleMore, TextSearch, Pencil, Search, Sparkle, ArrowLeft, EllipsisVertical, ChevronDown, Dot, X, LogOut, Image, SquarePlay, SquareUserRound, MessageCirclePlus, Plus, MessageSquareTextIcon} from "lucide-react";
-import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star, Eye, Check, Bell, MoveDiagonal, Trash2, Crown, UserMinus, UserPlus, Lock } from "lucide-react";
+import { Heart, MessageCircle, Send, ChevronLeft, ChevronRight, ChartNoAxesColumn, Sparkles, EyeOff, Star, Eye, Check, Bell, MoveDiagonal, Trash2, Crown, UserMinus, UserPlus, Lock, Paperclip } from "lucide-react";
 
 export  function ProfileIconS() {
   return <CircleUserRound size={30} color="#fff" />;
@@ -167,4 +167,8 @@ export function UnfollowI({ size }) {
 
 export function PrivateI({ size }) {
   return <Lock size={size || 13}  />;
+}
+
+export function FileI({ size }) {
+  return <Paperclip size={size || 13}  />;
 }

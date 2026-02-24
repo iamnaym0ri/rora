@@ -782,12 +782,45 @@ button {
 
 .v-chat-text{ margin-top:4px; color:rgba(255,255,255,0.88); line-height:1.25; }
 .v-chat-attachments{ margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
-.v-chat-attachment{ font-size:.75rem; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); }
+.v-chat-attachment{ font-size:.75rem; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); display:inline-flex; align-items:center; gap:6px; max-width:100%; }
+.v-chat-attachment{ color:rgba(255,255,255,0.92); text-decoration:none; }
+.v-chat-attachment:hover{ border-color:rgba(255,255,255,0.28); }
+.v-chat-attachmentFile{ display:inline-flex; align-items:center; justify-content:center; }
+.v-chat-attachment.is-image{
+  border-radius:12px;
+  padding:4px;
+  gap:8px;
+}
+.v-chat-attachmentThumb{
+  width:52px;
+  height:52px;
+  border-radius:8px;
+  object-fit:cover;
+  border:1px solid rgba(255,255,255,0.16);
+}
 
 .v-chat-empty{ color:rgba(255,255,255,0.6); padding:10px; }
 
 .v-chat-files{ margin:0 10px; padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.18); display:flex; flex-direction:column; gap:6px; }
 .v-chat-file{ display:flex; justify-content:space-between; gap:10px; font-size:.85rem; }
+.v-chat-fileMain{ display:flex; align-items:center; gap:10px; min-width:0; }
+.v-chat-filePreview{
+  width:42px;
+  height:42px;
+  border-radius:8px;
+  object-fit:cover;
+  border:1px solid rgba(255,255,255,0.16);
+}
+.v-chat-fileIcon{
+  width:42px;
+  height:42px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.16);
+  background:rgba(255,255,255,0.05);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
 .v-chat-file button{ border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; padding:4px 8px; cursor:pointer; }
 
 .v-chat-compose{ display:flex; align-items: center; gap:8px; padding:9px; border-top:1px solid rgba(255,255,255,0.08); }
@@ -795,8 +828,9 @@ button {
 .v-chat-compose button{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(43, 255, 0, 0.075); color:#fff; padding:10px 12px; font-weight:500; cursor:pointer; }
 .v-chat-compose button:hover{border-color:rgba(0, 255, 0, 0.205); transform: translateY(-1px)}
 
-.v-chat-attach{ width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; cursor:pointer; user-select:none; }
+.v-chat-attach{ width:38px; height:38px; display: inline-flex; justify-content: center; align-items: center; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.35); color:#fff; cursor:pointer; user-select:none; }
 .v-chat-attach input{ display: none; }
+.v-chat-attachInput{ display:none; }
 .v-chat-attach:hover{ background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14);}
 .verse-surface .block-aestheticFeed .feed-scroll {
   flex: 1 1 auto;
@@ -4104,7 +4138,7 @@ button {
 
 .v-dmThreads{ width:100%; height: 100%; display:flex; flex-direction:column; }
 .v-dmThreads-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
-.v-dmThreads-title{ font-weight:900; }
+.v-dmThreads-title{ font-weight:600; font-family: "Delius Swash Caps", cursive; font-size: 1.3rem; }
 .v-dmThreads-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
 .v-dmThreads-close{ border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.45); color:#fff; padding:9px 10px; font-weight:900; cursor:pointer; }
 
@@ -4122,6 +4156,7 @@ button {
 
   display:flex;
   align-items:center;
+  width: 95%;
   gap:12px;
 }
 
@@ -4144,9 +4179,9 @@ button {
 }
 
 .v-dmThread-avatar{
-  width:44px;
-  height:44px;
-  border-radius:999px;
+  width:50px;
+  height:50px;
+  border-radius:50%;
   overflow:hidden;
   border:1px solid rgba(255,255,255,0.10);
   flex:0 0 auto;
@@ -4182,10 +4217,11 @@ button {
 }
 
 .v-dmThread-title{
-  font-weight:900;
+  font-weight:700;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
+  font-size: 1rem;
 }
 
 .v-dmThread-last{
@@ -4251,7 +4287,7 @@ button {
 
 .v-roomMembers { height: 100%; display: flex; flex-direction: column; }
 .v-roomMembers-head { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.v-roomMembers-title { font-weight: 900; }
+.v-roomMembers-title { font-weight: 600;   font-family: "Delius Swash Caps", cursive; font-size: 1.3rem; }
 .v-roomMembers-sub { opacity: 0.65; font-size: 12px; margin-top: 2px; }
 
 .v-roomMembers-list { padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
@@ -4882,6 +4918,21 @@ button {
 .v-postFocus-saveBoardName{
   font-weight:600;
   font-family: "Playwrite IS", cursive;
+}
+
+.v-postFocus-saveBoardNameWrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+
+.v-postFocus-savePrivateBadge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(255,255,255,0.82);
+  flex:0 0 auto;
 }
 
 .v-postFocus-saveBoardMeta{

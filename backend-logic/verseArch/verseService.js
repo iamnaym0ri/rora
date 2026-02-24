@@ -2503,7 +2503,20 @@ export async function getDmMessages(req, res) {
 export async function sendDmMessage(req, res) {
   try {
     const userId = req.user?.id;
-    const { verseType, threadId, content, mediaUrl, mediaType, replyToMessageId } = req.body;
+    const {
+      verseType: rawVerseType,
+      threadId: rawThreadId,
+      content,
+      mediaUrl: rawMediaUrl,
+      mediaType: rawMediaType,
+      replyToMessageId: rawReplyToMessageId,
+    } = req.body || {};
+    const verseType = String(rawVerseType || "").trim();
+    const threadId = String(rawThreadId || "").trim();
+    const mediaUrl = String(rawMediaUrl || "").trim() || null;
+    const mediaType = String(rawMediaType || "").trim() || null;
+    const replyToMessageId = String(rawReplyToMessageId || "").trim() || null;
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -2548,19 +2561,33 @@ export async function sendDmMessage(req, res) {
 
     const trimmed = typeof content === "string" ? content.trim() : "";
     const hasText = !!trimmed;
-    const hasMedia = !!mediaUrl;
+    let uploadedMediaUrl = null;
+    let uploadedMediaType = null;
+
+    if (uploadedFiles.length > 0) {
+      const primary = uploadedFiles[0];
+      const folder = `verse/${verseType}/dm/${threadId}`;
+      const uploaded = await uploadToBucket({ file: primary, folder });
+      uploadedMediaUrl = uploaded?.publicUrl || null;
+      uploadedMediaType = primary?.mimetype || null;
+    }
+
+    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
+    const finalMediaType = uploadedMediaType || mediaType || null;
+    const hasMedia = !!finalMediaUrl;
 
     if (!hasText && !hasMedia) {
       return res.status(400).json({ error: "Message must include content or media" });
     }
+    const storedContent = hasText ? trimmed : (hasMedia ? "[attachment]" : null);
 
     const msg = await verseModel.insertDmMessage({
       threadId,
       senderSubAccId: subAcc.id,
-      content: hasText ? trimmed : null,
-      mediaUrl: mediaUrl || null,
-      mediaType: mediaType || null,
-      replyToMessageId: replyToMessageId || null,
+      content: storedContent,
+      mediaUrl: finalMediaUrl,
+      mediaType: finalMediaType,
+      replyToMessageId,
     });
 
     // denormalize thread sidebar fields
@@ -2886,14 +2913,44 @@ export async function sendChatMessage(req, res) {
   try {
     const traceId = getTraceId(req, res);
     const userId = req.user?.id;
-    const { verseType, channelKey, content, replyToId } = req.body;
+    const {
+      verseType: rawVerseType,
+      channelKey: rawChannelKey,
+      content,
+      replyToId: rawReplyToId,
+      mediaUrl: rawMediaUrl,
+      mediaType: rawMediaType,
+    } = req.body || {};
+    const verseType = String(rawVerseType || "").trim();
+    const channelKey = String(rawChannelKey || "").trim();
+    const replyToId = String(rawReplyToId || "").trim() || null;
+    const mediaUrl = String(rawMediaUrl || "").trim() || null;
+    const mediaType = String(rawMediaType || "").trim() || null;
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
     const text = String(content || "").trim();
-    if (!text) return res.status(400).json({ error: "Missing content" });
+    let uploadedMediaUrl = null;
+    let uploadedMediaType = null;
+
+    if (uploadedFiles.length > 0) {
+      const primary = uploadedFiles[0];
+      const channelFolderKey = channelKey.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const folder = `verse/${verseType}/chat/${channelFolderKey}`;
+      const uploaded = await uploadToBucket({ file: primary, folder });
+      uploadedMediaUrl = uploaded?.publicUrl || null;
+      uploadedMediaType = primary?.mimetype || null;
+    }
+
+    const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
+    const finalMediaType = uploadedMediaType || mediaType || null;
+    if (!text && !finalMediaUrl) {
+      return res.status(400).json({ error: "Missing content" });
+    }
+    const storedContent = text || (finalMediaUrl ? "[attachment]" : null);
 
     let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
@@ -2927,8 +2984,10 @@ export async function sendChatMessage(req, res) {
       verseType,
       channelKey: resolvedChannelKey,
       senderSubAccId: subAcc.id,
-      content: text,
-      replyToId: replyToId || null,
+      content: storedContent,
+      replyToId,
+      mediaUrl: finalMediaUrl,
+      mediaType: finalMediaType,
     });
 
     return res.json({

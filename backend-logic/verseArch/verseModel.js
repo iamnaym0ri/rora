@@ -648,7 +648,15 @@ export async function getRoomMessages({ verseType, channelKey, limit = 50, befor
   return data || [];
 }
 
-export async function sendRoomMessage({ verseType, channelKey, senderSubAccId, content, replyToId = null }) {
+export async function sendRoomMessage({
+  verseType,
+  channelKey,
+  senderSubAccId,
+  content,
+  replyToId = null,
+  mediaUrl = null,
+  mediaType = null,
+}) {
   const { data, error } = await supabase
     .from("verse_chat_messages")
     .insert([{
@@ -657,9 +665,11 @@ export async function sendRoomMessage({ verseType, channelKey, senderSubAccId, c
       sender_subaccount_id: senderSubAccId,
       content,
       reply_to_message_id: replyToId,
+      media_url: mediaUrl,
+      media_type: mediaType,
     }])
     .select(`
-      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, created_at,
+      id, verse_type, channel_key, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();

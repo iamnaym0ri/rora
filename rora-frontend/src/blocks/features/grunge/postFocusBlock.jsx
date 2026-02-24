@@ -3,7 +3,7 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI } from "../../../assets/svg.jsx";
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -32,6 +32,15 @@ function getBoardItemCount(board) {
   if (Number.isFinite(itemCount)) return Math.max(0, itemCount);
   if (Array.isArray(board?.items)) return board.items.length;
   return 0;
+}
+
+function isBoardPrivate(board) {
+  const privateFlag = board?.isPrivate ?? board?.is_private;
+  if (privateFlag === true || String(privateFlag).toLowerCase() === "true") return true;
+  if (board?.isPublic === false || board?.public === false) return true;
+
+  const visibility = String(board?.visibility || board?.privacy || board?.access || "").toLowerCase();
+  return visibility === "private";
 }
 
 export default function PostFocusBlock({ data, ui, behavior }) {
@@ -100,6 +109,22 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     () => (Array.isArray(availableBoards) ? availableBoards.filter(isBoardActive) : []),
     [availableBoards]
   );
+
+  const orderedBoards = useMemo(() => {
+    return activeBoards
+      .map((board, index) => {
+        const boardId = String(board?.id || "");
+        const saved = boardId && savedBoardIds.has(boardId);
+        const privateBoard = isBoardPrivate(board);
+        const rank = saved ? 0 : privateBoard ? 1 : 2;
+        return { board, index, rank };
+      })
+      .sort((a, b) => {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return a.index - b.index;
+      })
+      .map((row) => row.board);
+  }, [activeBoards, savedBoardIds]);
 
   const fetchBoardsForPicker = useCallback(async (postId) => {
     if (!verseType) return;
@@ -750,14 +775,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           <div className="v-postFocus-saveHint">Loading boards...</div>
                         ) : null}
 
-                        {!boardsLoading && activeBoards.length > 0 ? (
+                        {!boardsLoading && orderedBoards.length > 0 ? (
                           <>
                             <div className="v-postFocus-saveBoardTitle">Pick a board</div>
                             <div className="v-postFocus-saveList">
-                              {activeBoards.map((board, idx) => {
+                              {orderedBoards.map((board, idx) => {
                                 const id = board?.id || `board-${idx}`;
                                 const count = getBoardItemCount(board);
                                 const alreadySaved = savedBoardIds.has(String(board?.id));
+                                const privateBoard = isBoardPrivate(board);
                                 const isSaving =
                                   savingBoardId != null &&
                                   String(savingBoardId) === String(board?.id);
@@ -773,8 +799,19 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                                     <span className="v-postFocus-saveBoardStar">
                                       <StarI filled={alreadySaved} size={16} />
                                     </span>
-                                    <span className="v-postFocus-saveBoardName">
-                                      {board?.name || "Untitled board"}
+                                    <span className="v-postFocus-saveBoardNameWrap">
+                                      {privateBoard ? (
+                                        <span
+                                          className="v-postFocus-savePrivateBadge"
+                                          title="Private board"
+                                          aria-label="Private board"
+                                        >
+                                          <PrivateI size={14} />
+                                        </span>
+                                      ) : null}
+                                      <span className="v-postFocus-saveBoardName">
+                                        {board?.name || "Untitled board"}
+                                      </span>
                                     </span>
                                     <span className="v-postFocus-saveBoardMeta">
                                       {isSaving
@@ -790,7 +827,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           </>
                         ) : null}
 
-                        {!boardsLoading && boardsLoaded && !boardsError && activeBoards.length === 0 ? (
+                        {!boardsLoading && boardsLoaded && !boardsError && orderedBoards.length === 0 ? (
                           <button
                             type="button"
                             className="v-postFocus-saveCreate action"

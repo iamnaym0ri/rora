@@ -2,7 +2,51 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
+import { FileI } from "../../assets/svg.jsx";
 import "../../verse.css";
+
+function attachmentNameFromUrl(url, fallback = "attachment") {
+  const raw = String(url || "").trim();
+  if (!raw) return fallback;
+  const tail = raw.split("/").pop() || "";
+  const clean = tail.split("?")[0] || "";
+  if (!clean) return fallback;
+  try {
+    return decodeURIComponent(clean);
+  } catch {
+    return clean;
+  }
+}
+
+function isImageMime(type) {
+  return typeof type === "string" && type.toLowerCase().startsWith("image/");
+}
+
+function isImageUrl(url) {
+  const u = String(url || "").toLowerCase();
+  return /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(u);
+}
+
+function makeFileDraft(file) {
+  const safeFile = file instanceof File ? file : null;
+  if (!safeFile) return null;
+  const previewUrl = isImageMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
+  return {
+    id: `draft-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    file: safeFile,
+    name: safeFile.name || "attachment",
+    type: safeFile.type || "",
+    previewUrl,
+  };
+}
+
+function revokeDraftPreview(draft) {
+  if (draft?.previewUrl) {
+    try {
+      URL.revokeObjectURL(draft.previewUrl);
+    } catch (_) {}
+  }
+}
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
   const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName } = useVerse();
@@ -13,8 +57,20 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const [justSentId, setJustSentId] = useState(null);
 
   const listRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const fileDraftsRef = useRef([]);
 
   const verseId = verseIdProp || verseIdCtx;
+
+  useEffect(() => {
+    fileDraftsRef.current = files;
+  }, [files]);
+
+  useEffect(() => {
+    return () => {
+      fileDraftsRef.current.forEach(revokeDraftPreview);
+    };
+  }, []);
 
   // kind: "room" (default) or "dm"
   const kind = behavior?.kind || data?.kind || "room";
@@ -24,6 +80,30 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   const normalizeMessage = useCallback((m) => {
     const pd = m.sender?.profiledata || m.profiledata || {};
+    const mediaUrl = m.mediaUrl || m.media_url || null;
+    const mediaType = m.mediaType || m.media_type || null;
+    const explicitAttachments = Array.isArray(m.attachments) ? m.attachments : [];
+
+    const normalizedAttachments = explicitAttachments
+      .map((a, index) => {
+        const url = a?.url || a?.mediaUrl || a?.media_url || null;
+        const type = a?.type || a?.mediaType || a?.media_type || mediaType || "";
+        const name =
+          a?.name ||
+          (url ? attachmentNameFromUrl(url) : "") ||
+          (type ? `attachment-${index + 1}` : "");
+        if (!name && !url) return null;
+        return { name: name || "attachment", type, url };
+      })
+      .filter(Boolean);
+
+    if (normalizedAttachments.length === 0 && mediaUrl) {
+      normalizedAttachments.push({
+        name: attachmentNameFromUrl(mediaUrl),
+        type: mediaType || "",
+        url: mediaUrl,
+      });
+    }
 
     const username =
       m.userHandle ||
@@ -44,7 +124,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       replyToSnippet: m.replyToSnippet || null,
       replyToName: m.replyToName || null,
       replyToHandle: m.replyToHandle || null,
-      attachments: m.attachments || [],
+      attachments: normalizedAttachments,
     };
   }, []);
 
@@ -91,11 +171,14 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   }, [kind, autoFetch, verseType, threadId, channelKey]);
 
   useEffect(() => {
+    setFiles((prev) => {
+      prev.forEach(revokeDraftPreview);
+      return [];
+    });
     setMessages([]);
     setReplyTo(null);
     setJustSentId(null);
     setText("");
-    setFiles([]);
   }, [kind, threadId, channelKey, verseType]);
 
   // Fetch messages (DM or room)
@@ -158,12 +241,24 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const onPickFiles = (e) => {
     const picked = Array.from(e.target.files || []);
     if (!picked.length) return;
-    setFiles((prev) => [...prev, ...picked]);
+    const maxFiles = Math.max(1, Number(behavior?.maxAttachments) || 1);
+    const drafts = picked.map(makeFileDraft).filter(Boolean);
+    setFiles((prev) => {
+      const next = [...prev, ...drafts];
+      const clipped = next.slice(0, maxFiles);
+      const dropped = next.slice(maxFiles);
+      dropped.forEach(revokeDraftPreview);
+      return clipped;
+    });
     e.target.value = "";
   };
 
   const removeFile = (idx) => {
-    setFiles((prev) => prev.filter((_, i) => i !== idx));
+    setFiles((prev) => {
+      const removed = prev[idx];
+      revokeDraftPreview(removed);
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   const send = async () => {
@@ -188,7 +283,10 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
     setMessages((m) => [...m, optimistic]);
     setText("");
-    setFiles([]);
+    setFiles((prev) => {
+      prev.forEach(revokeDraftPreview);
+      return [];
+    });
     setReplyTo(null);
     setJustSentId(tempId);
 
@@ -207,13 +305,23 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       if (cfg.kind === "dm") {
         if (!cfg.threadId || !cfg.verseType) return;
 
-        await axios.post(`${cfg.endpointBase}/message`, {
-          verseType: cfg.verseType,
-          threadId: cfg.threadId,
-          content,
-          replyToMessageId: optimistic.replyToId,
-          // media later
-        });
+        if (files.length > 0) {
+          const form = new FormData();
+          form.append("verseType", String(cfg.verseType));
+          form.append("threadId", String(cfg.threadId));
+          if (content) form.append("content", content);
+          if (optimistic.replyToId) form.append("replyToMessageId", String(optimistic.replyToId));
+          files.forEach((f) => form.append("attachments", f.file, f.name));
+
+          await axios.post(`${cfg.endpointBase}/message`, form);
+        } else {
+          await axios.post(`${cfg.endpointBase}/message`, {
+            verseType: cfg.verseType,
+            threadId: cfg.threadId,
+            content,
+            replyToMessageId: optimistic.replyToId,
+          });
+        }
 
         const res = await axios.get(`${cfg.endpointBase}/messages`, {
           params: { verseType: cfg.verseType, threadId: cfg.threadId, limit: 50 },
@@ -224,9 +332,20 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         const withReplies = enrichReplies(normalized);
         setMessages(withReplies);
       } else {
-        await axios.post(`${cfg.endpointBase}/send`, {
-          verseType, channelKey, content, replyToId: optimistic.replyToId 
-        })
+        if (files.length > 0) {
+          const form = new FormData();
+          form.append("verseType", String(verseType || ""));
+          form.append("channelKey", String(channelKey || cfg.channelKey || ""));
+          if (content) form.append("content", content);
+          if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
+          files.forEach((f) => form.append("attachments", f.file, f.name));
+
+          await axios.post(`${cfg.endpointBase}/send`, form);
+        } else {
+          await axios.post(`${cfg.endpointBase}/send`, {
+            verseType, channelKey, content, replyToId: optimistic.replyToId 
+          });
+        }
 
         const res = await axios.get(`${cfg.endpointBase}/messages`, {
           params: { verseType, channelKey: cfg.channelKey, limit: 50 },
@@ -326,13 +445,51 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                 </div>
               )}
 
-              {m.content && <div className="v-chat-text">{m.content}</div>}
+              {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
+                <div className="v-chat-text">{m.content}</div>
+              ) : null}
             </div>
 
             {Array.isArray(m.attachments) && m.attachments.length > 0 && (
               <div className="v-chat-attachments">
                 {m.attachments.map((a, i) => (
-                  <span key={i} className="v-chat-attachment">{a.name}</span>
+                  (a?.url && (isImageMime(a?.type) || isImageUrl(a?.url))) ? (
+                    <a
+                      key={i}
+                      className="v-chat-attachment is-image"
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <img
+                        className="v-chat-attachmentThumb"
+                        src={a.url}
+                        alt={a.name || "attachment"}
+                        loading="lazy"
+                      />
+                      <span>{a.name}</span>
+                    </a>
+                  ) : a?.url ? (
+                    <a
+                      key={i}
+                      className="v-chat-attachment"
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="v-chat-attachmentFile">
+                        <FileI size={13} />
+                      </span>
+                      <span>{a.name}</span>
+                    </a>
+                  ) : (
+                    <span key={i} className="v-chat-attachment">
+                      <span className="v-chat-attachmentFile">
+                        <FileI size={13} />
+                      </span>
+                      <span>{a.name}</span>
+                    </span>
+                  )
                 ))}
               </div>
             )}
@@ -363,7 +520,16 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         <div className="v-chat-files">
           {files.map((f, idx) => (
             <div key={idx} className="v-chat-file">
-              <span>{f.name}</span>
+              <div className="v-chat-fileMain">
+                {f.previewUrl ? (
+                  <img className="v-chat-filePreview" src={f.previewUrl} alt={f.name} />
+                ) : (
+                  <span className="v-chat-fileIcon">
+                    <FileI size={15} />
+                  </span>
+                )}
+                <span>{f.name}</span>
+              </div>
               <button type="button" onClick={() => removeFile(idx)}>Remove</button>
             </div>
           ))}
@@ -371,10 +537,23 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       )}
 
       <div className="v-chat-compose">
-        <div className="v-chat-attach" aria-label="add file" title="attach files">
+        <button
+          type="button"
+          className="v-chat-attach"
+          aria-label="add file"
+          title="Attach images or files"
+          onClick={() => fileInputRef.current?.click()}
+        >
           +
-          <input type="file" multiple accept="image/*,video/*" onChange={onPickFiles} />
-        </div>
+        </button>
+
+        <input
+          ref={fileInputRef}
+          className="v-chat-attachInput"
+          type="file"
+          accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
+          onChange={onPickFiles}
+        />
 
         <input
           value={text}

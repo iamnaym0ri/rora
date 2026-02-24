@@ -136,6 +136,8 @@ export default function ExploreBlock({ data, ui, behavior }) {
     async (seed) => {
       if (!seed?.id) return;
 
+      emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
+
       emitIntent({
         type: "SET_FEED_SEED",
         from: "AestheticExploreBlock",
@@ -151,8 +153,6 @@ export default function ExploreBlock({ data, ui, behavior }) {
         },
         meta: {},
       });
-
-      emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
       try {
         await axios.post(endpoints.feedEvent, {
@@ -174,6 +174,8 @@ export default function ExploreBlock({ data, ui, behavior }) {
   const onOpenPost = useCallback(
     (post) => {
       if (!post?.id) return;
+
+      emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
       // swap intent name if yours differs
       emitIntent({

@@ -1,7 +1,7 @@
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
-import { upload } from "../middlewares/multer.js";
+import { upload, uploadChat } from "../middlewares/multer.js";
 
 const router = express.Router();
 
@@ -51,7 +51,7 @@ router.post("/dm/thread", requireAuth, verseService.createDmThread);
 router.get("/dm/messages", requireAuth, verseService.getDmMessages);
 
 //POST messages
-router.post("/dm/message", requireAuth, verseService.sendDmMessage);
+router.post("/dm/message", requireAuth, uploadChat.array("attachments", 4), verseService.sendDmMessage);
 
 //GET  USERS (search + profile)
 router.get("/users/search", requireAuth, verseService.searchVerseUsers);
@@ -66,7 +66,7 @@ router.post("/users/follow/toggle", requireAuth, verseService.toggleFollowUser);
 router.get("/chat/messages", requireAuth, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/chat/send", requireAuth, verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, uploadChat.array("attachments", 4), verseService.sendChatMessage);
 
 //POST heartbeat for chat presence
 router.post("/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatPresence);
