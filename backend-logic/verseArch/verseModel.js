@@ -1597,6 +1597,40 @@ export async function listPublicBoardsBySubAccIds({
   }));
 }
 
+export async function listPublicBoardsByVerse({
+  verseType,
+  limit = 24,
+  excludeSubAccId = null,
+}) {
+  const lim = Math.max(1, Math.min(Number(limit) || 24, 120));
+  let query = supabase
+    .from("verse_boards")
+    .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
+    .eq("verse_type", verseType)
+    .eq("is_private", false)
+    .order("updated_at", { ascending: false })
+    .limit(lim);
+
+  if (excludeSubAccId != null) {
+    query = query.neq("subaccount_id", excludeSubAccId);
+  }
+
+  const bq = await query;
+  assertOk(!bq.error, `verse_boards.select.public_by_verse: ${bq.error?.message}`);
+
+  return (bq.data || []).map((b) => ({
+    id: b.id,
+    subAccId: b.subaccount_id,
+    verseType: b.verse_type,
+    name: b.name || "Untitled board",
+    description: b.description || "",
+    isPrivate: !!b.is_private,
+    displayImageUrl: b.cover_image_url || null,
+    createdAt: b.created_at || null,
+    updatedAt: b.updated_at || null,
+  }));
+}
+
 export async function listProfileBoards({
   verseType,
   subAccId,

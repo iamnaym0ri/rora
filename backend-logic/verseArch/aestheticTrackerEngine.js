@@ -434,13 +434,20 @@ function upsertCoreTimelinePoint(prev = [], point, cadenceHours = 48, maxPoints 
   const lastMs = msFromDateInput(last?.at);
   const nextMs = msFromDateInput(nextPoint?.at);
   const minGapMs = Math.max(1, Number(cadenceHours) || 48) * 60 * 60 * 1000;
+  const signalGapMs = 12 * 60 * 60 * 1000;
 
   const primaryChanged = (last?.primaryAestheticId || null) !== (nextPoint?.primaryAestheticId || null);
   const statusChanged = (last?.status || null) !== (nextPoint?.status || null);
-  const dayChanged = (last?.dayKey || null) !== (nextPoint?.dayKey || null);
   const canAppendByAge = Number.isFinite(lastMs) && Number.isFinite(nextMs) && (nextMs - lastMs >= minGapMs);
+  const canAppendBySignal =
+    (primaryChanged || statusChanged) &&
+    (
+      !Number.isFinite(lastMs) ||
+      !Number.isFinite(nextMs) ||
+      (nextMs - lastMs >= signalGapMs)
+    );
 
-  if (primaryChanged || statusChanged || canAppendByAge || dayChanged) {
+  if (canAppendByAge || canAppendBySignal) {
     list.push(nextPoint);
   } else {
     list[list.length - 1] = nextPoint;
@@ -880,6 +887,8 @@ export function buildTrackerSnapshot({
     Array.isArray(previousSnapshot?.timelines?.core) && previousSnapshot.timelines.core.length
       ? previousSnapshot.timelines.core
       : historyToCoreTimeline(previousHistory, aesthetics);
+  const previousCoreStatus = previousSnapshot?.layers?.core?.status || previousSnapshot?.status || "forming";
+  const coreFormedNow = previousCoreStatus !== "ready" && coreIdentity?.status === "ready";
 
   const corePoint = normalizeCoreTimelinePoint(
     {
@@ -889,12 +898,14 @@ export function buildTrackerSnapshot({
       label: coreIdentity.label,
       confidence: coreIdentity.confidence,
       stability: coreSignals.stability,
-      status: coreSignals.evolutionStatus,
+      status: coreFormedNow ? "formed" : coreSignals.evolutionStatus,
       driftTargetId: relationship.driftTargetId,
       driftTargetLabel: relationship.driftTargetLabel,
       driftStrength: relationship.driftStrength,
       note:
-        coreSignals.evolutionStatus === "changed"
+        coreFormedNow
+          ? `Core formed as ${coreIdentity.label || "your long-term identity"}.`
+          : coreSignals.evolutionStatus === "changed"
           ? `Core shifted to ${coreIdentity.label || "a new aesthetic"}.`
           : relationship.driftTargetLabel
           ? `Leaning toward ${relationship.driftTargetLabel}.`

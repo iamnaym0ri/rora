@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
-import { XI } from "../../../assets/svg.jsx";
+import { LeftI, RightI, XI } from "../../../assets/svg.jsx";
 import "../../../verse.css";
 
 function clamp01(v) {
@@ -16,12 +16,323 @@ function pct(v) {
   return `${Math.round(clamp01(v) * 100)}%`;
 }
 
+function compactCount(v) {
+  const n = Number(v || 0);
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, "")}m`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  return String(Math.round(n));
+}
+
+function statusDisplayLabel(status) {
+  const raw = String(status || "forming").trim().toLowerCase();
+  if (!raw) return "forming";
+  if (raw === "ready") return "formed";
+  return raw;
+}
+
+function replaceReadyWord(text) {
+  return String(text || "").replace(/\bready\b/gi, "formed");
+}
+
 function getLocalTimeZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch (_) {
+  } catch {
     return "UTC";
   }
+}
+
+const INSIGHT_ROTATE_MS = 4000;
+const MIN_LATE_POSTS = 3;
+const MAX_LATE_POSTS = 4;
+const MAX_REP_IMAGES = 3;
+
+function normalizeAestheticKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function uniquenessCopy(score) {
+  const value = clamp01(score);
+  if (value >= 0.82) return "Rare signature compared with the broader verse.";
+  if (value >= 0.62) return "Distinct profile versus most users in your verse.";
+  if (value >= 0.42) return "Balanced uniqueness with recognizable personal flavor.";
+  if (value >= 0.24) return "Familiar style shared by many people in your verse.";
+  return "Highly mainstream pattern relative to the overall verse.";
+}
+
+function aestheticDisplayTheme(identity = null, lane = "core") {
+  const label = identityLabel(identity);
+  const key = normalizeAestheticKey(identity?.primaryAestheticId || label);
+
+  if (/soft|coquette|cute|fairy|pastel|kawaii/.test(key)) {
+    return {
+      emoji: "🎀✨",
+      fontFamily: "\"Segoe Script\", \"Brush Script MT\", cursive",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 52%, #ffd9e9 48%)",
+      glow: "0 0 22px rgba(255, 194, 218, 0.24)",
+    };
+  }
+
+  if (/goth|dark|alt|noir/.test(key)) {
+    return {
+      emoji: "🕯️🖤",
+      fontFamily: "\"Cinzel Decorative\", \"Georgia\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 45%, #ddd7eb 55%)",
+      glow: "0 0 22px rgba(216, 210, 233, 0.22)",
+    };
+  }
+
+  if (/grunge|street|punk/.test(key)) {
+    return {
+      emoji: "🧷⚡",
+      fontFamily: "\"Trebuchet MS\", \"Franklin Gothic Medium\", sans-serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 62%, #ffd6b5 38%)",
+      glow: "0 0 20px rgba(255, 204, 160, 0.2)",
+    };
+  }
+
+  if (/dream|ethereal|angel|cloud/.test(key)) {
+    return {
+      emoji: "☁️🫧",
+      fontFamily: "\"Palatino Linotype\", \"Book Antiqua\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 62%, #e6f2ff 38%)",
+      glow: "0 0 20px rgba(198, 222, 255, 0.25)",
+    };
+  }
+
+  if (/cottage|nature|forest|vintage|retro/.test(key)) {
+    return {
+      emoji: "🌿📷",
+      fontFamily: "\"Cambria\", \"Times New Roman\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 58%, #ebddb8 42%)",
+      glow: "0 0 18px rgba(232, 217, 177, 0.22)",
+    };
+  }
+
+  if (/cyber|tech|future|synth|y2k/.test(key)) {
+    return {
+      emoji: "⚡💿",
+      fontFamily: "\"Consolas\", \"Lucida Console\", monospace",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 74%, #dff4ff 26%)",
+      glow: "0 0 20px rgba(189, 233, 255, 0.24)",
+    };
+  }
+
+  return {
+    emoji: lane === "core" ? "🪞✨" : "🌙✨",
+    fontFamily: "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
+    color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 76%, #ffffff 24%)",
+    glow: "0 0 18px rgba(197, 208, 238, 0.2)",
+  };
+}
+
+function latelyTrustForDisplay({
+  status = "forming",
+  rawConfidence = 0,
+  interactionCount = 0,
+  evolutionStatus = "forming",
+  alignment = 0,
+}) {
+  const raw = clamp01(rawConfidence);
+  const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(18));
+  const align = clamp01(alignment);
+  const evo =
+    evolutionStatus === "stable"
+      ? 1
+      : evolutionStatus === "evolving"
+      ? 0.72
+      : evolutionStatus === "changing" || evolutionStatus === "changed"
+      ? 0.58
+      : 0.45;
+
+  let display = clamp01((raw * 0.34) + (support * 0.42) + (align * 0.12) + (evo * 0.12));
+  if (String(status).toLowerCase() === "ready") {
+    display = Math.max(display, support >= 0.45 ? 0.62 : 0.52);
+  } else {
+    display = Math.max(display, 0.34);
+  }
+  return display;
+}
+
+function timelineTrustForPoint(point, lane = "core") {
+  const status = String(point?.status || "forming").toLowerCase();
+  const raw = clamp01(point?.confidence || 0);
+  const readyLike = status === "ready" || status === "formed" || status === "stable";
+  const evolvingLike = status === "evolving" || status === "changing" || status === "changed" || status === "drifting";
+  const floor = readyLike
+    ? (lane === "core" ? 0.82 : 0.62)
+    : evolvingLike
+    ? (lane === "core" ? 0.68 : 0.54)
+    : (lane === "core" ? 0.44 : 0.38);
+  const weighted = clamp01((raw * 0.7) + (floor * 0.3));
+  return clamp01(Math.max(raw, floor, weighted));
+}
+
+function pointTimeMs(point) {
+  if (point?.at) {
+    const atMs = new Date(point.at).getTime();
+    if (Number.isFinite(atMs)) return atMs;
+  }
+  if (point?.dayKey) {
+    const dayMs = new Date(`${point.dayKey}T00:00:00.000Z`).getTime();
+    if (Number.isFinite(dayMs)) return dayMs;
+  }
+  return NaN;
+}
+
+function filterTimelineByCadence(points = [], cadenceHours = 24) {
+  const safe = (Array.isArray(points) ? points : []).slice();
+  if (safe.length <= 2) return safe;
+
+  const sorted = safe.sort((a, b) => pointTimeMs(a) - pointTimeMs(b));
+  const cadenceMs = Math.max(1, Number(cadenceHours) || 24) * 60 * 60 * 1000;
+  const out = [];
+  let lastKept = null;
+
+  for (let i = 0; i < sorted.length; i += 1) {
+    const row = sorted[i];
+    if (!lastKept) {
+      out.push(row);
+      lastKept = row;
+      continue;
+    }
+
+    const rowMs = pointTimeMs(row);
+    const lastMs = pointTimeMs(lastKept);
+    const gapOk = Number.isFinite(rowMs) && Number.isFinite(lastMs) && (rowMs - lastMs >= cadenceMs);
+    const primaryChanged = (row?.primaryAestheticId || null) !== (lastKept?.primaryAestheticId || null);
+    const statusChanged = statusDisplayLabel(row?.status || "forming") !== statusDisplayLabel(lastKept?.status || "forming");
+
+    if (gapOk || primaryChanged || statusChanged) {
+      out.push(row);
+      lastKept = row;
+    }
+  }
+
+  const latest = sorted[sorted.length - 1] || null;
+  if (latest && out[out.length - 1] !== latest) out.push(latest);
+  return out;
+}
+
+function enforceCoreTimelineRelativeDensity(corePoints = [], latelyPoints = []) {
+  const core = Array.isArray(corePoints) ? corePoints : [];
+  const lately = Array.isArray(latelyPoints) ? latelyPoints : [];
+  if (!lately.length) return core;
+  const targetMax = Math.max(1, lately.length - 1);
+  if (core.length <= targetMax) return core;
+  return core.slice(-targetMax);
+}
+
+function postIdentityKey(post, idx) {
+  if (post?.id != null) return `id:${post.id}`;
+  if (post?.image) return `img:${post.image}`;
+  return `idx:${idx}`;
+}
+
+function buildLatelyPostStrip({
+  latelyRecentPosts = [],
+  latelyRecommendations = [],
+  coreRecommendations = [],
+  minCount = MIN_LATE_POSTS,
+  maxCount = MAX_LATE_POSTS,
+  targetKeys = [],
+}) {
+  const seen = new Set();
+  const out = [];
+  const keys = targetKeys.filter(Boolean);
+
+  const score = (post) => {
+    const topAesthetic = `${normalizeAestheticKey(post?.topAestheticId)} ${normalizeAestheticKey(post?.topAestheticLabel)}`.trim();
+    const caption = normalizeAestheticKey(post?.caption || "");
+    let affinity = clamp01(post?.score || 0);
+    for (const key of keys) {
+      if (!key) continue;
+      if (topAesthetic.includes(key)) affinity += 0.35;
+      else if (caption.includes(key)) affinity += 0.14;
+    }
+    return affinity;
+  };
+
+  const pushList = (rows = [], ranked = false) => {
+    const feed = ranked
+      ? rows.slice().sort((a, b) => score(b) - score(a))
+      : rows;
+    for (const post of feed) {
+      if (!post) continue;
+      const k = postIdentityKey(post, out.length);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(post);
+      if (out.length >= maxCount) return;
+    }
+  };
+
+  pushList(Array.isArray(latelyRecentPosts) ? latelyRecentPosts : [], false);
+  if (out.length < minCount) pushList(Array.isArray(latelyRecommendations) ? latelyRecommendations : [], true);
+  if (out.length < minCount) pushList(Array.isArray(coreRecommendations) ? coreRecommendations : [], true);
+
+  return out.slice(0, maxCount);
+}
+
+function buildRepresentativeImages({
+  base = [],
+  corePosts = [],
+  latelyPosts = [],
+  targetKeys = [],
+  limit = MAX_REP_IMAGES,
+}) {
+  const seen = new Set();
+  const out = [];
+  const keys = targetKeys.filter(Boolean);
+
+  const pushImage = (url) => {
+    const src = String(url || "").trim();
+    if (!src || seen.has(src)) return;
+    seen.add(src);
+    out.push(src);
+  };
+
+  const postMatchesTarget = (post) => {
+    const top = `${normalizeAestheticKey(post?.topAestheticId)} ${normalizeAestheticKey(post?.topAestheticLabel)}`.trim();
+    const caption = normalizeAestheticKey(post?.caption || "");
+    return keys.some((key) => top.includes(key) || caption.includes(key));
+  };
+
+  (Array.isArray(base) ? base : []).forEach(pushImage);
+  const pool = [
+    ...(Array.isArray(corePosts) ? corePosts : []),
+    ...(Array.isArray(latelyPosts) ? latelyPosts : []),
+  ];
+  pool.filter((post) => postMatchesTarget(post)).forEach((post) => pushImage(post?.image));
+  pool.forEach((post) => pushImage(post?.image));
+
+  return out.slice(0, limit);
+}
+
+function buildCorePrediction({ selectedPoint = null, coreIdentity = null, latelyIdentity = null, relationship = null }) {
+  const drift = selectedPoint?.driftTargetLabel || relationship?.driftTargetLabel;
+  const coreLabel = identityLabel(coreIdentity);
+  const latelyLabel = identityLabel(latelyIdentity);
+
+  if (drift) return `Next checkpoint may tilt toward ${drift} if recent behavior persists.`;
+  if (relationship?.state === "aligned") return `Next checkpoint is likely to hold ${coreLabel} with minor blend shifts.`;
+  if (latelyIdentity?.primaryAestheticId && latelyLabel !== coreLabel) {
+    return `Next checkpoint may absorb ${latelyLabel} influence while keeping ${coreLabel} as anchor.`;
+  }
+  return "Next checkpoint should remain steady unless your daily pulse shifts sharply.";
+}
+
+function buildLatelyPrediction({ selectedPoint = null, relationship = null, coreIdentity = null }) {
+  const coreLabel = identityLabel(coreIdentity);
+  const selectedLabel = selectedPoint?.label || "this vibe";
+  if (relationship?.state === "aligned") return `Next pulse likely stays near ${coreLabel}.`;
+  if (relationship?.driftTargetLabel) return `Next pulse can lean further toward ${relationship.driftTargetLabel}.`;
+  return `Next pulse may refine around ${selectedLabel}.`;
 }
 
 function coreUnlockProgress(snapshot) {
@@ -37,6 +348,37 @@ function coreUnlockProgress(snapshot) {
   const interactionSignal = clamp01(interactions / 28);
   const score = Math.max(confidence, interactionSignal * 0.9);
   return Math.round(Math.min(95, Math.max(6, score * 100)));
+}
+
+function coreConfidenceForDisplay({
+  status = "forming",
+  rawConfidence = 0,
+  interactionCount = 0,
+  stabilityStatus = "forming",
+}) {
+  const raw = clamp01(rawConfidence);
+  const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(40));
+  const stability =
+    stabilityStatus === "stable"
+      ? 1
+      : stabilityStatus === "evolving"
+      ? 0.72
+      : stabilityStatus === "changed" || stabilityStatus === "changing"
+      ? 0.52
+      : 0.45;
+
+  let display = clamp01((raw * 0.2) + (support * 0.45) + (stability * 0.35));
+  if (String(status) === "ready" && support >= 0.75 && stability >= 0.8) {
+    display = Math.max(display, 0.9);
+  }
+  return display;
+}
+
+function relationshipSummaryText(relationship, evolution) {
+  if (relationship?.driftTargetLabel) {
+    return `Recent behavior is leaning toward ${relationship.driftTargetLabel}.`;
+  }
+  return evolution?.coreDriftNote || "Core and lately are moving together right now.";
 }
 
 function LockMiniIcon({ className = "" }) {
@@ -88,7 +430,24 @@ function describeUserReason(user, lane = "core") {
   return "Close to your long-term taste";
 }
 
-function BlendBar({ blend = [] }) {
+function BlendBar({ blend = [], primaryLabel = null, primaryShare = null }) {
+  if (Number.isFinite(Number(primaryShare))) {
+    const share = clamp01(primaryShare);
+    return (
+      <div className="atrkV3ov__blendBar">
+        <div className="atrkV3ov__blendRow">
+          <div className="atrkV3ov__blendMeta">
+            <span>{primaryLabel || "Core trust"}</span>
+            <span>{pct(share)}</span>
+          </div>
+          <div className="atrkV3ov__blendTrack">
+            <div className="atrkV3ov__blendFill" style={{ width: pct(share) }} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const safe = (Array.isArray(blend) ? blend : []).slice(0, 3);
   if (!safe.length) return <div className="atrkV3ov__muted">Blend emerges as interactions grow.</div>;
 
@@ -116,18 +475,33 @@ function TimelineLane({
   onSelect,
   emptyHint,
   lane = "core",
+  cadenceHours = null,
+  predictionText = "",
 }) {
   const safe = Array.isArray(points) ? points : [];
   const selected =
     safe.find((pt, idx) => timelinePointKey(pt, idx) === selectedKey) ||
     safe[safe.length - 1] ||
     null;
+  const selectedTrust = timelineTrustForPoint(selected, lane);
+  const selectedStatus = statusDisplayLabel(selected?.status || "forming");
+  const lanePrediction = replaceReadyWord(
+    predictionText ||
+      selected?.note ||
+      (lane === "core"
+        ? "Next checkpoint is still calibrating."
+        : "Next pulse updates as your recent behavior changes.")
+  );
 
   return (
     <div className="atrkV3ov__laneCard">
       <div className="atrkV3ov__laneHead">
         <div className="atrkV3ov__sectionTitle">{title}</div>
-        <div className="atrkV3ov__tiny">{safe.length ? `${safe.length} checkpoints` : "No checkpoints yet"}</div>
+        <div className="atrkV3ov__tiny">
+          {safe.length
+            ? `${safe.length} checkpoints${cadenceHours ? ` · ${cadenceHours}h cadence` : ""}`
+            : "No checkpoints yet"}
+        </div>
       </div>
 
       {safe.length ? (
@@ -137,7 +511,9 @@ function TimelineLane({
             {safe.map((pt, idx) => {
               const key = timelinePointKey(pt, idx);
               const isActive = key === selectedKey;
-              const ready = String(pt?.status || "forming") === "ready";
+              const ready = String(pt?.status || "forming") === "ready" || String(pt?.status || "forming") === "formed";
+              const nodeStatus = statusDisplayLabel(pt?.status || "forming");
+              const nodeTrust = timelineTrustForPoint(pt, lane);
               return (
                 <button
                   type="button"
@@ -149,7 +525,7 @@ function TimelineLane({
                   <span className="atrkV3ov__nodeDay">{formatDay(pt?.at || pt?.dayKey)}</span>
                   <span className="atrkV3ov__nodeLabel">{pt?.label || "Forming"}</span>
                   <span className="atrkV3ov__nodeSub">
-                    {lane === "lately" ? pct(pt?.confidence || 0) : String(pt?.status || "forming")}
+                    {lane === "core" ? `${nodeStatus} · ${pct(nodeTrust)}` : `${pct(nodeTrust)} trust`}
                   </span>
                 </button>
               );
@@ -166,11 +542,19 @@ function TimelineLane({
             <strong>{selected?.label || "Forming checkpoint"}</strong>
             <span>{formatDay(selected?.at || selected?.dayKey)}</span>
           </div>
-          <div className="atrkV3ov__laneDetailBody">
-            <span>Status: {selected?.status || "forming"}</span>
-            <span>Confidence: {pct(selected?.confidence || 0)}</span>
-            {selected?.driftTargetLabel ? <span>Drift target: {selected.driftTargetLabel}</span> : null}
-            {selected?.note ? <span>{selected.note}</span> : null}
+          <div className="atrkV3ov__laneDetailBody atrkV3ov__laneDetailBody--tiles">
+            <div className="atrkV3ov__laneMetric">
+              <span>Status</span>
+              <strong>{selectedStatus}</strong>
+            </div>
+            <div className="atrkV3ov__laneMetric">
+              <span>Trust</span>
+              <strong>{pct(selectedTrust)}</strong>
+            </div>
+            <div className="atrkV3ov__laneMetric atrkV3ov__laneMetric--wide">
+              <span>Prediction</span>
+              <strong>{lanePrediction}</strong>
+            </div>
           </div>
         </div>
       ) : null}
@@ -197,6 +581,45 @@ function UserCard({ user, lane, onOpen }) {
   );
 }
 
+function PeopleProfileWidget({ user, lane = "core", onOpen }) {
+  if (!user) return null;
+  const banner = user?.banner || null;
+  const primary =
+    lane === "core"
+      ? (user?.primaryAestheticLabel || "Core match")
+      : (user?.latelyAestheticLabel || user?.primaryAestheticLabel || "Lately match");
+  const secondary =
+    lane === "core"
+      ? (user?.latelyAestheticLabel || "Current pulse pending")
+      : (user?.primaryAestheticLabel || "Core profile pending");
+
+  return (
+    <button type="button" className="atrkV3ov__matchWidget" onClick={() => onOpen?.(user)}>
+      <div className="atrkV3ov__matchBanner">
+        {banner ? <img src={banner} alt="" loading="lazy" /> : <span className="atrkV3ov__matchBannerFallback" aria-hidden />}
+      </div>
+      <div className="atrkV3ov__matchBody">
+        <div className="atrkV3ov__matchAvatar">
+          {user?.pfp ? <img src={user.pfp} alt="" loading="lazy" /> : <span>{(user.displayName || "U").slice(0, 1)}</span>}
+        </div>
+        <div className="atrkV3ov__matchMain">
+          <div className="atrkV3ov__matchTop">
+            <strong>{user.displayName || "User"}</strong>
+            <span>{pct(user.similarity)}</span>
+          </div>
+          <div className="atrkV3ov__matchHandle">@{user.username || "user"}</div>
+          <div className="atrkV3ov__matchMeta">
+            <span>{primary}</span>
+            <span>{secondary}</span>
+          </div>
+          <div className="atrkV3ov__matchReason">{describeUserReason(user, lane)}</div>
+          {user?.bio ? <div className="atrkV3ov__matchBio">{user.bio}</div> : null}
+        </div>
+      </div>
+    </button>
+  );
+}
+
 function BoardCard({ board, lane, onOpenOwner }) {
   if (!board) return null;
   const reason =
@@ -208,7 +631,7 @@ function BoardCard({ board, lane, onOpenOwner }) {
     <button
       type="button"
       className="atrkV3ov__boardCard"
-      onClick={() => onOpenOwner?.(board?.subAccId)}
+      onClick={() => onOpenOwner?.(board)}
       disabled={!board?.subAccId}
       title={board?.subAccId ? "Open creator profile" : "Board"}
     >
@@ -261,6 +684,86 @@ function PostCard({ post, lane, onOpenPost }) {
   );
 }
 
+function RecommendationMediaRail({
+  items = [],
+  kind = "post",
+  lane = "core",
+  onOpenPost,
+  onOpenOwner,
+  emptyTitle = "Nothing here yet",
+  emptyText = "This rail fills as the recommendation pool updates.",
+}) {
+  const safe = Array.isArray(items) ? items : [];
+  if (!safe.length) {
+    return <EmptySurface title={emptyTitle} text={emptyText} />;
+  }
+
+  return (
+    <div className="atrkV3ov__mediaRail">
+      <div className="atrkV3ov__mediaTrack">
+        {safe.map((item, idx) => {
+          const key = `${kind}:${item?.id || item?.subAccId || idx}`;
+          const image = item?.displayImageUrl || item?.image || null;
+          const scoreText = item?.score != null ? pct(item.score) : null;
+          const title =
+            kind === "board"
+              ? item?.name || "Board"
+              : item?.topAestheticLabel || item?.topAestheticId || "Recommended";
+          const reason =
+            item?.reason ||
+            (kind === "board"
+              ? lane === "lately"
+                ? "Fresh board activity near your current pulse."
+                : "Strong long-term fit from nearby creators."
+              : lane === "lately"
+              ? "Aligned with your current pulse."
+              : "Aligned with your core mix.");
+          const metaLeft =
+            kind === "board"
+              ? (item?.ownerUsername ? `@${item.ownerUsername}` : "Community board")
+              : (item?.userHandle ? `@${item.userHandle}` : "creator");
+          const metaRight =
+            kind === "board"
+              ? (item?.updatedAt ? formatDay(item.updatedAt) : "public")
+              : `❤ ${compactCount(item?.likeCount || 0)} · 💬 ${compactCount(item?.commentCount || 0)}`;
+
+          const handleClick = () => {
+            if (kind === "board") {
+              if (item?.subAccId) onOpenOwner?.(item);
+              return;
+            }
+            onOpenPost?.(item);
+          };
+
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`atrkV3ov__mediaCard atrkV3ov__mediaCard--${kind}`}
+              onClick={handleClick}
+              disabled={kind === "board" && !item?.subAccId}
+              title={kind === "board" ? "Open board creator profile" : "Open post"}
+            >
+              {image ? <img src={image} alt="" loading="lazy" /> : <div className="atrkV3ov__mediaFallback">{title.slice(0, 1)}</div>}
+              <div className="atrkV3ov__mediaOverlay">
+                <div className="atrkV3ov__mediaTop">
+                  <strong>{title}</strong>
+                  {scoreText ? <span>{scoreText}</span> : null}
+                </div>
+                <div className="atrkV3ov__mediaReason">{reason}</div>
+                <div className="atrkV3ov__mediaMeta">
+                  <span>{metaLeft}</span>
+                  <span>{metaRight}</span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function EmptySurface({ title, text }) {
   return (
     <div className="atrkV3ov__emptySurface">
@@ -295,7 +798,7 @@ function LockedSection({ section, snapshot, label = "Section" }) {
       <div className="atrkV3ov__lockedProgressTrack" aria-hidden>
         <span style={{ width: `${progress}%` }} />
       </div>
-      <div className="atrkV3ov__lockedReason">{section?.lockedReason || "This section unlocks once your core aesthetic is ready."}</div>
+      <div className="atrkV3ov__lockedReason">{replaceReadyWord(section?.lockedReason || "This section unlocks once your core aesthetic is formed.")}</div>
       <div className="atrkV3ov__lockedHint">{section?.lockedHint || "Keep interacting with the feed."}</div>
     </div>
   );
@@ -340,18 +843,22 @@ function TrackerOverlaySkeleton() {
 }
 
 export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
-  const { emitIntent } = useVerse();
+  const { emitIntent, userSubAccount } = useVerse();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [tracker, setTracker] = useState(null);
   const [stale, setStale] = useState(false);
+  const [overlaySwitching, setOverlaySwitching] = useState(false);
   const [activeSection, setActiveSection] = useState("aesthetic");
   const [coreExpanded, setCoreExpanded] = useState(true);
   const [selectedCorePoint, setSelectedCorePoint] = useState(null);
   const [selectedLatelyPoint, setSelectedLatelyPoint] = useState(null);
+  const [coreInsightIndex, setCoreInsightIndex] = useState(0);
   const [repLoaded, setRepLoaded] = useState({});
+  const [repRevealCount, setRepRevealCount] = useState(0);
   const [contentEpoch, setContentEpoch] = useState(0);
+  const switchTimersRef = useRef([]);
 
   const fetchTracker = async ({ force = false } = {}) => {
     setError("");
@@ -370,7 +877,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
       setTracker(res.data?.tracker || null);
       setStale(Boolean(res.data?.stale));
       setContentEpoch((cur) => cur + 1);
-    } catch (_) {
+    } catch {
       setError("Could not load tracker details right now.");
     } finally {
       setLoading(false);
@@ -382,6 +889,14 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     fetchTracker({ force: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(
+    () => () => {
+      switchTimersRef.current.forEach((id) => clearTimeout(id));
+      switchTimersRef.current = [];
+    },
+    []
+  );
 
   const snapshot = tracker?.snapshot || null;
   const details = tracker?.details || null;
@@ -398,9 +913,133 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const people = sections?.people || null;
   const recs = sections?.recommendations || null;
 
-  const coreTimeline = evolution?.coreTimeline || snapshot?.timelines?.core || [];
-  const latelyTimeline = evolution?.latelyTimeline || snapshot?.timelines?.lately || [];
-  const representativeImages = (coreBlock?.representativeImages || []).slice(0, 3);
+  const latelyTimeline = useMemo(() => {
+    const raw = evolution?.latelyTimeline || snapshot?.timelines?.lately || [];
+    return filterTimelineByCadence(raw, 24);
+  }, [evolution, snapshot]);
+  const coreTimeline = useMemo(
+    () => {
+      const raw = evolution?.coreTimeline || snapshot?.timelines?.core || [];
+      return enforceCoreTimelineRelativeDensity(
+        filterTimelineByCadence(raw, 48),
+        latelyTimeline
+      );
+    },
+    [evolution, snapshot, latelyTimeline]
+  );
+  const coreInsights = (coreBlock?.insightCards || []).slice(0, 6);
+  const coreInsightToken = coreInsights.join("|");
+  const coreStatus = coreLayer?.status || snapshot?.status || "forming";
+  const coreStabilityStatus = coreBlock?.stabilityStatus || coreLayer?.signals?.evolutionStatus || "forming";
+  const coreInteractionCount = Number(
+    snapshot?.layers?.core?.stats?.interactionCount ??
+      snapshot?.stats?.interactionCount ??
+      0
+  );
+  const coreRawConfidence = clamp01(coreBlock?.confidence || coreLayer?.identity?.confidence || 0);
+  const coreDisplayConfidence = coreConfidenceForDisplay({
+    status: coreStatus,
+    rawConfidence: coreRawConfidence,
+    interactionCount: coreInteractionCount,
+    stabilityStatus: coreStabilityStatus,
+  });
+  const coreUniqueness = clamp01(coreBlock?.distinctiveness);
+  const coreStabilityLabel = statusDisplayLabel(coreStabilityStatus || "forming");
+  const corePrimaryLabel = "Core trust";
+  const coreIdentity = coreLayer?.identity || snapshot?.identity || null;
+  const latelyIdentity = latelyLayer?.identity || null;
+  const coreDisplayTheme = aestheticDisplayTheme(coreIdentity, "core");
+  const latelyDisplayTheme = aestheticDisplayTheme(latelyIdentity, "lately");
+  const latelyIdentityDisplayLabel = useMemo(() => {
+    const base = identityLabel(latelyIdentity);
+    if (!base || /^forming$/i.test(String(base).trim())) return base;
+    return /\baesthetic\b/i.test(String(base)) ? base : `${base} Aesthetic`;
+  }, [latelyIdentity]);
+
+  const latelyStatus = latelyLayer?.status || "forming";
+  const latelyRawConfidence = clamp01(latelyBlock?.confidence || latelyLayer?.identity?.confidence || 0);
+  const latelyInteractionCount = Number(
+    snapshot?.layers?.lately?.stats?.interactionCount ??
+      snapshot?.stats?.latelyInteractionCount ??
+      0
+  );
+  const latelyEvolutionStatus = latelyBlock?.evolutionStatus || latelyLayer?.signals?.evolutionStatus || "forming";
+  const latelyDisplayTrust = latelyTrustForDisplay({
+    status: latelyStatus,
+    rawConfidence: latelyRawConfidence,
+    interactionCount: latelyInteractionCount,
+    evolutionStatus: latelyEvolutionStatus,
+    alignment: relationship?.alignment || 0,
+  });
+
+  const targetMatchKeys = useMemo(() => {
+    const keys = new Set();
+    const raw = [
+      coreIdentity?.primaryAestheticId,
+      coreIdentity?.label,
+      latelyIdentity?.primaryAestheticId,
+      latelyIdentity?.label,
+    ];
+    raw.forEach((x) => {
+      const key = normalizeAestheticKey(x);
+      if (!key) return;
+      keys.add(key);
+      keys.add(key.replace(/\s+/g, ""));
+    });
+    return Array.from(keys).filter(Boolean);
+  }, [coreIdentity, latelyIdentity]);
+
+  const latelyPostStrip = useMemo(
+    () =>
+      buildLatelyPostStrip({
+        latelyRecentPosts: latelyBlock?.recentPosts || [],
+        latelyRecommendations: recs?.lately?.posts || [],
+        coreRecommendations: recs?.core?.posts || [],
+        minCount: MIN_LATE_POSTS,
+        maxCount: MAX_LATE_POSTS,
+        targetKeys: targetMatchKeys,
+      }),
+    [latelyBlock?.recentPosts, recs?.lately?.posts, recs?.core?.posts, targetMatchKeys]
+  );
+
+  const representativeImages = useMemo(
+    () =>
+      buildRepresentativeImages({
+        base: coreBlock?.representativeImages || [],
+        corePosts: recs?.core?.posts || [],
+        latelyPosts: latelyPostStrip,
+        targetKeys: targetMatchKeys,
+        limit: MAX_REP_IMAGES,
+      }),
+    [coreBlock?.representativeImages, recs?.core?.posts, latelyPostStrip, targetMatchKeys]
+  );
+  const selectedCoreTimelinePoint = useMemo(
+    () => coreTimeline.find((pt, idx) => timelinePointKey(pt, idx) === selectedCorePoint) || coreTimeline[coreTimeline.length - 1] || null,
+    [coreTimeline, selectedCorePoint]
+  );
+  const selectedLatelyTimelinePoint = useMemo(
+    () => latelyTimeline.find((pt, idx) => timelinePointKey(pt, idx) === selectedLatelyPoint) || latelyTimeline[latelyTimeline.length - 1] || null,
+    [latelyTimeline, selectedLatelyPoint]
+  );
+  const coreTimelinePrediction = useMemo(
+    () =>
+      buildCorePrediction({
+        selectedPoint: selectedCoreTimelinePoint,
+        coreIdentity,
+        latelyIdentity,
+        relationship,
+      }),
+    [selectedCoreTimelinePoint, coreIdentity, latelyIdentity, relationship]
+  );
+  const latelyTimelinePrediction = useMemo(
+    () =>
+      buildLatelyPrediction({
+        selectedPoint: selectedLatelyTimelinePoint,
+        relationship,
+        coreIdentity,
+      }),
+    [selectedLatelyTimelinePoint, relationship, coreIdentity]
+  );
   const repImageToken = representativeImages.join("|");
 
   useEffect(() => {
@@ -429,18 +1068,44 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     setRepLoaded({});
   }, [repImageToken]);
 
+  useEffect(() => {
+    setRepRevealCount(0);
+    if (activeSection !== "aesthetic" || !coreExpanded || !representativeImages.length) return undefined;
+    let index = 0;
+    const timer = setInterval(() => {
+      index += 1;
+      setRepRevealCount(index);
+      if (index >= representativeImages.length) {
+        clearInterval(timer);
+      }
+    }, 160);
+    return () => clearInterval(timer);
+  }, [activeSection, coreExpanded, representativeImages.length, repImageToken]);
+
+  useEffect(() => {
+    setCoreInsightIndex(0);
+  }, [coreInsightToken]);
+
+  useEffect(() => {
+    if (activeSection !== "aesthetic" || !coreExpanded) return undefined;
+    if (coreInsights.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setCoreInsightIndex((cur) => ((cur + 1) % coreInsights.length));
+    }, INSIGHT_ROTATE_MS);
+    return () => clearInterval(timer);
+  }, [activeSection, coreExpanded, coreInsights.length]);
+
   const theme = snapshot?.theme || {
     bg: "#12151a",
     border: "#3d4757",
     accent: "#9cb5d8",
   };
 
-  const title = useMemo(() => {
-    const core = identityLabel(coreLayer?.identity || snapshot?.identity || null);
-    const lately = identityLabel(latelyLayer?.identity || null);
-    if ((latelyLayer?.status || "forming") === "ready") return `${core} · Lately ${lately}`;
-    return core;
-  }, [coreLayer, latelyLayer, snapshot]);
+  const viewerDisplayName =
+    userSubAccount?.profiledata?.name ||
+    userSubAccount?.profiledata?.username ||
+    "Your";
+  const trackerHeading = `${viewerDisplayName}'s aesthetic tracker`;
 
   const tabs = [
     { id: "aesthetic", label: "Your Aesthetic", availKey: "yourAesthetic" },
@@ -454,16 +1119,70 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
     return a && a.available === false;
   };
 
+  const insightSlides = coreInsights.length
+    ? coreInsights
+    : ["Your core identity insight will appear here as signal deepens."];
+
+  const stepInsight = (dir) => {
+    const total = insightSlides.length;
+    if (total <= 1) return;
+    setCoreInsightIndex((cur) => {
+      const next = cur + dir;
+      if (next < 0) return total - 1;
+      if (next >= total) return 0;
+      return next;
+    });
+  };
+
+  const queueSwitchTimer = (id) => {
+    if (id == null) return;
+    switchTimersRef.current.push(id);
+  };
+
+  const switchToProfileExpanded = ({ subAccId, tab = "posts", focus = null, boards = [] }) => {
+    if (!subAccId || overlaySwitching) return;
+    setOverlaySwitching(true);
+    queueSwitchTimer(
+      setTimeout(() => {
+        emitIntent({ type: "CLOSE_OVERLAY", from: "AestheticTrackerOverlay" });
+      }, 120)
+    );
+    queueSwitchTimer(
+      setTimeout(() => {
+        emitIntent({
+          type: "OPEN_PROFILE_EXPANDED",
+          from: "AestheticTrackerOverlay",
+          payload: {
+            subAccId,
+            tab,
+            focus,
+            boards: Array.isArray(boards) ? boards : [],
+          },
+        });
+      }, 230)
+    );
+  };
+
   const openUserProfile = (userOrSubAccId) => {
     const subAccId =
       typeof userOrSubAccId === "object"
         ? userOrSubAccId?.subAccId
         : userOrSubAccId;
+    switchToProfileExpanded({
+      subAccId,
+      tab: "posts",
+    });
+  };
+
+  const openBoardProfile = (boardOrSubAccId) => {
+    const board = typeof boardOrSubAccId === "object" ? boardOrSubAccId : null;
+    const subAccId = board?.subAccId || (typeof boardOrSubAccId === "object" ? null : boardOrSubAccId);
     if (!subAccId) return;
-    emitIntent({
-      type: "OPEN_PROFILE",
-      from: "AestheticTrackerOverlay",
-      payload: { userId: subAccId },
+    switchToProfileExpanded({
+      subAccId,
+      tab: "boards",
+      focus: board?.id ? { kind: "board", id: board.id } : null,
+      boards: board ? [board] : [],
     });
   };
 
@@ -479,7 +1198,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
   return (
     <div
-      className="atrkOverlay atrkOverlay--v3"
+      className={`atrkOverlay atrkOverlay--v3 ${overlaySwitching ? "is-switching" : ""}`}
       style={{
         "--atrk-bg": theme.bg,
         "--atrk-border": theme.border,
@@ -489,16 +1208,11 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
       <div className="atrkOverlay__top atrkV3ov__top">
         <div className="atrkV3ov__heroAura" aria-hidden />
         <div>
-          <div className="atrkOverlay__kicker">Aesthetic Tracker V2</div>
-          <div className="atrkOverlay__title">{title}</div>
+          <div className="atrkOverlay__title atrkV3ov__headline">{trackerHeading}</div>
           <div className="atrkV3ov__subtitle">
-            {snapshot?.widget?.subline || "Your taste mirror updates as you move through the verse."}
+            Your live taste mirror across the verse, showing your long-term core identity and short-term vibe in one place.
           </div>
-          <div className="atrkV3ov__topChips">
-            <span>{snapshot?.widget?.eventType?.replace(/_/g, " ") || "tracker update"}</span>
-            <span>{relationship?.state || "forming"}</span>
-            <span>{stale ? "updating" : "fresh snapshot"}</span>
-          </div>
+          {stale ? <div className="atrkOverlay__stale">Refreshing with latest signals...</div> : null}
         </div>
         <div className="atrkOverlay__topActions">
           <button
@@ -520,7 +1234,10 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             onClick={() => emitIntent({ type: "CLOSE_OVERLAY", from: "AestheticTrackerOverlay" })}
             aria-label="Close"
           >
-            <XI size={18} />
+            <span className="atrkV3ov__closeGlyph" aria-hidden>
+              <XI size={16} />
+            </span>
+            <span className="atrkV3ov__closeFallback" aria-hidden>×</span>
           </button>
         </div>
       </div>
@@ -560,17 +1277,43 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                     {coreExpanded ? "Collapse" : "Expand"}
                   </button>
                 </div>
-                <div className="atrkV3ov__heroIdentity">
-                  {(coreLayer?.status || snapshot?.status) === "ready"
-                    ? `Your core aesthetic is ${identityLabel(coreLayer?.identity || snapshot?.identity)}`
-                    : "Your core aesthetic is still forming"}
+                {(coreLayer?.status || snapshot?.status) === "ready" ? (
+                  <div className="atrkV3ov__heroIdentity atrkV3ov__heroIdentity--display">
+                    <span className="atrkV3ov__heroIdentityLead">Your core aesthetic is</span>
+                    <span
+                      className="atrkV3ov__heroIdentityName"
+                      style={{
+                        fontFamily: coreDisplayTheme.fontFamily,
+                        color: coreDisplayTheme.color,
+                        textShadow: coreDisplayTheme.glow,
+                      }}
+                    >
+                      {coreDisplayTheme.emoji} {identityLabel(coreIdentity)} {coreDisplayTheme.emoji}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="atrkV3ov__heroIdentity">Your core aesthetic is still forming</div>
+                )}
+                <div className="atrkV3ov__heroSignalsWrap">
+                  <div className="atrkV3ov__heroSignals">
+                    <div className="atrkV3ov__heroSignal is-confidence">
+                      <span className="atrkV3ov__heroSignalLabel">Trust</span>
+                      <strong className="atrkV3ov__heroSignalValue">{pct(coreDisplayConfidence)}</strong>
+                      <span className="atrkV3ov__heroSignalSub">trust calibrated</span>
+                    </div>
+                    <div className="atrkV3ov__heroSignal is-distinctive">
+                      <span className="atrkV3ov__heroSignalLabel">Uniqueness</span>
+                      <strong className="atrkV3ov__heroSignalValue">{pct(coreUniqueness)}</strong>
+                      <span className="atrkV3ov__heroSignalSub">{uniquenessCopy(coreUniqueness)}</span>
+                    </div>
+                    <div className="atrkV3ov__heroSignal is-stability">
+                      <span className="atrkV3ov__heroSignalLabel">Stability</span>
+                      <strong className="atrkV3ov__heroSignalValue">{coreStabilityLabel}</strong>
+                      <span className="atrkV3ov__heroSignalSub">{Math.max(0, coreInteractionCount)} interactions</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="atrkV3ov__heroStats">
-                  <span>Confidence {pct(coreBlock?.confidence || coreLayer?.identity?.confidence)}</span>
-                  <span>Distinctive {pct(coreBlock?.distinctiveness)}</span>
-                  <span>{coreBlock?.stabilityStatus || coreLayer?.signals?.evolutionStatus || "forming"}</span>
-                </div>
-                <BlendBar blend={coreLayer?.identity?.blend || coreBlock?.identity?.blend || []} />
+                <BlendBar primaryLabel={corePrimaryLabel} primaryShare={coreDisplayConfidence} />
 
                 {coreExpanded ? (
                   <>
@@ -578,18 +1321,24 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                       {representativeImages.map((img, idx) => {
                         const key = `${idx}:${img}`;
                         const loaded = !!repLoaded[key];
+                        const revealed = idx < repRevealCount;
                         return (
-                        <div key={`rep-${idx}`} className={`atrkV3ov__repItem ${loaded ? "is-loaded" : ""}`}>
-                          {!loaded ? <div className="atrkV3ov__repSkeleton" aria-hidden /> : null}
-                          <img
-                            src={img}
-                            alt=""
-                            loading="lazy"
-                            onLoad={() => setRepLoaded((prev) => ({ ...prev, [key]: true }))}
-                            onError={() => setRepLoaded((prev) => ({ ...prev, [key]: true }))}
-                          />
-                        </div>
-                      )})}
+                          <div
+                            key={`rep-${idx}`}
+                            className={`atrkV3ov__repItem ${loaded ? "is-loaded" : ""} ${revealed ? "is-revealed" : ""}`}
+                            style={{ "--atrk-reveal-delay": `${idx * 130}ms` }}
+                          >
+                            {!loaded ? <div className="atrkV3ov__repSkeleton" aria-hidden /> : null}
+                            <img
+                              src={img}
+                              alt=""
+                              loading="lazy"
+                              onLoad={() => setRepLoaded((prev) => ({ ...prev, [key]: true }))}
+                              onError={() => setRepLoaded((prev) => ({ ...prev, [key]: true }))}
+                            />
+                          </div>
+                        );
+                      })}
                       {!representativeImages.length ? (
                         <div className="atrkV3ov__repFallback">
                           <div className="atrkV3ov__repGhostGrid" aria-hidden>
@@ -601,31 +1350,97 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                         </div>
                       ) : null}
                     </div>
-                    <div className="atrkV3ov__insightGrid">
-                      {(coreBlock?.insightCards || []).slice(0, 6).map((text, idx) => (
-                        <div key={`ins-${idx}`} className="atrkV3ov__insight">{text}</div>
-                      ))}
+                    <div className="atrkV3ov__insightCarousel">
+                      <div className="atrkV3ov__insightViewport">
+                        <div
+                          className="atrkV3ov__insightRail"
+                          style={{ transform: `translateX(-${coreInsightIndex * 100}%)` }}
+                        >
+                          {insightSlides.map((text, idx) => (
+                            <div key={`insight-${idx}`} className="atrkV3ov__insightSlide">
+                              <div className="atrkV3ov__insight atrkV3ov__insight--active">{text}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      {insightSlides.length > 1 ? (
+                        <>
+                          <button
+                            type="button"
+                            className="atrkV3ov__insightNav atrkV3ov__insightNav--left"
+                            aria-label="Previous insight"
+                            onClick={() => stepInsight(-1)}
+                          >
+                            <LeftI size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className="atrkV3ov__insightNav atrkV3ov__insightNav--right"
+                            aria-label="Next insight"
+                            onClick={() => stepInsight(1)}
+                          >
+                            <RightI size={16} />
+                          </button>
+                          <div className="atrkV3ov__insightDots" role="tablist" aria-label="Core insight slides">
+                            {insightSlides.map((_, idx) => (
+                              <button
+                                key={`insdot-${idx}`}
+                                type="button"
+                                className={`atrkV3ov__insightDot ${idx === coreInsightIndex ? "is-active" : ""}`}
+                                aria-label={`Show insight ${idx + 1}`}
+                                onClick={() => setCoreInsightIndex(idx)}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      ) : null}
                     </div>
                   </>
                 ) : null}
               </div>
 
+              <div className="atrkV3ov__relationshipStrip">
+                <div className="atrkV3ov__relationshipStripTop">
+                  <span className="atrkV3ov__sectionTitle">Core x Lately Relationship</span>
+                  <span className="atrkV3ov__relationshipStripState">{relationship?.state || "forming"}</span>
+                  <span className="atrkV3ov__relationshipStripAlign">Alignment: {pct(relationship?.alignment || 0)}</span>
+                </div>
+                <div className="atrkV3ov__relationshipStripMeter" aria-hidden>
+                  <span style={{ width: pct(relationship?.alignment || 0) }} />
+                </div>
+                <div className="atrkV3ov__relationshipStripBody">
+                  {relationshipSummaryText(relationship, evolution)}
+                </div>
+              </div>
+
               <div className="atrkV3ov__latelyCard">
                 <div className="atrkV3ov__sectionTitle">What You&apos;ve Been Into Lately</div>
-                <div className="atrkV3ov__latelyIdentity">
-                  {(latelyLayer?.status || "forming") === "ready"
-                    ? identityLabel(latelyLayer?.identity)
-                    : "Lately signal still forming"}
-                </div>
+                {(latelyLayer?.status || "forming") === "ready" ? (
+                  <div className="atrkV3ov__latelyIdentity atrkV3ov__latelyIdentity--display">
+                    <span className="atrkV3ov__latelyIdentityLead">Lately pulse</span>
+                    <span
+                      className="atrkV3ov__latelyIdentityName"
+                      style={{
+                        fontFamily: latelyDisplayTheme.fontFamily,
+                        color: latelyDisplayTheme.color,
+                        textShadow: latelyDisplayTheme.glow,
+                      }}
+                    >
+                      {latelyDisplayTheme.emoji} {latelyIdentityDisplayLabel} {latelyDisplayTheme.emoji}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="atrkV3ov__latelyIdentity">Lately signal still forming</div>
+                )}
                 <div className="atrkV3ov__latelyInsight">
                   {latelyBlock?.insight || "Interact with a few more posts to sharpen your current pulse."}
                 </div>
-                <BlendBar blend={latelyLayer?.identity?.blend || latelyBlock?.identity?.blend || []} />
+                <BlendBar primaryLabel="Lately trust" primaryShare={latelyDisplayTrust} />
                 <div className="atrkV3ov__postRail">
-                  {(latelyBlock?.recentPosts || []).slice(0, 4).map((p) => (
-                    <PostCard key={`lately-recent-${p.id}`} post={p} lane="lately" onOpenPost={openPost} />
+                  {latelyPostStrip.map((p, idx) => (
+                    <PostCard key={`lately-recent-${p?.id || p?.image || idx}`} post={p} lane="lately" onOpenPost={openPost} />
                   ))}
-                  {!latelyBlock?.recentPosts?.length ? (
+                  {!latelyPostStrip.length ? (
                     <EmptySurface
                       title="Lately pulse is warming up"
                       text="Once your recent interactions are denser, this section will show live examples."
@@ -640,7 +1455,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             isSectionLocked("evolution") ? (
               <LockedSection section={avail.evolution} snapshot={snapshot} label="Timeline" />
             ) : (
-              <section className="atrkV3ov__sectionGrid">
+              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--timeline">
                 <TimelineLane
                   title="Core Timeline"
                   points={coreTimeline}
@@ -648,6 +1463,8 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                   onSelect={setSelectedCorePoint}
                   emptyHint="Core checkpoints appear as your long-term identity settles."
                   lane="core"
+                  cadenceHours={48}
+                  predictionText={coreTimelinePrediction}
                 />
                 <TimelineLane
                   title="Lately Timeline"
@@ -656,19 +1473,9 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                   onSelect={setSelectedLatelyPoint}
                   emptyHint="Recent pulse points appear from day-to-day interactions."
                   lane="lately"
+                  cadenceHours={24}
+                  predictionText={latelyTimelinePrediction}
                 />
-                <div className="atrkV3ov__relationshipCard">
-                  <div className="atrkV3ov__sectionTitle">Relationship Signal</div>
-                  <div className="atrkV3ov__relationshipTop">
-                    <strong>{relationship?.state || "forming"}</strong>
-                    <span>Alignment {pct(relationship?.alignment || 0)}</span>
-                  </div>
-                  <div className="atrkV3ov__relationshipBody">
-                    {relationship?.driftTargetLabel
-                      ? `Recent behavior is leaning toward ${relationship.driftTargetLabel}.`
-                      : evolution?.coreDriftNote || "No strong drift signal right now."}
-                  </div>
-                </div>
               </section>
             )
           ) : null}
@@ -677,12 +1484,12 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             isSectionLocked("people") ? (
               <LockedSection section={avail.people} snapshot={snapshot} label="People Discovery" />
             ) : (
-              <section className="atrkV3ov__sectionGrid">
+              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--people">
                 <div className="atrkV3ov__peopleCard">
                   <div className="atrkV3ov__sectionTitle">Core Matches</div>
-                  <div className="atrkV3ov__peopleList">
+                  <div className="atrkV3ov__matchGrid">
                     {(people?.core?.matches || []).map((u) => (
-                      <UserCard key={`core-user-${u.subAccId}`} user={u} lane="core" onOpen={openUserProfile} />
+                      <PeopleProfileWidget key={`core-user-${u.subAccId}`} user={u} lane="core" onOpen={openUserProfile} />
                     ))}
                     {!people?.core?.matches?.length ? (
                       <EmptySurface
@@ -695,9 +1502,9 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
                 <div className="atrkV3ov__peopleCard">
                   <div className="atrkV3ov__sectionTitle">Lately Matches</div>
-                  <div className="atrkV3ov__peopleList">
+                  <div className="atrkV3ov__matchGrid">
                     {(people?.lately?.matches || []).map((u) => (
-                      <UserCard key={`lately-user-${u.subAccId}`} user={u} lane="lately" onOpen={openUserProfile} />
+                      <PeopleProfileWidget key={`lately-user-${u.subAccId}`} user={u} lane="lately" onOpen={openUserProfile} />
                     ))}
                     {!people?.lately?.matches?.length ? (
                       <EmptySurface
@@ -718,51 +1525,81 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
               <section className="atrkV3ov__sectionGrid">
                 <div className="atrkV3ov__recCard">
                   <div className="atrkV3ov__sectionTitle">Core Recommendations</div>
-                  <div className="atrkV3ov__sourceNote">
-                    Source: {recs?.meta?.postPoolSource?.core || "community pool"}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Boards</div>
+                    <RecommendationMediaRail
+                      items={recs?.core?.boards || []}
+                      kind="board"
+                      lane="core"
+                      onOpenOwner={openBoardProfile}
+                      emptyTitle="Core boards are calibrating"
+                      emptyText="As more public boards connect to your core cluster, they will appear here."
+                    />
                   </div>
-                  <div className="atrkV3ov__subTitle">Boards</div>
-                  <div className="atrkV3ov__boardList">
-                    {(recs?.core?.boards || []).map((b) => (
-                      <BoardCard key={`core-board-${b.id}`} board={b} lane="core" onOpenOwner={openUserProfile} />
-                    ))}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Content</div>
+                    <RecommendationMediaRail
+                      items={recs?.core?.posts || []}
+                      kind="post"
+                      lane="core"
+                      onOpenPost={openPost}
+                      emptyTitle="Core content is warming up"
+                      emptyText="Core-aligned posts from the wider verse will appear here."
+                    />
                   </div>
-                  <div className="atrkV3ov__subTitle">Content</div>
-                  <div className="atrkV3ov__postRail">
-                    {(recs?.core?.posts || []).map((p) => (
-                      <PostCard key={`core-post-${p.id}`} post={p} lane="core" onOpenPost={openPost} />
-                    ))}
-                  </div>
-                  <div className="atrkV3ov__subTitle">Creators</div>
-                  <div className="atrkV3ov__peopleList">
-                    {(recs?.core?.creators || []).map((u) => (
-                      <UserCard key={`core-creator-${u.subAccId}`} user={u} lane="core" onOpen={openUserProfile} />
-                    ))}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Creators</div>
+                    <div className="atrkV3ov__peopleList">
+                      {(recs?.core?.creators || []).map((u) => (
+                        <UserCard key={`core-creator-${u.subAccId}`} user={u} lane="core" onOpen={openUserProfile} />
+                      ))}
+                      {!recs?.core?.creators?.length ? (
+                        <EmptySurface
+                          title="No core creators yet"
+                          text="Creators with matching core identity will be listed here."
+                        />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
-                <div className="atrkV3ov__recCard">
+                <div className="atrkV3ov__recCard atrkV3ov__recCard--lately">
                   <div className="atrkV3ov__sectionTitle">Lately Recommendations</div>
-                  <div className="atrkV3ov__sourceNote">
-                    Source: {recs?.meta?.postPoolSource?.lately || "community pool"}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Boards</div>
+                    <RecommendationMediaRail
+                      items={recs?.lately?.boards || []}
+                      kind="board"
+                      lane="lately"
+                      onOpenOwner={openBoardProfile}
+                      emptyTitle="Lately boards are calibrating"
+                      emptyText="Fresh public boards around your current pulse will appear here."
+                    />
                   </div>
-                  <div className="atrkV3ov__subTitle">Boards</div>
-                  <div className="atrkV3ov__boardList">
-                    {(recs?.lately?.boards || []).map((b) => (
-                      <BoardCard key={`lately-board-${b.id}`} board={b} lane="lately" onOpenOwner={openUserProfile} />
-                    ))}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Content</div>
+                    <RecommendationMediaRail
+                      items={recs?.lately?.posts || []}
+                      kind="post"
+                      lane="lately"
+                      onOpenPost={openPost}
+                      emptyTitle="Lately content is warming up"
+                      emptyText="Recent-vibe content from the broader verse will appear here."
+                    />
                   </div>
-                  <div className="atrkV3ov__subTitle">Content</div>
-                  <div className="atrkV3ov__postRail">
-                    {(recs?.lately?.posts || []).map((p) => (
-                      <PostCard key={`lately-post-${p.id}`} post={p} lane="lately" onOpenPost={openPost} />
-                    ))}
-                  </div>
-                  <div className="atrkV3ov__subTitle">Creators</div>
-                  <div className="atrkV3ov__peopleList">
-                    {(recs?.lately?.creators || []).map((u) => (
-                      <UserCard key={`lately-creator-${u.subAccId}`} user={u} lane="lately" onOpen={openUserProfile} />
-                    ))}
+                  <div className="atrkV3ov__recCategory">
+                    <div className="atrkV3ov__subTitle">Creators</div>
+                    <div className="atrkV3ov__peopleList">
+                      {(recs?.lately?.creators || []).map((u) => (
+                        <UserCard key={`lately-creator-${u.subAccId}`} user={u} lane="lately" onOpen={openUserProfile} />
+                      ))}
+                      {!recs?.lately?.creators?.length ? (
+                        <EmptySurface
+                          title="No lately creators yet"
+                          text="Creators aligned with your current pulse will show here."
+                        />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               </section>

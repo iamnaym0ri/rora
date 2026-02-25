@@ -15,10 +15,17 @@ function pct(v) {
   return `${Math.round(clamp01(v) * 100)}%`;
 }
 
+function statusDisplayLabel(status) {
+  const raw = String(status || "forming").trim().toLowerCase();
+  if (!raw) return "forming";
+  if (raw === "ready") return "formed";
+  return raw;
+}
+
 function getLocalTimeZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch (_) {
+  } catch {
     return "UTC";
   }
 }
@@ -50,6 +57,7 @@ function pulsePointsFromSnapshot(snapshot) {
       confidence: clamp01(pt?.confidence || 0),
       status: String(pt?.status || "forming"),
       label: pt?.label || null,
+      interactionCount: Math.max(0, Number(pt?.interactionCount || 0)),
     }));
 }
 
@@ -63,6 +71,150 @@ function blendItems(identity) {
       share: clamp01(x?.share || 0),
     }))
     .filter((x) => x.share > 0);
+}
+
+function coreTrustForDisplay({
+  status = "forming",
+  rawConfidence = 0,
+  interactionCount = 0,
+  stabilityStatus = "forming",
+}) {
+  const raw = clamp01(rawConfidence);
+  const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(40));
+  const stability =
+    stabilityStatus === "stable"
+      ? 1
+      : stabilityStatus === "evolving"
+      ? 0.72
+      : stabilityStatus === "changed" || stabilityStatus === "changing"
+      ? 0.52
+      : 0.45;
+
+  let display = clamp01((raw * 0.2) + (support * 0.45) + (stability * 0.35));
+  if (String(status) === "ready" && support >= 0.75 && stability >= 0.8) {
+    display = Math.max(display, 0.9);
+  }
+  return display;
+}
+
+function latelyTrustForDisplay({
+  status = "forming",
+  rawConfidence = 0,
+  interactionCount = 0,
+  evolutionStatus = "forming",
+  alignment = 0,
+}) {
+  const raw = clamp01(rawConfidence);
+  const support = clamp01(Math.log1p(Math.max(0, Number(interactionCount || 0))) / Math.log1p(18));
+  const align = clamp01(alignment);
+  const evo =
+    evolutionStatus === "stable"
+      ? 1
+      : evolutionStatus === "evolving"
+      ? 0.72
+      : evolutionStatus === "changing" || evolutionStatus === "changed"
+      ? 0.58
+      : 0.45;
+
+  let display = clamp01((raw * 0.34) + (support * 0.42) + (align * 0.12) + (evo * 0.12));
+  if (String(status).toLowerCase() === "ready") {
+    display = Math.max(display, support >= 0.45 ? 0.62 : 0.52);
+  } else {
+    display = Math.max(display, 0.34);
+  }
+  return display;
+}
+
+function blendChipLabel(item, idx, lane = "core") {
+  const lead =
+    lane === "core"
+      ? (idx === 0 ? "Core anchor" : "Core blend")
+      : (idx === 0 ? "Lately signal" : "Lately blend");
+  return `${lead}: ${item?.label || "Blend"} ${pct(item?.share || 0)}`;
+}
+
+function normalizeAestheticKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function aestheticTitleTheme(identityLabel = "") {
+  const key = normalizeAestheticKey(identityLabel);
+
+  if (/soft|coquette|cute|fairy|pastel|kawaii/.test(key)) {
+    return {
+      fontFamily: "\"Segoe Script\", \"Brush Script MT\", cursive",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 52%, #ffd9e9 48%)",
+      textShadow: "0 0 18px rgba(255, 194, 218, 0.2)",
+    };
+  }
+
+  if (/goth|dark|alt|noir/.test(key)) {
+    return {
+      fontFamily: "\"Cinzel Decorative\", \"Georgia\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 45%, #ddd7eb 55%)",
+      textShadow: "0 0 18px rgba(216, 210, 233, 0.18)",
+    };
+  }
+
+  if (/grunge|street|punk/.test(key)) {
+    return {
+      fontFamily: "\"Trebuchet MS\", \"Franklin Gothic Medium\", sans-serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 62%, #ffd6b5 38%)",
+      textShadow: "0 0 16px rgba(255, 204, 160, 0.16)",
+    };
+  }
+
+  if (/dream|ethereal|angel|cloud/.test(key)) {
+    return {
+      fontFamily: "\"Palatino Linotype\", \"Book Antiqua\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 62%, #e6f2ff 38%)",
+      textShadow: "0 0 16px rgba(198, 222, 255, 0.2)",
+    };
+  }
+
+  if (/cottage|nature|forest|vintage|retro/.test(key)) {
+    return {
+      fontFamily: "\"Cambria\", \"Times New Roman\", serif",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 58%, #ebddb8 42%)",
+      textShadow: "0 0 16px rgba(232, 217, 177, 0.18)",
+    };
+  }
+
+  if (/cyber|tech|future|synth|y2k/.test(key)) {
+    return {
+      fontFamily: "\"Consolas\", \"Lucida Console\", monospace",
+      color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 74%, #dff4ff 26%)",
+      textShadow: "0 0 16px rgba(189, 233, 255, 0.18)",
+    };
+  }
+
+  return {
+    fontFamily: "\"Trebuchet MS\", \"Segoe UI\", sans-serif",
+    color: "color-mix(in oklab, var(--atrk-accent, #9cb5d8) 76%, #ffffff 24%)",
+    textShadow: "0 0 14px rgba(197, 208, 238, 0.16)",
+  };
+}
+
+function normalizeWidgetBadge(label) {
+  const raw = String(label || "").trim();
+  if (!raw) return "";
+
+  const coreMatch = raw.match(/^core\s+(\d+)%$/i);
+  if (coreMatch) return `Core trust ${coreMatch[1]}%`;
+
+  const latelyMatch = raw.match(/^lately\s+(\d+)%$/i);
+  if (latelyMatch) return `Lately trust ${latelyMatch[1]}%`;
+
+  if (/^core stable$/i.test(raw)) return "Core status stable";
+  if (/^core evolving$/i.test(raw)) return "Core status evolving";
+  if (/core forming/i.test(raw)) return "Core status forming";
+  if (/lately forming/i.test(raw)) return "Lately status forming";
+
+  return raw.replace(/\bready\b/gi, "formed");
 }
 
 export default function AestheticTrackerCard({ variant = "profile", className = "" }) {
@@ -101,6 +253,48 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   );
   const pulsePoints = useMemo(() => pulsePointsFromSnapshot(snapshot), [snapshot]);
 
+  const coreInteractionCount = Math.max(
+    0,
+    Number(coreLayer?.stats?.interactionCount ?? snapshot?.stats?.interactionCount ?? 0)
+  );
+  const latelyInteractionCount = Math.max(0, Number(latelyLayer?.stats?.interactionCount ?? 0));
+  const relationState = relationship?.state || quick?.relationshipState || "forming";
+  const relationAlignment = clamp01(relationship?.alignment ?? 0);
+  const evolutionStatus = quick?.evolutionStatus || coreLayer?.signals?.evolutionStatus || coreStatus;
+
+  const coreTrust = coreTrustForDisplay({
+    status: coreStatus,
+    rawConfidence: coreLayer?.identity?.confidence ?? quick?.confidence ?? 0,
+    interactionCount: coreInteractionCount,
+    stabilityStatus: evolutionStatus,
+  });
+  const coreUniqueness = clamp01(
+    quick?.distinctiveness ??
+      coreLayer?.signals?.distinctiveness ??
+      snapshot?.signals?.distinctiveness ??
+      0
+  );
+
+  const latelyTrust = latelyTrustForDisplay({
+    status: latelyStatus,
+    rawConfidence: latelyLayer?.identity?.confidence ?? quick?.latelyConfidence ?? 0,
+    interactionCount: latelyInteractionCount,
+    evolutionStatus,
+    alignment: relationAlignment,
+  });
+
+  const footerBadges = useMemo(() => {
+    const base = (Array.isArray(widget?.badges) ? widget.badges : [])
+      .map((b) => normalizeWidgetBadge(b))
+      .filter(Boolean);
+    if (base.length) return base.slice(0, 4);
+    return [
+      `Lately trust ${pct(latelyTrust)}`,
+      `Core trust ${pct(coreTrust)}`,
+      `Core status ${statusDisplayLabel(coreStatus)}`,
+    ];
+  }, [widget, latelyTrust, coreTrust, coreStatus]);
+
   const fetchTracker = async (forceRefresh = false) => {
     setLoading(true);
     setError("");
@@ -120,7 +314,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       if (nextSummary) setSummary(nextSummary);
       if (nextSnapshot) setSnapshot(nextSnapshot);
       setStale(Boolean(res.data?.stale));
-    } catch (_) {
+    } catch {
       setError("Tracker unavailable right now.");
     } finally {
       setLoading(false);
@@ -129,7 +323,6 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
 
   useEffect(() => {
     fetchTracker(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openTracker = () => {
@@ -153,6 +346,45 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       : coreStatus === "ready"
       ? `Core: ${coreIdentityName}`
       : "Assigning your aesthetic");
+
+  const titleIdentityBase =
+    latelyStatus === "ready"
+      ? latelyIdentityName
+      : coreStatus === "ready"
+      ? coreIdentityName
+      : "";
+
+  const styledTitle = useMemo(() => {
+    if (!titleIdentityBase || String(titleIdentityBase).toLowerCase() === "forming") return null;
+
+    const raw = String(titleText || "").trim();
+    const needle = String(titleIdentityBase || "").trim();
+    const idx = needle ? raw.toLowerCase().indexOf(needle.toLowerCase()) : -1;
+
+    let lead = "";
+    let tail = "";
+    if (idx >= 0) {
+      lead = raw.slice(0, idx).trim();
+      tail = raw.slice(idx + needle.length).trim();
+    }
+
+    if (!lead) {
+      lead = latelyStatus === "ready" ? "You have been into" : "Your core aesthetic is";
+    }
+
+    if (!tail && latelyStatus === "ready") {
+      tail = "lately";
+    }
+
+    const identity = /\baesthetic\b/i.test(needle) ? needle : `${needle} Aesthetic`;
+
+    return { lead, identity, tail };
+  }, [titleIdentityBase, titleText, latelyStatus]);
+
+  const titleIdentityTheme = useMemo(
+    () => aestheticTitleTheme(titleIdentityBase),
+    [titleIdentityBase]
+  );
 
   const subtitleText =
     widget?.subline ||
@@ -184,7 +416,17 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       <div className="atrk-head atrkV3__head">
         <div>
           <div className="atrk-kicker">Aesthetic Tracker V2</div>
-          <div className="atrk-title">{titleText}</div>
+          <div className={`atrk-title ${styledTitle ? "atrkV3__titleStack" : ""}`}>
+            {styledTitle ? (
+              <>
+                <span className="atrkV3__titleLead">{styledTitle.lead}</span>
+                <span className="atrkV3__titleIdentity" style={titleIdentityTheme}>{styledTitle.identity}</span>
+                {styledTitle.tail ? <span className="atrkV3__titleTail">{styledTitle.tail}</span> : null}
+              </>
+            ) : (
+              titleText
+            )}
+          </div>
           <div className="atrkV3__eventType">{eventType.replace(/_/g, " ")}</div>
         </div>
         <div className="atrkV3__status">
@@ -206,14 +448,15 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
                 {coreStatus === "ready" ? coreIdentityName : "Forming"}
               </div>
               <div className="atrkV3__identityMeta">
-                <span>Confidence {pct(coreLayer?.identity?.confidence || quick?.confidence)}</span>
-                <span>Distinctive {pct(quick?.distinctiveness)}</span>
+                <span><strong>Trust</strong><em>{pct(coreTrust)}</em></span>
+                <span><strong>Uniqueness</strong><em>{pct(coreUniqueness)}</em></span>
+                <span><strong>Status</strong><em>{statusDisplayLabel(coreStatus)}</em></span>
               </div>
               {coreBlend.length ? (
                 <div className="atrkV3__blendList">
-                  {coreBlend.map((b) => (
+                  {coreBlend.map((b, idx) => (
                     <span key={`core-${b.id}`} className="atrkV3__blendChip">
-                      {b.label} {pct(b.share)}
+                      {blendChipLabel(b, idx, "core")}
                     </span>
                   ))}
                 </div>
@@ -226,14 +469,15 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
                 {latelyStatus === "ready" ? latelyIdentityName : "Forming"}
               </div>
               <div className="atrkV3__identityMeta">
-                <span>Confidence {pct(latelyLayer?.identity?.confidence || quick?.latelyConfidence)}</span>
-                <span>{quick?.evolutionStatus || coreStatus}</span>
+                <span><strong>Trust</strong><em>{pct(latelyTrust)}</em></span>
+                <span><strong>Pulse</strong><em>{statusDisplayLabel(latelyStatus)}</em></span>
+                <span><strong>Core relation</strong><em>{statusDisplayLabel(relationState)}</em></span>
               </div>
               {latelyBlend.length ? (
                 <div className="atrkV3__blendList">
-                  {latelyBlend.map((b) => (
+                  {latelyBlend.map((b, idx) => (
                     <span key={`lately-${b.id}`} className="atrkV3__blendChip">
-                      {b.label} {pct(b.share)}
+                      {blendChipLabel(b, idx, "lately")}
                     </span>
                   ))}
                 </div>
@@ -242,25 +486,42 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
           </div>
 
           <div className="atrkV3__pulse">
-            <div className="atrkV3__pulseTitle">Lately pulse</div>
+            <div className="atrkV3__pulseTitle">Recent Activity Pulse</div>
+            <div className="atrkV3__pulseHint">
+              Bars show lately trust across your most recent checkpoints.
+            </div>
             <div className="atrkV3__sparkline" aria-hidden>
               {(pulsePoints.length ? pulsePoints : new Array(8).fill({ confidence: 0.08, status: "forming" }))
-                .map((pt, idx) => (
+                .map((pt, idx) => {
+                  const pointTrust = latelyTrustForDisplay({
+                    status: pt?.status || "forming",
+                    rawConfidence: pt?.confidence || 0,
+                    interactionCount: pt?.interactionCount || 0,
+                    evolutionStatus,
+                    alignment: relationAlignment,
+                  });
+                  return (
                   <div
                     key={`pulse-${idx}`}
                     className={`atrkV3__sparkBar ${pt?.status === "ready" ? "is-ready" : "is-forming"}`}
-                    style={{ "--h": `${Math.max(12, Math.round((pt?.confidence || 0.08) * 52))}px` }}
-                    title={pt?.label ? `${pt.label} (${pct(pt.confidence)})` : `Pulse ${idx + 1}`}
+                    style={{ "--h": `${Math.max(12, Math.round(pointTrust * 52))}px` }}
+                    title={pt?.label ? `${pt.label} trust ${pct(pointTrust)}` : `Pulse ${idx + 1} trust ${pct(pointTrust)}`}
                   />
-                ))}
+                  );
+                })}
+            </div>
+            <div className="atrkV3__pulseLegend">
+              <span>older</span>
+              <span>bar height = trust</span>
+              <span>newer</span>
             </div>
           </div>
         </>
       ) : null}
 
-      {!error && Array.isArray(widget?.badges) && widget.badges.length ? (
+      {!error && footerBadges.length ? (
         <div className="atrk-badges atrkV3__badges">
-          {widget.badges.slice(0, 4).map((b, idx) => (
+          {footerBadges.map((b, idx) => (
             <span key={`badge-${idx}`} className="atrk-badge">{b}</span>
           ))}
         </div>

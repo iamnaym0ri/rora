@@ -713,7 +713,7 @@ export default function VerseNav() {
               type: "aestheticTrackerOverlay",
               shell: {
                 variant: "modal",
-                width: "760px",
+                width: "850px",
                 maxWidth: "96vw",
                 height: "min(88vh, 920px)",
                 maxHeight: "88vh",

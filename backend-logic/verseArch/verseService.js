@@ -1671,6 +1671,15 @@ function scorePopulationByTaste(myVec, rows = []) {
 function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
   if (!sub) return null;
   const pd = sub.profiledata || {};
+  const banner =
+    pd.banner ||
+    pd.cover ||
+    pd.coverImage ||
+    pd.cover_image ||
+    pd.header ||
+    pd.headerImage ||
+    pd.header_image ||
+    null;
   const tracker = getTrackerFromAccSettings(sub.acc_settings || {}) || {};
   const coreIdentity = tracker?.layers?.core?.identity || tracker?.identity || null;
   const latelyIdentity = tracker?.layers?.lately?.identity || null;
@@ -1680,7 +1689,10 @@ function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
     username: pd.username || `user-${sub.id}`,
     displayName: pd.name || pd.username || `User ${sub.id}`,
     pfp: pd.pfp || null,
+    banner,
     bio: pd.bio || "",
+    subtitle: pd.subtitle || pd.tagline || "",
+    verseType: sub.versetype || null,
     similarity: clamp01(scoreObj?.score || 0),
     primaryAestheticId: coreIdentity?.primaryAestheticId || null,
     primaryAestheticLabel: coreIdentity?.label || null,
@@ -1705,15 +1717,92 @@ function compactHistory(history = []) {
     }));
 }
 
-function representativeCoreImages({ posts = [], targetAestheticId = null, limit = 3 }) {
-  const byAesthetic = (posts || []).filter(
-    (p) => !!targetAestheticId && String(p?.topAestheticId || "") === String(targetAestheticId)
+function ensureCoreTimelineStartsFormed(points = [], coreStatus = "forming") {
+  const safe = Array.isArray(points) ? points.slice() : [];
+  if (String(coreStatus || "forming") !== "ready") return safe;
+  if (!safe.length) return safe;
+  if (safe.some((pt) => String(pt?.status || "").toLowerCase() === "formed")) return safe;
+  const headIdx = safe.findIndex((pt) => !!(pt?.primaryAestheticId || pt?.label));
+  if (headIdx < 0) return safe;
+  const next = safe.slice();
+  next[headIdx] = {
+    ...next[headIdx],
+    status: "formed",
+    note: next[headIdx]?.note || "Core aesthetic formed at this checkpoint.",
+  };
+  return next;
+}
+
+function normalizeAestheticKey(input) {
+  return String(input || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function representativeCoreImages({
+  posts = [],
+  targetAestheticId = null,
+  targetAestheticLabel = null,
+  limit = 3,
+}) {
+  const max = Math.max(1, Number(limit) || 3);
+  const targetKeys = new Set(
+    [normalizeAestheticKey(targetAestheticId), normalizeAestheticKey(targetAestheticLabel)].filter(Boolean)
   );
-  const source = byAesthetic.length ? byAesthetic : posts || [];
-  return source
-    .map((p) => p?.image || null)
-    .filter(Boolean)
-    .slice(0, Math.max(1, Number(limit) || 3));
+
+  const seenPostIds = new Set();
+  const seenImages = new Set();
+  const candidates = [];
+
+  for (const raw of Array.isArray(posts) ? posts : []) {
+    const postLike = raw?.post || raw;
+    const postId = String(raw?.id ?? raw?.postId ?? postLike?.id ?? "");
+    if (postId && seenPostIds.has(postId)) continue;
+    if (postId) seenPostIds.add(postId);
+
+    const image = raw?.image || pickCoverUrlFromPost(postLike);
+    if (!image) continue;
+    const imageKey = String(image).trim();
+    if (!imageKey || seenImages.has(imageKey)) continue;
+    seenImages.add(imageKey);
+
+    const topId = raw?.topAestheticId || raw?.top_aesthetic || raw?.topAesthetic || null;
+    const topLabel = raw?.topAestheticLabel || (topId ? resolveAestheticLabel(topId) : null);
+    const score = toFinite(raw?.score, 0);
+    const createdAt = raw?.createdAt || raw?.created_at || postLike?.createdAt || postLike?.created_at || null;
+
+    candidates.push({
+      image: imageKey,
+      score,
+      createdAt,
+      topKey: normalizeAestheticKey(topId),
+      labelKey: normalizeAestheticKey(topLabel),
+    });
+  }
+
+  const aligned = candidates
+    .filter((c) => targetKeys.size && (targetKeys.has(c.topKey) || targetKeys.has(c.labelKey)))
+    .sort((a, b) => {
+      if (Number(b.score || 0) !== Number(a.score || 0)) return Number(b.score || 0) - Number(a.score || 0);
+      const bm = Date.parse(String(b?.createdAt || 0));
+      const am = Date.parse(String(a?.createdAt || 0));
+      return (Number.isFinite(bm) ? bm : 0) - (Number.isFinite(am) ? am : 0);
+    });
+
+  const alignedImages = new Set(aligned.map((x) => x.image));
+  const remainder = candidates
+    .filter((c) => !alignedImages.has(c.image))
+    .sort((a, b) => {
+      if (Number(b.score || 0) !== Number(a.score || 0)) return Number(b.score || 0) - Number(a.score || 0);
+      const bm = Date.parse(String(b?.createdAt || 0));
+      const am = Date.parse(String(a?.createdAt || 0));
+      return (Number.isFinite(bm) ? bm : 0) - (Number.isFinite(am) ? am : 0);
+    });
+
+  return [...aligned, ...remainder]
+    .slice(0, max)
+    .map((x) => x.image);
 }
 
 function buildCoreInsightCards({ snapshot, coreIdentity, relationship, corePosts = [] }) {
@@ -1784,6 +1873,19 @@ function postOwnerSubAccId(post) {
       post?.owner_sub_acc_id ??
       null
   );
+}
+
+function uniqueUsersBySubAcc(users = []) {
+  const out = [];
+  const seen = new Set();
+  for (const user of Array.isArray(users) ? users : []) {
+    if (!user) continue;
+    const key = String(user?.subAccId ?? "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(user);
+  }
+  return out;
 }
 
 function recencyNorm(input, halfLifeHours = 96) {
@@ -1958,7 +2060,10 @@ async function buildTrackerDetails({
       },
       evolution: {
         timezone: tz,
-        coreTimeline: Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [],
+        coreTimeline: ensureCoreTimelineStartsFormed(
+          Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [],
+          coreStatus
+        ),
         latelyTimeline: Array.isArray(snapshot?.timelines?.lately) ? snapshot.timelines.lately : [],
       },
       people: {
@@ -2013,7 +2118,10 @@ async function buildTrackerDetails({
       explanation: snapshot?.layers?.lately?.explanation || null,
     };
 
-    out.sections.evolution.coreTimeline = Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [];
+    out.sections.evolution.coreTimeline = ensureCoreTimelineStartsFormed(
+      Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [],
+      coreStatus
+    );
     out.sections.evolution.latelyTimeline = Array.isArray(snapshot?.timelines?.lately) ? snapshot.timelines.lately : [];
     out.sections.evolution.relationship = relationship || null;
     out.sections.evolution.coreDriftNote =
@@ -2142,13 +2250,62 @@ async function buildTrackerDetails({
         ...out.sections.people.lately.matches.map((u) => u.subAccId),
       ])
     );
-    const boards = await verseModel.listPublicBoardsBySubAccIds({
+    const boardPoolLimit = Math.max(
+      Number(TRACKER_CONFIG.recommendations.boards) || 10,
+      Number(toFinite(TRACKER_CONFIG?.v2?.details?.coreBoardsLimit, 6)) +
+        Number(toFinite(TRACKER_CONFIG?.v2?.details?.latelyBoardsLimit, 6))
+    );
+    const boardSeedPool = await verseModel.listPublicBoardsBySubAccIds({
       verseType,
       subAccIds: boardSubAccIds,
-      limit: TRACKER_CONFIG.recommendations.boards,
+      limit: boardPoolLimit,
     });
+    const boardMinFill = Math.max(3, Math.floor(boardPoolLimit * 0.45));
+    let boardPoolSource = "match_pool";
+    let boardPool = Array.isArray(boardSeedPool) ? boardSeedPool : [];
 
-    out.recommendations.boards = (boards || []).map((b) => {
+    if (boardPool.length < boardMinFill) {
+      const broadBoards = await verseModel.listPublicBoardsByVerse({
+        verseType,
+        limit: Math.max(boardPoolLimit * 2, 16),
+        excludeSubAccId: subAcc?.id || null,
+      });
+      const byBoardId = new Map();
+      for (const b of boardPool) {
+        if (b?.id == null) continue;
+        byBoardId.set(String(b.id), b);
+      }
+      for (const b of broadBoards || []) {
+        if (b?.id == null) continue;
+        const key = String(b.id);
+        if (!byBoardId.has(key)) byBoardId.set(key, b);
+      }
+      boardPool = Array.from(byBoardId.values());
+      if ((broadBoards || []).length) {
+        boardPoolSource = boardSeedPool.length ? "match_plus_public_pool" : "public_pool";
+      }
+    }
+
+    const boardOwnerIds = Array.from(
+      new Set(
+        boardPool
+          .map((b) => normalizeSubAccId(b?.subAccId))
+          .filter((x) => x != null)
+      )
+    );
+    const missingBoardOwnerIds = boardOwnerIds.filter((id) => !byId.has(String(id)));
+    if (missingBoardOwnerIds.length) {
+      const boardOwnerSubs = await verseModel.fetchSubAccountsByIds({
+        subAccIds: missingBoardOwnerIds,
+        verseType,
+      });
+      for (const s of boardOwnerSubs || []) {
+        if (!s?.id) continue;
+        byId.set(String(s.id), s);
+      }
+    }
+
+    out.recommendations.boards = boardPool.map((b) => {
       const owner = byId.get(String(b.subAccId));
       const ownerPd = owner?.profiledata || {};
       return {
@@ -2245,22 +2402,55 @@ async function buildTrackerDetails({
     out.sections.recommendations.lately.boards = rankedLatelyBoards.slice(0, latelyBoardsLimit);
     out.sections.recommendations.core.posts = rankedCorePosts.slice(0, corePostsLimit).map(toPostDto);
     out.sections.recommendations.lately.posts = rankedLatelyPosts.slice(0, latelyPostsLimit).map(toPostDto);
-    out.sections.recommendations.core.creators = out.sections.people.core.matches.slice(0, creatorsLimit);
-    out.sections.recommendations.lately.creators = out.sections.people.lately.matches.slice(0, creatorsLimit);
+    const coreCreatorPool = uniqueUsersBySubAcc(
+      out.sections.people.core.matches.length
+        ? out.sections.people.core.matches
+        : out.social.similarUsers
+    );
+    const latelyCreatorPool = uniqueUsersBySubAcc(
+      out.sections.people.lately.matches.length
+        ? out.sections.people.lately.matches
+        : [...out.social.nearbyUsers, ...out.social.similarUsers]
+    );
+    out.sections.recommendations.core.creators = coreCreatorPool.slice(0, creatorsLimit);
+    out.sections.recommendations.lately.creators = latelyCreatorPool.slice(0, creatorsLimit);
     out.sections.recommendations.meta = {
       postPoolSource: {
         core: corePostBundle.poolSource,
         lately: latelyPostBundle.poolSource,
       },
+      boardPoolSource,
       candidateCount: {
         total: corePostBundle.totalCount,
         community: corePostBundle.communityCount,
+        boards: boardPool.length,
       },
     };
 
+    const coreRepresentativeCandidates = corePostBundle.items.map((item) => ({
+      post: item?.post || null,
+      id: item?.post?.id || null,
+      image: pickCoverUrlFromPost(item?.post),
+      topAestheticId: item?.topAestheticId || null,
+      topAestheticLabel: item?.topAestheticId ? resolveAestheticLabel(item.topAestheticId) : null,
+      score: toFinite(item?.score, 0),
+      createdAt: item?.post?.created_at || item?.post?.createdAt || null,
+    }));
+    const coreTargetIdKey = normalizeAestheticKey(coreIdentity?.primaryAestheticId || null);
+    const coreTargetLabelKey = normalizeAestheticKey(coreIdentity?.label || null);
+    const coreRepTargetMatches = coreRepresentativeCandidates.filter((x) => {
+      const topIdKey = normalizeAestheticKey(x?.topAestheticId || null);
+      const topLabelKey = normalizeAestheticKey(x?.topAestheticLabel || null);
+      return (
+        (!!coreTargetIdKey && (topIdKey === coreTargetIdKey || topLabelKey === coreTargetIdKey)) ||
+        (!!coreTargetLabelKey && (topIdKey === coreTargetLabelKey || topLabelKey === coreTargetLabelKey))
+      );
+    }).length;
+
     const coreRepresentativeImages = representativeCoreImages({
-      posts: out.sections.recommendations.core.posts,
+      posts: coreRepresentativeCandidates,
       targetAestheticId: coreIdentity?.primaryAestheticId || null,
+      targetAestheticLabel: coreIdentity?.label || null,
       limit: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.representativeImages, 3)),
     });
 
@@ -2269,6 +2459,11 @@ async function buildTrackerDetails({
 
     // Enrich yourAesthetic with data from recommendations (only reached when core is ready)
     out.sections.yourAesthetic.core.representativeImages = coreRepresentativeImages;
+    out.sections.yourAesthetic.core.representativeImageMeta = {
+      candidates: coreRepresentativeCandidates.length,
+      targetMatches: coreRepTargetMatches,
+      selected: coreRepresentativeImages.length,
+    };
     out.sections.yourAesthetic.core.insightCards = buildCoreInsightCards({
       snapshot,
       coreIdentity,
@@ -2295,8 +2490,12 @@ async function buildTrackerDetails({
       latelyPosts: out.sections.recommendations.lately.posts.length,
       coreBoards: out.sections.recommendations.core.boards.length,
       latelyBoards: out.sections.recommendations.lately.boards.length,
+      coreRepImages: coreRepresentativeImages.length,
+      coreRepCandidates: coreRepresentativeCandidates.length,
+      coreRepTargetMatches,
       corePostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.core || null,
       latelyPostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.lately || null,
+      boardPoolSource: out.sections?.recommendations?.meta?.boardPoolSource || null,
       timezone: tz,
     });
   } catch (err) {

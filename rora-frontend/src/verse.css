@@ -7780,6 +7780,7 @@ button {
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
+  height: fit-content;
 }
 
 .atrkOverlay__kicker {
@@ -7792,7 +7793,10 @@ button {
 .atrkOverlay__title {
   margin-top: 2px;
   font-size: 1.18rem;
-  font-weight: 900;
+  font-weight: 600;
+  font-family: "Playwrite IS", cursive;
+  text-align: start;
+  font-size: 1.7rem;
 }
 
 .atrkOverlay__stale {
@@ -7826,6 +7830,10 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.atrkOverlay__close svg {
+  display: block;
 }
 
 .atrkOverlay__loading,
@@ -8237,6 +8245,29 @@ button {
 .atrk-card--v3 .atrk-title {
   font-size: 1.1rem;
   letter-spacing: 0.01em;
+  font-weight: 800;
+}
+
+.atrkV3__titleStack {
+  display: grid;
+  gap: 1px;
+  line-height: 1.08;
+}
+
+.atrkV3__titleLead,
+.atrkV3__titleTail {
+  display: block;
+  font-size: 1.03rem;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.atrkV3__titleIdentity {
+  display: block;
+  font-size: 1.34rem;
+  line-height: 1.7;
+  letter-spacing: 0.012em;
+  font-weight: 800;
 }
 
 .atrkV3__status {
@@ -8262,6 +8293,7 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
 .atrkV3__identityPanel {
@@ -8271,6 +8303,8 @@ button {
   padding: 10px;
   display: grid;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .atrkV3__identityPanel.is-lately {
@@ -8291,8 +8325,7 @@ button {
 }
 
 .atrkV3__identityMeta {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 6px;
   font-size: 0.72rem;
   opacity: 0.82;
@@ -8300,24 +8333,47 @@ button {
 
 .atrkV3__identityMeta span {
   border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 999px;
-  padding: 2px 7px;
+  border-radius: 10px;
+  padding: 4px 8px;
   background: rgba(0,0,0,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atrkV3__identityMeta strong {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.76;
+  font-weight: 700;
+}
+
+.atrkV3__identityMeta em {
+  font-style: normal;
+  font-weight: 800;
+  opacity: 0.98;
 }
 
 .atrkV3__blendList {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
 }
 
 .atrkV3__blendChip {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   border-radius: 999px;
   border: 1px solid color-mix(in oklab, var(--atrk-accent, #9cb5d8) 32%, rgba(255,255,255,0.14));
   background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 13%, rgba(0,0,0,0.26));
-  padding: 2px 7px;
-  white-space: nowrap;
+  padding: 2px 6px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.15;
 }
 
 .atrkV3__pulse {
@@ -8334,6 +8390,12 @@ button {
   opacity: 0.8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.atrkV3__pulseHint {
+  font-size: 0.74rem;
+  line-height: 1.28;
+  opacity: 0.75;
 }
 
 .atrkV3__sparkline {
@@ -8363,6 +8425,17 @@ button {
   transform: translateY(-1px);
 }
 
+.atrkV3__pulseLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
 .atrkV3__badges {
   gap: 7px;
 }
@@ -8374,11 +8447,22 @@ button {
     radial-gradient(circle at 14% -2%, color-mix(in oklab, var(--atrk-accent, #9cb5d8) 16%, transparent), transparent 38%),
     radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--atrk-accent, #9cb5d8) 14%, transparent), transparent 32%),
     linear-gradient(155deg, color-mix(in oklab, var(--atrk-bg, #12151a) 94%, #ffffff 6%), var(--atrk-bg, #12151a));
+  transition: opacity 180ms ease, transform 220ms ease;
+}
+
+.atrkOverlay--v3.is-switching {
+  opacity: 0.22;
+  transform: translateY(8px) scale(0.985);
 }
 
 .atrkOverlay--v3 .atrkOverlay__top {
-  padding: 16px;
+  flex: 0 0 13%;   /* don't grow/shrink */
+  height: auto;
+  padding: 10px 14px 6px; /* this is what mostly changes visual height */
 }
+
+.atrkOverlay__title { margin-top: 0; line-height: 1.05; }
+.atrkV3ov__subtitle { margin-top: 2px; line-height: 1.22; }
 
 .atrkV3ov__top {
   position: relative;
@@ -8406,11 +8490,16 @@ button {
 }
 
 .atrkV3ov__subtitle {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 0.9rem;
   line-height: 1.34;
   opacity: 0.86;
   max-width: 84ch;
+  text-align: start;
+}
+
+.atrkV3ov__headline {
+  text-transform: capitalize;
 }
 
 .atrkV3ov__topChips {
@@ -8428,8 +8517,28 @@ button {
   padding: 3px 8px;
 }
 
+.atrkV3ov__closeGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.atrkV3ov__closeFallback {
+  display: inline-block;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.atrkOverlay__close:has(svg) .atrkV3ov__closeFallback {
+  display: none;
+}
+
 .atrkV3ov__tabs {
-  padding: 10px 14px 0 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  overflow-x: visible;
 }
 
 .atrkOverlay--v3 .atrkOverlay__tab {
@@ -8439,14 +8548,29 @@ button {
 
 .atrkOverlay--v3 .atrkOverlay__body {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 1rem;
 }
 
 .atrkV3ov__body {
-  display: block;
+  display: flex;
+  flex: 1 1 0;
+  gap: 1rem;
 }
 
 .atrkV3ov__panelStage {
   animation: atrkPanelIn 260ms ease-out both;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+.atrkV3ov__panelStage > .atrkV3ov__sectionGrid {
+  flex: 1 1 auto;
+  min-height: 100%;
+  align-content: start;
 }
 
 .atrkV3ov__panelStage .atrkV3ov__sectionGrid > * {
@@ -8470,6 +8594,25 @@ button {
 .atrkV3ov__sectionGrid {
   display: grid;
   gap: 12px;
+}
+
+.atrkV3ov__sectionGrid--people {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  justify-content: space-between;
+}
+
+.atrkV3ov__sectionGrid--people .atrkV3ov__peopleCard {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.atrkV3ov__sectionGrid--people .atrkV3ov__matchGrid {
+  flex: 1 1 auto;
+  align-items: center;
 }
 
 .atrkV3ov__sectionGrid--skeleton > * {
@@ -8592,22 +8735,92 @@ button {
   margin-top: 8px;
   font-size: 1.03rem;
   font-weight: 900;
-  line-height: 1.26;
+  line-height: 3;
+  padding: 6px;
 }
 
-.atrkV3ov__heroStats {
-  margin-top: 8px;
+.atrkV3ov__heroIdentity--display,
+.atrkV3ov__latelyIdentity--display {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.atrkV3ov__heroIdentityLead,
+.atrkV3ov__latelyIdentityLead {
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.atrkV3ov__heroIdentityName,
+.atrkV3ov__latelyIdentityName {
+  font-size: clamp(1.22rem, 2.2vw, 1.86rem);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: 0.012em;
+}
+
+.atrkV3ov__latelyIdentityName {
+  font-size: clamp(1.06rem, 1.7vw, 1.38rem);
+}
+
+.atrkV3ov__heroSignalsWrap {
+  margin-top: 10px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
 }
 
-.atrkV3ov__heroStats span {
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.14);
-  background: rgba(0,0,0,0.2);
-  padding: 3px 7px;
-  font-size: 0.72rem;
+.atrkV3ov__heroSignals {
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.atrkV3ov__heroSignal {
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--atrk-accent, #9cb5d8) 8%, rgba(0,0,0,0.24)), rgba(0,0,0,0.22));
+  padding: 9px 10px 10px;
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.atrkV3ov__heroSignalLabel {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+
+.atrkV3ov__heroSignalValue {
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1.12;
+}
+
+.atrkV3ov__heroSignalSub {
+  font-size: 0.68rem;
+  opacity: 0.72;
+  line-height: 1.2;
+  min-height: 2.5em;
+}
+
+.atrkV3ov__heroSignal.is-confidence .atrkV3ov__heroSignalValue {
+  color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 84%, #ffffff 16%);
+}
+
+.atrkV3ov__heroSignal.is-distinctive .atrkV3ov__heroSignalValue {
+  color: rgba(255,255,255,0.95);
+}
+
+.atrkV3ov__heroSignal.is-stability .atrkV3ov__heroSignalValue {
+  text-transform: capitalize;
 }
 
 .atrkV3ov__blendBar {
@@ -8655,16 +8868,28 @@ button {
   border: 1px solid rgba(255,255,255,0.14);
   overflow: hidden;
   background: rgba(255,255,255,0.05);
-  min-height: 120px;
+  min-height: 150px;
+  opacity: 0;
+  transform: translateY(8px) scale(0.99);
+}
+
+.atrkV3ov__repItem.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 360ms ease var(--atrk-reveal-delay, 0ms),
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1) var(--atrk-reveal-delay, 0ms);
 }
 
 .atrkV3ov__repItem img {
   opacity: 0;
-  transition: opacity 260ms ease;
+  transform: scale(1.04);
+  transition: opacity 320ms ease, transform 480ms ease;
 }
 
-.atrkV3ov__repItem.is-loaded img {
+.atrkV3ov__repItem.is-loaded.is-revealed img {
   opacity: 1;
+  transform: scale(1);
 }
 
 .atrkV3ov__repSkeleton {
@@ -8672,6 +8897,11 @@ button {
   inset: 0;
   background: rgba(255,255,255,0.08);
   overflow: hidden;
+  transition: opacity 220ms ease;
+}
+
+.atrkV3ov__repItem.is-loaded .atrkV3ov__repSkeleton {
+  opacity: 0;
 }
 
 .atrkV3ov__repSkeleton::after {
@@ -8730,13 +8960,116 @@ button {
   gap: 8px;
 }
 
+.atrkV3ov__insightCarousel {
+  margin-top: 10px;
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.18);
+  padding: 12px 42px 34px;
+  min-height: 122px;
+}
+
+.atrkV3ov__insightViewport {
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+}
+
+.atrkV3ov__insightRail {
+  display: flex;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.atrkV3ov__insightSlide {
+  min-width: 100%;
+}
+
 .atrkV3ov__insight {
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.13);
   background: rgba(255,255,255,0.03);
-  padding: 9px 10px;
-  font-size: 0.86rem;
+  padding: 12px 13px;
+  min-height: 74px;
+  font-size: 0.87rem;
   line-height: 1.34;
+  display: grid;
+  align-content: center;
+}
+
+.atrkV3ov__insight--active {
+  animation: atrkInsightSwap 320ms ease-out;
+}
+
+.atrkV3ov__insightControls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.atrkV3ov__insightNav {
+  position: absolute;
+  top: 33%;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.26);
+  background: rgba(0,0,0,0.45);
+  color: rgba(255,255,255,0.92);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transform: translateY(-50%);
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.atrkV3ov__insightNav--left {
+  left: 3px;
+}
+
+.atrkV3ov__insightNav--right {
+  right: 3px;
+}
+
+.atrkV3ov__insightNav:hover {
+  transform: translateY(-50%) scale(1.05);
+  border-color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+}
+
+.atrkV3ov__insightDots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  z-index: 2;
+}
+
+.atrkV3ov__insightDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.24);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.atrkV3ov__insightDot.is-active {
+  transform: scale(1.22);
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 80%, #ffffff 20%);
+  border-color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 70%, rgba(255,255,255,0.24));
 }
 
 .atrkV3ov__latelyInsight {
@@ -8744,6 +9077,58 @@ button {
   font-size: 0.9rem;
   line-height: 1.34;
   opacity: 0.9;
+}
+
+.atrkV3ov__relationshipStrip {
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.03);
+  padding: 9px 10px;
+  display: grid;
+  gap: 7px;
+}
+
+.atrkV3ov__relationshipStripTop {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.atrkV3ov__relationshipStripState {
+  font-size: 0.74rem;
+  text-transform: lowercase;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.22);
+  padding: 2px 8px;
+}
+
+.atrkV3ov__relationshipStripAlign {
+  justify-self: end;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.atrkV3ov__relationshipStripMeter {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.12);
+}
+
+.atrkV3ov__relationshipStripMeter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--atrk-accent, #9cb5d8) 86%, #ffffff 14%), rgba(255,255,255,0.82));
+}
+
+.atrkV3ov__relationshipStripBody {
+  font-size: 0.8rem;
+  line-height: 1.32;
+  opacity: 0.88;
 }
 
 .atrkV3ov__postRail,
@@ -8877,6 +9262,47 @@ button {
   opacity: 0.9;
 }
 
+.atrkV3ov__laneDetailBody--tiles {
+  margin-top: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  opacity: 1;
+}
+
+.atrkV3ov__laneMetric {
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.22);
+  padding: 8px 9px;
+  display: grid;
+  gap: 5px;
+}
+
+.atrkV3ov__laneMetric span {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  opacity: 0.7;
+}
+
+.atrkV3ov__laneMetric strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.atrkV3ov__laneMetric--wide {
+  grid-column: 1 / -1;
+}
+
+.atrkV3ov__laneMetric--wide strong {
+  font-size: 0.82rem;
+  line-height: 1.32;
+  text-transform: none;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 52%, #ffffff 48%);
+}
+
 .atrkV3ov__emptyInline {
   margin-top: 10px;
   border: 1px dashed rgba(255,255,255,0.16);
@@ -8965,6 +9391,140 @@ button {
   margin-top: 4px;
   font-size: 0.76rem;
   opacity: 0.88;
+}
+
+.atrkV3ov__matchGrid {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.atrkV3ov__matchGrid > .atrkV3ov__emptySurface {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.atrkV3ov__matchWidget {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.95);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.atrkV3ov__matchWidget:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.05);
+}
+
+.atrkV3ov__matchBanner {
+  height: 76px;
+  position: relative;
+  overflow: hidden;
+}
+
+.atrkV3ov__matchBanner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.atrkV3ov__matchBannerFallback {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(140deg, color-mix(in oklab, var(--atrk-accent, #9cb5d8) 36%, rgba(0,0,0,0.42)), rgba(0,0,0,0.55)),
+    radial-gradient(circle at 74% 18%, rgba(255,255,255,0.15), transparent 58%);
+}
+
+.atrkV3ov__matchBody {
+  position: relative;
+  padding: 10px;
+  padding-top: 7px;
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  gap: 9px;
+}
+
+.atrkV3ov__matchAvatar {
+  margin-top: -23px;
+  width: 50px;
+  height: 50px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.34);
+  background: rgba(255,255,255,0.08);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.atrkV3ov__matchAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.atrkV3ov__matchTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.atrkV3ov__matchTop span {
+  font-size: 0.74rem;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: rgba(0,0,0,0.24);
+}
+
+.atrkV3ov__matchHandle {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  opacity: 0.74;
+}
+
+.atrkV3ov__matchMeta {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.atrkV3ov__matchMeta span {
+  font-size: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.17);
+  padding: 2px 8px;
+  background: rgba(0,0,0,0.2);
+}
+
+.atrkV3ov__matchReason {
+  margin-top: 5px;
+  font-size: 0.75rem;
+  opacity: 0.88;
+}
+
+.atrkV3ov__matchBio {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  opacity: 0.74;
+  line-height: 1.26;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .atrkV3ov__boardCard {
@@ -9085,12 +9645,138 @@ button {
   letter-spacing: 0.04em;
 }
 
-.atrkV3ov__subTitle {
+.atrkV3ov__recCategory {
   margin-top: 10px;
-  font-size: 0.74rem;
-  opacity: 0.72;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+}
+
+.atrkV3ov__recCategory + .atrkV3ov__recCategory {
+  margin-top: 12px;
+}
+
+.atrkV3ov__subTitle {
+  margin: 10px;
+  font-size: 1.3rem;
+  opacity: 0.95;
+  font-family: "Playwrite IS", cursive;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.atrkV3ov__mediaRail {
+  margin-top: 10px;
+}
+
+.atrkV3ov__mediaTrack {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(180px, 210px);
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+}
+
+.atrkV3ov__mediaCard {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.34);
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  color: rgba(255,255,255,0.95);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.atrkV3ov__mediaCard:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.atrkV3ov__mediaCard:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,0.26);
+}
+
+.atrkV3ov__mediaCard img,
+.atrkV3ov__mediaFallback {
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+  display: block;
+}
+
+.atrkV3ov__mediaCard img {
+  object-fit: cover;
+}
+
+.atrkV3ov__mediaFallback {
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  font-weight: 900;
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 20%, rgba(0,0,0,0.56));
+}
+
+.atrkV3ov__mediaOverlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 14, 0.04) 34%,
+    rgba(8, 9, 14, 0.62) 74%,
+    rgba(8, 9, 14, 0.93) 100%
+  );
+  backdrop-filter: blur(0.4px);
+}
+
+.atrkV3ov__mediaTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atrkV3ov__mediaTop strong {
+  font-size: 0.94rem;
+  line-height: 1.2;
+}
+
+.atrkV3ov__mediaTop span {
+  font-size: 0.78rem;
+  opacity: 0.92;
+}
+
+.atrkV3ov__mediaReason {
+  font-size: 0.75rem;
+  line-height: 1.26;
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+
+.atrkV3ov__mediaMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  opacity: 0.8;
 }
 
 .atrkV3ov__emptySurface {
@@ -9305,6 +9991,17 @@ button {
   }
 }
 
+@keyframes atrkInsightSwap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes atrkShimmer {
   to {
     transform: translateX(120%);
@@ -9365,14 +10062,28 @@ button {
   }
 
   .atrkV3ov__heroCard,
-  .atrkV3ov__recCard:first-child,
+  .atrkV3ov__relationshipStrip,
+  .atrkV3ov__latelyCard,
+  .atrkV3ov__recCard,
   .atrkV3ov__laneCard:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .atrkV3ov__sectionGrid--timeline .atrkV3ov__laneCard {
+    grid-column: 1 / -1;
+  }
+
+  .atrkV3ov__sectionGrid--people .atrkV3ov__peopleCard {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 860px) {
   .atrkV3__identityGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .atrkV3ov__heroSignals {
     grid-template-columns: 1fr;
   }
 
@@ -9395,5 +10106,40 @@ button {
 
   .atrkV3ov__laneScroller {
     grid-auto-columns: minmax(132px, 1fr);
+  }
+
+  .atrkV3ov__heroIdentityName {
+    font-size: clamp(1.06rem, 4.4vw, 1.45rem);
+  }
+
+  .atrkV3ov__insightCarousel {
+    padding: 11px 34px 34px;
+  }
+
+  .atrkV3ov__insightNav {
+    width: 30px;
+    height: 30px;
+  }
+
+  .atrkV3ov__laneDetailBody--tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .atrkV3ov__laneMetric--wide {
+    grid-column: 1;
+  }
+
+  .atrkV3ov__mediaTrack {
+    grid-auto-columns: minmax(160px, 72vw);
+  }
+
+  .atrkV3ov__mediaCard,
+  .atrkV3ov__mediaCard img,
+  .atrkV3ov__mediaFallback {
+    min-height: 220px;
+  }
+
+  .atrkV3ov__matchGrid {
+    grid-template-columns: 1fr;
   }
 }
