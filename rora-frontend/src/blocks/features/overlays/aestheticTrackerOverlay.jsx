@@ -677,7 +677,13 @@ function PostCard({ post, lane, onOpenPost }) {
         <div className="atrkV3ov__postReason">{reason}</div>
         <div className="atrkV3ov__postMeta">
           <span>{post?.userHandle ? `@${post.userHandle}` : "creator"}</span>
-          <span>{post?.source === "fallback_self_pool" ? "fallback pool" : "community pool"}</span>
+          <span>
+            {post?.source === "fallback_self_pool"
+              ? "fallback pool"
+              : post?.source === "community_plus_self_pool"
+              ? "mixed pool"
+              : "community pool"}
+          </span>
         </div>
       </div>
     </button>

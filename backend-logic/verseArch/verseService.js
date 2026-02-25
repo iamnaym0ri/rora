@@ -257,6 +257,53 @@ function extractTextSignals(post) {
     .join(" ")
     .toLowerCase();
 
+  const directAestheticHints = [];
+  const pushDirectHint = (value) => {
+    const s = String(value || "").trim();
+    if (s) directAestheticHints.push(s);
+  };
+
+  pushDirectHint(post.aesthetic_id);
+  pushDirectHint(post.aestheticId);
+  pushDirectHint(post.top_aesthetic);
+  pushDirectHint(post.topAesthetic);
+  pushDirectHint(post.primary_aesthetic);
+  pushDirectHint(post.primaryAesthetic);
+
+  const rawTopAesthetics = post.top_aesthetics ?? post.topAesthetics ?? null;
+  if (Array.isArray(rawTopAesthetics)) {
+    for (const entry of rawTopAesthetics) {
+      if (typeof entry === "string") {
+        pushDirectHint(entry);
+        continue;
+      }
+      if (entry && typeof entry === "object") {
+        pushDirectHint(entry.id);
+        pushDirectHint(entry.label);
+        pushDirectHint(entry.title);
+        pushDirectHint(entry.name);
+      }
+    }
+  }
+
+  const rawAestheticTags = post.aesthetic_tags ?? post.aestheticTags ?? null;
+  if (Array.isArray(rawAestheticTags)) {
+    for (const tag of rawAestheticTags) pushDirectHint(tag);
+  } else if (typeof rawAestheticTags === "string") {
+    rawAestheticTags
+      .split(",")
+      .map((x) => String(x).trim())
+      .filter(Boolean)
+      .forEach(pushDirectHint);
+  }
+
+  const directAestheticText = directAestheticHints
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^\w\s#-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
   const mediaHints = [];
   const media = post.media;
 
@@ -321,7 +368,9 @@ function extractTextSignals(post) {
     .trim();
 
   // Return combined signals
-  return `${caption} ${hashtags} ${mediaText} ${metaText}`.replace(/\s+/g, " ").trim();
+  return `${caption} ${hashtags} ${directAestheticText} ${mediaText} ${metaText}`
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function tokenizeSignals(text) {
@@ -602,12 +651,30 @@ function toTitle(s) {
 }
 
 function pickCoverUrlFromPost(p) {
+  const pickFromMediaObject = (obj) =>
+    obj?.publicUrl ||
+    obj?.public_url ||
+    obj?.url ||
+    obj?.image ||
+    obj?.src ||
+    obj?.path ||
+    obj?.mediaUrl ||
+    obj?.media_url ||
+    obj?.thumbnail_url ||
+    obj?.thumbUrl ||
+    obj?.thumb ||
+    null;
+
   const m = p?.media;
   if (!m) {
     return (
       p?.image ||
+      p?.publicUrl ||
+      p?.public_url ||
       p?.image_url ||
       p?.thumbnail_url ||
+      p?.media_url ||
+      p?.mediaUrl ||
       p?.cover_url ||
       p?.coverUrl ||
       null
@@ -621,8 +688,12 @@ function pickCoverUrlFromPost(p) {
   if (!Array.isArray(arr) || arr.length === 0) {
     return (
       p?.image ||
+      p?.publicUrl ||
+      p?.public_url ||
       p?.image_url ||
       p?.thumbnail_url ||
+      p?.media_url ||
+      p?.mediaUrl ||
       p?.cover_url ||
       p?.coverUrl ||
       null
@@ -630,7 +701,8 @@ function pickCoverUrlFromPost(p) {
   }
 
   const cover = arr.find((x) => x?.isCover) || arr[0];
-  return cover?.url || cover?.image || cover?.src || null;
+  if (typeof cover === "string") return cover;
+  return pickFromMediaObject(cover);
 }
 
 function pickCaptionFromPost(p) {
@@ -1981,36 +2053,49 @@ function rankTrackerPostsForLayer({
   const all = Array.isArray(posts) ? posts : [];
   const viewerId = normalizeSubAccId(viewerSubAccId);
   const isLately = String(mode) === "lately";
-
-  const community = all.filter((post) => {
-    const owner = postOwnerSubAccId(post);
-    if (viewerId == null || owner == null) return true;
-    return String(owner) !== String(viewerId);
-  });
-
-  const pool = community.length ? community : all;
+  const minCommunityPool = 3;
   const seen = new Set();
+  const idSignatures = new Map();
   const uniquePool = [];
-  for (const p of pool) {
+  for (const p of all) {
     const postId = pickPostIdFromPost(p);
     const imageKey = String(pickCoverUrlFromPost(p) || "").trim();
     const createdKey = String(p?.created_at || p?.createdAt || "");
     const captionKey = String(pickCaptionFromPost(p) || "").trim().slice(0, 80);
-    const key =
-      postId != null
-        ? `id:${postId}`
-        : imageKey
-        ? `img:${imageKey}`
-        : `${createdKey}:${captionKey}`;
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
+    const signature = `${imageKey}|${createdKey}|${captionKey}`;
+
+    if (postId != null) {
+      const idKey = `id:${postId}`;
+      const prevSig = idSignatures.get(idKey);
+      if (!prevSig) {
+        idSignatures.set(idKey, signature);
+        if (seen.has(idKey)) continue;
+        seen.add(idKey);
+        uniquePool.push(p);
+        continue;
+      }
+
+      if (prevSig === signature) continue;
+
+      // Defensive path: tolerate dirty RPC rows where post_id collides but payload differs.
+      const collisionKey = `${idKey}|sig:${signature}`;
+      if (seen.has(collisionKey)) continue;
+      seen.add(collisionKey);
+      uniquePool.push(p);
+      continue;
+    }
+
+    const fallbackKey = imageKey ? `img:${imageKey}` : `${createdKey}:${captionKey}`;
+    if (!fallbackKey || seen.has(fallbackKey)) continue;
+    seen.add(fallbackKey);
     uniquePool.push(p);
   }
 
   const target = normalizeTasteVec(targetVec || {});
-  const poolSource = community.length ? "community_pool" : "fallback_self_pool";
   const scored = uniquePool
     .map((post) => {
+      const owner = postOwnerSubAccId(post);
+      const isCommunity = viewerId == null || owner == null || String(owner) !== String(viewerId);
       const postId = pickPostIdFromPost(post);
       const feat = postId != null ? featByPostId.get(String(postId)) : null;
       const vec = normalizeTasteVec(feat?.aesthetic_vec || computeAestheticVec(post));
@@ -2034,9 +2119,10 @@ function rankTrackerPostsForLayer({
       return {
         post,
         postId,
+        isCommunity,
         score,
         topAestheticId,
-        source: poolSource,
+        source: null,
         reason: isLately
           ? topLabel
             ? `Lately signal leans ${topLabel}.`
@@ -2049,11 +2135,27 @@ function rankTrackerPostsForLayer({
     .filter((x) => Number.isFinite(x.score))
     .sort((a, b) => b.score - a.score);
 
+  const communityRanked = scored.filter((x) => x.isCommunity);
+  const selfRanked = scored.filter((x) => !x.isCommunity);
+
+  let poolSource = "fallback_self_pool";
+  let selected = selfRanked;
+
+  if (communityRanked.length >= minCommunityPool) {
+    poolSource = "community_pool";
+    selected = communityRanked;
+  } else if (communityRanked.length > 0) {
+    poolSource = "community_plus_self_pool";
+    selected = [...communityRanked, ...selfRanked];
+  }
+
+  const items = selected.map((row) => ({ ...row, source: poolSource }));
+
   return {
     poolSource,
     totalCount: all.length,
-    communityCount: community.length,
-    items: scored,
+    communityCount: communityRanked.length,
+    items,
   };
 }
 
