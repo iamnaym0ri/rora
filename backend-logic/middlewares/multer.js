@@ -32,6 +32,7 @@ function isAllowedChatMime(mime) {
   if (normalized.startsWith("video/")) return true;
   if (normalized.startsWith("audio/")) return true;
   if (normalized.startsWith("text/")) return true;
+  if (normalized.startsWith("application/")) return true;
   return CHAT_ALLOWED_APPS.has(normalized);
 }
 
@@ -48,7 +49,7 @@ export const upload = multer({
 
 export const uploadChat = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024, files: 4 }, // 20MB each, 4 files max
+  limits: { fileSize: 50 * 1024 * 1024, files: 4 }, // 50MB each, 4 files max
   fileFilter: (req, file, cb) => {
     if (!isAllowedChatMime(file?.mimetype)) {
       return cb(new Error(`Invalid chat attachment mime type: ${file?.mimetype}`));

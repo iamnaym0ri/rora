@@ -798,6 +798,30 @@ export async function countFeedEventsForSubAcc({ subAccId, verseType, windowDays
   return Number(count || 0);
 }
 
+export async function listRecentFeedEventsForSubAcc({
+  subAccId,
+  verseType,
+  windowDays = 10,
+  limit = 240,
+}) {
+  let q = supabase
+    .from("verse_feed_events")
+    .select("id, subaccount_id, verse_type, post_id, event_type, weight, meta, created_at")
+    .eq("subaccount_id", subAccId)
+    .eq("verse_type", verseType)
+    .order("created_at", { ascending: false })
+    .limit(Math.max(1, Math.min(Number(limit) || 240, 1000)));
+
+  if (windowDays != null && Number(windowDays) > 0) {
+    const cutoff = new Date(Date.now() - (Number(windowDays) * 86400 * 1000)).toISOString();
+    q = q.gte("created_at", cutoff);
+  }
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
 export async function listFeedUserProfilesByVerse({
   verseType,
   excludeSubAccId = null,

@@ -1,4 +1,7 @@
 import crypto from "crypto";
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
 import * as verseModel from "./verseModel.js";
 import { createSubaccount } from "../shared/middleman.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
@@ -9,11 +12,15 @@ import {
   isTrackerSnapshotSoftStale,
   isTrackerSnapshotStale,
   normalizeTasteVec,
+  normalizeTrackerTimeZone,
+  toDayKeyInTimeZone,
   toTrackerTheme,
 } from "./aestheticTrackerEngine.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Bootstrap fallback aesthetics (used until first successful DB load)
 const BOOTSTRAP_AESTHETICS = [
@@ -47,6 +54,96 @@ const EXPLORE_PERSONALIZATION = {
     noveltyWeight: 0.08,
   },
 };
+
+function sanitizePathChunk(input, fallback = "attachment") {
+  const raw = String(input || "").trim();
+  const cleaned = raw.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/_+/g, "_");
+  return cleaned || fallback;
+}
+
+function safeFolderPath(input, fallback = "chat") {
+  const raw = String(input || "").trim();
+  const cleaned = raw
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((seg) => sanitizePathChunk(seg, ""))
+    .filter(Boolean)
+    .join("/");
+  return cleaned || fallback;
+}
+
+function extFromMime(mime) {
+  const t = String(mime || "").toLowerCase().trim();
+  const map = {
+    "application/pdf": ".pdf",
+    "application/json": ".json",
+    "application/zip": ".zip",
+    "application/x-zip-compressed": ".zip",
+    "application/x-rar-compressed": ".rar",
+    "application/msword": ".doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "application/vnd.ms-excel": ".xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.ms-powerpoint": ".ppt",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+    "text/plain": ".txt",
+  };
+  if (map[t]) return map[t];
+  if (t.startsWith("image/")) return `.${t.slice(6)}`;
+  if (t.startsWith("video/")) return `.${t.slice(6)}`;
+  if (t.startsWith("audio/")) return `.${t.slice(6)}`;
+  return "";
+}
+
+function normalizeStoredChatMediaType(rawType) {
+  const type = String(rawType || "").trim().toLowerCase();
+  if (!type) return null;
+  if (type.startsWith("image/")) return type;
+  if (type.startsWith("video/")) return type;
+  if (type.startsWith("audio/")) return type;
+  // Non-media files can still be rendered from URL/filename; keep DB value conservative.
+  return null;
+}
+
+function publicOriginFromReq(req) {
+  const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
+  const proto = forwarded || req?.protocol || "http";
+  const host = req?.get?.("host") || "localhost:5000";
+  return `${proto}://${host}`;
+}
+
+async function uploadChatAttachmentWithFallback({ req, file, folder }) {
+  if (!file) return { publicUrl: null, mediaType: null };
+
+  try {
+    const uploaded = await uploadToBucket({ file, folder });
+    return {
+      publicUrl: uploaded?.publicUrl || null,
+      mediaType: file?.mimetype || null,
+    };
+  } catch (bucketErr) {
+    console.error("[chat_attachment] bucket upload failed, using local fallback:", bucketErr?.message || bucketErr);
+
+    const folderSafe = safeFolderPath(folder, "chat");
+    const localRoot = path.resolve(__dirname, "..", "uploads", "chat", folderSafe);
+    await fs.mkdir(localRoot, { recursive: true });
+
+    const original = sanitizePathChunk(file.originalname || "attachment", "attachment");
+    const extRaw = path.extname(original) || extFromMime(file?.mimetype);
+    const ext = extRaw ? (extRaw.startsWith(".") ? extRaw : `.${extRaw}`) : "";
+    const base = sanitizePathChunk(path.basename(original, path.extname(original)), "attachment").slice(0, 64);
+
+    const filename = `${Date.now()}-${crypto.randomUUID()}-${base}${ext}`;
+    const absPath = path.join(localRoot, filename);
+    await fs.writeFile(absPath, file.buffer);
+
+    const rel = path.posix.join("uploads", "chat", folderSafe, filename);
+    return {
+      publicUrl: `${publicOriginFromReq(req)}/${rel}`,
+      mediaType: file?.mimetype || null,
+    };
+  }
+}
 
 function _buildAestheticKW(aesthetics) {
   return (aesthetics || []).map((a) => ({
@@ -816,25 +913,14 @@ function blendTaste(tasteVec, postVec, alpha) {
 function eventAlpha(eventType, weight = 1) {
   const w = Math.max(0.25, Math.min(3, Number(weight) || 1)); // clamp
 
-  // Magnitudes
-  const base =
-    eventType === "view" ? 0.05 :
-    eventType === "open" ? 0.12 :
-    eventType === "explore_pick" ? 0.10 :
-    eventType === "like" ? 0.22 :
-    eventType === "save" ? 0.28 :
-    eventType === "comment" ? 0.25 :
-    eventType === "search_submit" ? 0.14 :
-    eventType === "dwell" ? 0.10 :
-    eventType === "hide" ? 0.18 :   
-    0.08;
+  // Tracker V2 keeps event weighting centralized for calibration.
+  const eventsCfg = TRACKER_CONFIG?.v2?.events || {};
+  const fallbackBase = Number(eventsCfg.default ?? 0.09) || 0.09;
+  const raw = Number(eventsCfg[eventType] ?? fallbackBase);
+  const signed = Number.isFinite(raw) ? raw : fallbackBase;
+  const mag = Math.min(0.35, Math.abs(signed) * w);
 
-  const a = Math.min(0.35, base * w);
-
-  // Direction: hide is negative
-  if (eventType === "hide") return -a;
-
-  return a;
+  return signed < 0 ? -mag : mag;
 }
 
 function safeJsonParse(val, fallback = {}) {
@@ -883,31 +969,253 @@ function trackerSummaryFromSnapshot(snapshot = null) {
       status: "forming",
       identity: null,
       quickSignal: null,
+      layers: null,
+      widget: null,
       chatRouting: null,
     };
   }
 
-  const identity = snapshot.identity || null;
-  const quickSignal =
-    snapshot.status === "ready"
-      ? {
-          confidence: clamp01(identity?.confidence || 0),
-          evolutionStatus: snapshot?.signals?.evolutionStatus || "evolving",
-          distinctiveness: clamp01(snapshot?.signals?.distinctiveness || 0),
-          stability: clamp01(snapshot?.signals?.stability || 0),
-        }
-      : null;
+  const coreLayer = snapshot?.layers?.core || null;
+  const latelyLayer = snapshot?.layers?.lately || null;
+  const relationship = snapshot?.layers?.relationship || null;
+  const identity = snapshot.identity || coreLayer?.identity || null;
+  const quickSignal = {
+    confidence: clamp01(coreLayer?.identity?.confidence ?? identity?.confidence ?? 0),
+    evolutionStatus: coreLayer?.signals?.evolutionStatus || snapshot?.signals?.evolutionStatus || "evolving",
+    distinctiveness: clamp01(coreLayer?.signals?.distinctiveness ?? snapshot?.signals?.distinctiveness ?? 0),
+    stability: clamp01(coreLayer?.signals?.stability ?? snapshot?.signals?.stability ?? 0),
+    latelyConfidence: clamp01(latelyLayer?.identity?.confidence || 0),
+    relationshipState: relationship?.state || "forming",
+  };
 
   return {
-    status: snapshot.status || "forming",
+    status: coreLayer?.status || snapshot.status || "forming",
     identity,
     quickSignal,
+    widget: snapshot?.widget || null,
+    layers: {
+      core: coreLayer
+        ? {
+            status: coreLayer.status || "forming",
+            identity: coreLayer.identity || null,
+            signals: coreLayer.signals || null,
+          }
+        : null,
+      lately: latelyLayer
+        ? {
+            status: latelyLayer.status || "forming",
+            identity: latelyLayer.identity || null,
+            signals: latelyLayer.signals || null,
+          }
+        : null,
+      relationship: relationship || null,
+    },
     chatRouting: snapshot.chatRouting || null,
+  };
+}
+
+function toFinite(n, fallback = 0) {
+  const v = Number(n);
+  return Number.isFinite(v) ? v : fallback;
+}
+
+function topTasteMixEntries(vec = {}, limit = 3) {
+  return Object.entries(normalizeTasteVec(vec || {}))
+    .map(([id, share]) => ({ id, share: clamp01(share) }))
+    .filter((x) => x.share > 0)
+    .sort((a, b) => b.share - a.share)
+    .slice(0, Math.max(1, Number(limit) || 1));
+}
+
+function resolveAestheticLabel(aestheticId) {
+  if (!aestheticId) return null;
+  const match = (_aesthetics || []).find((a) => String(a.id) === String(aestheticId));
+  if (match?.title) return match.title;
+  return String(aestheticId)
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function normalizeLatelyEventWeight(eventType, weight = 1) {
+  const cfg = TRACKER_CONFIG?.v2?.events || {};
+  const base = toFinite(cfg[eventType], toFinite(cfg.default, 0.09));
+  const mult = Math.max(0.2, Math.min(3, toFinite(weight, 1)));
+  return base * mult;
+}
+
+function aestheticVecFromEventMeta(meta = {}) {
+  const acc = {};
+  const add = (id, val = 1) => {
+    if (!id) return;
+    const key = String(id).trim();
+    if (!key) return;
+    acc[key] = toFinite(acc[key], 0) + Math.max(0, toFinite(val, 0));
+  };
+
+  const byId = new Map((_aesthetics || []).map((a) => [String(a.id).toLowerCase(), String(a.id)]));
+  const byLabel = new Map(
+    (_aesthetics || []).map((a) => [String(a?.title || "").trim().toLowerCase(), String(a.id)])
+  );
+
+  const parseCandidate = (raw, val = 1) => {
+    const txt = String(raw || "").trim().toLowerCase();
+    if (!txt) return;
+    if (byId.has(txt)) return add(byId.get(txt), val);
+    if (byLabel.has(txt)) return add(byLabel.get(txt), val);
+    for (const [idLc, id] of byId.entries()) {
+      if (txt.includes(idLc)) add(id, val * 0.7);
+    }
+  };
+
+  const primary = meta?.primaryAesthetic || meta?.aestheticId || null;
+  if (primary) parseCandidate(primary, 1.4);
+
+  const tags = Array.isArray(meta?.seedTags)
+    ? meta.seedTags
+    : typeof meta?.seedTags === "string"
+    ? meta.seedTags.split(",")
+    : [];
+  for (const t of tags) parseCandidate(t, 1);
+
+  const seedText = typeof meta?.seedText === "string" ? meta.seedText : "";
+  if (seedText) parseCandidate(seedText, 0.8);
+
+  return normalizeTasteVec(acc);
+}
+
+function formatTrackerPct(v) {
+  return `${Math.round(clamp01(v) * 100)}%`;
+}
+
+function buildLatelySignalBundle({
+  events = [],
+  featuresByPostId = new Map(),
+  timezone = "UTC",
+  nowIso = new Date().toISOString(),
+}) {
+  const halfLifeHours = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.recencyHalfLifeHours, 30));
+  const minSignal = Math.max(0, toFinite(TRACKER_CONFIG?.v2?.lately?.minimumSignalWeight, 0.025));
+  const dailyMinEvents = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.dailyMinEvents, 1));
+
+  const nowMs = Date.parse(String(nowIso || new Date().toISOString()));
+  const byDay = new Map();
+  const totalVec = {};
+
+  let positiveInteractionCount = 0;
+  let negativeEventCount = 0;
+  let eventsWithFeatureVec = 0;
+  let eventsWithMetaVec = 0;
+  let usableEvents = 0;
+
+  for (const evt of Array.isArray(events) ? events : []) {
+    const createdAt = evt?.created_at || evt?.createdAt || nowIso;
+    const atMs = Number.isFinite(Date.parse(String(createdAt))) ? Date.parse(String(createdAt)) : nowMs;
+    const ageHours = Math.max(0, (nowMs - atMs) / 3600000);
+    const decay = Math.pow(0.5, ageHours / halfLifeHours);
+    const signedWeight = normalizeLatelyEventWeight(evt?.event_type, evt?.weight) * decay;
+
+    if (!Number.isFinite(signedWeight) || Math.abs(signedWeight) < minSignal) continue;
+
+    const feat = featuresByPostId.get(String(evt?.post_id || ""));
+    const fromFeature = normalizeTasteVec(feat?.aesthetic_vec || {});
+    const fromMeta = aestheticVecFromEventMeta(evt?.meta || {});
+    const vec = Object.keys(fromFeature).length ? fromFeature : fromMeta;
+
+    if (!Object.keys(vec).length) continue;
+    usableEvents += 1;
+
+    if (Object.keys(fromFeature).length) eventsWithFeatureVec += 1;
+    else eventsWithMetaVec += 1;
+
+    if (signedWeight > 0) positiveInteractionCount += 1;
+    else negativeEventCount += 1;
+
+    for (const [k, v] of Object.entries(vec)) {
+      totalVec[k] = toFinite(totalVec[k], 0) + (toFinite(v, 0) * signedWeight);
+    }
+
+    const dayKey = toDayKeyInTimeZone(createdAt, timezone);
+    const day = byDay.get(dayKey) || {
+      dayKey,
+      at: createdAt,
+      vec: {},
+      interactions: 0,
+      status: "forming",
+    };
+
+    for (const [k, v] of Object.entries(vec)) {
+      day.vec[k] = toFinite(day.vec[k], 0) + (toFinite(v, 0) * signedWeight);
+    }
+    if (signedWeight > 0) day.interactions += 1;
+    day.at = createdAt;
+    byDay.set(dayKey, day);
+  }
+
+  const clamped = {};
+  for (const [k, v] of Object.entries(totalVec)) {
+    if (toFinite(v, 0) > 0) clamped[k] = toFinite(v, 0);
+  }
+
+  const tasteVec = normalizeTasteVec(clamped);
+  const timeline = Array.from(byDay.values())
+    .sort((a, b) => String(a.dayKey).localeCompare(String(b.dayKey)))
+    .map((row) => {
+      const nonNeg = {};
+      for (const [k, v] of Object.entries(row.vec || {})) {
+        if (toFinite(v, 0) > 0) nonNeg[k] = toFinite(v, 0);
+      }
+      const dayVec = normalizeTasteVec(nonNeg);
+      const top = topTasteMixEntries(dayVec, 1)[0] || null;
+      const isReady = !!top && Number(row.interactions || 0) >= dailyMinEvents;
+
+      return {
+        at: row.at,
+        dayKey: row.dayKey,
+        primaryAestheticId: top?.id || null,
+        label: top?.id ? resolveAestheticLabel(top.id) : null,
+        confidence: top ? clamp01(top.share) : 0,
+        status: isReady ? "ready" : "forming",
+        interactionCount: Math.max(0, Number(row.interactions || 0)),
+      };
+    })
+    .slice(-Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.latelyTimelineMaxPoints, 18)));
+
+  return {
+    tasteVec,
+    interactionCount: positiveInteractionCount,
+    timeline,
+    stats: {
+      timezone,
+      windowDays: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortWindowDays, 10)),
+      eventsConsidered: usableEvents,
+      eventsWithFeatureVec,
+      eventsWithMetaVec,
+      negativeEventCount,
+    },
   };
 }
 
 function buildFallbackTrackerSnapshot(verseType, reason = "tracker_unavailable") {
   const nowIso = new Date().toISOString();
+  const timezone = normalizeTrackerTimeZone(null, TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC");
+  const dayKey = toDayKeyInTimeZone(nowIso, timezone);
+  const fallbackRouting = {
+    channelKey: `${verseType}-${TRACKER_CONFIG.chatRouting.fallbackSuffix}`,
+    source: "fallback",
+    reason,
+    primaryAestheticId: null,
+  };
+
+  const widget = {
+    priority: "forming",
+    eventType: "forming",
+    expiresAt: null,
+    headline: "Your core aesthetic is still forming",
+    subline: "Keep interacting with the feed to unlock your long-term identity.",
+    badges: ["Core forming"],
+    cta: "Open Tracker",
+  };
+
   return {
     version: TRACKER_CONFIG.version,
     status: "forming",
@@ -939,15 +1247,93 @@ function buildFallbackTrackerSnapshot(verseType, reason = "tracker_unavailable")
     stats: {
       interactionCount: 0,
       nonZeroTasteKeys: 0,
+      latelyInteractionCount: 0,
     },
     tasteVec: {},
-    chatRouting: {
-      channelKey: `${verseType}-${TRACKER_CONFIG.chatRouting.fallbackSuffix}`,
-      source: "fallback",
-      reason,
-      primaryAestheticId: null,
+    latelyTasteVec: {},
+    layers: {
+      core: {
+        status: "forming",
+        identity: null,
+        signals: {
+          distinctiveness: 0.5,
+          stability: 0,
+          delta: 0,
+          evolutionStatus: "forming",
+        },
+        explanation: {
+          headline: "Your core aesthetic is still forming.",
+          bullets: ["Keep interacting with posts to help us learn your long-term taste profile."],
+          formingReason: reason,
+        },
+        stats: {
+          interactionCount: 0,
+          nonZeroTasteKeys: 0,
+        },
+        tasteVec: {},
+      },
+      lately: {
+        status: "forming",
+        identity: null,
+        signals: {
+          stability: 0,
+          delta: 0,
+          evolutionStatus: "forming",
+        },
+        explanation: {
+          headline: "Your lately pulse is still forming.",
+          bullets: ["Interact with a few more posts so we can map what you are into lately."],
+          formingReason: reason,
+        },
+        stats: {
+          interactionCount: 0,
+          nonZeroTasteKeys: 0,
+          eventStats: null,
+        },
+        tasteVec: {},
+      },
+      relationship: {
+        state: "forming",
+        alignment: 0,
+        driftTargetId: null,
+        driftTargetLabel: null,
+        driftStrength: 0,
+      },
+    },
+    histories: {
+      core: [],
+      lately: [],
+    },
+    timelines: {
+      timezone,
+      generatedAt: nowIso,
+      core: [
+        {
+          at: nowIso,
+          dayKey,
+          primaryAestheticId: null,
+          label: null,
+          confidence: 0,
+          stability: 0,
+          status: "forming",
+          note: "Core aesthetic is still forming.",
+        },
+      ],
+      lately: [
+        {
+          at: nowIso,
+          dayKey,
+          primaryAestheticId: null,
+          label: null,
+          confidence: 0,
+          status: "forming",
+          interactionCount: 0,
+        },
+      ],
     },
     history: [],
+    chatRouting: fallbackRouting,
+    widget,
     theme: toTrackerTheme(null, _aesthetics),
     lastReason: reason,
   };
@@ -960,6 +1346,7 @@ async function refreshAestheticTrackerSnapshot({
   traceId = null,
   reason = "manual",
   force = false,
+  timezone = null,
 }) {
   try {
     await refreshAestheticsIfNeeded();
@@ -973,6 +1360,15 @@ async function refreshAestheticTrackerSnapshot({
     const acc = resolvedSubAcc.acc_settings || {};
     const existingSnapshot = getTrackerFromAccSettings(acc);
     const existingHistory = getTrackerHistoryFromAccSettings(acc);
+    const resolvedTimeZone = normalizeTrackerTimeZone(
+      timezone ||
+        acc?.timezone ||
+        acc?.userTimezone ||
+        acc?.preferences?.timezone ||
+        existingSnapshot?.timelines?.timezone ||
+        TRACKER_CONFIG?.v2?.time?.defaultTimeZone ||
+        "UTC"
+    );
 
     if (!force && existingSnapshot && !isTrackerSnapshotStale(existingSnapshot)) {
       return {
@@ -988,31 +1384,71 @@ async function refreshAestheticTrackerSnapshot({
       verseType,
       reason,
       hadSnapshot: !!existingSnapshot,
+      timezone: resolvedTimeZone,
     });
 
-    const profile = await verseModel.getFeedUserProfile(resolvedSubAcc.id, verseType);
-    const interactionCount = await verseModel.countFeedEventsForSubAcc({
-      subAccId: resolvedSubAcc.id,
-      verseType,
-      windowDays: 60,
-    });
-
-    const population = await verseModel.listFeedUserProfilesByVerse({
-      verseType,
-      excludeSubAccId: resolvedSubAcc.id,
-      limit: TRACKER_CONFIG.distinctiveness.populationSampleLimit,
-    });
+    const [profile, interactionCount, population, recentEvents] = await Promise.all([
+      verseModel.getFeedUserProfile(resolvedSubAcc.id, verseType),
+      verseModel.countFeedEventsForSubAcc({
+        subAccId: resolvedSubAcc.id,
+        verseType,
+        windowDays: 60,
+      }),
+      verseModel.listFeedUserProfilesByVerse({
+        verseType,
+        excludeSubAccId: resolvedSubAcc.id,
+        limit: TRACKER_CONFIG.distinctiveness.populationSampleLimit,
+      }),
+      verseModel.listRecentFeedEventsForSubAcc({
+        subAccId: resolvedSubAcc.id,
+        verseType,
+        windowDays: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortWindowDays, 10)),
+        limit: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortEventLimit, 240)),
+      }),
+    ]);
 
     const nowIso = new Date().toISOString();
+    const eventPostIds = Array.from(
+      new Set((recentEvents || []).map((e) => Number(e?.post_id)).filter((x) => Number.isFinite(x) && x > 0))
+    );
+    const eventFeatures = eventPostIds.length
+      ? await chunkedGetFeedPostFeatures(eventPostIds, verseType, 300)
+      : [];
+    const featureByPostId = new Map((eventFeatures || []).map((f) => [String(f.post_id), f]));
+
+    const latelyBundle = buildLatelySignalBundle({
+      events: recentEvents || [],
+      featuresByPostId: featureByPostId,
+      timezone: resolvedTimeZone,
+      nowIso,
+    });
+
+    trackerLog(traceId, "compute_inputs", {
+      userId,
+      subAccId: resolvedSubAcc.id,
+      verseType,
+      timezone: resolvedTimeZone,
+      interactionCount,
+      shortEvents: (recentEvents || []).length,
+      shortEventsWithFeatures: latelyBundle?.stats?.eventsWithFeatureVec || 0,
+      shortEventsWithMeta: latelyBundle?.stats?.eventsWithMetaVec || 0,
+    });
+
     const snapshot = buildTrackerSnapshot({
       verseType,
       tasteVec: profile?.taste_vec || {},
+      latelyTasteVec: latelyBundle?.tasteVec || {},
       interactionCount,
+      coreInteractionCount: interactionCount,
+      latelyInteractionCount: latelyBundle?.interactionCount || 0,
       aesthetics: _aesthetics || [],
       previousSnapshot: existingSnapshot,
       previousHistory: existingHistory,
       population,
       nowIso,
+      timezone: resolvedTimeZone,
+      latelyTimeline: latelyBundle?.timeline || [],
+      latelyEventStats: latelyBundle?.stats || null,
     });
 
     snapshot.theme = toTrackerTheme(snapshot, _aesthetics);
@@ -1040,9 +1476,16 @@ async function refreshAestheticTrackerSnapshot({
       stability: snapshot?.signals?.stability ?? null,
       evolutionStatus: snapshot?.signals?.evolutionStatus ?? null,
       interactionCount: snapshot?.stats?.interactionCount ?? 0,
+      latelyPrimary: snapshot?.layers?.lately?.identity?.primaryAestheticId || null,
+      latelyConfidence: snapshot?.layers?.lately?.identity?.confidence ?? null,
+      latelyStatus: snapshot?.layers?.lately?.status || "forming",
+      relationshipState: snapshot?.layers?.relationship?.state || "forming",
+      widgetPriority: snapshot?.widget?.priority || null,
+      widgetEvent: snapshot?.widget?.eventType || null,
       formingReason: snapshot?.explanation?.formingReason || null,
       chatRoutingSource: snapshot?.chatRouting?.source || "fallback",
       chatRoutingKey: snapshot?.chatRouting?.channelKey || null,
+      timezone: snapshot?.timelines?.timezone || resolvedTimeZone,
     });
 
     return { subAcc: updatedSubAcc, snapshot, source: "fresh" };
@@ -1062,11 +1505,55 @@ async function ensureTrackerSnapshot({
   verseType = AESTHETIC_VERSE_TYPE,
   traceId = null,
   forceRefresh = false,
+  timezone = null,
 }) {
   const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
   if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
 
   const cached = getTrackerFromAccSettings(subAcc.acc_settings || {});
+  const requestedTz = normalizeTrackerTimeZone(
+    timezone || TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
+  );
+  const cachedTz = normalizeTrackerTimeZone(
+    cached?.timelines?.timezone || TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
+  );
+  const timezoneMismatch = !!cached && requestedTz !== cachedTz;
+
+  if (!forceRefresh && timezoneMismatch) {
+    try {
+      const fresh = await refreshAestheticTrackerSnapshot({
+        userId,
+        subAcc,
+        verseType,
+        traceId,
+        reason: "timezone_changed",
+        force: true,
+        timezone: requestedTz,
+      });
+
+      trackerLog(traceId, "timezone_refresh_completed", {
+        userId,
+        verseType,
+        oldTimezone: cachedTz,
+        newTimezone: requestedTz,
+      });
+
+      return {
+        subAcc: fresh.subAcc || subAcc,
+        snapshot: fresh.snapshot || cached || buildFallbackTrackerSnapshot(verseType, "timezone_refresh_empty"),
+        source: "fresh_timezone",
+        stale: false,
+      };
+    } catch (err) {
+      trackerLog(traceId, "timezone_refresh_failed", {
+        userId,
+        verseType,
+        oldTimezone: cachedTz,
+        newTimezone: requestedTz,
+        err: safeErr(err),
+      });
+    }
+  }
 
   if (forceRefresh || !cached) {
     try {
@@ -1077,6 +1564,7 @@ async function ensureTrackerSnapshot({
         traceId,
         reason: forceRefresh ? "force_refresh" : "cache_miss",
         force: true,
+        timezone,
       });
 
       return {
@@ -1122,6 +1610,7 @@ async function ensureTrackerSnapshot({
         traceId,
         reason: "stale_background",
         force: true,
+        timezone,
       })
         .catch((err) => {
           trackerLog(traceId, "background_refresh_failed", {
@@ -1183,6 +1672,8 @@ function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
   if (!sub) return null;
   const pd = sub.profiledata || {};
   const tracker = getTrackerFromAccSettings(sub.acc_settings || {}) || {};
+  const coreIdentity = tracker?.layers?.core?.identity || tracker?.identity || null;
+  const latelyIdentity = tracker?.layers?.lately?.identity || null;
 
   return {
     subAccId: sub.id,
@@ -1191,8 +1682,10 @@ function mapSubAccToTrackerUser(sub, scoreObj, bucket = "similar") {
     pfp: pd.pfp || null,
     bio: pd.bio || "",
     similarity: clamp01(scoreObj?.score || 0),
-    primaryAestheticId: tracker?.identity?.primaryAestheticId || null,
-    primaryAestheticLabel: tracker?.identity?.label || null,
+    primaryAestheticId: coreIdentity?.primaryAestheticId || null,
+    primaryAestheticLabel: coreIdentity?.label || null,
+    latelyAestheticId: latelyIdentity?.primaryAestheticId || null,
+    latelyAestheticLabel: latelyIdentity?.label || null,
     bucket,
     updatedAt: scoreObj?.updatedAt || null,
   };
@@ -1212,32 +1705,353 @@ function compactHistory(history = []) {
     }));
 }
 
+function representativeCoreImages({ posts = [], targetAestheticId = null, limit = 3 }) {
+  const byAesthetic = (posts || []).filter(
+    (p) => !!targetAestheticId && String(p?.topAestheticId || "") === String(targetAestheticId)
+  );
+  const source = byAesthetic.length ? byAesthetic : posts || [];
+  return source
+    .map((p) => p?.image || null)
+    .filter(Boolean)
+    .slice(0, Math.max(1, Number(limit) || 3));
+}
+
+function buildCoreInsightCards({ snapshot, coreIdentity, relationship, corePosts = [] }) {
+  const blend = Array.isArray(coreIdentity?.blend) ? coreIdentity.blend : [];
+  const topBlend = blend
+    .slice(0, 2)
+    .map((b) => `${b.label} ${formatTrackerPct(b.share)}`)
+    .join(" + ");
+  const interactionCount = Number(snapshot?.layers?.core?.stats?.interactionCount || snapshot?.stats?.interactionCount || 0);
+  const dist = clamp01(snapshot?.layers?.core?.signals?.distinctiveness ?? snapshot?.signals?.distinctiveness ?? 0);
+  const evo = snapshot?.layers?.core?.signals?.evolutionStatus || snapshot?.signals?.evolutionStatus || "evolving";
+  const driftLabel = relationship?.driftTargetLabel || null;
+  const topPost = (corePosts || [])[0] || null;
+
+  const cards = [];
+  if (topBlend) cards.push(`Your core mix is anchored by ${topBlend}.`);
+  cards.push(
+    dist >= 0.7
+      ? "Your core taste profile is highly distinctive in this verse."
+      : dist <= 0.35
+      ? "Your core aligns with a broader shared taste cluster."
+      : "Your core blends familiar motifs with your own direction."
+  );
+  cards.push(
+    evo === "stable"
+      ? "Your long-term identity is holding steady."
+      : evo === "changed"
+      ? "Your long-term identity recently shifted from sustained drift."
+      : "Your long-term identity is evolving."
+  );
+  if (driftLabel) cards.push(`Recent behavior is leaning toward ${driftLabel}.`);
+  if (interactionCount > 0) cards.push(`${interactionCount} interactions currently support your core profile.`);
+  if (topPost?.caption) cards.push(`Recent aligned content: "${String(topPost.caption).slice(0, 72)}".`);
+
+  return cards.slice(0, Math.max(2, toFinite(TRACKER_CONFIG?.v2?.details?.insightCards, 5)));
+}
+
+function buildLatelyInsight({ latelyIdentity, relationship, latelyPosts = [] }) {
+  if (!latelyIdentity?.label) {
+    return "Your recent vibe is still forming. A few more interactions will sharpen it.";
+  }
+
+  const topPost = (latelyPosts || [])[0] || null;
+  const relState = relationship?.state || "forming";
+  if (relState === "aligned") {
+    return `Lately you are reinforcing your core through ${latelyIdentity.label}.`;
+  }
+  if (relationship?.driftTargetLabel) {
+    return `Your short-term behavior is drifting toward ${relationship.driftTargetLabel}.`;
+  }
+  if (topPost?.caption) {
+    return `Recent interactions suggest a ${latelyIdentity.label} mood, led by what you engaged with most recently.`;
+  }
+  return `Your lately pulse is ${latelyIdentity.label} right now.`;
+}
+
+function normalizeSubAccId(input) {
+  const n = Number(input);
+  return Number.isFinite(n) ? n : null;
+}
+
+function postOwnerSubAccId(post) {
+  return normalizeSubAccId(
+    post?.verse_subaccount_id ??
+      post?.verseSubaccountId ??
+      post?.subaccount_id ??
+      post?.subAccId ??
+      post?.owner_sub_acc_id ??
+      null
+  );
+}
+
+function recencyNorm(input, halfLifeHours = 96) {
+  const ms = Date.parse(String(input || ""));
+  if (!Number.isFinite(ms)) return 0.35;
+  const ageHours = Math.max(0, (Date.now() - ms) / 36e5);
+  const decay = Math.exp(-ageHours / Math.max(1, Number(halfLifeHours) || 96));
+  return clamp01(decay);
+}
+
+function rankBoardsForLayer(boards = [], scoreBySubAcc = new Map(), mode = "core") {
+  const isLately = String(mode) === "lately";
+  const ownerWeight = isLately ? 0.74 : 0.8;
+  const recencyWeight = isLately ? 0.2 : 0.14;
+  const qualityWeight = Math.max(0, 1 - ownerWeight - recencyWeight);
+  const halfLifeHours = isLately ? 72 : 168;
+
+  return (Array.isArray(boards) ? boards : [])
+    .map((board) => {
+      const ownerId = String(board?.subAccId ?? "");
+      const ownerAffinity = clamp01(scoreBySubAcc.get(ownerId) ?? 0);
+      const fresh = recencyNorm(board?.updatedAt || board?.createdAt, halfLifeHours);
+      const quality = board?.displayImageUrl ? 1 : 0.45;
+      const score = clamp01(
+        (ownerAffinity * ownerWeight) +
+          (fresh * recencyWeight) +
+          (quality * qualityWeight)
+      );
+
+      return {
+        ...board,
+        score: Number(score.toFixed(4)),
+        reason: isLately
+          ? ownerAffinity > 0.55
+            ? "People with your current vibe are saving this."
+            : "Fresh board activity near your lately pulse."
+          : ownerAffinity > 0.55
+          ? "People with a similar core taste save this."
+          : "Strong long-term fit from nearby creators.",
+      };
+    })
+    .sort((a, b) => {
+      if (Number(b.score || 0) !== Number(a.score || 0)) {
+        return Number(b.score || 0) - Number(a.score || 0);
+      }
+      const bm = Date.parse(String(b?.updatedAt || b?.createdAt || 0));
+      const am = Date.parse(String(a?.updatedAt || a?.createdAt || 0));
+      return (Number.isFinite(bm) ? bm : 0) - (Number.isFinite(am) ? am : 0);
+    });
+}
+
+function rankTrackerPostsForLayer({
+  posts = [],
+  featByPostId = new Map(),
+  targetVec = {},
+  viewerSubAccId = null,
+  mode = "core",
+}) {
+  const all = Array.isArray(posts) ? posts : [];
+  const viewerId = normalizeSubAccId(viewerSubAccId);
+  const isLately = String(mode) === "lately";
+
+  const community = all.filter((post) => {
+    const owner = postOwnerSubAccId(post);
+    if (viewerId == null || owner == null) return true;
+    return String(owner) !== String(viewerId);
+  });
+
+  const pool = community.length ? community : all;
+  const seen = new Set();
+  const uniquePool = [];
+  for (const p of pool) {
+    const key = String(p?.id ?? "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    uniquePool.push(p);
+  }
+
+  const target = normalizeTasteVec(targetVec || {});
+  const poolSource = community.length ? "community_pool" : "fallback_self_pool";
+  const scored = uniquePool
+    .map((post) => {
+      const feat = featByPostId.get(String(post?.id));
+      const vec = normalizeTasteVec(feat?.aesthetic_vec || computeAestheticVec(post));
+      const sim = dotAesthetic(vec, target);
+      const pop = Math.min(
+        1,
+        (Number(post?.like_count || post?.likes_count || 0) * 0.045) +
+          (Number(post?.comment_count || 0) * 0.085) +
+          (Number(post?.view_count || 0) * 0.01)
+      );
+      const fresh = recencyNorm(post?.created_at || post?.createdAt, isLately ? 48 : 120);
+      const score = isLately
+        ? (sim * 0.58) + (fresh * 0.3) + (pop * 0.12)
+        : (sim * 0.78) + (pop * 0.16) + (fresh * 0.06);
+      const topAestheticId =
+        feat?.top_aesthetic ||
+        topAesthetics(vec, 1)?.[0] ||
+        null;
+      const topLabel = resolveAestheticLabel(topAestheticId);
+
+      return {
+        post,
+        score,
+        topAestheticId,
+        source: poolSource,
+        reason: isLately
+          ? topLabel
+            ? `Lately signal leans ${topLabel}.`
+            : "Aligned with your current lately pulse."
+          : topLabel
+          ? `Strong core match with ${topLabel}.`
+          : "Strong fit with your core blend.",
+      };
+    })
+    .filter((x) => Number.isFinite(x.score))
+    .sort((a, b) => b.score - a.score);
+
+  return {
+    poolSource,
+    totalCount: all.length,
+    communityCount: community.length,
+    items: scored,
+  };
+}
+
 async function buildTrackerDetails({
   userId,
   subAcc,
   verseType,
   snapshot,
   traceId = null,
+  timezone = null,
 }) {
+  const nowIso = new Date().toISOString();
+  const tz = normalizeTrackerTimeZone(
+    timezone || snapshot?.timelines?.timezone || TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
+  );
+  const coreStatus = snapshot?.layers?.core?.status || snapshot?.status || "forming";
+  const latelyStatus = snapshot?.layers?.lately?.status || "forming";
+  const coreReady = coreStatus === "ready";
+
+  const sectionAvailability = {
+    yourAesthetic: { available: true },
+    evolution: {
+      available: coreReady,
+      lockedReason: coreReady ? null : "Your core aesthetic is still forming. The timeline unlocks once your long-term identity settles.",
+      lockedHint: coreReady ? null : "Keep interacting with the feed to build a credible core.",
+    },
+    people: {
+      available: coreReady,
+      lockedReason: coreReady ? null : "Like-minded matches unlock once your core aesthetic is ready.",
+      lockedHint: coreReady ? null : "We need a stable core to find your people.",
+    },
+    recommendations: {
+      available: coreReady,
+      lockedReason: coreReady ? null : "Recommendations unlock once your core identity forms.",
+      lockedHint: coreReady ? null : "Interact with more posts so we can recommend things that truly match you.",
+    },
+  };
+
   const out = {
+    version: TRACKER_CONFIG.version,
+    generatedAt: nowIso,
+    timezone: tz,
+    status: snapshot?.status || "forming",
+    sectionAvailability,
+    sections: {
+      yourAesthetic: {
+        core: null,
+        lately: null,
+      },
+      evolution: {
+        timezone: tz,
+        coreTimeline: Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [],
+        latelyTimeline: Array.isArray(snapshot?.timelines?.lately) ? snapshot.timelines.lately : [],
+      },
+      people: {
+        core: { matches: [], emptyMessage: null },
+        lately: { matches: [], emptyMessage: null },
+      },
+      recommendations: {
+        core: { boards: [], posts: [], creators: [] },
+        lately: { boards: [], posts: [], creators: [] },
+      },
+    },
     social: { similarUsers: [], nearbyUsers: [], contrastUsers: [] },
     recommendations: { boards: [], posts: [] },
     history: compactHistory(snapshot?.history || []),
   };
 
   try {
-    const scored = scorePopulationByTaste(
-      snapshot?.tasteVec || {},
-      await verseModel.listFeedUserProfilesByVerse({
+    const coreVec = normalizeTasteVec(snapshot?.layers?.core?.tasteVec || snapshot?.tasteVec || {});
+    const latelyVec = normalizeTasteVec(snapshot?.layers?.lately?.tasteVec || snapshot?.latelyTasteVec || {});
+    const coreIdentity = snapshot?.layers?.core?.identity || snapshot?.identity || null;
+    const latelyIdentity = snapshot?.layers?.lately?.identity || null;
+    const relationship = snapshot?.layers?.relationship || null;
+
+    // --- Your Aesthetic section (always built) ---
+    out.sections.yourAesthetic.core = {
+      status: coreStatus,
+      identity: coreIdentity || null,
+      confidence: clamp01(coreIdentity?.confidence || 0),
+      distinctiveness: clamp01(snapshot?.layers?.core?.signals?.distinctiveness ?? snapshot?.signals?.distinctiveness ?? 0),
+      stabilityStatus: snapshot?.layers?.core?.signals?.evolutionStatus || snapshot?.signals?.evolutionStatus || "forming",
+      representativeImages: [],
+      explanation: snapshot?.layers?.core?.explanation || snapshot?.explanation || null,
+      insightCards: buildCoreInsightCards({
+        snapshot,
+        coreIdentity,
+        relationship,
+        corePosts: [],
+      }),
+    };
+
+    out.sections.yourAesthetic.lately = {
+      status: latelyStatus,
+      identity: latelyIdentity || null,
+      confidence: clamp01(latelyIdentity?.confidence || 0),
+      evolutionStatus: snapshot?.layers?.lately?.signals?.evolutionStatus || "forming",
+      recentPosts: [],
+      insight: buildLatelyInsight({
+        latelyIdentity,
+        relationship,
+        latelyPosts: [],
+      }),
+      explanation: snapshot?.layers?.lately?.explanation || null,
+    };
+
+    out.sections.evolution.coreTimeline = Array.isArray(snapshot?.timelines?.core) ? snapshot.timelines.core : [];
+    out.sections.evolution.latelyTimeline = Array.isArray(snapshot?.timelines?.lately) ? snapshot.timelines.lately : [];
+    out.sections.evolution.relationship = relationship || null;
+    out.sections.evolution.coreDriftNote =
+      relationship?.driftTargetLabel && coreReady
+        ? `Core is leaning toward ${relationship.driftTargetLabel}.`
+        : !coreReady
+        ? "Core is still forming from long-term behavior."
+        : "Core remains stable for now.";
+
+    // --- Gated sections: only populated when core is ready ---
+    if (!coreReady) {
+      out.sections.people.core.emptyMessage = "Core matches unlock once your core aesthetic forms.";
+      out.sections.people.lately.emptyMessage = "Lately matches unlock once your core aesthetic forms.";
+
+      trackerLog(traceId, "details_build_completed", {
+        userId,
         verseType,
-        excludeSubAccId: subAcc.id,
-        limit: TRACKER_CONFIG.recommendations.populationScanLimit,
-      })
-    );
+        coreStatus,
+        latelyStatus,
+        gated: true,
+        timezone: tz,
+      });
 
-    const similar = scored.slice(0, TRACKER_CONFIG.recommendations.similarUsers);
+      return out;
+    }
 
-    const nearby = scored
+    const populationRows = await verseModel.listFeedUserProfilesByVerse({
+      verseType,
+      excludeSubAccId: subAcc.id,
+      limit: TRACKER_CONFIG.recommendations.populationScanLimit,
+    });
+
+    const scoredCore = scorePopulationByTaste(coreVec, populationRows);
+    const scoredLately = scorePopulationByTaste(latelyVec, populationRows);
+
+    const similar = scoredCore.slice(0, TRACKER_CONFIG.recommendations.similarUsers);
+
+    const nearby = scoredCore
       .filter(
         (x) =>
           x.score >= TRACKER_CONFIG.recommendations.nearbyMinSimilarity &&
@@ -1250,13 +2064,36 @@ async function buildTrackerDetails({
       )
       .slice(0, TRACKER_CONFIG.recommendations.nearbyUsers);
 
-    const contrast = scored
+    const contrast = scoredCore
       .slice()
       .reverse()
       .slice(0, TRACKER_CONFIG.recommendations.contrastUsers);
 
+    const corePrimary = coreIdentity?.primaryAestheticId || null;
+    const latelyPrimary = latelyIdentity?.primaryAestheticId || null;
+
+    const sameCoreMatches = corePrimary
+      ? scoredCore.filter((x) => {
+          const row = populationRows.find((p) => Number(p?.subaccount_id) === Number(x?.subAccId));
+          const top = topTasteMixEntries(row?.taste_vec || {}, 1)[0] || null;
+          return top?.id && String(top.id) === String(corePrimary);
+        })
+      : [];
+
+    const sameLatelyMatches = latelyPrimary
+      ? scoredLately.filter((x) => {
+          const row = populationRows.find((p) => Number(p?.subaccount_id) === Number(x?.subAccId));
+          const top = topTasteMixEntries(row?.taste_vec || {}, 1)[0] || null;
+          return top?.id && String(top.id) === String(latelyPrimary);
+        })
+      : [];
+
     const candidateIds = Array.from(
-      new Set([...similar, ...nearby, ...contrast].map((x) => x.subAccId).filter(Boolean))
+      new Set(
+        [...similar, ...nearby, ...contrast, ...sameCoreMatches, ...sameLatelyMatches]
+          .map((x) => x.subAccId)
+          .filter(Boolean)
+      )
     );
 
     const candidateSubs = await verseModel.fetchSubAccountsByIds({
@@ -1278,7 +2115,33 @@ async function buildTrackerDetails({
       .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "contrast"))
       .filter(Boolean);
 
-    const boardSubAccIds = out.social.similarUsers.map((u) => u.subAccId);
+    out.sections.people.core.matches = sameCoreMatches
+      .slice(0, Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.corePeopleLimit, 3)))
+      .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "core_match"))
+      .filter(Boolean);
+    out.sections.people.lately.matches = sameLatelyMatches
+      .slice(0, Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPeopleLimit, 3)))
+      .map((x) => mapSubAccToTrackerUser(byId.get(String(x.subAccId)), x, "lately_match"))
+      .filter(Boolean);
+
+    if (!out.sections.people.core.matches.length) {
+      out.sections.people.core.emptyMessage = corePrimary
+        ? "Your core mix is rare right now. You are standing out."
+        : "Core matches will appear once your core forms.";
+    }
+    if (!out.sections.people.lately.matches.length) {
+      out.sections.people.lately.emptyMessage = latelyPrimary
+        ? "No close lately matches yet. Check back as your short-term vibe updates."
+        : "Lately matches appear once we have enough recent signal.";
+    }
+
+    const boardSubAccIds = Array.from(
+      new Set([
+        ...out.social.similarUsers.map((u) => u.subAccId),
+        ...out.sections.people.core.matches.map((u) => u.subAccId),
+        ...out.sections.people.lately.matches.map((u) => u.subAccId),
+      ])
+    );
     const boards = await verseModel.listPublicBoardsBySubAccIds({
       verseType,
       subAccIds: boardSubAccIds,
@@ -1296,6 +2159,8 @@ async function buildTrackerDetails({
         subAccId: b.subAccId,
         ownerUsername: ownerPd.username || null,
         ownerDisplayName: ownerPd.name || ownerPd.username || null,
+        createdAt: b.createdAt || null,
+        updatedAt: b.updatedAt || null,
       };
     });
 
@@ -1304,40 +2169,141 @@ async function buildTrackerDetails({
     const feats = await chunkedGetFeedPostFeatures(postIds, verseType);
     const featByPostId = new Map((feats || []).map((f) => [String(f.post_id), f]));
 
-    const tasteVec = normalizeTasteVec(snapshot?.tasteVec || {});
-    const rankedPosts = (posts || [])
-      .map((p) => {
-        const feat = featByPostId.get(String(p.id));
-        const vec = feat?.aesthetic_vec || computeAestheticVec(p);
-        const sim = dotAesthetic(normalizeTasteVec(vec || {}), tasteVec);
-        const pop = Math.min(1, (Number(p.like_count || 0) * 0.06) + (Number(p.comment_count || 0) * 0.08));
-        const score =
-          (sim * TRACKER_CONFIG.recommendations.postTasteWeight) +
-          (pop * TRACKER_CONFIG.recommendations.postPopularityWeight);
-        return { post: p, score };
-      })
-      .filter((x) => Number.isFinite(x.score))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, TRACKER_CONFIG.recommendations.posts);
+    const coreScoreBySubAcc = new Map(
+      (scoredCore || [])
+        .map((x) => [String(x?.subAccId), clamp01(x?.score || 0)])
+        .filter(([k]) => !!k)
+    );
+    const latelyScoreBySubAcc = new Map(
+      (scoredLately || [])
+        .map((x) => [String(x?.subAccId), clamp01(x?.score || 0)])
+        .filter(([k]) => !!k)
+    );
 
-    out.recommendations.posts = rankedPosts.map(({ post, score }) => ({
+    const rankedCoreBoards = rankBoardsForLayer(
+      out.recommendations.boards,
+      coreScoreBySubAcc,
+      "core"
+    );
+    const rankedLatelyBoards = rankBoardsForLayer(
+      out.recommendations.boards,
+      latelyScoreBySubAcc,
+      "lately"
+    );
+
+    const corePostBundle = rankTrackerPostsForLayer({
+      posts,
+      featByPostId,
+      targetVec: coreVec,
+      viewerSubAccId: subAcc?.id,
+      mode: "core",
+    });
+    const latelyPostBundle = rankTrackerPostsForLayer({
+      posts,
+      featByPostId,
+      targetVec: latelyVec,
+      viewerSubAccId: subAcc?.id,
+      mode: "lately",
+    });
+
+    const rankedCorePosts = corePostBundle.items.slice(
+      0,
+      Math.max(TRACKER_CONFIG.recommendations.posts, toFinite(TRACKER_CONFIG?.v2?.details?.corePostsLimit, 8))
+    );
+    const rankedLatelyPosts = latelyPostBundle.items.slice(
+      0,
+      Math.max(TRACKER_CONFIG.recommendations.posts, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPostsLimit, 8))
+    );
+
+    const toPostDto = ({ post, score, topAestheticId, reason, source }) => ({
       id: post.id,
       caption: pickCaptionFromPost(post),
       image: pickCoverUrlFromPost(post),
       userHandle: pickUserHandleFromPost(post),
+      ownerSubAccId: postOwnerSubAccId(post),
       score: Number(score.toFixed(4)),
-      topAestheticId:
-        featByPostId.get(String(post.id))?.top_aesthetic ||
-        topAesthetics(computeAestheticVec(post), 1)?.[0] ||
-        null,
+      topAestheticId: topAestheticId || null,
+      topAestheticLabel: topAestheticId ? resolveAestheticLabel(topAestheticId) : null,
+      reason: reason || null,
+      source: source || null,
       likeCount: Number(post.like_count || 0),
       commentCount: Number(post.comment_count || 0),
       viewCount: Number(post.view_count || 0),
-    }));
+    });
+
+    out.recommendations.posts = rankedCorePosts
+      .slice(0, TRACKER_CONFIG.recommendations.posts)
+      .map(toPostDto);
+
+    const coreBoardsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.coreBoardsLimit, 6));
+    const latelyBoardsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyBoardsLimit, 6));
+    const creatorsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.creatorsLimit, 6));
+    const corePostsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.corePostsLimit, 8));
+    const latelyPostsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPostsLimit, 8));
+
+    out.sections.recommendations.core.boards = rankedCoreBoards.slice(0, coreBoardsLimit);
+    out.sections.recommendations.lately.boards = rankedLatelyBoards.slice(0, latelyBoardsLimit);
+    out.sections.recommendations.core.posts = rankedCorePosts.slice(0, corePostsLimit).map(toPostDto);
+    out.sections.recommendations.lately.posts = rankedLatelyPosts.slice(0, latelyPostsLimit).map(toPostDto);
+    out.sections.recommendations.core.creators = out.sections.people.core.matches.slice(0, creatorsLimit);
+    out.sections.recommendations.lately.creators = out.sections.people.lately.matches.slice(0, creatorsLimit);
+    out.sections.recommendations.meta = {
+      postPoolSource: {
+        core: corePostBundle.poolSource,
+        lately: latelyPostBundle.poolSource,
+      },
+      candidateCount: {
+        total: corePostBundle.totalCount,
+        community: corePostBundle.communityCount,
+      },
+    };
+
+    const coreRepresentativeImages = representativeCoreImages({
+      posts: out.sections.recommendations.core.posts,
+      targetAestheticId: coreIdentity?.primaryAestheticId || null,
+      limit: Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.representativeImages, 3)),
+    });
+
+    const latelyRecentPosts = out.sections.recommendations.lately.posts
+      .slice(0, Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyRecentPosts, 4)));
+
+    // Enrich yourAesthetic with data from recommendations (only reached when core is ready)
+    out.sections.yourAesthetic.core.representativeImages = coreRepresentativeImages;
+    out.sections.yourAesthetic.core.insightCards = buildCoreInsightCards({
+      snapshot,
+      coreIdentity,
+      relationship,
+      corePosts: out.sections.recommendations.core.posts,
+    });
+    out.sections.yourAesthetic.lately.recentPosts = latelyRecentPosts;
+    out.sections.yourAesthetic.lately.insight = buildLatelyInsight({
+      latelyIdentity,
+      relationship,
+      latelyPosts: latelyRecentPosts,
+    });
+
+    trackerLog(traceId, "details_build_completed", {
+      userId,
+      verseType,
+      coreStatus,
+      latelyStatus,
+      corePrimary: coreIdentity?.primaryAestheticId || null,
+      latelyPrimary: latelyIdentity?.primaryAestheticId || null,
+      corePeople: out.sections.people.core.matches.length,
+      latelyPeople: out.sections.people.lately.matches.length,
+      corePosts: out.sections.recommendations.core.posts.length,
+      latelyPosts: out.sections.recommendations.lately.posts.length,
+      coreBoards: out.sections.recommendations.core.boards.length,
+      latelyBoards: out.sections.recommendations.lately.boards.length,
+      corePostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.core || null,
+      latelyPostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.lately || null,
+      timezone: tz,
+    });
   } catch (err) {
     trackerLog(traceId, "details_build_failed", {
       userId,
       verseType,
+      timezone: tz,
       err: safeErr(err),
     });
   }
@@ -2180,6 +3146,10 @@ export async function getAestheticTracker(req, res) {
     const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
     const forceRefresh = String(req.query?.forceRefresh || "0").toLowerCase() === "1";
     const detail = String(req.query?.detail || "0").toLowerCase() === "1";
+    const timezone = normalizeTrackerTimeZone(
+      req.query?.timezone || req.headers?.["x-timezone"] || null,
+      TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
+    );
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
@@ -2188,6 +3158,7 @@ export async function getAestheticTracker(req, res) {
       verseType,
       traceId,
       forceRefresh,
+      timezone,
     });
 
     if (!ensured?.subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
@@ -2200,6 +3171,7 @@ export async function getAestheticTracker(req, res) {
           verseType,
           snapshot,
           traceId,
+          timezone,
         })
       : null;
 
@@ -2213,6 +3185,7 @@ export async function getAestheticTracker(req, res) {
       primary: snapshot?.identity?.primaryAestheticId || null,
       confidence: snapshot?.identity?.confidence ?? null,
       evolutionStatus: snapshot?.signals?.evolutionStatus || null,
+      timezone,
     });
 
     return res.json({
@@ -2241,6 +3214,10 @@ export async function refreshAestheticTracker(req, res) {
 
     const userId = req.user?.id;
     const verseType = String(req.body?.verseType || req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const timezone = normalizeTrackerTimeZone(
+      req.body?.timezone || req.query?.timezone || req.headers?.["x-timezone"] || null,
+      TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
+    );
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
@@ -2251,6 +3228,7 @@ export async function refreshAestheticTracker(req, res) {
       traceId,
       reason: "manual_refresh_endpoint",
       force: true,
+      timezone,
     });
 
     trackerLog(traceId, "manual_refresh", {
@@ -2259,6 +3237,7 @@ export async function refreshAestheticTracker(req, res) {
       status: fresh?.snapshot?.status || "forming",
       primary: fresh?.snapshot?.identity?.primaryAestheticId || null,
       confidence: fresh?.snapshot?.identity?.confidence ?? null,
+      timezone,
     });
 
     return res.json({
@@ -2567,13 +3546,13 @@ export async function sendDmMessage(req, res) {
     if (uploadedFiles.length > 0) {
       const primary = uploadedFiles[0];
       const folder = `verse/${verseType}/dm/${threadId}`;
-      const uploaded = await uploadToBucket({ file: primary, folder });
+      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
       uploadedMediaUrl = uploaded?.publicUrl || null;
-      uploadedMediaType = primary?.mimetype || null;
+      uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
     }
 
     const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
-    const finalMediaType = uploadedMediaType || mediaType || null;
+    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
     const hasMedia = !!finalMediaUrl;
 
     if (!hasText && !hasMedia) {
@@ -2634,7 +3613,7 @@ export async function sendDmMessage(req, res) {
     return res.json({ message: msg });
   } catch (err) {
     console.error("[sendDmMessage] failed:", err);
-    return res.status(500).json({ error: "Failed to send message" });
+    return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
 }
 
@@ -2940,13 +3919,13 @@ export async function sendChatMessage(req, res) {
       const primary = uploadedFiles[0];
       const channelFolderKey = channelKey.replace(/[^a-zA-Z0-9_-]/g, "_");
       const folder = `verse/${verseType}/chat/${channelFolderKey}`;
-      const uploaded = await uploadToBucket({ file: primary, folder });
+      const uploaded = await uploadChatAttachmentWithFallback({ req, file: primary, folder });
       uploadedMediaUrl = uploaded?.publicUrl || null;
-      uploadedMediaType = primary?.mimetype || null;
+      uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
     }
 
     const finalMediaUrl = uploadedMediaUrl || mediaUrl || null;
-    const finalMediaType = uploadedMediaType || mediaType || null;
+    const finalMediaType = uploadedMediaType || normalizeStoredChatMediaType(mediaType) || null;
     if (!text && !finalMediaUrl) {
       return res.status(400).json({ error: "Missing content" });
     }
@@ -3001,7 +3980,7 @@ export async function sendChatMessage(req, res) {
     });
   } catch (err) {
     console.error("[sendChatMessage] failed:", err);
-    return res.status(500).json({ error: "Failed to send message" });
+    return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
 }
 
@@ -3524,7 +4503,7 @@ export async function logFeedEvent(req, res) {
       await verseModel.insertFeedEvent({
         subAccId: subAcc.id,
         verseType,
-        postId: isExplorePick ? null : postId,
+        postId: postId || null,
         sessionId,
         eventType,
         weight,

@@ -18,6 +18,28 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
+function extensionFromMime(type) {
+  const t = String(type || "").toLowerCase();
+  if (!t || !t.includes("/")) return "";
+  const map = {
+    "application/pdf": "pdf",
+    "application/json": "json",
+    "application/zip": "zip",
+    "application/x-zip-compressed": "zip",
+    "application/x-rar-compressed": "rar",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/vnd.ms-powerpoint": "ppt",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+    "text/plain": "txt",
+  };
+  if (map[t]) return map[t];
+  const generic = t.split("/")[1] || "";
+  return generic.replace(/^x-/, "").replace(/\+.+$/, "");
+}
+
 function isImageMime(type) {
   return typeof type === "string" && type.toLowerCase().startsWith("image/");
 }
@@ -79,17 +101,67 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const threadId = behavior?.threadId || data?.threadId || null;
 
   const normalizeMessage = useCallback((m) => {
-    const pd = m.sender?.profiledata || m.profiledata || {};
-    const mediaUrl = m.mediaUrl || m.media_url || null;
-    const mediaType = m.mediaType || m.media_type || null;
-    const explicitAttachments = Array.isArray(m.attachments) ? m.attachments : [];
+    const row = m && typeof m === "object" ? m : {};
+    const pd = row.sender?.profiledata || row.profiledata || {};
+    const mediaUrl =
+      row.mediaUrl ||
+      row.media_url ||
+      row.fileUrl ||
+      row.file_url ||
+      row.attachmentUrl ||
+      row.attachment_url ||
+      null;
+    const mediaType =
+      row.mediaType ||
+      row.media_type ||
+      row.fileType ||
+      row.file_type ||
+      row.attachmentType ||
+      row.attachment_type ||
+      null;
+    const mediaName =
+      row.mediaName ||
+      row.media_name ||
+      row.fileName ||
+      row.file_name ||
+      row.attachmentName ||
+      row.attachment_name ||
+      null;
+
+    const explicitAttachments = Array.isArray(row.attachments)
+      ? row.attachments
+      : Array.isArray(row.files)
+        ? row.files
+        : [];
 
     const normalizedAttachments = explicitAttachments
       .map((a, index) => {
-        const url = a?.url || a?.mediaUrl || a?.media_url || null;
-        const type = a?.type || a?.mediaType || a?.media_type || mediaType || "";
+        const url =
+          a?.url ||
+          a?.href ||
+          a?.mediaUrl ||
+          a?.media_url ||
+          a?.fileUrl ||
+          a?.file_url ||
+          a?.attachmentUrl ||
+          a?.attachment_url ||
+          null;
+        const type =
+          a?.type ||
+          a?.mime ||
+          a?.mimetype ||
+          a?.mediaType ||
+          a?.media_type ||
+          a?.fileType ||
+          a?.file_type ||
+          mediaType ||
+          "";
         const name =
           a?.name ||
+          a?.fileName ||
+          a?.file_name ||
+          a?.originalName ||
+          a?.original_name ||
           (url ? attachmentNameFromUrl(url) : "") ||
           (type ? `attachment-${index + 1}` : "");
         if (!name && !url) return null;
@@ -99,31 +171,38 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
     if (normalizedAttachments.length === 0 && mediaUrl) {
       normalizedAttachments.push({
-        name: attachmentNameFromUrl(mediaUrl),
+        name: mediaName || attachmentNameFromUrl(mediaUrl),
         type: mediaType || "",
         url: mediaUrl,
+      });
+    } else if (normalizedAttachments.length === 0 && mediaType) {
+      const ext = extensionFromMime(mediaType);
+      normalizedAttachments.push({
+        name: mediaName || (ext ? `attachment.${ext}` : "attachment"),
+        type: mediaType || "",
+        url: null,
       });
     }
 
     const username =
-      m.userHandle ||
-      m.user_handle ||
-      m.senderHandle ||
-      m.sender_handle ||
+      row.userHandle ||
+      row.user_handle ||
+      row.senderHandle ||
+      row.sender_handle ||
       pd.username ||
-      (m.sender_subaccount_id != null ? `sub-${m.sender_subaccount_id}` : "anon");
+      (row.sender_subaccount_id != null ? `sub-${row.sender_subaccount_id}` : "anon");
 
     return {
-      id: m.id,
+      id: row.id,
       userHandle: username,
       displayName: pd.name || username,
       pfp: pd.pfp || null,
-      content: m.content || "",
-      createdAt: m.createdAt || m.created_at || null,
-      replyToId: m.replyToId || m.reply_to_message_id || null,
-      replyToSnippet: m.replyToSnippet || null,
-      replyToName: m.replyToName || null,
-      replyToHandle: m.replyToHandle || null,
+      content: row.content || "",
+      createdAt: row.createdAt || row.created_at || null,
+      replyToId: row.replyToId || row.reply_to_message_id || null,
+      replyToSnippet: row.replyToSnippet || null,
+      replyToName: row.replyToName || null,
+      replyToHandle: row.replyToHandle || null,
       attachments: normalizedAttachments,
     };
   }, []);
@@ -413,11 +492,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
       <div className={`v-chat-list ${!messages.length ? "v-chat-center" : "v-chat-start"}`} ref={listRef}>
         {messages.map((m) => (
-          <button
+          <div
             key={m.id}
-            type="button"
             className={`v-chat-msg ${m.id === justSentId ? "is-justsent" : ""}`}
             onClick={() => setReplyTo(m)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setReplyTo(m);
+              }
+            }}
             title="Click to reply"
           >
             <div >
@@ -445,55 +531,56 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                 </div>
               )}
 
+              {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+                <div className="v-chat-attachments">
+                  {m.attachments.map((a, i) => (
+                    (a?.url && (isImageMime(a?.type) || isImageUrl(a?.url))) ? (
+                      <a
+                        key={i}
+                        className="v-chat-attachment is-image"
+                        href={a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <img
+                          className="v-chat-attachmentImage"
+                          src={a.url}
+                          alt={a.name || "image"}
+                          loading="lazy"
+                        />
+                      </a>
+                    ) : a?.url ? (
+                      <a
+                        key={i}
+                        className="v-chat-attachment is-file"
+                        href={a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="v-chat-attachmentFile">
+                          <FileI size={14} />
+                        </span>
+                        <span className="v-chat-attachmentName">{a.name || "attachment"}</span>
+                      </a>
+                    ) : (
+                      <span key={i} className="v-chat-attachment is-file">
+                        <span className="v-chat-attachmentFile">
+                          <FileI size={14} />
+                        </span>
+                        <span className="v-chat-attachmentName">{a.name || "attachment"}</span>
+                      </span>
+                    )
+                  ))}
+                </div>
+              )}
+
               {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
                 <div className="v-chat-text">{m.content}</div>
               ) : null}
             </div>
-
-            {Array.isArray(m.attachments) && m.attachments.length > 0 && (
-              <div className="v-chat-attachments">
-                {m.attachments.map((a, i) => (
-                  (a?.url && (isImageMime(a?.type) || isImageUrl(a?.url))) ? (
-                    <a
-                      key={i}
-                      className="v-chat-attachment is-image"
-                      href={a.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <img
-                        className="v-chat-attachmentThumb"
-                        src={a.url}
-                        alt={a.name || "attachment"}
-                        loading="lazy"
-                      />
-                      <span>{a.name}</span>
-                    </a>
-                  ) : a?.url ? (
-                    <a
-                      key={i}
-                      className="v-chat-attachment"
-                      href={a.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span className="v-chat-attachmentFile">
-                        <FileI size={13} />
-                      </span>
-                      <span>{a.name}</span>
-                    </a>
-                  ) : (
-                    <span key={i} className="v-chat-attachment">
-                      <span className="v-chat-attachmentFile">
-                        <FileI size={13} />
-                      </span>
-                      <span>{a.name}</span>
-                    </span>
-                  )
-                ))}
-              </div>
-            )}
-          </button>
+          </div>
         ))}
 
         {!messages.length && <div className="v-chat-empty ">Be the first to chat!</div>}

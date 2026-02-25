@@ -1,5 +1,7 @@
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 
+const DEFAULT_TIME_ZONE = TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC";
+
 function clamp01(n) {
   const v = Number(n);
   if (!Number.isFinite(v)) return 0;
@@ -11,6 +13,51 @@ function clamp01(n) {
 function toNum(n, fallback = 0) {
   const v = Number(n);
   return Number.isFinite(v) ? v : fallback;
+}
+
+function msFromDateInput(input) {
+  if (!input) return NaN;
+  const ms = input instanceof Date ? input.getTime() : Date.parse(String(input));
+  return Number.isFinite(ms) ? ms : NaN;
+}
+
+function pctLabel(v) {
+  return `${Math.round(clamp01(v) * 100)}%`;
+}
+
+export function normalizeTrackerTimeZone(raw, fallback = DEFAULT_TIME_ZONE) {
+  const next = String(raw || "").trim();
+  if (!next) return fallback;
+
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: next }).format(new Date());
+    return next;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+export function toDayKeyInTimeZone(input, timeZone = DEFAULT_TIME_ZONE) {
+  const tz = normalizeTrackerTimeZone(timeZone, DEFAULT_TIME_ZONE);
+  const ms = msFromDateInput(input);
+  const d = Number.isFinite(ms) ? new Date(ms) : new Date();
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(d);
+
+  const map = {};
+  for (const part of parts) {
+    if (part?.type && part?.value) map[part.type] = part.value;
+  }
+
+  const year = map.year || "0000";
+  const month = map.month || "01";
+  const day = map.day || "01";
+  return `${year}-${month}-${day}`;
 }
 
 export function normalizeTasteVec(vec = {}) {
@@ -55,7 +102,32 @@ export function getAestheticMeta(aesthetics = [], id) {
       };
 }
 
-function toBlend(entries = [], aesthetics = []) {
+function identityRulesForLayer(layer = "core") {
+  const common = TRACKER_CONFIG.identity || {};
+  const tuned = TRACKER_CONFIG?.v2?.[layer] || {};
+  return {
+    topN: toNum(common.topN, 4),
+    blendMaxItems: toNum(common.blendMaxItems, 3),
+    blendMinShare: toNum(common.blendMinShare, 0.18),
+    blendMaxGapFromPrimary: toNum(common.blendMaxGapFromPrimary, 0.16),
+    confidencePrimaryWeight: toNum(common.confidencePrimaryWeight, 0.72),
+    confidenceMarginWeight: toNum(common.confidenceMarginWeight, 0.48),
+    minReadyInteractions: toNum(
+      tuned.minReadyInteractions,
+      layer === "core" ? TRACKER_CONFIG.minReadyInteractions : 4
+    ),
+    minReadyTasteKeys: toNum(
+      tuned.minReadyTasteKeys,
+      layer === "core" ? TRACKER_CONFIG.minReadyTasteKeys : 1
+    ),
+    minReadyConfidence: toNum(
+      tuned.minReadyConfidence,
+      layer === "core" ? TRACKER_CONFIG.minReadyConfidence : 0.2
+    ),
+  };
+}
+
+function blendEntries(entries = [], aesthetics = []) {
   return entries.map((x) => {
     const meta = getAestheticMeta(aesthetics, x.id);
     return {
@@ -68,43 +140,45 @@ function toBlend(entries = [], aesthetics = []) {
   });
 }
 
-export function deriveIdentity({
+function deriveIdentityLayer({
   tasteVec = {},
   aesthetics = [],
   interactionCount = 0,
+  rules = identityRulesForLayer("core"),
 }) {
-  const ranked = rankedTasteEntries(tasteVec, TRACKER_CONFIG.identity.topN);
+  const ranked = rankedTasteEntries(tasteVec, rules.topN);
   const primary = ranked[0] || null;
   const secondary = ranked[1] || null;
   const nonZeroCount = Object.keys(normalizeTasteVec(tasteVec)).length;
-  const clarity = primary ? clamp01((primary.score || 0) - (secondary?.score || 0)) : 0;
 
+  const clarity = primary ? clamp01((primary.score || 0) - (secondary?.score || 0)) : 0;
   const confidence = primary
     ? clamp01(
-        (toNum(primary.score) * TRACKER_CONFIG.identity.confidencePrimaryWeight) +
-          (clarity * TRACKER_CONFIG.identity.confidenceMarginWeight)
+        (toNum(primary.score) * rules.confidencePrimaryWeight) +
+          (clarity * rules.confidenceMarginWeight)
       )
     : 0;
 
   const blendCandidates = ranked.filter((entry, idx) => {
     if (idx === 0) return true;
-    if (idx >= TRACKER_CONFIG.identity.blendMaxItems) return false;
-    if (entry.score < TRACKER_CONFIG.identity.blendMinShare) return false;
-    return Math.abs((primary?.score || 0) - entry.score) <= TRACKER_CONFIG.identity.blendMaxGapFromPrimary;
+    if (idx >= rules.blendMaxItems) return false;
+    if (entry.score < rules.blendMinShare) return false;
+    return Math.abs((primary?.score || 0) - entry.score) <= rules.blendMaxGapFromPrimary;
   });
 
-  const blend = toBlend(blendCandidates.length ? blendCandidates : ranked.slice(0, 1), aesthetics);
+  const blend = blendEntries(
+    blendCandidates.length ? blendCandidates : ranked.slice(0, 1),
+    aesthetics
+  );
   const primaryMeta = primary ? getAestheticMeta(aesthetics, primary.id) : null;
   const isReady =
     !!primary &&
-    interactionCount >= TRACKER_CONFIG.minReadyInteractions &&
-    nonZeroCount >= TRACKER_CONFIG.minReadyTasteKeys &&
-    confidence >= TRACKER_CONFIG.minReadyConfidence;
-
-  const status = isReady ? "ready" : "forming";
+    interactionCount >= rules.minReadyInteractions &&
+    nonZeroCount >= rules.minReadyTasteKeys &&
+    confidence >= rules.minReadyConfidence;
 
   return {
-    status,
+    status: isReady ? "ready" : "forming",
     primaryAestheticId: primaryMeta?.id || null,
     label: primaryMeta?.label || null,
     subtitle: primaryMeta?.subtitle || "",
@@ -117,12 +191,25 @@ export function deriveIdentity({
     ranking: ranked,
     formingReason: isReady
       ? null
-      : interactionCount < TRACKER_CONFIG.minReadyInteractions
+      : interactionCount < rules.minReadyInteractions
       ? "not_enough_interactions"
-      : nonZeroCount < TRACKER_CONFIG.minReadyTasteKeys
+      : nonZeroCount < rules.minReadyTasteKeys
       ? "not_enough_signal_diversity"
       : "low_confidence",
   };
+}
+
+export function deriveIdentity({
+  tasteVec = {},
+  aesthetics = [],
+  interactionCount = 0,
+}) {
+  return deriveIdentityLayer({
+    tasteVec,
+    aesthetics,
+    interactionCount,
+    rules: identityRulesForLayer("core"),
+  });
 }
 
 function cosineVec(a = {}, b = {}) {
@@ -182,15 +269,17 @@ function vectorDeltaL1(a = {}, b = {}) {
 export function deriveEvolution({
   tasteVec = {},
   previousTasteVec = {},
+  stableDelta = TRACKER_CONFIG.evolution.stableDelta,
+  changingDelta = TRACKER_CONFIG.evolution.changingDelta,
 }) {
   const cur = normalizeTasteVec(tasteVec);
   const prev = normalizeTasteVec(previousTasteVec);
   const delta = clamp01(vectorDeltaL1(cur, prev));
 
   const status =
-    delta <= TRACKER_CONFIG.evolution.stableDelta
+    delta <= stableDelta
       ? "stable"
-      : delta >= TRACKER_CONFIG.evolution.changingDelta
+      : delta >= changingDelta
       ? "changing"
       : "evolving";
 
@@ -213,13 +302,363 @@ export function isTrackerSnapshotSoftStale(snapshot = null, nowMs = Date.now()) 
   return nowMs - computedAt > TRACKER_CONFIG.staleSoftMs;
 }
 
-function addHistoryPoint(history = [], point) {
-  const list = Array.isArray(history) ? history.slice() : [];
-  list.push(point);
-  if (list.length > TRACKER_CONFIG.historyMaxPoints) {
-    return list.slice(list.length - TRACKER_CONFIG.historyMaxPoints);
+function buildCoreEvolutionStatus({
+  coreIdentity,
+  coreEvolution,
+  relationship,
+  previousCoreIdentity,
+}) {
+  if (coreIdentity.status !== "ready") return "forming";
+
+  const prevPrimary = previousCoreIdentity?.primaryAestheticId || null;
+  const nextPrimary = coreIdentity.primaryAestheticId || null;
+  if (prevPrimary && nextPrimary && prevPrimary !== nextPrimary) return "changed";
+
+  if (
+    relationship?.state !== "aligned" &&
+    relationship?.driftStrength >= toNum(TRACKER_CONFIG?.v2?.core?.driftHintMin, 0.14)
+  ) {
+    return "evolving";
   }
-  return list;
+
+  return coreEvolution.status || "evolving";
+}
+
+function summarizeRelationship({
+  coreIdentity,
+  latelyIdentity,
+  coreVec,
+  latelyVec,
+}) {
+  const alignedMin = toNum(TRACKER_CONFIG?.v2?.relationship?.alignedMinSimilarity, 0.62);
+  const driftingMin = toNum(TRACKER_CONFIG?.v2?.relationship?.driftingMinSimilarity, 0.4);
+  const divergingMax = toNum(TRACKER_CONFIG?.v2?.relationship?.divergingMaxSimilarity, 0.28);
+
+  const alignment = clamp01(cosineVec(coreVec, latelyVec));
+  const corePrimary = coreIdentity?.primaryAestheticId || null;
+  const latelyPrimary = latelyIdentity?.primaryAestheticId || null;
+  const samePrimary = !!corePrimary && !!latelyPrimary && corePrimary === latelyPrimary;
+
+  let state = "forming";
+  if (coreIdentity?.status === "forming" && latelyIdentity?.status === "forming") {
+    state = "forming";
+  } else if (samePrimary && alignment >= alignedMin) {
+    state = "aligned";
+  } else if (alignment <= divergingMax) {
+    state = "diverging";
+  } else if (alignment <= driftingMin || !samePrimary) {
+    state = "drifting";
+  } else {
+    state = "leaning";
+  }
+
+  const driftTargetId = !samePrimary ? latelyPrimary : null;
+  const driftStrength = !samePrimary ? clamp01(1 - alignment) : clamp01(1 - alignment) * 0.4;
+
+  return {
+    state,
+    alignment,
+    driftTargetId,
+    driftTargetLabel: !samePrimary ? latelyIdentity?.label || null : null,
+    driftStrength,
+  };
+}
+
+function normalizeCoreTimelinePoint(point, aesthetics = []) {
+  if (!point) return null;
+  const at = point.at || null;
+  const dayKey = point.dayKey || toDayKeyInTimeZone(at || Date.now(), DEFAULT_TIME_ZONE);
+  const id = point.primaryAestheticId || null;
+  const meta = id ? getAestheticMeta(aesthetics, id) : null;
+
+  return {
+    at,
+    dayKey,
+    primaryAestheticId: id,
+    label: point.label || meta?.label || null,
+    confidence: clamp01(point.confidence || 0),
+    stability: clamp01(point.stability || 0),
+    status: point.status || "forming",
+    driftTargetId: point.driftTargetId || null,
+    driftTargetLabel: point.driftTargetLabel || null,
+    driftStrength: clamp01(point.driftStrength || 0),
+    note: point.note || null,
+  };
+}
+
+function normalizeLatelyTimelinePoint(point, aesthetics = []) {
+  if (!point) return null;
+  const at = point.at || null;
+  const dayKey = point.dayKey || toDayKeyInTimeZone(at || Date.now(), DEFAULT_TIME_ZONE);
+  const id = point.primaryAestheticId || null;
+  const meta = id ? getAestheticMeta(aesthetics, id) : null;
+
+  return {
+    at,
+    dayKey,
+    primaryAestheticId: id,
+    label: point.label || meta?.label || null,
+    confidence: clamp01(point.confidence || 0),
+    status: point.status || "forming",
+    interactionCount: Math.max(0, Number(point.interactionCount || 0)),
+  };
+}
+
+function historyToCoreTimeline(history = [], aesthetics = []) {
+  return (Array.isArray(history) ? history : [])
+    .map((h) =>
+      normalizeCoreTimelinePoint(
+        {
+          at: h?.at || null,
+          dayKey: h?.at ? toDayKeyInTimeZone(h.at, DEFAULT_TIME_ZONE) : null,
+          primaryAestheticId: h?.primaryAestheticId || null,
+          confidence: h?.confidence || 0,
+          stability: h?.stability || 0,
+          status: h?.status || "forming",
+          note: null,
+        },
+        aesthetics
+      )
+    )
+    .filter(Boolean);
+}
+
+function upsertCoreTimelinePoint(prev = [], point, cadenceHours = 48, maxPoints = 32) {
+  const list = (Array.isArray(prev) ? prev : []).slice();
+  const nextPoint = point || null;
+  if (!nextPoint) return list.slice(-maxPoints);
+
+  if (list.length === 0) return [nextPoint];
+
+  const last = list[list.length - 1];
+  const lastMs = msFromDateInput(last?.at);
+  const nextMs = msFromDateInput(nextPoint?.at);
+  const minGapMs = Math.max(1, Number(cadenceHours) || 48) * 60 * 60 * 1000;
+
+  const primaryChanged = (last?.primaryAestheticId || null) !== (nextPoint?.primaryAestheticId || null);
+  const statusChanged = (last?.status || null) !== (nextPoint?.status || null);
+  const dayChanged = (last?.dayKey || null) !== (nextPoint?.dayKey || null);
+  const canAppendByAge = Number.isFinite(lastMs) && Number.isFinite(nextMs) && (nextMs - lastMs >= minGapMs);
+
+  if (primaryChanged || statusChanged || canAppendByAge || dayChanged) {
+    list.push(nextPoint);
+  } else {
+    list[list.length - 1] = nextPoint;
+  }
+
+  return list.slice(-maxPoints);
+}
+
+function mergeLatelyTimeline(prev = [], incoming = [], currentPoint = null, maxPoints = 18) {
+  const byDay = new Map();
+
+  for (const p of Array.isArray(prev) ? prev : []) {
+    if (!p?.dayKey) continue;
+    byDay.set(p.dayKey, p);
+  }
+
+  for (const p of Array.isArray(incoming) ? incoming : []) {
+    if (!p?.dayKey) continue;
+    byDay.set(p.dayKey, p);
+  }
+
+  if (currentPoint?.dayKey) {
+    byDay.set(currentPoint.dayKey, currentPoint);
+  }
+
+  const rows = Array.from(byDay.values()).sort((a, b) => {
+    const am = msFromDateInput(a?.at || `${a?.dayKey}T00:00:00.000Z`);
+    const bm = msFromDateInput(b?.at || `${b?.dayKey}T00:00:00.000Z`);
+    return am - bm;
+  });
+
+  return rows.slice(-maxPoints);
+}
+
+function buildCoreExplanation({ coreIdentity, coreSignals, relationship }) {
+  if (coreIdentity?.status !== "ready") {
+    return {
+      headline: "Your core aesthetic is still forming.",
+      bullets: [
+        "Keep interacting with posts across the verse so your long-term identity can settle.",
+      ],
+      formingReason: coreIdentity?.formingReason || "not_enough_signal",
+    };
+  }
+
+  const bullets = [];
+  if (coreIdentity?.blend?.length) {
+    const top = coreIdentity.blend
+      .slice(0, 2)
+      .map((b) => `${b.label} ${pctLabel(b.share)}`)
+      .join(" + ");
+    bullets.push(`Your core signal is anchored by ${top}.`);
+  }
+
+  if (coreSignals?.evolutionStatus === "changed") {
+    bullets.push("Your core identity recently shifted after sustained short-term drift.");
+  } else if (coreSignals?.evolutionStatus === "evolving") {
+    bullets.push("Your core identity is evolving gradually from your recent behavior.");
+  } else {
+    bullets.push("Your core identity is currently stable.");
+  }
+
+  if (relationship?.driftTargetLabel) {
+    bullets.push(`Recent activity leans toward ${relationship.driftTargetLabel}.`);
+  }
+
+  return {
+    headline: `Your core aesthetic is ${coreIdentity.label}.`,
+    bullets,
+    formingReason: null,
+  };
+}
+
+function buildLatelyExplanation({ latelyIdentity, relationship }) {
+  if (latelyIdentity?.status !== "ready") {
+    return {
+      headline: "Your lately pulse is still forming.",
+      bullets: ["Interact with a few more posts so we can map what you are into lately."],
+      formingReason: latelyIdentity?.formingReason || "not_enough_recent_signal",
+    };
+  }
+
+  const bullets = [];
+  if (latelyIdentity?.blend?.length) {
+    const top = latelyIdentity.blend
+      .slice(0, 2)
+      .map((b) => `${b.label} ${pctLabel(b.share)}`)
+      .join(" + ");
+    bullets.push(`Lately, your strongest pull is ${top}.`);
+  }
+  if (relationship?.state === "aligned") {
+    bullets.push("Your short-term behavior matches your core identity.");
+  } else if (relationship?.driftTargetLabel) {
+    bullets.push(`You are currently drifting toward ${relationship.driftTargetLabel}.`);
+  } else {
+    bullets.push("Your short-term taste is shifting.");
+  }
+
+  return {
+    headline: `What you have been into lately: ${latelyIdentity.label}.`,
+    bullets,
+    formingReason: null,
+  };
+}
+
+function buildWidgetSummary({
+  core,
+  lately,
+  coreSignals,
+  relationship,
+  previousSnapshot = null,
+  nowIso,
+}) {
+  const prevCore = previousSnapshot?.layers?.core || null;
+  const prevLately = previousSnapshot?.layers?.lately || null;
+  const nowMs = msFromDateInput(nowIso);
+  const ttlMs = toNum(TRACKER_CONFIG?.v2?.widget?.coreMilestoneTtlMs, 1000 * 60 * 60 * 18);
+
+  const coreMilestone =
+    (prevCore?.status !== "ready" && core?.status === "ready" && core?.identity?.primaryAestheticId) ||
+    (!!prevCore?.identity?.primaryAestheticId &&
+      !!core?.identity?.primaryAestheticId &&
+      prevCore.identity.primaryAestheticId !== core.identity.primaryAestheticId) ||
+    ((prevCore?.signals?.evolutionStatus || null) !== (coreSignals?.evolutionStatus || null) &&
+      (coreSignals?.evolutionStatus === "evolving" || coreSignals?.evolutionStatus === "changed"));
+
+  if (coreMilestone && TRACKER_CONFIG?.v2?.widget?.prioritizeCoreMilestones) {
+    let headline = `Core update: ${core?.identity?.label || "Aesthetic formed"}`;
+    let subline = "Your long-term identity just moved.";
+    let eventType = "core_milestone";
+
+    if (prevCore?.status !== "ready" && core?.status === "ready") {
+      headline = `Your core aesthetic is now ${core?.identity?.label || "ready"}`;
+      subline = "You now have a stable long-term anchor.";
+      eventType = "core_formed";
+    } else if (
+      prevCore?.identity?.primaryAestheticId &&
+      core?.identity?.primaryAestheticId &&
+      prevCore.identity.primaryAestheticId !== core.identity.primaryAestheticId
+    ) {
+      headline = `Core shift: ${core?.identity?.label || "Updated"}`;
+      subline = "Your long-term identity flipped after sustained drift.";
+      eventType = "core_changed";
+    } else if (coreSignals?.evolutionStatus === "evolving") {
+      headline = `Core is evolving toward ${relationship?.driftTargetLabel || "a new direction"}`;
+      subline = "Lately behavior is influencing your long-term aesthetic.";
+      eventType = "core_evolving";
+    }
+
+    return {
+      priority: "core",
+      eventType,
+      expiresAt: Number.isFinite(nowMs) ? new Date(nowMs + ttlMs).toISOString() : null,
+      headline,
+      subline,
+      badges: [`Core ${pctLabel(core?.identity?.confidence)}`],
+      cta: "Open Tracker",
+    };
+  }
+
+  if (core?.status !== "ready") {
+    return {
+      priority: "forming",
+      eventType: "forming",
+      expiresAt: null,
+      headline: "Your core aesthetic is still forming",
+      subline: "Keep interacting with the feed to unlock your long-term identity.",
+      badges: ["Core forming"],
+      cta: "Open Tracker",
+    };
+  }
+
+  if (lately?.status === "ready") {
+    const shifted =
+      prevLately?.identity?.primaryAestheticId &&
+      lately?.identity?.primaryAestheticId &&
+      prevLately.identity.primaryAestheticId !== lately.identity.primaryAestheticId;
+
+    if (shifted) {
+      return {
+        priority: "lately",
+        eventType: "lately_shift",
+        expiresAt: null,
+        headline: `Lately shift: ${lately.identity.label}`,
+        subline: `You moved away from ${prevLately?.identity?.label || "your previous mood"}.`,
+        badges: [`Lately ${pctLabel(lately.identity.confidence)}`],
+        cta: "Open Tracker",
+      };
+    }
+
+    return {
+      priority: "lately",
+      eventType: "lately_update",
+      expiresAt: null,
+      headline: `You have been into ${lately.identity.label} lately`,
+      subline:
+        relationship?.state === "aligned"
+          ? "Your short-term vibe matches your core."
+          : relationship?.driftTargetLabel
+          ? `You are leaning toward ${relationship.driftTargetLabel}.`
+          : "Your recent taste is shifting.",
+      badges: [
+        `Lately ${pctLabel(lately.identity.confidence)}`,
+        coreSignals?.evolutionStatus === "stable" ? "Core stable" : "Core evolving",
+      ],
+      cta: "Open Tracker",
+    };
+  }
+
+  return {
+    priority: "lately",
+    eventType: "lately_forming",
+    expiresAt: null,
+    headline: "Tracking your lately pulse",
+    subline: "We need a few more recent interactions to map your current vibe.",
+    badges: ["Lately forming"],
+    cta: "Open Tracker",
+  };
 }
 
 export function deriveChatRouting({
@@ -228,138 +667,385 @@ export function deriveChatRouting({
   previousRouting = null,
 }) {
   const fallbackKey = `${verseType}-${TRACKER_CONFIG.chatRouting.fallbackSuffix}`;
-  const identity = snapshot?.identity || {};
-  const confidence = toNum(identity?.confidence, 0);
-  const clarity = toNum(identity?.clarity, 0);
-  const interactionCount = toNum(snapshot?.stats?.interactionCount, 0);
-  const primary = identity?.primaryAestheticId || null;
+  const coreLayer = snapshot?.layers?.core || null;
+  const coreIdentity = coreLayer?.identity || snapshot?.identity || {};
+  const coreStatus = coreLayer?.status || snapshot?.status || "forming";
+  const coreConfidence = toNum(coreIdentity?.confidence, 0);
+  const coreClarity = toNum(coreIdentity?.clarity, 0);
+  const coreInteractionCount = toNum(
+    coreLayer?.stats?.interactionCount ?? snapshot?.stats?.interactionCount,
+    0
+  );
+  const corePrimary = coreIdentity?.primaryAestheticId || null;
 
-  const canAssign =
-    snapshot?.status === "ready" &&
-    !!primary &&
-    confidence >= TRACKER_CONFIG.chatRouting.minConfidence &&
-    interactionCount >= TRACKER_CONFIG.chatRouting.minInteractions;
+  const canAssignCore =
+    coreStatus === "ready" &&
+    !!corePrimary &&
+    coreConfidence >= TRACKER_CONFIG.chatRouting.minConfidence &&
+    coreInteractionCount >= TRACKER_CONFIG.chatRouting.minInteractions;
 
-  if (!canAssign) {
+  let chosen = null;
+  let source = "fallback";
+  let reason = "forming_or_low_confidence";
+  let confidence = 0;
+  let clarity = 0;
+  let interactionCount = 0;
+
+  if (canAssignCore) {
+    chosen = corePrimary;
+    source = "assigned_core";
+    reason = "assigned_primary_core";
+    confidence = coreConfidence;
+    clarity = coreClarity;
+    interactionCount = coreInteractionCount;
+  } else if (TRACKER_CONFIG.chatRouting.allowLatelyFallback) {
+    const latelyLayer = snapshot?.layers?.lately || null;
+    const latelyIdentity = latelyLayer?.identity || null;
+    const latelyStatus = latelyLayer?.status || "forming";
+    const latelyPrimary = latelyIdentity?.primaryAestheticId || null;
+    const latelyConfidence = toNum(latelyIdentity?.confidence, 0);
+    const latelyClarity = toNum(latelyIdentity?.clarity, 0);
+    const latelyInteractions = toNum(
+      latelyLayer?.stats?.interactionCount ?? snapshot?.stats?.latelyInteractionCount,
+      0
+    );
+
+    const canAssignLately =
+      latelyStatus === "ready" &&
+      !!latelyPrimary &&
+      latelyConfidence >= toNum(TRACKER_CONFIG.chatRouting.latelyMinConfidence, 0.44) &&
+      latelyInteractions >= toNum(TRACKER_CONFIG.chatRouting.latelyMinInteractions, 8);
+
+    if (canAssignLately) {
+      chosen = latelyPrimary;
+      source = "assigned_lately";
+      reason = "core_forming_lately_assigned";
+      confidence = latelyConfidence;
+      clarity = latelyClarity;
+      interactionCount = latelyInteractions;
+    }
+  }
+
+  if (!chosen) {
     return {
       channelKey: fallbackKey,
       source: "fallback",
-      reason: "forming_or_low_confidence",
-      primaryAestheticId: primary || null,
+      reason,
+      primaryAestheticId: corePrimary || null,
+      layer: "fallback",
+      confidence: coreConfidence,
+      clarity: coreClarity,
+      interactionCount: coreInteractionCount,
     };
   }
 
-  let chosen = primary;
   const prevPrimary = previousRouting?.primaryAestheticId || null;
-  const prevAssigned = previousRouting?.source === "assigned";
+  const prevAssigned = String(previousRouting?.source || "").startsWith("assigned");
 
   if (
     prevAssigned &&
     prevPrimary &&
-    prevPrimary !== primary &&
-    (confidence < TRACKER_CONFIG.chatRouting.stickyConfidenceFloor || clarity < TRACKER_CONFIG.chatRouting.minClarityToSwitch)
+    prevPrimary !== chosen &&
+    (confidence < TRACKER_CONFIG.chatRouting.stickyConfidenceFloor ||
+      clarity < TRACKER_CONFIG.chatRouting.minClarityToSwitch)
   ) {
     chosen = prevPrimary;
+    reason = "sticky_previous_primary";
   }
 
   return {
     channelKey: `${verseType}-${chosen}-${TRACKER_CONFIG.chatRouting.assignedSuffix}`,
-    source: "assigned",
-    reason: chosen === primary ? "assigned_primary" : "sticky_previous_primary",
+    source,
+    reason,
     primaryAestheticId: chosen,
+    layer: source === "assigned_core" ? "core" : source === "assigned_lately" ? "lately" : "fallback",
+    confidence: clamp01(confidence),
+    clarity: clamp01(clarity),
+    interactionCount: Math.max(0, Number(interactionCount || 0)),
   };
 }
 
 export function buildTrackerSnapshot({
   verseType,
   tasteVec = {},
+  latelyTasteVec = {},
   interactionCount = 0,
+  coreInteractionCount = null,
+  latelyInteractionCount = 0,
   aesthetics = [],
   previousSnapshot = null,
   previousHistory = [],
   population = [],
   nowIso = new Date().toISOString(),
+  timezone = null,
+  latelyTimeline = [],
+  latelyEventStats = null,
 }) {
-  const identity = deriveIdentity({ tasteVec, aesthetics, interactionCount });
-  const previousTasteVec = previousSnapshot?.tasteVec || {};
-  const evolution = deriveEvolution({ tasteVec, previousTasteVec });
-  const distinctiveness = deriveDistinctiveness({ tasteVec, population });
+  const resolvedTz = normalizeTrackerTimeZone(
+    timezone || previousSnapshot?.timelines?.timezone || previousSnapshot?.timezone || DEFAULT_TIME_ZONE,
+    DEFAULT_TIME_ZONE
+  );
 
-  const explanationBullets = [];
-  if (identity?.blend?.length) {
-    const top = identity.blend
-      .slice(0, 2)
-      .map((b) => `${b.label} ${(b.share * 100).toFixed(0)}%`)
-      .join(" + ");
-    explanationBullets.push(`Your strongest signals are ${top}.`);
-  }
-  if (identity.status === "forming") {
-    explanationBullets.push("Your profile is still forming. Keep interacting with posts to sharpen your identity.");
-  } else if (evolution.status === "stable") {
-    explanationBullets.push("Your taste has been stable recently.");
-  } else {
-    explanationBullets.push("Your taste is evolving from recent interactions.");
-  }
+  const coreVec = normalizeTasteVec(tasteVec);
+  const shortVec = normalizeTasteVec(latelyTasteVec);
 
-  const historyPoint = {
-    at: nowIso,
-    status: identity.status,
-    primaryAestheticId: identity.primaryAestheticId,
-    confidence: identity.confidence,
-    stability: evolution.stability,
-    blend: identity.blend.slice(0, 3).map((b) => ({ id: b.id, share: b.share })),
+  const coreInteractions = Math.max(
+    0,
+    Number(coreInteractionCount ?? interactionCount ?? 0) || 0
+  );
+  const shortInteractions = Math.max(0, Number(latelyInteractionCount || 0));
+
+  const coreIdentity = deriveIdentityLayer({
+    tasteVec: coreVec,
+    aesthetics,
+    interactionCount: coreInteractions,
+    rules: identityRulesForLayer("core"),
+  });
+
+  const shortIdentity = deriveIdentityLayer({
+    tasteVec: shortVec,
+    aesthetics,
+    interactionCount: shortInteractions,
+    rules: identityRulesForLayer("lately"),
+  });
+
+  const prevCoreVec = normalizeTasteVec(
+    previousSnapshot?.layers?.core?.tasteVec || previousSnapshot?.tasteVec || {}
+  );
+  const prevShortVec = normalizeTasteVec(
+    previousSnapshot?.layers?.lately?.tasteVec || previousSnapshot?.latelyTasteVec || {}
+  );
+  const prevCoreIdentity = previousSnapshot?.layers?.core?.identity || previousSnapshot?.identity || null;
+
+  const coreEvolution = deriveEvolution({
+    tasteVec: coreVec,
+    previousTasteVec: prevCoreVec,
+    stableDelta: toNum(TRACKER_CONFIG?.v2?.core?.stableDelta, TRACKER_CONFIG.evolution.stableDelta),
+    changingDelta: toNum(TRACKER_CONFIG?.v2?.core?.changingDelta, TRACKER_CONFIG.evolution.changingDelta),
+  });
+
+  const shortEvolution = deriveEvolution({
+    tasteVec: shortVec,
+    previousTasteVec: prevShortVec,
+    stableDelta: toNum(TRACKER_CONFIG?.v2?.lately?.stableDelta, 0.14),
+    changingDelta: toNum(TRACKER_CONFIG?.v2?.lately?.changingDelta, 0.34),
+  });
+
+  const distinctiveness = deriveDistinctiveness({ tasteVec: coreVec, population });
+  const relationship = summarizeRelationship({
+    coreIdentity,
+    latelyIdentity: shortIdentity,
+    coreVec,
+    latelyVec: shortVec,
+  });
+
+  const coreEvolutionStatus = buildCoreEvolutionStatus({
+    coreIdentity,
+    coreEvolution,
+    relationship,
+    previousCoreIdentity: prevCoreIdentity,
+  });
+
+  const coreSignals = {
+    distinctiveness: distinctiveness.score,
+    distinctivenessSource: distinctiveness.source,
+    nearestSimilarity: distinctiveness.nearestMean,
+    stability: coreEvolution.stability,
+    delta: coreEvolution.delta,
+    evolutionStatus: coreEvolutionStatus,
+    driftTargetId: relationship.driftTargetId,
+    driftTargetLabel: relationship.driftTargetLabel,
+    driftStrength: relationship.driftStrength,
+    alignmentWithLately: relationship.alignment,
   };
 
-  const history = addHistoryPoint(previousHistory, historyPoint);
+  const shortSignals = {
+    stability: shortEvolution.stability,
+    delta: shortEvolution.delta,
+    evolutionStatus: shortIdentity.status === "ready" ? shortEvolution.status : "forming",
+    alignmentWithCore: relationship.alignment,
+  };
+
+  const coreExplanation = buildCoreExplanation({
+    coreIdentity,
+    coreSignals,
+    relationship,
+  });
+  const shortExplanation = buildLatelyExplanation({
+    latelyIdentity: shortIdentity,
+    relationship,
+  });
+
+  const coreTimelinePrev =
+    Array.isArray(previousSnapshot?.timelines?.core) && previousSnapshot.timelines.core.length
+      ? previousSnapshot.timelines.core
+      : historyToCoreTimeline(previousHistory, aesthetics);
+
+  const corePoint = normalizeCoreTimelinePoint(
+    {
+      at: nowIso,
+      dayKey: toDayKeyInTimeZone(nowIso, resolvedTz),
+      primaryAestheticId: coreIdentity.primaryAestheticId,
+      label: coreIdentity.label,
+      confidence: coreIdentity.confidence,
+      stability: coreSignals.stability,
+      status: coreSignals.evolutionStatus,
+      driftTargetId: relationship.driftTargetId,
+      driftTargetLabel: relationship.driftTargetLabel,
+      driftStrength: relationship.driftStrength,
+      note:
+        coreSignals.evolutionStatus === "changed"
+          ? `Core shifted to ${coreIdentity.label || "a new aesthetic"}.`
+          : relationship.driftTargetLabel
+          ? `Leaning toward ${relationship.driftTargetLabel}.`
+          : coreSignals.evolutionStatus === "stable"
+          ? "Core remains stable."
+          : "Core is evolving.",
+    },
+    aesthetics
+  );
+
+  const coreTimeline = upsertCoreTimelinePoint(
+    coreTimelinePrev.map((x) => normalizeCoreTimelinePoint(x, aesthetics)).filter(Boolean),
+    corePoint,
+    toNum(TRACKER_CONFIG?.v2?.time?.coreCadenceHours, 48),
+    toNum(TRACKER_CONFIG?.v2?.time?.coreTimelineMaxPoints, 32)
+  );
+
+  const normalizedIncomingLately = (Array.isArray(latelyTimeline) ? latelyTimeline : [])
+    .map((x) => normalizeLatelyTimelinePoint(x, aesthetics))
+    .filter(Boolean);
+  const latelyPrev = (Array.isArray(previousSnapshot?.timelines?.lately) ? previousSnapshot.timelines.lately : [])
+    .map((x) => normalizeLatelyTimelinePoint(x, aesthetics))
+    .filter(Boolean);
+  const currentLatelyPoint = normalizeLatelyTimelinePoint(
+    {
+      at: nowIso,
+      dayKey: toDayKeyInTimeZone(nowIso, resolvedTz),
+      primaryAestheticId: shortIdentity.primaryAestheticId,
+      label: shortIdentity.label,
+      confidence: shortIdentity.confidence,
+      status: shortSignals.evolutionStatus,
+      interactionCount: shortInteractions,
+    },
+    aesthetics
+  );
+
+  const mergedLatelyTimeline = mergeLatelyTimeline(
+    latelyPrev,
+    normalizedIncomingLately,
+    currentLatelyPoint,
+    toNum(TRACKER_CONFIG?.v2?.time?.latelyTimelineMaxPoints, 18)
+  );
+
+  const legacyHistory = coreTimeline
+    .map((h) => ({
+      at: h.at,
+      status: coreIdentity.status,
+      primaryAestheticId: h.primaryAestheticId,
+      confidence: h.confidence,
+      stability: h.stability,
+      blend: (coreIdentity.blend || [])
+        .slice(0, 3)
+        .map((b) => ({ id: b.id, share: b.share })),
+    }))
+    .slice(-Math.max(1, Number(TRACKER_CONFIG.historyMaxPoints) || 24));
+
+  const coreLayer = {
+    status: coreIdentity.status,
+    identity: {
+      primaryAestheticId: coreIdentity.primaryAestheticId,
+      label: coreIdentity.label,
+      subtitle: coreIdentity.subtitle,
+      image: coreIdentity.image,
+      confidence: coreIdentity.confidence,
+      clarity: coreIdentity.clarity,
+      blend: coreIdentity.blend,
+      isBlend: coreIdentity.isBlend,
+    },
+    signals: coreSignals,
+    explanation: coreExplanation,
+    stats: {
+      interactionCount: coreInteractions,
+      nonZeroTasteKeys: coreIdentity.nonZeroCount,
+    },
+    tasteVec: coreVec,
+  };
+
+  const latelyLayer = {
+    status: shortIdentity.status,
+    identity: {
+      primaryAestheticId: shortIdentity.primaryAestheticId,
+      label: shortIdentity.label,
+      subtitle: shortIdentity.subtitle,
+      image: shortIdentity.image,
+      confidence: shortIdentity.confidence,
+      clarity: shortIdentity.clarity,
+      blend: shortIdentity.blend,
+      isBlend: shortIdentity.isBlend,
+    },
+    signals: shortSignals,
+    explanation: shortExplanation,
+    stats: {
+      interactionCount: shortInteractions,
+      nonZeroTasteKeys: shortIdentity.nonZeroCount,
+      windowDays: toNum(TRACKER_CONFIG?.v2?.time?.shortWindowDays, 10),
+      eventStats: latelyEventStats || null,
+    },
+    tasteVec: shortVec,
+  };
+
+  const topLevelSnapshot = {
+    version: TRACKER_CONFIG.version,
+    status: coreIdentity.status,
+    computedAt: nowIso,
+    identity: coreLayer.identity,
+    signals: coreSignals,
+    explanation: coreExplanation,
+    stats: {
+      interactionCount: coreInteractions,
+      nonZeroTasteKeys: coreIdentity.nonZeroCount,
+      latelyInteractionCount: shortInteractions,
+    },
+    tasteVec: coreVec,
+    latelyTasteVec: shortVec,
+    layers: {
+      core: coreLayer,
+      lately: latelyLayer,
+      relationship,
+    },
+    histories: {
+      core: coreTimeline,
+      lately: mergedLatelyTimeline,
+    },
+    timelines: {
+      timezone: resolvedTz,
+      core: coreTimeline,
+      lately: mergedLatelyTimeline,
+      generatedAt: nowIso,
+    },
+    history: legacyHistory,
+  };
+
   const chatRouting = deriveChatRouting({
     verseType,
-    snapshot: {
-      status: identity.status,
-      identity,
-      stats: { interactionCount },
-    },
+    snapshot: topLevelSnapshot,
     previousRouting: previousSnapshot?.chatRouting || null,
   });
 
+  const widget = buildWidgetSummary({
+    core: coreLayer,
+    lately: latelyLayer,
+    coreSignals,
+    relationship,
+    previousSnapshot,
+    nowIso,
+  });
+
   return {
-    version: TRACKER_CONFIG.version,
-    status: identity.status,
-    computedAt: nowIso,
-    identity: {
-      primaryAestheticId: identity.primaryAestheticId,
-      label: identity.label,
-      subtitle: identity.subtitle,
-      image: identity.image,
-      confidence: identity.confidence,
-      clarity: identity.clarity,
-      blend: identity.blend,
-      isBlend: identity.isBlend,
-    },
-    signals: {
-      distinctiveness: distinctiveness.score,
-      distinctivenessSource: distinctiveness.source,
-      nearestSimilarity: distinctiveness.nearestMean,
-      stability: evolution.stability,
-      delta: evolution.delta,
-      evolutionStatus: evolution.status,
-    },
-    explanation: {
-      headline:
-        identity.status === "ready"
-          ? identity.isBlend
-            ? `Your current blend is ${identity.blend.map((x) => x.label).join(" + ")}.`
-            : `Your current aesthetic is ${identity.label}.`
-          : "Your aesthetic identity is still forming.",
-      bullets: explanationBullets,
-      formingReason: identity.formingReason,
-    },
-    stats: {
-      interactionCount: Math.max(0, Number(interactionCount) || 0),
-      nonZeroTasteKeys: identity.nonZeroCount,
-    },
-    tasteVec: normalizeTasteVec(tasteVec),
+    ...topLevelSnapshot,
     chatRouting,
-    history,
+    widget,
   };
 }
 
@@ -403,16 +1089,12 @@ function generatePalette(id) {
 export function toTrackerTheme(snapshot = null, aesthetics = []) {
   const id = snapshot?.identity?.primaryAestheticId || "neutral";
 
-  // 1. Curated palette for original aesthetics
   if (CURATED_PALETTES[id]) return CURATED_PALETTES[id];
 
-  // 2. Custom palette from aesthetic metadata (if stored by builder/admin)
   const meta = (aesthetics || []).find((a) => String(a.id) === String(id))?.meta;
   if (meta?.theme?.bg && meta?.theme?.border && meta?.theme?.accent) {
     return { bg: meta.theme.bg, border: meta.theme.border, accent: meta.theme.accent };
   }
 
-  // 3. Deterministic palette derived from the aesthetic ID
   return generatePalette(id);
 }
-

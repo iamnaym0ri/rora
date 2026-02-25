@@ -17,9 +17,21 @@ function identityLabel(snapshot) {
   return identity.label || identity.primaryAestheticId || "Forming";
 }
 
+function resolveDisplayName(userSubAccount) {
+  const pd = userSubAccount?.profiledata || userSubAccount?.profileData || {};
+  return (
+    pd?.name ||
+    userSubAccount?.name ||
+    pd?.username ||
+    userSubAccount?.username ||
+    "Your"
+  );
+}
+
 export default function ChatLobbyBlock({ ui }) {
   const { emitIntent, verseName, routeState, userSubAccount } = useVerse();
   const tracker = readTracker(userSubAccount);
+  const displayName = resolveDisplayName(userSubAccount);
 
   const lobbyConstants = useMemo(() => {
     const v = verseName || "verse";
@@ -86,6 +98,7 @@ export default function ChatLobbyBlock({ ui }) {
       </div>
 
       <div className="v-lobby-trackerSlot">
+        <div className="v-lobby-trackerSlot-title">{displayName}'s<br />Aesthetic Tracker</div>
         <AestheticTrackerCard variant="discover" />
       </div>
     </div>
