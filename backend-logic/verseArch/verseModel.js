@@ -1578,7 +1578,7 @@ export async function listPublicBoardsBySubAccIds({
     .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
     .eq("verse_type", verseType)
     .in("subaccount_id", ids)
-    .eq("is_private", false)
+    .or("is_private.is.false,is_private.is.null")
     .order("updated_at", { ascending: false })
     .limit(lim);
 
@@ -1607,7 +1607,7 @@ export async function listPublicBoardsByVerse({
     .from("verse_boards")
     .select("id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at")
     .eq("verse_type", verseType)
-    .eq("is_private", false)
+    .or("is_private.is.false,is_private.is.null")
     .order("updated_at", { ascending: false })
     .limit(lim);
 
