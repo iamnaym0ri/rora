@@ -603,13 +603,31 @@ function toTitle(s) {
 
 function pickCoverUrlFromPost(p) {
   const m = p?.media;
-  if (!m) return null;
+  if (!m) {
+    return (
+      p?.image ||
+      p?.image_url ||
+      p?.thumbnail_url ||
+      p?.cover_url ||
+      p?.coverUrl ||
+      null
+    );
+  }
 
   let arr = m;
   if (typeof m === "string") {
     try { arr = JSON.parse(m); } catch { arr = null; }
   }
-  if (!Array.isArray(arr) || arr.length === 0) return null;
+  if (!Array.isArray(arr) || arr.length === 0) {
+    return (
+      p?.image ||
+      p?.image_url ||
+      p?.thumbnail_url ||
+      p?.cover_url ||
+      p?.coverUrl ||
+      null
+    );
+  }
 
   const cover = arr.find((x) => x?.isCover) || arr[0];
   return cover?.url || cover?.image || cover?.src || null;
@@ -633,6 +651,22 @@ function pickUserHandleFromPost(p) {
     p?.userHandle ||
     "anon"
   );
+}
+
+function pickPostIdFromPost(p) {
+  const raw =
+    p?.post_id ??
+    p?.postId ??
+    p?.postID ??
+    p?.id ??
+    null;
+
+  if (raw == null) return null;
+  const n = Number(raw);
+  if (Number.isFinite(n) && n > 0) return Math.trunc(n);
+
+  const s = String(raw).trim();
+  return s || null;
 }
 
 function engagementScore(p) {
@@ -1958,7 +1992,16 @@ function rankTrackerPostsForLayer({
   const seen = new Set();
   const uniquePool = [];
   for (const p of pool) {
-    const key = String(p?.id ?? "");
+    const postId = pickPostIdFromPost(p);
+    const imageKey = String(pickCoverUrlFromPost(p) || "").trim();
+    const createdKey = String(p?.created_at || p?.createdAt || "");
+    const captionKey = String(pickCaptionFromPost(p) || "").trim().slice(0, 80);
+    const key =
+      postId != null
+        ? `id:${postId}`
+        : imageKey
+        ? `img:${imageKey}`
+        : `${createdKey}:${captionKey}`;
     if (!key || seen.has(key)) continue;
     seen.add(key);
     uniquePool.push(p);
@@ -1968,7 +2011,8 @@ function rankTrackerPostsForLayer({
   const poolSource = community.length ? "community_pool" : "fallback_self_pool";
   const scored = uniquePool
     .map((post) => {
-      const feat = featByPostId.get(String(post?.id));
+      const postId = pickPostIdFromPost(post);
+      const feat = postId != null ? featByPostId.get(String(postId)) : null;
       const vec = normalizeTasteVec(feat?.aesthetic_vec || computeAestheticVec(post));
       const sim = dotAesthetic(vec, target);
       const pop = Math.min(
@@ -1989,6 +2033,7 @@ function rankTrackerPostsForLayer({
 
       return {
         post,
+        postId,
         score,
         topAestheticId,
         source: poolSource,
@@ -2322,7 +2367,13 @@ async function buildTrackerDetails({
     });
 
     const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
-    const postIds = (posts || []).map((p) => p.id).filter(Boolean);
+    const resolvedPostIdCount = (posts || []).reduce(
+      (count, p) => (pickPostIdFromPost(p) != null ? count + 1 : count),
+      0
+    );
+    const postIds = (posts || [])
+      .map((p) => pickPostIdFromPost(p))
+      .filter((id) => id != null);
     const feats = await chunkedGetFeedPostFeatures(postIds, verseType);
     const featByPostId = new Map((feats || []).map((f) => [String(f.post_id), f]));
 
@@ -2372,10 +2423,16 @@ async function buildTrackerDetails({
       Math.max(TRACKER_CONFIG.recommendations.posts, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPostsLimit, 8))
     );
 
-    const toPostDto = ({ post, score, topAestheticId, reason, source }) => ({
-      id: post.id,
+    const toPostDto = ({ post, postId, score, topAestheticId, reason, source }) => ({
+      id: postId ?? pickPostIdFromPost(post),
       caption: pickCaptionFromPost(post),
-      image: pickCoverUrlFromPost(post),
+      image:
+        pickCoverUrlFromPost(post) ||
+        post?.image ||
+        post?.image_url ||
+        post?.thumbnail_url ||
+        post?.cover_url ||
+        null,
       userHandle: pickUserHandleFromPost(post),
       ownerSubAccId: postOwnerSubAccId(post),
       score: Number(score.toFixed(4)),
@@ -2424,12 +2481,13 @@ async function buildTrackerDetails({
         total: corePostBundle.totalCount,
         community: corePostBundle.communityCount,
         boards: boardPool.length,
+        resolvedPostIds: resolvedPostIdCount,
       },
     };
 
     const coreRepresentativeCandidates = corePostBundle.items.map((item) => ({
       post: item?.post || null,
-      id: item?.post?.id || null,
+      id: item?.postId ?? pickPostIdFromPost(item?.post) ?? null,
       image: pickCoverUrlFromPost(item?.post),
       topAestheticId: item?.topAestheticId || null,
       topAestheticLabel: item?.topAestheticId ? resolveAestheticLabel(item.topAestheticId) : null,
@@ -2493,6 +2551,7 @@ async function buildTrackerDetails({
       coreRepImages: coreRepresentativeImages.length,
       coreRepCandidates: coreRepresentativeCandidates.length,
       coreRepTargetMatches,
+      resolvedPostIds: resolvedPostIdCount,
       corePostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.core || null,
       latelyPostPoolSource: out.sections?.recommendations?.meta?.postPoolSource?.lately || null,
       boardPoolSource: out.sections?.recommendations?.meta?.boardPoolSource || null,
