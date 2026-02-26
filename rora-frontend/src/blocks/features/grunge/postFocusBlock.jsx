@@ -58,6 +58,47 @@ function prettyBreakTag(value) {
     .join(" ");
 }
 
+function normalizeBreakSentence(value) {
+  const text = String(value ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
+function humanizeBreakText(value) {
+  let text = String(value ?? "").trim();
+  if (!text) return "";
+
+  const replacements = [
+    [/\bclip\b/gi, "visual style read"],
+    [/\bembedding(?:s)?\b/gi, "style pattern"],
+    [/\bvector(?:s)?\b/gi, "style signal"],
+    [/\bcosine similarity\b/gi, "match score"],
+    [/\bsimilarity\b/gi, "match"],
+    [/\bkeyword(?:s)?\b/gi, "tag"],
+    [/\bfallback\b/gi, "backup read"],
+    [/\baligned\b/gi, "in sync"],
+    [/\bmodel\b/gi, "matcher"],
+  ];
+
+  replacements.forEach(([pattern, replacement]) => {
+    text = text.replace(pattern, replacement);
+  });
+
+  return normalizeBreakSentence(text.replace(/\s*[-_]\s*/g, " ").replace(/\s{2,}/g, " "));
+}
+
+function humanizeBreakReason(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+
+  const low = raw.toLowerCase();
+  if (low.includes("embedding-aligned")) return "Strong style fit based on your saved posts.";
+  if (low.includes("clip")) return "Visual vibe is close to this board.";
+  if (low.includes("keyword")) return "Captions and tags line up with this board.";
+
+  return humanizeBreakText(raw);
+}
+
 function extractPostHashtags(post) {
   let tags = [];
   if (Array.isArray(post?.hashtags)) tags = post.hashtags;
@@ -168,7 +209,7 @@ function normalizeBreakdownPayload(raw, post) {
     .slice(0, 5);
 
   const suggestions = (Array.isArray(raw?.suggestions) ? raw.suggestions : [])
-    .map((entry) => String(entry || "").trim())
+    .map((entry) => humanizeBreakText(entry))
     .filter(Boolean)
     .slice(0, 4);
 
@@ -181,11 +222,14 @@ function normalizeBreakdownPayload(raw, post) {
   return {
     title: String(raw?.title || fallback.title).trim() || fallback.title,
     summary:
-      String(raw?.summary || "").trim() ||
-      firstLegacyLine ||
+      humanizeBreakText(raw?.summary) ||
+      humanizeBreakText(firstLegacyLine) ||
       fallback.summary,
     motifs: motifs.length ? motifs : fallback.motifs,
-    boardMatches: boardMatches.length ? boardMatches : fallback.boardMatches,
+    boardMatches: (boardMatches.length ? boardMatches : fallback.boardMatches).map((item) => ({
+      ...item,
+      reason: humanizeBreakReason(item?.reason),
+    })),
     suggestions: suggestions.length ? suggestions : fallback.suggestions,
     clipEnabled: raw?.clipEnabled === true || /\bclip:\s*on\b/i.test(legacyText),
   };
@@ -216,7 +260,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [savingBoardId, setSavingBoardId] = useState(null);
   const [saveFeedback, setSaveFeedback] = useState(null);
   const [savesRefreshTick, setSavesRefreshTick] = useState(0);
+  const [boardPickerMounted, setBoardPickerMounted] = useState(false);
+  const [boardPickerClosing, setBoardPickerClosing] = useState(false);
   const savePickerRef = useRef(null);
+  const rightPanelScrollRef = useRef(null);
+  const preBoardPickerScrollTopRef = useRef(0);
+  const boardPickerWasOpenRef = useRef(false);
+  const boardPickerCloseTimerRef = useRef(null);
   const focusScrollRef = useRef(null);
   const relatedScrollRef = useRef(null);
   const pendingRelatedScrollResetRef = useRef(false);
@@ -416,6 +466,46 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     [breakdown, post]
   );
 
+  const getSmoothBehavior = useCallback(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return "auto";
+    }
+    return "smooth";
+  }, []);
+
+  const ensureBoardPickerVisible = useCallback((behavior = "smooth") => {
+    const panel = rightPanelScrollRef.current;
+    const root = savePickerRef.current;
+    if (!panel || !root) return;
+
+    const dropdown = root.querySelector(".v-postFocus-saveDropdown");
+    const target = dropdown || root;
+    const panelRect = panel.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+
+    const overBottom = targetRect.bottom + 12 - panelRect.bottom;
+    const overTop = panelRect.top + 10 - targetRect.top;
+
+    if (overBottom > 0) {
+      const top = panel.scrollTop + overBottom;
+      try {
+        panel.scrollTo({ top, behavior });
+      } catch {
+        panel.scrollTop = top;
+      }
+      return;
+    }
+
+    if (overTop > 0) {
+      const top = Math.max(0, panel.scrollTop - overTop);
+      try {
+        panel.scrollTo({ top, behavior });
+      } catch {
+        panel.scrollTop = top;
+      }
+    }
+  }, []);
+
   // Fetch post + related
   useEffect(() => {
     if (!cfg.autoFetch) return;
@@ -520,6 +610,74 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [boardPickerOpen]);
+
+  useEffect(() => {
+    if (boardPickerCloseTimerRef.current) {
+      clearTimeout(boardPickerCloseTimerRef.current);
+      boardPickerCloseTimerRef.current = null;
+    }
+
+    if (boardPickerOpen) {
+      setBoardPickerMounted(true);
+      setBoardPickerClosing(false);
+      return undefined;
+    }
+
+    if (!boardPickerMounted) return undefined;
+
+    setBoardPickerClosing(true);
+    boardPickerCloseTimerRef.current = setTimeout(() => {
+      setBoardPickerMounted(false);
+      setBoardPickerClosing(false);
+      boardPickerCloseTimerRef.current = null;
+    }, 180);
+
+    return () => {
+      if (boardPickerCloseTimerRef.current) {
+        clearTimeout(boardPickerCloseTimerRef.current);
+        boardPickerCloseTimerRef.current = null;
+      }
+    };
+  }, [boardPickerOpen, boardPickerMounted]);
+
+  useEffect(() => {
+    const panel = rightPanelScrollRef.current;
+    if (!panel) return;
+
+    const wasOpen = boardPickerWasOpenRef.current;
+    boardPickerWasOpenRef.current = boardPickerOpen;
+
+    if (boardPickerOpen && !wasOpen) {
+      preBoardPickerScrollTopRef.current = panel.scrollTop;
+
+      const raf = requestAnimationFrame(() => {
+        ensureBoardPickerVisible(getSmoothBehavior());
+      });
+
+      return () => cancelAnimationFrame(raf);
+    }
+
+    if (!boardPickerOpen && wasOpen) {
+      const targetTop = preBoardPickerScrollTopRef.current;
+      try {
+        panel.scrollTo({ top: targetTop, behavior: getSmoothBehavior() });
+      } catch {
+        panel.scrollTop = targetTop;
+      }
+    }
+
+    return undefined;
+  }, [boardPickerOpen, ensureBoardPickerVisible, getSmoothBehavior]);
+
+  useEffect(() => {
+    if (!boardPickerOpen) return;
+
+    const raf = requestAnimationFrame(() => {
+      ensureBoardPickerVisible(getSmoothBehavior());
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [boardPickerOpen, boardsLoading, orderedBoards.length, boardsError, ensureBoardPickerVisible, getSmoothBehavior]);
 
   useEffect(() => {
     setBoardPickerOpen(false);
@@ -899,72 +1057,87 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               </div>
             </div>
 
-            <div className="v-postFocus-panelScroll">
+            <div className="v-postFocus-panelScroll v-postFocus-rightScroll" ref={rightPanelScrollRef}>
               {rightView === "breakdown" ? (
                 <div className="v-postFocus-breakdown">
-                  <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
-                  <div className="v-postFocus-breakText">{breakdownData.summary}</div>
+                  <section className="v-postFocus-breakCard v-postFocus-breakIntro">
+                    <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
+                    <p className="v-postFocus-breakText">{breakdownData.summary}</p>
+                  </section>
 
-                  <div className="v-postFocus-breakStrong">Key motifs</div>
-                  <div className="v-postFocus-breakList">
-                    {breakdownData.motifs.length ? (
-                      breakdownData.motifs.map((motif) => (
-                        <div
-                          key={`motif-${motif.id}`}
+                  <section className="v-postFocus-breakCard">
+                    <div className="v-postFocus-breakStrong">Key motifs</div>
+                    <ul className="v-postFocus-breakList">
+                      {breakdownData.motifs.length ? (
+                        breakdownData.motifs.map((motif, idx) => (
+                          <li
+                            key={`motif-${motif.id || idx}`}
+                            className="v-postFocus-breakItem"
+                          >
+                            <span className="v-postFocus-dot" />
+                            <span className="v-postFocus-breakItemMain">{motif.label}</span>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="v-postFocus-breakItem">
+                          <span className="v-postFocus-dot" />
+                          <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
+                        </li>
+                      )}
+                    </ul>
+                  </section>
+
+                  <section className="v-postFocus-breakCard">
+                    <div className="v-postFocus-breakStrong">Board matches</div>
+                    <ul className="v-postFocus-breakList">
+                      {breakdownData.boardMatches.length ? (
+                        breakdownData.boardMatches.map((match, idx) => (
+                          <li
+                            key={`match-${match.id || idx}`}
+                            className="v-postFocus-breakItem"
+                          >
+                            <span className="v-postFocus-dot" />
+                            <div className="v-postFocus-breakItemBody">
+                              <div className="v-postFocus-breakItemTop">
+                                <span className="v-postFocus-breakItemMain">{match.label}</span>
+                                {match.confidence != null ? (
+                                  <span className="v-postFocus-breakConfidence">{match.confidence}%</span>
+                                ) : null}
+                              </div>
+                              {match.reason ? (
+                                <span className="v-postFocus-breakReason">{match.reason}</span>
+                              ) : null}
+                            </div>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="v-postFocus-breakItem">
+                          <span className="v-postFocus-dot" />
+                          <span className="v-postFocus-breakItemMain">Save this post to build match history.</span>
+                        </li>
+                      )}
+                    </ul>
+                  </section>
+
+                  <section className="v-postFocus-breakCard">
+                    <div className="v-postFocus-breakStrong">Suggestions</div>
+                    <ul className="v-postFocus-breakList">
+                      {breakdownData.suggestions.map((tip, idx) => (
+                        <li
+                          key={`tip-${idx}`}
                           className="v-postFocus-breakItem"
                         >
                           <span className="v-postFocus-dot" />
-                          {motif.label}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="v-postFocus-breakItem">
-                        <span className="v-postFocus-dot" />
-                        Collecting motifs from this post.
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="v-postFocus-breakStrong">Board matches</div>
-                  <div className="v-postFocus-breakList">
-                    {breakdownData.boardMatches.length ? (
-                      breakdownData.boardMatches.map((match) => (
-                        <div
-                          key={`match-${match.id}`}
-                          className="v-postFocus-breakItem"
-                        >
-                          <span className="v-postFocus-dot" />
-                          {match.label}
-                          {match.confidence != null ? ` (${match.confidence}%)` : ""}
-                          {match.reason ? (
-                            <span className="v-postFocus-breakReason"> - {match.reason}</span>
-                          ) : null}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="v-postFocus-breakItem">
-                        <span className="v-postFocus-dot" />
-                        Save this post to build match history.
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="v-postFocus-breakStrong">Suggestions</div>
-                  <div className="v-postFocus-breakList">
-                    {breakdownData.suggestions.map((tip, idx) => (
-                      <div
-                        key={`tip-${idx}`}
-                        className="v-postFocus-breakItem"
-                      >
-                        <span className="v-postFocus-dot" />
-                        {tip}
-                      </div>
-                    ))}
-                    <div className="v-postFocus-breakItem">
-                      <span className="v-postFocus-dot" />
-                      {breakdownData.clipEnabled ? "CLIP signals available." : "Using keyword fallback signals."}
+                          <span className="v-postFocus-breakItemMain">{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="v-postFocus-breakHint">
+                      {breakdownData.clipEnabled
+                        ? "Visual style read is active for stronger matches."
+                        : "Matches are based on your caption and hashtags for now."}
                     </div>
-                  </div>
+                  </section>
 
                   <div className="v-postFocus-saveFlow" ref={savePickerRef}>
                     <button
@@ -976,8 +1149,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                       Save to board
                     </button>
 
-                    {boardPickerOpen ? (
-                      <div className="v-postFocus-saveDropdown">
+                    {boardPickerMounted ? (
+                      <div
+                        className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
+                      >
                         {boardsLoading ? (
                           <div className="v-postFocus-saveHint">Loading boards...</div>
                         ) : null}

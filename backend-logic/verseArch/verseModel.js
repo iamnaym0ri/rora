@@ -858,6 +858,39 @@ export async function listRecentFeedEventsForSubAcc({
   return data || [];
 }
 
+export async function listSubAccountsByVerseType({ verseType, pageSize = 1000, maxRows = 5000 }) {
+  const safeVerseType = String(verseType || "").trim();
+  if (!safeVerseType) return [];
+
+  const safePage = Math.max(50, Math.min(Number(pageSize) || 1000, 1000));
+  const safeMax = Math.max(1, Math.min(Number(maxRows) || 5000, 20000));
+
+  const rows = [];
+  let from = 0;
+
+  while (rows.length < safeMax) {
+    const to = from + safePage - 1;
+    const { data, error } = await supabase
+      .from("verse_sub_accounts")
+      .select("id, user_id, versetype, profiledata, acc_settings")
+      .eq("versetype", safeVerseType)
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (error) throw error;
+    const batch = Array.isArray(data) ? data : [];
+    if (!batch.length) break;
+
+    rows.push(...batch);
+    if (batch.length < safePage) break;
+
+    from += safePage;
+    if (from >= safeMax) break;
+  }
+
+  return rows.slice(0, safeMax);
+}
+
 export async function listFeedUserProfilesByVerse({
   verseType,
   excludeSubAccId = null,
@@ -1462,6 +1495,7 @@ export const DEFAULTS_BY_VERSE_TYPE = {
       allowDMs: "followers",
       allowFollows: true,
       profileVisibility: "everyone",
+      accountPrivate: false,
     },
   },
 };
@@ -1481,6 +1515,30 @@ export async function getVerseSettingsRow({ userId, verseType = "aesthetics" }) 
 
   if (error) throw error;
   return data; // can be null if missing
+}
+
+export async function getVerseSettingsRowsForUsers({
+  userIds = [],
+  verseType = "aesthetics",
+}) {
+  const ids = Array.from(
+    new Set(
+      (Array.isArray(userIds) ? userIds : [])
+        .map((x) => Number(x))
+        .filter((n) => Number.isInteger(n) && n > 0)
+    )
+  );
+
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from(SETTINGS_TABLE)
+    .select("user_id, verse_type, settings")
+    .eq("verse_type", verseType)
+    .in("user_id", ids);
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
 }
 
 export async function getVerseSettings({

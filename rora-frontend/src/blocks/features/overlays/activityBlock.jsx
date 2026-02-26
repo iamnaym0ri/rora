@@ -20,6 +20,8 @@ function timeAgo(ts) {
 
 function pickIcon(type) {
   if (type === "follow" || type === "follow_user") return <UserPlus size={16} />;
+  if (type === "follow_request") return <UserPlus size={16} />;
+  if (type === "follow_request_result") return <UserPlus size={16} />;
   if (type === "like_post") return <HeartI size={16} />;
   if (type === "comment_post") return <CommentI size={16} />;
   if (type === "board_save") return <BellI size={16} />;
@@ -28,6 +30,8 @@ function pickIcon(type) {
 
 function pickAccentColor(type) {
   if (type === "follow" || type === "follow_user") return "rgba(99,179,237,0.18)";
+  if (type === "follow_request") return "rgba(99,179,237,0.24)";
+  if (type === "follow_request_result") return "rgba(120,210,160,0.22)";
   if (type === "like_post") return "rgba(255,59,107,0.16)";
   if (type === "comment_post") return "rgba(130,220,160,0.16)";
   if (type === "board_save") return "rgba(255,190,80,0.16)";
@@ -59,23 +63,63 @@ function actorHandle(it) {
 function renderFollowText(it) {
   const names = actorNames(it);
   const who = names[0] || "Someone";
-  const handle = actorHandle(it);
+  const handle = getActors(it)[0]?.username || "";
   return {
     title: `${who} started following you`,
     body: handle ? `go check out ${handle}'s profile` : "go check out their profile",
   };
 }
 
+function renderFollowRequestText(it) {
+  const names = actorNames(it);
+  const who = names[0] || "Someone";
+  return {
+    title: `${who} requested to follow you`,
+    body: "Accept or deny this access request.",
+  };
+}
+
+function renderFollowRequestResultText(it) {
+  const p = it?.payload || {};
+  const decision = String(p?.decision || "").toLowerCase();
+  if (decision === "accept") {
+    return {
+      title: p?.title || "Follow request accepted",
+      body: p?.body || "You can now follow this profile.",
+    };
+  }
+  if (decision === "deny") {
+    return {
+      title: p?.title || "Follow request declined",
+      body: p?.body || "This account declined your request.",
+    };
+  }
+  return {
+    title: p?.title || "Follow request update",
+    body: p?.body || "There is an update on your request.",
+  };
+}
+
 function resolveFollowTargetSubAccId(it) {
+  const intentPayload = it?.payload?.intent?.payload || {};
   const actor = getActors(it)[0] || {};
   return (
     actor?.subAccId ??
+    actor?.sub_acc_id ??
+    actor?.subaccountId ??
     actor?.sub_account_id ??
     actor?.subaccount_id ??
     actor?.id ??
     it?.payload?.subAccId ??
+    it?.payload?.sub_acc_id ??
+    it?.payload?.subaccountId ??
     it?.payload?.sub_account_id ??
     it?.payload?.subaccount_id ??
+    intentPayload?.subAccId ??
+    intentPayload?.sub_acc_id ??
+    intentPayload?.subaccountId ??
+    intentPayload?.sub_account_id ??
+    intentPayload?.subaccount_id ??
     it?.object_id ??
     null
   );
@@ -130,6 +174,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [requestBusyIds, setRequestBusyIds] = useState(new Set());
 
   // selection mode: null | "select-read" | "select-unread"
   const [mode, setMode] = useState(null);
@@ -211,6 +256,32 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     }
   }
 
+  async function respondFollowRequest(it, decision) {
+    const requesterSubAccId = resolveFollowTargetSubAccId(it);
+    if (!requesterSubAccId) return;
+
+    const key = String(it?.id || "");
+    setRequestBusyIds((prev) => new Set([...prev, key]));
+    try {
+      await axios.post("/verses/users/follow/request/respond", {
+        verseType,
+        requesterSubAccId,
+        decision,
+      });
+      setItems((prev) => prev.filter((x) => String(x?.id) !== key));
+      await load();
+    } catch (err) {
+      console.warn("respondFollowRequest failed", err);
+      await load();
+    } finally {
+      setRequestBusyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+
   // selection helpers
   function toggleSelect(id) {
     setSelected(prev => {
@@ -243,14 +314,22 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     markReadOne(it.id);
 
     // route based on activity type
-    if (it.activity_type === "follow" || it.activity_type === "follow_user") {
+    if (
+      it.activity_type === "follow" ||
+      it.activity_type === "follow_user" ||
+      it.activity_type === "follow_request" ||
+      it.activity_type === "follow_request_result"
+    ) {
       const subAccId = resolveFollowTargetSubAccId(it);
-      if (subAccId) {
+      if (subAccId != null && String(subAccId).trim() !== "") {
         emitIntent({
-          type: "OPEN_PROFILE_EXPANDED",
+          type: "OPEN_USER_OVERLAY",
           from: "ActivityOverlayBlock",
-          payload: { subAccId, tab: "posts" },
+          payload: { subAccId, verseType },
         });
+      } else {
+        const intent = it?.payload?.intent;
+        if (intent?.type) emitIntent(intent);
       }
     } else if (
       it.activity_type === "like_post" ||
@@ -371,6 +450,8 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
             const isLike = it.activity_type === "like_post";
             const isComment = it.activity_type === "comment_post";
             const isFollow = it.activity_type === "follow" || it.activity_type === "follow_user";
+            const isFollowRequest = it.activity_type === "follow_request";
+            const isFollowRequestResult = it.activity_type === "follow_request_result";
             const isBoardSave = it.activity_type === "board_save";
 
             const showStack = (isLike || isComment) && (actors.length > 1 || Number(it.rollup_count || 0) > 1);
@@ -378,6 +459,10 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
             // pick the right text renderer
             const txt = isFollow
               ? renderFollowText(it)
+              : isFollowRequest
+              ? renderFollowRequestText(it)
+              : isFollowRequestResult
+              ? renderFollowRequestResultText(it)
               : isLike
               ? renderLikeText(it)
               : isComment
@@ -422,6 +507,32 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
                     <span className="activity-time">{timeAgo(it.created_at)}</span>
                   </div>
                   <div className="activity-line2">{txt.body}</div>
+                  {isFollowRequest ? (
+                    <div className="activity-inlineActions">
+                      <button
+                        type="button"
+                        className="activity-inlineBtn"
+                        disabled={requestBusyIds.has(String(it.id))}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          respondFollowRequest(it, "accept");
+                        }}
+                      >
+                        {requestBusyIds.has(String(it.id)) ? "…" : "Accept"}
+                      </button>
+                      <button
+                        type="button"
+                        className="activity-inlineBtn is-danger"
+                        disabled={requestBusyIds.has(String(it.id))}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          respondFollowRequest(it, "deny");
+                        }}
+                      >
+                        {requestBusyIds.has(String(it.id)) ? "…" : "Deny"}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="activity-right">

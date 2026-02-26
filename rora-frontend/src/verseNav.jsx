@@ -170,6 +170,10 @@ export default function VerseNav() {
       delete ro.center;
     }
 
+    if (ro?.right?.clear === true && ro?.right?.reason === "chat-expanded") {
+      delete ro.right;
+    }
+
     s.regionOverride = ro;
     s.chatMode = null;
     s.activeRoomKey = null;
@@ -902,6 +906,10 @@ export default function VerseNav() {
 
               regionOverride: {
                 ...(s.regionOverride || {}),
+                right: {
+                  clear: true,
+                  reason: "chat-expanded",
+                },
 
                 left: {
                   type: "chatroomMembers",
@@ -948,6 +956,10 @@ export default function VerseNav() {
 
               regionOverride: {
                 ...ro,
+                right: {
+                  clear: true,
+                  reason: "chat-expanded",
+                },
                 left: {
                   type: "dmThreads",
                   shell: { title: "Messages", chrome: "card", pad: "none" },
@@ -982,6 +994,10 @@ export default function VerseNav() {
 
             regionOverride: {
               ...(s.regionOverride || {}),
+              right: {
+                clear: true,
+                reason: "chat-expanded",
+              },
               left: {
                 type: "dmThreads",
                 shell: { title: "Messages", chrome: "card", pad: "none" },

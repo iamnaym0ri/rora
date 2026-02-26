@@ -23,6 +23,13 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
   const [profileError, setProfileError] = useState("");
 
   const [isFollowing, setIsFollowing] = useState(false);
+  const [requestPending, setRequestPending] = useState(false);
+  const [profilePrivacy, setProfilePrivacy] = useState({
+    accountPrivate: false,
+    canViewPrivateContent: true,
+    isMutualFollowing: false,
+    requestPendingOutgoing: false,
+  });
   const [followBusy, setFollowBusy] = useState(false);
   const [messageBusy, setMessageBusy] = useState(false);
   const [dmThreadId, setDmThreadId] = useState(null);
@@ -52,6 +59,13 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     setProfileError("");
     setProfilePayload(null);
     setIsFollowing(false);
+    setRequestPending(false);
+    setProfilePrivacy({
+      accountPrivate: false,
+      canViewPrivateContent: true,
+      isMutualFollowing: false,
+      requestPendingOutgoing: false,
+    });
     setDmThreadId(null);
     setBoards([]);
     setPosts([]);
@@ -66,6 +80,17 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
         const payload = res.data || null;
         setProfilePayload(payload);
         setIsFollowing(!!payload?.isFollowing);
+        const incomingPrivacy = payload?.user?.privacy && typeof payload.user.privacy === "object"
+          ? payload.user.privacy
+          : {};
+        const pending = !!payload?.requestPendingOutgoing || !!incomingPrivacy?.requestPendingOutgoing;
+        setRequestPending(pending);
+        setProfilePrivacy({
+          accountPrivate: !!incomingPrivacy?.accountPrivate,
+          canViewPrivateContent: incomingPrivacy?.canViewPrivateContent !== false,
+          isMutualFollowing: !!incomingPrivacy?.isMutualFollowing,
+          requestPendingOutgoing: pending,
+        });
         setDmThreadId(payload?.dmThreadId || payload?.threadId || null);
       } catch (err) {
         if (cancelled) return;
@@ -87,9 +112,20 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     targetSubAccId != null &&
     viewerSubAccId != null &&
     String(targetSubAccId) === String(viewerSubAccId);
+  const privateBlocked =
+    !isSelf &&
+    !!profilePrivacy?.accountPrivate &&
+    profilePrivacy?.canViewPrivateContent === false;
 
   useEffect(() => {
-    if (!targetSubAccId) return;
+    if (!targetSubAccId || privateBlocked) {
+      if (privateBlocked) {
+        setBoards([]);
+        setBoardsError("");
+        setBoardsLoading(false);
+      }
+      return;
+    }
     let cancelled = false;
 
     (async () => {
@@ -119,10 +155,17 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     return () => {
       cancelled = true;
     };
-  }, [resolvedVerseType, routeState?.profileBoardsNonce, routeState?.boardMutationNonce, targetSubAccId]);
+  }, [privateBlocked, resolvedVerseType, routeState?.profileBoardsNonce, routeState?.boardMutationNonce, targetSubAccId]);
 
   useEffect(() => {
-    if (!targetSubAccId) return;
+    if (!targetSubAccId || privateBlocked) {
+      if (privateBlocked) {
+        setPosts([]);
+        setPostsError("");
+        setPostsLoading(false);
+      }
+      return;
+    }
     let cancelled = false;
 
     (async () => {
@@ -147,7 +190,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     return () => {
       cancelled = true;
     };
-  }, [resolvedVerseType, routeState?.boardMutationNonce, targetSubAccId]);
+  }, [privateBlocked, resolvedVerseType, routeState?.boardMutationNonce, targetSubAccId]);
 
   const identity = useMemo(() => {
     const pd = profilePayload?.user?.profiledata || {};
@@ -170,13 +213,16 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
   }, [API_BASE, profilePayload, targetSubAccId]);
 
   const publicAwareBoards = useMemo(() => {
+    if (privateBlocked) return [];
     if (isSelf) return boards;
     return boards.filter((b) => !b?.isPrivate);
-  }, [boards, isSelf]);
+  }, [boards, isSelf, privateBlocked]);
 
-  const boardTitle = isSelf ? "Boards" : "Public Boards";
+  const boardTitle = privateBlocked ? "Boards" : (isSelf ? "Boards" : "Public Boards");
   const boardHint = boardsLoading
     ? "Loading boards…"
+    : privateBlocked
+    ? "Account is private."
     : boardsError || (isSelf ? "No boards yet." : "No public boards available.");
 
   const openThreadUi = useCallback((threadId) => {
@@ -224,7 +270,14 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
         verseType: resolvedVerseType,
         targetSubAccId,
       });
-      setIsFollowing(!!res.data?.isFollowing);
+      const nextIsFollowing = !!res.data?.isFollowing;
+      const nextRequestPending = !!res.data?.requestPending;
+      setIsFollowing(nextIsFollowing);
+      setRequestPending(nextRequestPending);
+      setProfilePrivacy((prev) => ({
+        ...prev,
+        requestPendingOutgoing: nextRequestPending,
+      }));
 
       setProfilePayload((prev) => {
         if (!prev?.user) return prev;
@@ -305,13 +358,21 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     <div className="aprofX2__profileActions">
       <button
         type="button"
-        className={`aprofX2__actionBtn ${!isFollowing ? "is-primary" : ""}`}
+        className={`aprofX2__actionBtn ${!isFollowing && !requestPending ? "is-primary" : ""}`}
         onClick={toggleFollow}
         disabled={followBusy}
       >
         {followBusy ? "…" : (
           <span className="aprofX2__btnLabel">
-            <span>{isFollowing ? "Unfollow" : "Follow"}</span>
+            <span>
+              {isFollowing
+                ? "Unfollow"
+                : requestPending
+                ? "Access request sent"
+                : profilePrivacy?.accountPrivate
+                ? "Request access"
+                : "Follow"}
+            </span>
             <span className="aprofX2__btnIcon" aria-hidden="true">
               {isFollowing ? <UnfollowI size={16} /> : <FollowI size={16} />}
             </span>
@@ -326,7 +387,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
       >
         {messageBusy ? "…" : (
           <span className="aprofX2__btnLabel">
-            <span>Message</span>
+            <span>{dmThreadId ? "Message" : "Create DM"}</span>
             <span className="aprofX2__btnIcon" aria-hidden="true">
               <SendI size={16} />
             </span>
@@ -338,11 +399,12 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
 
   return (
     <AestheticProfileExpandedBlock
-      subAccId="me"
+      subAccId={targetSubAccId}
       tab="posts"
       identity={identity}
+      privacy={profilePrivacy}
       boards={publicAwareBoards}
-      posts={posts}
+      posts={privateBlocked ? [] : posts}
       tweets={[]}
       tagged={[]}
       profileActions={profileActions}

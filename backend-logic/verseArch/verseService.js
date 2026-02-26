@@ -960,6 +960,30 @@ function subAccToActor(subAcc) {
   };
 }
 
+function subAccToConnectionSummary(
+  subAcc,
+  viewerFollowingSet = new Set(),
+  viewerPendingSet = new Set()
+) {
+  const pd = safeJson(subAcc?.profiledata) || {};
+  const acc = safeJson(subAcc?.acc_settings) || {};
+  const id = subAcc?.id ?? null;
+  const followingArr = Array.isArray(acc?.following) ? acc.following : [];
+
+  return {
+    id,
+    username: pd?.username || subAcc?.username || "user",
+    displayName: pd?.displayName || pd?.name || pd?.username || "Unnamed",
+    bio: pd?.bio || "",
+    pfp: pd?.pfp || pd?.avatar || pd?.profilePic || null,
+    banner: pd?.banner || null,
+    followers_count: Number(acc?.followers_count ?? 0),
+    following_count: Number(acc?.following_count ?? followingArr.length ?? 0),
+    isFollowing: viewerFollowingSet.has(String(id)),
+    requestPending: viewerPendingSet.has(String(id)),
+  };
+}
+
 function mergeActors(existingActors, nextActor, max = 3) {
   const out = [];
   const seen = new Set();
@@ -2586,6 +2610,30 @@ async function buildTrackerDetails({
       }
     }
 
+    const boardOwnerSubsForPool = boardOwnerIds
+      .map((id) => byId.get(String(id)))
+      .filter(Boolean);
+    const boardOwnerSettingsBySubAccId = await buildOwnerSettingsBySubAccIdMap({
+      ownerSubs: boardOwnerSubsForPool,
+      verseType,
+    });
+    boardPool = boardPool.filter((board) => {
+      const ownerId = normalizeSubAccId(board?.subAccId);
+      if (ownerId == null) return false;
+      const ownerSub = byId.get(String(ownerId));
+      if (!ownerSub) return false;
+
+      const ownerSettings = boardOwnerSettingsBySubAccId.get(String(ownerId)) || {
+        privacy: { accountPrivate: false },
+      };
+      const access = buildPrivateAccessState({
+        viewerSubAcc: subAcc,
+        targetSubAcc: ownerSub,
+        targetSettings: ownerSettings,
+      });
+      return !!access.canViewPrivateContent;
+    });
+
     const boardVecById = new Map();
     const boardIds = boardPool
       .map((b) => b?.id)
@@ -2697,7 +2745,12 @@ async function buildTrackerDetails({
       };
     });
 
-    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPosts = await filterPostsByPrivateAccess({
+      posts: allPostsRaw,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
     const posts = selectPostCandidatePool(allPosts, {
       limit: 2200,
       preferLatest: false,
@@ -3475,6 +3528,7 @@ function getVerseSettingsDefaults(verseType) {
         allowDMs: "followers", // everyone | followers | no_one
         allowFollows: true,
         profileVisibility: "everyone", // everyone | followers | no_one
+        accountPrivate: false,
       },
     };
   }
@@ -3483,7 +3537,12 @@ function getVerseSettingsDefaults(verseType) {
   return {
     ui: { reduceMotion: false, compactMode: false },
     notifications: { likes: true, comments: true, follows: true, dms: true },
-    privacy: { allowDMs: "followers", allowFollows: true, profileVisibility: "everyone" },
+    privacy: {
+      allowDMs: "followers",
+      allowFollows: true,
+      profileVisibility: "everyone",
+      accountPrivate: false,
+    },
   };
 }
 
@@ -3645,6 +3704,262 @@ function canDmTarget({ allowDMs, isSelf, isFollowing }) {
   if (v === "followers") return !!isFollowing;
   if (v === "no_one") return false;
   return false;
+}
+
+function toIdArray(list) {
+  if (!Array.isArray(list)) return [];
+  return Array.from(
+    new Set(
+      list
+        .map((x) => String(x || "").trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+function addId(list, id) {
+  const key = String(id || "").trim();
+  if (!key) return toIdArray(list);
+  return toIdArray([...(toIdArray(list) || []), key]);
+}
+
+function removeId(list, id) {
+  const key = String(id || "").trim();
+  if (!key) return toIdArray(list);
+  return toIdArray(list).filter((x) => x !== key);
+}
+
+function getFollowingIds(subAcc) {
+  const acc = safeJson(subAcc?.acc_settings) || {};
+  return toIdArray(acc?.following);
+}
+
+function getFollowRequestIds(subAcc) {
+  const acc = safeJson(subAcc?.acc_settings) || {};
+  return {
+    sent: toIdArray(acc?.follow_requests_sent),
+    received: toIdArray(acc?.follow_requests_received),
+  };
+}
+
+function isAccountPrivate(targetSettings) {
+  return !!getAtPath(targetSettings || {}, "privacy.accountPrivate");
+}
+
+function buildPrivateAccessState({
+  viewerSubAcc = null,
+  targetSubAcc = null,
+  targetSettings = null,
+}) {
+  const viewerId = viewerSubAcc?.id != null ? String(viewerSubAcc.id) : null;
+  const targetId = targetSubAcc?.id != null ? String(targetSubAcc.id) : null;
+  const isSelf = !!viewerId && !!targetId && viewerId === targetId;
+
+  const viewerFollowingIds = getFollowingIds(viewerSubAcc);
+  const targetFollowingIds = getFollowingIds(targetSubAcc);
+  const viewerFollowsTarget = !!targetId && viewerFollowingIds.includes(targetId);
+  const targetFollowsViewer = !!viewerId && targetFollowingIds.includes(viewerId);
+  const isMutualFollowing = viewerFollowsTarget && targetFollowsViewer;
+  const accountPrivate = isAccountPrivate(targetSettings);
+  const canViewPrivateContent = isSelf || !accountPrivate || isMutualFollowing;
+
+  const reqFromViewer = getFollowRequestIds(viewerSubAcc);
+  const reqFromTarget = getFollowRequestIds(targetSubAcc);
+  const requestPendingOutgoing =
+    !!targetId &&
+    (reqFromViewer.sent.includes(targetId) || reqFromTarget.received.includes(viewerId || ""));
+  const requestPendingIncoming =
+    !!targetId &&
+    (reqFromViewer.received.includes(targetId) || reqFromTarget.sent.includes(viewerId || ""));
+
+  return {
+    isSelf,
+    accountPrivate,
+    viewerFollowsTarget,
+    targetFollowsViewer,
+    isMutualFollowing,
+    canViewPrivateContent,
+    requestPendingOutgoing,
+    requestPendingIncoming,
+  };
+}
+
+function getPostOwnerSubAccId(post) {
+  const direct =
+    post?.verse_subaccount_id ??
+    post?.verseSubaccountId ??
+    post?.ownerSubAccId ??
+    post?.subAccId ??
+    post?.subaccount_id ??
+    post?.subaccountId ??
+    null;
+
+  if (direct == null) return null;
+  const n = Number(direct);
+  return Number.isFinite(n) && n > 0 ? n : direct;
+}
+
+function getPostOwnerUserId(post) {
+  const direct =
+    post?.user_id ??
+    post?.userId ??
+    post?.ownerUserId ??
+    post?.owner_user_id ??
+    null;
+  const n = Number(direct);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+function pickAccountPrivateFromSettings(settingsLike) {
+  return !!getAtPath(settingsLike || {}, "privacy.accountPrivate");
+}
+
+async function buildOwnerSettingsBySubAccIdMap({ ownerSubs = [], verseType }) {
+  const list = Array.isArray(ownerSubs) ? ownerSubs : [];
+  const bySubAccId = new Map();
+
+  if (!list.length) return bySubAccId;
+
+  const userIds = list
+    .map((sub) => Number(sub?.user_id))
+    .filter((n) => Number.isInteger(n) && n > 0);
+
+  const settingsRows = await verseModel.getVerseSettingsRowsForUsers({
+    userIds,
+    verseType,
+  });
+
+  const settingsByUserId = new Map();
+  for (const row of settingsRows || []) {
+    const userId = Number(row?.user_id);
+    if (!Number.isInteger(userId) || userId <= 0) continue;
+    settingsByUserId.set(userId, isObj(row?.settings) ? row.settings : {});
+  }
+
+  for (const sub of list) {
+    if (!sub?.id) continue;
+    const userId = Number(sub?.user_id);
+    const tableSettings =
+      Number.isInteger(userId) && userId > 0
+        ? settingsByUserId.get(userId) || null
+        : null;
+    const legacySettings = verseModel.extractVerseSettingsFromSubAccRow(sub);
+    const accountPrivate = pickAccountPrivateFromSettings(
+      tableSettings || legacySettings || {}
+    );
+    bySubAccId.set(String(sub.id), {
+      privacy: { accountPrivate },
+    });
+  }
+
+  return bySubAccId;
+}
+
+async function filterPostsByPrivateAccess({
+  posts = [],
+  viewerSubAcc = null,
+  verseType = null,
+}) {
+  const source = Array.isArray(posts) ? posts : [];
+  if (!source.length) return [];
+
+  const ownerIds = Array.from(
+    new Set(
+      source
+        .map((post) => getPostOwnerSubAccId(post))
+        .filter((id) => id != null)
+        .map((id) => String(id))
+    )
+  );
+
+  if (!ownerIds.length) return source;
+
+  const ownerSubs = await verseModel.fetchSubAccountsByIds({
+    subAccIds: ownerIds,
+    verseType: verseType || null,
+  });
+
+  const ownerById = new Map((ownerSubs || []).map((sub) => [String(sub.id), sub]));
+  const settingsBySubAccId = await buildOwnerSettingsBySubAccIdMap({
+    ownerSubs,
+    verseType: String(verseType || "").trim() || "aesthetics",
+  });
+
+  return source.filter((post) => {
+    const ownerId = getPostOwnerSubAccId(post);
+    if (ownerId == null) return true;
+
+    const ownerKey = String(ownerId);
+    const ownerSub = ownerById.get(ownerKey);
+    if (!ownerSub) return false;
+
+    const ownerSettings = settingsBySubAccId.get(ownerKey) || {
+      privacy: { accountPrivate: false },
+    };
+
+    const access = buildPrivateAccessState({
+      viewerSubAcc,
+      targetSubAcc: ownerSub,
+      targetSettings: ownerSettings,
+    });
+
+    return access.canViewPrivateContent;
+  });
+}
+
+async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType }) {
+  const ownerSubAccId = getPostOwnerSubAccId(post);
+  if (ownerSubAccId == null) {
+    return { canView: true, access: null, ownerSubAcc: null };
+  }
+
+  if (viewerSubAcc?.id != null && String(viewerSubAcc.id) === String(ownerSubAccId)) {
+    return { canView: true, access: null, ownerSubAcc: null };
+  }
+
+  let ownerSubAcc = await verseModel.fetchSubAccountById({ subAccId: ownerSubAccId });
+
+  if (!ownerSubAcc) {
+    const ownerUserId = getPostOwnerUserId(post);
+    if (ownerUserId) {
+      ownerSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+    }
+  }
+
+  if (!ownerSubAcc) {
+    return {
+      canView: false,
+      access: {
+        isSelf: false,
+        accountPrivate: true,
+        viewerFollowsTarget: false,
+        targetFollowsViewer: false,
+        isMutualFollowing: false,
+        canViewPrivateContent: false,
+        requestPendingOutgoing: false,
+        requestPendingIncoming: false,
+        unresolvedOwner: true,
+      },
+      ownerSubAcc: null,
+    };
+  }
+
+  const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
+    subAccId: ownerSubAcc.id,
+    verseType,
+  });
+
+  const access = buildPrivateAccessState({
+    viewerSubAcc,
+    targetSubAcc: ownerSubAcc,
+    targetSettings: ownerSettings,
+  });
+
+  return {
+    canView: !!access.canViewPrivateContent,
+    access,
+    ownerSubAcc,
+  };
 }
 
 
@@ -3819,7 +4134,13 @@ export async function getVersePosts(req, res) {
       return sendError(res, traceId, 500, "Failed to load verse posts");
     }
 
-    return res.json({ posts, traceId });
+    const visiblePosts = await filterPostsByPrivateAccess({
+      posts,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
+
+    return res.json({ posts: visiblePosts, traceId });
   } catch (err) {
     logError({ traceId, where: "getVersePosts.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -4450,12 +4771,6 @@ export async function getVerseUserProfile(req, res) {
       return res.status(400).json({ error: "User is not in this verseType" });
     }
 
-    const meFollowing = Array.isArray(me.acc_settings?.following)
-      ? me.acc_settings.following.map(String)
-      : [];
-
-    const isFollowing = meFollowing.includes(String(target.id));
-
     const targetSettings = await verseModel.getVerseSettingsForSubAccId({
       subAccId: target.id,
       verseType,
@@ -4464,13 +4779,18 @@ export async function getVerseUserProfile(req, res) {
     const profileVisibility =
       getAtPath(targetSettings || {}, "privacy.profileVisibility") || "everyone";
 
-    const isSelf = String(me.id) === String(target.id);
-
-    const canView = canViewCanvas({
-      visibility: profileVisibility,
-      isSelf,
-      isFollowing,
+    const access = buildPrivateAccessState({
+      viewerSubAcc: me,
+      targetSubAcc: target,
+      targetSettings,
     });
+
+    const canViewByVisibility = canViewCanvas({
+      visibility: profileVisibility,
+      isSelf: access.isSelf,
+      isFollowing: access.viewerFollowsTarget,
+    });
+    const canView = access.canViewPrivateContent && canViewByVisibility;
 
     // When restricted: strip all personal content, not just canvas fields
     const targetProfileBase = isObj(target.profiledata) ? target.profiledata : {};
@@ -4506,10 +4826,18 @@ export async function getVerseUserProfile(req, res) {
         },
         privacy: {
           profileVisibility,
+          accountPrivate: access.accountPrivate,
+          canViewPrivateContent: access.canViewPrivateContent,
+          isMutualFollowing: access.isMutualFollowing,
+          viewerFollowsTarget: access.viewerFollowsTarget,
+          targetFollowsViewer: access.targetFollowsViewer,
+          requestPendingOutgoing: access.requestPendingOutgoing,
+          requestPendingIncoming: access.requestPendingIncoming,
           canViewCanvas: canView,
         },
       },
-      isFollowing,
+      isFollowing: access.viewerFollowsTarget,
+      requestPendingOutgoing: access.requestPendingOutgoing,
       dmThreadId,
     });
   } catch (err) {
@@ -4518,8 +4846,104 @@ export async function getVerseUserProfile(req, res) {
   }
 }
 
+export async function getVerseUserConnections(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { subAccId } = req.params;
+    const { verseType } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!subAccId) return res.status(400).json({ error: "Missing subAccId" });
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const target = await verseModel.fetchSubAccountById({ subAccId });
+    if (!target) return res.status(404).json({ error: "User not found" });
+    if (target.versetype !== verseType) {
+      return res.status(400).json({ error: "User is not in this verseType" });
+    }
+
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: target.id,
+      verseType,
+    });
+    const access = buildPrivateAccessState({
+      viewerSubAcc: me,
+      targetSubAcc: target,
+      targetSettings,
+    });
+    if (!access.canViewPrivateContent) {
+      return res.status(403).json({
+        error: "Account is private",
+        privacy: access,
+      });
+    }
+
+    const meFollowing = Array.isArray(me?.acc_settings?.following)
+      ? me.acc_settings.following.map(String)
+      : [];
+    const meFollowingSet = new Set(meFollowing);
+    const mePendingRequests = Array.isArray(me?.acc_settings?.follow_requests_sent)
+      ? me.acc_settings.follow_requests_sent.map(String)
+      : [];
+    const mePendingSet = new Set(mePendingRequests);
+
+    const targetAcc = safeJson(target?.acc_settings) || {};
+    const followingIds = Array.isArray(targetAcc?.following)
+      ? targetAcc.following.map(String)
+      : [];
+
+    const followingSubs = await verseModel.fetchSubAccountsByIds({
+      subAccIds: followingIds,
+      verseType,
+    });
+
+    const allVerseSubs = await verseModel.listSubAccountsByVerseType({
+      verseType,
+      pageSize: 1000,
+      maxRows: 10000,
+    });
+
+    const targetId = String(target.id);
+    const followersSubs = allVerseSubs.filter((sub) => {
+      if (!sub?.id || String(sub.id) === targetId) return false;
+      const acc = safeJson(sub?.acc_settings) || {};
+      const following = Array.isArray(acc?.following) ? acc.following.map(String) : [];
+      return following.includes(targetId);
+    });
+
+    const byDisplayName = (a, b) => {
+      const aName = String((safeJson(a?.profiledata) || {}).displayName || (safeJson(a?.profiledata) || {}).name || "").toLowerCase();
+      const bName = String((safeJson(b?.profiledata) || {}).displayName || (safeJson(b?.profiledata) || {}).name || "").toLowerCase();
+      return aName.localeCompare(bName);
+    };
+
+    const followers = followersSubs
+      .sort(byDisplayName)
+      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet));
+
+    const following = followingSubs
+      .sort(byDisplayName)
+      .map((sub) => subAccToConnectionSummary(sub, meFollowingSet, mePendingSet));
+
+    return res.json({
+      targetSubAccId: target.id,
+      followers,
+      following,
+      me: { id: me.id },
+      privacy: access,
+    });
+  } catch (err) {
+    console.error("[getVerseUserConnections] failed:", err);
+    return res.status(500).json({ error: "Failed to load user connections" });
+  }
+}
+
 export async function toggleFollowUser(req, res) {
   try {
+    const traceId = getTraceId(req, res);
     const userId = req.user?.id;
     const { verseType, targetSubAccId } = req.body;
 
@@ -4535,84 +4959,384 @@ export async function toggleFollowUser(req, res) {
     if (String(target.id) === String(me.id)) return res.status(400).json({ error: "Cannot follow yourself" });
     if (target.versetype !== verseType) return res.status(400).json({ error: "Target not in this verseType" });
 
-    const meAcc = me.acc_settings || {};
-    const targetAcc = target.acc_settings || {};
+    const meAcc = safeJson(me.acc_settings) || {};
+    const targetAcc = safeJson(target.acc_settings) || {};
 
-    const following = Array.isArray(meAcc.following) ? meAcc.following.map(String) : [];
-    const isFollowing = following.includes(String(target.id));
+    const meIdKey = String(me.id);
+    const targetIdKey = String(target.id);
 
-    // Enforce allowFollows only when FOLLOWING (unfollow always allowed)
-    if (!isFollowing) {
-      const targetSettings = await verseModel.getVerseSettingsForSubAccId({
-        subAccId: target.id,
+    const following = toIdArray(meAcc.following);
+    const isFollowing = following.includes(targetIdKey);
+
+    const meReq = getFollowRequestIds(me);
+    const targetReq = getFollowRequestIds(target);
+    const hasPendingRequestToTarget =
+      meReq.sent.includes(targetIdKey) || targetReq.received.includes(meIdKey);
+
+    if (isFollowing) {
+      const nextFollowing = removeId(following, targetIdKey);
+      const nextMeReqSent = removeId(meReq.sent, targetIdKey);
+      const nextTargetReqReceived = removeId(targetReq.received, meIdKey);
+
+      const nextMeAcc = {
+        ...meAcc,
+        following: nextFollowing,
+        following_count: nextFollowing.length,
+        follow_requests_sent: nextMeReqSent,
+      };
+
+      const nextTargetAcc = {
+        ...targetAcc,
+        followers_count: Math.max(0, Number(targetAcc.followers_count ?? 0) - 1),
+        follow_requests_received: nextTargetReqReceived,
+      };
+
+      const updatedMe = await verseModel.updateAccSettingsForUserVerse(
+        userId,
         verseType,
-      });
+        nextMeAcc
+      );
+      const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
+        target.id,
+        nextTargetAcc
+      );
 
-      const allowFollows = getAtPath(targetSettings || {}, "privacy.allowFollows");
-      if (allowFollows === false) {
-        return res.status(403).json({ error: "This user is not accepting follows" });
-      }
+      return res.json({
+        isFollowing: false,
+        requestPending: false,
+        requestState: "none",
+        me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
+        user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
+      });
     }
 
-    const nextFollowing = isFollowing
-      ? following.filter((x) => x !== String(target.id))
-      : [...following, String(target.id)];
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: target.id,
+      verseType,
+    });
 
-    const delta = isFollowing ? -1 : 1;
+    const allowFollows = getAtPath(targetSettings || {}, "privacy.allowFollows");
+    if (allowFollows === false) {
+      return res.status(403).json({ error: "This user is not accepting follows" });
+    }
 
-    const nextMeAcc = {
-      ...meAcc,
-      following: nextFollowing,
-      following_count: Math.max(0, (meAcc.following_count ?? following.length) + delta),
-    };
+    const access = buildPrivateAccessState({
+      viewerSubAcc: me,
+      targetSubAcc: target,
+      targetSettings,
+    });
 
-    const nextTargetAcc = {
-      ...targetAcc,
-      followers_count: Math.max(0, (targetAcc.followers_count ?? 0) + delta),
-    };
+    // Private accounts require request flow before follow is granted.
+    if (access.accountPrivate) {
+      if (hasPendingRequestToTarget) {
+        const nextMeAcc = {
+          ...meAcc,
+          follow_requests_sent: removeId(meReq.sent, targetIdKey),
+        };
+        const nextTargetAcc = {
+          ...targetAcc,
+          follow_requests_received: removeId(targetReq.received, meIdKey),
+        };
 
-    const updatedMe = await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextMeAcc);
-    const updatedTarget = await verseModel.updateAccSettingsForSubAccId(target.id, nextTargetAcc);
+        const updatedMe = await verseModel.updateAccSettingsForUserVerse(
+          userId,
+          verseType,
+          nextMeAcc
+        );
+        const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
+          target.id,
+          nextTargetAcc
+        );
 
-    if (!isFollowing) {
+        return res.json({
+          isFollowing: false,
+          requestPending: false,
+          requestState: "cancelled",
+          me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
+          user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
+        });
+      }
+
+      const nextMeReqSent = addId(meReq.sent, targetIdKey);
+      const nextTargetReqReceived = addId(targetReq.received, meIdKey);
+
+      const nextMeAcc = {
+        ...meAcc,
+        follow_requests_sent: nextMeReqSent,
+      };
+      const nextTargetAcc = {
+        ...targetAcc,
+        follow_requests_received: nextTargetReqReceived,
+      };
+
+      const updatedMe = await verseModel.updateAccSettingsForUserVerse(
+        userId,
+        verseType,
+        nextMeAcc
+      );
+      const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
+        target.id,
+        nextTargetAcc
+      );
+
       const okNotify = await shouldNotify(target.id, verseType, "follows");
-
       if (okNotify) {
         await activityGuardedWrite(
-          getTraceId(req, res),
-          "toggleFollowUser.activity",
+          traceId,
+          "toggleFollowUser.followRequest.activity",
           {
             verseType,
             recipientSubAccId: target.id,
             actorSubAccId: me.id,
             objectId: me.id,
           },
-          async () => {
-            const actor = subAccToActor(me);
-            return verseModel.upsertFollowActivity({
+          async () =>
+            verseModel.upsertActivity({
               verseType,
               recipientSubAccId: target.id,
               actorSubAccId: me.id,
-              actor,
-              intent: {
-                type: "OPEN_USER_OVERLAY",
-                payload: { subAccId: me.id },
+              activityType: "follow_request",
+              objectType: "sub_account",
+              objectId: me.id,
+              payload: {
+                actor: subAccToActor(me),
+                status: "pending",
+                requesterSubAccId: me.id,
+                intent: {
+                  type: "OPEN_USER_OVERLAY",
+                  payload: { subAccId: me.id, verseType },
+                },
               },
-              dedupeKey: `${verseType}:follow:${target.id}:${me.id}`,
-            });
-          }
+              dedupeKey: `${verseType}:follow_request:${target.id}:${me.id}`,
+            })
         );
       }
+
+      return res.json({
+        isFollowing: false,
+        requestPending: true,
+        requestState: "pending",
+        me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
+        user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
+      });
+    }
+
+    // Public-follow path
+    const nextFollowing = addId(following, targetIdKey);
+    const nextMeReqSent = removeId(meReq.sent, targetIdKey);
+    const nextTargetReqReceived = removeId(targetReq.received, meIdKey);
+
+    const nextMeAcc = {
+      ...meAcc,
+      following: nextFollowing,
+      following_count: nextFollowing.length,
+      follow_requests_sent: nextMeReqSent,
+    };
+
+    const nextTargetAcc = {
+      ...targetAcc,
+      followers_count: Math.max(0, Number(targetAcc.followers_count ?? 0) + 1),
+      follow_requests_received: nextTargetReqReceived,
+    };
+
+    const updatedMe = await verseModel.updateAccSettingsForUserVerse(
+      userId,
+      verseType,
+      nextMeAcc
+    );
+    const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
+      target.id,
+      nextTargetAcc
+    );
+
+    const okNotify = await shouldNotify(target.id, verseType, "follows");
+    if (okNotify) {
+      await activityGuardedWrite(
+        traceId,
+        "toggleFollowUser.activity",
+        {
+          verseType,
+          recipientSubAccId: target.id,
+          actorSubAccId: me.id,
+          objectId: me.id,
+        },
+        async () => {
+          const actor = subAccToActor(me);
+          return verseModel.upsertFollowActivity({
+            verseType,
+            recipientSubAccId: target.id,
+            actorSubAccId: me.id,
+            actor,
+            intent: {
+              type: "OPEN_USER_OVERLAY",
+              payload: { subAccId: me.id },
+            },
+            dedupeKey: `${verseType}:follow:${target.id}:${me.id}`,
+          });
+        }
+      );
     }
 
     return res.json({
-      isFollowing: !isFollowing,
+      isFollowing: true,
+      requestPending: false,
+      requestState: "none",
       me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
       user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
     });
   } catch (err) {
     console.error("[toggleFollowUser] failed:", err);
     return res.status(500).json({ error: "Failed to toggle follow" });
+  }
+}
+
+export async function respondFollowRequest(req, res) {
+  try {
+    const traceId = getTraceId(req, res);
+    const userId = req.user?.id;
+    const { verseType, requesterSubAccId, decision } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!requesterSubAccId) return res.status(400).json({ error: "Missing requesterSubAccId" });
+
+    const action = String(decision || "").trim().toLowerCase();
+    if (action !== "accept" && action !== "deny") {
+      return res.status(400).json({ error: "decision must be 'accept' or 'deny'" });
+    }
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const requester = await verseModel.fetchSubAccountById({ subAccId: requesterSubAccId });
+    if (!requester) return res.status(404).json({ error: "Requester not found" });
+    if (String(requester.versetype) !== String(verseType)) {
+      return res.status(400).json({ error: "Requester not in this verseType" });
+    }
+
+    const meIdKey = String(me.id);
+    const requesterIdKey = String(requester.id);
+    if (meIdKey === requesterIdKey) {
+      return res.status(400).json({ error: "Invalid requesterSubAccId" });
+    }
+
+    const meAcc = safeJson(me.acc_settings) || {};
+    const requesterAcc = safeJson(requester.acc_settings) || {};
+
+    const meReq = getFollowRequestIds(me);
+    const requesterReq = getFollowRequestIds(requester);
+
+    const hasPending =
+      meReq.received.includes(requesterIdKey) || requesterReq.sent.includes(meIdKey);
+    if (!hasPending) {
+      return res.status(404).json({ error: "Follow request not found" });
+    }
+
+    const requesterFollowing = toIdArray(requesterAcc.following);
+    const requesterAlreadyFollowing = requesterFollowing.includes(meIdKey);
+
+    let nextRequesterFollowing = requesterFollowing;
+    let nextRequesterFollowingCount = requesterFollowing.length;
+    let nextMeFollowersCount = Math.max(0, Number(meAcc.followers_count ?? 0));
+
+    if (action === "accept" && !requesterAlreadyFollowing) {
+      nextRequesterFollowing = addId(requesterFollowing, meIdKey);
+      nextRequesterFollowingCount = nextRequesterFollowing.length;
+      nextMeFollowersCount = Math.max(0, nextMeFollowersCount + 1);
+    }
+
+    const nextMeAcc = {
+      ...meAcc,
+      followers_count: nextMeFollowersCount,
+      follow_requests_received: removeId(meReq.received, requesterIdKey),
+    };
+
+    const nextRequesterAcc = {
+      ...requesterAcc,
+      following: nextRequesterFollowing,
+      following_count: nextRequesterFollowingCount,
+      follow_requests_sent: removeId(requesterReq.sent, meIdKey),
+    };
+
+    const updatedMe = await verseModel.updateAccSettingsForUserVerse(
+      userId,
+      verseType,
+      nextMeAcc
+    );
+    const updatedRequester = await verseModel.updateAccSettingsForSubAccId(
+      requester.id,
+      nextRequesterAcc
+    );
+
+    const requestDedupeKey = `${verseType}:follow_request:${me.id}:${requester.id}`;
+    try {
+      const pendingEvent = await verseModel.getActivityByDedupeKey({
+        verseType,
+        recipientSubAccId: me.id,
+        dedupeKey: requestDedupeKey,
+      });
+      if (pendingEvent?.id != null) {
+        await verseModel.markActivitiesRead({
+          verseType,
+          recipientSubAccId: me.id,
+          activityIds: [pendingEvent.id],
+        });
+      }
+    } catch (_) {
+      // non-blocking
+    }
+
+    const okNotifyRequester = await shouldNotify(requester.id, verseType, "follows");
+    if (okNotifyRequester) {
+      await activityGuardedWrite(
+        traceId,
+        "respondFollowRequest.resultActivity",
+        {
+          verseType,
+          recipientSubAccId: requester.id,
+          actorSubAccId: me.id,
+          objectId: me.id,
+        },
+        async () =>
+          verseModel.upsertActivity({
+            verseType,
+            recipientSubAccId: requester.id,
+            actorSubAccId: me.id,
+            activityType: "follow_request_result",
+            objectType: "sub_account",
+            objectId: me.id,
+            payload: {
+              actor: subAccToActor(me),
+              decision: action,
+              title:
+                action === "accept"
+                  ? "Your follow request was accepted"
+                  : "Your follow request was declined",
+              body:
+                action === "accept"
+                  ? "You can now follow this profile."
+                  : "This account declined your request.",
+              intent: {
+                type: "OPEN_USER_OVERLAY",
+                payload: { subAccId: me.id, verseType },
+              },
+            },
+            dedupeKey: `${verseType}:follow_request_result:${me.id}:${requester.id}:${action}`,
+          })
+      );
+    }
+
+    return res.json({
+      ok: true,
+      decision: action,
+      isFollowing: nextRequesterFollowing.includes(meIdKey),
+      requestPending: false,
+      me: { id: updatedMe.id, acc_settings: updatedMe.acc_settings },
+      requester: { id: updatedRequester.id, acc_settings: updatedRequester.acc_settings },
+    });
+  } catch (err) {
+    console.error("[respondFollowRequest] failed:", err);
+    return res.status(500).json({ error: "Failed to respond to follow request" });
   }
 }
 
@@ -4898,7 +5622,12 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPosts = await filterPostsByPrivateAccess({
+      posts: allPostsRaw,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
 
     const excludeSet = new Set(
       typeof excludeIds === "string"
@@ -5667,7 +6396,12 @@ export async function getFeedItem(req, res) {
     // 2) posts
     let posts;
     try {
-      posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+      const postsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+      posts = await filterPostsByPrivateAccess({
+        posts: postsRaw,
+        viewerSubAcc: subAcc,
+        verseType,
+      });
     } catch (err) {
       logError({ traceId, where: "getFeedItem.getVersePostsForSubaccount", req, extra: { userId, verseType, subAccId: subAcc.id }, err });
       return sendError(res, traceId, 500, "Failed to fetch posts");
@@ -6564,6 +7298,7 @@ export async function updateAestheticPost(req, res) {
 export async function getAestheticPost(req, res) {
   try {
     const { userId } = getAuthIds(req);
+    const verseTypeInput = String(req.query?.verseType || "").trim().toLowerCase();
 
     const postIdRaw = req.query?.postId;
     if (postIdRaw == null) throw new Error("Missing postId");
@@ -6573,6 +7308,28 @@ export async function getAestheticPost(req, res) {
     if (!Number.isFinite(postId) || postId <= 0) throw new Error("Invalid postId");
 
     const post = await verseModel.getVersePost({ userId, postId });
+    const postRow = Array.isArray(post) ? post[0] : post;
+    if (!postRow) return res.status(404).json({ ok: false, error: "Post not found" });
+
+    const verseType =
+      verseTypeInput ||
+      String(postRow?.verse_type || "").trim().toLowerCase() ||
+      AESTHETIC_VERSE_TYPE;
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) {
+      return res.status(404).json({ ok: false, error: "No subaccount found for verseType" });
+    }
+
+    const access = await resolvePostPrivateAccess({
+      post: postRow,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!access.canView) {
+      return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
+    }
+
     res.json({ ok: true, post });
   } catch (e) {
     console.error("getAestheticPost failed:", e);
@@ -6593,6 +7350,22 @@ export async function likeVersePost(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
     const payload = await verseModel.toggleLike({ postId, userId });
@@ -6747,17 +7520,34 @@ export async function getVersePostComments(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
-    const verseType = req.query?.verseType; // frontend already sends it
+    const verseType = String(req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
     const comments = await verseModel.getInteractionsForPost({
       postId,
       scope: "verse",
-      verseType, // optional but nice for validation
+      verseType,
     });
 
     return res.json({ comments: comments || [], traceId });
@@ -6775,8 +7565,10 @@ export async function createVersePostComment(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
+    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
@@ -6790,27 +7582,34 @@ export async function createVersePostComment(req, res) {
       return res.status(400).json({ error: "Invalid parent_comment_id", traceId });
     }
 
-    // Optional: enforce allowComments from metadata
-    try {
-      const raw = await verseModel.getVersePost({ userId, postId });
-      const post = Array.isArray(raw) ? raw[0] : raw;
-      postForComment = post;
+    // enforce access + allowComments
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-      let md = post?.metadata;
-      if (typeof md === "string") {
-        try { md = JSON.parse(md); } catch { md = {}; }
-      }
-      if (md?.allowComments === false) {
-        return res.status(403).json({ error: "Comments disabled for this post", traceId });
-      }
-    } catch (_) {
-      // if this check fails, don’t brick commenting. MVP life.
+    const raw = await verseModel.getVersePost({ userId, postId });
+    const post = Array.isArray(raw) ? raw[0] : raw;
+    postForComment = post;
+    if (!post) return sendError(res, traceId, 404, "Post not found");
+
+    const postAccess = await resolvePostPrivateAccess({
+      post,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
+    }
+
+    let md = post?.metadata;
+    if (typeof md === "string") {
+      try { md = JSON.parse(md); } catch { md = {}; }
+    }
+    if (md?.allowComments === false) {
+      return res.status(403).json({ error: "Comments disabled for this post", traceId });
     }
 
     let item;
     try {
-      const verseType = req.body?.verseType || req.query?.verseType || null;
-
       item = await verseModel.createInteraction({
         postId,
         userId,
@@ -6821,7 +7620,6 @@ export async function createVersePostComment(req, res) {
       });
       // after item is created successfully
       try {
-        const verseType = req.body?.verseType || req.query?.verseType || null;
         if (verseType) {
           // resolve recipient (post owner)
           let recipientSubAccId =
@@ -6861,10 +7659,6 @@ export async function createVersePostComment(req, res) {
               );
             }
           }
-        } else {
-          logActivityDebug(traceId, "warn", "createVersePostComment.activity.skip", {
-            reason: "missing_verseType",
-          });
         }
       } catch (e) {
         // This outer catch should basically never trigger now, but keep it noisy if it does.
@@ -6888,11 +7682,10 @@ export async function createVersePostComment(req, res) {
       return sendError(res, traceId, 500, "Failed to create comment");
     }
 
-    const verseTypeForTaste = req.body?.verseType || req.query?.verseType || null;
-    if (verseTypeForTaste && item?.id) {
+    if (verseType && item?.id) {
       applyTasteSignalFromPostInteraction({
         userId,
-        verseType: verseTypeForTaste,
+        verseType,
         postId: Number(postId),
         eventType: "comment",
         traceId,
@@ -6900,7 +7693,7 @@ export async function createVersePostComment(req, res) {
       }).catch((err) => {
         trackerLog(traceId, "taste_after_comment_failed", {
           userId,
-          verseType: verseTypeForTaste,
+          verseType,
           postId: Number(postId),
           commentId: item?.id,
           err: safeErr(err),
@@ -6921,11 +7714,28 @@ export async function viewVersePost(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
-    const verseType = req.body?.verseType || req.query?.verseType || null;
+    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
 
     const payload = await verseModel.recordPostView({ postId, userId });
@@ -6979,7 +7789,12 @@ export async function getAestheticExplore(req, res) {
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
     // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
-    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPosts = await filterPostsByPrivateAccess({
+      posts: allPostsRaw,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
     const posts = selectPostCandidatePool(allPosts, {
       limit: 2200,
       preferLatest: false,
@@ -7810,13 +8625,15 @@ export async function listBoards(req, res) {
     const sessionUser = req.session?.user || req.user || null;
     let userId = sessionUser?.id || sessionUser?.user_id || null;
 
+    let viewerSubAcc = null;
     let viewerSubAccId = null;
     if (userId) {
       try {
-        const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
         viewerSubAccId = viewerSubAcc?.id || null;
       } catch {
         viewerSubAccId = null;
+        viewerSubAcc = null;
       }
     }
 
@@ -7832,6 +8649,27 @@ export async function listBoards(req, res) {
       if (!subAccId) {
         return res.status(404).json({ error: "Verse subaccount not found" });
       }
+    }
+
+    const targetSubAcc = await verseModel.fetchSubAccountById({ subAccId });
+    if (!targetSubAcc) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    if (String(targetSubAcc.versetype) !== String(verseType)) {
+      return res.status(400).json({ error: "User is not in this verseType" });
+    }
+
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: targetSubAcc.id,
+      verseType,
+    });
+    const access = buildPrivateAccessState({
+      viewerSubAcc,
+      targetSubAcc,
+      targetSettings,
+    });
+    if (!access.canViewPrivateContent) {
+      return res.status(403).json({ error: "Account is private", privacy: access });
     }
 
     const previewPerBoard = Number(req.query.previewPerBoard ?? 1);
@@ -7852,7 +8690,26 @@ export async function listBoards(req, res) {
       ? boards
       : (boards || []).filter((b) => !b?.isPrivate);
 
-    return res.json({ ok: true, boards: safeBoards });
+    const boardsWithVisibleItems = await Promise.all(
+      (safeBoards || []).map(async (board) => {
+        const items = Array.isArray(board?.items) ? board.items : [];
+        if (!items.length) return board;
+
+        const visibleItems = await filterPostsByPrivateAccess({
+          posts: items,
+          viewerSubAcc,
+          verseType,
+        });
+
+        return {
+          ...board,
+          items: visibleItems,
+          itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
+        };
+      })
+    );
+
+    return res.json({ ok: true, boards: boardsWithVisibleItems, privacy: access });
   } catch (err) {
     console.error("[verseService] error listBoards", {
       message: err?.message,
@@ -7872,18 +8729,23 @@ export async function getBoard(req, res) {
     if (!boardId) {
       return res.status(400).json({ error: "boardId is required" });
     }
+    if (!verseType) {
+      return res.status(400).json({ error: "verseType is required" });
+    }
 
     // viewer subaccount is optional (for private board access checks)
     // Read directly from session since this route has no requireAuth middleware
     const sessionUser = req.session?.user || req.user || null;
     const userId = sessionUser?.id || sessionUser?.user_id || null;
+    let viewerSubAcc = null;
     let viewerSubAccId = null;
     if (userId && verseType) {
       try {
-        const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-        viewerSubAccId = subAcc?.id || null;
+        viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAccId = viewerSubAcc?.id || null;
       } catch {
         viewerSubAccId = null;
+        viewerSubAcc = null;
       }
     }
 
@@ -7902,7 +8764,44 @@ export async function getBoard(req, res) {
       return res.status(404).json({ error: "Board not found" });
     }
 
-    return res.json({ ok: true, board });
+    const ownerSubAccId =
+      board?.subAccId ??
+      board?.subaccount_id ??
+      board?.subAccountId ??
+      null;
+    if (ownerSubAccId != null) {
+      const ownerSubAcc = await verseModel.fetchSubAccountById({ subAccId: ownerSubAccId });
+      if (ownerSubAcc && String(ownerSubAcc.versetype) === String(verseType)) {
+        const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
+          subAccId: ownerSubAcc.id,
+          verseType,
+        });
+        const access = buildPrivateAccessState({
+          viewerSubAcc,
+          targetSubAcc: ownerSubAcc,
+          targetSettings: ownerSettings,
+        });
+        if (!access.canViewPrivateContent) {
+          return res.status(403).json({ error: "Account is private", privacy: access });
+        }
+      }
+    }
+
+    let safeBoard = board;
+    if (Array.isArray(board?.items) && board.items.length) {
+      const visibleItems = await filterPostsByPrivateAccess({
+        posts: board.items,
+        viewerSubAcc,
+        verseType,
+      });
+      safeBoard = {
+        ...board,
+        items: visibleItems,
+        itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
+      };
+    }
+
+    return res.json({ ok: true, board: safeBoard });
   } catch (err) {
     console.error("[verseService] error getBoard", {
       message: err?.message,
@@ -8129,6 +9028,22 @@ export async function addPostToBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
+    const postRaw = await verseModel.getVersePost({
+      userId,
+      postId: Number(postId),
+    });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
+    }
+
     const result = await verseModel.addPostToBoard({
       verseType,
       ownerSubAccId: subAcc.id,
@@ -8227,11 +9142,31 @@ export async function removePostFromBoard(req, res) {
 
 export async function getPostSaves(req, res) {
   try {
+    const userId = req.user?.id;
     const { postId } = req.params;
-    const verseType = String(req.query.verseType || "").trim() || null;
+    const verseType = String(req.query.verseType || "").trim();
     const limit = Number(req.query.limit ?? 80);
 
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!postId) return res.status(400).json({ error: "postId is required" });
+    if (!/^\d+$/.test(String(postId))) return res.status(400).json({ error: "Invalid postId" });
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
+    }
 
     const result = await verseModel.getPostSaves({ postId, verseType, limit });
 
@@ -8257,10 +9192,24 @@ export async function getMyBoardSavesForPost(req, res) {
     const verseType = String(req.query.verseType || "").trim();
 
     if (!postId) return res.status(400).json({ error: "postId is required" });
+    if (!/^\d+$/.test(postId)) return res.status(400).json({ error: "Invalid postId" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc?.id) return res.status(404).json({ error: "Verse subaccount not found" });
+
+    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
+    if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+
+    const postAccess = await resolvePostPrivateAccess({
+      post: postForAccess,
+      viewerSubAcc: subAcc,
+      verseType,
+    });
+    if (!postAccess.canView) {
+      return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
+    }
 
     const boardIds = await verseModel.getMyBoardSavesForPost({
       postId,
@@ -8281,17 +9230,41 @@ export async function getMyBoardSavesForPost(req, res) {
 
 export async function getSubAccountPosts(req, res) {
   try {
+    const userId = req.user?.id;
     const { subAccId } = req.params;
     const verseType = String(req.query.verseType || "").trim();
     const limit = Number(req.query.limit ?? 50);
     const offset = Number(req.query.offset ?? 0);
 
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!subAccId) return res.status(400).json({ error: "subAccId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const target = await verseModel.fetchSubAccountById({ subAccId });
+    if (!target) return res.status(404).json({ error: "User not found" });
+    if (String(target.versetype) !== String(verseType)) {
+      return res.status(400).json({ error: "User is not in this verseType" });
+    }
+
+    const targetSettings = await verseModel.getVerseSettingsForSubAccId({
+      subAccId: target.id,
+      verseType,
+    });
+    const access = buildPrivateAccessState({
+      viewerSubAcc: me,
+      targetSubAcc: target,
+      targetSettings,
+    });
+    if (!access.canViewPrivateContent) {
+      return res.status(403).json({ error: "Account is private", privacy: access });
+    }
+
     const posts = await verseModel.listSubAccountPosts({ verseType, subAccId, limit, offset });
 
-    return res.json({ ok: true, posts });
+    return res.json({ ok: true, posts, privacy: access });
   } catch (err) {
     console.error("[verseService] error getSubAccountPosts", {
       message: err?.message,

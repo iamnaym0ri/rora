@@ -166,6 +166,13 @@ export default function AestheticProfileBlock({ data, ui }) {
     profilePfpSetting,
     userSubAccount?.id,
   ]);
+  const incomingPrivacy =
+    data?.privacy && typeof data.privacy === "object" ? data.privacy : null;
+  const isAccountPrivate =
+    incomingPrivacy?.accountPrivate ?? !!verseSettings?.privacy?.accountPrivate;
+  const privateLocked =
+    !!incomingPrivacy?.accountPrivate &&
+    incomingPrivacy?.canViewPrivateContent === false;
 
   // ---- posts — fetched from backend ----
   const [fetchedPosts, setFetchedPosts] = useState(null);
@@ -173,6 +180,10 @@ export default function AestheticProfileBlock({ data, ui }) {
   const fetchPosts = useCallback(async () => {
     const subAccId = identity.subAccId;
     if (!subAccId || subAccId === "me") return;
+    if (privateLocked) {
+      setFetchedPosts([]);
+      return;
+    }
     try {
       const res = await axios.get(`/verses/users/subacc/${subAccId}/posts`, {
         params: { verseType: "aesthetics", limit: 50 },
@@ -182,7 +193,7 @@ export default function AestheticProfileBlock({ data, ui }) {
       console.error("[AestheticProfileBlock] fetchPosts failed", err);
       setFetchedPosts([]);
     }
-  }, [identity.subAccId]);
+  }, [identity.subAccId, privateLocked]);
 
   useEffect(() => {
     fetchPosts();
@@ -194,6 +205,10 @@ export default function AestheticProfileBlock({ data, ui }) {
   const fetchBoards = useCallback(async () => {
     const subAccId = identity.subAccId;
     if (!subAccId || subAccId === "me") return;
+    if (privateLocked) {
+      setFetchedBoards([]);
+      return;
+    }
     try {
       const res = await axios.get("/verses/boards", {
         params: { verseType: "aesthetics", subAccId, previewPerBoard: 1 },
@@ -207,7 +222,7 @@ export default function AestheticProfileBlock({ data, ui }) {
       console.error("[AestheticProfileBlock] fetchBoards failed", err);
       setFetchedBoards([]);
     }
-  }, [identity.subAccId]);
+  }, [identity.subAccId, privateLocked]);
 
   useEffect(() => {
     fetchBoards();
@@ -376,7 +391,15 @@ export default function AestheticProfileBlock({ data, ui }) {
     <div className="aprof">
       {/* top bar */}
       <div className="aprof__topbar">
-        <div className="aprof__title">Profile</div>
+        <div className="aprof__titleWrap">
+          <div className="aprof__title">Profile</div>
+          {isAccountPrivate ? (
+            <div className="aprof__privateBadge" title="Private account">
+              <PrivateI size={13} />
+              <span>private</span>
+            </div>
+          ) : null}
+        </div>
 
         <div className="aprof__topActions">
           {cfg.showExpand && (
@@ -445,160 +468,174 @@ export default function AestheticProfileBlock({ data, ui }) {
           </div>
         </div>
 
-        {/* boards carousel */}
-        <div className="aprof__section">
-          <div className="aprof__sectionHead">
-            <div className="aprof__sectionTitle">Boards</div>
-            <div className="aprof__sectionHeadActions">
-              {visibleBoards.length ? (
-                !boardRemoveMode ? (
-                  <button
-                    className="aprof__linkBtn"
-                    type="button"
-                    onClick={() => setBoardRemoveMode(true)}
-                    aria-label="Delete Board"
-                    title="Delete Board"
-                  >
-                    <TrashI size={19} />
-                  </button>
-                ) : (
-                  <button
-                    className="aprof__linkBtn"
-                    type="button"
-                    onClick={() => setBoardRemoveMode(false)}
-                  >
-                    Done
-                  </button>
-                )
-              ) : null}
-              <button
-                className="aprof__linkBtn"
-                type="button"
-                onClick={() => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
-              >
-                View all
-              </button>
+        {privateLocked ? (
+          <div className="aprof__privateState">
+            <div className="aprof__privateStateIcon" aria-hidden="true">
+              <PrivateI size={16} />
+            </div>
+            <div className="aprof__privateStateTitle">Account is private</div>
+            <div className="aprof__privateStateText">
+              Follow each other to view this profile&apos;s boards and posts.
             </div>
           </div>
-
-          <div className="aprof__carousel">
-            {boardsCarouselItems.map((b) => {
-              if (b.isCreateTile) {
-                return (
-                  <div key={b.id} className="aprof__boardCardWrap aprof__boardCardWrap--create">
-                    <button
-                      type="button"
-                      className={`aprof__boardCard aprof__hover aprof__boardCard--create${boardRemoveMode ? " is-remove-mode" : ""}`}
-                      onClick={!boardRemoveMode ? openBoardCreation : undefined}
-                      title="Create Board"
-                    >
-                      <div className="aprof__boardShade" />
-                      <div className="aprof__createBoardInner">
-                        <div className="aprof__createBoardPlus">+</div>
-                        <div className="aprof__createBoardText">Create a board</div>
-                      </div>
-                    </button>
-                  </div>
-                );
-              }
-
-              const cover = getBoardCover(b);
-              const count = b?.itemCount ?? (Array.isArray(b.items) ? b.items.length : 0);
-              const isPrivateBoard = isBoardPrivate(b);
-              const deleting = deletingBoardIds.has(String(b?.id));
-
-              return (
-                <div key={b.id} className="aprof__boardCardWrap">
-                  <button
-                    type="button"
-                    className={`aprof__boardCard${boardRemoveMode ? " is-remove-mode" : ""}`}
-                    style={cover ? { backgroundImage: `url(${cover})` } : undefined}
-                    onClick={
-                      !boardRemoveMode
-                        ? () =>
-                            openExpanded({
-                              focus: { kind: "board", id: b.id },
-                              initialTab: "posts",
-                            })
-                        : undefined
-                    }
-                    title={!boardRemoveMode ? b.name : undefined}
-                  >
-                    <div className="aprof__boardShade" />
-                    {isPrivateBoard ? (
-                      <span
-                        className="aprof__boardPrivateBadge"
-                        style={boardRemoveMode ? { right: "36px" } : undefined}
-                        title="Private board"
+        ) : (
+          <>
+            {/* boards carousel */}
+            <div className="aprof__section">
+              <div className="aprof__sectionHead">
+                <div className="aprof__sectionTitle">Boards</div>
+                <div className="aprof__sectionHeadActions">
+                  {visibleBoards.length ? (
+                    !boardRemoveMode ? (
+                      <button
+                        className="aprof__linkBtn"
+                        type="button"
+                        onClick={() => setBoardRemoveMode(true)}
+                        aria-label="Delete Board"
+                        title="Delete Board"
                       >
-                        <PrivateI size={14} />
-                      </span>
-                    ) : null}
-                    <div className="aprof__boardMeta">
-                      <div className="aprof__boardName">{b.name}</div>
-                      <div className="aprof__boardCount">{count}</div>
-                    </div>
-                  </button>
-                  {boardRemoveMode ? (
-                    <button
-                      type="button"
-                      className="aprof__boardRemoveBtn"
-                      onClick={() => deleteBoardFromCarousel(b.id)}
-                      disabled={deleting}
-                      title="Delete board"
-                    >
-                      {deleting ? "…" : <XI size={12} />}
-                    </button>
+                        <TrashI size={19} />
+                      </button>
+                    ) : (
+                      <button
+                        className="aprof__linkBtn"
+                        type="button"
+                        onClick={() => setBoardRemoveMode(false)}
+                      >
+                        Done
+                      </button>
+                    )
                   ) : null}
+                  <button
+                    className="aprof__linkBtn"
+                    type="button"
+                    onClick={() => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
+                  >
+                    View all
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              </div>
 
-        {/* tabs */}
-        <div className="aprof__tabs">
-          <TabBtn label="Posts" active={tab === "posts"} onClick={() => setTab("posts")} />
-          <TabBtn label="Media" active={tab === "media"} onClick={() => setTab("media")} />
-          <TabBtn label="Tagged" active={tab === "tagged"} onClick={() => setTab("tagged")} />
-        </div>
+              <div className="aprof__carousel">
+                {boardsCarouselItems.map((b) => {
+                  if (b.isCreateTile) {
+                    return (
+                      <div key={b.id} className="aprof__boardCardWrap aprof__boardCardWrap--create">
+                        <button
+                          type="button"
+                          className={`aprof__boardCard aprof__hover aprof__boardCard--create${boardRemoveMode ? " is-remove-mode" : ""}`}
+                          onClick={!boardRemoveMode ? openBoardCreation : undefined}
+                          title="Create Board"
+                        >
+                          <div className="aprof__boardShade" />
+                          <div className="aprof__createBoardInner">
+                            <div className="aprof__createBoardPlus">+</div>
+                            <div className="aprof__createBoardText">Create a board</div>
+                          </div>
+                        </button>
+                      </div>
+                    );
+                  }
 
-        {/* timeline */}
-        <div className="aprof__feed">
-          {timeline.length ? (
-            timeline.map((it) => (
-              <ProfileEntryCard
-                key={`${it.kind || "post"}:${it.id}`}
-                identity={identity}
-                item={it}
-                apiBase={API_BASE}
-                onOpen={() =>
-                  openExpanded({
-                    focus: { kind: it.kind || "post", id: it.id },
-                    initialTab: tab,
-                  })
-                }
-              />
-            ))
-          ) : (
-            <button
-              type="button"
-              className="aprof__emptyCta"
-              onClick={() =>
-                emitIntent({
-                  type: "OPEN_POST_MODAL",
-                  from: "AestheticProfileBlock",
-                  payload: { verseType: "aesthetics" },
-                })
-              }
-            >
-              <span className="aprof__emptyCtaPlus">+</span>
-              <span className="aprof__emptyCtaText">
-                No posts yet. Create your first post
-              </span>
-            </button>
-          )}
-        </div>
+                  const cover = getBoardCover(b);
+                  const count = b?.itemCount ?? (Array.isArray(b.items) ? b.items.length : 0);
+                  const isPrivateBoard = isBoardPrivate(b);
+                  const deleting = deletingBoardIds.has(String(b?.id));
+
+                  return (
+                    <div key={b.id} className="aprof__boardCardWrap">
+                      <button
+                        type="button"
+                        className={`aprof__boardCard${boardRemoveMode ? " is-remove-mode" : ""}`}
+                        style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                        onClick={
+                          !boardRemoveMode
+                            ? () =>
+                                openExpanded({
+                                  focus: { kind: "board", id: b.id },
+                                  initialTab: "posts",
+                                })
+                            : undefined
+                        }
+                        title={!boardRemoveMode ? b.name : undefined}
+                      >
+                        <div className="aprof__boardShade" />
+                        {isPrivateBoard ? (
+                          <span
+                            className="aprof__boardPrivateBadge"
+                            style={boardRemoveMode ? { right: "36px" } : undefined}
+                            title="Private board"
+                          >
+                            <PrivateI size={14} />
+                          </span>
+                        ) : null}
+                        <div className="aprof__boardMeta">
+                          <div className="aprof__boardName">{b.name}</div>
+                          <div className="aprof__boardCount">{count}</div>
+                        </div>
+                      </button>
+                      {boardRemoveMode ? (
+                        <button
+                          type="button"
+                          className="aprof__boardRemoveBtn"
+                          onClick={() => deleteBoardFromCarousel(b.id)}
+                          disabled={deleting}
+                          title="Delete board"
+                        >
+                          {deleting ? "…" : <XI size={12} />}
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* tabs */}
+            <div className="aprof__tabs">
+              <TabBtn label="Posts" active={tab === "posts"} onClick={() => setTab("posts")} />
+              <TabBtn label="Media" active={tab === "media"} onClick={() => setTab("media")} />
+              <TabBtn label="Tagged" active={tab === "tagged"} onClick={() => setTab("tagged")} />
+            </div>
+
+            {/* timeline */}
+            <div className="aprof__feed">
+              {timeline.length ? (
+                timeline.map((it) => (
+                  <ProfileEntryCard
+                    key={`${it.kind || "post"}:${it.id}`}
+                    identity={identity}
+                    item={it}
+                    apiBase={API_BASE}
+                    onOpen={() =>
+                      openExpanded({
+                        focus: { kind: it.kind || "post", id: it.id },
+                        initialTab: tab,
+                      })
+                    }
+                  />
+                ))
+              ) : (
+                <button
+                  type="button"
+                  className="aprof__emptyCta"
+                  onClick={() =>
+                    emitIntent({
+                      type: "OPEN_POST_MODAL",
+                      from: "AestheticProfileBlock",
+                      payload: { verseType: "aesthetics" },
+                    })
+                  }
+                >
+                  <span className="aprof__emptyCtaPlus">+</span>
+                  <span className="aprof__emptyCtaText">
+                    No posts yet. Create your first post
+                  </span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -196,6 +196,13 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
     return {
       id: row.id,
+      senderSubAccId:
+        row.senderSubAccId ||
+        row.sender_subaccount_id ||
+        row.sender?.id ||
+        row.subAccId ||
+        row.subaccount_id ||
+        null,
       userHandle: username,
       displayName: pd.name || username,
       pfp: pd.pfp || null,
@@ -238,6 +245,21 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "ChatBlock", payload, meta });
+
+  const openProfileFromMessage = useCallback((message) => {
+    const subAccId = message?.senderSubAccId;
+    if (!subAccId) return;
+    emitIntent({
+      type: "OPEN_USER_OVERLAY",
+      from: "ChatBlock",
+      payload: { subAccId, verseType },
+    });
+  }, [emitIntent, verseType]);
+
+  const startReply = useCallback((message) => {
+    if (!message?.id) return;
+    setReplyTo(message);
+  }, []);
 
   
   const autoFetch =
@@ -490,16 +512,16 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           <div
             key={m.id}
             className={`v-chat-msg ${m.id === justSentId ? "is-justsent" : ""}`}
-            onClick={() => setReplyTo(m)}
+            onClick={() => openProfileFromMessage(m)}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                setReplyTo(m);
+                openProfileFromMessage(m);
               }
             }}
-            title="Click to reply"
+            title="Open profile"
           >
             <div >
               {m.pfp ? <CardContain dataType="image" dimensions="3rem" border="1px solid rgba(255,255,255,0.10)" shape="circle" upData={true} content={m.pfp} /> : <div className="v-chat-avatarFallback">{(m.displayName||"?")[0]}</div>}
@@ -510,6 +532,17 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                 <span className="v-chat-displayName">{m.displayName}</span>
                 <span className="v-chat-handle">@{m.userHandle}</span>
                 <span className="v-chat-time">{m.createdAt ? new Date(m.createdAt).toLocaleTimeString() : ""}</span>
+                <button
+                  type="button"
+                  className="v-chat-replyAction"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    startReply(m);
+                  }}
+                >
+                  Reply
+                </button>
               </div>
 
               {m.replyToId && (

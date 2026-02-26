@@ -137,6 +137,18 @@ function defaultSectionsFor(verseType) {
               },
             ],
           },
+          {
+            title: "Account",
+            fields: [
+              {
+                path: "privacy.accountPrivate",
+                kind: "toggle",
+                label: "Private account",
+                desc: "Only mutual follows can view your posts, boards, followers, and following.",
+                defaultValue: false,
+              },
+            ],
+          },
         ],
       },
       {

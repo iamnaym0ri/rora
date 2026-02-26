@@ -138,11 +138,27 @@ function sortBoardsPrivateFirst(list = []) {
     .map(({ board }) => board);
 }
 
+function normalizeConnectionUser(raw = {}) {
+  return {
+    id: raw?.id ?? null,
+    username: raw?.username || "user",
+    displayName: raw?.displayName || raw?.name || raw?.username || "Unnamed",
+    bio: raw?.bio || "",
+    pfp: raw?.pfp || null,
+    banner: raw?.banner || null,
+    followersCount: Number(raw?.followers_count ?? raw?.followersCount ?? 0),
+    followingCount: Number(raw?.following_count ?? raw?.followingCount ?? 0),
+    isFollowing: !!raw?.isFollowing,
+    requestPending: !!raw?.requestPending,
+  };
+}
+
 export default function AestheticProfileExpandedBlock({
   subAccId,
   focus, // { kind, id } | null
   tab = "posts",
   identity: identityProp,
+  privacy: privacyProp = null,
   boards: boardsProp,
   posts: postsProp,
   tweets: tweetsProp,
@@ -229,6 +245,7 @@ export default function AestheticProfileExpandedBlock({
     userSubAccount,
   ]);
   const [remoteIdentity, setRemoteIdentity] = useState(null);
+  const [remotePrivacy, setRemotePrivacy] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -241,6 +258,7 @@ export default function AestheticProfileExpandedBlock({
       String(targetSubAccId) === String(selfSubAccId)
     ) {
       setRemoteIdentity(null);
+      setRemotePrivacy(null);
       return () => {
         alive = false;
       };
@@ -255,6 +273,9 @@ export default function AestheticProfileExpandedBlock({
         const user = res?.data?.user || {};
         const pd = user?.profiledata || {};
         const acc = user?.acc_settings || {};
+        const serverPrivacy = user?.privacy && typeof user.privacy === "object"
+          ? user.privacy
+          : {};
 
         const bannerUrl = safeUrl(API_BASE, pd?.banner);
         const pfpUrl = safeUrl(API_BASE, pd?.pfp);
@@ -282,9 +303,22 @@ export default function AestheticProfileExpandedBlock({
         };
 
         if (alive) setRemoteIdentity(nextIdentity);
+        if (alive) {
+          setRemotePrivacy({
+            accountPrivate: !!serverPrivacy?.accountPrivate,
+            canViewPrivateContent: serverPrivacy?.canViewPrivateContent !== false,
+            isMutualFollowing: !!serverPrivacy?.isMutualFollowing,
+            viewerFollowsTarget: !!res?.data?.isFollowing,
+            targetFollowsViewer: !!serverPrivacy?.targetFollowsViewer,
+            requestPendingOutgoing: !!serverPrivacy?.requestPendingOutgoing || !!res?.data?.requestPendingOutgoing,
+          });
+        }
       } catch (err) {
         console.error("[AestheticProfileExpandedBlock] fetch remote identity failed", err);
-        if (alive) setRemoteIdentity(null);
+        if (alive) {
+          setRemoteIdentity(null);
+          setRemotePrivacy(null);
+        }
       }
     })();
 
@@ -297,7 +331,30 @@ export default function AestheticProfileExpandedBlock({
     () => identityProp || remoteIdentity || ownIdentity,
     [identityProp, remoteIdentity, ownIdentity]
   );
-  const profileSubAccId = subAccId || identity?.subAccId || userSubAccount?.id || null;
+  const ownPrivacy = useMemo(
+    () => ({
+      accountPrivate: !!verseSettings?.privacy?.accountPrivate,
+      canViewPrivateContent: true,
+      isMutualFollowing: true,
+      viewerFollowsTarget: true,
+      targetFollowsViewer: true,
+      requestPendingOutgoing: false,
+    }),
+    [verseSettings?.privacy?.accountPrivate]
+  );
+  const privacy = useMemo(
+    () => privacyProp || remotePrivacy || ownPrivacy,
+    [ownPrivacy, privacyProp, remotePrivacy]
+  );
+  const isPrivateAccount = !!privacy?.accountPrivate;
+  const privateLocked = isPrivateAccount && privacy?.canViewPrivateContent === false;
+  const profileSubAccId =
+    (subAccId != null && String(subAccId) !== "me"
+      ? subAccId
+      : null) ||
+    identity?.subAccId ||
+    userSubAccount?.id ||
+    null;
 
   const [fetchedBoards, setFetchedBoards] = useState(null);
   const [boards, setBoards] = useState(() =>
@@ -461,6 +518,10 @@ export default function AestheticProfileExpandedBlock({
   const fetchBoards = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
     if (!targetSubAccId || targetSubAccId === "me") return;
+    if (privateLocked) {
+      setFetchedBoards([]);
+      return;
+    }
 
     try {
       const res = await axios.get("/verses/boards", {
@@ -471,11 +532,15 @@ export default function AestheticProfileExpandedBlock({
       console.error("[AestheticProfileExpandedBlock] fetchBoards failed", err);
       setFetchedBoards(null);
     }
-  }, [profileSubAccId, verseType]);
+  }, [privateLocked, profileSubAccId, verseType]);
 
   const fetchPosts = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
     if (!targetSubAccId || targetSubAccId === "me") return;
+    if (privateLocked) {
+      setFetchedPosts([]);
+      return;
+    }
 
     try {
       const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
@@ -486,7 +551,7 @@ export default function AestheticProfileExpandedBlock({
       console.error("[AestheticProfileExpandedBlock] fetchPosts failed", err);
       setFetchedPosts(null);
     }
-  }, [profileSubAccId, verseType]);
+  }, [privateLocked, profileSubAccId, verseType]);
 
   useEffect(() => {
     fetchBoards();
@@ -542,6 +607,44 @@ export default function AestheticProfileExpandedBlock({
     return posts;
   }, [leftTab, posts, tweets, mediaOnly, tagged]);
 
+  const [connections, setConnections] = useState({ followers: [], following: [] });
+  const [connectionsLoading, setConnectionsLoading] = useState(false);
+  const [connectionsLoadedKey, setConnectionsLoadedKey] = useState("");
+  const [connectionsError, setConnectionsError] = useState("");
+  const [connectionsQuery, setConnectionsQuery] = useState("");
+  const [connectionFollowBusyIds, setConnectionFollowBusyIds] = useState(() => new Set());
+
+  const connectionsKey = `${String(profileSubAccId || "")}:${String(verseType || "")}`;
+
+  const fetchConnections = useCallback(async () => {
+    if (!profileSubAccId || !verseType) return;
+    setConnectionsLoading(true);
+    setConnectionsError("");
+
+    try {
+      const res = await axios.get(`/verses/users/subacc/${profileSubAccId}/connections`, {
+        params: { verseType },
+      });
+
+      setConnections({
+        followers: Array.isArray(res.data?.followers)
+          ? res.data.followers.map(normalizeConnectionUser)
+          : [],
+        following: Array.isArray(res.data?.following)
+          ? res.data.following.map(normalizeConnectionUser)
+          : [],
+      });
+      setConnectionsLoadedKey(connectionsKey);
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] fetchConnections failed", err);
+      setConnections({ followers: [], following: [] });
+      setConnectionsError("Could not load followers and following right now.");
+      setConnectionsLoadedKey("");
+    } finally {
+      setConnectionsLoading(false);
+    }
+  }, [connectionsKey, profileSubAccId, verseType]);
+
   const findBoardById = useCallback(
     (id) => {
       if (!id) return null;
@@ -573,6 +676,8 @@ export default function AestheticProfileExpandedBlock({
   // { type:'board', boardId }
   // { type:'post', postId, source:'board'|'profile', fromBoardId?:any }
   const buildInitialRightPane = useCallback(() => {
+    if (privateLocked) return { type: "empty" };
+
     if (
       focus?.kind === "board" &&
       focus?.id &&
@@ -600,7 +705,7 @@ export default function AestheticProfileExpandedBlock({
     }
 
     return { type: "empty" };
-  }, [boards, focus, posts, tagged, tweets]);
+  }, [boards, focus, posts, privateLocked, tagged, tweets]);
 
   const [rightPane, setRightPane] = useState(buildInitialRightPane);
   useEffect(() => {
@@ -613,6 +718,15 @@ export default function AestheticProfileExpandedBlock({
   }, [buildInitialRightPane, fetchFullBoard]);
 
   useEffect(() => {
+    setConnections({ followers: [], following: [] });
+    setConnectionsLoading(false);
+    setConnectionsError("");
+    setConnectionsLoadedKey("");
+    setConnectionsQuery("");
+    setConnectionFollowBusyIds(new Set());
+  }, [connectionsKey]);
+
+  useEffect(() => {
     if (!boards.length) {
       setBoardRemoveMode(false);
       setBoardEditMode(false);
@@ -623,6 +737,16 @@ export default function AestheticProfileExpandedBlock({
     if (rightPane?.type !== "board" || !rightPane?.boardId) return;
     fetchFullBoard(rightPane.boardId);
   }, [rightPane?.type, rightPane?.boardId, fetchFullBoard, routeState?.boardMutationNonce]);
+
+  useEffect(() => {
+    if (privateLocked) {
+      setConnections({ followers: [], following: [] });
+      return;
+    }
+    if (rightPane?.type !== "connections") return;
+    if (connectionsLoadedKey === connectionsKey || connectionsLoading) return;
+    fetchConnections();
+  }, [rightPane?.type, connectionsLoadedKey, connectionsKey, connectionsLoading, fetchConnections, privateLocked]);
 
   const [showCaptionOverlay, setShowCaptionOverlay] = useState(true);
 
@@ -647,6 +771,95 @@ export default function AestheticProfileExpandedBlock({
     });
   };
 
+  const openConnectionsOnRight = useCallback((mode) => {
+    const safeMode = mode === "following" ? "following" : "followers";
+    setConnectionsQuery("");
+    setRightPane({ type: "connections", mode: safeMode });
+  }, []);
+
+  const openConnectionProfileOnRight = useCallback((user, mode) => {
+    if (!user?.id) return;
+    setRightPane({
+      type: "connectionProfile",
+      mode: mode === "following" ? "following" : "followers",
+      user: normalizeConnectionUser(user),
+    });
+  }, []);
+
+  const toggleFollowConnection = useCallback(async (targetSubAccId) => {
+    if (!targetSubAccId || targetSubAccId === selfSubAccId) return;
+
+    const idKey = String(targetSubAccId);
+    if (connectionFollowBusyIds.has(idKey)) return;
+
+    setConnectionFollowBusyIds((prev) => new Set([...prev, idKey]));
+
+    let nextIsFollowing = null;
+    let nextRequestPending = null;
+    try {
+      const res = await axios.post("/verses/users/follow/toggle", {
+        verseType,
+        targetSubAccId,
+      });
+
+      nextIsFollowing = !!res.data?.isFollowing;
+      nextRequestPending = !!res.data?.requestPending;
+
+      setConnections((prev) => {
+        const patchList = (list, mode) => {
+          const next = list
+            .map((entry) => {
+              if (String(entry?.id) !== idKey) return entry;
+              const prevIsFollowing = !!entry?.isFollowing;
+              const currentFollowers = Number(entry?.followersCount ?? 0);
+              const followerDelta =
+                prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+              return {
+                ...entry,
+                isFollowing: nextIsFollowing,
+                requestPending: nextRequestPending,
+                followersCount: Math.max(0, currentFollowers + followerDelta),
+              };
+            })
+            .filter((entry) => !(mode === "following" && profileSubAccId === selfSubAccId && !nextIsFollowing && String(entry?.id) === idKey));
+          return next;
+        };
+
+        return {
+          followers: patchList(prev.followers || [], "followers"),
+          following: patchList(prev.following || [], "following"),
+        };
+      });
+
+      setRightPane((prev) => {
+        if (prev?.type === "connectionProfile" && String(prev?.user?.id) === idKey) {
+          const prevIsFollowing = !!prev?.user?.isFollowing;
+          const currentFollowers = Number(prev?.user?.followersCount ?? 0);
+          const followerDelta =
+            prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+          return {
+            ...prev,
+            user: {
+              ...prev.user,
+              isFollowing: nextIsFollowing,
+              requestPending: nextRequestPending,
+              followersCount: Math.max(0, currentFollowers + followerDelta),
+            },
+          };
+        }
+        return prev;
+      });
+    } catch (err) {
+      console.error("[AestheticProfileExpandedBlock] toggleFollowConnection failed", err);
+    } finally {
+      setConnectionFollowBusyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(idKey);
+        return next;
+      });
+    }
+  }, [connectionFollowBusyIds, profileSubAccId, selfSubAccId, verseType]);
+
   const activeBoard = useMemo(() => {
     if (rightPane?.type !== "board") return null;
     return findBoardById(rightPane.boardId);
@@ -656,6 +869,26 @@ export default function AestheticProfileExpandedBlock({
     if (rightPane?.type !== "post") return null;
     return findPostById(rightPane.postId);
   }, [findPostById, rightPane]);
+
+  const activeConnectionsMode = rightPane?.type === "connections"
+    ? (rightPane?.mode === "following" ? "following" : "followers")
+    : null;
+
+  const filteredConnections = useMemo(() => {
+    if (!activeConnectionsMode) return [];
+    const list = Array.isArray(connections?.[activeConnectionsMode])
+      ? connections[activeConnectionsMode]
+      : [];
+
+    const q = String(connectionsQuery || "").trim().toLowerCase();
+    if (!q) return list;
+
+    return list.filter((entry) => {
+      const name = String(entry?.displayName || "").toLowerCase();
+      const username = String(entry?.username || "").toLowerCase();
+      return name.includes(q) || username.includes(q);
+    });
+  }, [activeConnectionsMode, connections, connectionsQuery]);
 
   const rightIsBoardPost = rightPane?.type === "post" && rightPane?.source === "board";
   const canBackToBoard = rightIsBoardPost && rightPane?.fromBoardId;
@@ -678,8 +911,16 @@ export default function AestheticProfileExpandedBlock({
   return (
     <div className={["aprofX2", rootClassName].filter(Boolean).join(" ")}>
       <div className="aprofX2__topbar">
-        <div className="aprofX2__title">
-          {identity?.displayName ? `${identity.displayName}'s Profile` : "Profile"}
+        <div className="aprofX2__titleWrap">
+          <div className="aprofX2__title">
+            {identity?.displayName ? `${identity.displayName}'s Profile` : "Profile"}
+          </div>
+          {isPrivateAccount ? (
+            <div className="aprofX2__privateBadge" title="Private account">
+              <PrivateI size={13} />
+              <span>private</span>
+            </div>
+          ) : null}
         </div>
 
         <button
@@ -702,53 +943,66 @@ export default function AestheticProfileExpandedBlock({
             <ProfileHeaderCard
               identity={identity}
               profileActions={profileActions}
+              onOpenFollowers={
+                privateLocked ? null : () => openConnectionsOnRight("followers")
+              }
+              onOpenFollowing={
+                privateLocked ? null : () => openConnectionsOnRight("following")
+              }
             />
+            {privateLocked ? (
+              <PrivateAccessPane />
+            ) : (
+              <>
+                <BoardsCarouselCard
+                  apiBase={API_BASE}
+                  title={boardsTitle}
+                  emptyHint={boardsEmptyHint}
+                  boards={boards}
+                  onOpenBoard={openBoardOnRight}
+                  removeMode={boardRemoveMode}
+                  editMode={boardEditMode}
+                  deletingBoardIds={deletingBoardIds}
+                  onEnableRemoveMode={() => { setBoardRemoveMode(true); setBoardEditMode(false); }}
+                  onDisableRemoveMode={() => setBoardRemoveMode(false)}
+                  onEnableEditMode={() => { setBoardEditMode(true); setBoardRemoveMode(false); }}
+                  onDisableEditMode={() => {
+                    setBoardEditMode(false);
+                    setRightPane((prev) => prev?.type === "editBoard" ? { type: "empty" } : prev);
+                  }}
+                  onDeleteBoard={deleteBoardFromCarousel}
+                  onEditBoard={(b) => {
+                    setRightPane({ type: "editBoard", board: b });
+                  }}
+                />
 
-            <BoardsCarouselCard
-              apiBase={API_BASE}
-              title={boardsTitle}
-              emptyHint={boardsEmptyHint}
-              boards={boards}
-              onOpenBoard={openBoardOnRight}
-              removeMode={boardRemoveMode}
-              editMode={boardEditMode}
-              deletingBoardIds={deletingBoardIds}
-              onEnableRemoveMode={() => { setBoardRemoveMode(true); setBoardEditMode(false); }}
-              onDisableRemoveMode={() => setBoardRemoveMode(false)}
-              onEnableEditMode={() => { setBoardEditMode(true); setBoardRemoveMode(false); }}
-              onDisableEditMode={() => {
-                setBoardEditMode(false);
-                setRightPane((prev) => prev?.type === "editBoard" ? { type: "empty" } : prev);
-              }}
-              onDeleteBoard={deleteBoardFromCarousel}
-              onEditBoard={(b) => {
-                setRightPane({ type: "editBoard", board: b });
-              }}
-            />
+                <div className="aprofX2__leftSection">
+                  <div className="aprofX2__tabs">
+                    <TabBtn label="Posts" active={leftTab === "posts"} onClick={() => setLeftTab("posts")} />
+                    <TabBtn label="Media" active={leftTab === "media"} onClick={() => setLeftTab("media")} />
+                    <TabBtn label="Tagged" active={leftTab === "tagged"} onClick={() => setLeftTab("tagged")} />
+                  </div>
 
-            <div className="aprofX2__leftSection">
-              <div className="aprofX2__tabs">
-                <TabBtn label="Posts" active={leftTab === "posts"} onClick={() => setLeftTab("posts")} />
-                <TabBtn label="Media" active={leftTab === "media"} onClick={() => setLeftTab("media")} />
-                <TabBtn label="Tagged" active={leftTab === "tagged"} onClick={() => setLeftTab("tagged")} />
-              </div>
-
-              <CompactFeedGrid
-                apiBase={API_BASE}
-                items={leftList}
-                username={identity?.username}
-                onOpenItem={(item) =>
-                  openPostOnRight(item?.id, { source: "profile" })
-                }
-              />
-            </div>
+                  <CompactFeedGrid
+                    apiBase={API_BASE}
+                    items={leftList}
+                    username={identity?.username}
+                    onOpenItem={(item) =>
+                      openPostOnRight(item?.id, { source: "profile" })
+                    }
+                  />
+                </div>
+              </>
+            )}
           </div>
         </aside>
 
         {/* RIGHT REGION */}
         <main className="aprofX2__right">
           <div className="aprofX2__rightScroll">
-            {rightPane?.type === "board" ? (
+            {privateLocked ? <PrivateAccessPane /> : null}
+
+            {!privateLocked && rightPane?.type === "board" ? (
               <BoardFocusPane
                 apiBase={API_BASE}
                 board={activeBoard}
@@ -765,7 +1019,7 @@ export default function AestheticProfileExpandedBlock({
               />
             ) : null}
 
-            {rightPane?.type === "post" ? (
+            {!privateLocked && rightPane?.type === "post" ? (
               <PostViewerPane
                 apiBase={API_BASE}
                 item={activePost}
@@ -780,7 +1034,44 @@ export default function AestheticProfileExpandedBlock({
               />
             ) : null}
 
-            {rightPane?.type === "editBoard" ? (
+            {!privateLocked && rightPane?.type === "connections" ? (
+              <ConnectionsPane
+                apiBase={API_BASE}
+                ownerIdentity={identity}
+                mode={activeConnectionsMode}
+                items={filteredConnections}
+                totalCount={Array.isArray(connections?.[activeConnectionsMode]) ? connections[activeConnectionsMode].length : 0}
+                loading={connectionsLoading}
+                error={connectionsError}
+                query={connectionsQuery}
+                selfSubAccId={selfSubAccId}
+                followBusyIds={connectionFollowBusyIds}
+                onQueryChange={setConnectionsQuery}
+                onRefresh={fetchConnections}
+                onSelectUser={(entry) => openConnectionProfileOnRight(entry, activeConnectionsMode)}
+                onToggleFollow={toggleFollowConnection}
+              />
+            ) : null}
+
+            {!privateLocked && rightPane?.type === "connectionProfile" ? (
+              <ConnectionProfilePane
+                apiBase={API_BASE}
+                ownerIdentity={identity}
+                mode={rightPane?.mode}
+                user={rightPane?.user}
+                selfSubAccId={selfSubAccId}
+                followBusyIds={connectionFollowBusyIds}
+                onBack={() => setRightPane({ type: "connections", mode: rightPane?.mode === "following" ? "following" : "followers" })}
+                onToggleFollow={toggleFollowConnection}
+                onOpenOverlay={(subAccId) => emitIntent({
+                  type: "OPEN_USER_OVERLAY",
+                  from: "AestheticProfileExpandedBlock",
+                  payload: { subAccId, verseType },
+                })}
+              />
+            ) : null}
+
+            {!privateLocked && rightPane?.type === "editBoard" ? (
               <div className="aprofX2__editBoardPane">
                 <BoardCreationBlock
                   verseType="aesthetics"
@@ -810,7 +1101,7 @@ export default function AestheticProfileExpandedBlock({
               </div>
             ) : null}
 
-            {rightPane?.type === "empty" ? (
+            {!privateLocked && rightPane?.type === "empty" ? (
               <div className="aprofX2__empty">
                 <div className="aprofX2__emptyTitle">Click something to preview</div>
                 <div className="aprofX2__emptySub">
@@ -827,6 +1118,20 @@ export default function AestheticProfileExpandedBlock({
 
 /* -------------------- mini components -------------------- */
 
+function PrivateAccessPane() {
+  return (
+    <div className="aprofX2__privateState">
+      <div className="aprofX2__privateStateIcon" aria-hidden="true">
+        <PrivateI size={16} />
+      </div>
+      <div className="aprofX2__privateStateTitle">Account is private</div>
+      <div className="aprofX2__privateStateText">
+        Follow each other to unlock posts, boards, followers, and following.
+      </div>
+    </div>
+  );
+}
+
 function TabBtn({ label, active, onClick }) {
   return (
     <button
@@ -839,7 +1144,12 @@ function TabBtn({ label, active, onClick }) {
   );
 }
 
-function ProfileHeaderCard({ identity, profileActions = null }) {
+function ProfileHeaderCard({
+  identity,
+  profileActions = null,
+  onOpenFollowers = null,
+  onOpenFollowing = null,
+}) {
   return (
     <section className=" aprofX2__card aprofX2__profileCard">
       <div
@@ -860,16 +1170,265 @@ function ProfileHeaderCard({ identity, profileActions = null }) {
         {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
 
         <div className="aprofX2__stats">
-          <div className="aprofX2__stat">
+          <div
+            className={`aprofX2__stat ${onOpenFollowers ? "is-clickable" : ""}`}
+            onClick={onOpenFollowers || undefined}
+            onKeyDown={(e) => {
+              if (!onOpenFollowers) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenFollowers();
+              }
+            }}
+            role={onOpenFollowers ? "button" : undefined}
+            tabIndex={onOpenFollowers ? 0 : undefined}
+            title={onOpenFollowers ? "View followers" : undefined}
+          >
             <span className="aprofX2__statNum">{formatCount(identity?.followersCount)}</span>
             <span className="aprofX2__statLbl">Followers</span>
           </div>
-          <div className="aprofX2__stat">
+          <div
+            className={`aprofX2__stat ${onOpenFollowing ? "is-clickable" : ""}`}
+            onClick={onOpenFollowing || undefined}
+            onKeyDown={(e) => {
+              if (!onOpenFollowing) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenFollowing();
+              }
+            }}
+            role={onOpenFollowing ? "button" : undefined}
+            tabIndex={onOpenFollowing ? 0 : undefined}
+            title={onOpenFollowing ? "View following" : undefined}
+          >
             <span className="aprofX2__statNum">{formatCount(identity?.followingCount)}</span>
             <span className="aprofX2__statLbl">Following</span>
           </div>
         </div>
         {profileActions}
+      </div>
+    </section>
+  );
+}
+
+function ConnectionsPane({
+  apiBase,
+  ownerIdentity,
+  mode = "followers",
+  items = [],
+  totalCount = 0,
+  loading = false,
+  error = "",
+  query = "",
+  selfSubAccId = null,
+  followBusyIds,
+  onQueryChange,
+  onRefresh,
+  onSelectUser,
+  onToggleFollow,
+}) {
+  const safeMode = mode === "following" ? "following" : "followers";
+  const headingName = ownerIdentity?.displayName || ownerIdentity?.username || "User";
+  const title = `${headingName}'s ${safeMode}`;
+
+  return (
+    <section className="aprofX2__pane aprofX2__connectionsPane">
+      <div className="aprofX2__paneHead">
+        <div>
+          <div className="aprofX2__paneEyebrow">{safeMode === "followers" ? "Followers" : "Following"}</div>
+          <div className="aprofX2__paneTitle">{title}</div>
+        </div>
+        <div className="aprofX2__paneMeta">
+          <span>{totalCount} total</span>
+          <button
+            type="button"
+            className="aprofX2__removeModeBtn"
+            onClick={onRefresh}
+            disabled={loading}
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div className="aprofX2__connectionsSearchWrap">
+        <input
+          className="aprofX2__connectionsSearch"
+          value={query}
+          placeholder={`Search ${safeMode}`}
+          onChange={(e) => onQueryChange?.(e.target.value)}
+        />
+      </div>
+
+      <div className="aprofX2__connectionsList">
+        {loading ? <div className="aprofX2__hint">Loading {safeMode}…</div> : null}
+        {!loading && error ? <div className="aprofX2__hint">{error}</div> : null}
+        {!loading && !error && !items.length ? (
+          <div className="aprofX2__hint">
+            {query.trim()
+              ? `No ${safeMode} match that search yet.`
+              : `No ${safeMode} yet.`}
+          </div>
+        ) : null}
+
+        {!loading && !error && items.map((entry) => {
+          const id = String(entry?.id || "");
+          const banner = safeUrl(apiBase, entry?.banner);
+          const pfp = safeUrl(apiBase, entry?.pfp);
+          const isSelf = selfSubAccId != null && String(selfSubAccId) === id;
+          const busy = !!followBusyIds?.has(id);
+
+          return (
+            <div
+              key={`conn-${id}`}
+              className="aprofX2__connectionRow"
+              style={banner ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.72), rgba(0,0,0,0.82)), url(${banner})` } : undefined}
+              role="button"
+              tabIndex={0}
+              onClick={() => onSelectUser?.(entry)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectUser?.(entry);
+                }
+              }}
+              title="Preview profile"
+            >
+              <div className="aprofX2__connectionAvatar">
+                {pfp ? <img src={pfp} alt="" /> : <span>{(entry?.displayName || "?")[0]}</span>}
+              </div>
+
+              <div className="aprofX2__connectionMeta">
+                <div className="aprofX2__connectionDisplay">{entry?.displayName || "Unnamed"}</div>
+                <div className="aprofX2__connectionUser">@{entry?.username || "user"}</div>
+                <div className="aprofX2__connectionStats">
+                  <span>{formatCount(entry?.followersCount)} followers</span>
+                  <span>{formatCount(entry?.followingCount)} following</span>
+                </div>
+              </div>
+
+              {!isSelf ? (
+                <button
+                  type="button"
+                  className={`aprofX2__connectionFollowBtn ${entry?.isFollowing || entry?.requestPending ? "" : "is-primary"}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onToggleFollow?.(entry?.id);
+                  }}
+                  disabled={busy}
+                >
+                  {busy
+                    ? "…"
+                    : entry?.isFollowing
+                  ? "Unfollow"
+                  : entry?.requestPending
+                    ? "Access request sent"
+                    : "Follow"}
+                </button>
+              ) : (
+                <span className="aprofX2__connectionSelf">You</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ConnectionProfilePane({
+  apiBase,
+  ownerIdentity,
+  mode = "followers",
+  user = null,
+  selfSubAccId = null,
+  followBusyIds,
+  onBack,
+  onToggleFollow,
+  onOpenOverlay,
+}) {
+  if (!user?.id) {
+    return (
+      <div className="aprofX2__empty">
+        <div className="aprofX2__emptyTitle">User unavailable</div>
+      </div>
+    );
+  }
+
+  const id = String(user.id);
+  const isSelf = selfSubAccId != null && String(selfSubAccId) === id;
+  const busy = !!followBusyIds?.has(id);
+  const banner = safeUrl(apiBase, user?.banner);
+  const pfp = safeUrl(apiBase, user?.pfp);
+  const headingName = ownerIdentity?.displayName || ownerIdentity?.username || "User";
+  const safeMode = mode === "following" ? "following" : "followers";
+
+  return (
+    <section className="aprofX2__pane aprofX2__connectionProfilePane">
+      <div className="aprofX2__paneHead">
+        <div>
+          <div className="aprofX2__paneEyebrow">{headingName}'s {safeMode}</div>
+          <div className="aprofX2__paneTitle">{user?.displayName || "Unnamed"}</div>
+        </div>
+        <div className="aprofX2__paneActions">
+          <button
+            type="button"
+            className="aprofX2__actionBtn"
+            onClick={onBack}
+          >
+            Back to list
+          </button>
+        </div>
+      </div>
+
+      <div className="aprofX2__connectionProfileCard">
+        <div
+          className="aprofX2__connectionProfileBanner"
+          style={banner ? { backgroundImage: `url(${banner})` } : undefined}
+        >
+          <div className="aprofX2__connectionProfileShade" />
+          <div className="aprofX2__connectionProfilePfp">
+            {pfp ? <img src={pfp} alt="" /> : <span>{(user?.displayName || "?")[0]}</span>}
+          </div>
+        </div>
+
+        <div className="aprofX2__connectionProfileBody">
+          <div className="aprofX2__connectionProfileDisplay">{user?.displayName || "Unnamed"}</div>
+          <div className="aprofX2__connectionProfileUser">@{user?.username || "user"}</div>
+          {user?.bio ? <div className="aprofX2__connectionProfileBio">{user.bio}</div> : null}
+
+          <div className="aprofX2__connectionProfileStats">
+            <span>{formatCount(user?.followersCount)} followers</span>
+            <span>{formatCount(user?.followingCount)} following</span>
+          </div>
+
+          <div className="aprofX2__connectionProfileActions">
+            {!isSelf ? (
+              <button
+                type="button"
+                className={`aprofX2__actionBtn ${user?.isFollowing || user?.requestPending ? "" : "is-primary"}`}
+                onClick={() => onToggleFollow?.(user?.id)}
+                disabled={busy}
+              >
+                {busy
+                  ? "…"
+                  : user?.isFollowing
+                  ? "Unfollow"
+                  : user?.requestPending
+                  ? "Access request sent"
+                  : "Follow"}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="aprofX2__actionBtn"
+              onClick={() => onOpenOverlay?.(user?.id)}
+            >
+              Open profile
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

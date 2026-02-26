@@ -68,6 +68,11 @@ export default function Verse({ payload }) {
   Object.entries(overrides).forEach(([regionKey, ov]) => {
     if (!regionBuckets[regionKey]) return;
 
+    if (ov?.clear === true) {
+      regionBuckets[regionKey] = [];
+      return;
+    }
+
     const type = ov?.type;
     if(!type) return;
 
