@@ -647,7 +647,69 @@ function parseSeedPostId(seedText) {
 function toTitle(s) {
   const x = String(s || "").trim();
   if (!x) return "";
-  return x.charAt(0).toUpperCase() + x.slice(1);
+  return x
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+const EMERGENT_CAPTION_STOPWORDS = new Set([
+  "the", "and", "for", "with", "from", "into", "this", "that", "these", "those",
+  "your", "you", "are", "was", "were", "have", "has", "had", "just", "really",
+  "very", "more", "most", "less", "some", "any", "all", "new", "vibe", "aesthetic",
+  "look", "looks", "feels", "feel", "style", "styled", "post", "today", "tonight",
+  "mine", "ours", "their", "them", "they", "about", "over", "under", "around",
+]);
+
+function emergentCaptionKeywords(post, limit = 2) {
+  const caption = String(pickCaptionFromPost(post) || "")
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[#@]/g, " ")
+    .replace(/[^a-z0-9\s-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!caption) return [];
+
+  const out = [];
+  const seen = new Set();
+  for (const raw of caption.split(" ")) {
+    const tok = String(raw || "").trim();
+    if (!tok) continue;
+    if (tok.length < 4) continue;
+    if (/^\d+$/.test(tok)) continue;
+    if (EMERGENT_CAPTION_STOPWORDS.has(tok)) continue;
+    if (seen.has(tok)) continue;
+    seen.add(tok);
+    out.push(toTitle(tok));
+    if (out.length >= Math.max(1, Number(limit) || 1)) break;
+  }
+  return out;
+}
+
+function buildEmergentSeedTitle({ post = null, topIds = [] } = {}) {
+  const tops = Array.isArray(topIds) ? topIds.filter(Boolean) : [];
+  const labels = tops
+    .slice(0, 2)
+    .map((id) => resolveAestheticLabel(id) || toTitle(id))
+    .filter(Boolean);
+
+  if (labels.length >= 2) return `${labels[0]} × ${labels[1]}`;
+
+  if (labels.length === 1) {
+    const kws = emergentCaptionKeywords(post, 1);
+    if (kws.length) return `${labels[0]} ${kws[0]}`;
+    return labels[0];
+  }
+
+  const kws = emergentCaptionKeywords(post, 2);
+  if (kws.length >= 2) return `${kws[0]} ${kws[1]}`;
+  if (kws.length === 1) return `${kws[0]} Mood`;
+
+  return "Emergent Mix";
 }
 
 function pickCoverUrlFromPost(p) {
@@ -812,12 +874,7 @@ function buildEmergentSeedsFromEmbeddings({ userId, posts, featsByPostId, k = 6,
   return chosen.map(({ p, feat }) => {
     const vec = ensureNormalizedAestheticVec(feat?.aesthetic_vec || computeAestheticVec(p));
     const tops = topAesthetics(vec, 3);
-    const [a, b] = tops;
-
-    const title =
-      a && b ? `${toTitle(a)} × ${toTitle(b)}` :
-      a ? toTitle(a) :
-      "New vibe";
+    const title = buildEmergentSeedTitle({ post: p, topIds: tops });
 
     return {
       id: `em_${p.id}`,
@@ -3173,6 +3230,18 @@ function getVerseSettingsDefaults(verseType) {
         reduceMotion: false,
         compactMode: false,
       },
+      profile: {
+        displayName: "",
+        bio: "",
+        banner: "",
+        pfp: "",
+        bannerPosX: 50,
+        bannerPosY: 50,
+        bannerZoom: 1,
+        pfpPosX: 50,
+        pfpPosY: 50,
+        pfpZoom: 1,
+      },
       feed: {
         defaultLane: "fits",
         autoplay: false,
@@ -3183,6 +3252,14 @@ function getVerseSettingsDefaults(verseType) {
         showEmergentStyles: true,
         showTasteRow: true,
         saveSearchHistory: true,
+      },
+      tracker: {
+        showWidget: true,
+        autoRefresh: true,
+        refreshIntervalSec: 45,
+        showPulse: true,
+        showExplanations: true,
+        showBadges: true,
       },
       notifications: {
         likes: true,
@@ -3742,6 +3819,28 @@ export async function createDmThread(req, res) {
     const members = uniqBigints([me.id, ...(participantSubAccIds || [])]);
     if (members.length < 2 && !isGroup) {
       return res.status(400).json({ error: "DM requires at least 1 other participant" });
+    }
+
+    // Idempotent direct DM: if a 1:1 thread already exists, reuse it.
+    if (!isGroup && members.length === 2) {
+      const otherSubAccId = members.find((id) => String(id) !== String(me.id)) || null;
+      if (otherSubAccId != null) {
+        const existingThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({
+          verseType,
+          meSubAccId: me.id,
+          targetSubAccId: otherSubAccId,
+        });
+
+        if (existingThreadId) {
+          const existingThreads = await verseModel.getDmThreadsByIds({
+            threadIds: [existingThreadId],
+            verseType,
+            selfSubAccId: me.id,
+          });
+          const existingThread = existingThreads?.[0] || { id: existingThreadId };
+          return res.json({ thread: existingThread, existed: true });
+        }
+      }
     }
 
     const meFollowing = Array.isArray(me.acc_settings?.following)
@@ -4747,22 +4846,32 @@ export async function getFeed(req, res) {
 
     // cursor gating
     let gated = scored;
-    if (cur && typeof cur.s === "number" && typeof cur.t === "number" && cur.i != null) {
-      const lastScore = Number(cur.s);
+    if (cur && typeof cur.t === "number" && cur.i != null) {
       const lastTime = Number(cur.t);
       const lastId = BigInt(String(cur.i));
 
-      gated = scored.filter((x) => {
-        const s = Number(x.score || 0);
-        const t = Number(x.createdAtMs || 0);
-        const i = BigInt(String(x.post.id));
+      if (sort === "latest") {
+        gated = scored.filter((x) => {
+          const t = Number(x.createdAtMs || 0);
+          const i = BigInt(String(x.post.id));
+          if (t < lastTime) return true;
+          if (t > lastTime) return false;
+          return i < lastId;
+        });
+      } else if (typeof cur.s === "number") {
+        const lastScore = Number(cur.s);
+        gated = scored.filter((x) => {
+          const s = Number(x.score || 0);
+          const t = Number(x.createdAtMs || 0);
+          const i = BigInt(String(x.post.id));
 
-        if (s < lastScore) return true;
-        if (s > lastScore) return false;
-        if (t < lastTime) return true;
-        if (t > lastTime) return false;
-        return i < lastId;
-      });
+          if (s < lastScore) return true;
+          if (s > lastScore) return false;
+          if (t < lastTime) return true;
+          if (t > lastTime) return false;
+          return i < lastId;
+        });
+      }
     }
 
     const pageSize = Math.max(6, Math.min(96, Number(limit) || 60));
@@ -5067,6 +5176,106 @@ export async function logFeedEvent(req, res) {
   }
 }
 
+async function applyTasteSignalFromPostInteraction({
+  userId,
+  verseType,
+  postId,
+  eventType,
+  weight = 1,
+  traceId,
+  refreshTracker = false,
+}) {
+  const pid = Number(postId);
+  if (!userId || !verseType || !eventType || !Number.isFinite(pid) || pid <= 0) {
+    return { ok: false, reason: "invalid_input" };
+  }
+
+  const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+  if (!subAcc?.id) return { ok: false, reason: "subacc_missing" };
+
+  const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+  const oldTaste = profile?.taste_vec || emptyVec();
+
+  let feat = null;
+  try {
+    const feats = await verseModel.getFeedPostFeatures([pid], verseType);
+    feat = feats?.[0] || null;
+  } catch (_) {}
+
+  let targetVec = feat?.aesthetic_vec || null;
+  if (!targetVec) {
+    const rawPost = await verseModel.getVersePost({ userId, postId: pid });
+    const post = Array.isArray(rawPost) ? rawPost[0] : rawPost;
+    if (post) {
+      targetVec = computeAestheticVec(post);
+      try {
+        await verseModel.upsertFeedPostFeatures({
+          postId: pid,
+          verseType,
+          aestheticVec: targetVec,
+          topAesthetics: topAesthetics(targetVec, 3),
+        });
+      } catch (_) {}
+    }
+  }
+
+  if (!targetVec) return { ok: false, reason: "target_vec_missing" };
+
+  const alpha = eventAlpha(eventType, weight);
+  const nextTaste = blendTaste(oldTaste, targetVec, alpha);
+
+  await verseModel.upsertFeedUserProfile({
+    subAccId: subAcc.id,
+    verseType,
+    tasteVec: nextTaste,
+  });
+
+  let tasteEmbUpdated = false;
+  try {
+    const targetEmb =
+      parseVectorLiteral(feat?.img_emb) ||
+      parseVectorLiteral(feat?.txt_emb) ||
+      null;
+
+    if (targetEmb) {
+      const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
+      const nextTasteEmb = blendEmb(oldTasteEmb, targetEmb, alpha);
+      const tasteEmbText = toVectorLiteral(nextTasteEmb);
+
+      if (tasteEmbText) {
+        await verseModel.upsertFeedUserTasteEmb({
+          subAccId: subAcc.id,
+          verseType,
+          tasteEmbText,
+        });
+        tasteEmbUpdated = true;
+      }
+    }
+  } catch (e) {
+    console.warn("[applyTasteSignalFromPostInteraction] embedding update failed:", e?.message || e);
+  }
+
+  if (refreshTracker) {
+    refreshAestheticTrackerSnapshot({
+      userId,
+      subAcc,
+      verseType,
+      traceId,
+      reason: `engagement:${eventType}`,
+      force: true,
+    }).catch((err) => {
+      trackerLog(traceId, "refresh_after_engagement_failed", {
+        userId,
+        verseType,
+        eventType,
+        err: safeErr(err),
+      });
+    });
+  }
+
+  return { ok: true, alpha, tasteEmbUpdated };
+}
+
 export async function getFeedItem(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -5140,32 +5349,347 @@ export async function getFeedItem(req, res) {
       likedByMe = false;
     }
 
-    // 4) breakdown
+    // 4) breakdown (rule-based intelligence + LLM-ready payload scaffold)
     let vec = computeAestheticVec(post);
-    let breakdown = null;
-
     let targetFeat = null;
     let targetEmb = null;
+
+    const normalizeBreakTag = (value) => {
+      const s = String(value ?? "").trim().replace(/^#/, "");
+      return s ? s.toLowerCase() : "";
+    };
+
+    const prettyBreakTag = (value) => {
+      const s = normalizeBreakTag(value);
+      if (!s) return "";
+      return s
+        .split(/[_\-\s]+/)
+        .filter(Boolean)
+        .map((part) => part[0].toUpperCase() + part.slice(1))
+        .join(" ");
+    };
+
+    const extractPostTags = (p) => {
+      let tags = [];
+      if (Array.isArray(p?.hashtags)) tags = p.hashtags;
+      else if (typeof p?.hashtags === "string") tags = p.hashtags.split(",");
+      return [...new Set(tags.map(normalizeBreakTag).filter(Boolean))];
+    };
+
+    const scoreBoardsForBreakdown = async ({
+      ownerSubAccId,
+      verseTypeInput,
+      targetPostId,
+      targetVecInput,
+      targetEmbInput,
+      maxBoards = 4,
+    }) => {
+      const ownerId = Number(ownerSubAccId);
+      if (!Number.isFinite(ownerId) || ownerId <= 0) return [];
+
+      const boards = await verseModel.listProfileBoards({
+        verseType: verseTypeInput,
+        subAccId: ownerId,
+        previewPerBoard: 0,
+        limit: 60,
+        includePostIds: true,
+      });
+
+      if (!Array.isArray(boards) || boards.length === 0) return [];
+
+      const uniquePostIds = [];
+      const seenPostIds = new Set();
+      const boardRows = boards.map((board) => {
+        const rawIds = Array.isArray(board?.postIds) ? board.postIds : [];
+        const postIds = rawIds
+          .map((id) => String(id || "").trim())
+          .filter((id) => id && id !== String(targetPostId))
+          .slice(0, 120);
+
+        for (const pid of postIds) {
+          if (seenPostIds.has(pid)) continue;
+          seenPostIds.add(pid);
+          uniquePostIds.push(pid);
+        }
+
+        return {
+          board,
+          postIds,
+        };
+      });
+
+      if (!uniquePostIds.length) return [];
+
+      let featureRows = [];
+      try {
+        featureRows = await chunkedGetFeedPostFeatures(uniquePostIds, verseTypeInput, 300);
+      } catch (err) {
+        logError({
+          traceId,
+          where: "getFeedItem.breakdown.boardFeatureFetch",
+          req,
+          extra: { userId, verseType: verseTypeInput, postId: targetPostId, boardCount: boards.length },
+          err,
+        });
+        featureRows = [];
+      }
+
+      const featureMap = new Map((Array.isArray(featureRows) ? featureRows : []).map((row) => [String(row.post_id), row]));
+      const targetVec = ensureNormalizedAestheticVec(targetVecInput || {});
+      const targetEmbNorm = targetEmbInput ? l2Normalize(targetEmbInput) : null;
+      const targetTop = topAesthetics(targetVec, 3);
+
+      const scored = [];
+      for (const row of boardRows) {
+        const board = row.board || {};
+        const boardPostIds = Array.isArray(row.postIds) ? row.postIds : [];
+        if (!boardPostIds.length) continue;
+
+        const vecAccum = {};
+        let kwSourceCount = 0;
+        let featSourceCount = 0;
+
+        let embAccum = null;
+        let embSourceCount = 0;
+
+        for (const pid of boardPostIds) {
+          const feat = featureMap.get(String(pid));
+          if (feat) featSourceCount += 1;
+
+          const pv = ensureNormalizedAestheticVec(feat?.aesthetic_vec || {});
+          if (sumPosAesthetic(pv) > 0) {
+            kwSourceCount += 1;
+            for (const key of Object.keys(pv)) {
+              vecAccum[key] = Number(vecAccum[key] || 0) + Number(pv[key] || 0);
+            }
+          }
+
+          const pEmb = getFeatEmbedding(feat);
+          if (targetEmbNorm && pEmb && isSameDim(targetEmbNorm, pEmb)) {
+            if (!embAccum) embAccum = new Array(pEmb.length).fill(0);
+            for (let i = 0; i < pEmb.length; i++) embAccum[i] += pEmb[i];
+            embSourceCount += 1;
+          }
+        }
+
+        if (kwSourceCount === 0 && embSourceCount === 0) continue;
+
+        const boardVec =
+          kwSourceCount > 0
+            ? ensureNormalizedAestheticVec(vecAccum)
+            : emptyVec();
+        const kwSim = kwSourceCount > 0 ? clamp01(dotAesthetic(targetVec, boardVec)) : 0;
+
+        let embSim = null;
+        if (targetEmbNorm && embSourceCount > 0 && Array.isArray(embAccum)) {
+          const avgEmb = embAccum.map((value) => value / embSourceCount);
+          embSim = clamp01(dot(targetEmbNorm, l2Normalize(avgEmb)));
+        }
+
+        const featureCoverage =
+          boardPostIds.length > 0
+            ? clamp01(featSourceCount / boardPostIds.length)
+            : 0;
+        const sizeNorm = clamp01(Math.log1p(boardPostIds.length) / Math.log(15));
+
+        const useEmb = embSim != null;
+        const score = useEmb
+          ? clamp01((Number(embSim || 0) * 0.62) + (kwSim * 0.28) + (featureCoverage * 0.06) + (sizeNorm * 0.04))
+          : clamp01((kwSim * 0.72) + (featureCoverage * 0.18) + (sizeNorm * 0.10));
+
+        const confidence = Math.max(0, Math.round(score * 100));
+        const boardTop = topAesthetics(boardVec, 3);
+        const overlap = boardTop.filter((id) => targetTop.includes(id)).slice(0, 2);
+
+        const reasonBits = [];
+        if (overlap.length) {
+          reasonBits.push(
+            `Overlap: ${overlap.map((id) => prettyBreakTag(id) || id).join(", ")}`
+          );
+        } else if (boardTop[0]) {
+          reasonBits.push(`Top motif: ${prettyBreakTag(boardTop[0]) || boardTop[0]}`);
+        }
+        reasonBits.push(`${boardPostIds.length} saved post${boardPostIds.length === 1 ? "" : "s"}`);
+        if (useEmb) reasonBits.push("embedding-aligned");
+
+        scored.push({
+          id: board?.id,
+          label: String(board?.name || "Untitled board"),
+          confidence,
+          reason: reasonBits.join(" • "),
+          score: Number(score.toFixed(4)),
+          signals: {
+            usedEmbedding: !!useEmb,
+            keywordSimilarity: Number(kwSim.toFixed(4)),
+            embeddingSimilarity: useEmb ? Number(embSim.toFixed(4)) : null,
+            featureCoverage: Number(featureCoverage.toFixed(4)),
+            sourcePosts: boardPostIds.length,
+            overlapAesthetics: overlap,
+          },
+        });
+      }
+
+      return scored
+        .sort((a, b) => {
+          if (Number(b.score || 0) !== Number(a.score || 0)) {
+            return Number(b.score || 0) - Number(a.score || 0);
+          }
+          return Number(b.confidence || 0) - Number(a.confidence || 0);
+        })
+        .slice(0, Math.max(1, Number(maxBoards) || 4));
+    };
+
+    const buildBasicBreakdown = ({ vecInput, topsInput, hasClip, boardMatchesInput = [] }) => {
+      const safeVec = ensureNormalizedAestheticVec(vecInput || {});
+      const topsRaw = Array.isArray(topsInput) && topsInput.length ? topsInput : topAesthetics(safeVec, 3);
+      const tops = topsRaw.map(normalizeBreakTag).filter(Boolean).slice(0, 3);
+      const postTags = extractPostTags(post);
+
+      const motifIds = [...new Set([...tops, ...postTags])].filter(Boolean).slice(0, 5);
+      const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
+
+      const primaryId = tops[0] || postTags[0] || null;
+      const secondaryId = tops[1] || null;
+      const primaryLabel = primaryId ? (prettyBreakTag(primaryId) || primaryId) : null;
+      const secondaryLabel = secondaryId ? (prettyBreakTag(secondaryId) || secondaryId) : null;
+      const primaryShare = primaryId ? Number(safeVec?.[primaryId] || 0) : 0;
+      const primaryPct = Math.max(0, Math.round(primaryShare * 100));
+
+      const summary = primaryLabel
+        ? `This post leans ${primaryPct}% into ${primaryLabel}${secondaryLabel ? ` with hints of ${secondaryLabel}` : ""}.`
+        : "This post has mixed aesthetic signals. Save it to a board to start shaping better matches.";
+
+      const fallbackBoardMatches = tops.map((id) => {
+        const confidence = Math.max(0, Math.round(Number(safeVec?.[id] || 0) * 100));
+        return {
+          id,
+          label: prettyBreakTag(id) || id,
+          confidence,
+          reason: confidence > 0 ? `${confidence}% style overlap` : "Style overlap detected",
+          score: Number((Number(safeVec?.[id] || 0)).toFixed(4)),
+          signals: {
+            usedEmbedding: false,
+            keywordSimilarity: Number((Number(safeVec?.[id] || 0)).toFixed(4)),
+            embeddingSimilarity: null,
+            featureCoverage: null,
+            sourcePosts: null,
+            overlapAesthetics: [id],
+          },
+        };
+      });
+
+      const boardMatches = Array.isArray(boardMatchesInput) && boardMatchesInput.length
+        ? boardMatchesInput.slice(0, 4)
+        : fallbackBoardMatches;
+
+      const suggestions = [];
+      const bestBoard = boardMatches[0] || null;
+
+      if (bestBoard?.label) {
+        suggestions.push(
+          `Best save target right now is ${bestBoard.label}${Number.isFinite(bestBoard.confidence) ? ` (${bestBoard.confidence}% match)` : ""}.`
+        );
+      } else if (primaryLabel) {
+        suggestions.push(`Save this to a ${primaryLabel} board to keep your profile organized.`);
+      } else {
+        suggestions.push("Save this post to a board so your profile can learn from it.");
+      }
+      if (secondaryLabel) {
+        suggestions.push(`Pair it with ${secondaryLabel} posts to build style range.`);
+      }
+      suggestions.push("Add 1-2 descriptive hashtags on future posts for stronger matching.");
+
+      const topAestheticsPretty = tops.map((id) => prettyBreakTag(id) || id);
+
+      return {
+        version: "intelligent-v1",
+        mode: "rules",
+        title: "What's going on here",
+        summary,
+        motifs,
+        boardMatches,
+        suggestions,
+        clipEnabled: !!hasClip,
+        narrative: {
+          source: "rules",
+          llm: {
+            ready: true,
+            template: "post_focus_breakdown_v1",
+            variables: {
+              postId: String(post?.id || ""),
+              verseType: String(verseType || ""),
+              topAesthetics: tops,
+              topAestheticsPretty,
+              summary,
+              boardMatches: boardMatches.map((x) => ({
+                id: x?.id ?? null,
+                label: x?.label || null,
+                confidence: Number.isFinite(Number(x?.confidence)) ? Number(x.confidence) : null,
+                reason: x?.reason || "",
+              })),
+              suggestions,
+              clipEnabled: !!hasClip,
+            },
+          },
+        },
+
+        // legacy compatibility for older clients
+        topAesthetics: tops,
+        text:
+          `Vibe read: ${topAestheticsPretty.join(" • ")}.\n` +
+          (primaryLabel
+            ? `This post leans ${primaryPct}% into ${primaryLabel}.`
+            : "This post has mixed aesthetic signals.") +
+          (hasClip ? "\nCLIP: on." : "\nCLIP: missing (fallback mode)."),
+      };
+    };
+
+    let breakdown = buildBasicBreakdown({
+      vecInput: vec,
+      topsInput: topAesthetics(ensureNormalizedAestheticVec(vec), 3),
+      hasClip: false,
+    });
 
     try {
       const feats = await verseModel.getFeedPostFeatures([postId], verseType);
       targetFeat = feats?.[0] || null;
 
-      vec = (targetFeat?.aesthetic_vec ? targetFeat.aesthetic_vec : vec);
-      const tops = topAesthetics(vec, 3);
-
+      vec = targetFeat?.aesthetic_vec ? targetFeat.aesthetic_vec : vec;
       targetEmb = getFeatEmbedding(targetFeat);
 
-      breakdown = {
-        topAesthetics: tops,
-        text:
-          `Vibe read: ${tops.join(" • ")}.\n` +
-          `This post leans ${Math.round((Number(vec[tops[0]] || 0) * 100))}% into ${tops[0]}.` +
-          (targetEmb ? `\nCLIP: on.` : `\nCLIP: missing (fallback mode).`),
-      };
+      const normalizedVec = ensureNormalizedAestheticVec(vec);
+      const tops = topAesthetics(normalizedVec, 3);
+      let boardMatches = [];
+
+      try {
+        boardMatches = await scoreBoardsForBreakdown({
+          ownerSubAccId: subAcc?.id,
+          verseTypeInput: verseType,
+          targetPostId: postId,
+          targetVecInput: normalizedVec,
+          targetEmbInput: targetEmb,
+          maxBoards: 4,
+        });
+      } catch (boardErr) {
+        logError({
+          traceId,
+          where: "getFeedItem.breakdown.boardMatches",
+          req,
+          extra: { userId, verseType, postId, ownerSubAccId: subAcc?.id ?? null },
+          err: boardErr,
+        });
+        boardMatches = [];
+      }
+
+      breakdown = buildBasicBreakdown({
+        vecInput: normalizedVec,
+        topsInput: tops,
+        hasClip: !!targetEmb,
+        boardMatchesInput: boardMatches,
+      });
     } catch (err) {
       logError({ traceId, where: "getFeedItem.breakdown", req, extra: { userId, verseType, postId }, err });
-      breakdown = null;
+      // keep deterministic fallback breakdown even if feature fetch fails
     }
 
     // 5) related (CLIP-first, canonical when labeled; fallback only when unlabeled)
@@ -5387,8 +5911,18 @@ export async function submitSearch(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
-    const mySettings = verseModel.extractVerseSettingsFromSubAccRow(subAcc);
-    const saveSearchHistory = getAtPath(mySettings, "discovery.saveSearchHistory");
+    let mySettings = null;
+    try {
+      mySettings = await verseModel.getVerseSettings({
+        userId,
+        verseType,
+        defaults: getVerseSettingsDefaults(verseType),
+      });
+    } catch (_) {
+      mySettings = verseModel.extractVerseSettingsFromSubAccRow(subAcc);
+    }
+
+    const saveSearchHistory = getAtPath(mySettings || {}, "discovery.saveSearchHistory");
     const allowHistoryWrite = saveSearchHistory !== false;
 
     // 1) Resolve existing history entry either by searchId OR by query_norm
@@ -5833,6 +6367,22 @@ export async function likeVersePost(req, res) {
           });
         }
       );
+
+      applyTasteSignalFromPostInteraction({
+        userId,
+        verseType,
+        postId: Number(postId),
+        eventType: "like",
+        traceId,
+        refreshTracker: true,
+      }).catch((err) => {
+        trackerLog(traceId, "taste_after_like_failed", {
+          userId,
+          verseType,
+          postId: Number(postId),
+          err: safeErr(err),
+        });
+      });
     }
 
     return res.status(200).json({
@@ -5993,6 +6543,26 @@ export async function createVersePostComment(req, res) {
       return sendError(res, traceId, 500, "Failed to create comment");
     }
 
+    const verseTypeForTaste = req.body?.verseType || req.query?.verseType || null;
+    if (verseTypeForTaste && item?.id) {
+      applyTasteSignalFromPostInteraction({
+        userId,
+        verseType: verseTypeForTaste,
+        postId: Number(postId),
+        eventType: "comment",
+        traceId,
+        refreshTracker: true,
+      }).catch((err) => {
+        trackerLog(traceId, "taste_after_comment_failed", {
+          userId,
+          verseType: verseTypeForTaste,
+          postId: Number(postId),
+          commentId: item?.id,
+          err: safeErr(err),
+        });
+      });
+    }
+
     return res.json({ comment: item, traceId });
   } catch (err) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
@@ -6006,6 +6576,7 @@ export async function viewVersePost(req, res) {
   try {
     const userId = req.user?.id;
     const { postId } = req.params;
+    const verseType = req.body?.verseType || req.query?.verseType || null;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!/^\d+$/.test(String(postId))) {
@@ -6014,6 +6585,24 @@ export async function viewVersePost(req, res) {
 
     const payload = await verseModel.recordPostView({ postId, userId });
     // payload = { viewed: boolean, view_count: number }
+
+    if (payload?.viewed && verseType) {
+      applyTasteSignalFromPostInteraction({
+        userId,
+        verseType,
+        postId: Number(postId),
+        eventType: "open",
+        traceId,
+        refreshTracker: false,
+      }).catch((err) => {
+        trackerLog(traceId, "taste_after_open_failed", {
+          userId,
+          verseType,
+          postId: Number(postId),
+          err: safeErr(err),
+        });
+      });
+    }
 
     return res.json({
       ok: true,
@@ -6126,7 +6715,11 @@ export async function getAestheticExplore(req, res) {
     const emergentFromDB = (emergentDBRows || []).map((row) => ({
       id: row.seed_key,
       kind: "emergent",
-      title: row.title || "New vibe",
+      title:
+        row.title ||
+        buildEmergentSeedTitle({
+          topIds: Array.isArray(row.seed_tags) ? row.seed_tags : [],
+        }),
       subtitle: row.subtitle || "Emergent aesthetic",
       image: row.image_url || null,
       seedText: row.seed_text || row.seed_key,
@@ -6493,6 +7086,53 @@ export async function markActivityUnread(req, res) {
 }
 
 //settings
+
+export async function uploadVerseProfileMedia(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const verseType = normalizeVerseType(req.body?.verseType || req.query?.verseType);
+    const kindRaw = String(req.body?.kind || req.query?.kind || "").trim().toLowerCase();
+    const kind = kindRaw === "banner" || kindRaw === "pfp" ? kindRaw : null;
+    const file = req.file || null;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!kind) return sendError(res, traceId, 400, "Missing media kind");
+    if (!file) return sendError(res, traceId, 400, "Missing file");
+    if (!String(file?.mimetype || "").startsWith("image/")) {
+      return sendError(res, traceId, 400, "Profile media must be an image file");
+    }
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const folder = safeFolderPath(
+      `verse/${verseType}/profile/${subAcc.id}/${kind}`,
+      `verse/${verseType}/profile/${kind}`
+    );
+
+    const uploaded = await uploadChatAttachmentWithFallback({ req, file, folder });
+    const mediaUrl = uploaded?.publicUrl || null;
+    if (!mediaUrl) return sendError(res, traceId, 500, "Failed to upload media");
+
+    return res.json({
+      ok: true,
+      verseType,
+      kind,
+      url: mediaUrl,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "uploadVerseProfileMedia.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to upload profile media");
+  }
+}
 
 export async function getVerseSettings(req, res) {
   const traceId = getTraceId(req, res);
@@ -7057,6 +7697,7 @@ export async function deleteBoard(req, res) {
 }
 
 export async function addPostToBoard(req, res) {
+  const traceId = getTraceId(req, res);
   try {
     const { userId } = getAuthIds(req);
     if (!userId) {
@@ -7090,6 +7731,23 @@ export async function addPostToBoard(req, res) {
       viewerSubAccId: subAcc.id,
       limit: 120,
       offset: 0,
+    });
+
+    applyTasteSignalFromPostInteraction({
+      userId,
+      verseType,
+      postId: Number(postId),
+      eventType: "save",
+      traceId,
+      refreshTracker: true,
+    }).catch((err) => {
+      trackerLog(traceId, "taste_after_save_failed", {
+        userId,
+        verseType,
+        postId: Number(postId),
+        boardId: Number(boardId),
+        err: safeErr(err),
+      });
     });
 
     return res.json({

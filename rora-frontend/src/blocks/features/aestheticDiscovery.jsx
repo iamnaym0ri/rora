@@ -141,7 +141,7 @@ function normalizeDiscoveryList(rows = []) {
 }
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior }) {
-  const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
+  const { emitIntent, routeState, userSubAccount, verseName, verseSettings } = useVerse();
 
   const verseType =
     behavior?.verseType ||
@@ -197,6 +197,8 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     routeState?.aestheticFilter ??
     routeState?.aestheticId ??
     null;
+
+  const saveSearchHistory = verseSettings?.discovery?.saveSearchHistory !== false;
 
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]); // [{id, query, seedText, seedTags, createdAt}]
@@ -266,6 +268,12 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
 
   // --- load history ---
   useEffect(() => {
+    if (!saveSearchHistory) {
+      setHistory([]);
+      setLoadingHist(false);
+      return undefined;
+    }
+
     let alive = true;
     (async () => {
       setLoadingHist(true);
@@ -285,7 +293,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.historyList, verseType]);
+  }, [cfg.endpoints.historyList, verseType, saveSearchHistory]);
 
   // --- suggestions (typeahead over history) ---
   const suggestions = useMemo(() => {
@@ -346,18 +354,20 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
 
         if (seed) applyFeedSeed(seed);
 
-        if (historyItem?.id) {
-          setHistory((prev) => {
-            const next = prev.filter((x) => x.id !== historyItem.id);
-            return [historyItem, ...next];
-          });
-        } else {
-          // fallback: keep a local-only entry if backend doesn't return one
-          setHistory((prev) => {
-            const exists = prev.find((x) => String(x.query).toLowerCase() === trimmed.toLowerCase());
-            if (exists) return [exists, ...prev.filter((x) => x !== exists)];
-            return [{ id: `local-${Date.now()}`, query: trimmed }, ...prev];
-          });
+        if (saveSearchHistory) {
+          if (historyItem?.id) {
+            setHistory((prev) => {
+              const next = prev.filter((x) => x.id !== historyItem.id);
+              return [historyItem, ...next];
+            });
+          } else {
+            // fallback: keep a local-only entry if backend doesn't return one
+            setHistory((prev) => {
+              const exists = prev.find((x) => String(x.query).toLowerCase() === trimmed.toLowerCase());
+              if (exists) return [exists, ...prev.filter((x) => x !== exists)];
+              return [{ id: `local-${Date.now()}`, query: trimmed }, ...prev];
+            });
+          }
         }
       } catch (e) {
         console.error("search failed:", e);
@@ -365,12 +375,13 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         setBusy(false);
       }
     },
-    [cfg.endpoints.search, verseType, emitIntent, applyFeedSeed]
+    [cfg.endpoints.search, verseType, emitIntent, applyFeedSeed, saveSearchHistory]
   );
 
   // --- remove history entry ---
   const removeHistory = useCallback(
     async (item) => {
+      if (!saveSearchHistory) return;
       if (!item?.id) return;
       const id = item.id;
 
@@ -388,7 +399,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         console.warn("delete history failed:", e);
       }
     },
-    [cfg.endpoints.historyDelete, verseType]
+    [cfg.endpoints.historyDelete, verseType, saveSearchHistory]
   );
 
   // --- clicking a history entry: re-apply without rebuilding (if it has seedText/tags), else rebuild ---
@@ -517,6 +528,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         </div>
       )}
 
+      {saveSearchHistory ? (
       <div className="aest-disc__sectionHead">
         <div className="aest-disc__sectionTitle">Search history</div>
         {loadingHist ? <div className="aest-disc__sectionHint">Loading…</div> : null}
@@ -553,6 +565,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
           </div>
         )}
       </div>
+      ) : null}
 
       {/* Dynamic aesthetic rows */}
       <div className="aest-disc__sectionT">

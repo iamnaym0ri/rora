@@ -183,16 +183,11 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     if (!threadId) return;
     const label = identity?.displayName || identity?.username || "Messages";
 
-    emitIntent({ type: "CLOSE_OVERLAY", from: "UserDisplayOverlayBlock" });
-    emitIntent({ type: "OPEN_PRIVATE_MESSAGES", from: "UserDisplayOverlayBlock" });
-    // Queue thread-open after PM shell init so behavior matches the Private Messages button flow.
-    setTimeout(() => {
-      emitIntent({
-        type: "OPEN_DM_THREAD",
-        from: "UserDisplayOverlayBlock",
-        payload: { threadId, label },
-      });
-    }, 0);
+    emitIntent({
+      type: "OPEN_DM_THREAD",
+      from: "UserDisplayOverlayBlock",
+      payload: { threadId, label },
+    });
   }, [emitIntent, identity?.displayName, identity?.username]);
 
   const openMessage = useCallback(async () => {

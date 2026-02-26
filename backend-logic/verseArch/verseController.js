@@ -134,6 +134,9 @@ router.post("/activity/unread", requireAuth, verseService.markActivityUnread);
 // GET /verses/settings?verseType=aesthetics
 router.get("/settings", requireAuth, verseService.getVerseSettings);
 
+// POST /verses/settings/profile-media
+router.post("/settings/profile-media", requireAuth, upload.single("file"), verseService.uploadVerseProfileMedia);
+
 // PATCH /verses/settings
 router.patch("/settings", requireAuth, verseService.patchVerseSettings);
 

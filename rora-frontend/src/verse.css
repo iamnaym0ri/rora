@@ -948,6 +948,7 @@ button {
   color:#fff;
   padding:9px 12px;
   font-weight:900;
+  font-family: "Playwrite IS", cursive;
   cursor:pointer;
 }
 
@@ -1860,6 +1861,18 @@ button {
   text-overflow: ellipsis;
   max-width: 100%;
   width: fit-content;
+}
+
+.v-nav-titleBtn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.v-nav-titleBtn:hover {
+  opacity: 0.92;
 }
 
 .v-navbar.title-left .v-nav-center {
@@ -4113,6 +4126,7 @@ button {
 /* keep your existing internal text styles */
 .v-lobby-roomTop{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .v-lobby-roomName{ font-weight:900; }
+.v-lobby-roomName-pr{display: flex; gap: 9px; font-weight:900; align-items: flex-end; padding: 4px;}
 .v-lobby-roomKey{ font-size:.75rem; color:rgba(255,255,255,0.45); }
 .v-lobby-roomDesc{ margin-top:6px; font-size:.88rem; color:rgba(255,255,255,0.70); }
 
@@ -4857,6 +4871,7 @@ button {
 
 .v-postFocus-breakList{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
 .v-postFocus-breakItem{ display:flex; gap:8px; color:rgba(255,255,255,0.78); }
+.v-postFocus-breakReason{ color:rgba(255,255,255,0.56); }
 .v-postFocus-dot{
   width:7px; height:7px; border-radius:999px;
   background:rgba(255,255,255,0.45);
@@ -5403,11 +5418,18 @@ button {
 .activity-list { overflow:auto; padding: 5px; margin: 12px; height: 100% ; display:flex; flex-direction:column;  align-items: center; gap: 8px; }
 .activity-empty {  opacity: 0.75; }
 
-.activity-item { 
+.activity-item {
   width:100%; text-align:left; display:flex; gap: 10px; padding: 12px; border-radius: 14px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); color:#eee; cursor:pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
-.activity-item.unread { background: rgba(255,255,255,0.07);  }
+.activity-item:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-1px);
+}
+.activity-item.unread { background: var(--activity-accent, rgba(255,255,255,0.07)); border-color: rgba(255,255,255,0.10); }
+.activity-item.unread:hover { background: rgba(255,255,255,0.10); }
 
 .activity-left { display:flex; flex-direction:column; align-items:center; gap: 8px; width: 44px; }
 .activity-avatar { width: 40px; height: 40px; border-radius: 50%; overflow:hidden; background: rgba(255,255,255,0.06); }
@@ -5502,13 +5524,20 @@ button {
 
   border-radius: var(--vs-radius-lg);
   background: var(--vs-bg);
-  border: 1px solid var(--vs-border);
+  border: 0;
   box-shadow: var(--vs-shadow-soft);
   backdrop-filter: blur(14px);
 }
 
 .vs-shell.vs-shell-noAside {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.vs-shell.vs-shell-noAside .vs-right {
+  flex: 1;
+  min-height: 0;
 }
 
 /* Left aside (if you ever re-enable it) */
@@ -5611,7 +5640,7 @@ button {
   border-bottom: 1px solid var(--vs-border-soft);
 
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 
@@ -5636,20 +5665,41 @@ button {
   color: var(--vs-text);
 }
 
+.vs-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .vs-section-meta {
   opacity: 0.8;
   font-size: 12px;
   color: var(--vs-muted);
 }
 
+.vs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .vs-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px;
+  padding: 18px 18px 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.vs-content.is-profile-section {
+  overflow: hidden;
+}
+
+.vs-content.is-profile-section .vs-group.is-profile-editor {
+  flex: 1;
 }
 
 /* Section groups look like premium cards */
@@ -5677,6 +5727,273 @@ button {
   gap: 12px;
 }
 
+/* Profile editor section */
+.vs-group.is-profile-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-color: rgba(255, 90, 180, 0.22);
+  box-shadow:
+    0 20px 38px rgba(0, 0, 0, 0.30),
+    0 0 0 1px rgba(255, 90, 180, 0.08) inset;
+}
+
+.vs-group.is-profile-editor .vs-group-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 18px;
+}
+
+.vs-profEdit {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  gap: 14px;
+}
+
+.vs-profEdit-grid {
+  display: grid;
+  grid-template-columns: minmax(400px, 1fr) minmax(420px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+.vs-profEdit-form-container{
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.vs-profEdit-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 50rem;
+  height: 100%;
+  max-height: calc(100dvh - 290px);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding-right: 8px;
+  gap: 12px;
+}
+
+.vs-profEdit-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-profEdit-controlLabel,
+.vs-profEdit-previewLabel {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--vs-muted);
+}
+
+.vs-profEdit-control .vs-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.vs-profEdit-bioInput {
+  min-height: 88px;
+  height: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+  line-height: 1.35;
+}
+
+.vs-profEdit-mediaCard {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(0, 0, 0, 0.28);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vs-profEdit-mediaHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vs-profEdit-mediaTitle {
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--vs-text);
+}
+
+.vs-profEdit-mediaActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-profEdit-fileBtn {
+  position: relative;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--vs-text);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.vs-profEdit-fileBtn input[type="file"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.vs-profEdit-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-profEdit-slider span {
+  font-size: 12px;
+  color: var(--vs-muted);
+}
+
+.vs-profEdit-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--vs-accent);
+}
+
+.vs-profEdit-error {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 120, 120, 0.30);
+  background: rgba(255, 90, 90, 0.10);
+  color: rgba(255, 200, 200, 0.95);
+  font-size: 12px;
+  padding: 8px 10px;
+}
+
+.vs-profEdit-previewWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  position: sticky;
+  top: 6px;
+  justify-self: center;
+  width: 100%;
+  max-width: 620px;
+}
+
+.vs-profEdit-previewLabel {
+  width: 100%;
+  text-align: center;
+}
+
+.vs-profCard {
+  border-radius: var(--vs-radius-md);
+  border: 1px solid rgba(255, 90, 180, 0.25);
+  background: rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.36),
+    0 0 35px rgba(255, 90, 180, 0.10);
+}
+
+.vs-profCard-banner {
+  position: relative;
+  height: 220px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.35)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.20));
+  background-size: cover, cover;
+  background-position: center center, center center;
+}
+
+.vs-profCard-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.50));
+}
+
+.vs-profCard-pfp {
+  position: absolute;
+  left: 18px;
+  bottom: -42px;
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.40);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.vs-profCard-pfp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 120ms ease;
+}
+
+.vs-profCard-pfp span {
+  font-weight: 800;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.vs-profCard-body {
+  padding: 56px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 140px;
+}
+
+.vs-profCard-name {
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--vs-text);
+  line-height: 1.25;
+}
+
+.vs-profCard-user {
+  font-size: 14px;
+  color: var(--vs-muted);
+}
+
+.vs-profCard-bio {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vs-muted);
+}
+
 /* Field rows */
 .vs-field {
   display: flex;
@@ -5695,7 +6012,6 @@ button {
 }
 
 .vs-field-text {
-  flex: 1;
   min-width: 0;
   padding-right: 10px;
 }
@@ -5889,6 +6205,50 @@ button {
   .vs-select {
     min-width: 0;
     width: 100%;
+  }
+
+  .vs-right-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vs-header-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .vs-content.is-profile-section {
+    overflow-y: auto;
+  }
+
+  .vs-group.is-profile-editor {
+    min-height: auto;
+  }
+
+  .vs-group.is-profile-editor .vs-group-body {
+    overflow: visible;
+  }
+
+  .vs-profEdit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-profEdit-form-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .vs-profEdit-form {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .vs-profEdit-previewWrap {
+    position: static;
   }
 }
 
@@ -6593,7 +6953,7 @@ button {
 .aprofX2__paneActions {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
+  width: 20rem;
 }
 
 .aprofX2__actionBtn {
@@ -8380,22 +8740,93 @@ button {
   border: 1px solid rgba(255,255,255,0.11);
   border-radius: 14px;
   background: rgba(0,0,0,0.22);
-  padding: 9px 10px;
+  padding: 10px;
   display: grid;
+  gap: 9px;
+}
+
+.atrkV3__pulseTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
 .atrkV3__pulseTitle {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   opacity: 0.8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.atrkV3__pulseNow {
+  font-size: 0.74rem;
+  font-weight: 800;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--atrk-accent, #9cb5d8) 48%, rgba(255,255,255,0.18));
+  background: color-mix(in oklab, var(--atrk-accent, #9cb5d8) 22%, rgba(0,0,0,0.38));
+  padding: 3px 8px;
 }
 
 .atrkV3__pulseHint {
   font-size: 0.74rem;
   line-height: 1.28;
   opacity: 0.75;
+}
+
+.atrkV3__pulseSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.atrkV3__pulseStat {
+  border: 1px solid rgba(255,255,255,0.11);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  padding: 7px 8px;
+  display: grid;
+  gap: 3px;
+}
+
+.atrkV3__pulseStatLabel {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+}
+
+.atrkV3__pulseStat strong {
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+
+.atrkV3__pulseStat small {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  line-height: 1.25;
+}
+
+.atrkV3__pulseWhy {
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+  padding: 7px 8px;
+  display: grid;
+  gap: 3px;
+}
+
+.atrkV3__pulseWhy strong {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.74;
+}
+
+.atrkV3__pulseWhy span {
+  font-size: 0.74rem;
+  line-height: 1.3;
+  opacity: 0.86;
 }
 
 .atrkV3__sparkline {
@@ -8431,8 +8862,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   opacity: 0.7;
 }
 
@@ -10080,6 +10510,10 @@ button {
 
 @media (max-width: 860px) {
   .atrkV3__identityGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .atrkV3__pulseSummary {
     grid-template-columns: 1fr;
   }
 

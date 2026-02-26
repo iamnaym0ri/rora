@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
+import { SendI } from "../../assets/svg.jsx";
 import AestheticTrackerCard from "./aestheticTrackerCard.jsx";
 import "../../verse.css";
 
@@ -29,9 +30,10 @@ function resolveDisplayName(userSubAccount) {
 }
 
 export default function ChatLobbyBlock({ ui }) {
-  const { emitIntent, verseName, routeState, userSubAccount } = useVerse();
+  const { emitIntent, verseName, routeState, userSubAccount, verseSettings } = useVerse();
   const tracker = readTracker(userSubAccount);
   const displayName = resolveDisplayName(userSubAccount);
+  const showTrackerWidget = verseSettings?.tracker?.showWidget !== false;
 
   const lobbyConstants = useMemo(() => {
     const v = verseName || "verse";
@@ -87,7 +89,9 @@ export default function ChatLobbyBlock({ ui }) {
             <div key={room.key} className={`v-lobby-roomRow ${isActive ? "is-active" : ""}`}>
               <button type="button" className="v-lobby-roomMain" onClick={() => onSelect(room)}>
                 <div className="v-lobby-roomTop">
-                  <span className="v-lobby-roomName">{room.label}</span>
+                  <span className={`${room.label === "Private Messages" ? "v-lobby-roomName-pr" : "v-lobby-roomName"}`}>
+                    {room.label}{room.label === "Private Messages" ? <SendI size={17} /> : ""}
+                  </span>
                   <span className="v-lobby-roomKey">{room.key === "__pm__" ? "messages" : room.key}</span>
                 </div>
                 {room.desc ? <div className="v-lobby-roomDesc">{room.desc}</div> : null}
@@ -97,10 +101,12 @@ export default function ChatLobbyBlock({ ui }) {
         })}
       </div>
 
-      <div className="v-lobby-trackerSlot">
-        <div className="v-lobby-trackerSlot-title">{displayName}'s<br />Aesthetic Tracker</div>
-        <AestheticTrackerCard variant="discover" />
-      </div>
+      {showTrackerWidget ? (
+        <div className="v-lobby-trackerSlot">
+          <div className="v-lobby-trackerSlot-title">{displayName}'s<br />Aesthetic Tracker</div>
+          <AestheticTrackerCard variant="discover" />
+        </div>
+      ) : null}
     </div>
   );
 }

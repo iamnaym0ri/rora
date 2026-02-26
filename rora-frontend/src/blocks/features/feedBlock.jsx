@@ -240,7 +240,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     if (!viewedOnceRef.current.has(key)) {
       try {
         console.log("new view count!")
-        const r = await axios.post(`/verses/posts/${p.id}/view`);
+        const r = await axios.post(`/verses/posts/${p.id}/view`, { verseType });
         viewedOnceRef.current.add(key);
         vc = r.data?.viewCount ?? vc;
       } catch (e) {

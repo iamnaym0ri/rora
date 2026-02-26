@@ -20,6 +20,12 @@ function formatCount(n) {
   return String(v);
 }
 
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
 function inferMediaType(url, explicitType) {
   if (explicitType) return String(explicitType);
   const u = String(url || "").toLowerCase();
@@ -146,8 +152,18 @@ export default function AestheticProfileExpandedBlock({
   boardsEmptyHint = "No boards yet.",
   rootClassName = "",
 }) {
-  const { emitIntent, userSubAccount, routeState } = useVerse();
+  const { emitIntent, userSubAccount, routeState, verseSettings } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const profileDisplayNameSetting = verseSettings?.profile?.displayName;
+  const profileBioSetting = verseSettings?.profile?.bio;
+  const profileBannerSetting = verseSettings?.profile?.banner;
+  const profilePfpSetting = verseSettings?.profile?.pfp;
+  const profileBannerPosX = verseSettings?.profile?.bannerPosX;
+  const profileBannerPosY = verseSettings?.profile?.bannerPosY;
+  const profileBannerZoom = verseSettings?.profile?.bannerZoom;
+  const profilePfpPosX = verseSettings?.profile?.pfpPosX;
+  const profilePfpPosY = verseSettings?.profile?.pfpPosY;
+  const profilePfpZoom = verseSettings?.profile?.pfpZoom;
 
   const identity = useMemo(() => {
     if (identityProp) return identityProp;
@@ -159,14 +175,37 @@ export default function AestheticProfileExpandedBlock({
       {};
 
     const acc = userSubAccount?.acc_settings || {};
+    const settingsDisplayName =
+      typeof profileDisplayNameSetting === "string"
+        ? profileDisplayNameSetting.trim()
+        : "";
+    const settingsBio =
+      typeof profileBioSetting === "string" ? profileBioSetting.trim() : "";
+
+    const bannerUrl = safeUrl(API_BASE, profileBannerSetting) || safeUrl(API_BASE, pd?.banner);
+    const pfpUrl = safeUrl(API_BASE, profilePfpSetting) || safeUrl(API_BASE, pd?.pfp);
+    const bannerStyle = bannerUrl
+      ? {
+          backgroundImage: `url(${bannerUrl})`,
+          backgroundPosition: `${clampNum(profileBannerPosX, 0, 100, 50)}% ${clampNum(profileBannerPosY, 0, 100, 50)}%`,
+          backgroundSize: `${Math.max(100, clampNum(profileBannerZoom, 1, 3, 1) * 100)}%`,
+        }
+      : undefined;
+    const pfpStyle = {
+      objectPosition: `${clampNum(profilePfpPosX, 0, 100, 50)}% ${clampNum(profilePfpPosY, 0, 100, 50)}%`,
+      transform: `scale(${clampNum(profilePfpZoom, 1, 3, 1)})`,
+      transformOrigin: "center center",
+    };
 
     return {
       subAccId: subAccId || userSubAccount?.id || null,
       username: pd?.username ?? "user",
-      displayName: pd?.name ?? "Unnamed",
-      bio: pd?.bio ?? "",
-      bannerUrl: safeUrl(API_BASE, pd?.banner),
-      pfpUrl: safeUrl(API_BASE, pd?.pfp),
+      displayName: settingsDisplayName || pd?.displayName || pd?.name || "Unnamed",
+      bio: settingsBio || pd?.bio || "",
+      bannerUrl,
+      bannerStyle,
+      pfpUrl,
+      pfpStyle,
       followersCount:
         (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
         (Array.isArray(acc.followers) ? acc.followers.length : 0),
@@ -174,7 +213,22 @@ export default function AestheticProfileExpandedBlock({
         (typeof acc.following_count === "number" ? acc.following_count : null) ??
         (Array.isArray(acc.following) ? acc.following.length : 0),
     };
-  }, [API_BASE, identityProp, subAccId, userSubAccount]);
+  }, [
+    API_BASE,
+    identityProp,
+    profileBannerSetting,
+    profileBannerPosX,
+    profileBannerPosY,
+    profileBannerZoom,
+    profileBioSetting,
+    profileDisplayNameSetting,
+    profilePfpPosX,
+    profilePfpPosY,
+    profilePfpZoom,
+    profilePfpSetting,
+    subAccId,
+    userSubAccount,
+  ]);
   const profileSubAccId = subAccId || identity?.subAccId || userSubAccount?.id || null;
 
   const [fetchedBoards, setFetchedBoards] = useState(null);
@@ -722,12 +776,12 @@ function ProfileHeaderCard({ identity, profileActions = null }) {
     <section className=" aprofX2__card aprofX2__profileCard">
       <div
         className="aprofX2__banner"
-        style={identity?.bannerUrl ? { backgroundImage: `url(${identity.bannerUrl})` } : undefined}
+        style={identity?.bannerStyle}
       >
         <div className="aprofX2__bannerShade" />
         <div className="aprofX2__pfpRing">
           <div className="aprofX2__pfp">
-            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} /> : <span />}
           </div>
         </div>
       </div>
@@ -1254,7 +1308,7 @@ function PostViewerPane({
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
-            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} /> : <span />}
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
@@ -1265,7 +1319,7 @@ function PostViewerPane({
         <div className="aprofX2__paneActions">
           {showBack ? (
             <button type="button" className="aprofX2__actionBtn" onClick={onBack}>
-              Back to board
+              Back to post
             </button>
           ) : null}
           {showGoToPost ? (

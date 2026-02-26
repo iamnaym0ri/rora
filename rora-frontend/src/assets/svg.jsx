@@ -5,6 +5,10 @@ export  function ProfileIconS() {
   return <CircleUserRound size={30} color="#fff" />;
 }
 
+export function UserI({ size }) {
+  return <CircleUserRound size={size || 18} color="#fff" />;
+}
+
 export  function PersonalS() {
     return <GalleryVertical size={30} color="#fff" />;
 }

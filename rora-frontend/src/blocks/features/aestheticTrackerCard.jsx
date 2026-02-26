@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
@@ -217,13 +217,44 @@ function normalizeWidgetBadge(label) {
   return raw.replace(/\bready\b/gi, "formed");
 }
 
+function pulseDirection(delta) {
+  const d = Number(delta) || 0;
+  if (d >= 0.08) {
+    return {
+      label: "Rising",
+      note: "Recent activity is strengthening this vibe.",
+    };
+  }
+  if (d <= -0.08) {
+    return {
+      label: "Shifting",
+      note: "Recent activity is moving toward another vibe.",
+    };
+  }
+  return {
+    label: "Steady",
+    note: "Recent activity is consistent.",
+  };
+}
+
 export default function AestheticTrackerCard({ variant = "profile", className = "" }) {
-  const { emitIntent, userSubAccount } = useVerse();
+  const { emitIntent, userSubAccount, verseSettings, verseName } = useVerse();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
   const [snapshot, setSnapshot] = useState(readCachedTracker(userSubAccount));
   const [stale, setStale] = useState(false);
+
+  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const trackerSettings = verseSettings?.tracker || {};
+  const showWidget = trackerSettings?.showWidget !== false;
+  const autoRefresh = trackerSettings?.autoRefresh !== false;
+  const refreshIntervalSec = Math.max(15, Math.min(300, Number(trackerSettings?.refreshIntervalSec || 45)));
+  const showPulse = trackerSettings?.showPulse !== false;
+  const showExplanations = trackerSettings?.showExplanations !== false;
+  const showBadges = trackerSettings?.showBadges !== false;
+
+  if (!showWidget) return null;
 
   const coreLayer = summary?.layers?.core || snapshot?.layers?.core || null;
   const latelyLayer = summary?.layers?.lately || snapshot?.layers?.lately || null;
@@ -283,6 +314,48 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     alignment: relationAlignment,
   });
 
+  const pulseSeries = useMemo(() => {
+    const fallbackPoint = {
+      confidence: 0.08,
+      status: "forming",
+      label: null,
+      interactionCount: 0,
+    };
+    const source = pulsePoints.length ? pulsePoints : new Array(8).fill(fallbackPoint);
+    return source.map((pt) => {
+      const trust = latelyTrustForDisplay({
+        status: pt?.status || "forming",
+        rawConfidence: pt?.confidence || 0,
+        interactionCount: pt?.interactionCount || 0,
+        evolutionStatus,
+        alignment: relationAlignment,
+      });
+      return { ...pt, trust };
+    });
+  }, [pulsePoints, evolutionStatus, relationAlignment]);
+
+  const latestPulseTrust =
+    pulseSeries[pulseSeries.length - 1]?.trust ?? latelyTrust;
+  const firstPulseTrust =
+    pulseSeries[0]?.trust ?? latestPulseTrust;
+  const pulseTrend = useMemo(
+    () => pulseDirection(latestPulseTrust - firstPulseTrust),
+    [latestPulseTrust, firstPulseTrust]
+  );
+  const pulseImpact = useMemo(() => {
+    const rel = String(relationState || "").toLowerCase();
+    if (rel === "aligned") {
+      return "Your feed should stay consistent with your core vibe.";
+    }
+    if (rel === "drifting" || rel === "changing" || rel === "diverging") {
+      return "Recommendations may pivot toward this newer direction.";
+    }
+    if (latelyStatus === "ready") {
+      return "This influences what your feed prioritizes right now.";
+    }
+    return "As this forms, your recommendations become more personalized.";
+  }, [relationState, latelyStatus]);
+
   const footerBadges = useMemo(() => {
     const base = (Array.isArray(widget?.badges) ? widget.badges : [])
       .map((b) => normalizeWidgetBadge(b))
@@ -295,13 +368,13 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     ];
   }, [widget, latelyTrust, coreTrust, coreStatus]);
 
-  const fetchTracker = async (forceRefresh = false) => {
+  const fetchTracker = useCallback(async (forceRefresh = false) => {
     setLoading(true);
     setError("");
     try {
       const res = await axios.get("/verses/aesthetic/tracker", {
         params: {
-          verseType: "aesthetics",
+          verseType,
           detail: 0,
           forceRefresh: forceRefresh ? 1 : 0,
           timezone: getLocalTimeZone(),
@@ -319,17 +392,25 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     } finally {
       setLoading(false);
     }
-  };
+  }, [verseType]);
 
   useEffect(() => {
     fetchTracker(false);
-  }, []);
+  }, [fetchTracker]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+    const iv = setInterval(() => {
+      fetchTracker(false);
+    }, refreshIntervalSec * 1000);
+    return () => clearInterval(iv);
+  }, [autoRefresh, refreshIntervalSec, fetchTracker]);
 
   const openTracker = () => {
     emitIntent({
       type: "OPEN_AESTHETIC_TRACKER",
       from: "AestheticTrackerCard",
-      payload: { verseType: "aesthetics", source: variant },
+      payload: { verseType, source: variant },
     });
   };
 
@@ -485,41 +566,61 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
             </div>
           </div>
 
+          {showPulse ? (
           <div className="atrkV3__pulse">
-            <div className="atrkV3__pulseTitle">Recent Activity Pulse</div>
-            <div className="atrkV3__pulseHint">
-              Bars show lately trust across your most recent checkpoints.
+            <div className="atrkV3__pulseTitleRow">
+              <div className="atrkV3__pulseTitle">Lately Pulse</div>
+              <div className="atrkV3__pulseNow">{pct(latestPulseTrust)}</div>
             </div>
+            <div className="atrkV3__pulseHint">
+              This tracks your current mood from recent likes, saves, comments, and board activity.
+            </div>
+
+            {showExplanations ? (
+            <div className="atrkV3__pulseSummary">
+              <div className="atrkV3__pulseStat">
+                <span className="atrkV3__pulseStatLabel">Now</span>
+                <strong>{latelyStatus === "ready" ? latelyIdentityName : "Forming"}</strong>
+                <small>Confidence {pct(latestPulseTrust)}</small>
+              </div>
+              <div className="atrkV3__pulseStat">
+                <span className="atrkV3__pulseStatLabel">Direction</span>
+                <strong>{pulseTrend.label}</strong>
+                <small>{pulseTrend.note}</small>
+              </div>
+            </div>
+            ) : null}
+
+            {showExplanations ? (
+            <div className="atrkV3__pulseWhy">
+              <strong>Why it matters</strong>
+              <span>{pulseImpact}</span>
+            </div>
+            ) : null}
+
             <div className="atrkV3__sparkline" aria-hidden>
-              {(pulsePoints.length ? pulsePoints : new Array(8).fill({ confidence: 0.08, status: "forming" }))
-                .map((pt, idx) => {
-                  const pointTrust = latelyTrustForDisplay({
-                    status: pt?.status || "forming",
-                    rawConfidence: pt?.confidence || 0,
-                    interactionCount: pt?.interactionCount || 0,
-                    evolutionStatus,
-                    alignment: relationAlignment,
-                  });
-                  return (
+              {pulseSeries.map((pt, idx) => {
+                const pointTrust = clamp01(pt?.trust ?? 0);
+                return (
                   <div
                     key={`pulse-${idx}`}
                     className={`atrkV3__sparkBar ${pt?.status === "ready" ? "is-ready" : "is-forming"}`}
                     style={{ "--h": `${Math.max(12, Math.round(pointTrust * 52))}px` }}
                     title={pt?.label ? `${pt.label} trust ${pct(pointTrust)}` : `Pulse ${idx + 1} trust ${pct(pointTrust)}`}
                   />
-                  );
-                })}
+                );
+              })}
             </div>
             <div className="atrkV3__pulseLegend">
-              <span>older</span>
-              <span>bar height = trust</span>
-              <span>newer</span>
+              <span>Older activity</span>
+              <span>Newer activity</span>
             </div>
           </div>
+          ) : null}
         </>
       ) : null}
 
-      {!error && footerBadges.length ? (
+      {!error && showBadges && footerBadges.length ? (
         <div className="atrk-badges atrkV3__badges">
           {footerBadges.map((b, idx) => (
             <span key={`badge-${idx}`} className="atrk-badge">{b}</span>

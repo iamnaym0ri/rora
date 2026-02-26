@@ -265,7 +265,25 @@ export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
   const row = await fetchSubAccountById({ subAccId });
   if (!row) return null;
   if (verseType && String(row.versetype) !== String(verseType)) return null;
-  return extractVerseSettingsFromSubAccRow(row);
+
+  const vt = String(verseType || row.versetype || "aesthetics");
+  const defaults = DEFAULTS_BY_VERSE_TYPE[vt] || {};
+
+  // Prefer the canonical settings table when user_id is available.
+  if (isValidUserId(row.user_id)) {
+    try {
+      return await getVerseSettings({
+        userId: row.user_id,
+        verseType: vt,
+        defaults,
+      });
+    } catch (_) {
+      // Fall back to legacy nested settings below.
+    }
+  }
+
+  const legacy = extractVerseSettingsFromSubAccRow(row);
+  return deepMerge(defaults, legacy || {});
 }
 
 
@@ -1408,6 +1426,14 @@ export const DEFAULTS_BY_VERSE_TYPE = {
       showTasteRow: true,
       saveSearchHistory: true,
     },
+    tracker: {
+      showWidget: true,
+      autoRefresh: true,
+      refreshIntervalSec: 45,
+      showPulse: true,
+      showExplanations: true,
+      showBadges: true,
+    },
     notifications: {
       likes: true,
       comments: true,
@@ -1636,6 +1662,7 @@ export async function listProfileBoards({
   subAccId,
   previewPerBoard = 1,
   limit = 24,
+  includePostIds = false,
 }) {
   const lim = Math.max(1, Math.min(Number(limit) || 24, 100));
   const previewN = Math.max(0, Math.min(Number(previewPerBoard) || 1, 12));
@@ -1675,7 +1702,10 @@ export async function listProfileBoards({
     if (row.post_id) postIds.push(row.post_id);
   }
 
-  const postsById = await _boardFetchPostsByIds(postIds);
+  const postsById =
+    previewN > 0 && postIds.length
+      ? await _boardFetchPostsByIds(postIds)
+      : new Map();
 
   return boards.map((b) => {
     const rows = itemsByBoard.get(b.id) || [];
@@ -1695,6 +1725,11 @@ export async function listProfileBoards({
       createdAt: b.created_at,
       updatedAt: b.updated_at,
       items: previewItems,
+      ...(includePostIds
+        ? {
+            postIds: [...new Set(rows.map((row) => row?.post_id).filter((id) => id != null))],
+          }
+        : {}),
     };
   });
 }

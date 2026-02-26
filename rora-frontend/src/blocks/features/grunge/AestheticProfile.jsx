@@ -20,6 +20,12 @@ function formatCount(n) {
   return String(n);
 }
 
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
 function isBoardPrivate(board) {
   const privateFlag = board?.isPrivate ?? board?.is_private;
   if (privateFlag === true || String(privateFlag).toLowerCase() === "true") return true;
@@ -52,7 +58,7 @@ function sortBoardsPrivateFirst(list = []) {
  * Hook your real posts/tweets later via props or routeState injection.
  */
 export default function AestheticProfileBlock({ data, ui }) {
-  const { emitIntent, routeState, userSubAccount } = useVerse();
+  const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -73,21 +79,55 @@ export default function AestheticProfileBlock({ data, ui }) {
     {};
 
   const acc = userSubAccount?.acc_settings || {};
+  const profileDisplayNameSetting = verseSettings?.profile?.displayName;
+  const profileBioSetting = verseSettings?.profile?.bio;
+  const profileBannerSetting = verseSettings?.profile?.banner;
+  const profilePfpSetting = verseSettings?.profile?.pfp;
+  const profileBannerPosX = verseSettings?.profile?.bannerPosX;
+  const profileBannerPosY = verseSettings?.profile?.bannerPosY;
+  const profileBannerZoom = verseSettings?.profile?.bannerZoom;
+  const profilePfpPosX = verseSettings?.profile?.pfpPosX;
+  const profilePfpPosY = verseSettings?.profile?.pfpPosY;
+  const profilePfpZoom = verseSettings?.profile?.pfpZoom;
 
   const identity = useMemo(() => {
     const username = data?.username ?? pd?.username ?? "user";
-    const displayName = data?.displayName ?? pd?.name ?? "Unnamed";
-    const bio = data?.bio ?? pd?.bio ?? "";
+    const settingsDisplayName =
+      typeof profileDisplayNameSetting === "string"
+        ? profileDisplayNameSetting.trim()
+        : "";
+    const displayName =
+      data?.displayName ??
+      (settingsDisplayName || pd?.displayName || pd?.name || "Unnamed");
+    const settingsBio =
+      typeof profileBioSetting === "string" ? profileBioSetting.trim() : "";
+    const bio = data?.bio ?? (settingsBio || pd?.bio || "");
 
     const bannerUrl =
       data?.bannerUrl ??
+      safeUrl(API_BASE, profileBannerSetting) ??
       safeUrl(API_BASE, pd?.banner) ??
       null;
 
     const pfpUrl =
       data?.pfpUrl ??
+      safeUrl(API_BASE, profilePfpSetting) ??
       safeUrl(API_BASE, pd?.pfp) ??
       null;
+
+    const bannerStyle = bannerUrl
+      ? {
+          backgroundImage: `url(${bannerUrl})`,
+          backgroundPosition: `${clampNum(profileBannerPosX, 0, 100, 50)}% ${clampNum(profileBannerPosY, 0, 100, 50)}%`,
+          backgroundSize: `${Math.max(100, clampNum(profileBannerZoom, 1, 3, 1) * 100)}%`,
+        }
+      : undefined;
+
+    const pfpStyle = {
+      objectPosition: `${clampNum(profilePfpPosX, 0, 100, 50)}% ${clampNum(profilePfpPosY, 0, 100, 50)}%`,
+      transform: `scale(${clampNum(profilePfpZoom, 1, 3, 1)})`,
+      transformOrigin: "center center",
+    };
 
     const followersCount =
       (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
@@ -103,11 +143,29 @@ export default function AestheticProfileBlock({ data, ui }) {
       displayName,
       bio,
       bannerUrl,
+      bannerStyle,
       pfpUrl,
+      pfpStyle,
       followersCount,
       followingCount,
     };
-  }, [API_BASE, acc, data, pd, userSubAccount?.id]);
+  }, [
+    API_BASE,
+    acc,
+    data,
+    pd,
+    profileBannerSetting,
+    profileBannerPosX,
+    profileBannerPosY,
+    profileBannerZoom,
+    profileBioSetting,
+    profileDisplayNameSetting,
+    profilePfpPosX,
+    profilePfpPosY,
+    profilePfpZoom,
+    profilePfpSetting,
+    userSubAccount?.id,
+  ]);
 
   // ---- posts — fetched from backend ----
   const [fetchedPosts, setFetchedPosts] = useState(null);
@@ -287,7 +345,9 @@ export default function AestheticProfileBlock({ data, ui }) {
           displayName: identity.displayName,
           bio: identity.bio,
           bannerUrl: identity.bannerUrl,
+          bannerStyle: identity.bannerStyle,
           pfpUrl: identity.pfpUrl,
+          pfpStyle: identity.pfpStyle,
           followersCount: identity.followersCount,
           followingCount: identity.followingCount,
         },
@@ -352,14 +412,14 @@ export default function AestheticProfileBlock({ data, ui }) {
         {/* banner */}
         <div
           className="aprof__banner"
-          style={identity.bannerUrl ? { backgroundImage: `url(${identity.bannerUrl})` } : undefined}
+          style={identity.bannerStyle}
         >
           <div className="aprof__bannerShade" />
 
           {/* pfp overlaps banner like twitter/discord */}
           <div className="aprof__pfpRing">
             <div className="aprof__pfp">
-              {identity.pfpUrl ? <img src={identity.pfpUrl} alt="" /> : <span />}
+              {identity.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity.pfpStyle} /> : <span />}
             </div>
           </div>
         </div>

@@ -43,6 +43,38 @@ function buildPatchFromDirtyPaths(draft, dirtyPaths) {
   return patch;
 }
 
+function safeUrl(apiBase, u) {
+  if (!u) return null;
+  const raw = String(u).trim();
+  if (!raw) return null;
+  if (/^(https?:)?\/\//i.test(raw)) return raw;
+  if (raw.startsWith("data:") || raw.startsWith("blob:")) return raw;
+  const path = raw.startsWith("/") ? raw : `/${raw}`;
+  return `${apiBase}${path}`;
+}
+
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function normalizeProfileDraft(value) {
+  const raw = isObj(value) ? value : {};
+  return {
+    displayName: typeof raw.displayName === "string" ? raw.displayName : "",
+    bio: typeof raw.bio === "string" ? raw.bio : "",
+    banner: typeof raw.banner === "string" ? raw.banner : "",
+    pfp: typeof raw.pfp === "string" ? raw.pfp : "",
+    bannerPosX: clampNum(raw.bannerPosX, 0, 100, 50),
+    bannerPosY: clampNum(raw.bannerPosY, 0, 100, 50),
+    bannerZoom: clampNum(raw.bannerZoom, 1, 3, 1),
+    pfpPosX: clampNum(raw.pfpPosX, 0, 100, 50),
+    pfpPosY: clampNum(raw.pfpPosY, 0, 100, 50),
+    pfpZoom: clampNum(raw.pfpZoom, 1, 3, 1),
+  };
+}
+
 // You can override these per-verse via payload props later.
 // This is a sane default so the block is usable immediately.
 function defaultSectionsFor(verseType) {
@@ -102,6 +134,36 @@ function defaultSectionsFor(verseType) {
                 label: "Compact mode",
                 desc: "Denser spacing across the verse UI.",
                 defaultValue: false,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "profile",
+        label: "Profile",
+        groups: [
+          {
+            title: "Profile editor",
+            className: "is-profile-editor",
+            fields: [
+              {
+                path: "profile",
+                kind: "profileEditor",
+                label: "Aesthetic profile",
+                desc: "Upload images, frame your crop, and preview before saving.",
+                defaultValue: {
+                  displayName: "",
+                  bio: "",
+                  banner: "",
+                  pfp: "",
+                  bannerPosX: 50,
+                  bannerPosY: 50,
+                  bannerZoom: 1,
+                  pfpPosX: 50,
+                  pfpPosY: 50,
+                  pfpZoom: 1,
+                },
               },
             ],
           },
@@ -185,6 +247,66 @@ function defaultSectionsFor(verseType) {
                 kind: "toggle",
                 label: "Save search history",
                 desc: "Remember your aesthetic searches for quick access.",
+                defaultValue: true,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "tracker",
+        label: "Tracker",
+        groups: [
+          {
+            title: "Aesthetic Tracker",
+            fields: [
+              {
+                path: "tracker.showWidget",
+                kind: "toggle",
+                label: "Show tracker widget",
+                desc: "Display tracker card in chat lobby and discovery surfaces.",
+                defaultValue: true,
+              },
+              {
+                path: "tracker.autoRefresh",
+                kind: "toggle",
+                label: "Auto-refresh tracker",
+                desc: "Keep your tracker state fresh in the background.",
+                defaultValue: true,
+              },
+              {
+                path: "tracker.refreshIntervalSec",
+                kind: "select",
+                label: "Refresh interval",
+                desc: "How often tracker data refreshes automatically.",
+                defaultValue: 45,
+                options: [
+                  { value: 20, label: "20 seconds" },
+                  { value: 30, label: "30 seconds" },
+                  { value: 45, label: "45 seconds" },
+                  { value: 60, label: "1 minute" },
+                  { value: 120, label: "2 minutes" },
+                ],
+              },
+              {
+                path: "tracker.showPulse",
+                kind: "toggle",
+                label: "Show lately pulse",
+                desc: "Display pulse trend bars in the tracker card.",
+                defaultValue: true,
+              },
+              {
+                path: "tracker.showExplanations",
+                kind: "toggle",
+                label: "Show explanations",
+                desc: "Display 'Why it matters' and trend context text.",
+                defaultValue: true,
+              },
+              {
+                path: "tracker.showBadges",
+                kind: "toggle",
+                label: "Show status badges",
+                desc: "Display compact tracker summary badges at the bottom.",
                 defaultValue: true,
               },
             ],
@@ -299,7 +421,295 @@ function defaultSectionsFor(verseType) {
   ];
 }
 
-function Field({ field, value, onChange }) {
+function ProfileEditorField({
+  field,
+  value,
+  onChange,
+  userSubAccount,
+  apiBase,
+  verseType,
+}) {
+  const pd =
+    userSubAccount?.profiledata ||
+    userSubAccount?.profileData ||
+    userSubAccount?.profile ||
+    {};
+
+  const profileValue = useMemo(() => normalizeProfileDraft(value), [value]);
+  const [uploading, setUploading] = useState({ banner: false, pfp: false });
+  const [uploadError, setUploadError] = useState("");
+  const [localPreview, setLocalPreview] = useState({ banner: null, pfp: null });
+
+  const displayNameFallback = pd?.displayName || pd?.name || "Unnamed";
+  const displayName = profileValue.displayName.trim() || displayNameFallback;
+  const username = String(pd?.username || "user");
+  const bio = String(profileValue.bio || pd?.bio || "");
+
+  const bannerUrl =
+    localPreview.banner ||
+    safeUrl(apiBase, profileValue.banner) ||
+    safeUrl(apiBase, pd?.banner);
+  const pfpUrl =
+    localPreview.pfp ||
+    safeUrl(apiBase, profileValue.pfp) ||
+    safeUrl(apiBase, pd?.pfp);
+
+  const initials = String(displayName || username || "?").trim().slice(0, 1).toUpperCase();
+
+  useEffect(() => {
+    return () => {
+      for (const key of ["banner", "pfp"]) {
+        const url = localPreview[key];
+        if (typeof url === "string" && url.startsWith("blob:")) {
+          URL.revokeObjectURL(url);
+        }
+      }
+    };
+  }, [localPreview]);
+
+  const setProfile = (patch) => {
+    onChange({
+      ...profileValue,
+      ...patch,
+    });
+  };
+
+  const setTempPreview = (kind, nextUrl) => {
+    setLocalPreview((prev) => {
+      const prevUrl = prev[kind];
+      if (
+        typeof prevUrl === "string" &&
+        prevUrl.startsWith("blob:") &&
+        prevUrl !== nextUrl
+      ) {
+        URL.revokeObjectURL(prevUrl);
+      }
+      return { ...prev, [kind]: nextUrl };
+    });
+  };
+
+  const uploadMedia = async (kind, file) => {
+    if (!file) return;
+    setUploadError("");
+
+    const blobUrl = URL.createObjectURL(file);
+    setTempPreview(kind, blobUrl);
+    setUploading((prev) => ({ ...prev, [kind]: true }));
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("verseType", verseType);
+      fd.append("kind", kind);
+
+      const r = await axios.post("/verses/settings/profile-media", fd);
+      const uploaded = safeUrl(apiBase, r?.data?.url || "");
+      if (!uploaded) throw new Error("No uploaded URL returned");
+
+      setProfile({ [kind]: uploaded });
+      setTempPreview(kind, null);
+    } catch (e) {
+      setTempPreview(kind, null);
+      setUploadError(e?.response?.data?.error || e?.message || "Upload failed");
+    } finally {
+      setUploading((prev) => ({ ...prev, [kind]: false }));
+    }
+  };
+
+  const bannerPreviewStyle = bannerUrl
+    ? {
+        backgroundImage: `url(${bannerUrl})`,
+        backgroundPosition: `${profileValue.bannerPosX}% ${profileValue.bannerPosY}%`,
+        backgroundSize: `${Math.max(100, profileValue.bannerZoom * 100)}%`,
+      }
+    : undefined;
+
+  const pfpPreviewStyle = {
+    objectPosition: `${profileValue.pfpPosX}% ${profileValue.pfpPosY}%`,
+    transform: `scale(${profileValue.pfpZoom})`,
+    transformOrigin: "center center",
+  };
+
+  return (
+    <div className="vs-profEdit">
+      <div className="vs-field-text">
+        <div className="vs-field-label">{field.label || "Aesthetic profile"}</div>
+        {field.desc ? <div className="vs-field-desc">{field.desc}</div> : null}
+      </div>
+
+      <div className="vs-profEdit-grid">
+        <div className="vs-profEdit-form-container">
+          <div className="vs-profEdit-form">
+        <label className="vs-profEdit-control">
+          <span className="vs-profEdit-controlLabel">Display name</span>
+          <input
+            className="vs-input"
+            type="text"
+            value={profileValue.displayName}
+            onChange={(e) => setProfile({ displayName: e.target.value })}
+          />
+        </label>
+
+        <label className="vs-profEdit-control">
+          <span className="vs-profEdit-controlLabel">Bio</span>
+          <textarea
+            className="vs-input vs-profEdit-bioInput"
+            value={profileValue.bio}
+            onChange={(e) => setProfile({ bio: e.target.value })}
+          />
+        </label>
+
+        <div className="vs-profEdit-mediaCard">
+          <div className="vs-profEdit-mediaHead">
+            <div className="vs-profEdit-mediaTitle">Banner</div>
+            <div className="vs-profEdit-mediaActions">
+              <label className="vs-profEdit-fileBtn">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    uploadMedia("banner", file);
+                  }}
+                />
+                {uploading.banner ? "Uploading..." : "Choose image"}
+              </label>
+              <button
+                type="button"
+                className="vs-btn ghost"
+                onClick={() => setProfile({ banner: "" })}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <label className="vs-profEdit-slider">
+            <span>Zoom</span>
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.01"
+              value={profileValue.bannerZoom}
+              onChange={(e) => setProfile({ bannerZoom: Number(e.target.value) })}
+            />
+          </label>
+          <label className="vs-profEdit-slider">
+            <span>Horizontal framing</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={profileValue.bannerPosX}
+              onChange={(e) => setProfile({ bannerPosX: Number(e.target.value) })}
+            />
+          </label>
+          <label className="vs-profEdit-slider">
+            <span>Vertical framing</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={profileValue.bannerPosY}
+              onChange={(e) => setProfile({ bannerPosY: Number(e.target.value) })}
+            />
+          </label>
+        </div>
+
+        <div className="vs-profEdit-mediaCard">
+          <div className="vs-profEdit-mediaHead">
+            <div className="vs-profEdit-mediaTitle">Profile photo</div>
+            <div className="vs-profEdit-mediaActions">
+              <label className="vs-profEdit-fileBtn">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    uploadMedia("pfp", file);
+                  }}
+                />
+                {uploading.pfp ? "Uploading..." : "Choose image"}
+              </label>
+              <button
+                type="button"
+                className="vs-btn ghost"
+                onClick={() => setProfile({ pfp: "" })}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <label className="vs-profEdit-slider">
+            <span>Zoom</span>
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.01"
+              value={profileValue.pfpZoom}
+              onChange={(e) => setProfile({ pfpZoom: Number(e.target.value) })}
+            />
+          </label>
+          <label className="vs-profEdit-slider">
+            <span>Horizontal framing</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={profileValue.pfpPosX}
+              onChange={(e) => setProfile({ pfpPosX: Number(e.target.value) })}
+            />
+          </label>
+          <label className="vs-profEdit-slider">
+            <span>Vertical framing</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={profileValue.pfpPosY}
+              onChange={(e) => setProfile({ pfpPosY: Number(e.target.value) })}
+            />
+          </label>
+        </div>
+
+        {uploadError ? <div className="vs-profEdit-error">{uploadError}</div> : null}
+          </div>
+        </div>
+        
+        <div className="vs-profEdit-previewWrap">
+          <div className="vs-profEdit-previewLabel">Live preview</div>
+
+          <div className="vs-profCard">
+            <div className="vs-profCard-banner" style={bannerPreviewStyle}>
+              <div className="vs-profCard-shade" />
+
+              <div className="vs-profCard-pfp">
+                {pfpUrl ? <img src={pfpUrl} alt="" style={pfpPreviewStyle} /> : <span>{initials}</span>}
+              </div>
+            </div>
+
+            <div className="vs-profCard-body">
+              <div className="vs-profCard-name">{displayName}</div>
+              <div className="vs-profCard-user">@{username}</div>
+              {bio ? <div className="vs-profCard-bio">{bio}</div> : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ field, value, onChange, userSubAccount, apiBase, verseType }) {
   const kind = field.kind;
 
   if (kind === "toggle") {
@@ -328,7 +738,12 @@ function Field({ field, value, onChange }) {
         <select
           className="vs-select"
           value={value ?? ""}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const raw = e.target.value;
+            const asNumber =
+              typeof field.defaultValue === "number" ? Number(raw) : raw;
+            onChange(asNumber);
+          }}
         >
           {(field.options || []).map((opt) => (
             <option key={String(opt.value)} value={opt.value}>
@@ -374,11 +789,25 @@ function Field({ field, value, onChange }) {
     );
   }
 
+  if (kind === "profileEditor") {
+    return (
+      <ProfileEditorField
+        field={field}
+        value={value}
+        onChange={onChange}
+        userSubAccount={userSubAccount}
+        apiBase={apiBase}
+        verseType={verseType}
+      />
+    );
+  }
+
   return null;
 }
 
 export default function VerseSettingsBlock(props) {
   const { routeState, emitIntent, verseName, userSubAccount, refetchVerseSettings } = useVerse();
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const verseType =
     props.verseType ||
@@ -499,14 +928,27 @@ export default function VerseSettingsBlock(props) {
             <>
               <div className="vs-right-header">
                 <div className="vs-section-title">{activeSection?.label}</div>
-                <div className="vs-section-meta">
-                  {dirtyCount > 0 ? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}` : "Up to date"}
+                <div className="vs-header-right">
+                  <div className="vs-section-meta">
+                    {dirtyCount > 0 ? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}` : "Up to date"}
+                  </div>
+                  <div className="vs-header-actions">
+                    <button className="vs-btn ghost" disabled={saving} onClick={reset}>
+                      Reset
+                    </button>
+                    <button className="vs-btn primary" disabled={saving || dirtyCount === 0} onClick={save}>
+                      Save
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="vs-content">
+              <div className={`vs-content${activeSection?.id === "profile" ? " is-profile-section" : ""}`}>
                 {(activeSection?.groups || []).map((g) => (
-                  <div key={g.title} className="vs-group">
+                  <div
+                    key={g.title}
+                    className={["vs-group", g.className || ""].filter(Boolean).join(" ")}
+                  >
                     <div className="vs-group-title">{g.title}</div>
 
                     <div className="vs-group-body">
@@ -522,26 +964,15 @@ export default function VerseSettingsBlock(props) {
                             field={f}
                             value={v}
                             onChange={(val) => setField(f.path, val)}
+                            userSubAccount={userSubAccount}
+                            apiBase={API_BASE}
+                            verseType={verseType}
                           />
                         );
                       })}
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <div className={`vs-savebar ${dirtyCount > 0 ? "is-open" : ""}`}>
-                <div className="vs-savebar-left">
-                  {saving ? "Working…" : dirtyCount > 0 ? "You have unsaved changes." : ""}
-                </div>
-                <div className="vs-savebar-right">
-                  <button className="vs-btn ghost" disabled={saving} onClick={reset}>
-                    Reset
-                  </button>
-                  <button className="vs-btn primary" disabled={saving || dirtyCount === 0} onClick={save}>
-                    Save
-                  </button>
-                </div>
               </div>
             </>
           )}

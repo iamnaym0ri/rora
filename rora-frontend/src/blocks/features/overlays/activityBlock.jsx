@@ -1,5 +1,5 @@
 // ActivityOverlayBlock.jsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI } from "../../../assets/svg.jsx";
@@ -22,7 +22,16 @@ function pickIcon(type) {
   if (type === "follow") return <UserPlus size={16} />;
   if (type === "like_post") return <HeartI size={16} />;
   if (type === "comment_post") return <CommentI size={16} />;
+  if (type === "board_save") return <BellI size={16} />;
   return <BellI size={16} />;
+}
+
+function pickAccentColor(type) {
+  if (type === "follow") return "rgba(99,179,237,0.18)";
+  if (type === "like_post") return "rgba(255,59,107,0.16)";
+  if (type === "comment_post") return "rgba(130,220,160,0.16)";
+  if (type === "board_save") return "rgba(255,190,80,0.16)";
+  return "rgba(255,255,255,0.06)";
 }
 
 function getActors(it) {
@@ -32,35 +41,72 @@ function getActors(it) {
   return [];
 }
 
-function renderLikeText(it) {
-  const p = it?.payload || {};
-  const actors = getActors(it);
-  const n = Math.max(1, Number(it?.rollup_count || actors.length || 1));
-  const names = actors.filter(Boolean).slice(0, 3).map(a => a?.name || a?.username || "someone");
-  if (n <= 1) {
-    const who = names[0] || "Someone";
-    return { title: `${who} liked your post`, body: "Tap to view" };
-  }
+function actorNames(it, max = 3) {
+  return getActors(it).filter(Boolean).slice(0, max).map(a => a?.name || a?.username || "someone");
+}
+
+function othersLabel(it, names) {
+  const n = Math.max(1, Number(it?.rollup_count || getActors(it).length || 1));
   const others = Math.max(0, n - names.length);
-  const head = names.join(", ");
-  const tail = others > 0 ? ` and ${others} other${others === 1 ? "" : "s"}` : "";
-  return { title: `${head}${tail} liked your post`, body: "Tap to view" };
+  return others > 0 ? ` and ${others} other${others === 1 ? "" : "s"}` : "";
+}
+
+function actorHandle(it) {
+  const a = getActors(it)[0];
+  return a?.username ? `@${a.username}` : "";
+}
+
+function renderFollowText(it) {
+  const names = actorNames(it);
+  const who = names[0] || "Someone";
+  const handle = actorHandle(it);
+  return {
+    title: `${who} started following you`,
+    body: handle ? `${handle} is now in your circle` : "You have a new follower",
+  };
+}
+
+function renderLikeText(it) {
+  const names = actorNames(it);
+  const tail = othersLabel(it, names);
+  if (names.length <= 1) {
+    const who = names[0] || "Someone";
+    return {
+      title: `${who} liked your post`,
+      body: actorHandle(it) || "Tap to see the post",
+    };
+  }
+  return {
+    title: `${names.join(", ")}${tail} liked your post`,
+    body: `${names.length + (tail ? "+" : "")} people appreciated this`,
+  };
 }
 
 function renderCommentText(it) {
   const p = it?.payload || {};
-  const actors = getActors(it);
-  const n = Math.max(1, Number(it?.rollup_count || actors.length || 1));
-  const names = actors.filter(Boolean).slice(0, 3).map(a => a?.name || a?.username || "someone");
-  const preview = p?.commentPreview ? String(p.commentPreview) : "Tap to view";
-  if (n <= 1) {
+  const names = actorNames(it);
+  const tail = othersLabel(it, names);
+  const preview = p?.commentPreview ? `"${String(p.commentPreview).slice(0, 80)}"` : null;
+  if (names.length <= 1) {
     const who = names[0] || "Someone";
-    return { title: `${who} commented on your post`, body: preview };
+    return {
+      title: `${who} commented on your post`,
+      body: preview || actorHandle(it) || "Tap to read",
+    };
   }
-  const others = Math.max(0, n - names.length);
-  const head = names.join(", ");
-  const tail = others > 0 ? ` and ${others} other${others === 1 ? "" : "s"}` : "";
-  return { title: `${head}${tail} commented on your post`, body: "Tap to view" };
+  return {
+    title: `${names.join(", ")}${tail} commented on your post`,
+    body: preview || "Tap to read the conversation",
+  };
+}
+
+function renderBoardSaveText(it) {
+  const names = actorNames(it);
+  const who = names[0] || "Someone";
+  return {
+    title: `${who} saved your post to a board`,
+    body: actorHandle(it) || "Your post is getting curated",
+  };
 }
 
 export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
@@ -166,7 +212,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     setSelected(new Set());
   }
 
-  // click behavior: if in selection mode, toggle selection. Otherwise navigate like before.
+  // click behavior: if in selection mode, toggle selection. Otherwise navigate.
   async function handleClickItem(it, e) {
     e?.preventDefault?.();
     e?.stopPropagation?.();
@@ -176,22 +222,45 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
       return;
     }
 
-    const intent = it?.payload?.intent;
-    // optimistic read but don't block navigation
+    // optimistic read
     markReadOne(it.id);
 
-    // close overlay and navigate
-    if (intent?.type) {
-      emitIntent(intent);
-    } else if (it.object_type === "post" && it.object_id) {
-      // fallback: navigate to the post even if intent is missing
-      emitIntent({
-        type: "OPEN_POST_FOCUS",
-        payload: { postId: Number(it.object_id), verseType },
-      });
+    // close overlay first so the next view opens cleanly
+    emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" });
+
+    // route based on activity type
+    if (it.activity_type === "follow") {
+      const actor = getActors(it)[0];
+      const subAccId = actor?.subAccId || it.object_id;
+      if (subAccId) {
+        emitIntent({
+          type: "OPEN_PROFILE_EXPANDED",
+          from: "ActivityOverlayBlock",
+          payload: { subAccId: Number(subAccId), tab: "posts" },
+        });
+      }
+    } else if (
+      it.activity_type === "like_post" ||
+      it.activity_type === "comment_post" ||
+      it.activity_type === "board_save"
+    ) {
+      const postId = it?.payload?.intent?.payload?.postId || (it.object_type === "post" ? Number(it.object_id) : null);
+      if (postId) {
+        emitIntent({
+          type: "OPEN_POST_FOCUS",
+          from: "ActivityOverlayBlock",
+          payload: {
+            postId,
+            verseType,
+            initialLeftView: it.activity_type === "comment_post" ? "comments" : undefined,
+          },
+        });
+      }
+    } else {
+      // generic fallback: use embedded intent if present
+      const intent = it?.payload?.intent;
+      if (intent?.type) emitIntent(intent);
     }
-    // close overlay after tick to give routeState a chance
-    setTimeout(() => emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" }), 0);
   }
 
   // UI text helpers
@@ -279,24 +348,36 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
           items.map((it) => {
             const p = it.payload || {};
             const unread = !it.is_read;
-
             const actors = getActors(it);
-            const isLike = it.activity_type === "like_post";
-            const likeTxt = isLike ? renderLikeText(it) : null;
-
-            const showStack = isLike && (actors.length > 1 || Number(it.rollup_count || 0) > 1);
             const mainActor = actors[0] || p.actor || {};
-
-            const isComment = it.activity_type === "comment_post";
-            const commentTxt = isComment ? renderCommentText(it) : null;
-
             const isSelected = selected.has(it.id);
+
+            const isLike = it.activity_type === "like_post";
+            const isComment = it.activity_type === "comment_post";
+            const isFollow = it.activity_type === "follow";
+            const isBoardSave = it.activity_type === "board_save";
+
+            const showStack = (isLike || isComment) && (actors.length > 1 || Number(it.rollup_count || 0) > 1);
+
+            // pick the right text renderer
+            const txt = isFollow
+              ? renderFollowText(it)
+              : isLike
+              ? renderLikeText(it)
+              : isComment
+              ? renderCommentText(it)
+              : isBoardSave
+              ? renderBoardSaveText(it)
+              : { title: p.title || it.activity_type?.replace(/_/g, " ") || "Notification", body: p.body || "" };
+
+            const accent = pickAccentColor(it.activity_type);
 
             return (
               <button
                 key={it.id}
                 type="button"
                 className={`activity-item ${unread ? "unread" : ""} ${isSelected ? "selected" : ""}`}
+                style={{ "--activity-accent": accent }}
                 onClick={(e) => handleClickItem(it, e)}
               >
                 <div className="activity-left">
@@ -314,24 +395,21 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
                     )}
                   </div>
 
-                  <div className="activity-icon">{pickIcon(it.activity_type)}</div>
+                  <div className="activity-icon" style={{ color: accent.replace(/0\.\d+\)$/, "0.9)") }}>
+                    {pickIcon(it.activity_type)}
+                  </div>
                 </div>
 
                 <div className="activity-mid">
                   <div className="activity-line1">
-                    <span className="activity-text">
-                      {likeTxt ? likeTxt.title : commentTxt ? commentTxt.title : (p.title || it.activity_type)}
-                    </span>
+                    <span className="activity-text">{txt.title}</span>
                     <span className="activity-time">{timeAgo(it.created_at)}</span>
                   </div>
-                  <div className="activity-line2">
-                    {likeTxt ? likeTxt.body : commentTxt ? commentTxt.body : (p.body || "")}
-                  </div>
+                  <div className="activity-line2">{txt.body}</div>
                 </div>
 
                 <div className="activity-right">
                   {mode ? (
-                    // clickable selector circle
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); toggleSelect(it.id); }}

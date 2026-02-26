@@ -43,6 +43,154 @@ function isBoardPrivate(board) {
   return visibility === "private";
 }
 
+function normalizeBreakTag(value) {
+  const s = String(value ?? "").trim().replace(/^#/, "");
+  return s ? s.toLowerCase() : "";
+}
+
+function prettyBreakTag(value) {
+  const s = normalizeBreakTag(value);
+  if (!s) return "";
+  return s
+    .split(/[_\-\s]+/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function extractPostHashtags(post) {
+  let tags = [];
+  if (Array.isArray(post?.hashtags)) tags = post.hashtags;
+  else if (typeof post?.hashtags === "string") tags = post.hashtags.split(",");
+  return [...new Set(tags.map(normalizeBreakTag).filter(Boolean))];
+}
+
+function buildFallbackBreakdown(post) {
+  const motifIds = extractPostHashtags(post).slice(0, 3);
+  const motifs = motifIds.map((id) => ({ id, label: prettyBreakTag(id) || id }));
+  const firstMotif = motifs[0]?.label || null;
+
+  return {
+    title: "What's going on here",
+    summary: firstMotif
+      ? `This post is tracking closest to ${firstMotif}.`
+      : "Save this post to a board to start building your aesthetic profile.",
+    motifs,
+    boardMatches: motifs.map((m) => ({ id: m.id, label: m.label, confidence: null, reason: "" })),
+    suggestions: [
+      firstMotif
+        ? `Save this to a ${firstMotif} board.`
+        : "Save this post to a board for better matching.",
+      "Add 1-2 descriptive hashtags on future posts.",
+    ],
+    clipEnabled: false,
+  };
+}
+
+function normalizeBreakdownPayload(raw, post) {
+  const fallback = buildFallbackBreakdown(post);
+  if (!raw || typeof raw !== "object") return fallback;
+
+  const topAesthetics = Array.isArray(raw?.topAesthetics)
+    ? raw.topAesthetics.map(normalizeBreakTag).filter(Boolean)
+    : [];
+
+  const motifsRaw =
+    Array.isArray(raw?.motifs) && raw.motifs.length
+      ? raw.motifs
+      : topAesthetics;
+
+  const motifSeen = new Set();
+  const motifs = (Array.isArray(motifsRaw) ? motifsRaw : [])
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const id = normalizeBreakTag(entry);
+        if (!id) return null;
+        return { id, label: prettyBreakTag(id) || id };
+      }
+      if (entry && typeof entry === "object") {
+        const id = normalizeBreakTag(entry.id || entry.key || entry.label || entry.name || "");
+        const label = String(entry.label || entry.name || prettyBreakTag(id) || "").trim();
+        if (!id && !label) return null;
+        return { id: id || normalizeBreakTag(label), label: label || prettyBreakTag(id) || id };
+      }
+      return null;
+    })
+    .filter((item) => {
+      if (!item?.id || motifSeen.has(item.id)) return false;
+      motifSeen.add(item.id);
+      return true;
+    })
+    .slice(0, 5);
+
+  const matchesRaw =
+    Array.isArray(raw?.boardMatches) && raw.boardMatches.length
+      ? raw.boardMatches
+      : Array.isArray(raw?.matches) && raw.matches.length
+      ? raw.matches
+      : topAesthetics;
+
+  const matchSeen = new Set();
+  const boardMatches = (Array.isArray(matchesRaw) ? matchesRaw : [])
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const id = normalizeBreakTag(entry);
+        if (!id) return null;
+        return { id, label: prettyBreakTag(id) || id, confidence: null, reason: "" };
+      }
+      if (entry && typeof entry === "object") {
+        const id = normalizeBreakTag(entry.id || entry.key || entry.label || entry.name || "");
+        const label = String(entry.label || entry.name || prettyBreakTag(id) || "").trim();
+
+        const rawConfidence = Number(
+          entry.confidence ?? entry.score ?? entry.similarity ?? entry.affinity
+        );
+        const confidence = Number.isFinite(rawConfidence)
+          ? rawConfidence <= 1
+            ? Math.round(rawConfidence * 100)
+            : Math.round(rawConfidence)
+          : null;
+
+        return {
+          id: id || normalizeBreakTag(label),
+          label: label || prettyBreakTag(id) || id,
+          confidence,
+          reason: String(entry.reason || "").trim(),
+        };
+      }
+      return null;
+    })
+    .filter((item) => {
+      if (!item?.id || matchSeen.has(item.id)) return false;
+      matchSeen.add(item.id);
+      return true;
+    })
+    .slice(0, 5);
+
+  const suggestions = (Array.isArray(raw?.suggestions) ? raw.suggestions : [])
+    .map((entry) => String(entry || "").trim())
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const legacyText = typeof raw?.text === "string" ? raw.text.trim() : "";
+  const firstLegacyLine = legacyText
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+
+  return {
+    title: String(raw?.title || fallback.title).trim() || fallback.title,
+    summary:
+      String(raw?.summary || "").trim() ||
+      firstLegacyLine ||
+      fallback.summary,
+    motifs: motifs.length ? motifs : fallback.motifs,
+    boardMatches: boardMatches.length ? boardMatches : fallback.boardMatches,
+    suggestions: suggestions.length ? suggestions : fallback.suggestions,
+    clipEnabled: raw?.clipEnabled === true || /\bclip:\s*on\b/i.test(legacyText),
+  };
+}
+
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName, routeState } = useVerse();
 
@@ -55,6 +203,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const [leftView, setLeftView] = useState("stats"); // stats | comments | saves
   const [rightView, setRightView] = useState("breakdown");
+  const [breakdown, setBreakdown] = useState(data?.breakdown || null);
   const [related, setRelated] = useState(Array.isArray(data?.related) ? data.related : []);
   const [loading, setLoading] = useState(false);
   const [liking, setLiking] = useState(false);
@@ -262,6 +411,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media]);
+  const breakdownData = useMemo(
+    () => normalizeBreakdownPayload(breakdown, post),
+    [breakdown, post]
+  );
 
   // Fetch post + related
   useEffect(() => {
@@ -291,6 +444,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         });
 
         const nextPost = normalizePost(payloadPost);
+        const nextBreakdown = res.data?.breakdown || null;
         const nextRelated = Array.isArray(res.data?.related) ? res.data.related : [];
 
         if (!cancelled) {
@@ -301,6 +455,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               viewCount: Math.max(Number(prev.viewCount || 0), Number(nextPost.viewCount || 0)),
             };
           });
+          setBreakdown(nextBreakdown);
           setRelated(nextRelated);
         }
       } catch (e) {
@@ -328,6 +483,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     const requested = data?.initialLeftView;
     setLeftView(valid.includes(requested) ? requested : "stats");
     setRightView("breakdown");
+    setBreakdown(data?.breakdown || null);
   }, [activePostId, data?.initialLeftView]);
 
   useEffect(() => {
@@ -747,16 +903,68 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             <div className="v-postFocus-panelScroll">
               {rightView === "breakdown" ? (
                 <div className="v-postFocus-breakdown">
-                  <div className="v-postFocus-breakTitle">What’s going on here</div>
-                  <div className="v-postFocus-breakText">
-                    This is where your verse AI will explain the vibe, motifs, and how it could
-                    strengthen <span className="v-postFocus-breakStrong">your</span> aesthetic profile.
+                  <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
+                  <div className="v-postFocus-breakText">{breakdownData.summary}</div>
+
+                  <div className="v-postFocus-breakStrong">Key motifs</div>
+                  <div className="v-postFocus-breakList">
+                    {breakdownData.motifs.length ? (
+                      breakdownData.motifs.map((motif) => (
+                        <div
+                          key={`motif-${motif.id}`}
+                          className="v-postFocus-breakItem"
+                        >
+                          <span className="v-postFocus-dot" />
+                          {motif.label}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="v-postFocus-breakItem">
+                        <span className="v-postFocus-dot" />
+                        Collecting motifs from this post.
+                      </div>
+                    )}
                   </div>
 
+                  <div className="v-postFocus-breakStrong">Board matches</div>
                   <div className="v-postFocus-breakList">
-                    <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Key motifs (placeholder)</div>
-                    <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Matches boards (placeholder)</div>
-                    <div className="v-postFocus-breakItem"><span className="v-postFocus-dot" />Suggestion (placeholder)</div>
+                    {breakdownData.boardMatches.length ? (
+                      breakdownData.boardMatches.map((match) => (
+                        <div
+                          key={`match-${match.id}`}
+                          className="v-postFocus-breakItem"
+                        >
+                          <span className="v-postFocus-dot" />
+                          {match.label}
+                          {match.confidence != null ? ` (${match.confidence}%)` : ""}
+                          {match.reason ? (
+                            <span className="v-postFocus-breakReason"> - {match.reason}</span>
+                          ) : null}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="v-postFocus-breakItem">
+                        <span className="v-postFocus-dot" />
+                        Save this post to build match history.
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="v-postFocus-breakStrong">Suggestions</div>
+                  <div className="v-postFocus-breakList">
+                    {breakdownData.suggestions.map((tip, idx) => (
+                      <div
+                        key={`tip-${idx}`}
+                        className="v-postFocus-breakItem"
+                      >
+                        <span className="v-postFocus-dot" />
+                        {tip}
+                      </div>
+                    ))}
+                    <div className="v-postFocus-breakItem">
+                      <span className="v-postFocus-dot" />
+                      {breakdownData.clipEnabled ? "CLIP signals available." : "Using keyword fallback signals."}
+                    </div>
                   </div>
 
                   <div className="v-postFocus-saveFlow" ref={savePickerRef}>
@@ -1388,6 +1596,9 @@ function PostFocusSavesPanel({
 }
 
 function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
+  const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
+  const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
+  const POST_FOCUS_FALLBACK_RATIO = 1.22;
   const viewportRef = useRef(null);
   const rafRef = useRef(null);
   const [idx, setIdx] = useState(0);
@@ -1480,8 +1691,15 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
 
   const normalizedFrameHeight = useMemo(() => {
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return null;
-    if (!Number.isFinite(maxHeightRatio) || maxHeightRatio <= 0) return null;
-    return Math.max(1, Math.round(viewportWidth * maxHeightRatio));
+    const rawRatio =
+      Number.isFinite(maxHeightRatio) && maxHeightRatio > 0
+        ? maxHeightRatio
+        : POST_FOCUS_FALLBACK_RATIO;
+    const clampedRatio = Math.min(
+      POST_FOCUS_MAX_FRAME_RATIO,
+      Math.max(POST_FOCUS_MIN_FRAME_RATIO, rawRatio)
+    );
+    return Math.max(1, Math.round(viewportWidth * clampedRatio));
   }, [viewportWidth, maxHeightRatio]);
 
   const canNav = count > 1;

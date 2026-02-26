@@ -148,6 +148,7 @@ export default function VerseNav() {
   };
 
   const isMessagesPath = (path) => /\/messages(?:[/?#]|$)/i.test(String(path || ""));
+  const isSettingsPath = (path) => /\/settings(?:[/?#]|$)/i.test(String(path || ""));
 
   const stripLiveChatState = useCallback((state) => {
     const s = { ...(state || {}) };
@@ -171,6 +172,68 @@ export default function VerseNav() {
     delete s.prevRegionOverrideBeforeDM;
     delete s.prevActiveRoomKey;
 
+    return s;
+  }, []);
+
+  const stripCenterOverlaysForSettings = useCallback((state) => {
+    const current = state || {};
+    const s = { ...current };
+    const ro = { ...(s.regionOverride || {}) };
+    let changed = false;
+
+    const setCenter = (nextCenter) => {
+      const hasCenter = Object.prototype.hasOwnProperty.call(ro, "center");
+      if (nextCenter) {
+        if (!hasCenter || ro.center !== nextCenter) {
+          ro.center = nextCenter;
+          changed = true;
+        }
+        return;
+      }
+      if (hasCenter) {
+        delete ro.center;
+        changed = true;
+      }
+    };
+
+    let center = ro?.center || null;
+    const postFocusOpen = center?.type === "postFocus" || !!s?.postFocus;
+
+    if (postFocusOpen) {
+      const prevCenter = s?.prevCenterOverrideBeforePostFocus || null;
+      const prevIsPostFocus = prevCenter?.type === "postFocus";
+      setCenter(prevCenter && !prevIsPostFocus ? prevCenter : null);
+      center = ro?.center || null;
+
+      if (s?.postFocus != null) {
+        s.postFocus = null;
+        changed = true;
+      }
+      if (s?.prevCenterOverrideBeforePostFocus != null) {
+        s.prevCenterOverrideBeforePostFocus = null;
+        changed = true;
+      }
+    }
+
+    const exploreOpen = center?.type === "explore" || center?.type === "aestheticExplore";
+    if (exploreOpen) {
+      const prevCenter = s?.prevCenterOverrideBeforeExplore || null;
+      const prevIsExplore =
+        prevCenter?.type === "explore" || prevCenter?.type === "aestheticExplore";
+      setCenter(prevCenter && !prevIsExplore ? prevCenter : null);
+      if (s?.prevCenterOverrideBeforeExplore != null) {
+        s.prevCenterOverrideBeforeExplore = null;
+        changed = true;
+      }
+    }
+
+    if (s?.overlayOverride != null) {
+      s.overlayOverride = null;
+      changed = true;
+    }
+
+    if (!changed) return current;
+    s.regionOverride = ro;
     return s;
   }, []);
 
@@ -244,6 +307,17 @@ export default function VerseNav() {
       return stripLiveChatState(s);
     });
   }, [location.pathname, stripLiveChatState]);
+
+  useEffect(() => {
+    if (!isSettingsPath(location.pathname)) return;
+    const cur = routeStateRef.current || {};
+    const cleaned = stripCenterOverlaysForSettings(cur);
+    if (cleaned === cur) return;
+
+    routeStateRef.current = cleaned;
+    setRouteState(cleaned);
+    navigate(".", { replace: true, state: cleaned, relative: "path" });
+  }, [location.pathname, navigate, stripCenterOverlaysForSettings]);
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -388,6 +462,20 @@ export default function VerseNav() {
         case "EXIT_VERSE": {
           console.log("Verse Exited!");
           navigate("/app"); 
+          break;
+        }
+
+        case "OPEN_HOME": {
+          const nextState = {
+            verseId: resolvedVerseId,
+          };
+
+          routeStateRef.current = nextState;
+          setRouteState(nextState);
+
+          navigate(`/verse/${verseName}/feed`, {
+            state: nextState,
+          });
           break;
         }
 
@@ -807,6 +895,7 @@ export default function VerseNav() {
 
             return {
               ...base,
+              overlayOverride: null,
               chatMode: "dm",
               activeRoomKey: "__pm__",
               activeDmThreadId: null,
@@ -840,11 +929,18 @@ export default function VerseNav() {
 
           setRouteState((s) => ({
             ...s,
+            overlayOverride: null,
             chatMode: "dm",
+            activeRoomKey: "__pm__",
             activeDmThreadId: threadId,
 
             regionOverride: {
               ...(s.regionOverride || {}),
+              left: {
+                type: "dmThreads",
+                shell: { title: "Messages", chrome: "card", pad: "none" },
+                props: { ui: { title: "Messages", subtitle: "Select a chat" } },
+              },
               center: {
                 type: "chat",
                 shell: { title: label || "Messages", chrome: "surface", pad: "none" },
@@ -1235,7 +1331,13 @@ export default function VerseNav() {
                   props: {
                     data: {},
                     ui: { title: "Explore" },
-                    behavior: { verseType: "aesthetics" },
+                    behavior: {
+                      verseType:
+                        s.activeVerseType ||
+                        s.verseType ||
+                        verseName ||
+                        "aesthetics",
+                    },
                   },
                 },
               },
@@ -1292,38 +1394,50 @@ export default function VerseNav() {
         }
 
         case "OPEN_VERSE_SETTINGS": {
+          const cur = routeStateRef.current || {};
           const sectionId =
             intent?.payload?.sectionId ||
             intent?.payload?.section ||
-            routeState?.settings?.section ||
+            cur?.settings?.section ||
             "general";
 
           // remember where we came from so CLOSE can go back
           const backTo = location.pathname;
-
-          nav("settings", {
-            settings: { ...(routeState?.settings || {}), section: String(sectionId) },
+          const cleanedState = stripCenterOverlaysForSettings(cur) || {};
+          const nextState = {
+            ...cleanedState,
+            verseId: resolvedVerseId,
+            settings: { ...(cleanedState?.settings || {}), section: String(sectionId) },
             settingsReturnTo: backTo,
+          };
+
+          routeStateRef.current = nextState;
+          setRouteState(nextState);
+
+          navigate(`/verse/${verseName}/settings`, {
+            state: nextState,
           });
           break;
         }
 
         case "OPEN_VERSE_SETTINGS_SECTION": {
+          const cur = routeStateRef.current || {};
           const sectionId = String(
             intent?.payload?.sectionId || intent?.payload?.section || ""
           );
           if (!sectionId) break;
 
           patchState({
-            settings: { ...(routeState?.settings || {}), section: sectionId },
+            settings: { ...(cur?.settings || {}), section: sectionId },
           });
           break;
         }
 
         case "CLOSE_VERSE_SETTINGS": {
-          const backTo = routeState?.settingsReturnTo;
+          const cur = routeStateRef.current || {};
+          const backTo = cur?.settingsReturnTo;
 
-          const nextState = { ...(routeState || {}) };
+          const nextState = { ...cur };
           delete nextState.settingsReturnTo;
           delete nextState.settings;
 
@@ -1386,7 +1500,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState, stripLiveChatState]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

@@ -122,7 +122,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
     } finally {
       setLoading(false);
     }
-  }, [verseType, behavior?.limitTrending, behavior?.limitEmergent]);
+  }, [verseType, behavior?.limitTrending, behavior?.limitEmergent, endpoints.explore]);
 
   useEffect(() => {
     refresh();
@@ -168,12 +168,18 @@ export default function ExploreBlock({ data, ui, behavior }) {
 
       } catch (e) {console.error("error sending request in explore block: ", e.message);}
     },
-    [emitIntent, verseType]
+    [emitIntent, verseType, endpoints.feedEvent]
   );
 
   const onOpenPost = useCallback(
     (post) => {
       if (!post?.id) return;
+
+      axios.post(endpoints.feedEvent, {
+        verseType,
+        postId: post.id,
+        eventType: "open",
+      }).catch(() => {});
 
       emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
@@ -185,7 +191,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
         meta: { src: "explore_trending" },
       });
     },
-    [emitIntent]
+    [emitIntent, endpoints.feedEvent, verseType]
   );
 
   const title = ui?.title || "Explore";
@@ -312,7 +318,9 @@ function ExploreStyles({ loading, items, onPick }) {
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">
         <div className="af-exploreTitle">Styles</div>
-        <p style={{ opacity: 0.7 }}>Emergent styles ranked by how well they match your vibe profile.</p>
+        <p style={{ opacity: 0.7 }}>
+          Auto-named style clusters ranked by how well they match your vibe profile.
+        </p>
       </div>
 
       {loading ? (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import { useVerse } from "../../verseContext.js";
 import axios from "../../axios.jsx";
@@ -17,6 +17,7 @@ export default function NavbarBlock({ ui = {} }) {
   const rightItems = Array.isArray(ui.rightItems) ? ui.rightItems : [];
 
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
+  const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
 
   const activeId =
     ui.activeId ??
@@ -51,6 +52,15 @@ export default function NavbarBlock({ ui = {} }) {
   const handle = (intent, payload = {}, meta = {}) => {
     if (!intent) return;
     emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
+  };
+
+  const titleAsHome = ui.titleAsHome !== false;
+  const titleIntent = ui.titleIntent || "OPEN_HOME";
+  const titlePayload = ui.titlePayload || {};
+
+  const onTitleClick = () => {
+    if (!titleAsHome) return;
+    handle(titleIntent, titlePayload, { itemId: "title" });
   };
 
   const pickUser = (u) => {
@@ -152,6 +162,65 @@ export default function NavbarBlock({ ui = {} }) {
   const isActivityItem = (it) =>
     it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
 
+  const verticalItems = useMemo(() => {
+    const base = Array.isArray(ui.verticalItems)
+      ? [...ui.verticalItems]
+      : [...leftItems, ...rightItems];
+
+    if (!isSettingsVerticalNav) return base;
+
+    const sectionFor = (item) =>
+      String(item?.payload?.section || item?.payload?.sectionId || "")
+        .trim()
+        .toLowerCase();
+
+    const ensureSectionItem = (items, sectionId, label, iconKey, afterSectionCandidates = []) => {
+      const hasItem = items.some((it) => sectionFor(it) === sectionId);
+      if (hasItem) return items;
+
+      const nextItem = {
+        id: `settings-${sectionId}`,
+        label,
+        iconKey,
+        intent: "OPEN_VERSE_SETTINGS_SECTION",
+        payload: { section: sectionId },
+      };
+
+      let insertAfter = -1;
+      for (const afterId of afterSectionCandidates) {
+        const idx = items.findIndex((it) => sectionFor(it) === afterId);
+        if (idx >= 0) {
+          insertAfter = idx;
+          break;
+        }
+      }
+
+      if (insertAfter >= 0) {
+        return [
+          ...items.slice(0, insertAfter + 1),
+          nextItem,
+          ...items.slice(insertAfter + 1),
+        ];
+      }
+
+      const firstSectionIdx = items.findIndex((it) => sectionFor(it));
+      if (firstSectionIdx >= 0) {
+        return [
+          ...items.slice(0, firstSectionIdx + 1),
+          nextItem,
+          ...items.slice(firstSectionIdx + 1),
+        ];
+      }
+
+      return [...items, nextItem];
+    };
+
+    let next = base;
+    next = ensureSectionItem(next, "profile", "Profile", "UserI", ["general"]);
+    next = ensureSectionItem(next, "tracker", "Tracker", "SparklesI", ["discovery", "profile", "general"]);
+    return next;
+  }, [isSettingsVerticalNav, leftItems, rightItems, ui.verticalItems]);
+
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
     const showDot = isActivityItem(it) && unread > 0;
@@ -249,7 +318,16 @@ export default function NavbarBlock({ ui = {} }) {
     );
   };
 
-  const TitleNode = (
+  const TitleNode = titleAsHome ? (
+    <button
+      type="button"
+      className="v-nav-titleText v-nav-titleBtn"
+      title={`${title} (Home)`}
+      onClick={onTitleClick}
+    >
+      {title}
+    </button>
+  ) : (
     <div className="v-nav-titleText" title={title}>
       {title}
     </div>
@@ -257,14 +335,21 @@ export default function NavbarBlock({ ui = {} }) {
 
   // Vertical nav (used for Settings sidebar)
   if (mode === "vertical") {
-    const verticalItems = Array.isArray(ui.verticalItems)
-      ? ui.verticalItems
-      : [...leftItems, ...rightItems];
-
     return (
       <div className="v-navbar v-navbar-vertical">
         <div className="v-nav-vertHeader">
-          <div className="v-nav-vertTitle">{title}</div>
+          {titleAsHome ? (
+            <button
+              type="button"
+              className="v-nav-vertTitle v-nav-titleBtn"
+              onClick={onTitleClick}
+              title={`${title} (Home)`}
+            >
+              {title}
+            </button>
+          ) : (
+            <div className="v-nav-vertTitle">{title}</div>
+          )}
 
           {ui.subtitle ? (
             <div className="v-nav-vertSubtitle">{ui.subtitle}</div>
