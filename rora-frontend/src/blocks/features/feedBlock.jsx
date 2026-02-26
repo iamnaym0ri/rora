@@ -85,12 +85,12 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   );
 
   const [items, setItems] = useState(Array.isArray(data?.items) ? data.items : []);
-  const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const scrollRef = useRef(null);
+  const cursorRef = useRef(null);
   const viewedOnceRef = useRef(new Set()); 
 
   const handleIntent = (type, payload = {}, meta = {}) =>
@@ -115,7 +115,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return new Set(ids.map(String));
   }, [interaction?.hiddenIds]);
 
-  const pickCoverUrl = (p) => {
+  const pickCoverUrl = useCallback((p) => {
     if (p.image) return p.image;
 
     const m = p.media;
@@ -142,9 +142,9 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
     const cover = arr.find((x) => x?.isCover) || arr[0];
     return cover?.url || cover?.src || cover?.image || null;
-  };
+  }, []);
 
-  const normalizePost = (p) => {
+  const normalizePost = useCallback((p) => {
     const cover = pickCoverUrl(p);
 
     const username =
@@ -170,7 +170,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       reasons: p.reasons ?? null,
       sensitive: p.sensitive ?? p.is_sensitive ?? false,
     };
-  };
+  }, [pickCoverUrl]);
 
   const visibleItems = useMemo(
     () => items.filter((p) => !hiddenSet.has(String(p.id))),
@@ -199,7 +199,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
             verseType,
             mode,
             limit: cfg.limit,
-            cursor: reset ? null : cursor,
+            cursor: reset ? null : cursorRef.current,
             aestheticId: aestheticId || undefined,
             lane: defaultLane || undefined,
             seedId: seedIdQ,
@@ -217,8 +217,20 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
         const normalized = rows.map(normalizePost);
 
-        setItems((prev) => (reset ? normalized : [...prev, ...normalized]));
-        setCursor(nextCursor);
+        setItems((prev) => {
+          if (reset) return normalized;
+          const merged = [...prev, ...normalized];
+          const deduped = [];
+          const seen = new Set();
+          for (const row of merged) {
+            const key = String(row?.id ?? "");
+            if (!key || seen.has(key)) continue;
+            seen.add(key);
+            deduped.push(row);
+          }
+          return deduped;
+        });
+        cursorRef.current = nextCursor;
         setHasMore(Boolean(nextCursor) && normalized.length > 0);
       } catch (e) {
         console.error("FeedBlock fetch failed:", e);
@@ -229,7 +241,23 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         setLoadingMore(false);
       }
     },
-    [cfg.autoFetch, cfg.endpoint, cfg.limit, cfg.filters, verseId, verseType, mode, cursor, aestheticId, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ,]
+    [
+      cfg.autoFetch,
+      cfg.endpoint,
+      cfg.limit,
+      cfg.filters,
+      verseId,
+      verseType,
+      mode,
+      aestheticId,
+      defaultLane,
+      data?.items,
+      seedIdQ,
+      seedKindQ,
+      seedTextQ,
+      seedTagsQ,
+      normalizePost,
+    ]
   );
 
   const onOpen = async (p) => {
@@ -239,7 +267,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
     if (!viewedOnceRef.current.has(key)) {
       try {
-        console.log("new view count!")
         const r = await axios.post(`/verses/posts/${p.id}/view`, { verseType });
         viewedOnceRef.current.add(key);
         vc = r.data?.viewCount ?? vc;
@@ -247,8 +274,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         console.error("view failed:", e?.response?.data || e.message);
       }
     }
-
-    console.log("view count is: ", vc);
 
     handleIntent("OPEN_POST_FOCUS", {
       postId: p.id,
@@ -260,9 +285,9 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   useEffect(() => {
     if (!Array.isArray(data?.items)) return;
     setItems(data.items.map(normalizePost));
-    setCursor(null);
+    cursorRef.current = null;
     setHasMore(false); 
-  }, [data?.items]);
+  }, [data?.items, normalizePost]);
 
 
   // Reset + refetch when filter context changes
@@ -272,10 +297,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     if (Array.isArray(data?.items)) return;
 
     setItems([]);
-    setCursor(null);
+    cursorRef.current = null;
     setHasMore(true);
     fetchPage({ reset: true });
-  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey]);
+  }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey, data?.items, fetchPage]);
 
   // Infinite scroll
   useEffect(() => {

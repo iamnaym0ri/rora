@@ -13,8 +13,14 @@ export default function NavbarBlock({ ui = {} }) {
   const title = ui.title ?? verseName ?? "Verse";
   const titlePlacement = ui.titlePlacement === "center" ? "center" : "left";
 
-  const leftItems = Array.isArray(ui.leftItems) ? ui.leftItems : [];
-  const rightItems = Array.isArray(ui.rightItems) ? ui.rightItems : [];
+  const leftItems = useMemo(
+    () => (Array.isArray(ui.leftItems) ? ui.leftItems : []),
+    [ui.leftItems]
+  );
+  const rightItems = useMemo(
+    () => (Array.isArray(ui.rightItems) ? ui.rightItems : []),
+    [ui.rightItems]
+  );
 
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
   const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
@@ -91,7 +97,7 @@ export default function NavbarBlock({ ui = {} }) {
         });
         const n = Number(res.data?.unread || 0);
         if (alive) setUnread(Number.isFinite(n) ? n : 0);
-      } catch (e) {
+      } catch {
         // ignore badge fetch failures
       }
     }

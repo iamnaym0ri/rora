@@ -10100,6 +10100,26 @@ button {
   margin-top: 10px;
 }
 
+.atrkV3ov__mediaRail--grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.atrkV3ov__mediaGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atrkV3ov__mediaGroupTitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
 .atrkV3ov__mediaTrack {
   display: grid;
   grid-auto-flow: column;

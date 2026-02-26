@@ -389,7 +389,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     };
   };
 
-  const extractMediaItems = (rawMedia) => {
+  const extractMediaItems = useCallback((rawMedia) => {
     if (!rawMedia) return [];
 
     if (Array.isArray(rawMedia)) {
@@ -408,9 +408,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     }
 
     return [];
-  };
+  }, []);
 
-  const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media]);
+  const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media, extractMediaItems]);
   const breakdownData = useMemo(
     () => normalizeBreakdownPayload(breakdown, post),
     [breakdown, post]
@@ -475,7 +475,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setNavStack([]);
     // Only reset activePostId to source if it has actually changed from the source
     setActivePostId(sourcePostId);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourcePostId]);
 
   useEffect(() => {
@@ -484,7 +483,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setLeftView(valid.includes(requested) ? requested : "stats");
     setRightView("breakdown");
     setBreakdown(data?.breakdown || null);
-  }, [activePostId, data?.initialLeftView]);
+  }, [activePostId, data?.initialLeftView, data?.breakdown]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
@@ -1607,7 +1606,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
 
   const count = items.length;
 
-  const clamp = (n) => Math.max(0, Math.min(count - 1, n));
+  const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
 
   const scrollToIndex = useCallback((next) => {
     const i = clamp(next);
@@ -1617,7 +1616,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
     const w = vp.clientWidth || 1;
     vp.scrollTo({ left: i * w, behavior: "smooth" });
     setIdx(i);
-  }, [count]);
+  }, [clamp]);
 
   // reset when opening a different post
   useEffect(() => {
@@ -1630,7 +1629,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
 
   useEffect(() => {
     setIdx((prev) => clamp(prev));
-  }, [count]);
+  }, [clamp]);
 
   const onScroll = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -1641,7 +1640,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
       const nextIdx = clamp(Math.round(vp.scrollLeft / w));
       setIdx(nextIdx);
     });
-  }, [count]);
+  }, [clamp]);
 
   useEffect(() => {
     return () => {

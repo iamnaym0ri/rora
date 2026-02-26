@@ -403,6 +403,24 @@ export async function updateAccSettingsForSubAccId(subAccId, accSettings) {
   return data;
 }
 
+export async function updateProfileDataForSubAccId(subAccId, profileDataPatch = {}) {
+  const existing = await fetchSubAccountById({ subAccId });
+  assertOk(!!existing, "updateProfileDataForSubAccId: subaccount not found");
+
+  const currentProfileData = _safeJson(existing.profiledata) || {};
+  const nextProfileData = deepMerge(currentProfileData, _safeJson(profileDataPatch) || {});
+
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ profiledata: nextProfileData })
+    .eq("id", subAccId)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
 
 export async function createDmThreadRow({ verseType, isGroup, title, createdBySubAccId }) {
   const { data, error } = await supabase
@@ -1654,6 +1672,55 @@ export async function listPublicBoardsByVerse({
     displayImageUrl: b.cover_image_url || null,
     createdAt: b.created_at || null,
     updatedAt: b.updated_at || null,
+  }));
+}
+
+export async function getBoardPostIdsByBoardIds({
+  boardIds = [],
+  limitPerBoard = 24,
+}) {
+  const ids = Array.from(new Set((boardIds || []).filter((x) => x != null)));
+  if (!ids.length) return [];
+
+  const perBoardLimit = Math.max(1, Math.min(Number(limitPerBoard) || 24, 120));
+
+  const iq = await supabase
+    .from("verse_board_items")
+    .select("board_id, post_id, sort_index, added_at")
+    .in("board_id", ids)
+    .order("sort_index", { ascending: true })
+    .order("added_at", { ascending: false });
+
+  assertOk(!iq.error, `verse_board_items.select.by_board_ids: ${iq.error?.message}`);
+
+  const rows = iq.data || [];
+  const grouped = new Map();
+  const seenByBoard = new Map();
+
+  for (const row of rows) {
+    const boardId = row?.board_id;
+    const postId = row?.post_id;
+    if (boardId == null || postId == null) continue;
+
+    const key = String(boardId);
+    if (!grouped.has(key)) {
+      grouped.set(key, []);
+      seenByBoard.set(key, new Set());
+    }
+
+    const arr = grouped.get(key);
+    if (arr.length >= perBoardLimit) continue;
+
+    const seen = seenByBoard.get(key);
+    const pid = String(postId);
+    if (seen.has(pid)) continue;
+    seen.add(pid);
+    arr.push(postId);
+  }
+
+  return ids.map((boardId) => ({
+    boardId,
+    postIds: grouped.get(String(boardId)) || [],
   }));
 }
 

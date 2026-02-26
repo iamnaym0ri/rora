@@ -812,6 +812,50 @@ function engagementScore(p) {
   return (Math.log1p(likes) * 0.70) + (Math.log1p(comments) * 0.35) + (Math.log1p(views) * 0.10);
 }
 
+function postCreatedAtMs(post, fallbackMs = Date.now()) {
+  const ms = Number(new Date(post?.created_at || post?.createdAt || 0).getTime());
+  return Number.isFinite(ms) && ms > 0 ? ms : fallbackMs;
+}
+
+function postPoolScore(post, nowMs = Date.now()) {
+  const createdAtMs = postCreatedAtMs(post, nowMs);
+  const ageHours = Math.max(0, (nowMs - createdAtMs) / 36e5);
+  const recency = Math.exp(-ageHours / 120);
+  const engagement = Math.min(1, engagementScore(post) / 6);
+  return (recency * 0.78) + (engagement * 0.22);
+}
+
+function selectPostCandidatePool(posts = [], {
+  limit = 1400,
+  preferLatest = false,
+  pinnedPostIds = [],
+} = {}) {
+  const all = Array.isArray(posts) ? posts : [];
+  const lim = Math.max(1, Number(limit) || 1);
+  if (all.length <= lim) return all;
+
+  const pinned = new Set((pinnedPostIds || []).map((x) => String(x)));
+  const pinnedRows = [];
+  const rest = [];
+  for (const p of all) {
+    const id = String(p?.id ?? "");
+    if (id && pinned.has(id)) pinnedRows.push(p);
+    else rest.push(p);
+  }
+
+  const nowMs = Date.now();
+  const ranked = preferLatest
+    ? rest
+        .slice()
+        .sort((a, b) => postCreatedAtMs(b, nowMs) - postCreatedAtMs(a, nowMs))
+    : rest
+        .slice()
+        .sort((a, b) => postPoolScore(b, nowMs) - postPoolScore(a, nowMs));
+
+  const slots = Math.max(0, lim - pinnedRows.length);
+  return [...pinnedRows, ...ranked.slice(0, slots)];
+}
+
 function buildExploreSeedFromAesthetic(aestheticId) {
   const a = (_aesthetics || []).find((x) => x.id === aestheticId);
   return {
@@ -2059,12 +2103,20 @@ function recencyNorm(input, halfLifeHours = 96) {
   return clamp01(decay);
 }
 
-function rankBoardsForLayer(boards = [], scoreBySubAcc = new Map(), mode = "core") {
+function rankBoardsForLayer(
+  boards = [],
+  scoreBySubAcc = new Map(),
+  mode = "core",
+  targetVec = {},
+  boardVecById = new Map()
+) {
   const isLately = String(mode) === "lately";
-  const ownerWeight = isLately ? 0.74 : 0.8;
-  const recencyWeight = isLately ? 0.2 : 0.14;
-  const qualityWeight = Math.max(0, 1 - ownerWeight - recencyWeight);
+  const ownerWeight = isLately ? 0.36 : 0.5;
+  const boardWeight = isLately ? 0.48 : 0.36;
+  const recencyWeight = isLately ? 0.12 : 0.1;
+  const qualityWeight = Math.max(0, 1 - ownerWeight - boardWeight - recencyWeight);
   const halfLifeHours = isLately ? 72 : 168;
+  const target = normalizeTasteVec(targetVec || {});
 
   return (Array.isArray(boards) ? boards : [])
     .map((board) => {
@@ -2072,8 +2124,11 @@ function rankBoardsForLayer(boards = [], scoreBySubAcc = new Map(), mode = "core
       const ownerAffinity = clamp01(scoreBySubAcc.get(ownerId) ?? 0);
       const fresh = recencyNorm(board?.updatedAt || board?.createdAt, halfLifeHours);
       const quality = board?.displayImageUrl ? 1 : 0.45;
+      const boardVec = normalizeTasteVec(boardVecById.get(String(board?.id)) || {});
+      const boardAffinity = clamp01(dotAesthetic(boardVec, target));
       const score = clamp01(
         (ownerAffinity * ownerWeight) +
+          (boardAffinity * boardWeight) +
           (fresh * recencyWeight) +
           (quality * qualityWeight)
       );
@@ -2081,10 +2136,16 @@ function rankBoardsForLayer(boards = [], scoreBySubAcc = new Map(), mode = "core
       return {
         ...board,
         score: Number(score.toFixed(4)),
+        ownerAffinity: Number(ownerAffinity.toFixed(4)),
+        boardAffinity: Number(boardAffinity.toFixed(4)),
         reason: isLately
-          ? ownerAffinity > 0.55
+          ? boardAffinity > 0.5
+            ? "Board vibe matches your current lately pulse."
+            : ownerAffinity > 0.55
             ? "People with your current vibe are saving this."
             : "Fresh board activity near your lately pulse."
+          : boardAffinity > 0.5
+          ? "Board theme aligns with your core aesthetic."
           : ownerAffinity > 0.55
           ? "People with a similar core taste save this."
           : "Strong long-term fit from nearby creators.",
@@ -2098,6 +2159,22 @@ function rankBoardsForLayer(boards = [], scoreBySubAcc = new Map(), mode = "core
       const am = Date.parse(String(a?.updatedAt || a?.createdAt || 0));
       return (Number.isFinite(bm) ? bm : 0) - (Number.isFinite(am) ? am : 0);
     });
+}
+
+function groupBoardsByAesthetic(boards = []) {
+  const groups = new Map();
+  for (const board of Array.isArray(boards) ? boards : []) {
+    const id = String(board?.topAestheticId || "mixed");
+    if (!groups.has(id)) {
+      groups.set(id, {
+        id,
+        label: id === "mixed" ? "Mixed" : (resolveAestheticLabel(id) || toTitle(id)),
+        boards: [],
+      });
+    }
+    groups.get(id).boards.push(board);
+  }
+  return Array.from(groups.values()).sort((a, b) => b.boards.length - a.boards.length);
 }
 
 function rankTrackerPostsForLayer({
@@ -2275,8 +2352,8 @@ async function buildTrackerDetails({
         lately: { matches: [], emptyMessage: null },
       },
       recommendations: {
-        core: { boards: [], posts: [], creators: [] },
-        lately: { boards: [], posts: [], creators: [] },
+        core: { boards: [], boardGroups: [], posts: [], creators: [] },
+        lately: { boards: [], boardGroups: [], posts: [], creators: [] },
       },
     },
     social: { similarUsers: [], nearbyUsers: [], contrastUsers: [] },
@@ -2509,9 +2586,102 @@ async function buildTrackerDetails({
       }
     }
 
+    const boardVecById = new Map();
+    const boardIds = boardPool
+      .map((b) => b?.id)
+      .filter((id) => id != null);
+
+    if (boardIds.length) {
+      let boardPostRows = [];
+      try {
+        boardPostRows = await verseModel.getBoardPostIdsByBoardIds({
+          boardIds,
+          limitPerBoard: 24,
+        });
+      } catch (err) {
+        logError({
+          traceId,
+          where: "buildTrackerDetails.boardPostIds",
+          req: null,
+          extra: { userId, verseType, boardCount: boardIds.length },
+          err,
+        });
+        boardPostRows = [];
+      }
+
+      const boardPostIdsByBoardId = new Map(
+        (boardPostRows || []).map((row) => [String(row.boardId), Array.isArray(row.postIds) ? row.postIds : []])
+      );
+      const allBoardPostIds = Array.from(
+        new Set(
+          (boardPostRows || [])
+            .flatMap((row) => (Array.isArray(row.postIds) ? row.postIds : []))
+            .map((id) => String(id))
+            .filter(Boolean)
+        )
+      );
+
+      let boardFeatRows = [];
+      if (allBoardPostIds.length) {
+        try {
+          boardFeatRows = await chunkedGetFeedPostFeatures(allBoardPostIds, verseType, 300);
+        } catch (err) {
+          logError({
+            traceId,
+            where: "buildTrackerDetails.boardPostFeatures",
+            req: null,
+            extra: { userId, verseType, postCount: allBoardPostIds.length },
+            err,
+          });
+          boardFeatRows = [];
+        }
+      }
+
+      const boardFeatByPostId = new Map(
+        (boardFeatRows || []).map((row) => [String(row.post_id), row])
+      );
+
+      for (const board of boardPool) {
+        const bid = String(board?.id ?? "");
+        if (!bid) continue;
+
+        const postIds = boardPostIdsByBoardId.get(bid) || [];
+        const vecAccum = {};
+        let vecCount = 0;
+
+        for (const pid of postIds) {
+          const feat = boardFeatByPostId.get(String(pid));
+          const vec = normalizeTasteVec(feat?.aesthetic_vec || {});
+          if (!Object.values(vec).some((v) => Number(v) > 0)) continue;
+          vecCount += 1;
+          for (const key of Object.keys(vec)) {
+            vecAccum[key] = Number(vecAccum[key] || 0) + Number(vec[key] || 0);
+          }
+        }
+
+        let boardVec = null;
+        if (vecCount > 0) {
+          boardVec = normalizeTasteVec(vecAccum);
+        } else {
+          const fallbackVec = normalizeTasteVec(
+            computeAestheticVec({
+              tweet: `${String(board?.name || "").trim()} ${String(board?.description || "").trim()}`.trim(),
+            })
+          );
+          if (Object.values(fallbackVec).some((v) => Number(v) > 0)) {
+            boardVec = fallbackVec;
+          }
+        }
+
+        if (boardVec) boardVecById.set(bid, boardVec);
+      }
+    }
+
     out.recommendations.boards = boardPool.map((b) => {
       const owner = byId.get(String(b.subAccId));
       const ownerPd = owner?.profiledata || {};
+      const boardVec = boardVecById.get(String(b.id)) || null;
+      const topAestheticId = boardVec ? (topAesthetics(boardVec, 1)?.[0] || null) : null;
       return {
         id: b.id,
         name: b.name,
@@ -2522,11 +2692,17 @@ async function buildTrackerDetails({
         ownerDisplayName: ownerPd.name || ownerPd.username || null,
         createdAt: b.createdAt || null,
         updatedAt: b.updatedAt || null,
+        topAestheticId,
+        topAestheticLabel: topAestheticId ? resolveAestheticLabel(topAestheticId) : null,
       };
     });
 
-    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
-    const resolvedPostIdCount = (posts || []).reduce(
+    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const posts = selectPostCandidatePool(allPosts, {
+      limit: 2200,
+      preferLatest: false,
+    });
+    const resolvedPostIdCount = (allPosts || []).reduce(
       (count, p) => (pickPostIdFromPost(p) != null ? count + 1 : count),
       0
     );
@@ -2550,12 +2726,16 @@ async function buildTrackerDetails({
     const rankedCoreBoards = rankBoardsForLayer(
       out.recommendations.boards,
       coreScoreBySubAcc,
-      "core"
+      "core",
+      coreVec,
+      boardVecById
     );
     const rankedLatelyBoards = rankBoardsForLayer(
       out.recommendations.boards,
       latelyScoreBySubAcc,
-      "lately"
+      "lately",
+      latelyVec,
+      boardVecById
     );
 
     const corePostBundle = rankTrackerPostsForLayer({
@@ -2614,8 +2794,32 @@ async function buildTrackerDetails({
     const corePostsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.corePostsLimit, 8));
     const latelyPostsLimit = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.details?.latelyPostsLimit, 8));
 
-    out.sections.recommendations.core.boards = rankedCoreBoards.slice(0, coreBoardsLimit);
-    out.sections.recommendations.lately.boards = rankedLatelyBoards.slice(0, latelyBoardsLimit);
+    const coreBoardAffinityFloor = 0.16;
+    const latelyBoardAffinityFloor = 0.2;
+    const coreAffinityFilteredBoards = rankedCoreBoards.filter(
+      (b) => Number(b?.boardAffinity || 0) >= coreBoardAffinityFloor || Number(b?.ownerAffinity || 0) >= 0.66
+    );
+    const latelyAffinityFilteredBoards = rankedLatelyBoards.filter(
+      (b) => Number(b?.boardAffinity || 0) >= latelyBoardAffinityFloor || Number(b?.ownerAffinity || 0) >= 0.6
+    );
+
+    const coreBoardPoolForSlice =
+      coreAffinityFilteredBoards.length >= Math.max(2, Math.floor(coreBoardsLimit * 0.5))
+        ? coreAffinityFilteredBoards
+        : rankedCoreBoards;
+    const latelyBoardPoolForSlice =
+      latelyAffinityFilteredBoards.length >= Math.max(2, Math.floor(latelyBoardsLimit * 0.5))
+        ? latelyAffinityFilteredBoards
+        : rankedLatelyBoards;
+
+    out.sections.recommendations.core.boards = coreBoardPoolForSlice.slice(0, coreBoardsLimit);
+    out.sections.recommendations.lately.boards = latelyBoardPoolForSlice.slice(0, latelyBoardsLimit);
+    out.sections.recommendations.core.boardGroups = groupBoardsByAesthetic(
+      out.sections.recommendations.core.boards
+    );
+    out.sections.recommendations.lately.boardGroups = groupBoardsByAesthetic(
+      out.sections.recommendations.lately.boards
+    );
     out.sections.recommendations.core.posts = rankedCorePosts.slice(0, corePostsLimit).map(toPostDto);
     out.sections.recommendations.lately.posts = rankedLatelyPosts.slice(0, latelyPostsLimit).map(toPostDto);
     const coreCreatorPool = uniqueUsersBySubAcc(
@@ -3283,6 +3487,96 @@ function getVerseSettingsDefaults(verseType) {
   };
 }
 
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj || {}, key);
+}
+
+function normalizeProfileSettingsPatch(profileSettings = {}, fallbackProfile = {}) {
+  if (!isPlainObj(profileSettings)) return {};
+
+  const out = {};
+  const src = profileSettings;
+  const fallback = isPlainObj(fallbackProfile) ? fallbackProfile : {};
+
+  if (hasOwn(src, "displayName")) {
+    const displayName = typeof src.displayName === "string" ? src.displayName.trim() : "";
+    if (displayName) {
+      out.displayName = displayName.slice(0, 80);
+      out.name = displayName.slice(0, 80);
+    }
+  }
+
+  if (hasOwn(src, "bio")) {
+    const bio = typeof src.bio === "string" ? src.bio : "";
+    out.bio = bio.slice(0, 400);
+  }
+
+  if (hasOwn(src, "banner")) {
+    const banner = typeof src.banner === "string" ? src.banner.trim() : "";
+    out.banner = banner || null;
+  }
+
+  if (hasOwn(src, "pfp")) {
+    const pfp = typeof src.pfp === "string" ? src.pfp.trim() : "";
+    out.pfp = pfp || null;
+  }
+
+  if (hasOwn(src, "bannerPosX")) {
+    out.bannerPosX = clampNum(src.bannerPosX, 0, 100, clampNum(fallback.bannerPosX, 0, 100, 50));
+  }
+  if (hasOwn(src, "bannerPosY")) {
+    out.bannerPosY = clampNum(src.bannerPosY, 0, 100, clampNum(fallback.bannerPosY, 0, 100, 50));
+  }
+  if (hasOwn(src, "bannerZoom")) {
+    out.bannerZoom = clampNum(src.bannerZoom, 1, 3, clampNum(fallback.bannerZoom, 1, 3, 1));
+  }
+
+  if (hasOwn(src, "pfpPosX")) {
+    out.pfpPosX = clampNum(src.pfpPosX, 0, 100, clampNum(fallback.pfpPosX, 0, 100, 50));
+  }
+  if (hasOwn(src, "pfpPosY")) {
+    out.pfpPosY = clampNum(src.pfpPosY, 0, 100, clampNum(fallback.pfpPosY, 0, 100, 50));
+  }
+  if (hasOwn(src, "pfpZoom")) {
+    out.pfpZoom = clampNum(src.pfpZoom, 1, 3, clampNum(fallback.pfpZoom, 1, 3, 1));
+  }
+
+  return out;
+}
+
+async function syncProfileSettingsToSubAccount({
+  subAcc,
+  profileSettings,
+  traceId = null,
+  where = "settings.syncProfile",
+  req = null,
+}) {
+  if (!subAcc?.id || !isPlainObj(profileSettings)) return subAcc || null;
+
+  const currentProfile = isObj(subAcc?.profiledata) ? subAcc.profiledata : {};
+  const profilePatch = normalizeProfileSettingsPatch(profileSettings, currentProfile);
+  if (!Object.keys(profilePatch).length) return subAcc;
+
+  try {
+    return await verseModel.updateProfileDataForSubAccId(subAcc.id, profilePatch);
+  } catch (err) {
+    logError({
+      traceId,
+      where: `${where}.updateProfileDataForSubAccId`,
+      req,
+      extra: { subAccId: subAcc.id },
+      err,
+    });
+    return subAcc;
+  }
+}
+
 function isObj(x) {
   return x && typeof x === "object" && !Array.isArray(x);
 }
@@ -3564,13 +3858,38 @@ export async function resolveVerse(req, res) {
 /* WATCHLIST — SAFE STUB */
 export async function getWatchlist(req, res) {
   const traceId = getTraceId(req, res);
-  return res.json({ entries: [], traceId });
+  return res.status(501).json({
+    ok: false,
+    error: "Anime watchlist is not implemented in this build.",
+    traceId,
+  });
 }
 
-/* MESSAGING — SAFE STUB */
+/* Legacy alias for DM thread list */
 export async function getMessages(req, res) {
   const traceId = getTraceId(req, res);
-  return res.json({ threads: [], traceId });
+  try {
+    const userId = req.user?.id;
+    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
+    const threads = await verseModel.getDmThreadsByIds({
+      threadIds,
+      verseType,
+      selfSubAccId: subAcc.id,
+    });
+
+    return res.json({ threads, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getMessages.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to get messages");
+  }
 }
 
 export async function getAestheticTracker(req, res) {
@@ -4154,9 +4473,19 @@ export async function getVerseUserProfile(req, res) {
     });
 
     // When restricted: strip all personal content, not just canvas fields
+    const targetProfileBase = isObj(target.profiledata) ? target.profiledata : {};
+    const profileSettingsPatch = normalizeProfileSettingsPatch(
+      getAtPath(targetSettings || {}, "profile") || {},
+      targetProfileBase
+    );
+    const targetProfileMerged = {
+      ...targetProfileBase,
+      ...profileSettingsPatch,
+    };
+
     const safeProfiledata = canView
-      ? (target.profiledata || {})
-      : stripProfileContent(target.profiledata || {});
+      ? targetProfileMerged
+      : stripProfileContent(targetProfileMerged);
 
 
     const dmThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({
@@ -4569,7 +4898,7 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
 
     const excludeSet = new Set(
       typeof excludeIds === "string"
@@ -4599,7 +4928,7 @@ export async function getFeed(req, res) {
     let seedPost = null;
 
     if (seedPostId) {
-      seedPost = posts.find((p) => String(p.id) === String(seedPostId)) || null;
+      seedPost = allPosts.find((p) => String(p.id) === String(seedPostId)) || null;
       try {
         const rows = await verseModel.getFeedPostFeatures([seedPostId], verseType);
         seedPostFeat = rows?.[0] || null;
@@ -4608,13 +4937,23 @@ export async function getFeed(req, res) {
       }
     }
 
+    const preferLatestPool = String(sort || "").toLowerCase() === "latest";
+    const feedPoolLimit = hasSeedSignals || discoveryMode
+      ? 2200
+      : (preferLatestPool ? 2600 : 1600);
+    const posts = selectPostCandidatePool(allPosts, {
+      limit: feedPoolLimit,
+      preferLatest: preferLatestPool,
+      pinnedPostIds: seedPostId ? [seedPostId] : [],
+    });
+
 
     // ---------- keyword seed vec ----------
     const MIN_POSTS_FOR_SEED = 25;
     let seedVec = null;
     let seedTop = null;
 
-    if ((hasSeedSignals || discoveryMode) && posts.length >= MIN_POSTS_FOR_SEED) {
+    if ((hasSeedSignals || discoveryMode) && allPosts.length >= MIN_POSTS_FOR_SEED) {
       if (seedPostId) {
         seedVec = ensureNormalizedAestheticVec(seedPostFeat?.aesthetic_vec || (seedPost ? computeAestheticVec(seedPost) : emptyVec()));
       } else {
@@ -4915,7 +5254,8 @@ export async function getFeed(req, res) {
     logFeedDebug(traceId, {
       where: "getFeed",
       verseType,
-      totalPosts: posts.length,
+      totalPosts: allPosts.length,
+      pooledPosts: posts.length,
       candidates: candidates.length,
       queryEmb: Boolean(qEmb),
       querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
@@ -5696,7 +6036,12 @@ export async function getFeedItem(req, res) {
     let related = [];
 
     try {
-      const ids = posts.map((p) => p.id);
+      const relatedPool = selectPostCandidatePool(posts, {
+        limit: 1800,
+        preferLatest: false,
+        pinnedPostIds: [postId],
+      });
+      const ids = relatedPool.map((p) => p.id);
       const allFeats = await chunkedGetFeedPostFeatures(ids, verseType);
       const featMap = new Map(allFeats.map((r) => [String(r.post_id), r]));
 
@@ -5772,7 +6117,7 @@ export async function getFeedItem(req, res) {
       let candidatesWithEmb = 0;
       let usedEmb = 0;
 
-      related = posts
+      related = relatedPool
         .filter((p) => String(p.id) !== String(postId))
         .map((p) => {
           const f = featMap.get(String(p.id));
@@ -5817,7 +6162,7 @@ export async function getFeedItem(req, res) {
           ? (canon.seedSource || "aestheticSeed:topAesthetic")
           : (clickEmb ? "clickedPost:emergentFallback" : (canonEmb ? "canonicalOnly:noClickEmb" : "none")),
 
-        candidates: posts.length - 1,
+        candidates: relatedPool.length - 1,
         candidatesWithEmb,
         usedEmb,
         usedEmbRate: (posts.length > 1) ? Number((usedEmb / (posts.length - 1)).toFixed(3)) : 0,
@@ -6633,8 +6978,12 @@ export async function getAestheticExplore(req, res) {
     const limitTrending = Math.min(Number(req.query.limitTrending || 24), 60);
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
-    // All posts visible in the verse for this subaccount
-    const posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
+    const allPosts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const posts = selectPostCandidatePool(allPosts, {
+      limit: 2200,
+      preferLatest: false,
+    });
 
     // Taste row (known aesthetics)
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
@@ -7203,7 +7552,7 @@ export async function patchVerseSettings(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const cleanPatch = sanitizeAny(patch);
@@ -7213,6 +7562,16 @@ export async function patchVerseSettings(req, res) {
       patch: cleanPatch,
       defaults: getVerseSettingsDefaults(verseType),
     });
+
+    if (isPlainObj(cleanPatch.profile)) {
+      subAcc = await syncProfileSettingsToSubAccount({
+        subAcc,
+        profileSettings: cleanPatch.profile,
+        traceId,
+        where: "patchVerseSettings",
+        req,
+      });
+    }
 
     return res.json({
       ok: true,
@@ -7243,7 +7602,7 @@ export async function replaceVerseSettings(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(settings)) return sendError(res, traceId, 400, "settings must be an object");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const clean = sanitizeAny(settings);
@@ -7252,6 +7611,16 @@ export async function replaceVerseSettings(req, res) {
       verseType,
       settings: clean,
     });
+
+    if (isPlainObj(clean.profile)) {
+      subAcc = await syncProfileSettingsToSubAccount({
+        subAcc,
+        profileSettings: clean.profile,
+        traceId,
+        where: "replaceVerseSettings",
+        req,
+      });
+    }
 
     return res.json({
       ok: true,
@@ -7281,7 +7650,7 @@ export async function resetVerseSettings(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const defaults = getVerseSettingsDefaults(verseType);
@@ -7290,6 +7659,16 @@ export async function resetVerseSettings(req, res) {
       verseType,
       settings: defaults,
     });
+
+    if (isPlainObj(defaults.profile)) {
+      subAcc = await syncProfileSettingsToSubAccount({
+        subAcc,
+        profileSettings: defaults.profile,
+        traceId,
+        where: "resetVerseSettings",
+        req,
+      });
+    }
 
     return res.json({
       ok: true,
@@ -7320,16 +7699,37 @@ export async function setVerseSettingPath(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!path) return sendError(res, traceId, 400, "Missing path");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
+    const cleanValue = sanitizeAny(value);
     const row = await verseModel.setVerseSettingPath({
       userId,
       verseType,
       path,
-      value: sanitizeAny(value),
+      value: cleanValue,
       defaults: getVerseSettingsDefaults(verseType),
     });
+
+    if (String(path).startsWith("profile")) {
+      let profileSettings = null;
+      if (String(path) === "profile" && isPlainObj(cleanValue)) {
+        profileSettings = cleanValue;
+      } else {
+        const settingsFromRow = row?.settings && isPlainObj(row.settings) ? row.settings : {};
+        profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : null;
+      }
+
+      if (isPlainObj(profileSettings)) {
+        subAcc = await syncProfileSettingsToSubAccount({
+          subAcc,
+          profileSettings,
+          traceId,
+          where: "setVerseSettingPath",
+          req,
+        });
+      }
+    }
 
     return res.json({
       ok: true,
@@ -7360,7 +7760,7 @@ export async function deleteVerseSettingPath(req, res) {
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!path) return sendError(res, traceId, 400, "Missing path");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const row = await verseModel.deleteVerseSettingPath({
@@ -7369,6 +7769,18 @@ export async function deleteVerseSettingPath(req, res) {
       path,
       defaults: getVerseSettingsDefaults(verseType),
     });
+
+    if (String(path).startsWith("profile")) {
+      const settingsFromRow = row?.settings && isPlainObj(row.settings) ? row.settings : {};
+      const profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : {};
+      subAcc = await syncProfileSettingsToSubAccount({
+        subAcc,
+        profileSettings,
+        traceId,
+        where: "deleteVerseSettingPath",
+        req,
+      });
+    }
 
     return res.json({
       ok: true,

@@ -254,8 +254,6 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   const showExplanations = trackerSettings?.showExplanations !== false;
   const showBadges = trackerSettings?.showBadges !== false;
 
-  if (!showWidget) return null;
-
   const coreLayer = summary?.layers?.core || snapshot?.layers?.core || null;
   const latelyLayer = summary?.layers?.lately || snapshot?.layers?.lately || null;
   const relationship = summary?.layers?.relationship || snapshot?.layers?.relationship || null;
@@ -466,6 +464,8 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     () => aestheticTitleTheme(titleIdentityBase),
     [titleIdentityBase]
   );
+
+  if (!showWidget) return null;
 
   const subtitleText =
     widget?.subline ||

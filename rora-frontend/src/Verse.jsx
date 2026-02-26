@@ -65,8 +65,6 @@ export default function Verse({ payload }) {
       {}
     ;
 
-  console.log("regionOverride:", routeState?.regionOverride);
-
   Object.entries(overrides).forEach(([regionKey, ov]) => {
     if (!regionBuckets[regionKey]) return;
 

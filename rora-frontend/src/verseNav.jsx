@@ -72,8 +72,6 @@ export default function VerseNav() {
         setRawPayload(res.data);
       } catch (err) {
         console.error("Failed to load shi:", err);
-        console.log("resolvedVerseId:",resolvedVerseId)
-        console.log(verseName);
       }
     };
 
@@ -94,7 +92,7 @@ export default function VerseNav() {
     try {
       const r = await axios.get("/verses/settings", { params: { verseType: vt } });
       setVerseSettings(r?.data?.settings ?? {});
-    } catch (_) {
+    } catch {
       // settings are optional; silently fall back to defaults
     }
   }, [resolvedVerseId, subAccState?.versetype, verseName]);
@@ -143,9 +141,16 @@ export default function VerseNav() {
   );
 
   const stripEphemeral = (s) => {
-    const { overlayOverride, overlay, ...rest } = s || {};
+    const rest = { ...(s || {}) };
+    delete rest.overlayOverride;
+    delete rest.overlay;
     return rest;
   };
+
+  const logBestEffortIntentError = useCallback((context, err) => {
+    const msg = err?.response?.data?.error || err?.message || "request failed";
+    console.warn(`[VerseNav] ${context}: ${msg}`);
+  }, []);
 
   const isMessagesPath = (path) => /\/messages(?:[/?#]|$)/i.test(String(path || ""));
   const isSettingsPath = (path) => /\/settings(?:[/?#]|$)/i.test(String(path || ""));
@@ -441,26 +446,32 @@ export default function VerseNav() {
           if (!key) return console.warn("UPDATE_VERSE_PREF missing key");
 
           try {
-            await axios.post(`/verses/prefs`, { verseId: resolvedVerseId, key, value });
-          } catch (_) {}
+            const verseType = subAccnt?.versetype || verseName || "aesthetics";
+            await axios.post("/verses/settings/path", { verseType, path: key, value });
+            await fetchVerseSettings();
+          } catch (err) {
+            logBestEffortIntentError("UPDATE_VERSE_PREF", err);
+          }
 
           break;
         }
 
         case "SUBSCRIBE_VERSE": {
-          try {
-            await axios.post(`/verses/subscribe`, { verseId: resolvedVerseId, tier: payload.tier });
-          } catch (_) {}
+          console.warn("[VerseNav] SUBSCRIBE_VERSE is not available in this verse build.");
           break;
         }
 
         case "OPEN_TOS": {
-          // nav("tos")
+          const tosUrl = String(payload?.url || "/tos").trim();
+          if (/^https?:\/\//i.test(tosUrl)) {
+            window.open(tosUrl, "_blank", "noopener,noreferrer");
+          } else {
+            navigate(tosUrl);
+          }
           break;
         }
 
         case "EXIT_VERSE": {
-          console.log("Verse Exited!");
           navigate("/app"); 
           break;
         }
@@ -481,8 +492,14 @@ export default function VerseNav() {
 
         case "MARK_ACTIVITY_READ": {
           try {
-            await axios.post(`/verses/activity/read`, { verseId: resolvedVerseId, activityId: payload.activityId });
-          } catch (_) {}
+            const verseType = subAccnt?.versetype || verseName || "aesthetics";
+            const activityId = payload.activityId;
+            if (activityId != null) {
+              await axios.post("/verses/activity/read", { verseType, ids: [activityId] });
+            }
+          } catch (err) {
+            logBestEffortIntentError("MARK_ACTIVITY_READ", err);
+          }
           break;
         }
 
@@ -490,7 +507,27 @@ export default function VerseNav() {
           const { targetType, targetId } = payload;
 
           // route based on target type
-          if (targetType === "profile") return nav(`profile/${targetId}`, { userId: targetId });
+          if (targetType === "profile") {
+            if (!targetId) break;
+            setRouteState((s) => ({
+              ...s,
+              overlayOverride: {
+                type: "aestheticProfileExpanded",
+                shell: {
+                  variant: "modal",
+                  width: "60vw",
+                  maxWidth: "96vw",
+                  height: "min(88vh, 900px)",
+                  maxHeight: "88vh",
+                },
+                props: {
+                  subAccId: targetId,
+                  tab: "posts",
+                },
+              },
+            }));
+            break;
+          }
           if (targetType === "aesthetic") return nav(`aesthetic/${targetId}`, { aestheticId: targetId });
           if (targetType === "messages") return nav("messages", { threadId: targetId });
           if (targetType === "news") {
@@ -508,7 +545,9 @@ export default function VerseNav() {
           // Persist taste; then go feed
           try {
             await axios.post(`/verses/anime/taste`, { verseId: resolvedVerseId, ...payload });
-          } catch (_) {}
+          } catch (err) {
+            logBestEffortIntentError("SET_ANIME_TASTE", err);
+          }
           nav("feed", { tasteUpdated: true });
           break;
         }
@@ -544,7 +583,9 @@ export default function VerseNav() {
         case "WATCHLIST_UPDATE_STATUS": {
           try {
             await axios.post(`/verses/anime/watchlist/status`, { verseId: resolvedVerseId, ...payload });
-          } catch (_) {}
+          } catch (err) {
+            logBestEffortIntentError("WATCHLIST_UPDATE_STATUS", err);
+          }
           break;
         }
 
@@ -557,7 +598,9 @@ export default function VerseNav() {
         case "PIN_ART_ITEM": {
           try {
             await axios.post(`/verses/anime/art/pin`, { verseId: resolvedVerseId, artId: payload.artId });
-          } catch (_) {}
+          } catch (err) {
+            logBestEffortIntentError("PIN_ART_ITEM", err);
+          }
           break;
         }
 
@@ -565,7 +608,9 @@ export default function VerseNav() {
         case "SET_TECH_INTERESTS": {
           try {
             await axios.post(`/verses/tech/interests`, { verseId: resolvedVerseId, ...payload });
-          } catch (_) {}
+          } catch (err) {
+            logBestEffortIntentError("SET_TECH_INTERESTS", err);
+          }
           nav("feed", { techInterestsUpdated: true });
           break;
         }
@@ -573,7 +618,9 @@ export default function VerseNav() {
         case "SET_TECH_LEVEL": {
           try {
             await axios.post(`/verses/tech/level`, { verseId: resolvedVerseId, ...payload });
-          } catch (_) {}
+          } catch (err) {
+            logBestEffortIntentError("SET_TECH_LEVEL", err);
+          }
           nav("feed", { techLevelUpdated: true });
           break;
         }
@@ -826,7 +873,6 @@ export default function VerseNav() {
               props: { room },
             },
           }));
-          console.log("complete case!");
           break;
         }
 
@@ -1452,12 +1498,13 @@ export default function VerseNav() {
         case "OPEN_BOARD_CREATION": {
           const subAccId =
             intent?.payload?.subAccId ||
-            state?.userSubAccount?.id ||
+            subAccnt?.id ||
             null;
 
           const verseType =
             intent?.payload?.verseType ||
-            state?.verseName ||
+            subAccnt?.versetype ||
+            verseName ||
             "aesthetics";
 
           patchState({
@@ -1500,7 +1547,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, navigate, setSubAccState, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

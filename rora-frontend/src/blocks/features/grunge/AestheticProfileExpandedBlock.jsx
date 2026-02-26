@@ -154,6 +154,8 @@ export default function AestheticProfileExpandedBlock({
 }) {
   const { emitIntent, userSubAccount, routeState, verseSettings } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  const verseType = userSubAccount?.versetype || "aesthetics";
+  const selfSubAccId = userSubAccount?.id || null;
   const profileDisplayNameSetting = verseSettings?.profile?.displayName;
   const profileBioSetting = verseSettings?.profile?.bio;
   const profileBannerSetting = verseSettings?.profile?.banner;
@@ -165,9 +167,7 @@ export default function AestheticProfileExpandedBlock({
   const profilePfpPosY = verseSettings?.profile?.pfpPosY;
   const profilePfpZoom = verseSettings?.profile?.pfpZoom;
 
-  const identity = useMemo(() => {
-    if (identityProp) return identityProp;
-
+  const ownIdentity = useMemo(() => {
     const pd =
       userSubAccount?.profiledata ||
       userSubAccount?.profileData ||
@@ -215,7 +215,6 @@ export default function AestheticProfileExpandedBlock({
     };
   }, [
     API_BASE,
-    identityProp,
     profileBannerSetting,
     profileBannerPosX,
     profileBannerPosY,
@@ -229,6 +228,75 @@ export default function AestheticProfileExpandedBlock({
     subAccId,
     userSubAccount,
   ]);
+  const [remoteIdentity, setRemoteIdentity] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+
+    const targetSubAccId = subAccId != null ? String(subAccId).trim() : "";
+    if (
+      identityProp ||
+      !targetSubAccId ||
+      targetSubAccId === "me" ||
+      String(targetSubAccId) === String(selfSubAccId)
+    ) {
+      setRemoteIdentity(null);
+      return () => {
+        alive = false;
+      };
+    }
+
+    (async () => {
+      try {
+        const res = await axios.get(`/verses/users/subacc/${targetSubAccId}`, {
+          params: { verseType },
+        });
+
+        const user = res?.data?.user || {};
+        const pd = user?.profiledata || {};
+        const acc = user?.acc_settings || {};
+
+        const bannerUrl = safeUrl(API_BASE, pd?.banner);
+        const pfpUrl = safeUrl(API_BASE, pd?.pfp);
+        const nextIdentity = {
+          subAccId: user?.id || targetSubAccId,
+          username: pd?.username || "user",
+          displayName: pd?.displayName || pd?.name || pd?.username || "Unnamed",
+          bio: pd?.bio || "",
+          bannerUrl,
+          bannerStyle: bannerUrl
+            ? {
+                backgroundImage: `url(${bannerUrl})`,
+                backgroundPosition: `${clampNum(pd?.bannerPosX, 0, 100, 50)}% ${clampNum(pd?.bannerPosY, 0, 100, 50)}%`,
+                backgroundSize: `${Math.max(100, clampNum(pd?.bannerZoom, 1, 3, 1) * 100)}%`,
+              }
+            : undefined,
+          pfpUrl,
+          pfpStyle: {
+            objectPosition: `${clampNum(pd?.pfpPosX, 0, 100, 50)}% ${clampNum(pd?.pfpPosY, 0, 100, 50)}%`,
+            transform: `scale(${clampNum(pd?.pfpZoom, 1, 3, 1)})`,
+            transformOrigin: "center center",
+          },
+          followersCount: Number(acc?.followers_count ?? 0),
+          followingCount: Number(acc?.following_count ?? 0),
+        };
+
+        if (alive) setRemoteIdentity(nextIdentity);
+      } catch (err) {
+        console.error("[AestheticProfileExpandedBlock] fetch remote identity failed", err);
+        if (alive) setRemoteIdentity(null);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [API_BASE, identityProp, selfSubAccId, subAccId, verseType]);
+
+  const identity = useMemo(
+    () => identityProp || remoteIdentity || ownIdentity,
+    [identityProp, remoteIdentity, ownIdentity]
+  );
   const profileSubAccId = subAccId || identity?.subAccId || userSubAccount?.id || null;
 
   const [fetchedBoards, setFetchedBoards] = useState(null);
@@ -270,7 +338,7 @@ export default function AestheticProfileExpandedBlock({
     setRemovingIds((prev) => new Set([...prev, key]));
     try {
       await axios.delete(`/verses/boards/${boardId}/items/${postId}`, {
-        params: { verseType: "aesthetics" },
+        params: { verseType },
       });
       setFullBoardCache((prev) => {
         const board = prev[String(boardId)];
@@ -312,7 +380,7 @@ export default function AestheticProfileExpandedBlock({
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileExpandedBlock",
-        payload: { boardId, postId, verseType: "aesthetics", action: "remove-item" },
+        payload: { boardId, postId, verseType, action: "remove-item" },
       });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] removeItemFromBoard failed", err);
@@ -323,7 +391,7 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, [emitIntent]);
+  }, [emitIntent, verseType]);
 
   const deleteBoardFromCarousel = useCallback(async (boardId) => {
     if (!boardId) return;
@@ -333,7 +401,7 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       await axios.delete(`/verses/boards/${boardId}`, {
-        params: { verseType: "aesthetics" },
+        params: { verseType },
       });
 
       setBoards((prev) => {
@@ -377,7 +445,7 @@ export default function AestheticProfileExpandedBlock({
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileExpandedBlock",
-        payload: { boardId, verseType: "aesthetics", action: "delete" },
+        payload: { boardId, verseType, action: "delete" },
       });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] deleteBoardFromCarousel failed", err);
@@ -388,7 +456,7 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, [emitIntent, posts, tagged, tweets]);
+  }, [emitIntent, posts, tagged, tweets, verseType]);
 
   const fetchBoards = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
@@ -396,14 +464,14 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       const res = await axios.get("/verses/boards", {
-        params: { verseType: "aesthetics", subAccId: targetSubAccId, previewPerBoard: 1, limit: 80 },
+        params: { verseType, subAccId: targetSubAccId, previewPerBoard: 1, limit: 80 },
       });
       setFetchedBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchBoards failed", err);
       setFetchedBoards(null);
     }
-  }, [profileSubAccId]);
+  }, [profileSubAccId, verseType]);
 
   const fetchPosts = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
@@ -411,14 +479,14 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
-        params: { verseType: "aesthetics", limit: 60 },
+        params: { verseType, limit: 60 },
       });
       setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchPosts failed", err);
       setFetchedPosts(null);
     }
-  }, [profileSubAccId]);
+  }, [profileSubAccId, verseType]);
 
   useEffect(() => {
     fetchBoards();
@@ -433,7 +501,7 @@ export default function AestheticProfileExpandedBlock({
     fetchingBoardRef.current.add(boardId);
     try {
       const res = await axios.get(`/verses/boards/${boardId}`, {
-        params: { verseType: "aesthetics" },
+        params: { verseType },
       });
       const board = res.data?.board;
       if (board) {
@@ -448,7 +516,7 @@ export default function AestheticProfileExpandedBlock({
     } finally {
       fetchingBoardRef.current.delete(boardId);
     }
-  }, []);
+  }, [verseType]);
 
   const mediaOnly = useMemo(
     () => posts.filter((p) => !!firstMediaUrl(p)),
@@ -1462,7 +1530,7 @@ function AprofX2MediaCarousel({
   const [mediaRatios, setMediaRatios] = useState({});
 
   const count = items.length;
-  const clamp = (n) => Math.max(0, Math.min(count - 1, n));
+  const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
 
   const scrollToIndex = useCallback((next) => {
     const i = clamp(next);
@@ -1472,7 +1540,7 @@ function AprofX2MediaCarousel({
     const w = vp.clientWidth || 1;
     vp.scrollTo({ left: i * w, behavior: "smooth" });
     setIdx(i);
-  }, [count]);
+  }, [clamp]);
 
   useEffect(() => {
     const vp = viewportRef.current;
@@ -1484,7 +1552,7 @@ function AprofX2MediaCarousel({
 
   useEffect(() => {
     setIdx((prev) => clamp(prev));
-  }, [count]);
+  }, [clamp]);
 
   const onScroll = useCallback(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -1494,7 +1562,7 @@ function AprofX2MediaCarousel({
       const w = vp.clientWidth || 1;
       setIdx(clamp(Math.round(vp.scrollLeft / w)));
     });
-  }, [count]);
+  }, [clamp]);
 
   useEffect(() => {
     return () => {

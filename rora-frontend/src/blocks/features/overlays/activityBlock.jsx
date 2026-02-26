@@ -1,5 +1,5 @@
 // ActivityOverlayBlock.jsx
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI } from "../../../assets/svg.jsx";
@@ -19,7 +19,7 @@ function timeAgo(ts) {
 }
 
 function pickIcon(type) {
-  if (type === "follow") return <UserPlus size={16} />;
+  if (type === "follow" || type === "follow_user") return <UserPlus size={16} />;
   if (type === "like_post") return <HeartI size={16} />;
   if (type === "comment_post") return <CommentI size={16} />;
   if (type === "board_save") return <BellI size={16} />;
@@ -27,7 +27,7 @@ function pickIcon(type) {
 }
 
 function pickAccentColor(type) {
-  if (type === "follow") return "rgba(99,179,237,0.18)";
+  if (type === "follow" || type === "follow_user") return "rgba(99,179,237,0.18)";
   if (type === "like_post") return "rgba(255,59,107,0.16)";
   if (type === "comment_post") return "rgba(130,220,160,0.16)";
   if (type === "board_save") return "rgba(255,190,80,0.16)";
@@ -62,8 +62,23 @@ function renderFollowText(it) {
   const handle = actorHandle(it);
   return {
     title: `${who} started following you`,
-    body: handle ? `${handle} is now in your circle` : "You have a new follower",
+    body: handle ? `go check out ${handle}'s profile` : "go check out their profile",
   };
+}
+
+function resolveFollowTargetSubAccId(it) {
+  const actor = getActors(it)[0] || {};
+  return (
+    actor?.subAccId ??
+    actor?.sub_account_id ??
+    actor?.subaccount_id ??
+    actor?.id ??
+    it?.payload?.subAccId ??
+    it?.payload?.sub_account_id ??
+    it?.payload?.subaccount_id ??
+    it?.object_id ??
+    null
+  );
 }
 
 function renderLikeText(it) {
@@ -122,7 +137,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
 
   const unreadOnly = tab === "unread";
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const { data: j } = await axios.get("/verses/activity", {
@@ -137,9 +152,9 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [verseType, unreadOnly]);
 
-  useEffect(() => { load(); }, [verseType, unreadOnly]);
+  useEffect(() => { load(); }, [load]);
 
   // mark many read
   async function submitMarkRead(ids = []) {
@@ -191,7 +206,9 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
       // optimistic
       setItems(prev => prev.map(x => x.id === id ? { ...x, is_read: true } : x));
       await axios.post("/verses/activity/read", { verseType, ids: [id] });
-    } catch {}
+    } catch {
+      // Best-effort read mark; UI already updated optimistically.
+    }
   }
 
   // selection helpers
@@ -225,18 +242,14 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     // optimistic read
     markReadOne(it.id);
 
-    // close overlay first so the next view opens cleanly
-    emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" });
-
     // route based on activity type
-    if (it.activity_type === "follow") {
-      const actor = getActors(it)[0];
-      const subAccId = actor?.subAccId || it.object_id;
+    if (it.activity_type === "follow" || it.activity_type === "follow_user") {
+      const subAccId = resolveFollowTargetSubAccId(it);
       if (subAccId) {
         emitIntent({
           type: "OPEN_PROFILE_EXPANDED",
           from: "ActivityOverlayBlock",
-          payload: { subAccId: Number(subAccId), tab: "posts" },
+          payload: { subAccId, tab: "posts" },
         });
       }
     } else if (
@@ -259,7 +272,10 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     } else {
       // generic fallback: use embedded intent if present
       const intent = it?.payload?.intent;
-      if (intent?.type) emitIntent(intent);
+      if (intent?.type) {
+        emitIntent({ type: "CLOSE_OVERLAY", from: "ActivityOverlayBlock" });
+        emitIntent(intent);
+      }
     }
   }
 
@@ -354,7 +370,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
 
             const isLike = it.activity_type === "like_post";
             const isComment = it.activity_type === "comment_post";
-            const isFollow = it.activity_type === "follow";
+            const isFollow = it.activity_type === "follow" || it.activity_type === "follow_user";
             const isBoardSave = it.activity_type === "board_save";
 
             const showStack = (isLike || isComment) && (actors.length > 1 || Number(it.rollup_count || 0) > 1);

@@ -45,6 +45,10 @@ if (!DATABASE_URL) throw new Error("Missing required env: DATABASE_URL");
 const VERSE_TYPE = String(args.verseType || process.env.VERSE_TYPE || "aesthetics");
 
 const EMBED_DIM = Number(process.env.EMBED_DIM || 512);
+const VECTOR_DIM = Number.isFinite(EMBED_DIM) && EMBED_DIM > 0
+  ? Math.floor(EMBED_DIM)
+  : 512;
+const VECTOR_CAST = `vector(${VECTOR_DIM})`;
 
 const WINDOW_HOURS = Number(args.windowHours || process.env.WINDOW_HOURS || 336); // default 14d
 const MAX_CANDIDATES = Number(args.maxCandidates || process.env.MAX_CANDIDATES || 2000);
@@ -245,13 +249,13 @@ limit $3;
 const SQL_NEIGHBORS = `
 select
   post_id,
-  (1 - (img_emb <=> $1::vector(512))) as sim
+  (1 - (img_emb <=> $1::${VECTOR_CAST})) as sim
 from public.verse_feed_post_features
 where verse_type = $2
   and top_aesthetic is null
   and img_emb is not null
   and emb_updated_at >= now() - ($3::text || ' hours')::interval
-order by img_emb <=> $1::vector(512)
+order by img_emb <=> $1::${VECTOR_CAST}
 limit $4;
 `;
 
@@ -259,13 +263,13 @@ const SQL_CANON_NEAREST = `
 select
   seed_key,
   title,
-  (1 - (seed_emb <=> $1::vector(512))) as sim
+  (1 - (seed_emb <=> $1::${VECTOR_CAST})) as sim
 from public.verse_aesthetics_seed
 where verse_type = $2
   and kind = 'canonical'
   and is_active = true
   and seed_emb is not null
-order by seed_emb <=> $1::vector(512)
+order by seed_emb <=> $1::${VECTOR_CAST}
 limit $3;
 `;
 
@@ -293,7 +297,7 @@ insert into public.verse_aesthetics_seed (
   $6, $7,
   $8,
   $9::jsonb,
-  $10::vector(512),
+  $10::${VECTOR_CAST},
   $11::jsonb,
   $12,
   now()

@@ -46,7 +46,9 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         postId: post.id,
         eventType: "hide",
       });
-    } catch (_) {}
+    } catch {
+      // Hide analytics is best-effort; local hide state is already updated.
+    }
   }, [behavior?.verseType]);
 
   const title = ui?.title || "Aesthetic Feed";

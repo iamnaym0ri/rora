@@ -806,7 +806,7 @@ function Field({ field, value, onChange, userSubAccount, apiBase, verseType }) {
 }
 
 export default function VerseSettingsBlock(props) {
-  const { routeState, emitIntent, verseName, userSubAccount, refetchVerseSettings } = useVerse();
+  const { routeState, verseName, userSubAccount, refetchVerseSettings } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const verseType =

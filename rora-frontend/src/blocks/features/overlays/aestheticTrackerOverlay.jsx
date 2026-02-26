@@ -692,6 +692,7 @@ function PostCard({ post, lane, onOpenPost }) {
 
 function RecommendationMediaRail({
   items = [],
+  groups = [],
   kind = "post",
   lane = "core",
   onOpenPost,
@@ -700,71 +701,92 @@ function RecommendationMediaRail({
   emptyText = "This rail fills as the recommendation pool updates.",
 }) {
   const safe = Array.isArray(items) ? items : [];
+  const grouped = kind === "board" && Array.isArray(groups)
+    ? groups.filter((g) => Array.isArray(g?.boards) && g.boards.length)
+    : [];
+
+  const renderItem = (item, idx, groupKey = "") => {
+    const key = `${groupKey}${kind}:${item?.id || item?.subAccId || idx}`;
+    const image = item?.displayImageUrl || item?.image || null;
+    const scoreText = item?.score != null ? pct(item.score) : null;
+    const title =
+      kind === "board"
+        ? item?.name || "Board"
+        : item?.topAestheticLabel || item?.topAestheticId || "Recommended";
+    const reason =
+      item?.reason ||
+      (kind === "board"
+        ? lane === "lately"
+          ? "Fresh board activity near your current pulse."
+          : "Strong long-term fit from nearby creators."
+        : lane === "lately"
+        ? "Aligned with your current pulse."
+        : "Aligned with your core mix.");
+    const metaLeft =
+      kind === "board"
+        ? (item?.ownerUsername ? `@${item.ownerUsername}` : "Community board")
+        : (item?.userHandle ? `@${item.userHandle}` : "creator");
+    const metaRight =
+      kind === "board"
+        ? (item?.updatedAt ? formatDay(item.updatedAt) : "public")
+        : `❤ ${compactCount(item?.likeCount || 0)} · 💬 ${compactCount(item?.commentCount || 0)}`;
+
+    const handleClick = () => {
+      if (kind === "board") {
+        if (item?.subAccId) onOpenOwner?.(item);
+        return;
+      }
+      onOpenPost?.(item);
+    };
+
+    return (
+      <button
+        key={key}
+        type="button"
+        className={`atrkV3ov__mediaCard atrkV3ov__mediaCard--${kind}`}
+        onClick={handleClick}
+        disabled={kind === "board" && !item?.subAccId}
+        title={kind === "board" ? "Open board creator profile" : "Open post"}
+      >
+        {image ? <img src={image} alt="" loading="lazy" /> : <div className="atrkV3ov__mediaFallback">{title.slice(0, 1)}</div>}
+        <div className="atrkV3ov__mediaOverlay">
+          <div className="atrkV3ov__mediaTop">
+            <strong>{title}</strong>
+            {scoreText ? <span>{scoreText}</span> : null}
+          </div>
+          <div className="atrkV3ov__mediaReason">{reason}</div>
+          <div className="atrkV3ov__mediaMeta">
+            <span>{metaLeft}</span>
+            <span>{metaRight}</span>
+          </div>
+        </div>
+      </button>
+    );
+  };
+
   if (!safe.length) {
     return <EmptySurface title={emptyTitle} text={emptyText} />;
+  }
+
+  if (grouped.length) {
+    return (
+      <div className="atrkV3ov__mediaRail atrkV3ov__mediaRail--grouped">
+        {grouped.map((group, groupIdx) => (
+          <div key={`group-${group?.id || groupIdx}`} className="atrkV3ov__mediaGroup">
+            <div className="atrkV3ov__mediaGroupTitle">{group?.label || "Mixed"}</div>
+            <div className="atrkV3ov__mediaTrack">
+              {group.boards.map((item, idx) => renderItem(item, idx, `${group?.id || groupIdx}:`))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (
     <div className="atrkV3ov__mediaRail">
       <div className="atrkV3ov__mediaTrack">
-        {safe.map((item, idx) => {
-          const key = `${kind}:${item?.id || item?.subAccId || idx}`;
-          const image = item?.displayImageUrl || item?.image || null;
-          const scoreText = item?.score != null ? pct(item.score) : null;
-          const title =
-            kind === "board"
-              ? item?.name || "Board"
-              : item?.topAestheticLabel || item?.topAestheticId || "Recommended";
-          const reason =
-            item?.reason ||
-            (kind === "board"
-              ? lane === "lately"
-                ? "Fresh board activity near your current pulse."
-                : "Strong long-term fit from nearby creators."
-              : lane === "lately"
-              ? "Aligned with your current pulse."
-              : "Aligned with your core mix.");
-          const metaLeft =
-            kind === "board"
-              ? (item?.ownerUsername ? `@${item.ownerUsername}` : "Community board")
-              : (item?.userHandle ? `@${item.userHandle}` : "creator");
-          const metaRight =
-            kind === "board"
-              ? (item?.updatedAt ? formatDay(item.updatedAt) : "public")
-              : `❤ ${compactCount(item?.likeCount || 0)} · 💬 ${compactCount(item?.commentCount || 0)}`;
-
-          const handleClick = () => {
-            if (kind === "board") {
-              if (item?.subAccId) onOpenOwner?.(item);
-              return;
-            }
-            onOpenPost?.(item);
-          };
-
-          return (
-            <button
-              key={key}
-              type="button"
-              className={`atrkV3ov__mediaCard atrkV3ov__mediaCard--${kind}`}
-              onClick={handleClick}
-              disabled={kind === "board" && !item?.subAccId}
-              title={kind === "board" ? "Open board creator profile" : "Open post"}
-            >
-              {image ? <img src={image} alt="" loading="lazy" /> : <div className="atrkV3ov__mediaFallback">{title.slice(0, 1)}</div>}
-              <div className="atrkV3ov__mediaOverlay">
-                <div className="atrkV3ov__mediaTop">
-                  <strong>{title}</strong>
-                  {scoreText ? <span>{scoreText}</span> : null}
-                </div>
-                <div className="atrkV3ov__mediaReason">{reason}</div>
-                <div className="atrkV3ov__mediaMeta">
-                  <span>{metaLeft}</span>
-                  <span>{metaRight}</span>
-                </div>
-              </div>
-            </button>
-          );
-        })}
+        {safe.map((item, idx) => renderItem(item, idx))}
       </div>
     </div>
   );
@@ -1535,6 +1557,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                     <div className="atrkV3ov__subTitle">Boards</div>
                     <RecommendationMediaRail
                       items={recs?.core?.boards || []}
+                      groups={recs?.core?.boardGroups || []}
                       kind="board"
                       lane="core"
                       onOpenOwner={openBoardProfile}
@@ -1575,6 +1598,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                     <div className="atrkV3ov__subTitle">Boards</div>
                     <RecommendationMediaRail
                       items={recs?.lately?.boards || []}
+                      groups={recs?.lately?.boardGroups || []}
                       kind="board"
                       lane="lately"
                       onOpenOwner={openBoardProfile}

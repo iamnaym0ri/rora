@@ -66,7 +66,9 @@ function revokeDraftPreview(draft) {
   if (draft?.previewUrl) {
     try {
       URL.revokeObjectURL(draft.previewUrl);
-    } catch (_) {}
+    } catch {
+      // Ignore preview URL revoke errors for stale browser object URLs.
+    }
   }
 }
 
@@ -262,8 +264,6 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   // Fetch messages (DM or room)
   useEffect(() => {
-    console.log("[ChatBlock] fetch", { kind, autoFetch, threadId, verseType, channelKey, verseId });
-
     if (!autoFetch) return;
 
     let cancelled = false;
@@ -297,14 +297,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     })();
 
     return () => { cancelled = true; };
-  }, [kind, autoFetch, threadId, verseType, channelKey, verseId]);
-
-  useEffect(() => {
-    console.log("Behavior is: ",behavior);
-    console.log("data is: ", data);
-    console.log("UI is: ", ui);
-    console.log(cfg);
-  }, []);
+  }, [kind, autoFetch, threadId, verseType, channelKey, verseId, normalizeMessage, enrichReplies]);
 
   const isNearBottom = (el, px = 80) =>
     el.scrollHeight - el.scrollTop - el.clientHeight < px;
@@ -466,11 +459,13 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           const withReplies = enrichReplies(normalized);
           setMessages(withReplies);
         }
-      } catch (e) {}
+      } catch {
+        // Polling is best-effort; next tick will retry.
+      }
     }, pollMs);
 
     return () => clearInterval(t);
-  }, [kind, threadId, channelKey, verseType, autoFetch, pollMs]);
+  }, [kind, threadId, channelKey, verseType, autoFetch, pollMs, normalizeMessage, enrichReplies]);
 
   return (
     <div className="v-chat">
