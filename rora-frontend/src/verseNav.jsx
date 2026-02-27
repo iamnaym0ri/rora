@@ -105,13 +105,26 @@ export default function VerseNav() {
   // Re-fetch when subAccState changes (e.g. after settingsBlock save)
   useEffect(() => {
     if (subAccState) fetchVerseSettings();
-  }, [subAccState, fetchVerseSettings]);
+  }, [subAccState?.versetype, fetchVerseSettings]);
 
   useEffect(() => {
     if (subAcc) setSubAccState(subAcc);
   }, [subAcc]);
 
   const subAccnt = subAccState;
+  const patchUserSubAccount = useCallback((updater) => {
+    setSubAccState((prev) => {
+      if (!prev) return prev;
+      if (typeof updater === "function") {
+        const next = updater(prev);
+        return next && typeof next === "object" ? next : prev;
+      }
+      if (updater && typeof updater === "object") {
+        return { ...prev, ...updater };
+      }
+      return prev;
+    });
+  }, []);
 
   //helper functions
   const withVerseId = useCallback(
@@ -1440,7 +1453,7 @@ export default function VerseNav() {
               shell: {
                 variant: "popover",
                 backdrop: "none",
-                width: "650px",
+                width: "670px",
                 height: "430px",
                 anchorRect: rect,
                 offset: 5,
@@ -1570,6 +1583,7 @@ export default function VerseNav() {
     verseName,
     verseId: resolvedVerseId,
     userSubAccount: subAccnt,
+    patchUserSubAccount,
     navigate,
     emitIntent: handleIntent,
     routeParams: params,
@@ -1577,7 +1591,7 @@ export default function VerseNav() {
     setRouteState,
     verseSettings,
     refetchVerseSettings: fetchVerseSettings,
-  }), [verseName, resolvedVerseId, subAccnt, navigate, handleIntent, params, routeState, setRouteState, verseSettings, fetchVerseSettings]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, verseSettings, fetchVerseSettings]);
 
   if (!rawPayload) return <div>Entering verse…</div>;
 

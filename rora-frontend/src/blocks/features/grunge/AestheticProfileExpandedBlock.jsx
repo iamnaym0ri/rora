@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse } from "../../../verseContext.js";
-import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } from "../../../assets/svg.jsx";
+import { XI, Back, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
 import "../../../verse.css";
@@ -168,7 +168,7 @@ export default function AestheticProfileExpandedBlock({
   boardsEmptyHint = "No boards yet.",
   rootClassName = "",
 }) {
-  const { emitIntent, userSubAccount, routeState, verseSettings } = useVerse();
+  const { emitIntent, userSubAccount, routeState, verseSettings, patchUserSubAccount } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const verseType = userSubAccount?.versetype || "aesthetics";
   const selfSubAccId = userSubAccount?.id || null;
@@ -182,6 +182,18 @@ export default function AestheticProfileExpandedBlock({
   const profilePfpPosX = verseSettings?.profile?.pfpPosX;
   const profilePfpPosY = verseSettings?.profile?.pfpPosY;
   const profilePfpZoom = verseSettings?.profile?.pfpZoom;
+  const [profileOverrideSubAccId, setProfileOverrideSubAccId] = useState(null);
+  const [connectionReturnStack, setConnectionReturnStack] = useState([]);
+  const [identityCountersBySubAccId, setIdentityCountersBySubAccId] = useState({});
+  const effectiveSubAccInput = profileOverrideSubAccId ?? subAccId;
+  const normalizedEffectiveSubAccId =
+    effectiveSubAccInput != null &&
+    String(effectiveSubAccInput).trim() !== "" &&
+    String(effectiveSubAccInput).trim() !== "me"
+      ? String(effectiveSubAccInput).trim()
+      : null;
+  const hasConnectionReturn = connectionReturnStack.length > 0;
+  const useProvidedProfilePayload = profileOverrideSubAccId == null;
 
   const ownIdentity = useMemo(() => {
     const pd =
@@ -214,7 +226,7 @@ export default function AestheticProfileExpandedBlock({
     };
 
     return {
-      subAccId: subAccId || userSubAccount?.id || null,
+      subAccId: normalizedEffectiveSubAccId || userSubAccount?.id || null,
       username: pd?.username ?? "user",
       displayName: settingsDisplayName || pd?.displayName || pd?.name || "Unnamed",
       bio: settingsBio || pd?.bio || "",
@@ -241,20 +253,24 @@ export default function AestheticProfileExpandedBlock({
     profilePfpPosY,
     profilePfpZoom,
     profilePfpSetting,
-    subAccId,
+    normalizedEffectiveSubAccId,
     userSubAccount,
   ]);
   const [remoteIdentity, setRemoteIdentity] = useState(null);
   const [remotePrivacy, setRemotePrivacy] = useState(null);
 
   useEffect(() => {
+    setProfileOverrideSubAccId(null);
+    setConnectionReturnStack([]);
+  }, [subAccId]);
+
+  useEffect(() => {
     let alive = true;
 
-    const targetSubAccId = subAccId != null ? String(subAccId).trim() : "";
+    const targetSubAccId = normalizedEffectiveSubAccId || "";
     if (
-      identityProp ||
+      (useProvidedProfilePayload && identityProp) ||
       !targetSubAccId ||
-      targetSubAccId === "me" ||
       String(targetSubAccId) === String(selfSubAccId)
     ) {
       setRemoteIdentity(null);
@@ -263,6 +279,9 @@ export default function AestheticProfileExpandedBlock({
         alive = false;
       };
     }
+
+    setRemoteIdentity(null);
+    setRemotePrivacy(null);
 
     (async () => {
       try {
@@ -325,12 +344,66 @@ export default function AestheticProfileExpandedBlock({
     return () => {
       alive = false;
     };
-  }, [API_BASE, identityProp, selfSubAccId, subAccId, verseType]);
+  }, [API_BASE, normalizedEffectiveSubAccId, identityProp, selfSubAccId, useProvidedProfilePayload, verseType]);
 
-  const identity = useMemo(
-    () => identityProp || remoteIdentity || ownIdentity,
-    [identityProp, remoteIdentity, ownIdentity]
+  const loadingIdentityFallback = useMemo(
+    () => ({
+      subAccId: normalizedEffectiveSubAccId || null,
+      username: "user",
+      displayName: "Profile",
+      bio: "",
+      bannerUrl: null,
+      bannerStyle: undefined,
+      pfpUrl: null,
+      pfpStyle: undefined,
+      followersCount: 0,
+      followingCount: 0,
+    }),
+    [normalizedEffectiveSubAccId]
   );
+
+  const identityBase = useMemo(() => {
+    const providedIdentity = useProvidedProfilePayload ? identityProp : null;
+    if (providedIdentity) {
+      const providedSubAccId =
+        providedIdentity?.subAccId ??
+        normalizedEffectiveSubAccId ??
+        userSubAccount?.id ??
+        null;
+      return providedSubAccId != null
+        ? { ...providedIdentity, subAccId: providedSubAccId }
+        : providedIdentity;
+    }
+    if (remoteIdentity) return remoteIdentity;
+    if (profileOverrideSubAccId != null) return loadingIdentityFallback;
+    return ownIdentity;
+  }, [
+    identityProp,
+    loadingIdentityFallback,
+    normalizedEffectiveSubAccId,
+    ownIdentity,
+    profileOverrideSubAccId,
+    remoteIdentity,
+    userSubAccount?.id,
+    useProvidedProfilePayload,
+  ]);
+  const identity = useMemo(() => {
+    const key = identityBase?.subAccId != null ? String(identityBase.subAccId) : "";
+    if (!key) return identityBase;
+    const override = identityCountersBySubAccId[key];
+    if (!override) return identityBase;
+    return {
+      ...identityBase,
+      followersCount:
+        override?.followersCount != null
+          ? Number(override.followersCount)
+          : identityBase?.followersCount,
+      followingCount:
+        override?.followingCount != null
+          ? Number(override.followingCount)
+          : identityBase?.followingCount,
+    };
+  }, [identityBase, identityCountersBySubAccId]);
   const ownPrivacy = useMemo(
     () => ({
       accountPrivate: !!verseSettings?.privacy?.accountPrivate,
@@ -342,17 +415,20 @@ export default function AestheticProfileExpandedBlock({
     }),
     [verseSettings?.privacy?.accountPrivate]
   );
-  const privacy = useMemo(
-    () => privacyProp || remotePrivacy || ownPrivacy,
-    [ownPrivacy, privacyProp, remotePrivacy]
-  );
+  const privacy = useMemo(() => {
+    const providedPrivacy = useProvidedProfilePayload ? privacyProp : null;
+    return providedPrivacy || remotePrivacy || ownPrivacy;
+  }, [ownPrivacy, privacyProp, remotePrivacy, useProvidedProfilePayload]);
+  const effectiveProfileActions = useProvidedProfilePayload ? profileActions : null;
   const isPrivateAccount = !!privacy?.accountPrivate;
   const privateLocked = isPrivateAccount && privacy?.canViewPrivateContent === false;
+  const normalizedIdentitySubAccId =
+    identity?.subAccId != null && String(identity.subAccId) !== "me"
+      ? identity.subAccId
+      : null;
   const profileSubAccId =
-    (subAccId != null && String(subAccId) !== "me"
-      ? subAccId
-      : null) ||
-    identity?.subAccId ||
+    normalizedEffectiveSubAccId ||
+    normalizedIdentitySubAccId ||
     userSubAccount?.id ||
     null;
 
@@ -365,16 +441,27 @@ export default function AestheticProfileExpandedBlock({
       setBoards(sortBoardsPrivateFirst(fetchedBoards));
       return;
     }
+    if (profileOverrideSubAccId != null) {
+      setBoards([]);
+      return;
+    }
     setBoards(Array.isArray(boardsProp) ? sortBoardsPrivateFirst(boardsProp) : []);
-  }, [boardsProp, fetchedBoards]);
+  }, [boardsProp, fetchedBoards, profileOverrideSubAccId]);
 
   const [fetchedPosts, setFetchedPosts] = useState(null);
   const posts = useMemo(() => {
     if (Array.isArray(fetchedPosts)) return fetchedPosts;
+    if (profileOverrideSubAccId != null) return [];
     return Array.isArray(postsProp) ? postsProp : [];
-  }, [fetchedPosts, postsProp]);
-  const tweets = useMemo(() => (Array.isArray(tweetsProp) ? tweetsProp : []), [tweetsProp]);
-  const tagged = useMemo(() => (Array.isArray(taggedProp) ? taggedProp : []), [taggedProp]);
+  }, [fetchedPosts, postsProp, profileOverrideSubAccId]);
+  const tweets = useMemo(
+    () => (profileOverrideSubAccId != null ? [] : Array.isArray(tweetsProp) ? tweetsProp : []),
+    [profileOverrideSubAccId, tweetsProp]
+  );
+  const tagged = useMemo(
+    () => (profileOverrideSubAccId != null ? [] : Array.isArray(taggedProp) ? taggedProp : []),
+    [profileOverrideSubAccId, taggedProp]
+  );
 
   // Full-item board cache: boardId → board object with all items loaded
   const [fullBoardCache, setFullBoardCache] = useState({});
@@ -615,6 +702,39 @@ export default function AestheticProfileExpandedBlock({
   const [connectionFollowBusyIds, setConnectionFollowBusyIds] = useState(() => new Set());
 
   const connectionsKey = `${String(profileSubAccId || "")}:${String(verseType || "")}`;
+  const syncIdentityCountsFromConnections = useCallback((lists) => {
+    if (!profileSubAccId) return;
+    const followersLen = Array.isArray(lists?.followers) ? lists.followers.length : null;
+    const followingLen = Array.isArray(lists?.following) ? lists.following.length : null;
+    if (followersLen == null && followingLen == null) return;
+
+    const key = String(profileSubAccId);
+    setIdentityCountersBySubAccId((prev) => {
+      const prevForKey = prev?.[key] || {};
+      return {
+        ...prev,
+        [key]: {
+          ...prevForKey,
+          ...(followersLen != null ? { followersCount: Math.max(0, followersLen) } : null),
+          ...(followingLen != null ? { followingCount: Math.max(0, followingLen) } : null),
+        },
+      };
+    });
+
+    if (selfSubAccId != null && String(profileSubAccId) === String(selfSubAccId)) {
+      patchUserSubAccount?.((prev) => {
+        const acc = prev?.acc_settings || {};
+        return {
+          ...prev,
+          acc_settings: {
+            ...acc,
+            ...(followersLen != null ? { followers_count: Math.max(0, followersLen) } : null),
+            ...(followingLen != null ? { following_count: Math.max(0, followingLen) } : null),
+          },
+        };
+      });
+    }
+  }, [patchUserSubAccount, profileSubAccId, selfSubAccId]);
 
   const fetchConnections = useCallback(async () => {
     if (!profileSubAccId || !verseType) return;
@@ -626,14 +746,16 @@ export default function AestheticProfileExpandedBlock({
         params: { verseType },
       });
 
-      setConnections({
+      const nextConnections = {
         followers: Array.isArray(res.data?.followers)
           ? res.data.followers.map(normalizeConnectionUser)
           : [],
         following: Array.isArray(res.data?.following)
           ? res.data.following.map(normalizeConnectionUser)
           : [],
-      });
+      };
+      setConnections(nextConnections);
+      syncIdentityCountsFromConnections(nextConnections);
       setConnectionsLoadedKey(connectionsKey);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchConnections failed", err);
@@ -643,7 +765,7 @@ export default function AestheticProfileExpandedBlock({
     } finally {
       setConnectionsLoading(false);
     }
-  }, [connectionsKey, profileSubAccId, verseType]);
+  }, [connectionsKey, profileSubAccId, syncIdentityCountsFromConnections, verseType]);
 
   const findBoardById = useCallback(
     (id) => {
@@ -709,13 +831,14 @@ export default function AestheticProfileExpandedBlock({
 
   const [rightPane, setRightPane] = useState(buildInitialRightPane);
   useEffect(() => {
+    if (rightPane?.type === "connections" || rightPane?.type === "connectionProfile") return;
     const initial = buildInitialRightPane();
     setRightPane(initial);
     // Eagerly fetch full board if the overlay opened focused on a board
     if (initial.type === "board" && initial.boardId) {
       fetchFullBoard(initial.boardId);
     }
-  }, [buildInitialRightPane, fetchFullBoard]);
+  }, [buildInitialRightPane, fetchFullBoard, rightPane?.type]);
 
   useEffect(() => {
     setConnections({ followers: [], following: [] });
@@ -777,58 +900,226 @@ export default function AestheticProfileExpandedBlock({
     setRightPane({ type: "connections", mode: safeMode });
   }, []);
 
-  const openConnectionProfileOnRight = useCallback((user, mode) => {
+  const openConnectionAsFullProfile = useCallback((user, mode) => {
     if (!user?.id) return;
-    setRightPane({
-      type: "connectionProfile",
-      mode: mode === "following" ? "following" : "followers",
-      user: normalizeConnectionUser(user),
-    });
-  }, []);
+    const targetId = String(user.id);
+    if (profileSubAccId != null && String(profileSubAccId) === targetId) return;
+
+    const safeMode = mode === "following" ? "following" : "followers";
+    setConnectionReturnStack((prev) => [
+      ...prev,
+      {
+        subAccId: profileSubAccId,
+        pane: { type: "connections", mode: safeMode },
+        query: connectionsQuery,
+      },
+    ]);
+
+    setProfileOverrideSubAccId(targetId);
+    setConnectionsQuery("");
+    setFetchedBoards(null);
+    setFetchedPosts(null);
+    setFullBoardCache({});
+    setRightPane({ type: "empty" });
+    setLeftTab("posts");
+  }, [connectionsQuery, profileSubAccId]);
+
+  const backToConnectionList = useCallback(() => {
+    if (!connectionReturnStack.length) return;
+    const restore = connectionReturnStack[connectionReturnStack.length - 1] || null;
+    const parentSubAccId =
+      subAccId != null && String(subAccId) !== "me"
+        ? String(subAccId)
+        : null;
+    const restoreSubAccId =
+      restore?.subAccId != null && String(restore.subAccId).trim() !== ""
+        ? String(restore.subAccId)
+        : parentSubAccId;
+
+    setConnectionReturnStack((prev) => prev.slice(0, -1));
+    if (restoreSubAccId && parentSubAccId && restoreSubAccId !== parentSubAccId) {
+      setProfileOverrideSubAccId(restoreSubAccId);
+    } else {
+      setProfileOverrideSubAccId(null);
+    }
+
+    setConnectionsQuery(String(restore?.query || ""));
+    setFetchedBoards(null);
+    setFetchedPosts(null);
+    setFullBoardCache({});
+    setRightPane(
+      restore?.pane?.type === "connections"
+        ? {
+            type: "connections",
+            mode: restore.pane.mode === "following" ? "following" : "followers",
+          }
+        : { type: "connections", mode: "followers" }
+    );
+  }, [connectionReturnStack, subAccId]);
+
+  const patchConnectionsForFollowResult = useCallback(
+    (prevLists, { idKey, nextIsFollowing, nextRequestPending, followerCountOverride = null }) => {
+      const patchList = (list, mode) =>
+        (Array.isArray(list) ? list : [])
+          .map((entry) => {
+            if (String(entry?.id) !== idKey) return entry;
+            const prevIsFollowing = !!entry?.isFollowing;
+            const currentFollowers = Number(entry?.followersCount ?? 0);
+            const followerDelta =
+              prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+            const resolvedFollowers = Number.isFinite(followerCountOverride)
+              ? Math.max(0, Number(followerCountOverride))
+              : Math.max(0, currentFollowers + followerDelta);
+            return {
+              ...entry,
+              isFollowing: nextIsFollowing,
+              requestPending: nextRequestPending,
+              followersCount: resolvedFollowers,
+            };
+          })
+          .filter(
+            (entry) =>
+              !(
+                mode === "following" &&
+                profileSubAccId != null &&
+                selfSubAccId != null &&
+                String(profileSubAccId) === String(selfSubAccId) &&
+                !nextIsFollowing &&
+                String(entry?.id) === idKey
+              )
+          );
+
+      return {
+        followers: patchList(prevLists?.followers || [], "followers"),
+        following: patchList(prevLists?.following || [], "following"),
+      };
+    },
+    [profileSubAccId, selfSubAccId]
+  );
 
   const toggleFollowConnection = useCallback(async (targetSubAccId) => {
-    if (!targetSubAccId || targetSubAccId === selfSubAccId) return;
+    const idKey = targetSubAccId != null ? String(targetSubAccId).trim() : "";
+    if (!idKey || idKey === "me") return;
+    if (selfSubAccId != null && idKey === String(selfSubAccId)) return;
 
-    const idKey = String(targetSubAccId);
     if (connectionFollowBusyIds.has(idKey)) return;
 
+    const currentEntry =
+      (connections?.following || []).find((entry) => String(entry?.id) === idKey) ||
+      (connections?.followers || []).find((entry) => String(entry?.id) === idKey) ||
+      null;
+    const wasFollowing = !!currentEntry?.isFollowing;
+    const isSelfProfile =
+      profileSubAccId != null &&
+      selfSubAccId != null &&
+      String(profileSubAccId) === String(selfSubAccId);
+    const isViewingTargetProfile = profileSubAccId != null && String(profileSubAccId) === idKey;
+    const prevOwnFollowing = Number(userSubAccount?.acc_settings?.following_count ?? 0);
+    const optimisticNextIsFollowing = wasFollowing
+      ? false
+      : (!currentEntry?.requestPending);
+    const optimisticNextRequestPending = wasFollowing
+      ? false
+      : false;
+    const optimisticFollowingDelta =
+      wasFollowing === optimisticNextIsFollowing ? 0 : (optimisticNextIsFollowing ? 1 : -1);
+    const prevConnections = connections;
+    const prevRightPaneUser =
+      rightPane?.type === "connectionProfile" && String(rightPane?.user?.id) === idKey
+        ? rightPane.user
+        : null;
+    const prevIdentityCounters = identityCountersBySubAccId;
+
     setConnectionFollowBusyIds((prev) => new Set([...prev, idKey]));
+
+    setConnections((prev) =>
+      patchConnectionsForFollowResult(prev, {
+        idKey,
+        nextIsFollowing: optimisticNextIsFollowing,
+        nextRequestPending: optimisticNextRequestPending,
+      })
+    );
+
+    setRightPane((prev) => {
+      if (prev?.type === "connectionProfile" && String(prev?.user?.id) === idKey) {
+        const prevIsFollowing = !!prev?.user?.isFollowing;
+        const currentFollowers = Number(prev?.user?.followersCount ?? 0);
+        const followerDelta =
+          prevIsFollowing === optimisticNextIsFollowing ? 0 : (optimisticNextIsFollowing ? 1 : -1);
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            isFollowing: optimisticNextIsFollowing,
+            requestPending: optimisticNextRequestPending,
+            followersCount: Math.max(0, currentFollowers + followerDelta),
+          },
+        };
+      }
+      return prev;
+    });
+
+    if (isSelfProfile && optimisticFollowingDelta !== 0) {
+      const selfKey = String(profileSubAccId);
+      setIdentityCountersBySubAccId((prev) => {
+        const prevForKey = prev?.[selfKey] || {};
+        const baseFollowing =
+          Number(
+            prevForKey?.followingCount ??
+            (Array.isArray(connections?.following) ? connections.following.length : null) ??
+            identity?.followingCount ??
+            0
+          ) || 0;
+        return {
+          ...prev,
+          [selfKey]: {
+            ...prevForKey,
+            followingCount: Math.max(0, baseFollowing + optimisticFollowingDelta),
+          },
+        };
+      });
+      patchUserSubAccount?.((prev) => {
+        const acc = prev?.acc_settings || {};
+        const currentFollowing = Number(acc?.following_count ?? 0);
+        return {
+          ...prev,
+          acc_settings: {
+            ...acc,
+            following_count: Math.max(0, currentFollowing + optimisticFollowingDelta),
+          },
+        };
+      });
+    }
 
     let nextIsFollowing = null;
     let nextRequestPending = null;
     try {
       const res = await axios.post("/verses/users/follow/toggle", {
         verseType,
-        targetSubAccId,
+        targetSubAccId: idKey,
       });
 
       nextIsFollowing = !!res.data?.isFollowing;
       nextRequestPending = !!res.data?.requestPending;
+      const serverUserFollowers = Number(
+        res?.data?.user?.acc_settings?.followers_count
+      );
+      const serverMeFollowing = Number(
+        res?.data?.me?.acc_settings?.following_count
+      );
+      const serverFollowDelta =
+        wasFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+      const correctionFollowingDelta = serverFollowDelta - optimisticFollowingDelta;
 
       setConnections((prev) => {
-        const patchList = (list, mode) => {
-          const next = list
-            .map((entry) => {
-              if (String(entry?.id) !== idKey) return entry;
-              const prevIsFollowing = !!entry?.isFollowing;
-              const currentFollowers = Number(entry?.followersCount ?? 0);
-              const followerDelta =
-                prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
-              return {
-                ...entry,
-                isFollowing: nextIsFollowing,
-                requestPending: nextRequestPending,
-                followersCount: Math.max(0, currentFollowers + followerDelta),
-              };
-            })
-            .filter((entry) => !(mode === "following" && profileSubAccId === selfSubAccId && !nextIsFollowing && String(entry?.id) === idKey));
-          return next;
-        };
-
-        return {
-          followers: patchList(prev.followers || [], "followers"),
-          following: patchList(prev.following || [], "following"),
-        };
+        return patchConnectionsForFollowResult(prev, {
+          idKey,
+          nextIsFollowing,
+          nextRequestPending,
+          followerCountOverride: Number.isFinite(serverUserFollowers)
+            ? serverUserFollowers
+            : null,
+        });
       });
 
       setRightPane((prev) => {
@@ -837,20 +1128,127 @@ export default function AestheticProfileExpandedBlock({
           const currentFollowers = Number(prev?.user?.followersCount ?? 0);
           const followerDelta =
             prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+          const resolvedFollowers = Number.isFinite(serverUserFollowers)
+            ? Math.max(0, serverUserFollowers)
+            : Math.max(0, currentFollowers + followerDelta);
           return {
             ...prev,
             user: {
               ...prev.user,
               isFollowing: nextIsFollowing,
               requestPending: nextRequestPending,
-              followersCount: Math.max(0, currentFollowers + followerDelta),
+              followersCount: resolvedFollowers,
             },
           };
         }
         return prev;
       });
+
+      if (profileSubAccId != null) {
+        const currentKey = String(profileSubAccId);
+        if (isSelfProfile) {
+          setIdentityCountersBySubAccId((prev) => {
+            const prevForKey = prev?.[currentKey] || {};
+            const baseFollowing =
+              Number(
+                prevForKey?.followingCount ??
+                (Array.isArray(connections?.following) ? connections.following.length : null) ??
+                identity?.followingCount ??
+                0
+              ) || 0;
+            const followDelta =
+              wasFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+            const resolvedFollowing = Number.isFinite(serverMeFollowing)
+              ? Math.max(0, serverMeFollowing)
+              : Math.max(0, baseFollowing + followDelta);
+            return {
+              ...prev,
+              [currentKey]: {
+                ...prevForKey,
+                followingCount: resolvedFollowing,
+              },
+            };
+          });
+
+          if (Number.isFinite(serverMeFollowing)) {
+            patchUserSubAccount?.((prev) => {
+              const acc = prev?.acc_settings || {};
+              return {
+                ...prev,
+                acc_settings: {
+                  ...acc,
+                  following_count: Math.max(0, serverMeFollowing),
+                },
+              };
+            });
+          } else if (correctionFollowingDelta !== 0) {
+            patchUserSubAccount?.((prev) => {
+              const acc = prev?.acc_settings || {};
+              const currentFollowing = Number(acc?.following_count ?? 0);
+              return {
+                ...prev,
+                acc_settings: {
+                  ...acc,
+                  following_count: Math.max(0, currentFollowing + correctionFollowingDelta),
+                },
+              };
+            });
+          }
+        }
+
+        if (isViewingTargetProfile) {
+          setIdentityCountersBySubAccId((prev) => {
+            const prevForKey = prev?.[currentKey] || {};
+            const baseFollowers =
+              Number(
+                prevForKey?.followersCount ??
+                (Array.isArray(connections?.followers) ? connections.followers.length : null) ??
+                identity?.followersCount ??
+                0
+              ) || 0;
+            const followerDelta =
+              wasFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+            const resolvedFollowers = Number.isFinite(serverUserFollowers)
+              ? Math.max(0, serverUserFollowers)
+              : Math.max(0, baseFollowers + followerDelta);
+            return {
+              ...prev,
+              [currentKey]: {
+                ...prevForKey,
+                followersCount: resolvedFollowers,
+              },
+            };
+          });
+        }
+      }
+
+      // Hard re-sync in background so list totals/counters always converge to backend truth.
+      fetchConnections().catch((syncErr) => {
+        console.error("[AestheticProfileExpandedBlock] toggleFollowConnection sync failed", syncErr);
+      });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] toggleFollowConnection failed", err);
+      setConnections(prevConnections);
+      if (prevRightPaneUser) {
+        setRightPane((prev) =>
+          prev?.type === "connectionProfile" && String(prev?.user?.id) === idKey
+            ? { ...prev, user: prevRightPaneUser }
+            : prev
+        );
+      }
+      setIdentityCountersBySubAccId(prevIdentityCounters);
+      if (isSelfProfile) {
+        patchUserSubAccount?.((prev) => {
+          const acc = prev?.acc_settings || {};
+          return {
+            ...prev,
+            acc_settings: {
+              ...acc,
+              following_count: Math.max(0, prevOwnFollowing),
+            },
+          };
+        });
+      }
     } finally {
       setConnectionFollowBusyIds((prev) => {
         const next = new Set(prev);
@@ -858,7 +1256,21 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, [connectionFollowBusyIds, profileSubAccId, selfSubAccId, verseType]);
+  }, [
+    connectionFollowBusyIds,
+    connections,
+    identity?.followersCount,
+    identity?.followingCount,
+    identityCountersBySubAccId,
+    patchUserSubAccount,
+    patchConnectionsForFollowResult,
+    fetchConnections,
+    profileSubAccId,
+    rightPane,
+    selfSubAccId,
+    userSubAccount?.acc_settings?.following_count,
+    verseType,
+  ]);
 
   const activeBoard = useMemo(() => {
     if (rightPane?.type !== "board") return null;
@@ -923,17 +1335,34 @@ export default function AestheticProfileExpandedBlock({
           ) : null}
         </div>
 
-        <button
-          type="button"
-          className="aprofX2__iconBtn"
-          onClick={closeOverlay}
-          aria-label="Close"
-          title="Close"
-        >
-          <span className="v-nav-ic" aria-hidden="true">
-            <XI />
-          </span>
-        </button>
+        <div className="aprofX2__topActions">
+          {hasConnectionReturn ? (
+            <button
+              type="button"
+              className="aprofX2__iconBtn aprofX2__iconBtn--wide"
+              onClick={backToConnectionList}
+              aria-label="Back to list"
+              title="Back to list"
+            >
+              <span className="v-nav-ic" aria-hidden="true">
+                <Back size={16} />
+              </span>
+              <span className="aprofX2__iconBtnLabel">Back to list</span>
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className="aprofX2__iconBtn"
+            onClick={closeOverlay}
+            aria-label="Close"
+            title="Close"
+          >
+            <span className="v-nav-ic" aria-hidden="true">
+              <XI />
+            </span>
+          </button>
+        </div>
       </div>
 
       <div className="aprofX2__split">
@@ -942,7 +1371,7 @@ export default function AestheticProfileExpandedBlock({
           <div className="aprofX2__leftScroll">
             <ProfileHeaderCard
               identity={identity}
-              profileActions={profileActions}
+              profileActions={effectiveProfileActions}
               onOpenFollowers={
                 privateLocked ? null : () => openConnectionsOnRight("followers")
               }
@@ -1048,7 +1477,7 @@ export default function AestheticProfileExpandedBlock({
                 followBusyIds={connectionFollowBusyIds}
                 onQueryChange={setConnectionsQuery}
                 onRefresh={fetchConnections}
-                onSelectUser={(entry) => openConnectionProfileOnRight(entry, activeConnectionsMode)}
+                onSelectUser={(entry) => openConnectionAsFullProfile(entry, activeConnectionsMode)}
                 onToggleFollow={toggleFollowConnection}
               />
             ) : null}
@@ -1292,17 +1721,20 @@ function ConnectionsPane({
                   onSelectUser?.(entry);
                 }
               }}
-              title="Preview profile"
+              title="Open profile"
             >
               <div className="aprofX2__connectionAvatar">
                 {pfp ? <img src={pfp} alt="" /> : <span>{(entry?.displayName || "?")[0]}</span>}
               </div>
 
               <div className="aprofX2__connectionMeta">
-                <div className="aprofX2__connectionDisplay">{entry?.displayName || "Unnamed"}</div>
-                <div className="aprofX2__connectionUser">@{entry?.username || "user"}</div>
-                <div className="aprofX2__connectionStats">
+                <div className="aprofX2__connectionIdentityLine">
+                  <span className="aprofX2__connectionDisplay">{entry?.displayName || "Unnamed"}</span>
+                  <span className="aprofX2__connectionUser">@{entry?.username || "user"}</span>
+                </div>
+                <div className="aprofX2__connectionStatsLine">
                   <span>{formatCount(entry?.followersCount)} followers</span>
+                  <span className="aprofX2__connectionStatsDot">•</span>
                   <span>{formatCount(entry?.followingCount)} following</span>
                 </div>
               </div>

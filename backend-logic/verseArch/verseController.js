@@ -133,6 +133,9 @@ router.post("/activity/read-all", requireAuth, verseService.markAllActivityRead)
 //POST unread
 router.post("/activity/unread", requireAuth, verseService.markActivityUnread);
 
+//POST delete activity
+router.post("/activity/delete", requireAuth, verseService.deleteActivity);
+
 // GET /verses/settings?verseType=aesthetics
 router.get("/settings", requireAuth, verseService.getVerseSettings);
 

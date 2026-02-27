@@ -14,7 +14,7 @@ function safeUrl(apiBase, u) {
 }
 
 export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthetics" }) {
-  const { emitIntent, routeState } = useVerse();
+  const { emitIntent, routeState, userSubAccount, patchUserSubAccount } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const resolvedVerseType = String(verseType || "aesthetics").trim() || "aesthetics";
 
@@ -263,29 +263,91 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
 
   const toggleFollow = useCallback(async () => {
     if (!targetSubAccId || isSelf || followBusy) return;
+    const idKey = String(targetSubAccId).trim();
+    if (!idKey || idKey === "me") return;
+
+    const prevIsFollowing = !!isFollowing;
+    const prevRequestPending = !!requestPending;
+    const prevTargetFollowers = Number(profilePayload?.user?.acc_settings?.followers_count ?? 0);
+    const prevOwnFollowing = Number(userSubAccount?.acc_settings?.following_count ?? 0);
+
+    const optimisticNextIsFollowing = prevIsFollowing
+      ? false
+      : (!prevRequestPending && !profilePrivacy?.accountPrivate);
+    const optimisticNextRequestPending = prevIsFollowing
+      ? false
+      : (prevRequestPending ? false : !!profilePrivacy?.accountPrivate);
+    const optimisticFollowDelta =
+      prevIsFollowing === optimisticNextIsFollowing ? 0 : (optimisticNextIsFollowing ? 1 : -1);
+
+    setIsFollowing(optimisticNextIsFollowing);
+    setRequestPending(optimisticNextRequestPending);
+    setProfilePrivacy((prev) => ({
+      ...(prev || {}),
+      requestPendingOutgoing: optimisticNextRequestPending,
+      viewerFollowsTarget: optimisticNextIsFollowing,
+    }));
+
+    if (optimisticFollowDelta !== 0) {
+      setProfilePayload((prev) => {
+        if (!prev?.user) return prev;
+        const currentFollowers = Number(prev.user?.acc_settings?.followers_count ?? 0);
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            acc_settings: {
+              ...(prev.user.acc_settings || {}),
+              followers_count: Math.max(0, currentFollowers + optimisticFollowDelta),
+            },
+          },
+        };
+      });
+      patchUserSubAccount?.((prev) => {
+        const acc = prev?.acc_settings || {};
+        const currentFollowing = Number(acc?.following_count ?? 0);
+        return {
+          ...prev,
+          acc_settings: {
+            ...acc,
+            following_count: Math.max(0, currentFollowing + optimisticFollowDelta),
+          },
+        };
+      });
+    }
 
     setFollowBusy(true);
     try {
       const res = await axios.post("/verses/users/follow/toggle", {
         verseType: resolvedVerseType,
-        targetSubAccId,
+        targetSubAccId: idKey,
       });
       const nextIsFollowing = !!res.data?.isFollowing;
       const nextRequestPending = !!res.data?.requestPending;
+      const serverTargetFollowers = Number(
+        res?.data?.user?.acc_settings?.followers_count
+      );
+      const serverOwnFollowing = Number(
+        res?.data?.me?.acc_settings?.following_count
+      );
+      const serverFollowDelta =
+        prevIsFollowing === nextIsFollowing ? 0 : (nextIsFollowing ? 1 : -1);
+      const correctionDelta = serverFollowDelta - optimisticFollowDelta;
+
       setIsFollowing(nextIsFollowing);
       setRequestPending(nextRequestPending);
       setProfilePrivacy((prev) => ({
-        ...prev,
+        ...(prev || {}),
         requestPendingOutgoing: nextRequestPending,
+        viewerFollowsTarget: nextIsFollowing,
       }));
 
       setProfilePayload((prev) => {
         if (!prev?.user) return prev;
-
-        const nextFollowers =
-          res.data?.user?.acc_settings?.followers_count ??
-          prev.user?.acc_settings?.followers_count ??
-          0;
+        const currentFollowers = Number(prev.user?.acc_settings?.followers_count ?? 0);
+        const nextFollowers = Number.isFinite(serverTargetFollowers)
+          ? Math.max(0, serverTargetFollowers)
+          : Math.max(0, currentFollowers + correctionDelta);
 
         return {
           ...prev,
@@ -298,12 +360,78 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
           },
         };
       });
+
+      if (Number.isFinite(serverOwnFollowing)) {
+        patchUserSubAccount?.((prev) => {
+          const acc = prev?.acc_settings || {};
+          return {
+            ...prev,
+            acc_settings: {
+              ...acc,
+              following_count: Math.max(0, serverOwnFollowing),
+            },
+          };
+        });
+      } else if (correctionDelta !== 0) {
+        patchUserSubAccount?.((prev) => {
+          const acc = prev?.acc_settings || {};
+          const currentFollowing = Number(acc?.following_count ?? 0);
+          return {
+            ...prev,
+            acc_settings: {
+              ...acc,
+              following_count: Math.max(0, currentFollowing + correctionDelta),
+            },
+          };
+        });
+      }
     } catch (err) {
       console.error("[UserDisplayOverlayBlock] toggleFollow failed", err);
+      setIsFollowing(prevIsFollowing);
+      setRequestPending(prevRequestPending);
+      setProfilePrivacy((prev) => ({
+        ...(prev || {}),
+        requestPendingOutgoing: prevRequestPending,
+        viewerFollowsTarget: prevIsFollowing,
+      }));
+      setProfilePayload((prev) => {
+        if (!prev?.user) return prev;
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            acc_settings: {
+              ...(prev.user.acc_settings || {}),
+              followers_count: Math.max(0, prevTargetFollowers),
+            },
+          },
+        };
+      });
+      patchUserSubAccount?.((prev) => {
+        const acc = prev?.acc_settings || {};
+        return {
+          ...prev,
+          acc_settings: {
+            ...acc,
+            following_count: Math.max(0, prevOwnFollowing),
+          },
+        };
+      });
     } finally {
       setFollowBusy(false);
     }
-  }, [followBusy, isSelf, resolvedVerseType, targetSubAccId]);
+  }, [
+    followBusy,
+    isFollowing,
+    isSelf,
+    patchUserSubAccount,
+    profilePayload?.user?.acc_settings?.followers_count,
+    profilePrivacy?.accountPrivate,
+    requestPending,
+    resolvedVerseType,
+    targetSubAccId,
+    userSubAccount?.acc_settings?.following_count,
+  ]);
 
   if (profileLoading && !profilePayload) {
     return (

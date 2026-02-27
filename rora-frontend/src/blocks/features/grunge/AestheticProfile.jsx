@@ -356,6 +356,7 @@ export default function AestheticProfileBlock({ data, ui }) {
         focus, // { kind:'post'|'tweet'|'board', id }
         // Optional: pass minimal identity if you want overlay to not refetch
         identity: {
+          subAccId: identity.subAccId,
           username: identity.username,
           displayName: identity.displayName,
           bio: identity.bio,

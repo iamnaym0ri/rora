@@ -5603,7 +5603,7 @@ button {
 .activity-top { display:flex; align-items:center; justify-content:space-between; padding: 14px 14px 10px; }
 .activity-title { font-size: 23px; font-weight: 600; letter-spacing: 0.2px; font-family: "Playwrite IS", cursive; }
 .activity-actions { display:flex; gap: 8px; }
-.activity-btn { display: inline-flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); width: fit-content; color:#eee; padding:8px 10px; border-radius: 10px; cursor:pointer; font-size: .75rem; }
+.activity-btn { display: inline-flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); width: fit-content; color:#eee; padding:8px 10px; border-radius: 10px; cursor:pointer; font-size: .66rem; }
 .activity-btn:hover{
   border-color:rgba(255,255,255,0.18);
   transform: translateY(-1px); 
@@ -6681,6 +6681,26 @@ button {
   color: rgba(255,255,255,0.88);
 }
 
+.aprofX2__topActions{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aprofX2__iconBtn--wide{
+  width: auto;
+  min-width: 38px;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.aprofX2__iconBtnLabel{
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: "Playwrite IS", cursive;
+  line-height: 1;
+}
+
 .aprofX2__split {
   flex: 1 1 auto;
   min-height: 0;
@@ -7306,27 +7326,43 @@ button {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.aprofX2__connectionIdentityLine{
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .aprofX2__connectionDisplay{
   font-weight: 700;
+  font-family: "Playwrite IS", cursive;
+  font-size: 1.08rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .aprofX2__connectionUser{
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   color: rgba(255,255,255,0.72);
+  white-space: nowrap;
 }
 
-.aprofX2__connectionStats{
-  margin-top: 4px;
+.aprofX2__connectionStatsLine{
   display: inline-flex;
-  gap: 10px;
+  align-items: center;
+  gap: 6px;
   font-size: 0.78rem;
   color: rgba(255,255,255,0.72);
+  white-space: nowrap;
+}
+
+.aprofX2__connectionStatsDot{
+  opacity: 0.65;
 }
 
 .aprofX2__connectionFollowBtn{

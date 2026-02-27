@@ -1435,6 +1435,26 @@ export async function markActivitiesUnread({ verseType, recipientSubAccId, activ
   return data?.length || 0;
 }
 
+export async function deleteActivities({ verseType, recipientSubAccId, activityIds = [] }) {
+  if (!Array.isArray(activityIds) || activityIds.length === 0) return 0;
+
+  const normalizedIds = activityIds
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id));
+  if (normalizedIds.length === 0) return 0;
+
+  const { data, error } = await supabase
+    .from("verse_activity_events")
+    .delete()
+    .eq("verse_type", verseType)
+    .eq("recipient_sub_acc_id", recipientSubAccId)
+    .in("id", normalizedIds)
+    .select("id");
+
+  if (error) throw error;
+  return data?.length || 0;
+}
+
 
 export async function getPostOwnerMeta({ postId }) {
   const { data, error } = await supabase

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
-import { XI, DotI, CheckI, CommentI, HeartI, BellI } from "../../../assets/svg.jsx";
+import { XI, DotI, CheckI, CommentI, HeartI, BellI, TrashI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 
 function timeAgo(ts) {
@@ -176,7 +176,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   const [busy, setBusy] = useState(false);
   const [requestBusyIds, setRequestBusyIds] = useState(new Set());
 
-  // selection mode: null | "select-read" | "select-unread"
+  // selection mode: null | "select-read" | "select-unread" | "select-delete"
   const [mode, setMode] = useState(null);
   const [selected, setSelected] = useState(new Set());
 
@@ -253,6 +253,24 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
       await axios.post("/verses/activity/read", { verseType, ids: [id] });
     } catch {
       // Best-effort read mark; UI already updated optimistically.
+    }
+  }
+
+  async function submitDelete(ids = []) {
+    if (!ids || ids.length === 0) return;
+    setBusy(true);
+    try {
+      const idSet = new Set(ids.map((id) => String(id)));
+      setItems((prev) => prev.filter((it) => !idSet.has(String(it?.id))));
+      await axios.post("/verses/activity/delete", { verseType, ids });
+      await load();
+    } catch (e) {
+      console.warn("submitDelete failed", e);
+      await load();
+    } finally {
+      setBusy(false);
+      setMode(null);
+      setSelected(new Set());
     }
   }
 
@@ -395,9 +413,14 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
                 onClick={() => {
                   if (mode === "select-read") submitMarkRead(Array.from(selected));
                   else if (mode === "select-unread") submitMarkUnread(Array.from(selected));
+                  else if (mode === "select-delete") submitDelete(Array.from(selected));
                 }}
               >
-                {mode === "select-read" ? `Mark ${selected.size || ""} Read` : `Mark ${selected.size || ""} Unread`}
+                {mode === "select-read"
+                  ? `Mark ${selected.size || ""} Read`
+                  : mode === "select-unread"
+                  ? `Mark ${selected.size || ""} Unread`
+                  : `Delete ${selected.size || ""}`}
               </button>
               <button type="button" className="activity-btn is-danger" onClick={() => { setMode(null); setSelected(new Set()); }}>
                 Cancel
@@ -421,6 +444,15 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
                 title="Select notifications to mark as unread"
               >
                 Mark As Unread
+              </button>
+
+              <button
+                type="button"
+                className="activity-btn"
+                onClick={() => setMode("select-delete")}
+                title="Select notifications to delete"
+              >
+                <TrashI size={15} />
               </button>
 
               <button

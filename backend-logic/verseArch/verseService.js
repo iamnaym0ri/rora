@@ -8249,6 +8249,36 @@ export async function markActivityUnread(req, res) {
   }
 }
 
+export async function deleteActivity(req, res) {
+  const traceId = getTraceId(req, res);
+
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
+  try {
+    const { userId } = getAuthIds(req);
+    const { verseType, ids } = req.body || {};
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const deleted = await verseModel.deleteActivities({
+      verseType,
+      recipientSubAccId: subAcc.id,
+      activityIds: Array.isArray(ids) ? ids : [],
+    });
+
+    return res.json({ ok: true, deleted, traceId });
+  } catch (err) {
+    logError({ traceId, where: "deleteActivity.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to delete activity");
+  }
+}
+
 //settings
 
 export async function uploadVerseProfileMedia(req, res) {
