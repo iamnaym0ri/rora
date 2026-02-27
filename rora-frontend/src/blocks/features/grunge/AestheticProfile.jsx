@@ -72,13 +72,6 @@ export default function AestheticProfileBlock({ data, ui }) {
   );
 
   // ---- identity (prefer props > subaccount profiledata) ----
-  const pd =
-    userSubAccount?.profiledata ||
-    userSubAccount?.profileData ||
-    userSubAccount?.profile ||
-    {};
-
-  const acc = userSubAccount?.acc_settings || {};
   const profileDisplayNameSetting = verseSettings?.profile?.displayName;
   const profileBioSetting = verseSettings?.profile?.bio;
   const profileBannerSetting = verseSettings?.profile?.banner;
@@ -91,6 +84,13 @@ export default function AestheticProfileBlock({ data, ui }) {
   const profilePfpZoom = verseSettings?.profile?.pfpZoom;
 
   const identity = useMemo(() => {
+    const pd =
+      userSubAccount?.profiledata ||
+      userSubAccount?.profileData ||
+      userSubAccount?.profile ||
+      {};
+    const acc = userSubAccount?.acc_settings || {};
+
     const username = data?.username ?? pd?.username ?? "user";
     const settingsDisplayName =
       typeof profileDisplayNameSetting === "string"
@@ -151,9 +151,7 @@ export default function AestheticProfileBlock({ data, ui }) {
     };
   }, [
     API_BASE,
-    acc,
     data,
-    pd,
     profileBannerSetting,
     profileBannerPosX,
     profileBannerPosY,
@@ -164,7 +162,7 @@ export default function AestheticProfileBlock({ data, ui }) {
     profilePfpPosY,
     profilePfpZoom,
     profilePfpSetting,
-    userSubAccount?.id,
+    userSubAccount,
   ]);
   const incomingPrivacy =
     data?.privacy && typeof data.privacy === "object" ? data.privacy : null;

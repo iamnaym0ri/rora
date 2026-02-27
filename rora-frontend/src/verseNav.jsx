@@ -104,7 +104,8 @@ export default function VerseNav() {
 
   // Re-fetch when subAccState changes (e.g. after settingsBlock save)
   useEffect(() => {
-    if (subAccState) fetchVerseSettings();
+    if (!subAccState?.versetype) return;
+    fetchVerseSettings();
   }, [subAccState?.versetype, fetchVerseSettings]);
 
   useEffect(() => {

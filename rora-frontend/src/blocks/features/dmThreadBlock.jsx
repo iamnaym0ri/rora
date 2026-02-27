@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
@@ -96,8 +96,10 @@ export default function DmThreadsBlock({ data, ui }) {
   const active = routeState?.activeDmThreadId || null;
   const chatMode = routeState?.chatMode || null;
 
-  const intent = (type, payload = {}) =>
-    emitIntent({ type, from: "DmThreadsBlock", payload });
+  const intent = useCallback(
+    (type, payload = {}) => emitIntent({ type, from: "DmThreadsBlock", payload }),
+    [emitIntent]
+  );
 
   useEffect(() => {
     if (chatMode !== "dm") {
@@ -118,7 +120,7 @@ export default function DmThreadsBlock({ data, ui }) {
 
     autoSelectedRef.current = true;
     intent("OPEN_DM_THREAD", { threadId: first.id, label: first.title });
-  }, [chatMode, active, threads, loadedOnce, hasCachedDmThreads]);
+  }, [chatMode, active, threads, loadedOnce, hasCachedDmThreads, intent]);
 
   return (
     <div className="v-dmThreads">

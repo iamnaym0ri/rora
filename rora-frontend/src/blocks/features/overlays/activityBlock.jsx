@@ -323,7 +323,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     e?.preventDefault?.();
     e?.stopPropagation?.();
 
-    if (mode === "select-read" || mode === "select-unread") {
+    if (mode === "select-read" || mode === "select-unread" || mode === "select-delete") {
       toggleSelect(it.id);
       return;
     }
