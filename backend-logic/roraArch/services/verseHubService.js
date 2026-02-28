@@ -38,6 +38,26 @@ function normalizeVerseType(value) {
   return String(value || "").trim().toLowerCase();
 }
 
+function compactError(error) {
+  return {
+    message: error?.message || null,
+    code: error?.code || null,
+    details: error?.details || null,
+    hint: error?.hint || null,
+  };
+}
+
+function isDuplicateSubaccountError(error) {
+  const code = String(error?.code || "").toUpperCase();
+  const msg = String(error?.message || "").toLowerCase();
+  return (
+    code === "23505" ||
+    msg.includes("duplicate key") ||
+    msg.includes("already exists") ||
+    msg.includes("unique")
+  );
+}
+
 function mergeSettings(base, patch) {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
     return base || {};
@@ -213,7 +233,28 @@ export async function joinVerse(req, res) {
       });
     }
 
-    const created = await identityModel.subAccCreation(user, verseType);
+    let created;
+    try {
+      created = await identityModel.subAccCreation(user, verseType);
+    } catch (createError) {
+      if (isDuplicateSubaccountError(createError)) {
+        await recordVerseSignal(userId, { verseType, action: "join" });
+        return res.status(200).json({
+          message: "Verse already joined",
+          subaccount: {
+            id: null,
+            versetype: verseType,
+            profile_data: {},
+            created_at: null,
+            acc_settings: {},
+          },
+          alreadyJoined: true,
+          duplicateDetected: true,
+        });
+      }
+      throw createError;
+    }
+
     await recordVerseSignal(userId, { verseType, action: "join" });
     return res.status(201).json({
       message: "Verse joined",
@@ -221,8 +262,13 @@ export async function joinVerse(req, res) {
       alreadyJoined: false,
     });
   } catch (error) {
-    console.error("[verseHub.joinVerse] failed:", error);
-    return res.status(500).json({ message: "Failed to join verse" });
+    console.error("[verseHub.joinVerse] failed:", compactError(error));
+    return res.status(500).json({
+      message: "Failed to join verse",
+      ...(process.env.NODE_ENV === "production"
+        ? {}
+        : { detail: error?.message || "unknown error", code: error?.code || null }),
+    });
   }
 }
 

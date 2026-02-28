@@ -53,12 +53,24 @@ export async function findUserProfile(userId) {
 }
 
 export async function subAccCreation(user, type) {
+  if (!user?.id) {
+    throw new Error("subAccCreation requires a valid user.id");
+  }
+
+  const verseType = String(type || "").trim().toLowerCase();
+  if (!verseType) {
+    throw new Error("subAccCreation requires a verse type");
+  }
+
+  const safeUsername = String(user.username || `user-${user.id}`);
+  const safeName = String(user.name || user.username || `user-${user.id}`);
+
   const defaultSubData = {
-    username: user.username,
+    username: safeUsername,
     pfp: user.pfp ?? null,
     banner: user.banner ?? null,
     bio: user.bio ?? null,
-    name: user.name,
+    name: safeName,
   };
 
   const aestheticsVerse = {
@@ -75,17 +87,24 @@ export async function subAccCreation(user, type) {
     following_count: 0,
   };
 
-  const defaultAccSettings = type === "aesthetics" ? aestheticsVerse : {};
+  const defaultAccSettings = verseType === "aesthetics" ? aestheticsVerse : {};
 
   const { data, error } = await supabase.rpc("create_sub_account", {
     p_user_id: user.id,
-    p_versetype: type,
+    p_versetype: verseType,
     p_profiledata: defaultSubData,
     p_acc_settings: defaultAccSettings,
   });
 
   if (error) throw error;
-  return data[0];
+
+  const created = Array.isArray(data) ? data[0] : data;
+  if (!created) {
+    const emptyResultError = new Error("create_sub_account returned no row");
+    emptyResultError.code = "EMPTY_CREATE_SUB_ACCOUNT_RESULT";
+    throw emptyResultError;
+  }
+  return created;
 }
 
 export async function editUserProfile(bio, pfp, banner, userId) {

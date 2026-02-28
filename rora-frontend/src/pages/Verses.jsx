@@ -202,7 +202,13 @@ export default function Verses({ open, close, clear, versename, versetitle }) {
       toast.success(`Joined ${formatLabel(clean)} verse`);
       await loadHub();
     } catch (error) {
-      console.error("Join verse failed:", error);
+      console.error("Join verse failed:", {
+        status: error?.response?.status || null,
+        message: error?.response?.data?.message || error?.message || null,
+        detail: error?.response?.data?.detail || null,
+        code: error?.response?.data?.code || null,
+        data: error?.response?.data || null,
+      });
       const message = error?.response?.data?.message || "Failed to join verse";
       toast.error(message);
     } finally {
