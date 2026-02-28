@@ -11,6 +11,33 @@ function relationMissing(error) {
   );
 }
 
+function recoverableSchemaError(error) {
+  const msg = String(error?.message || "").toLowerCase();
+  const code = String(error?.code || "").toUpperCase();
+  return (
+    relationMissing(error) ||
+    code === "42501" ||
+    msg.includes("permission denied") ||
+    msg.includes("not authorized")
+  );
+}
+
+function compactError(error) {
+  return {
+    message: error?.message || null,
+    code: error?.code || null,
+    details: error?.details || null,
+    hint: error?.hint || null,
+  };
+}
+
+function warnRecoverable(scope, primaryError, fallbackError = null) {
+  console.warn(`[verseHubModel.${scope}] using empty fallback`, {
+    primary: compactError(primaryError),
+    fallback: fallbackError ? compactError(fallbackError) : null,
+  });
+}
+
 function asIsoCutoff(days) {
   const safe = Number(days || 0);
   if (!Number.isFinite(safe) || safe <= 0) return null;
@@ -72,30 +99,47 @@ async function loadAllJoinedRowsFromSubAccounts(limit = 5000) {
 export async function getJoinedVerseSubaccounts(userId) {
   try {
     return await loadJoinedRowsFromVerseSubAccounts(userId);
-  } catch (error) {
-    if (!relationMissing(error)) throw error;
-    return await loadJoinedRowsFromSubAccounts(userId);
+  } catch (primaryError) {
+    if (!recoverableSchemaError(primaryError)) throw primaryError;
+    try {
+      return await loadJoinedRowsFromSubAccounts(userId);
+    } catch (fallbackError) {
+      if (!recoverableSchemaError(fallbackError)) throw fallbackError;
+      warnRecoverable("getJoinedVerseSubaccounts", primaryError, fallbackError);
+      return [];
+    }
   }
 }
 
 export async function getAllJoinedVerseRows(limit = 5000) {
   try {
     return await loadAllJoinedRowsFromVerseSubAccounts(limit);
-  } catch (error) {
-    if (!relationMissing(error)) throw error;
-    return await loadAllJoinedRowsFromSubAccounts(limit);
+  } catch (primaryError) {
+    if (!recoverableSchemaError(primaryError)) throw primaryError;
+    try {
+      return await loadAllJoinedRowsFromSubAccounts(limit);
+    } catch (fallbackError) {
+      if (!recoverableSchemaError(fallbackError)) throw fallbackError;
+      warnRecoverable("getAllJoinedVerseRows", primaryError, fallbackError);
+      return [];
+    }
   }
 }
 
 export async function getFriendIds(userId) {
-  const rows = await socialModel.myFriends(userId);
-  return Array.from(
-    new Set(
-      (rows || [])
-        .map((row) => Number(row.friend_id))
-        .filter((id) => Number.isFinite(id))
-    )
-  );
+  try {
+    const rows = await socialModel.myFriends(userId);
+    return Array.from(
+      new Set(
+        (rows || [])
+          .map((row) => Number(row.friend_id))
+          .filter((id) => Number.isFinite(id))
+      )
+    );
+  } catch (error) {
+    console.warn("[verseHubModel.getFriendIds] fallback to empty friend list", compactError(error));
+    return [];
+  }
 }
 
 export async function getFriendVerseParticipation(friendIds = []) {
@@ -110,13 +154,17 @@ export async function getFriendVerseParticipation(friendIds = []) {
       .in("user_id", ids);
     if (error) throw error;
     rows = data || [];
-  } catch (error) {
-    if (!relationMissing(error)) throw error;
+  } catch (primaryError) {
+    if (!recoverableSchemaError(primaryError)) throw primaryError;
     const { data, error: fallbackError } = await supabase
       .from("sub_accounts")
       .select("user_id, versetype")
       .in("user_id", ids);
-    if (fallbackError) throw fallbackError;
+    if (fallbackError) {
+      if (!recoverableSchemaError(fallbackError)) throw fallbackError;
+      warnRecoverable("getFriendVerseParticipation", primaryError, fallbackError);
+      return {};
+    }
     rows = data || [];
   }
 
@@ -215,13 +263,17 @@ export async function getRecentFriendVerseActivity(friendIds = [], windowDays = 
       .in("user_id", ids);
     if (error) throw error;
     friendSubAccRows = data || [];
-  } catch (error) {
-    if (!relationMissing(error)) throw error;
+  } catch (primaryError) {
+    if (!recoverableSchemaError(primaryError)) throw primaryError;
     const { data, error: fallbackError } = await supabase
       .from("sub_accounts")
       .select("id, user_id, versetype")
       .in("user_id", ids);
-    if (fallbackError) throw fallbackError;
+    if (fallbackError) {
+      if (!recoverableSchemaError(fallbackError)) throw fallbackError;
+      warnRecoverable("getRecentFriendVerseActivity.lookupSubaccounts", primaryError, fallbackError);
+      return [];
+    }
     friendSubAccRows = data || [];
   }
 

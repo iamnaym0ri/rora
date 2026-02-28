@@ -15,6 +15,24 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function compactError(error) {
+  return {
+    message: error?.message || null,
+    code: error?.code || null,
+    details: error?.details || null,
+    hint: error?.hint || null,
+  };
+}
+
+async function safeValue(label, task, fallbackValue) {
+  try {
+    return await task();
+  } catch (error) {
+    console.warn(`[recommendation.${label}] recoverable failure`, compactError(error));
+    return fallbackValue;
+  }
+}
+
 function clamp01(value) {
   const n = Number(value || 0);
   if (!Number.isFinite(n)) return 0;
@@ -122,9 +140,14 @@ function ensureVerseSignal(state, verseType) {
 }
 
 async function loadUserSettings(userId) {
-  const row = await settingsModel.getSettingsRow(userId);
-  const settings = ensureSettingsShape(row?.settings || {});
-  return { row, settings };
+  try {
+    const row = await settingsModel.getSettingsRow(userId);
+    const settings = ensureSettingsShape(row?.settings || {});
+    return { row, settings };
+  } catch (error) {
+    console.warn("[recommendation.loadUserSettings] fallback to defaults", compactError(error));
+    return { row: null, settings: ensureSettingsShape({}) };
+  }
 }
 
 function normalizeAction(action) {
@@ -402,10 +425,12 @@ export async function recordVerseSignal(userId, { verseType, action, at = null }
 }
 
 export async function buildRecommendationSnapshot(userId) {
-  const [{ settings }, joinedRows] = await Promise.all([
-    loadUserSettings(userId),
-    verseHubModel.getJoinedVerseSubaccounts(userId),
-  ]);
+  const { settings } = await loadUserSettings(userId);
+  const joinedRows = await safeValue(
+    "getJoinedVerseSubaccounts",
+    () => verseHubModel.getJoinedVerseSubaccounts(userId),
+    []
+  );
 
   const joinedSet = new Set(
     joinedRows
@@ -419,21 +444,41 @@ export async function buildRecommendationSnapshot(userId) {
   const explainEnabled = settings?.intelligence?.explainRecommendations !== false;
   const intelligenceState = settings?.intelligenceState || emptyIntelligenceState();
 
-  const friendIds = await verseHubModel.getFriendIds(userId);
-  const friendVerseParticipation = await verseHubModel.getFriendVerseParticipation(friendIds);
+  const friendIds = await safeValue(
+    "getFriendIds",
+    () => verseHubModel.getFriendIds(userId),
+    []
+  );
+  const friendVerseParticipation = await safeValue(
+    "getFriendVerseParticipation",
+    () => verseHubModel.getFriendVerseParticipation(friendIds),
+    {}
+  );
   const friendPresenceNorm = normalizeByMax(friendVerseParticipation);
 
-  const globalParticipation = await verseHubModel.getGlobalVerseParticipation();
+  const globalParticipation = await safeValue(
+    "getGlobalVerseParticipation",
+    () => verseHubModel.getGlobalVerseParticipation(),
+    {}
+  );
   const globalMomentumNorm = normalizeByMax(globalParticipation);
 
-  const userEngagementRaw = await verseHubModel.getUserVerseEngagement(
-    joinedRows.map((row) => row.id),
-    45
+  const userEngagementRaw = await safeValue(
+    "getUserVerseEngagement",
+    () => verseHubModel.getUserVerseEngagement(
+      joinedRows.map((row) => row.id),
+      45
+    ),
+    {}
   );
   const engagementNorm = normalizeEngagement(userEngagementRaw);
   const engagementRecencyNorm = normalizeEngagementRecency(userEngagementRaw);
 
-  const friendActivityEvents = await verseHubModel.getRecentFriendVerseActivity(friendIds, 14);
+  const friendActivityEvents = await safeValue(
+    "getRecentFriendVerseActivity",
+    () => verseHubModel.getRecentFriendVerseActivity(friendIds, 14),
+    []
+  );
   const friendActivityByVerse = groupByVerseActivity(friendActivityEvents);
   const friendActivityNorm = normalizeByMax(friendActivityByVerse);
 

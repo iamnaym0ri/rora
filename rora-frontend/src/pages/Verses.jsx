@@ -112,8 +112,17 @@ export default function Verses({ open, close, clear, versename, versetitle }) {
       setHub(payload);
       if (!query.trim()) setMatches(payload.directory);
     } catch (error) {
-      console.error("Verse hub fetch failed:", error);
-      toast.error("Failed to load verse hub");
+      const status = error?.response?.status || null;
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to load verse hub";
+      console.error("Verse hub fetch failed:", {
+        status,
+        message,
+        data: error?.response?.data || null,
+      });
+      toast.error(message);
     } finally {
       setIsLoadingHub(false);
     }

@@ -403,7 +403,12 @@ export async function getVerseHub(req, res) {
     });
   } catch (err) {
     console.error("getVerseHub error:", err);
-    return res.status(500).json({ message: "Failed to fetch verse hub" });
+    return res.status(500).json({
+      message: "Failed to fetch verse hub",
+      ...(process.env.NODE_ENV === "production"
+        ? {}
+        : { detail: err?.message || "unknown error" }),
+    });
   }
 }
 
