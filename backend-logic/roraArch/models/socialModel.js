@@ -1,0 +1,106 @@
+import { supabase } from "../../shared/db.js";
+
+export async function notification(reciverId, senderId, type, sType, message, sendersMsg, link, pfp, status) {
+  const { data, error } = await supabase.rpc("create_notification", {
+    p_receiver_id: reciverId,
+    p_sender_id: senderId,
+    p_type: type,
+    p_secondary_type: sType,
+    p_message: message,
+    p_sender_message: sendersMsg,
+    p_link: link,
+    p_pfp: pfp,
+    p_status: status,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function getNotifications(userId) {
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+  return data;
+}
+
+export async function prevFriendReqst(reciverId, senderId, duplicate, other) {
+  let query = supabase.from("notifications").select("*");
+
+  if (duplicate) {
+    query = query.eq("sender_id", reciverId).eq("user_id", senderId);
+  } else if (other) {
+    query = query
+      .eq("sender_id", reciverId)
+      .eq("user_id", senderId)
+      .eq("type", "notify");
+  } else {
+    query = query.eq("sender_id", senderId).eq("user_id", reciverId);
+  }
+
+  query = query.limit(50);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+export async function updateTag(id, state) {
+  const update =
+    state === "accept"
+      ? { friend_status: "accepted" }
+      : { friend_status: "rejected" };
+
+  const filter =
+    state === "accept"
+      ? { sender_id: id, type: "friend_request" }
+      : { user_id: id, type: "friend_request" };
+
+  const { data, error } = await supabase
+    .from("notifications")
+    .update(update)
+    .match(filter)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function friends(user_id, friends_id) {
+  const { data, error } = await supabase
+    .from("friends")
+    .insert({ user_id, friend_id: friends_id })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function myFriends(user_id) {
+  const { data, error } = await supabase
+    .from("friends")
+    .select("*")
+    .eq("user_id", user_id)
+    .limit(500);
+
+  if (error) throw error;
+  return data;
+}
+
+export async function removeFriend(friendId, friendU, friendPfp, userId) {
+  const { data, error } = await supabase.rpc("remove_friend", {
+    p_user_id: userId,
+    p_friend_id: friendId,
+    p_friend_username: friendU,
+    p_friend_pfp: friendPfp,
+  });
+
+  if (error) throw error;
+  return data;
+}

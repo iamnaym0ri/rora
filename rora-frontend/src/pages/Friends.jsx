@@ -1,8 +1,8 @@
 import { Elipse, DotI , XI} from "../assets/svg"
 import CardContain from "../MainComponents/CardContain"
 import Contain from "../MainComponents/Contain"
-import { useEffect, useState } from "react"
-import { useAuth } from "../Auth"
+import { useCallback, useEffect, useState } from "react"
+import { useAuth } from "../useAuth.js"
 import toast from "react-hot-toast"
 import axios from "../axios.jsx"
 import "../index.css";
@@ -20,7 +20,7 @@ export default function Friends({close, adapt}){
     const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
     //This function fetches friends from the backend in tha database.
-    const fetchFreinds = async () => {
+    const fetchFreinds = useCallback(async () => {
         //First checks if user.id exists which indicats if session is active or not.
         if (!user?.id) {
             console.log("Skipping fetchFriends, no user yet");
@@ -28,7 +28,7 @@ export default function Friends({close, adapt}){
         }
         try {
             console.log("Pulling Friends...");
-            const result = await axios.get(`/shell/friends?userId=${user.id}`);
+            const result = await axios.get("/rora/main/friends");
             const myFriends = result.data.friends;
 
             console.log("Friends have been successfully pulled: ", myFriends);
@@ -41,13 +41,13 @@ export default function Friends({close, adapt}){
         } catch (error) {
             console.error("Failed to pull friends and set friends state: ", error);
         }
-    };
+    }, [user?.id]);
 
     //A prccesing function that pulls actual user data(pfp, bio etc) of each freind from the backend using the array thats passed. 
     //This information is needed to display friends on the friends list page.
     const fetchFriendsData = async (friendsArray) => {
         const userFriendsData = await Promise.all(
-            friendsArray.map(friend => axios.post("/shell/pullUser", { identifier: friend.friend_id }).then(res => res.data.fUser))
+            friendsArray.map(friend => axios.post("/rora/main/pullUser", { identifier: friend.friend_id }).then(res => res.data.fUser))
         );
 
         console.log("Friends data pulled:", userFriendsData);
@@ -66,7 +66,7 @@ export default function Friends({close, adapt}){
             console.log("Removing friend");
             console.log(current);
 
-            const result = await axios.post("/shell/remove", {
+            const result = await axios.post("/rora/main/remove", {
                 friendUsername: current.uUsername,
                 id: user.id,
             });
@@ -98,7 +98,7 @@ export default function Friends({close, adapt}){
     useEffect(() =>{
         if(!user?.id) return;
         fetchFreinds();
-    }, [user?.id]);
+    }, [user?.id, fetchFreinds]);
 
     //protection 
     if (!user) {

@@ -8,12 +8,14 @@ import axios from "../axios.jsx"
 export default function Feed({reRender, clear, interactions, share}){
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [feedMeta, setFeedMeta] = useState({ rankingMode: "friends_first", friendPostCount: 0, totalPosts: 0 });
 
   useEffect(() => {
     const fetchPosts = async () => {
         try {
-            const res = await axios.get("/shell/posts");
+            const res = await axios.get("/rora/main/posts");
             const allPosts = res.data.payload || [];
+            setFeedMeta(res.data.meta || { rankingMode: "friends_first", friendPostCount: 0, totalPosts: allPosts.length });
 
             const tweets = allPosts.filter(p => p.post_type === "tweet");
             const normalPosts = allPosts.filter(p => p.post_type === "post");
@@ -39,11 +41,18 @@ export default function Feed({reRender, clear, interactions, share}){
         };
 
         fetchPosts();
-    }, [reRender]);
+    }, [reRender, clear]);
     return(
         <>
             <Contain classN="alignment personalPage" width="100%" height="100%"  >
                 <Contain classN="pContent" width="100%" height="100%">
+                    {!loading && posts.length > 0 && (
+                        <div className="main-feed-meta">
+                            {feedMeta.rankingMode === "friends_first"
+                                ? `Friends-first ranking active (${feedMeta.friendPostCount}/${feedMeta.totalPosts} posts from friends).`
+                                : "Recent ranking active."}
+                        </div>
+                    )}
                     {
                      loading ? ( <h2>Loading feed...</h2>) 
                         : 

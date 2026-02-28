@@ -3,7 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import * as verseModel from "./verseModel.js";
-import { createSubaccount } from "../shared/middleman.js";
+import { subAccCreation } from "../roraArch/models/identityModel.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -4002,9 +4002,8 @@ export async function verse(req, res) {
     }
 
     if (!subAcc) {
-      let shellResponse;
       try {
-        shellResponse = await createSubaccount({ user, verseType });
+        await subAccCreation(user, verseType);
       } catch (err) {
         logError({
           traceId,
@@ -4013,20 +4012,6 @@ export async function verse(req, res) {
           extra: { verseType, verseId, userId: user.id },
           err,
         });
-        return sendError(res, traceId, 500, "createSubaccount threw an error");
-      }
-
-      if (!shellResponse?.succesful) {
-        console.error("[verseService]", JSON.stringify({
-          level: "error",
-          traceId,
-          where: "verse.createSubaccount.unsuccessful",
-          route: req.originalUrl,
-          method: req.method,
-          userId: user.id,
-          extra: { verseType, verseId, shellResponse },
-          ts: new Date().toISOString(),
-        }));
         return sendError(res, traceId, 500, "Subaccount creation failed");
       }
 

@@ -9,10 +9,7 @@ export function logSceneNodes(root, label = "scene") {
       rows.push({ name: o.name, type });
     }
   });
-  // eslint-disable-next-line no-console
   console.groupCollapsed(`[avatar3d] ${label} nodes (${rows.length})`);
-  // eslint-disable-next-line no-console
   console.table(rows.slice(0, 250)); // keep it sane
-  // eslint-disable-next-line no-console
   console.groupEnd();
 }

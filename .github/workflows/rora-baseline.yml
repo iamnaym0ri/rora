@@ -1,0 +1,52 @@
+name: Rora Baseline Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  frontend:
+    name: Frontend Lint And Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: rora-frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix rora-frontend
+
+      - name: Lint frontend
+        run: npm --prefix rora-frontend run -s lint
+
+      - name: Build frontend
+        run: npm --prefix rora-frontend run -s build
+
+  backend-syntax:
+    name: Backend Syntax Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend-logic/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend-logic
+
+      - name: Verify backend syntax
+        run: npm --prefix backend-logic run -s check:syntax

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../Auth";
+import { useAuth } from "../../useAuth.js";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import axios from "../../axios.jsx";
@@ -25,7 +25,7 @@ export default function Form({route, setError, ...props }){
         console.log("✅ User is now set, navigating to /app");
         navigate("/app", {replace: true});
     }
-    }, [user]);
+    }, [user, navigate]);
 
     const handleChange = (e) => {
         setFormData({

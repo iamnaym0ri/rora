@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../Auth.jsx";
+import { useAuth } from "../useAuth.js";
 import { XI } from "../assets/svg.jsx";
 import "../index.css";
 import CardContain from "../MainComponents/CardContain.jsx";
@@ -22,7 +22,7 @@ export default function Edit({close}) {
     formData.append("user", JSON.stringify(user)); 
 
     try {
-      const res = await axios.post("/shell/updateProfile", formData, {
+      const res = await axios.post("/rora/main/updateProfile", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },

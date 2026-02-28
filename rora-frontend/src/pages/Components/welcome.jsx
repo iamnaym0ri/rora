@@ -7,7 +7,6 @@ function getCookie(name) {
 }
 
 export default function useWelcomeBack(user, delayInSeconds = 10) {
-  console.log("trigger");
   useEffect(() => {
     if (!user?.username || user?.source === "register") return;
 
@@ -27,5 +26,5 @@ export default function useWelcomeBack(user, delayInSeconds = 10) {
 
     // refreshes cookie
     document.cookie = `lastVisit=${now}; path=/`;
-  }, [user]); 
+  }, [user, delayInSeconds]); 
 }

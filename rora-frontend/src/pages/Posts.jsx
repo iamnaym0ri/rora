@@ -59,7 +59,7 @@ export default function Posts({ data, comment, share, adapt}) {
     setLiked(prev => !prev);
     setLikeCount(c => liked ? c - 1 : c + 1);
 
-    const res = await axios.post(`/shell/posts/${data.id}/like`);
+    const res = await axios.post(`/rora/main/posts/${data.id}/like`);
 
     setLiked(res.data.payload.liked);
     setLikeCount(res.data.payload.like_count);

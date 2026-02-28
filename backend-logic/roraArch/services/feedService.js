@@ -1,0 +1,229 @@
+import * as feedModel from "../models/feedModel.js";
+import * as socialModel from "../models/socialModel.js";
+import * as settingsModel from "../models/settingsModel.js";
+import { uploadToBucket } from "../../shared/mediaUpload.js";
+
+function resolveAuthorId(post) {
+  const candidates = [
+    post?.user_id,
+    post?.user?.id,
+    post?.user?.user_id,
+    post?.author_id,
+  ];
+
+  for (const value of candidates) {
+    const id = Number(value);
+    if (Number.isFinite(id)) return id;
+  }
+  return null;
+}
+
+function sortByRecencyDesc(items = []) {
+  return [...items].sort((a, b) => {
+    const at = String(a?.created_at || a?.createdAt || "");
+    const bt = String(b?.created_at || b?.createdAt || "");
+    if (at < bt) return 1;
+    if (at > bt) return -1;
+    return String(b?.id || "").localeCompare(String(a?.id || ""));
+  });
+}
+
+function prioritizeFriendsFirst(posts = [], friendIds = new Set()) {
+  const friendPosts = [];
+  const otherPosts = [];
+
+  for (const post of posts || []) {
+    const authorId = resolveAuthorId(post);
+    if (authorId != null && friendIds.has(authorId)) {
+      friendPosts.push(post);
+    } else {
+      otherPosts.push(post);
+    }
+  }
+
+  return [...sortByRecencyDesc(friendPosts), ...sortByRecencyDesc(otherPosts)];
+}
+
+function countFriendPosts(posts = [], friendIds = new Set()) {
+  return (posts || []).reduce((acc, post) => {
+    const authorId = resolveAuthorId(post);
+    if (authorId != null && friendIds.has(authorId)) return acc + 1;
+    return acc;
+  }, 0);
+}
+
+export async function post(req, res) {
+  try {
+    const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    const urls = [];
+
+    const { caption, hashtags, tweet, type } = req.body;
+    const parsedUser = req.user;
+
+    const hashtagArray =
+      typeof hashtags === "string" && hashtags.trim().length > 0
+        ? hashtags
+            .split(/\s+/)
+            .filter((tag) => tag.startsWith("#"))
+            .map((tag) => tag.toLowerCase())
+        : [];
+
+    for (const file of uploadedFiles) {
+      try {
+        const up = await uploadToBucket({ file, folder: `shell/posts/${parsedUser.id}` });
+        urls.push(up.publicUrl);
+      } catch (e) {
+        console.error("uploadToBucket failed:", {
+          name: file.originalname,
+          mime: file.mimetype,
+          size: file.size,
+          err: e?.message,
+        });
+        throw e;
+      }
+    }
+
+    const mediaPayload = { visualMedia: urls, caption };
+
+    const result = await feedModel.upload(
+      mediaPayload,
+      hashtagArray,
+      tweet,
+      type,
+      parsedUser.id
+    );
+
+    if (result) {
+      return res
+        .status(200)
+        .json({ message: "Post has been saved to the database", post: result });
+    }
+
+    return res.status(500).json({ message: "feedModel did not save post to database" });
+  } catch (err) {
+    console.error("upload error(feedService):", err.message);
+    return res.status(500).json({
+      message: "Something went wrong while Uploading posts",
+      error: err.message,
+    });
+  }
+}
+
+export async function fetchPosts(req, res) {
+  try {
+    const userId = req.user.id;
+
+    const [payload, friendRows, settingsRow] = await Promise.all([
+      feedModel.allPostsWithUsersAndLikes(userId),
+      socialModel.myFriends(userId).catch(() => []),
+      settingsModel.getSettingsRow(userId).catch(() => null),
+    ]);
+
+    const friendIds = new Set(
+      (friendRows || [])
+        .map((row) => Number(row.friend_id))
+        .filter((id) => Number.isFinite(id))
+    );
+
+    const prioritizeFriends =
+      settingsRow?.settings?.social?.prioritizeFriendsInFeed !== false;
+    const rankedPayload = prioritizeFriends
+      ? prioritizeFriendsFirst(payload || [], friendIds)
+      : sortByRecencyDesc(payload || []);
+    const friendPostCount = countFriendPosts(rankedPayload, friendIds);
+
+    if (rankedPayload) {
+      return res.status(200).json({
+        message: "Post has been fetched",
+        payload: rankedPayload,
+        meta: {
+          rankingMode: prioritizeFriends ? "friends_first" : "recent",
+          friendPostCount,
+          totalPosts: rankedPayload.length,
+        },
+      });
+    } else {
+      return res.status(500).json({ message: "feedModel did not fetch posts" });
+    }
+  } catch (err) {
+    console.error("fetching error(feedService):", err.message);
+    return res.status(500).json({
+      message: "Something went wrong while fetching posts",
+      error: err.message,
+    });
+  }
+}
+
+export async function getPostInteractions(req, res) {
+  try {
+    const { postId } = req.params;
+    if (!postId) return res.status(400).json({ message: "Missing postId" });
+
+    const comments = await feedModel.getInteractionsForPost(postId);
+
+    if (comments) {
+      return res.status(200).json({ message: "Comments fetched", payload: comments });
+    } else {
+      return res.status(500).json({ message: "feedModel did not fetch posts" });
+    }
+  } catch (err) {
+    console.error("getPostComments:", err);
+    res.status(500).json({ message: "Failed to fetch comments" });
+  }
+}
+
+export async function createPostInteraction(req, res) {
+  try {
+    const { postId } = req.params;
+    const { text, parent_comment_id = null } = req.body;
+    const userId = req.user.id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Comment text required" });
+    }
+
+    const comment = await feedModel.createInteraction({
+      postId,
+      userId,
+      text,
+      parent_comment_id,
+    });
+
+    if (comment) {
+      return res.status(201).json({ message: "Comment created", payload: comment });
+    } else {
+      return res.status(500).json({ message: "feedModel did not create comment" });
+    }
+  } catch (err) {
+    console.error("createPostComment:", err);
+    res.status(500).json({ message: "Failed to create comment" });
+  }
+}
+
+export async function togglePostLike(req, res) {
+  try {
+    const { postId } = req.params;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const result = await feedModel.toggleLike({
+      postId,
+      userId,
+    });
+
+    return res.status(200).json({
+      message: result.liked ? "Post liked" : "Post unliked",
+      payload: result,
+    });
+  } catch (err) {
+    console.error("togglePostLike:", err);
+    res.status(500).json({ message: "Failed to toggle like" });
+  }
+}

@@ -14,7 +14,8 @@ export default function CardContain({children, ...props}){
         return `${API_BASE_URL}/${u}`;
     };
     
-    const {bgColor, width, height, shape, color, dataType, upData, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow} = props;
+    const {bgColor, width, height, shape, color, dataType, upData, transparent, content, radius, align, size, type, border, padding, margin, route, task, dimensions, background, shadow, classN} = props;
+    const classNames = `card${type === "button" ? " button-style" : ""}${classN ? ` ${classN}` : ""}`;
     const imgSrc = upData ? resolveMediaUrl(content) : content;
     const style = {
         backgroundColor: transparent ? "transparent" : bgColor || undefined,
@@ -41,7 +42,7 @@ export default function CardContain({children, ...props}){
 
     if(type==="button" && task){
         return(
-            <div className={`card button-style`} style={style} onClick={()=> task()} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){task()}}}>
+            <div className={classNames} style={style} onClick={()=> task()} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){task()}}}>
                 {children ? children : (dataType && dataType === "image" ? (
                     <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
@@ -52,7 +53,7 @@ export default function CardContain({children, ...props}){
         );
     }else if(type==="button"){
         return(
-            <div className={`card button-style`} style={style} onClick={() => navigate(route)} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){ navigate(route)}}}>
+            <div className={classNames} style={style} onClick={() => navigate(route)} role="button" onKeyDown={(e) => { if (e.key === "Enter" || e.key === " "){ navigate(route)}}}>
                 {children ? children : (dataType && dataType === "image" ? (
                     <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (
@@ -62,7 +63,7 @@ export default function CardContain({children, ...props}){
         );
     }else{
         return(
-          <div className={`card`} style={style}>
+          <div className={classNames} style={style}>
                 {children ? children : (dataType && dataType === "image" ? (
                         <img src={imgSrc} alt="Image" style={{width: "100%", height: "100%", objectFit: "cover"}}/>
                 ) : (

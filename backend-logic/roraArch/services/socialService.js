@@ -1,0 +1,237 @@
+import * as socialModel from "../models/socialModel.js";
+import * as identityModel from "../models/identityModel.js";
+import { getFullUserByIdentifier } from "./identityService.js";
+
+// --- Notification helpers ---
+
+export async function handleNotificationInsert(notification) {
+  const nType = notification.type;
+  const pfp = notification.senderPfp || notification.pfp;
+
+  let message, sendersMsg, sType, link;
+
+  const reciver = await identityModel.findUserByIdentifier(notification.reciver);
+
+  if (nType === "friend_request") {
+    message = `@${notification.senderU} sent you a friend request.`;
+    sendersMsg = `You sent a friend request to @${reciver.username}`;
+    link = "/friendsList";
+    sType = "friend_request_sender";
+
+    const reciverId = reciver.id;
+    const senderId = notification.sender;
+
+    const notificationInsert = await socialModel.notification(reciverId, senderId, nType, sType, message, sendersMsg, link, pfp);
+
+    if (notificationInsert) return notificationInsert;
+  }
+
+  if (nType === "notify") {
+    message = notification.message;
+    link = notification.link;
+
+    const reciverId = notification.reciver;
+    const senderId = notification.sender;
+    const status = notification.friend;
+
+    const notificationInsert = await socialModel.notification(reciverId, senderId, nType, null, message, null, link, pfp, status);
+
+    if (notificationInsert) return notificationInsert;
+  }
+
+  return null;
+}
+
+// --- Route handlers ---
+
+export async function notifications(req, res) {
+  const { notification } = req.body;
+
+  if (!notification || !notification.reciver || !notification.sender) {
+    return res.status(400).json({ message: "Invalid notification payload." });
+  }
+
+  try {
+    let username;
+    if (typeof notification.reciver === "number") {
+      const reciverInfo = await identityModel.findUserByIdentifier(notification.reciver);
+      username = reciverInfo.username;
+    }
+
+    const result = await handleNotificationInsert(notification);
+
+    if (result) {
+      return res.status(200).json({ message: `You sent a friend request to @${typeof notification.reciver === "number" ? username : notification.reciver}`, result });
+    }
+
+    return res.status(500).json({ message: "Failed to create notification" });
+  } catch (error) {
+    console.error("[social.notifications] failed:", error);
+    return res.status(500).json({ message: "Failed to create notification" });
+  }
+}
+
+export async function newNotification(req, res) {
+  try {
+    const userId = req.user.id;
+    const result = await socialModel.getNotifications(userId);
+
+    if (result) {
+      return res.status(200).json({ message: "Notifications Fetched!", notification: result });
+    }
+
+    return res.status(500).json({ message: "Failed to fetch notifications" });
+  } catch (error) {
+    console.error("[social.newNotification] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch notifications" });
+  }
+}
+
+export async function previousFriendRqst(req, res) {
+  const { senderId, reciverU, duplicate, other } = req.query;
+
+  try {
+    const reciver = await identityModel.findUserByIdentifier(reciverU);
+    if (!reciver) return res.status(404).json({ message: "User not found", previousReq: [] });
+    const reciverId = reciver.id;
+
+    if (duplicate) {
+      const result = await socialModel.prevFriendReqst(reciverId, senderId, duplicate);
+
+      if (result.length != 0 && result[0].senders_notification) {
+        return res.status(200).json({ previousReq: [] });
+      }
+      return res.status(200).json({ previousReq: result });
+    } else if (other) {
+      const result = await socialModel.prevFriendReqst(reciverId, senderId, false, other);
+
+      if (result.length != 0 && !result[0].friend_status) {
+        return res.status(200).json({ previousReq: [] });
+      }
+      return res.status(200).json({ previousReq: result });
+    } else {
+      const result = await socialModel.prevFriendReqst(reciverId, senderId);
+      return res.status(200).json({ previousReq: result });
+    }
+  } catch (error) {
+    console.error("[social.previousFriendRqst] failed:", error);
+    return res.status(500).json({ message: "Failed to check friend request status", previousReq: [] });
+  }
+}
+
+export async function updateReqTag(req, res) {
+  const { id, state, idString } = req.body;
+
+  try {
+    let result;
+
+    if (idString) {
+      const senderInfo = await identityModel.findUserByIdentifier(id);
+      if (!senderInfo) return res.status(404).json({ message: "User not found" });
+      result = await socialModel.updateTag(senderInfo.id, state);
+    } else {
+      result = await socialModel.updateTag(id, state);
+    }
+
+    if (result) {
+      return res.status(200).json({ message: "Tag updated", updatedRow: result });
+    }
+
+    return res.status(404).json({ message: "No notification found to update." });
+  } catch (error) {
+    console.error("[social.updateReqTag] failed:", error);
+    return res.status(500).json({ message: "Failed to update tag" });
+  }
+}
+
+export async function newFriend(req, res) {
+  const { user, friendU } = req.body;
+
+  try {
+    const friendInfo = await identityModel.findUserByIdentifier(friendU);
+    if (!friendInfo) return res.status(404).json({ message: "Friend not found." });
+
+    const friendId = friendInfo.id;
+    const userId = user.id;
+
+    const result = await socialModel.friends(userId, friendId);
+    const secResult = await socialModel.friends(friendId, userId);
+
+    if (!result || !secResult) {
+      return res.status(500).json({ message: "Friend could not be added to the list!" });
+    }
+
+    const notification = {
+      reciver: friendId,
+      sender: userId,
+      type: "notify",
+      message: `@${user.username} accepted your friend request`,
+      link: "/viewProfile",
+      pfp: user.pfp,
+      friend: "accepted",
+    };
+
+    const result2 = await handleNotificationInsert(notification);
+
+    if (!result2) {
+      return res.status(500).json({ message: "Failed to add notification" });
+    }
+
+    return res.status(200).json({ result, message: "Friend added!" });
+  } catch (error) {
+    console.error("[social.newFriend] failed:", error);
+    return res.status(500).json({ message: "Failed to add friend" });
+  }
+}
+
+export async function friends(req, res) {
+  try {
+    const userId = req.user.id;
+    const result = await socialModel.myFriends(userId);
+
+    if (result) {
+      return res.status(200).json({ message: "Friends Pulled!", friends: result });
+    }
+
+    return res.status(500).json({ message: "Failed to fetch friends" });
+  } catch (error) {
+    console.error("[social.friends] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch friends" });
+  }
+}
+
+export async function removeFr(req, res) {
+  try {
+    console.log("Remove friend function has begun!");
+    const { friendUsername, id } = req.body;
+
+    if (!friendUsername || !id) {
+      console.log("No friend Username or user id!");
+      return res.status(400).json({ message: "critical data missing in social service removeFr!" });
+    }
+
+    const friendInfo = await getFullUserByIdentifier(friendUsername);
+
+    if (!friendInfo) {
+      console.log("Couldnt pull friend info");
+      return res.status(404).json({ message: `User '${friendUsername}' not found.` });
+    }
+
+    const { id: friendId, pfp: friendPfp } = friendInfo;
+
+    const result = await socialModel.removeFriend(friendId, friendUsername, friendPfp, id);
+
+    if (result) {
+      console.log("Friend has been removed!");
+      return res.status(200).json({ message: "Friend status has been updated!" });
+    } else {
+      return res.status(500).json({ message: "removeFriend returned no result.(backend message)" });
+    }
+  } catch (error) {
+    console.error("removeFriend error:", error);
+    return res.status(500).json({
+      message: "Something went wrong while removing friends.",
+      error: error.message,
+    });
+  }
+}

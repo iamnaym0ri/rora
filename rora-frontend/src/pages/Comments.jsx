@@ -18,7 +18,7 @@ export default function Comment({ post, enter, leave }) {
     async function load() {
       try {
         setLoading(true);
-        const res = await axios.get(`/shell/posts/${post.id}/interactions`);
+        const res = await axios.get(`/rora/main/posts/${post.id}/interactions`);
         if (!alive) return;
         setComments(res.data.payload || []);
       } catch (e) {
@@ -37,7 +37,7 @@ export default function Comment({ post, enter, leave }) {
     try {
       setSending(true);
 
-      const res = await axios.post(`/shell/posts/${post.id}/interaction`, { text });
+      const res = await axios.post(`/rora/main/posts/${post.id}/interaction`, { text });
       const created = res.data.payload;
 
       // optimistic append
@@ -73,7 +73,7 @@ export default function Comment({ post, enter, leave }) {
   }
 
   return (
-    <div className="overlay" onMouseEnter={enter()} onMouseLeave={leave()}>
+    <div className="overlay" onMouseEnter={enter} onMouseLeave={leave}>
         <div className="modal" onClick={(e) => e.stopPropagation()}> 
 
             <h2 className="interTitle">Comments</h2>

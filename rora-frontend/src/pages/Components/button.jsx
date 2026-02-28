@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../Auth";
+import { useAuth } from "../../useAuth.js";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx"
 

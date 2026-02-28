@@ -21,3 +21,10 @@ nul
 
 # Logs
 logs/
+
+# Backend runtime artifacts
+backend-logic/uploads/*
+!backend-logic/uploads/.gitkeep
+
+# Backend local env
+backend-logic/.env

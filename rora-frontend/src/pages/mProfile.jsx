@@ -1,5 +1,5 @@
 import Button from "../pages/Components/button";
-import { useAuth } from "../Auth";
+import { useAuth } from "../useAuth.js";
 import '../App.css'
 import useWelcomeBack from "../pages/Components/welcome";
 import CardContain from "../MainComponents/CardContain";
@@ -24,7 +24,7 @@ function Profile({openEdit, postMedia, fullProfile, openFriendsList, clMedia, ad
     console.log("clMedia is: ", clMedia);
     
     setMedia(clMedia);
-  }, [])
+  }, [clMedia])
 
   useWelcomeBack(user);
 
@@ -72,7 +72,7 @@ function Profile({openEdit, postMedia, fullProfile, openFriendsList, clMedia, ad
             <CardContain bgColor="black" dimensions="3rem" shape="circle" padding="0px 0px 0px 1px" type="button" task={() => postMedia("tweet")}><TweetI /></CardContain>
           </Contain>
 
-          <Button route="/shell/test">Alert</Button>
+          <Button route="/rora/main/test">Alert</Button>
         </Contain>
       </Contain>
   );

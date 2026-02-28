@@ -1,0 +1,650 @@
+/* ─── Main V2 Domain Surfaces ─────────────────────────────────────── */
+
+/* Overview Dashboard */
+.main-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.main-dashboard-header {
+  padding: 0.5rem 0;
+}
+
+.main-dashboard-title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0;
+}
+
+.main-dashboard-subtitle {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.main-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.main-dashboard-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(17, 17, 17, 0.85);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.main-dashboard-card-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0;
+}
+
+.main-dashboard-card-value {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.main-dashboard-card-detail {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* Messages Thread Layout */
+.main-messages {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.main-messages-sidebar {
+  width: min(320px, 35%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.main-messages-sidebar-header {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.main-messages-sidebar-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.main-messages-thread-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.main-messages-thread-item {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.main-messages-thread-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.main-messages-conversation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main-messages-conv-header {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.main-messages-conv-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.main-messages-conv-footer {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.main-messages-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.45);
+  gap: 0.5rem;
+}
+
+.main-messages-empty-title {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.main-messages-empty-hint {
+  font-size: 0.88rem;
+}
+
+/* Verse Hub */
+.main-verse-hub {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  gap: 1.2rem;
+  padding: 1rem;
+}
+
+.main-verse-hub-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.main-verse-hub-section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0;
+  padding: 0 0.2rem;
+}
+
+/* Settings Domains */
+.main-settings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0 1.2rem 1.2rem;
+}
+
+.main-settings-section {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(17, 17, 17, 0.7);
+  overflow: hidden;
+}
+
+.main-settings-section-header {
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.main-settings-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.main-settings-section-badge {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+}
+
+.main-settings-section-body {
+  padding: 1rem 1.2rem;
+}
+
+.main-settings-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.main-settings-section-row:last-child {
+  border-bottom: none;
+}
+
+.main-settings-row-label {
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.main-settings-row-value {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* VC Foundation */
+.main-vc-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  margin-top: 0.5rem;
+}
+
+.main-overview-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.main-overview-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.main-overview-line span:last-child {
+  color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+}
+
+.main-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+
+.main-quick-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+
+.main-quick-btn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.main-verse-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.main-verse-search-input {
+  min-width: 240px;
+  max-width: 380px;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(17, 17, 17, 0.8);
+  color: white;
+  padding: 0.55rem 0.7rem;
+}
+
+.main-verse-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.main-verse-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.main-verse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.main-verse-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(17, 17, 17, 0.8);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.main-verse-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.main-verse-card-head h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.main-verse-score {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.main-verse-tag {
+  font-size: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+}
+
+.main-verse-tag.joined {
+  border-color: rgba(82, 212, 139, 0.45);
+  color: rgba(143, 255, 178, 0.9);
+}
+
+.main-verse-tag.discover {
+  border-color: rgba(111, 164, 255, 0.45);
+  color: rgba(175, 204, 255, 0.9);
+}
+
+.main-verse-reason-list {
+  margin: 0;
+  padding-left: 1rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.82rem;
+}
+
+.main-verse-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.main-verse-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: white;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+}
+
+.main-verse-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.main-verse-btn-primary {
+  border-color: rgba(155, 204, 255, 0.5);
+  background: rgba(82, 145, 255, 0.16);
+}
+
+.main-thread-refresh {
+  margin-top: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+}
+
+.main-messages-thread-item.is-selected {
+  background: rgba(97, 143, 255, 0.12);
+}
+
+.main-thread-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.main-thread-preview {
+  margin: 0.25rem 0 0;
+  font-size: 0.83rem;
+  color: rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-thread-unread {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  min-width: 1.2rem;
+  height: 1.2rem;
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-thread-time {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.main-messages-contacts {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.main-messages-contact-title {
+  margin: 0;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.main-contact-item {
+  text-align: left;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: white;
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+}
+
+.main-contact-item:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.main-message-bubble {
+  max-width: 80%;
+  border-radius: 12px;
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.main-message-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.main-message-bubble span {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.main-message-bubble.from-self {
+  margin-left: auto;
+  background: rgba(90, 153, 255, 0.2);
+}
+
+.main-message-bubble.from-other {
+  margin-right: auto;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.main-message-input {
+  width: 100%;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(17, 17, 17, 0.85);
+  color: white;
+  padding: 0.5rem 0.65rem;
+}
+
+.main-message-send {
+  margin-top: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+}
+
+.main-message-send:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.main-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+
+.main-settings-field span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.86rem;
+}
+
+.main-settings-field input,
+.main-settings-field select {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(17, 17, 17, 0.85);
+  color: white;
+  padding: 0.45rem 0.55rem;
+}
+
+.main-settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.86rem;
+}
+
+.main-settings-save,
+.main-settings-logout-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+.main-settings-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.main-settings-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.main-inline-action-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: white;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.main-contact-search {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(17, 17, 17, 0.85);
+  color: white;
+  padding: 0.4rem 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.main-message-loader-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.8rem;
+}
+
+.main-message-loader-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: white;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+}
+
+.main-settings-meta {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+}
+
+.main-settings-dirty {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 196, 76, 0.45);
+  color: rgba(255, 224, 148, 0.95);
+  font-size: 0.72rem;
+  padding: 0.16rem 0.42rem;
+}
+
+.main-feed-meta {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0.15rem 0 0.75rem;
+}

@@ -282,7 +282,8 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   // Save non-file create draft
   useEffect(() => {
     if (draft.mode !== "create") return;
-    const { media, postId, ...rest } = draft;
+    const rest = { ...draft };
+    delete rest.media;
     localStorage.setItem(draftKey, JSON.stringify(rest));
   }, [draft, draftKey]);
 
@@ -293,7 +294,6 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       ...d,
       hashtags: Array.from(new Set([...(d.hashtags || []), ...extracted])).slice(0, 24),
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft.caption]);
 
   useEffect(() => {
@@ -528,7 +528,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [endCropDrag]);
 
   const goToStage = useCallback((next) => {
-    setStageIndex((prev) => clamp(next, 0, STAGES.length - 1));
+    setStageIndex(clamp(next, 0, STAGES.length - 1));
   }, []);
 
   const nextStage = useCallback(() => {

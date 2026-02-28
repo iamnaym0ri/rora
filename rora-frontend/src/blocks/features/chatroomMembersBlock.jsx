@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
@@ -40,7 +40,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
         if (document.visibilityState !== "visible") return;
 
         await axios.post("/verses/chat/presence/heartbeat", { verseType, channelKey });
-      } catch (e) {
+      } catch {
         // keep quiet; presence is best-effort
       }
     };
@@ -72,7 +72,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
 
         const rows = Array.isArray(res.data?.users) ? res.data.users : [];
         if (alive) setUsers(rows);
-      } catch (e) {
+      } catch {
         if (alive) setUsers([]);
       } finally {
         if (alive) setLoading(false);

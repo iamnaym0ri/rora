@@ -1,4 +1,4 @@
-import * as shellModel from "./shellModel.js";
+import * as shellModel from "../roraArch/mainModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { error } from "console";

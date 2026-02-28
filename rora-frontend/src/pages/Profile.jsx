@@ -23,7 +23,7 @@ export default function ViewProfile() {
         const fetchUser = async () => {
             console.log("fetching user!")
             try {
-                const result = await axios.post("/shell/pullUser", { username: state.username });
+                const result = await axios.post("/rora/main/pullUser", { username: state.username });
                 setProfile(result.data.fUser); 
             } catch (err) {
                 console.error("Failed to fetch profile:", err);

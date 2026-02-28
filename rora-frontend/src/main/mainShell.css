@@ -1,0 +1,8 @@
+.main-nav-btn {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.main-nav-btn.is-active {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 14px rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}

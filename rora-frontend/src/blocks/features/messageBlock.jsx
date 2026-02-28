@@ -64,7 +64,7 @@ export default function MessagingBlock({ verseId, mode = "dm", height = "400px" 
   };
 
   return (
-    <div style={{ display: "flex", height }}>
+    <div className={`v-messaging mode-${mode}`} style={{ display: "flex", height }}>
       <aside style={{ width: "30%", borderRight: "1px solid rgba(255,255,255,.08)" }}>
         {threads.map(t => (
           <button

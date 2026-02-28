@@ -16,7 +16,7 @@ export default function Register(){
             />
          )}
          <Container title="Create New Account!" paragraph="Please Fill out the fields below😊" >
-         <Form route="/shell/register" mode="register" setError={setError} />
+         <Form route="/rora/main/register" mode="register" setError={setError} />
          </Container>
      </>
    );

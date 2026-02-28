@@ -103,9 +103,6 @@ router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), v
 //GET posts
 router.get("/aesthetic/posts/get", requireAuth, verseService.getAestheticPost);
 
-//POST like 
-router.post("/posts/:postId/like", requireAuth, verseService.likeVersePost);
-
 //GET comments
 router.get("/posts/:postId/comments", requireAuth, verseService.getVersePostComments);
 

@@ -2,7 +2,7 @@ import express from "express";
 import { upload } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
-import * as shellService from "./shellService.js";
+import * as shellService from "../roraArch/mainService.js";
 
 const router = express.Router();
 
@@ -70,7 +70,6 @@ router.post("/logout", (req, res) => {
 
 //GET me
 router.get("/me", (req, res) => {
-    console.log("Session in /me:", req.session);
     if(!req.session?.user){
         return res.status(401).json({message: "Not authenticated"});
     }

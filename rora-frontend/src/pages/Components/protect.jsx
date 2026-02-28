@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../../Auth.jsx";
+import { useAuth } from "../../useAuth.js";
 
 export default function Protect({children}){
     const {user, loading} = useAuth();

@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "./axios.jsx"
 import { useNavigate } from "react-router-dom";
-
-const AuthContext = createContext();
+import { AuthContext } from "./authContext.js";
 
 export default function AuthProvider({children}){
     const [user, setUser] = useState(null);
@@ -16,13 +15,13 @@ export default function AuthProvider({children}){
             setUser(null);
             navigate("/?session=expired", { replace: true });
         };
-    }, []);
+    }, [navigate]);
 
     //checks login
     useEffect(() => {
       const checkSession = async () => {
         try{
-         const res = await axios.get("/shell/me", { withCredentials: true }); 
+         const res = await axios.get("/rora/main/me", { withCredentials: true }); 
          setUser(res.data.user);
         } catch {
             setUser(null);
@@ -37,7 +36,7 @@ export default function AuthProvider({children}){
     //login
     const login = async (identifier, password, source = "manual") => {
         try {
-            const res = await axios.post("/shell/login", { identifier, password });
+            const res = await axios.post("/rora/main/login", { identifier, password });
             console.log("🔥 I got hit");
             console.log(res.data);
             setUser({ ...res.data.user, source });
@@ -51,7 +50,7 @@ export default function AuthProvider({children}){
 
     //logout
     const logout = async () => {
-        const result = await axios.post("/shell/logout");
+        const result = await axios.post("/rora/main/logout");
         setUser(null);
         console.log("Logged out");
         return result;
@@ -61,7 +60,7 @@ export default function AuthProvider({children}){
     const refreshUser = async () => {
         try {
             console.log("I got hit!");
-            const res = await axios.get("/shell/me", { withCredentials: true });
+            const res = await axios.get("/rora/main/me", { withCredentials: true });
             setUser(res.data.user);
             return res.data.user;
         } catch (err) {
@@ -77,9 +76,5 @@ export default function AuthProvider({children}){
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth(){
-    return useContext(AuthContext);
 }
 

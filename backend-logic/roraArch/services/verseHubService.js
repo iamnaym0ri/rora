@@ -1,0 +1,496 @@
+import * as verseHubModel from "../models/verseHubModel.js";
+import * as socialModel from "../models/socialModel.js";
+import * as messagingModel from "../models/messagingModel.js";
+import * as identityModel from "../models/identityModel.js";
+import * as settingsModel from "../models/settingsModel.js";
+import {
+  buildRecommendationSnapshot,
+  recordVerseSignal,
+  searchVersesForUser,
+} from "./recommendationService.js";
+
+function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
+  return Object.entries(friendVerseParticipation || {})
+    .map(([verseType, friendCount]) => ({
+      verseType,
+      friendCount: Number(friendCount || 0),
+    }))
+    .filter((row) => row.friendCount > 0)
+    .sort((a, b) => b.friendCount - a.friendCount)
+    .slice(0, 6);
+}
+
+function compactNotifications(items = []) {
+  return (items || [])
+    .slice(0, 8)
+    .map((item) => ({
+      id: item.id,
+      type: item.type || null,
+      message: item.message || "",
+      friendStatus: item.friend_status || null,
+      createdAt: item.created_at || null,
+      link: item.link || null,
+      pfp: item.pfp || null,
+    }));
+}
+
+function normalizeVerseType(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function mergeSettings(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+    return base || {};
+  }
+
+  const out = { ...(base || {}) };
+  for (const [key, value] of Object.entries(patch)) {
+    if (
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      out[key] &&
+      typeof out[key] === "object" &&
+      !Array.isArray(out[key])
+    ) {
+      out[key] = mergeSettings(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function listToLower(values) {
+  return Array.from(
+    new Set(
+      (Array.isArray(values) ? values : [])
+        .map((value) => normalizeVerseType(value))
+        .filter(Boolean)
+    )
+  );
+}
+
+async function updateUserSettings(userId, patch) {
+  const row = await settingsModel.getSettingsRow(userId);
+  const current = row?.settings && typeof row.settings === "object" ? row.settings : {};
+  const merged = mergeSettings(current, patch);
+  const saved = await settingsModel.upsertSettingsRow(userId, merged);
+  return saved?.settings || merged;
+}
+
+function deriveWhatMattersNext({
+  snapshot,
+  unreadMessageThreads,
+  notifications,
+  defaultVerse,
+}) {
+  const list = [];
+
+  if (Number(unreadMessageThreads || 0) > 0) {
+    list.push({
+      kind: "messages",
+      label: `${unreadMessageThreads} unread message thread${unreadMessageThreads > 1 ? "s" : ""}`,
+      action: { type: "open_section", target: "messages", label: "Open Messages" },
+    });
+  }
+
+  if ((snapshot?.recommendedVerses || []).length > 0) {
+    const top = snapshot.recommendedVerses[0];
+    list.push({
+      kind: "recommendation",
+      label: `Try ${top.title}`,
+      reason: top.reasonSummary || null,
+      action: { type: "open_section", target: "verses", label: "Open Verse Hub" },
+    });
+  }
+
+  if (!defaultVerse && (snapshot?.joinedVerses || []).length > 0) {
+    list.push({
+      kind: "subaccount",
+      label: "Set a default verse for faster switching",
+      action: { type: "open_route", target: "/settings", label: "Open Settings" },
+    });
+  }
+
+  if ((notifications || []).length > 0) {
+    list.push({
+      kind: "social",
+      label: `${notifications.length} notification${notifications.length > 1 ? "s" : ""} need attention`,
+      action: { type: "open_route", target: "/activity", label: "Open Activity" },
+    });
+  }
+
+  return list.slice(0, 6);
+}
+
+function buildQuickActions(snapshot) {
+  const actions = [
+    { type: "open_section", target: "verses", label: "Open Verse Hub" },
+    { type: "open_section", target: "messages", label: "Open Messages" },
+    { type: "open_route", target: "/settings", label: "Open Settings" },
+  ];
+
+  const defaultVerse = snapshot?.settingsContext?.defaultVerse || null;
+  if (defaultVerse) {
+    actions.push({
+      type: "open_verse",
+      target: defaultVerse,
+      label: `Enter ${defaultVerse}`,
+    });
+  }
+
+  const pinned = Array.isArray(snapshot?.settingsContext?.pinnedVerses)
+    ? snapshot.settingsContext.pinnedVerses
+    : [];
+  for (const verseType of pinned.slice(0, 2)) {
+    if (verseType === defaultVerse) continue;
+    actions.push({
+      type: "open_verse",
+      target: verseType,
+      label: `Quick Switch ${verseType}`,
+    });
+  }
+
+  return actions.slice(0, 6);
+}
+
+export async function getJoinedVerses(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    const subaccounts = snapshot.subaccountPanel.map((row) => ({
+      id: row.subaccountId,
+      versetype: row.verseType,
+      profile_data: row.profile || {},
+      created_at: row.createdAt || null,
+      last_used_at: row.lastUsedAt || null,
+      is_default: !!row.isDefault,
+      is_pinned: !!row.isPinned,
+    }));
+
+    return res.status(200).json({
+      message: "Joined verses fetched",
+      subaccounts,
+      settingsContext: snapshot.settingsContext,
+    });
+  } catch (err) {
+    console.error("getJoinedVerses error:", err);
+    return res.status(500).json({ message: "Failed to fetch joined verses" });
+  }
+}
+
+export async function joinVerse(req, res) {
+  const user = req.user;
+  const userId = user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseType);
+  if (!verseType) {
+    return res.status(400).json({ message: "verseType is required" });
+  }
+
+  try {
+    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+    const existing = (joinedRows || []).find(
+      (row) => normalizeVerseType(row.versetype) === verseType
+    );
+
+    if (existing) {
+      await recordVerseSignal(userId, { verseType, action: "join" });
+      return res.status(200).json({
+        message: "Verse already joined",
+        subaccount: {
+          id: existing.id,
+          versetype: existing.versetype,
+          profile_data: existing.profiledata || {},
+          created_at: existing.created_at || null,
+          acc_settings: existing.acc_settings || {},
+        },
+        alreadyJoined: true,
+      });
+    }
+
+    const created = await identityModel.subAccCreation(user, verseType);
+    await recordVerseSignal(userId, { verseType, action: "join" });
+    return res.status(201).json({
+      message: "Verse joined",
+      subaccount: created,
+      alreadyJoined: false,
+    });
+  } catch (error) {
+    console.error("[verseHub.joinVerse] failed:", error);
+    return res.status(500).json({ message: "Failed to join verse" });
+  }
+}
+
+export async function recordFeedback(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseType);
+  const action = String(req.body?.action || "").trim().toLowerCase();
+  if (!verseType || !action) {
+    return res.status(400).json({ message: "verseType and action are required" });
+  }
+
+  try {
+    const signal = await recordVerseSignal(userId, { verseType, action });
+    return res.status(200).json({
+      message: "Feedback recorded",
+      signal: {
+        verseType: signal.verseType,
+        action: signal.action,
+        lastUpdatedAt: signal.state?.lastUpdatedAt || null,
+      },
+    });
+  } catch (error) {
+    console.error("[verseHub.recordFeedback] failed:", error);
+    if (String(error?.message || "").toLowerCase().includes("unsupported")) {
+      return res.status(400).json({ message: error.message });
+    }
+    return res.status(500).json({ message: "Failed to record recommendation feedback" });
+  }
+}
+
+export async function setDefaultVerse(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseType);
+  if (!verseType) return res.status(400).json({ message: "verseType is required" });
+
+  try {
+    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+    if (!joined) {
+      return res.status(400).json({ message: "Default verse must be one of your joined verses" });
+    }
+
+    const settings = await updateUserSettings(userId, {
+      verses: { defaultVerse: verseType },
+    });
+
+    await recordVerseSignal(userId, { verseType, action: "enter" });
+    return res.status(200).json({
+      message: "Default verse updated",
+      defaultVerse: settings?.verses?.defaultVerse || verseType,
+    });
+  } catch (error) {
+    console.error("[verseHub.setDefaultVerse] failed:", error);
+    return res.status(500).json({ message: "Failed to update default verse" });
+  }
+}
+
+export async function updatePinnedVerse(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseType);
+  if (!verseType) return res.status(400).json({ message: "verseType is required" });
+
+  const pinnedFlag = req.body?.pinned;
+
+  try {
+    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+    if (!joined) {
+      return res.status(400).json({ message: "Pinned verse must be one of your joined verses" });
+    }
+
+    const row = await settingsModel.getSettingsRow(userId);
+    const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
+    const existing = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
+    const set = new Set(existing);
+
+    const shouldPin = typeof pinnedFlag === "boolean" ? pinnedFlag : !set.has(verseType);
+    if (shouldPin) set.add(verseType);
+    else set.delete(verseType);
+
+    const saved = await updateUserSettings(userId, {
+      platform: { quickSwitchPinnedVerses: [...set] },
+    });
+
+    return res.status(200).json({
+      message: shouldPin ? "Verse pinned for quick switch" : "Verse unpinned",
+      pinnedVerses: listToLower(saved?.platform?.quickSwitchPinnedVerses || []),
+    });
+  } catch (error) {
+    console.error("[verseHub.updatePinnedVerse] failed:", error);
+    return res.status(500).json({ message: "Failed to update pinned verses" });
+  }
+}
+
+export async function getSubaccountPanel(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    return res.status(200).json({
+      message: "Subaccount panel fetched",
+      subaccounts: snapshot.subaccountPanel,
+      settingsContext: snapshot.settingsContext,
+    });
+  } catch (error) {
+    console.error("[verseHub.getSubaccountPanel] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch subaccount panel" });
+  }
+}
+
+export async function getVerseDirectory(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    return res.status(200).json({
+      message: "Verse directory fetched",
+      verses: snapshot.directory,
+      hiddenRecommendations: snapshot.hiddenRecommendations,
+      signals: snapshot.signals,
+    });
+  } catch (err) {
+    console.error("getVerseDirectory error:", err);
+    return res.status(500).json({ message: "Failed to fetch verse directory" });
+  }
+}
+
+export async function getRecommendations(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const limit = Math.max(1, Math.min(Number(req.query.limit) || 8, 20));
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    return res.status(200).json({
+      message: "Verse recommendations fetched",
+      recommendations: snapshot.recommendedVerses.slice(0, limit),
+      buckets: {
+        likelyNext: snapshot.recommendedBuckets?.likelyNext?.slice(0, limit) || [],
+        friendRelevant: snapshot.recommendedBuckets?.friendRelevant?.slice(0, limit) || [],
+        trending: snapshot.recommendedBuckets?.trending?.slice(0, limit) || [],
+      },
+      hiddenRecommendations: snapshot.hiddenRecommendations || [],
+      settingsContext: snapshot.settingsContext,
+      signals: snapshot.signals,
+    });
+  } catch (err) {
+    console.error("getRecommendations error:", err);
+    return res.status(500).json({ message: "Failed to fetch recommendations" });
+  }
+}
+
+export async function getVerseHub(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    return res.status(200).json({
+      message: "Verse hub fetched",
+      joined: snapshot.joinedVerses,
+      recommended: snapshot.recommendedVerses,
+      directory: snapshot.directory,
+      buckets: snapshot.recommendedBuckets,
+      hiddenRecommendations: snapshot.hiddenRecommendations,
+      subaccounts: snapshot.subaccountPanel,
+      settingsContext: snapshot.settingsContext,
+      signals: snapshot.signals,
+    });
+  } catch (err) {
+    console.error("getVerseHub error:", err);
+    return res.status(500).json({ message: "Failed to fetch verse hub" });
+  }
+}
+
+export async function searchVerses(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const query = String(req.query.q || "");
+
+  try {
+    const matches = await searchVersesForUser(userId, query);
+    return res.status(200).json({
+      message: "Verse search complete",
+      matches,
+    });
+  } catch (err) {
+    console.error("searchVerses error:", err);
+    return res.status(500).json({ message: "Failed to search verses" });
+  }
+}
+
+export async function getOverview(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const snapshot = await buildRecommendationSnapshot(userId);
+    const friendIds = await verseHubModel.getFriendIds(userId);
+    const notifications = await socialModel.getNotifications(userId);
+    const unreadMessageThreads = await messagingModel.countUnreadThreads(userId);
+
+    const friendsByVerse = summarizeFriendVerseActivity(
+      snapshot.signals?.friendVerseParticipation || {}
+    );
+
+    const recentFriendEvents = snapshot.signals?.friendActivityByVerse || {};
+    const friendEventHighlights = Object.entries(recentFriendEvents)
+      .map(([verseType, count]) => ({
+        verseType,
+        eventCount: Number(count || 0),
+      }))
+      .filter((row) => row.eventCount > 0)
+      .sort((a, b) => b.eventCount - a.eventCount)
+      .slice(0, 6);
+
+    const whatMattersNext = deriveWhatMattersNext({
+      snapshot,
+      unreadMessageThreads,
+      notifications,
+      defaultVerse: snapshot.settingsContext?.defaultVerse || null,
+    });
+
+    return res.status(200).json({
+      message: "Overview fetched",
+      account: {
+        id: userId,
+        username: req.user?.username || null,
+        email: req.user?.email || null,
+        name: req.user?.name || null,
+      },
+      metrics: {
+        joinedVerses: snapshot.joinedVerses.length,
+        recommendedVerses: snapshot.recommendedVerses.length,
+        friends: friendIds.length,
+        unreadMessageThreads,
+        notifications: (notifications || []).length,
+      },
+      joinedVerses: snapshot.joinedVerses,
+      recommendations: snapshot.recommendedVerses.slice(0, 6),
+      recommendationBuckets: snapshot.recommendedBuckets,
+      hiddenRecommendations: snapshot.hiddenRecommendations,
+      subaccounts: {
+        items: snapshot.subaccountPanel,
+        defaultVerse: snapshot.settingsContext?.defaultVerse || null,
+        pinnedVerses: snapshot.settingsContext?.pinnedVerses || [],
+      },
+      social: {
+        friendsByVerse,
+        friendEventHighlights,
+        recentNotifications: compactNotifications(notifications),
+      },
+      whatMattersNext,
+      quickActions: buildQuickActions(snapshot),
+      settingsContext: snapshot.settingsContext,
+    });
+  } catch (error) {
+    console.error("[overview] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch overview" });
+  }
+}

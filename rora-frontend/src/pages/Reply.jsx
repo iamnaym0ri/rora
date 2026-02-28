@@ -3,7 +3,6 @@ import CardContain from "../MainComponents/CardContain.jsx";
 import Tweets from "./Tweets.jsx";
 import axios from "../axios.jsx";
 import "../index.css"
-import { Car } from "lucide-react";
 
 export default function Reply({ tweet, enter, leave }) {
   const [replies, setReplies] = useState([]);
@@ -19,7 +18,7 @@ export default function Reply({ tweet, enter, leave }) {
     async function load() {
         try {
             setLoading(true);
-            const res = await axios.get(`/shell/posts/${tweet.id}/interactions`);
+            const res = await axios.get(`/rora/main/posts/${tweet.id}/interactions`);
             if (!alive) return;
             setReplies(res.data.payload || []);
         } catch (e) {
@@ -34,16 +33,12 @@ export default function Reply({ tweet, enter, leave }) {
 
     }, [tweet.id]);
 
-  useEffect(() => {
-    console.log("This is what the tweet object is: ", tweet);
-  }, [tweet])
-
   const submit = async () => {
     if (!text.trim()) return;
     try {
       setSending(true);
 
-      const res = await axios.post(`/shell/posts/${tweet.id}/interaction`, { text });
+      const res = await axios.post(`/rora/main/posts/${tweet.id}/interaction`, { text });
       const created = res.data.payload;
 
       // optimistic append
@@ -80,7 +75,7 @@ export default function Reply({ tweet, enter, leave }) {
 
 
   return (
-    <div className="overlay"  onMouseEnter={enter()} onMouseLeave={leave()}>
+    <div className="overlay" onMouseEnter={enter} onMouseLeave={leave}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
 
         <h2 className="interTitle">Replies</h2>

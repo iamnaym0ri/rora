@@ -34,7 +34,7 @@ export default function Home(){
       )}
       <CardContain dataType="image" width="400px" height="100px"bgColor="black" shape="rectangular" radius="20px" content={image1} />
       <Container paragraph="⭐Welcome To Rora! The Multiversal Platform!⭐" >
-        <Form route="/shell/login" />
+        <Form route="/rora/main/login" />
         <h3>OR</h3>      
         <h2>Create a new account</h2>
         <Button route="/register" type ="nav" title="Register">Register✨</Button>

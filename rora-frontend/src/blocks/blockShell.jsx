@@ -24,8 +24,9 @@ export default function BlockShell({
         className,
       ].join(" ")}
     >
-      {actions && (
+      {(title || actions) && (
         <header className="v-block-h">
+          {title && <div className="v-block-title">{title}</div>}
           {actions && <div className="v-block-actions">{actions}</div>}
         </header>
       )}

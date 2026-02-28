@@ -2,9 +2,9 @@ import axios from "../axios.jsx"
 import Contain from "../MainComponents/Contain.jsx";
 import CardContain from "../MainComponents/CardContain.jsx";
 import { Back, Elipse, ChevronDownI, DotI } from "../assets/svg.jsx";
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../Auth";
+import { useAuth } from "../useAuth.js";
 import toast from "react-hot-toast";
 
 export default function Activity(){
@@ -24,21 +24,22 @@ export default function Activity(){
 
     const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
-    const fetchNotifications = async () => {
+    const fetchNotifications = useCallback(async () => {
+        if (!user?.id) return;
         try {
-            const result = await axios.get(`/shell/newNotifications?userId=${user.id}`);
+            const result = await axios.get("/rora/main/newNotifications");
             const notifArray = result.data.notification;
             setNotification(notifArray);
         } catch (err) {
             console.error("Notification fetch failed:", err);
         }
-    };
+    }, [user?.id]);
 
     //calls fetchNotification
     useEffect(() => {
         if (!user?.id) return;
         fetchNotifications();
-    }, [user?.id, location.pathname]);   
+    }, [user?.id, location.pathname, fetchNotifications]);   
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -73,10 +74,10 @@ export default function Activity(){
 
     const add = async (senderID) =>{
         console.log("Adding to friends list");
-        const result = await axios.post("/shell/friendsList", {friendU: username.slice(1), user: user });
+        const result = await axios.post("/rora/main/friendsList", {friendU: username.slice(1), user: user });
         if(result){
             console.log("Updating Friend Status tag");
-            const result2 = await axios.post("/shell/updateTag", {id: senderID, state: "accept"});
+            const result2 = await axios.post("/rora/main/updateTag", {id: senderID, state: "accept"});
             if(result2) {
                 setAccept(false);
                 await fetchNotifications()
@@ -88,7 +89,7 @@ export default function Activity(){
 
     const reject = async (reciverID) => {
         console.log("Updating friend request status!");        
-        const result = await axios.post("/shell/updateTag", {id: reciverID, state: "reject"});
+        const result = await axios.post("/rora/main/updateTag", {id: reciverID, state: "reject"});
         if(result){
             await fetchNotifications()
             console.log("Friend Request Rejected!");
@@ -100,7 +101,7 @@ export default function Activity(){
             console.log("Removing friend");
             console.log(current);
 
-            const result = await axios.post("/shell/remove", {
+            const result = await axios.post("/rora/main/remove", {
                 friendUsername: current.uUsername,
                 id: user.id,
             });

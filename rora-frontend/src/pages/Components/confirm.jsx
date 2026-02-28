@@ -1,4 +1,4 @@
-export default function ConfirmModal({ onConfirm, onCancel, message, verse }) {
+export default function ConfirmModal({ onConfirm, onCancel, message }) {
   return (
     <div
       style={{
