@@ -25,7 +25,7 @@ import * as connectors from "./contracts/connectorContract.js";
 import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats } from "./contracts/verseMetadataRegistry.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
 import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
-import { supabase } from "../../shared/db.js";
+import { supabase } from "../shared/db.js";
 
 const router = express.Router();
 
