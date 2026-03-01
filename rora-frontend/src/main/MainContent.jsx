@@ -1,18 +1,21 @@
+import { useMemo } from "react";
+import { useMain } from "./useMain.js";
 import FeedSection from "./sections/FeedSection.jsx";
 import MessagesSection from "./sections/MessagesSection.jsx";
-import VersesSection from "./sections/VersesSection.jsx";
 import OverviewSection from "./sections/OverviewSection.jsx";
-import { useMain } from "./useMain.js";
+import ProfileSection from "./sections/ProfileSection.jsx";
+import VersesSection from "./sections/VersesSection.jsx";
 
-const SECTIONS = {
+const SECTION_COMPONENTS = {
   feed: FeedSection,
   messages: MessagesSection,
   verses: VersesSection,
   overview: OverviewSection,
+  profile: ProfileSection,
 };
 
 export default function MainContent() {
   const { activeSection } = useMain();
-  const Section = SECTIONS[activeSection] || SECTIONS.feed;
+  const Section = useMemo(() => SECTION_COMPONENTS[activeSection] || FeedSection, [activeSection]);
   return <Section />;
 }

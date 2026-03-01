@@ -1,0 +1,297 @@
+/**
+ * Subaccount Cockpit Foundation
+ *
+ * Contracts and logic for the Overview redesign "constellation" view.
+ * Manages subaccount snapshot cards, slot/display semantics,
+ * default/current/pinned/deactivated state, activity metadata,
+ * and per-subaccount actions.
+ */
+
+import { supabase } from "../../shared/db.js";
+import { getPanelsForVerse } from "./statePanelRegistry.js";
+import { getVerseMetadata } from "./verseMetadataRegistry.js";
+
+// --- Subaccount States ---
+
+export const SUBACCOUNT_STATE = {
+  ACTIVE: "active",
+  PINNED: "pinned",
+  DEFAULT: "default",
+  DEACTIVATED: "deactivated",
+};
+
+// --- Slot Semantics ---
+// Overview shows N visible slots + overflow
+
+export const COCKPIT_CONFIG = {
+  MAX_VISIBLE_SLOTS: 5,       // Main visible subaccount cards
+  OVERFLOW_BEHAVIOR: "drawer", // How overflow subaccounts are accessed
+};
+
+/**
+ * @typedef {Object} SubaccountSnapshot
+ * @property {number} id                    - Subaccount ID
+ * @property {number} userId                - Owner user ID
+ * @property {string} verseKey              - Verse type key
+ * @property {string} verseName             - Verse display name
+ * @property {string} [fontClass]           - Verse font class
+ * @property {string} [accentColor]         - Verse accent
+ * @property {string} [iconUrl]             - Verse icon
+ * @property {Object} profileData           - Subaccount profile (display name, pfp, etc.)
+ * @property {string} state                 - One of SUBACCOUNT_STATE
+ * @property {boolean} isDefault            - Is the default verse
+ * @property {boolean} isPinned             - Is pinned to visible slots
+ * @property {number|null} displaySlot      - Slot position (null if overflow)
+ * @property {string|null} lastActiveAt     - Last activity timestamp
+ * @property {string|null} deactivatedAt    - Deactivation timestamp (null if active)
+ * @property {Object} activityMeta          - Last event summary
+ * @property {Array} panels                 - Available state panels from registry
+ * @property {Object|null} deactivationMeta - Optional deactivation metadata
+ */
+
+/**
+ * Build cockpit data for a user's subaccounts.
+ * Returns sorted snapshots ready for the Overview UI.
+ *
+ * @param {number} userId
+ * @returns {Promise<{visible: SubaccountSnapshot[], overflow: SubaccountSnapshot[], deactivated: SubaccountSnapshot[]}>}
+ */
+export async function buildCockpitData(userId) {
+  // Fetch subaccounts
+  const { data: subaccounts, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("*")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("[cockpit] fetch error:", error.message);
+    return { visible: [], overflow: [], deactivated: [] };
+  }
+
+  // Build snapshots with verse metadata
+  const snapshots = [];
+  for (const sa of subaccounts || []) {
+    const meta = await getVerseMetadata(sa.versetype);
+    const panels = getPanelsForVerse(sa.versetype);
+
+    const state = sa.deactivated_at
+      ? SUBACCOUNT_STATE.DEACTIVATED
+      : sa.is_default
+      ? SUBACCOUNT_STATE.DEFAULT
+      : sa.is_pinned
+      ? SUBACCOUNT_STATE.PINNED
+      : SUBACCOUNT_STATE.ACTIVE;
+    const deactivationMeta =
+      sa?.acc_settings &&
+      typeof sa.acc_settings === "object" &&
+      !Array.isArray(sa.acc_settings)
+        ? sa.acc_settings.deactivation || null
+        : null;
+
+    snapshots.push({
+      id: sa.id,
+      userId: sa.user_id,
+      verseKey: sa.versetype,
+      verseName: meta?.displayName || sa.versetype,
+      fontClass: meta?.fontClass || null,
+      accentColor: meta?.accentColor || null,
+      iconUrl: meta?.iconUrl || null,
+      profileData: sa.profiledata || {},
+      state,
+      isDefault: !!sa.is_default,
+      isPinned: !!sa.is_pinned,
+      displaySlot: sa.display_slot ?? null,
+      lastActiveAt: sa.last_active_at || sa.created_at || null,
+      deactivatedAt: sa.deactivated_at || null,
+      activityMeta: buildActivityMeta(sa),
+      panels,
+      deactivationMeta,
+    });
+  }
+
+  // Sort: default first, then pinned, then by last active
+  snapshots.sort((a, b) => {
+    if (a.state === SUBACCOUNT_STATE.DEACTIVATED && b.state !== SUBACCOUNT_STATE.DEACTIVATED) return 1;
+    if (b.state === SUBACCOUNT_STATE.DEACTIVATED && a.state !== SUBACCOUNT_STATE.DEACTIVATED) return -1;
+    const aSlot = Number.isFinite(Number(a.displaySlot)) ? Number(a.displaySlot) : null;
+    const bSlot = Number.isFinite(Number(b.displaySlot)) ? Number(b.displaySlot) : null;
+    if (aSlot !== null || bSlot !== null) {
+      if (aSlot === null) return 1;
+      if (bSlot === null) return -1;
+      if (aSlot !== bSlot) return aSlot - bSlot;
+    }
+    if (a.isDefault && !b.isDefault) return -1;
+    if (b.isDefault && !a.isDefault) return 1;
+    if (a.isPinned && !b.isPinned) return -1;
+    if (b.isPinned && !a.isPinned) return 1;
+    const aTime = a.lastActiveAt ? new Date(a.lastActiveAt).getTime() : 0;
+    const bTime = b.lastActiveAt ? new Date(b.lastActiveAt).getTime() : 0;
+    return bTime - aTime;
+  });
+
+  // Split into visible, overflow, deactivated
+  const active = snapshots.filter((s) => s.state !== SUBACCOUNT_STATE.DEACTIVATED);
+  const deactivated = snapshots.filter((s) => s.state === SUBACCOUNT_STATE.DEACTIVATED);
+  const visible = active.slice(0, COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
+  const overflow = active.slice(COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
+
+  // Assign display slots
+  visible.forEach((s, i) => (s.displaySlot = i));
+
+  return { visible, overflow, deactivated };
+}
+
+// --- Subaccount Actions ---
+
+/**
+ * Set a subaccount as the default verse.
+ */
+export async function setDefault(userId, subaccountId) {
+  // Clear existing default
+  await supabase
+    .from("verse_sub_accounts")
+    .update({ is_default: false })
+    .eq("user_id", userId)
+    .eq("is_default", true);
+
+  // Set new default
+  const { error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ is_default: true })
+    .eq("id", subaccountId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+}
+
+/**
+ * Pin/unpin a subaccount.
+ */
+export async function togglePin(userId, subaccountId) {
+  const { data, error: fetchErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("is_pinned")
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (fetchErr || !data) throw fetchErr || new Error("Subaccount not found");
+
+  const { error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ is_pinned: !data.is_pinned })
+    .eq("id", subaccountId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+  return !data.is_pinned;
+}
+
+/**
+ * Deactivate a subaccount (soft delete).
+ * Preserves all data but marks as deactivated.
+ */
+export async function deactivateSubaccount(userId, subaccountId, options = {}) {
+  const nowIso = new Date().toISOString();
+  const reason = String(options?.reason || "").trim();
+  const duration = String(options?.duration || "").trim();
+
+  const { data: existing, error: fetchErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("acc_settings")
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (fetchErr) throw fetchErr;
+
+  const currentSettings =
+    existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)
+      ? existing.acc_settings
+      : {};
+
+  const nextSettings = {
+    ...currentSettings,
+    deactivation: {
+      reason: reason || null,
+      duration: duration || null,
+      deactivatedAt: nowIso,
+    },
+  };
+
+  const { error } = await supabase
+    .from("verse_sub_accounts")
+    .update({
+      deactivated_at: nowIso,
+      is_default: false,
+      is_pinned: false,
+      acc_settings: nextSettings,
+    })
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .is("deactivated_at", null);
+
+  if (error) throw error;
+}
+
+/**
+ * Reactivate a deactivated subaccount.
+ */
+export async function reactivateSubaccount(userId, subaccountId) {
+  const { data: existing, error: fetchErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("acc_settings")
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (fetchErr) throw fetchErr;
+
+  const currentSettings =
+    existing?.acc_settings && typeof existing.acc_settings === "object" && !Array.isArray(existing.acc_settings)
+      ? existing.acc_settings
+      : {};
+  const { deactivation, ...rest } = currentSettings;
+
+  const { error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ deactivated_at: null, acc_settings: rest })
+    .eq("id", subaccountId)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+}
+
+/**
+ * Update display slot ordering.
+ * @param {number} userId
+ * @param {Array<{subaccountId: number, slot: number}>} slotMap
+ */
+export async function updateSlotOrder(userId, slotMap) {
+  for (const { subaccountId, slot } of slotMap) {
+    await supabase
+      .from("verse_sub_accounts")
+      .update({ display_slot: slot })
+      .eq("id", subaccountId)
+      .eq("user_id", userId);
+  }
+}
+
+/**
+ * Touch last_active_at for a subaccount.
+ */
+export async function touchSubaccountActivity(subaccountId) {
+  await supabase
+    .from("verse_sub_accounts")
+    .update({ last_active_at: new Date().toISOString() })
+    .eq("id", subaccountId);
+}
+
+// --- Internal ---
+
+function buildActivityMeta(sa) {
+  return {
+    lastActiveAt: sa.last_active_at || null,
+    hasProfileData: !!(sa.profiledata && Object.keys(sa.profiledata).length > 0),
+    hasSettings: !!(sa.acc_settings && Object.keys(sa.acc_settings).length > 0),
+  };
+}

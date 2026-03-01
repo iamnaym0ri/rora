@@ -11,7 +11,56 @@ import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
 import * as verseHub from "./services/verseHubService.js";
 
+// Foundation services (redesign prep)
+import * as verseLike from "./services/verseLikeService.js";
+import * as lookInto from "./services/lookIntoService.js";
+import * as contentDelivery from "./services/contentDeliveryService.js";
+import * as savedContent from "./services/savedContentService.js";
+import * as friendsCorner from "./services/friendsCornerService.js";
+
+// Contract services (direct contract endpoints)
+import * as cockpit from "./contracts/subaccountCockpit.js";
+import * as presence from "./contracts/presenceContract.js";
+import * as connectors from "./contracts/connectorContract.js";
+import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats } from "./contracts/verseMetadataRegistry.js";
+import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
+import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
+import { supabase } from "../../shared/db.js";
+
 const router = express.Router();
+
+function parseMediaField(media) {
+  if (!media) return [];
+  if (Array.isArray(media)) return media;
+  if (typeof media === "string") {
+    try {
+      const parsed = JSON.parse(media);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      return [media];
+    }
+  }
+  if (typeof media === "object") return [media];
+  return [];
+}
+
+function toProfileContentItem(row) {
+  return {
+    id: row.id,
+    postType: row.post_type,
+    text: row.text_content || null,
+    media: parseMediaField(row.media),
+    createdAt: row.created_at || null,
+    likeCount: row.like_count || 0,
+    commentCount: row.comment_count || 0,
+  };
+}
+
+function truncate(text, max = 90) {
+  const clean = String(text || "").trim();
+  if (!clean) return null;
+  return clean.length > max ? `${clean.slice(0, max)}...` : clean;
+}
 
 // ─── Identity ────────────────────────────────────────────────────────
 
@@ -85,6 +134,436 @@ router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
 router.get("/verses/recommendations", requireAuth, verseHub.getRecommendations);
 router.get("/verses/directory", requireAuth, verseHub.getVerseDirectory);
 router.get("/verses/search", requireAuth, verseHub.searchVerses);
+
+// ─── Saved Content ──────────────────────────────────────────────────
+
+router.post("/saved/toggle", requireAuth, savedContent.toggleSave);
+router.get("/saved", requireAuth, savedContent.getSavedContent);
+router.get("/saved/check", requireAuth, savedContent.checkSaved);
+
+// ─── Friends Corner ─────────────────────────────────────────────────
+
+router.get("/friends-corner", requireAuth, friendsCorner.getFriendsCorner);
+router.get("/friends-corner/:friendId/posts", requireAuth, friendsCorner.getFriendPosts);
+router.post("/friends-corner/:friendId/seen", requireAuth, friendsCorner.markFriendSeen);
+
+// ─── Joined-Verse Feed (Content Packet Delivery) ────────────────────
+
+router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFeed);
+
+// ─── Look Into (Verse Message Summaries) ────────────────────────────
+
+router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
+
+// ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
+
+router.post("/verses/like", requireAuth, verseLike.toggleVerseLike);
+router.get("/verses/likes", requireAuth, verseLike.getUserVerseLikes);
+
+// ─── Verse Metadata Registry ────────────────────────────────────────
+
+router.get("/verses/metadata", requireAuth, async (req, res) => {
+  try {
+    const all = await getAllVerseMetadata();
+    return res.json({ metadata: Object.fromEntries(all) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse metadata" });
+  }
+});
+
+router.get("/verses/metadata/:verseKey", requireAuth, async (req, res) => {
+  try {
+    const meta = await getVerseMetadata(req.params.verseKey);
+    if (!meta) return res.status(404).json({ error: "Verse not found" });
+    return res.json({ metadata: meta });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse metadata" });
+  }
+});
+
+router.get("/verses/browse", requireAuth, async (req, res) => {
+  try {
+    const browsable = await getBrowsableVerses();
+    return res.json({ verses: browsable });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch browsable verses" });
+  }
+});
+
+router.get("/verses/browse-stats", requireAuth, async (req, res) => {
+  try {
+    const stats = await getAllBrowseStats();
+    return res.json({ stats });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch browse stats" });
+  }
+});
+
+router.get("/verses/browse-stats/:verseKey", requireAuth, async (req, res) => {
+  try {
+    const stats = await getBrowseStats(req.params.verseKey);
+    if (!stats) return res.status(404).json({ error: "Verse not found" });
+    return res.json(stats);
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch verse browse stats" });
+  }
+});
+
+// ─── Subaccount Cockpit ─────────────────────────────────────────────
+
+router.get("/cockpit", requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const data = await cockpit.buildCockpitData(userId);
+    return res.json(data);
+  } catch (err) {
+    console.error("[cockpit] error:", err.message);
+    return res.status(500).json({ error: "Failed to build cockpit data" });
+  }
+});
+
+router.post("/cockpit/default", requireAuth, async (req, res) => {
+  try {
+    await cockpit.setDefault(req.session.user.id, req.body.subaccountId);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to set default" });
+  }
+});
+
+router.post("/cockpit/pin", requireAuth, async (req, res) => {
+  try {
+    const pinned = await cockpit.togglePin(req.session.user.id, req.body.subaccountId);
+    return res.json({ pinned });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to toggle pin" });
+  }
+});
+
+router.post("/cockpit/deactivate", requireAuth, async (req, res) => {
+  try {
+    await cockpit.deactivateSubaccount(req.session.user.id, req.body.subaccountId, {
+      duration: req.body.duration,
+      reason: req.body.reason,
+    });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to deactivate subaccount" });
+  }
+});
+
+router.post("/cockpit/reactivate", requireAuth, async (req, res) => {
+  try {
+    await cockpit.reactivateSubaccount(req.session.user.id, req.body.subaccountId);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to reactivate subaccount" });
+  }
+});
+
+router.post("/cockpit/slots", requireAuth, async (req, res) => {
+  try {
+    await cockpit.updateSlotOrder(req.session.user.id, req.body.slotMap);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to update slot order" });
+  }
+});
+
+// ─── Per-Verse State Panel Registry ─────────────────────────────────
+
+router.get("/panels/:verseKey", requireAuth, (req, res) => {
+  const panels = getPanelsForVerse(req.params.verseKey);
+  return res.json({ panels });
+});
+
+router.get("/panels", requireAuth, (req, res) => {
+  const verseKeys = getRegisteredVerseKeys();
+  const registry = {};
+  for (const key of verseKeys) {
+    registry[key] = getPanelsForVerse(key);
+  }
+  return res.json({ registry });
+});
+
+// ─── Presence ───────────────────────────────────────────────────────
+
+router.post("/presence/heartbeat", requireAuth, async (req, res) => {
+  try {
+    await presence.heartbeat(req.session.user.id);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to update presence" });
+  }
+});
+
+router.post("/presence/status", requireAuth, async (req, res) => {
+  try {
+    await presence.setStatus(req.session.user.id, req.body.status, req.body.customStatus);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+router.get("/presence/:userId", requireAuth, async (req, res) => {
+  try {
+    const data = await presence.getPresence(parseInt(req.params.userId));
+    return res.json(data);
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to get presence" });
+  }
+});
+
+router.post("/presence/batch", requireAuth, async (req, res) => {
+  try {
+    const map = await presence.getPresenceBatch(req.body.userIds || []);
+    return res.json({ presences: Object.fromEntries(map) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to get presence batch" });
+  }
+});
+
+// ─── Connectors ─────────────────────────────────────────────────────
+
+router.get("/connectors", requireAuth, async (req, res) => {
+  try {
+    const data = await connectors.getUserConnectors(req.session.user.id);
+    return res.json({ connectors: data });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch connectors" });
+  }
+});
+
+router.post("/connectors/link", requireAuth, async (req, res) => {
+  try {
+    await connectors.linkConnector(req.session.user.id, req.body);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to link connector" });
+  }
+});
+
+router.post("/connectors/unlink", requireAuth, async (req, res) => {
+  try {
+    await connectors.unlinkConnector(req.session.user.id, req.body.connectorType, req.body.connectorKey);
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to unlink connector" });
+  }
+});
+
+router.get("/connectors/activity", requireAuth, async (req, res) => {
+  try {
+    const data = await connectors.getRecentActivity(req.session.user.id, parseInt(req.query.limit) || 10);
+    return res.json({ activity: data, slots: connectors.buildActivitySlots(data) });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to fetch connector activity" });
+  }
+});
+
+router.get("/connectors/catalog", requireAuth, (req, res) => {
+  return res.json({ catalog: connectors.CONNECTOR_CATALOG });
+});
+
+// ─── Profile (Aggregated + Privacy) ─────────────────────────────────
+
+router.get("/profile/:userId", requireAuth, async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const profileUserId = parseInt(req.params.userId);
+    const contentLimit = Math.max(10, Math.min(parseInt(req.query.contentLimit) || 30, 80));
+    const contentBefore = req.query.contentBefore || null;
+    const savedLimit = Math.max(10, Math.min(parseInt(req.query.savedLimit) || 30, 80));
+    const savedBefore = req.query.savedBefore || null;
+
+    const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+      supabase
+        .from("rora")
+        .select("id, username, name")
+        .eq("id", profileUserId)
+        .maybeSingle(),
+      supabase
+        .from("user_profiles")
+        .select("*")
+        .eq("user_id", profileUserId)
+        .maybeSingle(),
+      supabase
+        .from("friends")
+        .select("friend_id")
+        .eq("user_id", profileUserId),
+    ]);
+
+    if (userErr || !user) return res.status(404).json({ error: "User not found" });
+
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+
+    const [
+      { count: verseCount },
+      { count: contentCount },
+      presenceData,
+      friendPresenceMap,
+      connectorActivityRows,
+      verseRowsResult,
+    ] = await Promise.all([
+      supabase
+        .from("verse_sub_accounts")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", profileUserId)
+        .is("deactivated_at", null),
+      supabase
+        .from("rora_posts")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", profileUserId)
+        .is("verse_type", null),
+      presence.getPresence(profileUserId),
+      presence.getPresenceBatch(friendIds),
+      connectors.getRecentActivity(profileUserId, 10),
+      supabase
+        .from("verse_sub_accounts")
+        .select("versetype, last_active_at")
+        .eq("user_id", profileUserId)
+        .is("deactivated_at", null),
+    ]);
+
+    let friendUsers = [];
+    let friendProfiles = [];
+    if (friendIds.length > 0) {
+      const [{ data: fu }, { data: fp }] = await Promise.all([
+        supabase
+          .from("rora")
+          .select("id, username")
+          .in("id", friendIds),
+        supabase
+          .from("user_profiles")
+          .select("user_id, profile_picture")
+          .in("user_id", friendIds),
+      ]);
+      friendUsers = fu || [];
+      friendProfiles = fp || [];
+    }
+
+    const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
+    const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+
+    const friendsForAggregation = friendIds.map((id) => ({
+      friend_id: id,
+      username: friendUserMap[id]?.username || "Unknown",
+      profile_picture: friendPfpMap[id] || null,
+      presence_status: friendPresenceMap.get(id)?.status || "offline",
+    }));
+
+    const verseGrouped = {};
+    for (const row of verseRowsResult?.data || []) {
+      const key = String(row.versetype || "").trim().toLowerCase();
+      if (!key) continue;
+      if (!verseGrouped[key]) {
+        verseGrouped[key] = {
+          verseKey: key,
+          eventCount: 0,
+          lastEventAt: null,
+        };
+      }
+      verseGrouped[key].eventCount += 1;
+      const stamp = row.last_active_at || null;
+      if (stamp && (!verseGrouped[key].lastEventAt || stamp > verseGrouped[key].lastEventAt)) {
+        verseGrouped[key].lastEventAt = stamp;
+      }
+    }
+    const verseActivity = {
+      recentActivity: Object.values(verseGrouped)
+        .sort((a, b) => String(b.lastEventAt || "").localeCompare(String(a.lastEventAt || "")))
+        .slice(0, 8),
+    };
+
+    const connectorActivity = {
+      recentActivity: (connectorActivityRows || []).slice(0, 8).map((row) => ({
+        connectorKey: row.connector_key,
+        connectorType: row.connector_type,
+        summary: row.summary || row.activity_type || "Activity update",
+        occurredAt: row.occurred_at,
+      })),
+    };
+
+    let friendsActivity = null;
+    if (friendIds.length > 0) {
+      const { data: friendPosts } = await supabase
+        .from("rora_posts")
+        .select("user_id, text_content, created_at")
+        .in("user_id", friendIds)
+        .is("verse_type", null)
+        .order("created_at", { ascending: false })
+        .limit(12);
+
+      friendsActivity = {
+        recentActivity: (friendPosts || []).map((row) => ({
+          username: friendUserMap[Number(row.user_id)]?.username || "Unknown",
+          action: "posted on Main",
+          detail: truncate(row.text_content, 110) || "Shared a Main post",
+          occurredAt: row.created_at,
+        })),
+      };
+    }
+
+    let contentQuery = supabase
+      .from("rora_posts")
+      .select("id, post_type, text_content, media, created_at, like_count, comment_count")
+      .eq("user_id", profileUserId)
+      .is("verse_type", null)
+      .order("created_at", { ascending: false })
+      .limit(contentLimit + 1);
+    if (contentBefore) contentQuery = contentQuery.lt("created_at", contentBefore);
+    const { data: contentRows, error: contentErr } = await contentQuery;
+    if (contentErr) throw contentErr;
+
+    const contentHasMore = (contentRows || []).length > contentLimit;
+    const contentItems = (contentRows || []).slice(0, contentLimit).map(toProfileContentItem);
+    const contentNextCursor = contentHasMore ? contentItems[contentItems.length - 1]?.createdAt || null : null;
+
+    const aggregated = buildAggregatedProfile({
+      user,
+      profile: profile || {},
+      viewerRelation,
+      counts: {
+        verseCount: verseCount || 0,
+        subaccountCount: verseCount || 0,
+        contentCount: contentCount || 0,
+      },
+      friends: friendsForAggregation,
+      presence: presenceData,
+      verseActivity,
+      connectorActivity,
+      friendsActivity,
+    });
+
+    aggregated.viewerRelation = viewerRelation;
+    aggregated.content = {
+      mode: "content",
+      items: contentItems,
+      hasMore: contentHasMore,
+      nextCursor: contentNextCursor,
+    };
+
+    if (aggregated.savedContent) {
+      const saved = await savedContent.getSavedContentForProfile(profileUserId, {
+        limit: savedLimit,
+        before: savedBefore,
+      });
+      aggregated.savedContent = {
+        mode: "saved",
+        items: saved.items || [],
+        hasMore: !!saved.hasMore,
+        nextCursor: (saved.items || []).length > 0 ? saved.items[saved.items.length - 1].savedAt : null,
+      };
+    }
+
+    return res.json(aggregated);
+  } catch (err) {
+    console.error("[profile] aggregated error:", err.message);
+    return res.status(500).json({ error: "Failed to build profile" });
+  }
+});
 
 // ─── Health ──────────────────────────────────────────────────────────
 

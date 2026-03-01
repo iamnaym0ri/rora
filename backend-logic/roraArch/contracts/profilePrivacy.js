@@ -1,0 +1,246 @@
+/**
+ * Profile Aggregation + Privacy Foundations
+ *
+ * Defines privacy rules, visibility semantics, and aggregation contracts
+ * for the profile redesign. Governs what outsiders, friends, and self
+ * can see on a user profile.
+ */
+
+// --- Visibility Levels ---
+
+export const VISIBILITY = {
+  PUBLIC: "public",       // Anyone can see
+  FRIENDS: "friends",     // Only friends can see
+  SELF: "self",           // Only the user themselves
+  HIDDEN: "hidden",       // Never shown
+};
+
+// --- Default Privacy Rules ---
+// These match the DB default in user_profiles.privacy_settings
+
+export const DEFAULT_PRIVACY = {
+  saved_content_visibility: VISIBILITY.FRIENDS,
+  friends_activity_visibility: VISIBILITY.SELF,
+  friend_list_visibility: VISIBILITY.FRIENDS,
+  online_status_visibility: VISIBILITY.FRIENDS,
+  joined_verse_count_visibility: VISIBILITY.PUBLIC,
+  subaccount_count_visibility: VISIBILITY.PUBLIC,
+  content_count_visibility: VISIBILITY.PUBLIC,
+  banner_visibility: VISIBILITY.PUBLIC,
+  background_visibility: VISIBILITY.PUBLIC,
+};
+
+// --- Viewer Relationship ---
+
+export const VIEWER_RELATION = {
+  SELF: "self",
+  FRIEND: "friend",
+  OUTSIDER: "outsider",
+};
+
+/**
+ * Determine viewer relationship to profile owner.
+ * @param {number} viewerUserId
+ * @param {number} profileUserId
+ * @param {number[]} profileFriendIds - Friend IDs of the profile owner
+ * @returns {string} One of VIEWER_RELATION values
+ */
+export function getViewerRelation(viewerUserId, profileUserId, profileFriendIds = []) {
+  if (viewerUserId === profileUserId) return VIEWER_RELATION.SELF;
+  if (profileFriendIds.includes(viewerUserId)) return VIEWER_RELATION.FRIEND;
+  return VIEWER_RELATION.OUTSIDER;
+}
+
+/**
+ * Check if a field is visible to the viewer based on privacy settings.
+ * @param {string} fieldKey - Key from privacy settings (e.g., "saved_content_visibility")
+ * @param {string} viewerRelation - One of VIEWER_RELATION
+ * @param {Object} privacySettings - User's privacy settings
+ * @returns {boolean}
+ */
+export function isFieldVisible(fieldKey, viewerRelation, privacySettings = {}) {
+  const level = privacySettings[fieldKey] || DEFAULT_PRIVACY[fieldKey] || VISIBILITY.PUBLIC;
+
+  switch (level) {
+    case VISIBILITY.PUBLIC:
+      return true;
+    case VISIBILITY.FRIENDS:
+      return viewerRelation === VIEWER_RELATION.SELF || viewerRelation === VIEWER_RELATION.FRIEND;
+    case VISIBILITY.SELF:
+      return viewerRelation === VIEWER_RELATION.SELF;
+    case VISIBILITY.HIDDEN:
+      return false;
+    default:
+      return false;
+  }
+}
+
+// --- Profile Aggregation Contract ---
+
+/**
+ * @typedef {Object} AggregatedProfile
+ * @property {CoreProfile} core                   - Always visible basic info
+ * @property {PublicCounts} [publicCounts]         - Visible counts (respects privacy)
+ * @property {BannerData} [banner]                 - Banner/background (respects privacy)
+ * @property {SavedContent} [savedContent]         - Saved content (respects privacy)
+ * @property {FriendsWidget} [friends]             - Friends list (respects privacy)
+ * @property {ActivityWidgets} [activity]          - Activity widgets (respects privacy)
+ * @property {PresenceInfo} [presence]             - Online status (respects privacy)
+ */
+
+/**
+ * @typedef {Object} CoreProfile
+ * @property {number} userId
+ * @property {string} username
+ * @property {string} [name]
+ * @property {string} [bio]
+ * @property {string} [profilePicture]
+ */
+
+/**
+ * @typedef {Object} PublicCounts
+ * @property {number} [joinedVerseCount]
+ * @property {number} [subaccountCount]
+ * @property {number} [contentCount]
+ */
+
+/**
+ * @typedef {Object} BannerData
+ * @property {string} [bannerPicture]
+ * @property {string} [backgroundImage]
+ */
+
+/**
+ * @typedef {Object} SavedContent
+ * @property {string} mode                         - "content" | "saved"
+ * @property {Array} items                          - Content items
+ */
+
+/**
+ * @typedef {Object} FriendsWidget
+ * @property {Array<FriendEntry>} friends
+ * @property {number} totalCount
+ */
+
+/**
+ * @typedef {Object} FriendEntry
+ * @property {number} userId
+ * @property {string} username
+ * @property {string} [profilePicture]
+ * @property {string} [presenceStatus]
+ */
+
+/**
+ * @typedef {Object} ActivityWidgets
+ * @property {VerseActivity} [verseActivity]       - Verse activity summary
+ * @property {ConnectorActivity} [connectorActivity] - Connector activity summary
+ * @property {FriendsActivity} [friendsActivity]   - Friends activity (self-only)
+ */
+
+/**
+ * @typedef {Object} VerseActivity
+ * @property {Array<{verseKey: string, lastEventAt: string, eventCount: number}>} recentActivity
+ */
+
+/**
+ * @typedef {Object} ConnectorActivity
+ * @property {Array<{connectorKey: string, connectorType: string, summary: string, occurredAt: string}>} recentActivity
+ */
+
+/**
+ * @typedef {Object} FriendsActivity
+ * @property {Array<{username: string, action: string, detail: string, occurredAt: string}>} recentActivity
+ */
+
+/**
+ * Build an aggregated profile view respecting privacy rules.
+ * This is the main function the profile endpoint should use.
+ *
+ * @param {Object} params
+ * @param {Object} params.user              - User row from `rora` table
+ * @param {Object} params.profile           - Row from `user_profiles` table
+ * @param {string} params.viewerRelation    - One of VIEWER_RELATION
+ * @param {Object} params.counts            - { verseCount, subaccountCount, contentCount }
+ * @param {Array} [params.friends]          - Friends list
+ * @param {Object} [params.presence]        - Presence row
+ * @param {Object} [params.verseActivity]   - Verse activity data
+ * @param {Object} [params.connectorActivity] - Connector activity data
+ * @param {Object} [params.friendsActivity] - Friends activity data
+ * @returns {AggregatedProfile}
+ */
+export function buildAggregatedProfile({
+  user,
+  profile,
+  viewerRelation,
+  counts = {},
+  friends = [],
+  presence = null,
+  verseActivity = null,
+  connectorActivity = null,
+  friendsActivity = null,
+}) {
+  const privacy = profile.privacy_settings || DEFAULT_PRIVACY;
+  const visible = (key) => isFieldVisible(key, viewerRelation, privacy);
+
+  const result = {
+    core: {
+      userId: user.id,
+      username: user.username,
+      name: user.name || null,
+      bio: profile.bio || null,
+      profilePicture: profile.profile_picture || null,
+    },
+  };
+
+  // Public counts
+  const publicCounts = {};
+  if (visible("joined_verse_count_visibility")) publicCounts.joinedVerseCount = counts.verseCount || 0;
+  if (visible("subaccount_count_visibility")) publicCounts.subaccountCount = counts.subaccountCount || 0;
+  if (visible("content_count_visibility")) publicCounts.contentCount = counts.contentCount || 0;
+  if (Object.keys(publicCounts).length > 0) result.publicCounts = publicCounts;
+
+  // Banner / background
+  if (visible("banner_visibility") || visible("background_visibility")) {
+    result.banner = {};
+    if (visible("banner_visibility")) result.banner.bannerPicture = profile.banner_picture || null;
+    if (visible("background_visibility")) result.banner.backgroundImage = profile.background_image || null;
+  }
+
+  // Saved content
+  if (visible("saved_content_visibility")) {
+    result.savedContent = { mode: "content", items: [] }; // Placeholder for actual data
+  }
+
+  // Friends widget
+  if (visible("friend_list_visibility")) {
+    result.friends = {
+      friends: friends.map((f) => ({
+        userId: f.friend_id || f.userId,
+        username: f.username || "Unknown",
+        profilePicture: f.profile_picture || null,
+        presenceStatus: f.presence_status || f.presenceStatus || null,
+      })),
+      totalCount: friends.length,
+    };
+  }
+
+  // Presence
+  if (visible("online_status_visibility") && presence) {
+    result.presence = {
+      status: presence.status || "offline",
+      customStatus: presence.custom_status || null,
+      lastActiveAt: presence.last_active_at || null,
+    };
+  }
+
+  // Activity widgets
+  const activity = {};
+  if (verseActivity) activity.verseActivity = verseActivity;
+  if (connectorActivity) activity.connectorActivity = connectorActivity;
+  if (visible("friends_activity_visibility") && friendsActivity) {
+    activity.friendsActivity = friendsActivity;
+  }
+  if (Object.keys(activity).length > 0) result.activity = activity;
+
+  return result;
+}

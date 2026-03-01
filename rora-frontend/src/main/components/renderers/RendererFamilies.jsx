@@ -1,0 +1,313 @@
+import {
+  ArrowUpRight,
+  Bookmark,
+  Heart,
+  MessageCircle,
+  MoreHorizontal,
+  Pin,
+  Radio,
+  Sparkles,
+  Star,
+} from "lucide-react";
+import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
+
+function firstMedia(packet) {
+  const media = packet?.payload?.media;
+  if (!Array.isArray(media) || media.length === 0) return null;
+  return media[0];
+}
+
+function metric(value) {
+  const n = Number(value || 0);
+  if (n > 999999) return `${(n / 1000000).toFixed(1)}m`;
+  if (n > 9999) return `${Math.round(n / 1000)}k`;
+  return String(n);
+}
+
+function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
+  const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
+  const author = packet?.content?.authorUsername || "unknown";
+  return (
+    <header className="vf-header">
+      <button
+        className="vf-avatar-btn"
+        type="button"
+        onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
+      >
+        <img
+          src={packet?.content?.authorPfp || meta?.iconUrl || resolveCardAsset(meta) || ""}
+          alt={author}
+          className="vf-avatar"
+        />
+      </button>
+      <div className="vf-header-copy">
+        <p className="vf-author">@{author}</p>
+        <p className="vf-meta-line">
+          <span className="vf-verse-pill" style={{ borderColor: `${accent}66`, color: accent }}>
+            {packet?.verse?.verseName || meta?.displayName || "Verse"}
+          </span>
+          <span>{formatShortDate(packet?.meta?.createdAt)}</span>
+          {packet?.meta?.fromFriend ? <span className="vf-friend-tag">Friend</span> : null}
+        </p>
+      </div>
+    </header>
+  );
+}
+
+function PacketActions({ packet, onSave, onShare, onEnterVerse }) {
+  const stats = packet?.payload?.stats || {};
+  return (
+    <div className="vf-actions">
+      <button className="vf-action" type="button">
+        <Heart size={14} /> {metric(stats.likeCount)}
+      </button>
+      <button className="vf-action" type="button">
+        <MessageCircle size={14} /> {metric(stats.commentCount)}
+      </button>
+      <button className="vf-action" type="button" onClick={() => onSave?.(packet)}>
+        <Bookmark size={14} />
+        {packet?.meta?.isSaved ? "Saved" : "Save"}
+      </button>
+      <button className="vf-action" type="button" onClick={() => onShare?.(packet)}>
+        <ArrowUpRight size={14} />
+        Share
+      </button>
+      <button className="vf-action" type="button" onClick={() => onEnterVerse?.(packet)}>
+        Enter Verse
+      </button>
+    </div>
+  );
+}
+
+export function GenericPacketCard({ packet, meta, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
+  const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
+  return (
+    <article className={`vf-card vf-generic ${className}`.trim()} style={{ "--vf-accent": accent }}>
+      <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
+      {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
+      <PacketActions packet={packet} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
+    </article>
+  );
+}
+
+export function GenericMediaCard({ packet, meta, onSave, onShare, onEnterVerse, onOpenAuthorProfile, className = "" }) {
+  const media = firstMedia(packet);
+  return (
+    <article className={`vf-card vf-media ${className}`.trim()}>
+      <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
+      {media?.url ? <img className="vf-media-hero" src={media.url} alt={media.alt || "media"} /> : null}
+      {packet?.payload?.text ? <p className="vf-body">{packet.payload.text}</p> : null}
+      <PacketActions packet={packet} onSave={onSave} onShare={onShare} onEnterVerse={onEnterVerse} />
+    </article>
+  );
+}
+
+export function AestheticPostCard(props) {
+  return <GenericPacketCard {...props} className="vf-aesthetic" />;
+}
+
+export function AestheticMediaCard(props) {
+  return <GenericMediaCard {...props} className="vf-aesthetic" />;
+}
+
+export function TechPostCard({ packet, meta, ...rest }) {
+  return (
+    <article className="vf-card vf-tech-longform">
+      <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={rest.onOpenAuthorProfile} />
+      {packet?.payload?.text ? <p className="vf-body vf-tech-copy">{packet.payload.text}</p> : null}
+      <PacketActions packet={packet} onSave={rest.onSave} onShare={rest.onShare} onEnterVerse={rest.onEnterVerse} />
+    </article>
+  );
+}
+
+export function VerseSkinnedFallbackCard({ title, body, meta, rightText = null }) {
+  const accent = meta?.accentColor || "#9ea6b6";
+  return (
+    <article className="vf-fallback-card" style={{ "--vf-accent": accent }}>
+      <header>
+        <p>{title}</p>
+        {rightText ? <span>{rightText}</span> : null}
+      </header>
+      <p>{body}</p>
+    </article>
+  );
+}
+
+export function VerseSummaryWidget({ summary, meta, onClick }) {
+  const accent = meta?.accentColor || summary?.accentColor || "#9ea6b6";
+  return (
+    <button
+      type="button"
+      className={`vf-summary-widget${summary?.hasUnread ? " has-unread" : ""}`}
+      style={{ "--vf-accent": accent }}
+      onClick={() => onClick?.(summary)}
+    >
+      <div className="vf-summary-head">
+        <p>{summary?.verseName || meta?.displayName || "Verse"}</p>
+        <span>{summary?.unreadCount || 0}</span>
+      </div>
+      <p className="vf-summary-body">{summary?.lastMessage?.body || "No unread messages"}</p>
+      <p className="vf-summary-foot">
+        {summary?.lastMessage?.senderName ? `${summary.lastMessage.senderName}: ` : ""}
+        {formatShortDate(summary?.lastActivityAt || summary?.lastMessage?.sentAt)}
+      </p>
+    </button>
+  );
+}
+
+export function AestheticSummaryWidget(props) {
+  return <VerseSummaryWidget {...props} />;
+}
+
+export function TechSummaryWidget(props) {
+  return <VerseSummaryWidget {...props} />;
+}
+
+export function VerseRecommendationWidget({
+  verse,
+  meta,
+  liked,
+  onLike,
+  onJoin,
+  onEnter,
+  onDismiss,
+  pending,
+}) {
+  const accent = meta?.accentColor || "#9ea6b6";
+  return (
+    <article className="vf-rec-widget" style={{ "--vf-accent": accent }}>
+      <div className="vf-rec-top">
+        <p>{verse?.title || meta?.displayName || "Verse"}</p>
+        <button
+          className={`vf-like-btn${liked ? " is-on" : ""}`}
+          type="button"
+          onClick={() => onLike?.(verse)}
+          aria-label="Toggle like"
+        >
+          <Heart size={13} />
+        </button>
+      </div>
+      <p className="vf-rec-reason">{verse?.reasonSummary || meta?.description || "Recommended for you"}</p>
+      {verse?.friendCount ? <p className="vf-rec-reason">{verse.friendCount} friends active</p> : null}
+      <div className="vf-rec-actions">
+        {!verse?.joined ? (
+          <button type="button" onClick={() => onJoin?.(verse)} disabled={pending}>
+            Join
+          </button>
+        ) : (
+          <button type="button" onClick={() => onEnter?.(verse)}>
+            Enter
+          </button>
+        )}
+        <button type="button" onClick={() => onDismiss?.(verse)} disabled={pending}>
+          {verse?.isHiddenByUser ? "Restore" : "Dismiss"}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function AestheticRecommendationWidget(props) {
+  return <VerseRecommendationWidget {...props} />;
+}
+
+export function TechRecommendationWidget(props) {
+  return <VerseRecommendationWidget {...props} />;
+}
+
+export function VerseHeroCard({ verse, meta, onEnter }) {
+  const image = resolveCardAsset(meta) || verse?.image || null;
+  const accent = meta?.accentColor || "#9ea6b6";
+  return (
+    <article className="vf-hero" style={{ "--vf-accent": accent }}>
+      {image ? <img src={image} alt={verse?.title || meta?.displayName || "Verse"} /> : null}
+      <div className="vf-hero-overlay">
+        <p className="vf-hero-kicker">Joined Verse</p>
+        <h2>{verse?.title || meta?.displayName || "Verse"}</h2>
+        <p>{verse?.description || meta?.description || "No description available."}</p>
+        <button type="button" onClick={() => onEnter?.(verse)}>
+          Enter
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function AestheticHeroCard(props) {
+  return <VerseHeroCard {...props} />;
+}
+
+export function TechHeroCard(props) {
+  return <VerseHeroCard {...props} />;
+}
+
+export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false }) {
+  if (empty) {
+    return (
+      <button type="button" className="vf-cockpit-slot is-empty" onClick={onClick}>
+        Empty Slot
+      </button>
+    );
+  }
+
+  const accent = meta?.accentColor || "#9ea6b6";
+  return (
+    <button
+      type="button"
+      className={`vf-cockpit-slot${selected ? " is-selected" : ""}${slot?.state === "deactivated" ? " is-offline" : ""}`}
+      style={{ "--vf-accent": accent }}
+      onClick={() => onClick?.(slot)}
+    >
+      <p>{slot?.verseName || meta?.displayName || "Verse"}</p>
+      <span>{slot?.profileData?.displayName || `${slot?.verseKey || "verse"} subaccount`}</span>
+      <div className="vf-cockpit-meta">
+        {slot?.isDefault ? <Star size={12} /> : null}
+        {slot?.isPinned ? <Pin size={12} /> : null}
+        {slot?.state === "deactivated" ? <Radio size={12} /> : null}
+      </div>
+    </button>
+  );
+}
+
+export function AestheticCockpitSlotWidget(props) {
+  return <CockpitSlotWidget {...props} />;
+}
+
+export function TechCockpitSlotWidget(props) {
+  return <CockpitSlotWidget {...props} />;
+}
+
+export function CockpitDetailPanel({ slot, panel }) {
+  return (
+    <div className="vf-cockpit-panel">
+      <header>
+        <p>{panel?.label || "Panel"}</p>
+        <MoreHorizontal size={14} />
+      </header>
+      <p className="vf-cockpit-panel-body">
+        {slot?.profileData?.bio || "Verse-aware state details will appear here."}
+      </p>
+    </div>
+  );
+}
+
+export function AestheticDetailPanel(props) {
+  return <CockpitDetailPanel {...props} />;
+}
+
+export function TechDetailPanel(props) {
+  return <CockpitDetailPanel {...props} />;
+}
+
+export function SavedVerseItemCard({ item, meta, onOpen }) {
+  return (
+    <button type="button" className="vf-saved-item" onClick={() => onOpen?.(item)}>
+      <div className="vf-saved-head">
+        <span>{meta?.displayName || item?.sourceVerseKey || "Verse"}</span>
+        <Sparkles size={13} />
+      </div>
+      <p>{item?.titleSnapshot || "Saved verse content"}</p>
+      <span>{formatShortDate(item?.savedAt)}</span>
+    </button>
+  );
+}

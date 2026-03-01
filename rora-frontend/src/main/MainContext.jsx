@@ -1,94 +1,85 @@
-import { createContext, useState, useCallback, useMemo } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../useAuth.js";
 
 export const MainContext = createContext(null);
 
 export default function MainProvider({ children }) {
   const { user } = useAuth();
-
-  // ─── Navigation ────────────────────────────────────────────────────
   const [activeSection, setActiveSection] = useState("feed");
+  const [profileTargetUserId, setProfileTargetUserId] = useState(null);
+  const [profileReturn, setProfileReturn] = useState(null);
+  const [verseHubIntent, setVerseHubIntent] = useState(null);
 
-  // ─── Profile sidebar ──────────────────────────────────────────────
-  const [profileOpen, setProfileOpen] = useState(false);
+  useEffect(() => {
+    if (user?.id && !profileTargetUserId) {
+      setProfileTargetUserId(Number(user.id));
+    }
+  }, [user?.id, profileTargetUserId]);
 
-  // ─── Overlay management ────────────────────────────────────────────
-  // overlay: { type: string, props: object } | null
-  const [overlay, setOverlay] = useState(null);
+  const openProfileForUser = useCallback((userId) => {
+    const nextUserId = Number(userId);
+    if (!Number.isFinite(nextUserId)) return;
+    if (activeSection !== "profile") {
+      setProfileReturn({ section: activeSection, at: Date.now() });
+    }
+    setProfileTargetUserId(nextUserId);
+    setActiveSection("profile");
+  }, [activeSection]);
 
-  const openOverlay = useCallback((type, props = {}) => {
-    setOverlay({ type, props });
+  const openOwnProfile = useCallback(() => {
+    if (user?.id) {
+      setProfileTargetUserId(Number(user.id));
+    }
+    setProfileReturn(null);
+    setActiveSection("profile");
+  }, [user?.id]);
+
+  const returnFromProfile = useCallback(() => {
+    if (profileReturn?.section) {
+      setActiveSection(profileReturn.section);
+    } else {
+      setActiveSection("feed");
+    }
+    if (user?.id) {
+      setProfileTargetUserId(Number(user.id));
+    }
+    setProfileReturn(null);
+  }, [profileReturn, user?.id]);
+
+  const openVerseHubFor = useCallback((verseKey) => {
+    const key = String(verseKey || "").trim().toLowerCase();
+    if (!key) return;
+    setVerseHubIntent({ verseKey: key, at: Date.now() });
+    setActiveSection("verses");
   }, []);
 
-  const closeOverlay = useCallback(() => {
-    setOverlay(null);
+  const clearVerseHubIntent = useCallback(() => {
+    setVerseHubIntent(null);
   }, []);
 
-  // ─── Search ────────────────────────────────────────────────────────
-  // searchResult: { kind: "user"|"verse"|"error"|"placeholder", data: object } | null
-  const [searchResult, setSearchResult] = useState(null);
-
-  const clearSearch = useCallback(() => {
-    setSearchResult(null);
-  }, []);
-
-  // ─── Feed refresh signal ───────────────────────────────────────────
-  const [feedRefreshKey, setFeedRefreshKey] = useState(0);
-
-  const triggerFeedRefresh = useCallback(() => {
-    setFeedRefreshKey((k) => k + 1);
-  }, []);
-
-  // ─── Friend request flow ───────────────────────────────────────────
-  // friendRequest: { state: "new"|"previous"|"mutual", username, profilePic } | null
-  const [friendRequest, setFriendRequest] = useState(null);
-
-  const openFriendRequest = useCallback((state, username, profilePic) => {
-    setFriendRequest({ state, username, profilePic });
-  }, []);
-
-  const closeFriendRequest = useCallback(() => {
-    setFriendRequest(null);
-  }, []);
-
-  // ─── Context value ─────────────────────────────────────────────────
   const value = useMemo(() => ({
     user,
-
     activeSection,
     setActiveSection,
-
-    profileOpen,
-    setProfileOpen,
-
-    overlay,
-    openOverlay,
-    closeOverlay,
-
-    searchResult,
-    setSearchResult,
-    clearSearch,
-
-    feedRefreshKey,
-    triggerFeedRefresh,
-
-    friendRequest,
-    openFriendRequest,
-    closeFriendRequest,
+    profileTargetUserId,
+    profileReturn,
+    openProfileForUser,
+    openOwnProfile,
+    returnFromProfile,
+    verseHubIntent,
+    openVerseHubFor,
+    clearVerseHubIntent,
   }), [
     user,
     activeSection,
-    profileOpen,
-    overlay,
-    searchResult,
-    feedRefreshKey,
-    friendRequest,
-    openOverlay,
-    closeOverlay,
-    clearSearch,
-    triggerFeedRefresh,
-    openFriendRequest,
-    closeFriendRequest,
+    profileTargetUserId,
+    profileReturn,
+    openProfileForUser,
+    openOwnProfile,
+    returnFromProfile,
+    verseHubIntent,
+    openVerseHubFor,
+    clearVerseHubIntent,
   ]);
 
   return (

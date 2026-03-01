@@ -1,0 +1,186 @@
+/**
+ * Presence System Foundation
+ *
+ * Defines presence status semantics, storage/read/update approach,
+ * and friend-facing visibility rules.
+ *
+ * Statuses:
+ *   active   - User is currently interacting with the platform
+ *   idle     - User has the app open but hasn't interacted recently (5min+)
+ *   inactive - User hasn't been seen in a longer window (30min+)
+ *   dnd      - Do Not Disturb (user-set, hides from presence queries)
+ *   offline  - User is not connected
+ */
+
+import { supabase } from "../../shared/db.js";
+
+// --- Constants ---
+
+export const PRESENCE_STATUS = {
+  ACTIVE: "active",
+  IDLE: "idle",
+  INACTIVE: "inactive",
+  DND: "dnd",
+  OFFLINE: "offline",
+};
+
+const IDLE_THRESHOLD_MS = 5 * 60 * 1000;      // 5 minutes
+const INACTIVE_THRESHOLD_MS = 30 * 60 * 1000;  // 30 minutes
+const OFFLINE_THRESHOLD_MS = 60 * 60 * 1000;   // 1 hour
+
+// --- Presence Operations ---
+
+/**
+ * Update user's presence heartbeat.
+ * Called on user activity (API calls, explicit heartbeat).
+ */
+export async function heartbeat(userId) {
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("user_presence")
+    .upsert(
+      {
+        user_id: userId,
+        status: PRESENCE_STATUS.ACTIVE,
+        last_heartbeat_at: now,
+        last_active_at: now,
+        updated_at: now,
+      },
+      { onConflict: "user_id" }
+    );
+
+  if (error) console.error("[presence] heartbeat error:", error.message);
+}
+
+/**
+ * Set user's presence status explicitly (e.g., DND).
+ */
+export async function setStatus(userId, status, customStatus = null) {
+  if (!Object.values(PRESENCE_STATUS).includes(status)) {
+    throw new Error(`Invalid presence status: ${status}`);
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("user_presence")
+    .upsert(
+      {
+        user_id: userId,
+        status,
+        custom_status: customStatus,
+        last_heartbeat_at: now,
+        updated_at: now,
+      },
+      { onConflict: "user_id" }
+    );
+
+  if (error) console.error("[presence] setStatus error:", error.message);
+}
+
+/**
+ * Get presence for a single user.
+ */
+export async function getPresence(userId) {
+  const { data, error } = await supabase
+    .from("user_presence")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[presence] getPresence error:", error.message);
+    return null;
+  }
+  if (!data) return { userId, status: PRESENCE_STATUS.OFFLINE };
+  return resolvePresenceStatus(data);
+}
+
+/**
+ * Get presence for multiple users (batch, for friend lists).
+ * @param {number[]} userIds
+ * @returns {Promise<Map<number, Object>>}
+ */
+export async function getPresenceBatch(userIds) {
+  if (!userIds.length) return new Map();
+
+  const { data, error } = await supabase
+    .from("user_presence")
+    .select("*")
+    .in("user_id", userIds);
+
+  if (error) {
+    console.error("[presence] getPresenceBatch error:", error.message);
+    return new Map();
+  }
+
+  const result = new Map();
+  for (const row of data || []) {
+    result.set(row.user_id, resolvePresenceStatus(row));
+  }
+  // Fill missing with offline
+  for (const id of userIds) {
+    if (!result.has(id)) {
+      result.set(id, { userId: id, status: PRESENCE_STATUS.OFFLINE });
+    }
+  }
+  return result;
+}
+
+/**
+ * Mark user as offline (on logout / session end).
+ */
+export async function goOffline(userId) {
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("user_presence")
+    .upsert(
+      {
+        user_id: userId,
+        status: PRESENCE_STATUS.OFFLINE,
+        updated_at: now,
+      },
+      { onConflict: "user_id" }
+    );
+
+  if (error) console.error("[presence] goOffline error:", error.message);
+}
+
+// --- Internal ---
+
+/**
+ * Resolve actual presence status from heartbeat timestamps.
+ * DND is always respected (user-set). For other statuses,
+ * we derive from last_heartbeat_at.
+ */
+function resolvePresenceStatus(row) {
+  if (row.status === PRESENCE_STATUS.DND) {
+    return {
+      userId: row.user_id,
+      status: PRESENCE_STATUS.DND,
+      customStatus: row.custom_status,
+      lastActiveAt: row.last_active_at,
+    };
+  }
+
+  const now = Date.now();
+  const lastBeat = row.last_heartbeat_at ? new Date(row.last_heartbeat_at).getTime() : 0;
+  const elapsed = now - lastBeat;
+
+  let derivedStatus;
+  if (elapsed < IDLE_THRESHOLD_MS) {
+    derivedStatus = PRESENCE_STATUS.ACTIVE;
+  } else if (elapsed < INACTIVE_THRESHOLD_MS) {
+    derivedStatus = PRESENCE_STATUS.IDLE;
+  } else if (elapsed < OFFLINE_THRESHOLD_MS) {
+    derivedStatus = PRESENCE_STATUS.INACTIVE;
+  } else {
+    derivedStatus = PRESENCE_STATUS.OFFLINE;
+  }
+
+  return {
+    userId: row.user_id,
+    status: derivedStatus,
+    customStatus: row.custom_status,
+    lastActiveAt: row.last_active_at,
+  };
+}
