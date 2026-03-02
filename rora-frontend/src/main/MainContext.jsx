@@ -9,6 +9,7 @@ export default function MainProvider({ children }) {
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
   const [profileReturn, setProfileReturn] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
+  const [verseBrowseMode, setVerseBrowseMode] = useState(false);
 
   useEffect(() => {
     if (user?.id && !profileTargetUserId) {
@@ -57,6 +58,10 @@ export default function MainProvider({ children }) {
     setVerseHubIntent(null);
   }, []);
 
+  const toggleVerseBrowseMode = useCallback(() => {
+    setVerseBrowseMode((prev) => !prev);
+  }, []);
+
   const value = useMemo(() => ({
     user,
     activeSection,
@@ -67,6 +72,9 @@ export default function MainProvider({ children }) {
     openOwnProfile,
     returnFromProfile,
     verseHubIntent,
+    verseBrowseMode,
+    setVerseBrowseMode,
+    toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
   }), [
@@ -78,6 +86,9 @@ export default function MainProvider({ children }) {
     openOwnProfile,
     returnFromProfile,
     verseHubIntent,
+    verseBrowseMode,
+    setVerseBrowseMode,
+    toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
   ]);

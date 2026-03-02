@@ -2,9 +2,136 @@ import * as messagingModel from "../models/messagingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
+import fs from "fs/promises";
+import path from "path";
+import crypto from "crypto";
+import { fileURLToPath } from "url";
+import { uploadToBucket } from "../../shared/mediaUpload.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 function sanitizeText(value) {
   return String(value || "").trim();
+}
+
+function parseMetaField(value) {
+  if (!value) return {};
+  if (typeof value === "object" && !Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+function sanitizePathChunk(raw, fallback = "asset") {
+  const clean = String(raw || "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return clean || fallback;
+}
+
+function safeFolderPath(raw, fallback = "main") {
+  const chunks = String(raw || "")
+    .split(/[\\/]+/)
+    .map((part) => sanitizePathChunk(part, ""))
+    .filter(Boolean);
+  return chunks.length ? chunks.join("/") : fallback;
+}
+
+function extensionFromMime(mime) {
+  const type = String(mime || "").toLowerCase().trim();
+  const map = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/svg+xml": ".svg",
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
+    "audio/mpeg": ".mp3",
+    "audio/wav": ".wav",
+    "audio/ogg": ".ogg",
+    "application/pdf": ".pdf",
+    "application/zip": ".zip",
+    "application/x-zip-compressed": ".zip",
+    "application/x-rar-compressed": ".rar",
+    "application/msword": ".doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "application/vnd.ms-excel": ".xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.ms-powerpoint": ".ppt",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+    "text/plain": ".txt",
+    "application/json": ".json",
+  };
+  if (map[type]) return map[type];
+  if (type.startsWith("image/")) return `.${type.slice(6)}`;
+  if (type.startsWith("video/")) return `.${type.slice(6)}`;
+  if (type.startsWith("audio/")) return `.${type.slice(6)}`;
+  return "";
+}
+
+function publicOriginFromReq(req) {
+  const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
+  const proto = forwarded || req?.protocol || "http";
+  const host = req?.get?.("host") || "localhost:5000";
+  return `${proto}://${host}`;
+}
+
+function attachmentNameFromUrl(url, fallback = "attachment") {
+  const raw = String(url || "").trim();
+  if (!raw) return fallback;
+  const last = raw.split("/").pop() || "";
+  const clean = last.split("?")[0] || "";
+  if (!clean) return fallback;
+  try {
+    return decodeURIComponent(clean);
+  } catch {
+    return clean;
+  }
+}
+
+async function uploadMainAttachmentWithFallback({ req, file, folder }) {
+  if (!file) return null;
+  const folderSafe = safeFolderPath(folder, "main/messages");
+
+  try {
+    const uploaded = await uploadToBucket({ file, folder: folderSafe });
+    return {
+      name: file.originalname || "attachment",
+      type: file.mimetype || "application/octet-stream",
+      size: Number(file.size) || null,
+      url: uploaded?.publicUrl || null,
+    };
+  } catch (bucketErr) {
+    console.error("[messaging.upload] bucket upload failed, using local fallback:", bucketErr?.message || bucketErr);
+
+    const localRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages", folderSafe);
+    await fs.mkdir(localRoot, { recursive: true });
+
+    const original = sanitizePathChunk(file.originalname || "attachment", "attachment");
+    const extRaw = path.extname(original) || extensionFromMime(file?.mimetype);
+    const ext = extRaw ? (extRaw.startsWith(".") ? extRaw : `.${extRaw}`) : "";
+    const base = sanitizePathChunk(path.basename(original, path.extname(original)), "attachment").slice(0, 64);
+    const filename = `${Date.now()}-${crypto.randomUUID()}-${base}${ext}`;
+    const absPath = path.join(localRoot, filename);
+    await fs.writeFile(absPath, file.buffer);
+
+    const rel = path.posix.join("uploads", "main-messages", folderSafe, filename);
+    return {
+      name: file.originalname || attachmentNameFromUrl(filename),
+      type: file.mimetype || "application/octet-stream",
+      size: Number(file.size) || null,
+      url: `${publicOriginFromReq(req)}/${rel}`,
+    };
+  }
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
@@ -238,13 +365,18 @@ export async function sendMessage(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
+  const uploadedFiles = Array.isArray(req.files) ? req.files : [];
   const text = sanitizeText(req.body.text || req.body.body);
+  const baseMeta = parseMetaField(req.body.meta);
+  const replyToMessageId = sanitizeText(
+    req.body.replyToMessageId || req.body.replyToId || baseMeta.replyToMessageId
+  ) || null;
   const threadId = req.body.threadId;
   const targetUserId = req.body.targetUserId;
   const targetUsername = req.body.targetUsername;
 
-  if (!text) {
-    return res.status(400).json({ message: "Message text is required" });
+  if (!text && uploadedFiles.length === 0) {
+    return res.status(400).json({ message: "Message text or attachments are required" });
   }
 
   try {
@@ -268,11 +400,27 @@ export async function sendMessage(req, res) {
       return res.status(403).json({ message: "You are not a participant in this thread" });
     }
 
+    let attachments = [];
+    if (uploadedFiles.length > 0) {
+      const folder = `main/messages/${sanitizePathChunk(resolvedThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
+      const uploaded = await Promise.all(
+        uploadedFiles.map((file) => uploadMainAttachmentWithFallback({ req, file, folder }))
+      );
+      attachments = uploaded.filter(Boolean);
+    }
+
+    const outgoingMeta = {
+      ...baseMeta,
+      ...(attachments.length ? { attachments } : {}),
+      ...(replyToMessageId ? { replyToMessageId } : {}),
+    };
+    const outgoingBody = text || "[attachment]";
+
     const message = await messagingModel.addMessage({
       threadId: resolvedThreadId,
       senderUserId: userId,
-      body: text,
-      meta: req.body.meta || {},
+      body: outgoingBody,
+      meta: outgoingMeta,
     });
 
     await messagingModel.markThreadRead({
@@ -289,6 +437,7 @@ export async function sendMessage(req, res) {
         threadId: message.thread_id || message.threadId,
         senderId: Number(message.sender_id || message.senderId),
         body: message.body || "",
+        meta: message.meta || outgoingMeta,
         createdAt: message.created_at || message.createdAt || null,
       },
     });

@@ -21,24 +21,35 @@ export default function Home(){
     }
   }, [expired]);
  
-   return (
-    //Home page for logging in or to create an account
-    <>
+  return (
+    <div className="home-auth-shell">
       {showBanner && (
         <Alert
           message="Your session expired due to inactivity. Please log in again."
           type="warning"
           dismissible={true}
-          onClose={() =>{setShowBanner(false)}}
+          onClose={() => { setShowBanner(false); }}
         />
       )}
-      <CardContain dataType="image" width="400px" height="100px"bgColor="black" shape="rectangular" radius="20px" content={image1} />
-      <Container paragraph="⭐Welcome To Rora! The Multiversal Platform!⭐" >
-        <Form route="/rora/main/login" />
-        <h3>OR</h3>      
-        <h2>Create a new account</h2>
-        <Button route="/register" type ="nav" title="Register">Register✨</Button>
-      </Container>
-    </>
-   );
+      <div className="home-auth-card">
+        <CardContain
+          dataType="image"
+          width="min(400px, 100%)"
+          height="100px"
+          bgColor="black"
+          shape="rectangular"
+          radius="20px"
+          content={image1}
+        />
+        <div className="home-auth-content">
+          <Container paragraph="⭐Welcome To Rora! The Multiversal Platform!⭐">
+            <Form route="/rora/main/login" />
+            <h3>OR</h3>
+            <h2>Create a new account</h2>
+            <Button route="/register" type="nav" title="Register">Register✨</Button>
+          </Container>
+        </div>
+      </div>
+    </div>
+  );
 }

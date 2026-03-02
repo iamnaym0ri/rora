@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Compass,
+  LibraryBig,
   Mail,
   MessageSquare,
   Orbit,
@@ -24,7 +25,15 @@ const NAV_ITEMS = [
   { key: "profile", label: "Profile", Icon: UserCircle2 },
 ];
 
-function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit }) {
+const SECTION_SHELL_META = {
+  feed: { titleSuffix: "Feed", placeholder: "Search users", searchMode: "users" },
+  messages: { titleSuffix: "Messages", placeholder: "Search friends", searchMode: "users" },
+  verses: { titleSuffix: "Verses", placeholder: "Search verses", searchMode: "verses" },
+  overview: { titleSuffix: "Overview", placeholder: "Search users", searchMode: "users" },
+  profile: { titleSuffix: "Profile", placeholder: "Search users", searchMode: "users" },
+};
+
+function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
   return (
     <form
       className="main-top-search"
@@ -33,11 +42,11 @@ function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit }) {
         onSubmit();
       }}
     >
-      <Search size={15} />
+      <Search size={18} />
       <input
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="Search users or verses"
+        placeholder={placeholder}
       />
     </form>
   );
@@ -51,6 +60,8 @@ function MainShellInner() {
     openOwnProfile,
     openProfileForUser,
     openVerseHubFor,
+    verseBrowseMode,
+    toggleVerseBrowseMode,
   } = useMain();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,6 +73,11 @@ function MainShellInner() {
   const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [verseSettingsState, setVerseSettingsState] = useState({ loading: false, joined: [], error: "" });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
+
+  const shellMeta = useMemo(
+    () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
+    [activeSection]
+  );
 
   const sectionLabel = useMemo(
     () => NAV_ITEMS.find((item) => item.key === activeSection)?.label || "Feed",
@@ -93,6 +109,11 @@ function MainShellInner() {
     return () => clearInterval(timer);
   }, [heartbeat, loadMail]);
 
+  useEffect(() => {
+    setSearchOpen(false);
+    setSearchResults({ users: [], verses: [], errors: [] });
+  }, [activeSection]);
+
   const runSearch = useCallback(async () => {
     const q = searchQuery.trim();
     if (!q) {
@@ -104,32 +125,39 @@ function MainShellInner() {
     setSearching(true);
     setSearchOpen(true);
     try {
-      const [userResult, verseResult] = await Promise.allSettled([
-        axios.post("/rora/main/pullUser", { identifier: q }),
-        axios.get("/rora/main/verses/search", { params: { q } }),
-      ]);
-
       const users = [];
       const verses = [];
       const errors = [];
 
-      if (userResult.status === "fulfilled" && userResult.value?.data?.fUser) {
-        users.push(userResult.value.data.fUser);
-      } else if (userResult.status === "rejected" && userResult.reason?.response?.status !== 404) {
-        errors.push("User search unavailable");
+      if (shellMeta.searchMode === "users") {
+        const userResult = await Promise.allSettled([
+          axios.post("/rora/main/pullUser", { identifier: q }),
+        ]);
+        const result = userResult[0];
+        if (result.status === "fulfilled" && result.value?.data?.fUser) {
+          users.push(result.value.data.fUser);
+        } else if (result.status === "rejected" && result.reason?.response?.status !== 404) {
+          errors.push("User search unavailable");
+        }
       }
 
-      if (verseResult.status === "fulfilled") {
-        verses.push(...(verseResult.value?.data?.matches || []));
-      } else {
-        errors.push("Verse search unavailable");
+      if (shellMeta.searchMode === "verses") {
+        const verseResult = await Promise.allSettled([
+          axios.get("/rora/main/verses/search", { params: { q } }),
+        ]);
+        const result = verseResult[0];
+        if (result.status === "fulfilled") {
+          verses.push(...(result.value?.data?.matches || []));
+        } else {
+          errors.push("Verse search unavailable");
+        }
       }
 
       setSearchResults({ users, verses, errors });
     } finally {
       setSearching(false);
     }
-  }, [searchQuery]);
+  }, [searchQuery, shellMeta.searchMode]);
 
   const loadVerseSettings = useCallback(async () => {
     setVerseSettingsState({ loading: true, joined: [], error: "" });
@@ -182,24 +210,39 @@ function MainShellInner() {
     <div className="main-shell-root">
       <header className="main-top-chrome">
         <div className="main-top-left">
-          <button type="button" className="main-brand-pill" onClick={() => setActiveSection("feed")}>
-            Rora.Main
-          </button>
-          <TopChromeSearch searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSubmit={runSearch} />
+          <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
+          <TopChromeSearch
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onSubmit={runSearch}
+            placeholder={shellMeta.placeholder}
+          />
           <button type="button" className="main-mail-btn" onClick={() => navigate("/activity")}>
-            <Mail size={15} />
+            <Mail size={18} />
             <span>{mailCount}</span>
           </button>
         </div>
 
         <div className="main-top-right">
+          {activeSection === "verses" ? (
+            <button
+              type="button"
+              className="main-top-browse-toggle"
+              onClick={toggleVerseBrowseMode}
+              aria-label={verseBrowseMode ? "Exit browse mode" : "Browse Library"}
+              title={verseBrowseMode ? "Exit Browse Mode" : "Browse Library"}
+            >
+              <LibraryBig size={15} />
+              <span>{verseBrowseMode ? "Exit Browse" : "Browse Library"}</span>
+            </button>
+          ) : null}
           <button
             type="button"
             className="main-circle-btn"
             onClick={() => setVerseSettingsOpen((v) => !v)}
             aria-label="Verse settings"
           >
-            <Orbit size={16} />
+            <Orbit size={18} />
           </button>
           <button
             type="button"
@@ -207,7 +250,7 @@ function MainShellInner() {
             onClick={() => navigate("/settings")}
             aria-label="Main settings"
           >
-            <Settings2 size={16} />
+            <Settings2 size={18} />
           </button>
         </div>
       </header>
@@ -314,21 +357,22 @@ function MainShellInner() {
 
       <nav className="main-bottom-dock">
         <div className="main-bottom-dock-inner">
-          {NAV_ITEMS.map(({ key, label, Icon }) => (
+          {NAV_ITEMS.map((item) => (
             <button
-              key={key}
+              key={item.key}
               type="button"
-              className={`main-dock-btn${activeSection === key ? " is-active" : ""}`}
+              className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
+              aria-label={item.label}
+              title={item.label}
               onClick={() => {
-                if (key === "profile") {
+                if (item.key === "profile") {
                   openOwnProfile();
                   return;
                 }
-                setActiveSection(key);
+                setActiveSection(item.key);
               }}
             >
-              <Icon size={16} />
-              <span>{label}</span>
+              <item.Icon size={item.key === "verses" ? 24 : 22} />
             </button>
           ))}
         </div>

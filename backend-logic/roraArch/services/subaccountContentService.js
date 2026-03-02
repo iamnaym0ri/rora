@@ -1,0 +1,163 @@
+/**
+ * Subaccount Content Service
+ *
+ * Provides per-verse browsing of the user's own subaccount data from Main.
+ * The Overview renderer box uses this to show real content when a slot is
+ * selected: posts, boards, activity, and profile data.
+ *
+ * Objective covered: 3) Robust per-verse browsing of own subaccount data
+ */
+
+import { supabase } from "../../shared/db.js";
+import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { getCapability } from "../contracts/verseCapabilityGate.js";
+import {
+  listSubAccountPosts,
+  listActivities,
+  listPublicBoardsBySubAccIds,
+} from "../../verseArch/verseModel.js";
+
+const CONTENT_TYPES = ["posts", "boards", "activity"];
+
+const DATA_SOURCE_MAP = {
+  posts: "verse.feed.recent",
+  boards: "verse.boards.list",
+  activity: "verse.activity.recent",
+};
+
+/**
+ * GET /rora/main/overview/subaccount/:subaccountId/content
+ *
+ * Browse own subaccount content by type.
+ * Query params:
+ *   contentType - "posts" | "boards" | "activity"
+ *   limit       - Max items (default 20, max 50)
+ *   offset      - Offset for pagination (default 0)
+ */
+export async function getSubaccountContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const subaccountId = Number(req.params.subaccountId);
+    const contentType = req.query.contentType || "posts";
+    const limit = Math.min(Math.max(1, Number(req.query.limit) || 20), 50);
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+
+    if (!CONTENT_TYPES.includes(contentType)) {
+      return res.status(400).json({
+        error: `Invalid contentType. Must be one of: ${CONTENT_TYPES.join(", ")}`,
+      });
+    }
+
+    // Validate ownership
+    const { data: sa, error: saErr } = await supabase
+      .from("verse_sub_accounts")
+      .select("id, user_id, versetype")
+      .eq("id", subaccountId)
+      .eq("user_id", userId)
+      .is("deactivated_at", null)
+      .maybeSingle();
+
+    if (saErr) throw saErr;
+    if (!sa) {
+      return res.status(403).json({ error: "Subaccount not found or not owned" });
+    }
+
+    const verseKey = sa.versetype;
+    const dataSourceKey = DATA_SOURCE_MAP[contentType];
+    const capability = getCapability(verseKey, dataSourceKey);
+
+    if (capability === "unavailable") {
+      return res.json({
+        contentType,
+        verseKey,
+        items: [],
+        hasMore: false,
+        capability,
+      });
+    }
+
+    let items = [];
+    let hasMore = false;
+
+    if (contentType === "posts") {
+      const posts = await listSubAccountPosts({
+        verseType: verseKey,
+        subAccId: subaccountId,
+        limit: limit + 1,
+        offset,
+      });
+      hasMore = posts.length > limit;
+      items = hasMore ? posts.slice(0, limit) : posts;
+    } else if (contentType === "boards") {
+      const boards = await listPublicBoardsBySubAccIds({
+        verseType: verseKey,
+        subAccIds: [subaccountId],
+        limit: limit + 1,
+      });
+      hasMore = boards.length > limit;
+      items = hasMore ? boards.slice(0, limit) : boards;
+    } else if (contentType === "activity") {
+      const activities = await listActivities({
+        verseType: verseKey,
+        recipientSubAccId: subaccountId,
+        limit: limit + 1,
+      });
+      hasMore = activities.length > limit;
+      items = hasMore ? activities.slice(0, limit) : activities;
+    }
+
+    return res.json({
+      contentType,
+      verseKey,
+      items,
+      hasMore,
+      capability,
+    });
+  } catch (err) {
+    console.error("[subaccountContent] content error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch subaccount content" });
+  }
+}
+
+/**
+ * GET /rora/main/overview/subaccount/:subaccountId/profile
+ *
+ * Returns the subaccount's own profile data + verse metadata.
+ * Used by the Overview renderer box to show subaccount identity.
+ */
+export async function getSubaccountProfile(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const subaccountId = Number(req.params.subaccountId);
+
+    // Validate ownership
+    const { data: sa, error: saErr } = await supabase
+      .from("verse_sub_accounts")
+      .select("id, user_id, versetype, profiledata, acc_settings, created_at, last_active_at")
+      .eq("id", subaccountId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (saErr) throw saErr;
+    if (!sa) {
+      return res.status(403).json({ error: "Subaccount not found or not owned" });
+    }
+
+    const verseMeta = await getVerseMetadata(sa.versetype);
+
+    return res.json({
+      subaccountId: sa.id,
+      verseKey: sa.versetype,
+      verseName: verseMeta?.displayName || sa.versetype,
+      fontClass: verseMeta?.fontClass || null,
+      accentColor: verseMeta?.accentColor || null,
+      iconUrl: verseMeta?.iconUrl || null,
+      profileData: sa.profiledata || {},
+      createdAt: sa.created_at || null,
+      lastActiveAt: sa.last_active_at || null,
+    });
+  } catch (err) {
+    console.error("[subaccountContent] profile error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch subaccount profile" });
+  }
+}

@@ -1,0 +1,200 @@
+/**
+ * Verse Bridge Service
+ *
+ * Main-side bridge for replying to verse messages from the Messages section
+ * / Look Into flow. Routes replies through Main safely while preserving
+ * the Main/Verse boundary.
+ *
+ * Objective covered: 5) Main-side reply foundation for verse messages
+ */
+
+import { supabase } from "../../shared/db.js";
+import { isCapable } from "../contracts/verseCapabilityGate.js";
+import {
+  isSubAccMemberOfThread,
+  insertDmMessage,
+  touchDmThread,
+  getDmMessages,
+  getDmThreadMemberSubAccIds,
+  upsertDmMessageActivity,
+} from "../../verseArch/verseModel.js";
+
+/**
+ * POST /rora/main/messages/verse-reply
+ *
+ * Reply to a verse DM thread from Main without entering the verse.
+ *
+ * Body:
+ *   verseKey   - Verse type key (required)
+ *   threadId   - DM thread ID to reply to (required)
+ *   content    - Message text content (required)
+ *   mediaUrl   - Optional media attachment URL
+ *   mediaType  - Optional media type (image, video, file)
+ */
+export async function replyToVerseDm(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const { verseKey, threadId, content, mediaUrl, mediaType } = req.body;
+
+    // Validate required fields
+    if (!verseKey || !threadId) {
+      return res.status(400).json({ error: "verseKey and threadId are required" });
+    }
+    if (!content && !mediaUrl) {
+      return res.status(400).json({ error: "content or mediaUrl is required" });
+    }
+
+    // Capability check
+    if (!isCapable(verseKey, "verse.messaging.reply")) {
+      return res.status(400).json({
+        error: "Reply not supported for this verse",
+        capability: "unavailable",
+      });
+    }
+
+    // Find user's active subaccount for this verse
+    const { data: sa, error: saErr } = await supabase
+      .from("verse_sub_accounts")
+      .select("id, profiledata")
+      .eq("user_id", userId)
+      .eq("versetype", verseKey)
+      .is("deactivated_at", null)
+      .maybeSingle();
+
+    if (saErr) throw saErr;
+    if (!sa) {
+      return res.status(403).json({ error: "No active subaccount for this verse" });
+    }
+
+    // Validate thread membership
+    const isMember = await isSubAccMemberOfThread({
+      threadId: Number(threadId),
+      subAccId: sa.id,
+    });
+    if (!isMember) {
+      return res.status(403).json({ error: "Not a member of this thread" });
+    }
+
+    // Insert message
+    const message = await insertDmMessage({
+      threadId: Number(threadId),
+      senderSubAccId: sa.id,
+      content: content ? String(content).trim() : null,
+      mediaUrl: mediaUrl || null,
+      mediaType: mediaType || null,
+      replyToMessageId: null,
+    });
+
+    // Touch thread timestamp
+    await touchDmThread({
+      threadId: Number(threadId),
+      lastMessageText: content ? String(content).trim().slice(0, 100) : "[media]",
+      lastSenderSubAccId: sa.id,
+    });
+
+    // Create activity events for other thread members
+    try {
+      const memberIds = await getDmThreadMemberSubAccIds({ threadId: Number(threadId) });
+      const otherMembers = memberIds.filter((id) => id !== sa.id);
+      const senderName = sa.profiledata?.displayName || sa.profiledata?.username || "Someone";
+      const preview = content ? String(content).trim().slice(0, 60) : "[media]";
+
+      for (const recipientId of otherMembers) {
+        await upsertDmMessageActivity({
+          verseType: verseKey,
+          recipientSubAccId: recipientId,
+          actorSubAccId: sa.id,
+          threadId: Number(threadId),
+          messagePreview: preview,
+          actor: { subAccId: sa.id, name: senderName },
+          dedupeKey: `dm:${threadId}:${sa.id}`,
+        });
+      }
+    } catch (actErr) {
+      // Activity creation is best-effort — don't fail the reply
+      console.error("[verseBridge] activity creation error:", actErr.message);
+    }
+
+    return res.json({
+      success: true,
+      messageId: message.id,
+      threadId: Number(threadId),
+      sentAt: message.created_at,
+    });
+  } catch (err) {
+    console.error("[verseBridge] replyToVerseDm error:", err.message);
+    return res.status(500).json({ error: "Failed to send verse reply" });
+  }
+}
+
+/**
+ * GET /rora/main/messages/verse-thread/:threadId
+ *
+ * Preview a verse DM thread from Main (read-only).
+ * Returns the last N messages with sender profile data.
+ *
+ * Query params:
+ *   verseKey - Verse type key (required)
+ *   limit    - Max messages (default 20, max 50)
+ */
+export async function getVerseThreadPreview(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const threadId = Number(req.params.threadId);
+    const verseKey = req.query.verseKey;
+    const limit = Math.min(Math.max(1, Number(req.query.limit) || 20), 50);
+
+    if (!verseKey) {
+      return res.status(400).json({ error: "verseKey query param is required" });
+    }
+
+    // Capability check
+    if (!isCapable(verseKey, "verse.thread.preview")) {
+      return res.status(400).json({
+        error: "Thread preview not supported for this verse",
+        capability: "unavailable",
+      });
+    }
+
+    // Find user's subaccount for this verse
+    const { data: sa, error: saErr } = await supabase
+      .from("verse_sub_accounts")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("versetype", verseKey)
+      .is("deactivated_at", null)
+      .maybeSingle();
+
+    if (saErr) throw saErr;
+    if (!sa) {
+      return res.status(403).json({ error: "No active subaccount for this verse" });
+    }
+
+    // Validate thread membership
+    const isMember = await isSubAccMemberOfThread({ threadId, subAccId: sa.id });
+    if (!isMember) {
+      return res.status(403).json({ error: "Not a member of this thread" });
+    }
+
+    // Fetch messages (newest first, with sender profiles via join)
+    const messages = await getDmMessages({ threadId, limit });
+
+    // Get thread metadata
+    const { data: thread } = await supabase
+      .from("dm_threads")
+      .select("id, verse_type, is_group, title, updated_at")
+      .eq("id", threadId)
+      .maybeSingle();
+
+    return res.json({
+      threadId,
+      verseKey,
+      thread: thread || null,
+      messages: messages.reverse(), // chronological order for display
+      selfSubaccountId: sa.id,
+    });
+  } catch (err) {
+    console.error("[verseBridge] getVerseThreadPreview error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch thread preview" });
+  }
+}

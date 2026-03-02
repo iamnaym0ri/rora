@@ -245,25 +245,82 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
   if (empty) {
     return (
       <button type="button" className="vf-cockpit-slot is-empty" onClick={onClick}>
-        Empty Slot
+        <p>Empty Slot</p>
+        <span>Assign a subaccount</span>
       </button>
     );
   }
 
   const accent = meta?.accentColor || "#9ea6b6";
+  const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
+  const username = String(profile?.username || profile?.handle || "").replace(/^@/, "");
+  const displayName = profile?.displayName || profile?.display_name || profile?.name || "";
+  const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
+  const banner = profile?.banner || profile?.bannerUrl || profile?.cover || profile?.coverImage || meta?.heroImageUrl || "";
+  const followers = Number.isFinite(Number(profile?.followers || profile?.followersCount || profile?.followers_count))
+    ? Number(profile?.followers || profile?.followersCount || profile?.followers_count)
+    : null;
+  const following = Number.isFinite(Number(profile?.following || profile?.followingCount || profile?.following_count))
+    ? Number(profile?.following || profile?.followingCount || profile?.following_count)
+    : null;
+  const hasIdentity = !!(username || displayName || avatar);
+  const minimalUsername = String(
+    username ||
+    slot?.profileData?.username ||
+    slot?.username ||
+    slot?.handle ||
+    slot?.verseKey ||
+    "subaccount"
+  ).replace(/^@/, "");
+
+  if (!hasIdentity) {
+    return (
+      <button
+        type="button"
+        className={`vf-cockpit-slot is-minimal${selected ? " is-selected" : ""}${slot?.state === "deactivated" ? " is-offline" : ""}`}
+        style={{ "--vf-accent": accent }}
+        onClick={() => onClick?.(slot)}
+      >
+        <div className="vf-cockpit-minimal-body">
+          <div className="vf-cockpit-minimal-avatar">{String(slot?.verseName || "S").charAt(0).toUpperCase()}</div>
+          <p>@{minimalUsername}</p>
+        </div>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       className={`vf-cockpit-slot${selected ? " is-selected" : ""}${slot?.state === "deactivated" ? " is-offline" : ""}`}
-      style={{ "--vf-accent": accent }}
+      style={{
+        "--vf-accent": accent,
+        ...(banner ? { "--vf-banner": `url(${banner})` } : {}),
+      }}
       onClick={() => onClick?.(slot)}
     >
-      <p>{slot?.verseName || meta?.displayName || "Verse"}</p>
-      <span>{slot?.profileData?.displayName || `${slot?.verseKey || "verse"} subaccount`}</span>
-      <div className="vf-cockpit-meta">
-        {slot?.isDefault ? <Star size={12} /> : null}
-        {slot?.isPinned ? <Pin size={12} /> : null}
-        {slot?.state === "deactivated" ? <Radio size={12} /> : null}
+      <div className="vf-cockpit-head">
+        <p>{slot?.verseName || meta?.displayName || "Verse"}</p>
+        <div className="vf-cockpit-meta">
+          {slot?.isDefault ? <Star size={12} /> : null}
+          {slot?.isPinned ? <Pin size={12} /> : null}
+          {slot?.state === "deactivated" ? <Radio size={12} /> : null}
+        </div>
+      </div>
+      <div className="vf-cockpit-body">
+        {avatar ? (
+          <img src={avatar} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
+        ) : (
+          <span className="vf-cockpit-avatar is-fallback">{String(displayName || username || "U").charAt(0).toUpperCase()}</span>
+        )}
+        <div className="vf-cockpit-copy">
+          <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
+          <span>@{username || slot?.verseKey || "subaccount"}</span>
+          <small>
+            {followers != null ? `${followers} followers` : "Followers unavailable"}
+            {following != null ? ` · ${following} following` : ""}
+          </small>
+        </div>
       </div>
     </button>
   );

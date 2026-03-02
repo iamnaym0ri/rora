@@ -1,5 +1,5 @@
 import express from "express";
-import { upload } from "../middlewares/multer.js";
+import { upload, uploadChat } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
 
@@ -17,6 +17,11 @@ import * as lookInto from "./services/lookIntoService.js";
 import * as contentDelivery from "./services/contentDeliveryService.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
+
+// Overview & bridge services (overview/message foundation pass)
+import * as overview from "./services/overviewService.js";
+import * as verseBridge from "./services/verseBridgeService.js";
+import * as subaccountContent from "./services/subaccountContentService.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -111,7 +116,7 @@ router.get("/messages/contacts", requireAuth, messaging.getContacts);
 router.get("/messages/threads", requireAuth, messaging.getThreads);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, messaging.createThread);
-router.post("/messages/send", requireAuth, messaging.sendMessage);
+router.post("/messages/send", requireAuth, uploadChat.array("attachments", 4), messaging.sendMessage);
 router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
 router.post("/messages/read", requireAuth, messaging.markThreadRead);
 
@@ -564,6 +569,21 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
     return res.status(500).json({ error: "Failed to build profile" });
   }
 });
+
+// ─── Overview Polling (Aggregated) ──────────────────────────────────
+
+router.get("/overview/poll", requireAuth, overview.getOverviewPoll);
+router.get("/overview/panel-data/:verseKey/:panelKey", requireAuth, overview.getPanelDataDirect);
+
+// ─── Per-Verse Subaccount Content Browsing ─────────────────────────
+
+router.get("/overview/subaccount/:subaccountId/content", requireAuth, subaccountContent.getSubaccountContent);
+router.get("/overview/subaccount/:subaccountId/profile", requireAuth, subaccountContent.getSubaccountProfile);
+
+// ─── Verse Message Bridge (Reply from Main) ────────────────────────
+
+router.post("/messages/verse-reply", requireAuth, verseBridge.replyToVerseDm);
+router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerseThreadPreview);
 
 // ─── Health ──────────────────────────────────────────────────────────
 

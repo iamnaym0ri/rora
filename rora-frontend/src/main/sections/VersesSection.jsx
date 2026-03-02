@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Heart, Loader2, LibraryBig } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
-import {
-  resolveHeroRenderer,
-  resolveRecommendationRenderer,
-} from "../contracts/rendererRegistry.js";
+import { HeartI } from "../../assets/svg.jsx";
+import { resolveRecommendationRenderer } from "../contracts/rendererRegistry.js";
 import {
   getVerseMeta,
   mergeVerseMetadata,
@@ -15,6 +13,13 @@ import {
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
 import { useMain } from "../useMain.js";
+
+const PLACEHOLDER_VERSE_DESCRIPTIONS = {
+  aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
+  tech: "A build-focused lane for product ideas, engineering notes, practical shipping strategy, and technical exchange. Surface what is trending, compare implementation paths, and keep teams moving from concept to release.",
+  anime: "A fandom-forward lane for anime highlights, scenes, character arcs, and watchlist chatter. Follow weekly momentum, discuss episode drops, and keep franchise conversations organized across genres and eras.",
+  car: "An automotive lane for builds, meets, tuning culture, and design-first storytelling. Compare platform trends, follow community favorites, and collect references for performance, fitment, and visual execution.",
+};
 
 function dedupeByVerse(rows = []) {
   const map = new Map();
@@ -26,9 +31,19 @@ function dedupeByVerse(rows = []) {
   return [...map.values()];
 }
 
+function verseTitleCore(label) {
+  const clean = String(label || "Verse").trim();
+  return clean.replace(/\s+verse$/i, "").trim() || clean;
+}
+
 export default function VersesSection() {
   const navigate = useNavigate();
-  const { verseHubIntent, clearVerseHubIntent } = useMain();
+  const {
+    user,
+    verseHubIntent,
+    clearVerseHubIntent,
+    verseBrowseMode,
+  } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [hub, setHub] = useState({
@@ -44,12 +59,10 @@ export default function VersesSection() {
   const [focusVerseKey, setFocusVerseKey] = useState("");
   const [updatingVerse, setUpdatingVerse] = useState("");
 
-  const [browseMode, setBrowseMode] = useState(false);
   const [browseVerses, setBrowseVerses] = useState([]);
   const [browseStatsMap, setBrowseStatsMap] = useState({});
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
-  const [preBrowseFocusKey, setPreBrowseFocusKey] = useState("");
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -71,11 +84,7 @@ export default function VersesSection() {
   }, []);
 
   const pickFocus = useCallback((nextHub) => {
-    const all = dedupeByVerse([
-      ...(nextHub.joined || []),
-      ...(nextHub.recommended || []),
-      ...(nextHub.directory || []),
-    ]);
+    const all = dedupeByVerse([...(nextHub.joined || []), ...(nextHub.directory || [])]);
     if (all.length === 0) return "";
     if (verseHubIntent?.verseKey) {
       const hit = all.find((row) => normalizeVerseKey(row.verseType) === verseHubIntent.verseKey);
@@ -121,15 +130,28 @@ export default function VersesSection() {
       ]);
 
       const rows = dedupeByVerse(browseRes.data?.verses || []);
+      const allKnownRows = dedupeByVerse([
+        ...rows,
+        ...(hub.directory || []),
+        ...(hub.joined || []),
+        ...Object.values(metaMap).map((row) => ({
+          ...row,
+          verseType: row.verseKey || row.verseType,
+          title: row.displayName || row.title,
+        })),
+      ]);
       const stats = statsRes.data?.stats || [];
       const statsMap = Object.fromEntries(stats.map((row) => [normalizeVerseKey(row.verseKey), row]));
-      const withFallback = rows.length > 0 ? rows : dedupeByVerse(Object.values(metaMap).map((row) => ({ ...row, verseType: row.verseKey })));
+      const nextRows = allKnownRows.length > 0
+        ? allKnownRows
+        : dedupeByVerse(Object.values(metaMap).map((row) => ({ ...row, verseType: row.verseKey })));
 
-      setBrowseVerses(withFallback);
+      setBrowseVerses(nextRows);
       setBrowseStatsMap(statsMap);
 
-      const focusIndex = withFallback.findIndex((row) => normalizeVerseKey(row.verseType) === normalizeVerseKey(focusVerseKey));
-      setBrowseIndex(focusIndex >= 0 ? focusIndex : 0);
+      const preferredKey = normalizeVerseKey(focusVerseKey);
+      const preferredIndex = nextRows.findIndex((row) => normalizeVerseKey(row.verseType) === preferredKey);
+      setBrowseIndex(preferredIndex >= 0 ? preferredIndex : 0);
     } catch {
       setBrowseVerses(dedupeByVerse(Object.values(metaMap).map((row) => ({ ...row, verseType: row.verseKey }))));
       setBrowseStatsMap({});
@@ -137,13 +159,18 @@ export default function VersesSection() {
     } finally {
       setLoadingBrowse(false);
     }
-  }, [focusVerseKey, metaMap]);
+  }, [focusVerseKey, hub.directory, hub.joined, metaMap]);
 
   useEffect(() => {
     loadMetadata();
     loadLikes();
     loadHub();
   }, [loadHub, loadLikes, loadMetadata]);
+
+  useEffect(() => {
+    if (!verseBrowseMode) return;
+    loadBrowse();
+  }, [verseBrowseMode, loadBrowse]);
 
   const allRecommendations = useMemo(() => (
     dedupeByVerse([
@@ -154,22 +181,58 @@ export default function VersesSection() {
     ])
   ), [hub]);
 
-  const heroPool = useMemo(() => (
-    dedupeByVerse([...(hub.joined || []), ...(hub.directory || [])])
-  ), [hub.joined, hub.directory]);
+  const joinedCarousel = useMemo(() => {
+    const joined = dedupeByVerse(hub.joined || []);
+    if (joined.length > 0) return joined;
+    return dedupeByVerse(hub.directory || []);
+  }, [hub.joined, hub.directory]);
 
   const focusVerse = useMemo(() => {
     const key = normalizeVerseKey(focusVerseKey);
-    return heroPool.find((row) => normalizeVerseKey(row.verseType) === key) || heroPool[0] || null;
-  }, [heroPool, focusVerseKey]);
-
-  const focusMeta = getVerseMeta(focusVerse?.verseType, metaMap);
-  const defaultBackground = resolveHeroAsset(focusMeta);
+    return joinedCarousel.find((row) => normalizeVerseKey(row.verseType) === key) || joinedCarousel[0] || null;
+  }, [joinedCarousel, focusVerseKey]);
 
   const browseVerse = useMemo(() => browseVerses[browseIndex] || null, [browseVerses, browseIndex]);
-  const browseStats = browseVerse ? browseStatsMap[normalizeVerseKey(browseVerse.verseType)] || null : null;
-  const browseMeta = getVerseMeta(browseVerse?.verseType, metaMap);
-  const browseBackground = browseStats?.heroBackgroundUrl || resolveHeroAsset(browseMeta);
+  const activeVerse = verseBrowseMode ? (browseVerse || focusVerse) : focusVerse;
+  const activeVerseKey = normalizeVerseKey(activeVerse?.verseType);
+  const activeMeta = getVerseMeta(activeVerseKey, metaMap);
+  const activeBrowseStats = activeVerseKey ? (browseStatsMap[activeVerseKey] || null) : null;
+  const activeLiked = activeVerseKey ? likesSet.has(activeVerseKey) : false;
+  const joinedVerseSet = useMemo(
+    () => new Set((hub.joined || []).map((row) => normalizeVerseKey(row.verseType))),
+    [hub.joined]
+  );
+  const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
+  const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
+
+  const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
+  const heroImage = (verseBrowseMode ? activeBrowseStats?.heroImageUrl : null) || activeMeta?.heroImageUrl || activeVerse?.image || null;
+
+  const defaultOverlayDescription = useMemo(() => {
+    if (verseBrowseMode) return "";
+    return (
+      placeholderDescription ||
+      activeVerse?.description ||
+      activeMeta?.description ||
+      "Joined verse context with current highlights, style notes, and active community direction."
+    );
+  }, [verseBrowseMode, placeholderDescription, activeVerse?.description, activeMeta?.description]);
+
+  const browseDescription = useMemo(() => {
+    const base = activeBrowseStats?.description || activeMeta?.description || "";
+    if (!placeholderDescription) {
+      return base || "Verse description unavailable.";
+    }
+    if (!base) {
+      return placeholderDescription;
+    }
+    return `${placeholderDescription} ${base}`;
+  }, [activeBrowseStats?.description, activeMeta?.description, placeholderDescription]);
+
+  const subtitleUsername = user?.username || user?.name || "user";
+  const headerTitle = verseBrowseMode
+    ? `The ${verseTitleCore(activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse")} Verse`
+    : "Verse Hub";
 
   const enterVerse = useCallback(async (verse) => {
     const key = normalizeVerseKey(verse?.verseType);
@@ -230,29 +293,21 @@ export default function VersesSection() {
     }
   }, [loadHub]);
 
-  const stepHero = useCallback((direction) => {
-    if (heroPool.length < 2) return;
-    const current = heroPool.findIndex((row) => normalizeVerseKey(row.verseType) === normalizeVerseKey(focusVerse?.verseType));
-    const at = current >= 0 ? current : 0;
-    const next = (at + direction + heroPool.length) % heroPool.length;
-    setFocusVerseKey(normalizeVerseKey(heroPool[next]?.verseType));
-  }, [heroPool, focusVerse?.verseType]);
-
-  const toggleBrowseMode = useCallback(async () => {
-    if (browseMode) {
-      setBrowseMode(false);
-      if (preBrowseFocusKey) setFocusVerseKey(preBrowseFocusKey);
+  const stepCarousel = useCallback((direction) => {
+    if (verseBrowseMode) {
+      if (browseVerses.length < 2) return;
+      setBrowseIndex((prev) => (prev + direction + browseVerses.length) % browseVerses.length);
       return;
     }
-    setPreBrowseFocusKey(normalizeVerseKey(focusVerse?.verseType));
-    setBrowseMode(true);
-    await loadBrowse();
-  }, [browseMode, focusVerse?.verseType, loadBrowse, preBrowseFocusKey]);
 
-  const stepBrowse = useCallback((direction) => {
-    if (browseVerses.length < 2) return;
-    setBrowseIndex((prev) => (prev + direction + browseVerses.length) % browseVerses.length);
-  }, [browseVerses.length]);
+    if (joinedCarousel.length < 2) return;
+    const current = joinedCarousel.findIndex(
+      (row) => normalizeVerseKey(row.verseType) === normalizeVerseKey(focusVerse?.verseType)
+    );
+    const at = current >= 0 ? current : 0;
+    const next = (at + direction + joinedCarousel.length) % joinedCarousel.length;
+    setFocusVerseKey(normalizeVerseKey(joinedCarousel[next]?.verseType));
+  }, [verseBrowseMode, browseVerses.length, joinedCarousel, focusVerse?.verseType]);
 
   if (loadingHub) {
     return (
@@ -276,159 +331,146 @@ export default function VersesSection() {
     );
   }
 
-  if (browseMode) {
-    const browseKey = normalizeVerseKey(browseVerse?.verseType);
-    const liked = likesSet.has(browseKey);
-    return (
-      <section
-        className="main-section main-verses-section is-browse"
-        style={browseBackground ? { backgroundImage: `linear-gradient(130deg, rgba(6,8,14,0.62), rgba(6,8,14,0.86)), url(${browseBackground})` } : undefined}
-      >
-        <div className="main-section-head">
-          <h2>Verse Browse Mode</h2>
-          <p>Explore verse profiles with live browse metrics.</p>
-        </div>
-
-        <div className="main-browse-layout">
-          <div className="main-browse-hero">
-            <button type="button" className="main-arrow-btn" onClick={() => stepBrowse(-1)}>
-              <ChevronLeft size={18} />
-            </button>
-            <div className="main-browse-hero-card">
-              {(browseStats?.heroImageUrl || browseMeta?.heroImageUrl) ? (
-                <img src={browseStats?.heroImageUrl || browseMeta?.heroImageUrl} alt={browseVerse?.displayName || browseMeta?.displayName} />
-              ) : null}
-              <div className="main-browse-hero-overlay">
-                <h3 className={browseMeta?.fontClass || ""}>{browseStats?.displayName || browseMeta?.displayName}</h3>
-                <p>{browseStats?.description || browseMeta?.description || "No description available."}</p>
-                <div className="main-browse-hero-actions">
-                  <button type="button" onClick={() => joinVerse({ verseType: browseKey, title: browseStats?.displayName || browseMeta?.displayName })}>
-                    Join
-                  </button>
-                  <button type="button" onClick={() => enterVerse({ verseType: browseKey })}>Enter</button>
-                  <button type="button" className={`main-like-btn${liked ? " is-on" : ""}`} onClick={() => toggleLike({ verseType: browseKey })}>
-                    <Heart size={14} /> {liked ? "Liked" : "Like"}
-                  </button>
-                </div>
-              </div>
-            </div>
-            <button type="button" className="main-arrow-btn" onClick={() => stepBrowse(1)}>
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          <div className="main-browse-stats">
-            <h4>{browseStats?.tagline || browseMeta?.browseMetadata?.tagline || "Browse details"}</h4>
-            <p>{browseStats?.category || browseMeta?.browseMetadata?.category || "general"}</p>
-            <ul>
-              <li>Public likes: {browseStats?.likeCount ?? 0}</li>
-              <li>Members: {browseStats?.memberCount ?? 0}</li>
-              <li>Recent posts: {browseStats?.recentPostCount ?? 0}</li>
-              <li>Active users: {browseStats?.activeUserCount ?? 0}</li>
-              <li>Status: {browseStats?.status || browseMeta?.status || "unknown"}</li>
-            </ul>
-          </div>
-        </div>
-
-        {loadingBrowse ? (
-          <div className="main-inline-loader">
-            <Loader2 size={14} className="spin" />
-            <span>Loading browse data...</span>
-          </div>
-        ) : null}
-
-        <button type="button" className="main-toggle-browse" onClick={toggleBrowseMode}>
-          Exit Browse Mode
-        </button>
-      </section>
-    );
-  }
-
-  const HeroRenderer = resolveHeroRenderer(focusVerse?.verseType);
+  const sectionStyle = sectionBackground
+    ? { backgroundImage: `linear-gradient(120deg, rgba(0,0,0,0.46), rgba(0,0,0,0.76)), url(${sectionBackground})` }
+    : undefined;
 
   return (
-    <section
-      className="main-section main-verses-section"
-      style={defaultBackground ? { backgroundImage: `linear-gradient(125deg, rgba(6,9,16,0.58), rgba(6,9,16,0.86)), url(${defaultBackground})` } : undefined}
-    >
-      <div className="main-section-head">
-        <h2>Verse Hub</h2>
-        <p>Recommendation theater + joined-verse command surface.</p>
+    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}`} style={sectionStyle}>
+      <div className="main-section-head main-verse-hub-head">
+        <h2 className="main-verse-hub-title">{headerTitle}</h2>
+        {!verseBrowseMode ? (
+          <p className="main-verse-hub-subtitle">{`${subtitleUsername}'s joined verses`}</p>
+        ) : null}
       </div>
 
       <div className="main-verse-hub-grid">
         <div className="main-verse-hero-column">
-          {focusVerse ? (
-            <HeroRenderer verse={focusVerse} meta={focusMeta} onEnter={enterVerse} />
-          ) : (
+          {!activeVerse ? (
             <div className="main-empty-state">
-              <p>No joined verse available.</p>
+              <p>No verse available.</p>
+            </div>
+          ) : (
+            <div className="main-hero-shell">
+              <button type="button" className="main-hero-nav-btn is-left" onClick={() => stepCarousel(-1)} aria-label="Previous verse">
+                <ChevronLeft size={18} />
+              </button>
+
+              <article className="main-hero-box" style={heroImage ? { backgroundImage: `url(${heroImage})` } : undefined}>
+                {!verseBrowseMode ? (
+                  <>
+                    <div className="main-hero-title-overlay">
+                      <h3 className={activeMeta?.fontClass || ""}>
+                        {activeVerse?.title || activeMeta?.displayName || "Verse"}
+                      </h3>
+                      <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse)}>
+                        Enter
+                      </button>
+                    </div>
+
+                    <aside className="main-hero-description-overlay">
+                      <p>{defaultOverlayDescription}</p>
+                    </aside>
+                  </>
+                ) : (
+                  <div className="main-hero-actions-browse">
+                    <button
+                      type="button"
+                      className={`main-browse-join-btn${activeJoined ? " is-joined" : ""}`}
+                      onClick={() => joinVerse({ verseType: activeVerseKey, title: activeBrowseStats?.displayName || activeMeta?.displayName })}
+                      disabled={activeJoined || updatingVerse === `join:${activeVerseKey}`}
+                    >
+                      {activeJoined ? "Joined" : updatingVerse === `join:${activeVerseKey}` ? "Joining..." : "Join"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`main-like-btn main-hero-like-btn${activeLiked ? " is-on" : ""}`}
+                      onClick={() => toggleLike({ verseType: activeVerseKey })}
+                      aria-label={activeLiked ? "Unlike verse" : "Like verse"}
+                      title={activeLiked ? "Unlike verse" : "Like verse"}
+                    >
+                      <HeartI liked={activeLiked} size={17} />
+                    </button>
+                  </div>
+                )}
+              </article>
+
+              <button type="button" className="main-hero-nav-btn is-right" onClick={() => stepCarousel(1)} aria-label="Next verse">
+                <ChevronRight size={18} />
+              </button>
             </div>
           )}
-
-          <div className="main-hero-controls">
-            <button type="button" className="main-arrow-btn" onClick={() => stepHero(-1)}>
-              <ChevronLeft size={16} />
-            </button>
-            <div className="main-hero-copy">
-              <h3 className={focusMeta?.fontClass || ""}>{focusVerse?.title || focusMeta?.displayName}</h3>
-              <p>{focusVerse?.description || focusMeta?.description}</p>
-            </div>
-            <button type="button" className="main-arrow-btn" onClick={() => stepHero(1)}>
-              <ChevronRight size={16} />
-            </button>
-          </div>
-          <button type="button" className="main-toggle-browse" onClick={toggleBrowseMode}>
-            <LibraryBig size={14} />
-            Browse Library
-          </button>
         </div>
 
-        <aside className="main-verse-recommendation-column">
-          <div className="main-section-head">
-            <h3>Recommendations</h3>
-            <p>Verse-native widgets with feedback + like flows.</p>
-          </div>
-          <div className="main-rec-list">
-            {allRecommendations.map((verse) => {
-              const key = normalizeVerseKey(verse.verseType);
-              const liked = likesSet.has(key);
-              const meta = getVerseMeta(key, metaMap);
-              const Renderer = resolveRecommendationRenderer(key);
-              const pending = updatingVerse.includes(key);
-              return (
-                <div key={`rec-${key}`} onMouseEnter={() => setFocusVerseKey(key)}>
-                  <Renderer
-                    verse={verse}
-                    meta={meta}
-                    liked={liked}
-                    onLike={toggleLike}
-                    onJoin={joinVerse}
-                    onEnter={enterVerse}
-                    onDismiss={toggleDismiss}
-                    pending={pending}
-                  />
-                </div>
-              );
-            })}
-            {hub.hiddenRecommendations.length > 0 ? (
-              <div className="main-hidden-rec-block">
-                <p>Dismissed</p>
-                {hub.hiddenRecommendations.map((verse) => (
-                  <button
-                    key={`hidden-${verse.verseType}`}
-                    type="button"
-                    className="main-inline-btn"
-                    onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
-                  >
-                    Restore {verse.title || titleCaseVerse(verse.verseType)}
-                  </button>
-                ))}
+        <aside className={`main-verse-recommendation-column${verseBrowseMode ? " is-browse-override" : ""}`}>
+          {!verseBrowseMode ? (
+            <>
+              <div className="main-section-head">
+                <h3>Recommendations</h3>
+                <p>Verse-native widgets with feedback + like flows.</p>
               </div>
-            ) : null}
-          </div>
+              <div className="main-rec-list">
+                {allRecommendations.map((verse) => {
+                  const key = normalizeVerseKey(verse.verseType);
+                  const liked = likesSet.has(key);
+                  const meta = getVerseMeta(key, metaMap);
+                  const Renderer = resolveRecommendationRenderer(key);
+                  const pending = updatingVerse.includes(key);
+                  return (
+                    <div key={`rec-${key}`} onMouseEnter={() => setFocusVerseKey(key)}>
+                      <Renderer
+                        verse={verse}
+                        meta={meta}
+                        liked={liked}
+                        onLike={toggleLike}
+                        onJoin={joinVerse}
+                        onEnter={enterVerse}
+                        onDismiss={toggleDismiss}
+                        pending={pending}
+                      />
+                    </div>
+                  );
+                })}
+                {hub.hiddenRecommendations.length > 0 ? (
+                  <div className="main-hidden-rec-block">
+                    <p>Dismissed</p>
+                    {hub.hiddenRecommendations.map((verse) => (
+                      <button
+                        key={`hidden-${verse.verseType}`}
+                        type="button"
+                        className="main-inline-btn"
+                        onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
+                      >
+                        Restore {verse.title || titleCaseVerse(verse.verseType)}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <div className="main-browse-side-panels">
+              <div className="main-browse-override-card">
+                <h3>{activeBrowseStats?.displayName || activeMeta?.displayName || "Verse"}</h3>
+                <p>{browseDescription}</p>
+              </div>
+              <div className="main-browse-override-stats">
+                <p><span>Weekly traffic</span><strong>{activeBrowseStats?.activeUserCount ?? 0}</strong></p>
+                <p><span>Members</span><strong>{activeBrowseStats?.memberCount ?? 0}</strong></p>
+                <p><span>Public likes</span><strong>{activeBrowseStats?.likeCount ?? 0}</strong></p>
+                <p><span>7d posts</span><strong>{activeBrowseStats?.recentPostCount ?? 0}</strong></p>
+              </div>
+            </div>
+          )}
         </aside>
       </div>
+
+      {verseBrowseMode && loadingBrowse ? (
+        <div className="main-inline-loader">
+          <Loader2 size={14} className="spin" />
+          <span>Loading browse data...</span>
+        </div>
+      ) : null}
     </section>
   );
 }

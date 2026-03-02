@@ -14,3 +14,5 @@ export * as profilePrivacy from "./profilePrivacy.js";
 export * as presence from "./presenceContract.js";
 export * as connectors from "./connectorContract.js";
 export * as cockpit from "./subaccountCockpit.js";
+export * as overviewPolling from "./overviewPollingContract.js";
+export * as capabilityGate from "./verseCapabilityGate.js";
