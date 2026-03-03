@@ -3,6 +3,56 @@
  *
  * Polling constants and helper functions for the Overview section.
  * Mirrors backend overviewPollingContract.js shapes.
+ *
+ * --- Expected Response Shapes ---
+ *
+ * CockpitResponse (GET /rora/main/cockpit):
+ * {
+ *   cockpit: {
+ *     visible:     SubaccountSnapshot[],  // up to 5 visible orbit slots
+ *     overflow:    SubaccountSnapshot[],  // subaccounts beyond the 5 visible
+ *     deactivated: SubaccountSnapshot[],  // deactivated subaccounts
+ *   },
+ *   mainUnreadCount: number,              // aggregate unread across all subs
+ *   activePanelData: PanelDataSlice|null, // pre-fetched panel if requested
+ * }
+ *
+ * SubaccountSnapshot:
+ * {
+ *   id: number,
+ *   userId: number,
+ *   verseKey: string,                     // "aesthetics", "tech", "anime", etc.
+ *   verseName: string,                    // display name
+ *   fontClass: string|null,
+ *   accentColor: string|null,
+ *   iconUrl: string|null,
+ *   profileData: object,                  // user profile (avatar, bio, etc.)
+ *   state: "active"|"pinned"|"default"|"deactivated",
+ *   isDefault: boolean,
+ *   isPinned: boolean,
+ *   displaySlot: number|null,             // 0-4 for visible; null for overflow
+ *   lastActiveAt: string|null,
+ *   deactivatedAt: string|null,
+ *   deactivationMeta: { reason, duration, deactivatedAt }|null,
+ *   panels: PanelConfig[],               // per-verse panel definitions
+ *   badges: BadgeSummary,
+ *   activityMeta: { lastActiveAt, hasProfileData, hasSettings },
+ * }
+ *
+ * BadgeSummary:
+ * {
+ *   activityUnread: number,
+ *   messageUnread: number,
+ *   total: number,                        // activityUnread + messageUnread
+ *   signalHint: "dot"|"count"|"none",     // UI rendering hint
+ * }
+ *
+ * PanelDataSlice:
+ * {
+ *   loaded: boolean,
+ *   capability: "full"|"partial"|"unavailable",
+ *   data: object|null,                    // panel-specific payload
+ * }
  */
 
 // --- Polling Intervals ---

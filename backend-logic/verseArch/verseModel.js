@@ -157,6 +157,30 @@ function _boardGetDisplayImageUrl(boardRow) {
   );
 }
 
+function _normalizeMediaArray(media) {
+  if (!media) return [];
+  let m = media;
+  if (typeof m === "string") {
+    const s = m.trim();
+    if (!s) return [];
+    if (/^(https?:)?\/\//i.test(s) || s.startsWith("/")) return [{ url: s, type: "image" }];
+    try { m = JSON.parse(s); } catch { return [{ url: s, type: "image" }]; }
+  }
+  if (!Array.isArray(m)) {
+    if (typeof m === "object") {
+      const url = m.publicUrl || m.url || m.src || m.path || m.mediaUrl || null;
+      return url ? [{ url, type: m.kind || m.type || "image" }] : [];
+    }
+    return [];
+  }
+  return m.map((entry) => {
+    if (typeof entry === "string") return { url: entry, type: "image" };
+    if (!entry || typeof entry !== "object") return null;
+    const url = entry.publicUrl || entry.url || entry.src || entry.path || entry.mediaUrl || null;
+    return url ? { url, type: entry.kind || entry.type || "image", alt: entry.alt || "" } : null;
+  }).filter(Boolean);
+}
+
 function _boardPostToItem(postRow) {
   if (!postRow) return null;
   return {
@@ -164,6 +188,7 @@ function _boardPostToItem(postRow) {
     kind: "post",
     caption: postRow.text_content ?? postRow.caption ?? "",
     mediaUrl: _boardPickFirstMediaUrl(postRow.media),
+    media: _normalizeMediaArray(postRow.media),
     likeCount: postRow.like_count ?? 0,
     commentCount: postRow.comment_count ?? 0,
     viewCount: postRow.view_count ?? 0,

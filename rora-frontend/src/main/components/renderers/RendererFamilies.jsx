@@ -24,6 +24,24 @@ function metric(value) {
   return String(n);
 }
 
+function compactCount(value) {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".0", "")}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(".0", "")}K`;
+  return String(Math.round(n));
+}
+
+function isAestheticVerseLabel(label = "") {
+  return String(label || "").toLowerCase().includes("aesthetic");
+}
+
+function formatAestheticVerseLabel(label, { full = false } = {}) {
+  const fallback = label || "Verse";
+  if (!isAestheticVerseLabel(fallback)) return fallback;
+  return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
+}
+
 function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
   const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
   const author = packet?.content?.authorUsername || "unknown";
@@ -257,11 +275,16 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
   const displayName = profile?.displayName || profile?.display_name || profile?.name || "";
   const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
   const banner = profile?.banner || profile?.bannerUrl || profile?.cover || profile?.coverImage || meta?.heroImageUrl || "";
-  const followers = Number.isFinite(Number(profile?.followers || profile?.followersCount || profile?.followers_count))
-    ? Number(profile?.followers || profile?.followersCount || profile?.followers_count)
+  const social = slot?.socialCounts && typeof slot.socialCounts === "object" ? slot.socialCounts : {};
+  const followers = Number.isFinite(Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count))
+    ? Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count)
+    : Number.isFinite(Number(social?.followers))
+    ? Number(social.followers)
     : null;
-  const following = Number.isFinite(Number(profile?.following || profile?.followingCount || profile?.following_count))
-    ? Number(profile?.following || profile?.followingCount || profile?.following_count)
+  const following = Number.isFinite(Number(profile?.following ?? profile?.followingCount ?? profile?.following_count))
+    ? Number(profile?.following ?? profile?.followingCount ?? profile?.following_count)
+    : Number.isFinite(Number(social?.following))
+    ? Number(social.following)
     : null;
   const hasIdentity = !!(username || displayName || avatar);
   const minimalUsername = String(
@@ -316,10 +339,13 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
           <span>@{username || slot?.verseKey || "subaccount"}</span>
-          <small>
-            {followers != null ? `${followers} followers` : "Followers unavailable"}
-            {following != null ? ` · ${following} following` : ""}
-          </small>
+          {followers != null || following != null ? (
+            <small>
+              {followers != null ? `${followers} followers` : ""}
+              {followers != null && following != null ? " · " : ""}
+              {following != null ? `${following} following` : ""}
+            </small>
+          ) : null}
         </div>
       </div>
     </button>
@@ -327,7 +353,73 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
 }
 
 export function AestheticCockpitSlotWidget(props) {
-  return <CockpitSlotWidget {...props} />;
+  const { slot, meta, selected, onClick, empty = false } = props;
+  if (empty) return <CockpitSlotWidget {...props} />;
+
+  const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
+  const username = String(profile?.username || profile?.handle || slot?.username || slot?.handle || "subaccount").replace(/^@/, "");
+  const displayName = profile?.displayName || profile?.display_name || profile?.name || slot?.verseName || "Subaccount";
+  const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
+  const banner =
+    profile?.banner ||
+    profile?.bannerUrl ||
+    profile?.cover ||
+    profile?.coverImage ||
+    meta?.heroImageUrl ||
+    "";
+  const accent = meta?.accentColor || "#ff7ca3";
+  const social = slot?.socialCounts && typeof slot.socialCounts === "object" ? slot.socialCounts : {};
+  const verseLabel = formatAestheticVerseLabel(slot?.verseName || meta?.displayName || "Aesthetics Verse", { full: true });
+
+  const followers = Number.isFinite(Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count))
+    ? Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count)
+    : Number.isFinite(Number(social?.followers))
+    ? Number(social.followers)
+    : null;
+  const following = Number.isFinite(Number(profile?.following ?? profile?.followingCount ?? profile?.following_count))
+    ? Number(profile?.following ?? profile?.followingCount ?? profile?.following_count)
+    : Number.isFinite(Number(social?.following))
+    ? Number(social.following)
+    : null;
+
+  return (
+    <button
+      type="button"
+      className={`vf-cockpit-slot vf-cockpit-slot-aesthetic${selected ? " is-selected" : ""}${slot?.state === "deactivated" ? " is-offline" : ""}`}
+      style={{
+        "--vf-accent": accent,
+        ...(banner ? { "--vf-banner": `url(${banner})` } : {}),
+      }}
+      onClick={() => onClick?.(slot)}
+    >
+      <div className="vf-cockpit-aesthetic-banner-shade" />
+      <div className="vf-cockpit-head">
+        <p className="vf-cockpit-aesthetic-verse-title">{verseLabel}</p>
+        <div className="vf-cockpit-meta">
+          {slot?.isDefault ? <Star size={12} /> : null}
+          {slot?.isPinned ? <Pin size={12} /> : null}
+          {slot?.state === "deactivated" ? <Radio size={12} /> : null}
+        </div>
+      </div>
+      <div className="vf-cockpit-body">
+        {avatar ? (
+          <img src={avatar} alt={displayName} className="vf-cockpit-avatar" />
+        ) : (
+          <span className="vf-cockpit-avatar is-fallback">{String(displayName || "U").charAt(0).toUpperCase()}</span>
+        )}
+        <div className="vf-cockpit-copy">
+          <strong>{displayName}</strong>
+          <span>@{username}</span>
+          {followers != null || following != null ? (
+            <small className="vf-cockpit-aesthetic-counts">
+              {followers != null ? <span>{compactCount(followers)} Followers</span> : null}
+              {following != null ? <span>{compactCount(following)} Following</span> : null}
+            </small>
+          ) : null}
+        </div>
+      </div>
+    </button>
+  );
 }
 
 export function TechCockpitSlotWidget(props) {

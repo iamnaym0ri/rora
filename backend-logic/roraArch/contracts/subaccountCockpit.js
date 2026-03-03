@@ -87,6 +87,7 @@ export async function buildCockpitData(userId) {
       !Array.isArray(sa.acc_settings)
         ? sa.acc_settings.deactivation || null
         : null;
+    const socialCounts = extractSocialCounts(sa?.acc_settings);
 
     snapshots.push({
       id: sa.id,
@@ -106,6 +107,7 @@ export async function buildCockpitData(userId) {
       activityMeta: buildActivityMeta(sa),
       panels,
       deactivationMeta,
+      socialCounts,
     });
   }
 
@@ -294,4 +296,38 @@ function buildActivityMeta(sa) {
     hasProfileData: !!(sa.profiledata && Object.keys(sa.profiledata).length > 0),
     hasSettings: !!(sa.acc_settings && Object.keys(sa.acc_settings).length > 0),
   };
+}
+
+function extractSocialCounts(rawSettings) {
+  const settings =
+    rawSettings && typeof rawSettings === "object" && !Array.isArray(rawSettings)
+      ? rawSettings
+      : {};
+
+  const hasFollowSystem =
+    "followers" in settings ||
+    "followers_count" in settings ||
+    "followersCount" in settings ||
+    "following" in settings ||
+    "following_count" in settings ||
+    "followingCount" in settings;
+
+  if (!hasFollowSystem) return { followers: null, following: null };
+
+  const followersRaw = settings.followers_count ?? settings.followersCount ?? settings.followers;
+  const followingRaw = settings.following_count ?? settings.followingCount ?? settings.following;
+
+  const followers = Array.isArray(followersRaw)
+    ? followersRaw.length
+    : Number.isFinite(Number(followersRaw))
+    ? Math.max(0, Number(followersRaw))
+    : 0;
+
+  const following = Array.isArray(followingRaw)
+    ? followingRaw.length
+    : Number.isFinite(Number(followingRaw))
+    ? Math.max(0, Number(followingRaw))
+    : 0;
+
+  return { followers, following };
 }

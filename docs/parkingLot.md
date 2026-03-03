@@ -1,288 +1,52 @@
-Codex prompt
+Rora Main **Overview** is not supposed to be a generic dashboard, metrics page, or summary panel. It is supposed to be the user’s **cross-verse subaccount command deck**: a live, spatial, at-a-glance control surface that lets the user understand, monitor, and quickly inspect all of their verse identities from one place without constantly jumping verse to verse.
 
-Overview section only.
-Use the current Overview UI screenshot as the “before” state and the blueprint image as the visual target.
-Do not re-architect backend.
-Do not touch other sections unless a tiny shared renderer/helper change is required.
-Use the new Overview foundations already available:
+At the visual level, the Overview is supposed to look like a **constellation/cockpit**. The **main account** sits at the center as the anchor. Around it are **exactly five visible subaccount slots** arranged according to the blueprint, connected visually by lines. These slots are not decorative circles. Each slot is a **renderer surface** where a subaccount payload from a specific verse is rendered into a widget. That means the slot system must understand that subaccounts are not all the same. Aesthetic Verse subaccounts, Tech Verse subaccounts, Anime Verse subaccounts, Car Verse subaccounts, and future verse subaccounts may all have different payload shapes, display priorities, and visual language. The Overview’s job is to detect which verse a subaccount belongs to and render that subaccount in a verse-aware way. If a slot is empty, its default state should be a **dashed rectangular/square empty-slot widget** labeled “Empty Slot,” not a generic circular placeholder.
 
-* GET /rora/main/overview/poll?selectedSubId=...&selectedPanelKey=...
-* GET /rora/main/overview/panel-data/:verseKey/:panelKey?subaccountId=...
-* GET /rora/main/overview/subaccount/:subaccountId/content?contentType=...
-* GET /rora/main/overview/subaccount/:subaccountId/profile
-* frontend overview polling helpers in src/main/contracts/overviewPolling.js
-* existing cockpit/state-panel/renderer/metadata registries
+The five visible slots are only the primary display layer. If the user has more than five subaccounts, the extras are not lost. They are represented by the **“+N” more control** under the main center account, exactly as in the blueprint. Clicking that more control should render the additional subaccounts on the **right-side renderer/viewer block** as widget rows. Those rows may share a common row dimension for space reasons, but the data inside each row should still reflect the verse the subaccount belongs to. The Overview is therefore responsible for handling both: (1) large visible orbit slots and (2) compressed overflow rows, while still respecting verse-native styling and payload differences.
 
-Primary goal:
-Transform Overview so it visually and behaviorally matches the blueprint much more closely while using the new poll/panel/content foundations.
-This is mostly JSX/CSS/layout/rendering work plus integration with the new Overview endpoints.
+The **right-side renderer block** is one of the most important parts of the entire Overview. It is not just a “details card.” It is supposed to be the **quick-view and quick-action surface** for the selected subaccount. Clicking any visible slot or any overflow row should cause that subaccount to render into the right-side block. The selected subaccount should appear there as closely as possible to how it appears in its own verse, adjusted to fit the renderer dimensions. This is where the user should be able to inspect their own subaccount data from Main without always entering the verse. The renderer block should therefore be able to show different views/panels for the selected subaccount, driven by the per-verse panel system.
 
-Non-negotiable rules
+The purpose of the Overview is specifically to reduce unnecessary verse-hopping when the user needs a fast picture of what is happening across their subaccounts. In product terms, the Overview is meant to support three major things:
 
-1. Do not keep the current boxed-in blue orbit field look.
-2. Do not keep the current generic circular slot look for filled slots.
-3. Do not rebuild backend foundations unless a tiny glue fix is truly required.
-4. Do not move verse messages into Overview. Messages stay in the Messages section.
-5. Aesthetic Verse is the strongest live implementation. Use it as the richest Overview experience.
-6. Other verses use capability-gated or fallback rendering when their data is partial/unavailable.
+1. **See subaccount changes quickly** from Main, such as activity/notification indicators, unread counts, and state changes.
+2. **Browse the user’s own subaccount data** from Main, such as their own posts, tweets, boards, media, and similar verse-native content depending on the verse.
+3. **Inspect panel-specific subaccount views** inside the renderer block, such as profile and activity, without entering the verse unless a deeper action is required.
 
-Overview layout corrections
+The Overview is also supposed to feel **live or near-live**. If something changes in one of the user’s subaccounts, the Overview should update quickly enough that it feels current. The user should be able to tell at a glance if a given subaccount has new activity. That means each slot should be able to show a **verse-aware notification signal**. Different verses may signal change differently: some may use a red dot, some may use a numeric badge, some may later use an icon-style indicator. The Overview should support that level of verse-specific signal identity instead of forcing one universal badge style on everything.
 
-1. Remove the visible border and visible background panel around the orbit/slot field.
+The **panel system** inside the right-side renderer block is crucial. When a subaccount is selected, a small island-style navigation strip appears at the bottom of the renderer block. This strip is per-verse. Different verses may expose different panels. For now, because Aesthetic Verse is the only fully operational verse, the Aesthetic Verse implementation is the strongest required case. For Aesthetic Verse, the renderer should expose at least:
 
-* The left orbit field must visually sit on open black background.
-* Make the current blue/boxed orbit container transparent and borderless in UI.
-* Keep any structural wrapper only if needed for layout, but it must visually disappear.
+* **Profile**
+* **Activity**
 
-2. Remove the “Overview Cockpit” title/subtitle block and its visible container.
+Messages are not the responsibility of the Overview renderer. Verse messaging belongs to the **Messages section / Look Into system**, not here.
 
-* The slot/orbit field must expand upward into that freed space.
-* The right renderer/detail block must also expand upward to occupy that freed height.
-* The overall section should feel more open and blueprint-like, not stacked below a big header.
+For **Aesthetic Verse Profile** inside Overview, the renderer should allow the user to browse their own subaccount profile and content in a compact way. They should be able to scroll the profile and inspect their own posts from Main. When a post is clicked, it should expand into a focused post/detail view inside the renderer block, in a one-row style similar to how Instagram expands a selected post, with comments expanding downward.
 
-3. Increase the gap between the left orbit field and the right renderer block by about 20-30%.
+For **Aesthetic Verse Activity** inside Overview, the renderer should show the user’s activity/notification feed for that subaccount in a compact but still functional way. It should support unread/read behavior, marking read, and prompting the user to enter the verse if they click an activity that needs deeper action. The renderer should not be a fake static preview; it should be a real compact activity surface.
 
-4. Add the small top pill from the blueprint above the orbit field/right block area:
+The Overview must also support **subaccount control-plane actions**. It should let the user:
 
-* show total subaccounts
-* show active count
-* compact pill style, not a large banner
+* see which subaccounts are active
+* see which are default/pinned/deactivated
+* reorder which subaccounts occupy the five visible slots
+* open overflow for additional subaccounts
+* select a subaccount into the renderer block
+* deactivate a subaccount from the renderer-side controls
+* see deactivated status clearly (for example with a red indicator)
 
-Orbit / slot system
+Hard delete is not the standard user path here. Deactivate is the normal exposed control.
 
-1. The center main account remains the anchor.
-2. There are exactly 5 visible orbit positions around it.
-3. Arrange them according to the blueprint, with connecting lines from center to each slot.
-4. The connection lines matter. They should be visually clean and intentional, matching the blueprint composition as closely as possible.
-5. The orbit field should feel like a spatial constellation, not a dashboard card.
+Visually, the Overview should not look like a boxed-in dashboard panel. The slot constellation should sit on an **open black field**, not inside a blue-framed card. The current “Overview Cockpit” title block is not meant to dominate the layout; the slot field and renderer block should occupy that vertical space instead. The left side should feel like a spatial orbit system, and the right side should feel like a real viewer surface. The layout is not supposed to read like “two cards in a grid.” It is supposed to read like a **control cockpit**.
 
-Slot order / placement
-Fill visible slots in blueprint order:
+The Overview should also gracefully support unfinished verses. Not every verse is fully operational yet, so the system must support:
 
-* far left
-* top center
-* top right
-* bottom right
-* bottom left
-  Then overflow goes into the “+N” control under the center.
+* rich verse-native rendering where available
+* metadata-driven fallback rendering where partial data exists
+* safe generic fallback widgets where verse-specific rendering is not yet mature
 
-Empty slot behavior
+That fallback behavior should preserve the structure of the Overview without blocking the entire feature because some verses are incomplete.
 
-* Empty slot default state must be a square/rectangular widget with dashed border and the words “Empty Slot”.
-* Do not use the current empty circular placeholder for empty visible slots.
+In short, Claude should audit the Overview against this product truth:
 
-Filled slot behavior
-A slot is a verse-aware renderer surface for a subaccount payload.
-Each visible slot must inspect the selected subaccount payload/verseKey and render using verse-aware slot rendering.
-
-Implement slot renderer behavior like this:
-
-1. First try verse-specific slot renderer using the existing renderer/metadata system.
-2. If there is no strong verse-specific slot renderer yet, use the standard fallback slot widget:
-
-   * pfp
-   * username
-   * display name
-   * followers/following if available
-   * faded banner image as widget background if available
-   * verse-aware styling if possible
-3. If the verse is unfinished/unconstructed and only minimal data exists, use the absolute fallback:
-
-   * black box
-   * visible border
-   * pfp
-   * username only
-
-Important:
-Visible slots should not all look like the same circle.
-They must adapt to the payload they are given and feel verse-aware.
-The current “everything is a circle” look is wrong.
-
-Overflow / more button
-
-1. Under the main center circle, render the overflow control as in the blueprint:
-
-* a circular “more” button
-* icon inside
-* `+N` label where N is number of hidden subaccounts
-
-2. When clicked, overflow subaccounts render in the right-side renderer/detail block as widget rows.
-3. Those overflow rows share consistent row dimensions, but their internal display/styling still adapts to the verse they came from.
-
-Renderer / detail block on the right
-
-This block is not a generic detail card.
-It is the Main-side subaccount viewer / quick-operation surface.
-
-Required behavior:
-
-1. Clicking any visible slot or overflow row selects that subaccount and renders it in the right block.
-2. The right block should display the selected subaccount as closely as possible to its verse-native look, resized to fit the renderer dimensions.
-3. Keep the ellipsis menu at top-right.
-4. The bottom island/nav inside the renderer must appear when relevant and switch views inside the renderer.
-
-Aesthetic Verse behavior inside renderer
-Since Aesthetic is the only live verse, implement the strongest native behavior here.
-
-For Aesthetic Verse:
-
-* the renderer island at the bottom should show exactly two icons/views:
-
-  * profile
-  * activity
-* do not include messages here; messages belong to the Messages section / Look Into
-
-Aesthetic profile renderer requirements
-
-* render the subaccount profile in the right block in a compact/mobile-like way
-* allow scrolling through the user’s own content
-* when a post is clicked, show it in a one-row/detail fashion similar to Instagram single-post viewing
-* comments expand downward like Instagram-style thread expansion
-* this is a view surface, not a generic text dump
-
-Aesthetic activity renderer requirements
-
-* render activity inside the right block using the new panel-data foundation
-* support unread/read state, mark-as-read, etc. as far as existing backend foundations already allow
-* clicking an activity notification should prompt the user to enter the verse where appropriate
-
-For non-Aesthetic verses
-
-* use panel registry + capability gate + panel-data endpoint
-* if a panel or content source is unavailable, show a clean unavailable/fallback state, not broken empty UI
-* still render the subaccount identity and whatever own-data/profile content exists
-
-Panel/data pipeline integration
-
-Use the new Overview polling and panel APIs.
-
-1. Poll GET /overview/poll on an interval using the frontend polling contract:
-
-* active cadence
-* idle cadence
-
-2. Pass selectedSubId and selectedPanelKey into the poll request.
-3. Use poll response to update:
-
-* visible slots
-* overflow
-* deactivated
-* badges on slots
-* active panel data
-* DM unread count if useful for badges
-
-4. For explicit panel switching, use:
-
-* GET /overview/panel-data/:verseKey/:panelKey?subaccountId=...
-  when needed
-
-5. For own-subaccount browsing, use:
-
-* GET /overview/subaccount/:subaccountId/content
-* GET /overview/subaccount/:subaccountId/profile
-
-Live-update behavior
-
-The Overview should now behave like a near-live control plane using polling.
-Implement it so:
-
-* badge states refresh automatically
-* selected renderer content can refresh
-* slot notifications can update without manual page reload
-* polling remains lightweight and scoped to Overview only
-
-Badge/notification behavior
-
-1. Use the new badge data from /overview/poll.
-2. Render slot-level badge hints according to verse style where possible.
-3. Badge semantics:
-
-* some verses may use dot
-* some may use count bubble
-* some may later use icon-like indicators
-
-4. For now:
-
-* respect backend `signalHint`
-* if no verse-specific badge renderer exists, default to:
-
-  * no badge for none
-  * red dot for light signal
-  * red numeric bubble for count signal
-
-5. Deactivated subaccounts should not show active badges.
-
-Own-subaccount browsing from Main
-
-Overview must support browsing the user’s own subaccount data from Main.
-
-Implement using the new endpoints and renderer block:
-
-* posts
-* boards
-* activity
-* profile data
-* other available verse-native own data when supported
-
-Only the user’s own subaccount data is browsable here.
-Do not build browsing for other users’ subaccounts in Overview.
-
-Deactivation / quick controls
-
-Keep current deactivate flow, but make it fit the blueprint/detail surface better:
-
-* ellipsis menu top-right
-* deactivate option
-* collect duration + reason
-* reflect deactivated state visually
-* red-dot / deactivated indicator should read clearly
-
-Do not add hard delete as a normal action.
-
-CSS / visual correction goals
-
-1. Open black field on the left, not blue boxed panel.
-2. Larger, cleaner spatial orbit composition.
-3. Perfect or near-perfect slot spacing according to blueprint.
-4. Clean connection lines between center and slots.
-5. Right renderer block should feel like a serious viewer panel, not a generic side card.
-6. Bottom island inside renderer should feel like a small nav control, similar in spirit to the bottom nav island.
-7. Slot widgets should feel verse-native, not generic circles.
-8. Overflow button under center should match the blueprint much more closely.
-
-Allowed small backend glue
-Only if absolutely necessary:
-
-* tiny response-shape enrichment for slot rendering
-* tiny panel-data/content/profile helper fixes
-* no broad backend rework
-* if a truly missing foundation blocks a requested feature, create a concise docs report instead of inventing bad architecture
-
-Success criteria
-
-This pass succeeds if:
-
-* the Overview now visually matches the blueprint much more closely
-* the left orbit field is open/black/transparent instead of boxed and blue
-* the title/subtitle header block is gone
-* the slot system is stabilized and verse-aware
-* empty slots are dashed rectangles
-* overflow `+N` button behaves like the blueprint
-* clicking any slot/overflow row renders the subaccount in the right block
-* Aesthetic Verse renderer is significantly more native and useful
-* polling-driven badge/live updates are wired
-* Overview now behaves much more like a real cross-verse subaccount control surface
-
-Required final report
-
-Return:
-
-1. what JSX/layout changes were made
-2. how the slot system was rebuilt
-3. how slot renderers/fallbacks work
-4. how overflow rendering works
-5. how the right renderer panel now works
-6. how polling was integrated
-7. how badge/live updates are shown
-8. what Aesthetic Verse specifically can now do inside Overview
-9. any remaining unavailable/capability-gated behavior
+**Overview is supposed to be a live-ish, verse-aware, subaccount constellation and command deck that lets the user monitor all subaccounts, inspect their own subaccount data, switch panel views per verse, see activity signals quickly, and use the right-side renderer as a compact Main-side viewer for their verse identities. It is not supposed to be a standard dashboard, a stats card, or a generic details pane.**

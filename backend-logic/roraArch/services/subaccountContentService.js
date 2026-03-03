@@ -144,6 +144,7 @@ export async function getSubaccountProfile(req, res) {
     }
 
     const verseMeta = await getVerseMetadata(sa.versetype);
+    const socialCounts = extractSocialCounts(sa.acc_settings);
 
     return res.json({
       subaccountId: sa.id,
@@ -153,6 +154,7 @@ export async function getSubaccountProfile(req, res) {
       accentColor: verseMeta?.accentColor || null,
       iconUrl: verseMeta?.iconUrl || null,
       profileData: sa.profiledata || {},
+      socialCounts,
       createdAt: sa.created_at || null,
       lastActiveAt: sa.last_active_at || null,
     });
@@ -160,4 +162,38 @@ export async function getSubaccountProfile(req, res) {
     console.error("[subaccountContent] profile error:", err.message);
     return res.status(500).json({ error: "Failed to fetch subaccount profile" });
   }
+}
+
+function extractSocialCounts(rawSettings) {
+  const settings =
+    rawSettings && typeof rawSettings === "object" && !Array.isArray(rawSettings)
+      ? rawSettings
+      : {};
+
+  const hasFollowSystem =
+    "followers" in settings ||
+    "followers_count" in settings ||
+    "followersCount" in settings ||
+    "following" in settings ||
+    "following_count" in settings ||
+    "followingCount" in settings;
+
+  if (!hasFollowSystem) return { followers: null, following: null };
+
+  const followersRaw = settings.followers_count ?? settings.followersCount ?? settings.followers;
+  const followingRaw = settings.following_count ?? settings.followingCount ?? settings.following;
+
+  const followers = Array.isArray(followersRaw)
+    ? followersRaw.length
+    : Number.isFinite(Number(followersRaw))
+    ? Math.max(0, Number(followersRaw))
+    : 0;
+
+  const following = Array.isArray(followingRaw)
+    ? followingRaw.length
+    : Number.isFinite(Number(followingRaw))
+    ? Math.max(0, Number(followingRaw))
+    : 0;
+
+  return { followers, following };
 }

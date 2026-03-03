@@ -16,9 +16,14 @@ import {
   MessagesSquare,
   MoreHorizontal,
   Palette,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Tv,
+  UserCheck,
+  UserX,
+  Users,
+  X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
@@ -59,11 +64,37 @@ const PANEL_ICON_MAP = {
 };
 
 const ORBIT_POSITION_ORDER = [
-  { className: "far-left", x: 15, y: 50 },
-  { className: "top-center", x: 50, y: 17 },
-  { className: "top-right", x: 82, y: 28 },
-  { className: "bottom-right", x: 78, y: 73 },
-  { className: "bottom-left", x: 24, y: 74 },
+  {
+    className: "bottom-left",
+  },
+  {
+    className: "top-left",
+  },
+  {
+    className: "top-center",
+  },
+  {
+    className: "top-right",
+  },
+  {
+    className: "bottom-right",
+  },
+];
+
+const ORBIT_CONNECTOR_LINES = [
+  "55,20 55,45",   // top-center slot → core
+  "16,37 45,50",   // top-left slot → core
+  "92,37 65,50",   // top-right slot → core
+  "16,80 45,62",   // bottom-left slot → core
+  "92,80 65,62",   // bottom-right slot → core
+];
+
+const SLOT_POSITION_LABELS = [
+  "Bottom Left",
+  "Top Left",
+  "Top Center",
+  "Top Right",
+  "Bottom Right",
 ];
 
 const AESTHETIC_PANELS = [
@@ -93,11 +124,18 @@ const PROFILE_PANEL = {
   localOnly: true,
 };
 
-const CONTENT_TYPE_OPTIONS = [
+const DEFAULT_PROFILE_CONTENT_OPTIONS = [
   { key: "posts", label: "Posts" },
-  { key: "boards", label: "Boards" },
   { key: "activity", label: "Activity" },
 ];
+
+const AESTHETIC_PROFILE_TABS = [
+  { key: "posts", label: "Posts" },
+  { key: "media", label: "Media" },
+  { key: "tagged", label: "Tagged" },
+];
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 
 function panelIcon(panelName) {
   const Icon = PANEL_ICON_MAP[panelName] || Circle;
@@ -140,12 +178,30 @@ function normalizeProfileData(profileData) {
   return {};
 }
 
+function resolveAssetUrl(rawUrl) {
+  const value = String(rawUrl || "").trim();
+  if (!value) return "";
+  if (/^(https?:)?\/\//i.test(value)) return value;
+  if (value.startsWith("data:") || value.startsWith("blob:")) return value;
+  if (!API_BASE) return value;
+  const base = API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE;
+  const path = value.startsWith("/") ? value : `/${value}`;
+  return `${base}${path}`;
+}
+
 function avatarFromProfile(profile = {}, meta = null) {
-  return profile.profile_picture || profile.profilePicture || profile.pfp || profile.avatar || meta?.iconUrl || "";
+  return resolveAssetUrl(
+    profile.profile_picture ||
+    profile.profilePicture ||
+    profile.pfp ||
+    profile.avatar ||
+    meta?.iconUrl ||
+    ""
+  );
 }
 
 function bannerFromProfile(profile = {}, meta = null) {
-  return (
+  return resolveAssetUrl(
     profile.banner ||
     profile.bannerUrl ||
     profile.cover ||
@@ -178,10 +234,14 @@ function profileUsername(profile = {}, slot = null) {
   return String(raw || "").replace(/^@/, "");
 }
 
-function profileCount(profile = {}, keys = []) {
-  for (const key of keys) {
-    const value = profile?.[key];
-    if (Number.isFinite(Number(value))) return Number(value);
+function countFromSources(sources = [], keys = []) {
+  for (const source of sources) {
+    if (!source || typeof source !== "object") continue;
+    for (const key of keys) {
+      const value = source?.[key];
+      if (Array.isArray(value)) return value.length;
+      if (Number.isFinite(Number(value))) return Math.max(0, Number(value));
+    }
   }
   return null;
 }
@@ -238,14 +298,41 @@ function panelCapabilityCopy(panelData) {
 }
 
 function postCoverFromItem(item) {
+  if (item?.mediaUrl) return resolveAssetUrl(item.mediaUrl);
   const media = Array.isArray(item?.media) ? item.media : [];
   if (media.length === 0) return "";
   const first = media[0];
-  if (typeof first === "string") return first;
+  if (typeof first === "string") return resolveAssetUrl(first);
   if (first && typeof first === "object") {
-    return first.url || first.src || first.href || first.fileUrl || "";
+    return resolveAssetUrl(first.url || first.src || first.href || first.fileUrl || first.publicUrl || first.path || "");
   }
   return "";
+}
+
+function boardCoverFromItem(item) {
+  return resolveAssetUrl(item?.displayImageUrl || item?.coverImageUrl || item?.cover_image_url || item?.cover || "");
+}
+
+function boardItemCount(item) {
+  if (Number.isFinite(Number(item?.itemCount))) return Number(item.itemCount);
+  if (Number.isFinite(Number(item?.count))) return Number(item.count);
+  if (Array.isArray(item?.items)) return item.items.length;
+  return 0;
+}
+
+function isBoardPrivate(item) {
+  const value = item?.isPrivate ?? item?.is_private ?? item?.private;
+  if (value === true) return true;
+  if (typeof value === "string") return value.toLowerCase() === "true";
+  return false;
+}
+
+function compactCount(value) {
+  if (!Number.isFinite(Number(value))) return "0";
+  const n = Math.max(0, Number(value));
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(".0", "")}M`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(".0", "")}K`;
+  return String(n);
 }
 
 function commentDepth(comment) {
@@ -253,6 +340,104 @@ function commentDepth(comment) {
   if (Number.isFinite(Number(comment?.level))) return Number(comment.level);
   if (comment?.parent_comment_id || comment?.parentId) return 1;
   return 0;
+}
+
+function isAestheticVerse(verseKey, verseName = "") {
+  const key = normalizeVerseKey(verseKey);
+  if (key === "aesthetics") return true;
+  return String(verseName || "").toLowerCase().includes("aesthetic");
+}
+
+function formatVerseLabel(verseKey, verseName, { full = false } = {}) {
+  const fallback = verseName || "Verse";
+  if (!isAestheticVerse(verseKey, fallback)) return fallback;
+  return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
+}
+
+function mediaTypeFromUrl(url = "", explicitType = "") {
+  const source = String(explicitType || "").toLowerCase();
+  if (source.includes("video")) return "video";
+  const normalized = String(url || "").toLowerCase();
+  if (/\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(normalized)) return "video";
+  return "image";
+}
+
+function normalizePostMedia(item) {
+  const source = Array.isArray(item?.media) ? item.media : [];
+  const normalized = source
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const resolved = resolveAssetUrl(entry);
+        return { url: resolved, type: mediaTypeFromUrl(resolved) };
+      }
+      if (!entry || typeof entry !== "object") return null;
+      const url = entry.url || entry.src || entry.href || entry.fileUrl || entry.mediaUrl || entry.media_url || entry.publicUrl || entry.path || "";
+      if (!url) return null;
+      const resolved = resolveAssetUrl(url);
+      return { url: resolved, type: mediaTypeFromUrl(resolved, entry.type || entry.media_type || entry.mime_type) };
+    })
+    .filter(Boolean);
+  if (normalized.length > 0) return normalized;
+
+  const fallbackUrl = item?.mediaUrl || item?.media_url || item?.image || item?.image_url || "";
+  if (!fallbackUrl) return [];
+  const resolvedFallback = resolveAssetUrl(fallbackUrl);
+  return [{ url: resolvedFallback, type: mediaTypeFromUrl(resolvedFallback, item?.mediaType || item?.type) }];
+}
+
+function postBodyText(item) {
+  return item?.caption || item?.text || item?.text_content || "";
+}
+
+function numberFromKeys(item, keys = [], fallback = 0) {
+  for (const key of keys) {
+    const value = item?.[key];
+    if (Number.isFinite(Number(value))) return Math.max(0, Number(value));
+  }
+  return fallback;
+}
+
+function activityActors(activity) {
+  const payload = activity?.payload || {};
+  if (Array.isArray(payload?.actors) && payload.actors.length > 0) return payload.actors.filter(Boolean);
+  if (payload?.actor && typeof payload.actor === "object") return [payload.actor];
+  return [];
+}
+
+function activityActorName(actor) {
+  return actor?.name || actor?.displayName || actor?.username || "Someone";
+}
+
+function activityActorAvatar(actor) {
+  return resolveAssetUrl(actor?.pfp || actor?.profile_picture || actor?.profilePicture || actor?.avatar || "");
+}
+
+function activityHeadline(activity) {
+  const type = String(activity?.activity_type || activity?.activityType || "").toLowerCase();
+  const actors = activityActors(activity);
+  const firstName = activityActorName(actors[0]);
+  const rollupCount = Number(activity?.rollup_count || actors.length || 1);
+  const othersCount = Math.max(0, rollupCount - 1);
+  const othersLabel = othersCount > 0 ? ` and ${othersCount} other${othersCount === 1 ? "" : "s"}` : "";
+
+  if (type === "follow" || type === "follow_user") return `${firstName}${othersLabel} started following you`;
+  if (type === "follow_request") return `${firstName}${othersLabel} requested to follow you`;
+  if (type === "follow_request_result") return "Follow request update";
+  if (type === "like_post") return `${firstName}${othersLabel} liked your post`;
+  if (type === "comment_post") return `${firstName}${othersLabel} commented on your post`;
+  if (type === "board_save") return `${firstName}${othersLabel} saved your post`;
+  return activityTitle(activity);
+}
+
+function activitySubtitle(activity) {
+  const payload = activity?.payload || {};
+  return (
+    payload?.commentPreview ||
+    payload?.messagePreview ||
+    payload?.body ||
+    payload?.summary ||
+    activityBody(activity)
+  );
 }
 
 function countByState(cockpit) {
@@ -273,12 +458,13 @@ function OverviewEmpty({ text }) {
   );
 }
 
-function SlotBadge({ badge }) {
+function SlotBadge({ badge, verseKey }) {
   if (!badge) return null;
+  const verse = normalizeVerseKey(verseKey) || "generic";
   if (badge.type === "dot") {
-    return <span className="main-slot-badge-dot" aria-label={badge.label} />;
+    return <span className="main-slot-badge-dot" data-verse={verse} aria-label={badge.label} />;
   }
-  return <span className="main-slot-badge-count" aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>;
+  return <span className="main-slot-badge-count" data-verse={verse} aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>;
 }
 
 function OverviewPostDetail({ post, comments, loadingComments, commentsExpanded, onToggleComments }) {
@@ -324,6 +510,374 @@ function OverviewPostDetail({ post, comments, loadingComments, commentsExpanded,
   );
 }
 
+function AestheticNativeProfileSurface({
+  displayName,
+  username,
+  bio,
+  avatar,
+  banner,
+  followersCount,
+  followingCount,
+  boards,
+  posts,
+  activeTab,
+  onTabChange,
+  onCreateBoard,
+  onEnterVerse,
+  onSelectPost,
+  selectedPostId,
+  loading,
+}) {
+  const timeline = activeTab === "media"
+    ? posts.filter((item) => !!postCoverFromItem(item))
+    : activeTab === "tagged"
+    ? []
+    : posts;
+
+  return (
+    <div className="aprof main-overview-native-aesthetic">
+      <div className="aprof__scroll">
+        <div className="aprof__banner" style={banner ? { backgroundImage: `url(${banner})` } : undefined}>
+          <div className="aprof__bannerShade" />
+          <div className="aprof__pfpRing">
+            <div className="aprof__pfp">
+              {avatar ? <img src={avatar} alt={displayName || "Profile"} /> : <span />}
+            </div>
+          </div>
+        </div>
+
+        <div className="aprof__meta">
+          <div className="aprof__names">
+            <div className="aprof__display">{displayName || "Unnamed"}</div>
+            <div className="aprof__user">@{username || "subaccount"}</div>
+          </div>
+          {bio ? <div className="aprof__bio">{bio}</div> : null}
+          <div className="aprof__stats">
+            <button type="button" className="aprof__stat">
+              <span className="aprof__statNum">{followersCount == null ? "-" : compactCount(followersCount)}</span>
+              <span className="aprof__statLbl">Followers</span>
+            </button>
+            <button type="button" className="aprof__stat">
+              <span className="aprof__statNum">{followingCount == null ? "-" : compactCount(followingCount)}</span>
+              <span className="aprof__statLbl">Following</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="aprof__section">
+          <div className="aprof__sectionHead">
+            <div className="aprof__sectionTitle">Boards</div>
+            <div className="aprof__sectionHeadActions">
+              <button type="button" className="aprof__linkBtn" onClick={onEnterVerse}>View all</button>
+            </div>
+          </div>
+          <div className="aprof__carousel">
+            <div className="aprof__boardCardWrap aprof__boardCardWrap--create">
+              <button type="button" className="aprof__boardCard aprof__boardCard--create" onClick={onCreateBoard}>
+                <div className="aprof__boardShade" />
+                <div className="aprof__createBoardInner">
+                  <div className="aprof__createBoardPlus">+</div>
+                  <div className="aprof__createBoardText">Create a board</div>
+                </div>
+              </button>
+            </div>
+            {(boards || []).slice(0, 8).map((item) => {
+              const cover = boardCoverFromItem(item);
+              return (
+                <div key={`native-board-${item.id}`} className="aprof__boardCardWrap">
+                  <button
+                    type="button"
+                    className="aprof__boardCard"
+                    style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+                    onClick={onEnterVerse}
+                  >
+                    <div className="aprof__boardShade" />
+                    {isBoardPrivate(item) ? <span className="aprof__boardPrivateBadge">🔒</span> : null}
+                    <div className="aprof__boardMeta">
+                      <div className="aprof__boardName">{item?.name || "Untitled board"}</div>
+                      <div className="aprof__boardCount">{boardItemCount(item)}</div>
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="aprof__tabs">
+          {AESTHETIC_PROFILE_TABS.map((tab) => (
+            <button
+              key={`native-tab-${tab.key}`}
+              type="button"
+              className={`aprof__tab${activeTab === tab.key ? " is-active" : ""}`}
+              onClick={() => onTabChange(tab.key)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="aprof__feed">
+          {loading ? <p className="main-muted-copy">Loading {activeTab}...</p> : null}
+          {!loading && timeline.length === 0 ? <p className="main-muted-copy">No {activeTab} yet.</p> : null}
+          {!loading && timeline.map((item) => {
+            const cover = postCoverFromItem(item);
+            if (cover) {
+              return (
+                <button
+                  key={`native-post-${item.id}`}
+                  type="button"
+                  className={`aprof__card main-overview-native-post${String(selectedPostId) === String(item.id) ? " is-selected" : ""}`}
+                  onClick={() => onSelectPost(item)}
+                >
+                  <div className="aprof__media">
+                    <img className="aprof__mediaImg" src={cover} alt={item?.caption || item?.text || "Post"} />
+                    <div className="aprof__mediaShade" />
+                  </div>
+                </button>
+              );
+            }
+
+            return (
+              <button
+                key={`native-post-${item.id}`}
+                type="button"
+                className={`aprof__tweet main-overview-native-post${String(selectedPostId) === String(item.id) ? " is-selected" : ""}`}
+                onClick={() => onSelectPost(item)}
+              >
+                <div className="aprof__tweetText">{item?.caption || item?.text || "Post"}</div>
+                <div className="aprof__tweetRow">
+                  <span>{formatShortDate(item?.createdAt || item?.created_at)}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AestheticPostFocusSurface({
+  posts,
+  avatar,
+  displayName,
+  username,
+  commentsByPostId,
+  commentsOpenByPostId,
+  commentsLoadingByPostId,
+  commentsErrorByPostId,
+  onToggleComments,
+  onBack,
+}) {
+  return (
+    <div className="main-aesthetic-focus">
+      <div className="main-aesthetic-focus-head">
+        <button type="button" className="main-inline-btn" onClick={onBack}>Back to profile</button>
+        <p>{posts.length} focused post{posts.length === 1 ? "" : "s"}</p>
+      </div>
+      <div className="main-aesthetic-focus-scroll">
+        {posts.map((item, index) => {
+          const postId = String(item?.id || `focused-${index}`);
+          const media = normalizePostMedia(item);
+          const text = postBodyText(item);
+          const likes = numberFromKeys(item, ["likeCount", "like_count", "likes"], 0);
+          const comments = numberFromKeys(item, ["commentCount", "comment_count", "comments"], 0);
+          const views = numberFromKeys(item, ["viewCount", "view_count", "views"], 0);
+          const saves = numberFromKeys(item, ["saveCount", "save_count", "saves"], 0);
+          const commentsOpen = !!commentsOpenByPostId[postId];
+          const loadingComments = !!commentsLoadingByPostId[postId];
+          const commentsError = commentsErrorByPostId[postId] || "";
+          const commentRows = Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : [];
+          const commentLabelCount = Math.max(comments, commentRows.length);
+
+          return (
+            <article key={`focused-post-${postId}`} className="main-aesthetic-focus-post">
+              <header className="main-aesthetic-focus-post-head">
+                <div className="main-aesthetic-focus-author">
+                  {avatar ? <img src={avatar} alt={displayName || "Author"} /> : <span />}
+                  <div>
+                    <p>{displayName || "Subaccount"}</p>
+                    <span>@{username || "subaccount"} · {formatShortDate(item?.createdAt || item?.created_at)}</span>
+                  </div>
+                </div>
+              </header>
+
+              {media.length > 0 ? (
+                <div className="main-aesthetic-focus-media">
+                  {media.map((entry, mediaIndex) => (
+                    entry.type === "video" ? (
+                      <video
+                        key={`focused-media-${postId}-${mediaIndex}`}
+                        src={entry.url}
+                        controls
+                        preload="metadata"
+                        playsInline
+                      />
+                    ) : (
+                      <img
+                        key={`focused-media-${postId}-${mediaIndex}`}
+                        src={entry.url}
+                        alt={text || "Post media"}
+                      />
+                    )
+                  ))}
+                </div>
+              ) : null}
+
+              <p className="main-aesthetic-focus-copy">{text || (media.length === 0 ? "No caption" : "")}</p>
+
+              <div className="main-aesthetic-focus-stats">
+                <span>{compactCount(likes)} likes</span>
+                <span>{compactCount(commentLabelCount)} comments</span>
+                <span>{compactCount(views)} views</span>
+                <span>{compactCount(saves)} saves</span>
+              </div>
+
+              <button
+                type="button"
+                className="main-aesthetic-focus-comment-toggle"
+                onClick={() => onToggleComments(item)}
+              >
+                {commentsOpen ? "Hide comments" : "View comments"}
+              </button>
+
+              {commentsOpen ? (
+                <div className="main-aesthetic-focus-comments">
+                  {loadingComments ? (
+                    <p className="main-muted-copy">Loading comments...</p>
+                  ) : commentsError ? (
+                    <p className="main-muted-copy">{commentsError}</p>
+                  ) : commentRows.length === 0 ? (
+                    <p className="main-muted-copy">No comments yet.</p>
+                  ) : (
+                    commentRows.map((comment, commentIndex) => {
+                      const commentAuthor =
+                        comment?.user_profile?.username ||
+                        comment?.userProfile?.username ||
+                        comment?.actor?.username ||
+                        comment?.author?.username ||
+                        "user";
+                      const commentText = comment?.text_content || comment?.text || "Comment";
+                      return (
+                        <article
+                          key={`focused-comment-${postId}-${comment?.id || commentIndex}`}
+                          className="main-aesthetic-focus-comment"
+                          style={{ "--depth": commentDepth(comment) }}
+                        >
+                          <p><strong>@{commentAuthor}</strong> {commentText}</p>
+                          <span>{formatShortDate(comment?.created_at || comment?.createdAt)}</span>
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AestheticActivitySurface({
+  rows,
+  loading,
+  tab,
+  onTabChange,
+  onMarkAllRead,
+  onMarkRead,
+  onEnterVerse,
+}) {
+  const unreadCount = rows.reduce((count, item) => count + (item?.is_read ? 0 : 1), 0);
+  return (
+    <div className="main-overview-activity-native">
+      <div className="activity-pop">
+        <div className="activity-top">
+          <h4 className="activity-title">Activity</h4>
+          <div className="activity-actions">
+            <button type="button" className="activity-btn" onClick={onMarkAllRead} disabled={unreadCount === 0}>
+              Mark all read
+            </button>
+          </div>
+        </div>
+        <div className="activity-tabs">
+          <button
+            type="button"
+            className={`activity-tab${tab === "forYou" ? " active" : ""}`}
+            onClick={() => onTabChange("forYou")}
+          >
+            For You
+          </button>
+          <button
+            type="button"
+            className={`activity-tab${tab === "unread" ? " active" : ""}`}
+            onClick={() => onTabChange("unread")}
+          >
+            Unread
+          </button>
+        </div>
+        <div className="activity-list">
+          {loading ? (
+            <p className="activity-empty">Loading activity...</p>
+          ) : rows.length === 0 ? (
+            <p className="activity-empty">No activity yet.</p>
+          ) : (
+            rows.map((activity) => {
+              const actors = activityActors(activity).slice(0, 3);
+              const firstActor = actors[0] || null;
+              const primaryAvatar = activityActorAvatar(firstActor);
+              return (
+                <article
+                  key={`aesthetic-activity-${activity.id}`}
+                  className={`activity-item${activity?.is_read ? "" : " unread"}`}
+                >
+                  <div className="activity-left">
+                    {actors.length > 1 ? (
+                      <div className="activity-avatarStack" aria-hidden="true">
+                        {actors.map((actor, idx) => {
+                          const avatar = activityActorAvatar(actor);
+                          return (
+                            <span key={`act-actor-${activity.id}-${idx}`} className={`activity-avatarMini i-${idx}`}>
+                              {avatar ? <img src={avatar} alt={activityActorName(actor)} /> : null}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="activity-avatar">
+                        {primaryAvatar ? <img src={primaryAvatar} alt={activityActorName(firstActor)} /> : <span className="activity-avatar-fallback" />}
+                      </div>
+                    )}
+                  </div>
+                  <div className="activity-mid">
+                    <div className="activity-line1">
+                      <span className="activity-text">{activityHeadline(activity)}</span>
+                      <span className="activity-time">{formatShortDate(activity?.created_at || activity?.createdAt)}</span>
+                    </div>
+                    <div className="activity-line2">{activitySubtitle(activity)}</div>
+                    <div className="activity-inlineActions">
+                      {!activity?.is_read ? (
+                        <button type="button" className="activity-inlineBtn" onClick={() => onMarkRead(activity.id)}>
+                          Mark read
+                        </button>
+                      ) : null}
+                      <button type="button" className="activity-inlineBtn" onClick={onEnterVerse}>
+                        Open verse
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadingPanelData }) {
   const DetailRenderer = resolveCockpitDetailRenderer(selectedSubaccount?.verseKey);
 
@@ -351,7 +905,10 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
   if (isPanelUnavailable(panelData)) {
     return (
       <div className="main-overview-panel-fallback is-unavailable">
-        <p>This panel is currently unavailable for {selectedSubaccount?.verseName || "this verse"}.</p>
+        <p>
+          This panel is currently unavailable for{" "}
+          {selectedSubaccount ? formatVerseLabel(selectedSubaccount?.verseKey, selectedSubaccount?.verseName, { full: true }) : "this verse"}.
+        </p>
       </div>
     );
   }
@@ -425,6 +982,11 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
     );
   }
 
+  const isVerseSpecific = DetailRenderer && DetailRenderer.name !== "CockpitDetailPanel";
+  if (isVerseSpecific) {
+    return <DetailRenderer slot={selectedSubaccount} panel={selectedPanel} panelData={panelData} />;
+  }
+
   return (
     <div className="main-overview-panel-fallback">
       <div className="main-overview-panel-capability">
@@ -460,6 +1022,8 @@ export default function OverviewSection() {
 
   const [profilePayload, setProfilePayload] = useState(null);
   const [contentType, setContentType] = useState("posts");
+  const [aestheticFeedTab, setAestheticFeedTab] = useState("posts");
+  const [aestheticConnectionCounts, setAestheticConnectionCounts] = useState({ followers: null, following: null });
   const [contentSlices, setContentSlices] = useState({
     posts: { items: [], hasMore: false, capability: "unavailable" },
     boards: { items: [], hasMore: false, capability: "unavailable" },
@@ -472,6 +1036,14 @@ export default function OverviewSection() {
   const [postComments, setPostComments] = useState([]);
   const [loadingComments, setLoadingComments] = useState(false);
   const [commentsExpanded, setCommentsExpanded] = useState(false);
+  const [aestheticFocusPostId, setAestheticFocusPostId] = useState(null);
+  const [aestheticCommentsByPostId, setAestheticCommentsByPostId] = useState({});
+  const [aestheticCommentsOpenByPostId, setAestheticCommentsOpenByPostId] = useState({});
+  const [aestheticCommentsLoadingByPostId, setAestheticCommentsLoadingByPostId] = useState({});
+  const [aestheticCommentsErrorByPostId, setAestheticCommentsErrorByPostId] = useState({});
+  const [aestheticActivityTab, setAestheticActivityTab] = useState("forYou");
+  const [aestheticActivityRows, setAestheticActivityRows] = useState([]);
+  const [loadingAestheticActivity, setLoadingAestheticActivity] = useState(false);
 
   const [mainUnreadCount, setMainUnreadCount] = useState(0);
 
@@ -695,24 +1267,61 @@ export default function OverviewSection() {
     }
   }, []);
 
-  const fetchContentSlice = useCallback(async (subaccountId, nextContentType) => {
+  const fetchContentSlice = useCallback(async (subaccountId, nextContentType, verseKeyHint = "") => {
     if (!subaccountId || !nextContentType) return;
+    const verseKey = normalizeVerseKey(verseKeyHint);
     setLoadingContent(true);
     try {
-      const res = await axios.get(`/rora/main/overview/subaccount/${subaccountId}/content`, {
-        params: {
-          contentType: nextContentType,
-          limit: 14,
-          offset: 0,
-        },
-      });
-      const payload = {
-        items: Array.isArray(res.data?.items) ? res.data.items : [],
-        hasMore: !!res.data?.hasMore,
-        capability: res.data?.capability || "unavailable",
-        dataSourceKey: dataSourceForContentType(nextContentType),
-      };
-      setContentSlices((prev) => ({ ...prev, [nextContentType]: payload }));
+      if (verseKey === "aesthetics" && nextContentType === "posts") {
+        const pageSize = 40;
+        const maxItems = 240;
+        let offset = 0;
+        let capability = "unavailable";
+        let hasMore = false;
+        let items = [];
+
+        while (true) {
+          const res = await axios.get(`/rora/main/overview/subaccount/${subaccountId}/content`, {
+            params: {
+              contentType: nextContentType,
+              limit: pageSize,
+              offset,
+            },
+          });
+          if (offset === 0) {
+            capability = res.data?.capability || "unavailable";
+          }
+          const pageItems = Array.isArray(res.data?.items) ? res.data.items : [];
+          items = [...items, ...pageItems];
+          hasMore = !!res.data?.hasMore;
+
+          if (!hasMore || pageItems.length === 0 || items.length >= maxItems) break;
+          offset += pageItems.length;
+        }
+
+        const payload = {
+          items: items.slice(0, maxItems),
+          hasMore,
+          capability,
+          dataSourceKey: dataSourceForContentType(nextContentType),
+        };
+        setContentSlices((prev) => ({ ...prev, [nextContentType]: payload }));
+      } else {
+        const res = await axios.get(`/rora/main/overview/subaccount/${subaccountId}/content`, {
+          params: {
+            contentType: nextContentType,
+            limit: 60,
+            offset: 0,
+          },
+        });
+        const payload = {
+          items: Array.isArray(res.data?.items) ? res.data.items : [],
+          hasMore: !!res.data?.hasMore,
+          capability: res.data?.capability || "unavailable",
+          dataSourceKey: dataSourceForContentType(nextContentType),
+        };
+        setContentSlices((prev) => ({ ...prev, [nextContentType]: payload }));
+      }
     } catch {
       setContentSlices((prev) => ({
         ...prev,
@@ -725,6 +1334,24 @@ export default function OverviewSection() {
       }));
     } finally {
       setLoadingContent(false);
+    }
+  }, []);
+
+  const fetchAestheticConnections = useCallback(async (subaccountId, verseKey) => {
+    const normalizedVerse = normalizeVerseKey(verseKey);
+    if (!subaccountId || normalizedVerse !== "aesthetics") {
+      setAestheticConnectionCounts({ followers: null, following: null });
+      return;
+    }
+    try {
+      const res = await axios.get(`/verses/users/subacc/${subaccountId}/connections`, {
+        params: { verseType: normalizedVerse },
+      });
+      const followers = Array.isArray(res.data?.followers) ? res.data.followers.length : null;
+      const following = Array.isArray(res.data?.following) ? res.data.following.length : null;
+      setAestheticConnectionCounts({ followers, following });
+    } catch {
+      setAestheticConnectionCounts({ followers: null, following: null });
     }
   }, []);
 
@@ -749,6 +1376,70 @@ export default function OverviewSection() {
     }
   }, [selectedSubaccount?.verseKey]);
 
+  const loadAestheticCommentsForPost = useCallback(async (postId) => {
+    const numericPostId = Number(postId);
+    const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
+    if (!Number.isFinite(numericPostId) || !verseType) return;
+
+    const idKey = String(numericPostId);
+    setAestheticCommentsLoadingByPostId((prev) => ({ ...prev, [idKey]: true }));
+    setAestheticCommentsErrorByPostId((prev) => ({ ...prev, [idKey]: "" }));
+    try {
+      const res = await axios.get(`/verses/posts/${numericPostId}/comments`, {
+        params: { verseType },
+      });
+      const rows = Array.isArray(res.data?.comments) ? res.data.comments : [];
+      setAestheticCommentsByPostId((prev) => ({ ...prev, [idKey]: rows }));
+    } catch {
+      setAestheticCommentsByPostId((prev) => ({ ...prev, [idKey]: [] }));
+      setAestheticCommentsErrorByPostId((prev) => ({ ...prev, [idKey]: "Could not load comments." }));
+    } finally {
+      setAestheticCommentsLoadingByPostId((prev) => ({ ...prev, [idKey]: false }));
+    }
+  }, [selectedSubaccount?.verseKey]);
+
+  const toggleAestheticCommentsForPost = useCallback(async (post) => {
+    const postId = Number(post?.id);
+    if (!Number.isFinite(postId)) return;
+    const idKey = String(postId);
+    const nextOpenState = !aestheticCommentsOpenByPostId[idKey];
+    setAestheticCommentsOpenByPostId((prev) => ({ ...prev, [idKey]: nextOpenState }));
+    if (!nextOpenState) return;
+    if ((aestheticCommentsByPostId[idKey] && !aestheticCommentsErrorByPostId[idKey]) || aestheticCommentsLoadingByPostId[idKey]) return;
+    await loadAestheticCommentsForPost(postId);
+  }, [
+    aestheticCommentsByPostId,
+    aestheticCommentsErrorByPostId,
+    aestheticCommentsLoadingByPostId,
+    aestheticCommentsOpenByPostId,
+    loadAestheticCommentsForPost,
+  ]);
+
+  const loadAestheticActivity = useCallback(async (nextTab = "forYou") => {
+    const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
+    if (!selectedSubaccount?.id || verseType !== "aesthetics") {
+      setAestheticActivityRows([]);
+      return;
+    }
+
+    setLoadingAestheticActivity(true);
+    try {
+      const unreadOnly = nextTab === "unread" ? "1" : "0";
+      const res = await axios.get("/verses/activity", {
+        params: {
+          verseType,
+          unreadOnly,
+          limit: 60,
+        },
+      });
+      setAestheticActivityRows(Array.isArray(res.data?.items) ? res.data.items : []);
+    } catch {
+      setAestheticActivityRows([]);
+    } finally {
+      setLoadingAestheticActivity(false);
+    }
+  }, [selectedSubaccount?.id, selectedSubaccount?.verseKey]);
+
   const promptEnterVerse = useCallback((verseKey) => {
     const key = normalizeVerseKey(verseKey);
     if (!key) return;
@@ -767,15 +1458,47 @@ export default function OverviewSection() {
       });
       return;
     }
+
+    const verseKey = normalizeVerseKey(selectedSubaccount.verseKey);
     fetchProfile(selectedSubaccount.id);
-    fetchContentSlice(selectedSubaccount.id, contentType);
-  }, [contentType, fetchContentSlice, fetchProfile, selectedSubaccount?.id]);
+    fetchContentSlice(selectedSubaccount.id, contentType, verseKey);
+
+    // Aesthetic profile surface needs both boards + posts loaded together.
+    if (verseKey === "aesthetics") {
+      if (contentType !== "posts") fetchContentSlice(selectedSubaccount.id, "posts", verseKey);
+      if (contentType !== "boards") fetchContentSlice(selectedSubaccount.id, "boards", verseKey);
+    }
+  }, [contentType, fetchContentSlice, fetchProfile, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
+
+  useEffect(() => {
+    if (!selectedSubaccount?.id) {
+      setAestheticConnectionCounts({ followers: null, following: null });
+      return;
+    }
+    fetchAestheticConnections(selectedSubaccount.id, selectedSubaccount.verseKey);
+  }, [fetchAestheticConnections, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
   useEffect(() => {
     setSelectedPost(null);
     setPostComments([]);
     setCommentsExpanded(false);
-  }, [selectedSubaccount?.id, contentType]);
+    setAestheticFeedTab("posts");
+    setAestheticFocusPostId(null);
+    setAestheticCommentsByPostId({});
+    setAestheticCommentsOpenByPostId({});
+    setAestheticCommentsLoadingByPostId({});
+    setAestheticCommentsErrorByPostId({});
+    setAestheticActivityTab("forYou");
+    setAestheticActivityRows([]);
+  }, [selectedSubaccount?.id, selectedPanelKey, contentType]);
+
+  useEffect(() => {
+    const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
+    if (!selectedSubaccount?.id || verseType !== "aesthetics" || selectedPanelKey !== "activity") {
+      return;
+    }
+    loadAestheticActivity(aestheticActivityTab);
+  }, [aestheticActivityTab, loadAestheticActivity, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
   useEffect(() => {
     if (!selectedSubaccount || !selectedPanelKey || selectedPanelKey === "profile") {
@@ -860,10 +1583,13 @@ export default function OverviewSection() {
       await axios.post("/verses/activity/read", { verseType, ids: activityIds });
       await fetchPanelData(selectedSubaccount, "activity");
       await syncPoll();
+      if (verseType === "aesthetics") {
+        await loadAestheticActivity(aestheticActivityTab);
+      }
     } catch {
       toast.error("Could not mark activity as read.");
     }
-  }, [fetchPanelData, selectedSubaccount, syncPoll]);
+  }, [aestheticActivityTab, fetchPanelData, loadAestheticActivity, selectedSubaccount, syncPoll]);
 
   const markAllActivityRead = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -872,16 +1598,13 @@ export default function OverviewSection() {
       await axios.post("/verses/activity/read-all", { verseType });
       await fetchPanelData(selectedSubaccount, "activity");
       await syncPoll();
+      if (verseType === "aesthetics") {
+        await loadAestheticActivity(aestheticActivityTab);
+      }
     } catch {
       toast.error("Could not mark all activity as read.");
     }
-  }, [fetchPanelData, selectedSubaccount, syncPoll]);
-
-  const activityRows = useMemo(() => {
-    if (!activePanelData || selectedPanelKey !== "activity") return [];
-    if (Array.isArray(activePanelData?.data?.activities)) return activePanelData.data.activities;
-    return [];
-  }, [activePanelData, selectedPanelKey]);
+  }, [aestheticActivityTab, fetchPanelData, loadAestheticActivity, selectedSubaccount, syncPoll]);
 
   const contentSlice = useMemo(() => (
     contentSlices[contentType] || { items: [], hasMore: false, capability: "unavailable" }
@@ -894,14 +1617,62 @@ export default function OverviewSection() {
 
   const aggregateCounts = useMemo(() => countByState(cockpit), [cockpit]);
   const isAesthetic = normalizeVerseKey(selectedSubaccount?.verseKey) === "aesthetics";
-  const showProfilePanel = selectedPanelKey === "profile";
+  const showAestheticNativeProfile = isAesthetic && selectedPanelKey === "profile";
+  const showProfilePanel = selectedPanelKey === "profile" && !isAesthetic;
   const showAestheticActivity = isAesthetic && selectedPanelKey === "activity";
 
   const selectedProfileData = normalizeProfileData(profilePayload?.profileData || selectedSubaccount?.profileData || {});
+  const selectedSocialCounts = profilePayload?.socialCounts || selectedSubaccount?.socialCounts || {};
+  const resolvedFollowersCount = countFromSources(
+    [
+      aestheticConnectionCounts,
+      selectedSocialCounts,
+      selectedProfileData,
+      selectedSubaccount?.profileData,
+      selectedSubaccount?.socialCounts,
+    ],
+    ["followers", "followersCount", "followers_count"]
+  );
+  const resolvedFollowingCount = countFromSources(
+    [
+      aestheticConnectionCounts,
+      selectedSocialCounts,
+      selectedProfileData,
+      selectedSubaccount?.profileData,
+      selectedSubaccount?.socialCounts,
+    ],
+    ["following", "followingCount", "following_count"]
+  );
   const profileAvatar = avatarFromProfile(selectedProfileData, selectedMeta);
   const profileBanner = bannerFromProfile(selectedProfileData, selectedMeta);
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount);
+  const aestheticBoards = Array.isArray(contentSlices?.boards?.items) ? contentSlices.boards.items : [];
+  const aestheticPosts = Array.isArray(contentSlices?.posts?.items) ? contentSlices.posts.items : [];
+  const aestheticTabLoading = loadingContent && (aestheticFeedTab === "posts" || aestheticFeedTab === "media");
+  const focusedAestheticIndex = aestheticFocusPostId == null
+    ? -1
+    : aestheticPosts.findIndex((item) => String(item?.id) === String(aestheticFocusPostId));
+  const focusedAestheticPosts = focusedAestheticIndex >= 0 ? aestheticPosts.slice(focusedAestheticIndex) : [];
+  const showAestheticPostFocus = showAestheticNativeProfile && focusedAestheticPosts.length > 0;
+  const selectedVerseTitle = selectedSubaccount
+    ? formatVerseLabel(selectedSubaccount.verseKey, selectedSubaccount.verseName, { full: true })
+    : "Select a subaccount";
+  const mainAccountAvatar =
+    user?.pfp ||
+    user?.profile_picture ||
+    user?.profilePicture ||
+    user?.avatar ||
+    "";
+  const assignedSlotCount = slotDraft.filter((id) => String(id || "").trim()).length;
+
+  useEffect(() => {
+    if (!showProfilePanel) return;
+    const isSupported = DEFAULT_PROFILE_CONTENT_OPTIONS.some((option) => option.key === contentType);
+    if (!isSupported) {
+      setContentType("posts");
+    }
+  }, [contentType, showProfilePanel]);
 
   if (loading) {
     return (
@@ -927,31 +1698,66 @@ export default function OverviewSection() {
 
   return (
     <section className="main-section main-overview-section">
-      <div className="main-overview-top-pill">
-        <span>Total subaccounts: <strong>{aggregateCounts.total}</strong></span>
-        <span>Active: <strong>{aggregateCounts.active}</strong></span>
-        <span>Deactivated: <strong>{aggregateCounts.deactivated}</strong></span>
-        <span>Main unread: <strong>{mainUnreadCount}</strong></span>
+      <div className="main-overview-top-row">
+        <div className="main-overview-top-pill">
+          <span className="main-overview-stat">
+            <Users size={13} />
+            <span>Total <strong>{aggregateCounts.total}</strong></span>
+          </span>
+          <span className="main-overview-stat">
+            <UserCheck size={13} />
+            <span>Active <strong>{aggregateCounts.active}</strong></span>
+          </span>
+          <span className="main-overview-stat">
+            <UserX size={13} />
+            <span>Deactivated <strong>{aggregateCounts.deactivated}</strong></span>
+          </span>
+          <span className="main-overview-stat">
+            <Bell size={13} />
+            <span>Unread <strong>{mainUnreadCount}</strong></span>
+          </span>
+        </div>
+        <button type="button" className="main-slot-edit-trigger" onClick={() => {
+          setEditMode((prev) => {
+            if (!prev) {
+              const draft = [...cockpit.visible.slice(0, 5).map((row) => String(row.id)), "", "", "", "", ""].slice(0, 5);
+              setSlotDraft(draft);
+            }
+            return !prev;
+          });
+        }}>
+          <SlidersHorizontal size={13} />
+          <span>{editMode ? "Close" : "Edit Slots"}</span>
+        </button>
       </div>
 
       <div className="main-cockpit-layout">
         <div className="main-cockpit-orbit">
           <svg className="main-orbit-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {slotSummaries.map(({ slot, index, position }) => (
-              <line
+            {ORBIT_CONNECTOR_LINES.map((points, index) => (
+              <polyline
                 key={`link-${index}`}
-                className={`main-orbit-link${slot ? " is-active" : ""}`}
-                x1="50"
-                y1="50"
-                x2={position.x}
-                y2={position.y}
+                className="main-orbit-link"
+                points={points}
               />
             ))}
           </svg>
 
           <div className="main-account-core">
-            <p>Main Account</p>
-            <h3>@{user?.username || "you"}</h3>
+            {mainAccountAvatar ? (
+              <img
+                src={mainAccountAvatar}
+                alt={user?.username || "Main account"}
+                className="main-account-core-avatar"
+              />
+            ) : (
+              <span className="main-account-core-avatar is-fallback">
+                {String(user?.username || user?.name || "U").charAt(0).toUpperCase()}
+              </span>
+            )}
+            {mainUnreadCount > 0 ? (
+              <span className="main-core-badge">{mainUnreadCount > 99 ? "99+" : mainUnreadCount}</span>
+            ) : null}
           </div>
 
           {slotSummaries.map(({ slot, index, position }) => {
@@ -967,10 +1773,10 @@ export default function OverviewSection() {
                   empty={!slot}
                   onClick={() => slot && setSelectedSubId(slot.id)}
                 />
-                {slot ? <SlotBadge badge={badge} /> : null}
+                {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}
                 <span className="main-orbit-label">
                   {slot
-                    ? `${meta.displayName} · @${profileUsername(slot?.profileData || {}, slot) || "subaccount"}`
+                    ? `${formatVerseLabel(slot.verseKey, slot.verseName || meta?.displayName, { full: true })} · @${profileUsername(slot?.profileData || {}, slot) || "subaccount"}`
                     : "Empty Slot"}
                 </span>
               </div>
@@ -993,7 +1799,9 @@ export default function OverviewSection() {
         <aside className="main-cockpit-detail">
           <div className="main-cockpit-detail-head">
             <div className="main-cockpit-head-copy">
-              <h3 className={selectedMeta?.fontClass || ""}>{selectedSubaccount?.verseName || "Select a subaccount"}</h3>
+              <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
+                {selectedVerseTitle}
+              </h3>
               <p>{selectedSubaccount ? `@${selectedUsername || "subaccount"} · ${selectedDisplayName}` : "Choose a slot or overflow row"}</p>
             </div>
             <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">
@@ -1033,7 +1841,7 @@ export default function OverviewSection() {
                   <p className="main-overflow-subtitle">Deactivated</p>
                   {cockpit.deactivated.map((row) => (
                     <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => setSelectedSubId(row.id)}>
-                      {row.verseName} ({row?.deactivationMeta?.duration || "indefinite"})
+                      {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
                     </button>
                   ))}
                 </>
@@ -1046,25 +1854,77 @@ export default function OverviewSection() {
               <OverviewEmpty text="Select a subaccount to inspect details." />
             ) : (
               <>
-                <div className="main-cockpit-viewer-identity" style={profileBanner ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` } : undefined}>
-                  <div className="main-cockpit-identity-main">
-                    {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
-                    <div>
-                      <p>{selectedDisplayName}</p>
-                      <span>@{selectedUsername || "subaccount"}</span>
+                {!showAestheticNativeProfile ? (
+                  <div className="main-cockpit-viewer-identity" style={profileBanner ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` } : undefined}>
+                    <div className="main-cockpit-identity-main">
+                      {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
+                      <div>
+                        <p>{selectedDisplayName}</p>
+                        <span>@{selectedUsername || "subaccount"}</span>
+                      </div>
+                    </div>
+                    <div className="main-cockpit-identity-metrics">
+                      <p className="main-cockpit-identity-bio">
+                        {selectedProfileData?.bio || "No bio set for this subaccount."}
+                      </p>
                     </div>
                   </div>
-                  <div className="main-cockpit-identity-metrics">
-                    <span>Followers {profileCount(selectedProfileData, ["followers", "followersCount", "followers_count"]) ?? "-"}</span>
-                    <span>Following {profileCount(selectedProfileData, ["following", "followingCount", "following_count"]) ?? "-"}</span>
-                  </div>
-                </div>
+                ) : null}
 
                 <div className="main-cockpit-viewer-surface">
-                  {showProfilePanel ? (
+                  {showAestheticNativeProfile ? (
+                    showAestheticPostFocus ? (
+                      <AestheticPostFocusSurface
+                        posts={focusedAestheticPosts}
+                        avatar={profileAvatar}
+                        displayName={selectedDisplayName}
+                        username={selectedUsername}
+                        commentsByPostId={aestheticCommentsByPostId}
+                        commentsOpenByPostId={aestheticCommentsOpenByPostId}
+                        commentsLoadingByPostId={aestheticCommentsLoadingByPostId}
+                        commentsErrorByPostId={aestheticCommentsErrorByPostId}
+                        onToggleComments={toggleAestheticCommentsForPost}
+                        onBack={() => setAestheticFocusPostId(null)}
+                      />
+                    ) : (
+                      <AestheticNativeProfileSurface
+                        displayName={selectedDisplayName}
+                        username={selectedUsername}
+                        bio={selectedProfileData?.bio || ""}
+                        avatar={profileAvatar}
+                        banner={profileBanner}
+                        followersCount={resolvedFollowersCount}
+                        followingCount={resolvedFollowingCount}
+                        boards={aestheticBoards}
+                        posts={aestheticPosts}
+                        activeTab={aestheticFeedTab}
+                        onTabChange={setAestheticFeedTab}
+                        onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                        onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                        onSelectPost={(item) => {
+                          const postId = Number(item?.id);
+                          setSelectedPost(item);
+                          setCommentsExpanded(false);
+                          setPostComments([]);
+                          if (Number.isFinite(postId)) {
+                            setAestheticFocusPostId(postId);
+                          } else {
+                            setAestheticFocusPostId(null);
+                          }
+                        }}
+                        selectedPostId={selectedPost?.id}
+                        loading={aestheticTabLoading}
+                      />
+                    )
+                  ) : showProfilePanel ? (
                     <div className="main-overview-aesthetic-surface">
+                      {!loadingProfile && !profilePayload && contentSlice.capability === "unavailable" ? (
+                        <p className="main-muted-copy" style={{ padding: "18px 0" }}>
+                          Profile browsing is not yet available for this verse. Content will appear here as support expands.
+                        </p>
+                      ) : null}
                       <div className="main-overview-content-tabs">
-                        {CONTENT_TYPE_OPTIONS.map((option) => (
+                        {DEFAULT_PROFILE_CONTENT_OPTIONS.map((option) => (
                           <button
                             key={`content-${option.key}`}
                             type="button"
@@ -1075,14 +1935,6 @@ export default function OverviewSection() {
                           </button>
                         ))}
                       </div>
-
-                      {loadingProfile ? (
-                        <p className="main-muted-copy">Loading profile...</p>
-                      ) : (
-                        <p className="main-overview-profile-bio">
-                          {selectedProfileData?.bio || "No bio set for this subaccount."}
-                        </p>
-                      )}
 
                       {selectedPost ? (
                         <OverviewPostDetail
@@ -1100,13 +1952,21 @@ export default function OverviewSection() {
                         />
                       ) : null}
 
-                      <div className="main-overview-content-scroll">
+                      <div
+                        className={`main-overview-content-scroll${
+                          loadingContent || contentSlice.capability === "unavailable" || contentSlice.items.length === 0
+                            ? " is-empty"
+                            : ""
+                        }`}
+                      >
                         {loadingContent ? (
-                          <p className="main-muted-copy">Loading {contentType}...</p>
+                          <p className="main-muted-copy main-overview-empty-copy">Loading {contentType}...</p>
                         ) : contentSlice.capability === "unavailable" ? (
-                          <p className="main-muted-copy">{contentType} are unavailable for this verse right now.</p>
+                          <p className="main-muted-copy main-overview-empty-copy">{contentType} are unavailable for this verse right now.</p>
                         ) : contentSlice.items.length === 0 ? (
-                          <p className="main-muted-copy">No {contentType} yet.</p>
+                          <p className="main-muted-copy main-overview-empty-copy">
+                            {contentType === "posts" ? "No posts yet." : `No ${contentType} yet.`}
+                          </p>
                         ) : (
                           contentSlice.items.map((item) => {
                             if (contentType === "posts") {
@@ -1128,18 +1988,6 @@ export default function OverviewSection() {
                                     <span>{formatShortDate(item?.createdAt || item?.created_at)}</span>
                                   </div>
                                 </button>
-                              );
-                            }
-
-                            if (contentType === "boards") {
-                              return (
-                                <article key={`board-${item.id}`} className="main-overview-content-card is-board-row">
-                                  {item?.displayImageUrl ? <img src={item.displayImageUrl} alt={item?.name || "board"} /> : null}
-                                  <div>
-                                    <p>{item?.name || "Untitled board"}</p>
-                                    <span>{item?.description || "No description"}</span>
-                                  </div>
-                                </article>
                               );
                             }
 
@@ -1173,47 +2021,15 @@ export default function OverviewSection() {
                       </div>
                     </div>
                   ) : showAestheticActivity ? (
-                    <div className="main-overview-activity-surface">
-                      <div className="main-overview-surface-topline">
-                        <p>{activityRows.length} notifications</p>
-                        <div className="main-overview-activity-controls">
-                          <button type="button" className="main-inline-btn" onClick={markAllActivityRead}>Mark all read</button>
-                        </div>
-                      </div>
-                      <div className="main-overview-activity-list">
-                        {loadingPanelData ? (
-                          <p className="main-muted-copy">Loading activity...</p>
-                        ) : activityRows.length === 0 ? (
-                          <p className="main-muted-copy">No activity yet.</p>
-                        ) : (
-                          activityRows.map((activity) => (
-                            <article key={`activity-${activity.id}`} className={`main-overview-activity-row${activity.is_read ? "" : " is-unread"}`}>
-                              <p>{activityTitle(activity)}</p>
-                              <span>{activityBody(activity)}</span>
-                              <div className="main-overview-activity-row-actions">
-                                <time>{formatShortDate(activity?.created_at || activity?.createdAt)}</time>
-                                {!activity?.is_read ? (
-                                  <button
-                                    type="button"
-                                    className="main-inline-btn"
-                                    onClick={() => markActivityRead([activity.id])}
-                                  >
-                                    Mark read
-                                  </button>
-                                ) : null}
-                                <button
-                                  type="button"
-                                  className="main-inline-btn"
-                                  onClick={() => promptEnterVerse(selectedSubaccount.verseKey)}
-                                >
-                                  Enter verse
-                                </button>
-                              </div>
-                            </article>
-                          ))
-                        )}
-                      </div>
-                    </div>
+                    <AestheticActivitySurface
+                      rows={aestheticActivityRows}
+                      loading={loadingAestheticActivity}
+                      tab={aestheticActivityTab}
+                      onTabChange={setAestheticActivityTab}
+                      onMarkAllRead={markAllActivityRead}
+                      onMarkRead={(activityId) => markActivityRead([activityId])}
+                      onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                    />
                   ) : (
                     <PanelDataSurface
                       selectedSubaccount={selectedSubaccount}
@@ -1252,43 +2068,57 @@ export default function OverviewSection() {
         </aside>
       </div>
 
-      <div className="main-cockpit-edit-row">
-        <button type="button" onClick={() => setEditMode((v) => !v)}>
-          {editMode ? "Cancel Reorder" : "Edit Visible Slots"}
-        </button>
-      </div>
-
       {editMode ? (
-        <div className="main-cockpit-edit">
-          <p>Pick which subaccounts occupy the five visible orbit slots.</p>
-          <div className="main-cockpit-slot-edit-grid">
-            {[0, 1, 2, 3, 4].map((slotIdx) => (
-              <label key={`edit-${slotIdx}`}>
-                Slot {slotIdx + 1}
-                <select
-                  value={slotDraft[slotIdx] || ""}
-                  onChange={(e) => updateSlotDraft(slotIdx, e.target.value)}
-                >
-                  <option value="">Empty</option>
-                  {activeAccounts.map((row) => (
-                    <option key={`opt-${row.id}`} value={row.id}>
-                      {row.verseName} · @{profileUsername(row?.profileData || {}, row) || "subaccount"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
+        <div className="main-slot-edit-overlay" onClick={(e) => { if (e.target === e.currentTarget) setEditMode(false); }}>
+          <div className="main-slot-edit-panel">
+            <div className="main-slot-edit-header">
+              <div>
+                <p className="main-slot-edit-kicker">Layout Editor</p>
+                <h4>Rearrange Visible Slots</h4>
+              </div>
+              <button type="button" className="main-icon-btn" onClick={() => setEditMode(false)} aria-label="Close">
+                <X size={16} />
+              </button>
+            </div>
+            <p className="main-slot-edit-desc">Pick which subaccounts occupy the five visible orbit slots.</p>
+            <p className="main-slot-edit-summary">{assignedSlotCount}/5 slots assigned</p>
+            <div className="main-cockpit-slot-edit-grid">
+              {[0, 1, 2, 3, 4].map((slotIdx) => (
+                <div key={`edit-${slotIdx}`} className="main-slot-edit-field">
+                  <label htmlFor={`slot-edit-${slotIdx}`}>
+                    <span>Slot {slotIdx + 1}</span>
+                    <small>{SLOT_POSITION_LABELS[slotIdx] || "Orbit"}</small>
+                  </label>
+                  <select
+                    id={`slot-edit-${slotIdx}`}
+                    className="main-slot-edit-select"
+                    value={slotDraft[slotIdx] || ""}
+                    onChange={(e) => updateSlotDraft(slotIdx, e.target.value)}
+                  >
+                    <option value="">Empty</option>
+                    {activeAccounts.map((row) => (
+                      <option key={`opt-${row.id}`} value={row.id}>
+                        {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} · @{profileUsername(row?.profileData || {}, row) || "subaccount"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+            <div className="main-slot-edit-actions">
+              <button type="button" className="main-slot-edit-cancel" onClick={() => setEditMode(false)}>Cancel</button>
+              <button type="button" className="main-slot-edit-save" onClick={saveSlotOrder} disabled={savingSlots}>
+                {savingSlots ? "Saving..." : "Save Layout"}
+              </button>
+            </div>
           </div>
-          <button type="button" onClick={saveSlotOrder} disabled={savingSlots}>
-            {savingSlots ? "Saving..." : "Save Slot Layout"}
-          </button>
         </div>
       ) : null}
 
       {deactivatePrompt && selectedSubaccount ? (
         <div className="main-modal-overlay">
           <div className="main-modal-card">
-            <h4>Deactivate {selectedSubaccount.verseName} subaccount?</h4>
+            <h4>Deactivate {formatVerseLabel(selectedSubaccount?.verseKey, selectedSubaccount?.verseName, { full: true })} subaccount?</h4>
             <label>
               Duration
               <select value={deactivateDuration} onChange={(e) => setDeactivateDuration(e.target.value)}>
