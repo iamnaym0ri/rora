@@ -1,52 +1,178 @@
-Rora Main **Overview** is not supposed to be a generic dashboard, metrics page, or summary panel. It is supposed to be the user’s **cross-verse subaccount command deck**: a live, spatial, at-a-glance control surface that lets the user understand, monitor, and quickly inspect all of their verse identities from one place without constantly jumping verse to verse.
+# Overview Renderer: Clicked-Post Rendering Report
 
-At the visual level, the Overview is supposed to look like a **constellation/cockpit**. The **main account** sits at the center as the anchor. Around it are **exactly five visible subaccount slots** arranged according to the blueprint, connected visually by lines. These slots are not decorative circles. Each slot is a **renderer surface** where a subaccount payload from a specific verse is rendered into a widget. That means the slot system must understand that subaccounts are not all the same. Aesthetic Verse subaccounts, Tech Verse subaccounts, Anime Verse subaccounts, Car Verse subaccounts, and future verse subaccounts may all have different payload shapes, display priorities, and visual language. The Overview’s job is to detect which verse a subaccount belongs to and render that subaccount in a verse-aware way. If a slot is empty, its default state should be a **dashed rectangular/square empty-slot widget** labeled “Empty Slot,” not a generic circular placeholder.
+## Document Purpose
+This report defines how a post **must render** after a user clicks a post tile inside the **Overview** renderer (right-hand detail panel).  
+It is written as a handoff reference for external engineers/agents who need full context on expected behavior, data flow, and implementation constraints.
 
-The five visible slots are only the primary display layer. If the user has more than five subaccounts, the extras are not lost. They are represented by the **“+N” more control** under the main center account, exactly as in the blueprint. Clicking that more control should render the additional subaccounts on the **right-side renderer/viewer block** as widget rows. Those rows may share a common row dimension for space reasons, but the data inside each row should still reflect the verse the subaccount belongs to. The Overview is therefore responsible for handling both: (1) large visible orbit slots and (2) compressed overflow rows, while still respecting verse-native styling and payload differences.
+## Scope
+This report covers:
+- The clicked-post experience in `Rora.Overview` renderer.
+- The Aesthetic-verse native focused-post flow (Instagram-like one-column progression).
+- Data normalization and media rendering behavior.
+- View-only constraints, comments behavior, and fallback states.
 
-The **right-side renderer block** is one of the most important parts of the entire Overview. It is not just a “details card.” It is supposed to be the **quick-view and quick-action surface** for the selected subaccount. Clicking any visible slot or any overflow row should cause that subaccount to render into the right-side block. The selected subaccount should appear there as closely as possible to how it appears in its own verse, adjusted to fit the renderer dimensions. This is where the user should be able to inspect their own subaccount data from Main without always entering the verse. The renderer block should therefore be able to show different views/panels for the selected subaccount, driven by the per-verse panel system.
+This report does not cover:
+- Write interactions (like/comment/create post) because Overview is view-only.
+- Other verses' native post renderers (currently under development).
 
-The purpose of the Overview is specifically to reduce unnecessary verse-hopping when the user needs a fast picture of what is happening across their subaccounts. In product terms, the Overview is meant to support three major things:
+## Product Intent (What UX We Are Targeting)
+When the user clicks a post in the Overview renderer:
+- The renderer should transition into a **single-column focused feed**.
+- It should start at the clicked post, then continue to subsequent posts.
+- Each post should show media and metadata in a vertically stacked pattern:
+  - Header (author + timestamp)
+  - Media block
+  - Caption/copy
+  - Stats row (likes/comments/views/saves)
+  - Comments toggle + expandable comments section
+- Scrolling should feel continuous and deterministic, similar in structure to Instagram's "post stream", but using Rora styling and components.
 
-1. **See subaccount changes quickly** from Main, such as activity/notification indicators, unread counts, and state changes.
-2. **Browse the user’s own subaccount data** from Main, such as their own posts, tweets, boards, media, and similar verse-native content depending on the verse.
-3. **Inspect panel-specific subaccount views** inside the renderer block, such as profile and activity, without entering the verse unless a deeper action is required.
+## Functional Sequence
+## 1) Entry Preconditions
+- A subaccount is selected in Overview.
+- Active panel is `Profile`.
+- For Aesthetic verse, native profile surface is active.
 
-The Overview is also supposed to feel **live or near-live**. If something changes in one of the user’s subaccounts, the Overview should update quickly enough that it feels current. The user should be able to tell at a glance if a given subaccount has new activity. That means each slot should be able to show a **verse-aware notification signal**. Different verses may signal change differently: some may use a red dot, some may use a numeric badge, some may later use an icon-style indicator. The Overview should support that level of verse-specific signal identity instead of forcing one universal badge style on everything.
+## 2) User Action
+- User clicks a post card in the native Aesthetic profile feed.
 
-The **panel system** inside the right-side renderer block is crucial. When a subaccount is selected, a small island-style navigation strip appears at the bottom of the renderer block. This strip is per-verse. Different verses may expose different panels. For now, because Aesthetic Verse is the only fully operational verse, the Aesthetic Verse implementation is the strongest required case. For Aesthetic Verse, the renderer should expose at least:
+## 3) State Transition
+- `selectedPost` is set.
+- `aestheticFocusPostId` is set to the clicked post id.
+- Focus mode is enabled when:
+  - `showAestheticNativeProfile === true`
+  - `focusedAestheticPosts.length > 0`
 
-* **Profile**
-* **Activity**
+## 4) Focused Feed Composition
+- `focusedAestheticPosts` is computed from the clicked index onward:
+  - `aestheticPosts.slice(focusedAestheticIndex)`
+- Result: one-column feed ordered exactly as fetched, beginning at selected post.
 
-Messages are not the responsibility of the Overview renderer. Verse messaging belongs to the **Messages section / Look Into system**, not here.
+## 5) Exit Path
+- User clicks `Back to profile`.
+- Focus state clears (`setAestheticFocusPostId(null)`), returning to profile feed grid/list.
 
-For **Aesthetic Verse Profile** inside Overview, the renderer should allow the user to browse their own subaccount profile and content in a compact way. They should be able to scroll the profile and inspect their own posts from Main. When a post is clicked, it should expand into a focused post/detail view inside the renderer block, in a one-row style similar to how Instagram expands a selected post, with comments expanding downward.
+## Rendering Contract (Focused Post Card)
+Each focused post card must render this anatomy:
 
-For **Aesthetic Verse Activity** inside Overview, the renderer should show the user’s activity/notification feed for that subaccount in a compact but still functional way. It should support unread/read behavior, marking read, and prompting the user to enter the verse if they click an activity that needs deeper action. The renderer should not be a fake static preview; it should be a real compact activity surface.
+1. Post container  
+- Class: `main-aesthetic-focus-post`  
+- Bordered card, full width of focus column.
 
-The Overview must also support **subaccount control-plane actions**. It should let the user:
+2. Post header  
+- Class: `main-aesthetic-focus-post-head`  
+- Author avatar, display name, username, formatted timestamp.
 
-* see which subaccounts are active
-* see which are default/pinned/deactivated
-* reorder which subaccounts occupy the five visible slots
-* open overflow for additional subaccounts
-* select a subaccount into the renderer block
-* deactivate a subaccount from the renderer-side controls
-* see deactivated status clearly (for example with a red indicator)
+3. Media section  
+- Class: `main-aesthetic-focus-media`  
+- Each media entry wrapped in `main-aesthetic-focus-media-frame`.
+- Media frame has guaranteed responsive height:
+  - `height: clamp(260px, 44vh, 520px)`
+  - `min-height: 220px`
+- Media element fills frame:
+  - `position: absolute`
+  - `inset: 0`
+  - `width: 100%`
+  - `height: 100%`
+  - `object-fit: cover`
 
-Hard delete is not the standard user path here. Deactivate is the normal exposed control.
+4. Caption/copy  
+- Class: `main-aesthetic-focus-copy`  
+- Uses post text content or fallback copy.
 
-Visually, the Overview should not look like a boxed-in dashboard panel. The slot constellation should sit on an **open black field**, not inside a blue-framed card. The current “Overview Cockpit” title block is not meant to dominate the layout; the slot field and renderer block should occupy that vertical space instead. The left side should feel like a spatial orbit system, and the right side should feel like a real viewer surface. The layout is not supposed to read like “two cards in a grid.” It is supposed to read like a **control cockpit**.
+5. Stats row  
+- Class: `main-aesthetic-focus-stats`  
+- Must include likes/comments/views/saves.
 
-The Overview should also gracefully support unfinished verses. Not every verse is fully operational yet, so the system must support:
+6. Comments toggle  
+- Class: `main-aesthetic-focus-comment-toggle`  
+- `View comments` / `Hide comments`.
 
-* rich verse-native rendering where available
-* metadata-driven fallback rendering where partial data exists
-* safe generic fallback widgets where verse-specific rendering is not yet mature
+7. Expandable comments section  
+- Class: `main-aesthetic-focus-comments`  
+- Lazy loads comments per post id on first expansion.
+- Supports loading/empty/error states.
 
-That fallback behavior should preserve the structure of the Overview without blocking the entire feature because some verses are incomplete.
+## Data Pipeline and Normalization
+## Post Fetching
+- Source endpoint: `/rora/main/overview/subaccount/{id}/content?contentType=posts`
+- Aesthetic posts are fetched in paged batches and aggregated up to a cap for focus browsing.
 
-In short, Claude should audit the Overview against this product truth:
+## Media Normalization
+Post media can arrive in mixed shapes; the renderer normalizes by:
+- Accepting array entries as string URLs or object records.
+- Checking keys: `url`, `src`, `href`, `fileUrl`, `mediaUrl`, `media_url`, `publicUrl`, `path`.
+- Resolving relative URLs via `resolveAssetUrl(...)` using API base when needed.
+- Deriving media type (`image` vs `video`) via explicit type or URL extension.
 
-**Overview is supposed to be a live-ish, verse-aware, subaccount constellation and command deck that lets the user monitor all subaccounts, inspect their own subaccount data, switch panel views per verse, see activity signals quickly, and use the right-side renderer as a compact Main-side viewer for their verse identities. It is not supposed to be a standard dashboard, a stats card, or a generic details pane.**
+## Why Thin-Line Collapse Happened and Fix Applied
+Observed failure:
+- Focus list showed many thin horizontal lines despite media URLs existing.
+
+Root cause category:
+- Media containers could collapse visually when image sizing was not guaranteed in layout flow.
+
+Applied fix:
+- Introduced fixed responsive media frame (`main-aesthetic-focus-media-frame`) for each media entry.
+- Forced media to fill frame (`position:absolute`, full inset, full width/height).
+- Result: each post occupies visible card area and cannot collapse into line-height strips.
+
+## View-Only Rules
+Overview focused post view is strictly read-only:
+- Allowed:
+  - Scroll posts
+  - View caption
+  - View stats
+  - Expand/collapse comments
+- Not allowed:
+  - Like post
+  - Comment on post
+  - Any mutation action
+
+## Non-Aesthetic Verse Behavior
+- Non-Aesthetic verses currently use default renderer behavior and are not expected to mimic full Aesthetic native post flow.
+- Followers/following display in slot widgets is restricted to Aesthetic widget only at this stage.
+
+## Error and Fallback States
+The focused renderer must handle:
+- Missing media: card still renders text/stats/comments controls.
+- Comment load failure: user sees friendly error text.
+- Empty comments: explicit "No comments yet."
+- URL normalization fallback: relative media paths resolved before render.
+
+## Performance Notes
+- Focused feed uses pre-fetched list segment from clicked index onward.
+- Comments are lazy-fetched per post only when expanded.
+- Image elements in focus list use `loading="lazy"` where applicable.
+
+## Validation Checklist (Pre-Push)
+1. Click any Aesthetic post in Overview profile surface.
+2. Confirm transition into one-column focus feed.
+3. Confirm first rendered item is the clicked post.
+4. Scroll down and verify subsequent posts render as full cards (not thin lines).
+5. Confirm stats row appears under each post.
+6. Toggle comments and verify loading + resolved comments.
+7. Click `Back to profile` and verify clean return.
+8. Confirm non-Aesthetic slot widgets do not show followers/following.
+9. Confirm Aesthetic slot widget still shows followers/following.
+
+## Implementation Pointers
+Primary files:
+- `rora-frontend/src/main/sections/OverviewSection.jsx`
+- `rora-frontend/src/main/main.css`
+- `rora-frontend/src/main/components/renderers/RendererFamilies.jsx`
+
+Primary symbols/classes:
+- `AestheticPostFocusSurface`
+- `normalizePostMedia`
+- `resolveAssetUrl`
+- `main-aesthetic-focus-media`
+- `main-aesthetic-focus-media-frame`
+- `main-aesthetic-focus-post`
+
+## Current Status
+As of this report:
+- Focused post feed architecture and one-column flow are implemented.
+- Media-frame anti-collapse fix is implemented.
+- Non-Aesthetic slot follow/following display has been removed.
+- Aesthetic slot follow/following display remains active.

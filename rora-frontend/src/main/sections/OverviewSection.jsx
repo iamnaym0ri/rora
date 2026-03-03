@@ -23,10 +23,13 @@ import {
   UserCheck,
   UserX,
   Users,
+  ChevronLeft,
+  ChevronRight,
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
+import { CrownI } from "../../assets/svg.jsx";
 import {
   POLL_INTERVAL_IDLE_MS,
   POLL_INTERVAL_MS,
@@ -189,47 +192,58 @@ function resolveAssetUrl(rawUrl) {
   return `${base}${path}`;
 }
 
-function avatarFromProfile(profile = {}, meta = null) {
+function avatarFromProfile(profile = {}, meta = null, user = null) {
   return resolveAssetUrl(
     profile.profile_picture ||
     profile.profilePicture ||
     profile.pfp ||
     profile.avatar ||
+    user?.pfp ||
+    user?.profile_picture ||
+    user?.profilePicture ||
+    user?.avatar ||
     meta?.iconUrl ||
     ""
   );
 }
 
-function bannerFromProfile(profile = {}, meta = null) {
+function bannerFromProfile(profile = {}, meta = null, user = null) {
   return resolveAssetUrl(
     profile.banner ||
     profile.bannerUrl ||
     profile.cover ||
     profile.coverImage ||
+    user?.banner ||
+    user?.banner_picture ||
+    user?.bannerPicture ||
     meta?.heroImageUrl ||
     meta?.fallbackConfig?.hero_image ||
     ""
   );
 }
 
-function profileDisplayName(profile = {}, slot = null) {
+function profileDisplayName(profile = {}, slot = null, user = null) {
   return (
     profile.displayName ||
     profile.display_name ||
     profile.name ||
     slot?.profileData?.displayName ||
     slot?.profileData?.name ||
+    user?.displayName ||
+    user?.name ||
+    user?.username ||
     "Unnamed"
   );
 }
 
-function profileUsername(profile = {}, slot = null) {
+function profileUsername(profile = {}, slot = null, user = null) {
   const raw =
     profile.username ||
     profile.handle ||
     profile.userName ||
     slot?.profileData?.username ||
     slot?.profileData?.handle ||
+    user?.username ||
     "";
   return String(raw || "").replace(/^@/, "");
 }
@@ -310,7 +324,26 @@ function postCoverFromItem(item) {
 }
 
 function boardCoverFromItem(item) {
-  return resolveAssetUrl(item?.displayImageUrl || item?.coverImageUrl || item?.cover_image_url || item?.cover || "");
+  const direct = resolveAssetUrl(
+    item?.displayImageUrl ||
+    item?.coverImageUrl ||
+    item?.cover_image_url ||
+    item?.coverUrl ||
+    item?.cover ||
+    ""
+  );
+  if (direct) return direct;
+
+  const first = Array.isArray(item?.items) ? item.items[0] : null;
+  const fallback = resolveAssetUrl(
+    first?.coverUrl ||
+    first?.thumb ||
+    first?.mediaUrl ||
+    first?.media_url ||
+    (Array.isArray(first?.media) ? first.media[0]?.url || first.media[0] : first?.media) ||
+    ""
+  );
+  return fallback;
 }
 
 function boardItemCount(item) {
@@ -340,6 +373,117 @@ function commentDepth(comment) {
   if (Number.isFinite(Number(comment?.level))) return Number(comment.level);
   if (comment?.parent_comment_id || comment?.parentId) return 1;
   return 0;
+}
+
+function commentProfile(comment = {}) {
+  return (
+    comment?.user_profile ||
+    comment?.userProfile ||
+    comment?.user ||
+    comment?.actor ||
+    comment?.author ||
+    {}
+  );
+}
+
+function commentUsername(comment = {}) {
+  const profile = commentProfile(comment);
+  const raw = profile?.username || comment?.username || comment?.handle || "user";
+  return String(raw || "user").replace(/^@/, "");
+}
+
+function commentDisplayName(comment = {}) {
+  const profile = commentProfile(comment);
+  return (
+    profile?.displayName ||
+    profile?.display_name ||
+    profile?.name ||
+    commentUsername(comment) ||
+    "User"
+  );
+}
+
+function commentAvatar(comment = {}) {
+  const profile = commentProfile(comment);
+  return resolveAssetUrl(
+    profile?.pfp ||
+    profile?.profile_picture ||
+    profile?.profilePicture ||
+    profile?.avatar ||
+    comment?.avatar ||
+    ""
+  );
+}
+
+function commentSubaccountId(comment = {}) {
+  const profile = commentProfile(comment);
+  return (
+    comment?.subAccId ??
+    comment?.sub_acc_id ??
+    comment?.verse_subaccount_id ??
+    profile?.id ??
+    comment?.user_id ??
+    comment?.userId ??
+    null
+  );
+}
+
+function commentParentId(comment = {}) {
+  const parent =
+    comment?.parent_comment_id ??
+    comment?.parentId ??
+    comment?.parent_comment?.id ??
+    null;
+  if (parent == null || parent === "") return null;
+  return String(parent);
+}
+
+function splitCommentThreads(rows = []) {
+  const parents = [];
+  const repliesByParent = new Map();
+  const seenReplyIds = new Set();
+
+  const attachReply = (parentKey, reply) => {
+    if (!parentKey || !reply || typeof reply !== "object") return;
+    const dedupeKey = String(reply?.id || `${parentKey}-${reply?.created_at || reply?.createdAt || Math.random()}`);
+    if (seenReplyIds.has(dedupeKey)) return;
+    seenReplyIds.add(dedupeKey);
+    if (!repliesByParent.has(parentKey)) repliesByParent.set(parentKey, []);
+    repliesByParent.get(parentKey).push(reply);
+  };
+
+  for (const comment of Array.isArray(rows) ? rows : []) {
+    if (!comment || typeof comment !== "object") continue;
+    const parentKey = commentParentId(comment);
+    if (!parentKey) {
+      parents.push(comment);
+    } else {
+      attachReply(parentKey, comment);
+    }
+
+    if (Array.isArray(comment?.replies)) {
+      const ownKey = String(comment?.id || "");
+      for (const reply of comment.replies) {
+        attachReply(ownKey, {
+          ...reply,
+          parent_comment_id: reply?.parent_comment_id ?? comment?.id ?? null,
+        });
+      }
+    }
+  }
+
+  const byCreatedAt = (a, b) => {
+    const aTime = new Date(a?.created_at || a?.createdAt || 0).getTime();
+    const bTime = new Date(b?.created_at || b?.createdAt || 0).getTime();
+    return aTime - bTime;
+  };
+
+  parents.sort(byCreatedAt);
+  for (const [key, list] of repliesByParent.entries()) {
+    repliesByParent.set(key, [...list].sort(byCreatedAt));
+  }
+
+  return { parents, repliesByParent };
 }
 
 function isAestheticVerse(verseKey, verseName = "") {
@@ -658,6 +802,60 @@ function AestheticNativeProfileSurface({
   );
 }
 
+function MediaCarousel({ media, postId, altText }) {
+  const [current, setCurrent] = useState(0);
+  const total = media.length;
+  const goPrev = () => setCurrent((i) => (i === 0 ? total - 1 : i - 1));
+  const goNext = () => setCurrent((i) => (i === total - 1 ? 0 : i + 1));
+
+  if (total <= 1) {
+    const entry = media[0];
+    return (
+      <div className="main-aesthetic-focus-media">
+        <div className="main-aesthetic-focus-media-frame">
+          {entry.type === "video" ? (
+            <video src={entry.url} controls preload="metadata" playsInline />
+          ) : (
+            <img src={entry.url} alt={altText || "Post media"} loading="lazy" />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="main-aesthetic-focus-media main-carousel">
+      <div className="main-carousel-counter">{current + 1} / {total}</div>
+      <div className="main-carousel-track" style={{ transform: `translateX(-${current * 100}%)` }}>
+        {media.map((entry, i) => (
+          <div key={`carousel-${postId}-${i}`} className="main-aesthetic-focus-media-frame">
+            {entry.type === "video" ? (
+              <video src={entry.url} controls preload="metadata" playsInline />
+            ) : (
+              <img src={entry.url} alt={altText || `Slide ${i + 1}`} loading="lazy" />
+            )}
+          </div>
+        ))}
+      </div>
+      <button type="button" className="main-carousel-btn main-carousel-prev" onClick={goPrev} aria-label="Previous">
+        <ChevronLeft size={20} />
+      </button>
+      <button type="button" className="main-carousel-btn main-carousel-next" onClick={goNext} aria-label="Next">
+        <ChevronRight size={20} />
+      </button>
+      <div className="main-carousel-dots">
+        {media.map((_, i) => (
+          <span
+            key={`dot-${postId}-${i}`}
+            className={`main-carousel-dot${i === current ? " is-active" : ""}`}
+            onClick={() => setCurrent(i)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function AestheticPostFocusSurface({
   posts,
   avatar,
@@ -670,6 +868,20 @@ function AestheticPostFocusSurface({
   onToggleComments,
   onBack,
 }) {
+  const [openRepliesByCommentKey, setOpenRepliesByCommentKey] = useState({});
+
+  useEffect(() => {
+    setOpenRepliesByCommentKey({});
+  }, [posts]);
+
+  const toggleReplies = useCallback((postId, parentId) => {
+    const key = `${postId}:${parentId}`;
+    setOpenRepliesByCommentKey((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  }, []);
+
   return (
     <div className="main-aesthetic-focus">
       <div className="main-aesthetic-focus-head">
@@ -689,7 +901,62 @@ function AestheticPostFocusSurface({
           const loadingComments = !!commentsLoadingByPostId[postId];
           const commentsError = commentsErrorByPostId[postId] || "";
           const commentRows = Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : [];
+          const { parents, repliesByParent } = splitCommentThreads(commentRows);
+          const topLevelComments = parents.length > 0 ? parents : commentRows;
+          const ownerUsername = String(username || "").toLowerCase();
+          const ownerSubaccountId =
+            item?.verse_subaccount_id ??
+            item?.verseSubaccountId ??
+            item?.subAccId ??
+            item?.sub_acc_id ??
+            null;
           const commentLabelCount = Math.max(comments, commentRows.length);
+
+          const renderComment = (comment, { isReply = false, rowKey = "" } = {}) => {
+            const commenterHandle = commentUsername(comment);
+            const commenterDisplay = commentDisplayName(comment);
+            const commenterAvatar = commentAvatar(comment);
+            const commenterSubaccountId = commentSubaccountId(comment);
+            const commentText = comment?.text_content || comment?.text || "Comment";
+            const ownerById =
+              ownerSubaccountId != null &&
+              commenterSubaccountId != null &&
+              String(commenterSubaccountId) === String(ownerSubaccountId);
+            const ownerByUsername =
+              !ownerById &&
+              ownerUsername &&
+              commenterHandle &&
+              String(commenterHandle).toLowerCase() === ownerUsername;
+            const isOwnerComment = ownerById || ownerByUsername;
+
+            return (
+              <article
+                key={`focused-comment-${postId}-${comment?.id || rowKey || (isReply ? "reply" : "comment")}`}
+                className={`main-aesthetic-focus-comment${isReply ? " is-reply" : ""}`}
+              >
+                <div className="main-aesthetic-focus-comment-head">
+                  {commenterAvatar ? (
+                    <img src={commenterAvatar} alt={commenterDisplay || commenterHandle || "User"} />
+                  ) : (
+                    <span>{String(commenterDisplay || commenterHandle || "U").charAt(0).toUpperCase()}</span>
+                  )}
+                  <div className="main-aesthetic-focus-comment-body">
+                    <div className="main-aesthetic-focus-comment-meta">
+                      <span className="main-aesthetic-focus-comment-name">{commenterDisplay || "User"}</span>
+                      {isOwnerComment ? (
+                        <span className="main-aesthetic-focus-comment-ownerBadge" title="Post owner">
+                          <CrownI size={10} />
+                        </span>
+                      ) : null}
+                      <span className="main-aesthetic-focus-comment-handle">@{commenterHandle || "user"}</span>
+                    </div>
+                    <p className="main-aesthetic-focus-comment-text">{commentText}</p>
+                    <span className="main-aesthetic-focus-comment-time">{formatShortDate(comment?.created_at || comment?.createdAt)}</span>
+                  </div>
+                </div>
+              </article>
+            );
+          };
 
           return (
             <article key={`focused-post-${postId}`} className="main-aesthetic-focus-post">
@@ -704,25 +971,7 @@ function AestheticPostFocusSurface({
               </header>
 
               {media.length > 0 ? (
-                <div className="main-aesthetic-focus-media">
-                  {media.map((entry, mediaIndex) => (
-                    entry.type === "video" ? (
-                      <video
-                        key={`focused-media-${postId}-${mediaIndex}`}
-                        src={entry.url}
-                        controls
-                        preload="metadata"
-                        playsInline
-                      />
-                    ) : (
-                      <img
-                        key={`focused-media-${postId}-${mediaIndex}`}
-                        src={entry.url}
-                        alt={text || "Post media"}
-                      />
-                    )
-                  ))}
-                </div>
+                <MediaCarousel media={media} postId={postId} altText={text} />
               ) : null}
 
               <p className="main-aesthetic-focus-copy">{text || (media.length === 0 ? "No caption" : "")}</p>
@@ -736,7 +985,7 @@ function AestheticPostFocusSurface({
 
               <button
                 type="button"
-                className="main-aesthetic-focus-comment-toggle"
+                className={`main-aesthetic-focus-comment-toggle${commentsOpen ? " is-open" : ""}`}
                 onClick={() => onToggleComments(item)}
               >
                 {commentsOpen ? "Hide comments" : "View comments"}
@@ -751,23 +1000,33 @@ function AestheticPostFocusSurface({
                   ) : commentRows.length === 0 ? (
                     <p className="main-muted-copy">No comments yet.</p>
                   ) : (
-                    commentRows.map((comment, commentIndex) => {
-                      const commentAuthor =
-                        comment?.user_profile?.username ||
-                        comment?.userProfile?.username ||
-                        comment?.actor?.username ||
-                        comment?.author?.username ||
-                        "user";
-                      const commentText = comment?.text_content || comment?.text || "Comment";
+                    topLevelComments.map((comment, commentIndex) => {
+                      const commentId = String(comment?.id || `comment-${commentIndex}`);
+                      const replies = repliesByParent.get(commentId) || [];
+                      const replyStateKey = `${postId}:${commentId}`;
+                      const showReplies = !!openRepliesByCommentKey[replyStateKey];
                       return (
-                        <article
-                          key={`focused-comment-${postId}-${comment?.id || commentIndex}`}
-                          className="main-aesthetic-focus-comment"
-                          style={{ "--depth": commentDepth(comment) }}
-                        >
-                          <p><strong>@{commentAuthor}</strong> {commentText}</p>
-                          <span>{formatShortDate(comment?.created_at || comment?.createdAt)}</span>
-                        </article>
+                        <div key={`focused-thread-${postId}-${commentId}`} className="main-aesthetic-focus-comment-thread">
+                          {renderComment(comment, { rowKey: `comment-${commentIndex}` })}
+                          {replies.length > 0 ? (
+                            <button
+                              type="button"
+                              className="main-aesthetic-focus-replies-toggle"
+                              onClick={() => toggleReplies(postId, commentId)}
+                            >
+                              {showReplies ? "Hide replies" : `Show ${replies.length} repl${replies.length === 1 ? "y" : "ies"}`}
+                            </button>
+                          ) : null}
+                          {showReplies && replies.length > 0 ? (
+                            <div className="main-aesthetic-focus-comment-replies">
+                              {replies.map((reply, replyIndex) => (
+                                <div key={`focused-reply-${postId}-${commentId}-${reply?.id || replyIndex}`}>
+                                  {renderComment(reply, { isReply: true, rowKey: `reply-${replyIndex}` })}
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
                       );
                     })
                   )}
@@ -1019,6 +1278,11 @@ export default function OverviewSection() {
   const [deactivatePrompt, setDeactivatePrompt] = useState(false);
   const [deactivateReason, setDeactivateReason] = useState("");
   const [deactivateDuration, setDeactivateDuration] = useState("7 days");
+  const [enterVersePrompt, setEnterVersePrompt] = useState({
+    open: false,
+    verseKey: "",
+    verseName: "",
+  });
 
   const [profilePayload, setProfilePayload] = useState(null);
   const [contentType, setContentType] = useState("posts");
@@ -1440,13 +1704,33 @@ export default function OverviewSection() {
     }
   }, [selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
-  const promptEnterVerse = useCallback((verseKey) => {
+  const promptEnterVerse = useCallback((verseKey, verseName = "") => {
     const key = normalizeVerseKey(verseKey);
     if (!key) return;
-    const confirmEnter = window.confirm("Enter this verse now?");
-    if (!confirmEnter) return;
-    window.location.assign(`/verse/${key}?surface=activity`);
+    setEnterVersePrompt({
+      open: true,
+      verseKey: key,
+      verseName: String(verseName || ""),
+    });
   }, []);
+
+  const closeEnterVersePrompt = useCallback(() => {
+    setEnterVersePrompt({
+      open: false,
+      verseKey: "",
+      verseName: "",
+    });
+  }, []);
+
+  const confirmEnterVersePrompt = useCallback(() => {
+    const key = normalizeVerseKey(enterVersePrompt.verseKey);
+    if (!key) {
+      closeEnterVersePrompt();
+      return;
+    }
+    closeEnterVersePrompt();
+    window.location.assign(`/verse/${key}?surface=activity`);
+  }, [closeEnterVersePrompt, enterVersePrompt.verseKey]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {
@@ -1643,10 +1927,14 @@ export default function OverviewSection() {
     ],
     ["following", "followingCount", "following_count"]
   );
-  const profileAvatar = avatarFromProfile(selectedProfileData, selectedMeta);
-  const profileBanner = bannerFromProfile(selectedProfileData, selectedMeta);
-  const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount);
-  const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount);
+  const profileAvatar = avatarFromProfile(selectedProfileData, selectedMeta, user);
+  const profileBanner = bannerFromProfile(selectedProfileData, selectedMeta, user);
+  const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
+  const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
+  const selectedBio =
+    selectedProfileData?.bio ||
+    user?.bio ||
+    "";
   const aestheticBoards = Array.isArray(contentSlices?.boards?.items) ? contentSlices.boards.items : [];
   const aestheticPosts = Array.isArray(contentSlices?.posts?.items) ? contentSlices.posts.items : [];
   const aestheticTabLoading = loadingContent && (aestheticFeedTab === "posts" || aestheticFeedTab === "media");
@@ -1658,6 +1946,15 @@ export default function OverviewSection() {
   const selectedVerseTitle = selectedSubaccount
     ? formatVerseLabel(selectedSubaccount.verseKey, selectedSubaccount.verseName, { full: true })
     : "Select a subaccount";
+  const enterPromptMeta = useMemo(
+    () => getVerseMeta(enterVersePrompt.verseKey, metaMap),
+    [enterVersePrompt.verseKey, metaMap]
+  );
+  const enterPromptTitle = formatVerseLabel(
+    enterVersePrompt.verseKey,
+    enterVersePrompt.verseName || enterPromptMeta?.displayName || "Verse",
+    { full: true }
+  );
   const mainAccountAvatar =
     user?.pfp ||
     user?.profile_picture ||
@@ -1865,7 +2162,7 @@ export default function OverviewSection() {
                     </div>
                     <div className="main-cockpit-identity-metrics">
                       <p className="main-cockpit-identity-bio">
-                        {selectedProfileData?.bio || "No bio set for this subaccount."}
+                        {selectedBio || "No bio set for this subaccount."}
                       </p>
                     </div>
                   </div>
@@ -1890,7 +2187,7 @@ export default function OverviewSection() {
                       <AestheticNativeProfileSurface
                         displayName={selectedDisplayName}
                         username={selectedUsername}
-                        bio={selectedProfileData?.bio || ""}
+                        bio={selectedBio}
                         avatar={profileAvatar}
                         banner={profileBanner}
                         followersCount={resolvedFollowersCount}
@@ -1899,8 +2196,8 @@ export default function OverviewSection() {
                         posts={aestheticPosts}
                         activeTab={aestheticFeedTab}
                         onTabChange={setAestheticFeedTab}
-                        onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey)}
-                        onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                        onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                        onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
                         onSelectPost={(item) => {
                           const postId = Number(item?.id);
                           setSelectedPost(item);
@@ -2009,7 +2306,7 @@ export default function OverviewSection() {
                                   <button
                                     type="button"
                                     className="main-inline-btn"
-                                    onClick={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                                    onClick={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
                                   >
                                     Enter verse
                                   </button>
@@ -2028,7 +2325,7 @@ export default function OverviewSection() {
                       onTabChange={setAestheticActivityTab}
                       onMarkAllRead={markAllActivityRead}
                       onMarkRead={(activityId) => markActivityRead([activityId])}
-                      onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey)}
+                      onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
                     />
                   ) : (
                     <PanelDataSurface
@@ -2140,6 +2437,24 @@ export default function OverviewSection() {
             <div className="main-modal-actions">
               <button type="button" onClick={() => setDeactivatePrompt(false)}>Cancel</button>
               <button type="button" className="danger" onClick={deactivateSubaccount}>Deactivate</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {enterVersePrompt.open ? (
+        <div className="main-enter-verse-overlay" onClick={(e) => { if (e.target === e.currentTarget) closeEnterVersePrompt(); }}>
+          <div className="main-enter-verse-card">
+            <h4 className="main-enter-verse-question">
+              <span>Do you want to enter</span>
+              <span className={`main-enter-verse-title ${enterPromptMeta?.fontClass || ""}${isAestheticVerse(enterVersePrompt.verseKey, enterPromptTitle) ? " main-aesthetic-verse-label" : ""}`}>
+                {enterPromptTitle}?
+              </span>
+            </h4>
+            <p className="main-enter-verse-note">You can return to Overview anytime.</p>
+            <div className="main-enter-verse-actions">
+              <button type="button" className="main-enter-verse-cancel" onClick={closeEnterVersePrompt}>Cancel</button>
+              <button type="button" className="main-enter-verse-enter" onClick={confirmEnterVersePrompt}>Enter</button>
             </div>
           </div>
         </div>

@@ -275,17 +275,6 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
   const displayName = profile?.displayName || profile?.display_name || profile?.name || "";
   const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
   const banner = profile?.banner || profile?.bannerUrl || profile?.cover || profile?.coverImage || meta?.heroImageUrl || "";
-  const social = slot?.socialCounts && typeof slot.socialCounts === "object" ? slot.socialCounts : {};
-  const followers = Number.isFinite(Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count))
-    ? Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count)
-    : Number.isFinite(Number(social?.followers))
-    ? Number(social.followers)
-    : null;
-  const following = Number.isFinite(Number(profile?.following ?? profile?.followingCount ?? profile?.following_count))
-    ? Number(profile?.following ?? profile?.followingCount ?? profile?.following_count)
-    : Number.isFinite(Number(social?.following))
-    ? Number(social.following)
-    : null;
   const hasIdentity = !!(username || displayName || avatar);
   const minimalUsername = String(
     username ||
@@ -339,13 +328,6 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
           <span>@{username || slot?.verseKey || "subaccount"}</span>
-          {followers != null || following != null ? (
-            <small>
-              {followers != null ? `${followers} followers` : ""}
-              {followers != null && following != null ? " · " : ""}
-              {following != null ? `${following} following` : ""}
-            </small>
-          ) : null}
         </div>
       </div>
     </button>

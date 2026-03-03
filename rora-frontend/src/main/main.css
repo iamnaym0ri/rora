@@ -634,6 +634,8 @@
   font-size: .62rem;
 }
 
+.vf-cockpit-slot-aesthetic .vf-cockpit-aesthetic-counts span { padding-bottom: 4px; }
+
 .vf-cockpit-meta { display: inline-flex; align-items: center; gap: 5px; color: #c5def8; }
 .vf-cockpit-panel-body { margin-top: 9px; line-height: 1.45; color: var(--main-muted); }
 .vf-hero-kicker { font-size: .73rem; letter-spacing: .09em; text-transform: uppercase; color: var(--main-muted); }
@@ -1729,9 +1731,6 @@
   flex: 1;
   min-height: 0;
   margin-top: 10px;
-  border-radius: 14px;
-  border: 1px solid var(--main-border-soft);
-  background: rgba(0,0,0,.4);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1802,7 +1801,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px;
 }
 
 .main-overview-aesthetic-surface {
@@ -2062,7 +2060,6 @@
   border-radius: 14px;
   border: 1px solid var(--main-border-soft);
   background: rgba(5,5,5,.82);
-  overflow: hidden;
   padding-bottom: 10px;
 }
 
@@ -2112,13 +2109,108 @@
   border-bottom: 1px solid var(--main-border-soft);
   display: flex;
   flex-direction: column;
+  background: #030303;
+  overflow: hidden;
 }
 
-.main-aesthetic-focus-media img,
-.main-aesthetic-focus-media video {
+.main-aesthetic-focus-media.main-carousel {
+  position: relative;
+  overflow: hidden;
+}
+
+.main-carousel-track {
+  display: flex;
+  transition: transform .35s ease;
+}
+
+.main-carousel-track > .main-aesthetic-focus-media-frame {
+  flex: 0 0 100%;
+}
+
+.main-carousel-counter {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  font-size: .7rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+  letter-spacing: .02em;
+}
+
+.main-carousel-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background .15s;
+}
+
+.main-carousel-btn:hover {
+  background: rgba(0,0,0,.8);
+}
+
+.main-carousel-prev { left: 8px; }
+.main-carousel-next { right: 8px; }
+
+.main-carousel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+}
+
+.main-carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.35);
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+
+.main-carousel-dot.is-active {
+  background: #fff;
+  transform: scale(1.3);
+}
+
+.main-aesthetic-focus-media-frame {
+  position: relative;
   width: 100%;
-  max-height: 420px;
+  height: clamp(260px, 44vh, 520px);
+  min-height: 220px;
+  background: #030303;
+}
+
+.main-aesthetic-focus-media-frame + .main-aesthetic-focus-media-frame {
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+
+.main-aesthetic-focus-media-frame img,
+.main-aesthetic-focus-media-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  display: block;
   background: #030303;
 }
 
@@ -2142,36 +2234,136 @@
   margin: 10px 12px 0;
   border: 1px solid var(--main-border-soft);
   border-radius: 999px;
-  background: rgba(255,255,255,.08);
+  background: #000;
   color: var(--main-text);
   font-size: .74rem;
   padding: 7px 10px;
   width: fit-content;
+  transition: border-color .18s, background-color .18s;
+}
+
+.main-aesthetic-focus-comment-toggle:hover {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(0,0,0,.92);
+}
+
+.main-aesthetic-focus-comment-toggle.is-open {
+  background: #000;
 }
 
 .main-aesthetic-focus-comments {
   margin: 8px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+.main-aesthetic-focus-comment-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .main-aesthetic-focus-comment {
-  margin-left: calc(var(--depth, 0) * 12px);
-  border-left: 1px solid var(--main-border-soft);
-  padding-left: 8px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  background: rgba(0,0,0,.38);
+  padding: 8px;
 }
 
-.main-aesthetic-focus-comment p {
-  font-size: .75rem;
-  line-height: 1.3;
+.main-aesthetic-focus-comment.is-reply {
+  margin-left: 26px;
+  border-color: rgba(255,255,255,.1);
 }
 
-.main-aesthetic-focus-comment span {
-  margin-top: 2px;
-  display: block;
-  color: var(--main-muted);
+.main-aesthetic-focus-comment-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.main-aesthetic-focus-comment-head > img,
+.main-aesthetic-focus-comment-head > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.06);
+}
+
+.main-aesthetic-focus-comment-head > img {
+  object-fit: cover;
+}
+
+.main-aesthetic-focus-comment-head > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: .68rem;
+  color: rgba(255,255,255,.72);
+}
+
+.main-aesthetic-focus-comment-body {
+  min-width: 0;
+}
+
+.main-aesthetic-focus-comment-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.main-aesthetic-focus-comment-name {
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+.main-aesthetic-focus-comment-ownerBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.main-aesthetic-focus-comment-handle {
+  font-size: .68rem;
+  color: var(--main-muted);
+}
+
+.main-aesthetic-focus-comment-text {
+  margin-top: 3px;
+  font-size: .74rem;
+  line-height: 1.34;
+}
+
+.main-aesthetic-focus-comment-time {
+  margin-top: 4px;
+  display: block;
+  font-size: .68rem;
+  color: var(--main-muted);
+}
+
+.main-aesthetic-focus-replies-toggle {
+  margin-left: 34px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,.62);
+  font-size: .69rem;
+  width: fit-content;
+  padding: 0;
+  cursor: pointer;
+  transition: color .16s;
+}
+
+.main-aesthetic-focus-replies-toggle:hover {
+  color: #fff;
+}
+
+.main-aesthetic-focus-comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .main-overview-content-scroll {
@@ -2494,6 +2686,91 @@
 }
 
 .main-slot-edit-actions .main-slot-edit-save:hover {
+  border-color: rgba(89, 222, 138, .44);
+  background: rgba(17, 112, 51, .24);
+  color: #d5ffe2;
+  box-shadow: inset 0 0 0 1px rgba(89, 222, 138, .22);
+}
+
+.main-enter-verse-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 910;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.58);
+  backdrop-filter: blur(6px);
+}
+
+.main-enter-verse-card {
+  width: min(470px, 92vw);
+  height: min(250px, 92vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(10,10,10,.74);
+  box-shadow: 0 18px 40px rgba(0,0,0,.42);
+  padding: 16px 18px;
+  text-align: left;
+  gap: 15px;
+}
+
+.main-enter-verse-question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.main-enter-verse-title {
+  display: block;
+  margin-top: 1px;
+  font-size: 1.3em;
+  text-align: center;
+}
+
+.main-enter-verse-note {
+  margin-top: 8px;
+  color: var(--main-muted);
+  font-size: .99rem;
+  text-align: center;
+}
+
+.main-enter-verse-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  width: 100%;
+}
+
+.main-enter-verse-actions button {
+  min-width: 104px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(10,10,10,.74);
+  color: var(--main-text);
+  padding: 8px 12px;
+  font-size: .82rem;
+  transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
+}
+
+.main-enter-verse-cancel:hover {
+  border-color: rgba(255, 98, 98, .44);
+  background: rgba(148, 20, 20, .24);
+  color: #ffd2d2;
+  box-shadow: inset 0 0 0 1px rgba(255, 98, 98, .22);
+}
+
+.main-enter-verse-enter:hover {
   border-color: rgba(89, 222, 138, .44);
   background: rgba(17, 112, 51, .24);
   color: #d5ffe2;

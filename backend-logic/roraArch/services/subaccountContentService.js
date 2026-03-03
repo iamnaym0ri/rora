@@ -14,7 +14,7 @@ import { getCapability } from "../contracts/verseCapabilityGate.js";
 import {
   listSubAccountPosts,
   listActivities,
-  listPublicBoardsBySubAccIds,
+  listProfileBoards,
 } from "../../verseArch/verseModel.js";
 
 const CONTENT_TYPES = ["posts", "boards", "activity"];
@@ -89,13 +89,17 @@ export async function getSubaccountContent(req, res) {
       hasMore = posts.length > limit;
       items = hasMore ? posts.slice(0, limit) : posts;
     } else if (contentType === "boards") {
-      const boards = await listPublicBoardsBySubAccIds({
+      // Owner profile boards include private boards + itemCount + preview items.
+      // This must match the native Aesthetic profile surface contract.
+      const boards = await listProfileBoards({
         verseType: verseKey,
-        subAccIds: [subaccountId],
-        limit: limit + 1,
+        subAccId: subaccountId,
+        previewPerBoard: 1,
+        limit: limit + offset + 1,
       });
-      hasMore = boards.length > limit;
-      items = hasMore ? boards.slice(0, limit) : boards;
+      const page = boards.slice(offset, offset + limit + 1);
+      hasMore = page.length > limit;
+      items = hasMore ? page.slice(0, limit) : page;
     } else if (contentType === "activity") {
       const activities = await listActivities({
         verseType: verseKey,
