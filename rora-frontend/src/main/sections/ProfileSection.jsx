@@ -296,13 +296,18 @@ function resolveInteractionType(row = {}) {
     row?.action ||
     ""
   ).toLowerCase();
+  const text = String(row?.text || row?.comment || row?.content || row?.body || "").trim();
+  const hasParentComment = row?.parent_comment_id != null || row?.parentId != null || row?.parent_comment?.id != null;
+  const hasLikeMarker = row?.is_like === true || row?.liked === true || row?.like_id != null || row?.likeId != null;
 
   if (raw.includes("like")) return "like";
   if (raw.includes("comment") || raw.includes("reply")) return "comment";
-  if (row?.is_like === true || row?.liked === true) return "like";
-  if (row?.parent_comment_id != null) return "comment";
-  if (typeof row?.text === "string" && row.text.trim()) return "comment";
-  return "unknown";
+  if (hasLikeMarker) return "like";
+  if (hasParentComment) return "comment";
+  if (text) return "comment";
+  // RPC can return like rows without an explicit interaction_type; if there is
+  // no comment text and no parent linkage, treat it as a like interaction.
+  return "like";
 }
 
 function resolveInteractionActor(row = {}) {
@@ -395,6 +400,15 @@ function friendPresenceCopy(status, username = "user") {
   if (key === "idle") return "Idle";
   if (key === "dnd") return "Do not disturb";
   return `@${String(username || "user").replace(/^@/, "")} is offline`;
+}
+
+function firstTextId(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
 }
 
 function startOfDay(value) {
@@ -562,6 +576,8 @@ export default function ProfileSection() {
     openOwnProfile,
     setActiveSection,
     setProfileShellBackground,
+    inboxFocusIntent,
+    clearInboxFocusIntent,
   } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -600,7 +616,10 @@ export default function ProfileSection() {
   const [friendMenuOpen, setFriendMenuOpen] = useState(false);
   const [dmThreadState, setDmThreadState] = useState({ loading: false, hasThread: false, threadId: null });
   const [dmActionBusy, setDmActionBusy] = useState(false);
+  const [highlightedPostKey, setHighlightedPostKey] = useState("");
+  const [highlightedCommentKey, setHighlightedCommentKey] = useState("");
   const fetchedPostInteractionsRef = useRef(new Set());
+  const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
 
   const targetUserId = Number(profileTargetUserId || user?.id);
@@ -727,43 +746,35 @@ export default function ProfileSection() {
 
     try {
       const senderId = Number(user.id);
-      const [outgoingRes, incomingRes, acceptedRes] = await Promise.all([
+      const [requestsRes, outgoingRes] = await Promise.all([
+        axios.get("/rora/main/inbox", { params: { limit: 40, filter: "requests" } }),
         axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId } }),
-        axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId, duplicate: true } }),
-        axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId, other: true } }),
       ]);
 
       const normalizeStatus = (value) => String(value || "").toLowerCase();
-      const accepted = (acceptedRes.data?.previousReq || []).some((row) => (
-        String(row?.type || "").toLowerCase() === "notify" && normalizeStatus(row?.friend_status) === "accepted"
+      const incomingRequest = (requestsRes.data?.events || []).find((row) => (
+        String(row?.event_type || "").toLowerCase() === "friend_request_received"
+        && String(row?.status || "").toLowerCase() === "actionable"
+        && Number(row?.actor_id) === Number(targetUserId)
       ));
       const pendingOutgoing = (outgoingRes.data?.previousReq || []).some((row) => (
         String(row?.type || "").toLowerCase() === "friend_request"
         && !["accepted", "rejected", "removed"].includes(normalizeStatus(row?.friend_status))
       ));
-      const pendingIncoming = (incomingRes.data?.previousReq || []).some((row) => (
-        String(row?.type || "").toLowerCase() === "friend_request"
-        && !["accepted", "rejected", "removed"].includes(normalizeStatus(row?.friend_status))
-      ));
 
-      if (accepted) {
-        setFriendRequestState("friends");
-        await loadProfile({ append: false });
+      if (incomingRequest) {
+        setFriendRequestState("incoming");
         return;
       }
       if (pendingOutgoing) {
         setFriendRequestState("sent");
         return;
       }
-      if (pendingIncoming) {
-        setFriendRequestState("incoming");
-        return;
-      }
       setFriendRequestState("idle");
     } catch {
       setFriendRequestState("idle");
     }
-  }, [isFriend, isSelf, loadProfile, profile?.core?.username, user?.id]);
+  }, [isFriend, isSelf, profile?.core?.username, targetUserId, user?.id]);
 
   const sendFriendRequest = useCallback(async () => {
     const receiverUsername = String(profile?.core?.username || "").trim();
@@ -803,21 +814,68 @@ export default function ProfileSection() {
   }, [friendActionBusy, profile?.core?.username, user?.id]);
 
   const acceptIncomingFriendRequest = useCallback(async () => {
-    const friendUsername = String(profile?.core?.username || "").trim();
-    if (!friendUsername || !user?.id || friendActionBusy) return;
+    if (!user?.id || !Number.isFinite(targetUserId) || friendActionBusy) return;
     setFriendActionBusy(true);
     setFriendActionError("");
     try {
-      await axios.post("/rora/main/friendsList", { friendU: friendUsername, user });
-      await axios.post("/rora/main/updateTag", { id: friendUsername, state: "accept", idString: true });
+      const pendingRes = await axios.get("/rora/main/inbox", { params: { limit: 40, filter: "requests" } });
+      const pending = (pendingRes.data?.events || []).find((row) => (
+        String(row?.event_type || "").toLowerCase() === "friend_request_received"
+        && String(row?.status || "").toLowerCase() === "actionable"
+        && Number(row?.actor_id) === Number(targetUserId)
+      ));
+      if (!pending?.id) {
+        setFriendRequestState("idle");
+        throw new Error("No pending friend request.");
+      }
+
+      await axios.post("/rora/main/inbox/action", {
+        eventId: pending.id,
+        action: "accept",
+      });
       setFriendRequestState("friends");
       await loadProfile({ append: false });
     } catch (err) {
-      setFriendActionError(err?.response?.data?.message || "Failed to accept friend request.");
+      const fallbackMessage = err?.message === "No pending friend request."
+        ? "No pending friend request was found."
+        : "Failed to accept friend request.";
+      setFriendActionError(err?.response?.data?.message || fallbackMessage);
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadProfile, profile?.core?.username, user]);
+  }, [friendActionBusy, loadProfile, targetUserId, user?.id]);
+
+  const rejectIncomingFriendRequest = useCallback(async () => {
+    if (!user?.id || !Number.isFinite(targetUserId) || friendActionBusy) return;
+    setFriendActionBusy(true);
+    setFriendActionError("");
+    try {
+      const pendingRes = await axios.get("/rora/main/inbox", { params: { limit: 40, filter: "requests" } });
+      const pending = (pendingRes.data?.events || []).find((row) => (
+        String(row?.event_type || "").toLowerCase() === "friend_request_received"
+        && String(row?.status || "").toLowerCase() === "actionable"
+        && Number(row?.actor_id) === Number(targetUserId)
+      ));
+      if (!pending?.id) {
+        setFriendRequestState("idle");
+        throw new Error("No pending friend request.");
+      }
+
+      await axios.post("/rora/main/inbox/action", {
+        eventId: pending.id,
+        action: "reject",
+      });
+      setFriendRequestState("idle");
+      await loadProfile({ append: false });
+    } catch (err) {
+      const fallbackMessage = err?.message === "No pending friend request."
+        ? "No pending friend request was found."
+        : "Failed to reject friend request.";
+      setFriendActionError(err?.response?.data?.message || fallbackMessage);
+    } finally {
+      setFriendActionBusy(false);
+    }
+  }, [friendActionBusy, loadProfile, targetUserId, user?.id]);
 
   const unfriendProfileUser = useCallback(async () => {
     if (friendActionBusy || !profile?.core?.username || !user?.id) return;
@@ -963,9 +1021,191 @@ export default function ProfileSection() {
     setFriendMenuOpen(false);
     setDmThreadState({ loading: false, hasThread: false, threadId: null });
     setDmActionBusy(false);
+    setHighlightedPostKey("");
+    setHighlightedCommentKey("");
     fetchedPostInteractionsRef.current = new Set();
     loadProfile({ append: false });
   }, [loadProfile, targetUserId]);
+
+  useEffect(() => {
+    handledInboxFocusTokensRef.current.clear();
+  }, [targetUserId]);
+
+  const loadPostInteractions = useCallback(async (rawPostId, { force = false, likeCountHint = 0 } = {}) => {
+    const key = String(rawPostId || "");
+    if (!key) return;
+    if (!force && fetchedPostInteractionsRef.current.has(key)) return;
+    if (force) fetchedPostInteractionsRef.current.delete(key);
+    fetchedPostInteractionsRef.current.add(key);
+
+    setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: true }));
+    try {
+      const res = await axios.get(`/rora/main/posts/${key}/interactions`);
+      const payload = Array.isArray(res.data?.payload) ? res.data.payload : [];
+      let normalized = normalizePostInteractions(payload, user?.id);
+
+      if ((normalized.likes || []).length === 0 && Number(likeCountHint || 0) > 0) {
+        try {
+          const likesRes = await axios.get(`/rora/main/posts/${key}/likes`);
+          const likeActorsRaw = Array.isArray(likesRes.data?.payload) ? likesRes.data.payload : [];
+          if (likeActorsRaw.length > 0) {
+            const dedupedLikeActors = [];
+            const seen = new Set();
+            for (const actor of likeActorsRaw) {
+              const keyValue = actorKey(actor);
+              if (!keyValue || seen.has(keyValue)) continue;
+              seen.add(keyValue);
+              dedupedLikeActors.push(actor);
+            }
+            const viewerId = Number(user?.id);
+            const viewerHandle = normalizeHandle(user?.username || "").toLowerCase();
+            const viewerLiked = dedupedLikeActors.some((actor) => {
+              if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return true;
+              return normalizeHandle(actor?.username).toLowerCase() === viewerHandle;
+            });
+            normalized = {
+              ...normalized,
+              likes: dedupedLikeActors,
+              viewerLiked: normalized.viewerLiked || viewerLiked,
+            };
+          }
+        } catch {
+          // Fallback to count-based summary when liker actors are not available.
+        }
+      }
+
+      setPostInteractionsById((prev) => ({
+        ...prev,
+        [key]: normalized,
+      }));
+      if (normalized.viewerLiked) {
+        setPersistedLike(key, true);
+      }
+    } catch {
+      setPostInteractionsById((prev) => ({
+        ...prev,
+        [key]: normalizePostInteractions([], user?.id),
+      }));
+    } finally {
+      setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
+    }
+  }, [setPersistedLike, user?.id, user?.username]);
+
+  useEffect(() => {
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
+
+    const requestedProfileUserId = Number(inboxFocusIntent?.profileUserId);
+    if (
+      Number.isFinite(requestedProfileUserId)
+      && requestedProfileUserId > 0
+      && requestedProfileUserId !== Number(targetUserId)
+    ) {
+      return;
+    }
+
+    const token = String(inboxFocusIntent?.token || "");
+    if (token && handledInboxFocusTokensRef.current.has(token)) return;
+    if (token) handledInboxFocusTokensRef.current.add(token);
+
+    const navTarget = inboxFocusIntent?.navTarget || {};
+    const focusTarget = inboxFocusIntent?.focusTarget || {};
+    const focusEntityType = String(focusTarget?.entityType || "").toLowerCase();
+    const postKey = firstTextId(
+      focusTarget?.entityId,
+      navTarget?.postId,
+      navTarget?.post_id,
+      navTarget?.parentId,
+      navTarget?.parent_id
+    );
+    const focusCommentId = firstTextId(
+      focusTarget?.focusCommentId,
+      navTarget?.commentId,
+      navTarget?.comment_id
+    );
+    const focusParentCommentId = firstTextId(focusTarget?.focusParentCommentId);
+    const viewHint = String(focusTarget?.view || navTarget?.view || "").toLowerCase();
+    const modeHint = String(inboxFocusIntent?.mode || "").toLowerCase();
+    const shouldFocusContent = modeHint === "content"
+      || ["post", "tweet", "comment"].includes(focusEntityType)
+      || !!postKey
+      || !!focusCommentId;
+
+    if (shouldFocusContent && postKey) {
+      setMode("content");
+      setFriendsCollapsedBeforePosts(friendsCollapsed);
+      setFriendsCollapsed(false);
+      setFriendsPanelMode("posts");
+      setFocusedPostId(postKey);
+      loadPostInteractions(postKey);
+    }
+
+    if (postKey && (focusCommentId || viewHint === "comments" || viewHint === "replies")) {
+      setCommentsExpandedByPostId((prev) => ({ ...prev, [postKey]: true }));
+      const replyParentId = focusParentCommentId || (viewHint === "replies" ? focusCommentId : "");
+      if (replyParentId) {
+        const parentKey = `${postKey}:${replyParentId}`;
+        setRepliesExpandedByCommentKey((prev) => ({ ...prev, [parentKey]: true }));
+      }
+    }
+
+    const nextHighlightedPost = postKey || "";
+    const nextHighlightedComment = focusCommentId && postKey ? `${postKey}:${focusCommentId}` : "";
+    if (nextHighlightedPost) setHighlightedPostKey(nextHighlightedPost);
+    if (nextHighlightedComment) setHighlightedCommentKey(nextHighlightedComment);
+
+    let attempts = 0;
+    const tryScrollToTarget = () => {
+      const postSelector = nextHighlightedPost ? `[data-post-key="${nextHighlightedPost}"]` : "";
+      let targetNode = null;
+
+      if (nextHighlightedComment) {
+        targetNode = postSelector
+          ? document.querySelector(`${postSelector} [data-comment-id="${focusCommentId}"]`)
+          : null;
+        if (!targetNode) {
+          targetNode = document.querySelector(`[data-comment-id="${focusCommentId}"]`);
+        }
+      }
+
+      if (!targetNode && postSelector) {
+        targetNode = document.querySelector(postSelector);
+      }
+
+      if (!targetNode) return false;
+      targetNode.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      return true;
+    };
+
+    const interval = window.setInterval(() => {
+      attempts += 1;
+      if (tryScrollToTarget() || attempts >= 12) {
+        window.clearInterval(interval);
+      }
+    }, 100);
+
+    const clearFlash = window.setTimeout(() => {
+      if (nextHighlightedPost) {
+        setHighlightedPostKey((prev) => (prev === nextHighlightedPost ? "" : prev));
+      }
+      if (nextHighlightedComment) {
+        setHighlightedCommentKey((prev) => (prev === nextHighlightedComment ? "" : prev));
+      }
+    }, 2400);
+
+    clearInboxFocusIntent();
+
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(clearFlash);
+    };
+  }, [
+    clearInboxFocusIntent,
+    friendsCollapsed,
+    inboxFocusIntent,
+    loadPostInteractions,
+    targetUserId,
+  ]);
 
   const friendsActivity = useMemo(
     () => profile?.activity?.friendsActivity?.recentActivity || [],
@@ -1044,35 +1284,6 @@ export default function ProfileSection() {
     await loadProfile({ append: true, appendMode: "saved", savedBefore: cursor });
   }, [loadProfile, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
 
-  const loadPostInteractions = useCallback(async (rawPostId, { force = false } = {}) => {
-    const key = String(rawPostId || "");
-    if (!key) return;
-    if (!force && fetchedPostInteractionsRef.current.has(key)) return;
-    if (force) fetchedPostInteractionsRef.current.delete(key);
-    fetchedPostInteractionsRef.current.add(key);
-
-    setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: true }));
-    try {
-      const res = await axios.get(`/rora/main/posts/${key}/interactions`);
-      const payload = Array.isArray(res.data?.payload) ? res.data.payload : [];
-      const normalized = normalizePostInteractions(payload, user?.id);
-      setPostInteractionsById((prev) => ({
-        ...prev,
-        [key]: normalized,
-      }));
-      if (normalized.viewerLiked) {
-        setPersistedLike(key, true);
-      }
-    } catch {
-      setPostInteractionsById((prev) => ({
-        ...prev,
-        [key]: normalizePostInteractions([], user?.id),
-      }));
-    } finally {
-      setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
-    }
-  }, [setPersistedLike, user?.id]);
-
   const toggleReplies = useCallback((replyKey, postKey = null) => {
     setExpandedReplies((prev) => ({ ...prev, [replyKey]: !prev[replyKey] }));
     if (postKey) loadPostInteractions(postKey);
@@ -1085,20 +1296,20 @@ export default function ProfileSection() {
 
   useEffect(() => {
     for (const post of contentPosts) {
-      loadPostInteractions(post.rawPostId || post.id);
+      loadPostInteractions(post.rawPostId || post.id, { likeCountHint: Number(post.likeCount || 0) });
     }
   }, [contentPosts, loadPostInteractions]);
 
   useEffect(() => {
     for (const tweet of contentTweets) {
-      loadPostInteractions(tweet.rawPostId || tweet.id);
+      loadPostInteractions(tweet.rawPostId || tweet.id, { likeCountHint: Number(tweet.likeCount || 0) });
     }
   }, [contentTweets, loadPostInteractions]);
 
   useEffect(() => {
     if (friendsPanelMode !== "posts") return;
     for (const post of orderedFocusedPosts) {
-      loadPostInteractions(post.rawPostId || post.id);
+      loadPostInteractions(post.rawPostId || post.id, { likeCountHint: Number(post.likeCount || 0) });
     }
   }, [friendsPanelMode, orderedFocusedPosts, loadPostInteractions]);
 
@@ -1384,9 +1595,15 @@ export default function ProfileSection() {
             const isSubmittingReply = !!submittingReplyByCommentKey[commentKey];
             const replies = sortCommentsOwnerFirst(repliesByParent[String(comment.id)] || [], ownerUserId, ownerUsername);
             const isOwner = isOwnerActor(comment?.actor, ownerUserId, ownerUsername);
+            const isHighlightedComment = highlightedCommentKey === commentKey;
 
             return (
-              <article key={`thread-comment-${commentKey}`} className="main-profile-thread-comment-card">
+              <article
+                key={`thread-comment-${commentKey}`}
+                className={`main-profile-thread-comment-card${isHighlightedComment ? " is-focus-hit" : ""}`}
+                data-comment-id={String(comment.id)}
+                data-comment-key={commentKey}
+              >
                 <header className="main-profile-thread-comment-head">
                   {comment.actor?.profilePicture ? (
                     <img src={comment.actor.profilePicture} alt={actorDisplayName(comment.actor)} />
@@ -1448,32 +1665,43 @@ export default function ProfileSection() {
                   </button>
                 ) : null}
 
-                {repliesOpen ? (
-                  <div className="main-profile-thread-replies-list">
-                    {replies.map((reply) => {
-                      const replyIsOwner = isOwnerActor(reply?.actor, ownerUserId, ownerUsername);
-                      return (
-                        <article key={`thread-reply-${postKey}-${reply.id}`} className="main-profile-thread-comment-card is-reply">
-                          <header className="main-profile-thread-comment-head">
-                            {reply.actor?.profilePicture ? (
-                              <img src={reply.actor.profilePicture} alt={actorDisplayName(reply.actor)} />
-                            ) : (
-                              <div className="main-profile-thread-avatar-fallback">
-                                {String(actorDisplayName(reply.actor) || "U").charAt(0).toUpperCase()}
-                              </div>
-                            )}
-                            <div>
-                              <p>
-                                {renderActorName(reply.actor, { className: "main-profile-actor-inline" })}
-                                {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
-                              </p>
-                              <span>{formatRelativeAge(reply.createdAt)}</span>
-                            </div>
-                          </header>
-                          <p className="main-profile-thread-comment-text">{reply.text}</p>
-                        </article>
-                      );
-                    })}
+                {replies.length > 0 ? (
+                  <div className={`main-profile-thread-replies-wrap main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
+                    <div className="main-profile-collapse-inner">
+                      <div className="main-profile-thread-replies-list">
+                        {replies.map((reply) => {
+                          const replyIsOwner = isOwnerActor(reply?.actor, ownerUserId, ownerUsername);
+                          const replyKey = `${postKey}:${reply.id}`;
+                          const isHighlightedReply = highlightedCommentKey === replyKey;
+                          return (
+                            <article
+                              key={`thread-reply-${postKey}-${reply.id}`}
+                              className={`main-profile-thread-comment-card is-reply${isHighlightedReply ? " is-focus-hit" : ""}`}
+                              data-comment-id={String(reply.id)}
+                              data-comment-key={replyKey}
+                            >
+                              <header className="main-profile-thread-comment-head">
+                                {reply.actor?.profilePicture ? (
+                                  <img src={reply.actor.profilePicture} alt={actorDisplayName(reply.actor)} />
+                                ) : (
+                                  <div className="main-profile-thread-avatar-fallback">
+                                    {String(actorDisplayName(reply.actor) || "U").charAt(0).toUpperCase()}
+                                  </div>
+                                )}
+                                <div>
+                                  <p>
+                                    {renderActorName(reply.actor, { className: "main-profile-actor-inline" })}
+                                    {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
+                                  </p>
+                                  <span>{formatRelativeAge(reply.createdAt)}</span>
+                                </div>
+                              </header>
+                              <p className="main-profile-thread-comment-text">{reply.text}</p>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 ) : null}
               </article>
@@ -1572,21 +1800,35 @@ export default function ProfileSection() {
                           {friendActionBusy ? "Unsending..." : "Unsend"}
                         </button>
                       </div>
+                    ) : friendRequestState === "incoming" ? (
+                      <div className="main-profile-friend-request-stack is-incoming">
+                        <button
+                          type="button"
+                          className="main-profile-friend-request-btn is-incoming"
+                          onClick={acceptIncomingFriendRequest}
+                          disabled={friendActionBusy}
+                        >
+                          <Check size={14} />
+                          <span>{friendActionBusy ? "Accepting..." : "Accept friend request"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="main-profile-friend-reject-btn"
+                          onClick={rejectIncomingFriendRequest}
+                          disabled={friendActionBusy}
+                        >
+                          {friendActionBusy ? "..." : "Reject"}
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
                         className={`main-profile-friend-request-btn is-${friendRequestState}`}
-                        onClick={() => {
-                          if (friendRequestState === "incoming") {
-                            acceptIncomingFriendRequest();
-                            return;
-                          }
-                          sendFriendRequest();
-                        }}
+                        onClick={sendFriendRequest}
                         disabled={friendActionBusy}
                       >
-                        {friendRequestState === "incoming" ? <Check size={14} /> : <SendHorizontal size={14} />}
-                        <span>{friendRequestState === "incoming" ? "Accept friend request" : "Send friend request"}</span>
+                        <SendHorizontal size={14} />
+                        <span>Send friend request</span>
                       </button>
                     )
                   ) : null}
@@ -1815,18 +2057,20 @@ export default function ProfileSection() {
                                 )}
                                 <span>{likeCount} likes</span>
                               </div>
-                              {item.enableReplies && repliesOpen ? (
-                                <div className="main-profile-replies-panel">
-                                  {renderThreadList({
-                                    postKey,
-                                    interactionData,
-                                    ownerUserId: targetUserId,
-                                    ownerUsername: profile?.core?.username || "",
-                                    emptyLabel: "No replies yet.",
-                                    composerButtonLabel: "Reply to tweet",
-                                    expectedCount: replyCount,
-                                    unavailableLabel: "Replies could not be loaded right now.",
-                                  })}
+                              {item.enableReplies ? (
+                                <div className={`main-profile-replies-panel main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
+                                  <div className="main-profile-collapse-inner">
+                                    {renderThreadList({
+                                      postKey,
+                                      interactionData,
+                                      ownerUserId: targetUserId,
+                                      ownerUsername: profile?.core?.username || "",
+                                      emptyLabel: "No replies yet.",
+                                      composerButtonLabel: "Reply to tweet",
+                                      expectedCount: replyCount,
+                                      unavailableLabel: "Replies could not be loaded right now.",
+                                    })}
+                                  </div>
                                 </div>
                               ) : null}
                             </article>
@@ -1965,18 +2209,20 @@ export default function ProfileSection() {
                               )}
                               <span>{likeCount} likes</span>
                             </div>
-                            {item.enableReplies && repliesOpen ? (
-                              <div className="main-profile-replies-panel">
-                                {renderThreadList({
-                                  postKey,
-                                  interactionData,
-                                  ownerUserId: targetUserId,
-                                  ownerUsername: profile?.core?.username || "",
-                                  emptyLabel: "No replies yet.",
-                                  composerButtonLabel: "Reply to tweet",
-                                  expectedCount: replyCount,
-                                  unavailableLabel: "Replies could not be loaded right now.",
-                                })}
+                            {item.enableReplies ? (
+                              <div className={`main-profile-replies-panel main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
+                                <div className="main-profile-collapse-inner">
+                                  {renderThreadList({
+                                    postKey,
+                                    interactionData,
+                                    ownerUserId: targetUserId,
+                                    ownerUsername: profile?.core?.username || "",
+                                    emptyLabel: "No replies yet.",
+                                    composerButtonLabel: "Reply to tweet",
+                                    expectedCount: replyCount,
+                                    unavailableLabel: "Replies could not be loaded right now.",
+                                  })}
+                                </div>
                               </div>
                             ) : null}
                           </article>
@@ -2100,9 +2346,15 @@ export default function ProfileSection() {
                   const parentComments = interactionData?.comments?.parents || [];
                   const commentsCount = Math.max(parentComments.length, Number(post.commentCount || 0));
                   const commentsExpanded = !!commentsExpandedByPostId[postKey];
+                  const commentsPanelOpen = commentsExpanded || !!newCommentOpenByPostId[postKey];
+                  const isHighlightedPost = highlightedPostKey === postKey;
 
                   return (
-                    <article key={`focused-post-${postKey}`} className="main-profile-focused-post-card">
+                    <article
+                      key={`focused-post-${postKey}`}
+                      className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}`}
+                      data-post-key={postKey}
+                    >
                       <header className="main-profile-focused-post-head">
                         <div className="main-profile-focused-post-user">
                           {post.profilePicture ? (
@@ -2246,20 +2498,24 @@ export default function ProfileSection() {
                         </button>
                       )}
 
-                      {(commentsExpanded || !!newCommentOpenByPostId[postKey]) ? (
-                        renderThreadList({
-                          postKey,
-                          interactionData,
-                          ownerUserId: targetUserId,
-                          ownerUsername: profile?.core?.username || "",
-                          emptyLabel: "No comments yet.",
-                          composerButtonLabel: "Add a comment",
-                          expectedCount: commentsCount,
-                          unavailableLabel: "Comments could not be loaded right now.",
-                        })
-                      ) : isLoadingInteractions ? (
-                        <p className="main-muted-copy">Loading comments...</p>
-                      ) : null}
+                      <div className={`main-profile-focused-comments-panel main-profile-collapse${commentsPanelOpen ? " is-open" : ""}`}>
+                        <div className="main-profile-collapse-inner">
+                          {isLoadingInteractions && !commentsPanelOpen ? (
+                            <p className="main-muted-copy">Loading comments...</p>
+                          ) : (
+                            renderThreadList({
+                              postKey,
+                              interactionData,
+                              ownerUserId: targetUserId,
+                              ownerUsername: profile?.core?.username || "",
+                              emptyLabel: "No comments yet.",
+                              composerButtonLabel: "Add a comment",
+                              expectedCount: commentsCount,
+                              unavailableLabel: "Comments could not be loaded right now.",
+                            })
+                          )}
+                        </div>
+                      </div>
                     </article>
                   );
                 })

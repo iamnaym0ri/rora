@@ -11,6 +11,7 @@ export default function MainProvider({ children }) {
   const [profileShellBackground, setProfileShellBackground] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
+  const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
     if (user?.id && !profileTargetUserId) {
@@ -63,6 +64,19 @@ export default function MainProvider({ children }) {
     setVerseBrowseMode((prev) => !prev);
   }, []);
 
+  const pushInboxFocusIntent = useCallback((intent = {}) => {
+    if (!intent || typeof intent !== "object") return;
+    setInboxFocusIntent({
+      ...intent,
+      token: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      createdAt: Date.now(),
+    });
+  }, []);
+
+  const clearInboxFocusIntent = useCallback(() => {
+    setInboxFocusIntent(null);
+  }, []);
+
   const value = useMemo(() => ({
     user,
     activeSection,
@@ -80,6 +94,9 @@ export default function MainProvider({ children }) {
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
+    inboxFocusIntent,
+    pushInboxFocusIntent,
+    clearInboxFocusIntent,
   }), [
     user,
     activeSection,
@@ -96,6 +113,9 @@ export default function MainProvider({ children }) {
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
+    inboxFocusIntent,
+    pushInboxFocusIntent,
+    clearInboxFocusIntent,
   ]);
 
   return (

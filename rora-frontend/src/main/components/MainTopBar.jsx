@@ -39,7 +39,7 @@ export default function MainTopBar() {
           border="1px solid rgba(255, 255, 255, 0.7)"
           shape="circle"
           type="button"
-          route="/activity"
+          route="/app"
         >
           <SparkleIcon />
         </CardContain>

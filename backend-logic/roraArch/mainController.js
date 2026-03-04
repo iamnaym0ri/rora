@@ -10,6 +10,7 @@ import * as feed from "./services/feedService.js";
 import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
 import * as verseHub from "./services/verseHubService.js";
+import * as inbox from "./services/inboxService.js";
 
 // Foundation services (redesign prep)
 import * as verseLike from "./services/verseLikeService.js";
@@ -103,11 +104,21 @@ router.get("/friends", requireAuth, social.friends);
 router.post("/remove", requireAuth, social.removeFr);
 router.post("/friend-request/cancel", requireAuth, social.cancelFriendRequest);
 
+// ─── Inbox (New notification system) ────────────────────────────────
+
+router.get("/inbox", requireAuth, inbox.getInbox);
+router.get("/inbox/unread-count", requireAuth, inbox.getUnreadCount);
+router.post("/inbox/read", requireAuth, inbox.markRead);
+router.post("/inbox/read-all", requireAuth, inbox.markAllRead);
+router.post("/inbox/dismiss", requireAuth, inbox.dismissInboxEvent);
+router.post("/inbox/action", requireAuth, inbox.handleInboxAction);
+
 // ─── Feed (Posts + Interactions) ─────────────────────────────────────
 
 router.post("/upload", requireAuth, upload.array("media"), feed.post);
 router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, feed.getPostInteractions);
+router.get("/posts/:postId/likes", requireAuth, feed.getPostLikeActors);
 router.post("/posts/:postId/interaction", requireAuth, feed.createPostInteraction);
 router.post("/posts/:postId/like", requireAuth, feed.togglePostLike);
 

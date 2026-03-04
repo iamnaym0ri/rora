@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   Compass,
@@ -16,6 +16,9 @@ import { useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
+import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
+import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
+import useMainInbox from "./inbox/useMainInbox.js";
 import { useMain } from "./useMain.js";
 import "./main.css";
 
@@ -54,6 +57,23 @@ function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder })
   );
 }
 
+function parseNumericId(...values) {
+  for (const value of values) {
+    const next = Number(value);
+    if (Number.isFinite(next) && next > 0) return next;
+  }
+  return null;
+}
+
+function parseTextId(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
 function MainShellInner() {
   const navigate = useNavigate();
   const {
@@ -69,6 +89,7 @@ function MainShellInner() {
     openVerseHubFor,
     verseBrowseMode,
     toggleVerseBrowseMode,
+    pushInboxFocusIntent,
   } = useMain();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -76,10 +97,29 @@ function MainShellInner() {
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState({ users: [], verses: [], errors: [] });
 
-  const [mailCount, setMailCount] = useState(0);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [verseSettingsState, setVerseSettingsState] = useState({ loading: false, joined: [], error: "" });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
+  const mailButtonRef = useRef(null);
+
+  const {
+    events: inboxEvents,
+    filter: inboxFilter,
+    loading: inboxLoading,
+    loadingMore: inboxLoadingMore,
+    error: inboxError,
+    unreadCount: inboxUnreadCount,
+    hasMore: inboxHasMore,
+    pendingById: inboxPendingById,
+    setFilter: setInboxFilter,
+    refreshInbox,
+    loadMore: loadMoreInbox,
+    markEventRead: markInboxEventRead,
+    markAllRead: markAllInboxRead,
+    dismissEvent: dismissInboxEvent,
+    actOnEvent: actOnInboxEvent,
+  } = useMainInbox({ open: inboxOpen });
 
   const shellMeta = useMemo(
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
@@ -91,16 +131,6 @@ function MainShellInner() {
     [activeSection]
   );
 
-  const loadMail = useCallback(async () => {
-    try {
-      const res = await axios.get("/rora/main/newNotifications");
-      const rows = res.data?.notification || [];
-      setMailCount(Array.isArray(rows) ? rows.length : 0);
-    } catch {
-      setMailCount(0);
-    }
-  }, []);
-
   const heartbeat = useCallback(async () => {
     try {
       await axios.post("/rora/main/presence/heartbeat");
@@ -111,15 +141,176 @@ function MainShellInner() {
 
   useEffect(() => {
     heartbeat();
-    loadMail();
     const timer = setInterval(() => heartbeat(), 60000);
     return () => clearInterval(timer);
-  }, [heartbeat, loadMail]);
+  }, [heartbeat]);
 
   useEffect(() => {
     setSearchOpen(false);
     setSearchResults({ users: [], verses: [], errors: [] });
   }, [activeSection]);
+
+  useEffect(() => {
+    setInboxOpen(false);
+  }, [activeSection]);
+
+  const closeInbox = useCallback(() => {
+    setInboxOpen(false);
+  }, []);
+
+  const navigateInboxTarget = useCallback((event) => {
+    const navTarget = normalizeNavTarget(event?.nav_target);
+    const focusTarget = normalizeFocusTarget(event?.focus_target) || {};
+    const route = String(navTarget?.route || "").trim().toLowerCase();
+    const surface = String(focusTarget?.surface || "").trim().toLowerCase();
+    const entityType = String(focusTarget?.entityType || "").trim().toLowerCase();
+
+    const rememberFocus = (payload = {}) => {
+      pushInboxFocusIntent({
+        eventId: event?.id || null,
+        navTarget,
+        focusTarget,
+        ...payload,
+      });
+    };
+
+    if (surface === "messages" || route === "messages") {
+      const threadId = parseTextId(
+        focusTarget?.entityType === "thread" ? focusTarget?.entityId : null,
+        navTarget?.threadId,
+        navTarget?.thread_id
+      );
+      if (threadId) {
+        try {
+          sessionStorage.setItem("main.messages.openThreadId", threadId);
+        } catch {
+          // ignore storage failures
+        }
+      }
+      rememberFocus({ surface: "messages" });
+      setActiveSection("messages");
+      return true;
+    }
+
+    if (route === "profile" || surface === "profile" || entityType === "user") {
+      const userId = parseNumericId(navTarget?.userId, navTarget?.user_id, event?.target_id, event?.actor_id);
+      if (userId) {
+        rememberFocus({ surface: "profile", profileUserId: userId });
+        openProfileForUser(userId);
+        return true;
+      }
+    }
+
+    const contentEntityId = parseTextId(
+      focusTarget?.entityId,
+      navTarget?.postId,
+      navTarget?.post_id,
+      event?.parent_id,
+      event?.target_id
+    );
+    const contentEntityType = String(
+      focusTarget?.entityType
+      || event?.parent_type
+      || event?.target_type
+      || (route === "tweet" ? "tweet" : "post")
+    ).trim().toLowerCase();
+    const isContentEvent = route === "post"
+      || route === "tweet"
+      || surface === "feed"
+      || ["post", "tweet", "comment"].includes(contentEntityType);
+
+    if (isContentEvent && contentEntityId) {
+      const profileUserId = parseNumericId(navTarget?.userId, navTarget?.user_id, event?.user_id, user?.id);
+      const focusCommentId = parseTextId(focusTarget?.focusCommentId, navTarget?.commentId, navTarget?.comment_id);
+      const focusParentCommentId = parseTextId(focusTarget?.focusParentCommentId);
+      const action = parseTextId(focusTarget?.action) || (focusCommentId ? "scroll_to_comment" : "highlight");
+      const view = parseTextId(focusTarget?.view, navTarget?.view) || (focusCommentId ? "comments" : "");
+
+      rememberFocus({
+        surface: "profile",
+        profileUserId,
+        mode: "content",
+        fallbackReason: surface === "feed" ? "feed_focus_unavailable" : null,
+        focusTarget: {
+          surface: "profile",
+          entityType: contentEntityType === "comment" ? "post" : contentEntityType,
+          entityId: contentEntityId,
+          action,
+          view: view || undefined,
+          focusCommentId: focusCommentId || undefined,
+          focusParentCommentId: focusParentCommentId || undefined,
+        },
+      });
+
+      if (profileUserId && Number(profileUserId) !== Number(user?.id)) {
+        openProfileForUser(profileUserId);
+      } else {
+        openOwnProfile();
+      }
+      return true;
+    }
+
+    const targetType = String(event?.target_type || "").trim().toLowerCase();
+    if (targetType === "user") {
+      const userId = parseNumericId(event?.target_id, event?.actor_id);
+      if (userId) {
+        rememberFocus({ surface: "profile", profileUserId: userId });
+        openProfileForUser(userId);
+        return true;
+      }
+    }
+
+    if (targetType === "post" || targetType === "tweet" || targetType === "comment") {
+      const profileUserId = parseNumericId(event?.user_id, user?.id);
+      rememberFocus({
+        surface: "profile",
+        profileUserId,
+        mode: "content",
+        focusTarget: {
+          surface: "profile",
+          entityType: targetType === "comment" ? "post" : targetType,
+          entityId: parseTextId(event?.parent_id, event?.target_id),
+          action: targetType === "comment" ? "scroll_to_comment" : "highlight",
+          focusCommentId: targetType === "comment" ? parseTextId(event?.target_id) : undefined,
+        },
+      });
+      if (profileUserId && Number(profileUserId) !== Number(user?.id)) {
+        openProfileForUser(profileUserId);
+      } else {
+        openOwnProfile();
+      }
+      return true;
+    }
+
+    setActiveSection("feed");
+    return false;
+  }, [openOwnProfile, openProfileForUser, pushInboxFocusIntent, setActiveSection, user?.id]);
+
+  const openInboxEvent = useCallback((event) => {
+    if (!event) return;
+
+    if (String(event?.status || "").toLowerCase() === "unread") {
+      markInboxEventRead(event.id);
+    }
+
+    navigateInboxTarget(event);
+    closeInbox();
+  }, [closeInbox, markInboxEventRead, navigateInboxTarget]);
+
+  const markInboxItemRead = useCallback((event) => {
+    if (!event?.id) return;
+    markInboxEventRead(event.id);
+  }, [markInboxEventRead]);
+
+  const dismissInboxItem = useCallback((event) => {
+    if (!event?.id) return;
+    dismissInboxEvent(event.id);
+  }, [dismissInboxEvent]);
+
+  const runInboxAction = useCallback((event, action) => {
+    if (!event?.id || !action) return;
+    actOnInboxEvent(event.id, action);
+  }, [actOnInboxEvent]);
 
   const runSearch = useCallback(async () => {
     const q = searchQuery.trim();
@@ -232,9 +423,17 @@ function MainShellInner() {
             onSubmit={runSearch}
             placeholder={shellMeta.placeholder}
           />
-          <button type="button" className="main-mail-btn" onClick={() => navigate("/activity")}>
+          <button
+            ref={mailButtonRef}
+            type="button"
+            className={`main-mail-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
+            onClick={() => setInboxOpen((prev) => !prev)}
+            aria-label="Open inbox"
+            aria-expanded={inboxOpen}
+            aria-controls="main-inbox-overlay"
+          >
             <Mail size={18} />
-            <span>{mailCount}</span>
+            <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
           </button>
         </div>
 
@@ -382,6 +581,28 @@ function MainShellInner() {
           )}
         </div>
       ) : null}
+
+      <MainInboxOverlay
+        open={inboxOpen}
+        anchorRef={mailButtonRef}
+        onClose={closeInbox}
+        filter={inboxFilter}
+        onFilterChange={setInboxFilter}
+        unreadCount={inboxUnreadCount}
+        events={inboxEvents}
+        loading={inboxLoading}
+        loadingMore={inboxLoadingMore}
+        hasMore={inboxHasMore}
+        error={inboxError}
+        pendingById={inboxPendingById}
+        onRefresh={refreshInbox}
+        onLoadMore={loadMoreInbox}
+        onOpenEvent={openInboxEvent}
+        onMarkRead={markInboxItemRead}
+        onDismiss={dismissInboxItem}
+        onAction={runInboxAction}
+        onMarkAllRead={markAllInboxRead}
+      />
 
       <main className={`main-shell-stage section-${activeSection}`}>
         <MainContent />

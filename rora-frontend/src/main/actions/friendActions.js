@@ -11,6 +11,34 @@ function buildNotification(user, username) {
   };
 }
 
+async function resolveUserIdByUsername(username) {
+  const handle = String(username || "").replace(/^@/, "").trim();
+  if (!handle) return null;
+  try {
+    const res = await axios.post("/rora/main/pullUser", { identifier: handle });
+    const row = res.data?.fUser || null;
+    const userId = Number(row?.id);
+    return Number.isFinite(userId) ? userId : null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveIncomingRequestEventId(username) {
+  const targetUserId = await resolveUserIdByUsername(username);
+  if (!Number.isFinite(targetUserId)) return null;
+  const res = await axios.get("/rora/main/inbox", {
+    params: { limit: 40, filter: "requests" },
+  });
+  const events = Array.isArray(res.data?.events) ? res.data.events : [];
+  const pending = events.find((row) => (
+    String(row?.event_type || "").toLowerCase() === "friend_request_received"
+    && String(row?.status || "").toLowerCase() === "actionable"
+    && Number(row?.actor_id) === targetUserId
+  ));
+  return pending?.id || null;
+}
+
 export async function executeFriendCheck({ user, username, navigate, openFriendRequest }) {
   if (!username) {
     toast.error("Unable to open profile.");
@@ -69,13 +97,23 @@ export async function sendFriendRequest(user, username, closeFriendRequest) {
 
 export async function acceptFriendRequest(user, username, closeFriendRequest) {
   try {
+    const eventId = await resolveIncomingRequestEventId(username);
+    if (eventId) {
+      await axios.post("/rora/main/inbox/action", {
+        eventId,
+        action: "accept",
+      });
+      closeFriendRequest();
+      toast.success(`${username} has been added to your Friends List✨`);
+      return;
+    }
+
+    // Legacy fallback: only used when an inbox event is unavailable.
     const result = await axios.post("/rora/main/friendsList", { friendU: username, user: user });
     if (result) {
-      const result2 = await axios.post("/rora/main/updateTag", { id: username, state: "accept", idString: true });
-      if (result2) {
-        closeFriendRequest();
-        toast.success(`${username} has been added to your Friends List✨`);
-      }
+      await axios.post("/rora/main/updateTag", { id: username, state: "accept", idString: true });
+      closeFriendRequest();
+      toast.success(`${username} has been added to your Friends List✨`);
     }
   } catch (error) {
     console.error("Friend Adding Error:", error);

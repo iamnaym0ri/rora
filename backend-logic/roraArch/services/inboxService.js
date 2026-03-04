@@ -1,0 +1,347 @@
+import * as inboxModel from "../models/inboxModel.js";
+import * as socialModel from "../models/socialModel.js";
+import * as identityModel from "../models/identityModel.js";
+
+// ─── Event Emitters (called from other services) ────────────
+
+export async function emitFriendRequestReceived({ senderId, senderUsername, senderPfp, senderDisplayName, receiverId }) {
+  const idempotencyKey = `fr_recv_${senderId}_${receiverId}`;
+
+  return inboxModel.createInboxEvent({
+    userId: receiverId,
+    actorId: senderId,
+    eventType: "friend_request_received",
+    status: "actionable",
+    message: `@${senderUsername} sent you a friend request.`,
+    targetType: "user",
+    targetId: senderId,
+    navTarget: { route: "profile", userId: senderId },
+    actorUsername: senderUsername,
+    actorPfp: senderPfp,
+    actorDisplayName: senderDisplayName || senderUsername,
+    actionPayload: { senderId, actions: ["accept", "reject"] },
+    idempotencyKey,
+    focusTarget: {
+      surface: "profile",
+      entityType: "user",
+      entityId: senderId,
+    },
+  });
+}
+
+export async function emitFriendRequestAccepted({ accepterId, accepterUsername, accepterPfp, senderId }) {
+  // Resolve the original actionable event for the accepter
+  const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
+  if (pending) {
+    await inboxModel.resolveEvent(pending.id, accepterId, {
+      resolvedMessage: `You accepted @${pending.actor_username}'s friend request.`,
+    });
+  }
+
+  // Notify the original sender that their request was accepted
+  return inboxModel.createInboxEvent({
+    userId: senderId,
+    actorId: accepterId,
+    eventType: "friend_request_accepted",
+    status: "unread",
+    message: `@${accepterUsername} accepted your friend request.`,
+    targetType: "user",
+    targetId: accepterId,
+    navTarget: { route: "profile", userId: accepterId },
+    actorUsername: accepterUsername,
+    actorPfp: accepterPfp,
+    actorDisplayName: accepterUsername,
+    idempotencyKey: `fr_accept_${accepterId}_${senderId}`,
+    focusTarget: {
+      surface: "profile",
+      entityType: "user",
+      entityId: accepterId,
+    },
+  });
+}
+
+export async function emitFriendRequestRejected({ rejecterId, rejectorUsername, senderId }) {
+  const pending = await inboxModel.findPendingFriendRequest(rejecterId, senderId);
+  if (pending) {
+    await inboxModel.resolveEvent(pending.id, rejecterId, {
+      resolvedMessage: `You rejected @${pending.actor_username}'s friend request.`,
+    });
+  }
+}
+
+export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, postType, postAuthorId }) {
+  if (likerId === postAuthorId) return null;
+
+  const eventType = postType === "tweet" ? "tweet_liked" : "post_liked";
+  const label = postType === "tweet" ? "tweet" : "post";
+
+  return inboxModel.createInboxEvent({
+    userId: postAuthorId,
+    actorId: likerId,
+    eventType,
+    status: "unread",
+    message: `@${likerUsername} liked your ${label}.`,
+    targetType: postType || "post",
+    targetId: postId,
+    navTarget: { route: "post", postId },
+    actorUsername: likerUsername,
+    actorPfp: likerPfp,
+    actorDisplayName: likerUsername,
+    idempotencyKey: `like_${likerId}_${postId}`,
+    focusTarget: {
+      surface: "feed",
+      entityType: postType || "post",
+      entityId: String(postId),
+      action: "highlight",
+    },
+  });
+}
+
+export async function emitPostUnliked({ likerId, postId }) {
+  const existing = await inboxModel.findByIdempotencyKey(`like_${likerId}_${postId}`);
+  if (existing) {
+    await inboxModel.dismissEvent(existing.id, existing.user_id);
+  }
+}
+
+export async function emitCommentCreated({
+  commenterId,
+  commenterUsername,
+  commenterPfp,
+  postId,
+  postType,
+  postAuthorId,
+  commentId,
+  commentPreview,
+  parentCommentId = null,
+}) {
+  if (commenterId === postAuthorId) return null;
+
+  const isReply = postType === "tweet";
+  const eventType = isReply ? "tweet_replied" : "post_commented";
+  const label = isReply ? "replied to your tweet" : "commented on your post";
+
+  const preview = commentPreview
+    ? commentPreview.length > 80
+      ? commentPreview.slice(0, 77) + "..."
+      : commentPreview
+    : null;
+
+  const msg = preview
+    ? `@${commenterUsername} ${label}: "${preview}"`
+    : `@${commenterUsername} ${label}.`;
+
+  return inboxModel.createInboxEvent({
+    userId: postAuthorId,
+    actorId: commenterId,
+    eventType,
+    status: "unread",
+    message: msg,
+    targetType: "comment",
+    targetId: commentId,
+    parentType: postType || "post",
+    parentId: postId,
+    navTarget: {
+      route: "post",
+      postId,
+      commentId,
+      view: "comments",
+    },
+    actorUsername: commenterUsername,
+    actorPfp: commenterPfp,
+    actorDisplayName: commenterUsername,
+    idempotencyKey: `comment_${commenterId}_${postId}_${commentId}`,
+    bodyPreview: preview,
+    focusTarget: {
+      surface: "feed",
+      entityType: postType || "post",
+      entityId: String(postId),
+      focusCommentId: commentId ? String(commentId) : null,
+      focusParentCommentId: parentCommentId ? String(parentCommentId) : null,
+      action: "scroll_to_comment",
+      view: "comments",
+    },
+  });
+}
+
+// ─── Route Handlers ─────────────────────────────────────────
+
+export async function getInbox(req, res) {
+  try {
+    const userId = req.user.id;
+    const { limit = 50, cursor, filter, bucket } = req.query;
+
+    const result = await inboxModel.getInboxEvents(userId, {
+      limit: Math.min(Number(limit) || 50, 100),
+      cursor: cursor || null,
+      statusFilter: filter || "all",
+      bucketFilter: bucket || null,
+    });
+
+    return res.status(200).json({
+      events: result.events,
+      hasMore: result.hasMore,
+      nextCursor: result.nextCursor,
+    });
+  } catch (error) {
+    console.error("[inbox.getInbox] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch inbox." });
+  }
+}
+
+export async function getUnreadCount(req, res) {
+  try {
+    const userId = req.user.id;
+    const count = await inboxModel.getUnreadCount(userId);
+    return res.status(200).json({ count });
+  } catch (error) {
+    console.error("[inbox.getUnreadCount] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch unread count." });
+  }
+}
+
+export async function markRead(req, res) {
+  try {
+    const userId = req.user.id;
+    const { eventId } = req.body;
+
+    if (!eventId) {
+      return res.status(400).json({ message: "Missing eventId." });
+    }
+
+    const updated = await inboxModel.markEventRead(eventId, userId);
+    return res.status(200).json({ updated: !!updated });
+  } catch (error) {
+    console.error("[inbox.markRead] failed:", error);
+    return res.status(500).json({ message: "Failed to mark event as read." });
+  }
+}
+
+export async function markAllRead(req, res) {
+  try {
+    const userId = req.user.id;
+    const updated = await inboxModel.markAllRead(userId);
+    return res.status(200).json({ markedCount: updated.length });
+  } catch (error) {
+    console.error("[inbox.markAllRead] failed:", error);
+    return res.status(500).json({ message: "Failed to mark all as read." });
+  }
+}
+
+export async function dismissInboxEvent(req, res) {
+  try {
+    const userId = req.user.id;
+    const { eventId } = req.body;
+
+    if (!eventId) {
+      return res.status(400).json({ message: "Missing eventId." });
+    }
+
+    const dismissed = await inboxModel.dismissEvent(eventId, userId);
+    return res.status(200).json({ dismissed: !!dismissed });
+  } catch (error) {
+    console.error("[inbox.dismiss] failed:", error);
+    return res.status(500).json({ message: "Failed to dismiss event." });
+  }
+}
+
+export async function handleInboxAction(req, res) {
+  try {
+    const userId = req.user.id;
+    const user = req.user;
+    const { eventId, action } = req.body;
+
+    if (!eventId || !action) {
+      return res.status(400).json({ message: "Missing eventId or action." });
+    }
+
+    // Direct lookup by ID — not searching through a filtered list
+    const event = await inboxModel.getEventById(Number(eventId), userId);
+
+    if (!event || event.status !== "actionable") {
+      return res.status(404).json({ message: "Actionable event not found." });
+    }
+
+    if (event.event_type === "friend_request_received") {
+      const senderId = event.actor_id;
+      const senderUsername = event.actor_username;
+
+      if (action === "accept") {
+        // ── FULL FRIEND ACCEPT: social graph + legacy compat + inbox ──
+
+        // 1. Create bidirectional friendship rows
+        try {
+          await socialModel.friends(userId, senderId);
+          await socialModel.friends(senderId, userId);
+        } catch (friendErr) {
+          // If friendship already exists (duplicate key), that's OK — idempotent
+          if (friendErr?.code !== "23505") {
+            console.error("[inbox.action] friendship insert failed:", friendErr);
+            return res.status(500).json({ message: "Failed to create friendship." });
+          }
+        }
+
+        // 2. Update legacy notification status (compat with old system)
+        try {
+          await socialModel.updateTag(senderId, "accept");
+        } catch (tagErr) {
+          // Non-fatal: legacy table may not have a matching row
+          console.warn("[inbox.action] legacy updateTag failed (non-fatal):", tagErr?.message);
+        }
+
+        // 3. Create legacy acceptance notification for sender (compat, direct RPC)
+        try {
+          await socialModel.notification(
+            senderId, userId, "notify", null,
+            `@${user.username} accepted your friend request`,
+            null, "/viewProfile", user.pfp, "accepted"
+          );
+        } catch (legacyErr) {
+          console.warn("[inbox.action] legacy notify failed (non-fatal):", legacyErr?.message);
+        }
+
+        // 4. Resolve the inbox event
+        await inboxModel.resolveEvent(event.id, userId, {
+          resolvedMessage: `You accepted @${senderUsername}'s friend request.`,
+        });
+
+        // 5. Emit acceptance event to sender in new inbox system
+        try {
+          await emitFriendRequestAccepted({
+            accepterId: userId,
+            accepterUsername: user.username,
+            accepterPfp: user.pfp,
+            senderId,
+          });
+        } catch (emitErr) {
+          console.warn("[inbox.action] emit accepted failed (non-fatal):", emitErr?.message);
+        }
+
+        return res.status(200).json({ resolved: true, action: "accept" });
+      }
+
+      if (action === "reject") {
+        // ── FULL FRIEND REJECT: legacy compat + inbox ──
+
+        // 1. Update legacy notification status
+        try {
+          await socialModel.updateTag(senderId, "reject");
+        } catch (tagErr) {
+          console.warn("[inbox.action] legacy reject updateTag failed (non-fatal):", tagErr?.message);
+        }
+
+        // 2. Resolve the inbox event
+        await inboxModel.resolveEvent(event.id, userId, {
+          resolvedMessage: `You rejected @${senderUsername}'s friend request.`,
+        });
+
+        return res.status(200).json({ resolved: true, action: "reject" });
+      }
+    }
+
+    return res.status(400).json({ message: `Unknown action '${action}' for event type '${event.event_type}'.` });
+  } catch (error) {
+    console.error("[inbox.handleAction] failed:", error);
+    return res.status(500).json({ message: "Failed to handle inbox action." });
+  }
+}

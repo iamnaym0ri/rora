@@ -101,6 +101,59 @@ export async function toggleLike({ postId, userId }) {
   return data[0];
 }
 
+export async function getLikeActorsForPost({ postId }) {
+  const { data: likeRows, error: likeErr } = await supabase
+    .from("rora_post_likes")
+    .select("user_id, created_at")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: false });
+
+  if (likeErr) throw likeErr;
+
+  const userIds = [...new Set(
+    (likeRows || [])
+      .map((row) => Number(row?.user_id))
+      .filter((id) => Number.isFinite(id))
+  )];
+
+  if (userIds.length === 0) return [];
+
+  const [{ data: users, error: usersErr }, { data: profiles, error: profilesErr }] = await Promise.all([
+    supabase
+      .from("rora")
+      .select("id, username, name")
+      .in("id", userIds),
+    supabase
+      .from("user_profiles")
+      .select("user_id, profile_picture, profile_visibility")
+      .in("user_id", userIds),
+  ]);
+
+  if (usersErr) throw usersErr;
+  if (profilesErr) throw profilesErr;
+
+  const userMap = Object.fromEntries((users || []).map((row) => [Number(row.id), row]));
+  const profileMap = Object.fromEntries((profiles || []).map((row) => [Number(row.user_id), row]));
+
+  return (likeRows || [])
+    .map((row) => {
+      const uid = Number(row?.user_id);
+      if (!Number.isFinite(uid)) return null;
+      const user = userMap[uid];
+      if (!user) return null;
+      const profile = profileMap[uid] || {};
+      return {
+        userId: uid,
+        username: String(user.username || "user"),
+        displayName: String(user.name || user.username || "user"),
+        profilePicture: profile.profile_picture || "",
+        profileVisibility: String(profile.profile_visibility || "public").toLowerCase(),
+        likedAt: row?.created_at || null,
+      };
+    })
+    .filter(Boolean);
+}
+
 export async function createVersePost({
   userId,
   verseSubaccountId,

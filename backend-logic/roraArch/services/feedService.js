@@ -2,6 +2,8 @@ import * as feedModel from "../models/feedModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxService.js";
+import { supabase } from "../../shared/db.js";
 
 function resolveAuthorId(post) {
   const candidates = [
@@ -194,6 +196,31 @@ export async function createPostInteraction(req, res) {
     });
 
     if (comment) {
+      // Emit inbox event (fire-and-forget)
+      try {
+        const { data: post } = await supabase
+          .from("rora_posts")
+          .select("user_id, post_type")
+          .eq("id", postId)
+          .maybeSingle();
+
+        if (post && post.user_id !== userId) {
+          emitCommentCreated({
+            commenterId: userId,
+            commenterUsername: req.user.username,
+            commenterPfp: req.user.pfp,
+            postId,
+            postType: post.post_type,
+            postAuthorId: post.user_id,
+            commentId: comment.id,
+            commentPreview: text,
+            parentCommentId: parent_comment_id,
+          }).catch((e) => console.error("[inbox] emitCommentCreated failed:", e));
+        }
+      } catch (inboxErr) {
+        console.error("[inbox] comment event emission failed:", inboxErr);
+      }
+
       return res.status(201).json({ message: "Comment created", payload: comment });
     } else {
       return res.status(500).json({ message: "feedModel did not create comment" });
@@ -218,6 +245,34 @@ export async function togglePostLike(req, res) {
       userId,
     });
 
+    // Emit inbox event (fire-and-forget, don't block the response)
+    try {
+      const { data: post } = await supabase
+        .from("rora_posts")
+        .select("user_id, post_type")
+        .eq("id", postId)
+        .maybeSingle();
+
+      if (post && post.user_id !== userId) {
+        if (result.liked) {
+          emitPostLiked({
+            likerId: userId,
+            likerUsername: req.user.username,
+            likerPfp: req.user.pfp,
+            postId,
+            postType: post.post_type,
+            postAuthorId: post.user_id,
+          }).catch((e) => console.error("[inbox] emitPostLiked failed:", e));
+        } else {
+          emitPostUnliked({ likerId: userId, postId }).catch((e) =>
+            console.error("[inbox] emitPostUnliked failed:", e)
+          );
+        }
+      }
+    } catch (inboxErr) {
+      console.error("[inbox] like event emission failed:", inboxErr);
+    }
+
     return res.status(200).json({
       message: result.liked ? "Post liked" : "Post unliked",
       payload: result,
@@ -225,5 +280,18 @@ export async function togglePostLike(req, res) {
   } catch (err) {
     console.error("togglePostLike:", err);
     res.status(500).json({ message: "Failed to toggle like" });
+  }
+}
+
+export async function getPostLikeActors(req, res) {
+  try {
+    const { postId } = req.params;
+    if (!postId) return res.status(400).json({ message: "Missing postId" });
+
+    const actors = await feedModel.getLikeActorsForPost(postId);
+    return res.status(200).json({ message: "Likes fetched", payload: actors || [] });
+  } catch (err) {
+    console.error("getPostLikeActors:", err);
+    return res.status(500).json({ message: "Failed to fetch likes" });
   }
 }

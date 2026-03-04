@@ -9,7 +9,6 @@ import Protect from './pages/Components/protect.jsx';
 import AuthProvider from './Auth.jsx';
 import Register from './pages/Register.jsx';
 import Settings from './pages/Settings.jsx';
-import Activity from './pages/Activity.jsx';
 import ViewProfile from './pages/Profile.jsx';
 import VerseNav from './verseNav.jsx';
 
@@ -24,7 +23,6 @@ createRoot(document.getElementById('root')).render(
             <Route path='/app' element={<Protect><App /></Protect>} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path="/verse/:verseName/*" element={<Protect><VerseNav /></Protect>} />
-            <Route path='/activity' element={<Protect><Activity /></Protect>} />
             <Route path='/viewProfile' element={<Protect><ViewProfile /></Protect>} />
           </Routes>
         </AuthProvider>

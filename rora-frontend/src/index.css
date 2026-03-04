@@ -327,11 +327,6 @@ button:focus-visible {
   pointer-events: none; /* prevents clicking through */
 }
 
-.activityTitle{
-  padding-bottom: 20px;
-  margin-bottom: 20px;
-}
-
 .none{
   width: 100%;
   height: 100%;

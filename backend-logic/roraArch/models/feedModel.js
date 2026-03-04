@@ -19,3 +19,7 @@ export async function createInteraction({ postId, userId, text, parent_comment_i
 export async function toggleLike({ postId, userId }) {
   return await sharedModels.toggleLike({ postId, userId });
 }
+
+export async function getLikeActorsForPost(postId) {
+  return await sharedModels.getLikeActorsForPost({ postId });
+}

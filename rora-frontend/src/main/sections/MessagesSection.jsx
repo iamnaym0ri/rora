@@ -6,6 +6,7 @@ import axios from "../../axios.jsx";
 import { resolveLookIntoRenderer } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { useAuth } from "../../useAuth.js";
+import { useMain } from "../useMain.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -159,8 +160,18 @@ function mergeById(rows = []) {
   return [...map.values()];
 }
 
+function firstTextId(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
 export default function MessagesSection() {
   const { user } = useAuth();
+  const { inboxFocusIntent, clearInboxFocusIntent } = useMain();
   const navigate = useNavigate();
   const bottomRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -297,6 +308,29 @@ export default function MessagesSection() {
       // ignore storage failures
     }
   }, []);
+
+  useEffect(() => {
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "messages") return;
+
+    const focusTarget = inboxFocusIntent?.focusTarget || {};
+    const navTarget = inboxFocusIntent?.navTarget || {};
+    const threadId = firstTextId(
+      String(focusTarget?.entityType || "").toLowerCase() === "thread" ? focusTarget?.entityId : null,
+      navTarget?.threadId,
+      navTarget?.thread_id
+    );
+    if (threadId) {
+      pendingThreadIdRef.current = threadId;
+      setSelectedThreadId(threadId);
+      try {
+        sessionStorage.setItem("main.messages.openThreadId", threadId);
+      } catch {
+        // ignore storage failures
+      }
+    }
+    clearInboxFocusIntent();
+  }, [clearInboxFocusIntent, inboxFocusIntent]);
 
   useEffect(() => {
     loadMetadata();

@@ -1,6 +1,11 @@
 import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
 import { getFullUserByIdentifier } from "./identityService.js";
+import {
+  emitFriendRequestReceived,
+  emitFriendRequestAccepted,
+  emitFriendRequestRejected,
+} from "./inboxService.js";
 
 // --- Notification helpers ---
 
@@ -61,6 +66,22 @@ export async function notifications(req, res) {
     const result = await handleNotificationInsert(notification);
 
     if (result) {
+      // Also emit to new inbox_events system (fire-and-forget)
+      try {
+        const receiverInfo = await identityModel.findUserByIdentifier(notification.reciver);
+        if (receiverInfo) {
+          emitFriendRequestReceived({
+            senderId: notification.sender,
+            senderUsername: notification.senderU,
+            senderPfp: notification.senderPfp || notification.pfp,
+            senderDisplayName: notification.senderU,
+            receiverId: receiverInfo.id,
+          }).catch((e) => console.error("[inbox] emitFriendRequestReceived failed:", e));
+        }
+      } catch (inboxErr) {
+        console.error("[inbox] friend request event emission failed:", inboxErr);
+      }
+
       return res.status(200).json({ message: `You sent a friend request to @${typeof notification.reciver === "number" ? username : notification.reciver}`, result });
     }
 
@@ -134,6 +155,24 @@ export async function updateReqTag(req, res) {
     }
 
     if (result) {
+      // Emit inbox event for rejection (fire-and-forget)
+      if (state === "reject") {
+        try {
+          const rejecterId = req.user?.id;
+          const rejectorUsername = req.user?.username;
+          const senderId = idString ? (await identityModel.findUserByIdentifier(id))?.id : id;
+          if (rejecterId && senderId) {
+            emitFriendRequestRejected({
+              rejecterId,
+              rejectorUsername,
+              senderId: Number(senderId),
+            }).catch((e) => console.error("[inbox] emitFriendRequestRejected failed:", e));
+          }
+        } catch (inboxErr) {
+          console.error("[inbox] friend reject event emission failed:", inboxErr);
+        }
+      }
+
       return res.status(200).json({ message: "Tag updated", updatedRow: result });
     }
 
@@ -175,6 +214,18 @@ export async function newFriend(req, res) {
 
     if (!result2) {
       return res.status(500).json({ message: "Failed to add notification" });
+    }
+
+    // Also emit to new inbox_events system (fire-and-forget)
+    try {
+      emitFriendRequestAccepted({
+        accepterId: userId,
+        accepterUsername: user.username,
+        accepterPfp: user.pfp,
+        senderId: friendId,
+      }).catch((e) => console.error("[inbox] emitFriendRequestAccepted failed:", e));
+    } catch (inboxErr) {
+      console.error("[inbox] friend accept event emission failed:", inboxErr);
     }
 
     return res.status(200).json({ result, message: "Friend added!" });
