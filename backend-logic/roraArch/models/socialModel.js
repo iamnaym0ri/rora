@@ -104,3 +104,17 @@ export async function removeFriend(friendId, friendU, friendPfp, userId) {
   if (error) throw error;
   return data;
 }
+
+export async function cancelOutgoingFriendRequest(senderId, receiverId) {
+  const { data, error } = await supabase
+    .from("notifications")
+    .update({ friend_status: "removed" })
+    .eq("type", "friend_request")
+    .eq("sender_id", senderId)
+    .eq("user_id", receiverId)
+    .is("friend_status", null)
+    .select("id");
+
+  if (error) throw error;
+  return data || [];
+}

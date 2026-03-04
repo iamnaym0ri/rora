@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Users } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Loader2, MessageCircle, SendHorizontal, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
-import { formatShortDate, getVerseMeta, groupByCalendarDate, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
-import { RENDERER_COMPONENTS } from "../contracts/rendererRegistry.js";
+import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
+import { CrownI } from "../../assets/svg.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -31,14 +30,538 @@ function statusClass(status) {
   }
 }
 
+function resolveFirstMediaUrl(media) {
+  if (!media) return "";
+  if (typeof media === "string") return media;
+  if (Array.isArray(media)) {
+    if (media.length === 0) return "";
+    return resolveFirstMediaUrl(media[0]);
+  }
+  if (typeof media === "object") {
+    if (typeof media.url === "string") return media.url;
+    if (typeof media.src === "string") return media.src;
+    if (typeof media.previewUrl === "string") return media.previewUrl;
+    if (Array.isArray(media.visualMedia) && media.visualMedia.length > 0) {
+      return resolveFirstMediaUrl(media.visualMedia[0]);
+    }
+    if (typeof media.visualMedia === "string") return media.visualMedia;
+    if (Array.isArray(media.media) && media.media.length > 0) {
+      return resolveFirstMediaUrl(media.media[0]);
+    }
+  }
+  return "";
+}
+
+function resolveMediaUrls(media) {
+  if (!media) return [];
+  if (typeof media === "string") return media ? [media] : [];
+  if (Array.isArray(media)) {
+    const merged = media.flatMap((entry) => resolveMediaUrls(entry));
+    return [...new Set(merged.filter(Boolean))];
+  }
+  if (typeof media === "object") {
+    if (Array.isArray(media.visualMedia)) return resolveMediaUrls(media.visualMedia);
+    if (typeof media.visualMedia === "string") return [media.visualMedia];
+    if (Array.isArray(media.media)) return resolveMediaUrls(media.media);
+    const candidate = media.url || media.src || media.previewUrl || media.poster || media.thumbnail;
+    if (typeof candidate === "string" && candidate) return [candidate];
+  }
+  return [];
+}
+
+function resolveMediaCaption(media) {
+  if (!media) return "";
+  if (Array.isArray(media)) {
+    for (const entry of media) {
+      const caption = resolveMediaCaption(entry);
+      if (caption) return caption;
+    }
+    return "";
+  }
+  if (typeof media === "string") return "";
+  if (typeof media === "object") {
+    const captionRaw = media.caption ?? media.text ?? media.description ?? "";
+    const caption = String(captionRaw || "").trim();
+    if (caption) return caption;
+    if (media.media) return resolveMediaCaption(media.media);
+    if (media.visualMedia) return resolveMediaCaption(media.visualMedia);
+  }
+  return "";
+}
+
+function isVideoUrl(url = "") {
+  const src = String(url || "").toLowerCase();
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(src);
+}
+
+function formatRelativeAge(timestamp) {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)}d`;
+  if (seconds < 2419200) return `${Math.floor(seconds / 604800)}w`;
+  if (seconds < 31536000) return `${Math.floor(seconds / 2419200)}mo`;
+  return `${Math.floor(seconds / 31536000)}y`;
+}
+
+function normalizeHandle(value = "") {
+  return String(value || "").replace(/^@/, "").trim();
+}
+
+function actorDisplayName(actor = {}) {
+  const display = String(actor?.displayName || "").trim();
+  if (display) return display;
+  return normalizeHandle(actor?.username || "user") || "user";
+}
+
+function actorKey(actor = {}) {
+  if (Number.isFinite(Number(actor?.userId))) return `id:${Number(actor.userId)}`;
+  return `username:${normalizeHandle(actor?.username || "").toLowerCase()}`;
+}
+
+function isOwnerActor(actor = {}, ownerUserId = null, ownerUsername = "") {
+  const ownerId = Number(ownerUserId);
+  if (Number.isFinite(ownerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === ownerId) {
+    return true;
+  }
+  const actorHandle = normalizeHandle(actor?.username || "").toLowerCase();
+  const ownerHandle = normalizeHandle(ownerUsername || "").toLowerCase();
+  return !!actorHandle && !!ownerHandle && actorHandle === ownerHandle;
+}
+
+function sortCommentsOwnerFirst(comments = [], ownerUserId = null, ownerUsername = "") {
+  const ownerRows = [];
+  const otherRows = [];
+  for (const row of comments) {
+    if (isOwnerActor(row?.actor, ownerUserId, ownerUsername)) {
+      ownerRows.push(row);
+    } else {
+      otherRows.push(row);
+    }
+  }
+  const byChronological = (a, b) => new Date(a?.createdAt || 0).getTime() - new Date(b?.createdAt || 0).getTime();
+  ownerRows.sort(byChronological);
+  otherRows.sort(byChronological);
+  return [...ownerRows, ...otherRows];
+}
+
+function extractUniqueReplyActors(comments = {}) {
+  const parents = comments?.parents || [];
+  const repliesByParent = comments?.repliesByParent || {};
+  const map = new Map();
+
+  const pushActor = (actor) => {
+    if (!actor || typeof actor !== "object") return;
+    const key = actorKey(actor);
+    if (!key) return;
+    if (!map.has(key)) map.set(key, actor);
+  };
+
+  for (const parent of parents) {
+    pushActor(parent?.actor);
+    const replies = repliesByParent[String(parent?.id)] || [];
+    for (const reply of replies) pushActor(reply?.actor);
+  }
+
+  return [...map.values()];
+}
+
+function formatPeopleWord(count) {
+  return count === 1 ? "other person" : "other people";
+}
+
+function formatLikeSentence({
+  likes = [],
+  viewerUserId = null,
+  viewerUsername = "",
+  fallbackCount = 0,
+  ownerPerspective = "your",
+}) {
+  const viewerId = Number(viewerUserId);
+  const viewerHandle = normalizeHandle(viewerUsername).toLowerCase();
+  const unique = [];
+  const seen = new Set();
+  for (const actor of likes) {
+    const key = actorKey(actor);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(actor);
+  }
+
+  const viewerLiked = unique.some((actor) => {
+    if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return true;
+    return normalizeHandle(actor?.username).toLowerCase() === viewerHandle;
+  });
+
+  const others = unique.filter((actor) => {
+    if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return false;
+    return normalizeHandle(actor?.username).toLowerCase() !== viewerHandle;
+  });
+
+  const primary = others[0];
+  const secondary = others[1];
+  const ownerNoun = ownerPerspective === "the" ? "the post" : "your post";
+
+  if (!viewerLiked && others.length === 0) {
+    if (fallbackCount > 0) {
+      return {
+        text: fallbackCount === 1 ? `1 person liked ${ownerNoun}` : `${fallbackCount} people liked ${ownerNoun}`,
+        hiddenActors: [],
+      };
+    }
+    return { text: "No likes yet.", hiddenActors: [] };
+  }
+
+  if (viewerLiked && others.length === 0) return { text: `You liked ${ownerNoun}`, hiddenActors: [] };
+  if (viewerLiked && others.length === 1) return { text: `You and ${actorDisplayName(others[0])} liked ${ownerNoun}`, hiddenActors: [] };
+  if (viewerLiked && others.length === 2) {
+    return { text: `You, ${actorDisplayName(primary)} and ${actorDisplayName(secondary)} liked ${ownerNoun}`, hiddenActors: [] };
+  }
+  if (viewerLiked && others.length > 2) {
+    const hidden = others.slice(1);
+    return {
+      text: `You, ${actorDisplayName(primary)} and ${hidden.length} ${formatPeopleWord(hidden.length)} liked ${ownerNoun}`,
+      hiddenActors: hidden,
+    };
+  }
+
+  if (others.length === 1) return { text: `${actorDisplayName(others[0])} liked ${ownerNoun}`, hiddenActors: [] };
+  if (others.length === 2) return { text: `${actorDisplayName(primary)} and ${actorDisplayName(secondary)} liked ${ownerNoun}`, hiddenActors: [] };
+
+  const hidden = others.slice(2);
+  return {
+    text: `${actorDisplayName(primary)}, ${actorDisplayName(secondary)} and ${hidden.length} others liked ${ownerNoun}`,
+    hiddenActors: hidden,
+  };
+}
+
+function formatTweetReplySentence({
+  actors = [],
+  viewerUserId = null,
+  viewerUsername = "",
+  ownerPerspective = "your",
+  fallbackCount = 0,
+}) {
+  const viewerId = Number(viewerUserId);
+  const viewerHandle = normalizeHandle(viewerUsername).toLowerCase();
+  const unique = [];
+  const seen = new Set();
+  for (const actor of actors) {
+    const key = actorKey(actor);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(actor);
+  }
+
+  const viewerReplied = unique.some((actor) => {
+    if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return true;
+    return normalizeHandle(actor?.username).toLowerCase() === viewerHandle;
+  });
+
+  const others = unique.filter((actor) => {
+    if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return false;
+    return normalizeHandle(actor?.username).toLowerCase() !== viewerHandle;
+  });
+
+  const primary = others[0];
+  const secondary = others[1];
+  const ownerNoun = ownerPerspective === "the" ? "the tweet" : "your tweet";
+
+  if (!viewerReplied && others.length === 0) {
+    if (fallbackCount > 0) {
+      return fallbackCount === 1 ? `1 reply to ${ownerNoun}` : `${fallbackCount} replies to ${ownerNoun}`;
+    }
+    return "No replies yet.";
+  }
+  if (viewerReplied && others.length === 0) return `You replied to ${ownerNoun}`;
+  if (viewerReplied && others.length === 1) return `You and ${actorDisplayName(others[0])} replied to ${ownerNoun}`;
+  if (viewerReplied && others.length === 2) return `You, ${actorDisplayName(primary)} and ${actorDisplayName(secondary)} replied to ${ownerNoun}`;
+  if (viewerReplied && others.length > 2) {
+    return `You, ${actorDisplayName(primary)} and ${others.length - 1} ${formatPeopleWord(others.length - 1)} replied to ${ownerNoun}`;
+  }
+  if (others.length === 1) return `${actorDisplayName(others[0])} replied to ${ownerNoun}`;
+  if (others.length === 2) return `${actorDisplayName(primary)} and ${actorDisplayName(secondary)} replied to ${ownerNoun}`;
+  return `${actorDisplayName(primary)}, ${actorDisplayName(secondary)} and ${others.length - 2} others replied to ${ownerNoun}`;
+}
+
+function resolveInteractionType(row = {}) {
+  const raw = String(
+    row?.interaction_type ||
+    row?.interactionType ||
+    row?.type ||
+    row?.kind ||
+    row?.action ||
+    ""
+  ).toLowerCase();
+
+  if (raw.includes("like")) return "like";
+  if (raw.includes("comment") || raw.includes("reply")) return "comment";
+  if (row?.is_like === true || row?.liked === true) return "like";
+  if (row?.parent_comment_id != null) return "comment";
+  if (typeof row?.text === "string" && row.text.trim()) return "comment";
+  return "unknown";
+}
+
+function resolveInteractionActor(row = {}) {
+  const profile = row?.user || row?.user_profile || row?.userProfile || row?.actor || row?.author || {};
+  const usernameRaw = profile?.username || row?.username || row?.handle || row?.user_name || "user";
+  const username = String(usernameRaw || "user").replace(/^@/, "");
+  const displayName = profile?.displayName || profile?.display_name || profile?.name || username;
+  const profilePicture = profile?.pfp || profile?.profile_picture || profile?.profilePicture || row?.avatar || "";
+  const profileVisibilityRaw = profile?.profile_visibility || profile?.profileVisibility || row?.profile_visibility || row?.profileVisibility || "public";
+  const userIdRaw = profile?.id ?? row?.user_id ?? row?.userId ?? null;
+  const parsedUserId = Number(userIdRaw);
+
+  return {
+    userId: Number.isFinite(parsedUserId) ? parsedUserId : null,
+    username,
+    displayName: String(displayName || username),
+    profilePicture,
+    profileVisibility: String(profileVisibilityRaw || "public").toLowerCase(),
+  };
+}
+
+function normalizePostInteractions(rows = [], viewerUserId = null) {
+  const likes = [];
+  const comments = [];
+
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const type = resolveInteractionType(row);
+    const actor = resolveInteractionActor(row);
+
+    if (type === "like") {
+      likes.push(actor);
+      continue;
+    }
+
+    if (type === "comment") {
+      const text = String(row?.text || row?.comment || row?.content || row?.body || "").trim();
+      if (!text) continue;
+      comments.push({
+        id: row?.id ?? `comment-${actor.username}-${row?.created_at || row?.createdAt || Math.random()}`,
+        text,
+        createdAt: row?.created_at || row?.createdAt || null,
+        parentId: row?.parent_comment_id ?? row?.parentId ?? row?.parent_comment?.id ?? null,
+        actor,
+      });
+    }
+  }
+
+  const uniqueLikes = [];
+  const seenLikeKeys = new Set();
+  for (const like of likes) {
+    const key = String(like.userId ?? like.username ?? "").toLowerCase();
+    if (!key || seenLikeKeys.has(key)) continue;
+    seenLikeKeys.add(key);
+    uniqueLikes.push(like);
+  }
+
+  const commentsSorted = [...comments].sort((a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime());
+  const parents = [];
+  const repliesByParent = {};
+  for (const comment of commentsSorted) {
+    const parentKey = comment.parentId == null ? null : String(comment.parentId);
+    if (!parentKey) {
+      parents.push(comment);
+      continue;
+    }
+    if (!repliesByParent[parentKey]) repliesByParent[parentKey] = [];
+    repliesByParent[parentKey].push(comment);
+  }
+
+  const numericViewerId = Number(viewerUserId);
+  const viewerLiked = uniqueLikes.some((like) => (
+    Number.isFinite(numericViewerId) &&
+    Number.isFinite(Number(like.userId)) &&
+    Number(like.userId) === numericViewerId
+  ));
+
+  return {
+    likes: uniqueLikes,
+    comments: {
+      parents,
+      repliesByParent,
+    },
+    viewerLiked,
+  };
+}
+
+function friendPresenceCopy(status, username = "user") {
+  const key = String(status || "").toLowerCase();
+  if (key === "active") return "Active";
+  if (key === "idle") return "Idle";
+  if (key === "dnd") return "Do not disturb";
+  return `@${String(username || "user").replace(/^@/, "")} is offline`;
+}
+
+function startOfDay(value) {
+  const date = new Date(value);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function resolveTimeBucket(createdAt, now = new Date()) {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) {
+    return { key: "unknown", label: "Unknown date" };
+  }
+
+  const todayStart = startOfDay(now);
+  const dateStart = startOfDay(date);
+  const diffDays = Math.floor((todayStart.getTime() - dateStart.getTime()) / 86400000);
+
+  if (diffDays <= 0) return { key: "today", label: "Today" };
+  if (diffDays === 1) return { key: "yesterday", label: "Yesterday" };
+  if (diffDays < 7) return { key: "this-week", label: "This Week" };
+
+  const label = date.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+  return { key: `date-${label}`, label };
+}
+
+function buildTimelineRows(items = []) {
+  const rows = [];
+
+  for (let index = 0; index < items.length;) {
+    const current = items[index];
+    if (current.kind === "post") {
+      const next = items[index + 1];
+      if (next?.kind === "post") {
+        rows.push({
+          key: `post-row-${current.id}-${next.id}`,
+          kind: "post-row",
+          items: [current, next],
+        });
+        index += 2;
+        continue;
+      }
+      rows.push({
+        key: `post-row-${current.id}`,
+        kind: "post-row",
+        items: [current],
+      });
+      index += 1;
+      continue;
+    }
+
+    rows.push({
+      key: `single-row-${current.id}`,
+      kind: "single-row",
+      item: current,
+    });
+    index += 1;
+  }
+
+  return rows;
+}
+
+function buildTimelineGroups(items = []) {
+  const sorted = [...(items || [])].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const map = new Map();
+  const ordered = [];
+
+  for (const item of sorted) {
+    const bucket = resolveTimeBucket(item.createdAt);
+    if (!map.has(bucket.key)) {
+      const group = {
+        key: bucket.key,
+        label: bucket.label,
+        items: [],
+      };
+      map.set(bucket.key, group);
+      ordered.push(group);
+    }
+    map.get(bucket.key).items.push(item);
+  }
+
+  return ordered.map((group) => ({
+    ...group,
+    rows: buildTimelineRows(group.items),
+  }));
+}
+
+function normalizeContentTimelineItems(rows = [], profileCore = {}) {
+  return (rows || []).map((row, index) => {
+    const postType = String(row?.postType || "").toLowerCase();
+    const kind = postType.includes("tweet") ? "tweet" : "post";
+    const mediaUrls = resolveMediaUrls(row?.media);
+    const mediaCaption = resolveMediaCaption(row?.media);
+    const cleanText = String(row?.text || "").trim();
+    return {
+      id: `content-${row?.id ?? index}`,
+      rawPostId: row?.id ?? null,
+      kind,
+      createdAt: row?.createdAt || null,
+      text: cleanText || (kind === "tweet" ? "Untitled tweet." : mediaCaption || "Shared on Main."),
+      mediaUrls,
+      mediaUrl: mediaUrls[0] || resolveFirstMediaUrl(row?.media),
+      likeCount: Number(row?.likeCount || 0),
+      commentCount: Number(row?.commentCount || 0),
+      userId: Number.isFinite(Number(profileCore?.userId)) ? Number(profileCore?.userId) : null,
+      username: profileCore?.username || "user",
+      displayName: profileCore?.name || profileCore?.username || "User",
+      profilePicture: profileCore?.profilePicture || "",
+      profileVisibility: String(profileCore?.profileVisibility || "public").toLowerCase(),
+      metaLine: formatShortDate(row?.createdAt),
+      sourceVerseKey: null,
+      replyKey: `content-${row?.id ?? index}`,
+      enableReplies: kind === "tweet",
+    };
+  });
+}
+
+function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
+  return (rows || []).map((row, index) => {
+    const contentType = String(row?.contentType || "").toLowerCase();
+    const mediaUrls = resolveMediaUrls(row?.mediaSnapshot);
+    const mediaUrl = mediaUrls[0] || resolveFirstMediaUrl(row?.mediaSnapshot);
+    const cleanTitle = String(row?.titleSnapshot || "").trim();
+    let kind = "saved";
+    if (contentType.includes("tweet")) {
+      kind = "tweet";
+    } else if (contentType.includes("post") || mediaUrl) {
+      kind = "post";
+    }
+
+    const sourceVerseKey = normalizeVerseKey(row?.sourceVerseKey);
+
+    return {
+      id: `saved-${row?.id ?? row?.contentId ?? index}`,
+      rawPostId: row?.contentId ?? row?.id ?? null,
+      kind,
+      createdAt: row?.savedAt || null,
+      text: cleanTitle || (kind === "post" ? "Shared on Main." : "Saved content"),
+      mediaUrls,
+      mediaUrl,
+      likeCount: 0,
+      commentCount: 0,
+      userId: Number.isFinite(Number(row?.authorUserId))
+        ? Number(row.authorUserId)
+        : (Number.isFinite(Number(profileCore?.userId)) ? Number(profileCore.userId) : null),
+      username: row?.authorUsername || profileCore?.username || "user",
+      displayName: row?.authorDisplayName || row?.authorUsername || profileCore?.name || profileCore?.username || "User",
+      profilePicture: row?.authorPfp || profileCore?.profilePicture || "",
+      profileVisibility: String(row?.authorProfileVisibility || profileCore?.profileVisibility || "public").toLowerCase(),
+      metaLine: row?.savedAt ? `Saved ${formatShortDate(row.savedAt)}` : "Saved item",
+      sourceVerseKey: sourceVerseKey || null,
+      replyKey: `saved-${row?.id ?? row?.contentId ?? index}`,
+      enableReplies: kind === "tweet",
+    };
+  });
+}
+
 export default function ProfileSection() {
-  const navigate = useNavigate();
   const {
     user,
     profileTargetUserId,
     profileReturn,
     returnFromProfile,
     openProfileForUser,
+    openOwnProfile,
+    setActiveSection,
+    setProfileShellBackground,
   } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -46,13 +569,83 @@ export default function ProfileSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("content");
-  const [friendsCollapsed, setFriendsCollapsed] = useState(false);
+  const [friendsCollapsed, setFriendsCollapsed] = useState(true);
+  const [friendsPanelMode, setFriendsPanelMode] = useState("friends");
+  const [friendsCollapsedBeforePosts, setFriendsCollapsedBeforePosts] = useState(true);
   const [friendsActivityIndex, setFriendsActivityIndex] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [expandedReplies, setExpandedReplies] = useState({});
+  const [focusedPostId, setFocusedPostId] = useState(null);
+  const [postInteractionsById, setPostInteractionsById] = useState({});
+  const [loadingPostInteractionsById, setLoadingPostInteractionsById] = useState({});
+  const [postMediaIndexByPostId, setPostMediaIndexByPostId] = useState({});
+  const [postBaselineAspectByPostId, setPostBaselineAspectByPostId] = useState({});
+  const [postLikeCountOverrideById, setPostLikeCountOverrideById] = useState({});
+  const [viewerLikedOverrideByPostId, setViewerLikedOverrideByPostId] = useState({});
+  const [likesExpandedByPostId, setLikesExpandedByPostId] = useState({});
+  const [likesSearchByPostId, setLikesSearchByPostId] = useState({});
+  const [commentsExpandedByPostId, setCommentsExpandedByPostId] = useState({});
+  const [repliesExpandedByCommentKey, setRepliesExpandedByCommentKey] = useState({});
+  const [newCommentOpenByPostId, setNewCommentOpenByPostId] = useState({});
+  const [newCommentDraftByPostId, setNewCommentDraftByPostId] = useState({});
+  const [replyDraftByCommentKey, setReplyDraftByCommentKey] = useState({});
+  const [replyOpenByCommentKey, setReplyOpenByCommentKey] = useState({});
+  const [submittingCommentByPostId, setSubmittingCommentByPostId] = useState({});
+  const [submittingReplyByCommentKey, setSubmittingReplyByCommentKey] = useState({});
+  const [overlayCycleTick, setOverlayCycleTick] = useState(0);
+  const [persistedLikedByPostId, setPersistedLikedByPostId] = useState({});
+  const [friendRequestState, setFriendRequestState] = useState("idle");
+  const [friendActionBusy, setFriendActionBusy] = useState(false);
+  const [friendActionError, setFriendActionError] = useState("");
+  const [friendMenuOpen, setFriendMenuOpen] = useState(false);
+  const [dmThreadState, setDmThreadState] = useState({ loading: false, hasThread: false, threadId: null });
+  const [dmActionBusy, setDmActionBusy] = useState(false);
+  const fetchedPostInteractionsRef = useRef(new Set());
+  const friendsPanelRef = useRef(null);
 
   const targetUserId = Number(profileTargetUserId || user?.id);
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
+  const isFriend = viewerRelation === "friend";
+  const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
+
+  const setPersistedLike = useCallback((postKey, liked) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setPersistedLikedByPostId((prev) => {
+      const next = { ...(prev || {}) };
+      if (liked) next[key] = true;
+      else delete next[key];
+      try {
+        localStorage.setItem(likesStorageKey, JSON.stringify(next));
+      } catch {
+        // storage failures are non-fatal for UI
+      }
+      return next;
+    });
+  }, [likesStorageKey]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setPersistedLikedByPostId({});
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(likesStorageKey);
+      if (!raw) {
+        setPersistedLikedByPostId({});
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        setPersistedLikedByPostId(parsed);
+        return;
+      }
+      setPersistedLikedByPostId({});
+    } catch {
+      setPersistedLikedByPostId({});
+    }
+  }, [likesStorageKey, user?.id]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -112,12 +705,265 @@ export default function ProfileSection() {
     }
   }, [targetUserId]);
 
+  const canOpenActorProfile = useCallback((actor = {}) => {
+    const actorId = Number(actor?.userId);
+    if (!Number.isFinite(actorId)) return false;
+    if (actorId === Number(targetUserId)) return true;
+    const visibility = String(actor?.profileVisibility || "public").toLowerCase();
+    return visibility !== "private";
+  }, [targetUserId]);
+
+  const openActorProfile = useCallback((actor = {}) => {
+    if (!canOpenActorProfile(actor)) return;
+    const actorId = Number(actor?.userId);
+    if (!Number.isFinite(actorId)) return;
+    openProfileForUser(actorId);
+  }, [canOpenActorProfile, openProfileForUser]);
+
+  const loadFriendRequestState = useCallback(async () => {
+    if (!user?.id || isSelf || isFriend) return;
+    const receiverUsername = String(profile?.core?.username || "").trim();
+    if (!receiverUsername) return;
+
+    try {
+      const senderId = Number(user.id);
+      const [outgoingRes, incomingRes, acceptedRes] = await Promise.all([
+        axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId } }),
+        axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId, duplicate: true } }),
+        axios.get("/rora/main/previousFrndReq", { params: { reciverU: receiverUsername, senderId, other: true } }),
+      ]);
+
+      const normalizeStatus = (value) => String(value || "").toLowerCase();
+      const accepted = (acceptedRes.data?.previousReq || []).some((row) => (
+        String(row?.type || "").toLowerCase() === "notify" && normalizeStatus(row?.friend_status) === "accepted"
+      ));
+      const pendingOutgoing = (outgoingRes.data?.previousReq || []).some((row) => (
+        String(row?.type || "").toLowerCase() === "friend_request"
+        && !["accepted", "rejected", "removed"].includes(normalizeStatus(row?.friend_status))
+      ));
+      const pendingIncoming = (incomingRes.data?.previousReq || []).some((row) => (
+        String(row?.type || "").toLowerCase() === "friend_request"
+        && !["accepted", "rejected", "removed"].includes(normalizeStatus(row?.friend_status))
+      ));
+
+      if (accepted) {
+        setFriendRequestState("friends");
+        await loadProfile({ append: false });
+        return;
+      }
+      if (pendingOutgoing) {
+        setFriendRequestState("sent");
+        return;
+      }
+      if (pendingIncoming) {
+        setFriendRequestState("incoming");
+        return;
+      }
+      setFriendRequestState("idle");
+    } catch {
+      setFriendRequestState("idle");
+    }
+  }, [isFriend, isSelf, loadProfile, profile?.core?.username, user?.id]);
+
+  const sendFriendRequest = useCallback(async () => {
+    const receiverUsername = String(profile?.core?.username || "").trim();
+    if (!receiverUsername || !user?.id || friendActionBusy) return;
+    setFriendActionBusy(true);
+    setFriendActionError("");
+    try {
+      const notification = {
+        sender: user.id,
+        senderU: user.username,
+        senderPfp: user.pfp,
+        reciver: receiverUsername,
+        type: "friend_request",
+      };
+      await axios.post("/rora/main/notifications", { notification });
+      setFriendRequestState("sent");
+    } catch (err) {
+      setFriendActionError(err?.response?.data?.message || "Failed to send friend request.");
+    } finally {
+      setFriendActionBusy(false);
+    }
+  }, [friendActionBusy, profile?.core?.username, user?.id, user?.pfp, user?.username]);
+
+  const unsendFriendRequest = useCallback(async () => {
+    const receiverUsername = String(profile?.core?.username || "").trim();
+    if (!receiverUsername || !user?.id || friendActionBusy) return;
+    setFriendActionBusy(true);
+    setFriendActionError("");
+    try {
+      await axios.post("/rora/main/friend-request/cancel", { receiverUsername });
+      setFriendRequestState("idle");
+    } catch (err) {
+      setFriendActionError(err?.response?.data?.message || "Failed to unsend friend request.");
+    } finally {
+      setFriendActionBusy(false);
+    }
+  }, [friendActionBusy, profile?.core?.username, user?.id]);
+
+  const acceptIncomingFriendRequest = useCallback(async () => {
+    const friendUsername = String(profile?.core?.username || "").trim();
+    if (!friendUsername || !user?.id || friendActionBusy) return;
+    setFriendActionBusy(true);
+    setFriendActionError("");
+    try {
+      await axios.post("/rora/main/friendsList", { friendU: friendUsername, user });
+      await axios.post("/rora/main/updateTag", { id: friendUsername, state: "accept", idString: true });
+      setFriendRequestState("friends");
+      await loadProfile({ append: false });
+    } catch (err) {
+      setFriendActionError(err?.response?.data?.message || "Failed to accept friend request.");
+    } finally {
+      setFriendActionBusy(false);
+    }
+  }, [friendActionBusy, loadProfile, profile?.core?.username, user]);
+
+  const unfriendProfileUser = useCallback(async () => {
+    if (friendActionBusy || !profile?.core?.username || !user?.id) return;
+    const confirmed = window.confirm(`Unfriend ${profile.core.name || profile.core.username}?`);
+    if (!confirmed) return;
+    setFriendActionBusy(true);
+    setFriendActionError("");
+    try {
+      await axios.post("/rora/main/remove", {
+        friendUsername: profile.core.username,
+        id: user.id,
+      });
+      setFriendMenuOpen(false);
+      await loadProfile({ append: false });
+      const visibility = String(profile?.core?.profileVisibility || "public").toLowerCase();
+      if (visibility === "private") {
+        openOwnProfile();
+      }
+    } catch (err) {
+      setFriendActionError(err?.response?.data?.message || "Failed to unfriend.");
+    } finally {
+      setFriendActionBusy(false);
+    }
+  }, [friendActionBusy, loadProfile, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, user?.id]);
+
+  const openDmWithProfileUser = useCallback(async () => {
+    if (!isFriend || !Number.isFinite(targetUserId) || dmActionBusy) return;
+    setDmActionBusy(true);
+    try {
+      let threadId = dmThreadState.threadId ? String(dmThreadState.threadId) : "";
+      if (!threadId) {
+        const res = await axios.post("/rora/main/messages/thread", {
+          kind: "dm",
+          targetUserId,
+        });
+        threadId = String(res.data?.thread?.id || "");
+      }
+
+      if (threadId) {
+        setDmThreadState({ loading: false, hasThread: true, threadId });
+        try {
+          sessionStorage.setItem("main.messages.openThreadId", threadId);
+        } catch {
+          // ignore storage failures
+        }
+      }
+
+      setActiveSection("messages");
+    } catch {
+      // If thread bootstrap fails, user stays on profile.
+    } finally {
+      setDmActionBusy(false);
+    }
+  }, [dmActionBusy, dmThreadState.threadId, isFriend, setActiveSection, targetUserId]);
+
   useEffect(() => {
     loadMetadata();
   }, [loadMetadata]);
 
   useEffect(() => {
+    if (isSelf) {
+      setFriendRequestState("idle");
+      return;
+    }
+    if (isFriend) {
+      setFriendRequestState("friends");
+      return;
+    }
+    loadFriendRequestState();
+  }, [isFriend, isSelf, loadFriendRequestState, targetUserId]);
+
+  useEffect(() => {
+    if (!isFriend) {
+      setFriendMenuOpen(false);
+    }
+  }, [isFriend, targetUserId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (isSelf || !isFriend || !Number.isFinite(targetUserId)) {
+      setDmThreadState({ loading: false, hasThread: false, threadId: null });
+      return undefined;
+    }
+
+    setDmThreadState((prev) => ({ ...prev, loading: true }));
+    axios.get("/rora/main/messages/threads")
+      .then((res) => {
+        if (cancelled) return;
+        const rows = Array.isArray(res.data?.threads) ? res.data.threads : [];
+        const match = rows.find((row) => (
+          String(row?.kind || "").toLowerCase() === "dm"
+          && Number(row?.counterpart?.id) === Number(targetUserId)
+        ));
+        setDmThreadState({
+          loading: false,
+          hasThread: !!match,
+          threadId: match?.id || null,
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setDmThreadState({ loading: false, hasThread: false, threadId: null });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isFriend, isSelf, targetUserId]);
+
+  useEffect(() => {
+    if (isSelf || isFriend || friendRequestState !== "sent") return undefined;
+    const timer = setInterval(() => {
+      loadFriendRequestState();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [friendRequestState, isFriend, isSelf, loadFriendRequestState]);
+
+  useEffect(() => {
     setMode("content");
+    setFriendsPanelMode("friends");
+    setFriendsCollapsed(true);
+    setFriendsCollapsedBeforePosts(true);
+    setFocusedPostId(null);
+    setPostMediaIndexByPostId({});
+    setPostBaselineAspectByPostId({});
+    setPostInteractionsById({});
+    setLoadingPostInteractionsById({});
+    setPostLikeCountOverrideById({});
+    setViewerLikedOverrideByPostId({});
+    setLikesExpandedByPostId({});
+    setLikesSearchByPostId({});
+    setCommentsExpandedByPostId({});
+    setRepliesExpandedByCommentKey({});
+    setNewCommentOpenByPostId({});
+    setNewCommentDraftByPostId({});
+    setReplyDraftByCommentKey({});
+    setReplyOpenByCommentKey({});
+    setSubmittingCommentByPostId({});
+    setSubmittingReplyByCommentKey({});
+    setFriendRequestState("idle");
+    setFriendActionBusy(false);
+    setFriendActionError("");
+    setFriendMenuOpen(false);
+    setDmThreadState({ loading: false, hasThread: false, threadId: null });
+    setDmActionBusy(false);
+    fetchedPostInteractionsRef.current = new Set();
     loadProfile({ append: false });
   }, [loadProfile, targetUserId]);
 
@@ -134,13 +980,56 @@ export default function ProfileSection() {
     return () => clearInterval(timer);
   }, [friendsActivity.length, isSelf]);
 
-  const backgroundImage = profile?.banner?.backgroundImage || profile?.banner?.bannerPicture || null;
+  const backgroundImage = profile?.banner?.backgroundImage || null;
+  const connectionsBackground = profile?.banner?.bannerPicture || null;
   const counts = profile?.publicCounts || {};
-  const contentItems = profile?.content?.items || [];
-  const savedItems = profile?.savedContent?.items || [];
-  const groupedContent = groupByCalendarDate(contentItems, (row) => row.createdAt);
+  const contentItems = useMemo(() => profile?.content?.items || [], [profile?.content?.items]);
+  const savedItems = useMemo(() => profile?.savedContent?.items || [], [profile?.savedContent?.items]);
+  const contentTimelineItems = useMemo(
+    () => normalizeContentTimelineItems(contentItems, profile?.core || {}),
+    [contentItems, profile?.core]
+  );
+  const contentTimeline = useMemo(
+    () => buildTimelineGroups(contentTimelineItems),
+    [contentTimelineItems]
+  );
+  const contentPosts = useMemo(
+    () => contentTimelineItems
+      .filter((item) => item.kind === "post")
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
+    [contentTimelineItems]
+  );
+  const contentTweets = useMemo(
+    () => contentTimelineItems
+      .filter((item) => item.kind === "tweet")
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
+    [contentTimelineItems]
+  );
+  const orderedFocusedPosts = useMemo(() => {
+    if (!focusedPostId) return contentPosts;
+    const targetKey = String(focusedPostId);
+    const selected = contentPosts.find((post) => String(post.rawPostId) === targetKey || String(post.id) === targetKey);
+    if (!selected) return contentPosts;
+    const remaining = contentPosts.filter((post) => post !== selected);
+    return [selected, ...remaining];
+  }, [contentPosts, focusedPostId]);
+
+  const savedTimeline = useMemo(
+    () => buildTimelineGroups(normalizeSavedTimelineItems(savedItems, profile?.core || {})),
+    [savedItems, profile?.core]
+  );
 
   const activeFriendsActivity = friendsActivity[friendsActivityIndex] || null;
+
+  useEffect(() => {
+    setProfileShellBackground(backgroundImage || null);
+  }, [backgroundImage, setProfileShellBackground]);
+
+  useEffect(() => () => setProfileShellBackground(null), [setProfileShellBackground]);
+
+  useEffect(() => {
+    setExpandedReplies({});
+  }, [mode, targetUserId]);
 
   const onLoadMore = useCallback(async () => {
     if (mode === "content") {
@@ -154,6 +1043,446 @@ export default function ProfileSection() {
     if (!cursor) return;
     await loadProfile({ append: true, appendMode: "saved", savedBefore: cursor });
   }, [loadProfile, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
+
+  const loadPostInteractions = useCallback(async (rawPostId, { force = false } = {}) => {
+    const key = String(rawPostId || "");
+    if (!key) return;
+    if (!force && fetchedPostInteractionsRef.current.has(key)) return;
+    if (force) fetchedPostInteractionsRef.current.delete(key);
+    fetchedPostInteractionsRef.current.add(key);
+
+    setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: true }));
+    try {
+      const res = await axios.get(`/rora/main/posts/${key}/interactions`);
+      const payload = Array.isArray(res.data?.payload) ? res.data.payload : [];
+      const normalized = normalizePostInteractions(payload, user?.id);
+      setPostInteractionsById((prev) => ({
+        ...prev,
+        [key]: normalized,
+      }));
+      if (normalized.viewerLiked) {
+        setPersistedLike(key, true);
+      }
+    } catch {
+      setPostInteractionsById((prev) => ({
+        ...prev,
+        [key]: normalizePostInteractions([], user?.id),
+      }));
+    } finally {
+      setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
+    }
+  }, [setPersistedLike, user?.id]);
+
+  const toggleReplies = useCallback((replyKey, postKey = null) => {
+    setExpandedReplies((prev) => ({ ...prev, [replyKey]: !prev[replyKey] }));
+    if (postKey) loadPostInteractions(postKey);
+  }, [loadPostInteractions]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setOverlayCycleTick((prev) => prev + 1), 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    for (const post of contentPosts) {
+      loadPostInteractions(post.rawPostId || post.id);
+    }
+  }, [contentPosts, loadPostInteractions]);
+
+  useEffect(() => {
+    for (const tweet of contentTweets) {
+      loadPostInteractions(tweet.rawPostId || tweet.id);
+    }
+  }, [contentTweets, loadPostInteractions]);
+
+  useEffect(() => {
+    if (friendsPanelMode !== "posts") return;
+    for (const post of orderedFocusedPosts) {
+      loadPostInteractions(post.rawPostId || post.id);
+    }
+  }, [friendsPanelMode, orderedFocusedPosts, loadPostInteractions]);
+
+  const scrollFriendsPanelTop = useCallback((behavior = "smooth") => {
+    const panel = friendsPanelRef.current;
+    if (!panel) return;
+    panel.scrollTo({ top: 0, behavior });
+  }, []);
+
+  const openPostViewer = useCallback((postItem) => {
+    if (!postItem || postItem.kind !== "post") return;
+    setFriendsCollapsedBeforePosts(friendsCollapsed);
+    setFriendsCollapsed(false);
+    setFriendsPanelMode("posts");
+    setFocusedPostId(postItem.rawPostId || postItem.id);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => scrollFriendsPanelTop("smooth"));
+    });
+  }, [friendsCollapsed, scrollFriendsPanelTop]);
+
+  const backToFriendsList = useCallback(() => {
+    setFriendsPanelMode("friends");
+    setFocusedPostId(null);
+    setFriendsCollapsed(friendsCollapsedBeforePosts);
+  }, [friendsCollapsedBeforePosts]);
+
+  useEffect(() => {
+    if (friendsPanelMode !== "posts" || !focusedPostId) return;
+    scrollFriendsPanelTop("auto");
+  }, [friendsPanelMode, focusedPostId, scrollFriendsPanelTop]);
+
+  const shiftFocusedPostMedia = useCallback((postId, delta, mediaLength) => {
+    if (!mediaLength || mediaLength <= 1) return;
+    const key = String(postId || "");
+    if (!key) return;
+    setPostMediaIndexByPostId((prev) => {
+      const current = Number(prev[key] || 0);
+      const next = (current + delta + mediaLength) % mediaLength;
+      return {
+        ...prev,
+        [key]: next,
+      };
+    });
+  }, []);
+
+  const captureCarouselBaseline = useCallback((postKey, event) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    const image = event?.currentTarget;
+    if (!image) return;
+    const naturalWidth = Number(image.naturalWidth || 0);
+    const naturalHeight = Number(image.naturalHeight || 0);
+    if (!naturalWidth || !naturalHeight) return;
+
+    // Store the first media's natural aspect ratio (width / height) so carousel
+    // height tracks panel width changes without freezing to an early pixel value.
+    const minAspect = 0.2;
+    const maxAspect = 1.9;
+    const nextBaselineAspect = Math.min(maxAspect, Math.max(minAspect, naturalWidth / naturalHeight));
+
+    setPostBaselineAspectByPostId((prev) => {
+      if (prev[key] === nextBaselineAspect) return prev;
+      return {
+        ...prev,
+        [key]: nextBaselineAspect,
+      };
+    });
+  }, []);
+
+  const togglePostLike = useCallback(async (postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+
+    try {
+      const res = await axios.post(`/rora/main/posts/${key}/like`);
+      const payload = res.data?.payload || {};
+      const likedValue = payload?.liked;
+      const likeCountValue = Number(payload?.like_count ?? payload?.likeCount);
+      if (typeof likedValue === "boolean") {
+        setViewerLikedOverrideByPostId((prev) => ({ ...prev, [key]: likedValue }));
+        setPersistedLike(key, likedValue);
+      }
+      if (Number.isFinite(likeCountValue)) {
+        setPostLikeCountOverrideById((prev) => ({ ...prev, [key]: likeCountValue }));
+      }
+      await loadPostInteractions(key, { force: true });
+    } catch {
+      // Keep current state; user can retry.
+    }
+  }, [loadPostInteractions, setPersistedLike]);
+
+  const toggleLikesDropdown = useCallback((postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setLikesExpandedByPostId((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const toggleCommentsDropdown = useCallback((postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setCommentsExpandedByPostId((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const toggleRepliesDropdown = useCallback((commentKey) => {
+    const key = String(commentKey || "");
+    if (!key) return;
+    setRepliesExpandedByCommentKey((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const openCommentComposer = useCallback((postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setCommentsExpandedByPostId((prev) => ({ ...prev, [key]: true }));
+    setNewCommentOpenByPostId((prev) => ({ ...prev, [key]: true }));
+  }, []);
+
+  const cancelCommentComposer = useCallback((postKey) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    setNewCommentOpenByPostId((prev) => ({ ...prev, [key]: false }));
+    setNewCommentDraftByPostId((prev) => ({ ...prev, [key]: "" }));
+  }, []);
+
+  const openReplyComposer = useCallback((commentKey) => {
+    const key = String(commentKey || "");
+    if (!key) return;
+    setReplyOpenByCommentKey((prev) => ({ ...prev, [key]: true }));
+  }, []);
+
+  const cancelReplyComposer = useCallback((commentKey) => {
+    const key = String(commentKey || "");
+    if (!key) return;
+    setReplyOpenByCommentKey((prev) => ({ ...prev, [key]: false }));
+    setReplyDraftByCommentKey((prev) => ({ ...prev, [key]: "" }));
+  }, []);
+
+  const submitCommentDraft = useCallback(async ({ postKey, parentCommentId = null }) => {
+    const postId = String(postKey || "");
+    if (!postId) return;
+    const draftMap = parentCommentId == null ? newCommentDraftByPostId : replyDraftByCommentKey;
+    const targetKey = parentCommentId == null ? postId : `${postId}:${parentCommentId}`;
+    const text = String(draftMap[targetKey] || "").trim();
+    if (!text) return;
+
+    if (parentCommentId == null) {
+      setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: true }));
+    } else {
+      setSubmittingReplyByCommentKey((prev) => ({ ...prev, [targetKey]: true }));
+    }
+
+    try {
+      await axios.post(`/rora/main/posts/${postId}/interaction`, {
+        text,
+        parent_comment_id: parentCommentId,
+      });
+
+      if (parentCommentId == null) {
+        setNewCommentDraftByPostId((prev) => ({ ...prev, [postId]: "" }));
+        setNewCommentOpenByPostId((prev) => ({ ...prev, [postId]: false }));
+      } else {
+        setReplyDraftByCommentKey((prev) => ({ ...prev, [targetKey]: "" }));
+        setReplyOpenByCommentKey((prev) => ({ ...prev, [targetKey]: false }));
+        setRepliesExpandedByCommentKey((prev) => ({ ...prev, [targetKey]: true }));
+      }
+
+      await loadPostInteractions(postId, { force: true });
+    } catch {
+      // Keep draft for retry.
+    } finally {
+      if (parentCommentId == null) {
+        setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: false }));
+      } else {
+        setSubmittingReplyByCommentKey((prev) => ({ ...prev, [targetKey]: false }));
+      }
+    }
+  }, [loadPostInteractions, newCommentDraftByPostId, replyDraftByCommentKey]);
+
+  const resolvePostOverlayCopy = useCallback((item) => {
+    const postKey = String(item?.rawPostId || item?.id || "");
+    const caption = String(item?.text || "").trim() || "Shared on Main.";
+    const comments = (postInteractionsById[postKey]?.comments?.parents || [])
+      .slice(0, 5)
+      .map((row) => String(row?.text || "").trim())
+      .filter(Boolean);
+    const cycle = [caption, ...comments];
+    if (cycle.length === 0) return "Shared on Main.";
+    return cycle[overlayCycleTick % cycle.length];
+  }, [overlayCycleTick, postInteractionsById]);
+
+  const isPostsMode = friendsPanelMode === "posts";
+  const showFriendsPanel = isPostsMode || isSelf;
+  const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
+  const ownerPerspective = isSelf ? "your" : "the";
+  const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
+  const friendsPanelClassName = [
+    "main-profile-friends-panel",
+    isPostsMode ? "is-posts-mode" : "is-friends-mode",
+    isFriendsCollapsed ? "is-collapsed" : "",
+    !showFriendsPanel ? "is-panel-hidden" : "",
+  ].filter(Boolean).join(" ");
+
+  const renderActorName = (actor = {}, { className = "" } = {}) => {
+    const name = actorDisplayName(actor);
+    const isClickable = canOpenActorProfile(actor);
+    if (!isClickable) {
+      return <span className={className}>{name}</span>;
+    }
+    return (
+      <button
+        type="button"
+        className={`main-profile-actor-link${className ? ` ${className}` : ""}`}
+        onClick={() => openActorProfile(actor)}
+      >
+        {name}
+      </button>
+    );
+  };
+
+  const renderThreadList = ({
+    postKey,
+    interactionData,
+    ownerUserId,
+    ownerUsername,
+    emptyLabel = "No comments yet.",
+    composerButtonLabel = "Add a comment",
+    expectedCount = 0,
+    unavailableLabel = "Comments could not be loaded right now.",
+  }) => {
+    const parentComments = sortCommentsOwnerFirst(
+      interactionData?.comments?.parents || [],
+      ownerUserId,
+      ownerUsername
+    );
+    const repliesByParent = interactionData?.comments?.repliesByParent || {};
+    const isTopComposerOpen = !!newCommentOpenByPostId[postKey];
+    const topDraft = newCommentDraftByPostId[postKey] || "";
+    const isSubmittingTop = !!submittingCommentByPostId[postKey];
+
+    return (
+      <div className="main-profile-thread-shell">
+        {isTopComposerOpen ? (
+          <div className="main-profile-inline-compose">
+            <button
+              type="button"
+              className="main-profile-inline-compose-close"
+              onClick={() => cancelCommentComposer(postKey)}
+              aria-label="Cancel comment"
+            >
+              <X size={14} />
+            </button>
+            <textarea
+              autoFocus
+              value={topDraft}
+              placeholder={composerButtonLabel}
+              onChange={(event) => setNewCommentDraftByPostId((prev) => ({ ...prev, [postKey]: event.target.value }))}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  submitCommentDraft({ postKey, parentCommentId: null });
+                }
+              }}
+            />
+            {isSubmittingTop ? <p className="main-muted-copy">Posting...</p> : null}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="main-profile-thread-compose-trigger"
+            onClick={() => openCommentComposer(postKey)}
+          >
+            {composerButtonLabel}
+          </button>
+        )}
+
+        {parentComments.length === 0 ? (
+          <p className="main-muted-copy">{expectedCount > 0 ? unavailableLabel : emptyLabel}</p>
+        ) : (
+          parentComments.map((comment) => {
+            const commentKey = `${postKey}:${comment.id}`;
+            const repliesOpen = !!repliesExpandedByCommentKey[commentKey];
+            const replyComposerOpen = !!replyOpenByCommentKey[commentKey];
+            const replyDraft = replyDraftByCommentKey[commentKey] || "";
+            const isSubmittingReply = !!submittingReplyByCommentKey[commentKey];
+            const replies = sortCommentsOwnerFirst(repliesByParent[String(comment.id)] || [], ownerUserId, ownerUsername);
+            const isOwner = isOwnerActor(comment?.actor, ownerUserId, ownerUsername);
+
+            return (
+              <article key={`thread-comment-${commentKey}`} className="main-profile-thread-comment-card">
+                <header className="main-profile-thread-comment-head">
+                  {comment.actor?.profilePicture ? (
+                    <img src={comment.actor.profilePicture} alt={actorDisplayName(comment.actor)} />
+                  ) : (
+                    <div className="main-profile-thread-avatar-fallback">
+                      {String(actorDisplayName(comment.actor) || "U").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <p>
+                      {renderActorName(comment.actor, { className: "main-profile-actor-inline" })}
+                      {isOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
+                    </p>
+                    <span>{formatRelativeAge(comment.createdAt)}</span>
+                  </div>
+                </header>
+                <p className="main-profile-thread-comment-text">{comment.text}</p>
+                <button
+                  type="button"
+                  className="main-profile-thread-reply-btn"
+                  onClick={() => openReplyComposer(commentKey)}
+                >
+                  Reply
+                </button>
+
+                {replyComposerOpen ? (
+                  <div className="main-profile-inline-compose is-reply">
+                    <button
+                      type="button"
+                      className="main-profile-inline-compose-close"
+                      onClick={() => cancelReplyComposer(commentKey)}
+                      aria-label="Cancel reply"
+                    >
+                      <X size={14} />
+                    </button>
+                    <textarea
+                      autoFocus
+                      value={replyDraft}
+                      placeholder="Write a reply"
+                      onChange={(event) => setReplyDraftByCommentKey((prev) => ({ ...prev, [commentKey]: event.target.value }))}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          event.preventDefault();
+                          submitCommentDraft({ postKey, parentCommentId: comment.id });
+                        }
+                      }}
+                    />
+                    {isSubmittingReply ? <p className="main-muted-copy">Posting reply...</p> : null}
+                  </div>
+                ) : null}
+
+                {replies.length > 0 ? (
+                  <button
+                    type="button"
+                    className="main-profile-thread-view-replies"
+                    onClick={() => toggleRepliesDropdown(commentKey)}
+                  >
+                    {repliesOpen ? "Hide replies" : `View replies (${replies.length})`}
+                  </button>
+                ) : null}
+
+                {repliesOpen ? (
+                  <div className="main-profile-thread-replies-list">
+                    {replies.map((reply) => {
+                      const replyIsOwner = isOwnerActor(reply?.actor, ownerUserId, ownerUsername);
+                      return (
+                        <article key={`thread-reply-${postKey}-${reply.id}`} className="main-profile-thread-comment-card is-reply">
+                          <header className="main-profile-thread-comment-head">
+                            {reply.actor?.profilePicture ? (
+                              <img src={reply.actor.profilePicture} alt={actorDisplayName(reply.actor)} />
+                            ) : (
+                              <div className="main-profile-thread-avatar-fallback">
+                                {String(actorDisplayName(reply.actor) || "U").charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div>
+                              <p>
+                                {renderActorName(reply.actor, { className: "main-profile-actor-inline" })}
+                                {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
+                              </p>
+                              <span>{formatRelativeAge(reply.createdAt)}</span>
+                            </div>
+                          </header>
+                          <p className="main-profile-thread-comment-text">{reply.text}</p>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </article>
+            );
+          })
+        )}
+      </div>
+    );
+  };
 
   if (loading) {
     return (
@@ -178,12 +1507,31 @@ export default function ProfileSection() {
   }
 
   return (
-    <section
-      className="main-section main-profile-section"
-      style={backgroundImage ? { backgroundImage: `linear-gradient(120deg, rgba(8,10,18,0.62), rgba(8,10,18,0.88)), url(${backgroundImage})` } : undefined}
-    >
+    <section className="main-section main-profile-section">
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
+          {!isSelf && isFriend ? (
+            <div className={`main-profile-corner-actions${friendMenuOpen ? " is-open" : ""}`}>
+              <button
+                type="button"
+                className="main-profile-corner-unfriend"
+                onClick={unfriendProfileUser}
+                disabled={!friendMenuOpen || friendActionBusy}
+              >
+                {friendActionBusy ? "Unfriending..." : "Unfriend"}
+              </button>
+              <button
+                type="button"
+                className="main-profile-owner-menu-btn"
+                aria-label={friendMenuOpen ? "Close profile actions" : "Open profile actions"}
+                title="Profile actions"
+                onClick={() => setFriendMenuOpen((prev) => !prev)}
+              >
+                <EllipsisVertical size={16} />
+              </button>
+            </div>
+          ) : null}
+
           {profileReturn?.section && !isSelf ? (
             <button type="button" className="main-back-btn" onClick={returnFromProfile}>
               <ChevronLeft size={14} />
@@ -192,54 +1540,130 @@ export default function ProfileSection() {
           ) : null}
 
           <header className="main-profile-header">
-            <img src={profile.core?.profilePicture || ""} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
+            <span className="main-profile-main-avatar-wrap">
+              <img src={profile.core?.profilePicture || ""} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
+              {!isSelf ? (
+                <span
+                  className={`main-presence-dot ${statusClass(profile?.presence?.status || "offline")} main-profile-main-pfp-presence`}
+                />
+              ) : null}
+            </span>
             <div className="main-profile-heading">
-              <h2>@{profile.core?.username}</h2>
-              <h3>{profile.core?.name || "Unnamed"}</h3>
+              <div className="main-profile-heading-top">
+                <h2 className="main-profile-display-name">{profileDisplayName}</h2>
+                <div className="main-profile-heading-actions">
+                  {!isSelf && !isFriend ? (
+                    friendRequestState === "sent" ? (
+                      <div className="main-profile-friend-request-stack">
+                        <button
+                          type="button"
+                          className="main-profile-friend-request-btn is-sent"
+                          disabled
+                        >
+                          <Check size={14} />
+                          <span>Friend request sent</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="main-profile-friend-unsend-btn"
+                          onClick={unsendFriendRequest}
+                          disabled={friendActionBusy}
+                        >
+                          {friendActionBusy ? "Unsending..." : "Unsend"}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`main-profile-friend-request-btn is-${friendRequestState}`}
+                        onClick={() => {
+                          if (friendRequestState === "incoming") {
+                            acceptIncomingFriendRequest();
+                            return;
+                          }
+                          sendFriendRequest();
+                        }}
+                        disabled={friendActionBusy}
+                      >
+                        {friendRequestState === "incoming" ? <Check size={14} /> : <SendHorizontal size={14} />}
+                        <span>{friendRequestState === "incoming" ? "Accept friend request" : "Send friend request"}</span>
+                      </button>
+                    )
+                  ) : null}
+
+                  {!isSelf && isFriend ? (
+                    <>
+                      <span className="main-profile-friends-badge">Friends!</span>
+                      <button
+                        type="button"
+                        className="main-profile-message-btn"
+                        onClick={openDmWithProfileUser}
+                        disabled={dmActionBusy}
+                      >
+                        <MessageCircle size={14} />
+                        <span>
+                          {dmActionBusy
+                            ? "Opening chat..."
+                            : dmThreadState.hasThread
+                              ? `Message ${profileDisplayName}`
+                              : `Talk To ${profileDisplayName}`}
+                        </span>
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+              <h3 className="main-profile-username">@{profile.core?.username}</h3>
               <p>{profile.core?.bio || "No bio provided."}</p>
+              {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}
             </div>
           </header>
 
           <div className="main-profile-count-row">
-            <div><span>Friends</span><strong>{profile.friends?.totalCount ?? 0}</strong></div>
-            <div><span>Subaccounts</span><strong>{counts.subaccountCount ?? 0}</strong></div>
-            <div><span>Joined verses</span><strong>{counts.joinedVerseCount ?? 0}</strong></div>
-            <div><span>Content</span><strong>{counts.contentCount ?? 0}</strong></div>
+            <div><span>Friends: <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
+            <div><span>Subaccounts: <strong>{counts.subaccountCount ?? 0}</strong></span></div>
+            <div><span>Joined verses: <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
+            <div><span>Content: <strong>{counts.contentCount ?? 0}</strong></span></div>
           </div>
 
-          <div className={`main-profile-activity-row${isSelf ? " self-view" : " outsider-view"}`}>
-            <article className="main-profile-activity-card">
-              <h4>Verse activity</h4>
-              {(profile.activity?.verseActivity?.recentActivity || []).slice(0, 3).map((row) => {
-                const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
-                return (
-                  <p key={`va-${row.verseKey}`}>
-                    {meta.displayName}: {row.eventCount} signals
-                  </p>
-                );
-              })}
-            </article>
-
-            <article className="main-profile-activity-card">
-              <h4>Connector activity</h4>
-              {(profile.activity?.connectorActivity?.recentActivity || []).slice(0, 3).map((row, idx) => (
-                <p key={`ca-${idx}`}>{row.summary}</p>
-              ))}
-            </article>
-
-            {isSelf ? (
+          <div
+            className="main-profile-activity-shell"
+            style={connectionsBackground ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.72)), url(${connectionsBackground})` } : undefined}
+          >
+            <div className={`main-profile-activity-row${isSelf ? " self-view" : " outsider-view"}`}>
               <article className="main-profile-activity-card">
-                <h4>Friends activity</h4>
-                {activeFriendsActivity ? (
-                  <>
-                    <p>@{activeFriendsActivity.username}</p>
-                    <span>{activeFriendsActivity.detail}</span>
-                  </>
-                ) : (
-                  <p>No friend activity yet.</p>
-                )}
+                <h4>Verse activity</h4>
+                {(profile.activity?.verseActivity?.recentActivity || []).slice(0, 3).map((row) => {
+                  const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
+                  return (
+                    <p key={`va-${row.verseKey}`}>
+                      {meta.displayName}: {row.eventCount} signals
+                    </p>
+                  );
+                })}
               </article>
-            ) : null}
+
+              <article className="main-profile-activity-card">
+                <h4>Connector activity</h4>
+                {(profile.activity?.connectorActivity?.recentActivity || []).slice(0, 3).map((row, idx) => (
+                  <p key={`ca-${idx}`}>{row.summary}</p>
+                ))}
+              </article>
+
+              {isSelf ? (
+                <article className="main-profile-activity-card">
+                  <h4>Friends activity</h4>
+                  {activeFriendsActivity ? (
+                    <>
+                      <p>@{activeFriendsActivity.username}</p>
+                      <span>{activeFriendsActivity.detail}</span>
+                    </>
+                  ) : (
+                    <p>No friend activity yet.</p>
+                  )}
+                </article>
+              ) : null}
+            </div>
           </div>
 
           <div className="main-profile-tabs">
@@ -251,60 +1675,318 @@ export default function ProfileSection() {
             </button>
           </div>
 
-          <div className="main-profile-stream">
-            {mode === "content" ? (
-              Object.keys(groupedContent).length === 0 ? (
+          <div className="main-profile-stream-shell">
+            <div className="main-profile-stream">
+              {mode === "content" ? (
+                contentTimeline.length === 0 ? (
+                  <div className="main-empty-state">
+                    <p>No Main content yet.</p>
+                  </div>
+                ) : (
+                  contentTimeline.map((group) => (
+                    <div key={group.key} className="main-profile-date-group">
+                      <p className="main-profile-date">{group.label}</p>
+                      <div className="main-profile-timeline">
+                        {group.rows.map((row) => {
+                          if (row.kind === "post-row") {
+                            return (
+                              <div key={row.key} className={`main-profile-post-row${row.items.length === 2 ? " is-paired" : ""}`}>
+                                {row.items.map((item) => {
+                                  const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                                  return (
+                                    <article
+                                      key={item.id}
+                                      className="main-profile-media-card is-clickable"
+                                      role="button"
+                                      tabIndex={0}
+                                      onClick={() => openPostViewer(item)}
+                                      onKeyDown={(event) => {
+                                        if (event.key === "Enter" || event.key === " ") {
+                                          event.preventDefault();
+                                          openPostViewer(item);
+                                        }
+                                      }}
+                                    >
+                                      {item.mediaUrl ? (
+                                        <img src={item.mediaUrl} alt={item.text || "post preview"} />
+                                      ) : (
+                                        <div className="main-profile-media-fallback">Preview unavailable</div>
+                                      )}
+                                      {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                                      <div className="main-profile-media-overlay">
+                                        <p>{resolvePostOverlayCopy(item)}</p>
+                                        <div>
+                                          <span>{item.likeCount} likes · {item.commentCount} comments</span>
+                                          <small>{item.metaLine}</small>
+                                        </div>
+                                      </div>
+                                    </article>
+                                  );
+                                })}
+                              </div>
+                            );
+                          }
+
+                          const item = row.item;
+                          const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                          const postKey = String(item.rawPostId || item.id);
+                          const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
+                          const rawLikes = interactionData?.likes || [];
+                          const viewerOverride = viewerLikedOverrideByPostId[postKey];
+                          const persistedLiked = !!persistedLikedByPostId[postKey];
+                          const viewerActor = {
+                            userId: user?.id ?? null,
+                            username: user?.username || "you",
+                            displayName: user?.name || user?.username || "You",
+                            profilePicture: user?.pfp || "",
+                            profileVisibility: "public",
+                          };
+                          const viewerLiked = typeof viewerOverride === "boolean"
+                            ? viewerOverride
+                            : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : persistedLiked);
+                          let likes = [...rawLikes];
+                          if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
+                            likes = [viewerActor, ...likes];
+                          }
+                          if (!viewerLiked) {
+                            likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
+                          }
+                          const likeCount = Number(
+                            postLikeCountOverrideById[postKey] ??
+                            item.likeCount ??
+                            likes.length
+                          ) || 0;
+                          const replyActors = extractUniqueReplyActors(interactionData?.comments);
+                          const replyParents = interactionData?.comments?.parents || [];
+                          const replyCount = Math.max(replyParents.length, Number(item.commentCount || 0));
+                          const replySentence = formatTweetReplySentence({
+                            actors: replyActors,
+                            viewerUserId: user?.id,
+                            viewerUsername: user?.username,
+                            ownerPerspective,
+                            fallbackCount: replyCount,
+                          });
+                          const repliesOpen = !!expandedReplies[item.replyKey];
+                          const tweetActor = {
+                            userId: Number(profile?.core?.userId || targetUserId),
+                            username: item.username,
+                            displayName: item.displayName,
+                            profileVisibility: item.profileVisibility || profile?.core?.profileVisibility || "public",
+                          };
+
+                          return (
+                            <article key={row.key} className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}>
+                              {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                              <div className="main-profile-tweet-head">
+                                <div className="main-profile-tweet-user">
+                                  {item.profilePicture ? (
+                                    <img src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
+                                  ) : (
+                                    <div className="main-profile-tweet-avatar-fallback">{String(item.displayName || item.username || "U").charAt(0).toUpperCase()}</div>
+                                  )}
+                                  <div>
+                                    <p>{renderActorName(tweetActor, { className: "main-profile-tweet-name" })}</p>
+                                    <span className="main-profile-tweet-meta">{item.metaLine}</span>
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  className={`main-profile-tweet-like-btn${viewerLiked ? " is-liked" : ""}`}
+                                  onClick={() => togglePostLike(postKey)}
+                                  aria-label="Like tweet"
+                                  title="Like tweet"
+                                >
+                                  <Heart size={16} className="main-profile-tweet-like-icon" />
+                                </button>
+                              </div>
+                              <p className="main-profile-tweet-body">{item.text}</p>
+                              <div className="main-profile-tweet-foot">
+                                {item.enableReplies ? (
+                                  <button
+                                    type="button"
+                                    className={`main-profile-replies-toggle${replyCount > 0 ? " is-clickable" : ""}`}
+                                    onClick={() => (replyCount > 0 ? toggleReplies(item.replyKey, postKey) : undefined)}
+                                    disabled={replyCount === 0}
+                                  >
+                                    {replyCount > 0 ? replySentence : "No replies yet."}
+                                  </button>
+                                ) : (
+                                  <span>Saved item</span>
+                                )}
+                                <span>{likeCount} likes</span>
+                              </div>
+                              {item.enableReplies && repliesOpen ? (
+                                <div className="main-profile-replies-panel">
+                                  {renderThreadList({
+                                    postKey,
+                                    interactionData,
+                                    ownerUserId: targetUserId,
+                                    ownerUsername: profile?.core?.username || "",
+                                    emptyLabel: "No replies yet.",
+                                    composerButtonLabel: "Reply to tweet",
+                                    expectedCount: replyCount,
+                                    unavailableLabel: "Replies could not be loaded right now.",
+                                  })}
+                                </div>
+                              ) : null}
+                            </article>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))
+                )
+              ) : !profile.savedContent ? (
                 <div className="main-empty-state">
-                  <p>No Main content yet.</p>
+                  <p>Saved content is private for this profile.</p>
+                </div>
+              ) : savedTimeline.length === 0 ? (
+                <div className="main-empty-state">
+                  <p>No saved content.</p>
                 </div>
               ) : (
-                Object.entries(groupedContent).map(([dateKey, rows]) => (
-                  <div key={dateKey} className="main-profile-date-group">
-                    <p className="main-profile-date">{dateKey}</p>
-                    {(rows || []).map((row) => (
-                      <article key={`content-${row.id}`} className="main-profile-content-card">
-                        <p>{row.text || "Shared media on Main."}</p>
-                        <span>
-                          {row.likeCount || 0} likes · {row.commentCount || 0} comments · {formatShortDate(row.createdAt)}
-                        </span>
-                      </article>
-                    ))}
+                savedTimeline.map((group) => (
+                  <div key={group.key} className="main-profile-date-group">
+                    <p className="main-profile-date">{group.label}</p>
+                    <div className="main-profile-timeline">
+                      {group.rows.map((row) => {
+                        if (row.kind === "post-row") {
+                          return (
+                            <div key={row.key} className={`main-profile-post-row${row.items.length === 2 ? " is-paired" : ""}`}>
+                              {row.items.map((item) => {
+                                const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                                return (
+                                  <article key={item.id} className="main-profile-media-card is-saved">
+                                    {item.mediaUrl ? (
+                                      <img src={item.mediaUrl} alt={item.text || "saved preview"} />
+                                    ) : (
+                                      <div className="main-profile-media-fallback">Saved preview</div>
+                                    )}
+                                    {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                                    <div className="main-profile-media-overlay">
+                                      <p>{item.text || "Shared on Main."}</p>
+                                      <div>
+                                        <span>{item.likeCount} likes · {item.commentCount} comments</span>
+                                        <small>{item.metaLine}</small>
+                                      </div>
+                                    </div>
+                                  </article>
+                                );
+                              })}
+                            </div>
+                          );
+                        }
+
+                        const item = row.item;
+                        const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                        const postKey = String(item.rawPostId || item.id);
+                        const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
+                        const rawLikes = interactionData?.likes || [];
+                        const viewerOverride = viewerLikedOverrideByPostId[postKey];
+                        const viewerActor = {
+                          userId: user?.id ?? null,
+                          username: user?.username || "you",
+                          displayName: user?.name || user?.username || "You",
+                          profilePicture: user?.pfp || "",
+                          profileVisibility: "public",
+                        };
+                        const persistedLiked = !!persistedLikedByPostId[postKey];
+                        const viewerLiked = typeof viewerOverride === "boolean"
+                          ? viewerOverride
+                          : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : persistedLiked);
+                        let likes = [...rawLikes];
+                        if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
+                          likes = [viewerActor, ...likes];
+                        }
+                        if (!viewerLiked) {
+                          likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
+                        }
+                        const likeCount = Number(
+                          postLikeCountOverrideById[postKey] ??
+                          item.likeCount ??
+                          likes.length
+                        ) || 0;
+                        const replyActors = extractUniqueReplyActors(interactionData?.comments);
+                        const replyParents = interactionData?.comments?.parents || [];
+                        const replyCount = Math.max(replyParents.length, Number(item.commentCount || 0));
+                        const replySentence = formatTweetReplySentence({
+                          actors: replyActors,
+                          viewerUserId: user?.id,
+                          viewerUsername: user?.username,
+                          ownerPerspective,
+                          fallbackCount: replyCount,
+                        });
+                        const repliesOpen = !!expandedReplies[item.replyKey];
+                        const tweetActor = {
+                          userId: Number(item.userId || profile?.core?.userId || targetUserId),
+                          username: item.username,
+                          displayName: item.displayName,
+                          profileVisibility: item.profileVisibility || "public",
+                        };
+
+                        return (
+                          <article key={row.key} className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}>
+                            {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                            <div className="main-profile-tweet-head">
+                              <div className="main-profile-tweet-user">
+                                {item.profilePicture ? (
+                                  <img src={item.profilePicture} alt={actorDisplayName(tweetActor)} />
+                                ) : (
+                                  <div className="main-profile-tweet-avatar-fallback">{String(item.displayName || item.username || "U").charAt(0).toUpperCase()}</div>
+                                )}
+                                <div>
+                                  <p>{renderActorName(tweetActor, { className: "main-profile-tweet-name" })}</p>
+                                  <span className="main-profile-tweet-meta">{item.metaLine}</span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className={`main-profile-tweet-like-btn${viewerLiked ? " is-liked" : ""}`}
+                                onClick={() => togglePostLike(postKey)}
+                                aria-label="Like tweet"
+                                title="Like tweet"
+                              >
+                                <Heart size={16} className="main-profile-tweet-like-icon" />
+                              </button>
+                            </div>
+                            <p className="main-profile-tweet-body">{item.text}</p>
+                            <div className="main-profile-tweet-foot">
+                              {item.enableReplies ? (
+                                <button
+                                  type="button"
+                                  className={`main-profile-replies-toggle${replyCount > 0 ? " is-clickable" : ""}`}
+                                  onClick={() => (replyCount > 0 ? toggleReplies(item.replyKey, postKey) : undefined)}
+                                  disabled={replyCount === 0}
+                                >
+                                  {replyCount > 0 ? replySentence : "No replies yet."}
+                                </button>
+                              ) : (
+                                <span>Saved item</span>
+                              )}
+                              <span>{likeCount} likes</span>
+                            </div>
+                            {item.enableReplies && repliesOpen ? (
+                              <div className="main-profile-replies-panel">
+                                {renderThreadList({
+                                  postKey,
+                                  interactionData,
+                                  ownerUserId: targetUserId,
+                                  ownerUsername: profile?.core?.username || "",
+                                  emptyLabel: "No replies yet.",
+                                  composerButtonLabel: "Reply to tweet",
+                                  expectedCount: replyCount,
+                                  unavailableLabel: "Replies could not be loaded right now.",
+                                })}
+                              </div>
+                            ) : null}
+                          </article>
+                        );
+                      })}
+                    </div>
                   </div>
                 ))
-              )
-            ) : !profile.savedContent ? (
-              <div className="main-empty-state">
-                <p>Saved content is private for this profile.</p>
-              </div>
-            ) : savedItems.length === 0 ? (
-              <div className="main-empty-state">
-                <p>No saved content.</p>
-              </div>
-            ) : (
-              <div className="main-saved-grid">
-                {savedItems.map((item) => {
-                  const verseKey = normalizeVerseKey(item.sourceVerseKey);
-                  if (verseKey) {
-                    const meta = getVerseMeta(verseKey, metaMap);
-                    const SavedRenderer = RENDERER_COMPONENTS.SavedVerseItemCard;
-                    return (
-                      <SavedRenderer
-                        key={`saved-${item.id}`}
-                        item={item}
-                        meta={meta}
-                        onOpen={() => navigate(`/verse/${verseKey}`)}
-                      />
-                    );
-                  }
-                  return (
-                    <article key={`saved-main-${item.id}`} className="main-profile-content-card">
-                      <p>{item.titleSnapshot || "Saved Main item"}</p>
-                      <span>{formatShortDate(item.savedAt)}</span>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {(mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
@@ -314,31 +1996,312 @@ export default function ProfileSection() {
           ) : null}
         </div>
 
-        <aside className={`main-profile-friends-panel${friendsCollapsed ? " is-collapsed" : ""}`}>
-          <div className="main-profile-friends-head">
-            <h3><Users size={15} /> Friends</h3>
-            <button type="button" onClick={() => setFriendsCollapsed((v) => !v)}>
-              {friendsCollapsed ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+        <aside className={friendsPanelClassName} ref={friendsPanelRef}>
+          {!isPostsMode ? (
+            <button
+              type="button"
+              className="main-profile-friends-collapse-handle"
+              aria-label={isFriendsCollapsed ? "Expand friends list" : "Collapse friends list"}
+              onClick={() => setFriendsCollapsed((prev) => !prev)}
+            >
+              {isFriendsCollapsed ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
             </button>
-          </div>
+          ) : null}
 
-          <div className="main-profile-friends-list">
-            {(profile.friends?.friends || []).map((friend) => (
+          <div className="main-profile-friends-head">
+            {isFriendsCollapsed ? (
+              <h3 className="main-profile-friends-abbrev" aria-label="Friends List">
+                <span>F</span>
+                <span>L</span>
+              </h3>
+            ) : (
+              <h3 className="main-profile-friends-title">{isPostsMode ? "Posts" : "Friends List"}</h3>
+            )}
+            {isPostsMode ? (
               <button
-                key={`friend-${friend.userId}`}
                 type="button"
-                className="main-profile-friend-row"
-                onClick={() => openProfileForUser(friend.userId)}
+                className="main-profile-friends-back-btn"
+                onClick={backToFriendsList}
+                aria-label="Go back"
+                title="Go back"
               >
-                <img src={friend.profilePicture || ""} alt={friend.username} />
-                <span className={`main-presence-dot ${statusClass(friend.presenceStatus)}`} />
-                {!friendsCollapsed ? <p>@{friend.username}</p> : null}
+                <ChevronLeft size={16} />
               </button>
-            ))}
-            {(profile.friends?.friends || []).length === 0 ? (
-              <p className="main-muted-copy">No visible friends.</p>
             ) : null}
           </div>
+
+          {isPostsMode ? (
+            <div className="main-profile-post-focus-list">
+              {orderedFocusedPosts.length === 0 ? (
+                <div className="main-empty-state">
+                  <p>No posts to preview yet.</p>
+                </div>
+              ) : (
+                orderedFocusedPosts.map((post) => {
+                  const postKey = String(post.rawPostId || post.id);
+                  const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
+                  const isLoadingInteractions = !!loadingPostInteractionsById[postKey];
+                  const rawLikes = interactionData?.likes || [];
+                  const viewerOverride = viewerLikedOverrideByPostId[postKey];
+                  const persistedLiked = !!persistedLikedByPostId[postKey];
+                  const viewerActor = {
+                    userId: user?.id ?? null,
+                    username: user?.username || "you",
+                    displayName: user?.name || user?.username || "You",
+                    profilePicture: user?.pfp || "",
+                    profileVisibility: "public",
+                  };
+                  const viewerLiked = typeof viewerOverride === "boolean"
+                    ? viewerOverride
+                    : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : persistedLiked);
+                  let likes = [...rawLikes];
+                  if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
+                    likes = [viewerActor, ...likes];
+                  }
+                  if (!viewerLiked) {
+                    likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
+                  }
+                  const likeFallbackCount = Number(
+                    postLikeCountOverrideById[postKey] ??
+                    post.likeCount ??
+                    likes.length
+                  ) || 0;
+                  const likeSummary = formatLikeSentence({
+                    likes,
+                    viewerUserId: user?.id,
+                    viewerUsername: user?.username,
+                    fallbackCount: likeFallbackCount,
+                    ownerPerspective,
+                  });
+                  const likesHidden = likeSummary.hiddenActors || [];
+                  const likesExpandable = likesHidden.length > 0;
+                  const likesExpanded = !!likesExpandedByPostId[postKey];
+                  const likesSearch = String(likesSearchByPostId[postKey] || "").toLowerCase();
+                  const likesFiltered = likesHidden.filter((actor) => {
+                    const display = String(actor?.displayName || "").toLowerCase();
+                    return !likesSearch || display.includes(likesSearch);
+                  });
+                  const postActor = {
+                    userId: Number(post.userId || profile?.core?.userId || targetUserId),
+                    username: post.username,
+                    displayName: post.displayName,
+                    profileVisibility: post.profileVisibility || profile?.core?.profileVisibility || "public",
+                  };
+                  const mediaUrls = Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0
+                    ? post.mediaUrls
+                    : (post.mediaUrl ? [post.mediaUrl] : []);
+                  const activeIndex = mediaUrls.length > 0
+                    ? Math.min(Number(postMediaIndexByPostId[postKey] || 0), mediaUrls.length - 1)
+                    : 0;
+                  const activeMediaUrl = mediaUrls[activeIndex] || "";
+                  const baselineAspect = mediaUrls.length > 1
+                    ? Number(postBaselineAspectByPostId[postKey] || 0.72)
+                    : null;
+                  const parentComments = interactionData?.comments?.parents || [];
+                  const commentsCount = Math.max(parentComments.length, Number(post.commentCount || 0));
+                  const commentsExpanded = !!commentsExpandedByPostId[postKey];
+
+                  return (
+                    <article key={`focused-post-${postKey}`} className="main-profile-focused-post-card">
+                      <header className="main-profile-focused-post-head">
+                        <div className="main-profile-focused-post-user">
+                          {post.profilePicture ? (
+                            <img src={post.profilePicture} alt={actorDisplayName(postActor)} />
+                          ) : (
+                            <div className="main-profile-focused-avatar-fallback">
+                              {String(actorDisplayName(postActor) || "U").charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <p>{renderActorName(postActor, { className: "main-profile-focused-author-name" })}</p>
+                        </div>
+                        <div className="main-profile-focused-post-actions">
+                          <button
+                            type="button"
+                            className={`main-profile-focused-icon-btn is-like${viewerLiked ? " is-active" : ""}`}
+                            onClick={() => togglePostLike(postKey)}
+                            aria-label="Like post"
+                            title="Like post"
+                          >
+                            <Heart size={27} className={`main-profile-focused-heart${viewerLiked ? " is-liked" : ""}`} />
+                          </button>
+                          <button
+                            type="button"
+                            className="main-profile-focused-icon-btn is-comment"
+                            onClick={() => openCommentComposer(postKey)}
+                            aria-label="Comment on post"
+                            title="Comment on post"
+                          >
+                            <MessageCircle size={27} />
+                          </button>
+                        </div>
+                      </header>
+
+                      <div className="main-profile-focused-post-media">
+                        {mediaUrls.length > 0 ? (
+                          <div
+                            className="main-profile-focused-post-media-viewport"
+                            style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
+                          >
+                            <div
+                              className={`main-profile-focused-media-track${mediaUrls.length > 1 ? " is-carousel" : ""}`}
+                              style={mediaUrls.length > 1 ? { transform: `translateX(-${activeIndex * 100}%)` } : undefined}
+                            >
+                              {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
+                                <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
+                                  {isVideoUrl(url) ? (
+                                    <video
+                                      src={url}
+                                      controls
+                                      preload="metadata"
+                                      className={`main-profile-focused-media-asset${mediaUrls.length > 1 ? " is-carousel" : " is-single"}`}
+                                    />
+                                  ) : (
+                                    <img
+                                      src={url}
+                                      alt={post.text || "Focused post"}
+                                      className={`main-profile-focused-media-asset${mediaUrls.length > 1 ? " is-carousel" : " is-single"}`}
+                                      onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
+                                    />
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="main-profile-media-fallback">Preview unavailable</div>
+                        )}
+
+                        {mediaUrls.length > 1 ? (
+                          <>
+                            <button
+                              type="button"
+                              className="main-profile-focused-media-nav is-left"
+                              onClick={() => shiftFocusedPostMedia(postKey, -1, mediaUrls.length)}
+                              aria-label="Previous media"
+                              title="Previous media"
+                            >
+                              <ChevronLeft size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="main-profile-focused-media-nav is-right"
+                              onClick={() => shiftFocusedPostMedia(postKey, 1, mediaUrls.length)}
+                              aria-label="Next media"
+                              title="Next media"
+                            >
+                              <ChevronRight size={14} />
+                            </button>
+                            <span className="main-profile-focused-media-count">
+                              {activeIndex + 1}/{mediaUrls.length}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+
+                      <div className="main-profile-focused-post-caption">
+                        <p>{post.text || "Shared on Main."}</p>
+                        <span>{formatRelativeAge(post.createdAt)}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`main-profile-focused-post-likes${likesExpandable ? " is-clickable" : ""}`}
+                        onClick={likesExpandable ? () => toggleLikesDropdown(postKey) : undefined}
+                        disabled={!likesExpandable}
+                      >
+                        {likeSummary.text}
+                      </button>
+
+                      {likesExpandable && likesExpanded ? (
+                        <div className="main-profile-focused-like-users">
+                          <input
+                            type="text"
+                            value={likesSearchByPostId[postKey] || ""}
+                            placeholder="Search display names"
+                            onChange={(event) => setLikesSearchByPostId((prev) => ({ ...prev, [postKey]: event.target.value }))}
+                          />
+                          <div className="main-profile-focused-like-users-list">
+                            {likesFiltered.length === 0 ? (
+                              <p className="main-muted-copy">No matches.</p>
+                            ) : (
+                              likesFiltered.map((actor) => (
+                                <p key={`like-user-${postKey}-${actorKey(actor)}`}>
+                                  {renderActorName(actor)}
+                                </p>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {commentsCount === 0 ? (
+                        <p className="main-profile-focused-post-comments-toggle is-empty">No comments yet.</p>
+                      ) : (
+                        <button
+                          type="button"
+                          className="main-profile-focused-post-comments-toggle"
+                          onClick={() => toggleCommentsDropdown(postKey)}
+                        >
+                          {commentsCount} comments
+                        </button>
+                      )}
+
+                      {(commentsExpanded || !!newCommentOpenByPostId[postKey]) ? (
+                        renderThreadList({
+                          postKey,
+                          interactionData,
+                          ownerUserId: targetUserId,
+                          ownerUsername: profile?.core?.username || "",
+                          emptyLabel: "No comments yet.",
+                          composerButtonLabel: "Add a comment",
+                          expectedCount: commentsCount,
+                          unavailableLabel: "Comments could not be loaded right now.",
+                        })
+                      ) : isLoadingInteractions ? (
+                        <p className="main-muted-copy">Loading comments...</p>
+                      ) : null}
+                    </article>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <div className="main-profile-friends-list">
+              {(profile.friends?.friends || []).map((friend) => {
+                const displayName = friend?.displayName || friend?.username || "Unknown";
+                const username = friend?.username || "user";
+                const statusCopy = friendPresenceCopy(friend?.presenceStatus, username);
+                return (
+                  <button
+                    key={`friend-${friend.userId}`}
+                    type="button"
+                    className="main-profile-friend-row"
+                    onClick={() => openProfileForUser(friend.userId)}
+                  >
+                    <span className="main-profile-friend-avatar-wrap">
+                      {friend.profilePicture ? (
+                        <img src={friend.profilePicture} alt={username} />
+                      ) : (
+                        <span className="main-profile-friend-avatar-fallback">
+                          {String(displayName).charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className={`main-presence-dot ${statusClass(friend.presenceStatus)} main-profile-friend-presence`} />
+                    </span>
+                    {!isFriendsCollapsed ? (
+                      <span className="main-profile-friend-copy">
+                        <p>{displayName}</p>
+                        <span>{statusCopy}</span>
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+              {(profile.friends?.friends || []).length === 0 ? (
+                <p className="main-muted-copy">No visible friends.</p>
+              ) : null}
+            </div>
+          )}
         </aside>
       </div>
     </section>

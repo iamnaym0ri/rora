@@ -1,178 +1,354 @@
-# Overview Renderer: Clicked-Post Rendering Report
+You are doing a **full backend + data-model sweep** of the **legacy Activity feature in Rora Main**, which is now being **renamed to Inbox**.
 
-## Document Purpose
-This report defines how a post **must render** after a user clicks a post tile inside the **Overview** renderer (right-hand detail panel).  
-It is written as a handoff reference for external engineers/agents who need full context on expected behavior, data flow, and implementation constraints.
+Your job is **not** to focus on frontend implementation right now. Your job is to:
 
-## Scope
-This report covers:
-- The clicked-post experience in `Rora.Overview` renderer.
-- The Aesthetic-verse native focused-post flow (Instagram-like one-column progression).
-- Data normalization and media rendering behavior.
-- View-only constraints, comments behavior, and fallback states.
+1. **Audit the current legacy activity system**
+2. **Determine whether the backend logic and database can support the new Inbox behavior**
+3. **Identify dead/legacy code, weak foundations, broken assumptions, and architectural debt**
+4. **Refactor the logic/data foundation conceptually and in code where needed**
+5. **Produce a detailed implementation report** that a second AI agent (Codex) can use to build the frontend Inbox overlay afterward
 
-This report does not cover:
-- Write interactions (like/comment/create post) because Overview is view-only.
-- Other verses' native post renderers (currently under development).
+This is a **foundation pass**. Treat it as preparation for a more complex long-term notifications/inbox system in Rora Main.
 
-## Product Intent (What UX We Are Targeting)
-When the user clicks a post in the Overview renderer:
-- The renderer should transition into a **single-column focused feed**.
-- It should start at the clicked post, then continue to subsequent posts.
-- Each post should show media and metadata in a vertically stacked pattern:
-  - Header (author + timestamp)
-  - Media block
-  - Caption/copy
-  - Stats row (likes/comments/views/saves)
-  - Comments toggle + expandable comments section
-- Scrolling should feel continuous and deterministic, similar in structure to Instagram's "post stream", but using Rora styling and components.
+---
 
-## Functional Sequence
-## 1) Entry Preconditions
-- A subaccount is selected in Overview.
-- Active panel is `Profile`.
-- For Aesthetic verse, native profile surface is active.
+## Product context
 
-## 2) User Action
-- User clicks a post card in the native Aesthetic profile feed.
+In **Rora Main**, the old **Activity** feature is now being relabeled and evolved into **Inbox**.
 
-## 3) State Transition
-- `selectedPost` is set.
-- `aestheticFocusPostId` is set to the clicked post id.
-- Focus mode is enabled when:
-  - `showAestheticNativeProfile === true`
-  - `focusedAestheticPosts.length > 0`
+Inbox will become the main place where the user receives platform-level notifications over time.
 
-## 4) Focused Feed Composition
-- `focusedAestheticPosts` is computed from the clicked index onward:
-  - `aestheticPosts.slice(focusedAestheticIndex)`
-- Result: one-column feed ordered exactly as fetched, beginning at selected post.
+For this pass, Inbox must support these notification categories logically on the backend:
 
-## 5) Exit Path
-- User clicks `Back to profile`.
-- Focus state clears (`setAestheticFocusPostId(null)`), returning to profile feed grid/list.
+### 1. Friend request notifications
 
-## Rendering Contract (Focused Post Card)
-Each focused post card must render this anatomy:
+Inbox must be able to receive a notification when another user sends the user a friend request.
 
-1. Post container  
-- Class: `main-aesthetic-focus-post`  
-- Bordered card, full width of focus column.
+Required user actions on that notification:
 
-2. Post header  
-- Class: `main-aesthetic-focus-post-head`  
-- Author avatar, display name, username, formatted timestamp.
+* **Accept**
+* **Reject**
 
-3. Media section  
-- Class: `main-aesthetic-focus-media`  
-- Each media entry wrapped in `main-aesthetic-focus-media-frame`.
-- Media frame has guaranteed responsive height:
-  - `height: clamp(260px, 44vh, 520px)`
-  - `min-height: 220px`
-- Media element fills frame:
-  - `position: absolute`
-  - `inset: 0`
-  - `width: 100%`
-  - `height: 100%`
-  - `object-fit: cover`
+Required state behavior:
 
-4. Caption/copy  
-- Class: `main-aesthetic-focus-copy`  
-- Uses post text content or fallback copy.
+* If accepted, the notification should no longer remain in a pending-request state.
+* It should become a resolved notification like:
 
-5. Stats row  
-- Class: `main-aesthetic-focus-stats`  
-- Must include likes/comments/views/saves.
+**“You accepted @username’s friend request.”**
 
-6. Comments toggle  
-- Class: `main-aesthetic-focus-comment-toggle`  
-- `View comments` / `Hide comments`.
+Where `@username` is the sender.
 
-7. Expandable comments section  
-- Class: `main-aesthetic-focus-comments`  
-- Lazy loads comments per post id on first expansion.
-- Supports loading/empty/error states.
+Claude must verify and/or set up:
 
-## Data Pipeline and Normalization
-## Post Fetching
-- Source endpoint: `/rora/main/overview/subaccount/{id}/content?contentType=posts`
-- Aesthetic posts are fetched in paged batches and aggregated up to a cap for focus browsing.
+* event creation
+* storage shape
+* action handling
+* idempotency / duplicate protection
+* status transitions
+* whether the current backend can support inline accept/reject actions safely
 
-## Media Normalization
-Post media can arrive in mixed shapes; the renderer normalizes by:
-- Accepting array entries as string URLs or object records.
-- Checking keys: `url`, `src`, `href`, `fileUrl`, `mediaUrl`, `media_url`, `publicUrl`, `path`.
-- Resolving relative URLs via `resolveAssetUrl(...)` using API base when needed.
-- Deriving media type (`image` vs `video`) via explicit type or URL extension.
+### 2. Like notifications
 
-## Why Thin-Line Collapse Happened and Fix Applied
-Observed failure:
-- Focus list showed many thin horizontal lines despite media URLs existing.
+Inbox must be able to receive a notification when someone likes:
 
-Root cause category:
-- Media containers could collapse visually when image sizing was not guaranteed in layout flow.
+* the user’s **post**
+* the user’s **tweet**
 
-Applied fix:
-- Introduced fixed responsive media frame (`main-aesthetic-focus-media-frame`) for each media entry.
-- Forced media to fill frame (`position:absolute`, full inset, full width/height).
-- Result: each post occupies visible card area and cannot collapse into line-height strips.
+Notification copy concept:
 
-## View-Only Rules
-Overview focused post view is strictly read-only:
-- Allowed:
-  - Scroll posts
-  - View caption
-  - View stats
-  - Expand/collapse comments
-- Not allowed:
-  - Like post
-  - Comment on post
-  - Any mutation action
+* **{displayName} liked your post**
+* **{displayName} liked your tweet**
 
-## Non-Aesthetic Verse Behavior
-- Non-Aesthetic verses currently use default renderer behavior and are not expected to mimic full Aesthetic native post flow.
-- Followers/following display in slot widgets is restricted to Aesthetic widget only at this stage.
+Backend concern:
+Claude must verify whether current logic can represent:
 
-## Error and Fallback States
-The focused renderer must handle:
-- Missing media: card still renders text/stats/comments controls.
-- Comment load failure: user sees friendly error text.
-- Empty comments: explicit "No comments yet."
-- URL normalization fallback: relative media paths resolved before render.
+* actor identity
+* target content type
+* target content id
+* timestamp
+* read/unread state
+* click target payload
 
-## Performance Notes
-- Focused feed uses pre-fetched list segment from clicked index onward.
-- Comments are lazy-fetched per post only when expanded.
-- Image elements in focus list use `loading="lazy"` where applicable.
+Behavioral note:
+When clicked later on the frontend, the actor profile should be viewable. Backend should provide enough data or linkage to support that cleanly.
 
-## Validation Checklist (Pre-Push)
-1. Click any Aesthetic post in Overview profile surface.
-2. Confirm transition into one-column focus feed.
-3. Confirm first rendered item is the clicked post.
-4. Scroll down and verify subsequent posts render as full cards (not thin lines).
-5. Confirm stats row appears under each post.
-6. Toggle comments and verify loading + resolved comments.
-7. Click `Back to profile` and verify clean return.
-8. Confirm non-Aesthetic slot widgets do not show followers/following.
-9. Confirm Aesthetic slot widget still shows followers/following.
+### 3. Reply/comment notifications
 
-## Implementation Pointers
-Primary files:
-- `rora-frontend/src/main/sections/OverviewSection.jsx`
-- `rora-frontend/src/main/main.css`
-- `rora-frontend/src/main/components/renderers/RendererFamilies.jsx`
+Inbox must be able to receive a notification when someone:
 
-Primary symbols/classes:
-- `AestheticPostFocusSurface`
-- `normalizePostMedia`
-- `resolveAssetUrl`
-- `main-aesthetic-focus-media`
-- `main-aesthetic-focus-media-frame`
-- `main-aesthetic-focus-post`
+* replies to the user’s **tweet**
+* comments on the user’s **post**
 
-## Current Status
-As of this report:
-- Focused post feed architecture and one-column flow are implemented.
-- Media-frame anti-collapse fix is implemented.
-- Non-Aesthetic slot follow/following display has been removed.
-- Aesthetic slot follow/following display remains active.
+Notification copy concept:
+
+* **{displayName} replied to your tweet**
+* **{displayName} commented on your post**
+
+Backend concern:
+Claude must verify whether current logic can represent:
+
+* actor
+* parent content
+* child reply/comment
+* target content type
+* navigation metadata for frontend deep-linking
+
+Future frontend behavior:
+
+* If tweet reply notification is clicked, frontend should be able to navigate to the profile and directly to the relevant tweet with replies showcased
+* If post comment notification is clicked, frontend should be able to render the relevant post in the friendList display block and show the correct comment context
+
+You are **not implementing this frontend behavior now**, but the backend/contracts should make it possible.
+
+---
+
+## Main objective
+
+Determine whether the **current backend + database design** for legacy Activity is capable of supporting this Inbox direction.
+
+If not, do the following:
+
+* identify exactly what is missing
+* identify what is obsolete
+* identify what should be renamed
+* identify what should be restructured
+* design the new foundation for Inbox so it is extensible for future growth
+
+This feature will become much more complex over time, so do **not** patch it narrowly. Build or propose a shape that can scale.
+
+---
+
+## Important framing
+
+This is **Rora Main Inbox**, not Aesthetic Verse activity.
+
+However, later the frontend Inbox overlay in Rora Main will visually and behaviorally take strong inspiration from the **Aesthetic Verse Activity Overlay**, with these differences:
+
+* **darker theme**
+* **no gradients**
+* more aligned with **Rora Main feed styling**
+* architected to become **more advanced and robust** than the Aesthetic Verse version
+* still overlay-based and opened from the **mail icon** near the top UI
+
+You are **not** building that frontend now, but your backend/report must prepare for it.
+
+---
+
+## What to inspect
+
+Do a full sweep of all relevant areas, including but not limited to:
+
+* legacy activity/inbox routes
+* controllers
+* services
+* models
+* database tables
+* joins / relational assumptions
+* friend request handling
+* post like logic
+* tweet like logic
+* comment/reply creation flows
+* event creation triggers or service calls
+* read/unread handling
+* event dedupe logic
+* status transitions
+* notification payload structure
+* naming inconsistencies
+* old code paths that still reference “activity” when system direction is now “inbox”
+* dead code / partially migrated code / abandoned code
+* backend/frontend coupling that will block future overlay development
+
+---
+
+## Specific questions you must answer
+
+### A. Friend requests
+
+* Can current backend create inbox notifications for incoming friend requests?
+* Can it support inline accept/reject actions from the notification itself?
+* What changes are required for notification status after accept/reject?
+* How should resolved friend-request notifications be represented?
+* How do we avoid duplicate friend request events or stale pending notifications?
+
+### B. Likes
+
+* Can current logic distinguish between likes on posts vs tweets?
+* Can inbox events consistently point to the actor and target content?
+* Is there enough metadata for future UI click behavior?
+* Where is the event generated, and is it reliable?
+
+### C. Replies/comments
+
+* Can current logic distinguish tweet replies vs post comments?
+* Can backend emit enough metadata for precise frontend navigation later?
+* Is the relationship between actor, parent content, and reply/comment explicit enough?
+* What should be added if not?
+
+### D. Data model / scalability
+
+* Is the current schema future-proof enough for Inbox?
+* Should Activity be renamed at the table / model / route / service layer, or only at the surface first?
+* What fields are missing for a robust notification/event model?
+* How should event types be normalized?
+* What status model should Inbox use? Example categories:
+
+  * unread
+  * read
+  * actionable
+  * resolved
+  * rejected
+* How should archival, dedupe, and future expansion be handled?
+
+### E. Cleanup
+
+* What legacy code should be deleted?
+* What legacy code should be preserved temporarily for migration compatibility?
+* What naming debt exists?
+* What hidden assumptions in the old activity system will break Inbox later?
+
+---
+
+## Expectations for your output
+
+You must produce a **detailed report** with the following sections:
+
+# 1. Executive summary
+
+A concise but concrete summary of:
+
+* what currently exists
+* what works
+* what does not
+* whether current backend can support the Inbox goals
+* overall health of the legacy activity system
+
+# 2. Current-state audit
+
+Map the current system:
+
+* files
+* routes
+* services
+* tables
+* event sources
+* naming inconsistencies
+* logic flow
+
+# 3. Capability assessment
+
+For each required Inbox behavior, explicitly state:
+
+* **Supported**
+* **Partially supported**
+* **Not supported**
+
+Cover:
+
+* friend request notifications
+* accept/reject friend request actions
+* like notifications for posts
+* like notifications for tweets
+* reply notifications for tweets
+* comment notifications for posts
+* read/unread handling
+* future deep-link support
+
+# 4. Legacy debt and cleanup findings
+
+List:
+
+* dead code
+* outdated patterns
+* confusing naming
+* brittle assumptions
+* places where current code will block future growth
+
+# 5. Recommended Inbox foundation
+
+Design the better backend shape.
+Include:
+
+* recommended event model
+* recommended table/schema changes
+* recommended enum/type taxonomy
+* action model for actionable notifications
+* idempotency / dedupe strategy
+* status transition model
+* naming recommendations
+* migration strategy from Activity → Inbox
+
+# 6. API/contract recommendations
+
+Define the backend contracts Codex/frontend will need later.
+Include recommended payload shapes for:
+
+* inbox list item
+* friend request actionable item
+* resolved friend request item
+* like notification item
+* reply/comment notification item
+* click target / navigation metadata
+
+These do not need to be final frontend code, but they must be concrete enough for another AI to implement from.
+
+# 7. Implementation plan
+
+Give a phased backend plan:
+
+* Phase 1: cleanup / rename / stabilize
+* Phase 2: schema and event foundation
+* Phase 3: friend request actionable flow
+* Phase 4: likes + replies/comments inbox generation
+* Phase 5: frontend handoff readiness
+
+# 8. Codex handoff section
+
+This section is extremely important.
+
+Write a handoff section specifically for a future Codex prompt that explains:
+
+* what frontend assumptions are safe
+* what UI contracts are now available
+* what remains unimplemented on frontend
+* how Rora Main Inbox should heavily reference the **Aesthetic Verse Activity Overlay**
+* how Rora Main Inbox must still become **darker, cleaner, no gradients, and more robust**
+* how the overlay should be structured to scale as more notification types arrive later
+
+This section should be written so another AI can immediately use it as implementation context.
+
+---
+
+## Coding / architecture guidance
+
+When sweeping and refactoring, optimize for:
+
+* clarity
+* extensibility
+* future notification growth
+* explicit event typing
+* reduced legacy ambiguity
+* clean separation between backend notification logic and frontend presentation logic
+
+Do not leave the system as a thin patch on top of old Activity assumptions if those assumptions are weak.
+
+If a broad rename from Activity to Inbox is too risky to do in one pass, state that clearly and propose:
+
+* temporary compatibility layer
+* staged rename plan
+* exact places where aliasing should exist short-term
+
+---
+
+## Deliverable rules
+
+Your final deliverable must be a **report-first output**, not just code.
+
+If you also make code changes, the report must still come first and must clearly explain:
+
+* what you changed
+* why you changed it
+* what still remains for Codex/frontend
+
+Where uncertainty exists, state it explicitly instead of pretending the system supports something it does not.
+
+Do not give shallow commentary. I need a real audit and a handoff-quality report that another AI can build from immediately.

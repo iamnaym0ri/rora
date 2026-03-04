@@ -52,7 +52,7 @@ button {
   width: auto;
   font-size: 1em;
   font-weight: 500;
-  font-family: inherit;
+  font-family: "Sora", "Space Grotesk", system-ui, sans-serif;
   background-color: #000000;
   cursor: pointer;
   transition: border-color 0.25s;

@@ -220,7 +220,7 @@ export async function allPostsWithUsersAndLikes(userId) {
 }
 
 export async function getInteractionsForPost(postId) {
-  return await sharedModels.getInteractionsForPost(postId);
+  return await sharedModels.getInteractionsForPost({ postId });
 }
 
 export async function createInteraction({ postId, userId, text, parent_comment_id }) {

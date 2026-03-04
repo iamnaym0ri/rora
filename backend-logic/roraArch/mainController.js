@@ -101,6 +101,7 @@ router.post("/updateTag", requireAuth, social.updateReqTag);
 router.post("/friendsList", requireAuth, social.newFriend);
 router.get("/friends", requireAuth, social.friends);
 router.post("/remove", requireAuth, social.removeFr);
+router.post("/friend-request/cancel", requireAuth, social.cancelFriendRequest);
 
 // ─── Feed (Posts + Interactions) ─────────────────────────────────────
 
@@ -438,7 +439,7 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
       const [{ data: fu }, { data: fp }] = await Promise.all([
         supabase
           .from("rora")
-          .select("id, username")
+          .select("id, username, name")
           .in("id", friendIds),
         supabase
           .from("user_profiles")
@@ -455,6 +456,7 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
     const friendsForAggregation = friendIds.map((id) => ({
       friend_id: id,
       username: friendUserMap[id]?.username || "Unknown",
+      display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
       profile_picture: friendPfpMap[id] || null,
       presence_status: friendPresenceMap.get(id)?.status || "offline",
     }));

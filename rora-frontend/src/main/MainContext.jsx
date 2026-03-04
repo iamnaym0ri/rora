@@ -8,6 +8,7 @@ export default function MainProvider({ children }) {
   const [activeSection, setActiveSection] = useState("feed");
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
   const [profileReturn, setProfileReturn] = useState(null);
+  const [profileShellBackground, setProfileShellBackground] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
 
@@ -68,9 +69,11 @@ export default function MainProvider({ children }) {
     setActiveSection,
     profileTargetUserId,
     profileReturn,
+    profileShellBackground,
     openProfileForUser,
     openOwnProfile,
     returnFromProfile,
+    setProfileShellBackground,
     verseHubIntent,
     verseBrowseMode,
     setVerseBrowseMode,
@@ -82,9 +85,11 @@ export default function MainProvider({ children }) {
     activeSection,
     profileTargetUserId,
     profileReturn,
+    profileShellBackground,
     openProfileForUser,
     openOwnProfile,
     returnFromProfile,
+    setProfileShellBackground,
     verseHubIntent,
     verseBrowseMode,
     setVerseBrowseMode,

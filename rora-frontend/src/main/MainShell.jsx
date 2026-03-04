@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ChevronLeft,
   Compass,
   LibraryBig,
   Mail,
   MessageSquare,
   Orbit,
   Search,
+  Settings,
   Settings2,
   SlidersHorizontal,
   UserCircle2,
@@ -57,8 +59,13 @@ function MainShellInner() {
   const {
     activeSection,
     setActiveSection,
+    user,
+    profileTargetUserId,
+    profileReturn,
     openOwnProfile,
     openProfileForUser,
+    returnFromProfile,
+    profileShellBackground,
     openVerseHubFor,
     verseBrowseMode,
     toggleVerseBrowseMode,
@@ -206,8 +213,16 @@ function MainShellInner() {
     }
   }, [loadVerseSettings]);
 
+  const shellBackground = activeSection === "profile" ? profileShellBackground : null;
+  const viewingOtherProfile = activeSection === "profile"
+    && Number.isFinite(Number(profileTargetUserId))
+    && Number(profileTargetUserId) !== Number(user?.id);
+
   return (
-    <div className="main-shell-root">
+    <div
+      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}`}
+      style={shellBackground ? { backgroundImage: `url(${shellBackground})` } : undefined}
+    >
       <header className="main-top-chrome">
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
@@ -224,6 +239,23 @@ function MainShellInner() {
         </div>
 
         <div className="main-top-right">
+          {viewingOtherProfile ? (
+            <button
+              type="button"
+              className="main-circle-btn main-top-profile-back-btn"
+              aria-label="Back from profile"
+              title="Back"
+              onClick={() => {
+                if (profileReturn?.section) {
+                  returnFromProfile();
+                } else {
+                  openOwnProfile();
+                }
+              }}
+            >
+              <ChevronLeft size={18} />
+            </button>
+          ) : null}
           {activeSection === "verses" ? (
             <button
               type="button"
@@ -242,7 +274,7 @@ function MainShellInner() {
             onClick={() => setVerseSettingsOpen((v) => !v)}
             aria-label="Verse settings"
           >
-            <Orbit size={18} />
+            <Settings size={18} />
           </button>
           <button
             type="button"

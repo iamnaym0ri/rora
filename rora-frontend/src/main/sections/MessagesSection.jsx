@@ -166,6 +166,7 @@ export default function MessagesSection() {
   const fileInputRef = useRef(null);
   const composerInputRef = useRef(null);
   const composerDraftsRef = useRef([]);
+  const pendingThreadIdRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState([]);
@@ -218,6 +219,16 @@ export default function MessagesSection() {
       const res = await axios.get("/rora/main/messages/threads");
       const nextThreads = res.data?.threads || [];
       setThreads(nextThreads);
+      const pendingThreadId = String(pendingThreadIdRef.current || "");
+      if (pendingThreadId) {
+        const matched = nextThreads.find((row) => String(row.id) === pendingThreadId);
+        if (matched) {
+          setSelectedThreadId(matched.id);
+          pendingThreadIdRef.current = null;
+          return;
+        }
+      }
+
       if (!selectedThreadId && nextThreads.length > 0) {
         setSelectedThreadId(nextThreads[0].id);
       } else if (
@@ -272,6 +283,18 @@ export default function MessagesSection() {
       setLookInto([]);
     } finally {
       setLoadingLookInto(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("main.messages.openThreadId");
+      if (pending) {
+        pendingThreadIdRef.current = pending;
+        sessionStorage.removeItem("main.messages.openThreadId");
+      }
+    } catch {
+      // ignore storage failures
     }
   }, []);
 

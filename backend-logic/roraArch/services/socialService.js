@@ -235,3 +235,27 @@ export async function removeFr(req, res) {
     });
   }
 }
+
+export async function cancelFriendRequest(req, res) {
+  try {
+    const senderId = req.user?.id;
+    const receiverUsername = String(req.body?.receiverUsername || "").trim();
+    if (!senderId || !receiverUsername) {
+      return res.status(400).json({ message: "Missing sender or receiver." });
+    }
+
+    const receiver = await identityModel.findUserByIdentifier(receiverUsername);
+    if (!receiver?.id) {
+      return res.status(404).json({ message: "Receiver not found." });
+    }
+
+    const updated = await socialModel.cancelOutgoingFriendRequest(senderId, receiver.id);
+    return res.status(200).json({
+      message: updated.length > 0 ? "Friend request cancelled." : "No pending friend request found.",
+      removed: updated.length > 0,
+    });
+  } catch (error) {
+    console.error("[social.cancelFriendRequest] failed:", error);
+    return res.status(500).json({ message: "Failed to cancel friend request." });
+  }
+}

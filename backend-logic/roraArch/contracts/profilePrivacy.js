@@ -189,6 +189,7 @@ export function buildAggregatedProfile({
       name: user.name || null,
       bio: profile.bio || null,
       profilePicture: profile.profile_picture || null,
+      profileVisibility: profile.profile_visibility || "public",
     },
   };
 
@@ -217,6 +218,7 @@ export function buildAggregatedProfile({
       friends: friends.map((f) => ({
         userId: f.friend_id || f.userId,
         username: f.username || "Unknown",
+        displayName: f.display_name || f.displayName || f.name || f.username || "Unknown",
         profilePicture: f.profile_picture || null,
         presenceStatus: f.presence_status || f.presenceStatus || null,
       })),
