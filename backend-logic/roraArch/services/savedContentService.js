@@ -128,10 +128,12 @@ export async function checkSaved(req, res) {
       return { contentId: parts[0], contentType: parts[1] || "main_post" };
     });
 
+    const contentIds = pairs.map((p) => String(p.contentId));
     const { data, error } = await supabase
       .from("saved_content")
       .select("content_id, content_type")
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .in("content_id", contentIds);
 
     if (error) throw error;
 
@@ -179,10 +181,13 @@ export async function getSavedContentForProfile(userId, { limit = 20, before = n
 export async function checkSavedBatch(userId, items) {
   if (!items.length) return new Set();
 
+  const contentIds = items.map((i) => String(i.contentId));
+
   const { data, error } = await supabase
     .from("saved_content")
     .select("content_id, content_type")
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .in("content_id", contentIds);
 
   if (error) return new Set();
   return new Set((data || []).map((r) => `${r.content_id}:${r.content_type}`));

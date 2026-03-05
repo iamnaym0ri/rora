@@ -164,6 +164,42 @@ export async function emitCommentCreated({
   });
 }
 
+export async function emitContentShared({
+  sharerId,
+  sharerUsername,
+  sharerPfp,
+  sharerDisplayName,
+  recipientId,
+  contentId,
+  contentType,
+  contentPreview,
+  navTarget,
+}) {
+  const label = (contentType || "post").replace(/_/g, " ");
+
+  return inboxModel.createInboxEvent({
+    userId: recipientId,
+    actorId: sharerId,
+    eventType: "content_shared",
+    status: "unread",
+    message: `@${sharerUsername} shared a ${label} with you.`,
+    targetType: contentType || "post",
+    targetId: contentId != null ? String(contentId) : null,
+    navTarget: navTarget || { route: "post", postId: contentId },
+    actorUsername: sharerUsername,
+    actorPfp: sharerPfp,
+    actorDisplayName: sharerDisplayName || sharerUsername,
+    idempotencyKey: `share_${sharerId}_${recipientId}_${contentId}`,
+    bodyPreview: contentPreview || null,
+    focusTarget: {
+      surface: "feed",
+      entityType: contentType || "post",
+      entityId: String(contentId),
+      action: "highlight",
+    },
+  });
+}
+
 // ─── Route Handlers ─────────────────────────────────────────
 
 export async function getInbox(req, res) {

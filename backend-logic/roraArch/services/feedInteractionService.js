@@ -1,0 +1,389 @@
+/**
+ * Feed Interaction Service (V2)
+ *
+ * Subaccount-aware like, comment, and share endpoints for the
+ * joined-verse feed. When a user interacts with verse content from Main,
+ * the interaction is recorded under their verse subaccount identity.
+ *
+ * These endpoints live under /rora/main/feed/ and do NOT replace the
+ * legacy /rora/main/posts/ endpoints which remain for Main-native content.
+ */
+
+import { supabase } from "../../shared/db.js";
+import {
+  emitPostLiked,
+  emitPostUnliked,
+  emitCommentCreated,
+  emitContentShared,
+} from "./inboxService.js";
+
+// ─── Helpers ─────────────────────────────────────────────────
+
+/**
+ * Resolve the user's active subaccount for a given verse type.
+ * Returns null for Main-native posts (no verse_type).
+ */
+async function resolveSubaccount(userId, verseType) {
+  if (!verseType) return null;
+
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("versetype", verseType)
+    .is("deactivated_at", null)
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return data.id;
+}
+
+/**
+ * Load lightweight post metadata for subaccount resolution and inbox events.
+ */
+async function loadPostMeta(postId) {
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("user_id, post_type, verse_type, verse_id")
+    .eq("id", postId)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return data;
+}
+
+// ─── Like Toggle (V2) ────────────────────────────────────────
+
+/**
+ * POST /rora/main/feed/posts/:postId/like
+ *
+ * Toggles like for the acting user. For verse posts, records the
+ * user's verse subaccount ID alongside user_id.
+ *
+ * Response: { liked: boolean, likeCount: number, subaccountId: number|null }
+ */
+export async function toggleLikeV2(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const postMeta = await loadPostMeta(postId);
+    if (!postMeta) return res.status(404).json({ error: "Post not found" });
+
+    const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
+
+    // Check if like already exists (PK is post_id + user_id)
+    const { data: existing } = await supabase
+      .from("rora_post_likes")
+      .select("post_id")
+      .eq("post_id", postId)
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    let liked;
+
+    if (existing) {
+      // Unlike
+      const { error: delErr } = await supabase
+        .from("rora_post_likes")
+        .delete()
+        .eq("post_id", postId)
+        .eq("user_id", userId);
+      if (delErr) throw delErr;
+
+      await supabase.rpc("adjust_post_counter", {
+        p_post_id: postId,
+        p_column: "like_count",
+        p_delta: -1,
+      });
+      liked = false;
+    } else {
+      // Like
+      const { error: insErr } = await supabase
+        .from("rora_post_likes")
+        .insert({
+          post_id: postId,
+          user_id: userId,
+          verse_subaccount_id: subaccountId,
+        });
+      if (insErr) throw insErr;
+
+      await supabase.rpc("adjust_post_counter", {
+        p_post_id: postId,
+        p_column: "like_count",
+        p_delta: 1,
+      });
+      liked = true;
+    }
+
+    // Get updated count
+    const { data: updated } = await supabase
+      .from("rora_posts")
+      .select("like_count")
+      .eq("id", postId)
+      .maybeSingle();
+
+    const likeCount = updated?.like_count || 0;
+
+    // Inbox event (fire-and-forget)
+    if (postMeta.user_id !== userId) {
+      const user = req.session.user;
+      if (liked) {
+        emitPostLiked({
+          likerId: userId,
+          likerUsername: user.username,
+          likerPfp: user.pfp,
+          postId,
+          postType: postMeta.post_type,
+          postAuthorId: postMeta.user_id,
+        }).catch(() => {});
+      } else {
+        emitPostUnliked({ likerId: userId, postId }).catch(() => {});
+      }
+    }
+
+    return res.json({ liked, likeCount, subaccountId });
+  } catch (err) {
+    console.error("[feedInteraction] toggleLikeV2 error:", err.message);
+    return res.status(500).json({ error: "Failed to toggle like" });
+  }
+}
+
+// ─── Comment Creation (V2) ───────────────────────────────────
+
+/**
+ * POST /rora/main/feed/posts/:postId/interaction
+ *
+ * Creates a comment (or reply) as the acting user's subaccount.
+ * Body: { text: string, parentCommentId?: number }
+ *
+ * Response: { comment: { id, postId, text, createdAt, parentCommentId, username, pfp, subaccountId } }
+ */
+export async function createInteractionV2(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId);
+    const { text, parentCommentId = null } = req.body;
+
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ error: "Comment text required" });
+    }
+
+    const postMeta = await loadPostMeta(postId);
+    if (!postMeta) return res.status(404).json({ error: "Post not found" });
+
+    const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
+
+    // Insert comment
+    const { data: comment, error: insErr } = await supabase
+      .from("rora_comments")
+      .insert({
+        post_id: postId,
+        user_id: userId,
+        verse_subaccount_id: subaccountId,
+        text: String(text).trim(),
+        parent_comment_id: parentCommentId || null,
+      })
+      .select()
+      .single();
+
+    if (insErr) throw insErr;
+
+    // Increment comment_count for top-level comments
+    if (!parentCommentId) {
+      await supabase.rpc("adjust_post_counter", {
+        p_post_id: postId,
+        p_column: "comment_count",
+        p_delta: 1,
+      });
+    }
+
+    // Resolve display identity
+    const user = req.session.user;
+    let displayUsername = user.username;
+    let displayPfp = user.pfp || "";
+
+    if (subaccountId) {
+      const { data: sa } = await supabase
+        .from("verse_sub_accounts")
+        .select("profiledata")
+        .eq("id", subaccountId)
+        .maybeSingle();
+      if (sa?.profiledata) {
+        displayUsername = sa.profiledata.username || displayUsername;
+        displayPfp = sa.profiledata.pfp || sa.profiledata.profile_picture || displayPfp;
+      }
+    }
+
+    // Inbox event (fire-and-forget)
+    if (postMeta.user_id !== userId) {
+      emitCommentCreated({
+        commenterId: userId,
+        commenterUsername: user.username,
+        commenterPfp: user.pfp,
+        postId,
+        postType: postMeta.post_type,
+        postAuthorId: postMeta.user_id,
+        commentId: comment.id,
+        commentPreview: String(text).trim(),
+        parentCommentId: parentCommentId || null,
+      }).catch(() => {});
+    }
+
+    return res.status(201).json({
+      comment: {
+        id: comment.id,
+        postId: comment.post_id,
+        text: comment.text,
+        createdAt: comment.created_at,
+        parentCommentId: comment.parent_comment_id,
+        userId,
+        subaccountId,
+        username: displayUsername,
+        pfp: displayPfp,
+      },
+    });
+  } catch (err) {
+    console.error("[feedInteraction] createInteractionV2 error:", err.message);
+    return res.status(500).json({ error: "Failed to create comment" });
+  }
+}
+
+// ─── Interactions Fetch (V2) ─────────────────────────────────
+
+/**
+ * GET /rora/main/feed/posts/:postId/interactions
+ *
+ * Returns comments with subaccount display identity resolved.
+ * Response: { interactions: [{ id, postId, text, createdAt, parentCommentId, userId, subaccountId, username, pfp }] }
+ */
+export async function getInteractionsV2(req, res) {
+  try {
+    const postId = parseInt(req.params.postId);
+    if (!postId) return res.status(400).json({ error: "Missing postId" });
+
+    const { data: comments, error } = await supabase
+      .from("rora_comments")
+      .select("id, post_id, user_id, verse_subaccount_id, text, parent_comment_id, created_at")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    const rows = comments || [];
+    if (rows.length === 0) return res.json({ interactions: [] });
+
+    // Batch resolve identities
+    const userIds = [...new Set(rows.map((c) => c.user_id))];
+    const subaccountIds = [...new Set(rows.map((c) => c.verse_subaccount_id).filter(Boolean))];
+
+    const [{ data: users }, { data: profiles }] = await Promise.all([
+      supabase.from("rora").select("id, username").in("id", userIds),
+      supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", userIds),
+    ]);
+
+    const userMap = {};
+    for (const u of users || []) userMap[u.id] = u;
+    const pfpMap = {};
+    for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
+
+    let saMap = {};
+    if (subaccountIds.length > 0) {
+      const { data: sas } = await supabase
+        .from("verse_sub_accounts")
+        .select("id, profiledata")
+        .in("id", subaccountIds);
+      for (const sa of sas || []) saMap[sa.id] = sa.profiledata;
+    }
+
+    const interactions = rows.map((c) => {
+      let displayUsername, displayPfp;
+
+      if (c.verse_subaccount_id && saMap[c.verse_subaccount_id]) {
+        const pd = saMap[c.verse_subaccount_id];
+        displayUsername = pd.username || userMap[c.user_id]?.username || "Unknown";
+        displayPfp = pd.pfp || pd.profile_picture || pfpMap[c.user_id] || null;
+      } else {
+        displayUsername = userMap[c.user_id]?.username || "Unknown";
+        displayPfp = pfpMap[c.user_id] || null;
+      }
+
+      return {
+        id: c.id,
+        postId: c.post_id,
+        text: c.text,
+        createdAt: c.created_at,
+        parentCommentId: c.parent_comment_id,
+        userId: c.user_id,
+        subaccountId: c.verse_subaccount_id || null,
+        username: displayUsername,
+        pfp: displayPfp,
+      };
+    });
+
+    return res.json({ interactions });
+  } catch (err) {
+    console.error("[feedInteraction] getInteractionsV2 error:", err.message);
+    return res.status(500).json({ error: "Failed to fetch interactions" });
+  }
+}
+
+// ─── Internal Share ──────────────────────────────────────────
+
+/**
+ * POST /rora/main/feed/share
+ *
+ * Share content with a friend inside Rora Main.
+ * Delivers via inbox event — no cross-verse profile contamination.
+ *
+ * Body: { friendId, contentId, contentType, contentPreview?, navTarget? }
+ * Response: { shared: true }
+ */
+export async function shareContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const user = req.session.user;
+    const { friendId, contentId, contentType, contentPreview, navTarget } = req.body;
+
+    if (!friendId || !contentId || !contentType) {
+      return res.status(400).json({ error: "friendId, contentId, and contentType required" });
+    }
+
+    // Verify friendship
+    const { data: friendship } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", userId)
+      .eq("friend_id", friendId)
+      .maybeSingle();
+
+    if (!friendship) {
+      return res.status(403).json({ error: "Not friends with recipient" });
+    }
+
+    // Deliver via inbox
+    const event = await emitContentShared({
+      sharerId: userId,
+      sharerUsername: user.username,
+      sharerPfp: user.pfp,
+      sharerDisplayName: user.name || user.username,
+      recipientId: friendId,
+      contentId: String(contentId),
+      contentType,
+      contentPreview: contentPreview || null,
+      navTarget: navTarget || null,
+    });
+
+    return res.json({
+      shared: true,
+      shareEventId: event?.id || null,
+      deliveredToUserId: friendId,
+    });
+  } catch (err) {
+    console.error("[feedInteraction] shareContent error:", err.message);
+    return res.status(500).json({ error: "Failed to share content" });
+  }
+}

@@ -33,10 +33,9 @@ export async function getJoinedVerseFeed(req, res) {
 
     if (saErr) throw saErr;
     if (!subaccounts || subaccounts.length === 0) {
-      return res.json({ packets: [], hasMore: false });
+      return res.json({ packets: [], hasMore: false, nextCursor: null });
     }
 
-    const subaccountIds = subaccounts.map((sa) => sa.id);
     const verseKeys = [...new Set(subaccounts.map((sa) => sa.versetype))];
 
     // 2. Get verse metadata for all joined verses
@@ -51,10 +50,21 @@ export async function getJoinedVerseFeed(req, res) {
       .in("verse_type", verseKeys)
       .not("verse_subaccount_id", "is", null)
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(limit + 1);
 
+    // Composite cursor: "created_at|id" for deterministic pagination
     if (before) {
-      query = query.lt("created_at", before);
+      const pipeIdx = before.indexOf("|");
+      if (pipeIdx > 0) {
+        const cursorTs = before.slice(0, pipeIdx);
+        const cursorId = before.slice(pipeIdx + 1);
+        query = query.or(
+          `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
+        );
+      } else {
+        query = query.lt("created_at", before);
+      }
     }
 
     const { data: posts, error: postErr } = await query;
@@ -93,7 +103,7 @@ export async function getJoinedVerseFeed(req, res) {
     }));
     const savedSet = await checkSavedBatch(userId, saveCheckItems);
 
-    // 7. Transform into content packets with save status + render hints
+    // 7. Transform into content packets
     const packets = trimmed.map((post) => {
       const verseKey = post.verse_type;
       const meta = metaMap[verseKey] || {};
@@ -101,6 +111,9 @@ export async function getJoinedVerseFeed(req, res) {
       const pType = post.media ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
       const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
       const isSaved = savedSet.has(`${post.id}:${contentType}`);
+      const mediaParsed = parseMedia(post.media);
+      const mediaPresentation = buildMediaPresentation(mediaParsed);
+      const enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
 
       // Resolve renderer from registry
       const renderer = resolveRenderer(verseKey, pType, RENDER_VARIANTS.STANDARD);
@@ -120,7 +133,9 @@ export async function getJoinedVerseFeed(req, res) {
         packetType: pType,
         renderVariant: RENDER_VARIANTS.STANDARD,
         text: post.text_content,
-        media: parseMedia(post.media),
+        media: mediaParsed,
+        mediaPresentation,
+        enterVerseUrl,
         stats: {
           likeCount: post.like_count || 0,
           commentCount: post.comment_count || 0,
@@ -129,11 +144,11 @@ export async function getJoinedVerseFeed(req, res) {
           saveCount: post.save_count || 0,
         },
         actions: [
-          { key: "like", label: "Like", icon: "Heart", endpoint: `/rora/main/posts/${post.id}/like` },
-          { key: "comment", label: "Comment", icon: "MessageCircle" },
+          { key: "like", label: "Like", icon: "Heart", endpoint: `/rora/main/feed/posts/${post.id}/like` },
+          { key: "comment", label: "Comment", icon: "MessageCircle", endpoint: `/rora/main/feed/posts/${post.id}/interaction` },
           { key: "save", label: isSaved ? "Unsave" : "Save", icon: "Bookmark", active: isSaved, endpoint: "/rora/main/saved/toggle" },
-          { key: "share", label: "Share", icon: "Share2" },
-          { key: "enter_verse", label: "View in Verse", icon: "ExternalLink" },
+          { key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" },
+          { key: "enter_verse", label: "View in Verse", icon: "ExternalLink", endpoint: enterVerseUrl },
         ],
         extra: {
           hashtags: post.hashtags || [],
@@ -146,6 +161,7 @@ export async function getJoinedVerseFeed(req, res) {
           params: { postId: post.id, verseId: post.verse_id },
         },
         createdAt: post.created_at,
+        cursor: `${post.created_at}|${post.id}`,
         fromFriend: friendIds.has(post.user_id),
         feedCategory: friendIds.has(post.user_id) ? "friend" : "recent",
         isSaved,
@@ -160,14 +176,20 @@ export async function getJoinedVerseFeed(req, res) {
       });
     });
 
-    // Include pagination cursor in response
-    const nextCursor = hasMore && trimmed.length > 0 ? trimmed[trimmed.length - 1].created_at : null;
+    // Composite cursor for next page
+    const lastItem = trimmed[trimmed.length - 1];
+    const nextCursor = hasMore && lastItem
+      ? `${lastItem.created_at}|${lastItem.id}`
+      : null;
+
     return res.json({ packets, hasMore, nextCursor });
   } catch (err) {
     console.error("[contentDelivery] getJoinedVerseFeed error:", err.message);
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });
   }
 }
+
+// ─── Media Helpers ───────────────────────────────────────────
 
 function parseMedia(media) {
   if (!media) return [];
@@ -180,4 +202,77 @@ function parseMedia(media) {
     }
   }
   return [];
+}
+
+/**
+ * Build the media presentation contract from a parsed media array.
+ *
+ * Rules (from spec):
+ *   1 item  → mediaMode="single",  carouselPages=[[0]]
+ *   2 items → mediaMode="duo",     carouselPages=[[0,1]]
+ *   3+ items→ mediaMode="carousel_pairs", carouselPages built as pairs
+ *             e.g. 5 items → [[0,1],[2,3],[4]]
+ *
+ * contentKind: "image" if single image, "slideshow" if mediaCount > 1,
+ *              "video_short" / "video_long" stubbed for future use.
+ */
+function buildMediaPresentation(rawMedia) {
+  const items = (rawMedia || []).map((item) => {
+    if (typeof item === "string") {
+      return { kind: "image", url: item };
+    }
+    const itemType = String(item.type || "image").toLowerCase();
+    return {
+      kind: itemType === "video" ? "video" : "image",
+      url: item.url || item.src || "",
+      w: item.width || item.w || null,
+      h: item.height || item.h || null,
+      aspectRatio: item.aspectRatio || null,
+      durationSec: item.durationSec || item.duration || null,
+    };
+  });
+
+  const count = items.length;
+
+  if (count === 0) {
+    return {
+      mediaItems: [],
+      mediaCount: 0,
+      mediaMode: null,
+      carouselPages: [],
+      contentKind: null,
+    };
+  }
+
+  // Determine mediaMode and carouselPages per spec
+  let mediaMode;
+  const carouselPages = [];
+
+  if (count === 1) {
+    mediaMode = "single";
+    carouselPages.push([0]);
+  } else if (count === 2) {
+    mediaMode = "duo";
+    carouselPages.push([0, 1]);
+  } else {
+    mediaMode = "carousel_pairs";
+    for (let i = 0; i < count; i += 2) {
+      if (i + 1 < count) {
+        carouselPages.push([i, i + 1]);
+      } else {
+        carouselPages.push([i]);
+      }
+    }
+  }
+
+  // Determine contentKind
+  const hasVideo = items.some((i) => i.kind === "video");
+  let contentKind;
+  if (count === 1) {
+    contentKind = hasVideo ? "video_short" : "image";
+  } else {
+    contentKind = "slideshow";
+  }
+
+  return { mediaItems: items, mediaCount: count, mediaMode, carouselPages, contentKind };
 }

@@ -1,15 +1,62 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Heart,
+  Loader2,
+  MessageCircle,
+  Send,
+  Share2,
+} from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
-import { formatShortDate, getVerseMeta, groupByCalendarDate, mergeVerseMetadata } from "../utils/verseVisuals.js";
+import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { useMain } from "../useMain.js";
 
 const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
+const TRAPDOOR_CLOSE_MS = 280;
+
+function dedupePackets(rows = []) {
+  const seen = new Set();
+  const result = [];
+  for (const row of rows) {
+    const key = String(row?.packetId || "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(row);
+  }
+  return result;
+}
+
+function dedupeFriendPosts(rows = []) {
+  const seen = new Set();
+  const result = [];
+  for (const row of rows) {
+    const key = String(row?.postId || "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(row);
+  }
+  return result;
+}
+
+function dedupeUsersById(rows = []) {
+  const seen = new Set();
+  const result = [];
+  for (const row of rows) {
+    const id = Number(row?.userId);
+    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) continue;
+    seen.add(id);
+    result.push(row);
+  }
+  return result;
+}
 
 function patchPacketSaved(packet, saved) {
   const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];
@@ -27,9 +74,669 @@ function patchPacketSaved(packet, saved) {
   };
 }
 
+function getPacketAction(packet, key) {
+  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];
+  return actions.find((action) => String(action?.key || "").toLowerCase() === String(key || "").toLowerCase()) || null;
+}
+
+function isVideoMedia(item = {}) {
+  if (String(item?.kind || "").toLowerCase() === "video") return true;
+  const url = String(item?.url || "").toLowerCase();
+  return /(\.mp4|\.webm|\.ogg|\.mov|\.m4v)(\?|#|$)/i.test(url);
+}
+
+function normalizeMediaItem(raw, index = 0) {
+  if (!raw || typeof raw !== "object") {
+    return { key: `media-${index}`, kind: "image", url: "" };
+  }
+  const url = String(raw.url || raw.src || "").trim();
+  const kind = String(raw.kind || raw.type || "image").toLowerCase() === "video" ? "video" : "image";
+  return {
+    key: `media-${index}-${url || "empty"}`,
+    kind,
+    url,
+    width: Number(raw.w || raw.width || 0) || null,
+    height: Number(raw.h || raw.height || 0) || null,
+  };
+}
+
+function normalizeCommentRow(row) {
+  const rawId = row?.id ?? row?.commentId ?? `comment-${Math.random().toString(16).slice(2)}`;
+  const parentRaw = row?.parentCommentId ?? row?.parent_comment_id ?? row?.parentId ?? null;
+  const userId = Number(row?.userId ?? row?.user_id ?? 0);
+  return {
+    id: String(rawId),
+    text: String(row?.text || "").trim(),
+    createdAt: row?.createdAt || row?.created_at || new Date().toISOString(),
+    parentCommentId: parentRaw == null || parentRaw === "" ? null : String(parentRaw),
+    userId: Number.isFinite(userId) ? userId : null,
+    username: String(row?.username || "user").replace(/^@/, ""),
+    pfp: String(row?.pfp || row?.profilePicture || ""),
+  };
+}
+
+function buildCommentTree(comments = []) {
+  const parents = [];
+  const repliesByParent = {};
+  for (const raw of comments) {
+    const row = normalizeCommentRow(raw);
+    if (!row.text) continue;
+    if (!row.parentCommentId) {
+      parents.push(row);
+      continue;
+    }
+    if (!repliesByParent[row.parentCommentId]) repliesByParent[row.parentCommentId] = [];
+    repliesByParent[row.parentCommentId].push(row);
+  }
+
+  const byDate = (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+  parents.sort(byDate);
+  for (const key of Object.keys(repliesByParent)) repliesByParent[key].sort(byDate);
+
+  return { parents, repliesByParent };
+}
+
+function deriveInteractionEndpoints(packet) {
+  const postId = packet?.content?.contentId;
+  const commentAction = getPacketAction(packet, "comment");
+  const postEndpoint = String(commentAction?.endpoint || (postId ? `/rora/main/feed/posts/${postId}/interaction` : "")).trim();
+  if (!postEndpoint) return { postEndpoint: "", getEndpoint: "" };
+
+  const explicitGet = String(
+    commentAction?.readEndpoint
+    || commentAction?.read_endpoint
+    || commentAction?.fetchEndpoint
+    || commentAction?.getEndpoint
+    || ""
+  ).trim();
+
+  if (explicitGet) return { postEndpoint, getEndpoint: explicitGet };
+  if (postEndpoint.endsWith("/interactions")) return { postEndpoint, getEndpoint: postEndpoint };
+  if (postEndpoint.endsWith("/interaction")) return { postEndpoint, getEndpoint: `${postEndpoint}s` };
+
+  return {
+    postEndpoint,
+    getEndpoint: postId ? `/rora/main/feed/posts/${postId}/interactions` : "",
+  };
+}
+
+function isTileEligible(packet) {
+  const mp = packet?.payload?.mediaPresentation;
+  if (!mp || typeof mp !== "object") return false;
+  const kind = String(mp.contentKind || "").toLowerCase();
+  if (!["image", "slideshow"].includes(kind)) return false;
+  const mediaItems = Array.isArray(mp.mediaItems) ? mp.mediaItems : [];
+  return mediaItems.length > 0;
+}
+
+function formatCount(value) {
+  const count = Number(value || 0);
+  if (!Number.isFinite(count) || count <= 0) return "0";
+  if (count >= 1000000) return `${(count / 1000000).toFixed(1).replace(".0", "")}M`;
+  if (count >= 1000) return `${(count / 1000).toFixed(1).replace(".0", "")}K`;
+  return String(Math.round(count));
+}
+
+function normalizeFriendRow(row = {}) {
+  const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
+  if (!Number.isFinite(userId) || userId <= 0) return null;
+
+  const username = String(row?.username || row?.handle || "").replace(/^@/, "").trim();
+  const displayName = String(
+    row?.displayName
+    || row?.name
+    || row?.display_name
+    || username
+    || `User ${userId}`
+  ).trim();
+
+  return {
+    userId,
+    username,
+    displayName,
+    profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),
+    presenceStatus: String(row?.presenceStatus || row?.status || "offline").toLowerCase(),
+    unseenCount: Number(row?.unseenCount || 0) || 0,
+    latestActivity: row?.latestActivity || null,
+    hasPosted: row?.hasPosted === true,
+  };
+}
+
+function buildShareTargetsFromFriendsCorner(rows = []) {
+  return dedupeUsersById(
+    (rows || []).map((row) => {
+      const normalized = normalizeFriendRow(row);
+      if (!normalized) return null;
+      return {
+        userId: normalized.userId,
+        username: normalized.username,
+        displayName: normalized.displayName,
+        profilePicture: normalized.profilePicture,
+      };
+    }).filter(Boolean)
+  );
+}
+
+function MediaCell({ item, alt = "Verse media", maxHeightClass = "" }) {
+  if (!item?.url) {
+    return <div className="main-media-empty-cell" />;
+  }
+
+  if (isVideoMedia(item)) {
+    return (
+      <video
+        src={item.url}
+        className={`main-media-asset ${maxHeightClass}`.trim()}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+      />
+    );
+  }
+
+  return <img src={item.url} alt={alt} className={`main-media-asset ${maxHeightClass}`.trim()} loading="lazy" />;
+}
+
+function FeedShareModal({
+  open,
+  packet,
+  friends,
+  loading,
+  error,
+  sharingFriendId,
+  onClose,
+  onShare,
+}) {
+  if (!open || !packet) return null;
+
+  return (
+    <div className="main-feed-share-overlay" role="dialog" aria-modal="true" onMouseDown={onClose}>
+      <div className="main-feed-share-card" onMouseDown={(event) => event.stopPropagation()}>
+        <header className="main-feed-share-head">
+          <div>
+            <h3>Share To Friend</h3>
+            <p>Select a friend to deliver this post in Rora Main.</p>
+          </div>
+          <button type="button" className="main-feed-share-close" onClick={onClose} aria-label="Close share modal">
+            x
+          </button>
+        </header>
+
+        {loading ? (
+          <div className="main-empty-state">
+            <Loader2 size={14} className="spin" />
+            <p>Loading friends...</p>
+          </div>
+        ) : error ? (
+          <div className="main-empty-state is-error">
+            <p>{error}</p>
+          </div>
+        ) : friends.length === 0 ? (
+          <div className="main-empty-state">
+            <p>No friends available to share with.</p>
+          </div>
+        ) : (
+          <div className="main-feed-share-list">
+            {friends.map((friend) => (
+              <button
+                key={`share-friend-${friend.userId}`}
+                type="button"
+                className="main-feed-share-row"
+                onClick={() => onShare(friend.userId)}
+                disabled={sharingFriendId === friend.userId}
+              >
+                <span className="main-feed-share-row-left">
+                  {friend.profilePicture ? (
+                    <img src={friend.profilePicture} alt={friend.username || "friend"} />
+                  ) : (
+                    <span className="main-feed-share-avatar-fallback">
+                      {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span>
+                    <strong>{friend.displayName || friend.username || "Friend"}</strong>
+                    <small>@{friend.username || "user"}</small>
+                  </span>
+                </span>
+                {sharingFriendId === friend.userId ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Send size={14} />
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function JoinedVerseMediaTile({
+  packet,
+  meta,
+  shareIncrement = 0,
+  onOpenAuthorProfile,
+  onToggleSave,
+  onOpenShare,
+  onEnterVerse,
+}) {
+  const likeAction = getPacketAction(packet, "like");
+  const { postEndpoint: commentPostEndpoint, getEndpoint: commentGetEndpoint } = deriveInteractionEndpoints(packet);
+
+  const mediaPresentation = packet?.payload?.mediaPresentation || {};
+  const mediaMode = String(mediaPresentation?.mediaMode || "single");
+  const mediaItems = Array.isArray(mediaPresentation?.mediaItems)
+    ? mediaPresentation.mediaItems.map((item, index) => normalizeMediaItem(item, index))
+    : [];
+
+  const carouselPagesRaw = Array.isArray(mediaPresentation?.carouselPages) ? mediaPresentation.carouselPages : [];
+  const carouselPages = carouselPagesRaw.length > 0
+    ? carouselPagesRaw
+      .map((page) => (Array.isArray(page) ? page : []))
+      .filter((page) => page.length > 0)
+    : [[0]];
+
+  const initialLikeCount = Number(packet?.payload?.stats?.likeCount || 0);
+  const initialCommentCount = Number(packet?.payload?.stats?.commentCount || 0);
+  const initialShareCount = Number(packet?.payload?.stats?.shareCount || 0);
+  const likeHasActive = likeAction && Object.prototype.hasOwnProperty.call(likeAction, "active");
+  const initialLiked = likeHasActive ? !!likeAction?.active : false;
+
+  const [likedByMe, setLikedByMe] = useState(initialLiked);
+  const [likeCount, setLikeCount] = useState(initialLikeCount);
+  const [commentCount, setCommentCount] = useState(initialCommentCount);
+  const [likePending, setLikePending] = useState(false);
+
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentsLoaded, setCommentsLoaded] = useState(false);
+  const [commentsError, setCommentsError] = useState("");
+  const [commentsRows, setCommentsRows] = useState([]);
+  const [draftText, setDraftText] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
+  const [replyTarget, setReplyTarget] = useState(null);
+
+  const [carouselIndex, setCarouselIndex] = useState(0);
+
+  useEffect(() => {
+    setLikedByMe(initialLiked);
+    setLikeCount(initialLikeCount);
+    setCommentCount(initialCommentCount);
+    setCommentsOpen(false);
+    setCommentsLoading(false);
+    setCommentsLoaded(false);
+    setCommentsError("");
+    setCommentsRows([]);
+    setDraftText("");
+    setPostingComment(false);
+    setReplyTarget(null);
+    setCarouselIndex(0);
+  }, [packet?.packetId, initialLiked, initialLikeCount, initialCommentCount]);
+
+  const shareCount = Math.max(0, initialShareCount + Number(shareIncrement || 0));
+  const { parents, repliesByParent } = useMemo(() => buildCommentTree(commentsRows), [commentsRows]);
+
+  const loadComments = useCallback(async () => {
+    if (!commentGetEndpoint) {
+      setCommentsError("Comments endpoint unavailable.");
+      setCommentsLoaded(true);
+      return;
+    }
+
+    setCommentsLoading(true);
+    setCommentsError("");
+
+    try {
+      const res = await axios.get(commentGetEndpoint);
+      const rows = Array.isArray(res?.data?.interactions)
+        ? res.data.interactions
+        : Array.isArray(res?.data?.payload)
+          ? res.data.payload
+          : [];
+
+      const normalized = rows.map(normalizeCommentRow).filter((row) => row.text);
+      setCommentsRows(normalized);
+      const topLevelCount = normalized.filter((row) => !row.parentCommentId).length;
+      setCommentCount((prev) => Math.max(prev, topLevelCount));
+    } catch (error) {
+      setCommentsError(error?.response?.data?.error || "Failed to load comments.");
+    } finally {
+      setCommentsLoading(false);
+      setCommentsLoaded(true);
+    }
+  }, [commentGetEndpoint]);
+
+  const onToggleComments = useCallback(() => {
+    setCommentsOpen((prev) => {
+      const next = !prev;
+      if (next && !commentsLoaded && !commentsLoading) {
+        loadComments();
+      }
+      return next;
+    });
+  }, [commentsLoaded, commentsLoading, loadComments]);
+
+  const onToggleLike = useCallback(async () => {
+    const endpoint = likeAction?.endpoint;
+    if (!endpoint || likePending) return;
+
+    setLikePending(true);
+    try {
+      const res = await axios.post(endpoint);
+      const nextLiked = !!res?.data?.liked;
+      const nextCountRaw = Number(res?.data?.likeCount);
+      setLikedByMe(nextLiked);
+      setLikeCount((prev) => {
+        if (Number.isFinite(nextCountRaw)) return nextCountRaw;
+        return Math.max(0, prev + (nextLiked ? 1 : -1));
+      });
+    } catch {
+      toast.error("Could not update like state.");
+    } finally {
+      setLikePending(false);
+    }
+  }, [likeAction?.endpoint, likePending]);
+
+  const onSubmitComment = useCallback(async () => {
+    const text = String(draftText || "").trim();
+    if (!text || !commentPostEndpoint || postingComment) return;
+
+    setPostingComment(true);
+    try {
+      const payload = {
+        text,
+        ...(replyTarget?.id ? { parentCommentId: replyTarget.id } : {}),
+      };
+      const res = await axios.post(commentPostEndpoint, payload);
+      const createdRaw = res?.data?.comment;
+      const created = normalizeCommentRow({
+        ...(createdRaw || {}),
+        text: createdRaw?.text || text,
+        parentCommentId: createdRaw?.parentCommentId ?? payload.parentCommentId ?? null,
+      });
+
+      if (created.text) {
+        setCommentsRows((prev) => [...prev, created]);
+        if (!created.parentCommentId) {
+          setCommentCount((prev) => prev + 1);
+        }
+      }
+
+      setDraftText("");
+      setReplyTarget(null);
+      if (!commentsOpen) setCommentsOpen(true);
+      setCommentsLoaded(true);
+    } catch {
+      toast.error("Failed to post comment.");
+    } finally {
+      setPostingComment(false);
+    }
+  }, [commentPostEndpoint, commentsOpen, draftText, postingComment, replyTarget?.id]);
+
+  const onComposerKeyDown = useCallback((event) => {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    event.preventDefault();
+    onSubmitComment();
+  }, [onSubmitComment]);
+
+  const onPrevPage = useCallback(() => {
+    if (carouselPages.length <= 1) return;
+    setCarouselIndex((prev) => (prev === 0 ? carouselPages.length - 1 : prev - 1));
+  }, [carouselPages.length]);
+
+  const onNextPage = useCallback(() => {
+    if (carouselPages.length <= 1) return;
+    setCarouselIndex((prev) => (prev >= carouselPages.length - 1 ? 0 : prev + 1));
+  }, [carouselPages.length]);
+
+  const renderMediaArea = () => {
+    if (mediaItems.length === 0) {
+      return <div className="main-media-empty">Media unavailable</div>;
+    }
+
+    if (mediaMode === "duo") {
+      const leftItem = mediaItems[0] || null;
+      const rightItem = mediaItems[1] || null;
+      return (
+        <div className="main-media-grid2">
+          <MediaCell item={leftItem} alt={packet?.payload?.text || "Verse media"} />
+          <MediaCell item={rightItem} alt={packet?.payload?.text || "Verse media"} />
+        </div>
+      );
+    }
+
+    if (mediaMode === "carousel_pairs") {
+      return (
+        <div className="main-media-carousel">
+          <div
+            className="main-media-carousel-track"
+            style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+          >
+            {carouselPages.map((page, pageIndex) => {
+              const left = mediaItems[Number(page[0])] || null;
+              const right = page.length > 1 ? mediaItems[Number(page[1])] || null : null;
+              return (
+                <div key={`page-${packet?.packetId}-${pageIndex}`} className="main-media-carousel-page">
+                  <div className="main-media-grid2">
+                    <MediaCell item={left} alt={packet?.payload?.text || "Verse media"} />
+                    {right ? (
+                      <MediaCell item={right} alt={packet?.payload?.text || "Verse media"} />
+                    ) : (
+                      <div className="main-media-empty-cell" />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {carouselPages.length > 1 ? (
+            <>
+              <button type="button" className="main-media-carousel-nav is-left" onClick={onPrevPage} aria-label="Previous media page">
+                <ChevronLeft size={14} />
+              </button>
+              <button type="button" className="main-media-carousel-nav is-right" onClick={onNextPage} aria-label="Next media page">
+                <ChevronRight size={14} />
+              </button>
+              <div className="main-media-carousel-indicator">{carouselIndex + 1}/{carouselPages.length}</div>
+            </>
+          ) : null}
+        </div>
+      );
+    }
+
+    return (
+      <div className="main-media-single">
+        <MediaCell item={mediaItems[0]} alt={packet?.payload?.text || "Verse media"} maxHeightClass="is-single" />
+      </div>
+    );
+  };
+
+  const authorUsername = String(packet?.content?.authorUsername || "user").replace(/^@/, "");
+  const verseName = packet?.verse?.verseName || meta?.displayName || "Verse";
+  const timestamp = formatShortDate(packet?.meta?.createdAt);
+
+  return (
+    <article className="main-media-tile">
+      <header className="main-media-tile-head">
+        <button
+          type="button"
+          className="main-media-tile-author"
+          onClick={() => onOpenAuthorProfile?.(packet?.meta?.authorUserId)}
+        >
+          {packet?.content?.authorPfp || meta?.iconUrl ? (
+            <img
+              src={packet?.content?.authorPfp || meta?.iconUrl || ""}
+              alt={authorUsername}
+              className="main-media-tile-avatar"
+            />
+          ) : (
+            <span className="main-media-author-fallback">{authorUsername.charAt(0).toUpperCase()}</span>
+          )}
+          <span>
+            <strong>@{authorUsername}</strong>
+            <small>{timestamp}</small>
+          </span>
+        </button>
+        <span className="main-media-tile-verse-pill">{verseName}</span>
+      </header>
+
+      <div className="main-media-tile-media">{renderMediaArea()}</div>
+
+      {packet?.payload?.text ? (
+        <p className="main-media-tile-caption">{packet.payload.text}</p>
+      ) : null}
+
+      <div className="main-media-tile-actions">
+        <button
+          type="button"
+          className={`main-media-tile-action${likedByMe ? " is-on" : ""}`}
+          onClick={onToggleLike}
+          disabled={likePending || !likeAction?.endpoint}
+          aria-label="Like post"
+        >
+          <Heart size={14} />
+          {formatCount(likeCount)}
+        </button>
+
+        <button
+          type="button"
+          className={`main-media-tile-action${commentsOpen ? " is-on" : ""}`}
+          onClick={onToggleComments}
+          aria-label="Open comments"
+        >
+          <MessageCircle size={14} />
+          {formatCount(commentCount)}
+        </button>
+
+        <button
+          type="button"
+          className={`main-media-tile-action${packet?.meta?.isSaved ? " is-on" : ""}`}
+          onClick={() => onToggleSave?.(packet)}
+          aria-label={packet?.meta?.isSaved ? "Unsave post" : "Save post"}
+        >
+          <Bookmark size={14} />
+          {packet?.meta?.isSaved ? "Saved" : "Save"}
+        </button>
+
+        <button
+          type="button"
+          className="main-media-tile-action"
+          onClick={() => onOpenShare?.(packet)}
+          aria-label="Share post"
+        >
+          <Share2 size={14} />
+          {formatCount(shareCount)}
+        </button>
+
+        <button
+          type="button"
+          className="main-media-tile-action"
+          onClick={() => onEnterVerse?.(packet)}
+          aria-label="Enter verse"
+        >
+          <ExternalLink size={14} />
+          Enter
+        </button>
+      </div>
+
+      <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
+        <div className="main-media-tile-comments-inner">
+          {commentsLoading ? (
+            <p className="main-muted-copy">Loading comments...</p>
+          ) : commentsError ? (
+            <p className="main-muted-copy">{commentsError}</p>
+          ) : parents.length === 0 ? (
+            <p className="main-muted-copy">No comments yet.</p>
+          ) : (
+            <div className="main-media-comments-list">
+              {parents.map((comment) => {
+                const replies = repliesByParent[comment.id] || [];
+                return (
+                  <div key={`comment-${packet?.packetId}-${comment.id}`} className="main-media-comment-item">
+                    <div className="main-media-comment-head">
+                      {comment.pfp ? (
+                        <img src={comment.pfp} alt={comment.username} />
+                      ) : (
+                        <span className="main-media-comment-avatar-fallback">
+                          {String(comment.username || "U").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <div>
+                        <p>@{comment.username}</p>
+                        <small>{formatShortDate(comment.createdAt)}</small>
+                      </div>
+                    </div>
+                    <p className="main-media-comment-text">{comment.text}</p>
+                    <button
+                      type="button"
+                      className="main-media-comment-reply"
+                      onClick={() => setReplyTarget({ id: comment.id, username: comment.username })}
+                    >
+                      Reply
+                    </button>
+
+                    {replies.length > 0 ? (
+                      <div className="main-media-comment-replies">
+                        {replies.map((reply) => (
+                          <div key={`reply-${packet?.packetId}-${reply.id}`} className="main-media-comment-item is-reply">
+                            <div className="main-media-comment-head">
+                              {reply.pfp ? (
+                                <img src={reply.pfp} alt={reply.username} />
+                              ) : (
+                                <span className="main-media-comment-avatar-fallback">
+                                  {String(reply.username || "U").charAt(0).toUpperCase()}
+                                </span>
+                              )}
+                              <div>
+                                <p>@{reply.username}</p>
+                                <small>{formatShortDate(reply.createdAt)}</small>
+                              </div>
+                            </div>
+                            <p className="main-media-comment-text">{reply.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="main-media-comment-composer">
+            {replyTarget ? (
+              <p className="main-media-comment-replying">
+                Replying to @{replyTarget.username}
+                <button type="button" onClick={() => setReplyTarget(null)}>Cancel</button>
+              </p>
+            ) : null}
+            <textarea
+              value={draftText}
+              onChange={(event) => setDraftText(event.target.value)}
+              onKeyDown={onComposerKeyDown}
+              placeholder={replyTarget ? "Write a reply..." : "Write a comment..."}
+            />
+            <button
+              type="button"
+              className="main-media-comment-submit"
+              onClick={onSubmitComment}
+              disabled={postingComment || !String(draftText || "").trim()}
+            >
+              {postingComment ? "Posting..." : "Post"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function FeedSection() {
-  const navigate = useNavigate();
-  const { openProfileForUser } = useMain();
+  const { openProfileForUser, pushInboxFocusIntent } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [packets, setPackets] = useState([]);
@@ -43,7 +750,29 @@ export default function FeedSection() {
   const [loadingFriends, setLoadingFriends] = useState(true);
   const [friendsError, setFriendsError] = useState("");
   const [expandedFriendId, setExpandedFriendId] = useState(null);
+  const [closingFriendId, setClosingFriendId] = useState(null);
+  const trapdoorTimerRef = useRef(null);
+
   const [friendPostsState, setFriendPostsState] = useState({});
+  const friendPostsStateRef = useRef({});
+
+  const [shareModalState, setShareModalState] = useState({ open: false, packet: null });
+  const [shareTargets, setShareTargets] = useState([]);
+  const [shareTargetsLoading, setShareTargetsLoading] = useState(false);
+  const [shareTargetsError, setShareTargetsError] = useState("");
+  const [sharingFriendId, setSharingFriendId] = useState(null);
+  const [shareIncrementsByPacketId, setShareIncrementsByPacketId] = useState({});
+
+  useEffect(() => {
+    friendPostsStateRef.current = friendPostsState;
+  }, [friendPostsState]);
+
+  useEffect(() => () => {
+    if (trapdoorTimerRef.current) {
+      window.clearTimeout(trapdoorTimerRef.current);
+      trapdoorTimerRef.current = null;
+    }
+  }, []);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -68,10 +797,11 @@ export default function FeedSection() {
       const res = await axios.get("/rora/main/feed/joined-verses", {
         params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
       });
-      const nextPackets = res.data?.packets || [];
-      setPackets((prev) => (append ? [...prev, ...nextPackets] : nextPackets));
-      setNextCursor(res.data?.nextCursor || null);
-      setHasMorePackets(!!res.data?.hasMore);
+      const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
+      setPackets((prev) => (append ? dedupePackets([...prev, ...nextPackets]) : dedupePackets(nextPackets)));
+      const next = res.data?.nextCursor || null;
+      setNextCursor(next);
+      setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
       const message = error?.response?.data?.error || "Failed to load joined-verse feed.";
       setFeedError(message);
@@ -86,7 +816,8 @@ export default function FeedSection() {
     setFriendsError("");
     try {
       const res = await axios.get("/rora/main/friends-corner");
-      setFriends(res.data?.friends || []);
+      const rows = Array.isArray(res.data?.friends) ? res.data.friends : [];
+      setFriends(rows.map(normalizeFriendRow).filter(Boolean));
     } catch (error) {
       const message = error?.response?.data?.error || "Failed to load friends corner.";
       setFriendsError(message);
@@ -114,37 +845,30 @@ export default function FeedSection() {
     }
   }, []);
 
-  const sharePacket = useCallback(async (packet) => {
-    const verseKey = packet?.nav?.verseKey || packet?.verse?.verseKey;
-    const text = packet?.payload?.text || `${packet?.content?.authorUsername || "User"} shared from ${packet?.verse?.verseName || "Verse"}`;
-    const shareUrl = `${window.location.origin}/verse/${verseKey || ""}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ text, url: shareUrl });
-      } else {
-        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
-        toast.success("Share link copied.");
-      }
-    } catch {
-      toast.error("Share failed.");
+  const startClosingAnimation = useCallback((friendId) => {
+    if (!friendId) return;
+    setClosingFriendId(friendId);
+    if (trapdoorTimerRef.current) {
+      window.clearTimeout(trapdoorTimerRef.current);
     }
+    trapdoorTimerRef.current = window.setTimeout(() => {
+      setClosingFriendId((prev) => (prev === friendId ? null : prev));
+      trapdoorTimerRef.current = null;
+    }, TRAPDOOR_CLOSE_MS);
   }, []);
 
-  const enterVerseFromPacket = useCallback((packet) => {
-    const verseKey = packet?.nav?.verseKey || packet?.verse?.verseKey;
-    if (!verseKey) return;
-    navigate(`/verse/${verseKey}`);
-  }, [navigate]);
-
   const loadFriendPosts = useCallback(async (friendId, { append = false } = {}) => {
-    const current = friendPostsState[friendId] || {};
-    const before = append ? current.before : null;
+    const current = friendPostsStateRef.current?.[friendId] || {};
+    const before = append ? current.nextCursor : null;
+
+    if (append && !before) return;
 
     setFriendPostsState((prev) => ({
       ...prev,
       [friendId]: {
         ...(prev[friendId] || {}),
-        loading: true,
+        loading: !append,
+        loadingMore: append,
         error: "",
       },
     }));
@@ -153,17 +877,20 @@ export default function FeedSection() {
       const res = await axios.get(`/rora/main/friends-corner/${friendId}/posts`, {
         params: { limit: FRIEND_POST_LIMIT, ...(before ? { before } : {}) },
       });
-      const rows = res.data?.posts || [];
-      const hasMore = !!res.data?.hasMore;
-      const nextBefore = hasMore ? rows[rows.length - 1]?.createdAt || null : null;
+      const rows = Array.isArray(res.data?.posts) ? res.data.posts : [];
+      const nextCursor = res.data?.nextCursor || null;
+      const hasMore = !!res.data?.hasMore && !!nextCursor;
 
       setFriendPostsState((prev) => ({
         ...prev,
         [friendId]: {
-          rows: append ? [...(prev[friendId]?.rows || []), ...rows] : rows,
+          rows: append
+            ? dedupeFriendPosts([...(prev[friendId]?.rows || []), ...rows])
+            : dedupeFriendPosts(rows),
           hasMore,
-          before: nextBefore,
+          nextCursor,
           loading: false,
+          loadingMore: false,
           error: "",
         },
       }));
@@ -173,43 +900,212 @@ export default function FeedSection() {
         [friendId]: {
           ...(prev[friendId] || {}),
           loading: false,
+          loadingMore: false,
           error: error?.response?.data?.error || "Failed to load posts.",
         },
       }));
     }
-  }, [friendPostsState]);
+  }, []);
+
+  const markFriendSeen = useCallback(async (friend, fallbackRows = []) => {
+    const friendId = Number(friend?.userId);
+    if (!Number.isFinite(friendId) || friendId <= 0) return;
+
+    const unseenCount = Number(friend?.unseenCount || 0);
+    if (unseenCount <= 0) return;
+
+    const latestFromFriend = Number(friend?.latestActivity?.postId || 0);
+    const latestFromRows = Number(fallbackRows?.[0]?.postId || 0);
+    const lastSeenPostId = latestFromFriend || latestFromRows;
+    if (!Number.isFinite(lastSeenPostId) || lastSeenPostId <= 0) return;
+
+    try {
+      await axios.post(`/rora/main/friends-corner/${friendId}/seen`, {
+        lastSeenPostId,
+      });
+      setFriends((prev) => prev.map((row) => (
+        Number(row.userId) === friendId ? { ...row, unseenCount: 0 } : row
+      )));
+    } catch {
+      // non-blocking
+    }
+  }, []);
 
   const onFriendToggle = useCallback(async (friend) => {
-    const id = friend.userId;
-    if (expandedFriendId === id) {
+    const friendId = Number(friend?.userId);
+    if (!Number.isFinite(friendId) || friendId <= 0) return;
+
+    if (expandedFriendId === friendId) {
       setExpandedFriendId(null);
+      startClosingAnimation(friendId);
       return;
     }
 
-    setExpandedFriendId(id);
-    if (!friendPostsState[id]) {
-      loadFriendPosts(id, { append: false });
+    if (expandedFriendId && expandedFriendId !== friendId) {
+      startClosingAnimation(expandedFriendId);
     }
 
-    if (friend.unseenCount > 0 && friend.latestActivity?.postId) {
-      try {
-        await axios.post(`/rora/main/friends-corner/${id}/seen`, {
-          lastSeenPostId: friend.latestActivity.postId,
-        });
-        setFriends((prev) => prev.map((row) => (
-          row.userId === id ? { ...row, unseenCount: 0 } : row
-        )));
-      } catch {
-        // no-op: non-blocking mark seen
+    setExpandedFriendId(friendId);
+
+    const state = friendPostsStateRef.current?.[friendId];
+    if (!state?.rows?.length && !state?.loading) {
+      loadFriendPosts(friendId, { append: false });
+    }
+
+    markFriendSeen(friend, state?.rows || []);
+  }, [expandedFriendId, loadFriendPosts, markFriendSeen, startClosingAnimation]);
+
+  const orderedFriends = useMemo(() => {
+    if (!expandedFriendId) return friends;
+    const expanded = friends.find((row) => Number(row.userId) === Number(expandedFriendId));
+    if (!expanded) return friends;
+    return [expanded, ...friends.filter((row) => Number(row.userId) !== Number(expandedFriendId))];
+  }, [friends, expandedFriendId]);
+
+  const loadShareTargets = useCallback(async ({ force = false } = {}) => {
+    if (!force && shareTargets.length > 0) return;
+    if (shareTargetsLoading) return;
+
+    setShareTargetsLoading(true);
+    setShareTargetsError("");
+
+    try {
+      let candidates = buildShareTargetsFromFriendsCorner(friends);
+
+      if (candidates.length === 0) {
+        const res = await axios.get("/rora/main/friends");
+        const rawRows = Array.isArray(res.data?.friends) ? res.data.friends : [];
+        const baseRows = rawRows
+          .map((row) => normalizeFriendRow(row))
+          .filter(Boolean)
+          .map((row) => ({
+            userId: row.userId,
+            username: row.username,
+            displayName: row.displayName,
+            profilePicture: row.profilePicture,
+          }));
+
+        const hydrated = await Promise.all(baseRows.map(async (row) => {
+          if (row.username && row.displayName && row.profilePicture) return row;
+          try {
+            const detailRes = await axios.post("/rora/main/pullUser", { identifier: row.userId });
+            const fullUser = detailRes.data?.fUser;
+            if (!fullUser) return row;
+            return {
+              userId: row.userId,
+              username: String(fullUser.username || row.username || "").replace(/^@/, ""),
+              displayName: String(fullUser.name || fullUser.username || row.displayName || row.username || `User ${row.userId}`),
+              profilePicture: String(fullUser.pfp || row.profilePicture || ""),
+            };
+          } catch {
+            return row;
+          }
+        }));
+
+        candidates = dedupeUsersById(hydrated);
       }
-    }
-  }, [expandedFriendId, friendPostsState, loadFriendPosts]);
 
-  const groupedFriendPosts = useMemo(() => {
-    if (!expandedFriendId) return {};
-    const rows = friendPostsState[expandedFriendId]?.rows || [];
-    return groupByCalendarDate(rows, (row) => row.createdAt);
-  }, [expandedFriendId, friendPostsState]);
+      setShareTargets(candidates);
+      if (candidates.length === 0) {
+        setShareTargetsError("No friends available to share with.");
+      }
+    } catch (error) {
+      setShareTargetsError(error?.response?.data?.error || "Failed to load friends for sharing.");
+    } finally {
+      setShareTargetsLoading(false);
+    }
+  }, [friends, shareTargets.length, shareTargetsLoading]);
+
+  const openShareModal = useCallback((packet) => {
+    if (!packet) return;
+    setShareModalState({ open: true, packet });
+    loadShareTargets({ force: false });
+  }, [loadShareTargets]);
+
+  const closeShareModal = useCallback(() => {
+    setShareModalState({ open: false, packet: null });
+    setSharingFriendId(null);
+  }, []);
+
+  const sharePacketToFriend = useCallback(async (friendId) => {
+    const packet = shareModalState.packet;
+    if (!packet) return;
+
+    const normalizedFriendId = Number(friendId);
+    const contentId = String(packet?.content?.contentId || "").trim();
+    const contentType = String(packet?.content?.contentType || "").trim();
+    if (!normalizedFriendId || !contentId || !contentType) {
+      toast.error("Missing packet details for share.");
+      return;
+    }
+
+    const shareAction = getPacketAction(packet, "share");
+    const endpoint = String(shareAction?.endpoint || "/rora/main/feed/share").trim();
+
+    setSharingFriendId(normalizedFriendId);
+    try {
+      await axios.post(endpoint, {
+        friendId: normalizedFriendId,
+        contentId,
+        contentType,
+        contentPreview: String(packet?.payload?.text || "").trim().slice(0, 100) || null,
+        navTarget: packet?.nav || null,
+      });
+      setShareIncrementsByPacketId((prev) => ({
+        ...prev,
+        [String(packet.packetId)]: Number(prev[String(packet.packetId)] || 0) + 1,
+      }));
+      toast.success("Shared with friend.");
+      closeShareModal();
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Failed to share post.");
+      setSharingFriendId(null);
+    }
+  }, [closeShareModal, shareModalState.packet]);
+
+  const enterVerseFromPacket = useCallback((packet) => {
+    const deepLink = String(
+      packet?.enterVerseUrl
+      || getPacketAction(packet, "enter_verse")?.endpoint
+      || ""
+    ).trim();
+
+    if (deepLink) {
+      window.location.assign(deepLink);
+      return;
+    }
+
+    const verseKey = packet?.nav?.verseKey || packet?.verse?.verseKey;
+    if (!verseKey) return;
+    window.location.assign(`/verse/${verseKey}`);
+  }, []);
+
+  const openFriendPost = useCallback((friendId, postId) => {
+    const parsedFriendId = Number(friendId);
+    const postKey = String(postId || "").trim();
+    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) return;
+
+    pushInboxFocusIntent({
+      surface: "profile",
+      profileUserId: parsedFriendId,
+      mode: "content",
+      navTarget: {
+        route: "profile",
+        userId: parsedFriendId,
+        postId: postKey,
+        view: "content",
+      },
+      focusTarget: {
+        surface: "profile",
+        entityType: "post",
+        entityId: postKey,
+        action: "highlight",
+        view: "content",
+      },
+    });
+
+    openProfileForUser(parsedFriendId);
+  }, [openProfileForUser, pushInboxFocusIntent]);
 
   return (
     <section className="main-section main-feed-section">
@@ -217,7 +1113,7 @@ export default function FeedSection() {
         <div className="main-feed-stream">
           <div className="main-section-head">
             <h2>Joined-Verse Feed</h2>
-            <p>Verse packets rendered through Main registry, preserving origin identity.</p>
+            <p>Packet-native timeline with V2 interactions.</p>
           </div>
 
           {loadingFeed ? (
@@ -237,24 +1133,45 @@ export default function FeedSection() {
           ) : (
             <>
               <div className="main-packet-list">
-                {packets.map((packet) => {
-                  const verseKey = packet?.verse?.verseKey;
-                  const meta = getVerseMeta(verseKey, metaMap);
-                  const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
-                  const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
-                  return (
-                    <Renderer
-                      key={packet.packetId}
-                      packet={packet}
-                      meta={meta}
-                      onSave={toggleSave}
-                      onShare={sharePacket}
-                      onEnterVerse={enterVerseFromPacket}
-                      onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-                    />
-                  );
-                })}
+                <div className="main-joined-grid">
+                  {packets.map((packet) => {
+                    const verseKey = packet?.verse?.verseKey;
+                    const meta = getVerseMeta(verseKey, metaMap);
+
+                    if (isTileEligible(packet)) {
+                      return (
+                        <JoinedVerseMediaTile
+                          key={packet.packetId}
+                          packet={packet}
+                          meta={meta}
+                          shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
+                          onToggleSave={toggleSave}
+                          onOpenShare={openShareModal}
+                          onEnterVerse={enterVerseFromPacket}
+                          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+                        />
+                      );
+                    }
+
+                    const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
+                    const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+
+                    return (
+                      <div key={packet.packetId} className="main-joined-span-two">
+                        <Renderer
+                          packet={packet}
+                          meta={meta}
+                          onSave={toggleSave}
+                          onShare={openShareModal}
+                          onEnterVerse={enterVerseFromPacket}
+                          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
               {hasMorePackets ? (
                 <button
                   type="button"
@@ -282,7 +1199,7 @@ export default function FeedSection() {
         <aside className="main-friends-corner">
           <div className="main-section-head">
             <h3>Friends Corner</h3>
-            <p>Main-native friend activity only.</p>
+            <p>Tap a friend row to expand activity.</p>
           </div>
 
           {loadingFriends ? (
@@ -295,86 +1212,113 @@ export default function FeedSection() {
               <p>{friendsError}</p>
               <button type="button" onClick={loadFriends}>Retry</button>
             </div>
-          ) : friends.length === 0 ? (
+          ) : orderedFriends.length === 0 ? (
             <div className="main-empty-state">
               <p>No friends found.</p>
             </div>
           ) : (
             <div className="main-friends-list">
-              {friends.map((friend) => {
-                const isExpanded = expandedFriendId === friend.userId;
-                const state = friendPostsState[friend.userId] || {};
+              {orderedFriends.map((friend) => {
+                const friendId = Number(friend.userId);
+                const isExpanded = expandedFriendId === friendId;
+                const isClosing = closingFriendId === friendId;
+                const isTrapdoorVisible = isExpanded || isClosing;
+                const state = friendPostsState[friendId] || {};
+                const rows = Array.isArray(state.rows) ? state.rows : [];
+
                 return (
-                  <div key={friend.userId} className={`main-friend-row${isExpanded ? " is-expanded" : ""}`}>
-                    <div className="main-friend-row-head">
-                      <button type="button" className="main-friend-avatar-btn" onClick={() => openProfileForUser(friend.userId)}>
-                        <img src={friend.profilePicture || ""} alt={friend.username} className="main-friend-avatar" />
-                        <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
-                      </button>
-                      <div className="main-friend-row-copy">
-                        <p>@{friend.username}</p>
-                        <span>{friend.unseenCount > 0 ? `${friend.unseenCount} new` : "No new activity"}</span>
-                      </div>
-                      <button type="button" className="main-friend-expand-btn" onClick={() => onFriendToggle(friend)}>
-                        {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                      </button>
-                    </div>
+                  <article key={`friend-row-${friendId}`} className={`main-friend-row${isExpanded ? " is-expanded" : ""}${isClosing ? " is-closing" : ""}`}>
+                    <button
+                      type="button"
+                      className="main-friend-sticky"
+                      onClick={() => onFriendToggle(friend)}
+                      aria-expanded={isExpanded}
+                    >
+                      <span className="main-friend-main">
+                        <span className="main-friend-avatar-wrap">
+                          {friend.profilePicture ? (
+                            <img src={friend.profilePicture} alt={friend.username || friend.displayName || "friend"} className="main-friend-avatar" />
+                          ) : (
+                            <span className="main-friend-avatar-fallback">
+                              {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
+                        </span>
 
-                    {isExpanded ? (
-                      <div className="main-friend-expanded">
-                        {!friend.hasPosted ? (
-                          <p className="main-muted-copy">({friend.username}) hasn’t posted anything on their profile</p>
+                        <span className="main-friend-row-copy">
+                          <p>{friend.displayName || friend.username || `User ${friendId}`}</p>
+                          <span>@{friend.username || `user-${friendId}`}</span>
+                        </span>
+                      </span>
+
+                      <span className="main-friend-row-status">
+                        {Number(friend.unseenCount || 0) > 0 ? (
+                          <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
                         ) : (
-                          <>
-                            {friend.unseenCount > 0 && friend.latestActivity ? (
-                              <article className="main-friend-post is-unseen">
-                                <p className="main-friend-post-date">Newest unseen</p>
-                                <p>{friend.latestActivity.text || "Shared a post"}</p>
-                                <span>{formatShortDate(friend.latestActivity.createdAt)}</span>
-                              </article>
-                            ) : null}
-
-                            {state.loading && !state.rows?.length ? (
-                              <p className="main-muted-copy">Loading posts...</p>
-                            ) : state.error ? (
-                              <p className="main-muted-copy">{state.error}</p>
-                            ) : (
-                              Object.entries(groupedFriendPosts).map(([dateKey, rows]) => (
-                                <div key={dateKey} className="main-friend-date-group">
-                                  <p className="main-friend-date">{dateKey}</p>
-                                  {(rows || []).map((post) => (
-                                    <article key={`${friend.userId}-${post.postId}`} className="main-friend-post">
-                                      <p>{post.text || "Shared media content"}</p>
-                                      <span>
-                                        {post.likeCount || 0} likes · {post.commentCount || 0} comments · {formatShortDate(post.createdAt)}
-                                      </span>
-                                    </article>
-                                  ))}
-                                </div>
-                              ))
-                            )}
-
-                            {state.hasMore ? (
-                              <button
-                                type="button"
-                                className="main-inline-btn"
-                                onClick={() => loadFriendPosts(friend.userId, { append: true })}
-                                disabled={state.loading}
-                              >
-                                {state.loading ? "Loading..." : "Load older"}
-                              </button>
-                            ) : null}
-                          </>
+                          <span className="main-muted-copy">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
                         )}
+                      </span>
+                    </button>
+
+                    <div className={`main-friend-trapdoor${isTrapdoorVisible ? " is-visible" : ""}${isExpanded ? " is-open" : ""}`}>
+                      <div className="main-friend-trapdoor-inner">
+                        {!friend.hasPosted ? (
+                          <p className="main-muted-copy">@{friend.username || "friend"} has not posted on Main yet.</p>
+                        ) : state.loading && rows.length === 0 ? (
+                          <p className="main-muted-copy">Loading posts...</p>
+                        ) : state.error ? (
+                          <p className="main-muted-copy">{state.error}</p>
+                        ) : rows.length === 0 ? (
+                          <p className="main-muted-copy">No post history available.</p>
+                        ) : (
+                          <div className="main-friend-post-list">
+                            {rows.map((post) => (
+                              <button
+                                key={`friend-post-${friendId}-${post.postId}`}
+                                type="button"
+                                className="main-friend-post-entry"
+                                onClick={() => openFriendPost(friendId, post.postId)}
+                              >
+                                <p>{post.text || "Shared media content"}</p>
+                                <span>
+                                  {Number(post.likeCount || 0)} likes · {Number(post.commentCount || 0)} comments · {formatShortDate(post.createdAt)}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {state.hasMore ? (
+                          <button
+                            type="button"
+                            className="main-friend-load-more"
+                            onClick={() => loadFriendPosts(friendId, { append: true })}
+                            disabled={!!state.loadingMore}
+                          >
+                            {state.loadingMore ? "Loading..." : "Load older"}
+                          </button>
+                        ) : null}
                       </div>
-                    ) : null}
-                  </div>
+                    </div>
+                  </article>
                 );
               })}
             </div>
           )}
         </aside>
       </div>
+
+      <FeedShareModal
+        open={shareModalState.open}
+        packet={shareModalState.packet}
+        friends={shareTargets}
+        loading={shareTargetsLoading}
+        error={shareTargetsError}
+        sharingFriendId={sharingFriendId}
+        onClose={closeShareModal}
+        onShare={sharePacketToFriend}
+      />
     </section>
   );
 }

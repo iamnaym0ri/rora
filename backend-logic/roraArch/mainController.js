@@ -18,6 +18,7 @@ import * as lookInto from "./services/lookIntoService.js";
 import * as contentDelivery from "./services/contentDeliveryService.js";
 import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
+import * as feedInteraction from "./services/feedInteractionService.js";
 
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
@@ -121,6 +122,13 @@ router.get("/posts/:postId/interactions", requireAuth, feed.getPostInteractions)
 router.get("/posts/:postId/likes", requireAuth, feed.getPostLikeActors);
 router.post("/posts/:postId/interaction", requireAuth, feed.createPostInteraction);
 router.post("/posts/:postId/like", requireAuth, feed.togglePostLike);
+
+// ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
+
+router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
+router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
+router.post("/feed/posts/:postId/interaction", requireAuth, feedInteraction.createInteractionV2);
+router.post("/feed/share", requireAuth, feedInteraction.shareContent);
 
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 

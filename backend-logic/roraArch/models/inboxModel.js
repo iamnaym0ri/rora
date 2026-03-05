@@ -13,6 +13,7 @@ const EVENT_BUCKET_MAP = {
   tweet_replied: "content",
   mention: "mentions",
   platform_notice: "platform",
+  content_shared: "social",
 };
 
 const EVENT_GROUP_BUILDERS = {

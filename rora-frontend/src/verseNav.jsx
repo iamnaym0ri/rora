@@ -26,6 +26,7 @@ export default function VerseNav() {
   const [routeState, setRouteState] = useState(() => state || {});
   const [subAccState, setSubAccState] = useState(null);
   const routeStateRef = useRef(routeState);
+  const focusPostIntentHandledRef = useRef("");
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -39,6 +40,10 @@ export default function VerseNav() {
   }, [routeState]);
 
   const navigate = useNavigate();
+  const focusPostIdFromQuery = useMemo(() => {
+    const query = new URLSearchParams(location.search || "");
+    return String(query.get("focusPostId") || "").trim();
+  }, [location.search]);
 
   const [rawPayload, setRawPayload] = useState(null);
 
@@ -1578,6 +1583,36 @@ export default function VerseNav() {
       console.error("Intent handler failed:", intent, e);
     }
   }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState]);
+
+  useEffect(() => {
+    const postId = String(focusPostIdFromQuery || "").trim();
+    if (!postId || !verseName || !resolvedVerseId || !rawPayload) return;
+
+    const handledKey = `${verseName}:${postId}`;
+    if (focusPostIntentHandledRef.current === handledKey) return;
+
+    const onFeedPath = /\/feed(?:[/?#]|$)/i.test(String(location.pathname || ""));
+    if (!onFeedPath) {
+      const nextState = {
+        ...(routeStateRef.current || {}),
+        verseId: resolvedVerseId,
+      };
+      navigate(`/verse/${verseName}/feed`, {
+        replace: true,
+        state: nextState,
+      });
+      return;
+    }
+
+    focusPostIntentHandledRef.current = handledKey;
+    handleIntent({
+      type: "OPEN_POST_FOCUS",
+      payload: {
+        postId,
+        verseType: verseName,
+      },
+    });
+  }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

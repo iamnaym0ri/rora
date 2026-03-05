@@ -125,7 +125,7 @@ export async function getLikeActorsForPost({ postId }) {
       .in("id", userIds),
     supabase
       .from("user_profiles")
-      .select("user_id, profile_picture, profile_visibility")
+      .select("user_id, profile_picture")
       .in("user_id", userIds),
   ]);
 
@@ -147,7 +147,7 @@ export async function getLikeActorsForPost({ postId }) {
         username: String(user.username || "user"),
         displayName: String(user.name || user.username || "user"),
         profilePicture: profile.profile_picture || "",
-        profileVisibility: String(profile.profile_visibility || "public").toLowerCase(),
+        profileVisibility: "public",
         likedAt: row?.created_at || null,
       };
     })

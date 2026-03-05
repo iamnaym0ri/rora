@@ -167,15 +167,29 @@ export async function getFriendPosts(req, res) {
       .eq("user_id", friendId)
       .is("verse_type", null)
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(limit + 1);
 
-    if (before) query = query.lt("created_at", before);
+    // Composite cursor: "created_at|id"
+    if (before) {
+      const pipeIdx = before.indexOf("|");
+      if (pipeIdx > 0) {
+        const cursorTs = before.slice(0, pipeIdx);
+        const cursorId = before.slice(pipeIdx + 1);
+        query = query.or(
+          `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
+        );
+      } else {
+        query = query.lt("created_at", before);
+      }
+    }
 
     const { data, error } = await query;
     if (error) throw error;
 
     const hasMore = (data || []).length > limit;
-    const posts = (data || []).slice(0, limit).map((p) => ({
+    const trimmed = (data || []).slice(0, limit);
+    const posts = trimmed.map((p) => ({
       postId: p.id,
       text: p.text_content,
       mediaUrl: extractFirstMediaUrl(p.media),
@@ -185,7 +199,12 @@ export async function getFriendPosts(req, res) {
       commentCount: p.comment_count || 0,
     }));
 
-    return res.json({ posts, hasMore });
+    const lastItem = trimmed[trimmed.length - 1];
+    const nextCursor = hasMore && lastItem
+      ? `${lastItem.created_at}|${lastItem.id}`
+      : null;
+
+    return res.json({ posts, hasMore, nextCursor });
   } catch (err) {
     console.error("[friendsCorner] getFriendPosts error:", err.message);
     return res.status(500).json({ error: "Failed to fetch friend posts" });
@@ -205,6 +224,18 @@ export async function markFriendSeen(req, res) {
 
     if (!lastSeenPostId) {
       return res.status(400).json({ error: "lastSeenPostId required" });
+    }
+
+    // Verify friendship before allowing seen update
+    const { data: friendship } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", userId)
+      .eq("friend_id", friendId)
+      .maybeSingle();
+
+    if (!friendship) {
+      return res.status(403).json({ error: "Not friends" });
     }
 
     const { error } = await supabase
