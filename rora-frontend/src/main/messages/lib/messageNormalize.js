@@ -1,0 +1,257 @@
+import { getVerseMeta } from "../../utils/verseVisuals.js";
+
+export function isImageUrl(url) {
+  const value = String(url || "").toLowerCase();
+  return /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(value);
+}
+
+export function isImageMime(type) {
+  return String(type || "").toLowerCase().startsWith("image/");
+}
+
+export function attachmentNameFromUrl(url, fallback = "attachment") {
+  const raw = String(url || "").trim();
+  if (!raw) return fallback;
+  const tail = raw.split("/").pop() || "";
+  const clean = tail.split("?")[0] || "";
+  if (!clean) return fallback;
+  try {
+    return decodeURIComponent(clean);
+  } catch {
+    return clean;
+  }
+}
+
+export function normalizeMessageMeta(meta) {
+  if (!meta) return {};
+  if (typeof meta === "object" && !Array.isArray(meta)) return meta;
+  if (typeof meta === "string") {
+    try {
+      const parsed = JSON.parse(meta);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+export function normalizeMedia(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      return [{ url: value, type: isImageUrl(value) ? "image" : "file" }];
+    }
+  }
+  if (typeof value === "object") return [value];
+  return [];
+}
+
+export function normalizeAttachmentRows(value) {
+  return normalizeMedia(value)
+    .map((item, idx) => {
+      if (!item) return null;
+      if (typeof item === "string") {
+        return {
+          url: item,
+          type: isImageUrl(item) ? "image/*" : "",
+          name: attachmentNameFromUrl(item),
+          size: null,
+        };
+      }
+
+      const url = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
+      const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
+
+      return { url, type, name, size: item.size || null };
+    })
+    .filter(Boolean);
+}
+
+export function messageMedia(message, mode = "main") {
+  if (mode === "lookInto") {
+    return normalizeAttachmentRows(message?.attachments || []);
+  }
+  const meta = normalizeMessageMeta(message?.meta);
+  const rawMedia = normalizeMedia(message?.attachments || meta.media || meta.attachments || []);
+  return normalizeAttachmentRows(rawMedia);
+}
+
+export function makeComposerDraft(file) {
+  const safeFile = file instanceof File ? file : null;
+  if (!safeFile) return null;
+  const previewUrl = isImageMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
+  return {
+    id: `draft_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+    file: safeFile,
+    previewUrl,
+    name: safeFile.name || "attachment",
+    type: safeFile.type || "",
+    size: Number(safeFile.size) || null,
+    uploadProgress: 0,
+  };
+}
+
+export function revokeComposerDraft(draft) {
+  if (draft?.previewUrl) {
+    try {
+      URL.revokeObjectURL(draft.previewUrl);
+    } catch {
+      // Ignore stale object URL cleanup failures.
+    }
+  }
+}
+
+export function toMainMessage(row) {
+  const safe = row && typeof row === "object" ? row : {};
+  const meta = normalizeMessageMeta(safe.meta);
+  const attachments = Array.isArray(safe.attachments)
+    ? safe.attachments
+    : normalizeMedia(meta.attachments || meta.media || []);
+  return {
+    id: safe.id,
+    threadId: safe.threadId || safe.thread_id,
+    senderId: Number(safe.senderId || safe.sender_id),
+    body: safe.body || "",
+    meta,
+    attachments,
+    createdAt: safe.createdAt || safe.created_at || null,
+    pending: !!safe.pending,
+  };
+}
+
+export function toLookIntoMessage(row) {
+  const safe = row && typeof row === "object" ? row : {};
+  const messageId = safe.messageId || safe.id;
+  return {
+    id: messageId,
+    messageId,
+    threadId: safe.threadId || safe.thread_id,
+    senderSubaccountId: Number(safe.senderSubaccountId || safe.sender_subaccount_id),
+    senderDisplayName: safe.senderDisplayName || safe.sender_display_name || "Unknown",
+    senderPfp: safe.senderPfp || safe.sender_pfp || null,
+    text: safe.text || safe.content || "",
+    attachments: normalizeAttachmentRows(safe.attachments || []),
+    replyToMessageId: safe.replyToMessageId || safe.reply_to_message_id || null,
+    createdAt: safe.createdAt || safe.created_at || null,
+    pending: !!safe.pending,
+  };
+}
+
+export function extractTenorGifUrl(item) {
+  const fmts = item?.media_formats || {};
+  return fmts?.gif?.url || fmts?.tinygif?.url || fmts?.nanogif?.url || null;
+}
+
+export function mapTenorResults(results = []) {
+  return (results || [])
+    .map((item) => {
+      const url = extractTenorGifUrl(item);
+      const preview = item?.media_formats?.tinygif?.url || url;
+      if (!url) return null;
+      return {
+        provider: "tenor",
+        id: item.id,
+        url,
+        previewUrl: preview,
+        title: item.content_description || "GIF",
+      };
+    })
+    .filter(Boolean);
+}
+
+export function userLabel(entity) {
+  if (!entity) return "Unknown";
+  return entity.name || entity.username || "Unknown";
+}
+
+export function threadAvatar(thread) {
+  return (
+    thread?.counterpart?.profilePicture ||
+    thread?.counterpart?.pfp ||
+    thread?.counterpart?.avatar ||
+    thread?.avatar ||
+    ""
+  );
+}
+
+export function buildLookIntoRows(summaries = [], metaMap = {}) {
+  const rows = [];
+
+  for (const summary of summaries || []) {
+    const verseMeta = getVerseMeta(summary?.verseKey, metaMap);
+    const baseCaps = summary?.capabilities || {};
+    const base = {
+      verseKey: summary?.verseKey,
+      verseName: summary?.verseName || verseMeta?.displayName || summary?.verseKey,
+      accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
+      fontClass: summary?.fontClass || verseMeta?.fontClass || "",
+      iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
+      capabilities: {
+        canReply: baseCaps.canReply !== false,
+        canPreview: baseCaps.canPreview !== false,
+        canSendMedia: baseCaps.canSendMedia !== false,
+        canEnterVerse: baseCaps.canEnterVerse !== false,
+      },
+      enterVerseUrl: summary?.enterVerseUrl || null,
+    };
+
+    const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
+    if (threadRows.length > 0) {
+      for (const thread of threadRows) {
+        rows.push({
+          ...base,
+          threadId: thread.threadId || null,
+          title: thread.title || null,
+          isGroup: !!thread.isGroup,
+          otherParties: Array.isArray(thread.otherParties) ? thread.otherParties : [],
+          unreadCount: Number(thread.unreadCount || 0),
+          lastMessagePreview: thread.lastMessagePreview || "",
+          lastMessageAt: thread.lastMessageAt || null,
+          capabilities: { ...base.capabilities, ...(thread.capabilities || {}) },
+          enterVerseUrl: thread.enterVerseUrl || base.enterVerseUrl,
+        });
+      }
+      continue;
+    }
+
+    const fallbackThreadId = summary?.lastMessage?.threadId || null;
+    rows.push({
+      ...base,
+      threadId: fallbackThreadId,
+      title: summary?.lastMessage?.threadTitle || null,
+      isGroup: false,
+      otherParties: [],
+      unreadCount: Number(summary?.unreadCount || 0),
+      lastMessagePreview: summary?.lastMessage?.body || "",
+      lastMessageAt: summary?.lastActivityAt || summary?.lastMessage?.sentAt || null,
+      enterVerseUrl: fallbackThreadId
+        ? base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging&threadId=${fallbackThreadId}`
+        : base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging`,
+    });
+  }
+
+  return rows.sort((a, b) => {
+    const aUnread = Number(a.unreadCount || 0);
+    const bUnread = Number(b.unreadCount || 0);
+    if (aUnread !== bUnread) return bUnread - aUnread;
+    const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+    const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+    return bTime - aTime;
+  });
+}
+
+export function groupLookIntoByVerse(rows = []) {
+  const grouped = new Map();
+  for (const row of rows || []) {
+    const key = String(row?.verseKey || "unknown");
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(row);
+  }
+  return grouped;
+}

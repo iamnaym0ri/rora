@@ -1,15 +1,9 @@
 /**
- * Look Into Contract — Verse Message Summary
+ * Look Into Contract — Verse Message Summary (V2)
  *
  * Defines the data contract for the "Look Into" panel in Main Messages.
- * For each joined verse, Main shows:
- *   - Verse-native widget styling (via verse metadata)
- *   - Verse name
- *   - Unread count
- *   - Preview of the last message only
- *   - Prompt to enter verse on interaction
- *   - Navigation into verse messaging surface
- *   - Unread verses prioritized in ordering
+ * V2 additions: per-thread summaries, capability flags, enterVerseUrl,
+ * real unread counts (via dm_members.last_read_at).
  */
 
 /**
@@ -21,10 +15,13 @@
  * @property {string} [iconUrl]               - Verse icon URL
  * @property {number} subaccountId            - User's subaccount in this verse
  * @property {number} unreadCount             - Total unread messages across all verse DM threads
- * @property {MessagePreview|null} lastMessage - Preview of most recent unread message
+ * @property {MessagePreview|null} lastMessage - Preview of most recent message
  * @property {NavigationTarget} navTarget     - Where to navigate when user interacts
  * @property {boolean} hasUnread              - Quick boolean for priority sorting
  * @property {string} [lastActivityAt]        - ISO timestamp of most recent activity
+ * @property {string} [enterVerseUrl]         - Canonical URL for "Enter Verse" deep link
+ * @property {CapabilityFlags} [capabilities] - What actions the user can take
+ * @property {ThreadSummary[]} [threads]      - Per-thread summaries (enriched mode)
  */
 
 /**
@@ -41,6 +38,58 @@
  * @property {string} verseKey                - Target verse
  * @property {string} surface                 - "messaging"
  * @property {Object} [params]                - { threadId } if specific thread
+ */
+
+/**
+ * @typedef {Object} CapabilityFlags
+ * @property {boolean} canReply               - Can reply from Main
+ * @property {boolean} canPreview             - Can view thread messages from Main
+ * @property {boolean} canSendMedia           - Can send attachments from Main
+ * @property {boolean} canEnterVerse          - Can deep-link into verse
+ */
+
+/**
+ * @typedef {Object} ThreadSummary
+ * @property {number} threadId
+ * @property {string|null} title
+ * @property {boolean} isGroup
+ * @property {PartyIdentity[]} otherParties   - Other participants
+ * @property {string|null} lastMessagePreview
+ * @property {string|null} lastMessageAt
+ * @property {number} unreadCount
+ * @property {string} enterVerseUrl
+ * @property {CapabilityFlags} capabilities
+ */
+
+/**
+ * @typedef {Object} PartyIdentity
+ * @property {number} subaccountId
+ * @property {string} displayName
+ * @property {string|null} pfp
+ */
+
+/**
+ * @typedef {Object} NormalizedMessage
+ * @property {number} messageId
+ * @property {number} threadId
+ * @property {number} senderSubaccountId
+ * @property {string} senderDisplayName
+ * @property {string|null} senderPfp
+ * @property {string|null} text
+ * @property {Attachment[]} attachments
+ * @property {number|null} replyToMessageId
+ * @property {string} createdAt
+ */
+
+/**
+ * @typedef {Object} Attachment
+ * @property {"image"|"video"|"file"|"gif"} type
+ * @property {string} url
+ * @property {string} [name]
+ * @property {number} [size]
+ * @property {string} [mime]
+ * @property {string} [provider]     - GIF provider (tenor/giphy)
+ * @property {string} [providerId]   - GIF provider ID
  */
 
 /**
@@ -71,6 +120,7 @@ export function buildLookIntoSummary({
           senderPfp: lastMessage.senderPfp || null,
           body: truncateBody(lastMessage.body, 80),
           sentAt: lastMessage.sentAt || new Date().toISOString(),
+          threadId: lastMessage.threadId || null,
           threadTitle: lastMessage.threadTitle || null,
         }
       : null,
@@ -89,12 +139,9 @@ export function buildLookIntoSummary({
  */
 export function sortLookIntoSummaries(summaries) {
   return [...summaries].sort((a, b) => {
-    // Unread first
     if (a.hasUnread && !b.hasUnread) return -1;
     if (!a.hasUnread && b.hasUnread) return 1;
-    // Then by unread count descending
     if (a.unreadCount !== b.unreadCount) return b.unreadCount - a.unreadCount;
-    // Then by last activity descending
     const aTime = a.lastActivityAt ? new Date(a.lastActivityAt).getTime() : 0;
     const bTime = b.lastActivityAt ? new Date(b.lastActivityAt).getTime() : 0;
     return bTime - aTime;

@@ -27,6 +27,7 @@ export default function VerseNav() {
   const [subAccState, setSubAccState] = useState(null);
   const routeStateRef = useRef(routeState);
   const focusPostIntentHandledRef = useRef("");
+  const dmThreadIntentHandledRef = useRef("");
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -40,10 +41,17 @@ export default function VerseNav() {
   }, [routeState]);
 
   const navigate = useNavigate();
-  const focusPostIdFromQuery = useMemo(() => {
+  const queryFromUrl = useMemo(() => {
     const query = new URLSearchParams(location.search || "");
-    return String(query.get("focusPostId") || "").trim();
+    return {
+      focusPostId: String(query.get("focusPostId") || "").trim(),
+      surface: String(query.get("surface") || "").trim().toLowerCase(),
+      threadId: String(query.get("threadId") || "").trim(),
+    };
   }, [location.search]);
+  const focusPostIdFromQuery = queryFromUrl.focusPostId;
+  const surfaceFromQuery = queryFromUrl.surface;
+  const threadIdFromQuery = queryFromUrl.threadId;
 
   const [rawPayload, setRawPayload] = useState(null);
 
@@ -1004,39 +1012,49 @@ export default function VerseNav() {
           const { threadId, label } = payload;
           if (!threadId) return console.warn("OPEN_DM_THREAD missing threadId");
 
-          setRouteState((s) => ({
-            ...s,
-            overlayOverride: null,
-            chatMode: "dm",
-            activeRoomKey: "__pm__",
-            activeDmThreadId: threadId,
+          setRouteState((s) => {
+            const verseType =
+              payload.verseType ||
+              s.activeVerseType ||
+              s.verseType ||
+              subAccnt?.versetype ||
+              verseName ||
+              "";
 
-            regionOverride: {
-              ...(s.regionOverride || {}),
-              right: {
-                clear: true,
-                reason: "chat-expanded",
-              },
-              left: {
-                type: "dmThreads",
-                shell: { title: "Messages", chrome: "card", pad: "none" },
-                props: { ui: { title: "Messages", subtitle: "Select a chat" } },
-              },
-              center: {
-                type: "chat",
-                shell: { title: label || "Messages", chrome: "surface", pad: "none" },
-                props: {
-                  ui: { title: label || "Messages", showLeave: false }, // important
-                  behavior: {
-                    kind: "dm",
-                    threadId,
-                    autoFetch: true,
-                    verseType: "aesthetics",
+            return {
+              ...s,
+              overlayOverride: null,
+              chatMode: "dm",
+              activeRoomKey: "__pm__",
+              activeDmThreadId: threadId,
+
+              regionOverride: {
+                ...(s.regionOverride || {}),
+                right: {
+                  clear: true,
+                  reason: "chat-expanded",
+                },
+                left: {
+                  type: "dmThreads",
+                  shell: { title: "Messages", chrome: "card", pad: "none" },
+                  props: { ui: { title: "Messages", subtitle: "Select a chat" } },
+                },
+                center: {
+                  type: "chat",
+                  shell: { title: label || "Messages", chrome: "surface", pad: "none" },
+                  props: {
+                    ui: { title: label || "Messages", showLeave: false },
+                    behavior: {
+                      kind: "dm",
+                      threadId,
+                      autoFetch: true,
+                      verseType,
+                    },
                   },
                 },
               },
-            },
-          }));
+            };
+          });
           break;
         }
 
@@ -1614,6 +1632,48 @@ export default function VerseNav() {
       },
     });
   }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName]);
+
+  useEffect(() => {
+    const threadId = String(threadIdFromQuery || "").trim();
+    const surface = String(surfaceFromQuery || "").trim().toLowerCase();
+    if (!threadId || surface !== "messaging" || !verseName || !resolvedVerseId || !rawPayload) return;
+
+    const handledKey = `${verseName}:${threadId}`;
+    if (dmThreadIntentHandledRef.current === handledKey) return;
+
+    const onMessagesPath = /\/messages(?:[/?#]|$)/i.test(String(location.pathname || ""));
+    if (!onMessagesPath) {
+      const nextState = {
+        ...(routeStateRef.current || {}),
+        verseId: resolvedVerseId,
+      };
+      const threadQuery = `?surface=messaging&threadId=${encodeURIComponent(threadId)}`;
+      navigate(`/verse/${verseName}/messages${threadQuery}`, {
+        replace: true,
+        state: nextState,
+      });
+      return;
+    }
+
+    dmThreadIntentHandledRef.current = handledKey;
+    handleIntent({
+      type: "OPEN_DM_THREAD",
+      payload: {
+        threadId,
+        verseType: subAccnt?.versetype || verseName || "",
+      },
+    });
+  }, [
+    handleIntent,
+    location.pathname,
+    navigate,
+    rawPayload,
+    resolvedVerseId,
+    subAccnt?.versetype,
+    surfaceFromQuery,
+    threadIdFromQuery,
+    verseName,
+  ]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

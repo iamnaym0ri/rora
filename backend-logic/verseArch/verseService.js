@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+import { supabase } from "../shared/db.js";
 import * as verseModel from "./verseModel.js";
 import { subAccCreation } from "../roraArch/models/identityModel.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
@@ -4661,6 +4662,12 @@ export async function sendDmMessage(req, res) {
       lastSenderSubAccId: subAcc.id,
     });
 
+    // Auto-mark sender as read using DB server time (avoids clock skew)
+    await supabase.rpc("mark_dm_thread_read", {
+      p_thread_id: threadId,
+      p_subaccount_id: subAcc.id,
+    });
+
     // notify recipients (gated by notifications.dms setting)
     try {
       const memberIds = await verseModel.getDmThreadMemberSubAccIds({ threadId });
@@ -4698,6 +4705,54 @@ export async function sendDmMessage(req, res) {
   } catch (err) {
     console.error("[sendDmMessage] failed:", err);
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
+  }
+}
+
+/**
+ * POST /verses/dm/read
+ * Mark a verse DM thread as read for the user's subaccount.
+ * Body: { verseType, threadId }
+ */
+export async function markDmThreadRead(req, res) {
+  try {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    const { verseType, threadId } = req.body;
+    if (!verseType || !threadId) {
+      return res.status(400).json({ error: "verseType and threadId are required" });
+    }
+
+    // Find user's subaccount
+    const { data: subAcc } = await supabase
+      .from("verse_sub_accounts")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("versetype", verseType)
+      .is("deactivated_at", null)
+      .maybeSingle();
+
+    if (!subAcc) return res.status(403).json({ error: "No active subaccount for this verse" });
+
+    // Verify membership
+    const isMember = await verseModel.isSubAccMemberOfThread({
+      threadId: threadId,
+      subAccId: subAcc.id,
+    });
+    if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+
+    // Update last_read_at using DB server time (avoids clock skew)
+    const { data: rpcResult, error: rpcErr } = await supabase.rpc("mark_dm_thread_read", {
+      p_thread_id: threadId,
+      p_subaccount_id: subAcc.id,
+    });
+
+    if (rpcErr) throw rpcErr;
+
+    return res.json({ ok: true, lastReadAt: rpcResult });
+  } catch (err) {
+    console.error("[markDmThreadRead] failed:", err);
+    return res.status(500).json({ error: "Failed to mark thread as read" });
   }
 }
 

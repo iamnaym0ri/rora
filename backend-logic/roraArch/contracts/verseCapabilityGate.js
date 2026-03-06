@@ -11,6 +11,17 @@
  *   "unavailable" — Feature not yet wired for this verse
  */
 
+/**
+ * Default capabilities granted to any verse that uses the standard
+ * dm_threads / dm_members / dm_messages tables. Verses that truly
+ * don't support DM must explicitly opt out below.
+ */
+const DM_STANDARD_DEFAULTS = {
+  "verse.messaging.summary": "full",
+  "verse.messaging.reply": "full",
+  "verse.thread.preview": "full",
+};
+
 const CAPABILITIES = {
   aesthetics: {
     "verse.feed.recent": "full",
@@ -23,33 +34,33 @@ const CAPABILITIES = {
   },
   anime: {
     "verse.feed.recent": "partial",
-    "verse.messaging.summary": "partial",
+    "verse.messaging.summary": "full",
     "verse.activity.recent": "partial",
     "verse.boards.list": "unavailable",
     "verse.watchlist.summary": "unavailable",
     "verse.art.recent": "unavailable",
-    "verse.messaging.reply": "unavailable",
-    "verse.thread.preview": "unavailable",
+    "verse.messaging.reply": "full",
+    "verse.thread.preview": "full",
   },
   tech: {
     "verse.feed.recent": "partial",
-    "verse.messaging.summary": "partial",
+    "verse.messaging.summary": "full",
     "verse.activity.recent": "partial",
     "verse.boards.list": "unavailable",
     "verse.projects.list": "unavailable",
     "verse.discussions.recent": "unavailable",
-    "verse.messaging.reply": "unavailable",
-    "verse.thread.preview": "unavailable",
+    "verse.messaging.reply": "full",
+    "verse.thread.preview": "full",
   },
   car: {
     "verse.feed.recent": "partial",
-    "verse.messaging.summary": "partial",
+    "verse.messaging.summary": "full",
     "verse.activity.recent": "partial",
     "verse.boards.list": "unavailable",
     "verse.discovery.featured": "unavailable",
     "verse.spotlight.current": "unavailable",
-    "verse.messaging.reply": "unavailable",
-    "verse.thread.preview": "unavailable",
+    "verse.messaging.reply": "full",
+    "verse.thread.preview": "full",
   },
 };
 
@@ -61,8 +72,11 @@ const CAPABILITIES = {
  */
 export function getCapability(verseKey, dataSourceKey) {
   const verse = CAPABILITIES[verseKey];
-  if (!verse) return "unavailable";
-  return verse[dataSourceKey] || "unavailable";
+  if (!verse) {
+    // Unknown verse: grant standard DM defaults (opt-in by default)
+    return DM_STANDARD_DEFAULTS[dataSourceKey] || "unavailable";
+  }
+  return verse[dataSourceKey] || DM_STANDARD_DEFAULTS[dataSourceKey] || "unavailable";
 }
 
 /**

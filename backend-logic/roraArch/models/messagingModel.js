@@ -263,7 +263,7 @@ export async function listThreadsForUser(userId) {
   }
 }
 
-async function getThreadFromDb(userId, threadId, { limit = 60, before = null } = {}) {
+async function getThreadFromDb(userId, threadId, { limit = 60, before = null, since = null } = {}) {
   const { data: membership, error: memberError } = await supabase
     .from("main_message_participants")
     .select("thread_id, user_id, joined_at, last_read_at")
@@ -288,9 +288,57 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null } =
   if (participantsError) throw participantsError;
 
   const requestedLimit = Math.max(1, Math.min(Number(limit) || 60, 200));
+
+  // "since" mode: return only messages newer than cursor (ascending for append)
+  if (since) {
+    const sinceParsed = parseSinceCursor(since);
+    let sinceQuery = supabase
+      .from("main_messages")
+      .select("id, thread_id, sender_id, body, meta, attachments, created_at")
+      .eq("thread_id", threadId)
+      .order("created_at", { ascending: true })
+      .limit(requestedLimit + 1);
+
+    if (sinceParsed) {
+      sinceQuery = sinceQuery.gt("created_at", sinceParsed.ts);
+    }
+
+    const { data: sinceMessages, error: sinceErr } = await sinceQuery;
+    if (sinceErr) throw sinceErr;
+
+    const sinceRows = sinceMessages || [];
+    const sinceHasMore = sinceRows.length > requestedLimit;
+    const sincePaged = sinceRows.slice(0, requestedLimit);
+    const newest = sincePaged[sincePaged.length - 1];
+
+    return {
+      thread: shapeThreadSummary({
+        thread,
+        selfParticipant: membership,
+        allParticipants: participants || [],
+        lastMessage: newest || null,
+      }),
+      messages: sincePaged.map((m) => ({
+        id: m.id,
+        threadId: m.thread_id,
+        senderId: Number(m.sender_id),
+        body: m.body || "",
+        meta: m.meta || {},
+        attachments: m.attachments || [],
+        createdAt: m.created_at || null,
+      })),
+      pagination: {
+        hasMore: sinceHasMore,
+        nextSince: newest ? `${newest.created_at}|${newest.id}` : null,
+        limit: requestedLimit,
+      },
+    };
+  }
+
+  // Default mode: paginate backwards from newest
   let messageQuery = supabase
     .from("main_messages")
-    .select("id, thread_id, sender_id, body, meta, created_at")
+    .select("id, thread_id, sender_id, body, meta, attachments, created_at")
     .eq("thread_id", threadId)
     .order("created_at", { ascending: false })
     .limit(requestedLimit + 1);
@@ -319,6 +367,7 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null } =
       senderId: Number(m.sender_id),
       body: m.body || "",
       meta: m.meta || {},
+      attachments: m.attachments || [],
       createdAt: m.created_at || null,
     })),
     pagination: {
@@ -327,6 +376,13 @@ async function getThreadFromDb(userId, threadId, { limit = 60, before = null } =
       limit: requestedLimit,
     },
   };
+}
+
+function parseSinceCursor(cursor) {
+  if (!cursor) return null;
+  const idx = cursor.lastIndexOf("|");
+  if (idx < 0) return { ts: cursor, id: null };
+  return { ts: cursor.slice(0, idx), id: cursor.slice(idx + 1) };
 }
 
 async function getThreadFromFile(userId, threadId, { limit = 60, before = null } = {}) {
@@ -557,17 +613,23 @@ export async function findOrCreateDirectThread(userA, userB) {
 }
 
 async function addMessageInDb({ threadId, senderUserId, body, meta = {} }) {
+  // Extract attachments for dedicated column (parity with dm_messages)
+  const attachments = Array.isArray(meta.attachments) && meta.attachments.length > 0
+    ? meta.attachments
+    : null;
+
   const payload = {
     thread_id: threadId,
     sender_id: Number(senderUserId),
     body: String(body || ""),
     meta,
+    attachments,
     created_at: new Date().toISOString(),
   };
   const { data, error } = await supabase
     .from("main_messages")
     .insert(payload)
-    .select("id, thread_id, sender_id, body, meta, created_at")
+    .select("id, thread_id, sender_id, body, meta, attachments, created_at")
     .single();
   if (error) throw error;
 
@@ -620,16 +682,27 @@ export async function addMessage({ threadId, senderUserId, body, meta = {} }) {
 }
 
 async function markThreadReadInDb({ threadId, userId, readAt = null }) {
-  const stamp = readAt || new Date().toISOString();
-  const { data, error } = await supabase
-    .from("main_message_participants")
-    .update({ last_read_at: stamp })
-    .eq("thread_id", threadId)
-    .eq("user_id", userId)
-    .select("thread_id, user_id, last_read_at")
-    .maybeSingle();
-  if (error) throw error;
-  return data;
+  // Use RPC for DB server time (avoids clock skew between app and DB)
+  const { data: lastReadAt, error: rpcErr } = await supabase.rpc("mark_main_thread_read", {
+    p_thread_id: Number(threadId),
+    p_user_id: Number(userId),
+  });
+
+  if (rpcErr) {
+    // Fallback to manual update if RPC doesn't exist yet
+    const stamp = readAt || new Date().toISOString();
+    const { data, error } = await supabase
+      .from("main_message_participants")
+      .update({ last_read_at: stamp })
+      .eq("thread_id", threadId)
+      .eq("user_id", userId)
+      .select("thread_id, user_id, last_read_at")
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  return { thread_id: threadId, user_id: userId, last_read_at: lastReadAt };
 }
 
 async function markThreadReadInFile({ threadId, userId, readAt = null }) {

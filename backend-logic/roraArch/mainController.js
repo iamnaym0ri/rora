@@ -24,6 +24,8 @@ import * as feedInteraction from "./services/feedInteractionService.js";
 import * as overview from "./services/overviewService.js";
 import * as verseBridge from "./services/verseBridgeService.js";
 import * as subaccountContent from "./services/subaccountContentService.js";
+import * as calls from "./services/callService.js";
+import * as realtimeToken from "./services/realtimeTokenService.js";
 
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
@@ -176,9 +178,12 @@ router.post("/friends-corner/:friendId/seen", requireAuth, friendsCorner.markFri
 
 router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFeed);
 
-// ─── Look Into (Verse Message Summaries) ────────────────────────────
+// ─── Look Into (Verse Message Summaries + Full Thread Mode) ─────────
 
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
+router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
+router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", 4), lookInto.sendLookIntoMessage);
+router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
 
@@ -605,6 +610,20 @@ router.get("/overview/subaccount/:subaccountId/profile", requireAuth, subaccount
 
 router.post("/messages/verse-reply", requireAuth, verseBridge.replyToVerseDm);
 router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerseThreadPreview);
+
+// ─── Calls (VC Foundation) ───────────────────────────────────────────
+
+router.post("/calls/create", requireAuth, calls.createCall);
+router.post("/calls/join", requireAuth, calls.joinCall);
+router.post("/calls/token", requireAuth, calls.getCallToken);
+router.post("/calls/end", requireAuth, calls.endCall);
+router.post("/calls/leave", requireAuth, calls.leaveCall);
+router.get("/calls/active", requireAuth, calls.getActiveCall);
+router.post("/calls/webhook", calls.handleWebhook);
+
+// ─── Realtime Token Bridge ───────────────────────────────────────────
+
+router.get("/realtime/token", requireAuth, realtimeToken.getRealtimeToken);
 
 // ─── Health ──────────────────────────────────────────────────────────
 

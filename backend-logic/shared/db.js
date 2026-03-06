@@ -15,14 +15,18 @@ function requireEnv(name) {
 }
 
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
-const SUPABASE_ANON_KEY = requireEnv("SUPABASE_ANON_KEY");
+
+// Server-side client uses service_role key (bypasses RLS).
+// Falls back to anon key if service_role unavailable (local dev).
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || requireEnv("SUPABASE_ANON_KEY");
 
 /**
- * 🔗 Create Supabase client
+ * 🔗 Create Supabase server client (service_role)
  */
 export const supabase = createClient(
   SUPABASE_URL,
-  SUPABASE_ANON_KEY,
+  SUPABASE_KEY,
   {
     auth: {
       persistSession: false, // backend only
@@ -31,7 +35,8 @@ export const supabase = createClient(
   }
 );
 
-console.log("🔗 Supabase client initialized");
+const keyType = process.env.SUPABASE_SERVICE_ROLE_KEY ? "service_role" : "anon";
+console.log(`🔗 Supabase client initialized (${keyType})`);
 console.log("→ URL:", SUPABASE_URL);
 
 /**

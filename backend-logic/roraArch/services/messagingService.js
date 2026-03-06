@@ -254,9 +254,10 @@ export async function getThread(req, res) {
 
   const limit = Math.max(1, Math.min(Number(req.query.limit) || 80, 200));
   const before = sanitizeText(req.query.before) || null;
+  const since = sanitizeText(req.query.since) || null;
 
   try {
-    const payload = await messagingModel.getThreadForUser(userId, threadId, { limit, before });
+    const payload = await messagingModel.getThreadForUser(userId, threadId, { limit, before, since });
     if (!payload) return res.status(404).json({ message: "Thread not found" });
 
     const [thread] = await enrichThreadsWithUsers(userId, [payload.thread]);
@@ -423,10 +424,10 @@ export async function sendMessage(req, res) {
       meta: outgoingMeta,
     });
 
+    // Auto-mark sender as read (RPC uses DB server time to avoid clock skew)
     await messagingModel.markThreadRead({
       threadId: resolvedThreadId,
       userId,
-      readAt: message.created_at || message.createdAt || new Date().toISOString(),
     });
 
     return res.status(201).json({
@@ -438,6 +439,7 @@ export async function sendMessage(req, res) {
         senderId: Number(message.sender_id || message.senderId),
         body: message.body || "",
         meta: message.meta || outgoingMeta,
+        attachments: message.attachments || (outgoingMeta.attachments || null),
         createdAt: message.created_at || message.createdAt || null,
       },
     });
@@ -455,10 +457,10 @@ export async function markThreadRead(req, res) {
   if (!threadId) return res.status(400).json({ message: "Missing threadId" });
 
   try {
+    // RPC uses DB server time to avoid clock skew
     const result = await messagingModel.markThreadRead({
       threadId,
       userId,
-      readAt: new Date().toISOString(),
     });
     if (!result) return res.status(404).json({ message: "Thread not found" });
     return res.status(200).json({ message: "Thread marked as read" });

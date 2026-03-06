@@ -53,6 +53,9 @@ router.get("/dm/messages", requireAuth, verseService.getDmMessages);
 //POST messages
 router.post("/dm/message", requireAuth, uploadChat.array("attachments", 4), verseService.sendDmMessage);
 
+//POST mark DM thread as read
+router.post("/dm/read", requireAuth, verseService.markDmThreadRead);
+
 //GET  USERS (search + profile)
 router.get("/users/search", requireAuth, verseService.searchVerseUsers);
 

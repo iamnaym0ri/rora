@@ -1,0 +1,1727 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import axios from "../../axios.jsx";
+import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
+import { useAuth } from "../../useAuth.js";
+import { useMain } from "../useMain.js";
+import usePollingLoop from "./hooks/usePollingLoop.js";
+import useMessageScroll from "./hooks/useMessageScroll.js";
+import { getRealtimeEnabled, subscribeToThreadInserts } from "./lib/realtimeAdapter.js";
+import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils.js";
+import ThreadList from "./components/ThreadList.jsx";
+import LookIntoRail from "./components/LookIntoRail.jsx";
+import MessageComposer from "./components/MessageComposer.jsx";
+import GifPickerModal from "./components/GifPickerModal.jsx";
+import CallBanner from "./components/CallBanner.jsx";
+
+const COMPOSER_MIN_HEIGHT = 40;
+const COMPOSER_MAX_HEIGHT = 176;
+const ACTIVE_POLL_MS = 4500;
+const LIST_POLL_MS = 15000;
+const BG_POLL_MS = 60000;
+const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
+
+function isImageUrl(url) {
+  const value = String(url || "").toLowerCase();
+  return /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(value);
+}
+
+function isImageMime(type) {
+  return String(type || "").toLowerCase().startsWith("image/");
+}
+
+function attachmentNameFromUrl(url, fallback = "attachment") {
+  const raw = String(url || "").trim();
+  if (!raw) return fallback;
+  const tail = raw.split("/").pop() || "";
+  const clean = tail.split("?")[0] || "";
+  if (!clean) return fallback;
+  try {
+    return decodeURIComponent(clean);
+  } catch {
+    return clean;
+  }
+}
+
+function normalizeMessageMeta(meta) {
+  if (!meta) return {};
+  if (typeof meta === "object" && !Array.isArray(meta)) return meta;
+  if (typeof meta === "string") {
+    try {
+      const parsed = JSON.parse(meta);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+function normalizeMedia(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      return [{ url: value, type: isImageUrl(value) ? "image" : "file" }];
+    }
+  }
+  if (typeof value === "object") return [value];
+  return [];
+}
+
+function normalizeAttachmentRows(value) {
+  return normalizeMedia(value)
+    .map((item, idx) => {
+      if (!item) return null;
+      if (typeof item === "string") {
+        return {
+          url: item,
+          type: isImageUrl(item) ? "image/*" : "",
+          name: attachmentNameFromUrl(item),
+        };
+      }
+
+      const url = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
+      const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
+
+      return { url, type, name, size: item.size || null };
+    })
+    .filter(Boolean);
+}
+
+function messageMedia(message, mode = "main") {
+  if (mode === "lookInto") {
+    return normalizeAttachmentRows(message?.attachments || []);
+  }
+  const meta = normalizeMessageMeta(message?.meta);
+  const rawMedia = normalizeMedia(message?.attachments || meta.media || meta.attachments || []);
+  return normalizeAttachmentRows(rawMedia);
+}
+
+function makeComposerDraft(file) {
+  const safeFile = file instanceof File ? file : null;
+  if (!safeFile) return null;
+  const previewUrl = isImageMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
+  return {
+    id: `draft_${Date.now()}_${Math.random().toString(16).slice(2)}`,
+    file: safeFile,
+    previewUrl,
+    name: safeFile.name || "attachment",
+    type: safeFile.type || "",
+    size: Number(safeFile.size) || null,
+  };
+}
+
+function revokeComposerDraft(draft) {
+  if (draft?.previewUrl) {
+    try {
+      URL.revokeObjectURL(draft.previewUrl);
+    } catch {
+      // Ignore stale object URL cleanup failures.
+    }
+  }
+}
+
+function linkifyMessage(text) {
+  const source = String(text || "");
+  if (!source) return null;
+  const regex = /(https?:\/\/[^\s]+)/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let idx = 0;
+  let match = regex.exec(source);
+  while (match) {
+    const url = match[0];
+    const start = match.index;
+    if (start > lastIndex) nodes.push(source.slice(lastIndex, start));
+    nodes.push(
+      <a
+        key={`msg-link-${idx++}`}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {url}
+      </a>
+    );
+    lastIndex = start + url.length;
+    match = regex.exec(source);
+  }
+  if (lastIndex < source.length) nodes.push(source.slice(lastIndex));
+  return nodes;
+}
+
+function DateSeparator({ label }) {
+  return (
+    <div className="main-chat-date-separator">
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function UnreadMarker() {
+  return (
+    <div className="main-chat-unread-marker">
+      <span>Unread messages</span>
+    </div>
+  );
+}
+
+function userLabel(entity) {
+  if (!entity) return "Unknown";
+  return entity.name || entity.username || "Unknown";
+}
+
+function threadAvatar(thread) {
+  return (
+    thread?.counterpart?.profilePicture ||
+    thread?.counterpart?.pfp ||
+    thread?.counterpart?.avatar ||
+    thread?.avatar ||
+    ""
+  );
+}
+
+function mergeById(rows = []) {
+  const map = new Map();
+  for (const row of rows) {
+    const key = row?.id ?? row?.messageId;
+    if (key == null) continue;
+    map.set(String(key), row);
+  }
+  return [...map.values()];
+}
+
+function firstTextId(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    const next = String(value).trim();
+    if (next) return next;
+  }
+  return "";
+}
+
+function buildCursor(createdAt, id) {
+  if (!createdAt || id == null) return null;
+  return `${createdAt}|${id}`;
+}
+
+function toMainMessage(row) {
+  const safe = row && typeof row === "object" ? row : {};
+  const meta = normalizeMessageMeta(safe.meta);
+  const attachments = Array.isArray(safe.attachments)
+    ? safe.attachments
+    : normalizeMedia(meta.attachments || meta.media || []);
+  return {
+    id: safe.id,
+    threadId: safe.threadId || safe.thread_id,
+    senderId: Number(safe.senderId || safe.sender_id),
+    body: safe.body || "",
+    meta,
+    attachments,
+    createdAt: safe.createdAt || safe.created_at || null,
+    pending: !!safe.pending,
+  };
+}
+
+function toLookIntoMessage(row) {
+  const safe = row && typeof row === "object" ? row : {};
+  const messageId = safe.messageId || safe.id;
+  return {
+    id: messageId,
+    messageId,
+    threadId: safe.threadId || safe.thread_id,
+    senderSubaccountId: Number(safe.senderSubaccountId || safe.sender_subaccount_id),
+    senderDisplayName: safe.senderDisplayName || safe.sender_display_name || "Unknown",
+    senderPfp: safe.senderPfp || safe.sender_pfp || null,
+    text: safe.text || safe.content || "",
+    attachments: normalizeAttachmentRows(safe.attachments || []),
+    replyToMessageId: safe.replyToMessageId || safe.reply_to_message_id || null,
+    createdAt: safe.createdAt || safe.created_at || null,
+    pending: !!safe.pending,
+  };
+}
+
+function extractTenorGifUrl(item) {
+  const fmts = item?.media_formats || {};
+  return fmts?.gif?.url || fmts?.tinygif?.url || fmts?.nanogif?.url || null;
+}
+
+function mapTenorResults(results = []) {
+  return (results || [])
+    .map((item) => {
+      const url = extractTenorGifUrl(item);
+      const preview = item?.media_formats?.tinygif?.url || url;
+      if (!url) return null;
+      return {
+        provider: "tenor",
+        id: item.id,
+        url,
+        previewUrl: preview,
+        title: item.content_description || "GIF",
+      };
+    })
+    .filter(Boolean);
+}
+
+function buildLookIntoRows(summaries = [], metaMap = {}) {
+  const rows = [];
+
+  for (const summary of summaries || []) {
+    const verseMeta = getVerseMeta(summary?.verseKey, metaMap);
+    const baseCaps = summary?.capabilities || {};
+    const base = {
+      verseKey: summary?.verseKey,
+      verseName: summary?.verseName || verseMeta?.displayName || summary?.verseKey,
+      accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
+      fontClass: summary?.fontClass || verseMeta?.fontClass || "",
+      iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
+      capabilities: {
+        canReply: baseCaps.canReply !== false,
+        canPreview: baseCaps.canPreview !== false,
+        canSendMedia: baseCaps.canSendMedia !== false,
+        canEnterVerse: baseCaps.canEnterVerse !== false,
+      },
+      enterVerseUrl: summary?.enterVerseUrl || null,
+    };
+
+    const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
+    if (threadRows.length > 0) {
+      for (const thread of threadRows) {
+        rows.push({
+          ...base,
+          threadId: thread.threadId || null,
+          title: thread.title || null,
+          isGroup: !!thread.isGroup,
+          otherParties: Array.isArray(thread.otherParties) ? thread.otherParties : [],
+          unreadCount: Number(thread.unreadCount || 0),
+          lastMessagePreview: thread.lastMessagePreview || "",
+          lastMessageAt: thread.lastMessageAt || null,
+          capabilities: { ...base.capabilities, ...(thread.capabilities || {}) },
+          enterVerseUrl: thread.enterVerseUrl || base.enterVerseUrl,
+        });
+      }
+      continue;
+    }
+
+    const fallbackThreadId = summary?.lastMessage?.threadId || null;
+    rows.push({
+      ...base,
+      threadId: fallbackThreadId,
+      title: summary?.lastMessage?.threadTitle || null,
+      isGroup: false,
+      otherParties: [],
+      unreadCount: Number(summary?.unreadCount || 0),
+      lastMessagePreview: summary?.lastMessage?.body || "",
+      lastMessageAt: summary?.lastActivityAt || summary?.lastMessage?.sentAt || null,
+      enterVerseUrl: fallbackThreadId
+        ? base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging&threadId=${fallbackThreadId}`
+        : base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging`,
+    });
+  }
+
+  return rows.sort((a, b) => {
+    const aUnread = Number(a.unreadCount || 0);
+    const bUnread = Number(b.unreadCount || 0);
+    if (aUnread !== bUnread) return bUnread - aUnread;
+    const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+    const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+    return bTime - aTime;
+  });
+}
+
+export default function MessagesSection() {
+  const { user } = useAuth();
+  const { inboxFocusIntent, clearInboxFocusIntent } = useMain();
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+  const composerInputRef = useRef(null);
+  const composerDraftsRef = useRef([]);
+  const pendingThreadIdRef = useRef(null);
+  const mainSinceCursorRef = useRef(null);
+  const lookIntoSinceCursorRef = useRef(null);
+  const lookIntoThreadRef = useRef(null);
+
+  const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
+  const [threads, setThreads] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [pagination, setPagination] = useState({ hasMore: false, nextBefore: null, nextSince: null, limit: 40 });
+  const [threadError, setThreadError] = useState("");
+  const [loadingThreads, setLoadingThreads] = useState(true);
+  const [loadingThread, setLoadingThread] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const [contactQuery, setContactQuery] = useState("");
+  const [startingDmId, setStartingDmId] = useState(null);
+  const [composerText, setComposerText] = useState("");
+  const [composerFiles, setComposerFiles] = useState([]);
+
+  const [lookInto, setLookInto] = useState([]);
+  const [loadingLookInto, setLoadingLookInto] = useState(true);
+  const [lookIntoThread, setLookIntoThread] = useState(null);
+  const [lookIntoMessages, setLookIntoMessages] = useState([]);
+  const [loadingLookIntoThread, setLoadingLookIntoThread] = useState(false);
+  const [lookIntoThreadError, setLookIntoThreadError] = useState("");
+  const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(null);
+  const [lookIntoSending, setLookIntoSending] = useState(false);
+  const [activeMode, setActiveMode] = useState("main");
+  const [leftRailTab, setLeftRailTab] = useState("dms");
+
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [gifPickerOpen, setGifPickerOpen] = useState(false);
+  const [gifQuery, setGifQuery] = useState("");
+  const [gifResults, setGifResults] = useState([]);
+  const [gifLoading, setGifLoading] = useState(false);
+  const [selectedGif, setSelectedGif] = useState(null);
+
+  const [activeCall, setActiveCall] = useState(null);
+  const [callNotice, setCallNotice] = useState("");
+  const [callBusy, setCallBusy] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const [attachmentsNotice, setAttachmentsNotice] = useState("");
+  const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
+
+  const [realtimeFallback, setRealtimeFallback] = useState(false);
+  const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
+  const tenorKey = String(import.meta.env.VITE_TENOR_KEY || "").trim();
+  const gifEnabled = !!tenorKey;
+  const realtimeEnabled = getRealtimeEnabled();
+  const showDevRealtimeLabel = import.meta.env.DEV;
+
+  const [groupDraftOpen, setGroupDraftOpen] = useState(false);
+  const [groupTitle, setGroupTitle] = useState("");
+  const [groupMembers, setGroupMembers] = useState([]);
+  const [creatingGroup, setCreatingGroup] = useState(false);
+
+  const loadMetadata = useCallback(async () => {
+    try {
+      const res = await axios.get("/rora/main/verses/metadata");
+      setMetaMap(mergeVerseMetadata(res.data?.metadata || {}));
+    } catch {
+      setMetaMap(mergeVerseMetadata());
+    }
+  }, []);
+
+  const loadContacts = useCallback(async (query = "") => {
+    try {
+      const res = await axios.get("/rora/main/messages/contacts", {
+        params: query.trim() ? { q: query.trim() } : {},
+      });
+      setContacts(res.data?.contacts || []);
+    } catch {
+      setContacts([]);
+    }
+  }, []);
+
+  const refreshThreads = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingThreads(true);
+    try {
+      const res = await axios.get("/rora/main/messages/threads");
+      const nextThreads = res.data?.threads || [];
+      setThreads(nextThreads);
+      const pendingThreadId = String(pendingThreadIdRef.current || "");
+      if (pendingThreadId) {
+        const matched = nextThreads.find((row) => String(row.id) === pendingThreadId);
+        if (matched) {
+          setSelectedThreadId(matched.id);
+          setActiveMode("main");
+          setLeftRailTab("dms");
+          pendingThreadIdRef.current = null;
+          return;
+        }
+      }
+
+      if (!selectedThreadId && nextThreads.length > 0) {
+        setSelectedThreadId(nextThreads[0].id);
+      } else if (
+        selectedThreadId &&
+        !nextThreads.some((row) => String(row.id) === String(selectedThreadId)) &&
+        nextThreads.length > 0
+      ) {
+        setSelectedThreadId(nextThreads[0].id);
+      }
+    } catch (error) {
+      if (!silent) toast.error(error?.response?.data?.message || "Failed to load threads.");
+    } finally {
+      if (!silent) setLoadingThreads(false);
+    }
+  }, [selectedThreadId]);
+
+  const loadThread = useCallback(async (
+    threadId,
+    {
+      before = null,
+      appendOlder = false,
+      since = null,
+      silent = false,
+    } = {}
+  ) => {
+    if (!threadId) return [];
+    if (!silent) {
+      if (appendOlder) setLoadingOlder(true);
+      else if (!since) setLoadingThread(true);
+      if (!since) setThreadError("");
+    }
+
+    try {
+      const res = await axios.get(`/rora/main/messages/threads/${threadId}`, {
+        params: {
+          limit: 40,
+          ...(before ? { before } : {}),
+          ...(since ? { since } : {}),
+        },
+      });
+      const nextMessages = (res.data?.messages || []).map(toMainMessage);
+      setMessages((prev) => (
+        since
+          ? mergeById([...prev, ...nextMessages])
+          : appendOlder
+            ? mergeById([...nextMessages, ...prev])
+            : nextMessages
+      ));
+
+      const nextPagination = res.data?.pagination || { hasMore: false, nextBefore: null, limit: 40 };
+      setPagination((prev) => ({ ...prev, ...nextPagination }));
+
+      const newest = nextMessages[nextMessages.length - 1];
+      const nextSince = nextPagination?.nextSince || buildCursor(newest?.createdAt, newest?.id);
+      if (nextSince) {
+        mainSinceCursorRef.current = nextSince;
+      } else if (!since && nextMessages.length === 0) {
+        mainSinceCursorRef.current = null;
+      }
+
+      if (!appendOlder && !since) {
+        await axios.post(`/rora/main/messages/threads/${threadId}/read`);
+        setThreads((prev) => prev.map((row) => (
+          String(row.id) === String(threadId) ? { ...row, unreadCount: 0 } : row
+        )));
+      }
+
+      if (newest) {
+        setThreads((prev) => prev.map((row) => (
+          String(row.id) === String(threadId)
+            ? {
+                ...row,
+                lastMessage: {
+                  id: newest.id,
+                  senderId: newest.senderId,
+                  body: newest.body,
+                  createdAt: newest.createdAt,
+                },
+                updatedAt: newest.createdAt || row.updatedAt,
+              }
+            : row
+        )));
+      }
+      return nextMessages;
+    } catch (error) {
+      if (!since && !silent) {
+        setThreadError(error?.response?.data?.message || "Failed to load conversation.");
+      }
+      return [];
+    } finally {
+      if (!silent) {
+        if (appendOlder) setLoadingOlder(false);
+        else if (!since) setLoadingThread(false);
+      }
+    }
+  }, []);
+
+  const loadLookInto = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoadingLookInto(true);
+    try {
+      const res = await axios.get("/rora/main/messages/look-into");
+      setLookInto(res.data?.summaries || []);
+    } catch {
+      if (!silent) setLookInto([]);
+    } finally {
+      if (!silent) setLoadingLookInto(false);
+    }
+  }, []);
+
+  const markLookIntoRead = useCallback(async (target) => {
+    if (!target?.verseKey || !target?.threadId) return;
+    try {
+      await axios.post("/rora/main/messages/look-into/read", {
+        verseKey: target.verseKey,
+        threadId: target.threadId,
+      });
+      setLookInto((prev) => prev.map((summary) => {
+        if (String(summary.verseKey) !== String(target.verseKey)) return summary;
+        const nextThreads = (summary.threads || []).map((thread) => (
+          String(thread.threadId) === String(target.threadId)
+            ? { ...thread, unreadCount: 0 }
+            : thread
+        ));
+        const oldThreadUnread = (summary.threads || [])
+          .find((thread) => String(thread.threadId) === String(target.threadId))?.unreadCount || 0;
+        const nextUnread = Math.max(0, Number(summary.unreadCount || 0) - Number(oldThreadUnread || 0));
+        return {
+          ...summary,
+          threads: nextThreads,
+          unreadCount: nextUnread,
+          hasUnread: nextUnread > 0,
+        };
+      }));
+    } catch {
+      // no-op
+    }
+  }, []);
+
+  const loadLookIntoThread = useCallback(async (
+    target,
+    { since = null, silent = false, markReadOnLoad = false } = {}
+  ) => {
+    if (!target?.verseKey || !target?.threadId) return [];
+    if (!silent && !since) {
+      setLoadingLookIntoThread(true);
+      setLookIntoThreadError("");
+    }
+    try {
+      const res = await axios.get("/rora/main/messages/look-into/thread", {
+        params: {
+          verseKey: target.verseKey,
+          threadId: target.threadId,
+          limit: 50,
+          ...(since ? { since } : {}),
+        },
+      });
+      const rows = (res.data?.messages || []).map(toLookIntoMessage);
+      setLookIntoMessages((prev) => (
+        since ? mergeById([...prev, ...rows]) : rows
+      ));
+      setLookIntoSelfSubaccountId(res.data?.selfSubaccountId || null);
+      const nextCursor = res.data?.pagination?.nextCursor || buildCursor(rows[rows.length - 1]?.createdAt, rows[rows.length - 1]?.messageId);
+      if (nextCursor) {
+        lookIntoSinceCursorRef.current = nextCursor;
+      } else if (!since) {
+        lookIntoSinceCursorRef.current = null;
+      }
+      setLookIntoThread((prev) => ({
+        ...(prev || {}),
+        ...target,
+        thread: res.data?.thread || prev?.thread || null,
+        enterVerseUrl: res.data?.enterVerseUrl || target.enterVerseUrl || prev?.enterVerseUrl || null,
+      }));
+      if (markReadOnLoad) {
+        await markLookIntoRead(target);
+      }
+      return rows;
+    } catch (error) {
+      if (!since && !silent) {
+        setLookIntoThreadError(error?.response?.data?.error || "Failed to load Look Into thread.");
+      }
+      return [];
+    } finally {
+      if (!silent && !since) setLoadingLookIntoThread(false);
+    }
+  }, [markLookIntoRead]);
+
+  useEffect(() => {
+    lookIntoThreadRef.current = lookIntoThread;
+  }, [lookIntoThread]);
+
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("main.messages.openThreadId");
+      if (pending) {
+        pendingThreadIdRef.current = pending;
+        sessionStorage.removeItem("main.messages.openThreadId");
+      }
+    } catch {
+      // ignore storage failures
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "messages") return;
+
+    const focusTarget = inboxFocusIntent?.focusTarget || {};
+    const navTarget = inboxFocusIntent?.navTarget || {};
+    const threadId = firstTextId(
+      String(focusTarget?.entityType || "").toLowerCase() === "thread" ? focusTarget?.entityId : null,
+      navTarget?.threadId,
+      navTarget?.thread_id
+    );
+    if (threadId) {
+      pendingThreadIdRef.current = threadId;
+      setSelectedThreadId(threadId);
+      setActiveMode("main");
+      setLeftRailTab("dms");
+      try {
+        sessionStorage.setItem("main.messages.openThreadId", threadId);
+      } catch {
+        // ignore storage failures
+      }
+    }
+    clearInboxFocusIntent();
+  }, [clearInboxFocusIntent, inboxFocusIntent]);
+
+  useEffect(() => {
+    loadMetadata();
+    refreshThreads();
+    loadContacts("");
+    loadLookInto();
+  }, [loadContacts, loadLookInto, loadMetadata, refreshThreads]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadContacts(contactQuery);
+    }, 240);
+    return () => clearTimeout(timer);
+  }, [contactQuery, loadContacts]);
+
+  useEffect(() => {
+    if (activeMode !== "main") return;
+    if (!selectedThreadId) return;
+    const summary = threads.find((row) => String(row?.id) === String(selectedThreadId));
+    const unreadCount = Number(summary?.unreadCount || 0);
+    loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }).then((rows) => {
+      if (unreadCount > 0 && rows.length > 0) {
+        const idx = Math.max(0, rows.length - unreadCount);
+        setMainUnreadMarkerMessageId(rows[idx]?.id || null);
+      } else {
+        setMainUnreadMarkerMessageId(null);
+      }
+    });
+  }, [activeMode, selectedThreadId, loadThread, threads]);
+
+  useEffect(() => {
+    composerDraftsRef.current = composerFiles;
+  }, [composerFiles]);
+
+  useEffect(() => (
+    () => {
+      composerDraftsRef.current.forEach(revokeComposerDraft);
+    }
+  ), []);
+
+  const activeConversationKey = useMemo(() => {
+    if (activeMode === "main") return `main:${selectedThreadId || ""}`;
+    return `lookInto:${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}`;
+  }, [activeMode, selectedThreadId, lookIntoThread?.verseKey, lookIntoThread?.threadId]);
+  const activeMessageCount = activeMode === "main" ? messages.length : lookIntoMessages.length;
+  const { bottomRef } = useMessageScroll({
+    dependencyKey: `${activeConversationKey}:${activeMessageCount}`,
+  });
+
+  const syncComposerHeight = useCallback(() => {
+    const field = composerInputRef.current;
+    if (!field) return;
+    field.style.height = `${COMPOSER_MIN_HEIGHT}px`;
+    const next = Math.min(field.scrollHeight, COMPOSER_MAX_HEIGHT);
+    field.style.height = `${Math.max(COMPOSER_MIN_HEIGHT, next)}px`;
+    field.style.overflowY = field.scrollHeight > COMPOSER_MAX_HEIGHT ? "auto" : "hidden";
+  }, []);
+
+  useEffect(() => {
+    syncComposerHeight();
+  }, [composerText, activeConversationKey, syncComposerHeight]);
+
+  useEffect(() => {
+    setComposerText("");
+    setSelectedGif(null);
+    setEmojiOpen(false);
+    setGifPickerOpen(false);
+    setUploadPercent(0);
+    setAttachmentsNotice("");
+    setComposerFiles((prev) => {
+      prev.forEach(revokeComposerDraft);
+      return [];
+    });
+  }, [activeConversationKey]);
+
+  useEffect(() => {
+    const onVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  usePollingLoop(
+    () => {
+      refreshThreads({ silent: true });
+      loadLookInto({ silent: true });
+    },
+    {
+      enabled: true,
+      visibleMs: LIST_POLL_MS,
+      hiddenMs: BG_POLL_MS,
+    }
+  );
+
+  usePollingLoop(
+    () => {
+      if (activeMode === "main" && selectedThreadId) {
+        if (!mainSinceCursorRef.current) return;
+        loadThread(selectedThreadId, {
+          since: mainSinceCursorRef.current,
+          silent: true,
+        });
+        return;
+      }
+
+      if (activeMode === "lookInto" && lookIntoThread?.threadId && lookIntoThread?.verseKey) {
+        if (!lookIntoSinceCursorRef.current) return;
+        loadLookIntoThread(lookIntoThread, {
+          since: lookIntoSinceCursorRef.current,
+          silent: true,
+        });
+      }
+    },
+    {
+      enabled: (activeMode === "main" && !!selectedThreadId) || (activeMode === "lookInto" && !!lookIntoThread?.threadId),
+      visibleMs: ACTIVE_POLL_MS,
+      hiddenMs: BG_POLL_MS,
+    }
+  );
+
+  useEffect(() => {
+    if (activeMode !== "lookInto" || !lookIntoThread?.threadId) return;
+    const onFocus = () => {
+      markLookIntoRead(lookIntoThread);
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [activeMode, lookIntoThread, markLookIntoRead]);
+
+  useEffect(() => {
+    if (!gifPickerOpen || !gifEnabled) return;
+    const timer = setTimeout(async () => {
+      setGifLoading(true);
+      try {
+        const safeQuery = String(gifQuery || "").trim();
+        const base = safeQuery
+          ? "https://tenor.googleapis.com/v2/search"
+          : "https://tenor.googleapis.com/v2/featured";
+        const url = new URL(base);
+        url.searchParams.set("key", tenorKey);
+        url.searchParams.set("limit", "24");
+        url.searchParams.set("media_filter", "gif,tinygif");
+        if (safeQuery) url.searchParams.set("q", safeQuery);
+        const resp = await fetch(url.toString());
+        if (!resp.ok) throw new Error("GIF provider failed");
+        const json = await resp.json();
+        setGifResults(mapTenorResults(json?.results || []));
+      } catch {
+        setGifResults([]);
+      } finally {
+        setGifLoading(false);
+      }
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [gifEnabled, gifPickerOpen, gifQuery, tenorKey]);
+
+  useEffect(() => {
+    if (!realtimeEnabled) {
+      setRealtimeFallback(false);
+      return undefined;
+    }
+
+    const threadId = activeMode === "main" ? selectedThreadId : lookIntoThread?.threadId;
+    if (!threadId) return undefined;
+
+    const mode = activeMode === "main" ? "main" : "lookInto";
+    const sub = subscribeToThreadInserts({
+      mode,
+      threadId: String(threadId),
+      enabled: realtimeEnabled,
+      onInsert: async (payload) => {
+        setRealtimeFallback(false);
+        if (mode === "main") {
+          const next = toMainMessage(payload?.new || {});
+          if (!next?.id) return;
+          setMessages((prev) => dedupeById([...prev, next]));
+          const nextCursor = buildCursor(next.createdAt, next.id);
+          if (nextCursor) mainSinceCursorRef.current = nextCursor;
+          setThreads((prev) => prev.map((row) => (
+            String(row.id) === String(selectedThreadId)
+              ? {
+                  ...row,
+                  lastMessage: {
+                    id: next.id,
+                    senderId: next.senderId,
+                    body: next.body,
+                    createdAt: next.createdAt,
+                  },
+                  updatedAt: next.createdAt || row.updatedAt,
+                }
+              : row
+          )));
+          return;
+        }
+
+        const target = lookIntoThreadRef.current;
+        if (!target?.verseKey || !target?.threadId) return;
+        await loadLookIntoThread(target, {
+          since: lookIntoSinceCursorRef.current,
+          silent: true,
+        });
+        loadLookInto({ silent: true });
+      },
+      onStatus: (status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "TOKEN_UNAVAILABLE") setRealtimeFallback(true);
+      },
+    });
+
+    if (!sub.ok) setRealtimeFallback(true);
+    return () => sub.unsubscribe();
+  }, [activeMode, loadLookInto, loadLookIntoThread, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
+
+  const selectedThread = useMemo(
+    () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
+    [threads, selectedThreadId]
+  );
+
+  const lookIntoRows = useMemo(() => buildLookIntoRows(lookInto, metaMap), [lookInto, metaMap]);
+  const groupedLookInto = useMemo(() => {
+    const map = new Map();
+    for (const row of lookIntoRows || []) {
+      const key = String(row?.verseKey || "unknown");
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(row);
+    }
+    return map;
+  }, [lookIntoRows]);
+
+  const startDm = useCallback(async (contact) => {
+    try {
+      setStartingDmId(contact.id);
+      const res = await axios.post("/rora/main/messages/thread", {
+        kind: "dm",
+        targetUserId: contact.id,
+      });
+      const threadId = res.data?.thread?.id;
+      if (threadId) {
+        setActiveMode("main");
+        setLeftRailTab("dms");
+        setSelectedThreadId(threadId);
+        await refreshThreads();
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not start DM.");
+    } finally {
+      setStartingDmId(null);
+    }
+  }, [refreshThreads]);
+
+  const toggleGroupMember = useCallback((contactId) => {
+    setGroupMembers((prev) => (
+      prev.includes(contactId)
+        ? prev.filter((id) => id !== contactId)
+        : [...prev, contactId]
+    ));
+  }, []);
+
+  const createGroup = useCallback(async () => {
+    if (groupMembers.length < 2) {
+      toast.error("Select at least two members.");
+      return;
+    }
+    setCreatingGroup(true);
+    try {
+      const res = await axios.post("/rora/main/messages/thread", {
+        kind: "group",
+        title: groupTitle.trim() || "Main Group",
+        participantUserIds: groupMembers,
+      });
+      const id = res.data?.thread?.id;
+      setGroupDraftOpen(false);
+      setGroupMembers([]);
+      setGroupTitle("");
+      if (id) {
+        setActiveMode("main");
+        setLeftRailTab("dms");
+        setSelectedThreadId(id);
+      }
+      await refreshThreads();
+      toast.success("Group thread created.");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not create group.");
+    } finally {
+      setCreatingGroup(false);
+    }
+  }, [groupMembers, groupTitle, refreshThreads]);
+
+  const openMainThread = useCallback((threadId) => {
+    if (!threadId) return;
+    setActiveMode("main");
+    setLeftRailTab("dms");
+    setSelectedThreadId(threadId);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setMainUnreadMarkerMessageId(null);
+  }, []);
+
+  const openLookIntoThread = useCallback(async (row) => {
+    if (!row?.verseKey || !row?.threadId) return;
+    if (row?.capabilities?.canPreview === false) {
+      toast.error("This verse does not allow thread previews.");
+      return;
+    }
+    setActiveMode("lookInto");
+    setLeftRailTab("lookInto");
+    setSelectedThreadId(null);
+    setLookIntoThread(row);
+    lookIntoSinceCursorRef.current = null;
+    await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
+  }, [loadLookIntoThread]);
+
+  const enterVerseMessaging = useCallback((target) => {
+    const row = target || lookIntoThread;
+    if (!row?.verseKey) return;
+    const params = new URLSearchParams();
+    params.set("surface", "messaging");
+    if (row?.threadId) params.set("threadId", String(row.threadId));
+    navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
+  }, [lookIntoThread, navigate]);
+
+  const lookIntoCapabilities = lookIntoThread?.capabilities || {};
+  const composerCanReply = activeMode === "main" ? true : lookIntoCapabilities.canReply !== false;
+  const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
+  const composerCanEnterVerse = activeMode === "main" ? false : lookIntoCapabilities.canEnterVerse !== false;
+  const activeSending = activeMode === "main" ? sending : lookIntoSending;
+  const canSendNow = composerCanReply && !activeSending && (
+    composerText.trim().length > 0 ||
+    composerFiles.length > 0 ||
+    (activeMode === "lookInto" && !!selectedGif)
+  );
+
+  const loadOlderMessages = useCallback(async () => {
+    if (activeMode !== "main") return;
+    if (!selectedThreadId || !pagination?.hasMore || !pagination?.nextBefore) return;
+    await loadThread(selectedThreadId, {
+      before: pagination.nextBefore,
+      appendOlder: true,
+    });
+  }, [activeMode, selectedThreadId, pagination, loadThread]);
+
+  const onPickComposerFiles = useCallback((event) => {
+    const picked = Array.from(event.target.files || []);
+    if (!picked.length) return;
+    if (!composerCanSendMedia) {
+      toast.error("Media sharing is disabled for this verse.");
+      event.target.value = "";
+      return;
+    }
+
+    const drafts = picked.map(makeComposerDraft).filter(Boolean);
+    setComposerFiles((prev) => {
+      const next = [...prev, ...drafts];
+      const clipped = next.slice(0, 4);
+      next.slice(4).forEach(revokeComposerDraft);
+      return clipped;
+    });
+    event.target.value = "";
+  }, [composerCanSendMedia]);
+
+  const removeComposerFile = useCallback((draftId) => {
+    setComposerFiles((prev) => {
+      const target = prev.find((row) => row.id === draftId);
+      if (target) revokeComposerDraft(target);
+      return prev.filter((row) => row.id !== draftId);
+    });
+  }, []);
+
+  const appendEmoji = useCallback((emoji) => {
+    setComposerText((prev) => `${prev}${emoji}`);
+    setEmojiOpen(false);
+    queueMicrotask(() => composerInputRef.current?.focus());
+  }, []);
+
+  const selectGif = useCallback((gif) => {
+    if (!composerCanSendMedia) {
+      toast.error("Media sharing is disabled for this verse.");
+      return;
+    }
+    setSelectedGif(gif);
+    setGifPickerOpen(false);
+  }, [composerCanSendMedia]);
+
+  const removeSelectedGif = useCallback(() => setSelectedGif(null), []);
+
+  const sendMainMessage = useCallback(async () => {
+    const body = composerText.trim();
+    if (!selectedThreadId || (!body && composerFiles.length === 0) || !user?.id) return;
+    setSending(true);
+    setUploadPercent(0);
+    setAttachmentsNotice("");
+
+    const pendingFiles = composerFiles;
+    const optimisticId = `tmp_${Date.now()}`;
+    const optimisticAttachments = pendingFiles.map((row) => ({
+      name: row.name,
+      type: row.type,
+      url: row.previewUrl,
+      size: row.size,
+    }));
+    const optimistic = {
+      id: optimisticId,
+      threadId: selectedThreadId,
+      senderId: user.id,
+      body: body || "[attachment]",
+      createdAt: new Date().toISOString(),
+      pending: true,
+      meta: optimisticAttachments.length > 0 ? { attachments: optimisticAttachments } : {},
+    };
+    setMessages((prev) => [...prev, optimistic]);
+    setComposerText("");
+    setComposerFiles([]);
+
+    try {
+      let res;
+      if (pendingFiles.length > 0) {
+        const form = new FormData();
+        form.append("threadId", String(selectedThreadId));
+        if (body) form.append("text", body);
+        pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
+        res = await axios.post("/rora/main/messages/send", form, {
+          onUploadProgress: (event) => {
+            if (!event?.total) return;
+            const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            setUploadPercent(percent);
+          },
+        });
+      } else {
+        res = await axios.post("/rora/main/messages/send", {
+          threadId: selectedThreadId,
+          text: body,
+        });
+      }
+
+      const payload = toMainMessage(res.data?.payload || {});
+      if (payload?.id) {
+        setMessages((prev) => prev.map((row) => (
+          String(row.id) === optimisticId
+            ? { ...payload, pending: false }
+            : row
+        )));
+        const nextCursor = buildCursor(payload.createdAt, payload.id);
+        if (nextCursor) mainSinceCursorRef.current = nextCursor;
+      } else {
+        setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      }
+      pendingFiles.forEach(revokeComposerDraft);
+      await refreshThreads({ silent: true });
+      setUploadPercent(0);
+    } catch (error) {
+      const hasAttachmentAttempt = pendingFiles.length > 0;
+      if (hasAttachmentAttempt && body) {
+        try {
+          const fallbackRes = await axios.post("/rora/main/messages/send", {
+            threadId: selectedThreadId,
+            text: body,
+          });
+          const fallbackPayload = toMainMessage(fallbackRes.data?.payload || {});
+          if (fallbackPayload?.id) {
+            setMessages((prev) => prev.map((row) => (
+              String(row.id) === optimisticId
+                ? { ...fallbackPayload, pending: false }
+                : row
+            )));
+            const nextCursor = buildCursor(fallbackPayload.createdAt, fallbackPayload.id);
+            if (nextCursor) mainSinceCursorRef.current = nextCursor;
+          } else {
+            setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+          }
+          setAttachmentsNotice("Attachments pending backend wiring. Sent text only.");
+          toast("Attachments pending backend wiring. Sent text only.", { icon: "⚠️" });
+          pendingFiles.forEach(revokeComposerDraft);
+          await refreshThreads({ silent: true });
+          setUploadPercent(0);
+          return;
+        } catch {
+          // Fall through to normal error handling.
+        }
+      }
+
+      toast.error(error?.response?.data?.message || "Failed to send message.");
+      setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      setComposerText(body);
+      setComposerFiles(pendingFiles);
+      setUploadPercent(0);
+    } finally {
+      setSending(false);
+    }
+  }, [composerFiles, composerText, refreshThreads, selectedThreadId, user?.id]);
+
+  const sendLookIntoMessage = useCallback(async () => {
+    const target = lookIntoThread;
+    if (!target?.verseKey || !target?.threadId) return;
+    if (!composerCanReply) return;
+
+    const body = composerText.trim();
+    const pendingFiles = composerCanSendMedia ? composerFiles : [];
+    const gif = composerCanSendMedia ? selectedGif : null;
+    if (!body && pendingFiles.length === 0 && !gif) return;
+
+    setLookIntoSending(true);
+    setUploadPercent(0);
+    const optimisticId = `tmp_lookinto_${Date.now()}`;
+    const optimisticAttachments = [
+      ...pendingFiles.map((row) => ({
+        name: row.name,
+        type: row.type,
+        url: row.previewUrl,
+        size: row.size,
+      })),
+      ...(gif ? [{ name: gif.title || "GIF", type: "gif", url: gif.url }] : []),
+    ];
+
+    const optimistic = {
+      id: optimisticId,
+      messageId: optimisticId,
+      threadId: target.threadId,
+      senderSubaccountId: Number(lookIntoSelfSubaccountId || target.subaccountId || 0),
+      senderDisplayName: "You",
+      senderPfp: null,
+      text: body || (optimisticAttachments.length > 0 ? "[attachment]" : ""),
+      attachments: optimisticAttachments,
+      createdAt: new Date().toISOString(),
+      pending: true,
+    };
+
+    setLookIntoMessages((prev) => [...prev, optimistic]);
+    setComposerText("");
+    setComposerFiles([]);
+    setSelectedGif(null);
+
+    try {
+      const form = new FormData();
+      form.append("verseKey", String(target.verseKey));
+      form.append("threadId", String(target.threadId));
+      if (body) form.append("text", body);
+      if (gif) {
+        form.append("gif", JSON.stringify({
+          provider: gif.provider,
+          id: gif.id,
+          url: gif.url,
+        }));
+      }
+      pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
+
+      const res = await axios.post("/rora/main/messages/look-into/send", form, {
+        onUploadProgress: (event) => {
+          if (!event?.total) return;
+          const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
+          setUploadPercent(percent);
+        },
+      });
+      const payload = toLookIntoMessage(res.data?.message || {});
+      if (payload?.id) {
+        setLookIntoMessages((prev) => prev.map((row) => (
+          String(row.id) === optimisticId
+            ? { ...payload, pending: false }
+            : row
+        )));
+        const nextCursor = buildCursor(payload.createdAt, payload.messageId || payload.id);
+        if (nextCursor) lookIntoSinceCursorRef.current = nextCursor;
+      } else {
+        setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      }
+
+      pendingFiles.forEach(revokeComposerDraft);
+      await markLookIntoRead(target);
+      await loadLookInto({ silent: true });
+      setUploadPercent(0);
+    } catch (error) {
+      toast.error(error?.response?.data?.error || "Failed to send Look Into message.");
+      setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
+      setComposerText(body);
+      setComposerFiles(pendingFiles);
+      setSelectedGif(gif || null);
+      setUploadPercent(0);
+    } finally {
+      setLookIntoSending(false);
+    }
+  }, [
+    composerCanReply,
+    composerCanSendMedia,
+    composerFiles,
+    composerText,
+    loadLookInto,
+    lookIntoSelfSubaccountId,
+    lookIntoThread,
+    markLookIntoRead,
+    selectedGif,
+  ]);
+
+  const sendMessage = useCallback(async () => {
+    if (activeMode === "main") {
+      await sendMainMessage();
+      return;
+    }
+    await sendLookIntoMessage();
+  }, [activeMode, sendLookIntoMessage, sendMainMessage]);
+
+  const activeCallThreadId = activeMode === "main"
+    ? (selectedThreadId ? String(selectedThreadId) : null)
+    : (lookIntoThread?.threadId ? String(lookIntoThread.threadId) : null);
+
+  const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
+    if (!threadId) {
+      setActiveCall(null);
+      return null;
+    }
+    try {
+      const res = await axios.get("/rora/main/calls/active", {
+        params: { threadId: String(threadId) },
+      });
+      const next = res.data?.activeCall || null;
+      setActiveCall(next);
+      return next;
+    } catch (error) {
+      if (!silent) {
+        toast.error(error?.response?.data?.error || "Failed to load call status.");
+      }
+      return null;
+    }
+  }, [activeCallThreadId]);
+
+  useEffect(() => {
+    if (!activeCallThreadId) {
+      setActiveCall(null);
+      setCallNotice("");
+      return undefined;
+    }
+    refreshActiveCall(activeCallThreadId, { silent: true });
+    const timer = setInterval(() => {
+      refreshActiveCall(activeCallThreadId, { silent: true });
+    }, isHidden ? BG_POLL_MS : LIST_POLL_MS);
+    return () => clearInterval(timer);
+  }, [activeCallThreadId, isHidden, refreshActiveCall]);
+
+  const startCall = useCallback(async () => {
+    if (!activeCallThreadId) return;
+    const scope = activeMode === "main" ? "main" : "verse";
+    const verseKey = activeMode === "lookInto" ? lookIntoThread?.verseKey : null;
+
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      const created = await axios.post("/rora/main/calls/create", {
+        scope,
+        threadId: String(activeCallThreadId),
+        mode: "vc",
+        ...(scope === "verse" ? { verseKey } : {}),
+      });
+      const sessionId = created.data?.session?.id;
+      if (!sessionId) throw new Error("Call session not created");
+
+      await axios.post("/rora/main/calls/join", { sessionId });
+      const tokenRes = await axios.post("/rora/main/calls/token", { sessionId });
+      if (tokenRes.data?.status === "provider_not_configured") {
+        setCallNotice("Call created. Provider not configured.");
+      } else {
+        setCallNotice("Call is ready.");
+      }
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const msg = String(error?.response?.data?.error || "").toLowerCase();
+      if (msg.includes("not an active participant") || msg.includes("provider_not_configured")) {
+        setCallNotice("Call created. Provider not configured.");
+        await refreshActiveCall(activeCallThreadId, { silent: true });
+      } else {
+        toast.error(error?.response?.data?.error || "Failed to start call.");
+      }
+    } finally {
+      setCallBusy(false);
+    }
+  }, [activeCallThreadId, activeMode, lookIntoThread?.verseKey, refreshActiveCall]);
+
+  const joinCall = useCallback(async () => {
+    if (!activeCall?.id) return;
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      await axios.post("/rora/main/calls/join", { sessionId: activeCall.id });
+      const tokenRes = await axios.post("/rora/main/calls/token", { sessionId: activeCall.id });
+      if (tokenRes.data?.status === "provider_not_configured") {
+        setCallNotice("Call created. Provider not configured.");
+      } else {
+        setCallNotice("Joined call.");
+      }
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const msg = String(error?.response?.data?.error || "").toLowerCase();
+      if (msg.includes("not an active participant") || msg.includes("provider_not_configured")) {
+        setCallNotice("Call created. Provider not configured.");
+        await refreshActiveCall(activeCallThreadId, { silent: true });
+      } else {
+        toast.error(error?.response?.data?.error || "Failed to join call.");
+      }
+    } finally {
+      setCallBusy(false);
+    }
+  }, [activeCall?.id, activeCallThreadId, refreshActiveCall]);
+
+  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
+  const selectedMainThreadAvatar = threadAvatar(selectedThread);
+  const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
+  const lookIntoParticipants = useMemo(() => (
+    Array.isArray(lookIntoThread?.otherParties)
+      ? lookIntoThread.otherParties.map((row) => row.displayName).filter(Boolean).slice(0, 4).join(", ")
+      : ""
+  ), [lookIntoThread?.otherParties]);
+  const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+
+  return (
+    <section className="main-section main-messages-section">
+      <div className="main-messages-layout">
+        <div className="main-messaging-core">
+          <aside className="main-messages-left">
+            <div className="main-message-rail-tabs">
+              <button
+                type="button"
+                className={leftRailTab === "dms" ? "is-active" : ""}
+                onClick={() => setLeftRailTab("dms")}
+              >
+                DMs
+              </button>
+              <button
+                type="button"
+                className={leftRailTab === "lookInto" ? "is-active" : ""}
+                onClick={() => setLeftRailTab("lookInto")}
+              >
+                Look Into
+              </button>
+            </div>
+
+            {leftRailTab === "dms" ? (
+              <ThreadList
+                loadingThreads={loadingThreads}
+                threads={threads}
+                selectedThreadId={activeMode === "main" ? selectedThreadId : null}
+                onSelectThread={openMainThread}
+                contactQuery={contactQuery}
+                onChangeContactQuery={setContactQuery}
+                contacts={contacts}
+                onStartDm={startDm}
+                startingDmId={startingDmId}
+                onRefresh={refreshThreads}
+                groupDraftOpen={groupDraftOpen}
+                onToggleGroupDraft={() => setGroupDraftOpen((v) => !v)}
+                groupTitle={groupTitle}
+                onChangeGroupTitle={setGroupTitle}
+                groupMembers={groupMembers}
+                onToggleGroupMember={toggleGroupMember}
+                onCreateGroup={createGroup}
+                creatingGroup={creatingGroup}
+              />
+            ) : (
+              <LookIntoRail
+                loading={loadingLookInto}
+                groupedRows={groupedLookInto}
+                activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                onOpenThread={openLookIntoThread}
+                onEnterVerse={enterVerseMessaging}
+              />
+            )}
+          </aside>
+
+          <div className="main-messages-center">
+            {!showComposer ? (
+              <div className="main-empty-state">
+                <p>Select a conversation to start chatting.</p>
+              </div>
+            ) : (
+              <>
+                <header className="main-chat-head">
+                  <div className="main-chat-head-main">
+                    {activeMode === "main" ? (
+                      <>
+                        {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" /> : null}
+                        <h3>{selectedMainThreadName}</h3>
+                      </>
+                    ) : (
+                      <div className="main-look-into-head-copy">
+                        <h3 className={activeLookIntoVerseMeta?.fontClass || ""}>
+                          {lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into"}
+                        </h3>
+                        <p>
+                          {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
+                          {lookIntoParticipants ? ` • ${lookIntoParticipants}` : ""}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="main-chat-head-right">
+                    {activeMode === "lookInto" && composerCanEnterVerse ? (
+                      <button type="button" className="main-inline-btn main-enter-verse-btn" onClick={() => enterVerseMessaging()}>
+                        Enter Verse <ArrowUpRight size={13} />
+                      </button>
+                    ) : null}
+                    <div className="main-vc-ready main-vc-ready-inline">
+                      <p>{activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call"}</p>
+                      <div className="main-vc-actions">
+                        <button type="button" onClick={startCall} disabled={callBusy || !activeCallThreadId}>
+                          <Phone size={12} /> Start
+                        </button>
+                        <button type="button" onClick={joinCall} disabled={callBusy || !activeCall?.id}>
+                          <PhoneIncoming size={12} /> Join
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </header>
+
+                <CallBanner
+                  callNotice={callNotice}
+                  realtimeEnabled={realtimeEnabled}
+                  realtimeFallback={realtimeFallback}
+                  showDevRealtimeLabel={showDevRealtimeLabel}
+                />
+
+                <div className="main-chat-body">
+                  {activeMode === "main" && pagination?.hasMore ? (
+                    <button type="button" className="main-inline-btn" onClick={loadOlderMessages} disabled={loadingOlder}>
+                      {loadingOlder ? "Loading..." : "Load older messages"}
+                    </button>
+                  ) : null}
+                  {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
+                    <div className="main-empty-state">
+                      <Loader2 size={14} className="spin" />
+                      <p>Loading conversation...</p>
+                    </div>
+                  ) : (activeMode === "main" ? threadError : lookIntoThreadError) ? (
+                    <div className="main-empty-state is-error">
+                      <p>{activeMode === "main" ? threadError : lookIntoThreadError}</p>
+                    </div>
+                  ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (
+                    <div className="main-chat-empty-center">
+                      <p>No messages yet.</p>
+                    </div>
+                  ) : (
+                    activeMode === "main"
+                      ? (() => {
+                        let prevDateKey = "";
+                        return messages.map((message) => {
+                          const mine = String(message.senderId) === String(user?.id);
+                          const media = messageMedia(message);
+                          const messageMeta = normalizeMessageMeta(message?.meta);
+                          const replyId = messageMeta.replyToMessageId || messageMeta.replyToId || null;
+                          const replyTarget = replyId
+                            ? messages.find((row) => String(row.id) === String(replyId))
+                            : null;
+                          const replyName = messageMeta.replyToName
+                            || (replyTarget
+                              ? (String(replyTarget.senderId) === String(user?.id) ? "You" : selectedMainThreadName)
+                              : "Message");
+                          const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
+                          const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
+                          const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
+
+                          const dateKey = dateKeyFromIso(message.createdAt);
+                          const showDate = !!dateKey && dateKey !== prevDateKey;
+                          if (showDate) prevDateKey = dateKey;
+
+                          return (
+                            <div key={`wrap-${message.id}`}>
+                              {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                              {mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id) ? <UnreadMarker /> : null}
+                              <article className={`main-chat-bubble${mine ? " from-self" : ""}`}>
+                                {replyId ? (
+                                  <div className="main-chat-reply-preview">
+                                    <div className="main-chat-reply-preview-line" />
+                                    <div className="main-chat-reply-preview-copy">
+                                      <strong>{replyName}</strong>
+                                      <span>{replySnippet.slice(0, 120)}</span>
+                                    </div>
+                                  </div>
+                                ) : null}
+                                {media.length > 0 ? (
+                                  <div className="main-chat-media">
+                                    {media.map((item, idx) => {
+                                      const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
+                                      const key = `${message.id}-m-${idx}`;
+                                      if (imageLike && item?.url) {
+                                        return (
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
+                                            <img src={item.url} alt={item?.name || "attachment"} />
+                                          </a>
+                                        );
+                                      }
+                                      if (item?.url) {
+                                        return (
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+                                            <FileText size={14} />
+                                            <span>{item?.name || "attachment"}</span>
+                                          </a>
+                                        );
+                                      }
+                                      return (
+                                        <span key={key} className="main-chat-attachment-link is-file">
+                                          <FileText size={14} />
+                                          <span>{item?.name || "attachment"}</span>
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                ) : null}
+                                {message.body && !hideBody ? <p className="main-chat-text">{linkifyMessage(message.body)}</p> : null}
+                                <time>{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</time>
+                              </article>
+                            </div>
+                          );
+                        });
+                      })()
+                      : (() => {
+                        let prevDateKey = "";
+                        return lookIntoMessages.map((message) => {
+                          const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
+                          const media = messageMedia(message, "lookInto");
+                          const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+
+                          const dateKey = dateKeyFromIso(message.createdAt);
+                          const showDate = !!dateKey && dateKey !== prevDateKey;
+                          if (showDate) prevDateKey = dateKey;
+
+                          return (
+                            <div key={`wrap-${message.id || message.messageId}`}>
+                              {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
+                              <article className={`main-chat-bubble${mine ? " from-self" : ""}`}>
+                                <div className="main-chat-author">
+                                  {message.senderPfp ? (
+                                    <img src={message.senderPfp} alt={message.senderDisplayName || "Sender"} className="main-chat-author-avatar" />
+                                  ) : (
+                                    <span className="main-chat-author-avatar is-fallback">{String((message.senderDisplayName || "U").charAt(0)).toUpperCase()}</span>
+                                  )}
+                                  <div className="main-chat-author-copy">
+                                    <strong>{mine ? "You" : (message.senderDisplayName || "Unknown")}</strong>
+                                    {mine && message.senderDisplayName ? <small>{message.senderDisplayName}</small> : null}
+                                  </div>
+                                </div>
+                                {media.length > 0 ? (
+                                  <div className="main-chat-media">
+                                    {media.map((item, idx) => {
+                                      const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
+                                      const key = `${message.id || message.messageId}-m-${idx}`;
+                                      if (imageLike && item?.url) {
+                                        return (
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
+                                            <img src={item.url} alt={item?.name || "attachment"} />
+                                          </a>
+                                        );
+                                      }
+                                      if (item?.url) {
+                                        return (
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+                                            <FileText size={14} />
+                                            <span>{item?.name || "attachment"}</span>
+                                          </a>
+                                        );
+                                      }
+                                      return (
+                                        <span key={key} className="main-chat-attachment-link is-file">
+                                          <FileText size={14} />
+                                          <span>{item?.name || "attachment"}</span>
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                ) : null}
+                                {message.text && !hideBody ? <p className="main-chat-text">{linkifyMessage(message.text)}</p> : null}
+                                <time>{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</time>
+                              </article>
+                            </div>
+                          );
+                        });
+                      })()
+                  )}
+                  <div ref={bottomRef} />
+                </div>
+
+                <MessageComposer
+                  activeMode={activeMode}
+                  composerCanReply={composerCanReply}
+                  composerCanSendMedia={composerCanSendMedia}
+                  activeSending={activeSending}
+                  canSendNow={canSendNow}
+                  composerText={composerText}
+                  onChangeComposerText={setComposerText}
+                  onSend={sendMessage}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage();
+                    }
+                  }}
+                  fileInputRef={fileInputRef}
+                  composerInputRef={composerInputRef}
+                  onPickComposerFiles={onPickComposerFiles}
+                  onRemoveComposerFile={removeComposerFile}
+                  composerFiles={composerFiles}
+                  uploadPercent={uploadPercent}
+                  gifEnabled={gifEnabled}
+                  selectedGif={selectedGif}
+                  onRemoveSelectedGif={removeSelectedGif}
+                  emojiOpen={emojiOpen}
+                  onToggleEmoji={() => setEmojiOpen((prev) => !prev)}
+                  onAppendEmoji={appendEmoji}
+                  onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
+                  attachmentsNotice={attachmentsNotice}
+                  emojiSet={EMOJI_SET}
+                />
+              </>
+            )}
+          </div>
+        </div>
+
+        <aside className="main-look-into main-messages-side-panel">
+          <div className="main-section-head">
+            <h3>Thread Details</h3>
+            <p>{activeMode === "main" ? "Main DMs" : "Cross-verse DM"}</p>
+          </div>
+
+          <div className="main-thread-detail-card">
+            <p className="main-thread-detail-title">Conversation</p>
+            <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
+              {activeMode === "main"
+                ? (selectedMainThreadName || "No thread")
+                : (lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into")}
+            </h4>
+            <small>
+              {activeMode === "main"
+                ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
+                : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "")}
+            </small>
+          </div>
+
+          <div className="main-thread-detail-card">
+            <p className="main-thread-detail-title">Call State</p>
+            <p>{activeCall?.status ? `Status: ${activeCall.status}` : "No active call"}</p>
+            <p>{activeCall?.participantCount ? `${activeCall.participantCount} participant(s)` : "0 participants"}</p>
+          </div>
+
+          <div className="main-thread-detail-card">
+            <p className="main-thread-detail-title">Rail Mode</p>
+            <p className="main-thread-detail-muted">{leftRailTab === "dms" ? "DM list active" : "Look Into list active"}</p>
+          </div>
+        </aside>
+      </div>
+
+      <GifPickerModal
+        open={gifPickerOpen}
+        onClose={() => setGifPickerOpen(false)}
+        enabled={gifEnabled}
+        query={gifQuery}
+        onChangeQuery={setGifQuery}
+        loading={gifLoading}
+        results={gifResults}
+        onSelect={selectGif}
+      />
+    </section>
+  );
+}
