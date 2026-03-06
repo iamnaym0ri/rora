@@ -621,6 +621,8 @@ export default function ProfileSection() {
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
+  const profileRef = useRef(null);
+  const focusedCarouselViewportRefs = useRef({});
 
   const targetUserId = Number(profileTargetUserId || user?.id);
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
@@ -643,6 +645,10 @@ export default function ProfileSection() {
       return next;
     });
   }, [likesStorageKey]);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -994,12 +1000,20 @@ export default function ProfileSection() {
   }, [friendRequestState, isFriend, isSelf, loadFriendRequestState]);
 
   useEffect(() => {
+    // If a focus intent targets this profile, let the focus effect handle panel mode.
+    const hasPendingFocusIntent = inboxFocusIntent
+      && String(inboxFocusIntent?.surface || "").toLowerCase() === "profile"
+      && Number(inboxFocusIntent?.profileUserId) === Number(targetUserId);
+
     setMode("content");
-    setFriendsPanelMode("friends");
-    setFriendsCollapsed(true);
-    setFriendsCollapsedBeforePosts(true);
+    if (!hasPendingFocusIntent) {
+      setFriendsPanelMode("friends");
+      setFriendsCollapsedBeforePosts(true);
     setFocusedPostId(null);
+    }
+    setFriendsCollapsed(true);
     setPostMediaIndexByPostId({});
+    focusedCarouselViewportRefs.current = {};
     setPostBaselineAspectByPostId({});
     setPostInteractionsById({});
     setLoadingPostInteractionsById({});
@@ -1126,6 +1140,12 @@ export default function ProfileSection() {
     const focusParentCommentId = firstTextId(focusTarget?.focusParentCommentId);
     const viewHint = String(focusTarget?.view || navTarget?.view || "").toLowerCase();
     const modeHint = String(inboxFocusIntent?.mode || "").toLowerCase();
+    const isTweetFocus = focusEntityType === "tweet";
+    const isPostFocus = !isTweetFocus && (
+      focusEntityType === "post"
+      || focusEntityType === "comment"
+      || focusEntityType === ""
+    );
     const shouldFocusContent = modeHint === "content"
       || ["post", "tweet", "comment"].includes(focusEntityType)
       || !!postKey
@@ -1133,10 +1153,15 @@ export default function ProfileSection() {
 
     if (shouldFocusContent && postKey) {
       setMode("content");
-      setFriendsCollapsedBeforePosts(friendsCollapsed);
-      setFriendsCollapsed(false);
-      setFriendsPanelMode("posts");
-      setFocusedPostId(postKey);
+      if (isPostFocus) {
+        setFriendsCollapsedBeforePosts(friendsCollapsed);
+        setFriendsCollapsed(false);
+        setFriendsPanelMode("posts");
+        setFocusedPostId(postKey);
+      } else {
+        setFocusedPostId(null);
+        setFriendsPanelMode("friends");
+      }
       loadPostInteractions(postKey);
     }
 
@@ -1149,14 +1174,17 @@ export default function ProfileSection() {
       }
     }
 
-    const nextHighlightedPost = postKey || "";
+    const nextHighlightedPost = isPostFocus ? (postKey || "") : "";
     const nextHighlightedComment = focusCommentId && postKey ? `${postKey}:${focusCommentId}` : "";
     if (nextHighlightedPost) setHighlightedPostKey(nextHighlightedPost);
     if (nextHighlightedComment) setHighlightedCommentKey(nextHighlightedComment);
 
+    const scrollTargetKey = postKey || nextHighlightedPost || "";
     let attempts = 0;
+    let interval = null;
+
     const tryScrollToTarget = () => {
-      const postSelector = nextHighlightedPost ? `[data-post-key="${nextHighlightedPost}"]` : "";
+      const postSelector = scrollTargetKey ? `[data-post-key="${scrollTargetKey}"]` : "";
       let targetNode = null;
 
       if (nextHighlightedComment) {
@@ -1177,12 +1205,37 @@ export default function ProfileSection() {
       return true;
     };
 
-    const interval = window.setInterval(() => {
-      attempts += 1;
-      if (tryScrollToTarget() || attempts >= 12) {
-        window.clearInterval(interval);
+    let cancelled = false;
+    const startScrollAttempts = () => {
+      interval = window.setInterval(() => {
+        attempts += 1;
+        if (tryScrollToTarget() || attempts >= 16) {
+          if (interval) window.clearInterval(interval);
+          interval = null;
+        }
+      }, 110);
+    };
+
+    const ensureFocusTargetLoaded = async () => {
+      if (!scrollTargetKey) return;
+      let guard = 0;
+      while (!cancelled && guard < 18) {
+        const exists = !!document.querySelector(`[data-post-key="${scrollTargetKey}"]`);
+        if (exists) break;
+        const cursor = profileRef.current?.content?.nextCursor;
+        if (!cursor) break;
+        await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
+        guard += 1;
       }
-    }, 100);
+    };
+
+    (async () => {
+      if ((isTweetFocus || isPostFocus) && scrollTargetKey) {
+        await ensureFocusTargetLoaded();
+      }
+      if (cancelled) return;
+      startScrollAttempts();
+    })();
 
     const clearFlash = window.setTimeout(() => {
       if (nextHighlightedPost) {
@@ -1196,13 +1249,15 @@ export default function ProfileSection() {
     clearInboxFocusIntent();
 
     return () => {
-      window.clearInterval(interval);
+      cancelled = true;
+      if (interval) window.clearInterval(interval);
       window.clearTimeout(clearFlash);
     };
   }, [
     clearInboxFocusIntent,
     friendsCollapsed,
     inboxFocusIntent,
+    loadProfile,
     loadPostInteractions,
     targetUserId,
   ]);
@@ -1341,18 +1396,56 @@ export default function ProfileSection() {
     scrollFriendsPanelTop("auto");
   }, [friendsPanelMode, focusedPostId, scrollFriendsPanelTop]);
 
+  const setFocusedCarouselViewportRef = useCallback((postKey, node) => {
+    const key = String(postKey || "");
+    if (!key) return;
+    if (!node) {
+      delete focusedCarouselViewportRefs.current[key];
+      return;
+    }
+    focusedCarouselViewportRefs.current[key] = node;
+  }, []);
+
+  const scrollFocusedPostMediaTo = useCallback((postId, nextIndex, mediaLength, behavior = "smooth") => {
+    if (!mediaLength || mediaLength <= 1) return;
+    const key = String(postId || "");
+    if (!key) return;
+
+    const bounded = ((Number(nextIndex) % mediaLength) + mediaLength) % mediaLength;
+    const viewport = focusedCarouselViewportRefs.current[key];
+    if (viewport) {
+      const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+      viewport.scrollTo({ left: bounded * width, behavior });
+    }
+    setPostMediaIndexByPostId((prev) => (
+      prev[key] === bounded
+        ? prev
+        : { ...prev, [key]: bounded }
+    ));
+  }, []);
+
   const shiftFocusedPostMedia = useCallback((postId, delta, mediaLength) => {
     if (!mediaLength || mediaLength <= 1) return;
     const key = String(postId || "");
     if (!key) return;
-    setPostMediaIndexByPostId((prev) => {
-      const current = Number(prev[key] || 0);
-      const next = (current + delta + mediaLength) % mediaLength;
-      return {
-        ...prev,
-        [key]: next,
-      };
-    });
+    const current = Number(postMediaIndexByPostId[key] || 0);
+    scrollFocusedPostMediaTo(key, current + delta, mediaLength);
+  }, [postMediaIndexByPostId, scrollFocusedPostMediaTo]);
+
+  const syncFocusedCarouselIndex = useCallback((postId, mediaLength, event) => {
+    if (!mediaLength || mediaLength <= 1) return;
+    const key = String(postId || "");
+    if (!key) return;
+
+    const viewport = event.currentTarget;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    const maxIndex = mediaLength - 1;
+    const nextIndex = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
+    setPostMediaIndexByPostId((prev) => (
+      prev[key] === nextIndex
+        ? prev
+        : { ...prev, [key]: nextIndex }
+    ));
   }, []);
 
   const captureCarouselBaseline = useCallback((postKey, event) => {
@@ -1762,8 +1855,8 @@ export default function ProfileSection() {
 
           {profileReturn?.section && !isSelf ? (
             <button type="button" className="main-back-btn" onClick={returnFromProfile}>
-              <ChevronLeft size={14} />
-              Back to {profileReturn.section}
+              <ChevronLeft size={13} />
+              Feed 
             </button>
           ) : null}
 
@@ -2017,7 +2110,11 @@ export default function ProfileSection() {
                           };
 
                           return (
-                            <article key={row.key} className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}>
+                            <article
+                              key={row.key}
+                              className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}
+                              data-post-key={postKey}
+                            >
                               {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
                               <div className="main-profile-tweet-head">
                                 <div className="main-profile-tweet-user">
@@ -2169,7 +2266,11 @@ export default function ProfileSection() {
                         };
 
                         return (
-                          <article key={row.key} className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}>
+                          <article
+                            key={row.key}
+                            className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}
+                            data-post-key={postKey}
+                          >
                             {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
                             <div className="main-profile-tweet-head">
                               <div className="main-profile-tweet-user">
@@ -2391,33 +2492,30 @@ export default function ProfileSection() {
                       <div className="main-profile-focused-post-media">
                         {mediaUrls.length > 0 ? (
                           <div
+                            ref={(node) => setFocusedCarouselViewportRef(postKey, node)}
                             className="main-profile-focused-post-media-viewport"
                             style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
+                            onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
                           >
-                            <div
-                              className={`main-profile-focused-media-track${mediaUrls.length > 1 ? " is-carousel" : ""}`}
-                              style={mediaUrls.length > 1 ? { transform: `translateX(-${activeIndex * 100}%)` } : undefined}
-                            >
-                              {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
-                                <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
-                                  {isVideoUrl(url) ? (
-                                    <video
-                                      src={url}
-                                      controls
-                                      preload="metadata"
-                                      className={`main-profile-focused-media-asset${mediaUrls.length > 1 ? " is-carousel" : " is-single"}`}
-                                    />
-                                  ) : (
-                                    <img
-                                      src={url}
-                                      alt={post.text || "Focused post"}
-                                      className={`main-profile-focused-media-asset${mediaUrls.length > 1 ? " is-carousel" : " is-single"}`}
-                                      onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
-                                    />
-                                  )}
-                                </div>
-                              ))}
-                            </div>
+                            {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
+                              <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
+                                {isVideoUrl(url) ? (
+                                  <video
+                                    src={url}
+                                    controls
+                                    preload="metadata"
+                                    className="main-profile-focused-media-asset"
+                                  />
+                                ) : (
+                                  <img
+                                    src={url}
+                                    alt={post.text || "Focused post"}
+                                    className="main-profile-focused-media-asset"
+                                    onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
+                                  />
+                                )}
+                              </div>
+                            ))}
                           </div>
                         ) : (
                           <div className="main-profile-media-fallback">Preview unavailable</div>

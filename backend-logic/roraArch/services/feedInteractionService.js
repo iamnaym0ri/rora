@@ -16,6 +16,7 @@ import {
   emitCommentCreated,
   emitContentShared,
 } from "./inboxService.js";
+import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -74,6 +75,15 @@ export async function toggleLikeV2(req, res) {
     if (!postMeta) return res.status(404).json({ error: "Post not found" });
 
     const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
+
+    // Verse membership gate: must have a subaccount to interact with verse posts
+    if (postMeta.verse_type && !subaccountId) {
+      return res.status(403).json({
+        error: "You must join this verse to interact with its content.",
+        code: "VERSE_MEMBERSHIP_REQUIRED",
+        verseType: postMeta.verse_type,
+      });
+    }
 
     // Check if like already exists (PK is post_id + user_id)
     const { data: existing } = await supabase
@@ -176,6 +186,15 @@ export async function createInteractionV2(req, res) {
     if (!postMeta) return res.status(404).json({ error: "Post not found" });
 
     const subaccountId = await resolveSubaccount(userId, postMeta.verse_type);
+
+    // Verse membership gate
+    if (postMeta.verse_type && !subaccountId) {
+      return res.status(403).json({
+        error: "You must join this verse to interact with its content.",
+        code: "VERSE_MEMBERSHIP_REQUIRED",
+        verseType: postMeta.verse_type,
+      });
+    }
 
     // Insert comment
     const { data: comment, error: insErr } = await supabase
@@ -364,8 +383,37 @@ export async function shareContent(req, res) {
       return res.status(403).json({ error: "Not friends with recipient" });
     }
 
-    // Deliver via inbox
-    const event = await emitContentShared({
+    // Load post data for DM embed
+    const { data: postData } = await supabase
+      .from("rora_posts")
+      .select("id, text_content, media, post_type, verse_type, like_count, comment_count")
+      .eq("id", contentId)
+      .maybeSingle();
+
+    // Deliver via DM (find or create thread, then send message with shared content meta)
+    const thread = await findOrCreateDirectThread(userId, friendId);
+    await addMessage({
+      threadId: thread.id,
+      senderUserId: userId,
+      body: contentPreview || postData?.text_content || "Shared a post with you.",
+      meta: {
+        type: "shared_content",
+        sharedContent: {
+          contentId: String(contentId),
+          contentType,
+          postType: postData?.post_type || null,
+          verseType: postData?.verse_type || null,
+          text: postData?.text_content || null,
+          media: postData?.media || null,
+          likeCount: postData?.like_count || 0,
+          commentCount: postData?.comment_count || 0,
+          navTarget: navTarget || null,
+        },
+      },
+    });
+
+    // Also deliver via inbox notification (fire-and-forget)
+    emitContentShared({
       sharerId: userId,
       sharerUsername: user.username,
       sharerPfp: user.pfp,
@@ -375,11 +423,11 @@ export async function shareContent(req, res) {
       contentType,
       contentPreview: contentPreview || null,
       navTarget: navTarget || null,
-    });
+    }).catch(() => {});
 
     return res.json({
       shared: true,
-      shareEventId: event?.id || null,
+      threadId: thread.id,
       deliveredToUserId: friendId,
     });
   } catch (err) {

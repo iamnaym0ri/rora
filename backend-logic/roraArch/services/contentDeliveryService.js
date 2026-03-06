@@ -103,6 +103,15 @@ export async function getJoinedVerseFeed(req, res) {
     }));
     const savedSet = await checkSavedBatch(userId, saveCheckItems);
 
+    // 6b. Check viewer's like status for all posts in batch
+    const postIds = trimmed.map((p) => p.id);
+    const { data: likedRows } = await supabase
+      .from("rora_post_likes")
+      .select("post_id")
+      .eq("user_id", userId)
+      .in("post_id", postIds);
+    const likedSet = new Set((likedRows || []).map((r) => r.post_id));
+
     // 7. Transform into content packets
     const packets = trimmed.map((post) => {
       const verseKey = post.verse_type;
@@ -111,6 +120,7 @@ export async function getJoinedVerseFeed(req, res) {
       const pType = post.media ? PACKET_TYPES.MEDIA : PACKET_TYPES.POST;
       const contentType = post.post_type === "verse_post" ? `${verseKey}_post` : post.post_type;
       const isSaved = savedSet.has(`${post.id}:${contentType}`);
+      const isLiked = likedSet.has(post.id);
       const mediaParsed = parseMedia(post.media);
       const mediaPresentation = buildMediaPresentation(mediaParsed);
       const enterVerseUrl = `/verse/${verseKey}?focusPostId=${post.id}`;
@@ -144,7 +154,7 @@ export async function getJoinedVerseFeed(req, res) {
           saveCount: post.save_count || 0,
         },
         actions: [
-          { key: "like", label: "Like", icon: "Heart", endpoint: `/rora/main/feed/posts/${post.id}/like` },
+          { key: "like", label: "Like", icon: "Heart", active: isLiked, endpoint: `/rora/main/feed/posts/${post.id}/like` },
           { key: "comment", label: "Comment", icon: "MessageCircle", endpoint: `/rora/main/feed/posts/${post.id}/interaction` },
           { key: "save", label: isSaved ? "Unsave" : "Save", icon: "Bookmark", active: isSaved, endpoint: "/rora/main/saved/toggle" },
           { key: "share", label: "Share", icon: "Share2", endpoint: "/rora/main/feed/share" },

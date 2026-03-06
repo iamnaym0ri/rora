@@ -105,6 +105,7 @@ export async function getFriendsCorner(req, res) {
             text: truncate(latest.text_content, 100),
             mediaUrl: extractFirstMediaUrl(latest.media),
             type: latest.post_type,
+            contentKind: deriveContentKind(latest.post_type),
             createdAt: latest.created_at,
           }
         : null;
@@ -194,6 +195,7 @@ export async function getFriendPosts(req, res) {
       text: p.text_content,
       mediaUrl: extractFirstMediaUrl(p.media),
       type: p.post_type,
+      contentKind: deriveContentKind(p.post_type),
       createdAt: p.created_at,
       likeCount: p.like_count || 0,
       commentCount: p.comment_count || 0,
@@ -256,6 +258,17 @@ export async function markFriendSeen(req, res) {
     console.error("[friendsCorner] markSeen error:", err.message);
     return res.status(500).json({ error: "Failed to mark seen" });
   }
+}
+
+/**
+ * Derive explicit contentKind from post_type so frontend never infers.
+ * "tweet" if post_type contains "tweet", otherwise "post".
+ */
+function deriveContentKind(postType) {
+  if (!postType) return "post";
+  const normalized = postType.toLowerCase();
+  if (normalized.includes("tweet")) return "tweet";
+  return "post";
 }
 
 function truncate(text, maxLen) {

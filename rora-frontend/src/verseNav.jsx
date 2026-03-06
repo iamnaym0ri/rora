@@ -1597,7 +1597,8 @@ export default function VerseNav() {
         ...(routeStateRef.current || {}),
         verseId: resolvedVerseId,
       };
-      navigate(`/verse/${verseName}/feed`, {
+      const focusQuery = postId ? `?focusPostId=${encodeURIComponent(postId)}` : "";
+      navigate(`/verse/${verseName}/feed${focusQuery}`, {
         replace: true,
         state: nextState,
       });

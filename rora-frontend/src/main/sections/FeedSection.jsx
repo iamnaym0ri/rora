@@ -58,6 +58,20 @@ function dedupeUsersById(rows = []) {
   return result;
 }
 
+function patchPacketLiked(packet, liked, likeCount) {
+  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];
+  return {
+    ...packet,
+    payload: {
+      ...(packet.payload || {}),
+      stats: { ...(packet.payload?.stats || {}), likeCount },
+      actions: actions.map((action) => (
+        action.key === "like" ? { ...action, active: !!liked } : action
+      )),
+    },
+  };
+}
+
 function patchPacketSaved(packet, saved) {
   const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];
   return {
@@ -175,6 +189,19 @@ function formatCount(value) {
   if (count >= 1000000) return `${(count / 1000000).toFixed(1).replace(".0", "")}M`;
   if (count >= 1000) return `${(count / 1000).toFixed(1).replace(".0", "")}K`;
   return String(Math.round(count));
+}
+
+function normalizeVerseKey(raw) {
+  return String(raw || "").trim().toLowerCase();
+}
+
+function resolveVerseBadgeDecor(verseKey) {
+  const key = normalizeVerseKey(verseKey);
+  if (key === "aesthetics" || key === "aesthetic") return "✦";
+  if (key === "anime") return "✿";
+  if (key === "tech") return "⚙";
+  if (key === "car") return "⚡";
+  return "✦";
 }
 
 function normalizeFriendRow(row = {}) {
@@ -322,22 +349,16 @@ function JoinedVerseMediaTile({
   onToggleSave,
   onOpenShare,
   onEnterVerse,
+  onOpenOverlay,
+  onLikeChanged,
 }) {
   const likeAction = getPacketAction(packet, "like");
   const { postEndpoint: commentPostEndpoint, getEndpoint: commentGetEndpoint } = deriveInteractionEndpoints(packet);
 
   const mediaPresentation = packet?.payload?.mediaPresentation || {};
-  const mediaMode = String(mediaPresentation?.mediaMode || "single");
   const mediaItems = Array.isArray(mediaPresentation?.mediaItems)
     ? mediaPresentation.mediaItems.map((item, index) => normalizeMediaItem(item, index))
     : [];
-
-  const carouselPagesRaw = Array.isArray(mediaPresentation?.carouselPages) ? mediaPresentation.carouselPages : [];
-  const carouselPages = carouselPagesRaw.length > 0
-    ? carouselPagesRaw
-      .map((page) => (Array.isArray(page) ? page : []))
-      .filter((page) => page.length > 0)
-    : [[0]];
 
   const initialLikeCount = Number(packet?.payload?.stats?.likeCount || 0);
   const initialCommentCount = Number(packet?.payload?.stats?.commentCount || 0);
@@ -360,6 +381,7 @@ function JoinedVerseMediaTile({
   const [replyTarget, setReplyTarget] = useState(null);
 
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const carouselViewportRef = useRef(null);
 
   useEffect(() => {
     setLikedByMe(initialLiked);
@@ -374,6 +396,10 @@ function JoinedVerseMediaTile({
     setPostingComment(false);
     setReplyTarget(null);
     setCarouselIndex(0);
+    const viewport = carouselViewportRef.current;
+    if (viewport) {
+      viewport.scrollTo({ left: 0, behavior: "auto" });
+    }
   }, [packet?.packetId, initialLiked, initialLikeCount, initialCommentCount]);
 
   const shareCount = Math.max(0, initialShareCount + Number(shareIncrement || 0));
@@ -429,16 +455,20 @@ function JoinedVerseMediaTile({
       const nextLiked = !!res?.data?.liked;
       const nextCountRaw = Number(res?.data?.likeCount);
       setLikedByMe(nextLiked);
-      setLikeCount((prev) => {
-        if (Number.isFinite(nextCountRaw)) return nextCountRaw;
-        return Math.max(0, prev + (nextLiked ? 1 : -1));
-      });
-    } catch {
-      toast.error("Could not update like state.");
+      const resolvedCount = Number.isFinite(nextCountRaw) ? nextCountRaw : Math.max(0, likeCount + (nextLiked ? 1 : -1));
+      setLikeCount(resolvedCount);
+      onLikeChanged?.(packet, nextLiked, resolvedCount);
+    } catch (err) {
+      const code = err?.response?.data?.code;
+      if (code === "VERSE_MEMBERSHIP_REQUIRED") {
+        toast.error("Join this verse first to interact with its posts.");
+      } else {
+        toast.error("Could not update like state.");
+      }
     } finally {
       setLikePending(false);
     }
-  }, [likeAction?.endpoint, likePending]);
+  }, [likeAction?.endpoint, likePending, likeCount, onLikeChanged, packet]);
 
   const onSubmitComment = useCallback(async () => {
     const text = String(draftText || "").trim();
@@ -469,8 +499,13 @@ function JoinedVerseMediaTile({
       setReplyTarget(null);
       if (!commentsOpen) setCommentsOpen(true);
       setCommentsLoaded(true);
-    } catch {
-      toast.error("Failed to post comment.");
+    } catch (err) {
+      const code = err?.response?.data?.code;
+      if (code === "VERSE_MEMBERSHIP_REQUIRED") {
+        toast.error("Join this verse first to interact with its posts.");
+      } else {
+        toast.error("Failed to post comment.");
+      }
     } finally {
       setPostingComment(false);
     }
@@ -482,68 +517,83 @@ function JoinedVerseMediaTile({
     onSubmitComment();
   }, [onSubmitComment]);
 
+  const scrollCarouselTo = useCallback((nextIndex, behavior = "smooth") => {
+    if (mediaItems.length <= 1) return;
+    const viewport = carouselViewportRef.current;
+    if (!viewport) return;
+
+    const bounded = ((Number(nextIndex) % mediaItems.length) + mediaItems.length) % mediaItems.length;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    viewport.scrollTo({ left: bounded * width, behavior });
+    setCarouselIndex(bounded);
+  }, [mediaItems.length]);
+
   const onPrevPage = useCallback(() => {
-    if (carouselPages.length <= 1) return;
-    setCarouselIndex((prev) => (prev === 0 ? carouselPages.length - 1 : prev - 1));
-  }, [carouselPages.length]);
+    if (mediaItems.length <= 1) return;
+    scrollCarouselTo(carouselIndex - 1);
+  }, [carouselIndex, mediaItems.length, scrollCarouselTo]);
 
   const onNextPage = useCallback(() => {
-    if (carouselPages.length <= 1) return;
-    setCarouselIndex((prev) => (prev >= carouselPages.length - 1 ? 0 : prev + 1));
-  }, [carouselPages.length]);
+    if (mediaItems.length <= 1) return;
+    scrollCarouselTo(carouselIndex + 1);
+  }, [carouselIndex, mediaItems.length, scrollCarouselTo]);
+
+  const onCarouselScroll = useCallback((event) => {
+    if (mediaItems.length <= 1) return;
+    const viewport = event.currentTarget;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    const maxIndex = mediaItems.length - 1;
+    const nextIndex = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
+    setCarouselIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+  }, [mediaItems.length]);
 
   const renderMediaArea = () => {
     if (mediaItems.length === 0) {
       return <div className="main-media-empty">Media unavailable</div>;
     }
 
-    if (mediaMode === "duo") {
-      const leftItem = mediaItems[0] || null;
-      const rightItem = mediaItems[1] || null;
-      return (
-        <div className="main-media-grid2">
-          <MediaCell item={leftItem} alt={packet?.payload?.text || "Verse media"} />
-          <MediaCell item={rightItem} alt={packet?.payload?.text || "Verse media"} />
-        </div>
-      );
-    }
-
-    if (mediaMode === "carousel_pairs") {
+    if (mediaItems.length > 1) {
       return (
         <div className="main-media-carousel">
           <div
-            className="main-media-carousel-track"
-            style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+            ref={carouselViewportRef}
+            className="main-media-carousel-viewport"
+            onScroll={onCarouselScroll}
           >
-            {carouselPages.map((page, pageIndex) => {
-              const left = mediaItems[Number(page[0])] || null;
-              const right = page.length > 1 ? mediaItems[Number(page[1])] || null : null;
-              return (
-                <div key={`page-${packet?.packetId}-${pageIndex}`} className="main-media-carousel-page">
-                  <div className="main-media-grid2">
-                    <MediaCell item={left} alt={packet?.payload?.text || "Verse media"} />
-                    {right ? (
-                      <MediaCell item={right} alt={packet?.payload?.text || "Verse media"} />
-                    ) : (
-                      <div className="main-media-empty-cell" />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            {mediaItems.map((item, index) => (
+              <div key={`page-${packet?.packetId}-${index}`} className="main-media-carousel-slide">
+                <MediaCell
+                  item={item}
+                  alt={packet?.payload?.text || "Verse media"}
+                  maxHeightClass="is-single"
+                />
+              </div>
+            ))}
           </div>
 
-          {carouselPages.length > 1 ? (
-            <>
-              <button type="button" className="main-media-carousel-nav is-left" onClick={onPrevPage} aria-label="Previous media page">
-                <ChevronLeft size={14} />
-              </button>
-              <button type="button" className="main-media-carousel-nav is-right" onClick={onNextPage} aria-label="Next media page">
-                <ChevronRight size={14} />
-              </button>
-              <div className="main-media-carousel-indicator">{carouselIndex + 1}/{carouselPages.length}</div>
-            </>
-          ) : null}
+          <button
+            type="button"
+            className="main-media-carousel-nav is-left"
+            onClick={(event) => {
+              event.stopPropagation();
+              onPrevPage();
+            }}
+            aria-label="Previous media page"
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            className="main-media-carousel-nav is-right"
+            onClick={(event) => {
+              event.stopPropagation();
+              onNextPage();
+            }}
+            aria-label="Next media page"
+          >
+            <ChevronRight size={14} />
+          </button>
+          <div className="main-media-carousel-indicator">{carouselIndex + 1}/{mediaItems.length}</div>
         </div>
       );
     }
@@ -557,6 +607,8 @@ function JoinedVerseMediaTile({
 
   const authorUsername = String(packet?.content?.authorUsername || "user").replace(/^@/, "");
   const verseName = packet?.verse?.verseName || meta?.displayName || "Verse";
+  const verseKey = packet?.verse?.verseKey || packet?.nav?.verseKey || "";
+  const verseDecor = resolveVerseBadgeDecor(verseKey);
   const timestamp = formatShortDate(packet?.meta?.createdAt);
 
   return (
@@ -581,10 +633,27 @@ function JoinedVerseMediaTile({
             <small>{timestamp}</small>
           </span>
         </button>
-        <span className="main-media-tile-verse-pill">{verseName}</span>
+        <span className="main-media-tile-verse-pill" data-verse={normalizeVerseKey(verseKey)}>
+          <span aria-hidden="true">{verseDecor}</span>
+          <span>{verseName}</span>
+          <span aria-hidden="true">{verseDecor}</span>
+        </span>
       </header>
 
-      <div className="main-media-tile-media">{renderMediaArea()}</div>
+      <div
+        className="main-media-tile-media"
+        role="button"
+        tabIndex={0}
+        onClick={() => onOpenOverlay?.(packet, carouselIndex)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onOpenOverlay?.(packet, carouselIndex);
+          }
+        }}
+      >
+        {renderMediaArea()}
+      </div>
 
       {packet?.payload?.text ? (
         <p className="main-media-tile-caption">{packet.payload.text}</p>
@@ -593,12 +662,12 @@ function JoinedVerseMediaTile({
       <div className="main-media-tile-actions">
         <button
           type="button"
-          className={`main-media-tile-action${likedByMe ? " is-on" : ""}`}
+          className={`main-media-tile-action${likedByMe ? " is-on is-liked" : ""}`}
           onClick={onToggleLike}
           disabled={likePending || !likeAction?.endpoint}
           aria-label="Like post"
         >
-          <Heart size={14} />
+          <Heart size={14} fill={likedByMe ? "currentColor" : "none"} />
           {formatCount(likeCount)}
         </button>
 
@@ -614,11 +683,11 @@ function JoinedVerseMediaTile({
 
         <button
           type="button"
-          className={`main-media-tile-action${packet?.meta?.isSaved ? " is-on" : ""}`}
+          className={`main-media-tile-action${packet?.meta?.isSaved ? " is-on is-saved" : ""}`}
           onClick={() => onToggleSave?.(packet)}
           aria-label={packet?.meta?.isSaved ? "Unsave post" : "Save post"}
         >
-          <Bookmark size={14} />
+          <Bookmark size={14} fill={packet?.meta?.isSaved ? "currentColor" : "none"} />
           {packet?.meta?.isSaved ? "Saved" : "Save"}
         </button>
 
@@ -762,6 +831,11 @@ export default function FeedSection() {
   const [shareTargetsError, setShareTargetsError] = useState("");
   const [sharingFriendId, setSharingFriendId] = useState(null);
   const [shareIncrementsByPacketId, setShareIncrementsByPacketId] = useState({});
+  const [postOverlayState, setPostOverlayState] = useState(null);
+  const [postOverlayIndex, setPostOverlayIndex] = useState(0);
+  const overlayViewportRef = useRef(null);
+  const [postOverlayClosing, setPostOverlayClosing] = useState(false);
+  const postOverlayCloseTimerRef = useRef(null);
 
   useEffect(() => {
     friendPostsStateRef.current = friendPostsState;
@@ -771,6 +845,10 @@ export default function FeedSection() {
     if (trapdoorTimerRef.current) {
       window.clearTimeout(trapdoorTimerRef.current);
       trapdoorTimerRef.current = null;
+    }
+    if (postOverlayCloseTimerRef.current) {
+      window.clearTimeout(postOverlayCloseTimerRef.current);
+      postOverlayCloseTimerRef.current = null;
     }
   }, []);
 
@@ -831,6 +909,12 @@ export default function FeedSection() {
     loadFeed({ append: false });
     loadFriends();
   }, [loadFeed, loadFriends, loadMetadata]);
+
+  const handleLikeChanged = useCallback((packet, liked, likeCount) => {
+    setPackets((prev) => prev.map((p) => (
+      p.packetId === packet.packetId ? patchPacketLiked(p, liked, likeCount) : p
+    )));
+  }, []);
 
   const toggleSave = useCallback(async (packet) => {
     try {
@@ -1027,6 +1111,92 @@ export default function FeedSection() {
     setSharingFriendId(null);
   }, []);
 
+  const closePostOverlay = useCallback(() => {
+    if (!postOverlayState) return;
+    if (postOverlayCloseTimerRef.current) {
+      window.clearTimeout(postOverlayCloseTimerRef.current);
+    }
+    setPostOverlayClosing(true);
+    postOverlayCloseTimerRef.current = window.setTimeout(() => {
+      setPostOverlayState(null);
+      setPostOverlayIndex(0);
+      setPostOverlayClosing(false);
+      postOverlayCloseTimerRef.current = null;
+    }, 170);
+  }, [postOverlayState]);
+
+  const openPostOverlay = useCallback((packet, startIndex = 0) => {
+    const mediaRows = Array.isArray(packet?.payload?.mediaPresentation?.mediaItems)
+      ? packet.payload.mediaPresentation.mediaItems
+      : [];
+    const mediaItems = mediaRows
+      .map((row, index) => normalizeMediaItem(row, index))
+      .filter((item) => !!item.url);
+    if (mediaItems.length === 0) return;
+
+    const boundedIndex = Math.max(0, Math.min(Number(startIndex || 0), mediaItems.length - 1));
+    if (postOverlayCloseTimerRef.current) {
+      window.clearTimeout(postOverlayCloseTimerRef.current);
+      postOverlayCloseTimerRef.current = null;
+    }
+    setPostOverlayClosing(false);
+    setPostOverlayState({
+      postKey: String(packet?.packetId || packet?.content?.contentId || ""),
+      text: String(packet?.payload?.text || "Shared on Main."),
+      mediaItems,
+    });
+    setPostOverlayIndex(boundedIndex);
+  }, []);
+
+  const overlayMediaItems = Array.isArray(postOverlayState?.mediaItems) ? postOverlayState.mediaItems : [];
+  const overlayMediaCount = overlayMediaItems.length;
+  const overlayActiveIndex = overlayMediaCount > 0
+    ? Math.min(Number(postOverlayIndex || 0), overlayMediaCount - 1)
+    : 0;
+
+  const scrollOverlayToIndex = useCallback((nextIndex, behavior = "smooth") => {
+    if (overlayMediaCount <= 1) return;
+    const viewport = overlayViewportRef.current;
+    if (!viewport) return;
+    const bounded = ((Number(nextIndex) % overlayMediaCount) + overlayMediaCount) % overlayMediaCount;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    viewport.scrollTo({ left: bounded * width, behavior });
+    setPostOverlayIndex((prev) => (prev === bounded ? prev : bounded));
+  }, [overlayMediaCount]);
+
+  const shiftPostOverlay = useCallback((delta) => {
+    if (overlayMediaCount <= 1) return;
+    scrollOverlayToIndex(overlayActiveIndex + delta);
+  }, [overlayActiveIndex, overlayMediaCount, scrollOverlayToIndex]);
+
+  const onOverlayViewportScroll = useCallback((event) => {
+    if (overlayMediaCount <= 1) return;
+    const viewport = event.currentTarget;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    const maxIndex = overlayMediaCount - 1;
+    const nextIndex = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
+    setPostOverlayIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+  }, [overlayMediaCount]);
+
+  useEffect(() => {
+    if (!postOverlayState) return undefined;
+    const onEscape = (event) => {
+      if (event.key === "Escape") closePostOverlay();
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [closePostOverlay, postOverlayState]);
+
+  useEffect(() => {
+    if (!postOverlayState) return;
+    if (overlayMediaCount <= 0) return;
+    const viewport = overlayViewportRef.current;
+    if (!viewport) return;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    const bounded = Math.max(0, Math.min(overlayMediaCount - 1, Number(postOverlayIndex || 0)));
+    viewport.scrollTo({ left: bounded * width, behavior: "auto" });
+  }, [overlayMediaCount, postOverlayState?.postKey]);
+
   const sharePacketToFriend = useCallback(async (friendId) => {
     const packet = shareModalState.packet;
     if (!packet) return;
@@ -1080,10 +1250,20 @@ export default function FeedSection() {
     window.location.assign(`/verse/${verseKey}`);
   }, []);
 
-  const openFriendPost = useCallback((friendId, postId) => {
+  const openFriendPost = useCallback((friendId, postId, post = null) => {
     const parsedFriendId = Number(friendId);
     const postKey = String(postId || "").trim();
     if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) return;
+    // Use backend-provided contentKind ("post" or "tweet") as authoritative source.
+    // Fallback to type-string inference only for legacy payloads missing contentKind.
+    let entityType = post?.contentKind;
+    if (!entityType || (entityType !== "post" && entityType !== "tweet")) {
+      const normalizedType = String(post?.type || post?.postType || "").toLowerCase();
+      const hasMedia = !!String(post?.mediaUrl || "").trim();
+      const isTweetType = normalizedType.includes("tweet");
+      const isPostType = normalizedType.includes("post") || normalizedType.includes("media");
+      entityType = isTweetType ? "tweet" : (isPostType || hasMedia ? "post" : "post");
+    }
 
     pushInboxFocusIntent({
       surface: "profile",
@@ -1093,11 +1273,12 @@ export default function FeedSection() {
         route: "profile",
         userId: parsedFriendId,
         postId: postKey,
+        postType: normalizedType || null,
         view: "content",
       },
       focusTarget: {
         surface: "profile",
-        entityType: "post",
+        entityType,
         entityId: postKey,
         action: "highlight",
         view: "content",
@@ -1111,7 +1292,7 @@ export default function FeedSection() {
     <section className="main-section main-feed-section">
       <div className="main-feed-grid">
         <div className="main-feed-stream">
-          <div className="main-section-head">
+          <div className="main-section-head main-feed-head">
             <h2>Joined-Verse Feed</h2>
             <p>Packet-native timeline with V2 interactions.</p>
           </div>
@@ -1134,41 +1315,48 @@ export default function FeedSection() {
             <>
               <div className="main-packet-list">
                 <div className="main-joined-grid">
-                  {packets.map((packet) => {
-                    const verseKey = packet?.verse?.verseKey;
-                    const meta = getVerseMeta(verseKey, metaMap);
+                  {[0, 1].map((col) => (
+                    <div key={`col-${col}`} className="main-joined-column">
+                      {packets
+                        .filter((_, i) => i % 2 === col)
+                        .map((packet) => {
+                          const verseKey = packet?.verse?.verseKey;
+                          const meta = getVerseMeta(verseKey, metaMap);
 
-                    if (isTileEligible(packet)) {
-                      return (
-                        <JoinedVerseMediaTile
-                          key={packet.packetId}
-                          packet={packet}
-                          meta={meta}
-                          shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
-                          onToggleSave={toggleSave}
-                          onOpenShare={openShareModal}
-                          onEnterVerse={enterVerseFromPacket}
-                          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-                        />
-                      );
-                    }
+                          if (isTileEligible(packet)) {
+                            return (
+                              <JoinedVerseMediaTile
+                                key={packet.packetId}
+                                packet={packet}
+                                meta={meta}
+                                shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
+                                onToggleSave={toggleSave}
+                                onLikeChanged={handleLikeChanged}
+                                onOpenShare={openShareModal}
+                                onEnterVerse={enterVerseFromPacket}
+                                onOpenOverlay={openPostOverlay}
+                                onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+                              />
+                            );
+                          }
 
-                    const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
-                    const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+                          const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
+                          const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
 
-                    return (
-                      <div key={packet.packetId} className="main-joined-span-two">
-                        <Renderer
-                          packet={packet}
-                          meta={meta}
-                          onSave={toggleSave}
-                          onShare={openShareModal}
-                          onEnterVerse={enterVerseFromPacket}
-                          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-                        />
-                      </div>
-                    );
-                  })}
+                          return (
+                            <Renderer
+                              key={packet.packetId}
+                              packet={packet}
+                              meta={meta}
+                              onSave={toggleSave}
+                              onShare={openShareModal}
+                              onEnterVerse={enterVerseFromPacket}
+                              onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+                            />
+                          );
+                        })}
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -1228,38 +1416,48 @@ export default function FeedSection() {
 
                 return (
                   <article key={`friend-row-${friendId}`} className={`main-friend-row${isExpanded ? " is-expanded" : ""}${isClosing ? " is-closing" : ""}`}>
-                    <button
-                      type="button"
-                      className="main-friend-sticky"
-                      onClick={() => onFriendToggle(friend)}
-                      aria-expanded={isExpanded}
-                    >
-                      <span className="main-friend-main">
-                        <span className="main-friend-avatar-wrap">
-                          {friend.profilePicture ? (
-                            <img src={friend.profilePicture} alt={friend.username || friend.displayName || "friend"} className="main-friend-avatar" />
+                    <div className="main-friend-sticky-shell">
+                      <button
+                        type="button"
+                        className="main-friend-sticky"
+                        onClick={() => onFriendToggle(friend)}
+                        aria-expanded={isExpanded}
+                      >
+                        <span className="main-friend-main">
+                          <span className="main-friend-avatar-wrap">
+                            {friend.profilePicture ? (
+                              <img src={friend.profilePicture} alt={friend.username || friend.displayName || "friend"} className="main-friend-avatar" />
+                            ) : (
+                              <span className="main-friend-avatar-fallback">
+                                {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                            <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
+                          </span>
+
+                          <span className="main-friend-row-copy">
+                            <p>{friend.displayName || friend.username || `User ${friendId}`}</p>
+                            <span>@{friend.username || `user-${friendId}`}</span>
+                          </span>
+                        </span>
+                      </button>
+
+                      <div className="main-friend-row-status-bar">
+                        <button
+                          type="button"
+                          className={`main-friend-row-status-trigger${Number(friend.unseenCount || 0) > 0 ? " is-unseen" : ""}`}
+                          onClick={() => onFriendToggle(friend)}
+                          aria-expanded={isExpanded}
+                          aria-label={friend.hasPosted ? "Toggle friend activity" : "Toggle friend post history"}
+                        >
+                          {Number(friend.unseenCount || 0) > 0 ? (
+                            <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
                           ) : (
-                            <span className="main-friend-avatar-fallback">
-                              {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
-                            </span>
+                            <span className="main-friend-row-status-note">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
                           )}
-                          <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
-                        </span>
-
-                        <span className="main-friend-row-copy">
-                          <p>{friend.displayName || friend.username || `User ${friendId}`}</p>
-                          <span>@{friend.username || `user-${friendId}`}</span>
-                        </span>
-                      </span>
-
-                      <span className="main-friend-row-status">
-                        {Number(friend.unseenCount || 0) > 0 ? (
-                          <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
-                        ) : (
-                          <span className="main-muted-copy">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
-                        )}
-                      </span>
-                    </button>
+                        </button>
+                      </div>
+                    </div>
 
                     <div className={`main-friend-trapdoor${isTrapdoorVisible ? " is-visible" : ""}${isExpanded ? " is-open" : ""}`}>
                       <div className="main-friend-trapdoor-inner">
@@ -1277,11 +1475,46 @@ export default function FeedSection() {
                               <button
                                 key={`friend-post-${friendId}-${post.postId}`}
                                 type="button"
-                                className="main-friend-post-entry"
-                                onClick={() => openFriendPost(friendId, post.postId)}
+                                className={`main-friend-post-entry${post.mediaUrl ? " is-media" : " is-tweet"}`}
+                                onClick={() => {
+                                  openFriendPost(friendId, post.postId, post);
+                                }}
                               >
-                                <p>{post.text || "Shared media content"}</p>
-                                <span>
+                                {post.mediaUrl ? (
+                                  <>
+                                    <div className="main-friend-post-media-wrap">
+                                      <img
+                                        src={post.mediaUrl}
+                                        alt={post.text || "Shared media content"}
+                                        className="main-friend-post-media"
+                                        loading="lazy"
+                                      />
+                                    </div>
+                                    <p className="main-friend-post-caption">{post.text || "Shared media on Main."}</p>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="main-friend-post-tweet-head">
+                                      {friend.profilePicture ? (
+                                        <img
+                                          src={friend.profilePicture}
+                                          alt={friend.username || friend.displayName || "friend"}
+                                          className="main-friend-post-tweet-avatar"
+                                        />
+                                      ) : (
+                                        <span className="main-friend-post-tweet-avatar-fallback">
+                                          {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                                        </span>
+                                      )}
+                                      <span className="main-friend-post-tweet-author">
+                                        <strong>{friend.displayName || friend.username || `User ${friendId}`}</strong>
+                                        <small>@{friend.username || `user-${friendId}`}</small>
+                                      </span>
+                                    </div>
+                                    <p className="main-friend-post-tweet-body">{post.text || "Shared a tweet on Main."}</p>
+                                  </>
+                                )}
+                                <span className="main-friend-post-meta">
                                   {Number(post.likeCount || 0)} likes · {Number(post.commentCount || 0)} comments · {formatShortDate(post.createdAt)}
                                 </span>
                               </button>
@@ -1319,6 +1552,87 @@ export default function FeedSection() {
         onClose={closeShareModal}
         onShare={sharePacketToFriend}
       />
+      {postOverlayState ? (
+        <div
+          className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          onMouseDown={closePostOverlay}
+        >
+          <div
+            className="main-feed-post-overlay-shell"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="main-feed-post-overlay-frame">
+              {overlayMediaCount > 0 ? (
+                <div
+                  ref={overlayViewportRef}
+                  className="main-feed-post-overlay-viewport"
+                  onScroll={onOverlayViewportScroll}
+                >
+                  {overlayMediaItems.map((item, index) => (
+                    <div key={`overlay-media-${postOverlayState?.postKey}-${index}`} className="main-feed-post-overlay-slide">
+                      {isVideoMedia(item) ? (
+                        <video
+                          src={item.url}
+                          controls
+                          autoPlay={index === overlayActiveIndex}
+                          preload="metadata"
+                          className="main-feed-post-overlay-media"
+                        />
+                      ) : (
+                        <img
+                          src={item.url}
+                          alt={postOverlayState.text || "Focused post"}
+                          className="main-feed-post-overlay-media"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="main-media-empty">Media unavailable</div>
+              )}
+
+              {overlayMediaCount > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    className="main-feed-post-overlay-nav is-left"
+                    onClick={() => shiftPostOverlay(-1)}
+                    aria-label="Previous media"
+                    title="Previous media"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="main-feed-post-overlay-nav is-right"
+                    onClick={() => shiftPostOverlay(1)}
+                    aria-label="Next media"
+                    title="Next media"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                  <div className="main-feed-post-overlay-indicator">{overlayActiveIndex + 1}/{overlayMediaCount}</div>
+                  <div className="main-feed-post-overlay-dots">
+                    {overlayMediaItems.map((_, index) => (
+                      <button
+                        key={`overlay-dot-${postOverlayState?.postKey}-${index}`}
+                        type="button"
+                        className={`main-feed-post-overlay-dot${index === overlayActiveIndex ? " is-active" : ""}`}
+                        onClick={() => scrollOverlayToIndex(index)}
+                        aria-label={`Go to media ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+            <p className="main-feed-post-overlay-caption">{postOverlayState.text || "Shared on Main."}</p>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

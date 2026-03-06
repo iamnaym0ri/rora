@@ -804,9 +804,45 @@ function AestheticNativeProfileSurface({
 
 function MediaCarousel({ media, postId, altText }) {
   const [current, setCurrent] = useState(0);
+  const viewportRef = useRef(null);
   const total = media.length;
-  const goPrev = () => setCurrent((i) => (i === 0 ? total - 1 : i - 1));
-  const goNext = () => setCurrent((i) => (i === total - 1 ? 0 : i + 1));
+
+  const scrollToIndex = useCallback((next, behavior = "smooth") => {
+    if (total <= 1) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const bounded = ((Number(next) % total) + total) % total;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    viewport.scrollTo({ left: bounded * width, behavior });
+    setCurrent((prev) => (prev === bounded ? prev : bounded));
+  }, [total]);
+
+  const goPrev = useCallback(() => {
+    if (total <= 1) return;
+    scrollToIndex(current - 1);
+  }, [current, scrollToIndex, total]);
+
+  const goNext = useCallback(() => {
+    if (total <= 1) return;
+    scrollToIndex(current + 1);
+  }, [current, scrollToIndex, total]);
+
+  const onCarouselScroll = useCallback((event) => {
+    if (total <= 1) return;
+    const viewport = event.currentTarget;
+    const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
+    const maxIndex = total - 1;
+    const next = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
+    setCurrent((prev) => (prev === next ? prev : next));
+  }, [total]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    viewport.scrollTo({ left: 0, behavior: "auto" });
+    setCurrent(0);
+  }, [postId, total]);
 
   if (total <= 1) {
     const entry = media[0];
@@ -826,16 +862,18 @@ function MediaCarousel({ media, postId, altText }) {
   return (
     <div className="main-aesthetic-focus-media main-carousel">
       <div className="main-carousel-counter">{current + 1} / {total}</div>
-      <div className="main-carousel-track" style={{ transform: `translateX(-${current * 100}%)` }}>
-        {media.map((entry, i) => (
-          <div key={`carousel-${postId}-${i}`} className="main-aesthetic-focus-media-frame">
-            {entry.type === "video" ? (
-              <video src={entry.url} controls preload="metadata" playsInline />
-            ) : (
-              <img src={entry.url} alt={altText || `Slide ${i + 1}`} loading="lazy" />
-            )}
-          </div>
-        ))}
+      <div ref={viewportRef} className="main-carousel-viewport" onScroll={onCarouselScroll}>
+        <div className="main-carousel-track">
+          {media.map((entry, i) => (
+            <div key={`carousel-${postId}-${i}`} className="main-aesthetic-focus-media-frame">
+              {entry.type === "video" ? (
+                <video src={entry.url} controls preload="metadata" playsInline />
+              ) : (
+                <img src={entry.url} alt={altText || `Slide ${i + 1}`} loading="lazy" />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
       <button type="button" className="main-carousel-btn main-carousel-prev" onClick={goPrev} aria-label="Previous">
         <ChevronLeft size={20} />
@@ -848,7 +886,7 @@ function MediaCarousel({ media, postId, altText }) {
           <span
             key={`dot-${postId}-${i}`}
             className={`main-carousel-dot${i === current ? " is-active" : ""}`}
-            onClick={() => setCurrent(i)}
+            onClick={() => scrollToIndex(i)}
           />
         ))}
       </div>
