@@ -281,6 +281,17 @@ function extractFirstMediaUrl(media) {
   if (Array.isArray(media) && media.length > 0) {
     return typeof media[0] === "string" ? media[0] : media[0]?.url || null;
   }
+  // Handle object format: { visualMedia: ["url", ...], caption?: "..." }
+  if (typeof media === "object" && !Array.isArray(media)) {
+    const visual = media.visualMedia || media.visual_media || media.images || media.urls;
+    if (Array.isArray(visual) && visual.length > 0) {
+      return typeof visual[0] === "string" ? visual[0] : visual[0]?.url || null;
+    }
+    // Single url field
+    if (media.url) return media.url;
+    if (media.src) return media.src;
+    return null;
+  }
   if (typeof media === "string") {
     try {
       const parsed = JSON.parse(media);

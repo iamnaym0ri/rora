@@ -21,7 +21,14 @@ export default function MainProvider({ children }) {
 
   const openProfileForUser = useCallback((userId) => {
     const nextUserId = Number(userId);
-    if (!Number.isFinite(nextUserId)) return;
+    if (!Number.isFinite(nextUserId)) {
+      console.error("[MainContext] openProfileForUser received invalid userId", { userId, nextUserId });
+      return;
+    }
+    console.info("[MainContext] openProfileForUser", {
+      fromSection: activeSection,
+      nextUserId,
+    });
     if (activeSection !== "profile") {
       setProfileReturn({ section: activeSection, at: Date.now() });
     }
@@ -65,12 +72,17 @@ export default function MainProvider({ children }) {
   }, []);
 
   const pushInboxFocusIntent = useCallback((intent = {}) => {
-    if (!intent || typeof intent !== "object") return;
-    setInboxFocusIntent({
+    if (!intent || typeof intent !== "object") {
+      console.error("[MainContext] pushInboxFocusIntent rejected invalid intent", intent);
+      return;
+    }
+    const nextIntent = {
       ...intent,
       token: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       createdAt: Date.now(),
-    });
+    };
+    console.info("[MainContext] pushInboxFocusIntent", nextIntent);
+    setInboxFocusIntent(nextIntent);
   }, []);
 
   const clearInboxFocusIntent = useCallback(() => {

@@ -999,18 +999,12 @@ export default function ProfileSection() {
     return () => clearInterval(timer);
   }, [friendRequestState, isFriend, isSelf, loadFriendRequestState]);
 
+  // ── Profile reset: fires when targetUserId changes ──
   useEffect(() => {
-    // If a focus intent targets this profile, let the focus effect handle panel mode.
-    const hasPendingFocusIntent = inboxFocusIntent
-      && String(inboxFocusIntent?.surface || "").toLowerCase() === "profile"
-      && Number(inboxFocusIntent?.profileUserId) === Number(targetUserId);
-
     setMode("content");
-    if (!hasPendingFocusIntent) {
-      setFriendsPanelMode("friends");
-      setFriendsCollapsedBeforePosts(true);
+    setFriendsPanelMode("friends");
+    setFriendsCollapsedBeforePosts(true);
     setFocusedPostId(null);
-    }
     setFriendsCollapsed(true);
     setPostMediaIndexByPostId({});
     focusedCarouselViewportRefs.current = {};
@@ -1038,12 +1032,42 @@ export default function ProfileSection() {
     setHighlightedPostKey("");
     setHighlightedCommentKey("");
     fetchedPostInteractionsRef.current = new Set();
+    handledInboxFocusTokensRef.current.clear();
     loadProfile({ append: false });
   }, [loadProfile, targetUserId]);
 
+  // ── Deep-link intent: opens panel for posts, scrolls for tweets ──
+  // Fires when inboxFocusIntent changes. When it becomes null (cleared),
+  // the early return prevents undoing the panel state.
   useEffect(() => {
-    handledInboxFocusTokensRef.current.clear();
-  }, [targetUserId]);
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
+    if (Number(inboxFocusIntent?.profileUserId) !== Number(targetUserId)) return;
+
+    const token = String(inboxFocusIntent?.token || "");
+    if (token && handledInboxFocusTokensRef.current.has(token)) return;
+    if (token) handledInboxFocusTokensRef.current.add(token);
+
+    const focusTarget = inboxFocusIntent?.focusTarget || {};
+    const navTarget = inboxFocusIntent?.navTarget || {};
+    const focusEntityType = String(focusTarget?.entityType || "").toLowerCase();
+    const postKey = firstTextId(
+      focusTarget?.entityId, navTarget?.postId, navTarget?.post_id,
+      navTarget?.parentId, navTarget?.parent_id,
+    );
+    const isPostFocus = focusEntityType !== "tweet" && (
+      focusEntityType === "post" || focusEntityType === "comment" || focusEntityType === ""
+    );
+
+    if (postKey && isPostFocus) {
+      // Media post → open friends panel to showcase it
+      setFriendsCollapsedBeforePosts(true);
+      setFriendsCollapsed(false);
+      setFriendsPanelMode("posts");
+      setFocusedPostId(postKey);
+    }
+    // Tweet path: panel stays at reset defaults (friends mode, collapsed) — no action needed
+  }, [inboxFocusIntent, targetUserId]);
 
   const loadPostInteractions = useCallback(async (rawPostId, { force = false, likeCountHint = 0 } = {}) => {
     const key = String(rawPostId || "");
@@ -1105,18 +1129,14 @@ export default function ProfileSection() {
     }
   }, [setPersistedLike, user?.id, user?.username]);
 
+  // Scroll / highlight / pagination for deep-link focus.
+  // Panel state is already set by the reset effect above — this effect only
+  // handles scroll-into-view, highlight flash, comment expansion, and
+  // clearing the intent after processing.
   useEffect(() => {
     if (!inboxFocusIntent) return;
     if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
-
-    const requestedProfileUserId = Number(inboxFocusIntent?.profileUserId);
-    if (
-      Number.isFinite(requestedProfileUserId)
-      && requestedProfileUserId > 0
-      && requestedProfileUserId !== Number(targetUserId)
-    ) {
-      return;
-    }
+    if (Number(inboxFocusIntent?.profileUserId) !== Number(targetUserId)) return;
 
     const token = String(inboxFocusIntent?.token || "");
     if (token && handledInboxFocusTokensRef.current.has(token)) return;
@@ -1126,86 +1146,58 @@ export default function ProfileSection() {
     const focusTarget = inboxFocusIntent?.focusTarget || {};
     const focusEntityType = String(focusTarget?.entityType || "").toLowerCase();
     const postKey = firstTextId(
-      focusTarget?.entityId,
-      navTarget?.postId,
-      navTarget?.post_id,
-      navTarget?.parentId,
-      navTarget?.parent_id
+      focusTarget?.entityId, navTarget?.postId, navTarget?.post_id,
+      navTarget?.parentId, navTarget?.parent_id,
     );
     const focusCommentId = firstTextId(
-      focusTarget?.focusCommentId,
-      navTarget?.commentId,
-      navTarget?.comment_id
+      focusTarget?.focusCommentId, navTarget?.commentId, navTarget?.comment_id,
     );
     const focusParentCommentId = firstTextId(focusTarget?.focusParentCommentId);
     const viewHint = String(focusTarget?.view || navTarget?.view || "").toLowerCase();
-    const modeHint = String(inboxFocusIntent?.mode || "").toLowerCase();
     const isTweetFocus = focusEntityType === "tweet";
     const isPostFocus = !isTweetFocus && (
-      focusEntityType === "post"
-      || focusEntityType === "comment"
-      || focusEntityType === ""
+      focusEntityType === "post" || focusEntityType === "comment" || focusEntityType === ""
     );
-    const shouldFocusContent = modeHint === "content"
-      || ["post", "tweet", "comment"].includes(focusEntityType)
-      || !!postKey
-      || !!focusCommentId;
 
-    if (shouldFocusContent && postKey) {
-      setMode("content");
-      if (isPostFocus) {
-        setFriendsCollapsedBeforePosts(friendsCollapsed);
-        setFriendsCollapsed(false);
-        setFriendsPanelMode("posts");
-        setFocusedPostId(postKey);
-      } else {
-        setFocusedPostId(null);
-        setFriendsPanelMode("friends");
-      }
-      loadPostInteractions(postKey);
-    }
+    // Load interactions for the target post
+    if (postKey) loadPostInteractions(postKey);
 
+    // Expand comments/replies if requested
     if (postKey && (focusCommentId || viewHint === "comments" || viewHint === "replies")) {
       setCommentsExpandedByPostId((prev) => ({ ...prev, [postKey]: true }));
       const replyParentId = focusParentCommentId || (viewHint === "replies" ? focusCommentId : "");
       if (replyParentId) {
-        const parentKey = `${postKey}:${replyParentId}`;
-        setRepliesExpandedByCommentKey((prev) => ({ ...prev, [parentKey]: true }));
+        setRepliesExpandedByCommentKey((prev) => ({
+          ...prev, [`${postKey}:${replyParentId}`]: true,
+        }));
       }
     }
 
+    // Highlight flash
     const nextHighlightedPost = isPostFocus ? (postKey || "") : "";
     const nextHighlightedComment = focusCommentId && postKey ? `${postKey}:${focusCommentId}` : "";
     if (nextHighlightedPost) setHighlightedPostKey(nextHighlightedPost);
     if (nextHighlightedComment) setHighlightedCommentKey(nextHighlightedComment);
 
-    const scrollTargetKey = postKey || nextHighlightedPost || "";
+    // Scroll to target (with pagination retry)
+    const scrollTargetKey = postKey || "";
     let attempts = 0;
     let interval = null;
+    let cancelled = false;
 
     const tryScrollToTarget = () => {
-      const postSelector = scrollTargetKey ? `[data-post-key="${scrollTargetKey}"]` : "";
-      let targetNode = null;
-
+      const sel = scrollTargetKey ? `[data-post-key="${scrollTargetKey}"]` : "";
+      let node = null;
       if (nextHighlightedComment) {
-        targetNode = postSelector
-          ? document.querySelector(`${postSelector} [data-comment-id="${focusCommentId}"]`)
-          : null;
-        if (!targetNode) {
-          targetNode = document.querySelector(`[data-comment-id="${focusCommentId}"]`);
-        }
+        node = sel ? document.querySelector(`${sel} [data-comment-id="${focusCommentId}"]`) : null;
+        if (!node) node = document.querySelector(`[data-comment-id="${focusCommentId}"]`);
       }
-
-      if (!targetNode && postSelector) {
-        targetNode = document.querySelector(postSelector);
-      }
-
-      if (!targetNode) return false;
-      targetNode.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      if (!node && sel) node = document.querySelector(sel);
+      if (!node) return false;
+      node.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
       return true;
     };
 
-    let cancelled = false;
     const startScrollAttempts = () => {
       interval = window.setInterval(() => {
         attempts += 1;
@@ -1220,8 +1212,7 @@ export default function ProfileSection() {
       if (!scrollTargetKey) return;
       let guard = 0;
       while (!cancelled && guard < 18) {
-        const exists = !!document.querySelector(`[data-post-key="${scrollTargetKey}"]`);
-        if (exists) break;
+        if (document.querySelector(`[data-post-key="${scrollTargetKey}"]`)) break;
         const cursor = profileRef.current?.content?.nextCursor;
         if (!cursor) break;
         await loadProfile({ append: true, appendMode: "content", contentBefore: cursor });
@@ -1238,24 +1229,21 @@ export default function ProfileSection() {
     })();
 
     const clearFlash = window.setTimeout(() => {
-      if (nextHighlightedPost) {
-        setHighlightedPostKey((prev) => (prev === nextHighlightedPost ? "" : prev));
-      }
-      if (nextHighlightedComment) {
-        setHighlightedCommentKey((prev) => (prev === nextHighlightedComment ? "" : prev));
-      }
+      if (nextHighlightedPost) setHighlightedPostKey((p) => (p === nextHighlightedPost ? "" : p));
+      if (nextHighlightedComment) setHighlightedCommentKey((p) => (p === nextHighlightedComment ? "" : p));
     }, 2400);
 
-    clearInboxFocusIntent();
+    // Clear intent after processing
+    const clearTimer = window.setTimeout(() => clearInboxFocusIntent(), 0);
 
     return () => {
       cancelled = true;
       if (interval) window.clearInterval(interval);
       window.clearTimeout(clearFlash);
+      window.clearTimeout(clearTimer);
     };
   }, [
     clearInboxFocusIntent,
-    friendsCollapsed,
     inboxFocusIntent,
     loadProfile,
     loadPostInteractions,
@@ -1304,10 +1292,30 @@ export default function ProfileSection() {
     if (!focusedPostId) return contentPosts;
     const targetKey = String(focusedPostId);
     const selected = contentPosts.find((post) => String(post.rawPostId) === targetKey || String(post.id) === targetKey);
-    if (!selected) return contentPosts;
+    if (!selected) {
+      console.warn("[ProfileDeepLink] focusedPostId missing from contentPosts", {
+        focusedPostId: targetKey,
+        contentPostsCount: contentPosts.length,
+        samplePostKeys: contentPosts.slice(0, 8).map((post) => String(post.rawPostId || post.id)),
+      });
+      return contentPosts;
+    }
     const remaining = contentPosts.filter((post) => post !== selected);
     return [selected, ...remaining];
   }, [contentPosts, focusedPostId]);
+
+  useEffect(() => {
+    if (!inboxFocusIntent) return;
+    if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
+    if (Number(inboxFocusIntent?.profileUserId) !== Number(targetUserId)) return;
+    console.info("[ProfileDeepLink] State snapshot", {
+      targetUserId,
+      friendsPanelMode,
+      focusedPostId,
+      contentPostsCount: contentPosts.length,
+      orderedFocusedPostsCount: orderedFocusedPosts.length,
+    });
+  }, [contentPosts.length, focusedPostId, friendsPanelMode, inboxFocusIntent, orderedFocusedPosts.length, targetUserId]);
 
   const savedTimeline = useMemo(
     () => buildTimelineGroups(normalizeSavedTimelineItems(savedItems, profile?.core || {})),
@@ -1603,6 +1611,18 @@ export default function ProfileSection() {
     isFriendsCollapsed ? "is-collapsed" : "",
     !showFriendsPanel ? "is-panel-hidden" : "",
   ].filter(Boolean).join(" ");
+
+  // Diagnostic: log every render's panel decision
+  console.debug("[ProfilePanel] render", {
+    friendsPanelMode,
+    isPostsMode,
+    showFriendsPanel,
+    isFriendsCollapsed,
+    friendsCollapsed,
+    focusedPostId,
+    isSelf,
+    className: friendsPanelClassName,
+  });
 
   const renderActorName = (actor = {}, { className = "" } = {}) => {
     const name = actorDisplayName(actor);

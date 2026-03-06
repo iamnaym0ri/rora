@@ -1253,19 +1253,36 @@ export default function FeedSection() {
   const openFriendPost = useCallback((friendId, postId, post = null) => {
     const parsedFriendId = Number(friendId);
     const postKey = String(postId || "").trim();
-    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) return;
-    // Use backend-provided contentKind ("post" or "tweet") as authoritative source.
-    // Fallback to type-string inference only for legacy payloads missing contentKind.
-    let entityType = post?.contentKind;
-    if (!entityType || (entityType !== "post" && entityType !== "tweet")) {
+    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) {
+      console.error("[FriendsCornerDeepLink] Invalid deep-link inputs", {
+        friendId,
+        parsedFriendId,
+        postId,
+        postKey,
+        post,
+      });
+      return;
+    }
+    // Backend returns explicit contentKind ("post" | "tweet"). Treat it as
+    // authoritative so deep-link mode selection is stable.
+    const hasMedia = !!String(post?.mediaUrl || "").trim();
+    let entityType = String(post?.contentKind || "").toLowerCase();
+    if (hasMedia && entityType !== "post") {
+      console.warn("[FriendsCornerDeepLink] Overriding entityType to post due to mediaUrl", {
+        contentKind: post?.contentKind,
+        type: post?.type,
+        postType: post?.postType,
+        postId: postKey,
+      });
+      entityType = "post";
+    } else if (entityType !== "post" && entityType !== "tweet") {
       const normalizedType = String(post?.type || post?.postType || "").toLowerCase();
-      const hasMedia = !!String(post?.mediaUrl || "").trim();
-      const isTweetType = normalizedType.includes("tweet");
-      const isPostType = normalizedType.includes("post") || normalizedType.includes("media");
-      entityType = isTweetType ? "tweet" : (isPostType || hasMedia ? "post" : "post");
+      if (normalizedType.includes("tweet")) entityType = "tweet";
+      else if (normalizedType.includes("post") || normalizedType.includes("media") || hasMedia) entityType = "post";
+      else entityType = "post";
     }
 
-    pushInboxFocusIntent({
+    const intentPayload = {
       surface: "profile",
       profileUserId: parsedFriendId,
       mode: "content",
@@ -1273,7 +1290,7 @@ export default function FeedSection() {
         route: "profile",
         userId: parsedFriendId,
         postId: postKey,
-        postType: normalizedType || null,
+        postType: String(post?.type || post?.postType || post?.contentKind || "").toLowerCase() || null,
         view: "content",
       },
       focusTarget: {
@@ -1283,8 +1300,16 @@ export default function FeedSection() {
         action: "highlight",
         view: "content",
       },
-    });
+    };
 
+    console.groupCollapsed(`[FriendsCornerDeepLink] Clicked post ${postKey} (entityType=${entityType})`);
+    console.info("[FriendsCornerDeepLink] Source row payload", post);
+    console.info("[FriendsCornerDeepLink] Intent payload", intentPayload);
+    console.groupEnd();
+
+    pushInboxFocusIntent(intentPayload);
+
+    console.info("[FriendsCornerDeepLink] Opening profile for user", parsedFriendId);
     openProfileForUser(parsedFriendId);
   }, [openProfileForUser, pushInboxFocusIntent]);
 
