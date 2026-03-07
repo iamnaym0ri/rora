@@ -8,6 +8,7 @@ import {
   recordVerseSignal,
   searchVersesForUser,
 } from "./recommendationService.js";
+import { recordEventSafe } from "./verseEventService.js";
 
 function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
   return Object.entries(friendVerseParticipation || {})
@@ -220,6 +221,7 @@ export async function joinVerse(req, res) {
 
     if (existing) {
       await recordVerseSignal(userId, { verseType, action: "join" });
+      recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
       return res.status(200).json({
         message: "Verse already joined",
         subaccount: {
@@ -239,6 +241,7 @@ export async function joinVerse(req, res) {
     } catch (createError) {
       if (isDuplicateSubaccountError(createError)) {
         await recordVerseSignal(userId, { verseType, action: "join" });
+        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
         return res.status(200).json({
           message: "Verse already joined",
           subaccount: {
@@ -256,6 +259,7 @@ export async function joinVerse(req, res) {
     }
 
     await recordVerseSignal(userId, { verseType, action: "join" });
+    recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "joinVerse" });
     return res.status(201).json({
       message: "Verse joined",
       subaccount: created,
@@ -284,6 +288,8 @@ export async function recordFeedback(req, res) {
 
   try {
     const signal = await recordVerseSignal(userId, { verseType, action });
+    // V1: also emit to learning tables
+    recordEventSafe(userId, { verseKey: verseType, eventType: action, surface: "feedback" });
     return res.status(200).json({
       message: "Feedback recorded",
       signal: {
@@ -320,6 +326,7 @@ export async function setDefaultVerse(req, res) {
     });
 
     await recordVerseSignal(userId, { verseType, action: "enter" });
+    recordEventSafe(userId, { verseKey: verseType, eventType: "enter", surface: "setDefault" });
     return res.status(200).json({
       message: "Default verse updated",
       defaultVerse: settings?.verses?.defaultVerse || verseType,
@@ -366,6 +373,51 @@ export async function updatePinnedVerse(req, res) {
   } catch (error) {
     console.error("[verseHub.updatePinnedVerse] failed:", error);
     return res.status(500).json({ message: "Failed to update pinned verses" });
+  }
+}
+
+export async function toggleFavouriteVerse(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseType);
+  if (!verseType) return res.status(400).json({ message: "verseType is required" });
+
+  try {
+    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+    if (!joined) {
+      return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
+    }
+
+    const row = await settingsModel.getSettingsRow(userId);
+    const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
+    const existing = listToLower(settings?.verses?.favouriteVerses || []);
+    const set = new Set(existing);
+
+    const favourited = !set.has(verseType);
+    if (favourited) set.add(verseType);
+    else set.delete(verseType);
+
+    const saved = await updateUserSettings(userId, {
+      verses: { favouriteVerses: [...set] },
+    });
+
+    // V1: emit favourite signal
+    recordEventSafe(userId, {
+      verseKey: verseType,
+      eventType: favourited ? "like" : "unlike",
+      surface: "favourite",
+    });
+
+    return res.status(200).json({
+      message: favourited ? "Verse favourited" : "Verse unfavourited",
+      favourited,
+      favouriteVerses: listToLower(saved?.verses?.favouriteVerses || []),
+    });
+  } catch (error) {
+    console.error("[verseHub.toggleFavouriteVerse] failed:", error);
+    return res.status(500).json({ message: "Failed to update favourite verses" });
   }
 }
 
@@ -446,6 +498,7 @@ export async function getVerseHub(req, res) {
       subaccounts: snapshot.subaccountPanel,
       settingsContext: snapshot.settingsContext,
       signals: snapshot.signals,
+      v1: snapshot.v1 || null,
     });
   } catch (err) {
     console.error("getVerseHub error:", err);

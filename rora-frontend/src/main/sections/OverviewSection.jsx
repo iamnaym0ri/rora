@@ -44,6 +44,7 @@ import {
   resolveCockpitSlotRenderer,
 } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
+import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
 
 const PANEL_ICON_MAP = {
@@ -1760,15 +1761,31 @@ export default function OverviewSection() {
     });
   }, []);
 
-  const confirmEnterVersePrompt = useCallback(() => {
+  const confirmEnterVersePrompt = useCallback(async () => {
     const key = normalizeVerseKey(enterVersePrompt.verseKey);
     if (!key) {
       closeEnterVersePrompt();
       return;
     }
     closeEnterVersePrompt();
+    try {
+      await Promise.race([
+        emitVerseEnter({
+          verseKey: key,
+          surface: "overview",
+          context: {
+            sourcePanel: selectedPanelKey || "activity",
+            surfaceHint: "activityPrompt",
+            subaccountId: selectedSubaccount?.id || undefined,
+          },
+        }),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Best effort; never block navigation.
+    }
     window.location.assign(`/verse/${key}?surface=activity`);
-  }, [closeEnterVersePrompt, enterVersePrompt.verseKey]);
+  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, selectedPanelKey, selectedSubaccount?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {

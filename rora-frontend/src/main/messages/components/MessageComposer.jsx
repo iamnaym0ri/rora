@@ -7,6 +7,8 @@ export default function MessageComposer({
   composerCanSendMedia,
   activeSending,
   canSendNow,
+  replyContext,
+  onClearReply,
   composerText,
   onChangeComposerText,
   onSend,
@@ -31,6 +33,25 @@ export default function MessageComposer({
     <footer className="main-chat-compose">
       {activeMode === "lookInto" && !composerCanReply ? (
         <p className="main-chat-compose-disabled">This verse does not allow cross-verse replies.</p>
+      ) : null}
+
+      {replyContext ? (
+        <div className="main-chat-replybar">
+          <div className="main-chat-replybar-meta">
+            <div className="main-chat-replybar-top">
+              Replying to <span>{replyContext.authorName || "Message"}</span>
+            </div>
+            <div className="main-chat-replybar-snippet">{replyContext.snippet || "Reply"}</div>
+          </div>
+          <button
+            type="button"
+            className="main-chat-replybar-close"
+            aria-label="Cancel reply"
+            onClick={onClearReply}
+          >
+            <X size={12} />
+          </button>
+        </div>
       ) : null}
 
       {attachmentsNotice ? <p className="main-chat-compose-note">{attachmentsNotice}</p> : null}
@@ -99,7 +120,7 @@ export default function MessageComposer({
           onChange={(e) => onChangeComposerText?.(e.target.value)}
           rows={1}
           className="main-chat-compose-textarea"
-          placeholder={composerCanReply ? "Message..." : "Replying disabled for this verse"}
+          placeholder={composerCanReply ? "start yapping" : "Replying disabled for this verse"}
           disabled={!composerCanReply || activeSending}
           onKeyDown={onKeyDown}
         />

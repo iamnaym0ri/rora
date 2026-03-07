@@ -20,6 +20,9 @@ import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
 
+// V1 Recommender event ingestion
+import * as verseEvent from "./services/verseEventService.js";
+
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
 import * as verseBridge from "./services/verseBridgeService.js";
@@ -158,9 +161,34 @@ router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
 router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
 router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
 router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
+router.post("/verses/favourite", requireAuth, verseHub.toggleFavouriteVerse);
 router.get("/verses/recommendations", requireAuth, verseHub.getRecommendations);
 router.get("/verses/directory", requireAuth, verseHub.getVerseDirectory);
 router.get("/verses/search", requireAuth, verseHub.searchVerses);
+
+// ─── Verse Event Ingestion (V1 Recommender) ─────────────────────────
+
+router.post("/verses/event", requireAuth, async (req, res) => {
+  const userId = req.user?.id || req.session?.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const { verseKey, eventType, surface, context } = req.body;
+  if (!verseKey || !eventType) {
+    return res.status(400).json({ message: "verseKey and eventType are required" });
+  }
+
+  try {
+    const result = await verseEvent.recordEvent(userId, { verseKey, eventType, surface, context });
+    return res.status(200).json({ message: "Event recorded", ...result });
+  } catch (error) {
+    const msg = String(error?.message || "").toLowerCase();
+    if (msg.includes("invalid") || msg.includes("unknown") || msg.includes("disabled") || msg.includes("required")) {
+      return res.status(400).json({ message: error.message });
+    }
+    console.error("[verses/event] error:", error.message);
+    return res.status(500).json({ message: "Failed to record verse event" });
+  }
+});
 
 // ─── Saved Content ──────────────────────────────────────────────────
 

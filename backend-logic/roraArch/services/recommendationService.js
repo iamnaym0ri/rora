@@ -1,109 +1,124 @@
+/**
+ * Recommendation Service — V1 Beta
+ *
+ * Data-driven, learning recommender that replaces V0's hardcoded heuristics.
+ *
+ * V1 scoring: taste_vector + co_occurrence_similarity + social + momentum + explore
+ * Candidates: DB-driven from verse_metadata (no hardcoded VERSE_CATALOG gate)
+ * Signals: verse_user_verse_stats + verse_user_tag_weights (not settings JSON)
+ * Caching: per-user snapshot with short TTL
+ */
+
 import * as verseHubModel from "../models/verseHubModel.js";
+import * as verseEventModel from "../models/verseEventModel.js";
 import * as settingsModel from "../models/settingsModel.js";
+import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import {
   DISMISS_COOLDOWN_DAYS,
   RECENCY_WINDOW_DAYS,
-  RECOMMENDATION_PENALTIES,
-  RECOMMENDATION_SIGNAL_WEIGHTS,
+  MOMENTUM_WINDOW_DAYS,
+  CO_OCCURRENCE_WINDOW_DAYS,
+  V1_WEIGHTS,
+  V1_PENALTIES,
+  SNAPSHOT_CACHE_TTL_MS,
   VERSE_CATALOG,
-  VERSE_RELATION_MATRIX,
+  RECOMMENDATION_SIGNAL_WEIGHTS,
+  RECOMMENDATION_PENALTIES,
 } from "./recommendationConfig.js";
 
-const VERSE_SET = new Set(VERSE_CATALOG.map((verse) => verse.verseType));
+// ─── Per-user snapshot cache ─────────────────────────────────────────
 
-function clone(value) {
-  return JSON.parse(JSON.stringify(value));
+const _snapshotCache = new Map();
+
+function getCachedSnapshot(userId) {
+  const entry = _snapshotCache.get(userId);
+  if (!entry) return null;
+  if (Date.now() - entry.builtAt > SNAPSHOT_CACHE_TTL_MS) {
+    _snapshotCache.delete(userId);
+    return null;
+  }
+  return entry.snapshot;
 }
 
-function compactError(error) {
-  return {
-    message: error?.message || null,
-    code: error?.code || null,
-    details: error?.details || null,
-    hint: error?.hint || null,
-  };
-}
-
-async function safeValue(label, task, fallbackValue) {
-  try {
-    return await task();
-  } catch (error) {
-    console.warn(`[recommendation.${label}] recoverable failure`, compactError(error));
-    return fallbackValue;
+function setCachedSnapshot(userId, snapshot) {
+  _snapshotCache.set(userId, { snapshot, builtAt: Date.now() });
+  // Evict old entries if cache grows too large
+  if (_snapshotCache.size > 500) {
+    const cutoff = Date.now() - SNAPSHOT_CACHE_TTL_MS;
+    for (const [key, val] of _snapshotCache.entries()) {
+      if (val.builtAt < cutoff) _snapshotCache.delete(key);
+    }
   }
 }
 
-function clamp01(value) {
-  const n = Number(value || 0);
+export function invalidateSnapshotCache(userId) {
+  if (userId) _snapshotCache.delete(userId);
+  else _snapshotCache.clear();
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+function clamp01(v) {
+  const n = Number(v || 0);
   if (!Number.isFinite(n)) return 0;
-  if (n < 0) return 0;
-  if (n > 1) return 1;
-  return n;
+  return Math.max(0, Math.min(1, n));
 }
 
-function normalizeByMax(records) {
-  const values = Object.values(records || {});
-  const max = Math.max(0, ...values.map((x) => Number(x || 0)));
-  const out = {};
-  for (const [key, value] of Object.entries(records || {})) {
-    out[key] = max > 0 ? Number(value || 0) / max : 0;
-  }
-  return out;
-}
-
-function normalizeEngagement(rawByVerse) {
-  const scalar = {};
-  for (const [verseType, row] of Object.entries(rawByVerse || {})) {
-    const weighted = Number(row?.weightedEvents || 0);
-    const count = Number(row?.eventCount || 0);
-    scalar[verseType] = weighted + count * 0.3;
-  }
-  return normalizeByMax(scalar);
-}
+function round4(v) { return Number(Number(v || 0).toFixed(4)); }
 
 function daysSince(stamp) {
-  if (!stamp) return Number.POSITIVE_INFINITY;
+  if (!stamp) return Infinity;
   const when = new Date(stamp).getTime();
-  if (!Number.isFinite(when)) return Number.POSITIVE_INFINITY;
-  return Math.max(0, (Date.now() - when) / (1000 * 60 * 60 * 24));
+  if (!Number.isFinite(when)) return Infinity;
+  return Math.max(0, (Date.now() - when) / 86400000);
 }
 
 function recencyDecay(stamp, windowDays = RECENCY_WINDOW_DAYS) {
   const days = daysSince(stamp);
-  if (!Number.isFinite(days)) return 0;
-  if (days > windowDays) return 0;
+  if (!Number.isFinite(days) || days > windowDays) return 0;
   return clamp01(1 - days / windowDays);
 }
 
-function round4(value) {
-  return Number(Number(value || 0).toFixed(4));
+function normalizeByMax(records) {
+  const vals = Object.values(records || {});
+  const max = Math.max(0, ...vals.map(x => Number(x || 0)));
+  const out = {};
+  for (const [k, v] of Object.entries(records || {})) {
+    out[k] = max > 0 ? Number(v || 0) / max : 0;
+  }
+  return out;
 }
 
 function listToLower(values) {
-  return Array.from(
-    new Set(
-      (Array.isArray(values) ? values : [])
-        .map((value) => String(value || "").trim().toLowerCase())
-        .filter(Boolean)
-    )
-  );
+  return Array.from(new Set(
+    (Array.isArray(values) ? values : [])
+      .map(v => String(v || "").trim().toLowerCase())
+      .filter(Boolean)
+  ));
 }
 
+async function safeValue(label, task, fallback) {
+  try { return await task(); }
+  catch (e) { console.warn(`[recommendation.${label}]`, e?.message); return fallback; }
+}
+
+function compactError(e) {
+  return { message: e?.message || null, code: e?.code || null };
+}
+
+// ─── Settings helpers (kept for backward compat during transition) ───
+
 function emptyIntelligenceState() {
-  return {
-    verseSignals: {},
-    hiddenVerses: {},
-    lastUpdatedAt: null,
-  };
+  return { verseSignals: {}, hiddenVerses: {}, lastUpdatedAt: null };
 }
 
 function ensureSettingsShape(settings) {
   const out = settings && typeof settings === "object" ? clone(settings) : {};
-
   if (!out.intelligence || typeof out.intelligence !== "object") out.intelligence = {};
   if (!out.platform || typeof out.platform !== "object") out.platform = {};
   if (!out.verses || typeof out.verses !== "object") out.verses = {};
-
   if (!out.intelligenceState || typeof out.intelligenceState !== "object") {
     out.intelligenceState = emptyIntelligenceState();
   }
@@ -113,42 +128,25 @@ function ensureSettingsShape(settings) {
   if (!out.intelligenceState.hiddenVerses || typeof out.intelligenceState.hiddenVerses !== "object") {
     out.intelligenceState.hiddenVerses = {};
   }
-
   if (!Array.isArray(out.platform.quickSwitchPinnedVerses)) {
     out.platform.quickSwitchPinnedVerses = [];
   }
-
   return out;
-}
-
-function ensureVerseSignal(state, verseType) {
-  const key = String(verseType || "").trim().toLowerCase();
-  if (!key) return null;
-  if (!state.verseSignals[key] || typeof state.verseSignals[key] !== "object") {
-    state.verseSignals[key] = {
-      clickCount: 0,
-      enterCount: 0,
-      joinCount: 0,
-      dismissCount: 0,
-      lastClickAt: null,
-      lastEnterAt: null,
-      lastJoinAt: null,
-      lastDismissAt: null,
-    };
-  }
-  return state.verseSignals[key];
 }
 
 async function loadUserSettings(userId) {
   try {
     const row = await settingsModel.getSettingsRow(userId);
-    const settings = ensureSettingsShape(row?.settings || {});
-    return { row, settings };
-  } catch (error) {
-    console.warn("[recommendation.loadUserSettings] fallback to defaults", compactError(error));
+    return { row, settings: ensureSettingsShape(row?.settings || {}) };
+  } catch (e) {
+    console.warn("[recommendation.loadUserSettings] fallback", compactError(e));
     return { row: null, settings: ensureSettingsShape({}) };
   }
 }
+
+// ─── V0 recordVerseSignal (kept for backward compat) ─────────────────
+
+const VERSE_SET = new Set(VERSE_CATALOG.map(v => v.verseType));
 
 function normalizeAction(action) {
   const clean = String(action || "").trim().toLowerCase();
@@ -157,256 +155,36 @@ function normalizeAction(action) {
   return clean;
 }
 
-function hiddenVerseActive(state, verseType) {
-  const stamp = state?.hiddenVerses?.[verseType];
-  if (!stamp) return false;
-  return daysSince(stamp) <= DISMISS_COOLDOWN_DAYS;
+function ensureVerseSignal(state, verseType) {
+  const key = String(verseType || "").trim().toLowerCase();
+  if (!key) return null;
+  if (!state.verseSignals[key] || typeof state.verseSignals[key] !== "object") {
+    state.verseSignals[key] = {
+      clickCount: 0, enterCount: 0, joinCount: 0, dismissCount: 0,
+      lastClickAt: null, lastEnterAt: null, lastJoinAt: null, lastDismissAt: null,
+    };
+  }
+  return state.verseSignals[key];
 }
 
 function applySignalAction(state, verseType, action, atIso) {
   const signal = ensureVerseSignal(state, verseType);
   if (!signal) return;
-
-  if (action === "click") {
-    signal.clickCount = Number(signal.clickCount || 0) + 1;
-    signal.lastClickAt = atIso;
-  } else if (action === "enter") {
-    signal.enterCount = Number(signal.enterCount || 0) + 1;
-    signal.lastEnterAt = atIso;
-  } else if (action === "join") {
-    signal.joinCount = Number(signal.joinCount || 0) + 1;
-    signal.lastJoinAt = atIso;
-    delete state.hiddenVerses[verseType];
-  } else if (action === "dismiss") {
-    signal.dismissCount = Number(signal.dismissCount || 0) + 1;
-    signal.lastDismissAt = atIso;
-    state.hiddenVerses[verseType] = atIso;
-  } else if (action === "undismiss") {
-    delete state.hiddenVerses[verseType];
-  }
-
+  if (action === "click") { signal.clickCount = (signal.clickCount || 0) + 1; signal.lastClickAt = atIso; }
+  else if (action === "enter") { signal.enterCount = (signal.enterCount || 0) + 1; signal.lastEnterAt = atIso; }
+  else if (action === "join") { signal.joinCount = (signal.joinCount || 0) + 1; signal.lastJoinAt = atIso; delete state.hiddenVerses[verseType]; }
+  else if (action === "dismiss") { signal.dismissCount = (signal.dismissCount || 0) + 1; signal.lastDismissAt = atIso; state.hiddenVerses[verseType] = atIso; }
+  else if (action === "undismiss") { delete state.hiddenVerses[verseType]; }
   state.lastUpdatedAt = atIso;
-}
-
-function feedbackScoreForVerse(state, verseType) {
-  const signal = state?.verseSignals?.[verseType] || {};
-  const clickBoost = Number(signal.clickCount || 0) * recencyDecay(signal.lastClickAt, 21) * 0.12;
-  const enterBoost = Number(signal.enterCount || 0) * recencyDecay(signal.lastEnterAt, 30) * 0.19;
-  const joinBoost = Number(signal.joinCount || 0) * recencyDecay(signal.lastJoinAt, 45) * 0.22;
-  const dismissWeight = Number(signal.dismissCount || 0) * recencyDecay(signal.lastDismissAt, 18) * 0.25;
-
-  const hiddenActive = hiddenVerseActive(state, verseType);
-  const hiddenPenalty = hiddenActive ? 1 : 0;
-
-  const positive = clamp01(clickBoost + enterBoost + joinBoost);
-  const penalty = clamp01(dismissWeight + hiddenPenalty);
-  const lastInteractionAt =
-    signal.lastEnterAt ||
-    signal.lastClickAt ||
-    signal.lastJoinAt ||
-    signal.lastDismissAt ||
-    null;
-
-  return {
-    positive,
-    penalty,
-    hidden: hiddenActive,
-    lastInteractionAt,
-    signal,
-  };
-}
-
-function normalizeEngagementRecency(rawByVerse) {
-  const scalar = {};
-  for (const [verseType, row] of Object.entries(rawByVerse || {})) {
-    scalar[verseType] = recencyDecay(row?.lastEventAt, RECENCY_WINDOW_DAYS);
-  }
-  return normalizeByMax(scalar);
-}
-
-function buildInterestVector(joinedSet, engagementNorm, feedbackPositiveNorm) {
-  const out = {};
-  for (const verse of VERSE_CATALOG) {
-    const vt = verse.verseType;
-    const joinedSignal = joinedSet.has(vt) ? 0.45 : 0;
-    const engagementSignal = clamp01(engagementNorm[vt] || 0);
-    const feedbackSignal = clamp01(feedbackPositiveNorm[vt] || 0) * 0.65;
-    out[vt] = clamp01(joinedSignal + engagementSignal + feedbackSignal);
-  }
-  return out;
-}
-
-function relatedSignal(candidateVerseType, interestVec) {
-  let total = 0;
-  for (const [sourceVerse, sourceScore] of Object.entries(interestVec || {})) {
-    const rel = Number(VERSE_RELATION_MATRIX[sourceVerse]?.[candidateVerseType] || 0);
-    total += rel * Number(sourceScore || 0);
-  }
-  return clamp01(total);
-}
-
-function buildReasons({
-  joined,
-  friendCount,
-  relatedUse,
-  directEngagement,
-  ecosystemMomentum,
-  topInterestVerse,
-  feedback,
-  friendActivity,
-  defaultAffinity,
-  explainEnabled,
-}) {
-  if (!explainEnabled) {
-    return [];
-  }
-
-  const reasons = [];
-
-  if (joined && directEngagement > 0.25) {
-    reasons.push("You are actively engaging in this verse.");
-  }
-  if (feedback.positive > 0.2 && feedback.signal?.lastEnterAt) {
-    reasons.push("You have been returning to this verse recently.");
-  }
-  if (friendCount > 0) {
-    reasons.push(`${friendCount} friend${friendCount > 1 ? "s" : ""} are active here.`);
-  }
-  if (friendActivity > 0.3) {
-    reasons.push("Your network has recent activity in this verse.");
-  }
-  if (!joined && topInterestVerse && relatedUse > 0.2) {
-    reasons.push(`Related to your recent activity in ${topInterestVerse}.`);
-  }
-  if (defaultAffinity > 0.5 && joined) {
-    reasons.push("Set as your default verse context.");
-  }
-  if (ecosystemMomentum > 0.45) {
-    reasons.push("Strong platform momentum this week.");
-  }
-
-  if (!reasons.length && !joined) {
-    reasons.push("Expands your verse mix based on current usage.");
-  }
-  if (!reasons.length && joined) {
-    reasons.push("Part of your current platform footprint.");
-  }
-
-  return reasons.slice(0, 3);
-}
-
-function toVerseCard(verse, overrides = {}) {
-  return {
-    verseType: verse.verseType,
-    title: verse.title,
-    description: verse.description,
-    status: verse.status,
-    tags: verse.tags,
-    launchOrder: verse.launchOrder,
-    ...overrides,
-  };
-}
-
-function groupByVerseActivity(events = []) {
-  const out = {};
-  for (const event of events) {
-    const vt = String(event?.verseType || "").trim();
-    if (!vt) continue;
-    out[vt] = (out[vt] || 0) + 1;
-  }
-  return out;
-}
-
-function buildRecommendedBuckets(recommendedVerses = []) {
-  const likelyNext = recommendedVerses.slice(0, 6);
-  const friendRelevant = recommendedVerses
-    .filter((row) => Number(row.friendCount || 0) > 0)
-    .slice(0, 6);
-  const trending = recommendedVerses
-    .filter((row) => Number(row.ecosystemMomentum || 0) >= 0.55)
-    .slice(0, 6);
-
-  return {
-    likelyNext,
-    friendRelevant,
-    trending,
-  };
-}
-
-function buildSubaccountPanel({
-  joinedRows = [],
-  verseCardsByType = {},
-  userEngagementRaw = {},
-  intelligenceState,
-  defaultVerse,
-  pinnedVerses = [],
-}) {
-  const pinned = new Set(listToLower(pinnedVerses));
-  const out = (joinedRows || [])
-    .map((row) => {
-      const verseType = String(row.versetype || "").trim().toLowerCase();
-      if (!verseType) return null;
-      const card = verseCardsByType[verseType] || null;
-      const feedback = feedbackScoreForVerse(intelligenceState, verseType);
-      const engagement = userEngagementRaw?.[verseType] || {};
-      const profile = row.profiledata || {};
-
-      const lastUsedAt =
-        feedback.signal?.lastEnterAt ||
-        engagement.lastEventAt ||
-        row.created_at ||
-        null;
-
-      const activityScore = clamp01(
-        Number(card?.directEngagement || 0) * 0.6 +
-        recencyDecay(lastUsedAt, 45) * 0.4
-      );
-
-      return {
-        verseType,
-        title: card?.title || `${verseType} verse`,
-        subaccountId: row.id || null,
-        profile: {
-          username: profile.username || null,
-          name: profile.name || null,
-          pfp: profile.pfp || null,
-          bio: profile.bio || null,
-        },
-        createdAt: row.created_at || null,
-        lastUsedAt,
-        lastEventAt: engagement.lastEventAt || null,
-        isDefault: defaultVerse === verseType,
-        isPinned: pinned.has(verseType),
-        activityScore: round4(activityScore),
-        quickSwitchPath: `/verse/${verseType}`,
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (a.isDefault && !b.isDefault) return -1;
-      if (!a.isDefault && b.isDefault) return 1;
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      const aLast = String(a.lastUsedAt || "");
-      const bLast = String(b.lastUsedAt || "");
-      if (aLast < bLast) return 1;
-      if (aLast > bLast) return -1;
-      return String(a.verseType).localeCompare(String(b.verseType));
-    });
-
-  return out;
 }
 
 export async function recordVerseSignal(userId, { verseType, action, at = null } = {}) {
   const cleanVerse = String(verseType || "").trim().toLowerCase();
   const normalizedAction = normalizeAction(action);
 
-  if (!cleanVerse || !VERSE_SET.has(cleanVerse)) {
-    throw new Error("Unsupported verseType for recommendation feedback");
-  }
-  if (!normalizedAction) {
-    throw new Error("Unsupported recommendation action");
-  }
+  // V1: Remove VERSE_SET gate — accept any verse key
+  if (!cleanVerse) throw new Error("verseType is required");
+  if (!normalizedAction) throw new Error("Unsupported recommendation action");
 
   const now = at || new Date().toISOString();
   const { settings } = await loadUserSettings(userId);
@@ -417,260 +195,451 @@ export async function recordVerseSignal(userId, { verseType, action, at = null }
 
   await settingsModel.upsertSettingsRow(userId, settings);
 
-  return {
-    verseType: cleanVerse,
-    action: normalizedAction,
-    state,
-  };
+  // Invalidate V1 cache
+  invalidateSnapshotCache(userId);
+
+  return { verseType: cleanVerse, action: normalizedAction, state };
 }
 
+// ─── V1 Scoring Functions ────────────────────────────────────────────
+
+function computeTasteScore(userTagWeights, verseTags) {
+  if (!userTagWeights.length || !verseTags.length) return 0;
+  const weightMap = new Map(userTagWeights.map(r => [r.tag, r.weight || 0]));
+  let total = 0;
+  for (const tag of verseTags) {
+    const t = String(tag || "").trim().toLowerCase();
+    total += weightMap.get(t) || 0;
+  }
+  // Normalize by tag count to avoid penalizing fewer tags
+  return total / verseTags.length;
+}
+
+function computeCoOccurrenceSimilarity(verseKey, userTopVerses, pairStatsAgg) {
+  if (!userTopVerses.length || !pairStatsAgg.size) return 0;
+
+  let totalSim = 0;
+  for (const topVerse of userTopVerses) {
+    const [a, b] = [verseKey, topVerse.verseKey].sort();
+    const pairKey = `${a}:${b}`;
+    const stats = pairStatsAgg.get(pairKey);
+    if (!stats) continue;
+    const sim = (stats.co_enter || 0) * 0.4 + (stats.co_join || 0) * 0.4 + (stats.co_like || 0) * 0.2;
+    totalSim += sim * (topVerse.strength || 1);
+  }
+  return totalSim;
+}
+
+function computeMomentum(verseKey, globalStatsAgg) {
+  const stats = globalStatsAgg.get(verseKey);
+  if (!stats) return 0;
+  return (stats.enters || 0) * 0.4 + (stats.joins || 0) * 0.35 + (stats.likes || 0) * 0.15 + (stats.clicks || 0) * 0.1;
+}
+
+function buildV1Reasons({ joined, tasteScore, simScore, socialScore, momentumScore, exploreScore, metaWeightScore, dismissPenalty, friendCount, topSimilarSource, matchedTags, explainEnabled }) {
+  if (!explainEnabled) return [];
+  const reasons = [];
+
+  if (tasteScore > 0.15 && matchedTags.length > 0) {
+    reasons.push(`Matches your interests: ${matchedTags.slice(0, 3).join(", ")}`);
+  }
+  if (simScore > 0.1 && topSimilarSource) {
+    reasons.push(`Users who enjoy ${topSimilarSource} also engage here`);
+  }
+  if (friendCount > 0) {
+    reasons.push(`${friendCount} friend${friendCount > 1 ? "s" : ""} active here`);
+  }
+  if (socialScore > 0.2 && !friendCount) {
+    reasons.push("Your network has recent activity here");
+  }
+  if (momentumScore > 0.3) {
+    reasons.push("Trending on the platform this week");
+  }
+  if (exploreScore > 0 && !joined) {
+    reasons.push("Expand your verse mix");
+  }
+
+  if (!reasons.length && joined) {
+    reasons.push("Part of your current platform footprint");
+  }
+  if (!reasons.length && !joined) {
+    reasons.push("Recommended based on your usage patterns");
+  }
+
+  return reasons.slice(0, 3);
+}
+
+// ─── V1 Snapshot Builder ─────────────────────────────────────────────
+
 export async function buildRecommendationSnapshot(userId) {
+  // Check cache
+  const cached = getCachedSnapshot(userId);
+  if (cached) return cached;
+
   const { settings } = await loadUserSettings(userId);
-  const joinedRows = await safeValue(
-    "getJoinedVerseSubaccounts",
-    () => verseHubModel.getJoinedVerseSubaccounts(userId),
-    []
-  );
+
+  // Load DB-driven candidates from verse_metadata
+  const metadataMap = await safeValue("getAllVerseMetadata", () => getAllVerseMetadata(), new Map());
+  const allVerses = [...metadataMap.values()].filter(v => v.isEnabled && v.isPublic);
+
+  // Load user data
+  const joinedRows = await safeValue("getJoinedVerseSubaccounts",
+    () => verseHubModel.getJoinedVerseSubaccounts(userId), []);
 
   const joinedSet = new Set(
     joinedRows
-      .map((row) => String(row.versetype || "").trim().toLowerCase())
+      .filter(r => !r.deactivated_at) // V1 fix: filter deactivated
+      .map(r => String(r.versetype || "").trim().toLowerCase())
       .filter(Boolean)
   );
 
   const defaultVerse = String(settings?.verses?.defaultVerse || "").trim().toLowerCase() || null;
   const pinnedVerses = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
+  const favouriteVerses = listToLower(settings?.verses?.favouriteVerses || []);
+  const favSet = new Set(favouriteVerses);
   const recommendEnabled = settings?.intelligence?.recommendVerses !== false;
   const explainEnabled = settings?.intelligence?.explainRecommendations !== false;
   const intelligenceState = settings?.intelligenceState || emptyIntelligenceState();
 
-  const friendIds = await safeValue(
-    "getFriendIds",
-    () => verseHubModel.getFriendIds(userId),
-    []
-  );
-  const friendVerseParticipation = await safeValue(
-    "getFriendVerseParticipation",
-    () => verseHubModel.getFriendVerseParticipation(friendIds),
-    {}
-  );
+  // V1: Load from learning tables
+  const [userStats, userTagWeights, globalStatsRows, pairStatsRows] = await Promise.all([
+    safeValue("getUserVerseStats", () => verseEventModel.getUserVerseStats(userId), []),
+    safeValue("getUserTagWeights", () => verseEventModel.getUserTagWeights(userId), []),
+    safeValue("getGlobalStats", () => verseEventModel.getGlobalStatsByWindow(MOMENTUM_WINDOW_DAYS), []),
+    safeValue("getPairStats", () => verseEventModel.getPairStatsByWindow(CO_OCCURRENCE_WINDOW_DAYS), []),
+  ]);
+
+  // Build stat maps
+  const userStatsMap = new Map(userStats.map(r => [r.verse_key, r]));
+
+  // Aggregate global stats per verse
+  const globalStatsAgg = new Map();
+  for (const row of globalStatsRows) {
+    const existing = globalStatsAgg.get(row.verse_key) || { enters: 0, joins: 0, likes: 0, clicks: 0 };
+    existing.enters += row.enters || 0;
+    existing.joins += row.joins || 0;
+    existing.likes += row.likes || 0;
+    existing.clicks += row.clicks || 0;
+    globalStatsAgg.set(row.verse_key, existing);
+  }
+
+  // Aggregate pair stats
+  const pairStatsAgg = new Map();
+  for (const row of pairStatsRows) {
+    const key = `${row.verse_key_a}:${row.verse_key_b}`;
+    const existing = pairStatsAgg.get(key) || { co_enter: 0, co_join: 0, co_like: 0 };
+    existing.co_enter += row.co_enter || 0;
+    existing.co_join += row.co_join || 0;
+    existing.co_like += row.co_like || 0;
+    pairStatsAgg.set(key, existing);
+  }
+
+  // Identify user's top engaged verses (for co-occurrence)
+  const userTopVerses = userStats
+    .filter(r => (r.enters || 0) + (r.joins || 0) + (r.likes || 0) > 0)
+    .map(r => ({
+      verseKey: r.verse_key,
+      strength: clamp01(((r.enters || 0) * 0.4 + (r.joins || 0) * 0.3 + (r.likes || 0) * 0.2 + (r.clicks || 0) * 0.1) / 10),
+    }))
+    .sort((a, b) => b.strength - a.strength)
+    .slice(0, 5);
+
+  // Social signals (reuse V0 model functions)
+  const friendIds = await safeValue("getFriendIds", () => verseHubModel.getFriendIds(userId), []);
+  const friendVerseParticipation = await safeValue("getFriendVerseParticipation",
+    () => verseHubModel.getFriendVerseParticipation(friendIds), {});
   const friendPresenceNorm = normalizeByMax(friendVerseParticipation);
 
-  const globalParticipation = await safeValue(
-    "getGlobalVerseParticipation",
-    () => verseHubModel.getGlobalVerseParticipation(),
-    {}
-  );
-  const globalMomentumNorm = normalizeByMax(globalParticipation);
-
-  const userEngagementRaw = await safeValue(
-    "getUserVerseEngagement",
-    () => verseHubModel.getUserVerseEngagement(
-      joinedRows.map((row) => row.id),
-      45
-    ),
-    {}
-  );
-  const engagementNorm = normalizeEngagement(userEngagementRaw);
-  const engagementRecencyNorm = normalizeEngagementRecency(userEngagementRaw);
-
-  const friendActivityEvents = await safeValue(
-    "getRecentFriendVerseActivity",
-    () => verseHubModel.getRecentFriendVerseActivity(friendIds, 14),
-    []
-  );
-  const friendActivityByVerse = groupByVerseActivity(friendActivityEvents);
+  const friendActivityEvents = await safeValue("getRecentFriendVerseActivity",
+    () => verseHubModel.getRecentFriendVerseActivity(friendIds, 14), []);
+  const friendActivityByVerse = {};
+  for (const e of friendActivityEvents) {
+    const vt = String(e?.verseType || "").trim();
+    if (vt) friendActivityByVerse[vt] = (friendActivityByVerse[vt] || 0) + 1;
+  }
   const friendActivityNorm = normalizeByMax(friendActivityByVerse);
 
-  const feedbackPositiveRaw = {};
-  for (const verse of VERSE_CATALOG) {
-    const vt = verse.verseType;
-    feedbackPositiveRaw[vt] = feedbackScoreForVerse(intelligenceState, vt).positive;
+  // Normalize momentum scores
+  const rawMomentum = {};
+  for (const verse of allVerses) {
+    rawMomentum[verse.verseKey] = computeMomentum(verse.verseKey, globalStatsAgg);
   }
-  const feedbackPositiveNorm = normalizeByMax(feedbackPositiveRaw);
+  const momentumNorm = normalizeByMax(rawMomentum);
 
-  const interestVec = buildInterestVector(joinedSet, engagementNorm, feedbackPositiveNorm);
-  const topInterestVerse = Object.entries(interestVec)
-    .sort((a, b) => Number(b[1]) - Number(a[1]))[0]?.[0] || null;
+  // Normalize co-occurrence
+  const rawSim = {};
+  for (const verse of allVerses) {
+    rawSim[verse.verseKey] = computeCoOccurrenceSimilarity(verse.verseKey, userTopVerses, pairStatsAgg);
+  }
+  const simNorm = normalizeByMax(rawSim);
 
-  const scored = VERSE_CATALOG.map((verse) => {
-    const vt = verse.verseType;
-    const joined = joinedSet.has(vt);
-    const friendCount = Number(friendVerseParticipation[vt] || 0);
-    const directEngagement = clamp01(engagementNorm[vt] || 0);
-    const relatedUse = relatedSignal(vt, interestVec);
-    const friendPresence = clamp01(friendPresenceNorm[vt] || 0);
-    const ecosystemMomentum = clamp01(globalMomentumNorm[vt] || 0);
-    const exploration = joined ? 0 : 1;
-    const recency = clamp01(engagementRecencyNorm[vt] || 0);
-    const friendActivity = clamp01(friendActivityNorm[vt] || 0);
-    const defaultAffinity = defaultVerse === vt ? 1 : 0;
-    const feedback = feedbackScoreForVerse(intelligenceState, vt);
+  // Normalize taste
+  const rawTaste = {};
+  for (const verse of allVerses) {
+    rawTaste[verse.verseKey] = computeTasteScore(userTagWeights, verse.tags || []);
+  }
+  const tasteNorm = normalizeByMax(rawTaste);
 
-    const scoreBase =
-      relatedUse * RECOMMENDATION_SIGNAL_WEIGHTS.relatedUse +
-      friendPresence * RECOMMENDATION_SIGNAL_WEIGHTS.friendPresence +
-      directEngagement * RECOMMENDATION_SIGNAL_WEIGHTS.directEngagement +
-      ecosystemMomentum * RECOMMENDATION_SIGNAL_WEIGHTS.ecosystemMomentum +
-      exploration * RECOMMENDATION_SIGNAL_WEIGHTS.exploration +
-      feedback.positive * RECOMMENDATION_SIGNAL_WEIGHTS.feedbackPositive +
-      recency * RECOMMENDATION_SIGNAL_WEIGHTS.recency +
-      friendActivity * RECOMMENDATION_SIGNAL_WEIGHTS.friendActivity +
-      defaultAffinity * RECOMMENDATION_SIGNAL_WEIGHTS.defaultVerseAffinity;
+  // ─── Score all verses ──────────────────────────────────────────────
 
-    const score = scoreBase - feedback.penalty * RECOMMENDATION_PENALTIES.dismiss;
+  const scored = allVerses.map(verse => {
+    const vk = verse.verseKey;
+    const joined = joinedSet.has(vk);
+    const stats = userStatsMap.get(vk) || {};
+    const friendCount = Number(friendVerseParticipation[vk] || 0);
 
-    const reasons = buildReasons({
-      joined,
-      friendCount,
-      relatedUse,
-      directEngagement,
-      ecosystemMomentum,
-      topInterestVerse,
-      feedback,
-      friendActivity,
-      defaultAffinity,
-      explainEnabled,
+    // V1 feature values
+    const tasteScore = clamp01(tasteNorm[vk] || 0);
+    const simScore = clamp01(simNorm[vk] || 0);
+    const socialScore = clamp01(
+      (clamp01(friendPresenceNorm[vk] || 0) + clamp01(friendActivityNorm[vk] || 0)) / 2
+    );
+    const momentumScore = clamp01(momentumNorm[vk] || 0);
+    const exploreScore = joined ? 0 : 1;
+    const metaWeightScore = clamp01(Math.log1p(verse.recommendationWeight || 1) / Math.log1p(5));
+
+    // Recency from V1 stats
+    const lastEnter = stats.last_enter_at;
+    const lastClick = stats.last_click_at;
+    const lastLike = stats.last_like_at;
+    const recencyScore = clamp01(
+      Math.max(
+        recencyDecay(lastEnter, RECENCY_WINDOW_DAYS),
+        recencyDecay(lastClick, 21),
+        recencyDecay(lastLike, 30)
+      )
+    );
+
+    // Dismiss penalty from V1 stats
+    const lastDismiss = stats.last_dismiss_at;
+    const dismissCount = stats.dismisses || 0;
+    const hiddenActive = intelligenceState?.hiddenVerses?.[vk] && daysSince(intelligenceState.hiddenVerses[vk]) <= DISMISS_COOLDOWN_DAYS;
+    const dismissDecay = recencyDecay(lastDismiss, DISMISS_COOLDOWN_DAYS * 2);
+    const dismissPenalty = clamp01((dismissCount > 0 ? dismissDecay * 0.6 : 0) + (hiddenActive ? 0.4 : 0));
+
+    // Legacy feedback (for transition period when V1 stats may be sparse)
+    const legacySignal = intelligenceState?.verseSignals?.[vk] || {};
+    const feedbackPositive = clamp01(
+      (legacySignal.enterCount || 0) * recencyDecay(legacySignal.lastEnterAt, 30) * 0.19 +
+      (legacySignal.clickCount || 0) * recencyDecay(legacySignal.lastClickAt, 21) * 0.12 +
+      (legacySignal.joinCount || 0) * recencyDecay(legacySignal.lastJoinAt, 45) * 0.22
+    );
+
+    // ─── V1 Score ────────────────────────────────────────────────────
+    const score =
+      tasteScore * V1_WEIGHTS.taste +
+      simScore * V1_WEIGHTS.similarity +
+      socialScore * V1_WEIGHTS.social +
+      momentumScore * V1_WEIGHTS.momentum +
+      exploreScore * V1_WEIGHTS.explore +
+      metaWeightScore * V1_WEIGHTS.metaWeight +
+      recencyScore * V1_WEIGHTS.recency +
+      feedbackPositive * V1_WEIGHTS.feedbackPositive -
+      dismissPenalty * V1_PENALTIES.dismiss;
+
+    // Find which tags matched for explainability
+    const tagWeightMap = new Map(userTagWeights.map(r => [r.tag, r.weight || 0]));
+    const matchedTags = (verse.tags || []).filter(t => (tagWeightMap.get(String(t).toLowerCase()) || 0) > 0.05);
+
+    // Find top similar source for explainability
+    let topSimilarSource = null;
+    if (simScore > 0.05 && userTopVerses.length > 0) {
+      topSimilarSource = userTopVerses[0]?.verseKey || null;
+      // Find the display name from metadata
+      const srcMeta = metadataMap.get(topSimilarSource);
+      if (srcMeta) topSimilarSource = srcMeta.displayName;
+    }
+
+    const reasons = buildV1Reasons({
+      joined, tasteScore, simScore, socialScore, momentumScore,
+      exploreScore, metaWeightScore, dismissPenalty, friendCount,
+      topSimilarSource, matchedTags, explainEnabled,
     });
 
-    return toVerseCard(verse, {
-      joined,
+    return {
+      verseType: vk,
+      title: verse.displayName || `${vk} verse`,
+      description: verse.description || "",
+      status: verse.status,
+      tags: verse.tags || [],
+      // Score + breakdown
       score: round4(score),
       reasonSummary: reasons[0] || null,
       reasons,
+      breakdown: {
+        taste: round4(tasteScore),
+        similarity: round4(simScore),
+        social: round4(socialScore),
+        momentum: round4(momentumScore),
+        explore: round4(exploreScore),
+        metaWeight: round4(metaWeightScore),
+        recency: round4(recencyScore),
+        feedbackPositive: round4(feedbackPositive),
+        dismissPenalty: round4(dismissPenalty),
+      },
+      // Compat fields
+      joined,
       friendCount,
-      directEngagement: round4(directEngagement),
-      relatedUse: round4(relatedUse),
-      ecosystemMomentum: round4(ecosystemMomentum),
-      friendActivity: round4(friendActivity),
-      recency: round4(recency),
-      feedbackAffinity: round4(feedback.positive),
-      feedbackPenalty: round4(feedback.penalty),
-      isHiddenByUser: feedback.hidden,
-      lastInteractionAt: feedback.lastInteractionAt || null,
-      quickSwitchPath: `/verse/${vt}`,
-    });
+      directEngagement: round4(recencyScore),
+      relatedUse: round4(simScore),
+      ecosystemMomentum: round4(momentumScore),
+      friendActivity: round4(clamp01(friendActivityNorm[vk] || 0)),
+      recency: round4(recencyScore),
+      feedbackAffinity: round4(feedbackPositive),
+      feedbackPenalty: round4(dismissPenalty),
+      isHiddenByUser: !!hiddenActive,
+      lastInteractionAt: lastEnter || lastClick || lastLike || legacySignal.lastEnterAt || null,
+      quickSwitchPath: `/verse/${vk}`,
+      // V1 new fields
+      matchedTags,
+      recommendationWeight: verse.recommendationWeight || 1,
+      likeCount: verse.likeCount || 0,
+      memberCount: verse.memberCount || 0,
+    };
   });
 
-  const verseCardsByType = Object.fromEntries(
-    scored.map((row) => [row.verseType, row])
-  );
+  // ─── Build subaccount panel ────────────────────────────────────────
+
+  const verseCardsByType = Object.fromEntries(scored.map(r => [r.verseType, r]));
+  const pinSet = new Set(pinnedVerses);
+
+  const subaccountPanel = joinedRows
+    .filter(r => !r.deactivated_at)
+    .map(row => {
+      const vt = String(row.versetype || "").trim().toLowerCase();
+      if (!vt) return null;
+      const card = verseCardsByType[vt] || null;
+      const profile = row.profiledata || {};
+      const stats = userStatsMap.get(vt) || {};
+      const lastUsedAt = stats.last_enter_at || row.created_at || null;
+
+      return {
+        verseType: vt,
+        title: card?.title || `${vt} verse`,
+        subaccountId: row.id || null,
+        profile: {
+          username: profile.username || null,
+          name: profile.name || null,
+          pfp: profile.pfp || null,
+          bio: profile.bio || null,
+        },
+        createdAt: row.created_at || null,
+        lastUsedAt,
+        isDefault: defaultVerse === vt,
+        isPinned: pinSet.has(vt),
+        isFavourite: favSet.has(vt),
+        activityScore: round4(clamp01(recencyDecay(lastUsedAt, 45))),
+        quickSwitchPath: `/verse/${vt}`,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.isFavourite !== b.isFavourite) return a.isFavourite ? -1 : 1;
+      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
+      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      return String(b.lastUsedAt || "").localeCompare(String(a.lastUsedAt || ""));
+    });
+
+  // ─── Build buckets ─────────────────────────────────────────────────
 
   const joinedVerses = scored
-    .filter((row) => row.joined)
-    .map((row) => {
-      const subAcc = joinedRows.find(
-        (x) => String(x.versetype || "").trim().toLowerCase() === row.verseType
-      );
-      const pinnedSet = new Set(pinnedVerses);
+    .filter(r => r.joined)
+    .map(r => {
+      const subAcc = joinedRows.find(x => String(x.versetype || "").trim().toLowerCase() === r.verseType);
       return {
-        ...row,
+        ...r,
         subaccountId: subAcc?.id || null,
         subaccountProfile: subAcc?.profiledata || {},
         joinedAt: subAcc?.created_at || null,
-        isDefault: defaultVerse === row.verseType,
-        isPinned: pinnedSet.has(row.verseType),
+        isDefault: defaultVerse === r.verseType,
+        isPinned: pinSet.has(r.verseType),
+        isFavourite: favSet.has(r.verseType),
       };
     })
     .sort((a, b) => {
-      if (a.isDefault && !b.isDefault) return -1;
-      if (!a.isDefault && b.isDefault) return 1;
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      if (Number(a.score || 0) < Number(b.score || 0)) return 1;
-      if (Number(a.score || 0) > Number(b.score || 0)) return -1;
-      return String(a.verseType).localeCompare(String(b.verseType));
+      if (a.isFavourite !== b.isFavourite) return a.isFavourite ? -1 : 1;
+      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
+      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      return (b.score || 0) - (a.score || 0);
     });
 
   const recommendationCandidates = scored
-    .filter((row) => !row.joined)
-    .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+    .filter(r => !r.joined)
+    .sort((a, b) => (b.score || 0) - (a.score || 0));
 
   const hiddenRecommendations = recommendationCandidates
-    .filter((row) => row.isHiddenByUser)
+    .filter(r => r.isHiddenByUser)
     .slice(0, 8);
 
   const recommendedVerses = recommendEnabled
-    ? recommendationCandidates.filter((row) => !row.isHiddenByUser)
+    ? recommendationCandidates.filter(r => !r.isHiddenByUser)
     : [];
 
-  const recommendedBuckets = buildRecommendedBuckets(recommendedVerses);
-  const subaccountPanel = buildSubaccountPanel({
-    joinedRows,
-    verseCardsByType,
-    userEngagementRaw,
-    intelligenceState,
-    defaultVerse,
-    pinnedVerses,
-  });
+  // V1 buckets
+  const likelyNext = recommendedVerses.slice(0, 6);
+  const friendRelevant = recommendedVerses.filter(r => r.friendCount > 0).slice(0, 6);
+  const trending = recommendedVerses.filter(r => r.breakdown.momentum >= 0.4).slice(0, 6);
+  const explore = recommendedVerses.filter(r => r.breakdown.explore > 0 && r.breakdown.taste < 0.2).slice(0, 6);
 
-  return {
+  const snapshot = {
     joinedVerses,
     recommendedVerses,
-    directory: scored.sort((a, b) => Number(b.score || 0) - Number(a.score || 0)),
-    recommendedBuckets,
+    directory: scored.sort((a, b) => (b.score || 0) - (a.score || 0)),
+    recommendedBuckets: { likelyNext, friendRelevant, trending, explore },
     hiddenRecommendations,
     subaccountPanel,
-    settingsContext: {
-      defaultVerse,
-      pinnedVerses,
-      recommendEnabled,
-      explainEnabled,
-    },
+    settingsContext: { defaultVerse, pinnedVerses, favouriteVerses, recommendEnabled, explainEnabled },
     signals: {
-      topInterestVerse,
+      topInterestVerse: userTopVerses[0]?.verseKey || null,
       joinedCount: joinedVerses.length,
       friendCount: friendIds.length,
       friendVerseParticipation,
       friendActivityByVerse,
       engagementByVerse: Object.fromEntries(
-        Object.entries(userEngagementRaw || {}).map(([key, val]) => [
-          key,
-          {
-            eventCount: Number(val?.eventCount || 0),
-            weightedEvents: round4(val?.weightedEvents || 0),
-            lastEventAt: val?.lastEventAt || null,
-          },
-        ])
+        userStats.map(r => [r.verse_key, {
+          eventCount: (r.enters || 0) + (r.clicks || 0) + (r.joins || 0),
+          enters: r.enters || 0,
+          clicks: r.clicks || 0,
+          joins: r.joins || 0,
+          likes: r.likes || 0,
+          lastEnterAt: r.last_enter_at || null,
+          lastClickAt: r.last_click_at || null,
+        }])
       ),
       feedbackByVerse: Object.fromEntries(
-        VERSE_CATALOG.map((verse) => {
-          const feedback = feedbackScoreForVerse(intelligenceState, verse.verseType);
-          return [
-            verse.verseType,
-            {
-              positive: round4(feedback.positive),
-              penalty: round4(feedback.penalty),
-              hidden: feedback.hidden,
-              lastInteractionAt: feedback.lastInteractionAt || null,
-            },
-          ];
-        })
+        scored.map(r => [r.verseType, {
+          positive: r.feedbackAffinity,
+          penalty: r.feedbackPenalty,
+          hidden: r.isHiddenByUser,
+          lastInteractionAt: r.lastInteractionAt,
+        }])
       ),
     },
+    // V1 metadata
+    v1: {
+      scoringModel: "v1-beta",
+      weights: V1_WEIGHTS,
+      penalties: V1_PENALTIES,
+      candidateSource: "verse_metadata",
+      candidateCount: allVerses.length,
+    },
   };
+
+  setCachedSnapshot(userId, snapshot);
+  return snapshot;
 }
+
+// ─── Search ──────────────────────────────────────────────────────────
 
 export async function searchVersesForUser(userId, query) {
   const snapshot = await buildRecommendationSnapshot(userId);
   const clean = String(query || "").trim().toLowerCase();
+  if (!clean) return snapshot.directory.slice(0, 10);
 
-  if (!clean) {
-    return snapshot.directory.slice(0, 10);
-  }
-
-  const matches = snapshot.directory.filter((verse) => {
-    const hay = [
-      verse.verseType,
-      verse.title,
-      verse.description,
-      ...(Array.isArray(verse.tags) ? verse.tags : []),
-      ...(Array.isArray(verse.reasons) ? verse.reasons : []),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return hay.includes(clean);
-  });
-
-  return matches.slice(0, 10);
+  return snapshot.directory
+    .filter(verse => {
+      const hay = [verse.verseType, verse.title, verse.description, ...(verse.tags || []), ...(verse.reasons || [])].join(" ").toLowerCase();
+      return hay.includes(clean);
+    })
+    .slice(0, 10);
 }

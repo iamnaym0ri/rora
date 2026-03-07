@@ -194,8 +194,10 @@ export default function MessageView({
   onStartCall,
   onJoinCall,
   callNotice,
+  realtimeState,
   realtimeEnabled,
   realtimeFallback,
+  realtimeDetail,
   showDevRealtimeLabel,
 }) {
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
@@ -258,8 +260,10 @@ export default function MessageView({
 
           <CallBanner
             callNotice={callNotice}
+            realtimeState={realtimeState}
             realtimeEnabled={realtimeEnabled}
             realtimeFallback={realtimeFallback}
+            realtimeDetail={realtimeDetail}
             showDevRealtimeLabel={showDevRealtimeLabel}
           />
 

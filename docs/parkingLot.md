@@ -1,239 +1,230 @@
-Claude Commander Script — Messaging “Push Gate” Verification (Full Stack: DB → Logic → Contracts → Realtime)
+Codex Commander Script — Verse Hub Recommender V1 Beta UI Alignment (Frontend Instrumentation + Minimal UI Enhancements)
 
 Mission:
-Run a full verification + risk assessment for the Messaging section (Main DMs + Look Into + VC scaffolding + Realtime bridge) to decide GO/NO-GO for pushing the new code.
+Align rora-frontend Verse Hub UI to the upgraded V1 Beta backend 1:1 by fixing the three critical gaps:
+1) Impression tracking (missing)
+2) Enter event tracking from Overview + Messages + Search (missing)
+3) Batch job scheduling guidance + verification hooks (backend job exists but isn’t scheduled)
 
-Important deployment context:
-- Production backend is already running on Railway and is the source of truth.
-- Frontend is developed locally and deployed via Vercel on push.
-- Supabase is already live in production.
-- ENV keys have been set (Railway: SUPABASE_JWT_SECRET, Vercel: VITE_*), but the new code has NOT been pushed/deployed yet.
-- Your job is to verify production DB/policies/publication and confirm the *planned* code changes match frontend expectations and will not introduce leaks or outages.
+This is a frontend-first pass. Do NOT modify core backend scoring logic. You may add lightweight “job trigger” endpoints only if absolutely needed and explicitly noted, but prefer scheduling the existing script.
 
-Outputs required:
-1) A “Messaging System Snapshot” describing current production state (what exists today).
-2) A “Delta Safety Check” validating that the pending changes are safe to deploy.
-3) A GO/NO-GO decision with exact reasons.
-4) If GO: a safe rollout order checklist (backend first, migrations first, flags last).
-5) If NO-GO: list exact blockers and how to fix them.
+Primary outcome:
+- The new recommender actually learns (taste vector + co-occurrence + momentum) because events are fully ingested.
+- Frontend remains stable, no spammy event calls, no double counting.
+- Codex produces a handoff report describing changes and how to schedule the batch job.
 
-------------------------------------------------------------
-PHASE 0 — Establish what is “current production” vs “pending changes”
+--------------------------------------------------------------------
+0) PRE-FLIGHT (MANDATORY SCAN)
 
-0.1 Confirm production targets:
-- Production backend URL (Railway)
-- Production Supabase project ref (tsghhaohnxlbdsrawsbc)
-- Confirm you are not accidentally testing local.
+Before editing anything, inspect and summarize:
 
-0.2 Identify what code is pending (not deployed):
-- Realtime token bridge endpoint: GET /rora/main/realtime/token
-- RLS policy changes using app_user_id claim
-- Publication changes adding tables to supabase_realtime
-- Frontend realtimeAdapter changes (feature-flagged by VITE_MAIN_MESSAGES_ENABLE_REALTIME)
-- Any call-service threadId TEXT + membership guard changes
-- Unread RPC mark-read changes
-- Attachment parity changes
+Frontend:
+- rora-frontend/src/main/sections/VersesSection.jsx
+- rora-frontend/src/main/sections/OverviewSection.jsx
+- rora-frontend/src/main/messages/MessagesSection.jsx
+- rora-frontend/src/main/MainShell.jsx (verse entry helpers if any)
+- rora-frontend/src/main/sections/VersesSection.jsx existing calls:
+  - GET /rora/main/verses/hub
+  - POST /rora/main/verses/feedback
+  - POST /rora/main/verses/join
+  - POST /rora/main/verses/like
 
-Deliverable: Write a short “Pending Change Set” list (what will change after push).
-
-------------------------------------------------------------
-PHASE 1 — Frontend expectations map (must match contracts)
-
-Read the Codex messaging module structure (local repo):
-- rora-frontend/src/main/messages/hooks/useMainDmThread.js
-- rora-frontend/src/main/messages/hooks/useLookIntoThread.js
-- rora-frontend/src/main/messages/lib/realtimeAdapter.js
-- rora-frontend/src/main/messages/lib/cursorUtils.js
-- rora-frontend/src/main/messages/lib/messageNormalize.js
-- rora-frontend/src/main/messages/components/MessageComposer.jsx
-- rora-frontend/src/main/messages/components/CallBanner.jsx
-
-Extract:
-- endpoints called
-- required request bodies
-- expected message fields and attachment schema
-- cursor format expectations (created_at|id tie-break)
-- how realtime token is fetched and applied (setAuth)
-- how failure falls back to polling
-
-Deliverable: “Frontend Expectations Map” (short but explicit).
-
-------------------------------------------------------------
-PHASE 2 — Production DB reality check (schema + RPCs + call tables)
-
-Verify in production Supabase (SQL editor or dashboard):
-- dm_members.last_read_at TIMESTAMPTZ exists
-- dm_messages.attachments JSONB exists
-- main_messages.attachments JSONB exists
-- call_sessions.thread_id type (should be TEXT if UUID verse thread IDs are supported)
-- call_participants/call_events/call_webhook_events exist if VC foundation is claimed
-- RPCs exist and are correct if claimed:
-  - mark_dm_thread_read
-  - mark_main_thread_read
-- If the realtime-bridge plan uses app_user_id claim extraction:
-  - verify helper exists if created (e.g. get_app_user_id())
+Backend contract (read-only):
+- New endpoint: POST /rora/main/verses/event
+Body: { verseKey, eventType, surface?, context? }
+Events supported: impression, click, enter, join, dismiss, undismiss, like, unlike, dwell, return
 
 Deliverable:
-- PASS/FAIL per item
-- If anything is missing, mark as NO-GO unless a migration is included and safe.
+- “Preflight Findings” section: current event emission coverage, and where entry paths bypass feedback.
 
-------------------------------------------------------------
-PHASE 3 — Production RLS and policy safety (critical leak prevention)
+--------------------------------------------------------------------
+1) BUILD A SINGLE FRONTEND EVENT CLIENT (NO DUPLICATION)
+
+Create a small client helper so every surface uses the same logic and dedupe rules:
+
+Create file:
+- rora-frontend/src/main/verses/verseEvents.js
+
+Export functions:
+- emitVerseEvent({ verseKey, eventType, surface, context })
+- emitVerseImpressionOnce({ verseKey, surface, context, sessionKey? })
+- emitVerseEnter({ verseKey, surface, context })
+- emitVerseClick({ verseKey, surface, context })
+- (optional) emitVerseDwell({ verseKey, surface, seconds, context })
+
+Rules:
+- Always call POST /rora/main/verses/event
+- Axios must include credentials (cookie session)
+- Dedupe: impressions must NOT fire repeatedly on re-render
+- Use in-memory Set in module scope + optional sessionStorage key so refresh doesn’t spam
+- Rate-limit: if a verseKey impression was emitted in the last 10 minutes, do not emit again (configurable)
+
+Context recommended fields:
+- context.bucket (likelyNext/friendRelevant/trending/explore)
+- context.rank (position within bucket)
+- context.ui (card/list/grid)
+- context.source (hub/overview/messages/search)
+- context.query (search query if applicable)
+
+--------------------------------------------------------------------
+2) FIX CRITICAL GAP #1 — IMPRESSION TRACKING IN VERSESSECTION
 
 Goal:
-Prove the messaging tables cannot be read/written broadly by anon/auth roles.
+Whenever Verse cards are shown to the user, emit “impression” events.
 
-Tables:
-- main_message_threads
-- main_message_participants
-- main_messages
-- dm_threads
-- dm_members
-- dm_messages
+Implementation requirement:
+Use IntersectionObserver so impressions reflect actual visibility, not just render.
 
 Steps:
-3.1 Inspect RLS enablement (ON/OFF) for each table.
-3.2 List policies from pg_policies for each table.
-3.3 Specifically hunt for dangerous patterns:
-- Any policy that grants full CRUD to public/anon/authenticated without membership checks
-- Any “service_role_all_*” mistakenly attached to public roles
-- Any policy that makes dm_messages readable by all authenticated users
+2.1 In VersesSection.jsx, for each verse card:
+- attach a ref (or use a callback ref)
+- observe visibility (>= 0.5 threshold)
+- when first becomes visible, call:
+  emitVerseImpressionOnce({ verseKey, surface:"versesHub", context:{ bucket, rank } })
 
-3.4 Run runtime access tests (production-like):
-- Using anon key WITHOUT a valid realtime token:
-  - attempt SELECT from dm_messages/main_messages (should be blocked)
-- If you have a safe way to mint a test JWT (or after deploying the bridge):
-  - member token can read their thread rows
-  - non-member token cannot read any rows
+2.2 Avoid spam:
+- Each verseKey should emit at most once per session per bucket view.
+- Do not emit impressions for dismissed verses that are not rendered.
 
-IMPORTANT: Since code isn’t deployed yet, you may not be able to run token-based RLS tests.
-In that case:
-- You must rely on policy inspection + anon-only runtime checks.
-- Mark any uncertainty explicitly and set NO-GO if policies are not clearly safe.
+2.3 Testing:
+- Open verses hub, scroll, verify impression events are sent once per verse card.
+- Confirm no repeated impression posts on state changes.
 
-Deliverable:
-- A “RLS Safety Verdict” section: SAFE / UNSAFE / INCONCLUSIVE
-- If unsafe: list exact policies to remove/replace.
+--------------------------------------------------------------------
+3) FIX CRITICAL GAP #2 — ENTER EVENTS FROM OVERVIEW + MESSAGES + SEARCH
 
-------------------------------------------------------------
-PHASE 4 — Realtime publication readiness (even if not enabled yet)
+Goal:
+Every time user enters a verse outside VersesSection, record an “enter” event first.
 
-Verify whether these tables are in the realtime publication today:
-- public.main_messages
-- public.dm_messages
+3.1 OverviewSection enter flow
+Find the exact code path that navigates to:
+- /verse/:verseKey (often window.location.assign)
+Before navigation, call:
+- await emitVerseEnter({ verseKey, surface:"overview", context:{ sourcePanel, surfaceHint } })
+Then navigate.
 
-If not:
-- note that realtime will not deliver events until publication is updated.
-- confirm whether a pending migration would add them.
+Important:
+- Do not block navigation for long; set a short timeout (e.g. 350ms max) and proceed even if request fails.
+- Use Promise.race([emit, timeout]) so UX remains snappy.
 
-Deliverable:
-- publication state now
-- what would change after push
+3.2 MessagesSection enter flow
+Find Enter Verse button in Look Into thread or any verse entry.
+Before navigation:
+- await emitVerseEnter({ verseKey, surface:"messages", context:{ threadId, mode:"lookInto" } })
+Then navigate.
 
-------------------------------------------------------------
-PHASE 5 — Backend endpoint parity + correctness (current production)
+3.3 Search results enter/click flow
+If you have verse search or directory:
+- On click of search result verse card:
+  emitVerseClick({ verseKey, surface:"search", context:{ query, rank } })
+- If click also enters verse directly, also emit enter:
+  emitVerseEnter({ verseKey, surface:"search" })
 
-Check current production endpoints that Codex uses (polling-first must work):
-Main DM:
-- GET /rora/main/messages/threads
-- GET /rora/main/messages/threads/:threadId?limit&before&since
-- POST /rora/main/messages/send (multipart)
-- POST /rora/main/messages/threads/:threadId/read
-
-Look Into:
-- GET /rora/main/messages/look-into/summaries (or /look-into)
-- GET /rora/main/messages/look-into/thread
-- POST /rora/main/messages/look-into/send
-- POST /rora/main/messages/look-into/read
-
-Calls:
-- GET /rora/main/calls/active (must be membership-guarded)
-- POST /rora/main/calls/create/join/token/end/leave
-
-Verify:
-- response shapes match frontend expectations or are at least compatible with messageNormalize.js
-- attachments appear as top-level attachments or inside meta.attachments (frontend tolerates both)
-- cursor semantics are deterministic (created_at|id tie-break preferred)
-- call threadId accepts UUID-like strings (NO Number coercion)
+3.4 Validate other entry paths
+Search codebase for:
+- "/verse/" navigation
+- window.location.assign("/verse/")
+- navigate(`/verse/${...}`)
+Ensure each path emits enter.
 
 Deliverable:
-- PASS/FAIL per endpoint group
-- Any contract mismatches called out with proposed backend adjustments.
+- A checklist of all entry paths confirmed to emit enter.
 
-------------------------------------------------------------
-PHASE 6 — Realtime token bridge readiness (pre-deploy evaluation)
+--------------------------------------------------------------------
+4) OPTIONAL BUT RECOMMENDED — USE V1 RESPONSE FIELDS IN UI (MINIMAL)
 
-Because code isn’t deployed yet, you can’t hit /realtime/token in production.
-So this phase evaluates readiness to deploy it safely:
+Not required for learning, but V1 provides richer explainability. Add light UI enhancements with no redesign.
 
-6.1 Confirm SUPABASE_JWT_SECRET is the correct legacy HS256 secret (not a key id).
-6.2 Confirm current JWT signing mode is HS256 (current key is Legacy HS256).
-6.3 Confirm RLS policies can consume app_user_id claim safely (or are planned to be updated).
-6.4 Confirm the bridge token plan does not require enabling Supabase Auth for primary login.
+In VersesSection.jsx, for each recommended verse card:
+- render 1–3 “reason chips” from:
+  - verse.reasons[]
+  - verse.matchedTags[] (tag chips)
+- optionally show small breakdown indicators:
+  - taste/social/momentum/similarity if breakdown values exceed threshold (e.g. >=0.12)
+- show likeCount and memberCount if present
 
-Deliverable:
-- “Bridge Readiness” with green/yellow/red and why.
+Constraints:
+- Match Rora Main theme (black, thin borders, no gradients)
+- Keep it subtle; do not clutter.
 
-------------------------------------------------------------
-PHASE 7 — Unread correctness (clock skew) readiness
+--------------------------------------------------------------------
+5) FIX CRITICAL GAP #3 — BATCH JOB SCHEDULING (GUIDANCE + OPTIONAL TRIGGER)
 
-Verify whether current mark-read logic in production uses:
-- app-server clock (risky)
-or
-- DB time / RPC (safe)
+You must explain scheduling clearly in your report.
 
-If currently risky:
-- confirm the pending changes include RPC-based mark-read
-- ensure they update last_read_at using NOW()/max(created_at)
+What the batch job is:
+- scripts/computeDailyStats.js aggregates from verse_hub_events:
+  - verse_global_stats_daily (momentum)
+  - verse_pair_stats_daily (co-occurrence similarity)
+This is analogous to a “daily builder” job, like a lightweight cron job.
+It is NOT like CLIP embeddings; it’s pure SQL aggregation / counting.
 
-Deliverable:
-- current state
-- post-push expected state
-- risk level if you ship without fix
+Goal:
+Run it on a schedule (daily at minimum; hourly if desired).
 
-------------------------------------------------------------
-PHASE 8 — GO / NO-GO decision + rollout order
+You must produce in report:
+A) “Recommended schedule”
+- daily at 03:00 UTC (or low traffic window)
+- optional hourly partial update if engine needs faster adaptation
 
-Make a decision:
+B) “Where to run it”
+Options (choose best for current infra):
+Option 1: Railway cron/scheduled job
+- Add a Railway “Cron” (if available) that runs:
+  node scripts/computeDailyStats.js
+- Ensure env vars present: DATABASE_URL or Supabase service role envs used by script
 
-GO if:
-- DB schema and policies are safe or safely migratable
-- polling endpoints work and match frontend expectations
-- no obvious RLS/public leak exists
-- call threadId types won’t break verse UUID threads
-- unread behavior is safe or fixed in pending change set
-- publication can be updated safely
+Option 2: GitHub Actions scheduled workflow
+- Use cron schedule in GitHub Actions to run the script
+- Needs secrets: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+- Runs daily, posts logs in Actions
 
-NO-GO if:
-- any broad access policy exists for dm_messages/main_messages
-- publication/policies are unknown and cannot be confirmed safely
-- call endpoints allow non-member snooping (calls/active unguarded)
-- threadId coercion exists and will break UUID
-
-If GO:
-Provide rollout order:
-1) Apply DB migrations (schema, RPCs, RLS policies, publication)
-2) Deploy backend code (bridge endpoint, call guards, attachments parity, unread RPC usage)
-3) Verify /realtime/token returns valid JWT and anon access is blocked
-4) Enable realtime locally first (flag=1) and run member/non-member tests
-5) Only then enable VITE_MAIN_MESSAGES_ENABLE_REALTIME in production and redeploy frontend
+Option 3: External cron ping + backend endpoint (only if needed)
+- Add backend endpoint: POST /rora/main/verses/recs/compute-daily (admin protected)
+- Cron service hits it daily
+This is a last resort if Railway doesn’t support cron and you don’t want GitHub Actions.
 
 Deliverable:
-- GO/NO-GO
-- exact rollout steps
-- exact verification steps after each step
+- Recommend one option as the default.
+- Provide exact steps (human-readable) for setup.
+- Do not write raw SQL; just describe what to run and where.
 
-------------------------------------------------------------
-FINAL REPORT FORMAT (required)
+--------------------------------------------------------------------
+6) SAFETY / QUALITY REQUIREMENTS
 
-1) Messaging System Snapshot (current production)
-2) Pending Change Set (what will change after push)
-3) Frontend Expectations Map
-4) DB/RPC Schema Verification (PASS/FAIL)
-5) RLS Safety Verdict (SAFE/UNSAFE/INCONCLUSIVE)
-6) Publication Readiness (PASS/FAIL)
-7) Endpoint Parity Check (PASS/FAIL)
-8) Bridge Readiness (PASS/FAIL)
-9) Unread Correctness Risk (PASS/FAIL)
-10) GO/NO-GO Decision + rollout order
-11) Critical blockers (if NO-GO) with exact fixes required
+- No spamming: impressions must not fire repeatedly.
+- Never block navigation. Event emission should be best-effort.
+- Use consistent surface names:
+  - "versesHub" | "overview" | "messages" | "search"
+- Include bucket+rank context where possible.
+- Handle offline/errors silently (console.debug only in dev).
+- Ensure axios includes credentials/cookies.
+
+--------------------------------------------------------------------
+7) FINAL OUTPUT — REQUIRED CODEX REPORT
+
+At end, output a report with:
+
+1) Summary of gaps fixed (impressions, enter events, search click)
+2) Files changed list
+3) How impressions are deduped (session + memory)
+4) Exact surfaces now emitting events:
+   - hub impressions
+   - overview enter
+   - messages enter
+   - search click/enter
+5) How to verify quickly:
+   - Network tab expected calls to /rora/main/verses/event
+   - Example payloads
+6) Batch job scheduling section:
+   - what the job does (momentum + co-occurrence)
+   - recommended schedule
+   - recommended deployment option (Railway cron vs GH Actions)
+7) Any UI enhancements using v1 fields (reasons/matchedTags/breakdown badges)
+
+Success criteria:
+- New user browsing Verse Hub produces impression events.
+- Entering verse from Overview/Messages/Search produces enter events.
+- Hub recommendations become noticeably more personalized after a handful of interactions (click/enter/join/like/dismiss).
+- No event spam in the network tab during scrolling.
+End of script.

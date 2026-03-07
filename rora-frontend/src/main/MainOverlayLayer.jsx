@@ -13,7 +13,7 @@ import { useMain } from "./useMain.js";
 import { useNavigate } from "react-router-dom";
 import { createPost } from "./actions/postActions.js";
 import { executeFriendCheck, sendFriendRequest, acceptFriendRequest } from "./actions/friendActions.js";
-import axios from "../axios.jsx";
+import { emitVerseClick } from "./verses/verseEvents.js";
 
 const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
 
@@ -49,10 +49,17 @@ export default function MainOverlayLayer() {
 
   const handleVerseClick = useCallback(() => {
     if (!searchResult?.data) return;
-    axios.post("/rora/main/verses/feedback", {
-      verseType: searchResult.data.name,
-      action: "click",
-    }).catch(() => {});
+    const verseKey = String(searchResult.data.verseType || searchResult.data.name || "").trim().toLowerCase();
+    if (verseKey) {
+      void emitVerseClick({
+        verseKey,
+        surface: "search",
+        context: {
+          source: "overlaySearch",
+          ui: "overlayResult",
+        },
+      });
+    }
     setActiveSection("verses");
   }, [searchResult, setActiveSection]);
 

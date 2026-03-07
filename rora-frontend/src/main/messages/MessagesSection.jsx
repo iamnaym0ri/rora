@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ArrowUpRight, FileText, Loader2, Phone, PhoneIncoming, PhoneOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
+import { emitVerseEnter } from "../verses/verseEvents.js";
 import usePollingLoop from "./hooks/usePollingLoop.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
-import { getRealtimeEnabled, subscribeToThreadInserts } from "./lib/realtimeAdapter.js";
+import { getRealtimeDebugSnapshot, getRealtimeEnabled, subscribeToThreadInserts } from "./lib/realtimeAdapter.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils.js";
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
@@ -213,6 +214,30 @@ function buildCursor(createdAt, id) {
   return `${createdAt}|${id}`;
 }
 
+function messageSnippet(text, hasAttachment = false) {
+  const base = String(text || "").trim();
+  if (base) return base.slice(0, 120);
+  return hasAttachment ? "[attachment]" : "[message]";
+}
+
+function isEmojiOnlyMessage(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return false;
+  const compact = raw.replace(/\s+/g, "");
+  if (!compact || compact.length > 12) return false;
+  return /^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(compact);
+}
+
+function isAestheticVerseLabel(value) {
+  return String(value || "").toLowerCase().includes("aesthetic");
+}
+
+function decorateVerseTitle(value) {
+  const clean = String(value || "").replace(/✨/g, "").trim();
+  if (!clean) return "✨ Aesthetic Verse ✨";
+  return `✨ ${clean} ✨`;
+}
+
 function toMainMessage(row) {
   const safe = row && typeof row === "object" ? row : {};
   const meta = normalizeMessageMeta(safe.meta);
@@ -345,6 +370,8 @@ export default function MessagesSection() {
   const composerInputRef = useRef(null);
   const composerDraftsRef = useRef([]);
   const pendingThreadIdRef = useRef(null);
+  const selectedThreadIdRef = useRef(null);
+  const threadsRef = useRef([]);
   const mainSinceCursorRef = useRef(null);
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
@@ -365,6 +392,8 @@ export default function MessagesSection() {
   const [startingDmId, setStartingDmId] = useState(null);
   const [composerText, setComposerText] = useState("");
   const [composerFiles, setComposerFiles] = useState([]);
+  const [composerReply, setComposerReply] = useState(null);
+  const [lookIntoReplyTargetSubaccountId, setLookIntoReplyTargetSubaccountId] = useState("");
 
   const [lookInto, setLookInto] = useState([]);
   const [loadingLookInto, setLoadingLookInto] = useState(true);
@@ -391,17 +420,47 @@ export default function MessagesSection() {
   const [attachmentsNotice, setAttachmentsNotice] = useState("");
   const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
 
+  const [realtimeState, setRealtimeState] = useState("off");
   const [realtimeFallback, setRealtimeFallback] = useState(false);
+  const [realtimeDetail, setRealtimeDetail] = useState("");
   const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
   const tenorKey = String(import.meta.env.VITE_TENOR_KEY || "").trim();
   const gifEnabled = !!tenorKey;
   const realtimeEnabled = getRealtimeEnabled();
-  const showDevRealtimeLabel = import.meta.env.DEV;
+  const showDevRealtimeLabel = String(import.meta.env.VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL || "").trim() === "1";
 
   const [groupDraftOpen, setGroupDraftOpen] = useState(false);
   const [groupTitle, setGroupTitle] = useState("");
   const [groupMembers, setGroupMembers] = useState([]);
   const [creatingGroup, setCreatingGroup] = useState(false);
+
+  const formatRealtimeReason = useCallback((reason, extras = {}) => {
+    const key = String(reason || "").trim().toLowerCase();
+    if (key === "disabled") return "disabled flag: set VITE_MAIN_MESSAGES_ENABLE_REALTIME=1 and restart dev server";
+    if (key === "not_configured") return "missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in frontend env";
+    if (key === "client_unavailable") return "supabase client unavailable (env missing or invalid)";
+    if (key === "missing_thread_id") return "no active thread selected";
+    if (key === "token_unavailable") {
+      const status = extras?.tokenLastErrorStatus != null ? ` (status ${extras.tokenLastErrorStatus})` : "";
+      const msg = extras?.tokenLastError ? `: ${extras.tokenLastError}` : "";
+      return `token unavailable${status}${msg}`;
+    }
+    if (key === "channel_error") return "realtime channel error";
+    if (key === "timed_out") return "realtime channel timed out";
+    if (key === "closed") return "realtime channel closed";
+    if (key === "subscribed") return "ws connected and channel subscribed";
+    if (key === "connecting" || key === "joining") return `channel ${key}...`;
+    if (!key) return "";
+    return key;
+  }, []);
+
+  useEffect(() => {
+    selectedThreadIdRef.current = selectedThreadId;
+  }, [selectedThreadId]);
+
+  useEffect(() => {
+    threadsRef.current = threads;
+  }, [threads]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -441,11 +500,12 @@ export default function MessagesSection() {
         }
       }
 
-      if (!selectedThreadId && nextThreads.length > 0) {
+      const currentSelectedThreadId = selectedThreadIdRef.current;
+      if (!currentSelectedThreadId && nextThreads.length > 0) {
         setSelectedThreadId(nextThreads[0].id);
       } else if (
-        selectedThreadId &&
-        !nextThreads.some((row) => String(row.id) === String(selectedThreadId)) &&
+        currentSelectedThreadId &&
+        !nextThreads.some((row) => String(row.id) === String(currentSelectedThreadId)) &&
         nextThreads.length > 0
       ) {
         setSelectedThreadId(nextThreads[0].id);
@@ -455,7 +515,7 @@ export default function MessagesSection() {
     } finally {
       if (!silent) setLoadingThreads(false);
     }
-  }, [selectedThreadId]);
+  }, []);
 
   const loadThread = useCallback(async (
     threadId,
@@ -503,26 +563,46 @@ export default function MessagesSection() {
 
       if (!appendOlder && !since) {
         await axios.post(`/rora/main/messages/threads/${threadId}/read`);
-        setThreads((prev) => prev.map((row) => (
-          String(row.id) === String(threadId) ? { ...row, unreadCount: 0 } : row
-        )));
+        setThreads((prev) => {
+          let changed = false;
+          const next = prev.map((row) => {
+            if (String(row.id) !== String(threadId)) return row;
+            if (Number(row.unreadCount || 0) === 0) return row;
+            changed = true;
+            return { ...row, unreadCount: 0 };
+          });
+          return changed ? next : prev;
+        });
       }
 
       if (newest) {
-        setThreads((prev) => prev.map((row) => (
-          String(row.id) === String(threadId)
-            ? {
-                ...row,
-                lastMessage: {
-                  id: newest.id,
-                  senderId: newest.senderId,
-                  body: newest.body,
-                  createdAt: newest.createdAt,
-                },
-                updatedAt: newest.createdAt || row.updatedAt,
-              }
-            : row
-        )));
+        setThreads((prev) => {
+          let changed = false;
+          const next = prev.map((row) => {
+            if (String(row.id) !== String(threadId)) return row;
+            const nextUpdatedAt = newest.createdAt || row.updatedAt;
+            const shouldUpdate = (
+              String(row?.lastMessage?.id ?? "") !== String(newest.id ?? "") ||
+              String(row?.lastMessage?.senderId ?? "") !== String(newest.senderId ?? "") ||
+              String(row?.lastMessage?.body ?? "") !== String(newest.body ?? "") ||
+              String(row?.lastMessage?.createdAt ?? "") !== String(newest.createdAt ?? "") ||
+              String(row?.updatedAt ?? "") !== String(nextUpdatedAt ?? "")
+            );
+            if (!shouldUpdate) return row;
+            changed = true;
+            return {
+              ...row,
+              lastMessage: {
+                id: newest.id,
+                senderId: newest.senderId,
+                body: newest.body,
+                createdAt: newest.createdAt,
+              },
+              updatedAt: nextUpdatedAt,
+            };
+          });
+          return changed ? next : prev;
+        });
       }
       return nextMessages;
     } catch (error) {
@@ -686,9 +766,11 @@ export default function MessagesSection() {
   useEffect(() => {
     if (activeMode !== "main") return;
     if (!selectedThreadId) return;
-    const summary = threads.find((row) => String(row?.id) === String(selectedThreadId));
+    const summary = (threadsRef.current || []).find((row) => String(row?.id) === String(selectedThreadId));
     const unreadCount = Number(summary?.unreadCount || 0);
+    let cancelled = false;
     loadThread(selectedThreadId, { before: null, appendOlder: false, since: null }).then((rows) => {
+      if (cancelled) return;
       if (unreadCount > 0 && rows.length > 0) {
         const idx = Math.max(0, rows.length - unreadCount);
         setMainUnreadMarkerMessageId(rows[idx]?.id || null);
@@ -696,7 +778,10 @@ export default function MessagesSection() {
         setMainUnreadMarkerMessageId(null);
       }
     });
-  }, [activeMode, selectedThreadId, loadThread, threads]);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeMode, selectedThreadId, loadThread]);
 
   useEffect(() => {
     composerDraftsRef.current = composerFiles;
@@ -737,6 +822,8 @@ export default function MessagesSection() {
     setGifPickerOpen(false);
     setUploadPercent(0);
     setAttachmentsNotice("");
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
     setComposerFiles((prev) => {
       prev.forEach(revokeComposerDraft);
       return [];
@@ -825,20 +912,53 @@ export default function MessagesSection() {
 
   useEffect(() => {
     if (!realtimeEnabled) {
+      setRealtimeState("off");
       setRealtimeFallback(false);
+      setRealtimeDetail(formatRealtimeReason("disabled"));
       return undefined;
     }
 
     const threadId = activeMode === "main" ? selectedThreadId : lookIntoThread?.threadId;
-    if (!threadId) return undefined;
+    if (!threadId) {
+      setRealtimeState("off");
+      setRealtimeFallback(false);
+      setRealtimeDetail(formatRealtimeReason("missing_thread_id"));
+      return undefined;
+    }
+
+    const baseDiag = getRealtimeDebugSnapshot();
+    setRealtimeState("connecting");
+    setRealtimeFallback(false);
+    setRealtimeDetail(baseDiag.supabaseConfigured ? "subscribing..." : formatRealtimeReason("not_configured"));
 
     const mode = activeMode === "main" ? "main" : "lookInto";
     const sub = subscribeToThreadInserts({
       mode,
       threadId: String(threadId),
       enabled: realtimeEnabled,
+      onDebug: (event) => {
+        const eventType = String(event?.event || "").trim().toLowerCase();
+        if (eventType === "preflight_failed") {
+          setRealtimeDetail(formatRealtimeReason(event?.reason, event));
+          return;
+        }
+        if (eventType === "token_unavailable") {
+          setRealtimeDetail(formatRealtimeReason("token_unavailable", event));
+          return;
+        }
+        if (eventType === "channel_status") {
+          const statusLabel = formatRealtimeReason(event?.status, event);
+          if (statusLabel) setRealtimeDetail(statusLabel);
+          return;
+        }
+        if (eventType === "setup_start") {
+          setRealtimeDetail("requesting realtime token...");
+        }
+      },
       onInsert: async (payload) => {
+        setRealtimeState("on");
         setRealtimeFallback(false);
+        setRealtimeDetail(formatRealtimeReason("subscribed"));
         if (mode === "main") {
           const next = toMainMessage(payload?.new || {});
           if (!next?.id) return;
@@ -846,7 +966,7 @@ export default function MessagesSection() {
           const nextCursor = buildCursor(next.createdAt, next.id);
           if (nextCursor) mainSinceCursorRef.current = nextCursor;
           setThreads((prev) => prev.map((row) => (
-            String(row.id) === String(selectedThreadId)
+            String(row.id) === String(threadId)
               ? {
                   ...row,
                   lastMessage: {
@@ -871,18 +991,50 @@ export default function MessagesSection() {
         loadLookInto({ silent: true });
       },
       onStatus: (status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "TOKEN_UNAVAILABLE") setRealtimeFallback(true);
+        const normalized = String(status || "").trim().toUpperCase();
+        if (normalized === "SUBSCRIBED") {
+          setRealtimeState("on");
+          setRealtimeFallback(false);
+          setRealtimeDetail(formatRealtimeReason("subscribed"));
+          return;
+        }
+        if (normalized === "CHANNEL_ERROR" || normalized === "TIMED_OUT" || normalized === "TOKEN_UNAVAILABLE" || normalized === "CLOSED") {
+          setRealtimeState("off");
+          setRealtimeFallback(true);
+          setRealtimeDetail(formatRealtimeReason(normalized));
+          return;
+        }
+        if (normalized === "CONNECTING" || normalized === "JOINING") {
+          setRealtimeState("connecting");
+          setRealtimeFallback(false);
+          setRealtimeDetail(formatRealtimeReason(normalized));
+        }
       },
     });
 
-    if (!sub.ok) setRealtimeFallback(true);
+    if (!sub.ok) {
+      setRealtimeState("off");
+      setRealtimeFallback(true);
+      setRealtimeDetail(formatRealtimeReason(sub.reason));
+    }
     return () => sub.unsubscribe();
-  }, [activeMode, loadLookInto, loadLookIntoThread, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
+  }, [activeMode, formatRealtimeReason, loadLookInto, loadLookIntoThread, lookIntoThread?.threadId, realtimeEnabled, selectedThreadId]);
 
   const selectedThread = useMemo(
     () => threads.find((row) => String(row.id) === String(selectedThreadId)) || null,
     [threads, selectedThreadId]
   );
+  const viewerDisplayName = String(
+    user?.displayName
+    || user?.display_name
+    || user?.name
+    || user?.username
+    || "Your"
+  ).trim() || "Your";
+  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
+  const selectedMainThreadAvatar = threadAvatar(selectedThread);
+  const selectedMainThreadHandle = selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "";
+  const selfHandle = user?.username ? `@${user.username}` : "";
 
   const lookIntoRows = useMemo(() => buildLookIntoRows(lookInto, metaMap), [lookInto, metaMap]);
   const groupedLookInto = useMemo(() => {
@@ -963,6 +1115,8 @@ export default function MessagesSection() {
     setLookIntoMessages([]);
     lookIntoSinceCursorRef.current = null;
     setMainUnreadMarkerMessageId(null);
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
   }, []);
 
   const openLookIntoThread = useCallback(async (row) => {
@@ -976,15 +1130,64 @@ export default function MessagesSection() {
     setSelectedThreadId(null);
     setLookIntoThread(row);
     lookIntoSinceCursorRef.current = null;
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
   }, [loadLookIntoThread]);
 
-  const enterVerseMessaging = useCallback((target) => {
+  const switchToDmRail = useCallback(() => {
+    const firstThreadId = threads?.[0]?.id;
+
+    if (activeMode === "lookInto") {
+      if (firstThreadId) {
+        openMainThread(firstThreadId);
+      } else {
+        setLeftRailTab("dms");
+        setActiveMode("main");
+        setSelectedThreadId(null);
+        setLookIntoThread(null);
+        setLookIntoMessages([]);
+        lookIntoSinceCursorRef.current = null;
+        setMainUnreadMarkerMessageId(null);
+        setComposerReply(null);
+        setLookIntoReplyTargetSubaccountId("");
+      }
+      return;
+    }
+
+    setLeftRailTab("dms");
+    setActiveMode("main");
+    if (!selectedThreadId && firstThreadId) {
+      setSelectedThreadId(firstThreadId);
+    }
+  }, [activeMode, openMainThread, selectedThreadId, threads]);
+
+  const switchToLookIntoRail = useCallback(() => {
+    setLeftRailTab("lookInto");
+    setActiveMode("lookInto");
+  }, []);
+
+  const enterVerseMessaging = useCallback(async (target) => {
     const row = target || lookIntoThread;
     if (!row?.verseKey) return;
     const params = new URLSearchParams();
     params.set("surface", "messaging");
     if (row?.threadId) params.set("threadId", String(row.threadId));
+    try {
+      await Promise.race([
+        emitVerseEnter({
+          verseKey: row.verseKey,
+          surface: "messages",
+          context: {
+            threadId: row?.threadId ? String(row.threadId) : undefined,
+            mode: "lookInto",
+          },
+        }),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
+    } catch {
+      // Best effort; continue.
+    }
     navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
   }, [lookIntoThread, navigate]);
 
@@ -1052,7 +1255,48 @@ export default function MessagesSection() {
 
   const removeSelectedGif = useCallback(() => setSelectedGif(null), []);
 
+  const clearComposerReply = useCallback(() => {
+    setComposerReply(null);
+  }, []);
+
+  const startReplyToMainMessage = useCallback((message) => {
+    if (!message?.id) return;
+    const mine = String(message.senderId) === String(user?.id);
+    const media = messageMedia(message);
+    const authorName = mine ? "You" : selectedMainThreadName;
+    const authorHandle = mine ? selfHandle : selectedMainThreadHandle;
+    setComposerReply({
+      mode: "main",
+      messageId: String(message.id),
+      authorName,
+      authorHandle,
+      snippet: messageSnippet(message.body, media.length > 0),
+    });
+  }, [selectedMainThreadHandle, selectedMainThreadName, selfHandle, user?.id]);
+
+  const startReplyToLookIntoMessage = useCallback((message) => {
+    const messageId = message?.id || message?.messageId;
+    if (!messageId) return;
+    const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
+    const authorName = mine ? "You" : (message?.senderDisplayName || "Unknown");
+    const authorHandle = message?.senderHandle ? `@${message.senderHandle}` : "";
+    const media = messageMedia(message, "lookInto");
+    setComposerReply({
+      mode: "lookInto",
+      messageId: String(messageId),
+      authorName,
+      authorHandle,
+      snippet: messageSnippet(message.text, media.length > 0),
+      senderSubaccountId: message?.senderSubaccountId ?? null,
+    });
+    if (!mine && message?.senderSubaccountId != null) {
+      setLookIntoReplyTargetSubaccountId(String(message.senderSubaccountId));
+    }
+  }, [lookIntoSelfSubaccountId]);
+
   const sendMainMessage = useCallback(async () => {
+    const activeReply = composerReply?.mode === "main" ? composerReply : null;
+    const replyToMessageId = activeReply?.messageId || null;
     const body = composerText.trim();
     if (!selectedThreadId || (!body && composerFiles.length === 0) || !user?.id) return;
     setSending(true);
@@ -1074,11 +1318,19 @@ export default function MessagesSection() {
       body: body || "[attachment]",
       createdAt: new Date().toISOString(),
       pending: true,
-      meta: optimisticAttachments.length > 0 ? { attachments: optimisticAttachments } : {},
+      meta: {
+        ...(optimisticAttachments.length > 0 ? { attachments: optimisticAttachments } : {}),
+        ...(replyToMessageId ? {
+          replyToMessageId,
+          replyToName: activeReply?.authorName || null,
+          replyToSnippet: activeReply?.snippet || null,
+        } : {}),
+      },
     };
     setMessages((prev) => [...prev, optimistic]);
     setComposerText("");
     setComposerFiles([]);
+    setComposerReply(null);
 
     try {
       let res;
@@ -1086,6 +1338,7 @@ export default function MessagesSection() {
         const form = new FormData();
         form.append("threadId", String(selectedThreadId));
         if (body) form.append("text", body);
+        if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
         pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
         res = await axios.post("/rora/main/messages/send", form, {
           onUploadProgress: (event) => {
@@ -1098,6 +1351,7 @@ export default function MessagesSection() {
         res = await axios.post("/rora/main/messages/send", {
           threadId: selectedThreadId,
           text: body,
+          ...(replyToMessageId ? { replyToMessageId } : {}),
         });
       }
 
@@ -1123,6 +1377,7 @@ export default function MessagesSection() {
           const fallbackRes = await axios.post("/rora/main/messages/send", {
             threadId: selectedThreadId,
             text: body,
+            ...(replyToMessageId ? { replyToMessageId } : {}),
           });
           const fallbackPayload = toMainMessage(fallbackRes.data?.payload || {});
           if (fallbackPayload?.id) {
@@ -1151,16 +1406,20 @@ export default function MessagesSection() {
       setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setComposerText(body);
       setComposerFiles(pendingFiles);
+      if (activeReply) setComposerReply(activeReply);
       setUploadPercent(0);
     } finally {
       setSending(false);
     }
-  }, [composerFiles, composerText, refreshThreads, selectedThreadId, user?.id]);
+  }, [composerFiles, composerReply, composerText, refreshThreads, selectedThreadId, user?.id]);
 
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
     if (!target?.verseKey || !target?.threadId) return;
     if (!composerCanReply) return;
+    const activeReply = composerReply?.mode === "lookInto" ? composerReply : null;
+    const replyToMessageId = activeReply?.messageId || null;
+    const recipientSubaccountId = String(lookIntoReplyTargetSubaccountId || "").trim() || null;
 
     const body = composerText.trim();
     const pendingFiles = composerCanSendMedia ? composerFiles : [];
@@ -1189,6 +1448,7 @@ export default function MessagesSection() {
       senderPfp: null,
       text: body || (optimisticAttachments.length > 0 ? "[attachment]" : ""),
       attachments: optimisticAttachments,
+      replyToMessageId,
       createdAt: new Date().toISOString(),
       pending: true,
     };
@@ -1197,12 +1457,15 @@ export default function MessagesSection() {
     setComposerText("");
     setComposerFiles([]);
     setSelectedGif(null);
+    setComposerReply(null);
 
     try {
       const form = new FormData();
       form.append("verseKey", String(target.verseKey));
       form.append("threadId", String(target.threadId));
       if (body) form.append("text", body);
+      if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
+      if (recipientSubaccountId) form.append("recipientSubaccountId", String(recipientSubaccountId));
       if (gif) {
         form.append("gif", JSON.stringify({
           provider: gif.provider,
@@ -1242,6 +1505,7 @@ export default function MessagesSection() {
       setComposerText(body);
       setComposerFiles(pendingFiles);
       setSelectedGif(gif || null);
+      if (activeReply) setComposerReply(activeReply);
       setUploadPercent(0);
     } finally {
       setLookIntoSending(false);
@@ -1250,8 +1514,10 @@ export default function MessagesSection() {
     composerCanReply,
     composerCanSendMedia,
     composerFiles,
+    composerReply,
     composerText,
     loadLookInto,
+    lookIntoReplyTargetSubaccountId,
     lookIntoSelfSubaccountId,
     lookIntoThread,
     markLookIntoRead,
@@ -1367,15 +1633,120 @@ export default function MessagesSection() {
     }
   }, [activeCall?.id, activeCallThreadId, refreshActiveCall]);
 
-  const selectedMainThreadName = selectedThread?.title || userLabel(selectedThread?.counterpart);
-  const selectedMainThreadAvatar = threadAvatar(selectedThread);
+  const cancelCall = useCallback(async () => {
+    if (!activeCall?.id) return;
+    setCallBusy(true);
+    setCallNotice("");
+    try {
+      await axios.post("/rora/main/calls/end", { sessionId: activeCall.id });
+      toast.success("Call cancelled.");
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } catch (error) {
+      const msg = String(error?.response?.data?.error || "").toLowerCase();
+      if (msg.includes("not authorized")) {
+        try {
+          await axios.post("/rora/main/calls/leave", { sessionId: activeCall.id });
+          toast.success("Left call.");
+          await refreshActiveCall(activeCallThreadId, { silent: true });
+        } catch (leaveError) {
+          toast.error(leaveError?.response?.data?.error || "Failed to cancel call.");
+        }
+      } else {
+        toast.error(error?.response?.data?.error || "Failed to cancel call.");
+      }
+    } finally {
+      setCallBusy(false);
+    }
+  }, [activeCall?.id, activeCallThreadId, refreshActiveCall]);
+
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
   const lookIntoParticipants = useMemo(() => (
     Array.isArray(lookIntoThread?.otherParties)
       ? lookIntoThread.otherParties.map((row) => row.displayName).filter(Boolean).slice(0, 4).join(", ")
       : ""
   ), [lookIntoThread?.otherParties]);
+  const lookIntoReplyTargets = useMemo(() => {
+    const entries = new Map();
+    const maybePush = (idRaw, labelRaw, handleRaw = "", pfpRaw = "") => {
+      if (idRaw == null) return;
+      const id = String(idRaw).trim();
+      if (!id) return;
+      if (String(lookIntoSelfSubaccountId || "") === id) return;
+      const label = String(labelRaw || "").trim() || (handleRaw ? `@${handleRaw}` : `User ${id}`);
+      const handle = String(handleRaw || "").trim();
+      const pfp = String(pfpRaw || "").trim();
+      entries.set(id, {
+        id,
+        label: handle ? `${label} (@${handle})` : label,
+        shortLabel: label,
+        handle: handle ? `@${handle}` : "",
+        pfp,
+      });
+    };
+
+    for (const party of lookIntoThread?.otherParties || []) {
+      maybePush(
+        party?.subaccountId ?? party?.subAccountId ?? party?.id,
+        party?.displayName || party?.name || party?.username,
+        party?.username,
+        party?.pfp || party?.profilePicture || party?.avatar || ""
+      );
+    }
+
+    for (const row of lookIntoMessages || []) {
+      maybePush(
+        row?.senderSubaccountId,
+        row?.senderDisplayName,
+        row?.senderHandle || "",
+        row?.senderPfp || ""
+      );
+    }
+
+    return [...entries.values()].sort((a, b) => a.label.localeCompare(b.label));
+  }, [lookIntoMessages, lookIntoSelfSubaccountId, lookIntoThread?.otherParties]);
+  useEffect(() => {
+    if (activeMode !== "lookInto") return;
+    const activeTarget = String(lookIntoReplyTargetSubaccountId || "");
+    if (activeTarget && lookIntoReplyTargets.some((row) => String(row.id) === activeTarget)) return;
+    if (lookIntoReplyTargets.length === 1) {
+      setLookIntoReplyTargetSubaccountId(String(lookIntoReplyTargets[0].id));
+      return;
+    }
+    if (activeTarget) setLookIntoReplyTargetSubaccountId("");
+  }, [activeMode, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets]);
+  const activeReplyContext = (
+    composerReply && (
+      (activeMode === "main" && composerReply.mode === "main") ||
+      (activeMode === "lookInto" && composerReply.mode === "lookInto")
+    )
+  ) ? composerReply : null;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+  const panelConversationTitle = activeMode === "main"
+    ? (selectedMainThreadName || "No thread")
+    : (() => {
+      const base = lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
+      const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
+      return aestheticVerse && isAestheticVerseLabel(base)
+        ? decorateVerseTitle(base)
+        : base;
+    })();
+  const panelConversationMeta = activeMode === "main"
+    ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
+    : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "");
+  const panelRealtimeStatus = !realtimeEnabled
+    ? "Disabled"
+    : (realtimeState === "on"
+      ? "Connected"
+      : (realtimeState === "connecting"
+        ? "Connecting"
+        : (realtimeFallback ? "Polling fallback" : "Offline")));
+  const panelRealtimeTone = panelRealtimeStatus === "Connected"
+    ? "is-good"
+    : (panelRealtimeStatus === "Connecting" ? "is-warn" : "is-muted");
+  const panelCallStatus = activeCall?.status || "No active call";
+  const panelParticipants = activeCall?.participantCount ? `${activeCall.participantCount} in call` : "0 participants";
+  const panelRailLabel = leftRailTab === "dms" ? "DM rail active" : "Look Into rail active";
+  const callCreatedByMe = !!activeCall?.id && String(activeCall?.creator_user_id || "") === String(user?.id || "");
 
   return (
     <section className="main-section main-messages-section">
@@ -1386,14 +1757,14 @@ export default function MessagesSection() {
               <button
                 type="button"
                 className={leftRailTab === "dms" ? "is-active" : ""}
-                onClick={() => setLeftRailTab("dms")}
+                onClick={switchToDmRail}
               >
                 DMs
               </button>
               <button
                 type="button"
                 className={leftRailTab === "lookInto" ? "is-active" : ""}
-                onClick={() => setLeftRailTab("lookInto")}
+                onClick={switchToLookIntoRail}
               >
                 Look Into
               </button>
@@ -1403,6 +1774,7 @@ export default function MessagesSection() {
               <ThreadList
                 loadingThreads={loadingThreads}
                 threads={threads}
+                viewerDisplayName={viewerDisplayName}
                 selectedThreadId={activeMode === "main" ? selectedThreadId : null}
                 onSelectThread={openMainThread}
                 contactQuery={contactQuery}
@@ -1427,6 +1799,9 @@ export default function MessagesSection() {
                 activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
                 onOpenThread={openLookIntoThread}
                 onEnterVerse={enterVerseMessaging}
+                replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
+                replyTargetSubaccountId={lookIntoReplyTargetSubaccountId}
+                onChangeReplyTarget={setLookIntoReplyTargetSubaccountId}
               />
             )}
           </aside>
@@ -1447,8 +1822,18 @@ export default function MessagesSection() {
                       </>
                     ) : (
                       <div className="main-look-into-head-copy">
-                        <h3 className={activeLookIntoVerseMeta?.fontClass || ""}>
-                          {lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into"}
+                        <h3 className={(() => {
+                          const base = lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into";
+                          const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
+                          const decorate = aestheticVerse && isAestheticVerseLabel(base);
+                          return `${activeLookIntoVerseMeta?.fontClass || ""}${decorate ? " main-aesthetic-verse-label" : ""}`.trim();
+                        })()}>
+                          {(() => {
+                            const base = lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into";
+                            const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
+                            const decorate = aestheticVerse && isAestheticVerseLabel(base);
+                            return decorate ? decorateVerseTitle(base) : base;
+                          })()}
                         </h3>
                         <p>
                           {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
@@ -1472,6 +1857,16 @@ export default function MessagesSection() {
                         <button type="button" onClick={joinCall} disabled={callBusy || !activeCall?.id}>
                           <PhoneIncoming size={12} /> Join
                         </button>
+                        {callCreatedByMe ? (
+                          <button
+                            type="button"
+                            className="is-danger"
+                            onClick={cancelCall}
+                            disabled={callBusy || !activeCall?.id}
+                          >
+                            <PhoneOff size={12} /> Cancel
+                          </button>
+                        ) : null}
                       </div>
                     </div>
                   </div>
@@ -1479,8 +1874,10 @@ export default function MessagesSection() {
 
                 <CallBanner
                   callNotice={callNotice}
+                  realtimeState={realtimeState}
                   realtimeEnabled={realtimeEnabled}
                   realtimeFallback={realtimeFallback}
+                  realtimeDetail={realtimeDetail}
                   showDevRealtimeLabel={showDevRealtimeLabel}
                 />
 
@@ -1522,6 +1919,11 @@ export default function MessagesSection() {
                           const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
                           const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
                           const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
+                          const displayName = mine ? "You" : selectedMainThreadName;
+                          const displayHandle = mine ? selfHandle : selectedMainThreadHandle;
+                          const displayAvatar = mine
+                            ? (user?.pfp || user?.profilePicture || user?.avatar || "")
+                            : selectedMainThreadAvatar;
 
                           const dateKey = dateKeyFromIso(message.createdAt);
                           const showDate = !!dateKey && dateKey !== prevDateKey;
@@ -1531,7 +1933,23 @@ export default function MessagesSection() {
                             <div key={`wrap-${message.id}`}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
                               {mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id) ? <UnreadMarker /> : null}
-                              <article className={`main-chat-bubble${mine ? " from-self" : ""}`}>
+                              <article className={`main-chat-row${mine ? " is-self" : ""}`}>
+                                {displayAvatar ? (
+                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" />
+                                ) : (
+                                  <span className="main-chat-row-avatar is-fallback">
+                                    {String((displayName || "U").charAt(0)).toUpperCase()}
+                                  </span>
+                                )}
+                                <div className="main-chat-row-body">
+                                  <div className="main-chat-row-meta">
+                                    <span className="main-chat-row-name">{displayName}</span>
+                                    {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                                    <button type="button" className="main-chat-row-reply" onClick={() => startReplyToMainMessage(message)}>
+                                      Reply
+                                    </button>
+                                  </div>
                                 {replyId ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
@@ -1570,8 +1988,12 @@ export default function MessagesSection() {
                                     })}
                                   </div>
                                 ) : null}
-                                {message.body && !hideBody ? <p className="main-chat-text">{linkifyMessage(message.body)}</p> : null}
-                                <time>{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</time>
+                                {message.body && !hideBody ? (
+                                  <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
+                                    {linkifyMessage(message.body)}
+                                  </p>
+                                ) : null}
+                                </div>
                               </article>
                             </div>
                           );
@@ -1583,6 +2005,17 @@ export default function MessagesSection() {
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
                           const media = messageMedia(message, "lookInto");
                           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
+                          const replyId = message.replyToMessageId || null;
+                          const replyTarget = replyId
+                            ? lookIntoMessages.find((row) => String(row.id || row.messageId) === String(replyId))
+                            : null;
+                          const replyName = replyTarget
+                            ? (String(replyTarget.senderSubaccountId) === String(lookIntoSelfSubaccountId) ? "You" : (replyTarget.senderDisplayName || "Unknown"))
+                            : "Message";
+                          const replySnippet = messageSnippet(replyTarget?.text, !!(replyTarget && messageMedia(replyTarget, "lookInto").length > 0));
+                          const displayName = mine ? "You" : (message.senderDisplayName || "Unknown");
+                          const displayHandle = mine ? selfHandle : "";
+                          const displayAvatar = message.senderPfp || (mine ? (user?.pfp || user?.profilePicture || user?.avatar || "") : "");
 
                           const dateKey = dateKeyFromIso(message.createdAt);
                           const showDate = !!dateKey && dateKey !== prevDateKey;
@@ -1591,18 +2024,32 @@ export default function MessagesSection() {
                           return (
                             <div key={`wrap-${message.id || message.messageId}`}>
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
-                              <article className={`main-chat-bubble${mine ? " from-self" : ""}`}>
-                                <div className="main-chat-author">
-                                  {message.senderPfp ? (
-                                    <img src={message.senderPfp} alt={message.senderDisplayName || "Sender"} className="main-chat-author-avatar" />
-                                  ) : (
-                                    <span className="main-chat-author-avatar is-fallback">{String((message.senderDisplayName || "U").charAt(0)).toUpperCase()}</span>
-                                  )}
-                                  <div className="main-chat-author-copy">
-                                    <strong>{mine ? "You" : (message.senderDisplayName || "Unknown")}</strong>
-                                    {mine && message.senderDisplayName ? <small>{message.senderDisplayName}</small> : null}
+                              <article className={`main-chat-row${mine ? " is-self" : ""}`}>
+                                {displayAvatar ? (
+                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" />
+                                ) : (
+                                  <span className="main-chat-row-avatar is-fallback">
+                                    {String((displayName || "U").charAt(0)).toUpperCase()}
+                                  </span>
+                                )}
+                                <div className="main-chat-row-body">
+                                  <div className="main-chat-row-meta">
+                                    <span className="main-chat-row-name">{displayName}</span>
+                                    {displayHandle ? <span className="main-chat-row-handle">{displayHandle}</span> : null}
+                                    <span className="main-chat-row-time">{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</span>
+                                    <button type="button" className="main-chat-row-reply" onClick={() => startReplyToLookIntoMessage(message)}>
+                                      Reply
+                                    </button>
                                   </div>
-                                </div>
+                                {replyId ? (
+                                  <div className="main-chat-reply-preview">
+                                    <div className="main-chat-reply-preview-line" />
+                                    <div className="main-chat-reply-preview-copy">
+                                      <strong>{replyName}</strong>
+                                      <span>{replySnippet}</span>
+                                    </div>
+                                  </div>
+                                ) : null}
                                 {media.length > 0 ? (
                                   <div className="main-chat-media">
                                     {media.map((item, idx) => {
@@ -1632,8 +2079,12 @@ export default function MessagesSection() {
                                     })}
                                   </div>
                                 ) : null}
-                                {message.text && !hideBody ? <p className="main-chat-text">{linkifyMessage(message.text)}</p> : null}
-                                <time>{message.pending ? "Sending..." : formatShortDate(message.createdAt)}</time>
+                                {message.text && !hideBody ? (
+                                  <p className={`main-chat-text${isEmojiOnlyMessage(message.text) ? " is-emoji-only" : ""}`}>
+                                    {linkifyMessage(message.text)}
+                                  </p>
+                                ) : null}
+                                </div>
                               </article>
                             </div>
                           );
@@ -1649,6 +2100,8 @@ export default function MessagesSection() {
                   composerCanSendMedia={composerCanSendMedia}
                   activeSending={activeSending}
                   canSendNow={canSendNow}
+                  replyContext={activeReplyContext}
+                  onClearReply={clearComposerReply}
                   composerText={composerText}
                   onChangeComposerText={setComposerText}
                   onSend={sendMessage}
@@ -1680,34 +2133,70 @@ export default function MessagesSection() {
         </div>
 
         <aside className="main-look-into main-messages-side-panel">
-          <div className="main-section-head">
-            <h3>Thread Details</h3>
-            <p>{activeMode === "main" ? "Main DMs" : "Cross-verse DM"}</p>
+          <div className="main-section-head main-thread-inspector-head">
+            <h3>Messages Meta</h3>
+            <p>Useful metadata for this conversation</p>
           </div>
 
           <div className="main-thread-detail-card">
             <p className="main-thread-detail-title">Conversation</p>
             <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
-              {activeMode === "main"
-                ? (selectedMainThreadName || "No thread")
-                : (lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into")}
+              {panelConversationTitle}
             </h4>
-            <small>
-              {activeMode === "main"
-                ? (selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "")
-                : (lookIntoThread?.verseName || lookIntoThread?.verseKey || "")}
-            </small>
+            <small>{panelConversationMeta}</small>
+          </div>
+
+          <div className="main-thread-detail-card">
+            <p className="main-thread-detail-title">Messaging Status</p>
+            <div className="main-thread-detail-stat">
+              <span>Replies</span>
+              <strong className={composerCanReply ? "is-good" : "is-muted"}>
+                {composerCanReply ? "Enabled" : "Blocked"}
+              </strong>
+            </div>
+            <div className="main-thread-detail-stat">
+              <span>Media Uploads</span>
+              <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
+                {composerCanSendMedia ? "Enabled" : "Blocked"}
+              </strong>
+            </div>
+            <div className="main-thread-detail-stat">
+              <span>Realtime</span>
+              <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
+            </div>
           </div>
 
           <div className="main-thread-detail-card">
             <p className="main-thread-detail-title">Call State</p>
-            <p>{activeCall?.status ? `Status: ${activeCall.status}` : "No active call"}</p>
-            <p>{activeCall?.participantCount ? `${activeCall.participantCount} participant(s)` : "0 participants"}</p>
+            <div className="main-thread-detail-stat">
+              <span>Status</span>
+              <strong>{panelCallStatus}</strong>
+            </div>
+            <div className="main-thread-detail-stat">
+              <span>Participants</span>
+              <strong>{panelParticipants}</strong>
+            </div>
           </div>
 
           <div className="main-thread-detail-card">
             <p className="main-thread-detail-title">Rail Mode</p>
-            <p className="main-thread-detail-muted">{leftRailTab === "dms" ? "DM list active" : "Look Into list active"}</p>
+            <p className="main-thread-detail-muted">{panelRailLabel}</p>
+            <div className="main-thread-rail-switch">
+              <button
+                type="button"
+                className={leftRailTab === "dms" ? "is-active" : ""}
+                onClick={switchToDmRail}
+              >
+                DM Rail
+              </button>
+              <button
+                type="button"
+                className={leftRailTab === "lookInto" ? "is-active" : ""}
+                onClick={switchToLookIntoRail}
+              >
+                Look Into Rail
+              </button>
+            </div>
           </div>
         </aside>
       </div>

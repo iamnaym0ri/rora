@@ -17,6 +17,7 @@ import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { useMain } from "../useMain.js";
+import { emitVerseEnter } from "../verses/verseEvents.js";
 
 const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
@@ -1233,19 +1234,49 @@ export default function FeedSection() {
     }
   }, [closeShareModal, shareModalState.packet]);
 
-  const enterVerseFromPacket = useCallback((packet) => {
+  const enterVerseFromPacket = useCallback(async (packet) => {
     const deepLink = String(
       packet?.enterVerseUrl
       || getPacketAction(packet, "enter_verse")?.endpoint
       || ""
     ).trim();
 
+    let deepLinkVerseKey = "";
+    if (deepLink) {
+      try {
+        const parsed = new URL(deepLink, window.location.origin);
+        const match = parsed.pathname.match(/\/verse\/([^/?#]+)/i);
+        deepLinkVerseKey = normalizeVerseKey(match?.[1] ? decodeURIComponent(match[1]) : "");
+      } catch {
+        deepLinkVerseKey = "";
+      }
+    }
+
+    const verseKey = normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || deepLinkVerseKey);
+    if (verseKey) {
+      try {
+        await Promise.race([
+          emitVerseEnter({
+            verseKey,
+            surface: "feed",
+            context: {
+              source: "feed",
+              ui: "packetCard",
+              packetId: packet?.packetId || undefined,
+            },
+          }),
+          new Promise((resolve) => setTimeout(resolve, 350)),
+        ]);
+      } catch {
+        // Do not block deep-link navigation.
+      }
+    }
+
     if (deepLink) {
       window.location.assign(deepLink);
       return;
     }
 
-    const verseKey = packet?.nav?.verseKey || packet?.verse?.verseKey;
     if (!verseKey) return;
     window.location.assign(`/verse/${verseKey}`);
   }, []);

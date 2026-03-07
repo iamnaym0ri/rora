@@ -20,6 +20,7 @@ import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
 import useMainInbox from "./inbox/useMainInbox.js";
 import { useMain } from "./useMain.js";
+import { emitVerseClick } from "./verses/verseEvents.js";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -518,13 +519,26 @@ function MainShellInner() {
             {searchResults.verses.length > 0 ? (
               <>
                 <p className="main-search-group-title">Verses</p>
-                {searchResults.verses.map((row) => (
+                {searchResults.verses.map((row, index) => (
                   <button
-                    key={`verse-${row.verseType}`}
+                    key={`verse-${row.verseType || row.verseKey || index}`}
                     type="button"
                     className="main-search-row"
                     onClick={() => {
-                      openVerseHubFor(row.verseType);
+                      const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                      if (verseKey) {
+                        void emitVerseClick({
+                          verseKey,
+                          surface: "search",
+                          context: {
+                            source: "search",
+                            query: searchQuery.trim(),
+                            rank: index + 1,
+                            ui: "list",
+                          },
+                        });
+                      }
+                      openVerseHubFor(row.verseType || row.verseKey);
                       setSearchOpen(false);
                     }}
                   >

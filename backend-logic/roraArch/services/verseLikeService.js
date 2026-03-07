@@ -8,6 +8,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { incrementVerseLikeCount, decrementVerseLikeCount } from "../contracts/verseMetadataRegistry.js";
+import { recordEventSafe } from "./verseEventService.js";
 
 /**
  * Toggle a verse like for a user.
@@ -36,6 +37,7 @@ export async function toggleVerseLike(req, res) {
         .eq("user_id", userId)
         .eq("verse_key", verseKey);
       await decrementVerseLikeCount(verseKey);
+      recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
 
       const count = await getLikeCount(verseKey);
       return res.json({ liked: false, likeCount: count });
@@ -45,6 +47,7 @@ export async function toggleVerseLike(req, res) {
         .from("verse_likes")
         .insert({ user_id: userId, verse_key: verseKey });
       await incrementVerseLikeCount(verseKey);
+      recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
 
       const count = await getLikeCount(verseKey);
       return res.json({ liked: true, likeCount: count });

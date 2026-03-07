@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DEFAULT_VISIBLE_MS = 15000;
 const DEFAULT_HIDDEN_MS = 60000;
@@ -13,6 +13,11 @@ export default function usePollingLoop(
   } = {}
 ) {
   const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
+  const callbackRef = useRef(callback);
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   useEffect(() => {
     const onVisibility = () => setIsHidden(document.hidden);
@@ -21,19 +26,19 @@ export default function usePollingLoop(
   }, []);
 
   useEffect(() => {
-    if (!enabled || typeof callback !== "function") return undefined;
+    if (!enabled) return undefined;
     const intervalMs = isHidden ? hiddenMs : visibleMs;
 
     if (runImmediately) {
-      callback({ isHidden });
+      callbackRef.current?.({ isHidden });
     }
 
     const timer = setInterval(() => {
-      callback({ isHidden });
+      callbackRef.current?.({ isHidden });
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [callback, enabled, hiddenMs, isHidden, runImmediately, visibleMs]);
+  }, [enabled, hiddenMs, isHidden, runImmediately, visibleMs]);
 
   return { isHidden };
 }

@@ -7,7 +7,8 @@
     "test": "node tests/confidence.mjs",
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "check:syntax": "node --check server.js && node --check routes.js && node --check roraShell/shellController.js && node --check roraShell/shellService.js && node --check verseArch/verseController.js && node --check roraArch/mainController.js && node --check roraArch/services/identityService.js && node --check roraArch/services/socialService.js && node --check roraArch/services/feedService.js && node --check roraArch/services/verseHubService.js && node --check roraArch/services/messagingService.js && node --check roraArch/services/settingsService.js && node --check roraArch/services/recommendationService.js"
+    "check:syntax": "node --check server.js && node --check routes.js && node --check roraShell/shellController.js && node --check roraShell/shellService.js && node --check verseArch/verseController.js && node --check roraArch/mainController.js && node --check roraArch/services/identityService.js && node --check roraArch/services/socialService.js && node --check roraArch/services/feedService.js && node --check roraArch/services/verseHubService.js && node --check roraArch/services/messagingService.js && node --check roraArch/services/settingsService.js && node --check roraArch/services/recommendationService.js",
+    "compute:verseStats": "node scripts/computeDailyStats.js"
   },
   "keywords": [],
   "author": "JoshaNy",

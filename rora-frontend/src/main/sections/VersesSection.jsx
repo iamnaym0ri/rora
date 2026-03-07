@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Loader2, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -13,6 +13,10 @@ import {
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
 import { useMain } from "../useMain.js";
+import {
+  emitVerseEnter,
+  emitVerseImpressionOnce,
+} from "../verses/verseEvents.js";
 
 const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
@@ -36,6 +40,62 @@ function verseTitleCore(label) {
   return clean.replace(/\s+verse$/i, "").trim() || clean;
 }
 
+function recommendationReasons(verse) {
+  const rows = Array.isArray(verse?.reasons) ? verse.reasons : [];
+  const values = [];
+  for (const row of rows) {
+    if (typeof row === "string") {
+      const value = row.trim();
+      if (value) values.push(value);
+      continue;
+    }
+    if (!row || typeof row !== "object") continue;
+    const value = String(row.label || row.reason || row.text || "").trim();
+    if (value) values.push(value);
+  }
+  if (values.length === 0 && verse?.reasonSummary) {
+    values.push(String(verse.reasonSummary));
+  }
+  return [...new Set(values)].slice(0, 3);
+}
+
+function recommendationTags(verse) {
+  const tags = Array.isArray(verse?.matchedTags) ? verse.matchedTags : [];
+  const values = tags
+    .map((tag) => {
+      if (typeof tag === "string") return tag.trim();
+      if (!tag || typeof tag !== "object") return "";
+      return String(tag.name || tag.label || tag.tag || "").trim();
+    })
+    .filter(Boolean);
+  return [...new Set(values)].slice(0, 3);
+}
+
+function recommendationBreakdownBadges(verse, threshold = 0.12) {
+  const source = verse?.breakdown && typeof verse.breakdown === "object" ? verse.breakdown : {};
+  const rows = [
+    ["taste", "Taste"],
+    ["social", "Social"],
+    ["momentum", "Momentum"],
+    ["similarity", "Similarity"],
+  ];
+  const badges = [];
+  for (const [key, label] of rows) {
+    const value = Number(verse?.[key] ?? source?.[key]);
+    if (!Number.isFinite(value) || value < threshold) continue;
+    badges.push(`${label} ${Math.round(value * 100)}%`);
+  }
+  return badges.slice(0, 4);
+}
+
+function countValue(...values) {
+  for (const value of values) {
+    const numeric = Number(value);
+    if (Number.isFinite(numeric) && numeric >= 0) return Math.round(numeric);
+  }
+  return null;
+}
+
 export default function VersesSection() {
   const navigate = useNavigate();
   const {
@@ -54,6 +114,7 @@ export default function VersesSection() {
     hiddenRecommendations: [],
   });
   const [likesSet, setLikesSet] = useState(new Set());
+  const [favouritesSet, setFavouritesSet] = useState(new Set());
   const [loadingHub, setLoadingHub] = useState(true);
   const [hubError, setHubError] = useState("");
   const [focusVerseKey, setFocusVerseKey] = useState("");
@@ -63,6 +124,8 @@ export default function VersesSection() {
   const [browseStatsMap, setBrowseStatsMap] = useState({});
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
+  const recommendationObserverRef = useRef(null);
+  const recommendationNodeMapRef = useRef(new Map());
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -113,6 +176,10 @@ export default function VersesSection() {
         hiddenRecommendations: dedupeByVerse(res.data?.hiddenRecommendations || []),
       };
       setHub(nextHub);
+      const favs = new Set(
+        (res.data?.settingsContext?.favouriteVerses || []).map((v) => normalizeVerseKey(v)).filter(Boolean)
+      );
+      setFavouritesSet(favs);
       setFocusVerseKey((prev) => prev || pickFocus(nextHub));
     } catch (error) {
       setHubError(error?.response?.data?.message || "Failed to load Verse Hub.");
@@ -172,20 +239,54 @@ export default function VersesSection() {
     loadBrowse();
   }, [verseBrowseMode, loadBrowse]);
 
-  const allRecommendations = useMemo(() => (
-    dedupeByVerse([
-      ...(hub.buckets?.likelyNext || []),
-      ...(hub.buckets?.friendRelevant || []),
-      ...(hub.buckets?.trending || []),
-      ...(hub.recommended || []),
-    ])
-  ), [hub]);
+  const recommendationEntries = useMemo(() => {
+    const sourceBuckets = [
+      { bucket: "likelyNext", rows: hub.buckets?.likelyNext || [] },
+      { bucket: "friendRelevant", rows: hub.buckets?.friendRelevant || [] },
+      { bucket: "trending", rows: hub.buckets?.trending || [] },
+      { bucket: "explore", rows: hub.recommended || [] },
+    ];
+    const seen = new Set();
+    const entries = [];
+
+    for (const source of sourceBuckets) {
+      const rows = dedupeByVerse(source.rows);
+      for (let index = 0; index < rows.length; index += 1) {
+        const row = rows[index];
+        const key = normalizeVerseKey(row?.verseType);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        entries.push({
+          verse: { ...row, verseType: key },
+          verseKey: key,
+          bucket: source.bucket,
+          rank: index + 1,
+        });
+      }
+    }
+
+    return entries;
+  }, [hub]);
+
+  const recommendationContextByKey = useMemo(() => {
+    const map = new Map();
+    for (const entry of recommendationEntries) {
+      map.set(entry.verseKey, { bucket: entry.bucket, rank: entry.rank });
+    }
+    return map;
+  }, [recommendationEntries]);
 
   const joinedCarousel = useMemo(() => {
     const joined = dedupeByVerse(hub.joined || []);
-    if (joined.length > 0) return joined;
-    return dedupeByVerse(hub.directory || []);
-  }, [hub.joined, hub.directory]);
+    if (joined.length === 0) return dedupeByVerse(hub.directory || []);
+    // Sort favourites first in the carousel
+    return joined.sort((a, b) => {
+      const aFav = favouritesSet.has(normalizeVerseKey(a.verseType));
+      const bFav = favouritesSet.has(normalizeVerseKey(b.verseType));
+      if (aFav !== bFav) return aFav ? -1 : 1;
+      return 0;
+    });
+  }, [hub.joined, hub.directory, favouritesSet]);
 
   const focusVerse = useMemo(() => {
     const key = normalizeVerseKey(focusVerseKey);
@@ -234,19 +335,124 @@ export default function VersesSection() {
     ? `The ${verseTitleCore(activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse")} Verse`
     : "Verse Hub";
 
-  const enterVerse = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType);
+  const resolveHubEventContext = useCallback((verseKey, extras = {}) => {
+    const key = normalizeVerseKey(verseKey);
+    const matched = recommendationContextByKey.get(key);
+    return {
+      source: "hub",
+      ...(matched ? { bucket: matched.bucket, rank: matched.rank } : {}),
+      ...extras,
+    };
+  }, [recommendationContextByKey]);
+
+  const attachRecommendationNode = useCallback((verseKey, bucket, rank, node) => {
+    const key = normalizeVerseKey(verseKey);
     if (!key) return;
-    try {
-      await axios.post("/rora/main/verses/feedback", { verseType: key, action: "enter" });
-    } catch {
-      // no-op
+
+    const knownNodes = recommendationNodeMapRef.current;
+    const prevNode = knownNodes.get(key);
+    if (prevNode && recommendationObserverRef.current) {
+      recommendationObserverRef.current.unobserve(prevNode);
     }
+
+    if (!node) {
+      knownNodes.delete(key);
+      return;
+    }
+
+    node.dataset.verseKey = key;
+    node.dataset.bucket = String(bucket || "explore");
+    node.dataset.rank = String(rank || 0);
+    knownNodes.set(key, node);
+    if (recommendationObserverRef.current) {
+      recommendationObserverRef.current.observe(node);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (verseBrowseMode) {
+      recommendationObserverRef.current?.disconnect();
+      recommendationObserverRef.current = null;
+      return;
+    }
+
+    if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
+      return;
+    }
+
+    const observer = new window.IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+        const target = entry.target;
+        const key = normalizeVerseKey(target?.dataset?.verseKey);
+        if (!key) continue;
+        const bucket = String(target?.dataset?.bucket || "explore");
+        const rank = Number(target?.dataset?.rank || 0);
+
+        void emitVerseImpressionOnce({
+          verseKey: key,
+          surface: "versesHub",
+          context: {
+            source: "hub",
+            ui: "card",
+            bucket,
+            rank: Number.isFinite(rank) && rank > 0 ? rank : undefined,
+          },
+          sessionKey: `versesHub:${bucket}:${key}`,
+        });
+        observer.unobserve(target);
+      }
+    }, { threshold: [0.5] });
+
+    recommendationObserverRef.current = observer;
+    for (const node of recommendationNodeMapRef.current.values()) {
+      observer.observe(node);
+    }
+
+    return () => {
+      observer.disconnect();
+      if (recommendationObserverRef.current === observer) {
+        recommendationObserverRef.current = null;
+      }
+    };
+  }, [verseBrowseMode]);
+
+  useEffect(() => {
+    if (verseBrowseMode) return;
+    if (typeof window !== "undefined" && typeof window.IntersectionObserver === "function") return;
+
+    for (const entry of recommendationEntries) {
+      void emitVerseImpressionOnce({
+        verseKey: entry.verseKey,
+        surface: "versesHub",
+        context: {
+          source: "hub",
+          ui: "card",
+          bucket: entry.bucket,
+          rank: entry.rank,
+        },
+        sessionKey: `versesHub:${entry.bucket}:${entry.verseKey}`,
+      });
+    }
+  }, [recommendationEntries, verseBrowseMode]);
+
+  const enterVerse = useCallback((verse, context = {}) => {
+    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
+    if (!key) return;
+
+    void emitVerseEnter({
+      verseKey: key,
+      surface: "versesHub",
+      context: resolveHubEventContext(key, {
+        ui: "hero",
+        ...context,
+      }),
+    });
     navigate(`/verse/${key}`);
-  }, [navigate]);
+  }, [navigate, resolveHubEventContext]);
 
   const joinVerse = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType);
+    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
     if (!key) return;
     setUpdatingVerse(`join:${key}`);
     try {
@@ -261,7 +467,7 @@ export default function VersesSection() {
   }, [loadHub]);
 
   const toggleLike = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType);
+    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
     if (!key) return;
     try {
       const res = await axios.post("/rora/main/verses/like", { verseKey: key });
@@ -278,7 +484,7 @@ export default function VersesSection() {
   }, []);
 
   const toggleDismiss = useCallback(async (verse) => {
-    const key = normalizeVerseKey(verse?.verseType);
+    const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
     if (!key) return;
     const isHidden = !!verse?.isHiddenByUser;
     const action = isHidden ? "undismiss" : "dismiss";
@@ -290,6 +496,25 @@ export default function VersesSection() {
       toast.error("Failed to update recommendation state.");
     } finally {
       setUpdatingVerse("");
+    }
+  }, [loadHub]);
+
+  const toggleFavourite = useCallback(async (verseKey) => {
+    const key = normalizeVerseKey(verseKey);
+    if (!key) return;
+    try {
+      const res = await axios.post("/rora/main/verses/favourite", { verseType: key });
+      const isFav = !!res.data?.favourited;
+      setFavouritesSet((prev) => {
+        const next = new Set(prev);
+        if (isFav) next.add(key);
+        else next.delete(key);
+        return next;
+      });
+      toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
+      await loadHub();
+    } catch {
+      toast.error("Could not update favourite.");
     }
   }, [loadHub]);
 
@@ -363,7 +588,7 @@ export default function VersesSection() {
                       <h3 className={activeMeta?.fontClass || ""}>
                         {activeVerse?.title || activeMeta?.displayName || "Verse"}
                       </h3>
-                      <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse)}>
+                      <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse, { ui: "hero" })}>
                         Enter
                       </button>
                     </div>
@@ -395,6 +620,18 @@ export default function VersesSection() {
                 )}
               </article>
 
+              {!verseBrowseMode && activeJoined ? (
+                <button
+                  type="button"
+                  className={`main-hero-fav-btn${favouritesSet.has(activeVerseKey) ? " is-active" : ""}`}
+                  onClick={() => toggleFavourite(activeVerseKey)}
+                  aria-label={favouritesSet.has(activeVerseKey) ? "Unfavourite verse" : "Favourite verse"}
+                  title={favouritesSet.has(activeVerseKey) ? "Unfavourite verse" : "Favourite verse"}
+                >
+                  <Star size={30} fill={favouritesSet.has(activeVerseKey) ? "currentColor" : "none"} />
+                </button>
+              ) : null}
+
               <button type="button" className="main-hero-nav-btn is-right" onClick={() => stepCarousel(1)} aria-label="Next verse">
                 <ChevronRight size={18} />
               </button>
@@ -410,24 +647,66 @@ export default function VersesSection() {
                 <p>Verse-native widgets with feedback + like flows.</p>
               </div>
               <div className="main-rec-list">
-                {allRecommendations.map((verse) => {
-                  const key = normalizeVerseKey(verse.verseType);
+                {recommendationEntries.map((entry) => {
+                  const { verse, verseKey: key, bucket, rank } = entry;
                   const liked = likesSet.has(key);
                   const meta = getVerseMeta(key, metaMap);
                   const Renderer = resolveRecommendationRenderer(key);
                   const pending = updatingVerse.includes(key);
+                  const reasons = recommendationReasons(verse);
+                  const tags = recommendationTags(verse);
+                  const breakdownBadges = recommendationBreakdownBadges(verse);
+                  const likeCount = countValue(verse?.likeCount, verse?.like_count);
+                  const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
                   return (
-                    <div key={`rec-${key}`} onMouseEnter={() => setFocusVerseKey(key)}>
+                    <div
+                      key={`rec-${key}`}
+                      className="main-rec-entry"
+                      onMouseEnter={() => setFocusVerseKey(key)}
+                      ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
+                    >
                       <Renderer
                         verse={verse}
                         meta={meta}
                         liked={liked}
                         onLike={toggleLike}
                         onJoin={joinVerse}
-                        onEnter={enterVerse}
+                        onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
                         onDismiss={toggleDismiss}
                         pending={pending}
                       />
+                      {reasons.length > 0 || tags.length > 0 || breakdownBadges.length > 0 || likeCount != null || memberCount != null ? (
+                        <div className="main-rec-insights">
+                          {reasons.length > 0 ? (
+                            <div className="main-rec-chip-row">
+                              {reasons.map((reason) => (
+                                <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
+                              ))}
+                            </div>
+                          ) : null}
+                          {tags.length > 0 ? (
+                            <div className="main-rec-chip-row">
+                              {tags.map((tag) => (
+                                <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
+                              ))}
+                            </div>
+                          ) : null}
+                          {breakdownBadges.length > 0 ? (
+                            <div className="main-rec-chip-row">
+                              {breakdownBadges.map((badge) => (
+                                <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
+                              ))}
+                            </div>
+                          ) : null}
+                          {likeCount != null || memberCount != null ? (
+                            <p className="main-rec-statline">
+                              {likeCount != null ? `${likeCount} likes` : null}
+                              {likeCount != null && memberCount != null ? " · " : null}
+                              {memberCount != null ? `${memberCount} members` : null}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
                     </div>
                   );
                 })}
