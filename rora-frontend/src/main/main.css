@@ -3567,11 +3567,11 @@
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--main-text-muted);
+  color: rgba(230, 236, 246, 0.88);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color .18s, transform .18s;
+  transition: color .18s, transform .18s, filter .18s;
   cursor: pointer;
   padding: 5px;
 }
@@ -3582,6 +3582,12 @@
 
 .main-hero-fav-btn.is-active {
   color: #f5c542;
+  filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.35));
+}
+
+.main-hero-fav-btn.is-active svg {
+  stroke: #f5c542;
+  fill: #f5c542;
 }
 
 .main-hero-title-overlay,

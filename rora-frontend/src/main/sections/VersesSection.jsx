@@ -176,8 +176,20 @@ export default function VersesSection() {
         hiddenRecommendations: dedupeByVerse(res.data?.hiddenRecommendations || []),
       };
       setHub(nextHub);
+      const settingsFavs = [
+        ...(Array.isArray(res.data?.settingsContext?.favouriteVerses) ? res.data.settingsContext.favouriteVerses : []),
+        ...(Array.isArray(res.data?.settingsContext?.favoriteVerses) ? res.data.settingsContext.favoriteVerses : []),
+      ];
+      const rowFavs = [
+        ...(nextHub.joined || []),
+        ...(nextHub.directory || []),
+      ]
+        .filter((row) => row?.isFavourite === true || row?.isFavorite === true)
+        .map((row) => row?.verseType || row?.verseKey);
       const favs = new Set(
-        (res.data?.settingsContext?.favouriteVerses || []).map((v) => normalizeVerseKey(v)).filter(Boolean)
+        [...settingsFavs, ...rowFavs]
+          .map((v) => normalizeVerseKey(v))
+          .filter(Boolean)
       );
       setFavouritesSet(favs);
       setFocusVerseKey((prev) => prev || pickFocus(nextHub));
@@ -304,6 +316,7 @@ export default function VersesSection() {
     [hub.joined]
   );
   const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
+  const activeFavourited = !!(activeVerseKey && favouritesSet.has(activeVerseKey));
   const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
 
   const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
@@ -505,18 +518,24 @@ export default function VersesSection() {
     try {
       const res = await axios.post("/rora/main/verses/favourite", { verseType: key });
       const isFav = !!res.data?.favourited;
-      setFavouritesSet((prev) => {
-        const next = new Set(prev);
-        if (isFav) next.add(key);
-        else next.delete(key);
-        return next;
-      });
+      const serverFavs = Array.isArray(res.data?.favouriteVerses)
+        ? res.data.favouriteVerses.map((v) => normalizeVerseKey(v)).filter(Boolean)
+        : null;
+      if (serverFavs) {
+        setFavouritesSet(new Set(serverFavs));
+      } else {
+        setFavouritesSet((prev) => {
+          const next = new Set(prev);
+          if (isFav) next.add(key);
+          else next.delete(key);
+          return next;
+        });
+      }
       toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
-      await loadHub();
     } catch {
       toast.error("Could not update favourite.");
     }
-  }, [loadHub]);
+  }, []);
 
   const stepCarousel = useCallback((direction) => {
     if (verseBrowseMode) {
@@ -623,12 +642,12 @@ export default function VersesSection() {
               {!verseBrowseMode && activeJoined ? (
                 <button
                   type="button"
-                  className={`main-hero-fav-btn${favouritesSet.has(activeVerseKey) ? " is-active" : ""}`}
+                  className={`main-hero-fav-btn${activeFavourited ? " is-active" : ""}`}
                   onClick={() => toggleFavourite(activeVerseKey)}
-                  aria-label={favouritesSet.has(activeVerseKey) ? "Unfavourite verse" : "Favourite verse"}
-                  title={favouritesSet.has(activeVerseKey) ? "Unfavourite verse" : "Favourite verse"}
+                  aria-label={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
+                  title={activeFavourited ? "Unfavourite verse" : "Favourite verse"}
                 >
-                  <Star size={30} fill={favouritesSet.has(activeVerseKey) ? "currentColor" : "none"} />
+                  <Star size={30} fill={activeFavourited ? "currentColor" : "none"} />
                 </button>
               ) : null}
 
