@@ -89,12 +89,15 @@ export function TweetsI(){
     return <MessageSquareTextIcon size={25} color="#ffffffff" />
 }
 
-export function HeartI({ filled , liked, size }) {
+export function HeartI({ filled , liked, size, likedColor, unlikedColor }) {
+  const active = !!(filled || liked);
+  const onColor = likedColor || "#ff0000ff";
+  const offColor = unlikedColor || "#ffffffff";
   return (
     <Heart
       size={size || 23}
-      stroke={filled || liked ? "#ff0000ff" : "#ffffffff"}
-      fill={filled || liked ? "#fd0a0aff" : "none"}
+      stroke={active ? onColor : offColor}
+      fill={active ? onColor : "none"}
     />
   );
 }

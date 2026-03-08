@@ -1,215 +1,193 @@
-```text
-Claude Commander Script — MainShell + Verse Priority + Navbar Search (E2E Verification Pass)
+CODEX COMMANDER SCRIPT — Main Composer Beta-Ready UI Activation + E2E Proof (Rebased on Claude Report)
 
-Mission:
-Verify Codex’s MainShell work end-to-end (DB → backend → frontend behavior), identify any missing pieces, drift, or security regressions, and produce a crisp PASS/FAIL report with exact fix list (if needed). No feature creep.
+MISSION
+Take the existing Main composer wizard and make it fully functional + honest for beta:
+- Enable reply permissions, allow likes/comments, mentions, video trim/cover metadata.
+- Match backend contract 1:1 and prove it works with real local runs.
+- Add UI gating + error UX so policy restrictions don’t feel like random failures.
 
-You are verifying TWO workstreams:
-1) Default Verse Priority + Pin Workbench alignment
-2) Navbar search results upgrade (Users + Verses), including privacy gating + friend request action + verse GIF cards
+HARD STOP RULE
+Before you change any UI/logic, you MUST verify the backend supports the Claude report:
+If any required endpoint/field/enforcement is missing, STOP immediately and output a “Backend mismatch report”.
 
-You must assume:
-- Code may compile but still be behavior-wrong in production.
-- Some endpoints may differ between local and prod.
-- Your output is a verification report + a short fix plan if anything fails.
+------------------------------------------------------------
+0) PREFLIGHT VERIFICATION (MANDATORY, STOP IF FAILS)
 
---------------------------------------------------------------------
-0) PRE-FLIGHT (MANDATORY)
+0.1 Confirm endpoints exist (local dev backend):
+- POST  /rora/main/content/create
+- GET   /rora/main/content/:postId
+- GET   /rora/main/content/list
+- POST  /rora/main/content/:postId/like
+- POST  /rora/main/content/:postId/interaction
+- GET   /rora/main/content/:postId/interactions
+- GET   /rora/main/content/:postId/likes
 
-0.1 Confirm environments (do not assume)
-- Identify PROD backend URL and confirm requests hit it.
-- Identify PROD frontend URL.
-- Identify Supabase project used by prod.
-- Confirm whether you are running local backend for testing and whether it matches prod commit.
-Deliverable: “Targets” section listing URLs + which env each test used.
+0.2 Confirm create returns these fields in the response:
+- contentPolicy (object)
+- mentions (array of { userId, username })
+- videoMeta (null or { trimStartMs, trimEndMs, coverTimeMs })
+- metadata.blocks is persisted (verify by GET /content/:id afterwards)
 
-0.2 Pull the exact touched files list and skim diffs
-Backend files referenced by report:
-- backend-logic/roraArch/services/recommendationService.js
-- backend-logic/roraArch/models/verseHubModel.js
-- backend-logic/roraArch/services/verseHubService.js
-- backend-logic/roraArch/contracts/profileVisibility.js
-- backend-logic/roraArch/services/identityService.js
+0.3 Confirm enforcement exists by doing one local manual check (or scripted):
+- Create a post with allowLikes=false → try like → MUST get 403 "Likes disabled"
+- Create a post with allowComments=false → try comment → MUST get 403 "Comments disabled"
+- Create a tweet with replyPermission=nobody → try reply → MUST get 403 "Replies disabled for this tweet"
 
-Frontend files referenced by report:
-- rora-frontend/src/main/MainShell.jsx
-- rora-frontend/src/main/MainContent.jsx
-- rora-frontend/src/main/sections/FeedSection.jsx
-- rora-frontend/src/main/messages/MessagesSection.jsx
-- rora-frontend/src/main/sections/VersesSection.jsx
-- rora-frontend/src/main/sections/OverviewSection.jsx
-- rora-frontend/src/main/utils/versePriority.js
-- rora-frontend/src/main/main.css
-- rora-frontend/src/main/verseSettings/hooks/useJoinedVerseList.js
+If any of 0.1–0.3 fails:
+- STOP
+- Output a report:
+  - which endpoint/field/enforcement is missing
+  - what response you actually saw
+  - what must be fixed backend-side
 
-Deliverable: “Change surface map” summarizing what changed and where it can break.
+------------------------------------------------------------
+1) ACTIVATE BACKEND FEATURES IN COMPOSER (REMOVE “COMING SOON”)
 
---------------------------------------------------------------------
-1) WORKSTREAM 1 — DEFAULT / FAVOURITES / PINNED PRIORITY (END-TO-END)
+1.1 Flip composer feature flags to ON (now backend supports them):
+In the composer contracts/config (where BACKEND_FEATURE_SUPPORT lives):
+- replyPermissions = true
+- allowLikesComments = true
+- trimSupport = true
+- coverMetadata = true
 
-Goal:
-Priority model must be consistent everywhere:
-With default: default -> favourites -> pinned -> remaining
-Without default: favourites -> pinned -> remaining
-No duplicates, no missing verses, stable ordering.
+1.2 Wire new create fields into FormData:
+Send these keys (optional but should be present when UI is shown):
+- allowLikes: boolean
+- allowComments: boolean
+- replyPermission: "everyone" | "friends" | "mentioned_only" | "nobody"
 
-1.1 Backend ordering verification (recommendation snapshot)
-- Call the hub endpoint used by Main (`GET /rora/main/verses/hub` or whatever is active in prod).
-- Verify returned joined lists and any “subaccountPanel/joinedVerses” arrays follow canonical ordering.
-- Confirm default marker is correct and pinned flags match.
-- Confirm favourites are reflected correctly if backend supports them.
-Evidence needed: sample response excerpt showing ordering + flags.
+Keep existing:
+- postType, textContent, caption, hashtags, visibility, blocks, media[]
 
-1.2 Mirror hardening verification (server-side flags)
-- Trigger default verse set/unset and pin/unpin using the real endpoints:
-  - POST /rora/main/verses/subaccounts/default
-  - POST /rora/main/verses/subaccounts/pin
-  - POST /rora/main/verses/favourite (if used)
-- Verify:
-  - response OK
-  - subsequent hub/joined-list responses reflect changes immediately
-  - subaccount table flags mirror settings state (default/pin) reliably
-If any endpoint silently fails, mark FAIL.
+IMPORTANT:
+- Mentions do NOT need to be sent as a field.
+  Backend parses @username in text/caption/comments and resolves itself.
+- blocks must continue to be sent as JSON string.
 
-1.3 Frontend priority consistency checks (cross-surface)
-On the running frontend (local against prod backend OR full prod):
-- Confirm ordering is identical in:
-  - MainShell workbench strip
-  - Verses hub carousel ordering
-  - Overview verse selection default-first
-  - Messages Look Into default-first grouping
-  - Verse Settings joined list ordering
-Deliverable: checklist results + notes about any divergence.
+------------------------------------------------------------
+2) COMPOSER UI: SETTINGS STAGE MUST BE REAL
 
-1.4 Pinned Workbench behavior
-- Verify workbench appears on feed/messages/verses/overview.
-- Verify pinned chips order persists and matches settings.
-- Verify clicking a chip enters the correct verse.
-- Verify “Default” label appears only when pinned verse == default verse.
-- Verify “Manage” opens correct settings drawer/page.
-- Verify responsive layout does not break or overflow.
+2.1 Post settings (post + video):
+- Toggle: Allow Likes (default ON)
+- Toggle: Allow Comments (default ON)
+- Privacy (already exists)
 
-1.5 Feed default-priority blending
-- Confirm blending pattern D,D,D,O,O is actually applied, not only declared.
-- Verify it does not duplicate packets or drop packets when appending pages.
-- Confirm “default verse” packets are correctly identified (ensure verseKey match logic is correct).
-Deliverable: one short proof (log or reasoning from code + quick runtime sample).
+2.2 Tweet settings (tweet-only):
+- Reply permission selector (default "everyone"):
+  everyone | friends | mentioned_only | nobody
+- If tweet is private/friends-only visibility, still allow replyPermission control (it’s orthogonal)
 
-1.6 Messages Look Into auto-open logic
-- Confirm Look Into does NOT auto-open a thread when:
-  - active look-into thread exists already
-  - there are zero previewable threads
-- Confirm it DOES auto-open when entering Look Into with no active look-into thread and at least one previewable thread exists.
-- Confirm it prioritizes the default verse’s threads first.
-Deliverable: PASS/FAIL with edge-case notes.
+2.3 Mentions UX (tweet + caption + comments):
+- Ensure mention typeahead inserts a literal @username token into the text.
+- In Review stage, show a “Mentions detected” chip list (derived client-side by regex)
+  NOTE: this is purely UX; backend is source of truth.
 
---------------------------------------------------------------------
-2) WORKSTREAM 2 — NAVBAR SEARCH (USERS + VERSES)
+2.4 Video trim + cover (video-only):
+- Keep storing in blocks.video (existing wizard behavior).
+- After upload success, backend returns videoMeta.coverTimeMs etc.
+- In preview/playback, apply coverTimeMs by seeking the <video> element to that time on loadedmetadata.
+- Apply trim hints in playback by:
+  - setting start currentTime to trimStartMs on play
+  - stopping playback (pause + snap back) at trimEndMs if present
+  (No transcoding, just playback behavior)
 
-Goal:
-User search must enforce privacy correctly.
-Verse search must be fast, as-you-type, and show GIF-backed verse cards.
+------------------------------------------------------------
+3) CONTENT ACTION UI GATING (BETA POLISH)
 
-2.1 Backend privacy contract verification (pullUser / visibility)
-- Confirm production profile visibility rules:
-  - public: openable
-  - private: friend-gated, not openable unless friends
-  - self: openable
-- Verify identityService / pullUser returns:
-  - profileVisibility
-  - isPrivate
-  - isFriend
-  - requestState
-  - canOpenProfile
-Test matrix (must run):
-A) public + not friends
-B) private + not friends
-C) private + already friends
-D) private + outgoing request pending
-E) private + incoming request pending (if model supports)
-Deliverable: results table with expected/actual fields.
+Goal: users should not have to “discover” restrictions by getting random 403s.
 
-2.2 Frontend user search behavior verification
-- For public users (or friends):
-  - row is clickable
-  - hover highlight appears
-  - clicking opens profile overlay
-- For private non-friend:
-  - row is NOT clickable
-  - only “Send Friend Request” button is clickable
-  - clicking sends request, closes dropdown, shows toast
-  - result should become “Requested” without allowing open (if requestState updates locally)
-- For pending states:
-  - outgoing pending -> disabled “Requested”
-  - incoming pending -> show “Accept” or clear behavior (depending on implementation); at minimum do not allow profile open if not friends.
-Deliverable: PASS/FAIL on each case.
+3.1 Add “policy preflight” fetch on action open:
+When a user attempts:
+- Like
+- Open comment composer
+- Submit a comment/reply
 
-2.3 Friend request path verification
-- Confirm the navbar uses the correct endpoint (report says /rora/main/notifications flow).
-- Confirm it respects friendRequestPolicy enforcement (new backend setting):
-  - If target user has policy “none” → request fails with 403 and toast shows message.
-  - If “friends_of_friends” → enforce adjacency.
-Deliverable: test results for at least one blocked scenario.
+Do:
+- GET /rora/main/content/:postId
+Read contentPolicy:
+- If allowLikes=false → disable like UI and show “Likes disabled”
+- If allowComments=false → disable comment composer and show “Comments disabled”
+- If postType=tweet and replyPermission restricts replies:
+  - apply restrictions to reply UI (show message)
+  - allow author bypass (if backend allows, UI can still show as allowed for self)
 
-2.4 Verse search behavior verification
-- Switching to verse mode:
-  - results show as-you-type without full-name requirement
-  - ordering stable: best match then alphabetic
-  - cards use GIF backgrounds (ensure assets exist and paths resolve in prod build)
-  - clicking card navigates into verse successfully
-- Confirm no user-search-only privacy rules bleed into verse search UI.
-Deliverable: PASS/FAIL + any missing assets list.
+3.2 Keep defensive 403 handling anyway:
+If user action still hits 403:
+- toast the exact backend error string
+- do not optimistic-update counters
 
-2.5 Performance sanity
-- Ensure verse search does not spam backend on every keypress if results are metadata-local.
-- Ensure user search throttles/debounces sufficiently to avoid request spam.
-Deliverable: network-tab snapshot notes (qualitative is fine).
+------------------------------------------------------------
+4) PROFILESECTION + INTERACTIONS COMPAT (MINIMUM REQUIRED)
 
---------------------------------------------------------------------
-3) SAFETY / REGRESSION CHECKS (MUST RUN)
+Profile timeline endpoint likely doesn’t include contentPolicy.
+So do NOT attempt to render policy state in the timeline cards by default.
 
-3.1 Dirty files warning
-- Verify dirty files noted in report are unrelated or are committed intentionally.
-- If LeaveVerseModal changes exist unintentionally, flag.
+But DO enforce at interaction time:
+- When opening interactions or trying to like/comment from ProfileSection,
+  do the policy preflight fetch described in 3.1.
 
-3.2 Authorization checks
-- Ensure none of the new endpoints allow unauthenticated calls.
-- Ensure private profile gating cannot be bypassed by clicking user search rows.
+(This keeps network cost low and prevents “why did it fail?” confusion.)
 
-3.3 Error handling checks
-- For gear drawer setDefault/pin/favourite actions:
-  - confirm errors surface via toast
-  - confirm UI state does not silently desync if backend rejects
-- For navbar send request:
-  - confirm failure toast and no UI stuck loading state.
+------------------------------------------------------------
+5) MEDIA POLICY UX (BETA CRITICAL)
 
---------------------------------------------------------------------
-4) OUTPUT REQUIREMENTS (FINAL REPORT FORMAT)
+Backend now enforces media policy and returns 400 with:
+{ error: "Media policy: ..." }
 
-You must output a report with:
+You must:
+- Surface that message inline in Review stage AND as a toast
+- Keep draft state intact (already true)
+- If error is per-file, highlight that file in the picker list
+- If error is total size/max count, show top-level message
 
-A) Targets tested (prod vs local)
-B) Workstream 1 results:
-   - backend ordering PASS/FAIL
-   - mirror behavior PASS/FAIL
-   - cross-surface ordering PASS/FAIL
-   - workbench PASS/FAIL
-   - feed blending PASS/FAIL
-   - messages auto-open PASS/FAIL
-C) Workstream 2 results:
-   - backend pullUser fields PASS/FAIL
-   - user search privacy gating PASS/FAIL
-   - friend request path PASS/FAIL
-   - verse GIF search PASS/FAIL
-   - performance sanity notes
-D) Issues found:
-   - severity (blocker/high/medium/low)
-   - exact file(s)/function(s)
-   - exact fix suggestion (minimal patch)
-E) GO / NO-GO recommendation for pushing/deploying (based on blockers only)
+------------------------------------------------------------
+6) LOCAL RUNTIME E2E (REQUIRED BEFORE PUSH)
 
-If everything passes:
-- Explicitly declare “GO” and list only optional improvements (no mandates).
+Run real local dev with session auth:
+- backend: npm --prefix backend-logic run dev
+- frontend: npm --prefix rora-frontend run dev
+- login in browser (cookie session)
 
-End.
-```
+Execute these flows and mark PASS/FAIL with screenshots or console logs:
+
+6.1 Tweet reply restrictions
+- Create tweet with replyPermission=nobody
+- Attempt reply from a different user
+- Expect 403 "Replies disabled for this tweet"
+- UI should show disabled reply composer after preflight
+
+6.2 Like + comments toggles
+- Create post allowLikes=false, allowComments=true
+- Like attempt should be blocked (403 and/or disabled UI)
+- Comment should work
+
+- Create post allowComments=false
+- Comment attempt blocked (403 and/or disabled UI)
+
+6.3 Mentions
+- Create tweet "hi @someuser"
+- Verify GET /content/:id includes mentions array
+- If inbox mention event is implemented, verify mentioned user sees it (optional bonus)
+
+6.4 Media policy rejection
+- Try upload 11 files → must fail with media policy error
+- Try oversize video (>75MB) → must fail with clear error
+
+6.5 Video meta
+- Create video post with coverTime set in UI
+- Verify GET /content/:id returns videoMeta.coverTimeMs
+- Verify preview seeks to cover time on load
+
+------------------------------------------------------------
+7) OUTPUT REPORT (REQUIRED)
+
+Produce a single report with:
+1) Preflight verification results (0.x PASS/FAIL)
+2) Feature activation changes (flags flipped, fields sent)
+3) UI changes (where toggles live, what is shown/hidden)
+4) Action gating behavior (policy preflight + 403 handling)
+5) E2E results table (tests 6.1–6.5)
+6) Files changed list
+7) Remaining gaps (if any) that block beta
+
+END

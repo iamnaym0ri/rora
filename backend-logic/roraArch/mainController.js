@@ -20,6 +20,9 @@ import * as savedContent from "./services/savedContentService.js";
 import * as friendsCorner from "./services/friendsCornerService.js";
 import * as feedInteraction from "./services/feedInteractionService.js";
 
+// V1 Main Content Domain
+import * as mainContent from "./services/mainContentService.js";
+
 // V1 Recommender event ingestion
 import * as verseEvent from "./services/verseEventService.js";
 
@@ -123,14 +126,27 @@ router.post("/inbox/read-all", requireAuth, inbox.markAllRead);
 router.post("/inbox/dismiss", requireAuth, inbox.dismissInboxEvent);
 router.post("/inbox/action", requireAuth, inbox.handleInboxAction);
 
-// ─── Feed (Posts + Interactions) ─────────────────────────────────────
+// ─── Main Content V1 (Canonical) ────────────────────────────────────
+
+router.post("/content/create", requireAuth, upload.array("media"), mainContent.createContent);
+router.get("/content/list", requireAuth, mainContent.listContent);
+router.get("/content/:postId", requireAuth, mainContent.getContent);
+router.post("/content/:postId/like", requireAuth, mainContent.toggleLike);
+router.get("/content/:postId/interactions", requireAuth, mainContent.getInteractions);
+router.post("/content/:postId/interaction", requireAuth, mainContent.createInteraction);
+router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
+
+// ─── Feed Legacy (DEPRECATED — use /content/* above) ────────────────
+// These routes are kept temporarily for backward compatibility.
+// They now delegate to mainContentService internally for like/interaction/likes.
+// Target removal: next major pass after all consumers migrate.
 
 router.post("/upload", requireAuth, upload.array("media"), feed.post);
 router.get("/posts", requireAuth, feed.fetchPosts);
-router.get("/posts/:postId/interactions", requireAuth, feed.getPostInteractions);
-router.get("/posts/:postId/likes", requireAuth, feed.getPostLikeActors);
-router.post("/posts/:postId/interaction", requireAuth, feed.createPostInteraction);
-router.post("/posts/:postId/like", requireAuth, feed.togglePostLike);
+router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
+router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
+router.post("/posts/:postId/interaction", requireAuth, mainContent.createInteraction);
+router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 
 // ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Loader2, MessageCircle, SendHorizontal, X } from "lucide-react";
+import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
@@ -92,6 +93,35 @@ function resolveMediaCaption(media) {
 function isVideoUrl(url = "") {
   const src = String(url || "").toLowerCase();
   return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(src);
+}
+
+function normalizeReplyPermission(value) {
+  const next = String(value || "").trim().toLowerCase();
+  return ["everyone", "friends", "mentioned_only", "nobody"].includes(next) ? next : "everyone";
+}
+
+function normalizeVideoMeta(raw = null) {
+  const source = raw && typeof raw === "object" ? raw : null;
+  if (!source) return null;
+
+  const toNumber = (value) => {
+    const next = Number(value);
+    return Number.isFinite(next) ? next : null;
+  };
+
+  const trimStartMs = toNumber(source.trimStartMs ?? source.trim_start_ms ?? source.trimStart ?? source.startMs);
+  const trimEndMs = toNumber(source.trimEndMs ?? source.trim_end_ms ?? source.trimEnd ?? source.endMs);
+  const coverTimeMs = toNumber(source.coverTimeMs ?? source.cover_time_ms ?? source.coverTime ?? source.cover);
+
+  if (!Number.isFinite(trimStartMs) && !Number.isFinite(trimEndMs) && !Number.isFinite(coverTimeMs)) {
+    return null;
+  }
+
+  return {
+    trimStartMs: Number.isFinite(trimStartMs) ? trimStartMs : null,
+    trimEndMs: Number.isFinite(trimEndMs) ? trimEndMs : null,
+    coverTimeMs: Number.isFinite(coverTimeMs) ? coverTimeMs : null,
+  };
 }
 
 function formatRelativeAge(timestamp) {
@@ -522,6 +552,13 @@ function normalizeContentTimelineItems(rows = [], profileCore = {}) {
       sourceVerseKey: null,
       replyKey: `content-${row?.id ?? index}`,
       enableReplies: kind === "tweet",
+      videoMeta: normalizeVideoMeta(
+        row?.videoMeta ||
+        row?.video_meta ||
+        row?.metadata?.videoMeta ||
+        row?.metadata?.video_meta ||
+        row?.metadata?.blocks?.video
+      ),
     };
   });
 }
@@ -562,6 +599,13 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       sourceVerseKey: sourceVerseKey || null,
       replyKey: `saved-${row?.id ?? row?.contentId ?? index}`,
       enableReplies: kind === "tweet",
+      videoMeta: normalizeVideoMeta(
+        row?.videoMeta ||
+        row?.video_meta ||
+        row?.metadata?.videoMeta ||
+        row?.metadata?.video_meta ||
+        row?.metadata?.blocks?.video
+      ),
     };
   });
 }
@@ -594,6 +638,7 @@ export default function ProfileSection() {
   const [focusedPostId, setFocusedPostId] = useState(null);
   const [postInteractionsById, setPostInteractionsById] = useState({});
   const [loadingPostInteractionsById, setLoadingPostInteractionsById] = useState({});
+  const [contentPolicyByPostId, setContentPolicyByPostId] = useState({});
   const [postMediaIndexByPostId, setPostMediaIndexByPostId] = useState({});
   const [postBaselineAspectByPostId, setPostBaselineAspectByPostId] = useState({});
   const [postLikeCountOverrideById, setPostLikeCountOverrideById] = useState({});
@@ -729,6 +774,133 @@ export default function ProfileSection() {
       setLoadingMore(false);
     }
   }, [targetUserId]);
+
+  useEffect(() => {
+    const handleContentCreated = (event) => {
+      const payloadAuthorId = Number(event?.detail?.authorUserId || 0);
+      if (!Number.isFinite(payloadAuthorId) || payloadAuthorId <= 0) return;
+      if (payloadAuthorId !== Number(targetUserId)) return;
+      void loadProfile();
+    };
+
+    window.addEventListener("rora:main-content-created", handleContentCreated);
+    return () => window.removeEventListener("rora:main-content-created", handleContentCreated);
+  }, [loadProfile, targetUserId]);
+
+  const applyPolicyHintFromError = useCallback((rawPostId, errorMessage) => {
+    const postId = String(rawPostId || "");
+    if (!postId) return;
+    const message = String(errorMessage || "").trim().toLowerCase();
+    if (!message) return;
+
+    setContentPolicyByPostId((prev) => {
+      const current = prev[postId] || {};
+      const next = { ...current };
+      if (message.includes("likes disabled")) {
+        next.allowLikes = false;
+      }
+      if (message.includes("comments disabled")) {
+        next.allowComments = false;
+      }
+      if (message.includes("replies disabled for this tweet")) {
+        next.replyPermission = "nobody";
+      } else if (message.includes("only friends can reply")) {
+        next.replyPermission = "friends";
+      } else if (message.includes("only mentioned users can reply")) {
+        next.replyPermission = "mentioned_only";
+      }
+      return { ...prev, [postId]: next };
+    });
+  }, []);
+
+  const fetchContentPolicy = useCallback(async (rawPostId, { force = false } = {}) => {
+    const postId = String(rawPostId || "");
+    if (!postId) return null;
+
+    if (!force && contentPolicyByPostId[postId]) {
+      return contentPolicyByPostId[postId];
+    }
+
+    try {
+      const res = await axios.get(`/rora/main/content/${postId}`);
+      const row = res.data || {};
+      const policy = row?.contentPolicy || {};
+      const allowLikes = policy?.allowLikes !== false;
+      const allowComments = policy?.allowComments !== false;
+      const replyPermission = normalizeReplyPermission(policy?.replyPermission);
+      const authorUserId = Number(row?.author?.userId);
+      const mentions = Array.isArray(row?.mentions) ? row.mentions : [];
+      const postType = String(row?.postType || "").toLowerCase() || "post";
+
+      const nextPolicy = {
+        allowLikes,
+        allowComments,
+        replyPermission,
+        mentions,
+        postType,
+        authorUserId: Number.isFinite(authorUserId) ? authorUserId : null,
+        fetchedAt: Date.now(),
+      };
+
+      setContentPolicyByPostId((prev) => ({ ...prev, [postId]: nextPolicy }));
+      return nextPolicy;
+    } catch {
+      return contentPolicyByPostId[postId] || null;
+    }
+  }, [contentPolicyByPostId]);
+
+  const resolveCommentRestriction = useCallback((policyEntry = null, { postKind = "post", authorUserId = null } = {}) => {
+    if (!policyEntry) return "";
+    if (policyEntry.allowComments === false) return "Comments disabled";
+
+    const kind = String(postKind || policyEntry.postType || "post").toLowerCase();
+    if (kind !== "tweet") return "";
+
+    const authorId = Number(authorUserId ?? policyEntry.authorUserId);
+    const viewerId = Number(user?.id);
+    if (Number.isFinite(authorId) && Number.isFinite(viewerId) && authorId === viewerId) {
+      return "";
+    }
+
+    const permission = normalizeReplyPermission(policyEntry.replyPermission);
+    if (permission === "nobody") return "Replies disabled for this tweet";
+
+    if (permission === "friends") {
+      if (Number.isFinite(authorId) && authorId === Number(targetUserId) && !isFriend) {
+        return "Only friends can reply to this tweet";
+      }
+      return "";
+    }
+
+    if (permission === "mentioned_only") {
+      const mentions = Array.isArray(policyEntry.mentions) ? policyEntry.mentions : [];
+      const viewerUsername = normalizeHandle(user?.username || "").toLowerCase();
+      const isMentioned = mentions.some((entry) => {
+        const mentionedId = Number(entry?.userId);
+        if (Number.isFinite(viewerId) && Number.isFinite(mentionedId) && mentionedId === viewerId) {
+          return true;
+        }
+        const mentionedUsername = normalizeHandle(entry?.username || "").toLowerCase();
+        return !!viewerUsername && mentionedUsername === viewerUsername;
+      });
+      if (!isMentioned) return "Only mentioned users can reply to this tweet";
+    }
+
+    return "";
+  }, [isFriend, targetUserId, user?.id, user?.username]);
+
+  const resolvePolicyUiState = useCallback((rawPostId, { postKind = "post", authorUserId = null } = {}) => {
+    const postId = String(rawPostId || "");
+    if (!postId) return { likeDisabled: false, commentDisabled: false, commentReason: "" };
+    const policyEntry = contentPolicyByPostId[postId] || null;
+    const likeDisabled = policyEntry?.allowLikes === false;
+    const commentReason = resolveCommentRestriction(policyEntry, { postKind, authorUserId });
+    return {
+      likeDisabled,
+      commentDisabled: !!commentReason,
+      commentReason,
+    };
+  }, [contentPolicyByPostId, resolveCommentRestriction]);
 
   const canOpenActorProfile = useCallback((actor = {}) => {
     const actorId = Number(actor?.userId);
@@ -1011,6 +1183,7 @@ export default function ProfileSection() {
     setPostBaselineAspectByPostId({});
     setPostInteractionsById({});
     setLoadingPostInteractionsById({});
+    setContentPolicyByPostId({});
     setPostLikeCountOverrideById({});
     setViewerLikedOverrideByPostId({});
     setLikesExpandedByPostId({});
@@ -1078,14 +1251,14 @@ export default function ProfileSection() {
 
     setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: true }));
     try {
-      const res = await axios.get(`/rora/main/posts/${key}/interactions`);
-      const payload = Array.isArray(res.data?.payload) ? res.data.payload : [];
+      const res = await axios.get(`/rora/main/content/${key}/interactions`);
+      const payload = Array.isArray(res.data?.interactions) ? res.data.interactions : (Array.isArray(res.data?.payload) ? res.data.payload : []);
       let normalized = normalizePostInteractions(payload, user?.id);
 
       if ((normalized.likes || []).length === 0 && Number(likeCountHint || 0) > 0) {
         try {
-          const likesRes = await axios.get(`/rora/main/posts/${key}/likes`);
-          const likeActorsRaw = Array.isArray(likesRes.data?.payload) ? likesRes.data.payload : [];
+          const likesRes = await axios.get(`/rora/main/content/${key}/likes`);
+          const likeActorsRaw = Array.isArray(likesRes.data?.likes) ? likesRes.data.likes : (Array.isArray(likesRes.data?.payload) ? likesRes.data.payload : []);
           if (likeActorsRaw.length > 0) {
             const dedupedLikeActors = [];
             const seen = new Set();
@@ -1349,8 +1522,11 @@ export default function ProfileSection() {
 
   const toggleReplies = useCallback((replyKey, postKey = null) => {
     setExpandedReplies((prev) => ({ ...prev, [replyKey]: !prev[replyKey] }));
-    if (postKey) loadPostInteractions(postKey);
-  }, [loadPostInteractions]);
+    if (postKey) {
+      loadPostInteractions(postKey);
+      void fetchContentPolicy(postKey);
+    }
+  }, [fetchContentPolicy, loadPostInteractions]);
 
   useEffect(() => {
     const timer = setInterval(() => setOverlayCycleTick((prev) => prev + 1), 5000);
@@ -1480,13 +1656,20 @@ export default function ProfileSection() {
     });
   }, []);
 
-  const togglePostLike = useCallback(async (postKey) => {
+  const togglePostLike = useCallback(async (postKey, { postKind = "post", authorUserId = null } = {}) => {
     const key = String(postKey || "");
     if (!key) return;
 
     try {
-      const res = await axios.post(`/rora/main/posts/${key}/like`);
-      const payload = res.data?.payload || {};
+      const policyEntry = await fetchContentPolicy(key);
+      const likeDisabled = policyEntry?.allowLikes === false;
+      if (likeDisabled) {
+        toast.error("Likes disabled");
+        return;
+      }
+
+      const res = await axios.post(`/rora/main/content/${key}/like`);
+      const payload = res.data?.payload || res.data || {};
       const likedValue = payload?.liked;
       const likeCountValue = Number(payload?.like_count ?? payload?.likeCount);
       if (typeof likedValue === "boolean") {
@@ -1497,10 +1680,16 @@ export default function ProfileSection() {
         setPostLikeCountOverrideById((prev) => ({ ...prev, [key]: likeCountValue }));
       }
       await loadPostInteractions(key, { force: true });
-    } catch {
-      // Keep current state; user can retry.
+    } catch (error) {
+      const message = error?.response?.data?.error
+        || error?.response?.data?.message
+        || "Failed to toggle like.";
+      if (Number(error?.response?.status) === 403) {
+        applyPolicyHintFromError(key, message);
+      }
+      toast.error(message);
     }
-  }, [loadPostInteractions, setPersistedLike]);
+  }, [applyPolicyHintFromError, fetchContentPolicy, loadPostInteractions, setPersistedLike]);
 
   const toggleLikesDropdown = useCallback((postKey) => {
     const key = String(postKey || "");
@@ -1511,8 +1700,12 @@ export default function ProfileSection() {
   const toggleCommentsDropdown = useCallback((postKey) => {
     const key = String(postKey || "");
     if (!key) return;
-    setCommentsExpandedByPostId((prev) => ({ ...prev, [key]: !prev[key] }));
-  }, []);
+    setCommentsExpandedByPostId((prev) => {
+      const nextOpen = !prev[key];
+      if (nextOpen) void fetchContentPolicy(key);
+      return { ...prev, [key]: nextOpen };
+    });
+  }, [fetchContentPolicy]);
 
   const toggleRepliesDropdown = useCallback((commentKey) => {
     const key = String(commentKey || "");
@@ -1520,12 +1713,18 @@ export default function ProfileSection() {
     setRepliesExpandedByCommentKey((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
-  const openCommentComposer = useCallback((postKey) => {
+  const openCommentComposer = useCallback(async (postKey, { postKind = "post", authorUserId = null } = {}) => {
     const key = String(postKey || "");
     if (!key) return;
+    const policyEntry = await fetchContentPolicy(key);
+    const restriction = resolveCommentRestriction(policyEntry, { postKind, authorUserId });
+    if (restriction) {
+      toast.error(restriction);
+      return;
+    }
     setCommentsExpandedByPostId((prev) => ({ ...prev, [key]: true }));
     setNewCommentOpenByPostId((prev) => ({ ...prev, [key]: true }));
-  }, []);
+  }, [fetchContentPolicy, resolveCommentRestriction]);
 
   const cancelCommentComposer = useCallback((postKey) => {
     const key = String(postKey || "");
@@ -1547,13 +1746,20 @@ export default function ProfileSection() {
     setReplyDraftByCommentKey((prev) => ({ ...prev, [key]: "" }));
   }, []);
 
-  const submitCommentDraft = useCallback(async ({ postKey, parentCommentId = null }) => {
+  const submitCommentDraft = useCallback(async ({ postKey, parentCommentId = null, postKind = "post", authorUserId = null }) => {
     const postId = String(postKey || "");
     if (!postId) return;
     const draftMap = parentCommentId == null ? newCommentDraftByPostId : replyDraftByCommentKey;
     const targetKey = parentCommentId == null ? postId : `${postId}:${parentCommentId}`;
     const text = String(draftMap[targetKey] || "").trim();
     if (!text) return;
+
+    const policyEntry = await fetchContentPolicy(postId);
+    const restriction = resolveCommentRestriction(policyEntry, { postKind, authorUserId });
+    if (restriction) {
+      toast.error(restriction);
+      return;
+    }
 
     if (parentCommentId == null) {
       setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: true }));
@@ -1562,7 +1768,7 @@ export default function ProfileSection() {
     }
 
     try {
-      await axios.post(`/rora/main/posts/${postId}/interaction`, {
+      await axios.post(`/rora/main/content/${postId}/interaction`, {
         text,
         parent_comment_id: parentCommentId,
       });
@@ -1577,8 +1783,14 @@ export default function ProfileSection() {
       }
 
       await loadPostInteractions(postId, { force: true });
-    } catch {
-      // Keep draft for retry.
+    } catch (error) {
+      const message = error?.response?.data?.error
+        || error?.response?.data?.message
+        || "Failed to submit comment.";
+      if (Number(error?.response?.status) === 403) {
+        applyPolicyHintFromError(postId, message);
+      }
+      toast.error(message);
     } finally {
       if (parentCommentId == null) {
         setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: false }));
@@ -1586,7 +1798,14 @@ export default function ProfileSection() {
         setSubmittingReplyByCommentKey((prev) => ({ ...prev, [targetKey]: false }));
       }
     }
-  }, [loadPostInteractions, newCommentDraftByPostId, replyDraftByCommentKey]);
+  }, [
+    applyPolicyHintFromError,
+    fetchContentPolicy,
+    loadPostInteractions,
+    newCommentDraftByPostId,
+    replyDraftByCommentKey,
+    resolveCommentRestriction,
+  ]);
 
   const resolvePostOverlayCopy = useCallback((item) => {
     const postKey = String(item?.rawPostId || item?.id || "");
@@ -1644,6 +1863,7 @@ export default function ProfileSection() {
   const renderThreadList = ({
     postKey,
     interactionData,
+    postKind = "post",
     ownerUserId,
     ownerUsername,
     emptyLabel = "No comments yet.",
@@ -1660,6 +1880,9 @@ export default function ProfileSection() {
     const isTopComposerOpen = !!newCommentOpenByPostId[postKey];
     const topDraft = newCommentDraftByPostId[postKey] || "";
     const isSubmittingTop = !!submittingCommentByPostId[postKey];
+    const policyUi = resolvePolicyUiState(postKey, { postKind, authorUserId: ownerUserId });
+    const commentRestriction = policyUi.commentReason || "";
+    const canCompose = !commentRestriction;
 
     return (
       <div className="main-profile-thread-shell">
@@ -1681,9 +1904,15 @@ export default function ProfileSection() {
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
-                  submitCommentDraft({ postKey, parentCommentId: null });
+                  submitCommentDraft({
+                    postKey,
+                    parentCommentId: null,
+                    postKind,
+                    authorUserId: ownerUserId,
+                  });
                 }
               }}
+              disabled={!canCompose}
             />
             {isSubmittingTop ? <p className="main-muted-copy">Posting...</p> : null}
           </div>
@@ -1691,11 +1920,16 @@ export default function ProfileSection() {
           <button
             type="button"
             className="main-profile-thread-compose-trigger"
-            onClick={() => openCommentComposer(postKey)}
+            onClick={() => {
+              void openCommentComposer(postKey, { postKind, authorUserId: ownerUserId });
+            }}
+            disabled={!canCompose}
+            title={commentRestriction || composerButtonLabel}
           >
             {composerButtonLabel}
           </button>
         )}
+        {commentRestriction ? <p className="main-profile-policy-note">{commentRestriction}</p> : null}
 
         {parentComments.length === 0 ? (
           <p className="main-muted-copy">{expectedCount > 0 ? unavailableLabel : emptyLabel}</p>
@@ -1738,6 +1972,8 @@ export default function ProfileSection() {
                   type="button"
                   className="main-profile-thread-reply-btn"
                   onClick={() => openReplyComposer(commentKey)}
+                  disabled={!canCompose}
+                  title={commentRestriction || "Reply"}
                 >
                   Reply
                 </button>
@@ -1760,9 +1996,15 @@ export default function ProfileSection() {
                       onKeyDown={(event) => {
                         if (event.key === "Enter" && !event.shiftKey) {
                           event.preventDefault();
-                          submitCommentDraft({ postKey, parentCommentId: comment.id });
+                          submitCommentDraft({
+                            postKey,
+                            parentCommentId: comment.id,
+                            postKind,
+                            authorUserId: ownerUserId,
+                          });
                         }
                       }}
+                      disabled={!canCompose}
                     />
                     {isSubmittingReply ? <p className="main-muted-copy">Posting reply...</p> : null}
                   </div>
@@ -2128,6 +2370,10 @@ export default function ProfileSection() {
                             displayName: item.displayName,
                             profileVisibility: item.profileVisibility || profile?.core?.profileVisibility || "public",
                           };
+                          const tweetPolicyUi = resolvePolicyUiState(postKey, {
+                            postKind: "tweet",
+                            authorUserId: tweetActor.userId,
+                          });
 
                           return (
                             <article
@@ -2151,9 +2397,12 @@ export default function ProfileSection() {
                                 <button
                                   type="button"
                                   className={`main-profile-tweet-like-btn${viewerLiked ? " is-liked" : ""}`}
-                                  onClick={() => togglePostLike(postKey)}
+                                  onClick={() => {
+                                    void togglePostLike(postKey, { postKind: "tweet", authorUserId: tweetActor.userId });
+                                  }}
                                   aria-label="Like tweet"
-                                  title="Like tweet"
+                                  title={tweetPolicyUi.likeDisabled ? "Likes disabled" : "Like tweet"}
+                                  disabled={tweetPolicyUi.likeDisabled}
                                 >
                                   <Heart size={16} className="main-profile-tweet-like-icon" />
                                 </button>
@@ -2180,6 +2429,7 @@ export default function ProfileSection() {
                                     {renderThreadList({
                                       postKey,
                                       interactionData,
+                                      postKind: "tweet",
                                       ownerUserId: targetUserId,
                                       ownerUsername: profile?.core?.username || "",
                                       emptyLabel: "No replies yet.",
@@ -2284,6 +2534,10 @@ export default function ProfileSection() {
                           displayName: item.displayName,
                           profileVisibility: item.profileVisibility || "public",
                         };
+                        const tweetPolicyUi = resolvePolicyUiState(postKey, {
+                          postKind: "tweet",
+                          authorUserId: tweetActor.userId,
+                        });
 
                         return (
                           <article
@@ -2307,9 +2561,12 @@ export default function ProfileSection() {
                               <button
                                 type="button"
                                 className={`main-profile-tweet-like-btn${viewerLiked ? " is-liked" : ""}`}
-                                onClick={() => togglePostLike(postKey)}
+                                onClick={() => {
+                                  void togglePostLike(postKey, { postKind: "tweet", authorUserId: tweetActor.userId });
+                                }}
                                 aria-label="Like tweet"
-                                title="Like tweet"
+                                title={tweetPolicyUi.likeDisabled ? "Likes disabled" : "Like tweet"}
+                                disabled={tweetPolicyUi.likeDisabled}
                               >
                                 <Heart size={16} className="main-profile-tweet-like-icon" />
                               </button>
@@ -2336,6 +2593,7 @@ export default function ProfileSection() {
                                   {renderThreadList({
                                     postKey,
                                     interactionData,
+                                    postKind: "tweet",
                                     ownerUserId: targetUserId,
                                     ownerUsername: profile?.core?.username || "",
                                     emptyLabel: "No replies yet.",
@@ -2454,6 +2712,20 @@ export default function ProfileSection() {
                     displayName: post.displayName,
                     profileVisibility: post.profileVisibility || profile?.core?.profileVisibility || "public",
                   };
+                  const postPolicyUi = resolvePolicyUiState(postKey, {
+                    postKind: "post",
+                    authorUserId: postActor.userId,
+                  });
+                  const postVideoMeta = normalizeVideoMeta(post.videoMeta);
+                  const postTrimStartSec = Number.isFinite(Number(postVideoMeta?.trimStartMs))
+                    ? Number(postVideoMeta.trimStartMs) / 1000
+                    : null;
+                  const postTrimEndSec = Number.isFinite(Number(postVideoMeta?.trimEndMs))
+                    ? Number(postVideoMeta.trimEndMs) / 1000
+                    : null;
+                  const postCoverSec = Number.isFinite(Number(postVideoMeta?.coverTimeMs))
+                    ? Number(postVideoMeta.coverTimeMs) / 1000
+                    : null;
                   const mediaUrls = Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0
                     ? post.mediaUrls
                     : (post.mediaUrl ? [post.mediaUrl] : []);
@@ -2491,18 +2763,24 @@ export default function ProfileSection() {
                           <button
                             type="button"
                             className={`main-profile-focused-icon-btn is-like${viewerLiked ? " is-active" : ""}`}
-                            onClick={() => togglePostLike(postKey)}
+                            onClick={() => {
+                              void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
+                            }}
                             aria-label="Like post"
-                            title="Like post"
+                            title={postPolicyUi.likeDisabled ? "Likes disabled" : "Like post"}
+                            disabled={postPolicyUi.likeDisabled}
                           >
                             <Heart size={27} className={`main-profile-focused-heart${viewerLiked ? " is-liked" : ""}`} />
                           </button>
                           <button
                             type="button"
                             className="main-profile-focused-icon-btn is-comment"
-                            onClick={() => openCommentComposer(postKey)}
+                            onClick={() => {
+                              void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
+                            }}
                             aria-label="Comment on post"
-                            title="Comment on post"
+                            title={postPolicyUi.commentDisabled ? postPolicyUi.commentReason : "Comment on post"}
+                            disabled={postPolicyUi.commentDisabled}
                           >
                             <MessageCircle size={27} />
                           </button>
@@ -2525,6 +2803,27 @@ export default function ProfileSection() {
                                     controls
                                     preload="metadata"
                                     className="main-profile-focused-media-asset"
+                                    onLoadedMetadata={(event) => {
+                                      const media = event.currentTarget;
+                                      const seek = Number.isFinite(postCoverSec) ? postCoverSec : postTrimStartSec;
+                                      if (Number.isFinite(seek) && seek > 0) {
+                                        try { media.currentTime = seek; } catch { /* ignore */ }
+                                      }
+                                    }}
+                                    onPlay={(event) => {
+                                      const media = event.currentTarget;
+                                      if (Number.isFinite(postTrimStartSec) && media.currentTime < Math.max(0, postTrimStartSec - 0.05)) {
+                                        try { media.currentTime = postTrimStartSec; } catch { /* ignore */ }
+                                      }
+                                    }}
+                                    onTimeUpdate={(event) => {
+                                      const media = event.currentTarget;
+                                      if (Number.isFinite(postTrimEndSec) && media.currentTime >= postTrimEndSec) {
+                                        media.pause();
+                                        const fallback = Number.isFinite(postTrimStartSec) ? postTrimStartSec : 0;
+                                        try { media.currentTime = fallback; } catch { /* ignore */ }
+                                      }
+                                    }}
                                   />
                                 ) : (
                                   <img
@@ -2624,6 +2923,7 @@ export default function ProfileSection() {
                             renderThreadList({
                               postKey,
                               interactionData,
+                              postKind: "post",
                               ownerUserId: targetUserId,
                               ownerUsername: profile?.core?.username || "",
                               emptyLabel: "No comments yet.",

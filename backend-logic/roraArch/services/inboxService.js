@@ -27,6 +27,7 @@ const EVENT_TO_SETTING = {
   tweet_liked: "mentions",
   post_commented: "mentions",
   tweet_replied: "mentions",
+  mention: "mentions",
   content_shared: "directMessages",
 };
 
@@ -267,6 +268,61 @@ export async function emitContentShared({
       surface: "feed",
       entityType: contentType || "post",
       entityId: String(contentId),
+      action: "highlight",
+    },
+  });
+}
+
+// ─── Mention Events ─────────────────────────────────────────
+
+export async function emitMentioned({
+  mentionerId,
+  mentionerUsername,
+  mentionerPfp,
+  mentionedUserId,
+  postId,
+  postType,
+  preview,
+}) {
+  if (mentionerId === mentionedUserId) return null;
+
+  // Gate: check mentioned user's notification settings
+  if (!(await isNotificationEnabled(mentionedUserId, "mentions"))) {
+    return null;
+  }
+
+  // Gate: suppress if blocked
+  try {
+    if (await blockModel.isBlocked(mentionerId, mentionedUserId)) return null;
+  } catch { /* fail-open */ }
+
+  const label = postType === "tweet" ? "tweet" : "post";
+  const previewText = preview
+    ? preview.length > 80 ? preview.slice(0, 77) + "..." : preview
+    : null;
+
+  const msg = previewText
+    ? `@${mentionerUsername} mentioned you in a ${label}: "${previewText}"`
+    : `@${mentionerUsername} mentioned you in a ${label}.`;
+
+  return inboxModel.createInboxEvent({
+    userId: mentionedUserId,
+    actorId: mentionerId,
+    eventType: "mention",
+    status: "unread",
+    message: msg,
+    targetType: postType || "post",
+    targetId: postId,
+    navTarget: { route: "post", postId },
+    actorUsername: mentionerUsername,
+    actorPfp: mentionerPfp,
+    actorDisplayName: mentionerUsername,
+    idempotencyKey: `mention_${mentionerId}_${mentionedUserId}_${postId}`,
+    bodyPreview: previewText,
+    focusTarget: {
+      surface: "feed",
+      entityType: postType || "post",
+      entityId: String(postId),
       action: "highlight",
     },
   });

@@ -1,0 +1,317 @@
+/**
+ * Main Content Model
+ *
+ * Database layer for Main-native content (posts + tweets).
+ * Uses cursor pagination and direct Supabase queries.
+ * RPCs are kept for toggle_like and create_interaction where atomic behavior matters;
+ * list/read operations use direct queries for deterministic cursor control.
+ */
+
+import { supabase } from "../../shared/db.js";
+
+// ─── Create ─────────────────────────────────────────────────────
+
+export async function createContent({ userId, postType, textContent, caption, media, hashtags, visibility, metadata, mentions }) {
+  const payload = {
+    user_id: userId,
+    verse_subaccount_id: null,
+    post_type: postType === "tweet" ? "tweet" : "post",
+    text_content: textContent || null,
+    media: media || null,
+    hashtags: hashtags || null,
+    mentions: Array.isArray(mentions) ? mentions : [],
+    post_location: {},
+    visibility: visibility || "public",
+    metadata: metadata || {},
+  };
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .insert(payload)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// ─── List (cursor-paginated) ────────────────────────────────────
+
+/**
+ * Fetch Main-native content with composite cursor pagination.
+ *
+ * @param {Object} opts
+ * @param {number}  opts.limit        - max items to return
+ * @param {string}  [opts.before]     - cursor for older items (created_at|id)
+ * @param {string}  [opts.since]      - cursor for newer items (created_at|id)
+ * @param {number}  [opts.authorUserId] - filter by author
+ * @param {string}  [opts.type]       - "post" or "tweet"
+ * @returns {{ rows: Array, hasMore: boolean }}
+ */
+export async function listContent({ limit = 20, before, since, authorUserId, type }) {
+  const cap = Math.max(1, Math.min(limit, 80));
+
+  let query = supabase
+    .from("rora_posts")
+    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .is("verse_type", null);
+
+  if (authorUserId) {
+    query = query.eq("user_id", authorUserId);
+  }
+
+  if (type === "post" || type === "tweet") {
+    query = query.eq("post_type", type);
+  }
+
+  if (before) {
+    const parsed = parseCursorRaw(before);
+    if (parsed) {
+      // Items older than cursor: created_at < cursorTs OR (created_at = cursorTs AND id < cursorId)
+      query = query.or(`created_at.lt.${parsed.createdAt},and(created_at.eq.${parsed.createdAt},id.lt.${parsed.id})`);
+    }
+    query = query.order("created_at", { ascending: false }).order("id", { ascending: false });
+  } else if (since) {
+    const parsed = parseCursorRaw(since);
+    if (parsed) {
+      query = query.or(`created_at.gt.${parsed.createdAt},and(created_at.eq.${parsed.createdAt},id.gt.${parsed.id})`);
+    }
+    query = query.order("created_at", { ascending: true }).order("id", { ascending: true });
+  } else {
+    query = query.order("created_at", { ascending: false }).order("id", { ascending: false });
+  }
+
+  query = query.limit(cap + 1);
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  const rows = data || [];
+  const hasMore = rows.length > cap;
+  const result = rows.slice(0, cap);
+
+  // If "since" query, reverse to get newest-first for the consumer
+  if (since) result.reverse();
+
+  return { rows: result, hasMore };
+}
+
+// ─── Single fetch ───────────────────────────────────────────────
+
+export async function getContentById(postId) {
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id, user_id, post_type, text_content, media, hashtags, mentions, metadata, created_at, like_count, comment_count, share_count, view_count, save_count")
+    .eq("id", postId)
+    .is("verse_type", null)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+// ─── Like toggle (uses RPC for atomicity) ───────────────────────
+
+export async function toggleLike({ postId, userId }) {
+  // Check existing like
+  const { data: existing } = await supabase
+    .from("rora_post_likes")
+    .select("post_id")
+    .eq("post_id", postId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  let liked;
+
+  if (existing) {
+    const { error: delErr } = await supabase
+      .from("rora_post_likes")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
+    if (delErr) throw delErr;
+
+    await supabase.rpc("adjust_post_counter", {
+      p_post_id: postId,
+      p_column: "like_count",
+      p_delta: -1,
+    });
+    liked = false;
+  } else {
+    const { error: insErr } = await supabase
+      .from("rora_post_likes")
+      .insert({ post_id: postId, user_id: userId });
+    if (insErr) throw insErr;
+
+    await supabase.rpc("adjust_post_counter", {
+      p_post_id: postId,
+      p_column: "like_count",
+      p_delta: 1,
+    });
+    liked = true;
+  }
+
+  const { data: updated } = await supabase
+    .from("rora_posts")
+    .select("like_count")
+    .eq("id", postId)
+    .maybeSingle();
+
+  return { liked, like_count: updated?.like_count || 0 };
+}
+
+// ─── Interactions (comments) ────────────────────────────────────
+
+export async function getInteractions(postId) {
+  const { data, error } = await supabase
+    .from("rora_comments")
+    .select("id, post_id, user_id, text, parent_comment_id, created_at")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createInteraction({ postId, userId, text, parentCommentId }) {
+  const { data, error } = await supabase
+    .from("rora_comments")
+    .insert({
+      post_id: postId,
+      user_id: userId,
+      text: String(text).trim(),
+      parent_comment_id: parentCommentId || null,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Increment comment_count for top-level comments
+  if (!parentCommentId) {
+    await supabase.rpc("adjust_post_counter", {
+      p_post_id: postId,
+      p_column: "comment_count",
+      p_delta: 1,
+    });
+  }
+
+  return data;
+}
+
+// ─── Like actors ────────────────────────────────────────────────
+
+export async function getLikeActors(postId) {
+  const { data: likeRows, error } = await supabase
+    .from("rora_post_likes")
+    .select("user_id, created_at")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return likeRows || [];
+}
+
+// ─── Liked-by-me batch check ────────────────────────────────────
+
+export async function checkLikedBatch(postIds, userId) {
+  if (!postIds.length || !userId) return new Set();
+
+  const { data, error } = await supabase
+    .from("rora_post_likes")
+    .select("post_id")
+    .eq("user_id", userId)
+    .in("post_id", postIds);
+
+  if (error) throw error;
+  return new Set((data || []).map((r) => r.post_id));
+}
+
+// ─── Author batch resolution ────────────────────────────────────
+
+export async function resolveAuthors(userIds) {
+  if (!userIds.length) return { userMap: {}, profileMap: {} };
+
+  const [{ data: users, error: uErr }, { data: profiles, error: pErr }] = await Promise.all([
+    supabase.from("rora").select("id, username, name").in("id", userIds),
+    supabase.from("user_profiles").select("user_id, profile_picture, privacy_settings").in("user_id", userIds),
+  ]);
+
+  if (uErr) throw uErr;
+  if (pErr) throw pErr;
+
+  const userMap = {};
+  for (const u of users || []) userMap[u.id] = u;
+
+  const profileMap = {};
+  for (const p of profiles || []) profileMap[p.user_id] = p;
+
+  return { userMap, profileMap };
+}
+
+// ─── Mention resolution ─────────────────────────────────────────
+
+export async function resolveUsernames(usernames) {
+  if (!usernames.length) return [];
+  const lowerNames = usernames.map((u) => u.toLowerCase());
+
+  const { data, error } = await supabase
+    .from("rora")
+    .select("id, username")
+    .in("username", lowerNames);
+
+  if (error) throw error;
+  return (data || []).map((u) => ({ userId: u.id, username: u.username }));
+}
+
+// ─── Friendship check ───────────────────────────────────────────
+
+export async function areFriends(userIdA, userIdB) {
+  const { data, error } = await supabase
+    .from("friends")
+    .select("friend_id")
+    .eq("user_id", userIdA)
+    .eq("friend_id", userIdB)
+    .maybeSingle();
+
+  if (error) return false;
+  return !!data;
+}
+
+// ─── Get post with metadata (for enforcement) ──────────────────
+
+export async function getContentWithMeta(postId) {
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id, user_id, post_type, metadata, mentions, verse_type")
+    .eq("id", postId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+// ─── Get post metadata (lightweight, for inbox events) ──────────
+
+export async function getPostMeta(postId) {
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("user_id, post_type, verse_type")
+    .eq("id", postId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+// ─── Internal ───────────────────────────────────────────────────
+
+function parseCursorRaw(cursor) {
+  if (!cursor || typeof cursor !== "string") return null;
+  const sep = cursor.lastIndexOf("|");
+  if (sep < 0) return null;
+  const createdAt = cursor.slice(0, sep);
+  const id = cursor.slice(sep + 1);
+  if (!createdAt || !id) return null;
+  return { createdAt, id };
+}

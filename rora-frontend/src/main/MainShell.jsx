@@ -6,9 +6,11 @@ import {
   Mail,
   MessageSquare,
   Orbit,
+  Pin,
   Search,
   Settings,
   Settings2,
+  SquarePen,
   SlidersHorizontal,
   Star,
   UserCircle2,
@@ -29,6 +31,7 @@ import { mergeVerseMetadata } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
+import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -178,7 +181,10 @@ function MainShellInner() {
     context: { defaultVerse: "", pinned: [], favourites: [] },
   });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
+  const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
   const mailButtonRef = useRef(null);
+  const quickAccessRef = useRef(null);
 
   const {
     events: inboxEvents,
@@ -225,11 +231,32 @@ function MainShellInner() {
   useEffect(() => {
     setSearchOpen(false);
     setSearchResults({ users: [], verses: [], errors: [] });
+    setQuickAccessDropdownOpen(false);
   }, [activeSection]);
+
+  useEffect(() => {
+    if (!composerOpen) return;
+    setSearchOpen(false);
+    setInboxOpen(false);
+  }, [composerOpen]);
 
   useEffect(() => {
     setInboxOpen(false);
   }, [activeSection]);
+
+  useEffect(() => {
+    if (!quickAccessDropdownOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (quickAccessRef.current && !quickAccessRef.current.contains(target)) {
+        setQuickAccessDropdownOpen(false);
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [quickAccessDropdownOpen]);
 
   const loadVerseSearchMetadata = useCallback(async () => {
     try {
@@ -756,17 +783,27 @@ function MainShellInner() {
     };
   }, [verseSettingsState.context, verseSettingsState.joined]);
 
-  const pinnedWorkbenchRows = useMemo(() => (
-    versePriorityContext.pinnedVerses
+  const pinnedWorkbenchRows = useMemo(() => {
+    const rows = versePriorityContext.pinnedVerses
       .map((verseKey) => versePriorityContext.byVerse[verseKey] || null)
-      .filter(Boolean)
-  ), [versePriorityContext.byVerse, versePriorityContext.pinnedVerses]);
+      .filter(Boolean);
+
+    const defaultKey = normalizeVerseKey(versePriorityContext.defaultVerse);
+    if (!defaultKey || rows.length < 2) return rows;
+
+    const defaultIndex = rows.findIndex((row) => normalizeVerseKey(row?.verseType) === defaultKey);
+    if (defaultIndex <= 0) return rows;
+    return [rows[defaultIndex], ...rows.filter((_, index) => index !== defaultIndex)];
+  }, [versePriorityContext.byVerse, versePriorityContext.defaultVerse, versePriorityContext.pinnedVerses]);
 
   const refreshVersePriorityContext = useCallback(async () => {
     await loadVerseSettings({ silent: true });
   }, [loadVerseSettings]);
 
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
+  const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
+  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses";
+  const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile" ? profileShellBackground : null;
   const viewingOtherProfile = activeSection === "profile"
@@ -775,18 +812,63 @@ function MainShellInner() {
 
   return (
     <div
-      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}${showPinnedWorkbench ? " has-workbench" : ""}`}
+      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}`}
       style={shellBackground ? { backgroundImage: `url(${shellBackground})` } : undefined}
     >
       <header className="main-top-chrome">
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
-          <TopChromeSearch
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            onSubmit={runSearch}
-            placeholder={shellMeta.placeholder}
-          />
+          <div className="main-top-search-wrap">
+            <TopChromeSearch
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              onSubmit={runSearch}
+              placeholder={shellMeta.placeholder}
+            />
+            {showVerseSearchDropdown ? (
+              <div className="main-verse-search-dropdown" role="listbox" aria-label="Verse search results">
+                {searching ? <p className="main-muted-copy">Searching...</p> : null}
+                {searchResults.verses.length > 0 ? (
+                  <div className="main-search-verse-list">
+                    {searchResults.verses.map((row, index) => (
+                      <button
+                        key={`verse-inline-${row.verseType || row.verseKey || index}`}
+                        type="button"
+                        className="main-search-verse-card"
+                        style={row.gifUrl ? {
+                          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                        } : undefined}
+                        onClick={() => {
+                          const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                          if (verseKey) {
+                            void emitVerseClick({
+                              verseKey,
+                              surface: "search",
+                              context: {
+                                source: "search",
+                                query: searchQuery.trim(),
+                                rank: index + 1,
+                                ui: "card",
+                              },
+                            });
+                            navigate(`/verse/${encodeURIComponent(verseKey)}`);
+                          }
+                          setSearchOpen(false);
+                        }}
+                      >
+                        <span className="main-search-verse-card-copy">
+                          <strong>{row.title || row.verseType}</strong>
+                          {row.tagline ? <small>{row.tagline}</small> : null}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : !searching ? (
+                  <p className="main-muted-copy">No matches.</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
           <button
             ref={mailButtonRef}
             type="button"
@@ -833,6 +915,101 @@ function MainShellInner() {
           ) : null}
           <button
             type="button"
+            className="main-top-create-btn"
+            onClick={() => setComposerOpen(true)}
+            aria-label="Create on Main"
+            title="Create on Main"
+          >
+            <SquarePen size={15} />
+            <span>Create</span>
+          </button>
+          {showPinnedWorkbench ? (
+            showCompactQuickAccess ? (
+              <div
+                ref={quickAccessRef}
+                className={`main-top-quick-access-compact${quickAccessDropdownOpen ? " is-open" : ""}`}
+                role="region"
+                aria-label="Verse quick access"
+              >
+                <button
+                  type="button"
+                  className={`main-circle-btn main-top-quick-access-toggle${quickAccessDropdownOpen ? " is-open" : ""}`}
+                  onClick={() => setQuickAccessDropdownOpen((prev) => !prev)}
+                  aria-label="Quick access"
+                  aria-expanded={quickAccessDropdownOpen}
+                  aria-controls="main-top-quick-access-dropdown"
+                >
+                  <Pin size={18} />
+                </button>
+                <div
+                  id="main-top-quick-access-dropdown"
+                  className={`main-top-quick-access-dropdown${quickAccessDropdownOpen ? " is-open" : ""}`}
+                >
+                  <p>Quick Access</p>
+                  <div className="main-top-quick-access-dropdown-list">
+                    {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
+                      const key = normalizeVerseKey(row?.verseType);
+                      if (!key) return null;
+                      return (
+                        <button
+                          key={`pin-dropdown-${key}`}
+                          type="button"
+                          className="main-top-quick-access-dropdown-row"
+                          onClick={() => {
+                            setQuickAccessDropdownOpen(false);
+                            setVerseSettingsOpen(false);
+                            navigate(`/verse/${key}`);
+                          }}
+                        >
+                          <span>{row.title || titleCaseVerse(key)}</span>
+                          {key === versePriorityContext.defaultVerse ? (
+                            <span className="main-pinned-workbench-chip-tag">Default</span>
+                          ) : null}
+                        </button>
+                      );
+                    }) : (
+                      <span className="main-pinned-workbench-empty">No quick verses</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+            <div className="main-top-quick-access" role="region" aria-label="Verse quick access">
+              <span className="main-top-quick-access-trigger" aria-hidden>
+                <ChevronLeft size={22} />
+              </span>
+              <div className="main-top-quick-access-content">
+                <span className="main-top-quick-access-title">Quick Access</span>
+                <div className="main-top-quick-access-chips">
+                  {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
+                    const key = normalizeVerseKey(row?.verseType);
+                    if (!key) return null;
+                    return (
+                      <button
+                        key={`pin-workbench-${key}`}
+                        type="button"
+                        className="main-pinned-workbench-chip"
+                        onClick={() => {
+                          setVerseSettingsOpen(false);
+                          navigate(`/verse/${key}`);
+                        }}
+                      >
+                        <span>{row.title || titleCaseVerse(key)}</span>
+                        {key === versePriorityContext.defaultVerse ? (
+                          <span className="main-pinned-workbench-chip-tag">Default</span>
+                        ) : null}
+                      </button>
+                    );
+                  }) : (
+                    <span className="main-pinned-workbench-empty">No quick verses</span>
+                  )}
+                </div>
+              </div>
+            </div>
+            )
+          ) : null}
+          <button
+            type="button"
             className="main-circle-btn"
             onClick={() => setVerseSettingsOpen((v) => !v)}
             aria-label="Verse settings"
@@ -850,46 +1027,7 @@ function MainShellInner() {
         </div>
       </header>
 
-      {showPinnedWorkbench ? (
-        <div className="main-pinned-workbench" role="region" aria-label="Pinned verse quick access">
-          <div className="main-pinned-workbench-inner">
-            <p>Pinned Quick Access</p>
-            <div className="main-pinned-workbench-chips">
-              {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
-                const key = normalizeVerseKey(row?.verseType);
-                if (!key) return null;
-                return (
-                  <button
-                    key={`pin-workbench-${key}`}
-                    type="button"
-                    className="main-pinned-workbench-chip"
-                    onClick={() => {
-                      setVerseSettingsOpen(false);
-                      navigate(`/verse/${key}`);
-                    }}
-                  >
-                    <span>{row.title || titleCaseVerse(key)}</span>
-                    {key === versePriorityContext.defaultVerse ? (
-                      <span className="main-pinned-workbench-chip-tag">Default</span>
-                    ) : null}
-                  </button>
-                );
-              }) : (
-                <span className="main-pinned-workbench-empty">No pinned verses yet</span>
-              )}
-            </div>
-            <button
-              type="button"
-              className="main-pinned-workbench-manage"
-              onClick={() => setVerseSettingsOpen(true)}
-            >
-              Manage
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {searchOpen ? (
+      {showUserSearchOverlay ? (
         <div className="main-search-overlay">
           <div className="main-search-card">
             <div className="main-search-card-head">
@@ -1213,6 +1351,17 @@ function MainShellInner() {
         onDismiss={dismissInboxItem}
         onAction={runInboxAction}
         onMarkAllRead={markAllInboxRead}
+      />
+
+      <MainComposerOverlay
+        open={composerOpen}
+        onClose={() => setComposerOpen(false)}
+        onPublished={() => {
+          void loadVerseSettings({ silent: true });
+        }}
+        onNavigateProfile={() => {
+          openOwnProfile();
+        }}
       />
 
       <main className={`main-shell-stage section-${activeSection}`}>

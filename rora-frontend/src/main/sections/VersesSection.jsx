@@ -36,9 +36,9 @@ function dedupeByVerse(rows = []) {
   return [...map.values()];
 }
 
-function verseTitleCore(label) {
-  const clean = String(label || "Verse").trim();
-  return clean.replace(/\s+verse$/i, "").trim() || clean;
+function isAestheticVerseKey(value) {
+  const key = normalizeVerseKey(value);
+  return key === "aesthetic" || key === "aesthetics";
 }
 
 function recommendationReasons(verse) {
@@ -97,6 +97,11 @@ function countValue(...values) {
   return null;
 }
 
+function formatCount(...values) {
+  const numeric = countValue(...values);
+  return numeric == null ? "0" : numeric.toLocaleString();
+}
+
 function mergeOrderedVerseKeys(primary = [], secondary = []) {
   const seen = new Set();
   const out = [];
@@ -138,6 +143,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [browseStatsMap, setBrowseStatsMap] = useState({});
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
+  const [browseModeTransitioning, setBrowseModeTransitioning] = useState(false);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
 
@@ -266,6 +272,12 @@ export default function VersesSection({ versePriorityContext = null }) {
     loadBrowse();
   }, [verseBrowseMode, loadBrowse]);
 
+  useEffect(() => {
+    setBrowseModeTransitioning(true);
+    const timer = setTimeout(() => setBrowseModeTransitioning(false), 280);
+    return () => clearTimeout(timer);
+  }, [verseBrowseMode]);
+
   const recommendationEntries = useMemo(() => {
     const sourceBuckets = [
       { bucket: "likelyNext", rows: hub.buckets?.likelyNext || [] },
@@ -357,6 +369,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
   const activeFavourited = !!(activeVerseKey && favouritesSet.has(activeVerseKey));
   const activeIsDefault = !!(activeVerseKey && priorityConfig.defaultVerse === activeVerseKey);
+  const activeIsAesthetic = isAestheticVerseKey(activeVerseKey);
+  const aestheticNativeTitle = "✨ Aesthetics Verse ✨";
   const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
 
   const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
@@ -382,11 +396,27 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
     return `${placeholderDescription} ${base}`;
   }, [activeBrowseStats?.description, activeMeta?.description, placeholderDescription]);
+  const weeklyTrafficDisplay = formatCount(
+    activeBrowseStats?.activeUserCount,
+    activeBrowseStats?.weeklyTraffic,
+    activeBrowseStats?.traffic,
+  );
+  const membersDisplay = formatCount(activeBrowseStats?.memberCount, activeBrowseStats?.members);
+  const likesDisplay = formatCount(activeBrowseStats?.likeCount, activeBrowseStats?.likes);
+  const posts7dDisplay = formatCount(
+    activeBrowseStats?.recentPostCount,
+    activeBrowseStats?.sevenDayPostCount,
+    activeBrowseStats?.posts7d,
+  );
 
   const subtitleUsername = user?.username || user?.name || "user";
-  const headerTitle = verseBrowseMode
-    ? `The ${verseTitleCore(activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse")} Verse`
-    : "Verse Hub";
+  const browseBaseTitle = activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse";
+  const browseNativeTitle = activeIsAesthetic ? aestheticNativeTitle : browseBaseTitle;
+  const heroTitle = activeIsAesthetic
+    ? aestheticNativeTitle
+    : (activeVerse?.title || activeMeta?.displayName || "Verse");
+  const heroTitleClassName = `${activeMeta?.fontClass || ""}${activeIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+  const headerTitle = verseBrowseMode ? browseNativeTitle : "Verse Hub";
   const recommendationsEnabled = hub.settingsContext?.recommendEnabled !== false;
   const hasRecommendations = recommendationEntries.length > 0;
 
@@ -615,9 +645,9 @@ export default function VersesSection({ versePriorityContext = null }) {
     : undefined;
 
   return (
-    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}`} style={sectionStyle}>
+    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}`} style={sectionStyle}>
       <div className="main-section-head main-verse-hub-head">
-        <h2 className="main-verse-hub-title">{headerTitle}</h2>
+        <h2 className={`main-verse-hub-title${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
           <p className="main-verse-hub-subtitle">{`${subtitleUsername}'s joined verses`}</p>
         ) : null}
@@ -638,13 +668,13 @@ export default function VersesSection({ versePriorityContext = null }) {
               <article className="main-hero-box" style={heroImage ? { backgroundImage: `url(${heroImage})` } : undefined}>
                 {!verseBrowseMode ? (
                   <>
+                    {activeIsDefault ? (
+                      <span className="main-verse-default-chip main-hero-default-corner-chip">Default</span>
+                    ) : null}
                     <div className="main-hero-title-overlay">
-                      <h3 className={activeMeta?.fontClass || ""}>
-                        {activeVerse?.title || activeMeta?.displayName || "Verse"}
+                      <h3 className={heroTitleClassName}>
+                        {heroTitle}
                       </h3>
-                      {activeIsDefault ? (
-                        <span className="main-verse-default-chip">Default</span>
-                      ) : null}
                       <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse, { ui: "hero" })}>
                         Enter
                       </button>
@@ -666,12 +696,12 @@ export default function VersesSection({ versePriorityContext = null }) {
                     </button>
                     <button
                       type="button"
-                      className={`main-like-btn main-hero-like-btn${activeLiked ? " is-on" : ""}`}
+                      className={`main-hero-like-btn${activeLiked ? " is-on" : ""}`}
                       onClick={() => toggleLike({ verseType: activeVerseKey })}
                       aria-label={activeLiked ? "Unlike verse" : "Like verse"}
                       title={activeLiked ? "Unlike verse" : "Like verse"}
                     >
-                      <HeartI liked={activeLiked} size={17} />
+                      <HeartI liked={activeLiked} size={30} likedColor="#f5c542" />
                     </button>
                   </div>
                 )}
@@ -801,14 +831,14 @@ export default function VersesSection({ versePriorityContext = null }) {
           ) : (
             <div className="main-browse-side-panels">
               <div className="main-browse-override-card">
-                <h3>{activeBrowseStats?.displayName || activeMeta?.displayName || "Verse"}</h3>
+                <h3 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>{browseNativeTitle}</h3>
                 <p>{browseDescription}</p>
               </div>
               <div className="main-browse-override-stats">
-                <p><span>Weekly traffic</span><strong>{activeBrowseStats?.activeUserCount ?? 0}</strong></p>
-                <p><span>Members</span><strong>{activeBrowseStats?.memberCount ?? 0}</strong></p>
-                <p><span>Public likes</span><strong>{activeBrowseStats?.likeCount ?? 0}</strong></p>
-                <p><span>7d posts</span><strong>{activeBrowseStats?.recentPostCount ?? 0}</strong></p>
+                <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>
+                <p><span>Members</span><strong>{membersDisplay}</strong></p>
+                <p><span>Public likes</span><strong>{likesDisplay}</strong></p>
+                <p><span>7d posts</span><strong>{posts7dDisplay}</strong></p>
               </div>
             </div>
           )}

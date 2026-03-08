@@ -2180,12 +2180,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         <aside className="main-cockpit-detail">
           <div className="main-cockpit-detail-head">
             <div className="main-cockpit-head-copy">
-              <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
-                {selectedVerseTitle}
-              </h3>
-              {selectedIsDefault ? (
-                <span className="main-overview-default-chip">Default</span>
-              ) : null}
+              <div className="main-cockpit-head-title-row">
+                <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
+                  {selectedVerseTitle}
+                </h3>
+                {selectedIsDefault ? (
+                  <span className="main-overview-default-chip">Default</span>
+                ) : null}
+              </div>
               <p>{selectedSubaccount ? `@${selectedUsername || "subaccount"} · ${selectedDisplayName}` : "Choose a slot or overflow row"}</p>
             </div>
             <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">

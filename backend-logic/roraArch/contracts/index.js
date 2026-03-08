@@ -6,6 +6,7 @@
  */
 
 export * as contentPacket from "./contentPacket.js";
+export * as mainContent from "./mainContentContract.js";
 export * as rendererRegistry from "./rendererRegistry.js";
 export * as lookInto from "./lookIntoContract.js";
 export * as verseMetadata from "./verseMetadataRegistry.js";
