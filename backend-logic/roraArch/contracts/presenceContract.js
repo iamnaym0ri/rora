@@ -13,6 +13,8 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import * as settingsModel from "../models/settingsModel.js";
+import * as blockModel from "../models/blockModel.js";
 
 // --- Constants ---
 
@@ -79,8 +81,19 @@ export async function setStatus(userId, status, customStatus = null) {
 
 /**
  * Get presence for a single user.
+ * If the target user has showOnlineStatus=false, returns hidden unless
+ * the requesting user is the same user (requestingUserId).
  */
-export async function getPresence(userId) {
+export async function getPresence(userId, requestingUserId = null) {
+  // Check if user has hidden their online status or is blocked (unless viewing own status)
+  if (requestingUserId && requestingUserId !== userId) {
+    const [hidden, blocked] = await Promise.all([
+      isPresenceHidden(userId),
+      blockModel.isBlocked(userId, requestingUserId).catch(() => false),
+    ]);
+    if (hidden || blocked) return { userId, status: "hidden" };
+  }
+
   const { data, error } = await supabase
     .from("user_presence")
     .select("*")
@@ -97,30 +110,50 @@ export async function getPresence(userId) {
 
 /**
  * Get presence for multiple users (batch, for friend lists).
+ * Respects showOnlineStatus privacy setting — hidden users return status "hidden".
  * @param {number[]} userIds
+ * @param {number|null} requestingUserId - the user making the request (to exclude self from hiding)
  * @returns {Promise<Map<number, Object>>}
  */
-export async function getPresenceBatch(userIds) {
+export async function getPresenceBatch(userIds, requestingUserId = null) {
   if (!userIds.length) return new Map();
 
-  const { data, error } = await supabase
-    .from("user_presence")
-    .select("*")
-    .in("user_id", userIds);
+  // Load presence, privacy settings, and blocks in parallel
+  const [presenceResult, hiddenSet, blockedIds] = await Promise.all([
+    supabase.from("user_presence").select("*").in("user_id", userIds),
+    getHiddenUserIds(userIds, requestingUserId),
+    requestingUserId
+      ? blockModel.getBidirectionalBlockedIds(requestingUserId).catch(() => [])
+      : Promise.resolve([]),
+  ]);
 
-  if (error) {
-    console.error("[presence] getPresenceBatch error:", error.message);
+  // Merge blocked IDs into hidden set
+  const blockedSet = new Set(blockedIds);
+  for (const id of blockedSet) {
+    if (id !== requestingUserId) hiddenSet.add(id);
+  }
+
+  if (presenceResult.error) {
+    console.error("[presence] getPresenceBatch error:", presenceResult.error.message);
     return new Map();
   }
 
   const result = new Map();
-  for (const row of data || []) {
-    result.set(row.user_id, resolvePresenceStatus(row));
+  for (const row of presenceResult.data || []) {
+    if (hiddenSet.has(row.user_id)) {
+      result.set(row.user_id, { userId: row.user_id, status: "hidden" });
+    } else {
+      result.set(row.user_id, resolvePresenceStatus(row));
+    }
   }
-  // Fill missing with offline
+  // Fill missing with offline or hidden
   for (const id of userIds) {
     if (!result.has(id)) {
-      result.set(id, { userId: id, status: PRESENCE_STATUS.OFFLINE });
+      if (hiddenSet.has(id)) {
+        result.set(id, { userId: id, status: "hidden" });
+      } else {
+        result.set(id, { userId: id, status: PRESENCE_STATUS.OFFLINE });
+      }
     }
   }
   return result;
@@ -143,6 +176,40 @@ export async function goOffline(userId) {
     );
 
   if (error) console.error("[presence] goOffline error:", error.message);
+}
+
+// --- Privacy helpers ---
+
+async function isPresenceHidden(userId) {
+  try {
+    const row = await settingsModel.getSettingsRow(userId);
+    return row?.settings?.privacy?.showOnlineStatus === false;
+  } catch {
+    return false;
+  }
+}
+
+async function getHiddenUserIds(userIds, requestingUserId) {
+  const hidden = new Set();
+  try {
+    // Batch-load settings for all requested users
+    const { data, error } = await supabase
+      .from("rora_main_settings")
+      .select("user_id, settings")
+      .in("user_id", userIds);
+
+    if (error) return hidden;
+
+    for (const row of data || []) {
+      if (row.user_id === requestingUserId) continue; // Don't hide own status
+      if (row.settings?.privacy?.showOnlineStatus === false) {
+        hidden.add(row.user_id);
+      }
+    }
+  } catch {
+    // On error, don't hide anyone
+  }
+  return hidden;
 }
 
 // --- Internal ---

@@ -107,6 +107,19 @@ export async function subAccCreation(user, type) {
   return created;
 }
 
+export async function findUsersByIds(userIds) {
+  const ids = (userIds || []).map(Number).filter(Number.isFinite);
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("rora")
+    .select("id, username, name")
+    .in("id", ids);
+
+  if (error) throw error;
+  return data || [];
+}
+
 export async function editUserProfile(bio, pfp, banner, userId) {
   const { data, error } = await supabase
     .from("user_profiles")

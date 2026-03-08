@@ -1,0 +1,403 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, LogOut } from "lucide-react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../useAuth.js";
+import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
+import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
+import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
+import SettingsLayout from "./components/SettingsLayout.jsx";
+import SettingsRail from "./components/SettingsRail.jsx";
+import SettingsRow from "./components/SettingsRow.jsx";
+import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
+import SettingsSelect from "./components/SettingsSelect.jsx";
+import SettingsTextInput from "./components/SettingsTextInput.jsx";
+import SettingsToggle from "./components/SettingsToggle.jsx";
+import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
+import useMainSettings from "./hooks/useMainSettings.js";
+import {
+  getRenderableSections,
+  getSectionDefinitions,
+  shouldRenderField,
+  STORED_ONLY_POLICY,
+} from "./settingsRegistry.js";
+import "../main.css";
+
+const SESSION_SECTION = {
+  key: "session",
+  label: "Session",
+};
+
+function formatTime(value) {
+  if (!value) return "Never";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Never";
+  return date.toLocaleString();
+}
+
+function buildBadges(field) {
+  const badges = [];
+  if (field.enforced) {
+    badges.push({ variant: "enforced", label: "Enforced" });
+  }
+  if (field.uiPreference) {
+    badges.push({ variant: "ui", label: "UI preference" });
+  }
+  if (field.readOnly) {
+    badges.push({ variant: "muted", label: "Read only" });
+  }
+  return badges;
+}
+
+export default function SettingsPage() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const renderableSections = useMemo(() => getRenderableSections(), []);
+  const {
+    loading,
+    saving,
+    loadError,
+    errors,
+    meta,
+    lastSavedAt,
+    draftSettings,
+    dirtySections,
+    hasDirty,
+    verseOptions,
+    setFieldValue,
+    discardChanges,
+    saveChanges,
+    reload,
+  } = useMainSettings({ user });
+
+  const railSections = useMemo(
+    () => [...renderableSections.map((section) => ({ key: section.key, label: section.label })), SESSION_SECTION],
+    [renderableSections]
+  );
+  const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
+
+  const sectionRefs = useRef(new Map());
+
+  const registerSectionRef = useCallback((sectionKey, node) => {
+    if (node) {
+      sectionRefs.current.set(sectionKey, node);
+      return;
+    }
+    sectionRefs.current.delete(sectionKey);
+  }, []);
+
+  const scrollToSection = useCallback((sectionKey) => {
+    const node = sectionRefs.current.get(sectionKey);
+    if (!node) return;
+    setActiveSection(sectionKey);
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
+      return undefined;
+    }
+
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top);
+        if (visible.length === 0) return;
+
+        const sectionKey = visible[0].target.getAttribute("data-settings-section");
+        if (sectionKey) setActiveSection(sectionKey);
+      },
+      {
+        rootMargin: "-18% 0px -65% 0px",
+        threshold: [0.12, 0.3, 0.55],
+      }
+    );
+
+    for (const node of sectionRefs.current.values()) {
+      observer.observe(node);
+    }
+
+    return () => observer.disconnect();
+  }, [loading, loadError, railSections.length]);
+
+  const enforcementSummary = useMemo(() => {
+    const allSections = getSectionDefinitions();
+    let renderedFields = 0;
+    let enforcedFields = 0;
+    let hiddenStoredOnly = 0;
+
+    for (const section of allSections) {
+      for (const field of section.fields) {
+        const visible = shouldRenderField(field);
+        if (visible) {
+          renderedFields += 1;
+          if (field.enforced) enforcedFields += 1;
+          continue;
+        }
+        if (field.comingSoon) hiddenStoredOnly += 1;
+      }
+    }
+
+    return {
+      renderedFields,
+      enforcedFields,
+      hiddenStoredOnly,
+    };
+  }, []);
+
+  const errorByKeyPath = useMemo(() => {
+    const map = new Map();
+    for (const entry of errors) {
+      if (!entry?.keyPath || map.has(entry.keyPath)) continue;
+      map.set(entry.keyPath, entry.message);
+    }
+    return map;
+  }, [errors]);
+
+  const settingsVersion = meta.version || draftSettings?.settings_version || null;
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await logout();
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast.error("Logout failed");
+    }
+  }, [logout, navigate]);
+
+  const renderFieldControl = useCallback((section, field, value) => {
+    const disabled = saving;
+
+    if (field.control === "toggle") {
+      return (
+        <SettingsToggle
+          checked={Boolean(value)}
+          disabled={disabled || field.readOnly}
+          ariaLabel={field.label}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "select") {
+      return (
+        <SettingsSelect
+          value={value ?? ""}
+          disabled={disabled || field.readOnly}
+          options={field.options || []}
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "chips") {
+      if (field.joinedOnly) {
+        return (
+          <SettingsVerseMultiSelect
+            values={Array.isArray(value) ? value : []}
+            options={verseOptions}
+            disabled={disabled || field.readOnly || verseOptions.length === 0}
+            onChange={(next) => setFieldValue(section.key, field.key, next)}
+          />
+        );
+      }
+
+      return (
+        <SettingsChipsInput
+          values={Array.isArray(value) ? value : []}
+          disabled={disabled || field.readOnly}
+          placeholder="Type verse key, press Enter"
+          onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "defaultVerse") {
+      return (
+        <SettingsSelect
+          value={value || ""}
+          disabled={disabled || field.readOnly || verseOptions.length === 0}
+          options={[{ value: "", label: "No default verse" }, ...verseOptions]}
+          onChange={(next) => setFieldValue(section.key, field.key, next || null)}
+        />
+      );
+    }
+
+    return (
+      <SettingsTextInput
+        value={value ?? ""}
+        disabled={disabled}
+        readOnly={field.readOnly}
+        onChange={(next) => setFieldValue(section.key, field.key, next)}
+      />
+    );
+  }, [saving, setFieldValue, verseOptions]);
+
+  const header = (
+    <div className="main-settings-head">
+      <div className="main-settings-head-left">
+        <button
+          type="button"
+          className="main-circle-btn main-settings-back-btn"
+          aria-label="Back to Main"
+          onClick={() => navigate("/app")}
+        >
+          <ArrowLeft size={18} />
+        </button>
+
+        <div>
+          <h1 className="main-settings-page-title">Settings</h1>
+          <p className="main-settings-page-subtitle">
+            Main account controls aligned with the current validation schema.
+          </p>
+        </div>
+      </div>
+
+      <div className="main-settings-head-status">
+        <p className={`main-settings-save-state${hasDirty ? " is-dirty" : ""}`}>
+          {hasDirty ? "Unsaved changes" : "Saved"}
+        </p>
+        <p>Storage: {meta.source || "unknown"}</p>
+        <p>Last update: {formatTime(lastSavedAt)}</p>
+      </div>
+    </div>
+  );
+
+  const statusCard = (
+    <div className="main-settings-status-card">
+      <h3>Status</h3>
+      <p>
+        <span>Schema version</span>
+        <strong>{settingsVersion || "n/a"}</strong>
+      </p>
+      <p>
+        <span>Rendered controls</span>
+        <strong>{enforcementSummary.renderedFields}</strong>
+      </p>
+      <p>
+        <span>Enforced controls</span>
+        <strong>{enforcementSummary.enforcedFields}</strong>
+      </p>
+      <p>
+        <span>Stored-only hidden</span>
+        <strong>{enforcementSummary.hiddenStoredOnly}</strong>
+      </p>
+      <small>
+        Policy: {STORED_ONLY_POLICY === "hide" ? "stored-only settings are hidden" : "stored-only settings are visible"}.
+      </small>
+    </div>
+  );
+
+  const content = (
+    <>
+      {loading ? (
+        <div className="main-settings-state-card">
+          <p>Loading settings...</p>
+        </div>
+      ) : loadError ? (
+        <div className="main-settings-state-card is-error">
+          <p>{loadError}</p>
+          <button type="button" className="main-settings-retry-btn" onClick={() => reload()}>
+            Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          <SettingsErrorBanner errors={errors} />
+
+          {renderableSections.map((section) => (
+            <SettingsSectionCard
+              key={section.key}
+              id={`settings-${section.key}`}
+              sectionKey={section.key}
+              title={section.label}
+              description={section.description}
+              innerRef={(node) => registerSectionRef(section.key, node)}
+            >
+              {section.fields.map((field) => {
+                const keyPath = `${section.key}.${field.key}`;
+                const value = draftSettings?.[section.key]?.[field.key];
+                const fieldError = errorByKeyPath.get(keyPath) || "";
+                const badges = buildBadges(field);
+
+                let helper = field.helperText || "";
+                if (field.joinedOnly && verseOptions.length === 0) {
+                  helper = "Join a verse to configure this.";
+                }
+                if (field.key === "recommendVerses" && value === false) {
+                  helper = "Recommendations will be hidden in Verse Hub.";
+                }
+
+                return (
+                  <SettingsRow
+                    key={keyPath}
+                    label={field.label}
+                    description={field.description}
+                    helper={helper}
+                    badges={badges}
+                    error={fieldError}
+                  >
+                    {renderFieldControl(section, field, value)}
+                  </SettingsRow>
+                );
+              })}
+            </SettingsSectionCard>
+          ))}
+
+          <SettingsSectionCard
+            id="settings-session"
+            sectionKey="session"
+            title="Session"
+            description="Control your current authenticated session."
+            innerRef={(node) => registerSectionRef("session", node)}
+          >
+            <SettingsRow
+              label="Sign Out"
+              description="Log out from this device."
+            >
+              <button
+                type="button"
+                className="main-settings-session-btn"
+                disabled={saving}
+                onClick={handleLogout}
+              >
+                <LogOut size={14} />
+                <span>Log Out</span>
+              </button>
+            </SettingsRow>
+          </SettingsSectionCard>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <SettingsLayout
+      header={header}
+      rail={(
+        <SettingsRail
+          sections={railSections}
+          activeSection={activeSection}
+          onSelect={scrollToSection}
+        />
+      )}
+      status={statusCard}
+      footer={(
+        <SettingsFooterBar
+          visible={hasDirty}
+          saving={saving}
+          dirtyCount={dirtySections.size}
+          onDiscard={discardChanges}
+          onSave={() => {
+            void saveChanges();
+          }}
+        />
+      )}
+    >
+      {content}
+    </SettingsLayout>
+  );
+}

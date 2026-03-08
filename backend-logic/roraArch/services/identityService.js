@@ -1,4 +1,6 @@
 import * as identityModel from "../models/identityModel.js";
+import * as blockModel from "../models/blockModel.js";
+import { canViewUserProfile, buildRedactedProfile } from "../contracts/profileVisibility.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 
@@ -150,11 +152,35 @@ export async function getFullUserByIdentifier(identifier) {
 }
 
 export async function searchUser(req, res) {
+  const viewerId = req.user?.id;
   const identifier = req.body.identifier || req.body.username || req.body.id || req.body.email;
 
   const fullUser = await getFullUserByIdentifier(identifier);
   if (!fullUser) {
-    return res.status(404).json({ message: "User Not Found😔" });
+    return res.status(404).json({ message: "User Not Found" });
+  }
+
+  // Block check: if blocked, return as not found
+  if (viewerId && viewerId !== fullUser.id) {
+    try {
+      const blocked = await blockModel.isBlocked(viewerId, fullUser.id);
+      if (blocked) {
+        return res.status(404).json({ message: "User Not Found" });
+      }
+    } catch { /* fail-open */ }
+  }
+
+  // Profile visibility check: redact if not allowed
+  if (viewerId && viewerId !== fullUser.id) {
+    try {
+      const { allowed } = await canViewUserProfile(viewerId, fullUser.id);
+      if (!allowed) {
+        return res.status(200).json({
+          message: "Full User Found!",
+          fUser: buildRedactedProfile(fullUser.id),
+        });
+      }
+    } catch { /* fail-open */ }
   }
 
   return res.status(200).json({ message: "Full User Found!", fUser: fullUser });

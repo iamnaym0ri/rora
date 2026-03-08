@@ -11,6 +11,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import * as blockModel from "../models/blockModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
@@ -434,6 +435,34 @@ export async function sendLookIntoMessage(req, res) {
 
     const isMember = await isSubAccMemberOfThread({ threadId, subAccId: sa.id });
     if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+
+    // Block check: look up other thread members' user_ids and check for blocks
+    try {
+      const { data: members } = await supabase
+        .from("dm_members")
+        .select("sub_account_id")
+        .eq("thread_id", threadId)
+        .neq("sub_account_id", sa.id)
+        .limit(10);
+
+      if (members && members.length > 0) {
+        const subAccIds = members.map((m) => m.sub_account_id);
+        const { data: subAccRows } = await supabase
+          .from("verse_sub_accounts")
+          .select("user_id")
+          .in("id", subAccIds);
+
+        const otherUserIds = (subAccRows || []).map((r) => Number(r.user_id)).filter(Number.isFinite);
+        for (const otherUserId of otherUserIds) {
+          const blocked = await blockModel.isBlocked(userId, otherUserId);
+          if (blocked) {
+            return res.status(403).json({ error: "Cannot send message to this user" });
+          }
+        }
+      }
+    } catch (blockErr) {
+      console.warn("[lookInto.sendMessage] block check failed, allowing:", blockErr?.message);
+    }
 
     // Process attachments
     const attachments = [];

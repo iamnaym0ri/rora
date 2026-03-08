@@ -3477,65 +3477,14 @@ function sanitizeAny(x) {
   }
 }
 
+// Single source of truth: verseModel.DEFAULTS_BY_VERSE_TYPE
+// This wrapper adds profile defaults dynamically (not stored in model defaults).
 function getVerseSettingsDefaults(verseType) {
   const vt = String(verseType || "").toLowerCase();
+  const base = verseModel.DEFAULTS_BY_VERSE_TYPE[vt] || {};
 
-  if (vt === "aesthetics") {
-    return {
-      ui: {
-        theme: "dark",
-        accent: "pink",
-        reduceMotion: false,
-        compactMode: false,
-      },
-      profile: {
-        displayName: "",
-        bio: "",
-        banner: "",
-        pfp: "",
-        bannerPosX: 50,
-        bannerPosY: 50,
-        bannerZoom: 1,
-        pfpPosX: 50,
-        pfpPosY: 50,
-        pfpZoom: 1,
-      },
-      feed: {
-        defaultLane: "fits",
-        autoplay: false,
-        showSensitive: false,
-        defaultSort: "trending",
-      },
-      discovery: {
-        showEmergentStyles: true,
-        showTasteRow: true,
-        saveSearchHistory: true,
-      },
-      tracker: {
-        showWidget: true,
-        autoRefresh: true,
-        refreshIntervalSec: 45,
-        showPulse: true,
-        showExplanations: true,
-        showBadges: true,
-      },
-      notifications: {
-        likes: true,
-        comments: true,
-        follows: true,
-        dms: true,
-      },
-      privacy: {
-        allowDMs: "followers", // everyone | followers | no_one
-        allowFollows: true,
-        profileVisibility: "everyone", // everyone | followers | no_one
-        accountPrivate: false,
-      },
-    };
-  }
-
-  // generic fallback
-  return {
+  // Generic fallback for unknown verse types
+  const fallback = {
     ui: { reduceMotion: false, compactMode: false },
     notifications: { likes: true, comments: true, follows: true, dms: true },
     privacy: {
@@ -3545,6 +3494,26 @@ function getVerseSettingsDefaults(verseType) {
       accountPrivate: false,
     },
   };
+
+  // Profile defaults are dynamic (not stored in model) — merge them in
+  const profileDefaults = {
+    displayName: "",
+    bio: "",
+    banner: "",
+    pfp: "",
+    bannerPosX: 50,
+    bannerPosY: 50,
+    bannerZoom: 1,
+    pfpPosX: 50,
+    pfpPosY: 50,
+    pfpZoom: 1,
+  };
+
+  const merged = Object.keys(base).length > 0
+    ? { ...base, profile: { ...profileDefaults, ...(base.profile || {}) } }
+    : { ...fallback, profile: profileDefaults };
+
+  return merged;
 }
 
 function clampNum(v, min, max, fallback) {

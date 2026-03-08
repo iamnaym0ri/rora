@@ -1,230 +1,272 @@
-Codex Commander Script — Verse Hub Recommender V1 Beta UI Alignment (Frontend Instrumentation + Minimal UI Enhancements)
+```text
+Codex Commander Script — Settings Final Nail + Beta-Readiness Deep Scan (Pre-Push)
 
 Mission:
-Align rora-frontend Verse Hub UI to the upgraded V1 Beta backend 1:1 by fixing the three critical gaps:
-1) Impression tracking (missing)
-2) Enter event tracking from Overview + Messages + Search (missing)
-3) Batch job scheduling guidance + verification hooks (backend job exists but isn’t scheduled)
+1) Finish the “final nail” tightening pass for Main Settings + Verse Settings Root.
+2) THEN run a deep scan across frontend + backend + DB contracts (code-level) to judge if Settings is truly “beta-ready” as a platform control plane.
+3) Produce a brutally clear readiness report: what’s done, what’s missing, what’s risky.
 
-This is a frontend-first pass. Do NOT modify core backend scoring logic. You may add lightweight “job trigger” endpoints only if absolutely needed and explicitly noted, but prefer scheduling the existing script.
+Hard rules:
+- Do NOT invent new settings keys during the tightening pass.
+- Do NOT add direct Supabase client access to unrestricted tables.
+- All settings persistence remains behind backend endpoints (cookie-session auth).
+- If required endpoints/infra are missing, STOP implementation and output a Missing Infra Report.
 
-Primary outcome:
-- The new recommender actually learns (taste vector + co-occurrence + momentum) because events are fully ingested.
-- Frontend remains stable, no spammy event calls, no double counting.
-- Codex produces a handoff report describing changes and how to schedule the batch job.
+------------------------------------------------------------
+PHASE 0 — PRE-FLIGHT (MANDATORY)
 
---------------------------------------------------------------------
-0) PRE-FLIGHT (MANDATORY SCAN)
+0.1 Confirm backend routes exist in code (and are mounted under /rora/main):
+Main Settings:
+- GET  /rora/main/settings
+- PATCH /rora/main/settings
+- POST /rora/main/settings (fallback)
 
-Before editing anything, inspect and summarize:
+Verse Settings Root:
+- GET   /rora/main/verses/settings-root
+- PATCH /rora/main/verses/settings-root
+- GET   /rora/main/verses/joined-list
+- POST  /rora/main/verses/leave
 
-Frontend:
-- rora-frontend/src/main/sections/VersesSection.jsx
-- rora-frontend/src/main/sections/OverviewSection.jsx
-- rora-frontend/src/main/messages/MessagesSection.jsx
-- rora-frontend/src/main/MainShell.jsx (verse entry helpers if any)
-- rora-frontend/src/main/sections/VersesSection.jsx existing calls:
-  - GET /rora/main/verses/hub
-  - POST /rora/main/verses/feedback
-  - POST /rora/main/verses/join
-  - POST /rora/main/verses/like
+Blocks:
+- GET    /rora/main/settings/blocks
+- POST   /rora/main/settings/blocks
+- DELETE /rora/main/settings/blocks/:targetUserId
 
-Backend contract (read-only):
-- New endpoint: POST /rora/main/verses/event
-Body: { verseKey, eventType, surface?, context? }
-Events supported: impression, click, enter, join, dismiss, undismiss, like, unlike, dwell, return
+Gear Drawer:
+- POST /rora/main/verses/subaccounts/default
+- POST /rora/main/verses/subaccounts/pin
+- POST /rora/main/verses/favourite
 
-Deliverable:
-- “Preflight Findings” section: current event emission coverage, and where entry paths bypass feedback.
+0.2 Confirm frontend call sites:
+Main settings page uses /rora/main/settings
+Verse settings root uses /rora/main/verses/settings-root + joined-list
+Gear drawer uses joined-list (or at least does not hard-depend on /verses/hub)
 
---------------------------------------------------------------------
-1) BUILD A SINGLE FRONTEND EVENT CLIENT (NO DUPLICATION)
+If any mismatch:
+- STOP and write “Contract Mismatch Report” with file paths + expected vs actual.
 
-Create a small client helper so every surface uses the same logic and dedupe rules:
+------------------------------------------------------------
+PHASE 1 — FINAL NAIL IMPLEMENTATION (TIGHTENING PASS)
 
-Create file:
-- rora-frontend/src/main/verses/verseEvents.js
+1) Override delete/reset semantics (must be explicit and safe)
+Current risk:
+- overrides can be written, but no safe delete/reset UX exists
+- users can’t undo per-verse overrides properly
 
-Export functions:
-- emitVerseEvent({ verseKey, eventType, surface, context })
-- emitVerseImpressionOnce({ verseKey, surface, context, sessionKey? })
-- emitVerseEnter({ verseKey, surface, context })
-- emitVerseClick({ verseKey, surface, context })
-- (optional) emitVerseDwell({ verseKey, surface, seconds, context })
+Preferred contract: PATCH supports delete via null leaf
+Example:
+{ verseOverrides: { aesthetics: { privacy: { allowDMs: null } } } }
 
-Rules:
-- Always call POST /rora/main/verses/event
-- Axios must include credentials (cookie session)
-- Dedupe: impressions must NOT fire repeatedly on re-render
-- Use in-memory Set in module scope + optional sessionStorage key so refresh doesn’t spam
-- Rate-limit: if a verseKey impression was emitted in the last 10 minutes, do not emit again (configurable)
+Backend required behavior:
+- detect null leaf values in verseOverrides
+- delete that leaf from stored JSON
+- if verseOverrides[verseKey] becomes empty, delete the verseKey object
+- verseOverrides[verseKey]=null deletes entire override set for that verse
+- still enforce joined-only verse key invariants
 
-Context recommended fields:
-- context.bucket (likelyNext/friendRelevant/trending/explore)
-- context.rank (position within bucket)
-- context.ui (card/list/grid)
-- context.source (hub/overview/messages/search)
-- context.query (search query if applicable)
+Frontend required behavior:
+- add “Reset override” control per override row (sends null leaf)
+- add “Reset all overrides for verse” (sends verseOverrides[verseKey]=null)
+- after reset, confirm UI reflects deletion without requiring page refresh
 
---------------------------------------------------------------------
-2) FIX CRITICAL GAP #1 — IMPRESSION TRACKING IN VERSESSECTION
+If backend validator prevents null:
+- STOP and output “Override Delete Blocker Report”
+- propose a dedicated DELETE endpoint as fallback, but do not implement both paths.
 
-Goal:
-Whenever Verse cards are shown to the user, emit “impression” events.
+2) Joined-only guardrails in UI (avoid invalid values)
+Even if backend rejects invalid:
+- UI should not allow or encourage invalid verse keys.
 
-Implementation requirement:
-Use IntersectionObserver so impressions reflect actual visibility, not just render.
+Main Settings:
+- remove free-text fallback for defaultVerse / pinned / favourites
+- only allow selecting from joined verses list
+- if joined empty, show “Join a verse first” placeholder
 
-Steps:
-2.1 In VersesSection.jsx, for each verse card:
-- attach a ref (or use a callback ref)
-- observe visibility (>= 0.5 threshold)
-- when first becomes visible, call:
-  emitVerseImpressionOnce({ verseKey, surface:"versesHub", context:{ bucket, rank } })
+Verse Settings Root:
+- overrides must only list joined verses
+- after leaving a verse:
+  - remove from joined list
+  - remove from overrides candidate list
+  - remove from pinned/default/favourites UI representations (after server confirms)
 
-2.2 Avoid spam:
-- Each verseKey should emit at most once per session per bucket view.
-- Do not emit impressions for dismissed verses that are not rendered.
+3) Gear drawer improvements
+- Switch gear drawer fetch to GET /rora/main/verses/joined-list
+- Ensure action calls show success + failure toasts
+- Add empty joined state UX (“No joined verses yet” + button to go to Verses section)
+- Avoid /verses/hub in drawer (drawer doesn’t need snapshot compute)
 
-2.3 Testing:
-- Open verses hub, scroll, verify impression events are sent once per verse card.
-- Confirm no repeated impression posts on state changes.
+4) Main Settings UI polish (match Rora Main)
+- keep near-black surfaces, thin borders, no gradients
+- consistent control sizing + row alignment
+- sticky rail + sticky footer
+- backend validation errors:
+  - top banner list
+  - row-level highlight + inline errors
+- discard truly resets to server state
+- save only sends dirty sections, preserves draft on partial failure
 
---------------------------------------------------------------------
-3) FIX CRITICAL GAP #2 — ENTER EVENTS FROM OVERVIEW + MESSAGES + SEARCH
+5) Safety sanity check (do NOT skip)
+- confirm settings UI does NOT import supabase client for data
+- confirm no direct PostgREST calls to unrestricted tables exist in settings flows
+If found:
+- STOP and output “Direct DB Access Risk Report” with file paths.
 
-Goal:
-Every time user enters a verse outside VersesSection, record an “enter” event first.
+------------------------------------------------------------
+PHASE 2 — VERIFICATION (MUST RUN BEFORE DEEP SCAN)
 
-3.1 OverviewSection enter flow
-Find the exact code path that navigates to:
-- /verse/:verseKey (often window.location.assign)
-Before navigation, call:
-- await emitVerseEnter({ verseKey, surface:"overview", context:{ sourcePanel, surfaceHint } })
-Then navigate.
+A) Local functional smoke (manual/dev):
+- /settings: change privacy.friendRequestPolicy, save, reload, persists
+- /settings: toggle showOnlineStatus, save, verify presence hides elsewhere
+- /settings: disable recommendVerses, save, Verse hub shows disabled state
+- /verse-settings:
+  - write an override, save, reload, persists
+  - reset override, save, reload, override removed
+  - leave verse, confirms removed from joined list and no longer selectable in overrides
 
-Important:
-- Do not block navigation for long; set a short timeout (e.g. 350ms max) and proceed even if request fails.
-- Use Promise.race([emit, timeout]) so UX remains snappy.
+B) Network contract verification:
+- PATCH /rora/main/settings returns { settings, meta:{version,updatedAt,source} }
+- PATCH /rora/main/verses/settings-root returns { verseSystem, verseOverrides, meta }
+- POST /rora/main/verses/leave returns ok and joined-list updates
 
-3.2 MessagesSection enter flow
-Find Enter Verse button in Look Into thread or any verse entry.
-Before navigation:
-- await emitVerseEnter({ verseKey, surface:"messages", context:{ threadId, mode:"lookInto" } })
-Then navigate.
+C) Build:
+- npm --prefix rora-frontend run -s build
+- npm --prefix backend-logic run -s check:syntax
 
-3.3 Search results enter/click flow
-If you have verse search or directory:
-- On click of search result verse card:
-  emitVerseClick({ verseKey, surface:"search", context:{ query, rank } })
-- If click also enters verse directly, also emit enter:
-  emitVerseEnter({ verseKey, surface:"search" })
+If any fail:
+- STOP and write “Push Blocker Report” with exact failing step and why.
 
-3.4 Validate other entry paths
-Search codebase for:
-- "/verse/" navigation
-- window.location.assign("/verse/")
-- navigate(`/verse/${...}`)
-Ensure each path emits enter.
-
-Deliverable:
-- A checklist of all entry paths confirmed to emit enter.
-
---------------------------------------------------------------------
-4) OPTIONAL BUT RECOMMENDED — USE V1 RESPONSE FIELDS IN UI (MINIMAL)
-
-Not required for learning, but V1 provides richer explainability. Add light UI enhancements with no redesign.
-
-In VersesSection.jsx, for each recommended verse card:
-- render 1–3 “reason chips” from:
-  - verse.reasons[]
-  - verse.matchedTags[] (tag chips)
-- optionally show small breakdown indicators:
-  - taste/social/momentum/similarity if breakdown values exceed threshold (e.g. >=0.12)
-- show likeCount and memberCount if present
-
-Constraints:
-- Match Rora Main theme (black, thin borders, no gradients)
-- Keep it subtle; do not clutter.
-
---------------------------------------------------------------------
-5) FIX CRITICAL GAP #3 — BATCH JOB SCHEDULING (GUIDANCE + OPTIONAL TRIGGER)
-
-You must explain scheduling clearly in your report.
-
-What the batch job is:
-- scripts/computeDailyStats.js aggregates from verse_hub_events:
-  - verse_global_stats_daily (momentum)
-  - verse_pair_stats_daily (co-occurrence similarity)
-This is analogous to a “daily builder” job, like a lightweight cron job.
-It is NOT like CLIP embeddings; it’s pure SQL aggregation / counting.
+------------------------------------------------------------
+PHASE 3 — BETA-READINESS DEEP SCAN (ANALYSIS-FIRST, NO GUESSING)
 
 Goal:
-Run it on a schedule (daily at minimum; hourly if desired).
+Determine if Main Settings + Verse Settings Root are “beta-ready as a real platform”.
+This is not just “UI exists”. It’s: do settings actually govern behavior, cover critical controls, and have safety scaffolding.
 
-You must produce in report:
-A) “Recommended schedule”
-- daily at 03:00 UTC (or low traffic window)
-- optional hourly partial update if engine needs faster adaptation
+You must perform a deep scan across:
+- frontend surfaces
+- backend enforcement paths
+- DB contracts and invariants (code-level, since you cannot inspect live DB here)
 
-B) “Where to run it”
-Options (choose best for current infra):
-Option 1: Railway cron/scheduled job
-- Add a Railway “Cron” (if available) that runs:
-  node scripts/computeDailyStats.js
-- Ensure env vars present: DATABASE_URL or Supabase service role envs used by script
+Output must be evidence-based: cite file paths + functions + endpoints.
 
-Option 2: GitHub Actions scheduled workflow
-- Use cron schedule in GitHub Actions to run the script
-- Needs secrets: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
-- Runs daily, posts logs in Actions
+3.1 Inventory: Settings surfaces and their purpose
+Identify and summarize:
+- Main Settings (/settings): platform-wide settings, enforced toggles, privacy/notifications, intelligence
+- Verse Settings Root (/verse-settings): verse-system global preferences + per-verse overrides + leave + blocks
+- Gear drawer: quick verse actions (default/pin/favourite), should be lightweight, error-safe
 
-Option 3: External cron ping + backend endpoint (only if needed)
-- Add backend endpoint: POST /rora/main/verses/recs/compute-daily (admin protected)
-- Cron service hits it daily
-This is a last resort if Railway doesn’t support cron and you don’t want GitHub Actions.
+3.2 Settings Governance: Schema + validation
+Confirm:
+- main settings schema exists (allowlist, types, enums, versioning)
+- verse root settings schema exists (allowlist, types, enums, versioning)
+- patch validators reject unknown keys and wrong types
+- settings migrations exist (or version stamping exists)
 
-Deliverable:
-- Recommend one option as the default.
-- Provide exact steps (human-readable) for setup.
-- Do not write raw SQL; just describe what to run and where.
+If missing:
+- mark as “NOT beta-ready: governance gap”
 
---------------------------------------------------------------------
-6) SAFETY / QUALITY REQUIREMENTS
+3.3 Enforcement Deep Scan (critical)
+Build an enforcement matrix with “stored vs enforced” for ALL critical settings.
 
-- No spamming: impressions must not fire repeatedly.
-- Never block navigation. Event emission should be best-effort.
-- Use consistent surface names:
-  - "versesHub" | "overview" | "messages" | "search"
-- Include bucket+rank context where possible.
-- Handle offline/errors silently (console.debug only in dev).
-- Ensure axios includes credentials/cookies.
+You MUST scan and confirm enforcement for:
+Main privacy:
+- friendRequestPolicy (block requests, fof checks)
+- showOnlineStatus (presence hidden to others)
+- profileVisibility enforcement (private/friends/public gating)
 
---------------------------------------------------------------------
-7) FINAL OUTPUT — REQUIRED CODEX REPORT
+Notifications:
+- friendRequests gating (inbox events)
+- mentions gating (like/comment emits)
+- directMessages gating (content shared, DM-related emits if any)
+- verseActivity (either wired or clearly “not implemented”)
 
-At end, output a report with:
+Security/trust:
+- blocks system: block list endpoints + enforcement in:
+  - friend requests
+  - DMs
+  - look-into / verse messaging bridge
+  - inbox emits
+  - presence/profile surfaces
+- leave verse: creates deactivated state + 30-day retention + purge job path
+- deletion/data retention: confirm semantics are clear and not ambiguous
 
-1) Summary of gaps fixed (impressions, enter events, search click)
-2) Files changed list
-3) How impressions are deduped (session + memory)
-4) Exact surfaces now emitting events:
-   - hub impressions
-   - overview enter
-   - messages enter
-   - search click/enter
-5) How to verify quickly:
-   - Network tab expected calls to /rora/main/verses/event
-   - Example payloads
-6) Batch job scheduling section:
-   - what the job does (momentum + co-occurrence)
-   - recommended schedule
-   - recommended deployment option (Railway cron vs GH Actions)
-7) Any UI enhancements using v1 fields (reasons/matchedTags/breakdown badges)
+Verse system controls:
+- recommendation toggles (enabled/explain/useTaste/useSimilarity/useMomentum/useFriendSignals)
+- data permission toggles (allowPersonalization/allowTasteLearning/allowCooccurrenceLearning)
+- override applicability and invariant enforcement (joined-only)
 
-Success criteria:
-- New user browsing Verse Hub produces impression events.
-- Entering verse from Overview/Messages/Search produces enter events.
-- Hub recommendations become noticeably more personalized after a handful of interactions (click/enter/join/like/dismiss).
-- No event spam in the network tab during scrolling.
-End of script.
+Also confirm:
+- recommendation cache invalidation happens on:
+  - main settings updates
+  - verse root settings updates
+  - default/pin/favourite actions
+
+If any setting is stored but not enforced:
+- classify as “beta-ready risk” unless it’s intentionally hidden.
+
+3.4 Feature completeness vs beta expectations
+Based on earlier reports, assess these “beta critical” controls:
+
+Must-have (beta):
+- Blocks (block/unblock + enforcement)
+- Leave verse (deactivate + retention + purge)
+- Privacy basics (friend request policy + online status + profile visibility gating)
+- Notification gating for the categories you actually emit today
+- Recommendation personalization controls (at least enable/explain toggles, plus verse root gating if exposed)
+- Clear error UX (validation errors shown, no silent failures)
+
+Nice-to-have (not required for beta, but note as gaps):
+- Mute, report, spam controls
+- Session/device management, revoke sessions
+- Data export/delete requests
+- Fine-grained notification channels (push/email/quiet hours)
+- Accessibility + localization
+- Audit log of setting changes
+
+You must classify as:
+- “Beta-ready” if all must-haves are implemented + enforced + UI works
+- “Beta-ready with known gaps” if must-haves are done but several nice-to-haves missing
+- “Not beta-ready” if any must-have is missing or unenforced
+
+3.5 RLS / DB exposure risk scan (important)
+Even if RLS is off for most tables:
+- confirm frontend never accesses those tables directly
+- confirm settings endpoints rely on backend auth only
+- confirm no accidental Supabase client usage in settings flows
+- confirm realtime only applies to messaging tables and is gated
+
+If you find any path that exposes unrestricted tables directly from frontend:
+- mark as “NOT beta-ready: security risk”
+
+3.6 “Truth Summary” deliverable
+Output:
+- a “Beta Readiness Verdict” (one of the 3 above)
+- a list of MUST FIX before beta launch (if any)
+- a list of OK TO SHIP gaps (nice-to-have)
+- a recommended next phase roadmap (short)
+
+------------------------------------------------------------
+PHASE 4 — FINAL OUTPUT (REQUIRED)
+
+Codex must output a single final report:
+
+A) Final Nail Implementation Summary
+- what changed (files + behavior)
+- override reset semantics (examples)
+- joined-only UX guardrails
+- gear drawer endpoint switch confirmation
+
+B) Verification Results
+- smoke checks pass/fail
+- build pass/fail
+
+C) Beta Readiness Deep Scan
+- governance status
+- enforcement matrix
+- must-have coverage
+- security exposure scan
+- verdict (Beta-ready / Beta-ready with gaps / Not beta-ready)
+- next actions list
+
+End.
+```

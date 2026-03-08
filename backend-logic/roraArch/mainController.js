@@ -37,6 +37,10 @@ import * as connectors from "./contracts/connectorContract.js";
 import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats } from "./contracts/verseMetadataRegistry.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
 import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
+import * as verseRootSettings from "./services/verseRootSettingsService.js";
+import * as blockService from "./services/blockService.js";
+import * as blockModel from "./models/blockModel.js";
+import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
 import { supabase } from "../shared/db.js";
 
 const router = express.Router();
@@ -151,6 +155,12 @@ router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, settings.updateSettings);
 router.post("/settings", requireAuth, settings.updateSettings);
 
+// ─── Block List (Safety) ─────────────────────────────────────────────
+
+router.get("/settings/blocks", requireAuth, blockService.getBlocks);
+router.post("/settings/blocks", requireAuth, blockService.addBlock);
+router.delete("/settings/blocks/:targetUserId", requireAuth, blockService.removeBlock);
+
 // ─── Verse Hub (Foundation) ──────────────────────────────────────────
 
 router.get("/overview", requireAuth, verseHub.getOverview);
@@ -162,9 +172,64 @@ router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
 router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
 router.post("/verses/subaccounts/pin", requireAuth, verseHub.updatePinnedVerse);
 router.post("/verses/favourite", requireAuth, verseHub.toggleFavouriteVerse);
+router.post("/verses/leave", requireAuth, verseHub.leaveVerse);
 router.get("/verses/recommendations", requireAuth, verseHub.getRecommendations);
 router.get("/verses/directory", requireAuth, verseHub.getVerseDirectory);
 router.get("/verses/search", requireAuth, verseHub.searchVerses);
+
+// ─── Verse Root Settings ────────────────────────────────────────────
+
+router.get("/verses/settings-root", requireAuth, verseRootSettings.getVerseRootSettings);
+router.patch("/verses/settings-root", requireAuth, verseRootSettings.patchVerseRootSettings);
+
+// ─── Lightweight Joined List (Gear Drawer) ──────────────────────────
+
+router.get("/verses/joined-list", requireAuth, async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const [{ getJoinedVerseSubaccounts }, { getSettingsRow }] = await Promise.all([
+      import("./models/verseHubModel.js"),
+      import("./models/settingsModel.js"),
+    ]);
+
+    const [joinedRows, settingsRow] = await Promise.all([
+      getJoinedVerseSubaccounts(userId),
+      getSettingsRow(userId),
+    ]);
+
+    const settings = settingsRow?.settings || {};
+    const defaultVerse = String(settings?.verses?.defaultVerse || "").trim().toLowerCase() || null;
+    const pinned = Array.isArray(settings?.platform?.quickSwitchPinnedVerses)
+      ? settings.platform.quickSwitchPinnedVerses.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
+      : [];
+    const favourites = Array.isArray(settings?.verses?.favouriteVerses)
+      ? settings.verses.favouriteVerses.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
+      : [];
+
+    const joined = (joinedRows || [])
+      .filter((r) => !r.deactivated_at)
+      .map((r) => {
+        const verseKey = String(r.versetype || "").trim().toLowerCase();
+        return {
+          verseKey,
+          joinedAt: r.created_at || null,
+        };
+      })
+      .filter((r) => r.verseKey);
+
+    return res.status(200).json({
+      joined,
+      defaultVerse,
+      pinned,
+      favourites,
+    });
+  } catch (error) {
+    console.error("[verses.joined-list] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch joined list" });
+  }
+});
 
 // ─── Verse Event Ingestion (V1 Recommender) ─────────────────────────
 
@@ -366,7 +431,7 @@ router.post("/presence/status", requireAuth, async (req, res) => {
 
 router.get("/presence/:userId", requireAuth, async (req, res) => {
   try {
-    const data = await presence.getPresence(parseInt(req.params.userId));
+    const data = await presence.getPresence(parseInt(req.params.userId), req.session.user.id);
     return res.json(data);
   } catch (err) {
     return res.status(500).json({ error: "Failed to get presence" });
@@ -375,7 +440,7 @@ router.get("/presence/:userId", requireAuth, async (req, res) => {
 
 router.post("/presence/batch", requireAuth, async (req, res) => {
   try {
-    const map = await presence.getPresenceBatch(req.body.userIds || []);
+    const map = await presence.getPresenceBatch(req.body.userIds || [], req.session.user.id);
     return res.json({ presences: Object.fromEntries(map) });
   } catch (err) {
     return res.status(500).json({ error: "Failed to get presence batch" });
@@ -430,6 +495,28 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
     const profileUserId = parseInt(req.params.userId);
+
+    // Block check: return 403 if blocked
+    if (viewerUserId !== profileUserId) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) {
+          return res.status(403).json({ error: "Profile not available" });
+        }
+      } catch { /* fail-open */ }
+
+      // Profile visibility check
+      try {
+        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        if (!allowed) {
+          return res.status(403).json({
+            error: "This profile is not available",
+            profile: buildRedactedProfile(profileUserId),
+          });
+        }
+      } catch { /* fail-open */ }
+    }
+
     const contentLimit = Math.max(10, Math.min(parseInt(req.query.contentLimit) || 30, 80));
     const contentBefore = req.query.contentBefore || null;
     const savedLimit = Math.max(10, Math.min(parseInt(req.query.savedLimit) || 30, 80));
@@ -475,8 +562,8 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         .select("*", { count: "exact", head: true })
         .eq("user_id", profileUserId)
         .is("verse_type", null),
-      presence.getPresence(profileUserId),
-      presence.getPresenceBatch(friendIds),
+      presence.getPresence(profileUserId, viewerUserId),
+      presence.getPresenceBatch(friendIds, viewerUserId),
       connectors.getRecentActivity(profileUserId, 10),
       supabase
         .from("verse_sub_accounts")

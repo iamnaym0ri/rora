@@ -7,6 +7,7 @@ import {
   buildRecommendationSnapshot,
   recordVerseSignal,
   searchVersesForUser,
+  invalidateSnapshotCache,
 } from "./recommendationService.js";
 import { recordEventSafe } from "./verseEventService.js";
 
@@ -235,6 +236,29 @@ export async function joinVerse(req, res) {
       });
     }
 
+    // Check for deactivated subaccount (rejoin within 30-day window)
+    const deactivated = await verseHubModel.findSubaccount(userId, verseType);
+    if (deactivated && deactivated.deactivated_at && !deactivated.purged_at) {
+      const reactivated = await verseHubModel.reactivateSubaccount(deactivated.id);
+      if (reactivated) {
+        invalidateSnapshotCache(userId);
+        await recordVerseSignal(userId, { verseType, action: "join" });
+        recordEventSafe(userId, { verseKey: verseType, eventType: "join", surface: "rejoin" });
+        return res.status(200).json({
+          message: "Verse rejoined — your previous identity has been restored",
+          subaccount: {
+            id: reactivated.id,
+            versetype: reactivated.versetype,
+            profile_data: reactivated.profiledata || {},
+            created_at: reactivated.created_at || null,
+            acc_settings: reactivated.acc_settings || {},
+          },
+          alreadyJoined: false,
+          reactivated: true,
+        });
+      }
+    }
+
     let created;
     try {
       created = await identityModel.subAccCreation(user, verseType);
@@ -325,6 +349,9 @@ export async function setDefaultVerse(req, res) {
       verses: { defaultVerse: verseType },
     });
 
+    // Invalidate recommendation cache immediately
+    invalidateSnapshotCache(userId);
+
     await recordVerseSignal(userId, { verseType, action: "enter" });
     recordEventSafe(userId, { verseKey: verseType, eventType: "enter", surface: "setDefault" });
     return res.status(200).json({
@@ -366,6 +393,9 @@ export async function updatePinnedVerse(req, res) {
       platform: { quickSwitchPinnedVerses: [...set] },
     });
 
+    // Invalidate recommendation cache immediately
+    invalidateSnapshotCache(userId);
+
     return res.status(200).json({
       message: shouldPin ? "Verse pinned for quick switch" : "Verse unpinned",
       pinnedVerses: listToLower(saved?.platform?.quickSwitchPinnedVerses || []),
@@ -402,6 +432,9 @@ export async function toggleFavouriteVerse(req, res) {
     const saved = await updateUserSettings(userId, {
       verses: { favouriteVerses: [...set] },
     });
+
+    // Invalidate recommendation cache immediately
+    invalidateSnapshotCache(userId);
 
     // V1: emit favourite signal
     recordEventSafe(userId, {
@@ -526,6 +559,90 @@ export async function searchVerses(req, res) {
   } catch (err) {
     console.error("searchVerses error:", err);
     return res.status(500).json({ message: "Failed to search verses" });
+  }
+}
+
+export async function leaveVerse(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const verseType = normalizeVerseType(req.body?.verseKey || req.body?.verseType);
+  if (!verseType) return res.status(400).json({ message: "verseKey is required" });
+
+  const reason = req.body?.reason ? String(req.body.reason).trim().slice(0, 500) : null;
+
+  try {
+    // Find subaccount (including deactivated to give good error)
+    const subaccount = await verseHubModel.findSubaccount(userId, verseType);
+    if (!subaccount) {
+      return res.status(404).json({ message: "You are not a member of this verse" });
+    }
+    if (subaccount.deactivated_at) {
+      return res.status(400).json({ message: "This verse is already deactivated" });
+    }
+
+    // Deactivate
+    const result = await verseHubModel.deactivateSubaccount(subaccount.id, reason);
+    if (!result) {
+      return res.status(500).json({ message: "Failed to deactivate subaccount" });
+    }
+
+    // Clean settings references
+    const row = await settingsModel.getSettingsRow(userId);
+    const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
+    const patch = {};
+
+    // Remove from defaultVerse
+    if (normalizeVerseType(settings?.verses?.defaultVerse) === verseType) {
+      patch.verses = { defaultVerse: null };
+    }
+
+    // Remove from favouriteVerses
+    const favs = listToLower(settings?.verses?.favouriteVerses || []);
+    if (favs.includes(verseType)) {
+      const filtered = favs.filter((v) => v !== verseType);
+      patch.verses = { ...(patch.verses || {}), favouriteVerses: filtered };
+    }
+
+    // Remove from quickSwitchPinnedVerses
+    const pins = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
+    if (pins.includes(verseType)) {
+      const filtered = pins.filter((v) => v !== verseType);
+      patch.platform = { quickSwitchPinnedVerses: filtered };
+    }
+
+    // Remove from verseOverrides
+    if (settings?.verseOverrides?.[verseType]) {
+      const overrides = { ...settings.verseOverrides };
+      delete overrides[verseType];
+      patch.verseOverrides = overrides;
+    }
+
+    if (Object.keys(patch).length > 0) {
+      await updateUserSettings(userId, patch);
+    }
+
+    // Invalidate cache
+    invalidateSnapshotCache(userId);
+
+    // Emit leave event
+    recordEventSafe(userId, {
+      verseKey: verseType,
+      eventType: "dismiss",
+      surface: "leaveVerse",
+      context: { reason },
+    });
+
+    return res.status(200).json({
+      message: "Verse left successfully",
+      verseKey: verseType,
+      deactivatedAt: result.deactivated_at,
+      purgeAfter: result.purge_after,
+      canRejoinBefore: result.purge_after,
+    });
+  } catch (error) {
+    console.error("[verseHub.leaveVerse] failed:", error);
+    return res.status(500).json({ message: "Failed to leave verse" });
   }
 }
 

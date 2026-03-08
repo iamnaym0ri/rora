@@ -7,6 +7,7 @@
  */
 
 import * as verseEventModel from "../models/verseEventModel.js";
+import * as settingsModel from "../models/settingsModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 
 /**
@@ -36,13 +37,32 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
 
   const verseTags = meta.tags || [];
 
+  // Check personalization privacy: if allowPersonalization is false,
+  // skip per-user learning writes (user stats, tag weights).
+  // Global momentum stats still update (they are anonymous/aggregate).
+  let allowPersonalization = true;
+  try {
+    const settingsRow = await settingsModel.getSettingsRow(userId);
+    if (settingsRow?.settings?.verseSystem?.data?.allowPersonalization === false) {
+      allowPersonalization = false;
+    }
+  } catch {
+    // Fail-open: if we can't read settings, allow personalization
+  }
+
   // Fire all writes in parallel (each is independent and idempotent-safe)
   const writes = [
     verseEventModel.insertEvent(userId, cleanKey, cleanType, surface, context),
-    verseEventModel.upsertUserVerseStats(userId, cleanKey, cleanType),
-    verseEventModel.updateTagWeights(userId, verseTags, cleanType),
     verseEventModel.upsertGlobalStatsDaily(cleanKey, cleanType),
   ];
+
+  // Only write per-user learning data if personalization is allowed
+  if (allowPersonalization) {
+    writes.push(
+      verseEventModel.upsertUserVerseStats(userId, cleanKey, cleanType),
+      verseEventModel.updateTagWeights(userId, verseTags, cleanType),
+    );
+  }
 
   // Fire-and-forget pattern: we await all but don't let one failure block others
   const results = await Promise.allSettled(writes);

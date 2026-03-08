@@ -1,4 +1,14 @@
 import * as settingsModel from "../models/settingsModel.js";
+import * as verseHubModel from "../models/verseHubModel.js";
+import {
+  MAIN_SETTINGS_VERSION,
+  buildDefaults,
+  validatePatch,
+  validateFullPatch,
+  migrateSettings,
+  getSectionNames,
+} from "../contracts/mainSettingsSchema.js";
+import { invalidateSnapshotCache } from "./recommendationService.js";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -24,56 +34,188 @@ function deepMerge(base, patch) {
   return out;
 }
 
-function defaultSettingsForUser(user) {
+// Keys that affect recommendation snapshot and should trigger cache invalidation
+const CACHE_INVALIDATING_KEYS = new Set([
+  "verses.defaultVerse",
+  "verses.favouriteVerses",
+  "platform.quickSwitchPinnedVerses",
+  "intelligence.recommendVerses",
+  "intelligence.explainRecommendations",
+  "verseSystem.recommendations.enabled",
+  "verseSystem.recommendations.explain",
+]);
+
+function patchTouchesCacheKeys(sectionKey, patch) {
+  if (!sectionKey) {
+    for (const [sec, fields] of Object.entries(patch)) {
+      if (typeof fields === "object" && fields !== null) {
+        for (const key of Object.keys(fields)) {
+          if (CACHE_INVALIDATING_KEYS.has(`${sec}.${key}`)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  for (const key of Object.keys(patch)) {
+    if (CACHE_INVALIDATING_KEYS.has(`${sectionKey}.${key}`)) return true;
+  }
+  return false;
+}
+
+// ─── Payload Normalization ─────────────────────────────────────────
+// Accepts multiple payload shapes:
+//   A) Legacy:  { section: "privacy", updates: {...} }  or  { section, patch }
+//   B) New:     { privacy: { friendRequestPolicy: "none" } }  (single-section object)
+//   C) Multi:   { updates: { privacy: {...}, notifications: {...} } }
+// Returns: { sectionKey: string|null, patch: object, multi: boolean }
+
+function normalizeRequestPayload(body) {
+  if (!body || typeof body !== "object") {
+    return { sectionKey: null, patch: null, error: "Request body must be a JSON object." };
+  }
+
+  // Shape A: explicit section + updates/patch
+  if (body.section) {
+    const sectionKey = String(body.section);
+    const patch = body.updates || body.patch;
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
+      return { sectionKey: null, patch: null, error: `Section '${sectionKey}' specified but no valid updates/patch object provided.` };
+    }
+    return { sectionKey, patch, multi: false };
+  }
+
+  const knownSections = new Set(getSectionNames());
+  // Also allow verseSystem and verseOverrides for root verse settings stored in main
+  knownSections.add("verseSystem");
+  knownSections.add("verseOverrides");
+
+  // Shape B: body is { [sectionKey]: patch } with exactly 1 known section key
+  const bodyKeys = Object.keys(body);
+  const knownBodyKeys = bodyKeys.filter((k) => knownSections.has(k));
+
+  if (knownBodyKeys.length === 1 && bodyKeys.length === 1) {
+    const sectionKey = knownBodyKeys[0];
+    const patch = body[sectionKey];
+    if (patch && typeof patch === "object" && !Array.isArray(patch)) {
+      return { sectionKey, patch, multi: false };
+    }
+  }
+
+  // Shape B variant: multiple known section keys (multi-section patch)
+  if (knownBodyKeys.length >= 1 && knownBodyKeys.length === bodyKeys.length) {
+    return { sectionKey: null, patch: body, multi: true };
+  }
+
+  // Shape C: { updates: { privacy: {...} } }
+  if (body.updates && typeof body.updates === "object" && !Array.isArray(body.updates)) {
+    const updateKeys = Object.keys(body.updates);
+    const knownUpdateKeys = updateKeys.filter((k) => knownSections.has(k));
+
+    if (knownUpdateKeys.length >= 1) {
+      if (knownUpdateKeys.length === 1) {
+        const sectionKey = knownUpdateKeys[0];
+        return { sectionKey, patch: body.updates[sectionKey], multi: false };
+      }
+      return { sectionKey: null, patch: body.updates, multi: true };
+    }
+  }
+
   return {
-    account: {
-      username: user?.username || null,
-      email: user?.email || null,
-      name: user?.name || null,
-    },
-    privacy: {
-      profileVisibility: "public",
-      friendRequestPolicy: "everyone",
-      showOnlineStatus: true,
-    },
-    notifications: {
-      friendRequests: true,
-      mentions: true,
-      verseActivity: true,
-      directMessages: true,
-    },
-    social: {
-      prioritizeFriendsInFeed: true,
-      includeFriendVerseActivityInOverview: true,
-    },
-    platform: {
-      dashboardDensity: "comfortable",
-      quickSwitchPinnedVerses: [],
-    },
-    verses: {
-      defaultVerse: null,
-      autoSyncSubaccounts: true,
-    },
-    intelligence: {
-      recommendVerses: true,
-      explainRecommendations: true,
-    },
+    sectionKey: null,
+    patch: null,
+    error: "Unrecognized payload shape. Accepted: { section, updates }, { sectionKey: patch }, or { updates: { sectionKey: patch } }.",
   };
 }
 
-function sanitizePatch(patch) {
-  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return {};
-  return patch;
+// ─── Verse Invariant Validation ────────────────────────────────────
+// Enforces that defaultVerse / pinnedVerses / favouriteVerses reference only joined verses.
+
+async function validateVerseInvariants(userId, sectionKey, patch) {
+  const errors = [];
+  let needsJoinedList = false;
+
+  // Determine which keys to check
+  const versePatch = sectionKey === "verses" ? patch : null;
+  const platformPatch = sectionKey === "platform" ? patch : null;
+
+  if (versePatch?.defaultVerse !== undefined) needsJoinedList = true;
+  if (versePatch?.favouriteVerses !== undefined) needsJoinedList = true;
+  if (platformPatch?.quickSwitchPinnedVerses !== undefined) needsJoinedList = true;
+
+  if (!needsJoinedList) return errors;
+
+  const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+  const joinedSet = new Set(
+    (joinedRows || [])
+      .map((r) => String(r.versetype || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  // defaultVerse must be null or a joined verse
+  if (versePatch?.defaultVerse !== undefined) {
+    const dv = versePatch.defaultVerse;
+    if (dv !== null && dv !== "") {
+      const key = String(dv).trim().toLowerCase();
+      if (!joinedSet.has(key)) {
+        errors.push(`verses.defaultVerse: '${key}' is not a joined verse`);
+      }
+    }
+  }
+
+  // favouriteVerses must be a subset of joined verses
+  if (versePatch?.favouriteVerses !== undefined) {
+    const favs = Array.isArray(versePatch.favouriteVerses) ? versePatch.favouriteVerses : [];
+    for (const fav of favs) {
+      const key = String(fav).trim().toLowerCase();
+      if (key && !joinedSet.has(key)) {
+        errors.push(`verses.favouriteVerses: '${key}' is not a joined verse`);
+      }
+    }
+  }
+
+  // quickSwitchPinnedVerses must be a subset of joined verses
+  if (platformPatch?.quickSwitchPinnedVerses !== undefined) {
+    const pins = Array.isArray(platformPatch.quickSwitchPinnedVerses) ? platformPatch.quickSwitchPinnedVerses : [];
+    for (const pin of pins) {
+      const key = String(pin).trim().toLowerCase();
+      if (key && !joinedSet.has(key)) {
+        errors.push(`platform.quickSwitchPinnedVerses: '${key}' is not a joined verse`);
+      }
+    }
+  }
+
+  return errors;
 }
+
+async function validateVerseInvariantsMulti(userId, patch) {
+  const errors = [];
+  if (patch.verses) {
+    errors.push(...(await validateVerseInvariants(userId, "verses", patch.verses)));
+  }
+  if (patch.platform) {
+    errors.push(...(await validateVerseInvariants(userId, "platform", patch.platform)));
+  }
+  return errors;
+}
+
+// ─── Route Handlers ────────────────────────────────────────────────
 
 export async function getSettings(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const defaults = defaultSettingsForUser(req.user);
+    const defaults = buildDefaults(req.user);
     const row = await settingsModel.getSettingsRow(userId);
-    const settings = deepMerge(defaults, clone(row?.settings || {}));
+    let stored = clone(row?.settings || {});
+
+    // Migrate if needed
+    const version = stored.settings_version || 0;
+    if (version < MAIN_SETTINGS_VERSION) {
+      stored = migrateSettings(stored);
+    }
+
+    const settings = deepMerge(defaults, stored);
 
     return res.status(200).json({
       message: "Settings fetched",
@@ -81,6 +223,7 @@ export async function getSettings(req, res) {
       meta: {
         source: row?.source || "defaults",
         updatedAt: row?.updatedAt || null,
+        version: settings.settings_version || MAIN_SETTINGS_VERSION,
       },
     });
   } catch (error) {
@@ -93,24 +236,82 @@ export async function updateSettings(req, res) {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-  const section = req.body?.section ? String(req.body.section) : null;
-  const updates = sanitizePatch(req.body?.updates || req.body?.patch || {});
+  // ── Normalize payload shape ──
+  const { sectionKey, patch, multi, error: parseError } = normalizeRequestPayload(req.body);
 
-  if (!section && Object.keys(updates).length === 0) {
+  if (parseError) {
+    return res.status(400).json({ message: parseError });
+  }
+
+  if (!patch || (typeof patch === "object" && Object.keys(patch).length === 0)) {
     return res.status(400).json({ message: "Missing settings updates" });
   }
 
+  // ── Schema validation ──
+  let validation;
+  if (multi) {
+    // Multi-section: validate each section
+    validation = validateFullPatch(patch);
+  } else if (sectionKey) {
+    // Single section
+    validation = validatePatch(sectionKey, patch);
+  } else {
+    validation = validateFullPatch(patch);
+  }
+
+  if (!validation.valid) {
+    console.warn(`[settings.updateSettings] validation failed for user ${userId}:`, validation.errors);
+    return res.status(400).json({
+      message: "Invalid settings patch",
+      errors: validation.errors,
+    });
+  }
+
+  // ── Verse invariant validation ──
   try {
-    const defaults = defaultSettingsForUser(req.user);
+    let invariantErrors;
+    if (sectionKey) {
+      invariantErrors = await validateVerseInvariants(userId, sectionKey, patch);
+    } else {
+      invariantErrors = await validateVerseInvariantsMulti(userId, patch);
+    }
+    if (invariantErrors.length > 0) {
+      return res.status(400).json({
+        message: "Verse settings must reference joined verses only",
+        errors: invariantErrors,
+      });
+    }
+  } catch (err) {
+    console.error("[settings.updateSettings] invariant check failed:", err);
+    // Non-blocking: if we can't verify, allow the write
+  }
+
+  // ── Persist ──
+  try {
+    const defaults = buildDefaults(req.user);
     const row = await settingsModel.getSettingsRow(userId);
     const existing = deepMerge(defaults, clone(row?.settings || {}));
 
-    const patch = section
-      ? { [section]: sanitizePatch(updates) }
-      : sanitizePatch(updates);
+    const fullPatch = sectionKey ? { [sectionKey]: patch } : patch;
+    const merged = deepMerge(existing, fullPatch);
+    merged.settings_version = MAIN_SETTINGS_VERSION;
 
-    const merged = deepMerge(existing, patch);
     const saved = await settingsModel.upsertSettingsRow(userId, merged);
+
+    // Log structured update info
+    const changedKeys = sectionKey
+      ? Object.keys(patch).map((k) => `${sectionKey}.${k}`)
+      : Object.entries(patch).flatMap(([sec, fields]) =>
+          typeof fields === "object" && fields !== null
+            ? Object.keys(fields).map((k) => `${sec}.${k}`)
+            : []
+        );
+    console.log(`[settings.update] userId=${userId} keys=[${changedKeys.join(",")}]`);
+
+    // Invalidate recommendation cache if relevant keys changed
+    if (patchTouchesCacheKeys(sectionKey, patch)) {
+      invalidateSnapshotCache(userId);
+    }
 
     return res.status(200).json({
       message: "Settings updated",
@@ -118,6 +319,7 @@ export async function updateSettings(req, res) {
       meta: {
         source: saved?.source || row?.source || "unknown",
         updatedAt: saved?.updatedAt || null,
+        version: MAIN_SETTINGS_VERSION,
       },
     });
   } catch (error) {

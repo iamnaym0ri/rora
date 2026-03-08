@@ -1,10 +1,49 @@
 import * as inboxModel from "../models/inboxModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
+import * as settingsModel from "../models/settingsModel.js";
+import * as blockModel from "../models/blockModel.js";
+
+// ─── Notification gating ─────────────────────────────────────
+// Check if a user has a specific notification category enabled.
+// Returns true (deliver) or false (suppress).
+async function isNotificationEnabled(userId, category) {
+  try {
+    const row = await settingsModel.getSettingsRow(userId);
+    const notifications = row?.settings?.notifications;
+    if (!notifications || typeof notifications !== "object") return true; // default on
+    return notifications[category] !== false;
+  } catch {
+    return true; // fail-open: deliver on error
+  }
+}
+
+// Map event types to notification setting keys
+const EVENT_TO_SETTING = {
+  friend_request_received: "friendRequests",
+  friend_request_accepted: "friendRequests",
+  friend_request_rejected: "friendRequests",
+  post_liked: "mentions",
+  tweet_liked: "mentions",
+  post_commented: "mentions",
+  tweet_replied: "mentions",
+  content_shared: "directMessages",
+};
 
 // ─── Event Emitters (called from other services) ────────────
 
 export async function emitFriendRequestReceived({ senderId, senderUsername, senderPfp, senderDisplayName, receiverId }) {
+  // Gate: check receiver's notification settings
+  if (!(await isNotificationEnabled(receiverId, "friendRequests"))) {
+    console.log(`[inbox] friend_request_received suppressed for userId=${receiverId} (notifications.friendRequests=false)`);
+    return null;
+  }
+
+  // Gate: suppress if blocked
+  try {
+    if (await blockModel.isBlocked(senderId, receiverId)) return null;
+  } catch { /* fail-open */ }
+
   const idempotencyKey = `fr_recv_${senderId}_${receiverId}`;
 
   return inboxModel.createInboxEvent({
@@ -30,6 +69,19 @@ export async function emitFriendRequestReceived({ senderId, senderUsername, send
 }
 
 export async function emitFriendRequestAccepted({ accepterId, accepterUsername, accepterPfp, senderId }) {
+  // Gate: check original sender's notification settings
+  if (!(await isNotificationEnabled(senderId, "friendRequests"))) {
+    console.log(`[inbox] friend_request_accepted suppressed for userId=${senderId} (notifications.friendRequests=false)`);
+    // Still resolve the actionable event for the accepter even if notification is suppressed
+    const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
+    if (pending) {
+      await inboxModel.resolveEvent(pending.id, accepterId, {
+        resolvedMessage: `You accepted @${pending.actor_username}'s friend request.`,
+      });
+    }
+    return null;
+  }
+
   // Resolve the original actionable event for the accepter
   const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
   if (pending) {
@@ -71,6 +123,11 @@ export async function emitFriendRequestRejected({ rejecterId, rejectorUsername, 
 
 export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, postType, postAuthorId }) {
   if (likerId === postAuthorId) return null;
+
+  // Gate: check post author's notification settings
+  if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {
+    return null;
+  }
 
   const eventType = postType === "tweet" ? "tweet_liked" : "post_liked";
   const label = postType === "tweet" ? "tweet" : "post";
@@ -116,6 +173,11 @@ export async function emitCommentCreated({
   parentCommentId = null,
 }) {
   if (commenterId === postAuthorId) return null;
+
+  // Gate: check post author's notification settings
+  if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {
+    return null;
+  }
 
   const isReply = postType === "tweet";
   const eventType = isReply ? "tweet_replied" : "post_commented";
@@ -175,6 +237,16 @@ export async function emitContentShared({
   contentPreview,
   navTarget,
 }) {
+  // Gate: check recipient's DM notification settings
+  if (!(await isNotificationEnabled(recipientId, "directMessages"))) {
+    return null;
+  }
+
+  // Gate: suppress if blocked
+  try {
+    if (await blockModel.isBlocked(sharerId, recipientId)) return null;
+  } catch { /* fail-open */ }
+
   const label = (contentType || "post").replace(/_/g, " ");
 
   return inboxModel.createInboxEvent({

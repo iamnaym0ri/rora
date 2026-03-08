@@ -1,0 +1,217 @@
+import * as settingsModel from "../models/settingsModel.js";
+import * as verseHubModel from "../models/verseHubModel.js";
+import {
+  VERSE_ROOT_SETTINGS_VERSION,
+  buildVerseSystemDefaults,
+  flattenOverrideLeafPatch,
+  validateVerseRootPatch,
+} from "../contracts/verseRootSettingsSchema.js";
+import { invalidateSnapshotCache } from "./recommendationService.js";
+
+function clone(v) {
+  return JSON.parse(JSON.stringify(v));
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return base;
+  const out = { ...(base || {}) };
+  for (const [key, value] of Object.entries(patch)) {
+    if (
+      value && typeof value === "object" && !Array.isArray(value) &&
+      out[key] && typeof out[key] === "object" && !Array.isArray(out[key])
+    ) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+function normalizeVerseType(v) {
+  return String(v || "").trim().toLowerCase();
+}
+
+function isPlainObject(value) {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+// ─── Route Handlers ────────────────────────────────────────────────
+
+export async function getVerseRootSettings(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const row = await settingsModel.getSettingsRow(userId);
+    const stored = row?.settings || {};
+
+    // Extract verse root sections with defaults
+    const verseSystem = deepMerge(buildVerseSystemDefaults(), clone(stored.verseSystem || {}));
+    const verseOverrides = clone(stored.verseOverrides || {});
+
+    // Also load joined verses for the UI
+    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+    const joinedVerses = (joinedRows || [])
+      .filter((r) => !r.deactivated_at)
+      .map((r) => ({
+        verseKey: normalizeVerseType(r.versetype),
+        joinedAt: r.created_at || null,
+      }))
+      .filter((r) => r.verseKey);
+
+    return res.status(200).json({
+      message: "Verse root settings fetched",
+      verseSystem,
+      verseOverrides,
+      joinedVerses,
+      meta: {
+        version: stored.verse_root_version || VERSE_ROOT_SETTINGS_VERSION,
+        updatedAt: row?.updatedAt || null,
+      },
+    });
+  } catch (error) {
+    console.error("[verseRootSettings.get] failed:", error);
+    return res.status(500).json({ message: "Failed to fetch verse root settings" });
+  }
+}
+
+export async function patchVerseRootSettings(req, res) {
+  const userId = req.user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+  const patch = req.body;
+
+  if (!patch || typeof patch !== "object" || Object.keys(patch).length === 0) {
+    return res.status(400).json({ message: "Missing verse root settings patch" });
+  }
+
+  // ── Schema validation ──
+  const validation = validateVerseRootPatch(patch);
+  if (!validation.valid) {
+    return res.status(400).json({
+      message: "Invalid verse root settings patch",
+      errors: validation.errors,
+    });
+  }
+
+  // ── Verse override invariant: must reference joined verses ──
+  if (patch.verseOverrides) {
+    try {
+      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+      const joinedSet = new Set(
+        (joinedRows || [])
+          .map((r) => normalizeVerseType(r.versetype))
+          .filter(Boolean)
+      );
+
+      const unjoinedKeys = Object.keys(patch.verseOverrides).filter(
+        (k) => !joinedSet.has(normalizeVerseType(k))
+      );
+
+      if (unjoinedKeys.length > 0) {
+        return res.status(400).json({
+          message: "Verse overrides must reference joined verses only",
+          errors: unjoinedKeys.map((k) => `verseOverrides: '${k}' is not a joined verse`),
+        });
+      }
+    } catch (err) {
+      console.error("[verseRootSettings.patch] invariant check failed:", err);
+    }
+  }
+
+  // ── Persist ──
+  try {
+    const row = await settingsModel.getSettingsRow(userId);
+    const existing = clone(row?.settings || {});
+
+    // Deep-merge verseSystem
+    if (patch.verseSystem) {
+      existing.verseSystem = deepMerge(
+        deepMerge(buildVerseSystemDefaults(), existing.verseSystem || {}),
+        patch.verseSystem
+      );
+    }
+
+    // Apply verseOverrides patch with explicit delete semantics.
+    // - verseOverrides[verseKey] = null => delete full verse override object
+    // - verseOverrides[verseKey][leaf] = null => delete one override leaf
+    if (patch.verseOverrides) {
+      if (!isPlainObject(existing.verseOverrides)) {
+        existing.verseOverrides = {};
+      }
+
+      for (const [verseKey, overridePatch] of Object.entries(patch.verseOverrides)) {
+        const normalizedKey = normalizeVerseType(verseKey);
+        if (!normalizedKey) continue;
+
+        if (overridePatch === null) {
+          delete existing.verseOverrides[normalizedKey];
+          continue;
+        }
+
+        const currentOverride = isPlainObject(existing.verseOverrides[normalizedKey])
+          ? { ...existing.verseOverrides[normalizedKey] }
+          : {};
+        const flattened = flattenOverrideLeafPatch(overridePatch);
+
+        for (const [leafPath, leafValue] of Object.entries(flattened.flat)) {
+          if (leafValue === null) {
+            delete currentOverride[leafPath];
+            continue;
+          }
+          currentOverride[leafPath] = leafValue;
+        }
+
+        if (Object.keys(currentOverride).length === 0) {
+          delete existing.verseOverrides[normalizedKey];
+        } else {
+          existing.verseOverrides[normalizedKey] = currentOverride;
+        }
+      }
+    }
+
+    existing.verse_root_version = VERSE_ROOT_SETTINGS_VERSION;
+
+    const saved = await settingsModel.upsertSettingsRow(userId, existing);
+
+    // Log
+    const changedKeys = [];
+    if (patch.verseSystem) {
+      for (const [group, fields] of Object.entries(patch.verseSystem)) {
+        if (typeof fields === "object" && fields !== null) {
+          for (const key of Object.keys(fields)) {
+            changedKeys.push(`verseSystem.${group}.${key}`);
+          }
+        }
+      }
+    }
+    if (patch.verseOverrides) {
+      for (const verseKey of Object.keys(patch.verseOverrides)) {
+        changedKeys.push(`verseOverrides.${verseKey}`);
+      }
+    }
+    console.log(`[verseRootSettings.patch] userId=${userId} keys=[${changedKeys.join(",")}]`);
+
+    // Invalidate recommendation cache if recommendation-related toggles changed
+    if (patch.verseSystem?.recommendations || patch.verseSystem?.data) {
+      invalidateSnapshotCache(userId);
+    }
+
+    const verseSystem = deepMerge(buildVerseSystemDefaults(), saved?.settings?.verseSystem || {});
+    const verseOverrides = saved?.settings?.verseOverrides || {};
+
+    return res.status(200).json({
+      message: "Verse root settings updated",
+      verseSystem,
+      verseOverrides,
+      meta: {
+        version: VERSE_ROOT_SETTINGS_VERSION,
+        updatedAt: saved?.updatedAt || null,
+      },
+    });
+  } catch (error) {
+    console.error("[verseRootSettings.patch] failed:", error);
+    return res.status(500).json({ message: "Failed to update verse root settings" });
+  }
+}

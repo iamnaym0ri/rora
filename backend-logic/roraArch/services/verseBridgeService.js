@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
+import * as blockModel from "../models/blockModel.js";
 import {
   isSubAccMemberOfThread,
   insertDmMessage,
@@ -18,6 +19,35 @@ import {
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
 } from "../../verseArch/verseModel.js";
+
+async function hasBlockWithThreadMembers({ userId, threadId, selfSubAccId }) {
+  const memberSubAccIds = await getDmThreadMemberSubAccIds({ threadId: Number(threadId) });
+  const otherSubAccIds = (memberSubAccIds || [])
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id) && id !== Number(selfSubAccId));
+
+  if (otherSubAccIds.length === 0) return false;
+
+  const { data: otherSubAccounts, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("user_id")
+    .in("id", otherSubAccIds);
+
+  if (error) throw error;
+
+  const otherUserIds = [...new Set((otherSubAccounts || [])
+    .map((row) => Number(row.user_id))
+    .filter(Number.isFinite))];
+
+  for (const otherUserId of otherUserIds) {
+    if (otherUserId === Number(userId)) continue;
+    if (await blockModel.isBlocked(userId, otherUserId)) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 /**
  * POST /rora/main/messages/verse-reply
@@ -73,6 +103,11 @@ export async function replyToVerseDm(req, res) {
     });
     if (!isMember) {
       return res.status(403).json({ error: "Not a member of this thread" });
+    }
+
+    // Block check against other thread members
+    if (await hasBlockWithThreadMembers({ userId, threadId, selfSubAccId: sa.id })) {
+      return res.status(403).json({ error: "Cannot send message to this thread" });
     }
 
     // Insert message
@@ -174,6 +209,11 @@ export async function getVerseThreadPreview(req, res) {
     const isMember = await isSubAccMemberOfThread({ threadId, subAccId: sa.id });
     if (!isMember) {
       return res.status(403).json({ error: "Not a member of this thread" });
+    }
+
+    // Block check against other thread members
+    if (await hasBlockWithThreadMembers({ userId, threadId, selfSubAccId: sa.id })) {
+      return res.status(403).json({ error: "This thread is not available" });
     }
 
     // Fetch messages (newest first, with sender profiles via join)

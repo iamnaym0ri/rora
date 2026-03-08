@@ -112,6 +112,7 @@ export default function VersesSection() {
     directory: [],
     buckets: { likelyNext: [], friendRelevant: [], trending: [] },
     hiddenRecommendations: [],
+    settingsContext: {},
   });
   const [likesSet, setLikesSet] = useState(new Set());
   const [favouritesSet, setFavouritesSet] = useState(new Set());
@@ -174,6 +175,7 @@ export default function VersesSection() {
           trending: dedupeByVerse(res.data?.buckets?.trending || []),
         },
         hiddenRecommendations: dedupeByVerse(res.data?.hiddenRecommendations || []),
+        settingsContext: res.data?.settingsContext || {},
       };
       setHub(nextHub);
       const settingsFavs = [
@@ -347,6 +349,8 @@ export default function VersesSection() {
   const headerTitle = verseBrowseMode
     ? `The ${verseTitleCore(activeBrowseStats?.displayName || activeMeta?.displayName || activeVerse?.title || "Verse")} Verse`
     : "Verse Hub";
+  const recommendationsEnabled = hub.settingsContext?.recommendEnabled !== false;
+  const hasRecommendations = recommendationEntries.length > 0;
 
   const resolveHubEventContext = useCallback((verseKey, extras = {}) => {
     const key = normalizeVerseKey(verseKey);
@@ -518,19 +522,12 @@ export default function VersesSection() {
     try {
       const res = await axios.post("/rora/main/verses/favourite", { verseType: key });
       const isFav = !!res.data?.favourited;
-      const serverFavs = Array.isArray(res.data?.favouriteVerses)
-        ? res.data.favouriteVerses.map((v) => normalizeVerseKey(v)).filter(Boolean)
-        : null;
-      if (serverFavs) {
-        setFavouritesSet(new Set(serverFavs));
-      } else {
-        setFavouritesSet((prev) => {
-          const next = new Set(prev);
-          if (isFav) next.add(key);
-          else next.delete(key);
-          return next;
-        });
-      }
+      setFavouritesSet((prev) => {
+        const next = new Set(prev);
+        if (isFav) next.add(key);
+        else next.delete(key);
+        return next;
+      });
       toast.success(isFav ? "Verse favourited" : "Verse unfavourited");
     } catch {
       toast.error("Could not update favourite.");
@@ -666,84 +663,98 @@ export default function VersesSection() {
                 <p>Verse-native widgets with feedback + like flows.</p>
               </div>
               <div className="main-rec-list">
-                {recommendationEntries.map((entry) => {
-                  const { verse, verseKey: key, bucket, rank } = entry;
-                  const liked = likesSet.has(key);
-                  const meta = getVerseMeta(key, metaMap);
-                  const Renderer = resolveRecommendationRenderer(key);
-                  const pending = updatingVerse.includes(key);
-                  const reasons = recommendationReasons(verse);
-                  const tags = recommendationTags(verse);
-                  const breakdownBadges = recommendationBreakdownBadges(verse);
-                  const likeCount = countValue(verse?.likeCount, verse?.like_count);
-                  const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
-                  return (
-                    <div
-                      key={`rec-${key}`}
-                      className="main-rec-entry"
-                      onMouseEnter={() => setFocusVerseKey(key)}
-                      ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
-                    >
-                      <Renderer
-                        verse={verse}
-                        meta={meta}
-                        liked={liked}
-                        onLike={toggleLike}
-                        onJoin={joinVerse}
-                        onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
-                        onDismiss={toggleDismiss}
-                        pending={pending}
-                      />
-                      {reasons.length > 0 || tags.length > 0 || breakdownBadges.length > 0 || likeCount != null || memberCount != null ? (
-                        <div className="main-rec-insights">
-                          {reasons.length > 0 ? (
-                            <div className="main-rec-chip-row">
-                              {reasons.map((reason) => (
-                                <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
-                              ))}
+                {!recommendationsEnabled ? (
+                  <div className="main-rec-disabled-card">
+                    <p>Recommendations disabled in Settings.</p>
+                    <span>Enable "Verse Recommendations" to restore this panel.</span>
+                  </div>
+                ) : (
+                  <>
+                    {hasRecommendations ? recommendationEntries.map((entry) => {
+                      const { verse, verseKey: key, bucket, rank } = entry;
+                      const liked = likesSet.has(key);
+                      const meta = getVerseMeta(key, metaMap);
+                      const Renderer = resolveRecommendationRenderer(key);
+                      const pending = updatingVerse.includes(key);
+                      const reasons = recommendationReasons(verse);
+                      const tags = recommendationTags(verse);
+                      const breakdownBadges = recommendationBreakdownBadges(verse);
+                      const likeCount = countValue(verse?.likeCount, verse?.like_count);
+                      const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
+                      return (
+                        <div
+                          key={`rec-${key}`}
+                          className="main-rec-entry"
+                          onMouseEnter={() => setFocusVerseKey(key)}
+                          ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
+                        >
+                          <Renderer
+                            verse={verse}
+                            meta={meta}
+                            liked={liked}
+                            onLike={toggleLike}
+                            onJoin={joinVerse}
+                            onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
+                            onDismiss={toggleDismiss}
+                            pending={pending}
+                          />
+                          {reasons.length > 0 || tags.length > 0 || breakdownBadges.length > 0 || likeCount != null || memberCount != null ? (
+                            <div className="main-rec-insights">
+                              {reasons.length > 0 ? (
+                                <div className="main-rec-chip-row">
+                                  {reasons.map((reason) => (
+                                    <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
+                                  ))}
+                                </div>
+                              ) : null}
+                              {tags.length > 0 ? (
+                                <div className="main-rec-chip-row">
+                                  {tags.map((tag) => (
+                                    <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
+                                  ))}
+                                </div>
+                              ) : null}
+                              {breakdownBadges.length > 0 ? (
+                                <div className="main-rec-chip-row">
+                                  {breakdownBadges.map((badge) => (
+                                    <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
+                                  ))}
+                                </div>
+                              ) : null}
+                              {likeCount != null || memberCount != null ? (
+                                <p className="main-rec-statline">
+                                  {likeCount != null ? `${likeCount} likes` : null}
+                                  {likeCount != null && memberCount != null ? " | " : null}
+                                  {memberCount != null ? `${memberCount} members` : null}
+                                </p>
+                              ) : null}
                             </div>
-                          ) : null}
-                          {tags.length > 0 ? (
-                            <div className="main-rec-chip-row">
-                              {tags.map((tag) => (
-                                <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
-                              ))}
-                            </div>
-                          ) : null}
-                          {breakdownBadges.length > 0 ? (
-                            <div className="main-rec-chip-row">
-                              {breakdownBadges.map((badge) => (
-                                <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
-                              ))}
-                            </div>
-                          ) : null}
-                          {likeCount != null || memberCount != null ? (
-                            <p className="main-rec-statline">
-                              {likeCount != null ? `${likeCount} likes` : null}
-                              {likeCount != null && memberCount != null ? " · " : null}
-                              {memberCount != null ? `${memberCount} members` : null}
-                            </p>
                           ) : null}
                         </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-                {hub.hiddenRecommendations.length > 0 ? (
-                  <div className="main-hidden-rec-block">
-                    <p>Dismissed</p>
-                    {hub.hiddenRecommendations.map((verse) => (
-                      <button
-                        key={`hidden-${verse.verseType}`}
-                        type="button"
-                        className="main-inline-btn"
-                        onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
-                      >
-                        Restore {verse.title || titleCaseVerse(verse.verseType)}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                      );
+                    }) : (
+                      <div className="main-rec-disabled-card">
+                        <p>No recommendations available right now.</p>
+                        <span>Interact with more verses to improve recommendation coverage.</span>
+                      </div>
+                    )}
+                    {hub.hiddenRecommendations.length > 0 ? (
+                      <div className="main-hidden-rec-block">
+                        <p>Dismissed</p>
+                        {hub.hiddenRecommendations.map((verse) => (
+                          <button
+                            key={`hidden-${verse.verseType}`}
+                            type="button"
+                            className="main-inline-btn"
+                            onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
+                          >
+                            Restore {verse.title || titleCaseVerse(verse.verseType)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </>
+                )}
               </div>
             </>
           ) : (

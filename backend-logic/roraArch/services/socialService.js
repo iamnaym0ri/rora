@@ -1,11 +1,44 @@
 import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
+import * as settingsModel from "../models/settingsModel.js";
+import * as blockModel from "../models/blockModel.js";
 import { getFullUserByIdentifier } from "./identityService.js";
 import {
   emitFriendRequestReceived,
   emitFriendRequestAccepted,
   emitFriendRequestRejected,
 } from "./inboxService.js";
+
+// ─── Settings-based policy check ───
+async function checkFriendRequestPolicy(receiverId, senderId) {
+  try {
+    const row = await settingsModel.getSettingsRow(receiverId);
+    const policy = row?.settings?.privacy?.friendRequestPolicy || "everyone";
+
+    if (policy === "none") {
+      return { allowed: false, reason: "User is not accepting friend requests", policy };
+    }
+
+    if (policy === "friends_of_friends") {
+      // Check if sender shares a mutual friend with receiver
+      const senderFriends = await socialModel.myFriends(senderId);
+      const receiverFriends = await socialModel.myFriends(receiverId);
+
+      const senderFriendIds = new Set((senderFriends || []).map((f) => f.friend_id));
+      const hasMutual = (receiverFriends || []).some((f) => senderFriendIds.has(f.friend_id));
+
+      if (!hasMutual) {
+        return { allowed: false, reason: "You must share a mutual friend to send a request", policy };
+      }
+    }
+
+    return { allowed: true, policy };
+  } catch (err) {
+    // On error, default to allowing (fail-open for friend requests)
+    console.warn("[social.checkFriendRequestPolicy] error, defaulting to allow:", err?.message);
+    return { allowed: true, policy: "everyone" };
+  }
+}
 
 // --- Notification helpers ---
 
@@ -58,9 +91,31 @@ export async function notifications(req, res) {
 
   try {
     let username;
+    let receiverInfo;
     if (typeof notification.reciver === "number") {
-      const reciverInfo = await identityModel.findUserByIdentifier(notification.reciver);
-      username = reciverInfo.username;
+      receiverInfo = await identityModel.findUserByIdentifier(notification.reciver);
+      username = receiverInfo?.username;
+    } else {
+      receiverInfo = await identityModel.findUserByIdentifier(notification.reciver);
+    }
+
+    // Enforce block check before friend request
+    if (notification.type === "friend_request" && receiverInfo?.id) {
+      try {
+        const blocked = await blockModel.isBlocked(receiverInfo.id, notification.sender);
+        if (blocked) {
+          return res.status(403).json({ message: "Cannot send friend request to this user" });
+        }
+      } catch (blockErr) {
+        console.warn("[social.notifications] block check failed, allowing:", blockErr?.message);
+      }
+
+      // Enforce friend request policy
+      const policyCheck = await checkFriendRequestPolicy(receiverInfo.id, notification.sender);
+      if (!policyCheck.allowed) {
+        console.log(`[social.notifications] friend request blocked by policy: userId=${receiverInfo.id} policy=${policyCheck.policy} senderId=${notification.sender}`);
+        return res.status(403).json({ message: policyCheck.reason });
+      }
     }
 
     const result = await handleNotificationInsert(notification);

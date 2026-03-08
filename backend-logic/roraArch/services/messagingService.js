@@ -2,6 +2,7 @@ import * as messagingModel from "../models/messagingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
+import * as blockModel from "../models/blockModel.js";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -205,7 +206,14 @@ export async function getContacts(req, res) {
       )
     );
 
-    const users = await verseHubModel.getUsersByIds(friendIds);
+    // Filter out blocked users from contacts
+    let filteredFriendIds = friendIds;
+    try {
+      const blockedIds = new Set(await blockModel.getBidirectionalBlockedIds(userId));
+      filteredFriendIds = friendIds.filter((id) => !blockedIds.has(id));
+    } catch { /* fail-open */ }
+
+    const users = await verseHubModel.getUsersByIds(filteredFriendIds);
     const contacts = (users || [])
       .filter((user) => {
         if (!query) return true;
@@ -390,6 +398,16 @@ export async function sendMessage(req, res) {
       }
       if (Number(target.id) === Number(userId)) {
         return res.status(400).json({ message: "Cannot message yourself" });
+      }
+
+      // Block check: reject if block exists between sender and recipient
+      try {
+        const blocked = await blockModel.isBlocked(userId, Number(target.id));
+        if (blocked) {
+          return res.status(403).json({ message: "Cannot send message to this user" });
+        }
+      } catch (blockErr) {
+        console.warn("[messaging.sendMessage] block check failed, allowing:", blockErr?.message);
       }
 
       const thread = await messagingModel.findOrCreateDirectThread(userId, Number(target.id));

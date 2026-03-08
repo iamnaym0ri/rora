@@ -297,9 +297,26 @@ export async function buildRecommendationSnapshot(userId) {
   const pinnedVerses = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
   const favouriteVerses = listToLower(settings?.verses?.favouriteVerses || []);
   const favSet = new Set(favouriteVerses);
-  const recommendEnabled = settings?.intelligence?.recommendVerses !== false;
-  const explainEnabled = settings?.intelligence?.explainRecommendations !== false;
   const intelligenceState = settings?.intelligenceState || emptyIntelligenceState();
+
+  // Verse root settings (verseSystem) — fine-grained recommendation controls
+  const vs = settings?.verseSystem || {};
+  const vsRec = vs?.recommendations || {};
+  const vsData = vs?.data || {};
+
+  // Recommendation enabled: check both main intelligence toggle AND verse root toggle
+  const recommendEnabled =
+    settings?.intelligence?.recommendVerses !== false &&
+    vsRec.enabled !== false;
+  const explainEnabled =
+    settings?.intelligence?.explainRecommendations !== false &&
+    vsRec.explain !== false;
+
+  // Fine-grained feature toggles (default: all on)
+  const useTaste = vsRec.useTaste !== false && vsData.allowTasteLearning !== false;
+  const useSimilarity = vsRec.useSimilarity !== false && vsData.allowCooccurrenceLearning !== false;
+  const useFriendSignals = vsRec.useFriendSignals !== false;
+  const useMomentum = vsRec.useMomentum !== false;
 
   // V1: Load from learning tables
   const [userStats, userTagWeights, globalStatsRows, pairStatsRows] = await Promise.all([
@@ -425,12 +442,17 @@ export async function buildRecommendationSnapshot(userId) {
       (legacySignal.joinCount || 0) * recencyDecay(legacySignal.lastJoinAt, 45) * 0.22
     );
 
-    // ─── V1 Score ────────────────────────────────────────────────────
+    // ─── V1 Score (respects verseSystem feature toggles) ─────────────
+    const effectiveTaste = useTaste ? tasteScore : 0;
+    const effectiveSim = useSimilarity ? simScore : 0;
+    const effectiveSocial = useFriendSignals ? socialScore : 0;
+    const effectiveMomentum = useMomentum ? momentumScore : 0;
+
     const score =
-      tasteScore * V1_WEIGHTS.taste +
-      simScore * V1_WEIGHTS.similarity +
-      socialScore * V1_WEIGHTS.social +
-      momentumScore * V1_WEIGHTS.momentum +
+      effectiveTaste * V1_WEIGHTS.taste +
+      effectiveSim * V1_WEIGHTS.similarity +
+      effectiveSocial * V1_WEIGHTS.social +
+      effectiveMomentum * V1_WEIGHTS.momentum +
       exploreScore * V1_WEIGHTS.explore +
       metaWeightScore * V1_WEIGHTS.metaWeight +
       recencyScore * V1_WEIGHTS.recency +

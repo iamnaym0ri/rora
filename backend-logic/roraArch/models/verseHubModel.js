@@ -47,8 +47,9 @@ function asIsoCutoff(days) {
 async function loadJoinedRowsFromVerseSubAccounts(userId) {
   const { data, error } = await supabase
     .from("verse_sub_accounts")
-    .select("id, user_id, versetype, profiledata, created_at, acc_settings")
-    .eq("user_id", userId);
+    .select("id, user_id, versetype, profiledata, created_at, acc_settings, deactivated_at")
+    .eq("user_id", userId)
+    .is("deactivated_at", null);
 
   if (error) throw error;
   return (data || []).map((row) => ({
@@ -65,7 +66,8 @@ async function loadJoinedRowsFromSubAccounts(userId) {
   const { data, error } = await supabase
     .from("sub_accounts")
     .select("id, user_id, versetype, profile_data, created_at, acc_settings")
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .is("deactivated_at", null);
 
   if (error) throw error;
   return (data || []).map((row) => ({
@@ -317,6 +319,155 @@ export async function getRecentFriendVerseActivity(friendIds = [], windowDays = 
       friendSubAccId: owner?.id || null,
     };
   });
+}
+
+/**
+ * Find a subaccount by userId + verseType, including deactivated ones.
+ */
+export async function findSubaccount(userId, verseType) {
+  const vt = String(verseType || "").trim().toLowerCase();
+  if (!vt) return null;
+
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, profiledata, created_at, acc_settings, deactivated_at, purge_after, purged_at")
+    .eq("user_id", userId)
+    .ilike("versetype", vt)
+    .maybeSingle();
+
+  if (error) {
+    if (recoverableSchemaError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
+/**
+ * Deactivate a subaccount (leave verse).
+ */
+export async function deactivateSubaccount(subaccountId, reason = null) {
+  const now = new Date();
+  const purgeAfter = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days
+
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({
+      deactivated_at: now.toISOString(),
+      purge_after: purgeAfter.toISOString(),
+      leave_reason: reason || null,
+    })
+    .eq("id", subaccountId)
+    .is("deactivated_at", null)
+    .select("id, versetype, deactivated_at, purge_after")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Reactivate a deactivated subaccount (rejoin within window).
+ */
+export async function reactivateSubaccount(subaccountId) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({
+      deactivated_at: null,
+      purge_after: null,
+      purged_at: null,
+      leave_reason: null,
+    })
+    .eq("id", subaccountId)
+    .not("deactivated_at", "is", null)
+    .is("purged_at", null)
+    .select("id, versetype, user_id, profiledata, created_at, acc_settings")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Find subaccounts ready for purge (deactivated + purge_after passed + not yet purged).
+ */
+export async function findPurgeable(limit = 100) {
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, deactivated_at, purge_after")
+    .not("deactivated_at", "is", null)
+    .is("purged_at", null)
+    .lt("purge_after", now)
+    .limit(limit);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Mark a subaccount as purged and scrub profile data.
+ */
+export async function markPurged(subaccountId) {
+  const { error } = await supabase
+    .from("verse_sub_accounts")
+    .update({
+      purged_at: new Date().toISOString(),
+      profiledata: {},
+      acc_settings: {},
+    })
+    .eq("id", subaccountId);
+
+  if (error) throw error;
+}
+
+/**
+ * Delete dependent data for a subaccount during purge.
+ * Returns counts of deleted rows per table.
+ */
+export async function purgeSubaccountDependents(subaccountId) {
+  const counts = {};
+
+  // Delete verse_user_settings
+  const { error: e1, count: c1 } = await supabase
+    .from("verse_user_settings")
+    .delete({ count: "exact" })
+    .eq("subaccount_id", subaccountId);
+  if (e1 && !relationMissing(e1)) console.warn("[purge] verse_user_settings:", e1.message);
+  counts.verse_user_settings = c1 || 0;
+
+  // Delete dm_members memberships
+  const { error: e2, count: c2 } = await supabase
+    .from("dm_members")
+    .delete({ count: "exact" })
+    .eq("sub_account_id", subaccountId);
+  if (e2 && !relationMissing(e2)) console.warn("[purge] dm_members:", e2.message);
+  counts.dm_members = c2 || 0;
+
+  // Delete verse_search_history
+  const { error: e3, count: c3 } = await supabase
+    .from("verse_search_history")
+    .delete({ count: "exact" })
+    .eq("subaccount_id", subaccountId);
+  if (e3 && !relationMissing(e3)) console.warn("[purge] verse_search_history:", e3.message);
+  counts.verse_search_history = c3 || 0;
+
+  // Delete verse_chat_memberships
+  const { error: e4, count: c4 } = await supabase
+    .from("verse_chat_memberships")
+    .delete({ count: "exact" })
+    .eq("subaccount_id", subaccountId);
+  if (e4 && !relationMissing(e4)) console.warn("[purge] verse_chat_memberships:", e4.message);
+  counts.verse_chat_memberships = c4 || 0;
+
+  // Delete verse_chat_presence
+  const { error: e5, count: c5 } = await supabase
+    .from("verse_chat_presence")
+    .delete({ count: "exact" })
+    .eq("subaccount_id", subaccountId);
+  if (e5 && !relationMissing(e5)) console.warn("[purge] verse_chat_presence:", e5.message);
+  counts.verse_chat_presence = c5 || 0;
+
+  return counts;
 }
 
 export async function getUsersByIds(userIds = []) {
