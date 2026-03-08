@@ -22,6 +22,7 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 280;
+const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
 
 function dedupePackets(rows = []) {
   const seen = new Set();
@@ -194,6 +195,56 @@ function formatCount(value) {
 
 function normalizeVerseKey(raw) {
   return String(raw || "").trim().toLowerCase();
+}
+
+function resolvePacketVerseKey(packet) {
+  return normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || packet?.verseKey || packet?.verse_type);
+}
+
+function blendDefaultPriorityBatch(rows = [], defaultVerseKey = "") {
+  const targetDefault = normalizeVerseKey(defaultVerseKey);
+  const source = Array.isArray(rows) ? rows : [];
+  if (!targetDefault || source.length <= 2) return source;
+
+  const defaultQueue = [];
+  const otherQueue = [];
+  for (const row of source) {
+    const verseKey = resolvePacketVerseKey(row);
+    if (verseKey && verseKey === targetDefault) defaultQueue.push(row);
+    else otherQueue.push(row);
+  }
+  if (!defaultQueue.length || !otherQueue.length) return source;
+
+  const blended = [];
+  let defaultIndex = 0;
+  let otherIndex = 0;
+  let patternIndex = 0;
+
+  while (defaultIndex < defaultQueue.length || otherIndex < otherQueue.length) {
+    const lane = DEFAULT_BLEND_PATTERN[patternIndex % DEFAULT_BLEND_PATTERN.length];
+    patternIndex += 1;
+
+    if (lane === "D") {
+      if (defaultIndex < defaultQueue.length) {
+        blended.push(defaultQueue[defaultIndex]);
+        defaultIndex += 1;
+      } else if (otherIndex < otherQueue.length) {
+        blended.push(otherQueue[otherIndex]);
+        otherIndex += 1;
+      }
+      continue;
+    }
+
+    if (otherIndex < otherQueue.length) {
+      blended.push(otherQueue[otherIndex]);
+      otherIndex += 1;
+    } else if (defaultIndex < defaultQueue.length) {
+      blended.push(defaultQueue[defaultIndex]);
+      defaultIndex += 1;
+    }
+  }
+
+  return blended;
 }
 
 function resolveVerseBadgeDecor(verseKey) {
@@ -805,8 +856,9 @@ function JoinedVerseMediaTile({
   );
 }
 
-export default function FeedSection() {
+export default function FeedSection({ versePriorityContext = null }) {
   const { openProfileForUser, pushInboxFocusIntent } = useMain();
+  const defaultPriorityVerse = normalizeVerseKey(versePriorityContext?.defaultVerse);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [packets, setPackets] = useState([]);
@@ -877,7 +929,8 @@ export default function FeedSection() {
         params: { limit: FEED_LIMIT, ...(before ? { before } : {}) },
       });
       const nextPackets = Array.isArray(res.data?.packets) ? res.data.packets : [];
-      setPackets((prev) => (append ? dedupePackets([...prev, ...nextPackets]) : dedupePackets(nextPackets)));
+      const prioritizedBatch = blendDefaultPriorityBatch(nextPackets, defaultPriorityVerse);
+      setPackets((prev) => (append ? dedupePackets([...prev, ...prioritizedBatch]) : dedupePackets(prioritizedBatch)));
       const next = res.data?.nextCursor || null;
       setNextCursor(next);
       setHasMorePackets(!!res.data?.hasMore && !!next);
@@ -888,7 +941,7 @@ export default function FeedSection() {
       if (append) setLoadingMore(false);
       else setLoadingFeed(false);
     }
-  }, [nextCursor]);
+  }, [defaultPriorityVerse, nextCursor]);
 
   const loadFriends = useCallback(async () => {
     setLoadingFriends(true);

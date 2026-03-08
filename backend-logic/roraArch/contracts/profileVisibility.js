@@ -7,7 +7,7 @@ import * as socialModel from "../models/socialModel.js";
  * Rules:
  *   - "public": anyone can view
  *   - "friends": only friends + self
- *   - "private": only self
+ *   - "private": only friends + self
  *
  * Returns { allowed: boolean, visibility: string }
  */
@@ -25,20 +25,16 @@ export async function canViewUserProfile(viewerUserId, targetUserId) {
       visibility = stored.toLowerCase();
     }
   } catch {
-    // Fail-open: treat as public if settings can't be read
-    return { allowed: true, visibility: "public" };
+    // Fail-closed: deny access if settings can't be read
+    return { allowed: false, visibility: "unknown" };
   }
 
   if (visibility === "public") {
     return { allowed: true, visibility };
   }
 
-  if (visibility === "private") {
-    return { allowed: false, visibility };
-  }
-
-  // "friends" — check friendship
-  if (visibility === "friends") {
+  // "friends" and "private" are both friend-gated (self already handled above).
+  if (visibility === "friends" || visibility === "private") {
     try {
       const friends = await socialModel.myFriends(targetUserId);
       const isFriend = (friends || []).some(

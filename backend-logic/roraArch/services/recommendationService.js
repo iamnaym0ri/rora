@@ -99,6 +99,18 @@ function listToLower(values) {
   ));
 }
 
+function rankByMainPriority(state, hasDefault) {
+  if (hasDefault) {
+    if (state?.isDefault) return 0;
+    if (state?.isFavourite) return 1;
+    if (state?.isPinned) return 2;
+    return 3;
+  }
+  if (state?.isFavourite) return 0;
+  if (state?.isPinned) return 1;
+  return 2;
+}
+
 async function safeValue(label, task, fallback) {
   try { return await task(); }
   catch (e) { console.warn(`[recommendation.${label}]`, e?.message); return fallback; }
@@ -524,6 +536,13 @@ export async function buildRecommendationSnapshot(userId) {
 
   const verseCardsByType = Object.fromEntries(scored.map(r => [r.verseType, r]));
   const pinSet = new Set(pinnedVerses);
+  const hasDefaultVerse = !!defaultVerse;
+  const pinnedOrderMap = new Map(pinnedVerses.map((verseType, index) => [verseType, index]));
+  const pinOrderIndex = (verseType) => (
+    Number.isFinite(Number(pinnedOrderMap.get(verseType)))
+      ? Number(pinnedOrderMap.get(verseType))
+      : Number.MAX_SAFE_INTEGER
+  );
 
   const subaccountPanel = joinedRows
     .filter(r => !r.deactivated_at)
@@ -556,9 +575,12 @@ export async function buildRecommendationSnapshot(userId) {
     })
     .filter(Boolean)
     .sort((a, b) => {
-      if (a.isFavourite !== b.isFavourite) return a.isFavourite ? -1 : 1;
-      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
-      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
+      if (priorityDelta !== 0) return priorityDelta;
+      if (a.isPinned && b.isPinned) {
+        const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
+        if (pinDelta !== 0) return pinDelta;
+      }
       return String(b.lastUsedAt || "").localeCompare(String(a.lastUsedAt || ""));
     });
 
@@ -579,9 +601,12 @@ export async function buildRecommendationSnapshot(userId) {
       };
     })
     .sort((a, b) => {
-      if (a.isFavourite !== b.isFavourite) return a.isFavourite ? -1 : 1;
-      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
-      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      const priorityDelta = rankByMainPriority(a, hasDefaultVerse) - rankByMainPriority(b, hasDefaultVerse);
+      if (priorityDelta !== 0) return priorityDelta;
+      if (a.isPinned && b.isPinned) {
+        const pinDelta = pinOrderIndex(a.verseType) - pinOrderIndex(b.verseType);
+        if (pinDelta !== 0) return pinDelta;
+      }
       return (b.score || 0) - (a.score || 0);
     });
 

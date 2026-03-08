@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 export default function LeaveVerseModal({
   open,
   verse,
@@ -5,6 +7,16 @@ export default function LeaveVerseModal({
   onClose,
   onConfirm,
 }) {
+  const [acknowledged, setAcknowledged] = useState(false);
+
+  useEffect(() => {
+    if (!open || !verse) {
+      setAcknowledged(false);
+      return;
+    }
+    setAcknowledged(false);
+  }, [open, verse?.verseKey]);
+
   if (!open || !verse) return null;
 
   return (
@@ -20,10 +32,20 @@ export default function LeaveVerseModal({
         </p>
 
         <div className="main-verse-settings-modal-copy">
-          <p>Leaving deactivates your subaccount.</p>
-          <p>Your data is retained for 30 days.</p>
-          <p>You can rejoin during this window to restore it.</p>
+          <p>Leaving this verse deactivates your subaccount and starts a 30-day retention window.</p>
+          <p>If you rejoin this verse within 30 days, your subaccount data is restored.</p>
+          <p>If you do not rejoin before the window ends, your subaccount data is wiped and you start fresh.</p>
         </div>
+
+        <label className="main-verse-settings-modal-ack">
+          <input
+            type="checkbox"
+            checked={acknowledged}
+            disabled={loading}
+            onChange={(event) => setAcknowledged(event.target.checked)}
+          />
+          <span>I understand the 30-day restore window and permanent wipe after expiry.</span>
+        </label>
 
         <div className="main-verse-settings-modal-actions">
           <button
@@ -40,9 +62,9 @@ export default function LeaveVerseModal({
             onClick={() => {
               void onConfirm(verse.verseKey);
             }}
-            disabled={loading}
+            disabled={loading || !acknowledged}
           >
-            {loading ? "Leaving..." : "Confirm Leave"}
+            {loading ? "Leaving..." : "I Understand, Leave Verse"}
           </button>
         </div>
       </div>

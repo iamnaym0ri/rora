@@ -1,6 +1,7 @@
 import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
-import { canViewUserProfile, buildRedactedProfile } from "../contracts/profileVisibility.js";
+import * as socialModel from "../models/socialModel.js";
+import { canViewUserProfile } from "../contracts/profileVisibility.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 
@@ -138,6 +139,7 @@ export async function getFullUserByIdentifier(identifier) {
   if (!user) return null;
 
   const profile = await identityModel.findUserProfile(user.id);
+  const profileVisibility = String(profile?.profile_visibility || "public").toLowerCase();
 
   return {
     id: user.id,
@@ -148,7 +150,56 @@ export async function getFullUserByIdentifier(identifier) {
     pfp: profile.profile_picture,
     banner: profile.banner_picture,
     bio: profile.bio,
+    profileVisibility,
+    isPrivate: profileVisibility === "private",
   };
+}
+
+function isPendingFriendRequestStatus(status) {
+  const value = String(status || "").toLowerCase();
+  if (!value) return true;
+  return !["accepted", "rejected", "removed"].includes(value);
+}
+
+function normalizeRequestState(outgoingPending, incomingPending) {
+  if (outgoingPending) return "outgoing_pending";
+  if (incomingPending) return "incoming_pending";
+  return "none";
+}
+
+async function getRelationshipContext(viewerId, targetUserId) {
+  if (!viewerId || !targetUserId || Number(viewerId) === Number(targetUserId)) {
+    return { isFriend: false, requestState: "none" };
+  }
+
+  try {
+    const [friendRows, outgoingRows, incomingRows] = await Promise.all([
+      socialModel.myFriends(viewerId),
+      socialModel.prevFriendReqst(targetUserId, viewerId),
+      socialModel.prevFriendReqst(targetUserId, viewerId, true),
+    ]);
+
+    const isFriend = (friendRows || []).some((row) => Number(row?.friend_id) === Number(targetUserId));
+    if (isFriend) {
+      return { isFriend: true, requestState: "none" };
+    }
+
+    const outgoingPending = (outgoingRows || []).some((row) => (
+      String(row?.type || "").toLowerCase() === "friend_request"
+      && isPendingFriendRequestStatus(row?.friend_status)
+    ));
+    const incomingPending = (incomingRows || []).some((row) => (
+      String(row?.type || "").toLowerCase() === "friend_request"
+      && isPendingFriendRequestStatus(row?.friend_status)
+    ));
+
+    return {
+      isFriend: false,
+      requestState: normalizeRequestState(outgoingPending, incomingPending),
+    };
+  } catch {
+    return { isFriend: false, requestState: "none" };
+  }
 }
 
 export async function searchUser(req, res) {
@@ -167,21 +218,41 @@ export async function searchUser(req, res) {
       if (blocked) {
         return res.status(404).json({ message: "User Not Found" });
       }
-    } catch { /* fail-open */ }
+    } catch {
+      // Fail-closed: if block check fails, hide the user
+      return res.status(404).json({ message: "User Not Found" });
+    }
   }
 
-  // Profile visibility check: redact if not allowed
+  const relationship = await getRelationshipContext(viewerId, fullUser.id);
+
+  let visibility = String(fullUser?.profileVisibility || "public").toLowerCase();
+  let canOpenProfile = true;
+
   if (viewerId && viewerId !== fullUser.id) {
     try {
-      const { allowed } = await canViewUserProfile(viewerId, fullUser.id);
-      if (!allowed) {
-        return res.status(200).json({
-          message: "Full User Found!",
-          fUser: buildRedactedProfile(fullUser.id),
-        });
-      }
-    } catch { /* fail-open */ }
+      const visibilityResult = await canViewUserProfile(viewerId, fullUser.id);
+      visibility = String(visibilityResult?.visibility || visibility || "public").toLowerCase();
+      canOpenProfile = visibilityResult?.allowed !== false;
+    } catch {
+      // Fail-closed: deny profile access if visibility check fails
+      canOpenProfile = false;
+    }
   }
 
-  return res.status(200).json({ message: "Full User Found!", fUser: fullUser });
+  const isSelf = viewerId && Number(viewerId) === Number(fullUser.id);
+  const isFriend = !!relationship?.isFriend;
+  const isPrivate = visibility === "private";
+  const requestState = isSelf ? "none" : String(relationship?.requestState || "none");
+  const payload = {
+    ...fullUser,
+    profileVisibility: visibility,
+    isPrivate,
+    isFriend,
+    requestState,
+    canOpenProfile: !!isSelf || !!isFriend || !isPrivate || !!canOpenProfile,
+    redacted: false,
+  };
+
+  return res.status(200).json({ message: "Full User Found!", fUser: payload });
 }

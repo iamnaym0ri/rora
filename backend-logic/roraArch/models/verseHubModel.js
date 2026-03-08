@@ -98,6 +98,21 @@ async function loadAllJoinedRowsFromSubAccounts(limit = 5000) {
   return data || [];
 }
 
+async function withSubaccountTableFallback(scope, primaryTask, fallbackTask) {
+  try {
+    return await primaryTask();
+  } catch (primaryError) {
+    if (!recoverableSchemaError(primaryError)) throw primaryError;
+    try {
+      return await fallbackTask();
+    } catch (fallbackError) {
+      if (!recoverableSchemaError(fallbackError)) throw fallbackError;
+      warnRecoverable(scope, primaryError, fallbackError);
+      return null;
+    }
+  }
+}
+
 export async function getJoinedVerseSubaccounts(userId) {
   try {
     return await loadJoinedRowsFromVerseSubAccounts(userId);
@@ -110,6 +125,80 @@ export async function getJoinedVerseSubaccounts(userId) {
       warnRecoverable("getJoinedVerseSubaccounts", primaryError, fallbackError);
       return [];
     }
+  }
+}
+
+export async function mirrorDefaultVerseFlag(userId, verseType) {
+  const cleanVerseType = String(verseType || "").trim().toLowerCase();
+  if (!userId || !cleanVerseType) return;
+
+  const mirrored = await withSubaccountTableFallback(
+    "mirrorDefaultVerseFlag",
+    async () => {
+      const { error: clearError } = await supabase
+        .from("verse_sub_accounts")
+        .update({ is_default: false })
+        .eq("user_id", userId)
+        .eq("is_default", true);
+      if (clearError) throw clearError;
+
+      const { error: setError } = await supabase
+        .from("verse_sub_accounts")
+        .update({ is_default: true })
+        .eq("user_id", userId)
+        .eq("versetype", cleanVerseType)
+        .is("deactivated_at", null);
+      if (setError) throw setError;
+    },
+    async () => {
+      const { error: clearError } = await supabase
+        .from("sub_accounts")
+        .update({ is_default: false })
+        .eq("user_id", userId)
+        .eq("is_default", true);
+      if (clearError) throw clearError;
+
+      const { error: setError } = await supabase
+        .from("sub_accounts")
+        .update({ is_default: true })
+        .eq("user_id", userId)
+        .eq("versetype", cleanVerseType)
+        .is("deactivated_at", null);
+      if (setError) throw setError;
+    }
+  );
+  if (mirrored === null) {
+    throw new Error("Unable to mirror default verse flag");
+  }
+}
+
+export async function mirrorPinnedVerseFlag(userId, verseType, pinned) {
+  const cleanVerseType = String(verseType || "").trim().toLowerCase();
+  if (!userId || !cleanVerseType) return;
+
+  const mirrored = await withSubaccountTableFallback(
+    "mirrorPinnedVerseFlag",
+    async () => {
+      const { error } = await supabase
+        .from("verse_sub_accounts")
+        .update({ is_pinned: !!pinned })
+        .eq("user_id", userId)
+        .eq("versetype", cleanVerseType)
+        .is("deactivated_at", null);
+      if (error) throw error;
+    },
+    async () => {
+      const { error } = await supabase
+        .from("sub_accounts")
+        .update({ is_pinned: !!pinned })
+        .eq("user_id", userId)
+        .eq("versetype", cleanVerseType)
+        .is("deactivated_at", null);
+      if (error) throw error;
+    }
+  );
+  if (mirrored === null) {
+    throw new Error("Unable to mirror pinned verse flag");
   }
 }
 

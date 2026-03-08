@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { normalizeVerseKey } from "../lib/validateVerseKey.js";
+import { sortRowsByMainPriority } from "../../utils/versePriority.js";
 
 function titleCaseVerse(value) {
   const key = normalizeVerseKey(value);
@@ -26,18 +27,16 @@ function normalizeMetadata(raw) {
 
 function normalizeFromJoinedList(payload, metadataMap) {
   const defaultVerse = normalizeVerseKey(payload?.defaultVerse);
-  const pinned = new Set(
-    (Array.isArray(payload?.pinned) ? payload.pinned : [])
-      .map((value) => normalizeVerseKey(value))
-      .filter(Boolean)
-  );
-  const favourites = new Set(
-    (Array.isArray(payload?.favourites) ? payload.favourites : [])
-      .map((value) => normalizeVerseKey(value))
-      .filter(Boolean)
-  );
+  const pinned = (Array.isArray(payload?.pinned) ? payload.pinned : [])
+    .map((value) => normalizeVerseKey(value))
+    .filter(Boolean);
+  const pinnedSet = new Set(pinned);
+  const favourites = (Array.isArray(payload?.favourites) ? payload.favourites : [])
+    .map((value) => normalizeVerseKey(value))
+    .filter(Boolean);
+  const favouritesSet = new Set(favourites);
 
-  return (Array.isArray(payload?.joined) ? payload.joined : [])
+  return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
       const key = normalizeVerseKey(row?.verseKey || row?.verseType || row?.versetype || row?.verse_key);
       if (!key) return null;
@@ -46,37 +45,35 @@ function normalizeFromJoinedList(payload, metadataMap) {
         label: String(metadataMap.get(key) || row?.title || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         isDefault: key === defaultVerse,
-        isPinned: pinned.has(key),
-        isFavourite: favourites.has(key),
+        isPinned: pinnedSet.has(key),
+        isFavourite: favouritesSet.has(key),
       };
     })
-    .filter(Boolean)
-    .sort((left, right) => {
-      if (left.isDefault !== right.isDefault) return left.isDefault ? -1 : 1;
-      if (left.isPinned !== right.isPinned) return left.isPinned ? -1 : 1;
-      if (left.isFavourite !== right.isFavourite) return left.isFavourite ? -1 : 1;
-      return left.label.localeCompare(right.label);
-    });
+    .filter(Boolean), {
+    defaultVerse,
+    pinnedVerses: pinned,
+    favouriteVerses: favourites,
+    keyOf: (row) => row.verseKey,
+    fallback: (left, right) => left.label.localeCompare(right.label),
+  });
 }
 
 function normalizeFromHub(payload, metadataMap) {
   const settings = payload?.settingsContext || {};
   const defaultVerse = normalizeVerseKey(settings?.defaultVerse);
-  const pinned = new Set(
-    (Array.isArray(settings?.pinnedVerses) ? settings.pinnedVerses : [])
-      .map((value) => normalizeVerseKey(value))
-      .filter(Boolean)
-  );
-  const favourites = new Set(
-    [
-      ...(Array.isArray(settings?.favouriteVerses) ? settings.favouriteVerses : []),
-      ...(Array.isArray(settings?.favoriteVerses) ? settings.favoriteVerses : []),
-    ]
-      .map((value) => normalizeVerseKey(value))
-      .filter(Boolean)
-  );
+  const pinned = (Array.isArray(settings?.pinnedVerses) ? settings.pinnedVerses : [])
+    .map((value) => normalizeVerseKey(value))
+    .filter(Boolean);
+  const pinnedSet = new Set(pinned);
+  const favourites = [
+    ...(Array.isArray(settings?.favouriteVerses) ? settings.favouriteVerses : []),
+    ...(Array.isArray(settings?.favoriteVerses) ? settings.favoriteVerses : []),
+  ]
+    .map((value) => normalizeVerseKey(value))
+    .filter(Boolean);
+  const favouritesSet = new Set(favourites);
 
-  return (Array.isArray(payload?.joined) ? payload.joined : [])
+  return sortRowsByMainPriority((Array.isArray(payload?.joined) ? payload.joined : [])
     .map((row) => {
       const key = normalizeVerseKey(row?.verseType || row?.versetype || row?.verseKey || row?.verse_key);
       if (!key) return null;
@@ -85,17 +82,17 @@ function normalizeFromHub(payload, metadataMap) {
         label: String(row?.title || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         isDefault: row?.isDefault === true || row?.is_default === true || key === defaultVerse,
-        isPinned: row?.isPinned === true || row?.is_pinned === true || pinned.has(key),
-        isFavourite: row?.isFavourite === true || row?.isFavorite === true || favourites.has(key),
+        isPinned: row?.isPinned === true || row?.is_pinned === true || pinnedSet.has(key),
+        isFavourite: row?.isFavourite === true || row?.isFavorite === true || favouritesSet.has(key),
       };
     })
-    .filter(Boolean)
-    .sort((left, right) => {
-      if (left.isDefault !== right.isDefault) return left.isDefault ? -1 : 1;
-      if (left.isPinned !== right.isPinned) return left.isPinned ? -1 : 1;
-      if (left.isFavourite !== right.isFavourite) return left.isFavourite ? -1 : 1;
-      return left.label.localeCompare(right.label);
-    });
+    .filter(Boolean), {
+    defaultVerse,
+    pinnedVerses: pinned,
+    favouriteVerses: favourites,
+    keyOf: (row) => row.verseKey,
+    fallback: (left, right) => left.label.localeCompare(right.label),
+  });
 }
 
 async function fetchMetadataMap() {

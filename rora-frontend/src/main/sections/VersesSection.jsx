@@ -12,6 +12,7 @@ import {
   resolveHeroAsset,
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
+import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { useMain } from "../useMain.js";
 import {
   emitVerseEnter,
@@ -96,7 +97,19 @@ function countValue(...values) {
   return null;
 }
 
-export default function VersesSection() {
+function mergeOrderedVerseKeys(primary = [], secondary = []) {
+  const seen = new Set();
+  const out = [];
+  for (const value of [...primary, ...secondary]) {
+    const key = normalizeVerseKey(value);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+export default function VersesSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const {
     user,
@@ -290,17 +303,41 @@ export default function VersesSection() {
     return map;
   }, [recommendationEntries]);
 
+  const priorityConfig = useMemo(() => {
+    const hubPinned = (Array.isArray(hub.settingsContext?.pinnedVerses) ? hub.settingsContext.pinnedVerses : [])
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    const hubFavourites = [
+      ...(Array.isArray(hub.settingsContext?.favouriteVerses) ? hub.settingsContext.favouriteVerses : []),
+      ...(Array.isArray(hub.settingsContext?.favoriteVerses) ? hub.settingsContext.favoriteVerses : []),
+    ]
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    const contextPinned = (Array.isArray(versePriorityContext?.pinnedVerses) ? versePriorityContext.pinnedVerses : [])
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    const contextFavourites = (Array.isArray(versePriorityContext?.favouriteVerses) ? versePriorityContext.favouriteVerses : [])
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    return {
+      defaultVerse: normalizeVerseKey(versePriorityContext?.defaultVerse || hub.settingsContext?.defaultVerse),
+      pinnedVerses: mergeOrderedVerseKeys(contextPinned, hubPinned),
+      favouriteVerses: mergeOrderedVerseKeys(contextFavourites, hubFavourites),
+    };
+  }, [hub.settingsContext, versePriorityContext?.defaultVerse, versePriorityContext?.favouriteVerses, versePriorityContext?.pinnedVerses]);
+
   const joinedCarousel = useMemo(() => {
     const joined = dedupeByVerse(hub.joined || []);
-    if (joined.length === 0) return dedupeByVerse(hub.directory || []);
-    // Sort favourites first in the carousel
-    return joined.sort((a, b) => {
-      const aFav = favouritesSet.has(normalizeVerseKey(a.verseType));
-      const bFav = favouritesSet.has(normalizeVerseKey(b.verseType));
-      if (aFav !== bFav) return aFav ? -1 : 1;
-      return 0;
+    const source = joined.length === 0 ? dedupeByVerse(hub.directory || []) : joined;
+    return sortRowsByMainPriority(source, {
+      defaultVerse: priorityConfig.defaultVerse,
+      pinnedVerses: priorityConfig.pinnedVerses,
+      favouriteVerses: priorityConfig.favouriteVerses,
+      keyOf: (row) => normalizeVerseKey(row?.verseType),
+      // Keep backend relevance order inside each priority bucket.
+      fallback: () => 0,
     });
-  }, [hub.joined, hub.directory, favouritesSet]);
+  }, [hub.joined, hub.directory, priorityConfig.defaultVerse, priorityConfig.favouriteVerses, priorityConfig.pinnedVerses]);
 
   const focusVerse = useMemo(() => {
     const key = normalizeVerseKey(focusVerseKey);
@@ -319,6 +356,7 @@ export default function VersesSection() {
   );
   const activeJoined = activeVerseKey ? joinedVerseSet.has(activeVerseKey) : false;
   const activeFavourited = !!(activeVerseKey && favouritesSet.has(activeVerseKey));
+  const activeIsDefault = !!(activeVerseKey && priorityConfig.defaultVerse === activeVerseKey);
   const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
 
   const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
@@ -604,6 +642,9 @@ export default function VersesSection() {
                       <h3 className={activeMeta?.fontClass || ""}>
                         {activeVerse?.title || activeMeta?.displayName || "Verse"}
                       </h3>
+                      {activeIsDefault ? (
+                        <span className="main-verse-default-chip">Default</span>
+                      ) : null}
                       <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse, { ui: "hero" })}>
                         Enter
                       </button>

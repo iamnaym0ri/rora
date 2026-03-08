@@ -503,7 +503,10 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         if (blocked) {
           return res.status(403).json({ error: "Profile not available" });
         }
-      } catch { /* fail-open */ }
+      } catch {
+        // Fail-closed: if block check fails, deny access
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
 
       // Profile visibility check
       try {
@@ -514,7 +517,10 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
             profile: buildRedactedProfile(profileUserId),
           });
         }
-      } catch { /* fail-open */ }
+      } catch {
+        // Fail-closed: if visibility check fails, deny access
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
     }
 
     const contentLimit = Math.max(10, Math.min(parseInt(req.query.contentLimit) || 30, 80));

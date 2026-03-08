@@ -44,6 +44,7 @@ import {
   resolveCockpitSlotRenderer,
 } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
+import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
 
@@ -161,13 +162,18 @@ function flattenCockpit(cockpit) {
   ];
 }
 
-function pickInitialSelection(cockpit) {
-  const first =
-    cockpit?.visible?.[0] ||
-    cockpit?.overflow?.[0] ||
-    cockpit?.deactivated?.[0] ||
-    null;
-  return first ? first.id : null;
+function pickInitialSelection(cockpit, priority = {}) {
+  const allRows = flattenCockpit(cockpit);
+  if (allRows.length === 0) return null;
+  const ordered = sortRowsByMainPriority(allRows, {
+    defaultVerse: normalizeVerseKey(priority?.defaultVerse),
+    pinnedVerses: Array.isArray(priority?.pinnedVerses) ? priority.pinnedVerses : [],
+    favouriteVerses: Array.isArray(priority?.favouriteVerses) ? priority.favouriteVerses : [],
+    keyOf: (row) => normalizeVerseKey(row?.verseKey),
+    // Preserve existing cockpit order inside equal-priority buckets.
+    fallback: () => 0,
+  });
+  return ordered[0]?.id || null;
 }
 
 function pickDefaultPanel(subaccount) {
@@ -1296,7 +1302,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
   );
 }
 
-export default function OverviewSection() {
+export default function OverviewSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const { user } = useMain();
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [cockpit, setCockpit] = useState({ visible: [], overflow: [], deactivated: [] });
@@ -1361,11 +1367,17 @@ export default function OverviewSection() {
     }
   }, []);
 
+  const selectionPriority = useMemo(() => ({
+    defaultVerse: normalizeVerseKey(versePriorityContext?.defaultVerse),
+    pinnedVerses: Array.isArray(versePriorityContext?.pinnedVerses) ? versePriorityContext.pinnedVerses : [],
+    favouriteVerses: Array.isArray(versePriorityContext?.favouriteVerses) ? versePriorityContext.favouriteVerses : [],
+  }), [versePriorityContext?.defaultVerse, versePriorityContext?.favouriteVerses, versePriorityContext?.pinnedVerses]);
+
   const applySelectionFromCockpit = useCallback((nextCockpit, desiredSelectedId = null) => {
     const flattened = flattenCockpit(nextCockpit);
     const desiredId = desiredSelectedId ?? selectedSubId;
     const stillExists = flattened.some((row) => String(row.id) === String(desiredId));
-    const resolvedId = stillExists ? desiredId : pickInitialSelection(nextCockpit);
+    const resolvedId = stillExists ? desiredId : pickInitialSelection(nextCockpit, selectionPriority);
 
     setSelectedSubId(resolvedId);
     if (!resolvedId) {
@@ -1394,7 +1406,7 @@ export default function OverviewSection() {
         setSelectedPanelKey("profile");
       }
     }
-  }, [selectedPanelKey, selectedSubId]);
+  }, [selectedPanelKey, selectedSubId, selectionPriority]);
 
   const syncPoll = useCallback(async ({ initial = false } = {}) => {
     try {
@@ -1877,25 +1889,37 @@ export default function OverviewSection() {
   }, [loadCockpit, slotDraft]);
 
   const setDefault = useCallback(async () => {
-    if (!selectedSubaccount?.id) return;
+    const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
+    if (!verseType) return;
     try {
-      await axios.post("/rora/main/cockpit/default", { subaccountId: selectedSubaccount.id });
+      await axios.post("/rora/main/verses/subaccounts/default", { verseType });
       toast.success("Default subaccount updated.");
       await loadCockpit();
+      if (typeof refreshVersePriorityContext === "function") {
+        await refreshVersePriorityContext();
+      }
     } catch {
       toast.error("Failed to set default.");
     }
-  }, [selectedSubaccount?.id, loadCockpit]);
+  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.verseKey]);
 
   const togglePin = useCallback(async () => {
-    if (!selectedSubaccount?.id) return;
+    const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
+    if (!verseType) return;
     try {
-      await axios.post("/rora/main/cockpit/pin", { subaccountId: selectedSubaccount.id });
+      await axios.post("/rora/main/verses/subaccounts/pin", {
+        verseType,
+        pinned: !selectedSubaccount?.isPinned,
+      });
+      toast.success(selectedSubaccount?.isPinned ? "Unpinned." : "Pinned.");
       await loadCockpit();
+      if (typeof refreshVersePriorityContext === "function") {
+        await refreshVersePriorityContext();
+      }
     } catch {
       toast.error("Failed to update pin.");
     }
-  }, [selectedSubaccount?.id, loadCockpit]);
+  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseKey]);
 
   const deactivateSubaccount = useCallback(async () => {
     if (!selectedSubaccount?.id) return;
@@ -2001,6 +2025,11 @@ export default function OverviewSection() {
   const selectedVerseTitle = selectedSubaccount
     ? formatVerseLabel(selectedSubaccount.verseKey, selectedSubaccount.verseName, { full: true })
     : "Select a subaccount";
+  const selectedIsDefault = !!selectedSubaccount && (
+    selectedSubaccount?.isDefault === true
+    || selectedSubaccount?.is_default === true
+    || normalizeVerseKey(selectedSubaccount?.verseKey) === normalizeVerseKey(versePriorityContext?.defaultVerse)
+  );
   const enterPromptMeta = useMemo(
     () => getVerseMeta(enterVersePrompt.verseKey, metaMap),
     [enterVersePrompt.verseKey, metaMap]
@@ -2154,6 +2183,9 @@ export default function OverviewSection() {
               <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
                 {selectedVerseTitle}
               </h3>
+              {selectedIsDefault ? (
+                <span className="main-overview-default-chip">Default</span>
+              ) : null}
               <p>{selectedSubaccount ? `@${selectedUsername || "subaccount"} · ${selectedDisplayName}` : "Choose a slot or overflow row"}</p>
             </div>
             <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">

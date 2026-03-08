@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
+import { sortRowsByMainPriority, normalizeVersePriorityKey } from "../utils/versePriority.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -296,7 +297,7 @@ function mapTenorResults(results = []) {
     .filter(Boolean);
 }
 
-function buildLookIntoRows(summaries = [], metaMap = {}) {
+function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
   const rows = [];
 
   for (const summary of summaries || []) {
@@ -352,17 +353,25 @@ function buildLookIntoRows(summaries = [], metaMap = {}) {
     });
   }
 
-  return rows.sort((a, b) => {
+  const baseSort = (a, b) => {
     const aUnread = Number(a.unreadCount || 0);
     const bUnread = Number(b.unreadCount || 0);
     if (aUnread !== bUnread) return bUnread - aUnread;
     const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
     const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
     return bTime - aTime;
+  };
+
+  return sortRowsByMainPriority(rows, {
+    defaultVerse: normalizeVersePriorityKey(priority?.defaultVerse),
+    pinnedVerses: [],
+    favouriteVerses: [],
+    keyOf: (row) => row?.verseKey,
+    fallback: baseSort,
   });
 }
 
-export default function MessagesSection() {
+export default function MessagesSection({ versePriorityContext = null }) {
   const { user } = useAuth();
   const { inboxFocusIntent, clearInboxFocusIntent } = useMain();
   const navigate = useNavigate();
@@ -1036,7 +1045,10 @@ export default function MessagesSection() {
   const selectedMainThreadHandle = selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "";
   const selfHandle = user?.username ? `@${user.username}` : "";
 
-  const lookIntoRows = useMemo(() => buildLookIntoRows(lookInto, metaMap), [lookInto, metaMap]);
+  const lookIntoRows = useMemo(
+    () => buildLookIntoRows(lookInto, metaMap, { defaultVerse: versePriorityContext?.defaultVerse }),
+    [lookInto, metaMap, versePriorityContext?.defaultVerse]
+  );
   const groupedLookInto = useMemo(() => {
     const map = new Map();
     for (const row of lookIntoRows || []) {
@@ -1134,6 +1146,15 @@ export default function MessagesSection() {
     setLookIntoReplyTargetSubaccountId("");
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
   }, [loadLookIntoThread]);
+
+  useEffect(() => {
+    if (leftRailTab !== "lookInto" || activeMode !== "lookInto") return;
+    if (loadingLookInto) return;
+    if (lookIntoThread?.threadId) return;
+    const firstPreviewable = lookIntoRows.find((row) => row?.threadId && row?.capabilities?.canPreview !== false);
+    if (!firstPreviewable) return;
+    void openLookIntoThread(firstPreviewable);
+  }, [activeMode, leftRailTab, loadingLookInto, lookIntoRows, lookIntoThread?.threadId, openLookIntoThread]);
 
   const switchToDmRail = useCallback(() => {
     const firstThreadId = threads?.[0]?.id;

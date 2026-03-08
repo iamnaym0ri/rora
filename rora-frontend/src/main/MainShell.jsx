@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   Compass,
-  Heart,
   LibraryBig,
   Mail,
   MessageSquare,
@@ -11,17 +10,24 @@ import {
   Settings,
   Settings2,
   SlidersHorizontal,
+  Star,
   UserCircle2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
+import animeVerseGif from "../assets/anime2.gif";
+import aestheticVerseGif from "../assets/grunge2.gif";
+import carVerseGif from "../assets/car.gif";
+import techVerseGif from "../assets/tech.gif";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
 import useMainInbox from "./inbox/useMainInbox.js";
+import { mergeVerseMetadata } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
+import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import "./main.css";
 
@@ -39,6 +45,15 @@ const SECTION_SHELL_META = {
   verses: { titleSuffix: "Verses", placeholder: "Search verses", searchMode: "verses" },
   overview: { titleSuffix: "Overview", placeholder: "Search users", searchMode: "users" },
   profile: { titleSuffix: "Profile", placeholder: "Search users", searchMode: "users" },
+};
+
+const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview"]);
+const VERSE_SEARCH_GIF_MAP = {
+  aesthetics: aestheticVerseGif,
+  aesthetic: aestheticVerseGif,
+  anime: animeVerseGif,
+  car: carVerseGif,
+  tech: techVerseGif,
 };
 
 function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
@@ -91,6 +106,45 @@ function titleCaseVerse(value) {
     .join(" ");
 }
 
+function normalizeSearchText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function resolveVerseSearchTagline(meta = {}) {
+  return String(
+    meta?.browseMetadata?.tagline
+    || meta?.tagline
+    || meta?.description
+    || ""
+  ).trim();
+}
+
+function resolveVerseSearchGif(verseKey) {
+  const key = normalizeVerseKey(verseKey);
+  return VERSE_SEARCH_GIF_MAP[key] || null;
+}
+
+function scoreVerseMatch(query, key, title, tagline) {
+  const q = normalizeSearchText(query);
+  if (!q) return Number.POSITIVE_INFINITY;
+
+  const verseKey = normalizeSearchText(key);
+  const verseTitle = normalizeSearchText(title);
+  const verseTagline = normalizeSearchText(tagline);
+
+  if (verseKey === q || verseTitle === q) return 0;
+  if (verseKey.startsWith(q) || verseTitle.startsWith(q)) return 1;
+  if (verseKey.includes(q) || verseTitle.includes(q)) return 2;
+  if (verseTagline.includes(q)) return 3;
+  return Number.POSITIVE_INFINITY;
+}
+
+function normalizeRequestState(value) {
+  const state = String(value || "").trim().toLowerCase();
+  if (["outgoing_pending", "incoming_pending", "none"].includes(state)) return state;
+  return "none";
+}
+
 function MainShellInner() {
   const navigate = useNavigate();
   const {
@@ -103,7 +157,6 @@ function MainShellInner() {
     openProfileForUser,
     returnFromProfile,
     profileShellBackground,
-    openVerseHubFor,
     verseBrowseMode,
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
@@ -113,10 +166,17 @@ function MainShellInner() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState({ users: [], verses: [], errors: [] });
+  const [verseSearchMetadata, setVerseSearchMetadata] = useState(mergeVerseMetadata());
+  const [pendingSearchRequestsById, setPendingSearchRequestsById] = useState({});
 
   const [inboxOpen, setInboxOpen] = useState(false);
   const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
-  const [verseSettingsState, setVerseSettingsState] = useState({ loading: false, joined: [], error: "" });
+  const [verseSettingsState, setVerseSettingsState] = useState({
+    loading: false,
+    joined: [],
+    error: "",
+    context: { defaultVerse: "", pinned: [], favourites: [] },
+  });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const mailButtonRef = useRef(null);
 
@@ -170,6 +230,20 @@ function MainShellInner() {
   useEffect(() => {
     setInboxOpen(false);
   }, [activeSection]);
+
+  const loadVerseSearchMetadata = useCallback(async () => {
+    try {
+      const res = await axios.get("/rora/main/verses/metadata");
+      setVerseSearchMetadata(mergeVerseMetadata(res.data?.metadata || {}));
+    } catch {
+      setVerseSearchMetadata(mergeVerseMetadata());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (shellMeta.searchMode !== "verses") return;
+    loadVerseSearchMetadata();
+  }, [loadVerseSearchMetadata, shellMeta.searchMode]);
 
   const closeInbox = useCallback(() => {
     setInboxOpen(false);
@@ -329,78 +403,180 @@ function MainShellInner() {
     actOnInboxEvent(event.id, action);
   }, [actOnInboxEvent]);
 
-  const runSearch = useCallback(async () => {
+  const runSearch = useCallback(async ({ modeOverride = null } = {}) => {
     const q = searchQuery.trim();
+    const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase();
+
     if (!q) {
       setSearchOpen(false);
+      setSearching(false);
       setSearchResults({ users: [], verses: [], errors: [] });
       return;
     }
 
-    setSearching(true);
     setSearchOpen(true);
+
+    if (mode === "verses") {
+      const query = normalizeSearchText(q);
+      const verseRows = Object.values(verseSearchMetadata || {})
+        .map((meta) => {
+          const verseKey = normalizeVerseKey(meta?.verseKey || meta?.verseType || "");
+          if (!verseKey) return null;
+          const displayName = String(meta?.displayName || titleCaseVerse(verseKey)).trim();
+          const tagline = resolveVerseSearchTagline(meta);
+          const score = scoreVerseMatch(query, verseKey, displayName, tagline);
+          if (!Number.isFinite(score)) return null;
+          return {
+            verseKey,
+            verseType: verseKey,
+            title: displayName,
+            tagline,
+            gifUrl: resolveVerseSearchGif(verseKey),
+            score,
+          };
+        })
+        .filter(Boolean)
+        .sort((left, right) => {
+          if (left.score !== right.score) return left.score - right.score;
+          return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
+        });
+
+      setSearching(false);
+      setSearchResults({ users: [], verses: verseRows, errors: [] });
+      return;
+    }
+
+    setSearching(true);
     try {
       const users = [];
-      const verses = [];
       const errors = [];
-
-      if (shellMeta.searchMode === "users") {
-        const userResult = await Promise.allSettled([
-          axios.post("/rora/main/pullUser", { identifier: q }),
-        ]);
-        const result = userResult[0];
-        if (result.status === "fulfilled" && result.value?.data?.fUser) {
-          users.push(result.value.data.fUser);
-        } else if (result.status === "rejected" && result.reason?.response?.status !== 404) {
-          errors.push("User search unavailable");
-        }
+      const userResult = await Promise.allSettled([
+        axios.post("/rora/main/pullUser", { identifier: q }),
+      ]);
+      const result = userResult[0];
+      if (result.status === "fulfilled" && result.value?.data?.fUser) {
+        users.push(result.value.data.fUser);
+      } else if (result.status === "rejected" && result.reason?.response?.status !== 404) {
+        errors.push("User search unavailable");
       }
 
-      if (shellMeta.searchMode === "verses") {
-        const verseResult = await Promise.allSettled([
-          axios.get("/rora/main/verses/search", { params: { q } }),
-        ]);
-        const result = verseResult[0];
-        if (result.status === "fulfilled") {
-          verses.push(...(result.value?.data?.matches || []));
-        } else {
-          errors.push("Verse search unavailable");
-        }
-      }
-
-      setSearchResults({ users, verses, errors });
+      setSearchResults({ users, verses: [], errors });
     } finally {
       setSearching(false);
     }
-  }, [searchQuery, shellMeta.searchMode]);
+  }, [searchQuery, shellMeta.searchMode, verseSearchMetadata]);
 
-  const loadVerseSettings = useCallback(async () => {
-    setVerseSettingsState({ loading: true, joined: [], error: "" });
-    const mapJoinedRows = (rows, settingsContext = {}, directContext = {}) => {
+  useEffect(() => {
+    if (shellMeta.searchMode !== "verses") return;
+    const timer = setTimeout(() => {
+      void runSearch({ modeOverride: "verses" });
+    }, 110);
+    return () => clearTimeout(timer);
+  }, [runSearch, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
+
+  const getUserSearchUiState = useCallback((row = {}) => {
+    const userId = Number(row?.id);
+    const viewerId = Number(user?.id);
+    const isSelf = Number.isFinite(userId) && Number.isFinite(viewerId) && userId === viewerId;
+    const profileVisibility = String(row?.profileVisibility || row?.profile_visibility || "").trim().toLowerCase()
+      || (row?.isPrivate ? "private" : "public");
+    const isFriend = row?.isFriend === true;
+    const isPrivate = row?.isPrivate === true || profileVisibility === "private";
+    const backendRequestState = normalizeRequestState(row?.requestState || row?.request_state);
+    const localRequestState = Number.isFinite(userId)
+      ? normalizeRequestState(pendingSearchRequestsById[userId])
+      : "none";
+    const requestState = backendRequestState !== "none" ? backendRequestState : localRequestState;
+    const backendCanOpen = row?.canOpenProfile !== false;
+    const canOpenProfile = backendCanOpen && (isSelf || isFriend || !isPrivate);
+    const requiresRequestAction = isPrivate && !isFriend && !canOpenProfile;
+    const requestButtonLabel = requestState === "outgoing_pending"
+      ? "Requested"
+      : requestState === "incoming_pending"
+        ? "Pending"
+        : "Send Friend Request";
+    const requestButtonDisabled = requestState === "outgoing_pending" || requestState === "incoming_pending";
+
+    return {
+      userId,
+      isPrivate,
+      isFriend,
+      requestState,
+      canOpenProfile: !requiresRequestAction,
+      requiresRequestAction,
+      requestButtonLabel,
+      requestButtonDisabled,
+    };
+  }, [pendingSearchRequestsById, user?.id]);
+
+  const sendSearchFriendRequest = useCallback(async (row = {}) => {
+    const userId = Number(row?.id);
+    const receiverUsername = String(row?.username || "").replace(/^@/, "").trim();
+    if (!receiverUsername || !user?.id) {
+      toast.error("Unable to send friend request.");
+      return;
+    }
+
+    if (Number.isFinite(userId)) {
+      setPendingSearchRequestsById((prev) => ({ ...prev, [userId]: "outgoing_pending" }));
+    }
+
+    try {
+      const notification = {
+        sender: user.id,
+        senderU: user.username,
+        senderPfp: user.pfp,
+        reciver: receiverUsername,
+        type: "friend_request",
+      };
+      await axios.post("/rora/main/notifications", { notification });
+      toast.success(`Friend request sent to @${receiverUsername}`);
+      setSearchOpen(false);
+      setSearchResults({ users: [], verses: [], errors: [] });
+      setSearchQuery("");
+    } catch (error) {
+      if (Number.isFinite(userId)) {
+        setPendingSearchRequestsById((prev) => {
+          const next = { ...prev };
+          delete next[userId];
+          return next;
+        });
+      }
+      toast.error(error?.response?.data?.message || "Failed to send friend request.");
+    }
+  }, [user?.id, user?.pfp, user?.username]);
+
+  const loadVerseSettings = useCallback(async ({ silent = false } = {}) => {
+    setVerseSettingsState((prev) => ({
+      ...prev,
+      loading: silent ? prev.loading : true,
+      error: silent ? prev.error : "",
+    }));
+
+    const normalizeContext = (settingsContext = {}, directContext = {}) => {
       const defaultVerse = normalizeVerseKey(directContext?.defaultVerse || settingsContext?.defaultVerse);
-      const pinned = new Set(
-        (
-          Array.isArray(directContext?.pinned) && directContext.pinned.length > 0
-            ? directContext.pinned
-            : (Array.isArray(settingsContext?.pinnedVerses) ? settingsContext.pinnedVerses : [])
-        )
-          .map((value) => normalizeVerseKey(value))
-          .filter(Boolean)
-      );
-      const favourites = new Set(
-        (
-          Array.isArray(directContext?.favourites) && directContext.favourites.length > 0
-            ? directContext.favourites
-            : [
-              ...(Array.isArray(settingsContext?.favouriteVerses) ? settingsContext.favouriteVerses : []),
-              ...(Array.isArray(settingsContext?.favoriteVerses) ? settingsContext.favoriteVerses : []),
-            ]
-        )
-          .map((value) => normalizeVerseKey(value))
-          .filter(Boolean)
-      );
+      const pinned = Array.from(new Set((
+        Array.isArray(directContext?.pinned) && directContext.pinned.length > 0
+          ? directContext.pinned
+          : (Array.isArray(settingsContext?.pinnedVerses) ? settingsContext.pinnedVerses : [])
+      )
+        .map((value) => normalizeVerseKey(value))
+        .filter(Boolean)));
+      const favourites = Array.from(new Set((
+        Array.isArray(directContext?.favourites) && directContext.favourites.length > 0
+          ? directContext.favourites
+          : [
+            ...(Array.isArray(settingsContext?.favouriteVerses) ? settingsContext.favouriteVerses : []),
+            ...(Array.isArray(settingsContext?.favoriteVerses) ? settingsContext.favoriteVerses : []),
+          ]
+      )
+        .map((value) => normalizeVerseKey(value))
+        .filter(Boolean)));
+      return { defaultVerse, pinned, favourites };
+    };
 
-      return (Array.isArray(rows) ? rows : [])
+    const mapJoinedRows = (rows, context) => sortRowsByMainPriority(
+      (Array.isArray(rows) ? rows : [])
         .map((row) => {
           const key = normalizeVerseKey(
             row?.verseType
@@ -412,93 +588,90 @@ function MainShellInner() {
           return {
             verseType: key,
             title: String(row?.title || row?.displayName || "").trim() || titleCaseVerse(key),
-            isDefault: row?.isDefault === true || row?.is_default === true || defaultVerse === key,
-            isPinned: row?.isPinned === true || row?.is_pinned === true || pinned.has(key),
-            isFavourite: row?.isFavourite === true || row?.isFavorite === true || favourites.has(key),
+            isDefault: row?.isDefault === true || row?.is_default === true || context.defaultVerse === key,
+            isPinned: row?.isPinned === true || row?.is_pinned === true || context.pinned.includes(key),
+            isFavourite: row?.isFavourite === true || row?.isFavorite === true || context.favourites.includes(key),
           };
         })
-        .filter(Boolean)
-        .sort((left, right) => {
-          if (left.isDefault !== right.isDefault) return left.isDefault ? -1 : 1;
-          if (left.isPinned !== right.isPinned) return left.isPinned ? -1 : 1;
-          if (left.isFavourite !== right.isFavourite) return left.isFavourite ? -1 : 1;
-          return left.title.localeCompare(right.title);
-        });
+        .filter(Boolean),
+      {
+        defaultVerse: context.defaultVerse,
+        pinnedVerses: context.pinned,
+        favouriteVerses: context.favourites,
+        keyOf: (row) => row.verseType,
+        fallback: (left, right) => left.title.localeCompare(right.title),
+      }
+    );
+
+    const applySuccessState = (joined, context) => {
+      setVerseSettingsState({
+        loading: false,
+        joined,
+        error: "",
+        context,
+      });
+    };
+
+    const applyFailureState = (message) => {
+      if (silent) {
+        setVerseSettingsState((prev) => ({ ...prev, loading: false }));
+        return;
+      }
+      toast.error(message);
+      setVerseSettingsState({
+        loading: false,
+        joined: [],
+        error: message,
+        context: { defaultVerse: "", pinned: [], favourites: [] },
+      });
     };
 
     try {
       const joinedListRes = await axios.get("/rora/main/verses/joined-list");
-      setVerseSettingsState({
-        loading: false,
-        joined: mapJoinedRows(
-          joinedListRes.data?.joined || [],
-          {},
-          {
-            defaultVerse: joinedListRes.data?.defaultVerse,
-            pinned: joinedListRes.data?.pinned,
-            favourites: joinedListRes.data?.favourites,
-          }
-        ),
-        error: "",
+      const context = normalizeContext({}, {
+        defaultVerse: joinedListRes.data?.defaultVerse,
+        pinned: joinedListRes.data?.pinned,
+        favourites: joinedListRes.data?.favourites,
       });
+      applySuccessState(mapJoinedRows(joinedListRes.data?.joined || [], context), context);
       return;
     } catch (joinedListError) {
       const status = Number(joinedListError?.response?.status || 0);
       if (status !== 404 && status !== 405) {
-        const message = joinedListError?.response?.data?.message || "Failed to load verse settings context.";
-        toast.error(message);
-        setVerseSettingsState({
-          loading: false,
-          joined: [],
-          error: message,
-        });
+        applyFailureState(joinedListError?.response?.data?.message || "Failed to load verse settings context.");
         return;
       }
     }
 
     try {
       const joinedRes = await axios.get("/rora/main/verses/joined");
-      setVerseSettingsState({
-        loading: false,
-        joined: mapJoinedRows(joinedRes.data?.subaccounts || [], joinedRes.data?.settingsContext || {}),
-        error: "",
-      });
+      const context = normalizeContext(joinedRes.data?.settingsContext || {}, {});
+      applySuccessState(mapJoinedRows(joinedRes.data?.subaccounts || [], context), context);
       return;
     } catch (joinedError) {
       const status = Number(joinedError?.response?.status || 0);
       if (status !== 404 && status !== 405) {
-        const message = joinedError?.response?.data?.message || "Failed to load verse settings context.";
-        toast.error(message);
-        setVerseSettingsState({
-          loading: false,
-          joined: [],
-          error: message,
-        });
+        applyFailureState(joinedError?.response?.data?.message || "Failed to load verse settings context.");
         return;
       }
     }
 
     try {
       const hubRes = await axios.get("/rora/main/verses/hub");
-      setVerseSettingsState({
-        loading: false,
-        joined: mapJoinedRows(hubRes.data?.joined || [], hubRes.data?.settingsContext || {}),
-        error: "",
-      });
+      const context = normalizeContext(hubRes.data?.settingsContext || {}, {});
+      applySuccessState(mapJoinedRows(hubRes.data?.joined || [], context), context);
     } catch (hubError) {
-      const message = hubError?.response?.data?.message || "Failed to load verse settings context.";
-      toast.error(message);
-      setVerseSettingsState({
-        loading: false,
-        joined: [],
-        error: message,
-      });
+      applyFailureState(hubError?.response?.data?.message || "Failed to load verse settings context.");
     }
   }, []);
 
   useEffect(() => {
+    void loadVerseSettings({ silent: true });
+  }, [loadVerseSettings]);
+
+  useEffect(() => {
     if (!verseSettingsOpen) return;
-    loadVerseSettings();
+    void loadVerseSettings();
   }, [loadVerseSettings, verseSettingsOpen]);
 
   const setDefaultVerse = useCallback(async (verseType) => {
@@ -508,7 +681,7 @@ function MainShellInner() {
     try {
       await axios.post("/rora/main/verses/subaccounts/default", { verseType: key });
       toast.success(`${titleCaseVerse(key)} set as default`);
-      await loadVerseSettings();
+      await loadVerseSettings({ silent: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to set default verse.");
     } finally {
@@ -523,7 +696,7 @@ function MainShellInner() {
     try {
       await axios.post("/rora/main/verses/subaccounts/pin", { verseType: key, pinned: !pinned });
       toast.success(!pinned ? "Verse pinned" : "Verse unpinned");
-      await loadVerseSettings();
+      await loadVerseSettings({ silent: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to update pinned verses.");
     } finally {
@@ -541,7 +714,7 @@ function MainShellInner() {
         ? res.data.favourited
         : !isFavourite;
       toast.success(favourited ? "Verse favourited" : "Verse unfavourited");
-      await loadVerseSettings();
+      await loadVerseSettings({ silent: true });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Failed to update favourite verses.");
     } finally {
@@ -549,20 +722,51 @@ function MainShellInner() {
     }
   }, [loadVerseSettings]);
 
-  const leaveVerse = useCallback(async (verseType) => {
-    const key = normalizeVerseKey(verseType);
-    if (!key) return;
-    setUpdatingVerseSetting(`leave:${key}`);
-    try {
-      await axios.post("/rora/main/verses/leave", { verseKey: key });
-      toast.success("Verse left");
-      await loadVerseSettings();
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to leave verse.");
-    } finally {
-      setUpdatingVerseSetting("");
+  const versePriorityContext = useMemo(() => {
+    const joinedRows = Array.isArray(verseSettingsState.joined) ? verseSettingsState.joined : [];
+    const byVerse = {};
+    for (const row of joinedRows) {
+      const key = normalizeVerseKey(row?.verseType);
+      if (!key) continue;
+      byVerse[key] = row;
     }
+
+    const defaultVerse = normalizeVerseKey(
+      verseSettingsState.context?.defaultVerse
+      || joinedRows.find((row) => row.isDefault)?.verseType
+    );
+    const pinnedVerses = (Array.isArray(verseSettingsState.context?.pinned)
+      ? verseSettingsState.context.pinned
+      : [])
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+    const favouriteVerses = (Array.isArray(verseSettingsState.context?.favourites)
+      ? verseSettingsState.context.favourites
+      : joinedRows.filter((row) => row.isFavourite).map((row) => row.verseType))
+      .map((value) => normalizeVerseKey(value))
+      .filter(Boolean);
+
+    return {
+      defaultVerse,
+      hasDefault: !!defaultVerse,
+      pinnedVerses,
+      favouriteVerses,
+      joinedVerses: joinedRows,
+      byVerse,
+    };
+  }, [verseSettingsState.context, verseSettingsState.joined]);
+
+  const pinnedWorkbenchRows = useMemo(() => (
+    versePriorityContext.pinnedVerses
+      .map((verseKey) => versePriorityContext.byVerse[verseKey] || null)
+      .filter(Boolean)
+  ), [versePriorityContext.byVerse, versePriorityContext.pinnedVerses]);
+
+  const refreshVersePriorityContext = useCallback(async () => {
+    await loadVerseSettings({ silent: true });
   }, [loadVerseSettings]);
+
+  const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
 
   const shellBackground = activeSection === "profile" ? profileShellBackground : null;
   const viewingOtherProfile = activeSection === "profile"
@@ -571,7 +775,7 @@ function MainShellInner() {
 
   return (
     <div
-      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}`}
+      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}${showPinnedWorkbench ? " has-workbench" : ""}`}
       style={shellBackground ? { backgroundImage: `url(${shellBackground})` } : undefined}
     >
       <header className="main-top-chrome">
@@ -646,6 +850,45 @@ function MainShellInner() {
         </div>
       </header>
 
+      {showPinnedWorkbench ? (
+        <div className="main-pinned-workbench" role="region" aria-label="Pinned verse quick access">
+          <div className="main-pinned-workbench-inner">
+            <p>Pinned Quick Access</p>
+            <div className="main-pinned-workbench-chips">
+              {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
+                const key = normalizeVerseKey(row?.verseType);
+                if (!key) return null;
+                return (
+                  <button
+                    key={`pin-workbench-${key}`}
+                    type="button"
+                    className="main-pinned-workbench-chip"
+                    onClick={() => {
+                      setVerseSettingsOpen(false);
+                      navigate(`/verse/${key}`);
+                    }}
+                  >
+                    <span>{row.title || titleCaseVerse(key)}</span>
+                    {key === versePriorityContext.defaultVerse ? (
+                      <span className="main-pinned-workbench-chip-tag">Default</span>
+                    ) : null}
+                  </button>
+                );
+              }) : (
+                <span className="main-pinned-workbench-empty">No pinned verses yet</span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="main-pinned-workbench-manage"
+              onClick={() => setVerseSettingsOpen(true)}
+            >
+              Manage
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {searchOpen ? (
         <div className="main-search-overlay">
           <div className="main-search-card">
@@ -658,52 +901,111 @@ function MainShellInner() {
             {searchResults.users.length > 0 ? (
               <>
                 <p className="main-search-group-title">Users</p>
-                {searchResults.users.map((row) => (
-                  <button
-                    key={`user-${row.id}`}
-                    type="button"
-                    className="main-search-row"
-                    onClick={() => {
-                      openProfileForUser(row.id);
-                      setSearchOpen(false);
-                    }}
-                  >
-                    <img src={row.pfp || ""} alt={row.username} />
-                    <span>@{row.username}</span>
-                  </button>
-                ))}
+                <div className="main-search-user-list">
+                  {searchResults.users.map((row) => {
+                    const uiState = getUserSearchUiState(row);
+                    const username = String(row?.username || "").replace(/^@/, "") || "unknown";
+                    const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
+                    const avatar = String(row?.pfp || row?.profilePicture || row?.avatar || "").trim();
+                    const canOpen = uiState.canOpenProfile && Number.isFinite(uiState.userId);
+
+                    if (canOpen) {
+                      return (
+                        <button
+                          key={`user-${row.id}`}
+                          type="button"
+                          className="main-search-user-row is-clickable"
+                          onClick={() => {
+                            openProfileForUser(uiState.userId);
+                            setSearchOpen(false);
+                          }}
+                        >
+                          <div className="main-search-user-main">
+                            {avatar ? (
+                              <img src={avatar} alt={username} />
+                            ) : (
+                              <span className="main-search-user-avatar-fallback">
+                                {String(username).charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                            <span className="main-search-user-copy">
+                              <strong>@{username}</strong>
+                              <small>{displayName}</small>
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div key={`user-${row.id}`} className="main-search-user-row is-private">
+                        <div className="main-search-user-main">
+                          {avatar ? (
+                            <img src={avatar} alt={username} />
+                          ) : (
+                            <span className="main-search-user-avatar-fallback">
+                              {String(username).charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span className="main-search-user-copy">
+                            <strong>@{username}</strong>
+                            <small>{displayName}</small>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="main-search-user-action-btn"
+                          onClick={() => {
+                            void sendSearchFriendRequest(row);
+                          }}
+                          disabled={uiState.requestButtonDisabled}
+                        >
+                          {uiState.requestButtonLabel}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </>
             ) : null}
 
             {searchResults.verses.length > 0 ? (
               <>
                 <p className="main-search-group-title">Verses</p>
-                {searchResults.verses.map((row, index) => (
-                  <button
-                    key={`verse-${row.verseType || row.verseKey || index}`}
-                    type="button"
-                    className="main-search-row"
-                    onClick={() => {
-                      const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                      if (verseKey) {
-                        void emitVerseClick({
-                          verseKey,
-                          surface: "search",
-                          context: {
-                            source: "search",
-                            query: searchQuery.trim(),
-                            rank: index + 1,
-                            ui: "list",
-                          },
-                        });
-                      }
-                      openVerseHubFor(row.verseType || row.verseKey);
-                      setSearchOpen(false);
-                    }}
-                  >
-                    <span>{row.title || row.verseType}</span>
-                  </button>
-                ))}
+                <div className="main-search-verse-list">
+                  {searchResults.verses.map((row, index) => (
+                    <button
+                      key={`verse-${row.verseType || row.verseKey || index}`}
+                      type="button"
+                      className="main-search-verse-card"
+                      style={row.gifUrl ? {
+                        backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                      } : undefined}
+                      onClick={() => {
+                        const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                        if (verseKey) {
+                          void emitVerseClick({
+                            verseKey,
+                            surface: "search",
+                            context: {
+                              source: "search",
+                              query: searchQuery.trim(),
+                              rank: index + 1,
+                              ui: "card",
+                            },
+                          });
+                          navigate(`/verse/${encodeURIComponent(verseKey)}`);
+                        }
+                        setSearchOpen(false);
+                      }}
+                    >
+                      <span className="main-search-verse-card-copy">
+                        <strong>{row.title || row.verseType}</strong>
+                        {row.tagline ? <small>{row.tagline}</small> : null}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </>
             ) : null}
 
@@ -848,12 +1150,16 @@ function MainShellInner() {
                       </button>
                       <button
                         type="button"
-                        className={`main-verse-settings-action-btn is-heart${verse.isFavourite ? " is-on" : ""}`}
+                        className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
                         onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite)}
                         disabled={updatingVerseSetting === `fav:${verseKey}`}
                         aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
                       >
-                        <Heart size={13} />
+                        <Star
+                          size={13}
+                          className={`main-verse-settings-fav-star${verse.isFavourite ? " is-on" : ""}`}
+                          fill={verse.isFavourite ? "currentColor" : "none"}
+                        />
                         <span>{verse.isFavourite ? "Favourited" : "Favourite"}</span>
                       </button>
                       <button
@@ -865,14 +1171,6 @@ function MainShellInner() {
                         }}
                       >
                         Enter Verse
-                      </button>
-                      <button
-                        type="button"
-                        className="main-verse-settings-action-btn is-danger"
-                        onClick={() => leaveVerse(verseKey)}
-                        disabled={updatingVerseSetting === `leave:${verseKey}`}
-                      >
-                        {updatingVerseSetting === `leave:${verseKey}` ? "Leaving..." : "Leave"}
                       </button>
                     </div>
                   </div>
@@ -918,7 +1216,10 @@ function MainShellInner() {
       />
 
       <main className={`main-shell-stage section-${activeSection}`}>
-        <MainContent />
+        <MainContent
+          versePriorityContext={versePriorityContext}
+          refreshVersePriorityContext={refreshVersePriorityContext}
+        />
       </main>
 
       <nav className="main-bottom-dock">

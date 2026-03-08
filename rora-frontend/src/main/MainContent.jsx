@@ -14,8 +14,13 @@ const SECTION_COMPONENTS = {
   profile: ProfileSection,
 };
 
-export default function MainContent() {
+export default function MainContent({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const { activeSection } = useMain();
   const Section = useMemo(() => SECTION_COMPONENTS[activeSection] || FeedSection, [activeSection]);
-  return <Section />;
+  return (
+    <Section
+      versePriorityContext={versePriorityContext}
+      refreshVersePriorityContext={refreshVersePriorityContext}
+    />
+  );
 }

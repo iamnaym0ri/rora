@@ -348,6 +348,7 @@ export async function setDefaultVerse(req, res) {
     const settings = await updateUserSettings(userId, {
       verses: { defaultVerse: verseType },
     });
+    await verseHubModel.mirrorDefaultVerseFlag(userId, verseType);
 
     // Invalidate recommendation cache immediately
     invalidateSnapshotCache(userId);
@@ -392,6 +393,7 @@ export async function updatePinnedVerse(req, res) {
     const saved = await updateUserSettings(userId, {
       platform: { quickSwitchPinnedVerses: [...set] },
     });
+    await verseHubModel.mirrorPinnedVerseFlag(userId, verseType, shouldPin);
 
     // Invalidate recommendation cache immediately
     invalidateSnapshotCache(userId);
