@@ -143,27 +143,37 @@ export function toLookIntoMessage(row) {
   };
 }
 
-export function extractTenorGifUrl(item) {
+function extractGifUrl(item) {
+  const direct = item?.url || null;
+  if (direct) return direct;
   const fmts = item?.media_formats || {};
   return fmts?.gif?.url || fmts?.tinygif?.url || fmts?.nanogif?.url || null;
 }
 
-export function mapTenorResults(results = []) {
+export function mapGifProviderResults(results = []) {
   return (results || [])
     .map((item) => {
-      const url = extractTenorGifUrl(item);
-      const preview = item?.media_formats?.tinygif?.url || url;
+      const url = extractGifUrl(item);
+      const preview = item?.previewUrl || item?.media_formats?.tinygif?.url || url;
       if (!url) return null;
+      const providerId = String(item?.providerId || item?.id || "").trim();
+      if (!providerId) return null;
       return {
-        provider: "tenor",
-        id: item.id,
+        provider: "giphy",
+        providerId,
+        id: providerId,
         url,
         previewUrl: preview,
-        title: item.content_description || "GIF",
+        width: Number(item?.width) || null,
+        height: Number(item?.height) || null,
+        title: item?.title || item?.content_description || "GIF",
       };
     })
     .filter(Boolean);
 }
+
+// Backward-compatible alias for older imports.
+export const mapTenorResults = mapGifProviderResults;
 
 export function userLabel(entity) {
   if (!entity) return "Unknown";

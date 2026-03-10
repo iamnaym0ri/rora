@@ -108,22 +108,51 @@ export function normalizeFriendActivityRow(input = {}) {
 
   const row = {
     id: input.id ?? null,
-    actorUserId: toNumberOrNull(input.actorUserId ?? input.actor_user_id),
+    actorUserId: toNumberOrNull(
+      input.actorUserId ??
+      input.actor_user_id ??
+      payload.actorUserId ??
+      payload.actor_user_id ??
+      payloadActor.userId ??
+      payloadActor.user_id ??
+      payloadActor.id
+    ),
     username: username || "Unknown",
     displayName,
     avatar: cleanText(
       payloadActor.pfp ||
+      payloadActor.pfp_url ||
+      payloadActor.pfpUrl ||
       payloadActor.profilePicture ||
       payloadActor.profile_picture ||
+      payloadActor.profile_pic ||
+      payloadActor.profilePic ||
+      payloadActor.profile_image ||
+      payloadActor.profileImage ||
       payloadActor.avatar ||
+      payloadActor.image ||
+      payloadActor.picture ||
       input.avatar ||
       input.profilePicture ||
       input.profile_picture ||
+      input.profile_pic ||
+      input.profilePic ||
+      input.profile_image ||
+      input.profileImage ||
+      input.picture ||
       input.pfp ||
+      input.pfp_url ||
+      input.pfpUrl ||
       payload.avatar ||
       payload.profilePicture ||
       payload.profile_picture ||
+      payload.profile_pic ||
+      payload.profilePic ||
+      payload.profile_image ||
+      payload.profileImage ||
       payload.pfp ||
+      payload.pfp_url ||
+      payload.pfpUrl ||
       ""
     ),
     eventType: eventType || "activity",

@@ -34,6 +34,22 @@ function statusClass(status) {
   }
 }
 
+function normalizePresenceStatus(status, lastActiveAt = null) {
+  const base = String(status || "").toLowerCase();
+  if (base === "dnd" || base === "offline" || base === "hidden") return base;
+
+  const stamp = new Date(lastActiveAt || "").getTime();
+  if (!Number.isFinite(stamp) || stamp <= 0) return base || "offline";
+
+  const elapsed = Date.now() - stamp;
+  if (!Number.isFinite(elapsed) || elapsed < 0) return base || "offline";
+
+  if (elapsed < 5 * 60 * 1000) return "active";
+  if (elapsed < 30 * 60 * 1000) return "idle";
+  if (elapsed < 60 * 60 * 1000) return "inactive";
+  return "offline";
+}
+
 function resolveFirstMediaUrl(media) {
   if (!media) return "";
   if (typeof media === "string") return media;
@@ -2530,7 +2546,7 @@ export default function ProfileSection() {
               <img src={profile.core?.profilePicture || ""} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
               {!isSelf ? (
                 <span
-                  className={`main-presence-dot ${statusClass(profile?.presence?.status || "offline")} main-profile-main-pfp-presence`}
+                  className={`main-presence-dot ${statusClass(normalizePresenceStatus(profile?.presence?.status, profile?.presence?.lastActiveAt))} main-profile-main-pfp-presence`}
                 />
               ) : null}
             </span>

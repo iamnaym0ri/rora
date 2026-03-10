@@ -23,6 +23,7 @@ import {
   upsertDmMessageActivity,
 } from "../../verseArch/verseModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { parseAndValidateGif } from "./gifProxyService.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
 
@@ -484,16 +485,14 @@ export async function sendLookIntoMessage(req, res) {
       }
     }
 
-    // Process GIF metadata
+    // Process GIF metadata (validated)
     if (gif) {
-      const parsedGif = typeof gif === "string" ? JSON.parse(gif) : gif;
-      if (parsedGif?.url) {
-        attachments.push({
-          type: "gif",
-          url: parsedGif.url,
-          provider: parsedGif.provider || null,
-          providerId: parsedGif.id || null,
-        });
+      const { gif: gifAttachment, error: gifError } = parseAndValidateGif(gif);
+      if (gifError) {
+        return res.status(400).json({ error: gifError.message, code: gifError.code });
+      }
+      if (gifAttachment) {
+        attachments.push(gifAttachment);
       }
     }
 

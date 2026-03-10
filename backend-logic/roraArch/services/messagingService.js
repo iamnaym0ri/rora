@@ -8,6 +8,7 @@ import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { parseAndValidateGif } from "./gifProxyService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -384,8 +385,14 @@ export async function sendMessage(req, res) {
   const targetUserId = req.body.targetUserId;
   const targetUsername = req.body.targetUsername;
 
-  if (!text && uploadedFiles.length === 0) {
-    return res.status(400).json({ message: "Message text or attachments are required" });
+  // Parse GIF metadata if present
+  const { gif: gifAttachment, error: gifError } = parseAndValidateGif(req.body.gif);
+  if (gifError) {
+    return res.status(400).json(gifError);
+  }
+
+  if (!text && uploadedFiles.length === 0 && !gifAttachment) {
+    return res.status(400).json({ message: "Message text, attachments, or gif are required" });
   }
 
   try {
@@ -426,6 +433,11 @@ export async function sendMessage(req, res) {
         uploadedFiles.map((file) => uploadMainAttachmentWithFallback({ req, file, folder }))
       );
       attachments = uploaded.filter(Boolean);
+    }
+
+    // Append GIF metadata (max 1 gif per message)
+    if (gifAttachment) {
+      attachments.push(gifAttachment);
     }
 
     const outgoingMeta = {

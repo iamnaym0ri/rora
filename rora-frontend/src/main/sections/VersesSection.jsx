@@ -121,6 +121,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     verseHubIntent,
     clearVerseHubIntent,
     verseBrowseMode,
+    setVerseShellBackground,
   } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -144,6 +145,13 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
   const [browseModeTransitioning, setBrowseModeTransitioning] = useState(false);
+  const [heroVisualState, setHeroVisualState] = useState({
+    current: "",
+    previous: "",
+    transitioning: false,
+    currentVisible: false,
+  });
+  const heroImageLoadTokenRef = useRef(0);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
 
@@ -375,6 +383,79 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
   const heroImage = (verseBrowseMode ? activeBrowseStats?.heroImageUrl : null) || activeMeta?.heroImageUrl || activeVerse?.image || null;
+
+  useEffect(() => {
+    setVerseShellBackground(sectionBackground || null);
+    return () => setVerseShellBackground(null);
+  }, [sectionBackground, setVerseShellBackground]);
+
+  useEffect(() => {
+    const nextImage = String(heroImage || "").trim();
+    const token = heroImageLoadTokenRef.current + 1;
+    heroImageLoadTokenRef.current = token;
+
+    if (!nextImage) {
+      setHeroVisualState({ current: "", previous: "", transitioning: false, currentVisible: false });
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const commitLoadedImage = () => {
+      if (cancelled || heroImageLoadTokenRef.current !== token) return;
+      setHeroVisualState((prev) => {
+        if (!prev.current) {
+          return { current: nextImage, previous: "", transitioning: false, currentVisible: true };
+        }
+        if (prev.current === nextImage) {
+          return prev;
+        }
+        return {
+          current: nextImage,
+          previous: prev.current,
+          transitioning: true,
+          currentVisible: false,
+        };
+      });
+    };
+
+    const preload = new window.Image();
+    preload.onload = commitLoadedImage;
+    preload.onerror = commitLoadedImage;
+    preload.src = nextImage;
+    if (preload.complete) {
+      commitLoadedImage();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [heroImage]);
+
+  useEffect(() => {
+    if (!heroVisualState.transitioning) return undefined;
+
+    const frameId = window.requestAnimationFrame(() => {
+      setHeroVisualState((prev) => (
+        prev.transitioning
+          ? { ...prev, currentVisible: true }
+          : prev
+      ));
+    });
+
+    const settleTimerId = window.setTimeout(() => {
+      setHeroVisualState((prev) => (
+        prev.transitioning
+          ? { ...prev, previous: "", transitioning: false, currentVisible: true }
+          : prev
+      ));
+    }, 560);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(settleTimerId);
+    };
+  }, [heroVisualState.current, heroVisualState.transitioning]);
 
   const defaultOverlayDescription = useMemo(() => {
     if (verseBrowseMode) return "";
@@ -640,12 +721,8 @@ export default function VersesSection({ versePriorityContext = null }) {
     );
   }
 
-  const sectionStyle = sectionBackground
-    ? { backgroundImage: `linear-gradient(120deg, rgba(0,0,0,0.46), rgba(0,0,0,0.76)), url(${sectionBackground})` }
-    : undefined;
-
   return (
-    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}`} style={sectionStyle}>
+    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}`}>
       <div className="main-section-head main-verse-hub-head">
         <h2 className={`main-verse-hub-title${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
@@ -665,7 +742,21 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <ChevronLeft size={18} />
               </button>
 
-              <article className="main-hero-box" style={heroImage ? { backgroundImage: `url(${heroImage})` } : undefined}>
+              <article className="main-hero-box">
+                {heroVisualState.previous ? (
+                  <span
+                    key={`hero-prev-${heroVisualState.previous}`}
+                    className={`main-hero-media-layer is-previous${heroVisualState.transitioning ? " is-fading" : ""}`}
+                    style={{ backgroundImage: `url(${heroVisualState.previous})` }}
+                  />
+                ) : null}
+                {heroVisualState.current ? (
+                  <span
+                    key={`hero-current-${heroVisualState.current}`}
+                    className={`main-hero-media-layer is-current${heroVisualState.currentVisible ? " is-visible" : ""}`}
+                    style={{ backgroundImage: `url(${heroVisualState.current})` }}
+                  />
+                ) : null}
                 {!verseBrowseMode ? (
                   <>
                     {activeIsDefault ? (

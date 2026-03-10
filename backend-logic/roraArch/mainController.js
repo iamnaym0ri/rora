@@ -38,6 +38,9 @@ import * as verseActivity from "./services/verseActivityService.js";
 import * as friendActivity from "./services/friendActivityService.js";
 import * as spotifyConnector from "./services/spotifyConnectorService.js";
 
+// GIF Proxy
+import * as gifProxy from "./services/gifProxyService.js";
+
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
 import * as presence from "./contracts/presenceContract.js";
@@ -692,7 +695,10 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
 
       friendsActivityLegacy = {
         recentActivity: (friendPosts || []).map((row) => ({
+          actorUserId: Number(row.user_id) || null,
           username: friendUserMap[Number(row.user_id)]?.username || "Unknown",
+          displayName: friendUserMap[Number(row.user_id)]?.name || friendUserMap[Number(row.user_id)]?.username || "Unknown",
+          avatar: friendPfpMap[Number(row.user_id)] || null,
           action: "posted on Main",
           detail: truncate(row.text_content, 110) || "Shared a Main post",
           occurredAt: row.created_at,
@@ -873,6 +879,12 @@ router.post("/calls/webhook", calls.handleWebhook);
 // ─── Realtime Token Bridge ───────────────────────────────────────────
 
 router.get("/realtime/token", requireAuth, realtimeToken.getRealtimeToken);
+
+// ─── GIF Proxy ──────────────────────────────────────────────────────
+
+router.get("/gifs/search", requireAuth, gifProxy.searchGifs);
+router.get("/gifs/trending", requireAuth, gifProxy.trendingGifs);
+router.get("/gifs/:id", requireAuth, gifProxy.getGifById);
 
 // ─── Health ──────────────────────────────────────────────────────────
 

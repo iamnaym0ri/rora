@@ -15,6 +15,13 @@ export function formatRelativeTimeShort(value) {
   return date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
+export function isRelativeTimeShortLabel(value = "") {
+  const text = String(value || "").trim().toLowerCase();
+  if (!text) return false;
+  if (text === "yesterday") return true;
+  return /^\d+\s*[smhdw]$/.test(text);
+}
+
 export function formatVerseLabel(verseKey = "") {
   const raw = String(verseKey || "").trim();
   if (!raw) return "Verse";

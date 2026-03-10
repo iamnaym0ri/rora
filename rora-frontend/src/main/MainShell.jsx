@@ -160,6 +160,7 @@ function MainShellInner() {
     openProfileForUser,
     returnFromProfile,
     profileShellBackground,
+    verseShellBackground,
     verseBrowseMode,
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
@@ -183,6 +184,13 @@ function MainShellInner() {
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
+  const [shellBackgroundLayers, setShellBackgroundLayers] = useState({
+    base: "",
+    incoming: "",
+    incomingVisible: false,
+  });
+  const shellBackgroundTransitionTimersRef = useRef([]);
   const mailButtonRef = useRef(null);
   const quickAccessRef = useRef(null);
 
@@ -805,16 +813,129 @@ function MainShellInner() {
   const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses";
   const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
 
-  const shellBackground = activeSection === "profile" ? profileShellBackground : null;
+  const shellBackground = activeSection === "profile"
+    ? profileShellBackground
+    : activeSection === "verses"
+      ? verseShellBackground
+      : null;
+  const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
   const viewingOtherProfile = activeSection === "profile"
     && Number.isFinite(Number(profileTargetUserId))
     && Number(profileTargetUserId) !== Number(user?.id);
 
+  const clearShellBackgroundTransitionTimers = useCallback(() => {
+    for (const timerId of shellBackgroundTransitionTimersRef.current) {
+      window.clearTimeout(timerId);
+    }
+    shellBackgroundTransitionTimersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    if (!shellBackground) {
+      setShellBackgroundSizeMode("cover");
+      return undefined;
+    }
+
+    let cancelled = false;
+    let naturalWidth = 0;
+    let naturalHeight = 0;
+
+    const evaluateSizeMode = () => {
+      if (cancelled || naturalWidth <= 0 || naturalHeight <= 0) return;
+      const viewportWidth = window.innerWidth || 0;
+      const viewportHeight = window.innerHeight || 0;
+      const largeEnough = naturalWidth >= viewportWidth && naturalHeight >= viewportHeight;
+      setShellBackgroundSizeMode(largeEnough ? "contain" : "cover");
+    };
+
+    const image = new Image();
+    image.onload = () => {
+      if (cancelled) return;
+      naturalWidth = Number(image.naturalWidth || 0);
+      naturalHeight = Number(image.naturalHeight || 0);
+      evaluateSizeMode();
+      window.addEventListener("resize", evaluateSizeMode);
+    };
+    image.onerror = () => {
+      if (!cancelled) setShellBackgroundSizeMode("cover");
+    };
+    image.src = shellBackground;
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", evaluateSizeMode);
+    };
+  }, [shellBackground]);
+
+  useEffect(() => () => clearShellBackgroundTransitionTimers(), [clearShellBackgroundTransitionTimers]);
+
+  useEffect(() => {
+    clearShellBackgroundTransitionTimers();
+
+    if (!shellBackground) {
+      setShellBackgroundLayers({ base: "", incoming: "", incomingVisible: false });
+      return;
+    }
+
+    setShellBackgroundLayers((prev) => {
+      const activeBackground = prev.incoming || prev.base;
+      if (!activeBackground) {
+        return { base: shellBackground, incoming: "", incomingVisible: false };
+      }
+      if (activeBackground === shellBackground) {
+        return { base: shellBackground, incoming: "", incomingVisible: false };
+      }
+      return {
+        base: prev.base || activeBackground,
+        incoming: shellBackground,
+        incomingVisible: false,
+      };
+    });
+
+    const delayTimerId = window.setTimeout(() => {
+      setShellBackgroundLayers((prev) => (
+        prev.incoming === shellBackground
+          ? { ...prev, incomingVisible: true }
+          : prev
+      ));
+    }, 130);
+
+    const settleTimerId = window.setTimeout(() => {
+      setShellBackgroundLayers((prev) => (
+        prev.incoming === shellBackground
+          ? { base: shellBackground, incoming: "", incomingVisible: false }
+          : prev
+      ));
+    }, 740);
+
+    shellBackgroundTransitionTimersRef.current.push(delayTimerId, settleTimerId);
+
+    return () => clearShellBackgroundTransitionTimers();
+  }, [clearShellBackgroundTransitionTimers, shellBackground]);
+
   return (
     <div
-      className={`main-shell-root${shellBackground ? " has-shell-background" : ""}`}
-      style={shellBackground ? { backgroundImage: `url(${shellBackground})` } : undefined}
+      className={`main-shell-root${(shellBackground || shellBackgroundVisible) ? " has-shell-background" : ""}`}
+      style={(shellBackground || shellBackgroundVisible) ? {
+        "--main-shell-bg-size": shellBackgroundSizeMode,
+      } : undefined}
     >
+      {shellBackgroundVisible ? (
+        <div className="main-shell-bg-stack" aria-hidden="true">
+          {shellBackgroundLayers.base ? (
+            <span
+              className="main-shell-bg-layer is-base"
+              style={{ backgroundImage: `url("${shellBackgroundLayers.base}")` }}
+            />
+          ) : null}
+          {shellBackgroundLayers.incoming ? (
+            <span
+              className={`main-shell-bg-layer is-incoming${shellBackgroundLayers.incomingVisible ? " is-visible" : ""}`}
+              style={{ backgroundImage: `url("${shellBackgroundLayers.incoming}")` }}
+            />
+          ) : null}
+        </div>
+      ) : null}
       <header className="main-top-chrome">
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>

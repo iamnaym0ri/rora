@@ -162,9 +162,13 @@ export default function useLookIntoThread({ metaMap = {} } = {}) {
     if (body) form.append("text", body);
     if (safeGif?.url) {
       form.append("gif", JSON.stringify({
-        provider: safeGif.provider || "tenor",
-        id: safeGif.id || null,
+        type: "gif",
+        provider: safeGif.provider || "giphy",
+        providerId: safeGif.providerId || safeGif.id || null,
         url: safeGif.url,
+        previewUrl: safeGif.previewUrl || null,
+        width: Number(safeGif.width) || null,
+        height: Number(safeGif.height) || null,
       }));
     }
 

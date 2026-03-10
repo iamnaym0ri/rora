@@ -9,6 +9,7 @@ export default function MainProvider({ children }) {
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
   const [profileReturn, setProfileReturn] = useState(null);
   const [profileShellBackground, setProfileShellBackground] = useState(null);
+  const [verseShellBackground, setVerseShellBackground] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
@@ -96,10 +97,12 @@ export default function MainProvider({ children }) {
     profileTargetUserId,
     profileReturn,
     profileShellBackground,
+    verseShellBackground,
     openProfileForUser,
     openOwnProfile,
     returnFromProfile,
     setProfileShellBackground,
+    setVerseShellBackground,
     verseHubIntent,
     verseBrowseMode,
     setVerseBrowseMode,
@@ -115,10 +118,12 @@ export default function MainProvider({ children }) {
     profileTargetUserId,
     profileReturn,
     profileShellBackground,
+    verseShellBackground,
     openProfileForUser,
     openOwnProfile,
     returnFromProfile,
     setProfileShellBackground,
+    setVerseShellBackground,
     verseHubIntent,
     verseBrowseMode,
     setVerseBrowseMode,

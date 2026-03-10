@@ -1,5 +1,9 @@
 import { getVerseMeta, normalizeVerseKey } from "../../utils/verseVisuals.js";
-import { formatRelativeTimeShort, formatVerseLabel } from "../lib/activityFormatters.js";
+import {
+  formatRelativeTimeShort,
+  formatVerseLabel,
+  isRelativeTimeShortLabel,
+} from "../lib/activityFormatters.js";
 
 function asObject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -101,8 +105,13 @@ export default function VerseActivityCard({ activity, metaMap }) {
     const timeline = normalizeTimelineRows(verseActivity.todayTimeline);
     const countsByVerse = normalizeCountRows(verseActivity.countsByVerse);
     const lastSeen = formatRelativeTimeShort(verseActivity.lastEventAt);
+    const hasLiveNow = activeNow.length > 0;
     const lastSeenLine = lastSeen
-      ? (lastSeen === "yesterday" ? "Last seen yesterday" : `Last seen ${lastSeen} ago`)
+      ? (lastSeen === "yesterday"
+        ? "Last seen yesterday"
+        : isRelativeTimeShortLabel(lastSeen)
+          ? `Last seen ${lastSeen} ago`
+          : `Last seen ${lastSeen}`)
       : "";
 
     return (
@@ -110,8 +119,8 @@ export default function VerseActivityCard({ activity, metaMap }) {
         <h4>Verse activity</h4>
 
         <div className="profile-verse-section">
-          <small>Active now</small>
-          {activeNow.length === 0 ? (
+          <small>{hasLiveNow ? "Active now" : "Recent session"}</small>
+          {!hasLiveNow ? (
             <p className="profile-verse-empty-inline">No verses active right now.</p>
           ) : (
             <div className="profile-verse-active-list">

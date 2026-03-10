@@ -83,7 +83,13 @@ export default function FriendsActivityCard({
           {visibleRows.map((row, index) => {
             const username = normalizeHandle(row?.username || "Unknown");
             const displayName = String(row?.displayName || username || "Unknown").trim();
-            const avatar = String(row?.avatar || "").trim();
+            const avatar = String(
+              row?.avatar ||
+              row?.profilePicture ||
+              row?.profile_picture ||
+              row?.pfp ||
+              ""
+            ).trim();
             const verseKey = resolveVerseKey(row);
 
             return (

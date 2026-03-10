@@ -45,7 +45,14 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json());
+app.use(express.json({
+  verify: (req, _res, buf) => {
+    // Preserve raw body for webhook signature verification (LiveKit)
+    if (req.url && req.url.includes("/calls/webhook")) {
+      req.rawBody = buf.toString();
+    }
+  },
+}));
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 

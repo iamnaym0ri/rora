@@ -12,11 +12,15 @@ import usePollingLoop from "./hooks/usePollingLoop.js";
 import useMessageScroll from "./hooks/useMessageScroll.js";
 import { getRealtimeDebugSnapshot, getRealtimeEnabled, subscribeToThreadInserts } from "./lib/realtimeAdapter.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils.js";
+import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
+import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
+import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
+import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -32,6 +36,28 @@ function isImageUrl(url) {
 
 function isImageMime(type) {
   return String(type || "").toLowerCase().startsWith("image/");
+}
+
+function isGifAttachment(item) {
+  return String(item?.type || "").toLowerCase() === "gif";
+}
+
+function normalizeGifPayload(gif) {
+  if (!gif || typeof gif !== "object") return null;
+  const providerId = String(gif.providerId || gif.id || "").trim();
+  const url = String(gif.url || "").trim();
+  if (!providerId || !url) return null;
+  const width = Number(gif.width);
+  const height = Number(gif.height);
+  return {
+    type: "gif",
+    provider: "giphy",
+    providerId,
+    url,
+    previewUrl: gif.previewUrl || null,
+    width: Number.isFinite(width) && width > 0 ? width : null,
+    height: Number.isFinite(height) && height > 0 ? height : null,
+  };
 }
 
 function attachmentNameFromUrl(url, fallback = "attachment") {
@@ -275,28 +301,6 @@ function toLookIntoMessage(row) {
   };
 }
 
-function extractTenorGifUrl(item) {
-  const fmts = item?.media_formats || {};
-  return fmts?.gif?.url || fmts?.tinygif?.url || fmts?.nanogif?.url || null;
-}
-
-function mapTenorResults(results = []) {
-  return (results || [])
-    .map((item) => {
-      const url = extractTenorGifUrl(item);
-      const preview = item?.media_formats?.tinygif?.url || url;
-      if (!url) return null;
-      return {
-        provider: "tenor",
-        id: item.id,
-        url,
-        previewUrl: preview,
-        title: item.content_description || "GIF",
-      };
-    })
-    .filter(Boolean);
-}
-
 function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
   const rows = [];
 
@@ -417,14 +421,26 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [gifPickerOpen, setGifPickerOpen] = useState(false);
-  const [gifQuery, setGifQuery] = useState("");
-  const [gifResults, setGifResults] = useState([]);
-  const [gifLoading, setGifLoading] = useState(false);
   const [selectedGif, setSelectedGif] = useState(null);
+  const [gifAvailability, setGifAvailability] = useState({
+    checked: false,
+    status: "unknown",
+    message: "",
+    cooldownUntil: 0,
+  });
+  const gifAvailabilityRef = useRef({
+    checked: false,
+    status: "unknown",
+    message: "",
+    cooldownUntil: 0,
+  });
 
   const [activeCall, setActiveCall] = useState(null);
   const [callNotice, setCallNotice] = useState("");
   const [callBusy, setCallBusy] = useState(false);
+  const [callSession, setCallSession] = useState(null);
+  const [lkSession, setLkSession] = useState({ wsUrl: "", token: "", roomName: "" });
+  const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
   const [uploadPercent, setUploadPercent] = useState(0);
   const [attachmentsNotice, setAttachmentsNotice] = useState("");
   const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
@@ -433,8 +449,6 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [realtimeFallback, setRealtimeFallback] = useState(false);
   const [realtimeDetail, setRealtimeDetail] = useState("");
   const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
-  const tenorKey = String(import.meta.env.VITE_TENOR_KEY || "").trim();
-  const gifEnabled = !!tenorKey;
   const realtimeEnabled = getRealtimeEnabled();
   const showDevRealtimeLabel = String(import.meta.env.VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL || "").trim() === "1";
 
@@ -442,6 +456,25 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [groupTitle, setGroupTitle] = useState("");
   const [groupMembers, setGroupMembers] = useState([]);
   const [creatingGroup, setCreatingGroup] = useState(false);
+  const {
+    roomStatus,
+    participants: roomParticipants,
+    chatMessages: roomChatMessages,
+    mediaState,
+    canChat: roomCanChat,
+    lastError: roomError,
+    room: liveKitRoom,
+    connectRoom,
+    disconnectRoom,
+    toggleMic,
+    toggleCamera,
+    sendChat,
+    clearError: clearRoomError,
+  } = useLiveKitRoom();
+
+  useEffect(() => {
+    gifAvailabilityRef.current = gifAvailability;
+  }, [gifAvailability]);
 
   const formatRealtimeReason = useCallback((reason, extras = {}) => {
     const key = String(reason || "").trim().toLowerCase();
@@ -892,32 +925,84 @@ export default function MessagesSection({ versePriorityContext = null }) {
     return () => window.removeEventListener("focus", onFocus);
   }, [activeMode, lookIntoThread, markLookIntoRead]);
 
-  useEffect(() => {
-    if (!gifPickerOpen || !gifEnabled) return;
-    const timer = setTimeout(async () => {
-      setGifLoading(true);
-      try {
-        const safeQuery = String(gifQuery || "").trim();
-        const base = safeQuery
-          ? "https://tenor.googleapis.com/v2/search"
-          : "https://tenor.googleapis.com/v2/featured";
-        const url = new URL(base);
-        url.searchParams.set("key", tenorKey);
-        url.searchParams.set("limit", "24");
-        url.searchParams.set("media_filter", "gif,tinygif");
-        if (safeQuery) url.searchParams.set("q", safeQuery);
-        const resp = await fetch(url.toString());
-        if (!resp.ok) throw new Error("GIF provider failed");
-        const json = await resp.json();
-        setGifResults(mapTenorResults(json?.results || []));
-      } catch {
-        setGifResults([]);
-      } finally {
-        setGifLoading(false);
+  const preflightGifProvider = useCallback(async () => {
+    const snapshot = gifAvailabilityRef.current;
+    const now = Date.now();
+    if (snapshot.status === "ready") return true;
+    if (snapshot.status === "unavailable") return false;
+    if (snapshot.status === "cooldown" && Number(snapshot.cooldownUntil || 0) > now) {
+      return false;
+    }
+
+    try {
+      await fetchGifTrending({
+        limit: 1,
+        rating: "pg",
+        media: "gif",
+      });
+      setGifAvailability({
+        checked: true,
+        status: "ready",
+        message: "",
+        cooldownUntil: 0,
+      });
+      return true;
+    } catch (error) {
+      const mapped = mapGifProviderError(error, "GIF search failed.");
+      if (mapped.code === "provider_not_configured" || mapped.code === "provider_disabled") {
+        setGifAvailability({
+          checked: true,
+          status: "unavailable",
+          message: "GIFs unavailable right now.",
+          cooldownUntil: 0,
+        });
+        return false;
       }
-    }, 260);
+      if (mapped.code === "rate_limited") {
+        const cooldownMs = Number(mapped.cooldownMs || 10_000);
+        setGifAvailability({
+          checked: true,
+          status: "cooldown",
+          message: "Slow down.",
+          cooldownUntil: Date.now() + cooldownMs,
+        });
+        return false;
+      }
+      setGifAvailability((prev) => ({
+        ...prev,
+        checked: true,
+        status: prev.status === "ready" ? "ready" : "unknown",
+        message: mapped.message || "GIF search failed.",
+      }));
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!gifPickerOpen) return;
+    void preflightGifProvider();
+  }, [gifPickerOpen, preflightGifProvider]);
+
+  useEffect(() => {
+    if (gifAvailability.status !== "cooldown") return;
+    const remaining = Number(gifAvailability.cooldownUntil || 0) - Date.now();
+    if (remaining <= 0) {
+      setGifAvailability((prev) => (
+        prev.status === "cooldown"
+          ? { ...prev, status: "unknown", message: "", cooldownUntil: 0 }
+          : prev
+      ));
+      return;
+    }
+    const timer = setTimeout(() => {
+      setGifAvailability((prev) => (
+        prev.status === "cooldown"
+          ? { ...prev, status: "unknown", message: "", cooldownUntil: 0 }
+          : prev
+      ));
+    }, remaining);
     return () => clearTimeout(timer);
-  }, [gifEnabled, gifPickerOpen, gifQuery, tenorKey]);
+  }, [gifAvailability.cooldownUntil, gifAvailability.status]);
 
   useEffect(() => {
     if (!realtimeEnabled) {
@@ -1217,10 +1302,17 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
   const composerCanEnterVerse = activeMode === "main" ? false : lookIntoCapabilities.canEnterVerse !== false;
   const activeSending = activeMode === "main" ? sending : lookIntoSending;
+  const gifCooldownActive = gifAvailability.status === "cooldown" && Number(gifAvailability.cooldownUntil || 0) > Date.now();
+  const gifEnabled = gifAvailability.status !== "unavailable" && !gifCooldownActive;
+  const gifStatusMessage = gifAvailability.status === "unavailable"
+    ? "GIFs unavailable right now."
+    : gifCooldownActive
+      ? "Slow down. GIF search is temporarily limited."
+      : (gifAvailability.status === "unknown" ? (gifAvailability.message || "") : "");
   const canSendNow = composerCanReply && !activeSending && (
     composerText.trim().length > 0 ||
     composerFiles.length > 0 ||
-    (activeMode === "lookInto" && !!selectedGif)
+    !!selectedGif
   );
 
   const loadOlderMessages = useCallback(async () => {
@@ -1270,7 +1362,12 @@ export default function MessagesSection({ versePriorityContext = null }) {
       toast.error("Media sharing is disabled for this verse.");
       return;
     }
-    setSelectedGif(gif);
+    const payload = normalizeGifPayload(gif);
+    if (!payload) {
+      toast.error("That GIF couldn’t be selected.");
+      return;
+    }
+    setSelectedGif(payload);
     setGifPickerOpen(false);
   }, [composerCanSendMedia]);
 
@@ -1319,19 +1416,30 @@ export default function MessagesSection({ versePriorityContext = null }) {
     const activeReply = composerReply?.mode === "main" ? composerReply : null;
     const replyToMessageId = activeReply?.messageId || null;
     const body = composerText.trim();
-    if (!selectedThreadId || (!body && composerFiles.length === 0) || !user?.id) return;
+    const pendingFiles = composerCanSendMedia ? composerFiles : [];
+    const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
+    if (!selectedThreadId || (!body && pendingFiles.length === 0 && !gif) || !user?.id) return;
     setSending(true);
     setUploadPercent(0);
     setAttachmentsNotice("");
 
-    const pendingFiles = composerFiles;
     const optimisticId = `tmp_${Date.now()}`;
-    const optimisticAttachments = pendingFiles.map((row) => ({
-      name: row.name,
-      type: row.type,
-      url: row.previewUrl,
-      size: row.size,
-    }));
+    const optimisticAttachments = [
+      ...pendingFiles.map((row) => ({
+        name: row.name,
+        type: row.type,
+        url: row.previewUrl,
+        size: row.size,
+      })),
+      ...(gif ? [{
+        name: "GIF",
+        type: "gif",
+        url: gif.url,
+        provider: gif.provider,
+        providerId: gif.providerId,
+        previewUrl: gif.previewUrl || null,
+      }] : []),
+    ];
     const optimistic = {
       id: optimisticId,
       threadId: selectedThreadId,
@@ -1351,15 +1459,17 @@ export default function MessagesSection({ versePriorityContext = null }) {
     setMessages((prev) => [...prev, optimistic]);
     setComposerText("");
     setComposerFiles([]);
+    setSelectedGif(null);
     setComposerReply(null);
 
     try {
       let res;
-      if (pendingFiles.length > 0) {
+      if (pendingFiles.length > 0 || gif) {
         const form = new FormData();
         form.append("threadId", String(selectedThreadId));
         if (body) form.append("text", body);
         if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
+        if (gif) form.append("gif", JSON.stringify(gif));
         pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
         res = await axios.post("/rora/main/messages/send", form, {
           onUploadProgress: (event) => {
@@ -1392,47 +1502,31 @@ export default function MessagesSection({ versePriorityContext = null }) {
       await refreshThreads({ silent: true });
       setUploadPercent(0);
     } catch (error) {
-      const hasAttachmentAttempt = pendingFiles.length > 0;
-      if (hasAttachmentAttempt && body) {
-        try {
-          const fallbackRes = await axios.post("/rora/main/messages/send", {
-            threadId: selectedThreadId,
-            text: body,
-            ...(replyToMessageId ? { replyToMessageId } : {}),
-          });
-          const fallbackPayload = toMainMessage(fallbackRes.data?.payload || {});
-          if (fallbackPayload?.id) {
-            setMessages((prev) => prev.map((row) => (
-              String(row.id) === optimisticId
-                ? { ...fallbackPayload, pending: false }
-                : row
-            )));
-            const nextCursor = buildCursor(fallbackPayload.createdAt, fallbackPayload.id);
-            if (nextCursor) mainSinceCursorRef.current = nextCursor;
-          } else {
-            setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
-          }
-          setAttachmentsNotice("Attachments pending backend wiring. Sent text only.");
-          toast("Attachments pending backend wiring. Sent text only.", { icon: "⚠️" });
-          pendingFiles.forEach(revokeComposerDraft);
-          await refreshThreads({ silent: true });
-          setUploadPercent(0);
-          return;
-        } catch {
-          // Fall through to normal error handling.
-        }
+      const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
+      if (errorCode === "invalid_gif") {
+        toast.error("That GIF couldn’t be sent. Try another.");
+      } else {
+        toast.error(error?.response?.data?.message || "Failed to send message.");
       }
-
-      toast.error(error?.response?.data?.message || "Failed to send message.");
       setMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setComposerText(body);
       setComposerFiles(pendingFiles);
+      if (errorCode !== "invalid_gif" && gif) setSelectedGif(gif);
       if (activeReply) setComposerReply(activeReply);
       setUploadPercent(0);
     } finally {
       setSending(false);
     }
-  }, [composerFiles, composerReply, composerText, refreshThreads, selectedThreadId, user?.id]);
+  }, [
+    composerCanSendMedia,
+    composerFiles,
+    composerReply,
+    composerText,
+    refreshThreads,
+    selectedGif,
+    selectedThreadId,
+    user?.id,
+  ]);
 
   const sendLookIntoMessage = useCallback(async () => {
     const target = lookIntoThread;
@@ -1444,7 +1538,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
     const body = composerText.trim();
     const pendingFiles = composerCanSendMedia ? composerFiles : [];
-    const gif = composerCanSendMedia ? selectedGif : null;
+    const gif = composerCanSendMedia ? normalizeGifPayload(selectedGif) : null;
     if (!body && pendingFiles.length === 0 && !gif) return;
 
     setLookIntoSending(true);
@@ -1457,7 +1551,14 @@ export default function MessagesSection({ versePriorityContext = null }) {
         url: row.previewUrl,
         size: row.size,
       })),
-      ...(gif ? [{ name: gif.title || "GIF", type: "gif", url: gif.url }] : []),
+      ...(gif ? [{
+        name: "GIF",
+        type: "gif",
+        url: gif.url,
+        provider: gif.provider,
+        providerId: gif.providerId,
+        previewUrl: gif.previewUrl || null,
+      }] : []),
     ];
 
     const optimistic = {
@@ -1488,11 +1589,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
       if (replyToMessageId) form.append("replyToMessageId", String(replyToMessageId));
       if (recipientSubaccountId) form.append("recipientSubaccountId", String(recipientSubaccountId));
       if (gif) {
-        form.append("gif", JSON.stringify({
-          provider: gif.provider,
-          id: gif.id,
-          url: gif.url,
-        }));
+        form.append("gif", JSON.stringify(gif));
       }
       pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
 
@@ -1521,11 +1618,16 @@ export default function MessagesSection({ versePriorityContext = null }) {
       await loadLookInto({ silent: true });
       setUploadPercent(0);
     } catch (error) {
-      toast.error(error?.response?.data?.error || "Failed to send Look Into message.");
+      const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
+      if (errorCode === "invalid_gif") {
+        toast.error("That GIF couldn’t be sent. Try another.");
+      } else {
+        toast.error(error?.response?.data?.error || "Failed to send Look Into message.");
+      }
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setComposerText(body);
       setComposerFiles(pendingFiles);
-      setSelectedGif(gif || null);
+      if (errorCode !== "invalid_gif") setSelectedGif(gif || null);
       if (activeReply) setComposerReply(activeReply);
       setUploadPercent(0);
     } finally {
@@ -1557,30 +1659,110 @@ export default function MessagesSection({ versePriorityContext = null }) {
     ? (selectedThreadId ? String(selectedThreadId) : null)
     : (lookIntoThread?.threadId ? String(lookIntoThread.threadId) : null);
 
+  const buildCallScopeParams = useCallback(() => {
+    if (activeMode === "main") return { scope: "main" };
+    const verseKey = String(lookIntoThread?.verseKey || "").trim();
+    if (!verseKey) return null;
+    return { scope: "verse", verseKey };
+  }, [activeMode, lookIntoThread?.verseKey]);
+
+  const clearVcRoomState = useCallback((closeOverlay = true) => {
+    disconnectRoom();
+    setCallSession(null);
+    setLkSession({ wsUrl: "", token: "", roomName: "" });
+    clearRoomError();
+    if (closeOverlay) setVcOverlayOpen(false);
+  }, [clearRoomError, disconnectRoom]);
+
+  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null) => {
+    const tokenStatus = String(payload?.status || "").trim().toLowerCase();
+    if (tokenStatus === "provider_not_configured") {
+      setCallNotice(noticeFromTokenStatus(tokenStatus, "Voice provider not configured."));
+      return { ok: false, status: tokenStatus };
+    }
+    if (tokenStatus !== "ready") {
+      const notice = noticeFromTokenStatus(tokenStatus, "Voice room is not ready.");
+      setCallNotice(notice);
+      return { ok: false, status: tokenStatus };
+    }
+
+    const wsUrl = String(payload?.wsUrl || "").trim();
+    const token = String(payload?.token || "").trim();
+    const roomName = String(payload?.roomName || "").trim();
+    if (!wsUrl || !token) {
+      setCallNotice("Voice room credentials are missing.");
+      return { ok: false, status: "missing_credentials" };
+    }
+
+    const sessionShape = payload?.session || fallbackSession || null;
+    if (sessionShape) {
+      setCallSession((prev) => ({
+        ...(prev || {}),
+        ...sessionShape,
+        id: sessionShape.id ?? prev?.id ?? null,
+      }));
+    }
+    setLkSession({ wsUrl, token, roomName });
+    setVcOverlayOpen(true);
+
+    const connected = await connectRoom({
+      wsUrl,
+      token,
+      roomName,
+      micEnabled: true,
+      camEnabled: false,
+    });
+    if (!connected?.ok) {
+      setCallNotice("Voice room connection failed. Retry from the room overlay.");
+      return { ok: false, status: "connect_failed" };
+    }
+    setCallNotice("Connected to voice room.");
+    return { ok: true, status: tokenStatus };
+  }, [connectRoom]);
+
+  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null) => {
+    const tokenRes = await axios.post("/rora/main/calls/token", {
+      sessionId,
+      ...(scopeParams || {}),
+    });
+    return connectToTokenRoom(tokenRes.data || {}, fallbackSession);
+  }, [connectToTokenRoom]);
+
   const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
     if (!threadId) {
       setActiveCall(null);
       return null;
     }
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      setActiveCall(null);
+      return null;
+    }
     try {
       const res = await axios.get("/rora/main/calls/active", {
-        params: { threadId: String(threadId) },
+        params: {
+          threadId: String(threadId),
+          ...scopeParams,
+        },
       });
       const next = res.data?.activeCall || null;
       setActiveCall(next);
       return next;
     } catch (error) {
       if (!silent) {
-        toast.error(error?.response?.data?.error || "Failed to load call status.");
+        const failure = normalizeCallFailure(error, "Failed to load call status.");
+        setCallNotice(failure.message);
+        toast.error(failure.message);
       }
       return null;
     }
-  }, [activeCallThreadId]);
+  }, [activeCallThreadId, buildCallScopeParams]);
 
   useEffect(() => {
     if (!activeCallThreadId) {
       setActiveCall(null);
       setCallNotice("");
+      clearVcRoomState(false);
       return undefined;
     }
     refreshActiveCall(activeCallThreadId, { silent: true });
@@ -1588,97 +1770,211 @@ export default function MessagesSection({ versePriorityContext = null }) {
       refreshActiveCall(activeCallThreadId, { silent: true });
     }, isHidden ? BG_POLL_MS : LIST_POLL_MS);
     return () => clearInterval(timer);
-  }, [activeCallThreadId, isHidden, refreshActiveCall]);
+  }, [activeCallThreadId, clearVcRoomState, isHidden, refreshActiveCall]);
 
   const startCall = useCallback(async () => {
     if (!activeCallThreadId) return;
-    const scope = activeMode === "main" ? "main" : "verse";
-    const verseKey = activeMode === "lookInto" ? lookIntoThread?.verseKey : null;
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      toast.error("Select a verse thread before starting a call.");
+      return;
+    }
 
     setCallBusy(true);
     setCallNotice("");
     try {
       const created = await axios.post("/rora/main/calls/create", {
-        scope,
+        ...scopeParams,
         threadId: String(activeCallThreadId),
         mode: "vc",
-        ...(scope === "verse" ? { verseKey } : {}),
       });
       const sessionId = created.data?.session?.id;
       if (!sessionId) throw new Error("Call session not created");
 
-      await axios.post("/rora/main/calls/join", { sessionId });
-      const tokenRes = await axios.post("/rora/main/calls/token", { sessionId });
-      if (tokenRes.data?.status === "provider_not_configured") {
-        setCallNotice("Call created. Provider not configured.");
-      } else {
-        setCallNotice("Call is ready.");
-      }
+      setCallSession(created.data?.session || { id: sessionId, ...scopeParams, thread_id: String(activeCallThreadId) });
+
+      await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
+      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null);
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
-      const msg = String(error?.response?.data?.error || "").toLowerCase();
-      if (msg.includes("not an active participant") || msg.includes("provider_not_configured")) {
-        setCallNotice("Call created. Provider not configured.");
-        await refreshActiveCall(activeCallThreadId, { silent: true });
-      } else {
-        toast.error(error?.response?.data?.error || "Failed to start call.");
-      }
+      const failure = normalizeCallFailure(error, "Failed to start call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+      await refreshActiveCall(activeCallThreadId, { silent: true });
     } finally {
       setCallBusy(false);
     }
-  }, [activeCallThreadId, activeMode, lookIntoThread?.verseKey, refreshActiveCall]);
+  }, [acquireTokenAndConnect, activeCallThreadId, buildCallScopeParams, refreshActiveCall]);
 
   const joinCall = useCallback(async () => {
+    if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
+      setVcOverlayOpen(true);
+      return;
+    }
     if (!activeCall?.id) return;
+    const scopeParams = buildCallScopeParams();
+    if (!scopeParams) {
+      toast.error("Select a verse thread before joining a call.");
+      return;
+    }
     setCallBusy(true);
     setCallNotice("");
     try {
-      await axios.post("/rora/main/calls/join", { sessionId: activeCall.id });
-      const tokenRes = await axios.post("/rora/main/calls/token", { sessionId: activeCall.id });
-      if (tokenRes.data?.status === "provider_not_configured") {
-        setCallNotice("Call created. Provider not configured.");
-      } else {
-        setCallNotice("Joined call.");
-      }
+      await axios.post("/rora/main/calls/join", {
+        sessionId: activeCall.id,
+        ...scopeParams,
+      });
+      setCallSession(activeCall);
+      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall);
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
-      const msg = String(error?.response?.data?.error || "").toLowerCase();
-      if (msg.includes("not an active participant") || msg.includes("provider_not_configured")) {
-        setCallNotice("Call created. Provider not configured.");
+      const failure = normalizeCallFailure(error, "Failed to join call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    acquireTokenAndConnect,
+    activeCall,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    refreshActiveCall,
+    roomStatus,
+  ]);
+
+  const leaveCurrentCall = useCallback(async () => {
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    clearRoomError();
+    setCallBusy(true);
+    setCallNotice("");
+
+    try {
+      if (sessionId) {
+        await axios.post("/rora/main/calls/leave", {
+          sessionId,
+          ...(scopeParams || {}),
+        });
+      }
+      clearVcRoomState(true);
+      setCallNotice("Left call.");
+      await refreshActiveCall(activeCallThreadId, { silent: true });
+      toast.success("Left call.");
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to leave call.");
+      if (failure.code === "not_participant") {
+        clearVcRoomState(true);
         await refreshActiveCall(activeCallThreadId, { silent: true });
+        setCallNotice(failure.message);
       } else {
-        toast.error(error?.response?.data?.error || "Failed to join call.");
+        setCallNotice(failure.message);
+        toast.error(failure.message);
       }
     } finally {
       setCallBusy(false);
     }
-  }, [activeCall?.id, activeCallThreadId, refreshActiveCall]);
+  }, [
+    activeCall?.id,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    clearRoomError,
+    clearVcRoomState,
+    refreshActiveCall,
+  ]);
 
   const cancelCall = useCallback(async () => {
-    if (!activeCall?.id) return;
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    if (!sessionId) return;
     setCallBusy(true);
     setCallNotice("");
     try {
-      await axios.post("/rora/main/calls/end", { sessionId: activeCall.id });
-      toast.success("Call cancelled.");
+      await axios.post("/rora/main/calls/end", {
+        sessionId,
+        ...(scopeParams || {}),
+      });
+      clearVcRoomState(true);
+      toast.success("Call ended.");
+      setCallNotice("Call ended.");
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
-      const msg = String(error?.response?.data?.error || "").toLowerCase();
-      if (msg.includes("not authorized")) {
-        try {
-          await axios.post("/rora/main/calls/leave", { sessionId: activeCall.id });
-          toast.success("Left call.");
-          await refreshActiveCall(activeCallThreadId, { silent: true });
-        } catch (leaveError) {
-          toast.error(leaveError?.response?.data?.error || "Failed to cancel call.");
-        }
+      const failure = normalizeCallFailure(error, "Failed to end call.");
+      if (failure.code === "not_host") {
+        setCallNotice("Only the host can end the call.");
+        toast.error("Only the host can end the call.");
       } else {
-        toast.error(error?.response?.data?.error || "Failed to cancel call.");
+        setCallNotice(failure.message);
+        toast.error(failure.message);
       }
     } finally {
       setCallBusy(false);
     }
-  }, [activeCall?.id, activeCallThreadId, refreshActiveCall]);
+  }, [
+    activeCall?.id,
+    activeCallThreadId,
+    buildCallScopeParams,
+    callSession?.id,
+    clearVcRoomState,
+    refreshActiveCall,
+  ]);
+
+  const retryCallConnection = useCallback(async () => {
+    const scopeParams = buildCallScopeParams();
+    const sessionId = activeCall?.id || callSession?.id;
+    if (!sessionId) return;
+    setCallBusy(true);
+    setCallNotice("");
+    clearRoomError();
+    try {
+      const tokenRes = await axios.post("/rora/main/calls/token", {
+        sessionId,
+        ...(scopeParams || {}),
+      });
+      const result = await connectToTokenRoom(tokenRes.data || {}, callSession || activeCall || null);
+      if (!result?.ok && result?.status === "provider_not_configured") {
+        setVcOverlayOpen(false);
+      }
+    } catch (error) {
+      const failure = normalizeCallFailure(error, "Failed to reconnect call.");
+      setCallNotice(failure.message);
+      toast.error(failure.message);
+    } finally {
+      setCallBusy(false);
+    }
+  }, [
+    activeCall,
+    buildCallScopeParams,
+    callSession,
+    clearRoomError,
+    connectToTokenRoom,
+  ]);
+
+  const closeVcOverlay = useCallback(() => {
+    setVcOverlayOpen(false);
+  }, []);
+
+  const requestEscOverlayClose = useCallback(() => {
+    const shouldPrompt = roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error";
+    if (!shouldPrompt) {
+      setVcOverlayOpen(false);
+      return;
+    }
+    const shouldLeave = window.confirm("Leave call?");
+    if (shouldLeave) {
+      void leaveCurrentCall();
+      return;
+    }
+    setVcOverlayOpen(false);
+  }, [leaveCurrentCall, roomStatus]);
+
+  useEffect(() => {
+    if (!roomError) return;
+    setCallNotice(roomError);
+  }, [roomError]);
 
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
   const lookIntoParticipants = useMemo(() => (
@@ -1764,10 +2060,24 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const panelRealtimeTone = panelRealtimeStatus === "Connected"
     ? "is-good"
     : (panelRealtimeStatus === "Connecting" ? "is-warn" : "is-muted");
-  const panelCallStatus = activeCall?.status || "No active call";
-  const panelParticipants = activeCall?.participantCount ? `${activeCall.participantCount} in call` : "0 participants";
+  const panelCallStatus = roomStatus === "connected"
+    ? "connected"
+    : (activeCall?.status || "No active call");
+  const panelParticipants = roomParticipants.length > 0
+    ? `${roomParticipants.length} in call`
+    : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "0 participants");
+  const panelRoomName = lkSession.roomName || activeCall?.provider_room_id || "n/a";
   const panelRailLabel = leftRailTab === "dms" ? "DM rail active" : "Look Into rail active";
-  const callCreatedByMe = !!activeCall?.id && String(activeCall?.creator_user_id || "") === String(user?.id || "");
+  const hostUserId = activeCall?.creator_user_id ?? callSession?.creator_user_id;
+  const hostSubaccountId = activeCall?.creator_subaccount_id ?? callSession?.creator_subaccount_id;
+  const callCreatedByMe = !!(activeCall?.id || callSession?.id) && (
+    String(hostUserId || "") === String(user?.id || "")
+    || String(hostSubaccountId || "") === String(lookIntoSelfSubaccountId || "")
+  );
+  const hasRoomHandle = (roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && !!callSession?.id;
+  const vcCallTitle = activeMode === "main"
+    ? (selectedMainThreadName ? `Voice Call - ${selectedMainThreadName}` : "Voice Call")
+    : (lookIntoThread?.title ? `Voice Call - ${lookIntoThread.title}` : "Voice Call");
 
   return (
     <section className="main-section main-messages-section">
@@ -1870,22 +2180,22 @@ export default function MessagesSection({ versePriorityContext = null }) {
                       </button>
                     ) : null}
                     <div className="main-vc-ready main-vc-ready-inline">
-                      <p>{activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call"}</p>
+                      <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call")}</p>
                       <div className="main-vc-actions">
                         <button type="button" onClick={startCall} disabled={callBusy || !activeCallThreadId}>
                           <Phone size={12} /> Start
                         </button>
-                        <button type="button" onClick={joinCall} disabled={callBusy || !activeCall?.id}>
-                          <PhoneIncoming size={12} /> Join
+                        <button type="button" onClick={joinCall} disabled={callBusy || (!activeCall?.id && !hasRoomHandle)}>
+                          <PhoneIncoming size={12} /> {hasRoomHandle ? "Open room" : "Join"}
                         </button>
                         {callCreatedByMe ? (
                           <button
                             type="button"
                             className="is-danger"
                             onClick={cancelCall}
-                            disabled={callBusy || !activeCall?.id}
+                            disabled={callBusy || (!activeCall?.id && !callSession?.id)}
                           >
-                            <PhoneOff size={12} /> Cancel
+                            <PhoneOff size={12} /> End
                           </button>
                         ) : null}
                       </div>
@@ -1983,7 +2293,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                 {media.length > 0 ? (
                                   <div className="main-chat-media">
                                     {media.map((item, idx) => {
-                                      const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
+                                      const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
                                       const key = `${message.id}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
@@ -2074,7 +2384,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                 {media.length > 0 ? (
                                   <div className="main-chat-media">
                                     {media.map((item, idx) => {
-                                      const imageLike = isImageMime(item?.type) || isImageUrl(item?.url);
+                                      const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
                                       const key = `${message.id || message.messageId}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
@@ -2146,6 +2456,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   onAppendEmoji={appendEmoji}
                   onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
                   attachmentsNotice={attachmentsNotice}
+                  gifStatusMessage={gifStatusMessage}
                   emojiSet={EMOJI_SET}
                 />
               </>
@@ -2197,6 +2508,10 @@ export default function MessagesSection({ versePriorityContext = null }) {
               <span>Participants</span>
               <strong>{panelParticipants}</strong>
             </div>
+            <div className="main-thread-detail-stat">
+              <span>Room</span>
+              <strong className="is-muted">{panelRoomName}</strong>
+            </div>
           </div>
 
           <div className="main-thread-detail-card">
@@ -2222,14 +2537,34 @@ export default function MessagesSection({ versePriorityContext = null }) {
         </aside>
       </div>
 
+      <VcRoomOverlay
+        open={vcOverlayOpen}
+        busy={callBusy}
+        canEnd={callCreatedByMe}
+        room={liveKitRoom}
+        roomStatus={roomStatus}
+        participants={roomParticipants}
+        mediaState={mediaState}
+        chatMessages={roomChatMessages}
+        canChat={roomCanChat}
+        callTitle={vcCallTitle}
+        showRetry={roomStatus === "error" || !!roomError}
+        onRetry={() => void retryCallConnection()}
+        onClose={closeVcOverlay}
+        onEscRequestClose={requestEscOverlayClose}
+        onLeave={() => void leaveCurrentCall()}
+        onEnd={() => void cancelCall()}
+        onToggleMic={() => void toggleMic()}
+        onToggleCam={() => void toggleCamera()}
+        onSendChat={(text) => sendChat(text)}
+      />
+
       <GifPickerModal
         open={gifPickerOpen}
         onClose={() => setGifPickerOpen(false)}
         enabled={gifEnabled}
-        query={gifQuery}
-        onChangeQuery={setGifQuery}
-        loading={gifLoading}
-        results={gifResults}
+        unavailableMessage={gifAvailability.message}
+        cooldownUntil={gifAvailability.cooldownUntil}
         onSelect={selectGif}
       />
     </section>

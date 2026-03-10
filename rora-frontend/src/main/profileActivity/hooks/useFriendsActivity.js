@@ -7,6 +7,10 @@ import {
   dedupeFriendActivityRows,
 } from "../lib/activityNormalize.js";
 
+function normalizeHandle(value = "") {
+  return String(value || "").replace(/^@/, "").trim().toLowerCase();
+}
+
 function resolveSnapshotRows(activity = {}) {
   const primary = Array.isArray(activity?.friendsActivity?.recentActivity)
     ? activity.friendsActivity.recentActivity
@@ -56,6 +60,9 @@ export default function useFriendsActivity({ activity, isSelf }) {
   const [error, setError] = useState("");
   const actorCacheRef = useRef(new Map());
   const pendingActorFetchRef = useRef(new Set());
+  const pendingHandleFetchRef = useRef(new Set());
+  const attemptedActorIdFetchRef = useRef(new Set());
+  const attemptedHandleFetchRef = useRef(new Set());
 
   useEffect(() => {
     setRows(snapshot.rows);
@@ -68,6 +75,7 @@ export default function useFriendsActivity({ activity, isSelf }) {
         username: row.username,
         displayName: row.displayName,
         avatar: row.avatar,
+        actorUserId: Number(row.actorUserId),
       });
     }
   }, [snapshot.rows]);
@@ -76,7 +84,9 @@ export default function useFriendsActivity({ activity, isSelf }) {
     const actorId = Number(actorUserId);
     if (!Number.isFinite(actorId) || actorId <= 0) return;
 
+    if (attemptedActorIdFetchRef.current.has(actorId)) return;
     if (pendingActorFetchRef.current.has(actorId)) return;
+    attemptedActorIdFetchRef.current.add(actorId);
     pendingActorFetchRef.current.add(actorId);
 
     try {
@@ -87,7 +97,8 @@ export default function useFriendsActivity({ activity, isSelf }) {
       const nextActor = {
         username: String(user.username || "Unknown"),
         displayName: String(user.name || user.username || "Unknown"),
-        avatar: String(user.pfp || ""),
+        avatar: String(user.pfp || user.profilePicture || user.profile_picture || user.avatar || ""),
+        actorUserId: Number.isFinite(Number(user.id)) ? Number(user.id) : actorId,
       };
 
       actorCacheRef.current.set(actorId, nextActor);
@@ -99,12 +110,56 @@ export default function useFriendsActivity({ activity, isSelf }) {
           username: row.username === "Unknown" ? nextActor.username : row.username,
           displayName: row.displayName === "Unknown" ? nextActor.displayName : row.displayName,
           avatar: row.avatar || nextActor.avatar,
+          actorUserId: row.actorUserId || nextActor.actorUserId,
         };
       }));
     } catch {
       // Non-fatal; keep placeholder actor copy.
     } finally {
       pendingActorFetchRef.current.delete(actorId);
+    }
+  }, []);
+
+  const enrichActorByHandle = useCallback(async (username) => {
+    const handleKey = normalizeHandle(username);
+    if (!handleKey || handleKey === "unknown") return;
+    if (attemptedHandleFetchRef.current.has(handleKey)) return;
+    if (pendingHandleFetchRef.current.has(handleKey)) return;
+
+    attemptedHandleFetchRef.current.add(handleKey);
+    pendingHandleFetchRef.current.add(handleKey);
+
+    try {
+      const res = await axios.post("/rora/main/pullUser", { identifier: handleKey });
+      const user = res?.data?.fUser || null;
+      if (!user) return;
+
+      const resolvedId = Number(user.id);
+      const actorUserId = Number.isFinite(resolvedId) && resolvedId > 0 ? resolvedId : null;
+      const nextActor = {
+        username: String(user.username || username || "Unknown"),
+        displayName: String(user.name || user.username || username || "Unknown"),
+        avatar: String(user.pfp || user.profilePicture || user.profile_picture || user.avatar || ""),
+        actorUserId,
+      };
+
+      if (actorUserId) actorCacheRef.current.set(actorUserId, nextActor);
+
+      setRows((prev) => prev.map((row) => {
+        const rowHandle = normalizeHandle(row.username);
+        if (rowHandle !== handleKey) return row;
+        return {
+          ...row,
+          username: row.username === "Unknown" ? nextActor.username : row.username,
+          displayName: row.displayName === "Unknown" ? nextActor.displayName : row.displayName,
+          avatar: row.avatar || nextActor.avatar,
+          actorUserId: row.actorUserId || nextActor.actorUserId,
+        };
+      }));
+    } catch {
+      // Non-fatal; keep placeholder actor copy.
+    } finally {
+      pendingHandleFetchRef.current.delete(handleKey);
     }
   }, []);
 
@@ -119,8 +174,29 @@ export default function useFriendsActivity({ activity, isSelf }) {
 
     if (candidate.actorUserId && shouldEnrichActorFromRealtime(candidate)) {
       void enrichActor(candidate.actorUserId);
+    } else if (!candidate.avatar && candidate.username && candidate.username !== "Unknown") {
+      void enrichActorByHandle(candidate.username);
     }
-  }, [enrichActor, isSelf]);
+  }, [enrichActor, enrichActorByHandle, isSelf]);
+
+  useEffect(() => {
+    for (const row of rows || []) {
+      const actorId = Number(row?.actorUserId);
+      const username = String(row?.username || "").trim();
+      const hasAvatar = String(row?.avatar || "").trim().length > 0;
+      const displayName = String(row?.displayName || "").trim().toLowerCase();
+
+      if (!hasAvatar || !displayName || displayName === "unknown") {
+        if (Number.isFinite(actorId) && actorId > 0) {
+          void enrichActor(actorId);
+          continue;
+        }
+        if (username && username.toLowerCase() !== "unknown") {
+          void enrichActorByHandle(username);
+        }
+      }
+    }
+  }, [enrichActor, enrichActorByHandle, rows]);
 
   const refresh = useCallback(() => {
     setRows(snapshot.rows);

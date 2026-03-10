@@ -27,6 +27,7 @@ export default function MessageComposer({
   onAppendEmoji,
   onToggleGifPicker,
   attachmentsNotice,
+  gifStatusMessage,
   emojiSet = [],
 }) {
   return (
@@ -55,6 +56,7 @@ export default function MessageComposer({
       ) : null}
 
       {attachmentsNotice ? <p className="main-chat-compose-note">{attachmentsNotice}</p> : null}
+      {gifStatusMessage ? <p className="main-chat-compose-note">{gifStatusMessage}</p> : null}
 
       {selectedGif ? (
         <div className="main-chat-compose-gif">
@@ -107,9 +109,9 @@ export default function MessageComposer({
           type="button"
           className="main-chat-attach-btn"
           aria-label="Open GIF picker"
-          title={!gifEnabled ? "GIF provider not configured" : (composerCanSendMedia ? "Open GIF picker" : "Media is disabled in this verse")}
+          title={!gifEnabled ? "GIFs unavailable right now" : (composerCanSendMedia ? "Open GIF picker" : "Media is disabled in this verse")}
           onClick={onToggleGifPicker}
-          disabled={activeMode !== "lookInto" || !gifEnabled || !composerCanSendMedia || activeSending}
+          disabled={!gifEnabled || !composerCanReply || !composerCanSendMedia || activeSending}
         >
           <Sticker size={15} />
         </button>
