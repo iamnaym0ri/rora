@@ -4,12 +4,21 @@
  * Maps uploaded files in Supabase Storage to verse_metadata.assets JSONB.
  *
  * Bucket layout (per verse):
- *   rora-media/verse/<verseKey>/displayImages/{VerseName}Hero.<ext>
- *   rora-media/verse/<verseKey>/displayImages/{VerseName}BackGrnd.<ext>
+ *   rora-media/<prefix>/<folder>/displayImages/{VerseName}Hero.<ext>
+ *   rora-media/<prefix>/<folder>/displayImages/{VerseName}BackGrnd.<ext>
+ *
+ * Default prefix: "verses" (e.g., rora-media/verses/aesthetic/displayImages/...)
+ * Override with --prefix=verse for legacy layout.
+ *
+ * Verse folder mapping: verseKey -> folder name
+ *   aesthetics -> aesthetic, anime -> anime, tech -> tech, car -> car
+ *   Falls back to verseKey if no explicit mapping.
  *
  * Usage:
  *   node scripts/backfillVerseVisuals.js              # live run
  *   node scripts/backfillVerseVisuals.js --dryRun=1   # preview only
+ *   node scripts/backfillVerseVisuals.js --bump=1     # bump cacheBuster for updated verses
+ *   node scripts/backfillVerseVisuals.js --prefix=verse  # use "verse" prefix instead of "verses"
  */
 
 import dotenv from "dotenv";
@@ -31,22 +40,42 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 const BUCKET = "rora-media";
 const DRY_RUN = process.argv.includes("--dryRun=1") || process.argv.includes("--dry-run");
+const BUMP = process.argv.includes("--bump=1") || process.argv.includes("--bump");
+
+// Parse --prefix flag
+const prefixArg = process.argv.find((a) => a.startsWith("--prefix="));
+const DEFAULT_PREFIX = prefixArg ? prefixArg.split("=")[1] : "verses";
+
+// Verse key -> storage folder name mapping
+const VERSE_FOLDER_MAP = {
+  aesthetics: "aesthetic",
+  anime: "anime",
+  tech: "tech",
+  car: "car",
+};
+
+function getVerseFolder(verseKey) {
+  return VERSE_FOLDER_MAP[verseKey] || verseKey;
+}
 
 /**
  * List files in a verse's displayImages folder.
- * Path: verse/<verseKey>/displayImages
+ * Tries the configured prefix path.
  */
 async function listVerseDisplayImages(verseKey) {
-  const folder = `verse/${verseKey}/displayImages`;
+  const folder = `${DEFAULT_PREFIX}/${getVerseFolder(verseKey)}/displayImages`;
   const { data, error } = await supabase.storage.from(BUCKET).list(folder, {
     limit: 500,
     sortBy: { column: "name", order: "asc" },
   });
   if (error) {
     console.error(`  Failed to list ${folder}:`, error.message);
-    return [];
+    return { files: [], folder };
   }
-  return (data || []).filter((f) => f.name && !f.name.endsWith("/"));
+  return {
+    files: (data || []).filter((f) => f.name && !f.name.endsWith("/")),
+    folder,
+  };
 }
 
 function deriveVerseName(displayName) {
@@ -55,7 +84,9 @@ function deriveVerseName(displayName) {
 }
 
 async function main() {
-  console.log(`\n=== Backfill Verse Visuals ${DRY_RUN ? "(DRY RUN)" : "(LIVE)"} ===\n`);
+  console.log(`\n=== Backfill Verse Visuals ${DRY_RUN ? "(DRY RUN)" : "(LIVE)"}${BUMP ? " +BUMP" : ""} ===`);
+  console.log(`  Prefix: ${DEFAULT_PREFIX}`);
+  console.log();
 
   // 1. Load all verses from verse_metadata
   const { data: verses, error: verseErr } = await supabase
@@ -78,42 +109,43 @@ async function main() {
   for (const verse of verses) {
     const verseKey = verse.verse_key;
     const verseName = deriveVerseName(verse.display_name);
-    const folder = `verse/${verseKey}/displayImages`;
 
-    console.log(`[${verseKey}] scanning ${BUCKET}/${folder}/`);
+    console.log(`[${verseKey}] scanning ${BUCKET}/${DEFAULT_PREFIX}/${getVerseFolder(verseKey)}/displayImages/`);
 
-    const files = await listVerseDisplayImages(verseKey);
+    const { files, folder } = await listVerseDisplayImages(verseKey);
     if (files.length > 0) {
       console.log(`  files: ${files.map((f) => f.name).join(", ")}`);
     } else {
       console.log(`  (empty folder)`);
     }
 
-    const heroPrefix = `${verseName}Hero.`;
-    const bgPrefix = `${verseName}BackGrnd.`;
+    // Case-insensitive matching for hero and background files
+    const heroPrefix = `${verseName}Hero.`.toLowerCase();
+    const bgPrefix = `${verseName}BackGrnd.`.toLowerCase();
 
-    const heroFile = files.find((f) => f.name.startsWith(heroPrefix));
-    const bgFile = files.find((f) => f.name.startsWith(bgPrefix));
+    const heroFile = files.find((f) => f.name.toLowerCase().startsWith(heroPrefix));
+    const bgFile = files.find((f) => f.name.toLowerCase().startsWith(bgPrefix));
 
     const heroPath = heroFile ? `${folder}/${heroFile.name}` : null;
     const bgPath = bgFile ? `${folder}/${bgFile.name}` : null;
 
     if (!heroFile) {
       missingHero++;
-      console.log(`  missing hero (expected ${heroPrefix}*)`);
+      console.log(`  missing hero (expected ${verseName}Hero.* case-insensitive)`);
     }
     if (!bgFile) {
       missingBg++;
-      console.log(`  missing background (expected ${bgPrefix}*)`);
+      console.log(`  missing background (expected ${verseName}BackGrnd.* case-insensitive)`);
     }
 
-    // Build new assets, preserving existing searchGifPath/carouselPaths
+    // Build new assets, preserving existing fields including cacheBuster
     const currentAssets = verse.assets && typeof verse.assets === "object" ? verse.assets : {};
     const newAssets = {
       heroPath: heroPath || currentAssets.heroPath || null,
       backgroundPath: bgPath || currentAssets.backgroundPath || null,
       searchGifPath: currentAssets.searchGifPath || null,
       carouselPaths: currentAssets.carouselPaths || [],
+      cacheBuster: currentAssets.cacheBuster ?? 1, // preserve existing, default to 1 if missing
     };
 
     const changed =
@@ -121,9 +153,16 @@ async function main() {
       newAssets.backgroundPath !== (currentAssets.backgroundPath || null);
 
     if (changed) {
+      // If --bump flag and assets changed, increment cacheBuster
+      if (BUMP) {
+        newAssets.cacheBuster = (Number(currentAssets.cacheBuster) || 0) + 1;
+        console.log(`  -> bumping cacheBuster to ${newAssets.cacheBuster}`);
+      }
+
       console.log(`  -> will write:`);
       console.log(`     heroPath:       ${newAssets.heroPath}`);
       console.log(`     backgroundPath: ${newAssets.backgroundPath}`);
+      console.log(`     cacheBuster:    ${newAssets.cacheBuster}`);
 
       if (!DRY_RUN) {
         const { error: updateErr } = await supabase
@@ -139,7 +178,19 @@ async function main() {
       }
       updated++;
     } else {
-      console.log(`  no change needed`);
+      // Even if paths didn't change, ensure cacheBuster exists
+      if (currentAssets.cacheBuster == null) {
+        console.log(`  paths unchanged, but setting cacheBuster=1 (was missing)`);
+        if (!DRY_RUN) {
+          const patchAssets = { ...currentAssets, cacheBuster: 1 };
+          await supabase
+            .from("verse_metadata")
+            .update({ assets: patchAssets, updated_at: new Date().toISOString() })
+            .eq("verse_key", verseKey);
+        }
+      } else {
+        console.log(`  no change needed (cacheBuster=${currentAssets.cacheBuster})`);
+      }
     }
     console.log();
   }
@@ -149,7 +200,9 @@ async function main() {
   console.log(`  Updated:          ${updated}`);
   console.log(`  Missing hero:     ${missingHero}`);
   console.log(`  Missing bg:       ${missingBg}`);
+  console.log(`  Prefix used:      ${DEFAULT_PREFIX}`);
   if (DRY_RUN) console.log(`  (DRY RUN — no DB writes made)`);
+  if (BUMP) console.log(`  (BUMP — cacheBuster incremented for updated verses)`);
   console.log();
 }
 
