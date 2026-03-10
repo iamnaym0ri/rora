@@ -21,6 +21,8 @@ export const VISIBILITY = {
 export const DEFAULT_PRIVACY = {
   saved_content_visibility: VISIBILITY.FRIENDS,
   friends_activity_visibility: VISIBILITY.SELF,
+  verse_activity_visibility: VISIBILITY.FRIENDS,
+  connector_activity_visibility: VISIBILITY.SELF,
   friend_list_visibility: VISIBILITY.FRIENDS,
   online_status_visibility: VISIBILITY.FRIENDS,
   joined_verse_count_visibility: VISIBILITY.PUBLIC,
@@ -235,10 +237,14 @@ export function buildAggregatedProfile({
     };
   }
 
-  // Activity widgets
+  // Activity widgets (each card respects its own privacy gate)
   const activity = {};
-  if (verseActivity) activity.verseActivity = verseActivity;
-  if (connectorActivity) activity.connectorActivity = connectorActivity;
+  if (visible("verse_activity_visibility") && verseActivity) {
+    activity.verseActivity = verseActivity;
+  }
+  if (visible("connector_activity_visibility") && connectorActivity) {
+    activity.connectorActivity = connectorActivity;
+  }
   if (visible("friends_activity_visibility") && friendsActivity) {
     activity.friendsActivity = friendsActivity;
   }

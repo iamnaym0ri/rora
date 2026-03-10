@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { COMPOSER_STEPS, CONTENT_TYPES, LIMITS, normalizeComposerType, normalizeHashtag } from "../lib/composerContracts.js";
+import { COMPOSER_STEPS, CONTENT_TYPES, LIMITS, normalizeComposerType } from "../lib/composerContracts.js";
 import { normalizeIncomingAssets, revokeMediaAssets } from "../lib/mediaUtils.js";
 
 const INITIAL_STATE = {
   stepIndex: 0,
-  contentType: "",
+  contentType: CONTENT_TYPES.TWEET,
   tweetText: "",
   caption: "",
-  hashtags: [],
   visibility: "public",
   replyPermission: "everyone",
   allowLikes: true,
@@ -32,9 +31,8 @@ function reducer(state, action) {
 
     case "setContentType":
       return {
-        ...INITIAL_STATE,
+        ...state,
         contentType: normalizeComposerType(action.contentType),
-        stepIndex: 1,
       };
 
     case "setStep":
@@ -53,12 +51,6 @@ function reducer(state, action) {
       return {
         ...state,
         caption: String(action.value || ""),
-      };
-
-    case "setHashtags":
-      return {
-        ...state,
-        hashtags: Array.isArray(action.value) ? action.value.slice(0, LIMITS.maxHashtags) : [],
       };
 
     case "setVisibility":
@@ -126,73 +118,38 @@ function reducer(state, action) {
   }
 }
 
-function normalizeTags(tags = []) {
-  return Array.from(new Set((Array.isArray(tags) ? tags : [])
-    .map((tag) => normalizeHashtag(tag))
-    .filter(Boolean)))
-    .slice(0, LIMITS.maxHashtags);
-}
-
 function validationForState(state) {
   const contentType = normalizeComposerType(state.contentType);
   const mediaAssets = Array.isArray(state.mediaAssets) ? state.mediaAssets : [];
-  const imageCount = mediaAssets.filter((asset) => asset.kind === "image").length;
-  const videoCount = mediaAssets.filter((asset) => asset.kind === "video").length;
+  const hasMedia = mediaAssets.length > 0;
+  const hasTweetText = String(state.tweetText || "").trim().length > 0;
 
-  const chooseValid = Boolean(contentType);
-  let pickValid = true;
-  let pickMessage = "";
-
+  let composeValid = true;
+  let composeMessage = "";
   if (contentType === CONTENT_TYPES.TWEET) {
-    const textOk = String(state.tweetText || "").trim().length > 0;
-    if (!textOk) {
-      pickValid = false;
-      pickMessage = "Tweet text is required.";
-    } else if (videoCount > 1 || (videoCount > 0 && imageCount > 0) || imageCount > LIMITS.tweetMaxImages) {
-      pickValid = false;
-      pickMessage = "Tweets support either one video OR up to 4 images.";
+    if (!hasTweetText) {
+      composeValid = false;
+      composeMessage = "Tweet text is required.";
     }
   } else if (contentType === CONTENT_TYPES.POST) {
-    if (imageCount < LIMITS.postMinImages) {
-      pickValid = false;
-      pickMessage = "Post mode requires at least one image.";
-    } else if (imageCount > LIMITS.postMaxImages || videoCount > 0) {
-      pickValid = false;
-      pickMessage = "Post mode supports up to 10 images only.";
-    }
-  } else if (contentType === CONTENT_TYPES.VIDEO) {
-    if (videoCount !== 1) {
-      pickValid = false;
-      pickMessage = "Video Post mode requires one video.";
+    if (mediaAssets.length < LIMITS.postMinMedia) {
+      composeValid = false;
+      composeMessage = "Post mode requires at least one media file.";
     }
   }
 
-  const detailsValid = contentType !== CONTENT_TYPES.TWEET || String(state.tweetText || "").trim().length > 0;
-
   return {
-    choose: {
-      valid: chooseValid,
-      message: chooseValid ? "" : "Select a content type.",
-    },
-    pick: {
-      valid: pickValid,
-      message: pickMessage,
+    compose: {
+      valid: composeValid,
+      message: composeMessage,
     },
     edit: {
       valid: true,
       message: "",
     },
-    details: {
-      valid: detailsValid,
-      message: detailsValid ? "" : "Tweet text is required.",
-    },
-    settings: {
-      valid: true,
-      message: "",
-    },
-    review: {
-      valid: pickValid && detailsValid,
-      message: !pickValid ? pickMessage : (!detailsValid ? "Tweet text is required." : ""),
+    publish: {
+      valid: composeValid && (contentType !== CONTENT_TYPES.POST || hasMedia),
+      message: composeValid ? "" : composeMessage,
     },
   };
 }
@@ -213,9 +170,8 @@ export default function useComposerState({ open }) {
   const canMoveNext = validation[currentStepKey]?.valid !== false;
 
   const setContentType = useCallback((contentType) => {
-    revokeMediaAssets(state.mediaAssets);
     dispatch({ type: "setContentType", contentType });
-  }, [state.mediaAssets]);
+  }, []);
 
   const setStepIndex = useCallback((stepIndex) => {
     dispatch({ type: "setStep", stepIndex });
@@ -235,10 +191,6 @@ export default function useComposerState({ open }) {
 
   const setCaption = useCallback((value) => {
     dispatch({ type: "setCaption", value });
-  }, []);
-
-  const setHashtags = useCallback((value) => {
-    dispatch({ type: "setHashtags", value: normalizeTags(value) });
   }, []);
 
   const appendMediaFiles = useCallback((files) => {
@@ -319,7 +271,6 @@ export default function useComposerState({ open }) {
     goBack,
     setTweetText,
     setCaption,
-    setHashtags,
     appendMediaFiles,
     removeMediaAsset,
     clearMediaAssets,

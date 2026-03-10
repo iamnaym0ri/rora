@@ -1,0 +1,284 @@
+/**
+ * Spotify Activity Poller — Cron-friendly script
+ *
+ * Polls Spotify "currently playing" for all active Spotify connectors.
+ * Writes connector_activity rows when playback state changes.
+ *
+ * Usage: node scripts/pollSpotifyActivity.js
+ * Designed to run as a Railway cron service (e.g., every 60s).
+ *
+ * Env vars required:
+ * - SUPABASE_URL
+ * - SUPABASE_SERVICE_ROLE_KEY
+ * - SPOTIFY_CLIENT_ID
+ * - SPOTIFY_CLIENT_SECRET
+ * - CONNECTOR_TOKEN_ENC_KEY
+ */
+
+import dotenv from "dotenv";
+dotenv.config();
+
+import { createClient } from "@supabase/supabase-js";
+
+// ─── Supabase client (service_role) ──────────────────────────────────
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY,
+  { auth: { persistSession: false, autoRefreshToken: false } }
+);
+
+// ─── Encryption helpers (duplicated to keep script standalone) ───────
+
+import crypto from "crypto";
+
+const ENC_KEY_HEX = process.env.CONNECTOR_TOKEN_ENC_KEY || "";
+
+function getEncryptionKey() {
+  if (!ENC_KEY_HEX || ENC_KEY_HEX.length < 64) {
+    throw new Error("CONNECTOR_TOKEN_ENC_KEY must be a 32-byte hex string");
+  }
+  return Buffer.from(ENC_KEY_HEX, "hex");
+}
+
+function decryptToken(encryptedStr) {
+  const key = getEncryptionKey();
+  const [ivB64, tagB64, cipherB64] = encryptedStr.split(":");
+  const iv = Buffer.from(ivB64, "base64");
+  const tag = Buffer.from(tagB64, "base64");
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(tag);
+  let decrypted = decipher.update(cipherB64, "base64", "utf8");
+  decrypted += decipher.final("utf8");
+  return decrypted;
+}
+
+function encryptToken(plaintext) {
+  const key = getEncryptionKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  let encrypted = cipher.update(plaintext, "utf8", "base64");
+  encrypted += cipher.final("base64");
+  const tag = cipher.getAuthTag();
+  return `${iv.toString("base64")}:${tag.toString("base64")}:${encrypted}`;
+}
+
+// ─── Spotify API helpers ─────────────────────────────────────────────
+
+const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || "";
+const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET || "";
+const SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token";
+const SPOTIFY_NOW_PLAYING_URL = "https://api.spotify.com/v1/me/player/currently-playing";
+
+async function refreshAccessToken(connectorRow) {
+  if (!connectorRow.refresh_token_enc) return null;
+
+  try {
+    const refreshToken = decryptToken(connectorRow.refresh_token_enc);
+    const response = await fetch(SPOTIFY_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64")}`,
+      },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+      }),
+    });
+
+    if (!response.ok) return null;
+
+    const tokens = await response.json();
+    const newAccessEnc = encryptToken(tokens.access_token);
+    const newRefreshEnc = tokens.refresh_token ? encryptToken(tokens.refresh_token) : connectorRow.refresh_token_enc;
+    const expiresAt = new Date(Date.now() + tokens.expires_in * 1000).toISOString();
+
+    await supabase
+      .from("user_connectors")
+      .update({
+        access_token_enc: newAccessEnc,
+        refresh_token_enc: newRefreshEnc,
+        token_expires_at: expiresAt,
+        last_sync_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", connectorRow.id);
+
+    return tokens.access_token;
+  } catch (err) {
+    console.error(`[poller] refresh failed for user ${connectorRow.user_id}:`, err.message);
+    return null;
+  }
+}
+
+async function getValidAccessToken(row) {
+  if (!row.access_token_enc) return null;
+
+  if (row.token_expires_at && new Date(row.token_expires_at) > new Date()) {
+    try {
+      return decryptToken(row.access_token_enc);
+    } catch {
+      // Try refresh
+    }
+  }
+
+  return refreshAccessToken(row);
+}
+
+async function fetchNowPlaying(accessToken) {
+  const response = await fetch(SPOTIFY_NOW_PLAYING_URL, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  if (response.status === 204) return null; // Nothing playing
+  if (!response.ok) return null;
+
+  const data = await response.json();
+  if (!data.item) return null;
+
+  return {
+    isPlaying: data.is_playing,
+    trackId: data.item.id,
+    trackName: data.item.name,
+    artistName: (data.item.artists || []).map((a) => a.name).join(", "),
+    albumName: data.item.album?.name || null,
+    albumArt: data.item.album?.images?.[0]?.url || null,
+    progressMs: data.progress_ms,
+    durationMs: data.item.duration_ms,
+  };
+}
+
+// ─── Main polling loop ───────────────────────────────────────────────
+
+async function pollAllConnectors() {
+  console.log("[poller] Starting Spotify activity poll...");
+
+  // Get all active Spotify connectors
+  const { data: connectors, error } = await supabase
+    .from("user_connectors")
+    .select("*")
+    .eq("connector_type", "spotify")
+    .eq("connector_key", "spotify")
+    .eq("status", "linked");
+
+  if (error) {
+    console.error("[poller] Failed to fetch connectors:", error.message);
+    return;
+  }
+
+  if (!connectors || connectors.length === 0) {
+    console.log("[poller] No active Spotify connectors found.");
+    return;
+  }
+
+  console.log(`[poller] Processing ${connectors.length} Spotify connector(s)...`);
+
+  for (const row of connectors) {
+    try {
+      const accessToken = await getValidAccessToken(row);
+      if (!accessToken) {
+        console.warn(`[poller] No valid token for user ${row.user_id}, skipping.`);
+        continue;
+      }
+
+      const nowPlaying = await fetchNowPlaying(accessToken);
+
+      if (!nowPlaying) {
+        // Optionally end previous activity
+        await endPreviousActivity(row.user_id);
+        continue;
+      }
+
+      // Dedupe: check if we already logged this track
+      const isDuplicate = await isRecentDuplicate(row.user_id, nowPlaying.trackId, nowPlaying.isPlaying);
+      if (isDuplicate) continue;
+
+      // End previous activity
+      await endPreviousActivity(row.user_id);
+
+      // Write new activity row
+      const { error: insertErr } = await supabase
+        .from("connector_activity")
+        .insert({
+          user_id: row.user_id,
+          connector_type: "spotify",
+          connector_key: "spotify",
+          activity_type: nowPlaying.isPlaying ? "now_playing" : "paused",
+          summary: `${nowPlaying.trackName} by ${nowPlaying.artistName}`,
+          detail: {
+            trackId: nowPlaying.trackId,
+            trackName: nowPlaying.trackName,
+            artistName: nowPlaying.artistName,
+            albumName: nowPlaying.albumName,
+            albumArt: nowPlaying.albumArt,
+            isPlaying: nowPlaying.isPlaying,
+            progressMs: nowPlaying.progressMs,
+            durationMs: nowPlaying.durationMs,
+          },
+          occurred_at: new Date().toISOString(),
+        });
+
+      if (insertErr) {
+        console.error(`[poller] Insert error for user ${row.user_id}:`, insertErr.message);
+      } else {
+        console.log(`[poller] User ${row.user_id}: ${nowPlaying.isPlaying ? "Playing" : "Paused"} "${nowPlaying.trackName}"`);
+      }
+
+      // Update last_sync_at
+      await supabase
+        .from("user_connectors")
+        .update({ last_sync_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", row.id);
+    } catch (err) {
+      console.error(`[poller] Error processing user ${row.user_id}:`, err.message);
+    }
+  }
+
+  console.log("[poller] Poll complete.");
+}
+
+async function isRecentDuplicate(userId, trackId, isPlaying) {
+  const { data } = await supabase
+    .from("connector_activity")
+    .select("detail")
+    .eq("user_id", userId)
+    .eq("connector_type", "spotify")
+    .order("occurred_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!data) return false;
+  return data.detail?.trackId === trackId && data.detail?.isPlaying === isPlaying;
+}
+
+async function endPreviousActivity(userId) {
+  const { data } = await supabase
+    .from("connector_activity")
+    .select("id, detail")
+    .eq("user_id", userId)
+    .eq("connector_type", "spotify")
+    .is("detail->>endedAt", null)
+    .eq("activity_type", "now_playing")
+    .order("occurred_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (data) {
+    await supabase
+      .from("connector_activity")
+      .update({
+        detail: { ...data.detail, endedAt: new Date().toISOString() },
+      })
+      .eq("id", data.id);
+  }
+}
+
+// ─── Run ─────────────────────────────────────────────────────────────
+
+pollAllConnectors()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("[poller] Fatal error:", err);
+    process.exit(1);
+  });

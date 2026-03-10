@@ -28,8 +28,19 @@ function buildFilterString(filters = {}) {
   const contrast = clamp(toNumber(filters.contrast, 100), 0, 200);
   const saturation = clamp(toNumber(filters.saturation, 100), 0, 220);
   const blur = clamp(toNumber(filters.blur, 0), 0, 12);
+  const hue = clamp(toNumber(filters.hue, 0), -180, 180);
+  const grayscale = clamp(toNumber(filters.grayscale, 0), 0, 100);
+  const sepia = clamp(toNumber(filters.sepia, 0), 0, 100);
 
-  return `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) blur(${blur}px)`;
+  return [
+    `brightness(${brightness}%)`,
+    `contrast(${contrast}%)`,
+    `saturate(${saturation}%)`,
+    `hue-rotate(${hue}deg)`,
+    `grayscale(${grayscale}%)`,
+    `sepia(${sepia}%)`,
+    `blur(${blur}px)`,
+  ].join(" ");
 }
 
 function applyWarmthOverlay(ctx, width, height, warmth = 0) {

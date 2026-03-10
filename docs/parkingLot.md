@@ -1,193 +1,167 @@
-CODEX COMMANDER SCRIPT — Main Composer Beta-Ready UI Activation + E2E Proof (Rebased on Claude Report)
+Claude Commander Script — Verse Visual Assets Pipeline V1.1 (Fix Folder Path + Verify End-to-End)
 
-MISSION
-Take the existing Main composer wizard and make it fully functional + honest for beta:
-- Enable reply permissions, allow likes/comments, mentions, video trim/cover metadata.
-- Match backend contract 1:1 and prove it works with real local runs.
-- Add UI gating + error UX so policy restrictions don’t feel like random failures.
+Mission:
+The verse visual assets pipeline is implemented, but the backfill script is looking in the WRONG storage folder.
+Update the backfill logic so it scans the ACTUAL bucket layout and writes correct assets JSONB, then verify the full pipeline end-to-end so the verse hero/background images render in Rora Main.
 
-HARD STOP RULE
-Before you change any UI/logic, you MUST verify the backend supports the Claude report:
-If any required endpoint/field/enforcement is missing, STOP immediately and output a “Backend mismatch report”.
+Context:
+- Supabase Storage bucket: rora-media (public)
+- Actual folder structure (truth from dashboard):
+  rora-media/verse/<verseKey>/displayImages/
+  Example:
+  rora-media/verse/aesthetics/displayImages/AestheticHero.jpg
+  rora-media/verse/aesthetics/displayImages/AestheticBackGrnd.jpg
+- File naming convention already used (truth):
+  {VerseName}Hero.jpg
+  {VerseName}BackGrnd.jpg
+  Examples:
+  AestheticHero.jpg / AestheticBackGrnd.jpg
+  AnimeHero.jpg / AnimeBackGrnd.jpg
+  CarHero.jpg / CarBackGrnd.jpg
+  TechHero.jpg / TechBackGrnd.jpg
 
-------------------------------------------------------------
-0) PREFLIGHT VERIFICATION (MANDATORY, STOP IF FAILS)
-
-0.1 Confirm endpoints exist (local dev backend):
-- POST  /rora/main/content/create
-- GET   /rora/main/content/:postId
-- GET   /rora/main/content/list
-- POST  /rora/main/content/:postId/like
-- POST  /rora/main/content/:postId/interaction
-- GET   /rora/main/content/:postId/interactions
-- GET   /rora/main/content/:postId/likes
-
-0.2 Confirm create returns these fields in the response:
-- contentPolicy (object)
-- mentions (array of { userId, username })
-- videoMeta (null or { trimStartMs, trimEndMs, coverTimeMs })
-- metadata.blocks is persisted (verify by GET /content/:id afterwards)
-
-0.3 Confirm enforcement exists by doing one local manual check (or scripted):
-- Create a post with allowLikes=false → try like → MUST get 403 "Likes disabled"
-- Create a post with allowComments=false → try comment → MUST get 403 "Comments disabled"
-- Create a tweet with replyPermission=nobody → try reply → MUST get 403 "Replies disabled for this tweet"
-
-If any of 0.1–0.3 fails:
-- STOP
-- Output a report:
-  - which endpoint/field/enforcement is missing
-  - what response you actually saw
-  - what must be fixed backend-side
+Non-goals:
+- Do NOT ask the user to move files.
+- Do NOT change the frontend rendering logic unless absolutely required.
+- Do NOT invent a new bucket layout. Use the real one above.
 
 ------------------------------------------------------------
-1) ACTIVATE BACKEND FEATURES IN COMPOSER (REMOVE “COMING SOON”)
+0) Preflight (MANDATORY)
 
-1.1 Flip composer feature flags to ON (now backend supports them):
-In the composer contracts/config (where BACKEND_FEATURE_SUPPORT lives):
-- replyPermissions = true
-- allowLikesComments = true
-- trimSupport = true
-- coverMetadata = true
+Inspect and summarize:
+1) Backend:
+- backend-logic/scripts/backfillVerseVisuals.js
+- backend-logic/shared/storageUrl.js
+- backend-logic/roraArch/contracts/verseMetadataRegistry.js (mapRow + visuals resolution)
+- backend-logic/roraArch/services/recommendationService.js (verse objects include hero URLs)
+- any storage resolver that builds public URLs
 
-1.2 Wire new create fields into FormData:
-Send these keys (optional but should be present when UI is shown):
-- allowLikes: boolean
-- allowComments: boolean
-- replyPermission: "everyone" | "friends" | "mentioned_only" | "nobody"
+2) Supabase storage bucket usage in code:
+- Confirm bucket name used for public URLs is "rora-media"
+- Confirm URL resolver format matches Supabase public object URL pattern
+- Confirm no hardcoded "displayImages/verse" remains after you fix backfill.
 
-Keep existing:
-- postType, textContent, caption, hashtags, visibility, blocks, media[]
-
-IMPORTANT:
-- Mentions do NOT need to be sent as a field.
-  Backend parses @username in text/caption/comments and resolves itself.
-- blocks must continue to be sent as JSON string.
+Deliverable: Write a short “Preflight Findings” section in your report.
 
 ------------------------------------------------------------
-2) COMPOSER UI: SETTINGS STAGE MUST BE REAL
+1) Fix the Backfill Script to scan the correct folder
 
-2.1 Post settings (post + video):
-- Toggle: Allow Likes (default ON)
-- Toggle: Allow Comments (default ON)
-- Privacy (already exists)
+Problem:
+Current backfill logic scans:
+- displayImages/verse/
+But real assets live under:
+- verse/<verseKey>/displayImages/
 
-2.2 Tweet settings (tweet-only):
-- Reply permission selector (default "everyone"):
-  everyone | friends | mentioned_only | nobody
-- If tweet is private/friends-only visibility, still allow replyPermission control (it’s orthogonal)
+Required changes:
+1.1 Update file listing scope in backfillVerseVisuals.js:
+- For each verseKey in verse_metadata:
+  List folder: `verse/${verseKey}/displayImages`
+- Use Supabase Storage list() with:
+  - bucket: rora-media
+  - path: `verse/${verseKey}/displayImages`
+  - pagination if needed (but current volumes are small)
 
-2.3 Mentions UX (tweet + caption + comments):
-- Ensure mention typeahead inserts a literal @username token into the text.
-- In Review stage, show a “Mentions detected” chip list (derived client-side by regex)
-  NOTE: this is purely UX; backend is source of truth.
+1.2 Update filename matching rules:
+- VerseName is derived from display_name minus " Verse" suffix:
+  "Aesthetic Verse" -> "Aesthetic"
+  "Anime Verse" -> "Anime"
+  "Tech Verse" -> "Tech"
+  "Car Verse" -> "Car"
+- Match:
+  `${VerseName}Hero.` ANY extension (jpg is expected right now)
+  `${VerseName}BackGrnd.` ANY extension
 
-2.4 Video trim + cover (video-only):
-- Keep storing in blocks.video (existing wizard behavior).
-- After upload success, backend returns videoMeta.coverTimeMs etc.
-- In preview/playback, apply coverTimeMs by seeking the <video> element to that time on loadedmetadata.
-- Apply trim hints in playback by:
-  - setting start currentTime to trimStartMs on play
-  - stopping playback (pause + snap back) at trimEndMs if present
-  (No transcoding, just playback behavior)
+1.3 Update assets JSONB paths written to verse_metadata.assets:
+Write storage OBJECT KEYS that match the real folder:
+- heroPath:       `verse/${verseKey}/displayImages/${VerseName}Hero.jpg`
+- backgroundPath: `verse/${verseKey}/displayImages/${VerseName}BackGrnd.jpg`
 
-------------------------------------------------------------
-3) CONTENT ACTION UI GATING (BETA POLISH)
+Keep existing fields if present:
+- searchGifPath
+- carouselPaths
 
-Goal: users should not have to “discover” restrictions by getting random 403s.
+1.4 Keep --dryRun support:
+- dryRun should print:
+  verseKey
+  found hero filename
+  found background filename
+  object keys to be written
+  whether update is skipped (already correct)
+- dryRun must NOT write to DB.
 
-3.1 Add “policy preflight” fetch on action open:
-When a user attempts:
-- Like
-- Open comment composer
-- Submit a comment/reply
-
-Do:
-- GET /rora/main/content/:postId
-Read contentPolicy:
-- If allowLikes=false → disable like UI and show “Likes disabled”
-- If allowComments=false → disable comment composer and show “Comments disabled”
-- If postType=tweet and replyPermission restricts replies:
-  - apply restrictions to reply UI (show message)
-  - allow author bypass (if backend allows, UI can still show as allowed for self)
-
-3.2 Keep defensive 403 handling anyway:
-If user action still hits 403:
-- toast the exact backend error string
-- do not optimistic-update counters
+1.5 Make updates idempotent:
+- Only update a verse row if the computed assets differ from stored assets.
+- Do not overwrite non-empty searchGifPath/carouselPaths.
 
 ------------------------------------------------------------
-4) PROFILESECTION + INTERACTIONS COMPAT (MINIMUM REQUIRED)
+2) Verify URL resolution is correct end-to-end
 
-Profile timeline endpoint likely doesn’t include contentPolicy.
-So do NOT attempt to render policy state in the timeline cards by default.
+Goal:
+Once assets JSONB is written, the API must return:
+- heroImageUrl / heroBackgroundUrl as FULL PUBLIC URLs
+- visuals.heroUrl / visuals.backgroundUrl as FULL PUBLIC URLs
 
-But DO enforce at interaction time:
-- When opening interactions or trying to like/comment from ProfileSection,
-  do the policy preflight fetch described in 3.1.
+2.1 Update (if needed) resolveVerseVisuals() to handle new object keys:
+- It must accept heroPath/backgroundPath like:
+  `verse/aesthetics/displayImages/AestheticHero.jpg`
+- It must output:
+  `https://<project>.supabase.co/storage/v1/object/public/rora-media/<objectKey>`
 
-(This keeps network cost low and prevents “why did it fail?” confusion.)
+2.2 Confirm verseMetadataRegistry.js mapRow priority:
+- assets-resolved URLs > scalar columns (hero_image_url, hero_background_url) > null
+- Make sure the resolved URLs are placed into:
+  heroImageUrl, heroBackgroundUrl, visuals.heroUrl, visuals.backgroundUrl
 
-------------------------------------------------------------
-5) MEDIA POLICY UX (BETA CRITICAL)
-
-Backend now enforces media policy and returns 400 with:
-{ error: "Media policy: ..." }
-
-You must:
-- Surface that message inline in Review stage AND as a toast
-- Keep draft state intact (already true)
-- If error is per-file, highlight that file in the picker list
-- If error is total size/max count, show top-level message
-
-------------------------------------------------------------
-6) LOCAL RUNTIME E2E (REQUIRED BEFORE PUSH)
-
-Run real local dev with session auth:
-- backend: npm --prefix backend-logic run dev
-- frontend: npm --prefix rora-frontend run dev
-- login in browser (cookie session)
-
-Execute these flows and mark PASS/FAIL with screenshots or console logs:
-
-6.1 Tweet reply restrictions
-- Create tweet with replyPermission=nobody
-- Attempt reply from a different user
-- Expect 403 "Replies disabled for this tweet"
-- UI should show disabled reply composer after preflight
-
-6.2 Like + comments toggles
-- Create post allowLikes=false, allowComments=true
-- Like attempt should be blocked (403 and/or disabled UI)
-- Comment should work
-
-- Create post allowComments=false
-- Comment attempt blocked (403 and/or disabled UI)
-
-6.3 Mentions
-- Create tweet "hi @someuser"
-- Verify GET /content/:id includes mentions array
-- If inbox mention event is implemented, verify mentioned user sees it (optional bonus)
-
-6.4 Media policy rejection
-- Try upload 11 files → must fail with media policy error
-- Try oversize video (>75MB) → must fail with clear error
-
-6.5 Video meta
-- Create video post with coverTime set in UI
-- Verify GET /content/:id returns videoMeta.coverTimeMs
-- Verify preview seeks to cover time on load
+2.3 Confirm hub snapshot includes the resolved fields:
+- recommendationService should pass through heroImageUrl/heroBackgroundUrl/visuals on verse objects used by:
+  joined, recommended, directory, buckets
 
 ------------------------------------------------------------
-7) OUTPUT REPORT (REQUIRED)
+3) Add a targeted verification command and checklist
 
-Produce a single report with:
-1) Preflight verification results (0.x PASS/FAIL)
-2) Feature activation changes (flags flipped, fields sent)
-3) UI changes (where toggles live, what is shown/hidden)
-4) Action gating behavior (policy preflight + 403 handling)
-5) E2E results table (tests 6.1–6.5)
-6) Files changed list
-7) Remaining gaps (if any) that block beta
+3.1 Add/confirm npm script:
+- backend-logic/package.json:
+  "backfill:verseVisuals": "node scripts/backfillVerseVisuals.js"
 
-END
+3.2 Add a quick verify script output:
+After backfill run, print a “Verification Summary”:
+- total verses checked
+- total updated
+- verses missing hero
+- verses missing background
+
+3.3 Provide manual API verification steps (for the user):
+- GET /rora/main/verses/metadata
+  Confirm each verse entry now returns non-null heroImageUrl and heroBackgroundUrl
+- GET /rora/main/verses/hub
+  Confirm joined verses and directory entries include the URLs
+
+Important:
+Do NOT handwave. If something is still null, report why (file missing, naming mismatch, folder empty).
+
+------------------------------------------------------------
+4) Report Requirements
+
+After you implement:
+Output a report with:
+
+A) What you changed
+- files modified
+- exact folder path now scanned
+- exact matching rules (Hero/BackGrnd)
+
+B) DB updates performed
+- example of updated verse_metadata.assets object for one verse
+
+C) End-to-end verification
+- dryRun output snippet for one verse (short)
+- real run summary
+- confirmation that API returns resolved URLs
+
+D) What is left for the user
+- "Upload these files if missing" list (if any)
+- "Run this command" (backfill)
+- "Check these endpoints" (metadata + hub)
+- "If images still do not render, check these frontend fields" (heroImageUrl/heroBackgroundUrl usage)
+
+End.

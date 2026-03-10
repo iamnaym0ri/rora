@@ -28,6 +28,7 @@ import {
 } from "../contracts/mainContentContract.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentioned } from "./inboxService.js";
+import { emitPostedMainContent } from "./friendActivityService.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -192,6 +193,9 @@ export async function createContent(req, res) {
         }).catch(() => {});
       }
     }
+
+    // Fire-and-forget: fan-out to friends
+    emitPostedMainContent(userId, row.id, postType);
 
     return res.status(201).json(contentRow);
   } catch (err) {

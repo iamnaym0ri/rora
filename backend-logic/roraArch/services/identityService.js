@@ -4,6 +4,7 @@ import * as socialModel from "../models/socialModel.js";
 import { canViewUserProfile } from "../contracts/profileVisibility.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { emitUpdatedProfile } from "./friendActivityService.js";
 
 export async function register(req, res) {
   const { username, password, email, name } = req.body;
@@ -94,17 +95,49 @@ export async function createSubaccount(req, res) {
     .json({ message: "Sub account created!", succesful: true });
 }
 
+function bodyHasField(body, key) {
+  return Object.prototype.hasOwnProperty.call(body || {}, key);
+}
+
+function trimOrNull(value) {
+  const next = String(value || "").trim();
+  return next ? next : null;
+}
+
 export async function updateProfile(req, res) {
-  const user = JSON.parse(req.body.user);
+  const userPayload = req.body?.user;
+  let user = userPayload;
+  if (typeof userPayload === "string") {
+    try {
+      user = JSON.parse(userPayload);
+    } catch {
+      return res.status(400).json({ message: "Invalid user payload." });
+    }
+  }
+  if (!user?.id) {
+    return res.status(400).json({ message: "Missing user context." });
+  }
   const bio = req.body.bio;
 
   const profile = await identityModel.findUserProfile(user.id);
 
   let pfpUrl = profile.profile_picture;
   let bannerUrl = profile.banner_picture;
+  let backgroundUrl = profile.background_image;
+
+  if (bodyHasField(req.body, "pfpUrl")) {
+    pfpUrl = trimOrNull(req.body.pfpUrl);
+  }
+  if (bodyHasField(req.body, "bannerUrl")) {
+    bannerUrl = trimOrNull(req.body.bannerUrl);
+  }
+  if (bodyHasField(req.body, "backgroundUrl")) {
+    backgroundUrl = trimOrNull(req.body.backgroundUrl);
+  }
 
   const pfpFile = req.files?.pfp?.[0];
   const bannerFile = req.files?.banner?.[0];
+  const backgroundFile = req.files?.background?.[0];
 
   if (pfpFile) {
     const up = await uploadToBucket({ file: pfpFile, folder: `users/${user.id}/pfp` });
@@ -116,9 +149,14 @@ export async function updateProfile(req, res) {
     bannerUrl = up.publicUrl;
   }
 
+  if (backgroundFile) {
+    const up = await uploadToBucket({ file: backgroundFile, folder: `users/${user.id}/background` });
+    backgroundUrl = up.publicUrl;
+  }
+
   const updateBio = bio ? bio : profile.bio;
 
-  const update = await identityModel.editUserProfile(updateBio, pfpUrl, bannerUrl, user.id);
+  const update = await identityModel.editUserProfile(updateBio, pfpUrl, bannerUrl, backgroundUrl, user.id);
 
   if (!update) {
     return res.status(401).json({ message: "Profile Update Proccess Failed❌" });
@@ -129,7 +167,18 @@ export async function updateProfile(req, res) {
     bio: updateBio,
     pfp: pfpUrl,
     banner: bannerUrl,
+    backgroundImage: backgroundUrl,
   };
+
+  // Fire-and-forget: fan-out profile update to friends
+  const changedFields = [];
+  if (pfpFile || pfpUrl !== profile.profile_picture) changedFields.push("pfp");
+  if (bannerFile || bannerUrl !== profile.banner_picture) changedFields.push("banner");
+  if (backgroundFile || backgroundUrl !== profile.background_image) changedFields.push("background");
+  if (bio && bio !== profile.bio) changedFields.push("bio");
+  if (changedFields.length > 0) {
+    emitUpdatedProfile(user.id, changedFields);
+  }
 
   return res.status(200).json({ message: "Profile Succesfully Updated✨", succesful: true });
 }

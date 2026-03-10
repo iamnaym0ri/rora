@@ -8,19 +8,19 @@ export default function PrivacySelector({ value = "public", onChange, disabled =
   return (
     <div className="main-composer-setting-block">
       <p>Visibility</p>
-      <div className="main-composer-segmented">
+      <select
+        className="main-composer-select"
+        value={String(value || "public")}
+        onChange={(event) => onChange?.(event.target.value)}
+        disabled={disabled}
+        aria-label="Choose who can see this content"
+      >
         {OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className={`main-composer-segment-btn${String(value) === option.value ? " is-active" : ""}`}
-            onClick={() => onChange(option.value)}
-            disabled={disabled}
-          >
+          <option key={option.value} value={option.value}>
             {option.label}
-          </button>
+          </option>
         ))}
-      </div>
+      </select>
     </div>
   );
 }

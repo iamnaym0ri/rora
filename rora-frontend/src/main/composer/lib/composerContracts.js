@@ -1,23 +1,18 @@
 export const COMPOSER_STEPS = [
-  { key: "choose", label: "Choose" },
-  { key: "pick", label: "Pick" },
+  { key: "compose", label: "Compose" },
   { key: "edit", label: "Edit" },
-  { key: "details", label: "Details" },
-  { key: "settings", label: "Settings" },
-  { key: "review", label: "Review" },
+  { key: "publish", label: "Publish" },
 ];
 
 export const CONTENT_TYPES = {
   TWEET: "tweet",
   POST: "post",
-  VIDEO: "video",
 };
 
 export const LIMITS = {
   tweetMaxChars: 280,
-  tweetMaxImages: 4,
-  postMaxImages: 10,
-  postMinImages: 1,
+  maxMediaFiles: 10,
+  postMinMedia: 1,
   maxHashtags: 16,
 };
 
@@ -34,7 +29,6 @@ const MENTION_REGEX = /@([a-zA-Z0-9_]{1,30})\b/g;
 export function normalizeComposerType(value) {
   const next = String(value || "").trim().toLowerCase();
   if (next === CONTENT_TYPES.TWEET) return CONTENT_TYPES.TWEET;
-  if (next === CONTENT_TYPES.VIDEO) return CONTENT_TYPES.VIDEO;
   return CONTENT_TYPES.POST;
 }
 
@@ -72,7 +66,7 @@ export function isTweetType(type) {
 }
 
 export function isVideoType(type) {
-  return normalizeComposerType(type) === CONTENT_TYPES.VIDEO;
+  return false;
 }
 
 export function extractMentionUsernames(text = "") {

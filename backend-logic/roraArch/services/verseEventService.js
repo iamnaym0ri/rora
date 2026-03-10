@@ -9,6 +9,8 @@
 import * as verseEventModel from "../models/verseEventModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
+import { recordProfileActivitySafe } from "./verseActivityService.js";
+import { emitEnteredVerse } from "./friendActivityService.js";
 
 /**
  * Record a verse hub event. This is the ONE function all surfaces call.
@@ -77,6 +79,14 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
   // Check if the critical event log insert succeeded
   if (results[0].status === "rejected") {
     throw results[0].reason;
+  }
+
+  // Fire-and-forget: write to profile display activity table
+  recordProfileActivitySafe(userId, cleanKey, cleanType, surface, context);
+
+  // Fire-and-forget: fan-out to friends on enter/return events
+  if (cleanType === "enter" || cleanType === "return") {
+    emitEnteredVerse(userId, cleanKey);
   }
 
   return { ok: true, verseKey: cleanKey, eventType: cleanType };

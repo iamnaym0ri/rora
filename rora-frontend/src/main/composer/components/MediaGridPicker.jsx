@@ -8,16 +8,25 @@ export default function MediaGridPicker({
   onAddFiles,
   onRemoveAsset,
   flaggedAssetIds = [],
+  layout = "grid",
+  title = "Pick Content",
+  helper = "",
+  addLabel = "Add Files",
+  showHeader = true,
 }) {
   const fileRef = useRef(null);
   const flagged = new Set(Array.isArray(flaggedAssetIds) ? flaggedAssetIds : []);
+  const isStrip = layout === "strip";
+  const helperText = helper || "Attach up to 10 images or videos.";
 
   return (
     <section className="main-composer-media-picker">
-      <div className="main-composer-step-head">
-        <h3>Pick Content</h3>
-        <p>Add media that matches your selected mode.</p>
-      </div>
+      {showHeader ? (
+        <div className="main-composer-step-head">
+          <h3>{title}</h3>
+          <p>{helperText}</p>
+        </div>
+      ) : null}
 
       <div className="main-composer-media-actions">
         <button
@@ -26,15 +35,9 @@ export default function MediaGridPicker({
           onClick={() => fileRef.current?.click()}
         >
           <Upload size={15} />
-          <span>Add Files</span>
+          <span>{addLabel}</span>
         </button>
-        <small>
-          {contentType === "tweet"
-            ? "Tweet: 1 video OR up to 4 images"
-            : contentType === "video"
-              ? "Video Post: 1 video"
-              : "Post: 1 to 10 images"}
-        </small>
+        <small>{helperText}</small>
       </div>
 
       <input
@@ -49,7 +52,37 @@ export default function MediaGridPicker({
         }}
       />
 
-      {assets.length > 0 ? (
+      {assets.length > 0 ? isStrip ? (
+        <div className="main-composer-media-strip">
+          {assets.map((asset) => (
+            <article
+              key={asset.id}
+              className={`main-composer-media-strip-item${flagged.has(asset.id) ? " is-flagged" : ""}`}
+            >
+              <div className="main-composer-media-strip-thumb">
+                {asset.kind === "video" ? (
+                  <video src={asset.previewUrl} muted playsInline preload="metadata" />
+                ) : (
+                  <img src={asset.previewUrl} alt={asset.name} loading="lazy" />
+                )}
+              </div>
+              <button
+                type="button"
+                className="main-composer-icon-btn main-composer-media-strip-remove main-composer-media-remove-btn"
+                onClick={() => onRemoveAsset?.(asset.id)}
+                title="Remove media"
+              >
+                <Trash2 size={15} />
+              </button>
+              {flagged.has(asset.id) ? <span className="main-composer-media-strip-flag">Needs review</span> : null}
+              <span className="main-composer-media-strip-meta">
+                {asset.kind === "video" ? <Video size={12} /> : <Image size={12} />}
+                <small>{bytesToSize(asset.size)}</small>
+              </span>
+            </article>
+          ))}
+        </div>
+      ) : (
         <div className="main-composer-media-grid">
           {assets.map((asset) => (
             <article key={asset.id} className={`main-composer-media-cell${flagged.has(asset.id) ? " is-flagged" : ""}`}>
@@ -68,7 +101,7 @@ export default function MediaGridPicker({
               {flagged.has(asset.id) ? <p className="main-composer-media-flag">Needs review</p> : null}
               <button
                 type="button"
-                className="main-composer-icon-btn"
+                className="main-composer-icon-btn main-composer-media-remove-btn"
                 onClick={() => onRemoveAsset?.(asset.id)}
                 title="Remove media"
               >
@@ -78,8 +111,19 @@ export default function MediaGridPicker({
           ))}
         </div>
       ) : (
-        <div className="main-composer-empty-state">
-          <p>No media selected yet.</p>
+        <div className="main-composer-media-placeholder">
+          <div className="main-composer-media-placeholder-head">
+            <p>{isStrip ? "No attachments yet" : "No media yet"}</p>
+            <button
+              type="button"
+              className="main-composer-nav-btn main-composer-placeholder-add-btn"
+              onClick={() => fileRef.current?.click()}
+            >
+              <Upload size={15} />
+              <span>{isStrip ? "Attach media" : "Add media"}</span>
+            </button>
+          </div>
+          <small>{isStrip ? "Add images/videos, or publish text only." : "Add images/videos, or post text-only if you want."}</small>
         </div>
       )}
     </section>

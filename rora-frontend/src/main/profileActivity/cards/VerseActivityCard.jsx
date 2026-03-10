@@ -1,0 +1,180 @@
+import { getVerseMeta, normalizeVerseKey } from "../../utils/verseVisuals.js";
+import { formatRelativeTimeShort, formatVerseLabel } from "../lib/activityFormatters.js";
+
+function asObject(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value;
+}
+
+function resolveTimestamp(value) {
+  if (!value) return 0;
+  const date = new Date(value);
+  const stamp = date.getTime();
+  return Number.isFinite(stamp) ? stamp : 0;
+}
+
+function hasStructuredVerseActivity(activity = {}) {
+  const verseActivity = asObject(activity?.verseActivity);
+  if (!verseActivity) return false;
+  return (
+    Object.prototype.hasOwnProperty.call(verseActivity, "activeNow")
+    || Object.prototype.hasOwnProperty.call(verseActivity, "todayTimeline")
+    || Object.prototype.hasOwnProperty.call(verseActivity, "countsByVerse")
+    || Object.prototype.hasOwnProperty.call(verseActivity, "lastEventAt")
+  );
+}
+
+function normalizeActiveNowRows(rows = []) {
+  return (Array.isArray(rows) ? rows : [])
+    .map((row) => {
+      const next = asObject(row) || {};
+      return {
+        verseKey: normalizeVerseKey(next.verseKey || next.verse_key || ""),
+        lastActiveAt: String(next.lastActiveAt || next.last_active_at || next.createdAt || next.created_at || ""),
+      };
+    })
+    .filter((row) => row.verseKey)
+    .sort((a, b) => resolveTimestamp(b.lastActiveAt) - resolveTimestamp(a.lastActiveAt))
+    .slice(0, 2);
+}
+
+function normalizeTimelineRows(rows = []) {
+  return (Array.isArray(rows) ? rows : [])
+    .map((row) => {
+      const next = asObject(row) || {};
+      return {
+        verseKey: normalizeVerseKey(next.verseKey || next.verse_key || ""),
+        eventType: String(next.eventType || next.event_type || "").trim().toLowerCase(),
+        createdAt: String(next.createdAt || next.created_at || ""),
+      };
+    })
+    .filter((row) => row.verseKey)
+    .sort((a, b) => resolveTimestamp(b.createdAt) - resolveTimestamp(a.createdAt))
+    .slice(0, 4);
+}
+
+function normalizeCountRows(value = {}) {
+  const input = asObject(value) || {};
+  return Object.entries(input)
+    .map(([verseKey, count]) => ({
+      verseKey: normalizeVerseKey(verseKey),
+      count: Number(count) || 0,
+    }))
+    .filter((row) => row.verseKey && row.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+}
+
+function resolveLegacyRows(activity = {}) {
+  const primary = Array.isArray(activity?.verseActivity?.recentActivity)
+    ? activity.verseActivity.recentActivity
+    : [];
+  if (primary.length > 0) return primary;
+
+  return Array.isArray(activity?.verseActivityLegacy?.recentActivity)
+    ? activity.verseActivityLegacy.recentActivity
+    : [];
+}
+
+function formatEventVerb(eventType = "") {
+  const key = String(eventType || "").trim().toLowerCase();
+  if (key === "enter_verse") return "Entered";
+  if (key === "dwell_ping") return "Stayed in";
+  if (key === "visit") return "Visited";
+  if (key === "action") return "Interacted in";
+  return "Updated";
+}
+
+function resolveVerseName(verseKey, metaMap) {
+  const key = normalizeVerseKey(verseKey);
+  if (!key) return "Verse";
+  const meta = getVerseMeta(key, metaMap);
+  return meta?.displayName || formatVerseLabel(key);
+}
+
+export default function VerseActivityCard({ activity, metaMap }) {
+  const structured = hasStructuredVerseActivity(activity);
+
+  if (structured) {
+    const verseActivity = asObject(activity?.verseActivity) || {};
+    const activeNow = normalizeActiveNowRows(verseActivity.activeNow);
+    const timeline = normalizeTimelineRows(verseActivity.todayTimeline);
+    const countsByVerse = normalizeCountRows(verseActivity.countsByVerse);
+    const lastSeen = formatRelativeTimeShort(verseActivity.lastEventAt);
+    const lastSeenLine = lastSeen
+      ? (lastSeen === "yesterday" ? "Last seen yesterday" : `Last seen ${lastSeen} ago`)
+      : "";
+
+    return (
+      <article className="main-profile-activity-card profile-activity-card profile-verse-card">
+        <h4>Verse activity</h4>
+
+        <div className="profile-verse-section">
+          <small>Active now</small>
+          {activeNow.length === 0 ? (
+            <p className="profile-verse-empty-inline">No verses active right now.</p>
+          ) : (
+            <div className="profile-verse-active-list">
+              {activeNow.map((row, index) => (
+                <div key={`verse-active-${row.verseKey}-${index}`} className="profile-verse-active-row">
+                  <span className="profile-verse-live-dot" />
+                  <span>{resolveVerseName(row.verseKey, metaMap)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="profile-verse-section">
+          <small>Today timeline</small>
+          {timeline.length === 0 ? (
+            <p className="profile-verse-empty-inline">No recent verse activity</p>
+          ) : (
+            <div className="profile-verse-timeline-list">
+              {timeline.map((row, index) => (
+                <div key={`verse-timeline-${row.verseKey}-${row.createdAt}-${index}`} className="profile-verse-timeline-row">
+                  <span>{formatEventVerb(row.eventType)} {resolveVerseName(row.verseKey, metaMap)}</span>
+                  <small>{formatRelativeTimeShort(row.createdAt)}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {countsByVerse.length > 0 ? (
+          <div className="profile-verse-counts">
+            {countsByVerse.map((row) => (
+              <span key={`verse-count-${row.verseKey}`}>
+                {resolveVerseName(row.verseKey, metaMap)}: {row.count}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
+        {lastSeenLine ? (
+          <small className="profile-verse-last-seen">{lastSeenLine}</small>
+        ) : null}
+      </article>
+    );
+  }
+
+  const rows = resolveLegacyRows(activity).slice(0, 2);
+
+  return (
+    <article className="main-profile-activity-card profile-activity-card profile-verse-card">
+      <h4>Verse activity</h4>
+      {rows.length === 0 ? (
+        <p>No verse activity yet.</p>
+      ) : rows.map((row, index) => {
+        const verseKey = normalizeVerseKey(row?.verseKey);
+        const meta = getVerseMeta(verseKey, metaMap);
+        const key = row?.verseKey || `verse-row-${index}`;
+        return (
+          <p key={`va-${key}`}>
+            {meta.displayName}: {Number(row?.eventCount || 0)} signals
+          </p>
+        );
+      })}
+    </article>
+  );
+}

@@ -58,8 +58,7 @@ export function revokeMediaAssets(list = []) {
 
 export function toAcceptString(contentType) {
   const type = normalizeComposerType(contentType);
-  if (type === CONTENT_TYPES.TWEET) return "image/*,video/*";
-  if (type === CONTENT_TYPES.VIDEO) return "video/*";
+  if (type === CONTENT_TYPES.TWEET || type === CONTENT_TYPES.POST) return "image/*,video/*";
   return "image/*";
 }
 
@@ -81,52 +80,9 @@ export function normalizeIncomingAssets(contentType, currentAssets = [], files =
       continue;
     }
 
-    if (type === CONTENT_TYPES.POST) {
-      if (kind !== "image") {
-        errors.push("Post mode supports images only.");
-        continue;
-      }
-      const imageCount = next.filter((asset) => asset.kind === "image").length;
-      if (imageCount >= LIMITS.postMaxImages) {
-        errors.push(`Post mode supports up to ${LIMITS.postMaxImages} images.`);
-        continue;
-      }
-      next.push(createMediaAsset(file, next.length + index));
-      continue;
-    }
-
-    if (type === CONTENT_TYPES.VIDEO) {
-      if (kind !== "video") {
-        errors.push("Video Post mode supports a single video only.");
-        continue;
-      }
-      if (next.some((asset) => asset.kind === "video")) {
-        errors.push("Only one video can be attached in Video Post mode.");
-        continue;
-      }
-      next.push(createMediaAsset(file, next.length + index));
-      continue;
-    }
-
-    if (type === CONTENT_TYPES.TWEET) {
-      const hasVideo = next.some((asset) => asset.kind === "video");
-      const imageCount = next.filter((asset) => asset.kind === "image").length;
-
-      if (kind === "video") {
-        if (hasVideo || imageCount > 0) {
-          errors.push("Tweets can include either one video OR up to 4 images.");
-          continue;
-        }
-        next.push(createMediaAsset(file, next.length + index));
-        continue;
-      }
-
-      if (hasVideo) {
-        errors.push("Remove video first before adding images to this tweet.");
-        continue;
-      }
-      if (imageCount >= LIMITS.tweetMaxImages) {
-        errors.push(`Tweets support up to ${LIMITS.tweetMaxImages} images.`);
+    if (type === CONTENT_TYPES.TWEET || type === CONTENT_TYPES.POST) {
+      if (next.length >= LIMITS.maxMediaFiles) {
+        errors.push(`You can attach up to ${LIMITS.maxMediaFiles} media files.`);
         continue;
       }
       next.push(createMediaAsset(file, next.length + index));

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import axios from "../../../axios.jsx";
-import { toHashtagString } from "../lib/composerContracts.js";
 
 function safeString(value) {
   const text = String(value ?? "").trim();
@@ -16,7 +15,6 @@ export default function useContentCreate() {
     postType,
     textContent,
     caption,
-    hashtags,
     visibility,
     allowLikes,
     allowComments,
@@ -37,9 +35,6 @@ export default function useContentCreate() {
 
       const cap = safeString(caption);
       if (cap) formData.append("caption", cap);
-
-      const tagString = toHashtagString(hashtags);
-      if (tagString) formData.append("hashtags", tagString);
 
       const vis = safeString(visibility);
       if (vis) formData.append("visibility", vis);

@@ -1,4 +1,4 @@
-import { Image, MessageSquareText, Video } from "lucide-react";
+import { Image, MessageSquareText } from "lucide-react";
 import { CONTENT_TYPES } from "../lib/composerContracts.js";
 
 const OPTIONS = [
@@ -11,14 +11,8 @@ const OPTIONS = [
   {
     key: CONTENT_TYPES.POST,
     title: "Post",
-    subtitle: "Image-first post or carousel",
+    subtitle: "Media-first post with optional caption",
     Icon: Image,
-  },
-  {
-    key: CONTENT_TYPES.VIDEO,
-    title: "Video Post",
-    subtitle: "Single video with optional cover",
-    Icon: Video,
   },
 ];
 

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Loader2, MessageCircle, SendHorizontal, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Loader2, MessageCircle, SendHorizontal, Share2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
+import { useAuth } from "../../useAuth.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { CrownI } from "../../assets/svg.jsx";
+import MentionRichText from "../components/MentionRichText.jsx";
+import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -88,6 +91,14 @@ function resolveMediaCaption(media) {
     if (media.visualMedia) return resolveMediaCaption(media.visualMedia);
   }
   return "";
+}
+
+function firstFiniteNumber(...values) {
+  for (const value of values) {
+    const next = Number(value);
+    if (Number.isFinite(next)) return next;
+  }
+  return null;
 }
 
 function isVideoUrl(url = "") {
@@ -536,6 +547,7 @@ function normalizeContentTimelineItems(rows = [], profileCore = {}) {
     return {
       id: `content-${row?.id ?? index}`,
       rawPostId: row?.id ?? null,
+      source: "content",
       kind,
       createdAt: row?.createdAt || null,
       text: cleanText || (kind === "tweet" ? "Untitled tweet." : mediaCaption || "Shared on Main."),
@@ -563,6 +575,14 @@ function normalizeContentTimelineItems(rows = [], profileCore = {}) {
   });
 }
 
+function buildProfileVisualDraft(profile = null) {
+  return {
+    pfpUrl: String(profile?.core?.profilePicture || "").trim(),
+    bannerUrl: String(profile?.banner?.bannerPicture || "").trim(),
+    backgroundUrl: String(profile?.banner?.backgroundImage || "").trim(),
+  };
+}
+
 function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
   return (rows || []).map((row, index) => {
     const contentType = String(row?.contentType || "").toLowerCase();
@@ -577,17 +597,42 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
     }
 
     const sourceVerseKey = normalizeVerseKey(row?.sourceVerseKey);
+    const snapshotStats = row?.mediaSnapshot && typeof row.mediaSnapshot === "object"
+      ? (
+        row.mediaSnapshot?.stats
+        || row.mediaSnapshot?.counters
+        || row.mediaSnapshot?.metrics
+        || {}
+      )
+      : {};
+    const likeCount = firstFiniteNumber(
+      row?.likeCount,
+      row?.like_count,
+      row?.likes,
+      snapshotStats?.likeCount,
+      snapshotStats?.like_count,
+      snapshotStats?.likes
+    );
+    const commentCount = firstFiniteNumber(
+      row?.commentCount,
+      row?.comment_count,
+      row?.comments,
+      snapshotStats?.commentCount,
+      snapshotStats?.comment_count,
+      snapshotStats?.comments
+    );
 
     return {
       id: `saved-${row?.id ?? row?.contentId ?? index}`,
       rawPostId: row?.contentId ?? row?.id ?? null,
+      source: "saved",
       kind,
       createdAt: row?.savedAt || null,
       text: cleanTitle || (kind === "post" ? "Shared on Main." : "Saved content"),
       mediaUrls,
       mediaUrl,
-      likeCount: 0,
-      commentCount: 0,
+      likeCount,
+      commentCount,
       userId: Number.isFinite(Number(row?.authorUserId))
         ? Number(row.authorUserId)
         : (Number.isFinite(Number(profileCore?.userId)) ? Number(profileCore.userId) : null),
@@ -611,6 +656,7 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
 }
 
 export default function ProfileSection() {
+  const { refreshUser } = useAuth();
   const {
     user,
     profileTargetUserId,
@@ -632,10 +678,10 @@ export default function ProfileSection() {
   const [friendsCollapsed, setFriendsCollapsed] = useState(true);
   const [friendsPanelMode, setFriendsPanelMode] = useState("friends");
   const [friendsCollapsedBeforePosts, setFriendsCollapsedBeforePosts] = useState(true);
-  const [friendsActivityIndex, setFriendsActivityIndex] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [expandedReplies, setExpandedReplies] = useState({});
   const [focusedPostId, setFocusedPostId] = useState(null);
+  const [focusedPostSource, setFocusedPostSource] = useState("content");
   const [postInteractionsById, setPostInteractionsById] = useState({});
   const [loadingPostInteractionsById, setLoadingPostInteractionsById] = useState({});
   const [contentPolicyByPostId, setContentPolicyByPostId] = useState({});
@@ -659,6 +705,22 @@ export default function ProfileSection() {
   const [friendActionBusy, setFriendActionBusy] = useState(false);
   const [friendActionError, setFriendActionError] = useState("");
   const [friendMenuOpen, setFriendMenuOpen] = useState(false);
+  const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
+  const [profileEditOpen, setProfileEditOpen] = useState(false);
+  const [profileEditSaving, setProfileEditSaving] = useState(false);
+  const [profileEditDraft, setProfileEditDraft] = useState(() => buildProfileVisualDraft(null));
+  const [profileEditBaseline, setProfileEditBaseline] = useState(() => buildProfileVisualDraft(null));
+  const [profileEditFiles, setProfileEditFiles] = useState({
+    pfp: null,
+    banner: null,
+    background: null,
+  });
+  const [profileEditPreviewUrls, setProfileEditPreviewUrls] = useState({
+    pfp: "",
+    banner: "",
+    background: "",
+  });
+  const [profileEditDragField, setProfileEditDragField] = useState("");
   const [dmThreadState, setDmThreadState] = useState({ loading: false, hasThread: false, threadId: null });
   const [dmActionBusy, setDmActionBusy] = useState(false);
   const [highlightedPostKey, setHighlightedPostKey] = useState("");
@@ -666,8 +728,15 @@ export default function ProfileSection() {
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
+  const ownerMenuRef = useRef(null);
   const profileRef = useRef(null);
+  const profileEditFileInputRefs = useRef({
+    pfp: null,
+    banner: null,
+    background: null,
+  });
   const focusedCarouselViewportRefs = useRef({});
+  const mentionUserIdCacheRef = useRef(new Map());
 
   const targetUserId = Number(profileTargetUserId || user?.id);
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
@@ -690,6 +759,101 @@ export default function ProfileSection() {
       return next;
     });
   }, [likesStorageKey]);
+
+  const updateProfileEditDraftField = useCallback((field, value) => {
+    setProfileEditDraft((prev) => ({ ...(prev || {}), [field]: value }));
+  }, []);
+
+  const updateProfileEditFile = useCallback((field, file) => {
+    setProfileEditFiles((prev) => ({ ...(prev || {}), [field]: file || null }));
+    setProfileEditPreviewUrls((prev) => {
+      const previousUrl = String(prev?.[field] || "");
+      if (previousUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(previousUrl); } catch { /* no-op */ }
+      }
+
+      return {
+        ...(prev || {}),
+        [field]: file ? URL.createObjectURL(file) : "",
+      };
+    });
+  }, []);
+
+  const openProfileEditFilePicker = useCallback((field) => {
+    const input = profileEditFileInputRefs.current?.[field] || null;
+    if (!input) return;
+    input.click();
+  }, []);
+
+  const onProfileEditDrop = useCallback((field, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setProfileEditDragField("");
+
+    const file = event.dataTransfer?.files?.[0] || null;
+    if (!file) return;
+    if (!String(file.type || "").toLowerCase().startsWith("image/")) {
+      toast.error("Drop an image file.");
+      return;
+    }
+    updateProfileEditFile(field, file);
+  }, [updateProfileEditFile]);
+
+  const onProfileEditDragEnter = useCallback((field, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setProfileEditDragField(field);
+  }, []);
+
+  const onProfileEditDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "copy";
+    }
+  }, []);
+
+  const onProfileEditDragLeave = useCallback((field, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setProfileEditDragField((prev) => (prev === field ? "" : prev));
+  }, []);
+
+  useEffect(() => () => {
+    for (const url of Object.values(profileEditPreviewUrls || {})) {
+      const value = String(url || "");
+      if (!value.startsWith("blob:")) continue;
+      try { URL.revokeObjectURL(value); } catch { /* no-op */ }
+    }
+  }, [profileEditPreviewUrls]);
+
+  const openProfileByMention = useCallback(async (rawUsername) => {
+    const username = String(rawUsername || "").replace(/^@/, "").trim();
+    if (!username) return;
+
+    const cachedUserId = mentionUserIdCacheRef.current.get(username.toLowerCase());
+    if (Number.isFinite(Number(cachedUserId))) {
+      openProfileForUser(Number(cachedUserId));
+      return;
+    }
+
+    try {
+      const response = await axios.post("/rora/main/pullUser", { identifier: username });
+      const row = response?.data?.fUser || null;
+      const nextUserId = Number(row?.id || 0);
+      if (!Number.isFinite(nextUserId) || nextUserId <= 0) return;
+
+      mentionUserIdCacheRef.current.set(username.toLowerCase(), nextUserId);
+      if (row?.canOpenProfile === false) {
+        toast.error("This profile is not available.");
+        return;
+      }
+      openProfileForUser(nextUserId);
+    } catch {
+      toast.error("Could not open this profile.");
+    }
+  }, [openProfileForUser]);
 
   useEffect(() => {
     profileRef.current = profile;
@@ -1177,6 +1341,7 @@ export default function ProfileSection() {
     setFriendsPanelMode("friends");
     setFriendsCollapsedBeforePosts(true);
     setFocusedPostId(null);
+    setFocusedPostSource("content");
     setFriendsCollapsed(true);
     setPostMediaIndexByPostId({});
     focusedCarouselViewportRefs.current = {};
@@ -1238,11 +1403,16 @@ export default function ProfileSection() {
       setFriendsCollapsed(false);
       setFriendsPanelMode("posts");
       setFocusedPostId(postKey);
+      setFocusedPostSource("content");
     }
     // Tweet path: panel stays at reset defaults (friends mode, collapsed) — no action needed
   }, [inboxFocusIntent, targetUserId]);
 
-  const loadPostInteractions = useCallback(async (rawPostId, { force = false, likeCountHint = 0 } = {}) => {
+  const loadPostInteractions = useCallback(async (rawPostId, {
+    force = false,
+    likeCountHint = 0,
+    forceLikeActorFetch = false,
+  } = {}) => {
     const key = String(rawPostId || "");
     if (!key) return;
     if (!force && fetchedPostInteractionsRef.current.has(key)) return;
@@ -1255,7 +1425,7 @@ export default function ProfileSection() {
       const payload = Array.isArray(res.data?.interactions) ? res.data.interactions : (Array.isArray(res.data?.payload) ? res.data.payload : []);
       let normalized = normalizePostInteractions(payload, user?.id);
 
-      if ((normalized.likes || []).length === 0 && Number(likeCountHint || 0) > 0) {
+      if ((normalized.likes || []).length === 0 && (Number(likeCountHint || 0) > 0 || forceLikeActorFetch)) {
         try {
           const likesRes = await axios.get(`/rora/main/content/${key}/likes`);
           const likeActorsRaw = Array.isArray(likesRes.data?.likes) ? likesRes.data.likes : (Array.isArray(likesRes.data?.payload) ? likesRes.data.payload : []);
@@ -1423,37 +1593,162 @@ export default function ProfileSection() {
     targetUserId,
   ]);
 
-  const friendsActivity = useMemo(
-    () => profile?.activity?.friendsActivity?.recentActivity || [],
-    [profile?.activity?.friendsActivity?.recentActivity]
-  );
-
-  useEffect(() => {
-    if (!isSelf || friendsActivity.length <= 1) return undefined;
-    const timer = setInterval(() => {
-      setFriendsActivityIndex((prev) => (prev + 1) % friendsActivity.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [friendsActivity.length, isSelf]);
-
   const backgroundImage = profile?.banner?.backgroundImage || null;
   const connectionsBackground = profile?.banner?.bannerPicture || null;
   const counts = profile?.publicCounts || {};
+  const profileEditPreview = useMemo(() => ({
+    pfp: profileEditPreviewUrls.pfp || profileEditDraft.pfpUrl || profile?.core?.profilePicture || "",
+    banner: profileEditPreviewUrls.banner || profileEditDraft.bannerUrl || connectionsBackground || "",
+    background: profileEditPreviewUrls.background || profileEditDraft.backgroundUrl || backgroundImage || "",
+  }), [
+    backgroundImage,
+    connectionsBackground,
+    profile?.core?.profilePicture,
+    profileEditDraft.backgroundUrl,
+    profileEditDraft.bannerUrl,
+    profileEditDraft.pfpUrl,
+    profileEditPreviewUrls.background,
+    profileEditPreviewUrls.banner,
+    profileEditPreviewUrls.pfp,
+  ]);
+  const profileEditHasChanges = useMemo(() => {
+    if (profileEditFiles.pfp || profileEditFiles.banner || profileEditFiles.background) return true;
+    const normalize = (value) => String(value || "").trim();
+    return (
+      normalize(profileEditDraft.pfpUrl) !== normalize(profileEditBaseline.pfpUrl)
+      || normalize(profileEditDraft.bannerUrl) !== normalize(profileEditBaseline.bannerUrl)
+      || normalize(profileEditDraft.backgroundUrl) !== normalize(profileEditBaseline.backgroundUrl)
+    );
+  }, [
+    profileEditBaseline.backgroundUrl,
+    profileEditBaseline.bannerUrl,
+    profileEditBaseline.pfpUrl,
+    profileEditDraft.backgroundUrl,
+    profileEditDraft.bannerUrl,
+    profileEditDraft.pfpUrl,
+    profileEditFiles.background,
+    profileEditFiles.banner,
+    profileEditFiles.pfp,
+  ]);
+
+  const closeProfileEditOverlay = useCallback(() => {
+    setProfileEditOpen(false);
+    setProfileEditSaving(false);
+    setProfileEditDragField("");
+    setProfileEditFiles({ pfp: null, banner: null, background: null });
+    setProfileEditPreviewUrls((prev) => {
+      for (const url of Object.values(prev || {})) {
+        const value = String(url || "");
+        if (!value.startsWith("blob:")) continue;
+        try { URL.revokeObjectURL(value); } catch { /* no-op */ }
+      }
+      return { pfp: "", banner: "", background: "" };
+    });
+  }, []);
+
+  const openProfileEditOverlay = useCallback(() => {
+    const nextDraft = buildProfileVisualDraft(profile);
+    setProfileEditDraft(nextDraft);
+    setProfileEditBaseline(nextDraft);
+    setProfileEditDragField("");
+    setProfileEditFiles({ pfp: null, banner: null, background: null });
+    setProfileEditPreviewUrls((prev) => {
+      for (const url of Object.values(prev || {})) {
+        const value = String(url || "");
+        if (!value.startsWith("blob:")) continue;
+        try { URL.revokeObjectURL(value); } catch { /* no-op */ }
+      }
+      return { pfp: "", banner: "", background: "" };
+    });
+    setOwnerMenuOpen(false);
+    setProfileEditOpen(true);
+  }, [profile]);
+
+  const saveProfileVisuals = useCallback(async () => {
+    if (!isSelf || profileEditSaving || !user?.id) return;
+
+    setProfileEditSaving(true);
+    try {
+      const form = new FormData();
+      form.append("user", JSON.stringify({
+        id: Number(user.id),
+        username: user.username || profile?.core?.username || "",
+        name: user.name || profile?.core?.name || "",
+      }));
+      form.append("bio", String(profile?.core?.bio || ""));
+      form.append("pfpUrl", String(profileEditDraft.pfpUrl || "").trim());
+      form.append("bannerUrl", String(profileEditDraft.bannerUrl || "").trim());
+      form.append("backgroundUrl", String(profileEditDraft.backgroundUrl || "").trim());
+
+      if (profileEditFiles.pfp) form.append("pfp", profileEditFiles.pfp);
+      if (profileEditFiles.banner) form.append("banner", profileEditFiles.banner);
+      if (profileEditFiles.background) form.append("background", profileEditFiles.background);
+
+      await axios.post("/rora/main/updateProfile", form, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (typeof refreshUser === "function") {
+        await refreshUser();
+      }
+      await loadProfile({ append: false });
+      toast.success("Profile visuals updated.");
+      closeProfileEditOverlay();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+    } finally {
+      setProfileEditSaving(false);
+    }
+  }, [
+    closeProfileEditOverlay,
+    isSelf,
+    loadProfile,
+    profile?.core?.bio,
+    profile?.core?.name,
+    profile?.core?.username,
+    profileEditDraft.backgroundUrl,
+    profileEditDraft.bannerUrl,
+    profileEditDraft.pfpUrl,
+    profileEditFiles.background,
+    profileEditFiles.banner,
+    profileEditFiles.pfp,
+    profileEditSaving,
+    refreshUser,
+    user?.id,
+    user?.name,
+    user?.username,
+  ]);
   const contentItems = useMemo(() => profile?.content?.items || [], [profile?.content?.items]);
   const savedItems = useMemo(() => profile?.savedContent?.items || [], [profile?.savedContent?.items]);
   const contentTimelineItems = useMemo(
     () => normalizeContentTimelineItems(contentItems, profile?.core || {}),
     [contentItems, profile?.core]
   );
+  const savedTimelineItems = useMemo(
+    () => normalizeSavedTimelineItems(savedItems, profile?.core || {}),
+    [savedItems, profile?.core]
+  );
   const contentTimeline = useMemo(
     () => buildTimelineGroups(contentTimelineItems),
     [contentTimelineItems]
+  );
+  const savedTimeline = useMemo(
+    () => buildTimelineGroups(savedTimelineItems),
+    [savedTimelineItems]
   );
   const contentPosts = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "post")
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
     [contentTimelineItems]
+  );
+  const savedPosts = useMemo(
+    () => savedTimelineItems
+      .filter((item) => item.kind === "post")
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
+    [savedTimelineItems]
   );
   const contentTweets = useMemo(
     () => contentTimelineItems
@@ -1462,20 +1757,22 @@ export default function ProfileSection() {
     [contentTimelineItems]
   );
   const orderedFocusedPosts = useMemo(() => {
-    if (!focusedPostId) return contentPosts;
+    const focusSourcePosts = focusedPostSource === "saved" ? savedPosts : contentPosts;
+    if (!focusedPostId) return focusSourcePosts;
     const targetKey = String(focusedPostId);
-    const selected = contentPosts.find((post) => String(post.rawPostId) === targetKey || String(post.id) === targetKey);
+    const selected = focusSourcePosts.find((post) => String(post.rawPostId) === targetKey || String(post.id) === targetKey);
     if (!selected) {
-      console.warn("[ProfileDeepLink] focusedPostId missing from contentPosts", {
+      console.warn("[ProfileDeepLink] focusedPostId missing from focusSourcePosts", {
         focusedPostId: targetKey,
-        contentPostsCount: contentPosts.length,
-        samplePostKeys: contentPosts.slice(0, 8).map((post) => String(post.rawPostId || post.id)),
+        focusedPostSource,
+        sourcePostsCount: focusSourcePosts.length,
+        samplePostKeys: focusSourcePosts.slice(0, 8).map((post) => String(post.rawPostId || post.id)),
       });
-      return contentPosts;
+      return focusSourcePosts;
     }
-    const remaining = contentPosts.filter((post) => post !== selected);
+    const remaining = focusSourcePosts.filter((post) => post !== selected);
     return [selected, ...remaining];
-  }, [contentPosts, focusedPostId]);
+  }, [contentPosts, focusedPostId, focusedPostSource, savedPosts]);
 
   useEffect(() => {
     if (!inboxFocusIntent) return;
@@ -1485,23 +1782,47 @@ export default function ProfileSection() {
       targetUserId,
       friendsPanelMode,
       focusedPostId,
+      focusedPostSource,
       contentPostsCount: contentPosts.length,
+      savedPostsCount: savedPosts.length,
       orderedFocusedPostsCount: orderedFocusedPosts.length,
     });
-  }, [contentPosts.length, focusedPostId, friendsPanelMode, inboxFocusIntent, orderedFocusedPosts.length, targetUserId]);
-
-  const savedTimeline = useMemo(
-    () => buildTimelineGroups(normalizeSavedTimelineItems(savedItems, profile?.core || {})),
-    [savedItems, profile?.core]
-  );
-
-  const activeFriendsActivity = friendsActivity[friendsActivityIndex] || null;
+  }, [contentPosts.length, focusedPostId, focusedPostSource, friendsPanelMode, inboxFocusIntent, orderedFocusedPosts.length, savedPosts.length, targetUserId]);
 
   useEffect(() => {
     setProfileShellBackground(backgroundImage || null);
   }, [backgroundImage, setProfileShellBackground]);
 
   useEffect(() => () => setProfileShellBackground(null), [setProfileShellBackground]);
+
+  useEffect(() => {
+    setOwnerMenuOpen(false);
+    closeProfileEditOverlay();
+  }, [closeProfileEditOverlay, targetUserId]);
+
+  useEffect(() => {
+    if (!ownerMenuOpen) return undefined;
+
+    const onPointerDown = (event) => {
+      if (ownerMenuRef.current?.contains(event.target)) return;
+      setOwnerMenuOpen(false);
+    };
+
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [ownerMenuOpen]);
+
+  useEffect(() => {
+    if (!profileEditOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape" || profileEditSaving) return;
+      closeProfileEditOverlay();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeProfileEditOverlay, profileEditOpen, profileEditSaving]);
 
   useEffect(() => {
     setExpandedReplies({});
@@ -1546,9 +1867,23 @@ export default function ProfileSection() {
   }, [contentTweets, loadPostInteractions]);
 
   useEffect(() => {
+    if (mode !== "saved") return;
+    for (const item of savedTimelineItems) {
+      if (item.kind !== "post" && item.kind !== "tweet") continue;
+      loadPostInteractions(item.rawPostId || item.id, {
+        likeCountHint: Number(item.likeCount || 0),
+        forceLikeActorFetch: true,
+      });
+    }
+  }, [loadPostInteractions, mode, savedTimelineItems]);
+
+  useEffect(() => {
     if (friendsPanelMode !== "posts") return;
     for (const post of orderedFocusedPosts) {
-      loadPostInteractions(post.rawPostId || post.id, { likeCountHint: Number(post.likeCount || 0) });
+      loadPostInteractions(post.rawPostId || post.id, {
+        likeCountHint: Number(post.likeCount || 0),
+        forceLikeActorFetch: post.source === "saved",
+      });
     }
   }, [friendsPanelMode, orderedFocusedPosts, loadPostInteractions]);
 
@@ -1564,16 +1899,59 @@ export default function ProfileSection() {
     setFriendsCollapsed(false);
     setFriendsPanelMode("posts");
     setFocusedPostId(postItem.rawPostId || postItem.id);
+    setFocusedPostSource(postItem.source === "saved" ? "saved" : "content");
+    void loadPostInteractions(postItem.rawPostId || postItem.id, {
+      likeCountHint: Number(postItem.likeCount || 0),
+      forceLikeActorFetch: postItem.source === "saved",
+    });
     requestAnimationFrame(() => {
       requestAnimationFrame(() => scrollFriendsPanelTop("smooth"));
     });
-  }, [friendsCollapsed, scrollFriendsPanelTop]);
+  }, [friendsCollapsed, loadPostInteractions, scrollFriendsPanelTop]);
 
   const backToFriendsList = useCallback(() => {
     setFriendsPanelMode("friends");
     setFocusedPostId(null);
+    setFocusedPostSource("content");
     setFriendsCollapsed(friendsCollapsedBeforePosts);
   }, [friendsCollapsedBeforePosts]);
+
+  const shareProfilePost = useCallback(async (post) => {
+    const postId = String(post?.rawPostId || post?.id || "").trim();
+    if (!postId) {
+      toast.error("Unable to share this post.");
+      return;
+    }
+
+    const shareUrl = `${window.location.origin}/app#post-${postId}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Rora Post",
+          url: shareUrl,
+        });
+        return;
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Post link copied.");
+        return;
+      }
+      toast.error("Share is unavailable on this device.");
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      toast.error("Failed to share post.");
+    }
+  }, []);
+
+  const enterVerseFromProfilePost = useCallback((post) => {
+    const verseKey = normalizeVerseKey(post?.sourceVerseKey || "");
+    if (!verseKey) {
+      toast.error("No verse linked for this saved post.");
+      return;
+    }
+    window.location.assign(`/verse/${verseKey}`);
+  }, []);
 
   useEffect(() => {
     if (friendsPanelMode !== "posts" || !focusedPostId) return;
@@ -2093,6 +2471,31 @@ export default function ProfileSection() {
     <section className="main-section main-profile-section">
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
+          {isSelf ? (
+            <div
+              ref={ownerMenuRef}
+              className={`main-profile-corner-actions main-profile-owner-corner${ownerMenuOpen ? " is-open" : ""}`}
+            >
+              <button
+                type="button"
+                className="main-profile-corner-edit"
+                onClick={openProfileEditOverlay}
+                disabled={!ownerMenuOpen}
+              >
+                Edit profile
+              </button>
+              <button
+                type="button"
+                className="main-profile-owner-menu-btn"
+                aria-label={ownerMenuOpen ? "Close profile actions" : "Open profile actions"}
+                title="Profile actions"
+                onClick={() => setOwnerMenuOpen((prev) => !prev)}
+              >
+                <EllipsisVertical size={16} />
+              </button>
+            </div>
+          ) : null}
+
           {!isSelf && isFriend ? (
             <div className={`main-profile-corner-actions${friendMenuOpen ? " is-open" : ""}`}>
               <button
@@ -2223,45 +2626,13 @@ export default function ProfileSection() {
             <div><span>Content: <strong>{counts.contentCount ?? 0}</strong></span></div>
           </div>
 
-          <div
-            className="main-profile-activity-shell"
-            style={connectionsBackground ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.72)), url(${connectionsBackground})` } : undefined}
-          >
-            <div className={`main-profile-activity-row${isSelf ? " self-view" : " outsider-view"}`}>
-              <article className="main-profile-activity-card">
-                <h4>Verse activity</h4>
-                {(profile.activity?.verseActivity?.recentActivity || []).slice(0, 3).map((row) => {
-                  const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
-                  return (
-                    <p key={`va-${row.verseKey}`}>
-                      {meta.displayName}: {row.eventCount} signals
-                    </p>
-                  );
-                })}
-              </article>
-
-              <article className="main-profile-activity-card">
-                <h4>Connector activity</h4>
-                {(profile.activity?.connectorActivity?.recentActivity || []).slice(0, 3).map((row, idx) => (
-                  <p key={`ca-${idx}`}>{row.summary}</p>
-                ))}
-              </article>
-
-              {isSelf ? (
-                <article className="main-profile-activity-card">
-                  <h4>Friends activity</h4>
-                  {activeFriendsActivity ? (
-                    <>
-                      <p>@{activeFriendsActivity.username}</p>
-                      <span>{activeFriendsActivity.detail}</span>
-                    </>
-                  ) : (
-                    <p>No friend activity yet.</p>
-                  )}
-                </article>
-              ) : null}
-            </div>
-          </div>
+          <ProfileActivityBar
+            profile={profile}
+            viewerRelation={viewerRelation}
+            metaMap={metaMap}
+            onProfileRetry={() => loadProfile({ append: false })}
+            connectionsBackground={connectionsBackground}
+          />
 
           <div className="main-profile-tabs">
             <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => setMode("content")}>
@@ -2311,7 +2682,13 @@ export default function ProfileSection() {
                                       )}
                                       {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
                                       <div className="main-profile-media-overlay">
-                                        <p>{resolvePostOverlayCopy(item)}</p>
+                                        <p>
+                                          <MentionRichText
+                                            text={resolvePostOverlayCopy(item)}
+                                            mentionClassName="main-mention-inline-btn"
+                                            onMentionClick={openProfileByMention}
+                                          />
+                                        </p>
                                         <div>
                                           <span>{item.likeCount} likes · {item.commentCount} comments</span>
                                           <small>{item.metaLine}</small>
@@ -2327,6 +2704,7 @@ export default function ProfileSection() {
                           const item = row.item;
                           const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
                           const postKey = String(item.rawPostId || item.id);
+                          const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
                           const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
                           const rawLikes = interactionData?.likes || [];
                           const viewerOverride = viewerLikedOverrideByPostId[postKey];
@@ -2350,6 +2728,7 @@ export default function ProfileSection() {
                           }
                           const likeCount = Number(
                             postLikeCountOverrideById[postKey] ??
+                            (hasInteractionData ? likes.length : null) ??
                             item.likeCount ??
                             likes.length
                           ) || 0;
@@ -2374,6 +2753,9 @@ export default function ProfileSection() {
                             postKind: "tweet",
                             authorUserId: tweetActor.userId,
                           });
+                          const tweetMediaUrls = Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
+                            ? item.mediaUrls
+                            : (item.mediaUrl ? [item.mediaUrl] : []);
 
                           return (
                             <article
@@ -2407,7 +2789,29 @@ export default function ProfileSection() {
                                   <Heart size={16} className="main-profile-tweet-like-icon" />
                                 </button>
                               </div>
-                              <p className="main-profile-tweet-body">{item.text}</p>
+                              <p className="main-profile-tweet-body">
+                                <MentionRichText
+                                  text={item.text || ""}
+                                  mentionClassName="main-mention-inline-btn"
+                                  onMentionClick={openProfileByMention}
+                                />
+                              </p>
+                              {tweetMediaUrls.length > 0 ? (
+                                <div className="main-profile-tweet-media-row">
+                                  {tweetMediaUrls.map((url, index) => (
+                                    <div
+                                      key={`tweet-media-${postKey}-${index}`}
+                                      className="main-profile-tweet-media-item"
+                                    >
+                                      {isVideoUrl(url) ? (
+                                        <video src={url} controls preload="metadata" />
+                                      ) : (
+                                        <img src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : null}
                               <div className="main-profile-tweet-foot">
                                 {item.enableReplies ? (
                                   <button
@@ -2466,8 +2870,32 @@ export default function ProfileSection() {
                             <div key={row.key} className={`main-profile-post-row${row.items.length === 2 ? " is-paired" : ""}`}>
                               {row.items.map((item) => {
                                 const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                                const postKey = String(item.rawPostId || item.id);
+                                const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
+                                const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
+                                const dynamicLikeCount = Number(
+                                  postLikeCountOverrideById[postKey] ??
+                                  (hasInteractionData ? (interactionData?.likes || []).length : null) ??
+                                  item.likeCount
+                                ) || 0;
+                                const dynamicCommentCount = Math.max(
+                                  Number(item.commentCount || 0),
+                                  Number(hasInteractionData ? (interactionData?.comments?.parents || []).length : 0)
+                                );
                                 return (
-                                  <article key={item.id} className="main-profile-media-card is-saved">
+                                  <article
+                                    key={item.id}
+                                    className="main-profile-media-card is-saved is-clickable"
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => openPostViewer(item)}
+                                    onKeyDown={(event) => {
+                                      if (event.key === "Enter" || event.key === " ") {
+                                        event.preventDefault();
+                                        openPostViewer(item);
+                                      }
+                                    }}
+                                  >
                                     {item.mediaUrl ? (
                                       <img src={item.mediaUrl} alt={item.text || "saved preview"} />
                                     ) : (
@@ -2475,9 +2903,15 @@ export default function ProfileSection() {
                                     )}
                                     {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
                                     <div className="main-profile-media-overlay">
-                                      <p>{item.text || "Shared on Main."}</p>
+                                      <p>
+                                        <MentionRichText
+                                          text={item.text || "Shared on Main."}
+                                          mentionClassName="main-mention-inline-btn"
+                                          onMentionClick={openProfileByMention}
+                                        />
+                                      </p>
                                       <div>
-                                        <span>{item.likeCount} likes · {item.commentCount} comments</span>
+                                        <span>{dynamicLikeCount} likes · {dynamicCommentCount} comments</span>
                                         <small>{item.metaLine}</small>
                                       </div>
                                     </div>
@@ -2491,6 +2925,7 @@ export default function ProfileSection() {
                         const item = row.item;
                         const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
                         const postKey = String(item.rawPostId || item.id);
+                        const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
                         const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
                         const rawLikes = interactionData?.likes || [];
                         const viewerOverride = viewerLikedOverrideByPostId[postKey];
@@ -2502,9 +2937,10 @@ export default function ProfileSection() {
                           profileVisibility: "public",
                         };
                         const persistedLiked = !!persistedLikedByPostId[postKey];
+                        const isSavedItem = item.source === "saved";
                         const viewerLiked = typeof viewerOverride === "boolean"
                           ? viewerOverride
-                          : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : persistedLiked);
+                          : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : (isSavedItem ? false : persistedLiked));
                         let likes = [...rawLikes];
                         if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
                           likes = [viewerActor, ...likes];
@@ -2514,6 +2950,7 @@ export default function ProfileSection() {
                         }
                         const likeCount = Number(
                           postLikeCountOverrideById[postKey] ??
+                          (hasInteractionData ? likes.length : null) ??
                           item.likeCount ??
                           likes.length
                         ) || 0;
@@ -2538,6 +2975,9 @@ export default function ProfileSection() {
                           postKind: "tweet",
                           authorUserId: tweetActor.userId,
                         });
+                        const tweetMediaUrls = Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
+                          ? item.mediaUrls
+                          : (item.mediaUrl ? [item.mediaUrl] : []);
 
                         return (
                           <article
@@ -2571,7 +3011,29 @@ export default function ProfileSection() {
                                 <Heart size={16} className="main-profile-tweet-like-icon" />
                               </button>
                             </div>
-                            <p className="main-profile-tweet-body">{item.text}</p>
+                            <p className="main-profile-tweet-body">
+                              <MentionRichText
+                                text={item.text || ""}
+                                mentionClassName="main-mention-inline-btn"
+                                onMentionClick={openProfileByMention}
+                              />
+                            </p>
+                            {tweetMediaUrls.length > 0 ? (
+                              <div className="main-profile-tweet-media-row">
+                                {tweetMediaUrls.map((url, index) => (
+                                  <div
+                                    key={`saved-tweet-media-${postKey}-${index}`}
+                                    className="main-profile-tweet-media-item"
+                                  >
+                                    {isVideoUrl(url) ? (
+                                      <video src={url} controls preload="metadata" />
+                                    ) : (
+                                      <img src={url} alt={item.text || "Tweet attachment"} loading="lazy" />
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : null}
                             <div className="main-profile-tweet-foot">
                               {item.enableReplies ? (
                                 <button
@@ -2664,11 +3126,13 @@ export default function ProfileSection() {
               ) : (
                 orderedFocusedPosts.map((post) => {
                   const postKey = String(post.rawPostId || post.id);
+                  const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
                   const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
                   const isLoadingInteractions = !!loadingPostInteractionsById[postKey];
                   const rawLikes = interactionData?.likes || [];
                   const viewerOverride = viewerLikedOverrideByPostId[postKey];
                   const persistedLiked = !!persistedLikedByPostId[postKey];
+                  const isSavedFocusedPost = post.source === "saved";
                   const viewerActor = {
                     userId: user?.id ?? null,
                     username: user?.username || "you",
@@ -2678,7 +3142,7 @@ export default function ProfileSection() {
                   };
                   const viewerLiked = typeof viewerOverride === "boolean"
                     ? viewerOverride
-                    : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : persistedLiked);
+                    : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : (isSavedFocusedPost ? false : persistedLiked));
                   let likes = [...rawLikes];
                   if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
                     likes = [viewerActor, ...likes];
@@ -2688,6 +3152,7 @@ export default function ProfileSection() {
                   }
                   const likeFallbackCount = Number(
                     postLikeCountOverrideById[postKey] ??
+                    (hasInteractionData ? likes.length : null) ??
                     post.likeCount ??
                     likes.length
                   ) || 0;
@@ -2759,32 +3224,34 @@ export default function ProfileSection() {
                           )}
                           <p>{renderActorName(postActor, { className: "main-profile-focused-author-name" })}</p>
                         </div>
-                        <div className="main-profile-focused-post-actions">
-                          <button
-                            type="button"
-                            className={`main-profile-focused-icon-btn is-like${viewerLiked ? " is-active" : ""}`}
-                            onClick={() => {
-                              void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
-                            }}
-                            aria-label="Like post"
-                            title={postPolicyUi.likeDisabled ? "Likes disabled" : "Like post"}
-                            disabled={postPolicyUi.likeDisabled}
-                          >
-                            <Heart size={27} className={`main-profile-focused-heart${viewerLiked ? " is-liked" : ""}`} />
-                          </button>
-                          <button
-                            type="button"
-                            className="main-profile-focused-icon-btn is-comment"
-                            onClick={() => {
-                              void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
-                            }}
-                            aria-label="Comment on post"
-                            title={postPolicyUi.commentDisabled ? postPolicyUi.commentReason : "Comment on post"}
-                            disabled={postPolicyUi.commentDisabled}
-                          >
-                            <MessageCircle size={27} />
-                          </button>
-                        </div>
+                        {!isSavedFocusedPost ? (
+                          <div className="main-profile-focused-post-actions">
+                            <button
+                              type="button"
+                              className={`main-profile-focused-icon-btn is-like${viewerLiked ? " is-active" : ""}`}
+                              onClick={() => {
+                                void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
+                              }}
+                              aria-label="Like post"
+                              title={postPolicyUi.likeDisabled ? "Likes disabled" : "Like post"}
+                              disabled={postPolicyUi.likeDisabled}
+                            >
+                              <Heart size={27} className={`main-profile-focused-heart${viewerLiked ? " is-liked" : ""}`} />
+                            </button>
+                            <button
+                              type="button"
+                              className="main-profile-focused-icon-btn is-comment"
+                              onClick={() => {
+                                void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
+                              }}
+                              aria-label="Comment on post"
+                              title={postPolicyUi.commentDisabled ? postPolicyUi.commentReason : "Comment on post"}
+                              disabled={postPolicyUi.commentDisabled}
+                            >
+                              <MessageCircle size={27} />
+                            </button>
+                          </div>
+                        ) : null}
                       </header>
 
                       <div className="main-profile-focused-post-media">
@@ -2868,51 +3335,115 @@ export default function ProfileSection() {
                       </div>
 
                       <div className="main-profile-focused-post-caption">
-                        <p>{post.text || "Shared on Main."}</p>
+                        <p>
+                          <MentionRichText
+                            text={post.text || "Shared on Main."}
+                            mentionClassName="main-mention-inline-btn"
+                            onMentionClick={openProfileByMention}
+                          />
+                        </p>
                         <span>{formatRelativeAge(post.createdAt)}</span>
                       </div>
 
-                      <button
-                        type="button"
-                        className={`main-profile-focused-post-likes${likesExpandable ? " is-clickable" : ""}`}
-                        onClick={likesExpandable ? () => toggleLikesDropdown(postKey) : undefined}
-                        disabled={!likesExpandable}
-                      >
-                        {likeSummary.text}
-                      </button>
-
-                      {likesExpandable && likesExpanded ? (
-                        <div className="main-profile-focused-like-users">
-                          <input
-                            type="text"
-                            value={likesSearchByPostId[postKey] || ""}
-                            placeholder="Search display names"
-                            onChange={(event) => setLikesSearchByPostId((prev) => ({ ...prev, [postKey]: event.target.value }))}
-                          />
-                          <div className="main-profile-focused-like-users-list">
-                            {likesFiltered.length === 0 ? (
-                              <p className="main-muted-copy">No matches.</p>
-                            ) : (
-                              likesFiltered.map((actor) => (
-                                <p key={`like-user-${postKey}-${actorKey(actor)}`}>
-                                  {renderActorName(actor)}
-                                </p>
-                              ))
-                            )}
-                          </div>
+                      {isSavedFocusedPost ? (
+                        <div className="main-media-tile-actions">
+                          <button
+                            type="button"
+                            className={`main-media-tile-action${viewerLiked ? " is-on is-liked" : ""}`}
+                            onClick={() => {
+                              void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
+                            }}
+                          >
+                            <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
+                            {likeFallbackCount}
+                          </button>
+                          <button
+                            type="button"
+                            className="main-media-tile-action"
+                            onClick={() => {
+                              if (commentsCount > 0) {
+                                toggleCommentsDropdown(postKey);
+                                return;
+                              }
+                              void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
+                            }}
+                          >
+                            <MessageCircle size={14} />
+                            {commentsCount}
+                          </button>
+                          <button
+                            type="button"
+                            className="main-media-tile-action is-on is-saved"
+                            disabled
+                          >
+                            <Bookmark size={14} fill="currentColor" />
+                            Saved
+                          </button>
+                          <button
+                            type="button"
+                            className="main-media-tile-action"
+                            onClick={() => {
+                              void shareProfilePost(post);
+                            }}
+                          >
+                            <Share2 size={14} />
+                            Share
+                          </button>
+                          <button
+                            type="button"
+                            className="main-media-tile-action"
+                            onClick={() => enterVerseFromProfilePost(post)}
+                            disabled={!normalizeVerseKey(post.sourceVerseKey)}
+                          >
+                            <ArrowUpRight size={14} />
+                            Enter
+                          </button>
                         </div>
-                      ) : null}
-
-                      {commentsCount === 0 ? (
-                        <p className="main-profile-focused-post-comments-toggle is-empty">No comments yet.</p>
                       ) : (
-                        <button
-                          type="button"
-                          className="main-profile-focused-post-comments-toggle"
-                          onClick={() => toggleCommentsDropdown(postKey)}
-                        >
-                          {commentsCount} comments
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className={`main-profile-focused-post-likes${likesExpandable ? " is-clickable" : ""}`}
+                            onClick={likesExpandable ? () => toggleLikesDropdown(postKey) : undefined}
+                            disabled={!likesExpandable}
+                          >
+                            {likeSummary.text}
+                          </button>
+
+                          {likesExpandable && likesExpanded ? (
+                            <div className="main-profile-focused-like-users">
+                              <input
+                                type="text"
+                                value={likesSearchByPostId[postKey] || ""}
+                                placeholder="Search display names"
+                                onChange={(event) => setLikesSearchByPostId((prev) => ({ ...prev, [postKey]: event.target.value }))}
+                              />
+                              <div className="main-profile-focused-like-users-list">
+                                {likesFiltered.length === 0 ? (
+                                  <p className="main-muted-copy">No matches.</p>
+                                ) : (
+                                  likesFiltered.map((actor) => (
+                                    <p key={`like-user-${postKey}-${actorKey(actor)}`}>
+                                      {renderActorName(actor)}
+                                    </p>
+                                  ))
+                                )}
+                              </div>
+                            </div>
+                          ) : null}
+
+                          {commentsCount === 0 ? (
+                            <p className="main-profile-focused-post-comments-toggle is-empty">No comments yet.</p>
+                          ) : (
+                            <button
+                              type="button"
+                              className="main-profile-focused-post-comments-toggle"
+                              onClick={() => toggleCommentsDropdown(postKey)}
+                            >
+                              {commentsCount} comments
+                            </button>
+                          )}
+                        </>
                       )}
 
                       <div className={`main-profile-focused-comments-panel main-profile-collapse${commentsPanelOpen ? " is-open" : ""}`}>
@@ -2972,12 +3503,209 @@ export default function ProfileSection() {
                 );
               })}
               {(profile.friends?.friends || []).length === 0 ? (
-                <p className="main-muted-copy">No visible friends.</p>
+                <p className={`main-profile-no-friends${isFriendsCollapsed ? " is-collapsed" : ""}`}>No friends yet.</p>
               ) : null}
             </div>
           )}
         </aside>
       </div>
+
+      {isSelf && profileEditOpen ? (
+        <div
+          className="main-profile-edit-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit profile visuals"
+          onMouseDown={(event) => {
+            if (event.target !== event.currentTarget || profileEditSaving) return;
+            closeProfileEditOverlay();
+          }}
+        >
+          <div className="main-profile-edit-modal" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="main-profile-edit-head">
+              <div>
+                <h3>Edit profile</h3>
+                <p>Update your avatar, profile banner, and profile background.</p>
+              </div>
+              <button
+                type="button"
+                className="main-profile-edit-close-btn"
+                onClick={closeProfileEditOverlay}
+                disabled={profileEditSaving}
+                aria-label="Close profile editor"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="main-profile-edit-layout">
+              <div
+                className="main-profile-edit-preview-shell"
+                style={profileEditPreview.background ? {
+                  backgroundImage: `linear-gradient(180deg, rgba(2,4,7,.22), rgba(2,4,7,.58)), url(${profileEditPreview.background})`,
+                } : undefined}
+              >
+                <div className="main-profile-edit-preview-card">
+                  <div className="main-profile-edit-preview-top">
+                    <span className="main-profile-edit-preview-avatar-wrap">
+                      {profileEditPreview.pfp ? (
+                        <img src={profileEditPreview.pfp} alt={profile.core?.username || "profile"} className="main-profile-edit-preview-avatar" />
+                      ) : (
+                        <span className="main-profile-edit-preview-avatar-fallback">
+                          {String(profileDisplayName || "U").charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </span>
+
+                    <div className="main-profile-edit-preview-copy">
+                      <strong>{profileDisplayName}</strong>
+                      <span>@{profile.core?.username}</span>
+                      <p>{profile.core?.bio || "No bio provided."}</p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="main-profile-edit-preview-banner"
+                    style={profileEditPreview.banner ? { backgroundImage: `url(${profileEditPreview.banner})` } : undefined}
+                  >
+                    <div className="main-profile-edit-preview-pill">Verse activity</div>
+                    <div className="main-profile-edit-preview-pill">Connector activity</div>
+                    <div className="main-profile-edit-preview-pill">Friends activity</div>
+                  </div>
+                  <div className="main-profile-edit-preview-content">content</div>
+                </div>
+              </div>
+
+              <div className="main-profile-edit-form">
+                <div className="main-profile-edit-field">
+                  <label htmlFor="profile-edit-pfp-url">Profile picture URL</label>
+                  <input
+                    id="profile-edit-pfp-url"
+                    type="text"
+                    value={profileEditDraft.pfpUrl}
+                    onChange={(event) => updateProfileEditDraftField("pfpUrl", event.target.value)}
+                    placeholder="https://..."
+                  />
+                  <div
+                    className={`main-profile-edit-dropzone${profileEditDragField === "pfp" ? " is-dragging" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openProfileEditFilePicker("pfp")}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openProfileEditFilePicker("pfp");
+                      }
+                    }}
+                    onDragEnter={(event) => onProfileEditDragEnter("pfp", event)}
+                    onDragOver={onProfileEditDragOver}
+                    onDragLeave={(event) => onProfileEditDragLeave("pfp", event)}
+                    onDrop={(event) => onProfileEditDrop("pfp", event)}
+                  >
+                    <p>Drop image here or click to upload</p>
+                    <small>{profileEditFiles.pfp?.name || "PNG, JPG, WEBP"}</small>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="main-profile-edit-file-input"
+                    ref={(node) => { profileEditFileInputRefs.current.pfp = node; }}
+                    onChange={(event) => updateProfileEditFile("pfp", event.target.files?.[0] || null)}
+                  />
+                </div>
+
+                <div className="main-profile-edit-field">
+                  <label htmlFor="profile-edit-banner-url">Display bar banner URL</label>
+                  <input
+                    id="profile-edit-banner-url"
+                    type="text"
+                    value={profileEditDraft.bannerUrl}
+                    onChange={(event) => updateProfileEditDraftField("bannerUrl", event.target.value)}
+                    placeholder="https://..."
+                  />
+                  <div
+                    className={`main-profile-edit-dropzone${profileEditDragField === "banner" ? " is-dragging" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openProfileEditFilePicker("banner")}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openProfileEditFilePicker("banner");
+                      }
+                    }}
+                    onDragEnter={(event) => onProfileEditDragEnter("banner", event)}
+                    onDragOver={onProfileEditDragOver}
+                    onDragLeave={(event) => onProfileEditDragLeave("banner", event)}
+                    onDrop={(event) => onProfileEditDrop("banner", event)}
+                  >
+                    <p>Drop image here or click to upload</p>
+                    <small>{profileEditFiles.banner?.name || "PNG, JPG, WEBP"}</small>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="main-profile-edit-file-input"
+                    ref={(node) => { profileEditFileInputRefs.current.banner = node; }}
+                    onChange={(event) => updateProfileEditFile("banner", event.target.files?.[0] || null)}
+                  />
+                </div>
+
+                <div className="main-profile-edit-field">
+                  <label htmlFor="profile-edit-background-url">Page background URL</label>
+                  <input
+                    id="profile-edit-background-url"
+                    type="text"
+                    value={profileEditDraft.backgroundUrl}
+                    onChange={(event) => updateProfileEditDraftField("backgroundUrl", event.target.value)}
+                    placeholder="https://..."
+                  />
+                  <div
+                    className={`main-profile-edit-dropzone${profileEditDragField === "background" ? " is-dragging" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openProfileEditFilePicker("background")}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openProfileEditFilePicker("background");
+                      }
+                    }}
+                    onDragEnter={(event) => onProfileEditDragEnter("background", event)}
+                    onDragOver={onProfileEditDragOver}
+                    onDragLeave={(event) => onProfileEditDragLeave("background", event)}
+                    onDrop={(event) => onProfileEditDrop("background", event)}
+                  >
+                    <p>Drop image here or click to upload</p>
+                    <small>{profileEditFiles.background?.name || "PNG, JPG, WEBP"}</small>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="main-profile-edit-file-input"
+                    ref={(node) => { profileEditFileInputRefs.current.background = node; }}
+                    onChange={(event) => updateProfileEditFile("background", event.target.files?.[0] || null)}
+                  />
+                </div>
+
+                <div className="main-profile-edit-actions">
+                  <button type="button" onClick={closeProfileEditOverlay} disabled={profileEditSaving}>
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="is-primary"
+                    onClick={() => void saveProfileVisuals()}
+                    disabled={profileEditSaving || !profileEditHasChanges}
+                  >
+                    {profileEditSaving ? "Saving..." : "Save changes"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

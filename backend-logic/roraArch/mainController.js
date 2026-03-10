@@ -33,6 +33,11 @@ import * as subaccountContent from "./services/subaccountContentService.js";
 import * as calls from "./services/callService.js";
 import * as realtimeToken from "./services/realtimeTokenService.js";
 
+// Profile Display Bar services
+import * as verseActivity from "./services/verseActivityService.js";
+import * as friendActivity from "./services/friendActivityService.js";
+import * as spotifyConnector from "./services/spotifyConnectorService.js";
+
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
 import * as presence from "./contracts/presenceContract.js";
@@ -90,6 +95,7 @@ router.post("/pullUser", requireAuth, identity.searchUser);
 router.post("/updateProfile", requireAuth, upload.fields([
   { name: "pfp", maxCount: 1 },
   { name: "banner", maxCount: 1 },
+  { name: "background", maxCount: 1 },
 ]), identity.updateProfile);
 
 router.get("/me", (req, res) => {
@@ -505,6 +511,12 @@ router.get("/connectors/catalog", requireAuth, (req, res) => {
   return res.json({ catalog: connectors.CONNECTOR_CATALOG });
 });
 
+// ─── Spotify OAuth ──────────────────────────────────────────────────
+
+router.get("/connectors/spotify/start", requireAuth, spotifyConnector.startSpotifyOAuth);
+router.get("/connectors/spotify/callback", requireAuth, spotifyConnector.handleSpotifyCallback);
+router.post("/connectors/spotify/disconnect", requireAuth, spotifyConnector.disconnectSpotify);
+
 // ─── Profile (Aggregated + Privacy) ─────────────────────────────────
 
 router.get("/profile/:userId", requireAuth, async (req, res) => {
@@ -573,6 +585,8 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
       friendPresenceMap,
       connectorActivityRows,
       verseRowsResult,
+      newVerseActivityData,
+      newFriendsActivityData,
     ] = await Promise.all([
       supabase
         .from("verse_sub_accounts")
@@ -592,6 +606,12 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         .select("versetype, last_active_at")
         .eq("user_id", profileUserId)
         .is("deactivated_at", null),
+      // New: real event-based verse activity (Card 1)
+      verseActivity.getProfileVerseActivity(profileUserId).catch(() => null),
+      // New: fan-out friend activity stream (Card 3) — only for self
+      viewerRelation === "self"
+        ? friendActivity.getFriendActivityStream(viewerUserId, 20).catch(() => null)
+        : Promise.resolve(null),
     ]);
 
     let friendUsers = [];
@@ -622,6 +642,7 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
       presence_status: friendPresenceMap.get(id)?.status || "offline",
     }));
 
+    // Legacy verse activity (from subaccount rows) — kept for backcompat
     const verseGrouped = {};
     for (const row of verseRowsResult?.data || []) {
       const key = String(row.versetype || "").trim().toLowerCase();
@@ -639,11 +660,14 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         verseGrouped[key].lastEventAt = stamp;
       }
     }
-    const verseActivity = {
+    const verseActivityLegacy = {
       recentActivity: Object.values(verseGrouped)
         .sort((a, b) => String(b.lastEventAt || "").localeCompare(String(a.lastEventAt || "")))
         .slice(0, 8),
     };
+
+    // New: real event-based verse activity (or fallback to legacy)
+    const verseActivityPayload = newVerseActivityData || verseActivityLegacy;
 
     const connectorActivity = {
       recentActivity: (connectorActivityRows || []).slice(0, 8).map((row) => ({
@@ -651,10 +675,12 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         connectorType: row.connector_type,
         summary: row.summary || row.activity_type || "Activity update",
         occurredAt: row.occurred_at,
+        detail: row.detail || null,
       })),
     };
 
-    let friendsActivity = null;
+    // Legacy friends activity (from friend posts) — kept for backcompat
+    let friendsActivityLegacy = null;
     if (friendIds.length > 0) {
       const { data: friendPosts } = await supabase
         .from("rora_posts")
@@ -664,7 +690,7 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         .order("created_at", { ascending: false })
         .limit(12);
 
-      friendsActivity = {
+      friendsActivityLegacy = {
         recentActivity: (friendPosts || []).map((row) => ({
           username: friendUserMap[Number(row.user_id)]?.username || "Unknown",
           action: "posted on Main",
@@ -673,6 +699,9 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
         })),
       };
     }
+
+    // New: fan-out friend activity stream (or fallback to legacy)
+    const friendsActivityPayload = newFriendsActivityData || friendsActivityLegacy;
 
     let contentQuery = supabase
       .from("rora_posts")
@@ -700,10 +729,16 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
       },
       friends: friendsForAggregation,
       presence: presenceData,
-      verseActivity,
+      verseActivity: verseActivityPayload,
       connectorActivity,
-      friendsActivity,
+      friendsActivity: friendsActivityPayload,
     });
+
+    // Add legacy + new activity fields for backcompat migration (section 6)
+    if (aggregated.activity) {
+      aggregated.activity.verseActivityLegacy = verseActivityLegacy;
+      aggregated.activity.friendsActivityLegacy = friendsActivityLegacy;
+    }
 
     aggregated.viewerRelation = viewerRelation;
     aggregated.content = {
@@ -730,6 +765,83 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
   } catch (err) {
     console.error("[profile] aggregated error:", err.message);
     return res.status(500).json({ error: "Failed to build profile" });
+  }
+});
+
+// ─── Profile Activity (Lightweight) ─────────────────────────────────
+
+router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const profileUserId = parseInt(req.params.userId);
+
+    // Block check
+    if (viewerUserId !== profileUserId) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) return res.status(403).json({ error: "Profile not available" });
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+
+      try {
+        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        if (!allowed) return res.status(403).json({ error: "Profile not available" });
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+    }
+
+    // Determine viewer relation for privacy gating
+    const { data: friendRows } = await supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", profileUserId);
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter(Number.isFinite);
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+
+    // Load profile privacy settings
+    const { data: profileRow } = await supabase
+      .from("user_profiles")
+      .select("privacy_settings")
+      .eq("user_id", profileUserId)
+      .maybeSingle();
+    const privacy = profileRow?.privacy_settings || {};
+    const { isFieldVisible, VISIBILITY } = await import("./contracts/profilePrivacy.js");
+    const visible = (key) => isFieldVisible(key, viewerRelation, privacy);
+
+    // Load activity data in parallel (only what privacy allows)
+    const [verseActivityData, connectorActivityRows, friendsActivityData] = await Promise.all([
+      visible("verse_activity_visibility")
+        ? verseActivity.getProfileVerseActivity(profileUserId).catch(() => null)
+        : Promise.resolve(null),
+      visible("connector_activity_visibility")
+        ? connectors.getRecentActivity(profileUserId, 10).catch(() => [])
+        : Promise.resolve([]),
+      visible("friends_activity_visibility") && viewerRelation === "self"
+        ? friendActivity.getFriendActivityStream(viewerUserId, 20).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
+    const activity = {};
+    if (verseActivityData) activity.verseActivity = verseActivityData;
+    if (connectorActivityRows.length > 0) {
+      activity.connectorActivity = {
+        recentActivity: connectorActivityRows.slice(0, 8).map((row) => ({
+          connectorKey: row.connector_key,
+          connectorType: row.connector_type,
+          summary: row.summary || row.activity_type || "Activity update",
+          occurredAt: row.occurred_at,
+          detail: row.detail || null,
+        })),
+      };
+    }
+    if (friendsActivityData) activity.friendsActivity = friendsActivityData;
+
+    return res.json({ activity, viewerRelation });
+  } catch (err) {
+    console.error("[profile/activity] error:", err.message);
+    return res.status(500).json({ error: "Failed to load activity" });
   }
 });
 

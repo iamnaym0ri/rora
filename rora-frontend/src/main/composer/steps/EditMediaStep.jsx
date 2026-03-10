@@ -7,7 +7,7 @@ export default function EditMediaStep({
   assets,
   activeIndex,
   onSelectIndex,
-  ensureEdit,
+  edit,
   onUpdateEdit,
   onResetEdit,
   onCopyEditToAll,
@@ -24,8 +24,9 @@ export default function EditMediaStep({
   if (!activeAsset) {
     return (
       <section className="main-composer-step">
-        <div className="main-composer-empty-state">
-          <p>No media attached. Continue to details if text-only.</p>
+        <div className="main-composer-media-preview-empty" role="status">
+          <p>No media attached</p>
+          <small>Add media in Compose to unlock editing controls.</small>
         </div>
       </section>
     );
@@ -43,7 +44,7 @@ export default function EditMediaStep({
       {activeAsset.kind === "image" ? (
         <ImageEditor
           asset={activeAsset}
-          edit={ensureEdit(activeAsset.id)}
+          edit={edit}
           onEdit={(nextEdit) => onUpdateEdit(activeAsset.id, nextEdit)}
           onReset={() => onResetEdit(activeAsset.id)}
           onCopyToAll={() => onCopyEditToAll(activeAsset.id, assets.map((row) => row.id).filter((id) => id !== activeAsset.id))}

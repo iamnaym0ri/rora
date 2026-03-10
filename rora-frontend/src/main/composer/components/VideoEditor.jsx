@@ -144,6 +144,7 @@ export default function VideoEditor({ asset, cover, onChooseCover, trim, onTrimC
             step={1}
             value={previewFilter}
             onChange={(event) => setPreviewFilter(Number(event.target.value))}
+            aria-label="Adjust preview intensity to quickly test video tone."
           />
           <small>{previewFilter}%</small>
         </label>

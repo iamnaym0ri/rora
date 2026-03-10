@@ -6,6 +6,9 @@ const DEFAULT_FILTERS = {
   saturation: 100,
   warmth: 0,
   blur: 0,
+  hue: 0,
+  grayscale: 0,
+  sepia: 0,
 };
 
 function createDefaultEdit() {
@@ -34,18 +37,18 @@ export default function useMediaEdits() {
   const [editsById, setEditsById] = useState({});
 
   const ensure = useCallback((assetId) => {
-    if (!assetId) return createDefaultEdit();
-    let nextEdit = null;
-    setEditsById((prev) => {
-      if (prev[assetId]) {
-        nextEdit = prev[assetId];
-        return prev;
-      }
-      nextEdit = createDefaultEdit();
-      return { ...prev, [assetId]: nextEdit };
-    });
-    return nextEdit || createDefaultEdit();
+    if (!assetId) return;
+    setEditsById((prev) => (
+      prev[assetId]
+        ? prev
+        : { ...prev, [assetId]: createDefaultEdit() }
+    ));
   }, []);
+
+  const getEdit = useCallback((assetId) => {
+    if (!assetId) return createDefaultEdit();
+    return editsById[assetId] || createDefaultEdit();
+  }, [editsById]);
 
   const setEdit = useCallback((assetId, updater) => {
     if (!assetId) return;
@@ -130,6 +133,7 @@ export default function useMediaEdits() {
   const api = useMemo(() => ({
     editsById,
     ensure,
+    getEdit,
     setEdit,
     resetEdit,
     clearUnused,
@@ -137,7 +141,7 @@ export default function useMediaEdits() {
     addOverlay,
     updateOverlay,
     removeOverlay,
-  }), [addOverlay, clearUnused, copyToMany, editsById, ensure, removeOverlay, resetEdit, setEdit, updateOverlay]);
+  }), [addOverlay, clearUnused, copyToMany, editsById, ensure, getEdit, removeOverlay, resetEdit, setEdit, updateOverlay]);
 
   return api;
 }

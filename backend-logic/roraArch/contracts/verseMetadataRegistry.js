@@ -10,6 +10,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { resolvePublicStorageUrl, resolveVerseVisuals } from "../../shared/storageUrl.js";
 
 // --- In-memory cache ---
 let _cache = null;
@@ -114,6 +115,7 @@ export async function updateVerseMetadata(verseKey, patch) {
   if (patch.joinedMetadata !== undefined) dbPatch.joined_metadata = patch.joinedMetadata;
   if (patch.displayMetadata !== undefined) dbPatch.display_metadata = patch.displayMetadata;
   if (patch.fallbackConfig !== undefined) dbPatch.fallback_config = patch.fallbackConfig;
+  if (patch.assets !== undefined) dbPatch.assets = patch.assets;
   dbPatch.updated_at = new Date().toISOString();
 
   const { error } = await supabase
@@ -274,13 +276,20 @@ export function resolveAsset(entry, assetKey) {
 // --- Internal ---
 
 function mapRow(row) {
+  const assets = row.assets && typeof row.assets === "object" ? row.assets : {};
+  const visuals = resolveVerseVisuals(assets);
+
+  // Resolve hero/background URLs: assets-resolved > scalar column > fallback
+  const heroImageUrl = visuals.heroUrl || row.hero_image_url || null;
+  const heroBackgroundUrl = visuals.backgroundUrl || row.hero_background_url || null;
+
   return {
     verseKey: row.verse_key,
     displayName: row.display_name,
     description: row.description,
     fontClass: row.font_class || "default",
-    heroImageUrl: row.hero_image_url,
-    heroBackgroundUrl: row.hero_background_url,
+    heroImageUrl,
+    heroBackgroundUrl,
     iconUrl: row.icon_url,
     accentColor: row.accent_color,
     status: row.status,
@@ -295,5 +304,7 @@ function mapRow(row) {
     joinedMetadata: row.joined_metadata || {},
     displayMetadata: row.display_metadata || {},
     fallbackConfig: row.fallback_config || {},
+    assets,
+    visuals,
   };
 }

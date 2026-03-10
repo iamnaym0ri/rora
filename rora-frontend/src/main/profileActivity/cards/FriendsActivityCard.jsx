@@ -1,0 +1,136 @@
+import { useMemo, useState } from "react";
+import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
+import {
+  formatFriendActionLine,
+  formatRelativeTimeShort,
+  formatVerseLabel,
+} from "../lib/activityFormatters.js";
+
+function normalizeHandle(value = "") {
+  return String(value || "").replace(/^@/, "").trim();
+}
+
+function resolveVerseKey(row = {}) {
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  const key = String(payload.verseKey || payload.verse_key || "").trim().toLowerCase();
+  if (!key) return "";
+
+  const eventType = String(row.eventType || "").trim().toLowerCase();
+  if (eventType !== "friend_entered_verse" && eventType !== "friend_joined_verse") return "";
+  return key;
+}
+
+function ActivitySkeletonRows() {
+  return (
+    <div className="profile-friends-skeleton-list">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={`friends-skeleton-${index}`} className="profile-activity-skeleton-line" />
+      ))}
+    </div>
+  );
+}
+
+export default function FriendsActivityCard({
+  rows = [],
+  loading = false,
+  error = "",
+  onRetry,
+  onVerseNavigate,
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  const visibleRows = useMemo(
+    () => (expanded ? rows : rows.slice(0, 4)),
+    [expanded, rows]
+  );
+
+  const canExpand = rows.length > 4;
+
+  return (
+    <article className="main-profile-activity-card profile-activity-card profile-friends-card">
+      <div className="profile-activity-card-head">
+        <h4>Friends activity</h4>
+        {typeof onRetry === "function" ? (
+          <button
+            type="button"
+            className="profile-activity-refresh-btn is-icon"
+            onClick={onRetry}
+            aria-label="Refresh friends activity"
+            title="Refresh friends activity"
+          >
+            <RefreshCw size={13} />
+          </button>
+        ) : null}
+      </div>
+
+      {loading ? <ActivitySkeletonRows /> : null}
+
+      {!loading && error ? (
+        <div className="profile-activity-error">
+          <p>Couldn't load friends activity.</p>
+          {typeof onRetry === "function" ? (
+            <button type="button" onClick={onRetry}>Retry</button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!loading && !error && rows.length === 0 ? (
+        <p>Your friends haven't been active recently.</p>
+      ) : null}
+
+      {!loading && !error && rows.length > 0 ? (
+        <div className="profile-friends-activity-list">
+          {visibleRows.map((row, index) => {
+            const username = normalizeHandle(row?.username || "Unknown");
+            const displayName = String(row?.displayName || username || "Unknown").trim();
+            const avatar = String(row?.avatar || "").trim();
+            const verseKey = resolveVerseKey(row);
+
+            return (
+              <div key={`friend-activity-${row?.id || index}`} className="profile-friends-activity-row">
+                <div className="profile-friends-avatar-shell">
+                  {avatar ? (
+                    <img src={avatar} alt={displayName} className="profile-friends-avatar" />
+                  ) : (
+                    <div className="profile-friends-avatar-fallback">{String(displayName || "U").charAt(0).toUpperCase()}</div>
+                  )}
+                </div>
+
+                <div className="profile-friends-activity-copy">
+                  <div className="profile-friends-activity-head">
+                    <strong>@{username || "unknown"}</strong>
+                    <span>{displayName}</span>
+                    <small>{formatRelativeTimeShort(row?.occurredAt)}</small>
+                  </div>
+
+                  <p>{formatFriendActionLine(row)}</p>
+
+                  {verseKey ? (
+                    <button
+                      type="button"
+                      className="profile-activity-verse-chip"
+                      onClick={() => onVerseNavigate?.(verseKey)}
+                    >
+                      {formatVerseLabel(verseKey)}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+
+          {canExpand ? (
+            <button
+              type="button"
+              className="profile-friends-view-more"
+              onClick={() => setExpanded((prev) => !prev)}
+            >
+              {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              <span>{expanded ? "Show less" : "View more"}</span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}

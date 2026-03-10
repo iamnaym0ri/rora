@@ -32,7 +32,9 @@ export default function useMentions({ value, onChange, enabled = true }) {
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const cacheRef = useRef({});
+  const [contacts, setContacts] = useState([]);
+  const contactsLoadedRef = useRef(false);
+  const contactsPromiseRef = useRef(null);
   const inputRef = useRef(null);
 
   const close = useCallback(() => {
@@ -42,6 +44,49 @@ export default function useMentions({ value, onChange, enabled = true }) {
     setActiveIndex(0);
   }, []);
 
+  const ensureContacts = useCallback(async () => {
+    if (!enabled) return [];
+    if (contactsLoadedRef.current) return contacts;
+
+    if (contactsPromiseRef.current) {
+      return contactsPromiseRef.current;
+    }
+
+    contactsPromiseRef.current = (async () => {
+      try {
+        const response = await axios.get("/rora/main/messages/contacts", {
+          params: { q: "" },
+        });
+        const rows = Array.isArray(response?.data?.contacts) ? response.data.contacts : [];
+        const normalized = rows
+          .map((row) => {
+            const username = normalizeUsername(row?.username || "");
+            if (!username) return null;
+            return {
+              id: Number(row?.id || 0) || username,
+              username,
+              usernameLower: username.toLowerCase(),
+              displayName: String(row?.name || row?.displayName || username),
+              displayNameLower: String(row?.name || row?.displayName || username).toLowerCase(),
+              pfp: String(row?.pfp || row?.profilePicture || ""),
+            };
+          })
+          .filter(Boolean);
+        setContacts(normalized);
+        contactsLoadedRef.current = true;
+        return normalized;
+      } catch {
+        setContacts([]);
+        contactsLoadedRef.current = true;
+        return [];
+      } finally {
+        contactsPromiseRef.current = null;
+      }
+    })();
+
+    return contactsPromiseRef.current;
+  }, [contacts, enabled]);
+
   const searchMention = useCallback(async (rawQuery) => {
     const query = normalizeUsername(rawQuery).toLowerCase();
     if (!enabled || query.length === 0) {
@@ -50,39 +95,27 @@ export default function useMentions({ value, onChange, enabled = true }) {
       return;
     }
 
-    if (cacheRef.current[query]) {
-      setSuggestions(cacheRef.current[query]);
-      setLoading(false);
-      setActiveIndex(0);
-      return;
-    }
-
     setLoading(true);
     try {
-      const response = await axios.post("/rora/main/pullUser", { identifier: query });
-      const row = response?.data?.fUser;
-      const normalized = [];
-      if (row?.username) {
-        const username = normalizeUsername(row.username);
-        if (username.toLowerCase().includes(query)) {
-          normalized.push({
-            id: Number(row?.id || 0) || username,
-            username,
-            displayName: String(row?.name || row?.displayName || username),
-            pfp: String(row?.pfp || row?.profilePicture || ""),
-          });
-        }
-      }
-
-      cacheRef.current[query] = normalized;
-      setSuggestions(normalized);
+      const source = await ensureContacts();
+      const filtered = (Array.isArray(source) ? source : [])
+        .filter((row) => (
+          row.usernameLower.startsWith(query)
+          || row.displayNameLower.startsWith(query)
+        ))
+        .slice(0, 8)
+        .map((row) => ({
+          id: row.id,
+          username: row.username,
+          displayName: row.displayName,
+          pfp: row.pfp,
+        }));
+      setSuggestions(filtered);
       setActiveIndex(0);
-    } catch {
-      setSuggestions([]);
     } finally {
       setLoading(false);
     }
-  }, [enabled]);
+  }, [enabled, ensureContacts]);
 
   useEffect(() => {
     if (!queryState?.query) {
@@ -162,7 +195,7 @@ export default function useMentions({ value, onChange, enabled = true }) {
   }, [activeIndex, applySuggestion, close, queryState, suggestions]);
 
   const isOpen = useMemo(() => {
-    return Boolean(enabled && queryState && (loading || suggestions.length > 0));
+    return Boolean(enabled && queryState?.query && (loading || suggestions.length > 0 || queryState.query.length > 0));
   }, [enabled, loading, queryState, suggestions.length]);
 
   return {

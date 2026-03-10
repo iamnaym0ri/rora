@@ -529,6 +529,10 @@ export async function buildRecommendationSnapshot(userId) {
       recommendationWeight: verse.recommendationWeight || 1,
       likeCount: verse.likeCount || 0,
       memberCount: verse.memberCount || 0,
+      // Visual assets
+      heroImageUrl: verse.heroImageUrl || null,
+      heroBackgroundUrl: verse.heroBackgroundUrl || null,
+      visuals: verse.visuals || { heroUrl: null, backgroundUrl: null, searchGifUrl: null, carouselUrls: [] },
     };
   });
 

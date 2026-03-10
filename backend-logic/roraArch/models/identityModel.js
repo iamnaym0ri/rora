@@ -120,14 +120,20 @@ export async function findUsersByIds(userIds) {
   return data || [];
 }
 
-export async function editUserProfile(bio, pfp, banner, userId) {
+export async function editUserProfile(bio, pfp, banner, backgroundImage, userId) {
+  const patch = {
+    bio,
+    profile_picture: pfp,
+    banner_picture: banner,
+  };
+
+  if (backgroundImage !== undefined) {
+    patch.background_image = backgroundImage;
+  }
+
   const { data, error } = await supabase
     .from("user_profiles")
-    .update({
-      bio,
-      profile_picture: pfp,
-      banner_picture: banner,
-    })
+    .update(patch)
     .eq("user_id", userId)
     .select()
     .single();

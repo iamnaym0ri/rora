@@ -50,7 +50,7 @@ const SECTION_SHELL_META = {
   profile: { titleSuffix: "Profile", placeholder: "Search users", searchMode: "users" },
 };
 
-const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview"]);
+const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
 const VERSE_SEARCH_GIF_MAP = {
   aesthetics: aestheticVerseGif,
   aesthetic: aestheticVerseGif,
@@ -869,18 +869,30 @@ function MainShellInner() {
               </div>
             ) : null}
           </div>
-          <button
-            ref={mailButtonRef}
-            type="button"
-            className={`main-mail-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
-            onClick={() => setInboxOpen((prev) => !prev)}
-            aria-label="Open inbox"
-            aria-expanded={inboxOpen}
-            aria-controls="main-inbox-overlay"
-          >
-            <Mail size={18} />
-            <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
-          </button>
+          <div className="main-top-primary-actions" aria-label="Primary top actions">
+            <button
+              ref={mailButtonRef}
+              type="button"
+              className={`main-mail-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
+              onClick={() => setInboxOpen((prev) => !prev)}
+              aria-label="Open inbox"
+              aria-expanded={inboxOpen}
+              aria-controls="main-inbox-overlay"
+            >
+              <Mail size={18} />
+              <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
+            </button>
+            <button
+              type="button"
+              className="main-top-create-btn"
+              onClick={() => setComposerOpen(true)}
+              aria-label="Create on Main"
+              title="Create on Main"
+            >
+              <SquarePen size={15} />
+              <span>Create</span>
+            </button>
+          </div>
         </div>
 
         <div className="main-top-right">
@@ -913,16 +925,6 @@ function MainShellInner() {
               <span>{verseBrowseMode ? "Exit Browse" : "Browse Library"}</span>
             </button>
           ) : null}
-          <button
-            type="button"
-            className="main-top-create-btn"
-            onClick={() => setComposerOpen(true)}
-            aria-label="Create on Main"
-            title="Create on Main"
-          >
-            <SquarePen size={15} />
-            <span>Create</span>
-          </button>
           {showPinnedWorkbench ? (
             showCompactQuickAccess ? (
               <div

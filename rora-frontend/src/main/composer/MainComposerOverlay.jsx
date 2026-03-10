@@ -5,32 +5,12 @@ import { bakeImageFile } from "./lib/mediaBake.js";
 import useComposerState from "./hooks/useComposerState.js";
 import useContentCreate from "./hooks/useContentCreate.js";
 import useMediaEdits from "./hooks/useMediaEdits.js";
-import ChooseTypeStep from "./steps/ChooseTypeStep.jsx";
-import PickMediaStep from "./steps/PickMediaStep.jsx";
+import ComposeStep from "./steps/ComposeStep.jsx";
 import EditMediaStep from "./steps/EditMediaStep.jsx";
-import DetailsStep from "./steps/DetailsStep.jsx";
-import PublishSettingsStep from "./steps/PublishSettingsStep.jsx";
-import ReviewPublishStep from "./steps/ReviewPublishStep.jsx";
+import PublishStep from "./steps/PublishStep.jsx";
 import ComposerProgressHeader from "./components/ComposerProgressHeader.jsx";
 import ComposerFooterNav from "./components/ComposerFooterNav.jsx";
 import UploadProgressModal from "./components/UploadProgressModal.jsx";
-
-function isDefaultEdit(edit = {}) {
-  const crop = edit?.cropRect || {};
-  const filters = edit?.filters || {};
-  const overlays = Array.isArray(edit?.overlays) ? edit.overlays : [];
-  return Number(crop.x ?? 0) === 0
-    && Number(crop.y ?? 0) === 0
-    && Number(crop.w ?? 1) === 1
-    && Number(crop.h ?? 1) === 1
-    && Number(edit?.rotation ?? 0) === 0
-    && Number(filters.brightness ?? 100) === 100
-    && Number(filters.contrast ?? 100) === 100
-    && Number(filters.saturation ?? 100) === 100
-    && Number(filters.warmth ?? 0) === 0
-    && Number(filters.blur ?? 0) === 0
-    && overlays.length === 0;
-}
 
 function toMsFromSeconds(value) {
   const next = Number(value);
@@ -74,10 +54,21 @@ export default function MainComposerOverlay({
   const maxStepIndex = COMPOSER_STEPS.length - 1;
 
   const mediaAssetIds = useMemo(() => composer.state.mediaAssets.map((asset) => asset.id), [composer.state.mediaAssets]);
+  const activeAsset = useMemo(
+    () => composer.state.mediaAssets[composer.state.activeMediaIndex] || null,
+    [composer.state.activeMediaIndex, composer.state.mediaAssets]
+  );
 
   useEffect(() => {
     mediaEdits.clearUnused(mediaAssetIds);
   }, [mediaAssetIds, mediaEdits]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (composer.state.stepIndex !== 1) return;
+    if (activeAsset?.kind !== "image" || !activeAsset.id) return;
+    mediaEdits.ensure(activeAsset.id);
+  }, [activeAsset, composer.state.stepIndex, mediaEdits, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,6 +97,13 @@ export default function MainComposerOverlay({
     }
   }, []);
 
+  const dirty = useMemo(() => {
+    if (composer.state.mediaAssets.length > 0) return true;
+    if (String(composer.state.tweetText || "").trim()) return true;
+    if (String(composer.state.caption || "").trim()) return true;
+    return false;
+  }, [composer.state.caption, composer.state.mediaAssets.length, composer.state.tweetText]);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -132,15 +130,6 @@ export default function MainComposerOverlay({
     };
   }, [composer.resetComposer, contentCreate.uploading, dirty, onClose, open, publishBusy]);
 
-  const dirty = useMemo(() => {
-    if (!composer.state.contentType) return false;
-    if (composer.state.mediaAssets.length > 0) return true;
-    if (String(composer.state.tweetText || "").trim()) return true;
-    if (String(composer.state.caption || "").trim()) return true;
-    if (composer.state.hashtags.length > 0) return true;
-    return false;
-  }, [composer.state.caption, composer.state.contentType, composer.state.hashtags.length, composer.state.mediaAssets.length, composer.state.tweetText]);
-
   const closeWithGuard = useCallback(() => {
     if (publishBusy || contentCreate.uploading) return;
     if (dirty) {
@@ -158,8 +147,16 @@ export default function MainComposerOverlay({
 
     const step = composer.state.stepIndex;
     if (step === 0) {
-      if (!composer.state.contentType) return;
-      composer.setStepIndex(1);
+      if (composer.state.mediaAssets.length > 0) {
+        composer.setStepIndex(1);
+      } else {
+        composer.setStepIndex(2);
+      }
+      return;
+    }
+
+    if (step === 1) {
+      composer.setStepIndex(2);
       return;
     }
 
@@ -169,19 +166,17 @@ export default function MainComposerOverlay({
   }, [composer, currentValidation.valid, maxStepIndex]);
 
   const handleBack = useCallback(() => {
-    composer.setStepIndex(composer.state.stepIndex - 1);
+    const step = composer.state.stepIndex;
+    if (step === 2 && composer.state.mediaAssets.length === 0) {
+      composer.setStepIndex(0);
+      return;
+    }
+    composer.setStepIndex(step - 1);
   }, [composer]);
-
-  const preparedImageEditsCount = useMemo(() => {
-    return composer.state.mediaAssets.filter((asset) => {
-      if (asset.kind !== "image") return false;
-      return !isDefaultEdit(mediaEdits.editsById[asset.id]);
-    }).length;
-  }, [composer.state.mediaAssets, mediaEdits.editsById]);
 
   const handlePublish = useCallback(async () => {
     if (publishBusy || contentCreate.uploading) return;
-    if (!composer.validation.review?.valid) return;
+    if (!composer.validation.publish?.valid) return;
 
     setPublishBusy(true);
 
@@ -199,7 +194,7 @@ export default function MainComposerOverlay({
         if (!asset?.file) continue;
 
         if (asset.kind === "image") {
-          const edit = mediaEdits.editsById[asset.id] || mediaEdits.ensure(asset.id);
+          const edit = mediaEdits.getEdit(asset.id);
           const baked = await bakeImageFile(asset.file, edit);
           files.push(baked);
           bakedEditMeta.push({
@@ -225,7 +220,6 @@ export default function MainComposerOverlay({
         caption: composer.state.contentType === CONTENT_TYPES.TWEET
           ? ""
           : composer.state.caption,
-        hashtags: composer.state.hashtags,
         visibility: composer.state.visibility,
         allowLikes: composer.state.allowLikes,
         allowComments: composer.state.allowComments,
@@ -288,36 +282,48 @@ export default function MainComposerOverlay({
     }
   }, [composer]);
 
+  const isStepEnabled = useCallback((index) => {
+    const step = Number(index);
+    if (!Number.isFinite(step)) return false;
+    if (step < 0 || step > maxStepIndex) return false;
+    if (step === 1 && composer.state.mediaAssets.length === 0) return false;
+    return true;
+  }, [composer.state.mediaAssets.length, maxStepIndex]);
+
+  const handleStepSelect = useCallback((index) => {
+    if (publishBusy || contentCreate.uploading) return;
+    if (!isStepEnabled(index)) return;
+    composer.setStepIndex(index);
+  }, [composer, contentCreate.uploading, isStepEnabled, publishBusy]);
+
   if (!open) return null;
 
   let stepContent = null;
   if (composer.state.stepIndex === 0) {
     stepContent = (
-      <ChooseTypeStep
-        value={composer.state.contentType}
-        onSelect={composer.setContentType}
-      />
-    );
-  } else if (composer.state.stepIndex === 1) {
-    stepContent = (
-      <PickMediaStep
+      <ComposeStep
         contentType={composer.state.contentType}
+        onContentType={composer.setContentType}
         tweetText={composer.state.tweetText}
         onTweetText={composer.setTweetText}
+        caption={composer.state.caption}
+        onCaption={composer.setCaption}
         mediaAssets={composer.state.mediaAssets}
         onAddFiles={onAddFiles}
         onRemoveAsset={composer.removeMediaAsset}
         flaggedAssetIds={mediaPolicyIssue.flaggedAssetIds}
+        activeMediaIndex={composer.state.activeMediaIndex}
+        onSelectMediaIndex={composer.setActiveMediaIndex}
       />
     );
-  } else if (composer.state.stepIndex === 2) {
+  } else if (composer.state.stepIndex === 1) {
     stepContent = (
-        <EditMediaStep
-          contentType={composer.state.contentType}
-          assets={composer.state.mediaAssets}
-          activeIndex={composer.state.activeMediaIndex}
-          onSelectIndex={composer.setActiveMediaIndex}
-          ensureEdit={mediaEdits.ensure}
+      <EditMediaStep
+        contentType={composer.state.contentType}
+        assets={composer.state.mediaAssets}
+        activeIndex={composer.state.activeMediaIndex}
+        onSelectIndex={composer.setActiveMediaIndex}
+        edit={activeAsset?.kind === "image" ? mediaEdits.getEdit(activeAsset.id) : null}
         onUpdateEdit={mediaEdits.setEdit}
         onResetEdit={mediaEdits.resetEdit}
         onCopyEditToAll={mediaEdits.copyToMany}
@@ -330,22 +336,15 @@ export default function MainComposerOverlay({
         onVideoTrim={composer.setVideoTrim}
       />
     );
-  } else if (composer.state.stepIndex === 3) {
+  } else {
     stepContent = (
-      <DetailsStep
+      <PublishStep
         contentType={composer.state.contentType}
         tweetText={composer.state.tweetText}
         caption={composer.state.caption}
-        hashtags={composer.state.hashtags}
-        onTweetText={composer.setTweetText}
-        onCaption={composer.setCaption}
-        onHashtags={composer.setHashtags}
-      />
-    );
-  } else if (composer.state.stepIndex === 4) {
-    stepContent = (
-      <PublishSettingsStep
-        contentType={composer.state.contentType}
+        mediaAssets={composer.state.mediaAssets}
+        activeMediaIndex={composer.state.activeMediaIndex}
+        onSelectMediaIndex={composer.setActiveMediaIndex}
         visibility={composer.state.visibility}
         onVisibility={composer.setVisibility}
         replyPermission={composer.state.replyPermission}
@@ -354,26 +353,31 @@ export default function MainComposerOverlay({
         onAllowLikes={composer.setAllowLikes}
         allowComments={composer.state.allowComments}
         onAllowComments={composer.setAllowComments}
-      />
-    );
-  } else {
-    stepContent = (
-      <ReviewPublishStep
-        state={composer.state}
-        bakedPreviewCount={preparedImageEditsCount}
+        openProfileAfterPublish={composer.state.openProfileAfterPublish}
+        onToggleOpenProfile={composer.setOpenProfileAfterPublish}
         uploadError={contentCreate.error}
         mediaPolicyError={mediaPolicyIssue.message}
-        onToggleOpenProfile={composer.setOpenProfileAfterPublish}
       />
     );
   }
 
   return (
-    <div className="main-composer-overlay" role="dialog" aria-modal="true" aria-label="Create on Main">
-      <div className="main-composer-shell">
+    <div
+      className="main-composer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create on Main"
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        closeWithGuard();
+      }}
+    >
+      <div className="main-composer-shell" onMouseDown={(event) => event.stopPropagation()}>
         <ComposerProgressHeader
           stepIndex={composer.state.stepIndex}
           onClose={closeWithGuard}
+          onStepSelect={handleStepSelect}
+          isStepEnabled={isStepEnabled}
         />
 
         <div className="main-composer-body">
@@ -382,7 +386,7 @@ export default function MainComposerOverlay({
 
         <ComposerFooterNav
           canGoBack={composer.state.stepIndex > 0}
-          canGoNext={composer.state.stepIndex === maxStepIndex ? composer.validation.review?.valid !== false : composer.canMoveNext}
+          canGoNext={composer.state.stepIndex === maxStepIndex ? composer.validation.publish?.valid !== false : composer.canMoveNext}
           isLastStep={composer.state.stepIndex === maxStepIndex}
           onBack={handleBack}
           onNext={handleNext}

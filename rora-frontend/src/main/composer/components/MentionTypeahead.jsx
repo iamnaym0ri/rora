@@ -7,7 +7,7 @@ export default function MentionTypeahead({
   placeholder = "Write...",
   rows = 5,
   maxLength = 1200,
-  helper = "Type @ to mention users",
+  helper = "Type @ to mention friends",
   className = "",
 }) {
   const mentions = useMentions({ value, onChange, enabled: true });
@@ -33,7 +33,7 @@ export default function MentionTypeahead({
       {mentions.isOpen ? (
         <div className="main-composer-mention-dropdown" role="listbox" aria-label="Mention suggestions">
           {mentions.loading ? (
-            <p>Searching users...</p>
+            <p>Searching friends...</p>
           ) : mentions.suggestions.length > 0 ? mentions.suggestions.map((suggestion, index) => (
             <button
               key={`${suggestion.id}-${suggestion.username}`}
@@ -49,7 +49,7 @@ export default function MentionTypeahead({
               </span>
             </button>
           )) : (
-            <p>No mention results.</p>
+            <p>No friend matches.</p>
           )}
         </div>
       ) : null}
