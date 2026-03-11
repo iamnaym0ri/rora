@@ -7,10 +7,10 @@
 
 import { DEFAULT_PRIVACY } from "./profilePrivacy.js";
 import { buildDefaults as buildSettingsDefaults } from "./mainSettingsSchema.js";
+import { DEFAULT_PROFILE_PICTURE_URL } from "./profileDefaults.js";
 
-// Default profile picture — generic silhouette placeholder
-// null means the frontend renders its own default avatar component
-const DEFAULT_PFP = null;
+// Default profile picture — canonical backend-enforced fallback
+const DEFAULT_PFP = DEFAULT_PROFILE_PICTURE_URL;
 
 // Default banner — null renders as black on the frontend
 const DEFAULT_BANNER = null;

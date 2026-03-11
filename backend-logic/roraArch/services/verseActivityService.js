@@ -20,8 +20,30 @@ const EVENT_TYPE_MAP = {
   dwell: "dwell_ping",
   click: "action",
   join: "visit",
-  impression: "visit",
 };
+
+function normalizeVerseKey(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+async function getJoinedVerseSet(userId) {
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("versetype")
+    .eq("user_id", userId)
+    .is("deactivated_at", null);
+
+  if (error) {
+    console.error("[verseActivityService] joined verse lookup failed:", error.message);
+    return new Set();
+  }
+
+  return new Set(
+    (data || [])
+      .map((row) => normalizeVerseKey(row?.versetype))
+      .filter(Boolean)
+  );
+}
 
 /**
  * Record a verse activity event for the profile display bar.
@@ -68,7 +90,21 @@ export async function recordProfileActivitySafe(userId, verseKey, sourceEventTyp
  * @returns {Promise<{activeNow: Array, todayTimeline: Array, countsByVerse: Object, lastEventAt: string|null}>}
  */
 export async function getUserVerseActivitySummary(userId, windowHours = 24) {
-  const events = await verseActivityModel.getRecentEvents(userId, windowHours);
+  const [eventsRaw, joinedVerses] = await Promise.all([
+    verseActivityModel.getRecentEvents(userId, windowHours),
+    getJoinedVerseSet(userId),
+  ]);
+
+  if (joinedVerses.size === 0) {
+    return {
+      activeNow: [],
+      todayTimeline: [],
+      countsByVerse: {},
+      lastEventAt: null,
+    };
+  }
+
+  const events = (eventsRaw || []).filter((row) => joinedVerses.has(normalizeVerseKey(row?.verse_key)));
 
   // Active now: verses with activity in last 10 minutes
   const activeNowCutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();

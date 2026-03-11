@@ -7,11 +7,17 @@ import {
   normalizeConnectorActivityRow,
 } from "../lib/activityNormalize.js";
 
-const FALLBACK_COMING_SOON = [
-  { key: "xbox", label: "Xbox", description: "Coming soon" },
-  { key: "playstation", label: "PlayStation", description: "Coming soon" },
-  { key: "youtube", label: "YouTube", description: "Coming soon" },
-];
+const FALLBACK_COMING_SOON = {
+  discord: { key: "discord", label: "Discord", description: "Link your Discord presence", status: "planned" },
+  steam: { key: "steam", label: "Steam", description: "Coming soon", status: "planned" },
+  spotify: { key: "spotify", label: "Spotify", description: "Coming soon", status: "planned" },
+  xbox: { key: "xbox", label: "Xbox", description: "Coming soon", status: "planned" },
+  playstation: { key: "playstation", label: "PlayStation", description: "Coming soon", status: "planned" },
+  youtube: { key: "youtube", label: "YouTube", description: "Coming soon", status: "planned" },
+};
+
+const COMING_SOON_ORDER = ["discord", "steam", "spotify", "xbox", "playstation", "youtube"];
+const FORCED_COMING_SOON_KEYS = new Set(["steam", "spotify", "xbox"]);
 
 function normalizeLinkedConnectorRow(row = {}) {
   const connectorKey = String(row.connector_key || row.connectorKey || row.key || "").trim().toLowerCase();
@@ -43,25 +49,32 @@ function normalizeCatalog(catalogRaw = {}) {
 }
 
 function buildComingSoonTiles(catalogRows = []) {
-  const rows = catalogRows
-    .filter((row) => row.key !== "spotify")
-    .filter((row) => row.status !== "available")
-    .map((row) => ({
-      key: row.key,
-      label: row.label,
-      description: row.description || "Coming soon",
-    }));
+  const byKey = new Map((catalogRows || []).map((row) => [row.key, row]));
+  const rows = [];
 
-  if (rows.length >= 3) return rows.slice(0, 3);
+  for (const key of COMING_SOON_ORDER) {
+    const source = byKey.get(key) || FALLBACK_COMING_SOON[key];
+    if (!source) continue;
 
-  const used = new Set(rows.map((row) => row.key));
-  for (const fallback of FALLBACK_COMING_SOON) {
-    if (used.has(fallback.key)) continue;
-    rows.push(fallback);
-    if (rows.length >= 3) break;
+    const status = String(source.status || "").trim().toLowerCase();
+    const forcedComingSoon = FORCED_COMING_SOON_KEYS.has(key);
+    if (status === "available" && !forcedComingSoon) continue;
+
+    rows.push({
+      key,
+      label: source.label || source.displayName || key,
+      description: FORCED_COMING_SOON_KEYS.has(key)
+        ? "Coming soon"
+        : (source.description || "Coming soon"),
+    });
   }
 
-  return rows;
+  if (rows.length > 0) return rows.slice(0, 4);
+
+  return COMING_SOON_ORDER
+    .map((key) => FALLBACK_COMING_SOON[key])
+    .filter(Boolean)
+    .slice(0, 4);
 }
 
 function detectRouteMissing(error) {

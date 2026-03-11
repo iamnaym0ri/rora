@@ -15,7 +15,7 @@ function Profile({openEdit, postMedia, fullProfile, openFriendsList, clMedia, ad
   const [tweetT, setTweetT] = useState(false);
   const [media, setMedia] = useState("Posts");
 
-  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
   const DEFAULT_BANNER_URL = import.meta.env.VITE_DEFAULT_BANNER_URL || "https://i.pinimg.com/1200x/96/8c/29/968c298c224f2634b0dde977d64fc6fb.jpg";
 
   useEffect(() => {

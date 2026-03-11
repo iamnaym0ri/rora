@@ -5,6 +5,7 @@ import {
   formatRelativeTimeShort,
   formatVerseLabel,
 } from "../lib/activityFormatters.js";
+import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
 
 function normalizeHandle(value = "") {
   return String(value || "").replace(/^@/, "").trim();
@@ -34,6 +35,7 @@ export default function FriendsActivityCard({
   rows = [],
   loading = false,
   error = "",
+  hasFriends = true,
   onRetry,
   onVerseNavigate,
 }) {
@@ -75,7 +77,9 @@ export default function FriendsActivityCard({
       ) : null}
 
       {!loading && !error && rows.length === 0 ? (
-        <p>Your friends haven't been active recently.</p>
+        <div className="profile-friends-empty-state">
+          <p>{hasFriends ? "Your friends haven't been active recently." : "No friends yet."}</p>
+        </div>
       ) : null}
 
       {!loading && !error && rows.length > 0 ? (
@@ -90,16 +94,13 @@ export default function FriendsActivityCard({
               row?.pfp ||
               ""
             ).trim();
+            const resolvedAvatar = avatar || DEFAULT_PFP_URL;
             const verseKey = resolveVerseKey(row);
 
             return (
               <div key={`friend-activity-${row?.id || index}`} className="profile-friends-activity-row">
                 <div className="profile-friends-avatar-shell">
-                  {avatar ? (
-                    <img src={avatar} alt={displayName} className="profile-friends-avatar" />
-                  ) : (
-                    <div className="profile-friends-avatar-fallback">{String(displayName || "U").charAt(0).toUpperCase()}</div>
-                  )}
+                  <img src={resolvedAvatar} alt={displayName} className="profile-friends-avatar" />
                 </div>
 
                 <div className="profile-friends-activity-copy">

@@ -2158,7 +2158,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
           <div className="main-messages-center">
             {!showComposer ? (
               <div className="main-empty-state">
-                <p>Select a conversation to start chatting.</p>
+                <p>Select a conversation to start chatting or make some friends :)</p>
               </div>
             ) : (
               <>

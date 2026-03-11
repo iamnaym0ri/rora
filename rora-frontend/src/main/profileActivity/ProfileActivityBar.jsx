@@ -46,6 +46,10 @@ export default function ProfileActivityBar({
     () => ({ ...(baseActivity || {}), ...(activityOverrides || {}) }),
     [activityOverrides, baseActivity]
   );
+  const hasFriends = Number(
+    profile?.friends?.totalCount
+    ?? (Array.isArray(profile?.friends?.friends) ? profile.friends.friends.length : 0)
+  ) > 0;
 
   const connector = useConnectorActivity({
     activity,
@@ -124,6 +128,7 @@ export default function ProfileActivityBar({
             rows={friends.rows}
             loading={friends.loading}
             error={friends.error}
+            hasFriends={hasFriends}
             onRetry={onProfileRetry}
             onVerseNavigate={navigateToVerse}
           />

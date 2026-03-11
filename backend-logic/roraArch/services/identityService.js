@@ -5,6 +5,7 @@ import { canViewUserProfile } from "../contracts/profileVisibility.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
+import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
@@ -265,7 +266,7 @@ export async function getFullUserByIdentifier(identifier) {
     email: user.email,
     role: user.role,
     name: user.name,
-    pfp: profile.profile_picture,
+    pfp: resolveProfilePicture(profile.profile_picture),
     banner: profile.banner_picture,
     bio: profile.bio,
     profileVisibility,

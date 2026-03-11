@@ -12,7 +12,7 @@ export default function Posts({ data, comment, share, adapt}) {
 
   const media = data.media?.visualMedia || [];
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
   const resolveMediaUrl = (url) => {
     if (!url) return "";
     const u = String(url);

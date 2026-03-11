@@ -43,7 +43,7 @@ export default function ViewProfile() {
                 <div className="bannerWrapper">
                     <CardContain dataType="image" width="100%" height="100%" shape="rectangular" content={profile.banner || "https://i.pinimg.com/1200x/96/8c/29/968c298c224f2634b0dde977d64fc6fb.jpg"}/>
                     <Contain classN="containB" width="fit-content" height="fit-content">
-                        <CardContain  dataType="image" width="175px" height="175px" shape="circle" content={profile.pfp || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg"}/>
+                        <CardContain  dataType="image" width="175px" height="175px" shape="circle" content={profile.pfp || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg"}/>
                     </Contain>
                 </div>
 

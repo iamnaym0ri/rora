@@ -10,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
+import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
 
 function firstMedia(packet) {
   const media = packet?.payload?.media;
@@ -187,6 +188,8 @@ export function VerseRecommendationWidget({
   liked,
   onLike,
   onJoin,
+  joinDisabled = false,
+  joinLabel = "Join",
   onEnter,
   enterDisabled = false,
   enterLabel = "Enter",
@@ -194,32 +197,39 @@ export function VerseRecommendationWidget({
   pending,
 }) {
   const accent = meta?.accentColor || "#9ea6b6";
+  const verseTitle = meta?.displayName || verse?.title || "Verse";
+  const titleClassName = `${meta?.fontClass || ""}${isAestheticVerseLabel(verseTitle) ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   return (
     <article className="vf-rec-widget" style={{ "--vf-accent": accent }}>
       <div className="vf-rec-top">
-        <p>{verse?.title || meta?.displayName || "Verse"}</p>
+        <p className={titleClassName}>{verseTitle}</p>
         <button
           className={`vf-like-btn${liked ? " is-on" : ""}`}
           type="button"
           onClick={() => onLike?.(verse)}
           aria-label="Toggle like"
         >
-          <Heart size={13} />
+          <Heart size={22} fill={liked ? "currentColor" : "none"} />
         </button>
       </div>
       <p className="vf-rec-reason">{verse?.reasonSummary || meta?.description || "Recommended for you"}</p>
       {verse?.friendCount ? <p className="vf-rec-reason">{verse.friendCount} friends active</p> : null}
       <div className="vf-rec-actions">
         {!verse?.joined ? (
-          <button type="button" onClick={() => onJoin?.(verse)} disabled={pending}>
-            Join
+          <button
+            type="button"
+            className="vf-rec-cta is-join"
+            onClick={() => onJoin?.(verse)}
+            disabled={pending || joinDisabled}
+          >
+            {joinLabel}
           </button>
         ) : (
-          <button type="button" onClick={() => onEnter?.(verse)}>
+          <button type="button" className="vf-rec-cta is-join" onClick={() => onEnter?.(verse)} disabled={enterDisabled}>
             {enterLabel}
           </button>
         )}
-        <button type="button" onClick={() => onDismiss?.(verse)} disabled={pending}>
+        <button type="button" className="vf-rec-cta is-dismiss" onClick={() => onDismiss?.(verse)} disabled={pending}>
           {verse?.isHiddenByUser ? "Restore" : "Dismiss"}
         </button>
       </div>
@@ -325,7 +335,7 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         {avatar ? (
           <img src={avatar} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
         ) : (
-          <span className="vf-cockpit-avatar is-fallback">{String(displayName || username || "U").charAt(0).toUpperCase()}</span>
+          <img src={DEFAULT_PFP_URL} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
         )}
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
@@ -389,7 +399,7 @@ export function AestheticCockpitSlotWidget(props) {
         {avatar ? (
           <img src={avatar} alt={displayName} className="vf-cockpit-avatar" />
         ) : (
-          <span className="vf-cockpit-avatar is-fallback">{String(displayName || "U").charAt(0).toUpperCase()}</span>
+          <img src={DEFAULT_PFP_URL} alt={displayName || "subaccount"} className="vf-cockpit-avatar" />
         )}
         <div className="vf-cockpit-copy">
           <strong>{displayName}</strong>

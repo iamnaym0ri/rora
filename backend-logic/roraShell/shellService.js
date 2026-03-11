@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { error } from "console";
 import path from "path";
+import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 
 //registers into rora
 export async function register(req, res) {
@@ -68,7 +69,7 @@ export async function login(req, res) {
     username: foundUser.username,
     email: foundUser.email,
     role: foundUser.role,
-    pfp: profile.profile_picture,
+    pfp: resolveProfilePicture(profile.profile_picture),
     banner: profile.banner_picture,
     bio: profile.bio,
     name: foundUser.name,
@@ -161,7 +162,7 @@ export async function getFullUserByIdentifier(identifier) {
     email: user.email,
     role: user.role,
     name: user.name,
-    pfp: profile.profile_picture,
+    pfp: resolveProfilePicture(profile.profile_picture),
     banner: profile.banner_picture,
     bio: profile.bio,
   };

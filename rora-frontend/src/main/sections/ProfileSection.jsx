@@ -9,7 +9,7 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
-import { normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -2221,7 +2221,7 @@ export default function ProfileSection() {
   const ownerPerspective = isSelf ? "your" : "the";
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
   const profileBio = normalizeBioText(profile?.core?.bio);
-  const profileAvatar = normalizeImageSource(profile?.core?.profilePicture);
+  const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",

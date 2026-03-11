@@ -5,6 +5,7 @@
  * for the profile redesign. Governs what outsiders, friends, and self
  * can see on a user profile.
  */
+import { resolveProfilePicture } from "./profileDefaults.js";
 
 // --- Visibility Levels ---
 
@@ -190,7 +191,7 @@ export function buildAggregatedProfile({
       username: user.username,
       name: user.name || null,
       bio: profile.bio || null,
-      profilePicture: profile.profile_picture || null,
+      profilePicture: resolveProfilePicture(profile.profile_picture),
       profileVisibility: profile.profile_visibility || "public",
     },
   };
@@ -221,7 +222,7 @@ export function buildAggregatedProfile({
         userId: f.friend_id || f.userId,
         username: f.username || "Unknown",
         displayName: f.display_name || f.displayName || f.name || f.username || "Unknown",
-        profilePicture: f.profile_picture || null,
+        profilePicture: resolveProfilePicture(f.profile_picture),
         presenceStatus: f.presence_status || f.presenceStatus || null,
       })),
       totalCount: friends.length,

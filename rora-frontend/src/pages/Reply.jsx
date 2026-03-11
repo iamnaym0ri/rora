@@ -11,7 +11,7 @@ export default function Reply({ tweet, enter, leave }) {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false)
 
-  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
 
   useEffect(() => {
     let alive = true;

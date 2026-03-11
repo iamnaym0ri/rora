@@ -9,7 +9,7 @@ export default function Tweets({ data, replies, share , adapt }) {
   const [likeCount, setLikeCount] = useState(data.like_count ?? 0);
   const [liked, setLiked] = useState(data.liked_by_me ?? false);
 
-  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/736x/83/bc/8b/83bc8b88cf6bc4b4e04d153a418cde62.jpg";
+  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL || "https://i.pinimg.com/1200x/d9/9b/34/d99b34f5cdc46e1f8c1fa9166e17d341.jpg";
 
   function getRelativeTime(timestamp) {
       const now = new Date();

@@ -867,6 +867,8 @@ export default function VersesSection({ versePriorityContext = null }) {
                             liked={liked}
                             onLike={toggleLike}
                             onJoin={joinVerse}
+                            joinDisabled={comingSoon}
+                            joinLabel={comingSoon ? "Coming soon" : "Join"}
                             onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
                             enterDisabled={comingSoon}
                             enterLabel={comingSoon ? "Coming soon" : "Enter"}

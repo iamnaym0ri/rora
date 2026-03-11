@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Star,
   UserCircle2,
+  X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -32,7 +33,7 @@ import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
-import { normalizeImageSource } from "./utils/profileDefaults.js";
+import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import "./main.css";
@@ -196,6 +197,15 @@ function MainShellInner() {
   const shellBackgroundTransitionTimersRef = useRef([]);
   const mailButtonRef = useRef(null);
   const quickAccessRef = useRef(null);
+  const searchSurfaceRef = useRef(null);
+  const userSearchCardRef = useRef(null);
+
+  const clearSearchUi = useCallback(() => {
+    setSearchOpen(false);
+    setSearching(false);
+    setSearchQuery("");
+    setSearchResults({ users: [], verses: [], errors: [] });
+  }, []);
 
   const {
     events: inboxEvents,
@@ -240,16 +250,15 @@ function MainShellInner() {
   }, [heartbeat]);
 
   useEffect(() => {
-    setSearchOpen(false);
-    setSearchResults({ users: [], verses: [], errors: [] });
+    clearSearchUi();
     setQuickAccessDropdownOpen(false);
-  }, [activeSection]);
+  }, [activeSection, clearSearchUi]);
 
   useEffect(() => {
     if (!composerOpen) return;
-    setSearchOpen(false);
+    clearSearchUi();
     setInboxOpen(false);
-  }, [composerOpen]);
+  }, [composerOpen, clearSearchUi]);
 
   useEffect(() => {
     setInboxOpen(false);
@@ -268,6 +277,21 @@ function MainShellInner() {
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [quickAccessDropdownOpen]);
+
+  useEffect(() => {
+    if (!searchOpen && !searchQuery.trim()) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (!(target instanceof Element)) return;
+      if (searchSurfaceRef.current?.contains(target)) return;
+      if (userSearchCardRef.current?.contains(target)) return;
+      clearSearchUi();
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [clearSearchUi, searchOpen, searchQuery]);
 
   const loadVerseSearchMetadata = useCallback(async () => {
     try {
@@ -446,9 +470,7 @@ function MainShellInner() {
     const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase();
 
     if (!q) {
-      setSearchOpen(false);
-      setSearching(false);
-      setSearchResults({ users: [], verses: [], errors: [] });
+      clearSearchUi();
       return;
     }
 
@@ -502,7 +524,7 @@ function MainShellInner() {
     } finally {
       setSearching(false);
     }
-  }, [searchQuery, shellMeta.searchMode, verseSearchMetadata]);
+  }, [clearSearchUi, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
 
   useEffect(() => {
     if (shellMeta.searchMode !== "verses") return;
@@ -580,9 +602,7 @@ function MainShellInner() {
       };
       await axios.post("/rora/main/notifications", { notification });
       toast.success(`Friend request sent to @${receiverUsername}`);
-      setSearchOpen(false);
-      setSearchResults({ users: [], verses: [], errors: [] });
-      setSearchQuery("");
+      clearSearchUi();
     } catch (error) {
       if (Number.isFinite(userId)) {
         setPendingSearchRequestsById((prev) => {
@@ -593,7 +613,7 @@ function MainShellInner() {
       }
       toast.error(error?.response?.data?.message || "Failed to send friend request.");
     }
-  }, [user?.id, user?.pfp, user?.username]);
+  }, [clearSearchUi, user?.id, user?.pfp, user?.username]);
 
   const loadVerseSettings = useCallback(async ({ silent = false } = {}) => {
     setVerseSettingsState((prev) => ({
@@ -953,7 +973,7 @@ function MainShellInner() {
       <header className="main-top-chrome">
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
-          <div className="main-top-search-wrap">
+          <div className="main-top-search-wrap" ref={searchSurfaceRef}>
             <TopChromeSearch
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
@@ -991,7 +1011,7 @@ function MainShellInner() {
                                 });
                                 openVerseFromMain(verseKey);
                               }
-                              setSearchOpen(false);
+                              clearSearchUi();
                             }}
                           >
                             <span className="main-search-verse-card-copy">
@@ -1179,11 +1199,25 @@ function MainShellInner() {
       </header>
 
       {showUserSearchOverlay ? (
-        <div className="main-search-overlay">
-          <div className="main-search-card">
+        <div
+          className="main-search-overlay"
+          onMouseDown={(event) => {
+            if (event.target !== event.currentTarget) return;
+            clearSearchUi();
+          }}
+        >
+          <div ref={userSearchCardRef} className="main-search-card" onMouseDown={(event) => event.stopPropagation()}>
             <div className="main-search-card-head">
               <p>Search Results</p>
-              <button type="button" onClick={() => setSearchOpen(false)}>Close</button>
+              <button
+                type="button"
+                className="main-search-close-btn"
+                onClick={clearSearchUi}
+                aria-label="Close search results"
+                title="Close search results"
+              >
+                <X size={15} />
+              </button>
             </div>
             {searching ? <p className="main-muted-copy">Searching...</p> : null}
 
@@ -1195,7 +1229,7 @@ function MainShellInner() {
                     const uiState = getUserSearchUiState(row);
                     const username = String(row?.username || "").replace(/^@/, "") || "unknown";
                     const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
-                    const avatar = normalizeImageSource(row?.pfp || row?.profilePicture || row?.avatar);
+                    const avatar = normalizeAvatarSource(row?.pfp || row?.profilePicture || row?.avatar);
                     const canOpen = uiState.canOpenProfile && Number.isFinite(uiState.userId);
 
                     if (canOpen) {
@@ -1206,7 +1240,7 @@ function MainShellInner() {
                           className="main-search-user-row is-clickable"
                           onClick={() => {
                             openProfileForUser(uiState.userId);
-                            setSearchOpen(false);
+                            clearSearchUi();
                           }}
                         >
                           <div className="main-search-user-main">
@@ -1288,7 +1322,7 @@ function MainShellInner() {
                               });
                               openVerseFromMain(verseKey);
                             }
-                            setSearchOpen(false);
+                            clearSearchUi();
                           }}
                         >
                           <span className="main-search-verse-card-copy">

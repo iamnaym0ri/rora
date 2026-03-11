@@ -47,7 +47,7 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
-import { normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 
 const PANEL_ICON_MAP = {
   Bell,
@@ -201,7 +201,7 @@ function resolveAssetUrl(rawUrl) {
 }
 
 function avatarFromProfile(profile = {}, meta = null, user = null) {
-  return normalizeImageSource(resolveAssetUrl(
+  return normalizeAvatarSource(resolveAssetUrl(
     profile.profile_picture ||
     profile.profilePicture ||
     profile.pfp ||
@@ -681,7 +681,7 @@ function AestheticNativeProfileSurface({
   loading,
 }) {
   const normalizedBio = normalizeBioText(bio);
-  const normalizedAvatar = normalizeImageSource(avatar);
+  const normalizedAvatar = normalizeAvatarSource(avatar);
   const normalizedBanner = normalizeImageSource(banner);
   const timeline = activeTab === "media"
     ? posts.filter((item) => !!postCoverFromItem(item))
@@ -2046,12 +2046,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     enterVersePrompt.verseName || enterPromptMeta?.displayName || "Verse",
     { full: true }
   );
-  const mainAccountAvatar =
+  const mainAccountAvatar = normalizeAvatarSource(
     user?.pfp ||
     user?.profile_picture ||
     user?.profilePicture ||
     user?.avatar ||
-    "";
+    ""
+  );
   const assignedSlotCount = slotDraft.filter((id) => String(id || "").trim()).length;
 
   useEffect(() => {

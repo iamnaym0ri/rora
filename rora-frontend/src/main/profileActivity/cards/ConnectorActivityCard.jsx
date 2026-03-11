@@ -130,16 +130,7 @@ export default function ConnectorActivityCard({
         <div className="profile-connector-empty-state">
           {!isSpotifyLinked ? (
             <>
-              <p>Connect Spotify to show what you're listening to.</p>
-              <button
-                type="button"
-                className="profile-connector-connect-btn"
-                onClick={onConnectSpotify}
-                disabled={actionBusy === "connect"}
-              >
-                {actionBusy === "connect" ? <Loader2 size={14} className="spin" /> : <Music2 size={14} />}
-                <span>{actionBusy === "connect" ? "Connecting..." : "Connect Spotify"}</span>
-              </button>
+              <p>Connectors are in development.</p>
 
               <div className="profile-connector-coming-soon-list">
                 {comingSoonTiles.map((tile) => {
