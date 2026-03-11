@@ -19,6 +19,19 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const SESSION_SECRET = process.env.SESSION_SECRET || "fallback_secret";
 
+function normalizeOrigin(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  return raw.replace(/\/+$/, "");
+}
+
+function parseOriginList(value) {
+  return String(value || "")
+    .split(",")
+    .map((entry) => normalizeOrigin(entry))
+    .filter(Boolean);
+}
+
 app.use((req, res, next) => {
   console.log("➡️ Incoming:", req.method, req.path);
   next();
@@ -27,17 +40,21 @@ app.use((req, res, next) => {
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
-  "http://localhost:5173",
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+  normalizeOrigin("http://localhost:5173"),
+  normalizeOrigin(process.env.FRONTEND_URL),
+  normalizeOrigin(process.env.FRONTEND_ORIGIN),
+  ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),
+];
+const uniqueAllowedOrigins = Array.from(new Set(allowedOrigins.filter(Boolean)));
 
-console.log("Allowed origins:", allowedOrigins);
+console.log("Allowed origins:", uniqueAllowedOrigins);
 
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin) return cb(null, true);
 
-    if (allowedOrigins.includes(origin)) {
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (uniqueAllowedOrigins.includes(normalizedOrigin)) {
       return cb(null, true);
     }
 
@@ -109,7 +126,7 @@ process.on("uncaughtException", (err) => {
 // ─── Startup: OAuth host consistency check ──────────────────────────
 (function validateOAuthHosts() {
   const callbackUrl = process.env.DISCORD_CALLBACK_URL || "";
-  const frontendUrl = process.env.FRONTEND_URL || "";
+  const frontendUrl = process.env.FRONTEND_ORIGIN || process.env.FRONTEND_URL || "";
   if (!callbackUrl || !frontendUrl) return;
 
   try {
