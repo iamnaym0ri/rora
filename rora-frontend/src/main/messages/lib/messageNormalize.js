@@ -1,4 +1,5 @@
 import { getVerseMeta } from "../../utils/verseVisuals.js";
+import { isComingSoonVerse } from "../../utils/verseAvailability.js";
 
 export function isImageUrl(url) {
   const value = String(url || "").toLowerCase();
@@ -194,11 +195,13 @@ export function buildLookIntoRows(summaries = [], metaMap = {}) {
   const rows = [];
 
   for (const summary of summaries || []) {
-    const verseMeta = getVerseMeta(summary?.verseKey, metaMap);
+    const verseKey = String(summary?.verseKey || "").trim().toLowerCase();
+    const verseMeta = getVerseMeta(verseKey, metaMap);
+    const comingSoon = isComingSoonVerse(verseKey);
     const baseCaps = summary?.capabilities || {};
     const base = {
-      verseKey: summary?.verseKey,
-      verseName: summary?.verseName || verseMeta?.displayName || summary?.verseKey,
+      verseKey,
+      verseName: summary?.verseName || verseMeta?.displayName || verseKey,
       accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
       fontClass: summary?.fontClass || verseMeta?.fontClass || "",
       iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
@@ -206,7 +209,8 @@ export function buildLookIntoRows(summaries = [], metaMap = {}) {
         canReply: baseCaps.canReply !== false,
         canPreview: baseCaps.canPreview !== false,
         canSendMedia: baseCaps.canSendMedia !== false,
-        canEnterVerse: baseCaps.canEnterVerse !== false,
+        canEnterVerse: baseCaps.canEnterVerse !== false && !comingSoon,
+        comingSoon,
       },
       enterVerseUrl: summary?.enterVerseUrl || null,
     };
@@ -214,6 +218,7 @@ export function buildLookIntoRows(summaries = [], metaMap = {}) {
     const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
     if (threadRows.length > 0) {
       for (const thread of threadRows) {
+        const threadCaps = thread.capabilities || {};
         rows.push({
           ...base,
           threadId: thread.threadId || null,
@@ -223,7 +228,12 @@ export function buildLookIntoRows(summaries = [], metaMap = {}) {
           unreadCount: Number(thread.unreadCount || 0),
           lastMessagePreview: thread.lastMessagePreview || "",
           lastMessageAt: thread.lastMessageAt || null,
-          capabilities: { ...base.capabilities, ...(thread.capabilities || {}) },
+          capabilities: {
+            ...base.capabilities,
+            ...threadCaps,
+            canEnterVerse: (threadCaps.canEnterVerse ?? base.capabilities.canEnterVerse) !== false && !comingSoon,
+            comingSoon,
+          },
           enterVerseUrl: thread.enterVerseUrl || base.enterVerseUrl,
         });
       }

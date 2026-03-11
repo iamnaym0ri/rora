@@ -2,42 +2,120 @@ import * as identityModel from "../models/identityModel.js";
 import * as blockModel from "../models/blockModel.js";
 import * as socialModel from "../models/socialModel.js";
 import { canViewUserProfile } from "../contracts/profileVisibility.js";
+import { buildSessionUser } from "../contracts/sessionUser.js";
+import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
+import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
+import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitUpdatedProfile } from "./friendActivityService.js";
 
+/**
+ * Legacy register — kept as dev shortcut (bypasses email verification).
+ * In production (NODE_ENV=production), returns 410 — use /auth/signup/* instead.
+ */
 export async function register(req, res) {
+  if (process.env.NODE_ENV === "production") {
+    return res.status(410).json({
+      message: "Direct registration is disabled. Use /auth/signup/start for email verification flow.",
+      code: "register_disabled",
+    });
+  }
+
   const { username, password, email, name } = req.body;
 
   if (!email || !password || !username) {
     return res.status(400).json({ message: "Missing required fields." });
   }
 
-  const exist = await identityModel.findUser(email);
+  // ── Input validation ──
+  const usernameCheck = validateUsername(username);
+  if (!usernameCheck.valid) {
+    return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+  }
 
-  if (exist) {
+  const emailCheck = validateEmail(email);
+  if (!emailCheck.valid) {
+    return res.status(400).json({ message: emailCheck.message, code: emailCheck.code });
+  }
+
+  const passwordCheck = validatePassword(password);
+  if (!passwordCheck.valid) {
+    return res.status(400).json({ message: passwordCheck.message, code: passwordCheck.code });
+  }
+
+  // ── Pre-flight duplicate checks (friendly errors before RPC) ──
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const existByEmail = await identityModel.findUserByEmail(normalizedEmail);
+  if (existByEmail) {
     return res.status(409).json({
-      message: "An account already exist with this email. Please log in.",
+      message: "An account already exists with this email. Please log in.",
+      code: "email_taken",
+    });
+  }
+
+  const existByUsername = await identityModel.findUserByUsername(username);
+  if (existByUsername) {
+    return res.status(409).json({
+      message: "This username is already taken.",
+      code: "username_taken",
     });
   }
 
   try {
     const hash = await bcrypt.hash(password, 10);
-    const result = await identityModel.saveUser(username, hash, name, email);
+    const result = await identityModel.saveUser(username, hash, name, normalizedEmail);
 
-    req.session.user = {
-      id: result.id,
-      username: result.username,
-      email: result.email,
-      role: result.role,
-    };
+    // ── Ensure profile defaults ──
+    try {
+      await identityModel.ensureProfileDefaults(result.id, getProfileEnsureFields());
+    } catch (profileErr) {
+      console.error("[register] profile ensure failed:", profileErr.message);
+      // Non-fatal — profile row was likely created by save_user RPC
+    }
 
+    // ── Persist settings row with defaults ──
+    try {
+      const settingsDefaults = buildNewAccountSettings({
+        username: result.username,
+        email: result.email,
+        name: result.name || name || null,
+      });
+      await settingsModel.upsertSettingsRow(result.id, settingsDefaults);
+    } catch (settingsErr) {
+      console.error("[register] settings bootstrap failed:", settingsErr.message);
+      // Non-fatal — settings will be created on first read
+    }
+
+    // ── Build full session (identical to login) ──
+    const profile = await identityModel.findUserProfile(result.id);
+    const sessionUser = buildSessionUser({ userRow: result, profileRow: profile || {} });
+
+    req.session.user = sessionUser;
     req.session.lastActivity = Date.now();
 
-    return res.status(201).json({ message: "Regestration was succsesful⭐" });
+    return res.status(201).json({
+      message: "Registration successful",
+      user: sessionUser,
+    });
   } catch (err) {
-    console.error("The problem is:", err.message, err.details, err.hint);
-    return res.status(500).json({ message: "Internal Sever Error😞." });
+    // Catch DB unique constraint violations and return friendly errors
+    const errMsg = String(err?.message || "").toLowerCase();
+    const errCode = String(err?.code || "");
+
+    if (errCode === "23505" || errMsg.includes("unique") || errMsg.includes("duplicate")) {
+      if (errMsg.includes("username") || errMsg.includes("rora_username_lower_uniq")) {
+        return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
+      }
+      if (errMsg.includes("email") || errMsg.includes("rora_email_lower_uniq")) {
+        return res.status(409).json({ message: "An account already exists with this email.", code: "email_taken" });
+      }
+      return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
+    }
+
+    console.error("[register] error:", err.message, err.details, err.hint);
+    return res.status(500).json({ message: "Internal server error." });
   }
 }
 
@@ -59,23 +137,14 @@ export async function login(req, res) {
   }
 
   const profile = await identityModel.findUserProfile(foundUser.id);
+  const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
 
-  req.session.user = {
-    id: foundUser.id,
-    username: foundUser.username,
-    email: foundUser.email,
-    role: foundUser.role,
-    pfp: profile.profile_picture,
-    banner: profile.banner_picture,
-    bio: profile.bio,
-    name: foundUser.name,
-  };
-
+  req.session.user = sessionUser;
   req.session.lastActivity = Date.now();
 
   res.status(200).json({
-    message: "Login Successful ✨",
-    user: req.session.user,
+    message: "Login Successful",
+    user: sessionUser,
     successful: true,
   });
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
+import LoadingState from "../components/LoadingState.jsx";
 import "../main/main.css";
 
 function formatTime(value) {
@@ -244,7 +245,7 @@ export default function Messages() {
         <div className="main-messages-thread-list">
           {loadingThreads ? (
             <div className="main-messages-empty">
-              <p className="main-messages-empty-title">Loading threads...</p>
+              <LoadingState />
             </div>
           ) : threads.length === 0 ? (
             <div className="main-messages-empty">
@@ -333,7 +334,7 @@ export default function Messages() {
               )}
 
               {loadingThread ? (
-                <p className="main-messages-empty-hint">Loading conversation...</p>
+                <LoadingState />
               ) : threadError ? (
                 <p className="main-messages-empty-hint">{threadError}</p>
               ) : messages.length === 0 ? (

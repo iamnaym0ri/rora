@@ -23,6 +23,79 @@ export async function findUser(email) {
   return data;
 }
 
+/**
+ * Find user by email (case-insensitive).
+ */
+export async function findUserByEmail(email) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("*")
+    .ilike("email", email)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Find user by username (case-insensitive).
+ */
+export async function findUserByUsername(username) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("*")
+    .ilike("username", username)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Ensure profile row has all default fields filled.
+ * Only sets fields that are null/missing — never overwrites existing values.
+ */
+export async function ensureProfileDefaults(userId, defaults) {
+  const { data: existing, error: fetchErr } = await supabase
+    .from("user_profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (fetchErr) throw fetchErr;
+
+  if (!existing) {
+    // No profile row exists — create one with defaults
+    const { error: insertErr } = await supabase
+      .from("user_profiles")
+      .insert({ user_id: userId, ...defaults });
+    if (insertErr) throw insertErr;
+    return;
+  }
+
+  // Only patch null/empty fields
+  const patch = {};
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    if (key === "user_id") continue;
+    const current = existing[key];
+    if (current === null || current === undefined || current === "") {
+      // For bio, "" is the default so don't overwrite null with ""
+      if (key === "bio" && current === null && defaultValue === "") continue;
+      if (defaultValue !== null && defaultValue !== undefined && defaultValue !== "") {
+        patch[key] = defaultValue;
+      }
+    }
+  }
+
+  if (Object.keys(patch).length > 0) {
+    const { error: updateErr } = await supabase
+      .from("user_profiles")
+      .update(patch)
+      .eq("user_id", userId);
+    if (updateErr) throw updateErr;
+  }
+}
+
 export async function findUserByIdentifier(identifier) {
   let query = supabase.from("rora").select("*");
 

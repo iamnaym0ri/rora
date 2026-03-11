@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { useMain } from "../main/useMain.js";
+import LoadingState from "../components/LoadingState.jsx";
 import "../main/main.css";
 
 function formatLabel(value) {
@@ -104,7 +105,7 @@ export default function Overview() {
 
       {loading ? (
         <div className="main-dashboard-card">
-          <p className="main-dashboard-card-detail">Loading overview...</p>
+          <LoadingState />
         </div>
       ) : error ? (
         <div className="main-dashboard-card">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI } from "../../../assets/svg.jsx";
 
@@ -989,7 +990,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           {/* CENTER PANEL */}
           <main className="v-postFocus-panel v-postFocus-center">
             <div className="v-postFocus-panelScroll v-postFocus-centerScroll">
-              {loading && !post ? <div className="v-postFocus-loading">Loading…</div> : null}
+              {loading && !post ? <LoadingState compact className="v-postFocus-loading" /> : null}
 
               {post ? (
                 <>
@@ -1153,9 +1154,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                       <div
                         className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
                       >
-                        {boardsLoading ? (
-                          <div className="v-postFocus-saveHint">Loading boards...</div>
-                        ) : null}
+                        {boardsLoading ? <LoadingState compact className="v-postFocus-saveHint" /> : null}
 
                         {!boardsLoading && orderedBoards.length > 0 ? (
                           <>
@@ -1577,7 +1576,7 @@ function PostFocusCommentsPanel({
       </div>
 
       <div className={`v-postComments-list ${loading || !parents.length ? "v-postComment-list-empty" : ""}`}>
-        {loading && !parents.length ? <div className="v-postComments-hint">Loading…</div> : null}
+        {loading && !parents.length ? <LoadingState compact className="v-postComments-hint" /> : null}
         {!loading && !parents.length ? <div className="v-postComments-hint">Be the first to comment!</div> : null}
 
         {parents.map((p) => {
@@ -1723,7 +1722,7 @@ function PostFocusSavesPanel({
       </div>
 
       <div className={`${(loading && !payload) || !loading && payload && !users.length ? "v-postSaves-listEmpty" : "v-postSaves-list" }`}>
-        {loading && !payload ? <div className="v-postSaves-hint">Loading…</div> : null}
+        {loading && !payload ? <LoadingState compact className="v-postSaves-hint" /> : null}
         {!loading && payload && !users.length ? (
           <div className="v-postSaves-hint">No saves yet.</div>
         ) : null}

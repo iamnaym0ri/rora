@@ -188,6 +188,8 @@ export function VerseRecommendationWidget({
   onLike,
   onJoin,
   onEnter,
+  enterDisabled = false,
+  enterLabel = "Enter",
   onDismiss,
   pending,
 }) {
@@ -214,7 +216,7 @@ export function VerseRecommendationWidget({
           </button>
         ) : (
           <button type="button" onClick={() => onEnter?.(verse)}>
-            Enter
+            {enterLabel}
           </button>
         )}
         <button type="button" onClick={() => onDismiss?.(verse)} disabled={pending}>

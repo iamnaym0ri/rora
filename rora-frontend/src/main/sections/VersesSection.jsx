@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
 import { HeartI } from "../../assets/svg.jsx";
 import { resolveRecommendationRenderer } from "../contracts/rendererRegistry.js";
 import {
@@ -13,6 +14,7 @@ import {
   titleCaseVerse,
 } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
+import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { useMain } from "../useMain.js";
 import {
   emitVerseEnter,
@@ -367,6 +369,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const browseVerse = useMemo(() => browseVerses[browseIndex] || null, [browseVerses, browseIndex]);
   const activeVerse = verseBrowseMode ? (browseVerse || focusVerse) : focusVerse;
   const activeVerseKey = normalizeVerseKey(activeVerse?.verseType);
+  const activeIsComingSoon = isComingSoonVerse(activeVerseKey);
   const activeMeta = getVerseMeta(activeVerseKey, metaMap);
   const activeBrowseStats = activeVerseKey ? (browseStatsMap[activeVerseKey] || null) : null;
   const activeLiked = activeVerseKey ? likesSet.has(activeVerseKey) : false;
@@ -605,6 +608,10 @@ export default function VersesSection({ versePriorityContext = null }) {
   const enterVerse = useCallback((verse, context = {}) => {
     const key = normalizeVerseKey(verse?.verseType || verse?.verseKey);
     if (!key) return;
+    if (isComingSoonVerse(key)) {
+      toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+      return;
+    }
 
     void emitVerseEnter({
       verseKey: key,
@@ -703,8 +710,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section">
         <div className="main-empty-state">
-          <Loader2 size={16} className="spin" />
-          <p>Loading Verse Hub...</p>
+          <LoadingState />
         </div>
       </section>
     );
@@ -766,8 +772,12 @@ export default function VersesSection({ versePriorityContext = null }) {
                       <h3 className={heroTitleClassName}>
                         {heroTitle}
                       </h3>
-                      <button type="button" className="main-enter-verse-btn" onClick={() => enterVerse(activeVerse, { ui: "hero" })}>
-                        Enter
+                      <button
+                        type="button"
+                        className="main-enter-verse-btn"
+                        onClick={() => enterVerse(activeVerse, { ui: "hero" })}
+                      >
+                        {activeIsComingSoon ? "Coming soon" : "Enter"}
                       </button>
                     </div>
 
@@ -843,6 +853,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       const breakdownBadges = recommendationBreakdownBadges(verse);
                       const likeCount = countValue(verse?.likeCount, verse?.like_count);
                       const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
+                      const comingSoon = isComingSoonVerse(key);
                       return (
                         <div
                           key={`rec-${key}`}
@@ -857,6 +868,8 @@ export default function VersesSection({ versePriorityContext = null }) {
                             onLike={toggleLike}
                             onJoin={joinVerse}
                             onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
+                            enterDisabled={comingSoon}
+                            enterLabel={comingSoon ? "Coming soon" : "Enter"}
                             onDismiss={toggleDismiss}
                             pending={pending}
                           />
@@ -938,8 +951,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
       {verseBrowseMode && loadingBrowse ? (
         <div className="main-inline-loader">
-          <Loader2 size={14} className="spin" />
-          <span>Loading browse data...</span>
+          <LoadingState compact />
         </div>
       ) : null}
     </section>

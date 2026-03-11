@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../useAuth.js";
 import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
 import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
@@ -15,13 +15,21 @@ import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
 import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import {
   getRenderableSections,
   getSectionDefinitions,
   shouldRenderField,
   STORED_ONLY_POLICY,
 } from "./settingsRegistry.js";
+import { buildBackendUrl } from "../utils/backendUrl.js";
+import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
 import "../main.css";
+
+const CONNECTED_ACCOUNTS_SECTION = {
+  key: "connectedAccounts",
+  label: "Connected Accounts",
+};
 
 const SESSION_SECTION = {
   key: "session",
@@ -34,6 +42,13 @@ function formatTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Never";
   return date.toLocaleString();
+}
+
+function formatProviderName(value) {
+  const key = String(value || "").trim().toLowerCase();
+  if (key === "google") return "Google";
+  if (key === "discord") return "Discord";
+  return "Provider";
 }
 
 function buildBadges(field) {
@@ -51,8 +66,9 @@ function buildBadges(field) {
 }
 
 export default function SettingsPage() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const renderableSections = useMemo(() => getRenderableSections(), []);
   const {
     loading,
@@ -72,10 +88,20 @@ export default function SettingsPage() {
   } = useMainSettings({ user });
 
   const railSections = useMemo(
-    () => [...renderableSections.map((section) => ({ key: section.key, label: section.label })), SESSION_SECTION],
+    () => [
+      ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
+      CONNECTED_ACCOUNTS_SECTION,
+      SESSION_SECTION,
+    ],
     [renderableSections]
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
+  const [connectingProvider, setConnectingProvider] = useState("");
+  const [refreshingLinkedAccounts, setRefreshingLinkedAccounts] = useState(false);
+  const [recentlyConnectedProvider, setRecentlyConnectedProvider] = useState("");
+  const [linkedAccountsNotice, setLinkedAccountsNotice] = useState(
+    "Connected accounts will appear here after linking. Click refresh after callback."
+  );
 
   const sectionRefs = useRef(new Map());
 
@@ -122,6 +148,63 @@ export default function SettingsPage() {
     return () => observer.disconnect();
   }, [loading, loadError, railSections.length]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const connected = String(params.get("connected") || "").trim().toLowerCase();
+    const error = String(params.get("error") || "").trim().toLowerCase();
+
+    if (!connected && !error) return;
+
+    if (connected === "google" || connected === "discord") {
+      const providerName = formatProviderName(connected);
+      setRecentlyConnectedProvider(connected);
+      setLinkedAccountsNotice(`${providerName} linked. If status doesn't update yet, click Refresh.`);
+      toast.success(`${providerName} connected.`);
+      if (typeof refreshUser === "function") {
+        void refreshUser({ clearOnError: false, source: "settings" });
+      }
+    }
+
+    if (error === "google_link_failed" || error === "discord_link_failed") {
+      const providerName = error.startsWith("google") ? "Google" : "Discord";
+      setLinkedAccountsNotice(`${providerName} linking failed. Try again.`);
+      toast.error(`${providerName} linking failed.`);
+    }
+
+    params.delete("connected");
+    params.delete("error");
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : "",
+      },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, refreshUser]);
+
+  const startProviderLink = useCallback((provider) => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+    setConnectingProvider(cleanProvider);
+    window.location.href = buildBackendUrl(`/rora/main/auth/connect/${cleanProvider}/start`);
+  }, []);
+
+  const refreshConnectedAccounts = useCallback(async () => {
+    if (refreshingLinkedAccounts) return;
+    setRefreshingLinkedAccounts(true);
+    try {
+      if (typeof refreshUser === "function") {
+        await refreshUser({ clearOnError: false, source: "settings" });
+      }
+      toast.success("Session refreshed.");
+    } catch {
+      toast.error("Failed to refresh session.");
+    } finally {
+      setRefreshingLinkedAccounts(false);
+    }
+  }, [refreshUser, refreshingLinkedAccounts]);
+
   const enforcementSummary = useMemo(() => {
     const allSections = getSectionDefinitions();
     let renderedFields = 0;
@@ -161,7 +244,7 @@ export default function SettingsPage() {
   const handleLogout = useCallback(async () => {
     try {
       await logout();
-      navigate("/", { replace: true });
+      navigate("/login", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
       toast.error("Logout failed");
@@ -295,7 +378,7 @@ export default function SettingsPage() {
     <>
       {loading ? (
         <div className="main-settings-state-card">
-          <p>Loading settings...</p>
+          <LoadingState />
         </div>
       ) : loadError ? (
         <div className="main-settings-state-card is-error">
@@ -346,6 +429,73 @@ export default function SettingsPage() {
               })}
             </SettingsSectionCard>
           ))}
+
+          <SettingsSectionCard
+            id="settings-connected-accounts"
+            sectionKey={CONNECTED_ACCOUNTS_SECTION.key}
+            title="Connected Accounts"
+            description={AUTH_PROVIDER_FLAGS.google
+              ? "Link Google or Discord for one-click account access."
+              : "Link Discord for one-click account access."}
+            innerRef={(node) => registerSectionRef(CONNECTED_ACCOUNTS_SECTION.key, node)}
+          >
+            <p className="main-settings-connected-note">{linkedAccountsNotice}</p>
+
+            {AUTH_PROVIDER_FLAGS.google ? (
+              <SettingsRow
+                label="Google"
+                description="Use your Google account to sign in."
+              >
+                <div className="main-settings-connected-control">
+                  <span className={`main-settings-connected-status${recentlyConnectedProvider === "google" ? " is-on" : ""}`}>
+                    {recentlyConnectedProvider === "google" ? "Connected" : "Not connected"}
+                  </span>
+                  <button
+                    type="button"
+                    className="main-settings-connected-btn"
+                    onClick={() => startProviderLink("google")}
+                    disabled={connectingProvider === "google" || refreshingLinkedAccounts}
+                  >
+                    {connectingProvider === "google" ? "Redirecting..." : "Connect"}
+                  </button>
+                </div>
+              </SettingsRow>
+            ) : null}
+
+            <SettingsRow
+              label="Discord"
+              description="Use your Discord account to sign in."
+            >
+              <div className="main-settings-connected-control">
+                <span className={`main-settings-connected-status${recentlyConnectedProvider === "discord" ? " is-on" : ""}`}>
+                  {recentlyConnectedProvider === "discord" ? "Connected" : "Not connected"}
+                </span>
+                <button
+                  type="button"
+                  className="main-settings-connected-btn"
+                  onClick={() => startProviderLink("discord")}
+                  disabled={connectingProvider === "discord" || refreshingLinkedAccounts}
+                >
+                  {connectingProvider === "discord" ? "Redirecting..." : "Connect"}
+                </button>
+              </div>
+            </SettingsRow>
+
+            <SettingsRow
+              label="Refresh status"
+              description="No dedicated provider-status endpoint is exposed yet."
+            >
+              <button
+                type="button"
+                className="main-settings-connected-refresh"
+                onClick={refreshConnectedAccounts}
+                disabled={refreshingLinkedAccounts || !!connectingProvider}
+              >
+                <RefreshCcw size={14} />
+                <span>{refreshingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
+              </button>
+            </SettingsRow>
+          </SettingsSectionCard>
 
           <SettingsSectionCard
             id="settings-session"

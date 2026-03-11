@@ -1,4 +1,5 @@
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 export default function VerseJoinedManager({
   sectionKey = "joined-manager",
@@ -22,7 +23,7 @@ export default function VerseJoinedManager({
     >
       {loading ? (
         <div className="main-verse-settings-state">
-          <p>Loading joined verses...</p>
+          <LoadingState />
         </div>
       ) : error ? (
         <div className="main-verse-settings-state is-error">

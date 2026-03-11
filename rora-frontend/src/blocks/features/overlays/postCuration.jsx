@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 import { useVerse } from "../../../verseContext.js";
 
@@ -702,7 +703,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   if (booting) {
     return (
       <div className="pc-root" style={{ padding: 16 }}>
-        <div style={{ opacity: 0.8 }}>Loading composer...</div>
+        <LoadingState />
       </div>
     );
   }

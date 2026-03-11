@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 export default function DmThreadsBlock({ data, ui }) {
@@ -127,10 +128,8 @@ export default function DmThreadsBlock({ data, ui }) {
       <div className="v-dmThreads-head">
         <div>
           <div className="v-dmThreads-title">{ui?.title || "Messages"}</div>
-          <div className="v-dmThreads-sub">
-            {ui?.subtitle || "Select a chat"}
-            {loading ? " • Loading…" : ""}
-          </div>
+          <div className="v-dmThreads-sub">{ui?.subtitle || "Select a chat"}</div>
+          {loading ? <LoadingState compact className="v-dmThreads-sub" /> : null}
         </div>
 
         <button

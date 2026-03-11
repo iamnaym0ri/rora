@@ -3,6 +3,7 @@ import axios from "../../axios.jsx";
 import Contain from "../../MainComponents/Contain.jsx";
 import { SendI, HeartI, CommentI } from "../../assets/svg";
 import { useVerse } from "../../verseContext.js";
+import LoadingState from "../../components/LoadingState.jsx";
 
 export default function PostsBlock({
   verseId,
@@ -55,7 +56,7 @@ export default function PostsBlock({
       <div className={`v-posts v-posts--${variant} v-posts--${interaction}`}>
         {loading && (
           <div className="v-posts-empty">
-            <p className="v-posts-emptyTitle">Loading posts…</p>
+            <LoadingState />
             <p className="v-posts-emptySub">Fetching fresh drops.</p>
           </div>
         )}

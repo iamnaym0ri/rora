@@ -1,8 +1,10 @@
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import toast from "react-hot-toast";
 import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
+import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
 
 function MissingRoute({ routeKey }) {
   return (
@@ -18,6 +20,8 @@ function MissingRoute({ routeKey }) {
 export default function VerseNav() {
   const params = useParams(); 
   const verseName = params.verseName;
+  const normalizedVerseName = String(verseName || "").trim().toLowerCase();
+  const verseRouteUnauthorized = Boolean(normalizedVerseName) && !isVerseRouteAuthorized(normalizedVerseName);
 
   const location = useLocation();
   const { state } = location;
@@ -41,6 +45,15 @@ export default function VerseNav() {
   }, [routeState]);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!verseRouteUnauthorized) return;
+    toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+    navigate("/app", { replace: true });
+  }, [navigate, verseRouteUnauthorized]);
+
+  if (verseRouteUnauthorized) return null;
+
   const queryFromUrl = useMemo(() => {
     const query = new URLSearchParams(location.search || "");
     return {

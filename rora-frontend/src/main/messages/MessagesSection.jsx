@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, FileText, Loader2, Phone, PhoneIncoming, PhoneOff } from "lucide-react";
+import { ArrowUpRight, FileText, Phone, PhoneIncoming, PhoneOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority, normalizeVersePriorityKey } from "../utils/versePriority.js";
+import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -21,6 +22,7 @@ import CallBanner from "./components/CallBanner.jsx";
 import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
 import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
 import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
+import LoadingState from "../../components/LoadingState.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -305,11 +307,13 @@ function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
   const rows = [];
 
   for (const summary of summaries || []) {
-    const verseMeta = getVerseMeta(summary?.verseKey, metaMap);
+    const verseKey = String(summary?.verseKey || "").trim().toLowerCase();
+    const verseMeta = getVerseMeta(verseKey, metaMap);
+    const comingSoon = isComingSoonVerse(verseKey);
     const baseCaps = summary?.capabilities || {};
     const base = {
-      verseKey: summary?.verseKey,
-      verseName: summary?.verseName || verseMeta?.displayName || summary?.verseKey,
+      verseKey,
+      verseName: summary?.verseName || verseMeta?.displayName || verseKey,
       accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
       fontClass: summary?.fontClass || verseMeta?.fontClass || "",
       iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
@@ -317,7 +321,8 @@ function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
         canReply: baseCaps.canReply !== false,
         canPreview: baseCaps.canPreview !== false,
         canSendMedia: baseCaps.canSendMedia !== false,
-        canEnterVerse: baseCaps.canEnterVerse !== false,
+        canEnterVerse: baseCaps.canEnterVerse !== false && !comingSoon,
+        comingSoon,
       },
       enterVerseUrl: summary?.enterVerseUrl || null,
     };
@@ -325,6 +330,7 @@ function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
     const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
     if (threadRows.length > 0) {
       for (const thread of threadRows) {
+        const threadCaps = thread.capabilities || {};
         rows.push({
           ...base,
           threadId: thread.threadId || null,
@@ -334,7 +340,12 @@ function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
           unreadCount: Number(thread.unreadCount || 0),
           lastMessagePreview: thread.lastMessagePreview || "",
           lastMessageAt: thread.lastMessageAt || null,
-          capabilities: { ...base.capabilities, ...(thread.capabilities || {}) },
+          capabilities: {
+            ...base.capabilities,
+            ...threadCaps,
+            canEnterVerse: (threadCaps.canEnterVerse ?? base.capabilities.canEnterVerse) !== false && !comingSoon,
+            comingSoon,
+          },
           enterVerseUrl: thread.enterVerseUrl || base.enterVerseUrl,
         });
       }
@@ -1276,6 +1287,10 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const enterVerseMessaging = useCallback(async (target) => {
     const row = target || lookIntoThread;
     if (!row?.verseKey) return;
+    if (isComingSoonVerse(row.verseKey)) {
+      toast.error("Cant enter, in development", { id: "verse-unauthorized" });
+      return;
+    }
     const params = new URLSearchParams();
     params.set("surface", "messaging");
     if (row?.threadId) params.set("threadId", String(row.threadId));
@@ -1298,9 +1313,12 @@ export default function MessagesSection({ versePriorityContext = null }) {
   }, [lookIntoThread, navigate]);
 
   const lookIntoCapabilities = lookIntoThread?.capabilities || {};
+  const lookIntoVerseComingSoon = isComingSoonVerse(lookIntoThread?.verseKey);
   const composerCanReply = activeMode === "main" ? true : lookIntoCapabilities.canReply !== false;
   const composerCanSendMedia = activeMode === "main" ? true : lookIntoCapabilities.canSendMedia !== false;
-  const composerCanEnterVerse = activeMode === "main" ? false : lookIntoCapabilities.canEnterVerse !== false;
+  const composerCanEnterVerse = activeMode === "main"
+    ? false
+    : (lookIntoCapabilities.canEnterVerse !== false && !lookIntoVerseComingSoon);
   const activeSending = activeMode === "main" ? sending : lookIntoSending;
   const gifCooldownActive = gifAvailability.status === "cooldown" && Number(gifAvailability.cooldownUntil || 0) > Date.now();
   const gifEnabled = gifAvailability.status !== "unavailable" && !gifCooldownActive;
@@ -2174,9 +2192,13 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     )}
                   </div>
                   <div className="main-chat-head-right">
-                    {activeMode === "lookInto" && composerCanEnterVerse ? (
-                      <button type="button" className="main-inline-btn main-enter-verse-btn" onClick={() => enterVerseMessaging()}>
-                        Enter Verse <ArrowUpRight size={13} />
+                    {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
+                      <button
+                        type="button"
+                        className="main-inline-btn main-enter-verse-btn"
+                        onClick={() => enterVerseMessaging()}
+                      >
+                        {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={13} /></>}
                       </button>
                     ) : null}
                     <div className="main-vc-ready main-vc-ready-inline">
@@ -2220,8 +2242,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   ) : null}
                   {(activeMode === "main" ? loadingThread : loadingLookIntoThread) ? (
                     <div className="main-empty-state">
-                      <Loader2 size={14} className="spin" />
-                      <p>Loading conversation...</p>
+                      <LoadingState />
                     </div>
                   ) : (activeMode === "main" ? threadError : lookIntoThreadError) ? (
                     <div className="main-empty-state is-error">

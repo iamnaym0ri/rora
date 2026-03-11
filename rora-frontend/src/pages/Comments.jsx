@@ -3,6 +3,7 @@ import Posts from "./Posts.jsx";
 import axios from "../axios.jsx";
 import "../index.css"
 import CardContain from "../MainComponents/CardContain.jsx";
+import LoadingState from "../components/LoadingState.jsx";
 
 export default function Comment({ post, enter, leave }) {
   const [comments, setComments] = useState([]);
@@ -99,7 +100,7 @@ export default function Comment({ post, enter, leave }) {
 
                 <div className="commentList">
                     {loading ? (
-                        <p className="muted">Loading comments…</p>
+                        <LoadingState />
                     ) : comments.length === 0 ? (
                         <p className="muted">No comments yet.</p>
                     ) : (

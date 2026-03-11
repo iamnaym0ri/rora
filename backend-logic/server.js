@@ -6,6 +6,7 @@ import cors from "cors";
 import session from "express-session";
 import attachRoutes from "./routes.js";
 import sessionTimeout from "./middlewares/sessionTimeout.js";
+import passport from "passport";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -70,6 +71,7 @@ app.use(
   })
 );
 
+app.use(passport.initialize());
 app.use(sessionTimeout);
 
 app.get("/", (req, res) => {

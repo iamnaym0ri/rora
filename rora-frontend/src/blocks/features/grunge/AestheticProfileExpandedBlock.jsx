@@ -3,6 +3,7 @@ import { useVerse } from "../../../verseContext.js";
 import { XI, Back, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -1690,7 +1691,7 @@ function ConnectionsPane({
       </div>
 
       <div className="aprofX2__connectionsList">
-        {loading ? <div className="aprofX2__hint">Loading {safeMode}…</div> : null}
+        {loading ? <LoadingState compact className="aprofX2__hint" /> : null}
         {!loading && error ? <div className="aprofX2__hint">{error}</div> : null}
         {!loading && !error && !items.length ? (
           <div className="aprofX2__hint">
@@ -1883,6 +1884,7 @@ function BoardsCarouselCard({
   onEditBoard,
 }) {
   const anyMode = removeMode || editMode;
+  const loadingEmptyHint = /^loading/i.test(String(emptyHint || "").trim());
 
   return (
     <section className="aprofX2__card aprofX2__card1">
@@ -1921,7 +1923,7 @@ function BoardsCarouselCard({
       </div>
 
       {!boards.length ? (
-        <div className="aprofX2__hint">{emptyHint}</div>
+        loadingEmptyHint ? <LoadingState compact className="aprofX2__hint" /> : <div className="aprofX2__hint">{emptyHint}</div>
       ) : (
         <div className="aprofX2__carousel">
           {boards.map((b) => {
@@ -2926,7 +2928,7 @@ function PostCommentsDropdown({
 
   return (
     <div className="aprofX2__commentsDrop">
-      {loading ? <div className="aprofX2__commentsHint">Loading comments…</div> : null}
+      {loading ? <LoadingState compact className="aprofX2__commentsHint" /> : null}
       {!loading && error ? <div className="aprofX2__commentsHint">{error}</div> : null}
       {!loading && !error && !parents.length ? (
         <div className="aprofX2__commentsHint">No comments yet. Be the first!</div>

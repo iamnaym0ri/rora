@@ -11,7 +11,6 @@ import {
   Image,
   LayoutGrid,
   List,
-  Loader2,
   MessageCircle,
   MessagesSquare,
   MoreHorizontal,
@@ -29,6 +28,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
 import { CrownI } from "../../assets/svg.jsx";
 import {
   POLL_INTERVAL_IDLE_MS,
@@ -47,6 +47,7 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
+import { normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 
 const PANEL_ICON_MAP = {
   Bell,
@@ -200,7 +201,7 @@ function resolveAssetUrl(rawUrl) {
 }
 
 function avatarFromProfile(profile = {}, meta = null, user = null) {
-  return resolveAssetUrl(
+  return normalizeImageSource(resolveAssetUrl(
     profile.profile_picture ||
     profile.profilePicture ||
     profile.pfp ||
@@ -211,11 +212,11 @@ function avatarFromProfile(profile = {}, meta = null, user = null) {
     user?.avatar ||
     meta?.iconUrl ||
     ""
-  );
+  ));
 }
 
 function bannerFromProfile(profile = {}, meta = null, user = null) {
-  return resolveAssetUrl(
+  return normalizeImageSource(resolveAssetUrl(
     profile.banner ||
     profile.bannerUrl ||
     profile.cover ||
@@ -226,7 +227,7 @@ function bannerFromProfile(profile = {}, meta = null, user = null) {
     meta?.heroImageUrl ||
     meta?.fallbackConfig?.hero_image ||
     ""
-  );
+  ));
 }
 
 function profileDisplayName(profile = {}, slot = null, user = null) {
@@ -644,7 +645,7 @@ function OverviewPostDetail({ post, comments, loadingComments, commentsExpanded,
       {commentsExpanded ? (
         <div className="main-overview-comments-list">
           {loadingComments ? (
-            <p className="main-muted-copy">Loading comments...</p>
+            <LoadingState compact className="main-muted-copy" />
           ) : comments.length === 0 ? (
             <p className="main-muted-copy">No comment preview available for this post yet.</p>
           ) : (
@@ -679,6 +680,9 @@ function AestheticNativeProfileSurface({
   selectedPostId,
   loading,
 }) {
+  const normalizedBio = normalizeBioText(bio);
+  const normalizedAvatar = normalizeImageSource(avatar);
+  const normalizedBanner = normalizeImageSource(banner);
   const timeline = activeTab === "media"
     ? posts.filter((item) => !!postCoverFromItem(item))
     : activeTab === "tagged"
@@ -688,11 +692,20 @@ function AestheticNativeProfileSurface({
   return (
     <div className="aprof main-overview-native-aesthetic">
       <div className="aprof__scroll">
-        <div className="aprof__banner" style={banner ? { backgroundImage: `url(${banner})` } : undefined}>
+        <div
+          className="aprof__banner"
+          style={normalizedBanner ? { backgroundImage: `url(${normalizedBanner})` } : { backgroundColor: "#000000" }}
+        >
           <div className="aprof__bannerShade" />
           <div className="aprof__pfpRing">
             <div className="aprof__pfp">
-              {avatar ? <img src={avatar} alt={displayName || "Profile"} /> : <span />}
+              {normalizedAvatar ? (
+                <img src={normalizedAvatar} alt={displayName || "Profile"} />
+              ) : (
+                <span className="aprof__pfpFallback" aria-label="Default avatar">
+                  {String(displayName || username || "U").charAt(0).toUpperCase()}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -702,7 +715,7 @@ function AestheticNativeProfileSurface({
             <div className="aprof__display">{displayName || "Unnamed"}</div>
             <div className="aprof__user">@{username || "subaccount"}</div>
           </div>
-          {bio ? <div className="aprof__bio">{bio}</div> : null}
+          {normalizedBio ? <div className="aprof__bio">{normalizedBio}</div> : null}
           <div className="aprof__stats">
             <button type="button" className="aprof__stat">
               <span className="aprof__statNum">{followersCount == null ? "-" : compactCount(followersCount)}</span>
@@ -769,7 +782,7 @@ function AestheticNativeProfileSurface({
         </div>
 
         <div className="aprof__feed">
-          {loading ? <p className="main-muted-copy">Loading {activeTab}...</p> : null}
+          {loading ? <LoadingState compact className="main-muted-copy" /> : null}
           {!loading && timeline.length === 0 ? <p className="main-muted-copy">No {activeTab} yet.</p> : null}
           {!loading && timeline.map((item) => {
             const cover = postCoverFromItem(item);
@@ -1039,7 +1052,7 @@ function AestheticPostFocusSurface({
               {commentsOpen ? (
                 <div className="main-aesthetic-focus-comments">
                   {loadingComments ? (
-                    <p className="main-muted-copy">Loading comments...</p>
+                    <LoadingState compact className="main-muted-copy" />
                   ) : commentsError ? (
                     <p className="main-muted-copy">{commentsError}</p>
                   ) : commentRows.length === 0 ? (
@@ -1124,7 +1137,7 @@ function AestheticActivitySurface({
         </div>
         <div className="activity-list">
           {loading ? (
-            <p className="activity-empty">Loading activity...</p>
+            <LoadingState compact className="activity-empty" />
           ) : rows.length === 0 ? (
             <p className="activity-empty">No activity yet.</p>
           ) : (
@@ -1191,10 +1204,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
 
   if (loadingPanelData) {
     return (
-      <div className="main-inline-loader main-overview-inline-loader">
-        <Loader2 size={14} className="spin" />
-        <span>Loading panel data...</span>
-      </div>
+      <LoadingState compact className="main-inline-loader main-overview-inline-loader" />
     );
   }
 
@@ -2010,10 +2020,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const profileBanner = bannerFromProfile(selectedProfileData, selectedMeta, user);
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
-  const selectedBio =
-    selectedProfileData?.bio ||
-    user?.bio ||
-    "";
+  const selectedBio = normalizeBioText(selectedProfileData?.bio || user?.bio || "");
   const aestheticBoards = Array.isArray(contentSlices?.boards?.items) ? contentSlices.boards.items : [];
   const aestheticPosts = Array.isArray(contentSlices?.posts?.items) ? contentSlices.posts.items : [];
   const aestheticTabLoading = loadingContent && (aestheticFeedTab === "posts" || aestheticFeedTab === "media");
@@ -2059,8 +2066,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     return (
       <section className="main-section main-overview-section">
         <div className="main-empty-state">
-          <Loader2 size={16} className="spin" />
-          <p>Loading cockpit...</p>
+          <LoadingState />
         </div>
       </section>
     );
@@ -2241,7 +2247,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             ) : (
               <>
                 {!showAestheticNativeProfile ? (
-                  <div className="main-cockpit-viewer-identity" style={profileBanner ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` } : undefined}>
+                  <div
+                    className="main-cockpit-viewer-identity"
+                    style={profileBanner
+                      ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` }
+                      : { backgroundColor: "#000000" }}
+                  >
                     <div className="main-cockpit-identity-main">
                       {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
                       <div>
@@ -2346,7 +2357,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                         }`}
                       >
                         {loadingContent ? (
-                          <p className="main-muted-copy main-overview-empty-copy">Loading {contentType}...</p>
+                          <LoadingState compact className="main-muted-copy main-overview-empty-copy" />
                         ) : contentSlice.capability === "unavailable" ? (
                           <p className="main-muted-copy main-overview-empty-copy">{contentType} are unavailable for this verse right now.</p>
                         ) : contentSlice.items.length === 0 ? (

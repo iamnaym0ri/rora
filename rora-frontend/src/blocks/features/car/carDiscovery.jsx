@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useVerse } from "../../../verseContext.js";
+import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 
 export default function CarDiscoveryBlock({ mode = "explore", data, ui }) {
@@ -83,7 +84,7 @@ export default function CarDiscoveryBlock({ mode = "explore", data, ui }) {
   if (loading) {
     return (
       <div className="car-discovery loading">
-        <p>Loading lanes…</p>
+        <LoadingState />
       </div>
     );
   }

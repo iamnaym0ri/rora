@@ -1,6 +1,7 @@
-import { Loader2, Plus, RefreshCcw } from "lucide-react";
+import { Plus, RefreshCcw } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { threadAvatar, userLabel } from "../lib/messageNormalize.js";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 export default function ThreadList({
   loadingThreads,
@@ -109,8 +110,7 @@ export default function ThreadList({
       <div className="main-thread-list">
         {loadingThreads ? (
           <div className="main-empty-state">
-            <Loader2 size={14} className="spin" />
-            <p>Loading threads...</p>
+            <LoadingState />
           </div>
         ) : threads.length === 0 ? (
           <div className="main-empty-state">

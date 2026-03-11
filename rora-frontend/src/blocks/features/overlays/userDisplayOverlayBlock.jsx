@@ -3,6 +3,7 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { XI, SendI, FollowI, UnfollowI } from "../../../assets/svg.jsx";
 import AestheticProfileExpandedBlock from "../grunge/AestheticProfileExpandedBlock.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -451,7 +452,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
           </button>
         </div>
         <div className="aprofX2__empty">
-          <div className="aprofX2__emptyTitle">Loading profile…</div>
+          <LoadingState />
         </div>
       </div>
     );

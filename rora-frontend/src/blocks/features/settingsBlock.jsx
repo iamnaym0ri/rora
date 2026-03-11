@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import LoadingState from "../../components/LoadingState.jsx";
 
 function isObj(x) {
   return x && typeof x === "object" && !Array.isArray(x);
@@ -928,7 +929,7 @@ export default function VerseSettingsBlock(props) {
       <div className="vs-shell vs-shell-noAside">
         <main className="vs-right">
           {loading ? (
-            <div className="vs-state">Loading…</div>
+            <LoadingState />
           ) : err ? (
             <div className="vs-state vs-error">
               <div className="vs-error-text">{err}</div>

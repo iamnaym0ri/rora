@@ -15,6 +15,7 @@ import VerseSystemSection from "./components/VerseSystemSection.jsx";
 import useBlocks from "./hooks/useBlocks.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import { buildVerseSystemDefaults, VERSE_SYSTEM_GROUPS } from "./lib/verseSettingsRegistry.js";
 import "../main.css";
 
@@ -230,7 +231,7 @@ export default function VerseSettingsPage() {
   if (loading) {
     content = (
       <div className="main-settings-state-card">
-        <p>Loading verse settings...</p>
+        <LoadingState />
       </div>
     );
   } else if (unavailable) {

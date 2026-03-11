@@ -1,0 +1,563 @@
+/**
+ * Auth Onboarding Service — Handles all new auth flows:
+ *   - Email/password 3-step signup (start → verify → complete)
+ *   - OAuth callback processing (Google/Discord)
+ *   - OAuth profile completion (username setup)
+ *   - Account linking for logged-in users
+ *
+ * Reuses: usernamePolicy, sessionUser, newAccountDefaults
+ * Preserves: req.session.user as canonical auth contract
+ */
+
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+import * as authModel from "../models/authOnboardingModel.js";
+import * as identityModel from "../models/identityModel.js";
+import * as settingsModel from "../models/settingsModel.js";
+import { buildSessionUser } from "../contracts/sessionUser.js";
+import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
+import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
+import { sendVerificationEmail } from "./emailSender.js";
+
+// ─── Rate Limiting (in-memory, beta minimum) ────────────────────────
+
+const rateLimits = {
+  // email -> { count, resetAt }
+  signupStart: new Map(),
+  // token -> { count, resetAt }
+  verifyEmail: new Map(),
+};
+
+const RATE_LIMITS = {
+  signupStart: { max: 5, windowMs: 15 * 60 * 1000 },   // 5 per 15 min per email
+  verifyEmail: { max: 10, windowMs: 15 * 60 * 1000 },   // 10 per 15 min per token
+};
+
+function checkRateLimit(bucket, key) {
+  const limits = RATE_LIMITS[bucket];
+  const map = rateLimits[bucket];
+  const now = Date.now();
+
+  const entry = map.get(key);
+  if (!entry || now > entry.resetAt) {
+    map.set(key, { count: 1, resetAt: now + limits.windowMs });
+    return true;
+  }
+
+  if (entry.count >= limits.max) return false;
+  entry.count++;
+  return true;
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────
+
+function generateCode() {
+  // 6-digit numeric code
+  return String(crypto.randomInt(100000, 999999));
+}
+
+function hashCode(code) {
+  return crypto.createHash("sha256").update(code).digest("hex");
+}
+
+/**
+ * Shared logic for creating a user + bootstrapping profile/settings + setting session.
+ */
+async function createUserAndSetSession(req, {
+  username,
+  passwordHash,
+  name,
+  email,
+  emailVerified,
+  createdVia,
+}) {
+  // Try save_user RPC first (matches existing register flow), fall back to direct insert
+  let userRow;
+  try {
+    userRow = await identityModel.saveUser(username, passwordHash, name || null, email);
+  } catch (rpcErr) {
+    // If RPC doesn't support the new columns, use direct insert
+    console.warn("[authOnboarding] save_user RPC failed, using direct insert:", rpcErr.message);
+    userRow = await authModel.insertUser({
+      username,
+      passwordHash,
+      name,
+      email,
+      emailVerified,
+      createdVia,
+    });
+  }
+
+  // Set auth fields if save_user RPC was used (doesn't set these)
+  try {
+    await Promise.all([
+      authModel.setEmailVerified(userRow.id, emailVerified),
+      authModel.setCreatedVia(userRow.id, createdVia),
+    ]);
+  } catch {
+    // Non-fatal — fields may already be set by direct insert
+  }
+
+  // Ensure profile defaults
+  try {
+    await identityModel.ensureProfileDefaults(userRow.id, getProfileEnsureFields());
+  } catch (err) {
+    console.error("[authOnboarding] profile ensure failed:", err.message);
+  }
+
+  // Persist settings row with defaults
+  try {
+    const settingsDefaults = buildNewAccountSettings({
+      username: userRow.username,
+      email: userRow.email,
+      name: userRow.name || name || null,
+    });
+    await settingsModel.upsertSettingsRow(userRow.id, settingsDefaults);
+  } catch (err) {
+    console.error("[authOnboarding] settings bootstrap failed:", err.message);
+  }
+
+  // Build session
+  const profile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
+  const sessionUser = buildSessionUser({ userRow, profileRow: profile || {} });
+
+  req.session.user = sessionUser;
+  req.session.lastActivity = Date.now();
+
+  return sessionUser;
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// 2.1  Email/Password Signup — 3-step flow
+// ═════════════════════════════════════════════════════════════════════
+
+/**
+ * POST /rora/main/auth/signup/start
+ * Body: { email, password }
+ */
+export async function signupStart(req, res) {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required.", code: "missing_fields" });
+  }
+
+  const emailCheck = validateEmail(email);
+  if (!emailCheck.valid) {
+    return res.status(400).json({ message: emailCheck.message, code: emailCheck.code });
+  }
+
+  const passwordCheck = validatePassword(password);
+  if (!passwordCheck.valid) {
+    return res.status(400).json({ message: passwordCheck.message, code: passwordCheck.code });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // Rate limit
+  if (!checkRateLimit("signupStart", normalizedEmail)) {
+    return res.status(429).json({ message: "Too many signup attempts. Try again later.", code: "rate_limited" });
+  }
+
+  // Check if email already exists
+  const existing = await identityModel.findUserByEmail(normalizedEmail);
+  if (existing) {
+    return res.status(409).json({
+      message: "An account already exists with this email. Please log in.",
+      code: "email_taken",
+    });
+  }
+
+  try {
+    // Hash password
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    // Create pending signup
+    const pending = await authModel.createPendingSignup({
+      flow: "password",
+      email: normalizedEmail,
+      passwordHash,
+    });
+
+    // Generate and store verification code
+    const code = generateCode();
+    const codeHash = hashCode(code);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 min
+
+    // Expire old codes for this email+purpose
+    await authModel.expireActiveVerificationCodes(normalizedEmail, "signup");
+
+    // Store new code
+    await authModel.createVerificationCode({
+      email: normalizedEmail,
+      purpose: "signup",
+      codeHash,
+      expiresAt,
+    });
+
+    // Send email (never returns code in response)
+    await sendVerificationEmail({ to: normalizedEmail, code, purpose: "signup" });
+
+    return res.status(200).json({
+      signupToken: pending.token,
+      message: "Verification code sent",
+    });
+  } catch (err) {
+    if (err.code === "email_sender_not_configured") {
+      return res.status(503).json({ message: err.message, code: err.code });
+    }
+    console.error("[auth/signup/start] error:", err.message);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+}
+
+/**
+ * POST /rora/main/auth/signup/verify-email
+ * Body: { signupToken, code }
+ */
+export async function signupVerifyEmail(req, res) {
+  const { signupToken, code } = req.body;
+
+  if (!signupToken || !code) {
+    return res.status(400).json({ message: "Token and code are required.", code: "missing_fields" });
+  }
+
+  // Rate limit
+  if (!checkRateLimit("verifyEmail", signupToken)) {
+    return res.status(429).json({ message: "Too many verification attempts.", code: "rate_limited" });
+  }
+
+  try {
+    // Load pending signup
+    const pending = await authModel.getPendingSignup(signupToken);
+    if (!pending) {
+      return res.status(404).json({ message: "Signup session not found or expired.", code: "token_not_found" });
+    }
+
+    if (new Date(pending.expires_at) < new Date()) {
+      return res.status(410).json({ message: "Signup session has expired. Please start over.", code: "token_expired" });
+    }
+
+    // Load active verification code
+    const verificationRow = await authModel.getActiveVerificationCode(pending.email, "signup");
+    if (!verificationRow) {
+      return res.status(410).json({ message: "Verification code has expired. Please request a new one.", code: "code_expired" });
+    }
+
+    // Increment attempts
+    const updated = await authModel.incrementAndGetVerification(verificationRow.id);
+
+    if (updated.attempts > updated.max_attempts) {
+      return res.status(429).json({
+        message: "Too many failed attempts. Please request a new code.",
+        code: "code_invalid_locked",
+      });
+    }
+
+    // Compare hash
+    const inputHash = hashCode(String(code).trim());
+    if (inputHash !== verificationRow.code_hash) {
+      return res.status(400).json({
+        message: "Invalid verification code.",
+        code: "code_invalid",
+        attemptsRemaining: Math.max(0, updated.max_attempts - updated.attempts),
+      });
+    }
+
+    // Success — consume code, mark pending as email_verified
+    await authModel.consumeVerificationCode(verificationRow.id);
+    await authModel.updatePendingSignup(signupToken, { email_verified: true });
+
+    return res.status(200).json({ message: "Email verified" });
+  } catch (err) {
+    console.error("[auth/signup/verify-email] error:", err.message);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+}
+
+/**
+ * POST /rora/main/auth/signup/complete-profile
+ * Body: { signupToken, username, name? }
+ */
+export async function signupCompleteProfile(req, res) {
+  const { signupToken, username, name } = req.body;
+
+  if (!signupToken || !username) {
+    return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
+  }
+
+  try {
+    // Load pending signup
+    const pending = await authModel.getPendingSignup(signupToken);
+    if (!pending) {
+      return res.status(404).json({ message: "Signup session not found.", code: "token_not_found" });
+    }
+
+    if (new Date(pending.expires_at) < new Date()) {
+      return res.status(410).json({ message: "Signup session has expired.", code: "token_expired" });
+    }
+
+    if (!pending.email_verified) {
+      return res.status(400).json({ message: "Email has not been verified.", code: "email_not_verified" });
+    }
+
+    // Validate username
+    const usernameCheck = validateUsername(username);
+    if (!usernameCheck.valid) {
+      return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+    }
+
+    // Check username availability
+    const existingUser = await identityModel.findUserByUsername(username);
+    if (existingUser) {
+      return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
+    }
+
+    // Create user
+    const sessionUser = await createUserAndSetSession(req, {
+      username,
+      passwordHash: pending.password_hash,
+      name: name || pending.name || null,
+      email: pending.email,
+      emailVerified: true,
+      createdVia: "password",
+    });
+
+    // Clean up pending signup
+    await authModel.deletePendingSignup(signupToken);
+
+    return res.status(201).json({
+      message: "Account created",
+      user: sessionUser,
+    });
+  } catch (err) {
+    // Handle duplicate constraint errors
+    const errMsg = String(err?.message || "").toLowerCase();
+    const errCode = String(err?.code || "");
+
+    if (errCode === "23505" || errMsg.includes("unique") || errMsg.includes("duplicate")) {
+      if (errMsg.includes("username")) {
+        return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
+      }
+      if (errMsg.includes("email")) {
+        return res.status(409).json({ message: "An account already exists with this email.", code: "email_taken" });
+      }
+      return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
+    }
+
+    console.error("[auth/signup/complete-profile] error:", err.message);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// 2.2  OAuth Callbacks (Google + Discord)
+// ═════════════════════════════════════════════════════════════════════
+
+/**
+ * Process an OAuth callback result. Called after Passport authenticates.
+ * This is the shared logic for both Google and Discord callbacks.
+ *
+ * @param {Request} req
+ * @param {Response} res
+ * @param {{ provider, providerUserId, email, emailVerified, name, avatar }} profile
+ */
+export async function handleOAuthCallback(req, res, profile) {
+  const { provider, providerUserId, email, emailVerified, name } = profile;
+
+  const successUrl = process.env.OAUTH_REDIRECT_SUCCESS_URL || "/app";
+
+  try {
+    // 1. Check if OAuth identity already exists -> login
+    const existingIdentity = await authModel.findOAuthIdentity(provider, providerUserId);
+    if (existingIdentity) {
+      // Load user and set session
+      const userRow = await identityModel.findUserByIdentifier(existingIdentity.user_id);
+      if (userRow) {
+        const userProfile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
+        const sessionUser = buildSessionUser({ userRow, profileRow: userProfile || {} });
+        req.session.user = sessionUser;
+        req.session.lastActivity = Date.now();
+        await authModel.updateLastLogin(userRow.id);
+        return res.redirect(successUrl);
+      }
+    }
+
+    // 2. Check if email matches existing user -> link identity
+    if (email) {
+      const existingUser = await identityModel.findUserByEmail(email.trim().toLowerCase());
+      if (existingUser) {
+        // Link identity
+        await authModel.createOAuthIdentity({
+          userId: existingUser.id,
+          provider,
+          providerUserId,
+          email,
+        });
+
+        // Mark email as verified if provider verified it
+        if (emailVerified) {
+          await authModel.setEmailVerified(existingUser.id, true);
+        }
+
+        const userProfile = await identityModel.findUserProfile(existingUser.id).catch(() => ({}));
+        const sessionUser = buildSessionUser({ userRow: existingUser, profileRow: userProfile || {} });
+        req.session.user = sessionUser;
+        req.session.lastActivity = Date.now();
+        await authModel.updateLastLogin(existingUser.id);
+        return res.redirect(successUrl);
+      }
+    }
+
+    // 3. New user -> create pending signup, redirect to username setup
+    const pending = await authModel.createPendingSignup({
+      flow: "oauth",
+      email: email || `${providerUserId}@${provider}.oauth`,
+      provider,
+      providerUserId,
+      providerEmailVerified: !!emailVerified,
+      emailVerified: !!emailVerified,
+      name: name || null,
+    });
+
+    const completeUrl = process.env.OAUTH_REDIRECT_COMPLETE_URL || "/register/complete";
+    return res.redirect(`${completeUrl}?token=${pending.token}&via=${provider}`);
+  } catch (err) {
+    console.error(`[auth/${provider}/callback] error:`, err.message);
+    const errorUrl = process.env.OAUTH_REDIRECT_ERROR_URL || "/login";
+    return res.redirect(`${errorUrl}?error=oauth_failed`);
+  }
+}
+
+/**
+ * POST /rora/main/auth/oauth/complete-profile
+ * Body: { signupToken, username, name? }
+ */
+export async function oauthCompleteProfile(req, res) {
+  const { signupToken, username, name } = req.body;
+
+  if (!signupToken || !username) {
+    return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
+  }
+
+  try {
+    const pending = await authModel.getPendingSignup(signupToken);
+    if (!pending || pending.flow !== "oauth") {
+      return res.status(404).json({ message: "OAuth signup session not found.", code: "token_not_found" });
+    }
+
+    if (new Date(pending.expires_at) < new Date()) {
+      return res.status(410).json({ message: "Signup session has expired.", code: "token_expired" });
+    }
+
+    // Validate username
+    const usernameCheck = validateUsername(username);
+    if (!usernameCheck.valid) {
+      return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+    }
+
+    const existingUser = await identityModel.findUserByUsername(username);
+    if (existingUser) {
+      return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
+    }
+
+    // Generate random high-entropy password hash (OAuth users don't use password login)
+    const randomPassword = crypto.randomBytes(32).toString("hex");
+    const passwordHash = await bcrypt.hash(randomPassword, 10);
+
+    // Create user
+    const sessionUser = await createUserAndSetSession(req, {
+      username,
+      passwordHash,
+      name: name || pending.name || null,
+      email: pending.email,
+      emailVerified: pending.email_verified || pending.provider_email_verified,
+      createdVia: pending.provider,
+    });
+
+    // Link OAuth identity
+    // We need the user id from session
+    await authModel.createOAuthIdentity({
+      userId: sessionUser.id,
+      provider: pending.provider,
+      providerUserId: pending.provider_user_id,
+      email: pending.email,
+    });
+
+    // Clean up
+    await authModel.deletePendingSignup(signupToken);
+
+    return res.status(201).json({
+      message: "Account created",
+      user: sessionUser,
+    });
+  } catch (err) {
+    const errMsg = String(err?.message || "").toLowerCase();
+    const errCode = String(err?.code || "");
+
+    if (errCode === "23505" || errMsg.includes("unique") || errMsg.includes("duplicate")) {
+      if (errMsg.includes("username")) {
+        return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
+      }
+      if (errMsg.includes("email")) {
+        return res.status(409).json({ message: "An account already exists with this email.", code: "email_taken" });
+      }
+    }
+
+    console.error("[auth/oauth/complete-profile] error:", err.message);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// 2.3  Account Linking (logged-in user connects a provider)
+// ═════════════════════════════════════════════════════════════════════
+
+/**
+ * Process account linking after OAuth callback for a logged-in user.
+ */
+export async function handleConnectCallback(req, res, profile) {
+  const userId = req.session?.user?.id;
+  if (!userId) {
+    return res.redirect("/login?error=not_authenticated");
+  }
+
+  const { provider, providerUserId, email } = profile;
+
+  try {
+    // Check if this provider identity is already linked to another user
+    const existing = await authModel.findOAuthIdentity(provider, providerUserId);
+    if (existing && existing.user_id !== userId) {
+      return res.status(409).json({
+        message: "This provider account is already linked to another user.",
+        code: "provider_already_linked",
+      });
+    }
+
+    if (existing && existing.user_id === userId) {
+      return res.status(200).json({ message: "Provider already connected." });
+    }
+
+    // Check if user already has a different identity for this provider
+    const userExisting = await authModel.findOAuthIdentityByUserId(userId, provider);
+    if (userExisting) {
+      return res.status(409).json({
+        message: `You already have a ${provider} account linked.`,
+        code: "provider_already_connected",
+      });
+    }
+
+    await authModel.createOAuthIdentity({
+      userId,
+      provider,
+      providerUserId,
+      email,
+    });
+
+    const successUrl = process.env.OAUTH_REDIRECT_SUCCESS_URL || "/app";
+    return res.redirect(`${successUrl}?connected=${provider}`);
+  } catch (err) {
+    console.error(`[auth/connect/${provider}] error:`, err.message);
+    return res.status(500).json({ message: "Failed to link provider." });
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { XI } from "../../assets/svg.jsx";
 import { useVerse } from "../../verseContext.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 const FALLBACK_IMAGE_SEEDS = [
@@ -531,7 +532,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       {saveSearchHistory ? (
       <div className="aest-disc__sectionHead">
         <div className="aest-disc__sectionTitle">Search history</div>
-        {loadingHist ? <div className="aest-disc__sectionHint">Loading…</div> : null}
+        {loadingHist ? <LoadingState compact className="aest-disc__sectionHint" /> : null}
 
         {history.length === 0 && !loadingHist ? (
           <div className="aest-disc__empty">

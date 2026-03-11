@@ -1,4 +1,4 @@
-import { Loader2, Paperclip, SendHorizontal, Smile, Sticker, X } from "lucide-react";
+import { Loader2, Paperclip, SendHorizontal, Smile, Sticker, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 
 export default function MessageComposer({
@@ -50,7 +50,7 @@ export default function MessageComposer({
             aria-label="Cancel reply"
             onClick={onClearReply}
           >
-            <X size={12} />
+            <XIcon size={12} />
           </button>
         </div>
       ) : null}
@@ -62,8 +62,8 @@ export default function MessageComposer({
         <div className="main-chat-compose-gif">
           <img src={selectedGif.previewUrl || selectedGif.url} alt={selectedGif.title || "GIF"} />
           <span>{selectedGif.title || "Selected GIF"}</span>
-          <button type="button" aria-label="Remove selected GIF" onClick={onRemoveSelectedGif}>
-            <X size={12} />
+          <button type="button" className="main-gif-close-btn" aria-label="Remove selected GIF" onClick={onRemoveSelectedGif}>
+            <XIcon size={12} strokeWidth={2.4} color="#f4f7ff" />
           </button>
         </div>
       ) : null}

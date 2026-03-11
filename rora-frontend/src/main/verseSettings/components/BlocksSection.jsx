@@ -1,4 +1,5 @@
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 function displayNameForBlock(block) {
   const username = String(block?.user?.username || "").trim();
@@ -73,7 +74,7 @@ export default function BlocksSection({
 
       {loading ? (
         <div className="main-verse-settings-state">
-          <p>Loading block list...</p>
+          <LoadingState />
         </div>
       ) : loadError ? (
         <div className="main-verse-settings-state is-error">

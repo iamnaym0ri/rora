@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Tweets from "./Tweets";
 import Posts from "./Posts";
 import axios from "../axios.jsx"
+import LoadingState from "../components/LoadingState.jsx";
 
 export default function Feed({reRender, clear, interactions, share}){
   const [posts, setPosts] = useState([]);
@@ -54,7 +55,7 @@ export default function Feed({reRender, clear, interactions, share}){
                         </div>
                     )}
                     {
-                     loading ? ( <h2>Loading feed...</h2>) 
+                     loading ? ( <LoadingState />) 
                         : 
                         posts.length === 0 ? (<h2>No posts yet!</h2>) 
                         : 

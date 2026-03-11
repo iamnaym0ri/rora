@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useAuth } from "../useAuth.js"
 import toast from "react-hot-toast"
 import axios from "../axios.jsx"
+import LoadingState from "../components/LoadingState.jsx";
 import "../index.css";
 
 export default function Friends({close, adapt}){
@@ -102,7 +103,7 @@ export default function Friends({close, adapt}){
 
     //protection 
     if (!user) {
-        return <p>Loading...</p>;
+        return <LoadingState fullScreen />;
     }
 
     return (

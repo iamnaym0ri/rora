@@ -1,8 +1,9 @@
-import { ArrowUpRight, FileText, Loader2, Phone, PhoneIncoming } from "lucide-react";
+import { ArrowUpRight, FileText, Phone, PhoneIncoming } from "lucide-react";
 import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 import { dateKeyFromIso, formatDateHeading } from "../lib/cursorUtils.js";
 import { isImageMime, isImageUrl, messageMedia, normalizeMessageMeta } from "../lib/messageNormalize.js";
 import CallBanner from "./CallBanner.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 function linkifyMessage(text) {
   const source = String(text || "");
@@ -276,8 +277,7 @@ export default function MessageView({
 
             {isLoading ? (
               <div className="main-empty-state">
-                <Loader2 size={14} className="spin" />
-                <p>Loading conversation...</p>
+                <LoadingState />
               </div>
             ) : activeError ? (
               <div className="main-empty-state is-error">

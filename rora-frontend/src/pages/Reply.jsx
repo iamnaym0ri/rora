@@ -3,6 +3,7 @@ import CardContain from "../MainComponents/CardContain.jsx";
 import Tweets from "./Tweets.jsx";
 import axios from "../axios.jsx";
 import "../index.css"
+import LoadingState from "../components/LoadingState.jsx";
 
 export default function Reply({ tweet, enter, leave }) {
   const [replies, setReplies] = useState([]);
@@ -98,7 +99,7 @@ export default function Reply({ tweet, enter, leave }) {
 
           <div className="replyList">
             {loading ? (
-              <p className="muted">Loading replies…</p>
+              <LoadingState />
             ) : replies.length === 0 ? (
               <p className="muted">No replies yet.</p>
             ) : (

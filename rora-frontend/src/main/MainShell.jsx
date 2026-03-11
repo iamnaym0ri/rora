@@ -30,8 +30,11 @@ import useMainInbox from "./inbox/useMainInbox.js";
 import { mergeVerseMetadata } from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
+import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
+import { normalizeImageSource } from "./utils/profileDefaults.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
+import LoadingState from "../components/LoadingState.jsx";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -509,6 +512,17 @@ function MainShellInner() {
     return () => clearTimeout(timer);
   }, [runSearch, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
 
+  const openVerseFromMain = useCallback((rawVerseKey, { unauthorizedMessage = "Cant enter, in development" } = {}) => {
+    const verseKey = normalizeVerseKey(rawVerseKey);
+    if (!verseKey) return false;
+    if (isComingSoonVerse(verseKey)) {
+      toast.error(unauthorizedMessage, { id: "verse-unauthorized" });
+      return false;
+    }
+    navigate(`/verse/${encodeURIComponent(verseKey)}`);
+    return true;
+  }, [navigate]);
+
   const getUserSearchUiState = useCallback((row = {}) => {
     const userId = Number(row?.id);
     const viewerId = Number(user?.id);
@@ -952,36 +966,42 @@ function MainShellInner() {
                 {searchResults.verses.length > 0 ? (
                   <div className="main-search-verse-list">
                     {searchResults.verses.map((row, index) => (
-                      <button
-                        key={`verse-inline-${row.verseType || row.verseKey || index}`}
-                        type="button"
-                        className="main-search-verse-card"
-                        style={row.gifUrl ? {
-                          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
-                        } : undefined}
-                        onClick={() => {
-                          const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                          if (verseKey) {
-                            void emitVerseClick({
-                              verseKey,
-                              surface: "search",
-                              context: {
-                                source: "search",
-                                query: searchQuery.trim(),
-                                rank: index + 1,
-                                ui: "card",
-                              },
-                            });
-                            navigate(`/verse/${encodeURIComponent(verseKey)}`);
-                          }
-                          setSearchOpen(false);
-                        }}
-                      >
-                        <span className="main-search-verse-card-copy">
-                          <strong>{row.title || row.verseType}</strong>
-                          {row.tagline ? <small>{row.tagline}</small> : null}
-                        </span>
-                      </button>
+                      (() => {
+                        const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                        const comingSoon = isComingSoonVerse(verseKey);
+                        return (
+                          <button
+                            key={`verse-inline-${row.verseType || row.verseKey || index}`}
+                            type="button"
+                            className="main-search-verse-card"
+                            style={row.gifUrl ? {
+                              backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                            } : undefined}
+                            onClick={() => {
+                              if (verseKey) {
+                                void emitVerseClick({
+                                  verseKey,
+                                  surface: "search",
+                                  context: {
+                                    source: "search",
+                                    query: searchQuery.trim(),
+                                    rank: index + 1,
+                                    ui: "card",
+                                  },
+                                });
+                                openVerseFromMain(verseKey);
+                              }
+                              setSearchOpen(false);
+                            }}
+                          >
+                            <span className="main-search-verse-card-copy">
+                              <strong>{row.title || row.verseType}</strong>
+                              {comingSoon ? <small>Coming soon</small> : null}
+                              {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
+                            </span>
+                          </button>
+                        );
+                      })()
                     ))}
                   </div>
                 ) : !searching ? (
@@ -1072,6 +1092,7 @@ function MainShellInner() {
                   <div className="main-top-quick-access-dropdown-list">
                     {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
                       const key = normalizeVerseKey(row?.verseType);
+                      const comingSoon = isComingSoonVerse(key);
                       if (!key) return null;
                       return (
                         <button
@@ -1081,10 +1102,13 @@ function MainShellInner() {
                           onClick={() => {
                             setQuickAccessDropdownOpen(false);
                             setVerseSettingsOpen(false);
-                            navigate(`/verse/${key}`);
+                            openVerseFromMain(key);
                           }}
                         >
                           <span>{row.title || titleCaseVerse(key)}</span>
+                          {comingSoon ? (
+                            <span className="main-pinned-workbench-chip-tag">Coming soon</span>
+                          ) : null}
                           {key === versePriorityContext.defaultVerse ? (
                             <span className="main-pinned-workbench-chip-tag">Default</span>
                           ) : null}
@@ -1106,6 +1130,7 @@ function MainShellInner() {
                 <div className="main-top-quick-access-chips">
                   {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
                     const key = normalizeVerseKey(row?.verseType);
+                    const comingSoon = isComingSoonVerse(key);
                     if (!key) return null;
                     return (
                       <button
@@ -1114,10 +1139,13 @@ function MainShellInner() {
                         className="main-pinned-workbench-chip"
                         onClick={() => {
                           setVerseSettingsOpen(false);
-                          navigate(`/verse/${key}`);
+                          openVerseFromMain(key);
                         }}
                       >
                         <span>{row.title || titleCaseVerse(key)}</span>
+                        {comingSoon ? (
+                          <span className="main-pinned-workbench-chip-tag">Coming soon</span>
+                        ) : null}
                         {key === versePriorityContext.defaultVerse ? (
                           <span className="main-pinned-workbench-chip-tag">Default</span>
                         ) : null}
@@ -1167,7 +1195,7 @@ function MainShellInner() {
                     const uiState = getUserSearchUiState(row);
                     const username = String(row?.username || "").replace(/^@/, "") || "unknown";
                     const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
-                    const avatar = String(row?.pfp || row?.profilePicture || row?.avatar || "").trim();
+                    const avatar = normalizeImageSource(row?.pfp || row?.profilePicture || row?.avatar);
                     const canOpen = uiState.canOpenProfile && Number.isFinite(uiState.userId);
 
                     if (canOpen) {
@@ -1235,36 +1263,42 @@ function MainShellInner() {
                 <p className="main-search-group-title">Verses</p>
                 <div className="main-search-verse-list">
                   {searchResults.verses.map((row, index) => (
-                    <button
-                      key={`verse-${row.verseType || row.verseKey || index}`}
-                      type="button"
-                      className="main-search-verse-card"
-                      style={row.gifUrl ? {
-                        backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
-                      } : undefined}
-                      onClick={() => {
-                        const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
-                        if (verseKey) {
-                          void emitVerseClick({
-                            verseKey,
-                            surface: "search",
-                            context: {
-                              source: "search",
-                              query: searchQuery.trim(),
-                              rank: index + 1,
-                              ui: "card",
-                            },
-                          });
-                          navigate(`/verse/${encodeURIComponent(verseKey)}`);
-                        }
-                        setSearchOpen(false);
-                      }}
-                    >
-                      <span className="main-search-verse-card-copy">
-                        <strong>{row.title || row.verseType}</strong>
-                        {row.tagline ? <small>{row.tagline}</small> : null}
-                      </span>
-                    </button>
+                    (() => {
+                      const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                      const comingSoon = isComingSoonVerse(verseKey);
+                      return (
+                        <button
+                          key={`verse-${row.verseType || row.verseKey || index}`}
+                          type="button"
+                          className="main-search-verse-card"
+                          style={row.gifUrl ? {
+                            backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                          } : undefined}
+                          onClick={() => {
+                            if (verseKey) {
+                              void emitVerseClick({
+                                verseKey,
+                                surface: "search",
+                                context: {
+                                  source: "search",
+                                  query: searchQuery.trim(),
+                                  rank: index + 1,
+                                  ui: "card",
+                                },
+                              });
+                              openVerseFromMain(verseKey);
+                            }
+                            setSearchOpen(false);
+                          }}
+                        >
+                          <span className="main-search-verse-card-copy">
+                            <strong>{row.title || row.verseType}</strong>
+                            {comingSoon ? <small>Coming soon</small> : null}
+                            {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
+                          </span>
+                        </button>
+                      );
+                    })()
                   ))}
                 </div>
               </>
@@ -1284,7 +1318,7 @@ function MainShellInner() {
             <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
           </div>
           {verseSettingsState.loading ? (
-            <p className="main-muted-copy">Loading...</p>
+            <LoadingState compact />
           ) : verseSettingsState.error ? (
             <div className="main-verse-settings-empty is-error">
               <p>{verseSettingsState.error}</p>
@@ -1378,6 +1412,7 @@ function MainShellInner() {
 
               {verseSettingsState.joined.map((verse) => {
                 const verseKey = normalizeVerseKey(verse.verseType);
+                const comingSoon = isComingSoonVerse(verseKey);
                 return (
                   <div key={`vs-${verseKey}`} className="main-verse-settings-row">
                     <div>
@@ -1428,10 +1463,10 @@ function MainShellInner() {
                         className="main-verse-settings-action-btn"
                         onClick={() => {
                           setVerseSettingsOpen(false);
-                          navigate(`/verse/${verseKey}`);
+                          openVerseFromMain(verseKey);
                         }}
                       >
-                        Enter Verse
+                        {comingSoon ? "Coming soon" : "Enter Verse"}
                       </button>
                     </div>
                   </div>

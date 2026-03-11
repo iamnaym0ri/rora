@@ -4,6 +4,7 @@ import { useVerse } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI, TrashI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 function timeAgo(ts) {
   const t = new Date(ts).getTime();
@@ -377,7 +378,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   }
 
   // UI text helpers
-  const emptyText = loading ? "Loading..." : (unreadOnly ? "No unread activity." : "No activity yet.");
+  const emptyText = unreadOnly ? "No unread activity." : "No activity yet.";
 
   return (
     <div className="activity-pop">
@@ -470,7 +471,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
 
       <div className="activity-list">
         {items.length === 0 ? (
-          <div className="activity-empty">{emptyText}</div>
+          loading ? <LoadingState compact className="activity-empty" /> : <div className="activity-empty">{emptyText}</div>
         ) : (
           items.map((it) => {
             const p = it.payload || {};

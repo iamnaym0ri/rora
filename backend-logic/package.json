@@ -11,7 +11,8 @@
     "compute:verseStats": "node scripts/computeDailyStats.js",
     "cleanup:activityRetention": "node scripts/cleanupActivityRetention.js",
     "poll:spotify": "node ../scripts/pollSpotifyActivity.js",
-    "backfill:verseVisuals": "node scripts/backfillVerseVisuals.js"
+    "backfill:verseVisuals": "node scripts/backfillVerseVisuals.js",
+    "bump:verseVisualCache": "node scripts/bumpVerseVisualCache.js"
   },
   "keywords": [],
   "author": "JoshaNy",
@@ -30,6 +31,9 @@
     "livekit-server-sdk": "^2.15.0",
     "mime-types": "^3.0.2",
     "multer": "^2.0.2",
+    "passport": "^0.7.0",
+    "passport-discord-auth": "^1.2.0",
+    "passport-google-oauth20": "^2.0.0",
     "pg": "^8.17.2"
   },
   "devDependencies": {

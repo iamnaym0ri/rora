@@ -10,7 +10,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { resolvePublicStorageUrl, resolveVerseVisuals } from "../../shared/storageUrl.js";
+import { resolvePublicStorageUrl, resolveVerseVisuals, appendCacheBuster } from "../../shared/storageUrl.js";
 
 // --- In-memory cache ---
 let _cache = null;
@@ -130,6 +130,53 @@ export async function updateVerseMetadata(verseKey, patch) {
 
   // Invalidate cache
   _cache = null;
+}
+
+/**
+ * Invalidate the in-memory metadata cache.
+ * Call after any mutation to verse_metadata that should be reflected immediately.
+ */
+export function invalidateMetadataCache() {
+  _cache = null;
+}
+
+/**
+ * Bump (or set) the cacheBuster value in a verse's assets JSONB.
+ * @param {string} verseKey
+ * @param {{ bump?: boolean, set?: number|string }} opts
+ * @returns {Promise<{ cacheBuster: number, assets: Object }>}
+ */
+export async function bumpCacheBuster(verseKey, { bump, set } = {}) {
+  const { data: row, error: fetchErr } = await supabase
+    .from("verse_metadata")
+    .select("assets")
+    .eq("verse_key", verseKey)
+    .maybeSingle();
+
+  if (fetchErr) throw fetchErr;
+  if (!row) throw new Error(`Verse not found: ${verseKey}`);
+
+  const assets = row.assets && typeof row.assets === "object" ? row.assets : {};
+  let newCb;
+
+  if (set !== undefined && set !== null) {
+    newCb = typeof set === "number" ? set : Number(set) || 1;
+  } else {
+    const current = Number(assets.cacheBuster) || 0;
+    newCb = current + 1;
+  }
+
+  assets.cacheBuster = newCb;
+
+  const { error: updateErr } = await supabase
+    .from("verse_metadata")
+    .update({ assets, updated_at: new Date().toISOString() })
+    .eq("verse_key", verseKey);
+
+  if (updateErr) throw updateErr;
+
+  _cache = null; // invalidate immediately
+  return { cacheBuster: newCb, assets };
 }
 
 /**
@@ -278,10 +325,11 @@ export function resolveAsset(entry, assetKey) {
 function mapRow(row) {
   const assets = row.assets && typeof row.assets === "object" ? row.assets : {};
   const visuals = resolveVerseVisuals(assets);
+  const cb = assets.cacheBuster;
 
-  // Resolve hero/background URLs: assets-resolved > scalar column > fallback
-  const heroImageUrl = visuals.heroUrl || row.hero_image_url || null;
-  const heroBackgroundUrl = visuals.backgroundUrl || row.hero_background_url || null;
+  // Resolve hero/background URLs: assets-resolved (already cache-busted) > scalar column (cache-bust if storage URL) > fallback
+  const heroImageUrl = visuals.heroUrl || maybeBust(row.hero_image_url, cb) || null;
+  const heroBackgroundUrl = visuals.backgroundUrl || maybeBust(row.hero_background_url, cb) || null;
 
   return {
     verseKey: row.verse_key,
@@ -307,4 +355,11 @@ function mapRow(row) {
     assets,
     visuals,
   };
+}
+
+/** Apply cache-buster to a URL only if it looks like a Supabase storage URL */
+function maybeBust(url, cb) {
+  if (!url) return null;
+  if (url.includes("/storage/v1/object/public/")) return appendCacheBuster(url, cb);
+  return url;
 }

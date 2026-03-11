@@ -2033,11 +2033,11 @@
 .main-vc-actions button,.main-group-draft button,.main-browse-hero-actions button,.main-verse-settings-actions button {
   border-radius: 10px;
   border: 1px solid var(--main-border);
-  background: linear-gradient(180deg, rgba(17,21,29,.96), rgba(12,15,22,.92));
+  background: #0d0d0d;
   color: var(--main-text);
   padding: 8px 12px;
   font-size: .84rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .main-load-more { margin: 0 22px 18px; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
@@ -2268,7 +2268,7 @@
 }
 
 .main-verse-settings-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.main-verse-settings-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--main-border-soft); border-radius: 12px; padding: 10px; background: rgba(13,18,25,.82); }
+.main-verse-settings-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--main-border-soft); border-radius: 12px; padding: 10px; background: #0b0b0c; }
 .main-verse-settings-row small { display: block; margin-top: 4px; color: var(--main-muted); font-size: .75rem; }
 .main-verse-settings-actions { display: flex; gap: 8px; }
 
@@ -5260,6 +5260,49 @@
   justify-content: center;
 }
 
+.main-gif-close-btn {
+  color: rgba(244, 247, 255, 0.94);
+  line-height: 0;
+  padding: 0;
+}
+
+.main-gif-close-btn svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  stroke: rgba(244, 247, 255, 0.98);
+  stroke-width: 2.4;
+}
+
+.main-chat-compose-gif .main-gif-close-btn,
+.main-gif-modal-card header .main-gif-close-btn {
+  background: rgba(120, 26, 38, 0.45);
+  border-color: rgba(255, 128, 148, 0.42);
+  transition:
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    transform .18s ease,
+    color .18s ease;
+}
+
+.main-chat-compose-gif .main-gif-close-btn:hover,
+.main-gif-modal-card header .main-gif-close-btn:hover,
+.main-chat-compose-gif .main-gif-close-btn:focus-visible,
+.main-gif-modal-card header .main-gif-close-btn:focus-visible {
+  color: rgba(255, 255, 255, 1);
+  background: rgba(166, 33, 52, 0.62);
+  border-color: rgba(255, 176, 192, 0.78);
+  box-shadow: 0 0 0 2px rgba(255, 96, 126, 0.24);
+  transform: translateY(-1px);
+}
+
+.main-chat-compose-gif .main-gif-close-btn:active,
+.main-gif-modal-card header .main-gif-close-btn:active {
+  transform: translateY(0);
+  background: rgba(148, 28, 46, 0.65);
+}
+
 .main-emoji-picker {
   display: flex;
   flex-wrap: wrap;
@@ -6643,6 +6686,7 @@
   padding: 10px;
   background-size: cover;
   background-position: center;
+  background-color: #000000;
   border-radius: 10px;
 }
 
@@ -7829,6 +7873,19 @@
   flex-shrink: 0;
 }
 .main-profile-pfp { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(179,218,255,.42); }
+.main-profile-pfp-fallback {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(179,218,255,.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  color: rgba(232, 240, 255, 0.95);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
 .main-profile-main-pfp-presence {
   position: absolute;
   top: 7px;
@@ -8310,7 +8367,7 @@
   margin: 11px 0px;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,.2);
-  background-color: transparent;
+  background-color: #000000;
   background-size: cover;
   background-position: center;
   padding: 10px;
@@ -10329,6 +10386,63 @@
   font-size: .79rem;
 }
 
+.main-settings-connected-note {
+  margin: 0 0 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(0,0,0,.38);
+  color: rgba(232, 238, 246, .86);
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+.main-settings-connected-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.main-settings-connected-status {
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.06);
+  color: rgba(235,240,248,.84);
+  padding: 4px 9px;
+  font-size: .72rem;
+}
+
+.main-settings-connected-status.is-on {
+  border-color: rgba(116, 211, 153, .48);
+  background: rgba(16, 75, 45, .33);
+  color: rgba(197, 250, 214, .95);
+}
+
+.main-settings-connected-btn,
+.main-settings-connected-refresh {
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.06);
+  color: var(--main-text);
+  padding: 7px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .76rem;
+}
+
+.main-settings-connected-btn:hover,
+.main-settings-connected-refresh:hover {
+  border-color: rgba(255,255,255,.36);
+  background: rgba(255,255,255,.09);
+}
+
+.main-settings-connected-btn:disabled,
+.main-settings-connected-refresh:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+
 .main-settings-error-banner {
   border: 1px solid rgba(255, 159, 170, .58);
   border-radius: 12px;
@@ -10466,7 +10580,7 @@
 
 .main-verse-settings-drawer {
   border-color: rgba(255,255,255,.16);
-  background: rgba(7, 10, 14, .98);
+  background: #030405;
 }
 
 .main-verse-settings-head h3 {
@@ -10541,7 +10655,7 @@
 .main-verse-settings-action-btn {
   border-radius: 9px;
   border: 1px solid rgba(255,255,255,.18);
-  background: rgba(8, 11, 15, .96);
+  background: #0d0d0d;
   color: var(--main-text);
   padding: 7px 10px;
   font-size: .73rem;
@@ -11604,6 +11718,7 @@
   .main-profile-media-overlay p { max-width: 100%; }
   .main-profile-header { flex-direction: column; align-items: flex-start; }
   .main-profile-pfp { width: 96px; height: 96px; }
+  .main-profile-pfp-fallback { width: 96px; height: 96px; }
 }
 
 /* Legacy helpers used by older adapters */

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 export default function ChatRoomMembersBlock({ data, behavior, ui }) {
@@ -99,7 +100,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       </div>
 
       <div className="v-roomMembers-list">
-        {loading && !users.length ? <div className="v-roomMembers-hint">Loading…</div> : null}
+        {loading && !users.length ? <LoadingState compact /> : null}
         {!loading && !users.length ? <div className="v-roomMembers-hint">No one active.</div> : null}
 
         {users.map((u) => {

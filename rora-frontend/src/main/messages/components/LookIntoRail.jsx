@@ -1,6 +1,7 @@
-import { ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 function isAestheticVerse(value) {
   const text = String(value || "").toLowerCase();
@@ -52,8 +53,7 @@ export default function LookIntoRail({
   if (loading) {
     return (
       <div className="main-empty-state">
-        <Loader2 size={14} className="spin" />
-        <p>Loading summaries...</p>
+        <LoadingState />
       </div>
     );
   }
@@ -135,7 +135,26 @@ export default function LookIntoRail({
                       <p>{row.lastMessagePreview || "No messages yet"}</p>
                       <div className="main-look-into-row-foot">
                         <time>{formatShortDate(row.lastMessageAt)}</time>
-                        {row.capabilities?.canEnterVerse !== false ? (
+                        {row.capabilities?.comingSoon ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              onEnterVerse?.(row);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key !== "Enter" && event.key !== " ") return;
+                              event.preventDefault();
+                              event.stopPropagation();
+                              onEnterVerse?.(row);
+                            }}
+                            className="main-look-into-enter"
+                          >
+                            Coming soon
+                          </span>
+                        ) : row.capabilities?.canEnterVerse !== false ? (
                           <span
                             role="button"
                             tabIndex={0}

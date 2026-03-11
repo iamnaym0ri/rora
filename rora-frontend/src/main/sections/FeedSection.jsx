@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
@@ -345,8 +346,7 @@ function FeedShareModal({
 
         {loading ? (
           <div className="main-empty-state">
-            <Loader2 size={14} className="spin" />
-            <p>Loading friends...</p>
+            <LoadingState />
           </div>
         ) : error ? (
           <div className="main-empty-state is-error">
@@ -767,7 +767,7 @@ function JoinedVerseMediaTile({
       <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
         <div className="main-media-tile-comments-inner">
           {commentsLoading ? (
-            <p className="main-muted-copy">Loading comments...</p>
+            <LoadingState compact className="main-muted-copy" />
           ) : commentsError ? (
             <p className="main-muted-copy">{commentsError}</p>
           ) : parents.length === 0 ? (
@@ -1408,8 +1408,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
           {loadingFeed ? (
             <div className="main-empty-state">
-              <Loader2 size={16} className="spin" />
-              <p>Loading joined verses...</p>
+              <LoadingState />
             </div>
           ) : feedError ? (
             <div className="main-empty-state is-error">
@@ -1501,8 +1500,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
           {loadingFriends ? (
             <div className="main-empty-state">
-              <Loader2 size={14} className="spin" />
-              <p>Loading friends...</p>
+              <LoadingState />
             </div>
           ) : friendsError ? (
             <div className="main-empty-state is-error">
@@ -1573,7 +1571,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                         {!friend.hasPosted ? (
                           <p className="main-muted-copy">@{friend.username || "friend"} has not posted on Main yet.</p>
                         ) : state.loading && rows.length === 0 ? (
-                          <p className="main-muted-copy">Loading posts...</p>
+                          <LoadingState compact className="main-muted-copy" />
                         ) : state.error ? (
                           <p className="main-muted-copy">{state.error}</p>
                         ) : rows.length === 0 ? (

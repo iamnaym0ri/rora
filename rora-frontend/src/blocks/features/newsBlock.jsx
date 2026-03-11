@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 /**
@@ -54,7 +55,7 @@ export default function NewsBlock({ verseId: verseIdProp, data, ui, behavior }) 
         <h3>{ui?.title || "News"}</h3>
       </div>
 
-      {loading && <p className="muted">Loading…</p>}
+      {loading && <LoadingState compact />}
 
       {!loading && items.length === 0 && <p className="muted">No updates yet.</p>}
 

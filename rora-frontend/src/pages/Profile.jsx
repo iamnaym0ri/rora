@@ -9,6 +9,7 @@ import { PersonalS } from "../assets/svg";
 import { MessageS } from "../assets/svg";
 import { OverviewS } from "../assets/svg";
 import { ProfileIconS } from "../assets/svg";
+import LoadingState from "../components/LoadingState.jsx";
 
 export default function ViewProfile() {
     const { state } = useLocation();
@@ -33,7 +34,7 @@ export default function ViewProfile() {
         fetchUser();
     }, [state]);
 
-    if (!profile) return <p>Loading profile...</p>;
+    if (!profile) return <LoadingState fullScreen />;
 
     return (
         <>

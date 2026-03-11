@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Loader2, MessageCircle, SendHorizontal, Share2, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Share2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
+import LoadingState from "../../components/LoadingState.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
+import { normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -1609,8 +1611,8 @@ export default function ProfileSection() {
     targetUserId,
   ]);
 
-  const backgroundImage = profile?.banner?.backgroundImage || null;
-  const connectionsBackground = profile?.banner?.bannerPicture || null;
+  const backgroundImage = normalizeImageSource(profile?.banner?.backgroundImage);
+  const connectionsBackground = normalizeImageSource(profile?.banner?.bannerPicture);
   const counts = profile?.publicCounts || {};
   const profileEditPreview = useMemo(() => ({
     pfp: profileEditPreviewUrls.pfp || profileEditDraft.pfpUrl || profile?.core?.profilePicture || "",
@@ -1691,7 +1693,7 @@ export default function ProfileSection() {
         username: user.username || profile?.core?.username || "",
         name: user.name || profile?.core?.name || "",
       }));
-      form.append("bio", String(profile?.core?.bio || ""));
+      form.append("bio", normalizeBioText(profile?.core?.bio));
       form.append("pfpUrl", String(profileEditDraft.pfpUrl || "").trim());
       form.append("bannerUrl", String(profileEditDraft.bannerUrl || "").trim());
       form.append("backgroundUrl", String(profileEditDraft.backgroundUrl || "").trim());
@@ -2218,6 +2220,8 @@ export default function ProfileSection() {
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
+  const profileBio = normalizeBioText(profile?.core?.bio);
+  const profileAvatar = normalizeImageSource(profile?.core?.profilePicture);
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",
@@ -2465,8 +2469,7 @@ export default function ProfileSection() {
     return (
       <section className="main-section main-profile-section">
         <div className="main-empty-state">
-          <Loader2 size={16} className="spin" />
-          <p>Loading profile...</p>
+          <LoadingState />
         </div>
       </section>
     );
@@ -2543,7 +2546,13 @@ export default function ProfileSection() {
 
           <header className="main-profile-header">
             <span className="main-profile-main-avatar-wrap">
-              <img src={profile.core?.profilePicture || ""} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
+              {profileAvatar ? (
+                <img src={profileAvatar} alt={profile.core?.username || "profile"} className="main-profile-pfp" />
+              ) : (
+                <span className="main-profile-pfp-fallback" aria-label="Default avatar">
+                  {String(profileDisplayName || "U").charAt(0).toUpperCase()}
+                </span>
+              )}
               {!isSelf ? (
                 <span
                   className={`main-presence-dot ${statusClass(normalizePresenceStatus(profile?.presence?.status, profile?.presence?.lastActiveAt))} main-profile-main-pfp-presence`}
@@ -2630,7 +2639,7 @@ export default function ProfileSection() {
                 </div>
               </div>
               <h3 className="main-profile-username">@{profile.core?.username}</h3>
-              <p>{profile.core?.bio || "No bio provided."}</p>
+              {profileBio ? <p>{profileBio}</p> : null}
               {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}
             </div>
           </header>
@@ -3465,7 +3474,7 @@ export default function ProfileSection() {
                       <div className={`main-profile-focused-comments-panel main-profile-collapse${commentsPanelOpen ? " is-open" : ""}`}>
                         <div className="main-profile-collapse-inner">
                           {isLoadingInteractions && !commentsPanelOpen ? (
-                            <p className="main-muted-copy">Loading comments...</p>
+                            <LoadingState compact className="main-muted-copy" />
                           ) : (
                             renderThreadList({
                               postKey,
@@ -3576,7 +3585,7 @@ export default function ProfileSection() {
                     <div className="main-profile-edit-preview-copy">
                       <strong>{profileDisplayName}</strong>
                       <span>@{profile.core?.username}</span>
-                      <p>{profile.core?.bio || "No bio provided."}</p>
+                      {profileBio ? <p>{profileBio}</p> : null}
                     </div>
                   </div>
 

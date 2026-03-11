@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { X as XIcon } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
+import LoadingState from "../../../components/LoadingState.jsx";
 
 const GIF_PAGE_LIMIT = 24;
 const GIF_SEARCH_DEBOUNCE_MS = 200;
@@ -142,8 +143,8 @@ export default function GifPickerModal({
       <div className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
         <header>
           <h4>GIF Picker</h4>
-          <button type="button" onClick={onClose} aria-label="Close GIF picker">
-            <X size={14} />
+          <button type="button" className="main-gif-close-btn" onClick={onClose} aria-label="Close GIF picker">
+            <XIcon size={14} strokeWidth={2.4} color="#f4f7ff" />
           </button>
         </header>
 
@@ -160,8 +161,7 @@ export default function GifPickerModal({
             />
             {loading ? (
               <div className="main-empty-state">
-                <Loader2 size={14} className="spin" />
-                <p>Loading GIFs...</p>
+                <LoadingState />
               </div>
             ) : errorMessage ? (
               <div className="main-empty-state is-warn">

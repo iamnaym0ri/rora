@@ -41,11 +41,16 @@ import * as spotifyConnector from "./services/spotifyConnectorService.js";
 // GIF Proxy
 import * as gifProxy from "./services/gifProxyService.js";
 
+// Auth Onboarding (OAuth + Email Verification)
+import * as authOnboarding from "./services/authOnboardingService.js";
+import passport from "./services/passportSetup.js";
+
 // Contract services (direct contract endpoints)
 import * as cockpit from "./contracts/subaccountCockpit.js";
 import * as presence from "./contracts/presenceContract.js";
 import * as connectors from "./contracts/connectorContract.js";
-import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats } from "./contracts/verseMetadataRegistry.js";
+import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseStats, getAllBrowseStats, bumpCacheBuster } from "./contracts/verseMetadataRegistry.js";
+import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
 import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
@@ -114,6 +119,45 @@ router.post("/logout", (req, res) => {
     res.status(200).json({ message: "Successfully logged out :)" });
   });
 });
+
+// ─── Auth Onboarding (OAuth + Email Verification) ───────────────────
+
+// Email/password 3-step signup
+router.post("/auth/signup/start", authOnboarding.signupStart);
+router.post("/auth/signup/verify-email", authOnboarding.signupVerifyEmail);
+router.post("/auth/signup/complete-profile", authOnboarding.signupCompleteProfile);
+
+// OAuth complete profile (username setup after OAuth redirect)
+router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile);
+
+// Google OAuth
+router.get("/auth/google/start", passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
+router.get("/auth/google/callback",
+  passport.authenticate("google", { session: false, failureRedirect: "/login?error=google_failed" }),
+  (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
+);
+
+// Discord OAuth
+router.get("/auth/discord/start", passport.authenticate("discord", { session: false }));
+router.get("/auth/discord/callback",
+  passport.authenticate("discord", { session: false, failureRedirect: "/login?error=discord_failed" }),
+  (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
+);
+
+// Account linking (logged-in user connects a provider)
+router.get("/auth/connect/google/start", requireAuth, passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
+router.get("/auth/connect/google/callback",
+  requireAuth,
+  passport.authenticate("google", { session: false, failureRedirect: "/app?error=google_link_failed" }),
+  (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
+);
+
+router.get("/auth/connect/discord/start", requireAuth, passport.authenticate("discord", { session: false }));
+router.get("/auth/connect/discord/callback",
+  requireAuth,
+  passport.authenticate("discord", { session: false, failureRedirect: "/app?error=discord_link_failed" }),
+  (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
+);
 
 // ─── Social (Friends + Notifications) ────────────────────────────────
 
@@ -354,6 +398,31 @@ router.get("/verses/browse-stats/:verseKey", requireAuth, async (req, res) => {
     return res.json(stats);
   } catch (err) {
     return res.status(500).json({ error: "Failed to fetch verse browse stats" });
+  }
+});
+
+// ─── Verse Visual Cache Buster ───────────────────────────────────────
+
+router.patch("/verses/metadata/:verseKey/assets/cache-buster", requireAuth, async (req, res) => {
+  try {
+    const { verseKey } = req.params;
+    const { bump, set } = req.body || {};
+
+    const result = await bumpCacheBuster(verseKey, { bump, set });
+    const visuals = resolveVerseVisuals(result.assets);
+
+    return res.json({
+      verseKey,
+      cacheBuster: result.cacheBuster,
+      heroUrl: visuals.heroUrl,
+      backgroundUrl: visuals.backgroundUrl,
+    });
+  } catch (err) {
+    if (err.message?.includes("not found")) {
+      return res.status(404).json({ error: err.message });
+    }
+    console.error("[cache-buster] error:", err.message);
+    return res.status(500).json({ error: "Failed to bump cache buster" });
   }
 });
 

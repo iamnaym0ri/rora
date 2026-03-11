@@ -1,257 +1,175 @@
-Codex Commander Script — Replace Tenor With GIPHY Proxy (Main DM + Look Into) + Smooth Discord-ish GIF UX
+CODEX COMMANDER SCRIPT — Auth Shell Premium Pass + Hide Google (UI only, no backend changes)
 
 Mission
-Switch the Messages GIF picker to use the new backend GIPHY proxy routes instead of calling Tenor directly.
-Outcome: Users can open the GIF picker in BOTH Main DM and Look Into, search/trending works, click-to-send feels instant, and the sent message persists a {type:"gif", provider:"giphy"} attachment that renders inline like Discord.
+- Hide Google signup/login/connect options everywhere in the UI for now (do not delete routes or backend support).
+- Redesign Login/Register pages into a premium dark “cinematic-ready” auth shell (Netflix/Roblox vibe) WITHOUT adding a background image yet.
+- Preserve all auth functionality, routes, and existing flow logic.
 
-Hard constraints
-- Do NOT call giphy.com from the browser. Only call:
-  /rora/main/gifs/*
-- Do NOT store the API key in frontend env.
-- Preserve existing message polling/realtime behavior; GIFs should ride the same send flow.
-- Keep the UI Rora Main style: black, thin borders, no blue gradients.
+Hard rules
+- DO NOT remove backend endpoints or code paths for Google.
+- DO NOT delete any OAuth logic; only hide Google UI entry points.
+- DO NOT introduce bright blue accents. Keep Rora Main theme (black, thin borders, magenta accent).
+- DO NOT change auth flow behavior (email signup wizard + discord oauth + register/complete).
+- Keep responsive behavior: desktop centered card, mobile fluid.
 
---------------------------------------------------------------------------------
-0) Preflight Verification (STOP IF INCOMPLETE)
-Before changing anything, confirm backend proxy is deployed and reachable from your local frontend target.
+————————————————————————————————————————————
+0) Preflight (MANDATORY)
+Inspect current auth-related files and identify where OAuth buttons are rendered.
 
-A) In dev console or a quick temporary test in code, verify:
-- GET /rora/main/gifs/trending?limit=6 returns 200 with { results:[...] }
-- GET /rora/main/gifs/search?q=test&limit=6 returns 200 with { results:[...] }
-If either returns:
-- 401: you’re not authenticated (login first)
-- 404: wrong backend deploy/route mount
-- 503 provider_not_configured: key not set in backend env
-If any of the above persists, STOP and report “Backend proxy not ready for frontend swap”.
+Read:
+- rora-frontend/src/main.jsx (routes)
+- rora-frontend/src/pages/Login.jsx
+- rora-frontend/src/pages/Register.jsx
+- rora-frontend/src/pages/RegisterComplete.jsx
+- rora-frontend/src/main/settings/SettingsPage.jsx (Connected Accounts)
+- rora-frontend/src/main/utils/backendUrl.js (if used for redirect building)
+- rora-frontend/src/Auth.jsx (auth context + refresh/set)
+- rora-frontend/src/main/main.css and rora-frontend/src/App.css (current styles)
 
-B) Verify send endpoints accept gif metadata:
-- Main DM: POST /rora/main/messages/send accepts FormData key "gif" (JSON string)
-- Look Into: POST /rora/main/messages/look-into/send accepts FormData key "gif" (JSON string)
-If not true, STOP and report mismatch.
+Output in your working notes:
+- List every place Google appears in UI (login/register/register-complete/settings).
+- Confirm Discord remains visible and working.
 
---------------------------------------------------------------------------------
-1) Unify GIF Picker Across Modes (Main DM + Look Into)
-Currently:
-- GIF button is disabled unless activeMode === "lookInto"
-- Main DM send path never appends gif FormData
+————————————————————————————————————————————
+1) Hide Google UI (without deleting code)
+Goal: Google should not appear as an option anywhere in the UI. Discord remains. Email/password remains.
 
-Fix:
-A) MessageComposer.jsx
-- Remove the mode gate that disables the GIF button for main DM.
-- Button should be enabled when:
-  - composer not disabled
-  - and GIF proxy is available (see section 3)
+1.1 Login page
+- Remove/hide “Continue with Google” button/CTA.
+- Keep “Continue with Discord”.
+- Keep email/password login.
 
-B) MessagesSection.jsx
-- Ensure send eligibility includes "selectedGif" for BOTH modes.
-- Ensure sendMainMessage appends "gif" to FormData when selectedGif exists:
-  formData.append("gif", JSON.stringify(selectedGifPayload))
+1.2 Register wizard (step 1)
+- Remove/hide “Continue with Google”.
+- Keep “Continue with Discord”.
+- Keep email/password signup flow.
 
-C) Look Into send path already appends gif; keep it but update payload schema to GIPHY’s expected fields.
+1.3 RegisterComplete (/register/complete)
+- If UI shows provider label/tiles, ensure it does not advertise Google.
+- Still handle `via=google` gracefully (defensive):
+  - If a user somehow arrives with via=google but Google is hidden, show a neutral message:
+    “This signup method is currently unavailable.”
+  - Provide link back to /register.
 
---------------------------------------------------------------------------------
-2) Replace Tenor Fetch With Backend Proxy Calls
-Delete/disable the Tenor-specific logic:
-- VITE_TENOR_KEY usage
-- direct fetch to tenor.googleapis.com
+1.4 Settings (Connected Accounts)
+- Hide “Connect Google” CTA/button.
+- Keep “Connect Discord” CTA/button.
+- Do not remove underlying connect routes.
 
-Implement a new GIF data client:
-Create: rora-frontend/src/main/messages/lib/gifProviderClient.js
+1.5 Feature flag (optional but recommended)
+Implement a frontend-only flag so we can re-enable Google later without rewiring:
+- Add constant in rora-frontend/src/main/utils/authProviders.js (new):
+  - AUTH_PROVIDER_FLAGS = { google: false, discord: true }
+- Or derive from env:
+  - VITE_AUTH_GOOGLE_ENABLED (default "0")
+  - VITE_AUTH_DISCORD_ENABLED (default "1")
+Use whichever is simplest, but keep it local to frontend.
 
-Exports:
-- fetchGifTrending({ limit, pos, rating, media }) -> calls:
-  GET /rora/main/gifs/trending?limit=..&pos=..&rating=..&media=gif&provider=giphy
-- fetchGifSearch({ q, limit, pos, rating, lang, media }) -> calls:
-  GET /rora/main/gifs/search?q=..&limit=..&pos=..&rating=..&lang=..&media=gif&provider=giphy
+Deliverable for this section:
+- Google UI is hidden everywhere, but existing Google code/flows remain intact and won’t crash.
 
-Response normalization:
-The backend already returns stable items. Normalize into the picker item shape:
-GifPickerItem = {
-  provider: "giphy",
-  providerId: string,     // maps from result.id
-  url: string,            // result.url
-  previewUrl: string|null,
-  width: number|null,
-  height: number|null,
-  title: string|null,
-  pageUrl: string|null,
-  mp4Url: string|null
-}
+————————————————————————————————————————————
+2) Premium Auth Shell Redesign (cinematic-ready, no background art yet)
 
-Pagination:
-- Use nextPos as returned from backend.
-- Track current pos in modal state.
-- Provide “Load more” button (optional) OR infinite scroll if already present.
+Goal
+Transform login/register into a consistent premium auth experience with layered shell structure:
+- auth-shell
+  - auth-background-layer (dark fill for now)
+  - auth-overlay-layer (subtle for now, future-ready)
+  - auth-content-layer
+    - logo (existing Rora name treatment, cleaner)
+    - auth-card (form)
 
---------------------------------------------------------------------------------
-3) “Provider Available” Preflight + Graceful Disable
-We don’t want a dead GIF button that throws 503 spam.
+2.1 Create shared layout components
+Create:
+- rora-frontend/src/pages/auth/AuthShell.jsx (new)
+- rora-frontend/src/pages/auth/AuthCard.jsx (optional new helper, if useful)
 
-Implement a lightweight availability check:
-- When opening the modal, do a single trending request with limit=1.
-- If it returns 503 provider_not_configured or provider_disabled:
-  - Disable GIF UI and show a small inline message: “GIFs unavailable right now.”
-  - Do NOT keep retrying in a loop.
-- If rate_limited 429:
-  - Show “Slow down” message and add a 10s cooldown before allowing another request.
+AuthShell responsibilities:
+- Full screen: min-height: 100vh
+- Centers content
+- Provides layered structure (even if background is only dark fill now)
+- Positions logo above card with breathing room
+- Provides max-width 420–480px for card
+- Uses left-aligned card content (premium look)
 
-Store availability state in MessagesSection-level state (shared across modes) so it doesn’t re-check every open.
+2.2 Refactor Login/Register/RegisterComplete to use AuthShell
+- Login.jsx: wrap in <AuthShell>
+- Register.jsx: wrap in <AuthShell>
+- RegisterComplete.jsx: wrap in <AuthShell> (same style, consistent)
 
---------------------------------------------------------------------------------
-4) Update GifPickerModal UX for GIPHY Proxy
-Target behavior: Discord-like, not “developer modal”.
+2.3 Styling (auth-only styles, don’t break app)
+Implement styles in ONE place (preferred):
+- rora-frontend/src/main/main.css (auth section) OR new auth.css imported by those pages
 
-GifPickerModal.jsx changes:
-- Replace Tenor search/trending fetch calls with gifProviderClient.
-- Add debounced search:
-  - 200ms debounce
-  - use AbortController to cancel in-flight requests when query changes
-  - ignore stale responses (requestId pattern)
-- UI sections:
-  - top: search input
-  - body: grid of preview GIFs (use previewUrl when present)
-  - footer: optional paging/load more + provider label (“Powered by GIPHY” tiny text)
+Class naming suggestion:
+- .auth-shell
+- .auth-bg
+- .auth-overlay
+- .auth-content
+- .auth-brand
+- .auth-card
+- .auth-title
+- .auth-subtitle
+- .auth-error
+- .auth-field
+- .auth-input
+- .auth-btn-primary
+- .auth-btn-secondary
+- .auth-oauth-row
+- .auth-footer
 
-Selection:
-- On click, return the GifPickerItem to composer.
-- Close modal immediately on selection (Discord feel).
+Style requirements:
+- Background fallback: #050505 to #0a0a0a (subtle tonal shift ok, no gradients that look “flashy”)
+- Card background: rgba(8,10,14,0.82) (or very dark solid)
+- Border: rgba(255,255,255,0.10)
+- Radius: 16–20px
+- Soft shadow: subtle, not glowing
+- Text primary: #f5f7fb
+- Text secondary: rgba(255,255,255,0.72)
+- Accent: Rora magenta (reuse existing star/icon accent value)
+- Inputs:
+  - background rgba(255,255,255,0.03)
+  - border rgba(255,255,255,0.10)
+  - focus ring/border: magenta, low opacity (no blue)
+- Buttons:
+  - Primary should feel “confident” and premium (dark + magenta edge)
+  - Secondary is subtle
+- Error area:
+  - Dark red/amber toned border (no bright red block)
+  - Inline error text remains readable
 
-Performance:
-- Use <img loading="lazy"> for grid.
-- Prefer previewUrl for grid; full url for message payload.
+2.4 Mobile behavior
+- Reduce padding
+- Card width: 100% minus side padding
+- Logo remains centered
+- Maintain readable spacing and tap targets
 
---------------------------------------------------------------------------------
-5) Send Payload Shape (Must Match Backend Validation)
-When user selects a GIF, the message send should append:
+2.5 Keep logic intact
+- Do not change endpoint calls or the step wizard logic.
+- Only restructure presentation and shared layout wrappers.
 
-gif payload (stringified JSON):
-{
-  "type": "gif",
-  "provider": "giphy",
-  "providerId": "<id>",
-  "url": "<full gif url>",
-  "previewUrl": "<preview url or null>",
-  "width": <number or null>,
-  "height": <number or null>
-}
+Deliverable for this section:
+- Login/Register/RegisterComplete all share the same premium shell.
+- The app feels “ready for background art later” without needing it now.
 
-Notes:
-- providerId must be present (backend requires it).
-- url must be present.
-- Keep exactly one gif per message (UI should enforce: selecting a new gif replaces previous).
+————————————————————————————————————————————
+3) Verification Checklist (must do)
+- Run: npm --prefix rora-frontend run -s build
+- Manually verify in browser:
+  - /login renders new premium shell, Google button NOT visible, Discord visible
+  - /register renders premium shell, Google NOT visible, Discord visible
+  - Email signup step flow still works visually (Step 1/2/3)
+  - /register/complete renders premium shell and handles missing/expired token
+  - Settings “Connected Accounts” shows Discord connect, Google hidden
+- Ensure no console errors from missing Google UI components.
 
-Make this work in BOTH:
-- sendMainMessage (Main DM)
-- sendLookIntoMessage (Look Into)
-
-Also allow “GIF-only send” (no text/files) in both modes.
-
---------------------------------------------------------------------------------
-6) Rendering Reliability for GIF Attachments
-Your renderer currently relies on isImageMime OR URL extension.
-GIPHY URLs end with .gif, so it should render, but we should harden it:
-
-In message attachment render helper:
-- Treat attachment as image-like if:
-  - attachment.type === "gif"
-  OR mime starts with image/
-  OR url ends with .gif/.webp/.png/.jpg
-
-This avoids future provider URL format changes breaking inline GIF rendering.
-
-Also:
-- When rendering a gif attachment:
-  - Use <img src=attachment.url> for now
-  - Optionally add a “click to open” on the image (opens pageUrl if present)
-
---------------------------------------------------------------------------------
-7) Replace Any Tenor-Specific Meta Handling
-Anywhere you previously stored:
-meta.gif.provider = "tenor"
-or mapped tenor IDs
-Update mapping:
-- provider: "giphy"
-- providerId: result.id
-
-If legacy Tenor messages exist:
-- Keep renderer compatible:
-  - If provider === "tenor", still render url as image if possible.
-  - Do not break historical data.
-
---------------------------------------------------------------------------------
-8) UX Details (Discord-ish without copying)
-- GIF button sits next to attachments button, same size.
-- Modal opens anchored near composer area.
-- Grid uses rounded thumbnails, thin border on hover.
-- Selection should feel instant: click -> modal closes -> gif pill appears in composer preview row.
-- Composer preview row:
-  - shows selected GIF thumbnail (previewUrl)
-  - “x” remove button
-
-No blue. Use existing main.css patterns.
-
---------------------------------------------------------------------------------
-9) Error Handling
-Centralize error mapping:
-Create helper in gifProviderClient:
-- Map backend errors by code:
-  - rate_limited -> show “Too many GIF searches. Try again in a bit.”
-  - provider_unavailable/provider_rate_limited -> “GIFs temporarily unavailable.”
-  - provider_not_configured/provider_disabled -> “GIFs unavailable.”
-  - invalid_* -> generic “GIF search failed.”
-
-UI should:
-- show inline error in modal (not just toast spam)
-- optionally toast only on selection/send failure
-
-Sending errors:
-- If backend returns 400 invalid_gif:
-  - clear selectedGif
-  - toast: “That GIF couldn’t be sent. Try another.”
-
---------------------------------------------------------------------------------
-10) Manual QA Checklist (Must Do)
-A) Main DM:
-- Open DM thread
-- Open GIF picker
-- Trending loads
-- Search works
-- Select gif -> modal closes
-- Send with gif only -> message appears and persists on reload
-- Another user in same DM sees gif message
-
-B) Look Into:
-- Same checks
-- Confirm no regressions in existing look-into send flow
-
-C) Limits:
-- Trigger rate limit by spamming search (optional) -> see friendly cooldown
-- Backend disabled (set GIPHY_PROXY_ENABLED=0) -> modal shows “unavailable” and button disables
-
-D) Rendering:
-- GIF renders inline, not as file link
-- Remove gif before sending works
-
---------------------------------------------------------------------------------
-11) Files To Touch (expected)
-- rora-frontend/src/main/messages/MessagesSection.jsx
-- rora-frontend/src/main/messages/components/MessageComposer.jsx
-- rora-frontend/src/main/messages/components/GifPickerModal.jsx
-- rora-frontend/src/main/messages/lib/gifProviderClient.js (new)
-- rora-frontend/src/main/messages/lib/* (if you place helpers elsewhere)
-- rora-frontend/src/main/main.css (small additions for modal/grid/pill)
-
-Remove/stop using:
-- VITE_TENOR_KEY in messages (leave env alone, just unused)
-- direct calls to tenor.googleapis.com
-
---------------------------------------------------------------------------------
-12) Final Output Required
-After implementing, write a short report:
-
-- What changed (Tenor removed, GIPHY proxy used)
-- Confirm Main DM + Look Into both support GIF picker + GIF-only send
-- Any UI tweaks made for smoothness
-- QA results (A-D checklist) with PASS/FAIL
+————————————————————————————————————————————
+4) Output
+Produce a short report:
+- Files changed
+- Where Google was hidden
+- Screenshot notes (optional)
+- Any follow-up TODOs for when Google is re-enabled (flip flag/env, add button back)
 
 End.

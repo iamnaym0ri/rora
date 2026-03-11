@@ -8,12 +8,20 @@ export default function AuthProvider({children}){
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
+    const setAuthedUser = (nextUser, source = "manual") => {
+        if (!nextUser || typeof nextUser !== "object") {
+            setUser(null);
+            return;
+        }
+        setUser({ ...nextUser, source });
+    };
+
     //timeout useEffect
     useEffect(() => {
         window.onSessionTimeout = () =>{
             console.log("session expired");
             setUser(null);
-            navigate("/?session=expired", { replace: true });
+            navigate("/login?session=expired", { replace: true });
         };
     }, [navigate]);
 
@@ -22,7 +30,7 @@ export default function AuthProvider({children}){
       const checkSession = async () => {
         try{
          const res = await axios.get("/rora/main/me", { withCredentials: true }); 
-         setUser(res.data.user);
+         setAuthedUser(res.data.user, "session");
         } catch {
             setUser(null);
         } finally {
@@ -36,10 +44,10 @@ export default function AuthProvider({children}){
     //login
     const login = async (identifier, password, source = "manual") => {
         try {
-            const res = await axios.post("/rora/main/login", { identifier, password });
+            const res = await axios.post("/rora/main/login", { identifier, password }, { withCredentials: true });
             console.log("🔥 I got hit");
             console.log(res.data);
-            setUser({ ...res.data.user, source });
+            setAuthedUser(res.data.user, source);
             return res.data;
         } catch (err) {
             console.log("Error inside login:", err);
@@ -50,29 +58,31 @@ export default function AuthProvider({children}){
 
     //logout
     const logout = async () => {
-        const result = await axios.post("/rora/main/logout");
+        const result = await axios.post("/rora/main/logout", {}, { withCredentials: true });
         setUser(null);
         console.log("Logged out");
         return result;
     };
 
     //refresh
-    const refreshUser = async () => {
+    const refreshUser = async ({ clearOnError = true, source = "session" } = {}) => {
         try {
             console.log("I got hit!");
             const res = await axios.get("/rora/main/me", { withCredentials: true });
-            setUser(res.data.user);
+            setAuthedUser(res.data.user, source);
             return res.data.user;
         } catch (err) {
             console.error("Failed to refresh user:", err);
-            setUser(null);
+            if (clearOnError) {
+                setUser(null);
+            }
             return null;
         }
     };
 
 
     return(
-        <AuthContext.Provider value={{user, login, logout, refreshUser, loading}}>
+        <AuthContext.Provider value={{user, login, logout, refreshUser, setAuthedUser, loading}}>
             {children}
         </AuthContext.Provider>
     );

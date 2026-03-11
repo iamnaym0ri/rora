@@ -3,6 +3,9 @@
  *
  * Resolves Supabase Storage object keys to full public URLs.
  * Used by verse metadata registry and any future asset pipelines.
+ *
+ * Cache-buster: appends ?v=<cacheBuster> to resolved URLs so replacing
+ * a storage object with the same filename is reflected in clients immediately.
  */
 
 const BUCKET = "rora-media";
@@ -15,6 +18,31 @@ function getStorageBaseUrl() {
   const base = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
   if (!base) return null;
   return `${base}/storage/v1/object/public/${BUCKET}`;
+}
+
+/**
+ * Append a cache-buster query parameter to a URL.
+ * @param {string|null} url
+ * @param {string|number|null|undefined} cacheBuster
+ * @returns {string|null}
+ */
+export function appendCacheBuster(url, cacheBuster) {
+  if (!url || typeof url !== "string") return url;
+  const normalized = normalizeCacheBuster(cacheBuster);
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}v=${encodeURIComponent(normalized)}`;
+}
+
+/**
+ * Normalize a cacheBuster value to a safe string.
+ * @param {string|number|null|undefined} value
+ * @returns {string}
+ */
+function normalizeCacheBuster(value) {
+  if (value == null) return "1";
+  if (typeof value === "number" && Number.isFinite(value)) return String(Math.trunc(value));
+  const trimmed = String(value).trim();
+  return trimmed || "1";
 }
 
 /**
@@ -35,20 +63,28 @@ export function resolvePublicStorageUrl(objectKey) {
 }
 
 /**
- * Resolve a verse assets object into full visual URLs.
- * @param {Object|null} assets - { heroPath, backgroundPath, searchGifPath, carouselPaths }
+ * Resolve a verse assets object into full visual URLs with cache-buster.
+ * @param {Object|null} assets - { heroPath, backgroundPath, searchGifPath, carouselPaths, cacheBuster? }
  * @returns {Object} { heroUrl, backgroundUrl, searchGifUrl, carouselUrls }
  */
 export function resolveVerseVisuals(assets) {
   if (!assets || typeof assets !== "object") {
     return { heroUrl: null, backgroundUrl: null, searchGifUrl: null, carouselUrls: [] };
   }
+
+  const cb = assets.cacheBuster;
+
+  const heroRaw = resolvePublicStorageUrl(assets.heroPath);
+  const bgRaw = resolvePublicStorageUrl(assets.backgroundPath);
+  const gifRaw = resolvePublicStorageUrl(assets.searchGifPath);
+  const carouselRaw = Array.isArray(assets.carouselPaths)
+    ? assets.carouselPaths.map(resolvePublicStorageUrl).filter(Boolean)
+    : [];
+
   return {
-    heroUrl: resolvePublicStorageUrl(assets.heroPath),
-    backgroundUrl: resolvePublicStorageUrl(assets.backgroundPath),
-    searchGifUrl: resolvePublicStorageUrl(assets.searchGifPath),
-    carouselUrls: Array.isArray(assets.carouselPaths)
-      ? assets.carouselPaths.map(resolvePublicStorageUrl).filter(Boolean)
-      : [],
+    heroUrl: heroRaw ? appendCacheBuster(heroRaw, cb) : null,
+    backgroundUrl: bgRaw ? appendCacheBuster(bgRaw, cb) : null,
+    searchGifUrl: gifRaw ? appendCacheBuster(gifRaw, cb) : null,
+    carouselUrls: carouselRaw.map((url) => appendCacheBuster(url, cb)),
   };
 }

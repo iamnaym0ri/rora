@@ -7,6 +7,7 @@ import ConfirmModal from "./Components/confirm.jsx";
 import { useAuth } from "../useAuth.js";
 import "../main/main.css";
 import { getVersePreviews } from "../../previews.js";
+import LoadingState from "../components/LoadingState.jsx";
 
 function toVisualIndex(previews = []) {
   return (previews || []).reduce((acc, preview) => {
@@ -299,7 +300,7 @@ export default function Verses({ open, close, clear, versename, versetitle }) {
     [hub.joined, hub.subaccounts]
   );
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <LoadingState fullScreen />;
   if (!user) return <Navigate to="/" replace />;
 
   return (
@@ -365,7 +366,7 @@ export default function Verses({ open, close, clear, versename, versetitle }) {
 
       {isLoadingHub ? (
         <div className="main-dashboard-card">
-          <p className="main-dashboard-card-detail">Loading verse hub...</p>
+          <LoadingState />
         </div>
       ) : (
         <>
