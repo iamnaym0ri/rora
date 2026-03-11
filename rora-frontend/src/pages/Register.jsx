@@ -6,7 +6,7 @@ import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
-import { setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { getPendingOAuthIntent, setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
@@ -18,7 +18,8 @@ import AuthShell from "./auth/AuthShell.jsx";
  */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
-const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected"];
+const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
 
 function normalizeCode(value) {
   return String(value || "").replace(/\D+/g, "").slice(0, 6);
@@ -32,6 +33,8 @@ function parseOAuthParams(search) {
     via: String(params.get("via") || "").trim().toLowerCase(),
     token: String(params.get("token") || "").trim(),
     connected: String(params.get("connected") || "").trim().toLowerCase(),
+    oauthTrace: String(params.get("oauth_trace") || "").trim(),
+    oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase(),
   };
 }
 
@@ -125,8 +128,16 @@ export default function Register() {
 
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
-    const hasPayload = Boolean(parsed.error || parsed.provider || parsed.via || parsed.token || parsed.connected);
-    if (!hasPayload) return;
+    const hasPayload = Boolean(
+      parsed.error || parsed.provider || parsed.via || parsed.token || parsed.connected || parsed.oauthTrace || parsed.oauthBucket
+    );
+    if (!hasPayload) {
+      const pending = getPendingOAuthIntent();
+      if (pending?.intent === "signup") {
+        setOauthNotice("Tripwire: signup OAuth returned without callback details. Check backend tripwire logs.");
+      }
+      return;
+    }
 
     const debugPayload = {
       href: typeof window !== "undefined" ? window.location.href : "",
@@ -180,8 +191,14 @@ export default function Register() {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
     setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
-    setPendingOAuthIntent({ provider: cleanProvider, intent: "signup" });
+    const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: "signup" });
     const query = new URLSearchParams({ intent: "signup" });
+    if (pending?.trace) {
+      query.set("trace", pending.trace);
+    }
+    if (ENABLE_OAUTH_TRIPWIRE) {
+      query.set("oauth_debug", "1");
+    }
     window.location.href = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
   };
 

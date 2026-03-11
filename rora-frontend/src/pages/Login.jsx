@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
-import { setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { getPendingOAuthIntent, setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
@@ -15,7 +15,8 @@ import AuthShell from "./auth/AuthShell.jsx";
  */
 
 const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
-const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected"];
+const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
 
 function parseOAuthParams(search) {
   const params = new URLSearchParams(search || "");
@@ -25,6 +26,8 @@ function parseOAuthParams(search) {
     via: String(params.get("via") || "").trim().toLowerCase(),
     token: String(params.get("token") || "").trim(),
     connected: String(params.get("connected") || "").trim().toLowerCase(),
+    oauthTrace: String(params.get("oauth_trace") || "").trim(),
+    oauthBucket: String(params.get("oauth_bucket") || "").trim().toLowerCase(),
   };
 }
 
@@ -42,7 +45,7 @@ function stripOAuthQuery(search) {
 }
 
 function hasOAuthPayload(payload) {
-  return Boolean(payload.error || payload.provider || payload.via || payload.token || payload.connected);
+  return Boolean(payload.error || payload.provider || payload.via || payload.token || payload.connected || payload.oauthTrace || payload.oauthBucket);
 }
 
 function sessionQueryNotice(search) {
@@ -146,7 +149,18 @@ export default function Login() {
 
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
-    if (!hasOAuthPayload(parsed)) return;
+    if (!hasOAuthPayload(parsed)) {
+      const pending = getPendingOAuthIntent();
+      if (pending?.intent === "login" && !sessionNotice) {
+        setOauthNotice({
+          code: "pending_unknown",
+          title: "OAuth returned without details",
+          message: "Tripwire: no callback error/bucket parameters were returned. Check backend tripwire endpoint and logs.",
+          variant: "is-warning",
+        });
+      }
+      return;
+    }
 
     const debugPayload = {
       href: typeof window !== "undefined" ? window.location.href : "",
@@ -173,7 +187,7 @@ export default function Login() {
         { replace: true }
       );
     }
-  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
+  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
 
   const clearFieldError = (field) => {
     setErrors((prev) => {
@@ -193,8 +207,14 @@ export default function Login() {
     if (!cleanProvider) return;
 
     setOauthBusy(cleanProvider);
-    setPendingOAuthIntent({ provider: cleanProvider, intent: cleanIntent || "login" });
+    const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: cleanIntent || "login" });
     const query = new URLSearchParams({ intent: cleanIntent || "login" });
+    if (pending?.trace) {
+      query.set("trace", pending.trace);
+    }
+    if (ENABLE_OAUTH_TRIPWIRE) {
+      query.set("oauth_debug", "1");
+    }
     const url = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
     window.location.href = url;
   };

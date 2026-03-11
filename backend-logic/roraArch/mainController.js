@@ -63,14 +63,26 @@ import { supabase } from "../shared/db.js";
 const router = express.Router();
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
 
-function oauthErrorRedirect(code) {
+function oauthFailureRedirect(req, code, bucket = "passport_failure") {
   const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
-  return appendQueryParams(base, { error: code });
+  const snapshot = req?.session?.oauthIntent || {};
+  const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
+  const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
+  return appendQueryParams(base, {
+    error: code,
+    ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
+  });
 }
 
-function oauthConnectErrorRedirect(code) {
+function oauthConnectFailureRedirect(req, code, bucket = "connect_passport_failure") {
   const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_SUCCESS_URL, "/app");
-  return appendQueryParams(base, { error: code });
+  const snapshot = req?.session?.oauthIntent || {};
+  const debugRequested = snapshot?.debugRequested === true || normalizeFlag(req?.query?.oauth_debug, false);
+  const trace = String(snapshot?.trace || req?.query?.trace || "").trim();
+  return appendQueryParams(base, {
+    error: code,
+    ...(debugRequested ? { oauth_trace: trace || "missing", oauth_bucket: bucket } : {}),
+  });
 }
 
 function normalizeOAuthIntent(value) {
@@ -79,16 +91,35 @@ function normalizeOAuthIntent(value) {
   return "";
 }
 
+function normalizeFlag(value, fallback = false) {
+  const clean = String(value ?? "").trim().toLowerCase();
+  if (!clean) return fallback;
+  if (["1", "true", "yes", "on"].includes(clean)) return true;
+  if (["0", "false", "no", "off"].includes(clean)) return false;
+  return fallback;
+}
+
+function createOAuthTraceId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function stashOAuthIntent(req, provider) {
   const intent = normalizeOAuthIntent(req.query?.intent);
+  const providerKey = String(provider || "").trim().toLowerCase();
+  const debugRequested = normalizeFlag(req.query?.oauth_debug, false);
+  const trace = String(req.query?.trace || "").trim() || createOAuthTraceId();
   if (!req?.session || !intent) return Promise.resolve();
 
   req.session.oauthIntent = {
-    provider: String(provider || "").trim().toLowerCase(),
+    provider: providerKey,
     intent,
     createdAt: Date.now(),
     maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
+    trace,
+    debugRequested,
   };
+
+  console.info(`[oauth/start] trace=${trace} provider=${providerKey} intent=${intent} debug=${debugRequested} session=${req.sessionID || "none"} origin=${req.headers?.origin || ""}`);
 
   if (typeof req.session.save !== "function") return Promise.resolve();
   return new Promise((resolve) => {
@@ -103,6 +134,23 @@ function beginOAuth(provider, strategy, options = {}) {
       session: false,
       ...options,
     })(req, res, next);
+  };
+}
+
+function logOAuthCallbackEntry(provider) {
+  return (req, _res, next) => {
+    const snapshot = req.session?.oauthIntent || null;
+    const trace = String(snapshot?.trace || req.query?.trace || "").trim() || "missing";
+    const debugRequested = snapshot?.debugRequested === true;
+    const intent = normalizeOAuthIntent(snapshot?.intent || req.query?.intent);
+    const sessionUserId = Number(req.session?.user?.id) || null;
+    const hasCode = Boolean(String(req.query?.code || "").trim());
+    const hasState = Boolean(String(req.query?.state || "").trim());
+
+    console.info(
+      `[oauth/callback-entry] trace=${trace} provider=${provider} intent=${intent || "none"} debug=${debugRequested} hasCode=${hasCode} hasState=${hasState} session=${req.sessionID || "none"} user=${sessionUserId ?? "none"}`
+    );
+    next();
   };
 }
 
@@ -175,12 +223,31 @@ router.post("/auth/signup/complete-profile", authOnboarding.signupCompleteProfil
 // OAuth complete profile (username setup after OAuth redirect)
 router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile);
 
+router.get("/auth/oauth/tripwire", (req, res) => {
+  const enabled = normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, normalizeFlag(process.env.OAUTH_DEBUG, false));
+  if (!enabled) {
+    return res.status(404).json({ message: "Tripwire endpoint disabled." });
+  }
+
+  return res.status(200).json({
+    sessionId: req.sessionID || null,
+    oauthIntent: req.session?.oauthIntent || null,
+    oauthLast: req.session?.oauthLast || null,
+    user: req.session?.user ? {
+      id: req.session.user.id,
+      username: req.session.user.username,
+    } : null,
+    now: new Date().toISOString(),
+  });
+});
+
 // Google OAuth
 router.get("/auth/google/start", beginOAuth("google", "google", { scope: ["profile", "email"] }));
 router.get("/auth/google/callback",
+  logOAuthCallbackEntry("google"),
   (req, res, next) => passport.authenticate("google", {
     session: false,
-    failureRedirect: oauthErrorRedirect("google_failed"),
+    failureRedirect: oauthFailureRedirect(req, "google_failed", "google_passport_failure"),
   })(req, res, next),
   (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
 );
@@ -188,9 +255,10 @@ router.get("/auth/google/callback",
 // Discord OAuth
 router.get("/auth/discord/start", beginOAuth("discord", "discord"));
 router.get("/auth/discord/callback",
+  logOAuthCallbackEntry("discord"),
   (req, res, next) => passport.authenticate("discord", {
     session: false,
-    failureRedirect: oauthErrorRedirect("discord_failed"),
+    failureRedirect: oauthFailureRedirect(req, "discord_failed", "discord_passport_failure"),
   })(req, res, next),
   (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
 );
@@ -201,7 +269,7 @@ router.get("/auth/connect/google/callback",
   requireAuth,
   (req, res, next) => passport.authenticate("google", {
     session: false,
-    failureRedirect: oauthConnectErrorRedirect("google_link_failed"),
+    failureRedirect: oauthConnectFailureRedirect(req, "google_link_failed"),
   })(req, res, next),
   (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
 );
@@ -211,7 +279,7 @@ router.get("/auth/connect/discord/callback",
   requireAuth,
   (req, res, next) => passport.authenticate("discord", {
     session: false,
-    failureRedirect: oauthConnectErrorRedirect("discord_link_failed"),
+    failureRedirect: oauthConnectFailureRedirect(req, "discord_link_failed"),
   })(req, res, next),
   (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
 );

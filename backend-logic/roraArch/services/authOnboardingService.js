@@ -67,27 +67,65 @@ function normalizeOAuthIntent(value) {
   return "";
 }
 
+function normalizeFlag(value, fallback = false) {
+  const clean = String(value ?? "").trim().toLowerCase();
+  if (!clean) return fallback;
+  if (["1", "true", "yes", "on"].includes(clean)) return true;
+  if (["0", "false", "no", "off"].includes(clean)) return false;
+  return fallback;
+}
+
 function consumeOAuthIntent(req, provider) {
   const queryIntent = normalizeOAuthIntent(req?.query?.intent);
-  if (queryIntent) return queryIntent;
+  const queryTrace = String(req?.query?.trace || "").trim();
+  const queryDebug = normalizeFlag(req?.query?.oauth_debug, false);
+  if (queryIntent) {
+    return {
+      intent: queryIntent,
+      trace: queryTrace,
+      debugRequested: queryDebug,
+    };
+  }
 
   const snapshot = req?.session?.oauthIntent;
   if (req?.session && Object.prototype.hasOwnProperty.call(req.session, "oauthIntent")) {
     delete req.session.oauthIntent;
   }
-  if (!snapshot || typeof snapshot !== "object") return "";
+  if (!snapshot || typeof snapshot !== "object") {
+    return {
+      intent: "",
+      trace: queryTrace,
+      debugRequested: queryDebug,
+    };
+  }
 
   const snapshotProvider = String(snapshot.provider || "").trim().toLowerCase();
   const normalizedProvider = String(provider || "").trim().toLowerCase();
-  if (snapshotProvider && normalizedProvider && snapshotProvider !== normalizedProvider) return "";
+  if (snapshotProvider && normalizedProvider && snapshotProvider !== normalizedProvider) {
+    return {
+      intent: "",
+      trace: String(snapshot.trace || queryTrace || "").trim(),
+      debugRequested: snapshot.debugRequested === true || queryDebug,
+    };
+  }
 
   const createdAt = Number(snapshot.createdAt || 0);
   const maxAgeMs = Number(snapshot.maxAgeMs || 15 * 60 * 1000);
   if (Number.isFinite(createdAt) && createdAt > 0 && Number.isFinite(maxAgeMs) && maxAgeMs > 0) {
-    if (Date.now() - createdAt > maxAgeMs) return "";
+    if (Date.now() - createdAt > maxAgeMs) {
+      return {
+        intent: "",
+        trace: String(snapshot.trace || queryTrace || "").trim(),
+        debugRequested: snapshot.debugRequested === true || queryDebug,
+      };
+    }
   }
 
-  return normalizeOAuthIntent(snapshot.intent);
+  return {
+    intent: normalizeOAuthIntent(snapshot.intent),
+    trace: String(snapshot.trace || queryTrace || "").trim(),
+    debugRequested: snapshot.debugRequested === true || queryDebug,
+  };
 }
 
 function persistSession(req) {
@@ -109,6 +147,22 @@ function persistSession(req) {
 async function redirectWithSession(req, res, targetUrl) {
   await persistSession(req);
   return res.redirect(targetUrl);
+}
+
+function makeOAuthDebugParams(oauthContext = {}, bucket = "") {
+  if (!oauthContext?.debugRequested) return {};
+  return {
+    oauth_trace: String(oauthContext.trace || "").trim() || "missing",
+    oauth_bucket: String(bucket || "").trim() || "unknown",
+  };
+}
+
+function setOAuthTripwireSnapshot(req, payload = {}) {
+  if (!req?.session) return;
+  req.session.oauthLast = {
+    ...payload,
+    at: Date.now(),
+  };
 }
 
 /**
@@ -435,7 +489,9 @@ export async function signupCompleteProfile(req, res) {
  */
 export async function handleOAuthCallback(req, res, profile) {
   const { provider, providerUserId, email, emailVerified, name } = profile;
-  const intent = consumeOAuthIntent(req, provider);
+  const oauthContext = consumeOAuthIntent(req, provider);
+  const intent = oauthContext.intent;
+  const trace = String(oauthContext.trace || "").trim() || "missing";
 
   const successUrl = resolveFrontendRedirectTarget(
     process.env.OAUTH_REDIRECT_SUCCESS_URL,
@@ -451,6 +507,8 @@ export async function handleOAuthCallback(req, res, profile) {
   );
 
   try {
+    console.info(`[oauth/callback] trace=${trace} provider=${provider} intent=${intent || "none"} emailPresent=${Boolean(email)} debug=${oauthContext.debugRequested === true}`);
+
     // 1. Check if OAuth identity already exists -> login
     const existingIdentity = await authModel.findOAuthIdentity(provider, providerUserId);
     if (existingIdentity) {
@@ -462,7 +520,15 @@ export async function handleOAuthCallback(req, res, profile) {
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         await authModel.updateLastLogin(userRow.id);
-        return redirectWithSession(req, res, successUrl);
+        setOAuthTripwireSnapshot(req, {
+          trace,
+          provider,
+          intent,
+          bucket: "existing_identity_login",
+          matchedBy: "oauth_identity",
+          userId: userRow.id,
+        });
+        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "existing_identity_login")));
       }
     }
 
@@ -488,14 +554,30 @@ export async function handleOAuthCallback(req, res, profile) {
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         await authModel.updateLastLogin(existingUser.id);
-        return redirectWithSession(req, res, successUrl);
+        setOAuthTripwireSnapshot(req, {
+          trace,
+          provider,
+          intent,
+          bucket: "email_match_link_login",
+          matchedBy: "email",
+          userId: existingUser.id,
+        });
+        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "email_match_link_login")));
       }
     }
 
     if (intent === "login") {
+      setOAuthTripwireSnapshot(req, {
+        trace,
+        provider,
+        intent,
+        bucket: "login_intent_not_linked",
+        matchedBy: "none",
+      });
       return redirectWithSession(req, res, appendQueryParams(errorUrl, {
         error: "oauth_not_linked",
         provider,
+        ...makeOAuthDebugParams(oauthContext, "login_intent_not_linked"),
       }));
     }
 
@@ -510,13 +592,34 @@ export async function handleOAuthCallback(req, res, profile) {
       name: name || null,
     });
 
+    setOAuthTripwireSnapshot(req, {
+      trace,
+      provider,
+      intent,
+      bucket: "pending_signup_created",
+      matchedBy: "none",
+      pendingTokenPrefix: String(pending.token || "").slice(0, 8),
+    });
+
     return res.redirect(appendQueryParams(completeUrl, {
       token: pending.token,
       via: provider,
+      ...makeOAuthDebugParams(oauthContext, "pending_signup_created"),
     }));
   } catch (err) {
-    console.error(`[auth/${provider}/callback] error:`, err.message);
-    return res.redirect(appendQueryParams(errorUrl, { error: "oauth_failed" }));
+    setOAuthTripwireSnapshot(req, {
+      trace,
+      provider,
+      intent,
+      bucket: "callback_error",
+      matchedBy: "none",
+      error: String(err?.message || "unknown_error"),
+    });
+    console.error(`[auth/${provider}/callback] trace=${trace} error:`, err.message);
+    return res.redirect(appendQueryParams(errorUrl, {
+      error: "oauth_failed",
+      ...makeOAuthDebugParams(oauthContext, "callback_error"),
+    }));
   }
 }
 
@@ -618,6 +721,7 @@ export async function handleConnectCallback(req, res, profile) {
   }
 
   const { provider, providerUserId, email } = profile;
+  const trace = String(req.session?.oauthIntent?.trace || req.query?.trace || "").trim() || "missing";
 
   try {
     // Check if this provider identity is already linked to another user
@@ -653,9 +757,22 @@ export async function handleConnectCallback(req, res, profile) {
       process.env.OAUTH_REDIRECT_SUCCESS_URL,
       "/app"
     );
+    setOAuthTripwireSnapshot(req, {
+      trace,
+      provider,
+      bucket: "connect_success",
+      userId,
+    });
     return res.redirect(appendQueryParams(successUrl, { connected: provider }));
   } catch (err) {
-    console.error(`[auth/connect/${provider}] error:`, err.message);
+    setOAuthTripwireSnapshot(req, {
+      trace,
+      provider,
+      bucket: "connect_error",
+      userId,
+      error: String(err?.message || "unknown_error"),
+    });
+    console.error(`[auth/connect/${provider}] trace=${trace} error:`, err.message);
     return res.status(500).json({ message: "Failed to link provider." });
   }
 }
