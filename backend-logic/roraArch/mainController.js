@@ -61,6 +61,7 @@ import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oa
 import { supabase } from "../shared/db.js";
 
 const router = express.Router();
+const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
 
 function oauthErrorRedirect(code) {
   const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
@@ -70,6 +71,39 @@ function oauthErrorRedirect(code) {
 function oauthConnectErrorRedirect(code) {
   const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_SUCCESS_URL, "/app");
   return appendQueryParams(base, { error: code });
+}
+
+function normalizeOAuthIntent(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "login" || clean === "signup") return clean;
+  return "";
+}
+
+function stashOAuthIntent(req, provider) {
+  const intent = normalizeOAuthIntent(req.query?.intent);
+  if (!req?.session || !intent) return Promise.resolve();
+
+  req.session.oauthIntent = {
+    provider: String(provider || "").trim().toLowerCase(),
+    intent,
+    createdAt: Date.now(),
+    maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
+  };
+
+  if (typeof req.session.save !== "function") return Promise.resolve();
+  return new Promise((resolve) => {
+    req.session.save(() => resolve());
+  });
+}
+
+function beginOAuth(provider, strategy, options = {}) {
+  return async (req, res, next) => {
+    await stashOAuthIntent(req, provider);
+    return passport.authenticate(strategy, {
+      session: false,
+      ...options,
+    })(req, res, next);
+  };
 }
 
 function parseMediaField(media) {
@@ -142,7 +176,7 @@ router.post("/auth/signup/complete-profile", authOnboarding.signupCompleteProfil
 router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile);
 
 // Google OAuth
-router.get("/auth/google/start", passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
+router.get("/auth/google/start", beginOAuth("google", "google", { scope: ["profile", "email"] }));
 router.get("/auth/google/callback",
   (req, res, next) => passport.authenticate("google", {
     session: false,
@@ -152,7 +186,7 @@ router.get("/auth/google/callback",
 );
 
 // Discord OAuth
-router.get("/auth/discord/start", passport.authenticate("discord", { session: false }));
+router.get("/auth/discord/start", beginOAuth("discord", "discord"));
 router.get("/auth/discord/callback",
   (req, res, next) => passport.authenticate("discord", {
     session: false,

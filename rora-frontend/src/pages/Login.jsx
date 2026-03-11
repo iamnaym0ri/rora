@@ -1,26 +1,48 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
- * OAuth verification checklist:
- * - Login/Register OAuth buttons must use `/rora/main/auth/{provider}/start`.
- * - Settings connect buttons must use `/rora/main/auth/connect/{provider}/start`.
- * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
- * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
+ * OAuth debug findings snapshot (2026-03-11):
+ * - Bucket A: login intent with Discord email mismatch can be misread as signup flow.
+ * - Bucket C: session handoff after redirect can miss on first read.
+ * - This screen now guards both with explicit banners + actionable CTAs.
  */
-function oauthQueryError(search) {
-  const params = new URLSearchParams(search || "");
-  const code = String(params.get("error") || "").trim().toLowerCase();
 
-  if (code === "google_failed") return "Google login failed. Please try again.";
-  if (code === "discord_failed") return "Discord login failed. Please try again.";
-  if (code === "oauth_failed") return "OAuth login failed. Please try again.";
-  return "";
+const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected"];
+
+function parseOAuthParams(search) {
+  const params = new URLSearchParams(search || "");
+  return {
+    error: String(params.get("error") || "").trim().toLowerCase(),
+    provider: String(params.get("provider") || "").trim().toLowerCase(),
+    via: String(params.get("via") || "").trim().toLowerCase(),
+    token: String(params.get("token") || "").trim(),
+    connected: String(params.get("connected") || "").trim().toLowerCase(),
+  };
+}
+
+function stripOAuthQuery(search) {
+  const params = new URLSearchParams(search || "");
+  let changed = false;
+  for (const key of STRIP_QUERY_KEYS) {
+    if (!params.has(key)) continue;
+    params.delete(key);
+    changed = true;
+  }
+  if (!changed) return null;
+  const next = params.toString();
+  return next ? `?${next}` : "";
+}
+
+function hasOAuthPayload(payload) {
+  return Boolean(payload.error || payload.provider || payload.via || payload.token || payload.connected);
 }
 
 function sessionQueryNotice(search) {
@@ -31,21 +53,84 @@ function sessionQueryNotice(search) {
   return "";
 }
 
+function mapOauthNotice(payload) {
+  const provider = payload.provider || payload.via || "discord";
+  const providerLabel = provider === "google" ? "Google" : "Discord";
+
+  if (payload.token && payload.via) {
+    return {
+      code: "needs_complete",
+      title: "Finish account setup",
+      message: `Your ${providerLabel} signup needs a username before you can log in.`,
+      token: payload.token,
+      via: payload.via,
+      variant: "is-warning",
+    };
+  }
+
+  if (payload.error === "oauth_not_linked" || payload.error === "provider_not_linked") {
+    return {
+      code: "oauth_not_linked",
+      title: `This ${providerLabel} account is not linked`,
+      message: "Log in with your password, then connect Discord in Settings. Or create a new account with Discord.",
+      provider,
+      variant: "is-warning",
+    };
+  }
+
+  if (payload.error === "session_missing") {
+    return {
+      code: "session_missing",
+      title: "Session didn't stick",
+      message: "We couldn't restore your session after redirect. Retry Discord sign-in.",
+      provider,
+      variant: "is-error",
+    };
+  }
+
+  if (payload.error === "discord_failed" || payload.error === "oauth_failed" || payload.error === "google_failed") {
+    return {
+      code: "oauth_failed",
+      title: `${providerLabel} sign-in failed`,
+      message: "Try again. If this keeps happening, OAuth app config might be incorrect.",
+      provider,
+      variant: "is-error",
+    };
+  }
+
+  if (payload.error === "not_authenticated") {
+    return {
+      code: "not_authenticated",
+      title: "Please log in first",
+      message: "That action requires an authenticated session.",
+      provider,
+      variant: "is-warning",
+    };
+  }
+
+  return null;
+}
+
 export default function Login() {
   const location = useLocation();
   const navigate = useNavigate();
   const { login, setAuthedUser, refreshUser } = useAuth();
+
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState("");
+  const [oauthNotice, setOauthNotice] = useState(null);
+  const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [errors, setErrors] = useState({
     identifier: "",
     password: "",
     form: "",
   });
 
-  const oauthError = useMemo(() => oauthQueryError(location.search), [location.search]);
+  const identifierRef = useRef(null);
+  const passwordRef = useRef(null);
+
   const sessionNotice = useMemo(() => sessionQueryNotice(location.search), [location.search]);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
@@ -54,15 +139,64 @@ export default function Login() {
   const visibleProviders = useMemo(() => {
     const providers = [];
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    // Google disabled until envs are configured.
+    if (SHOW_GOOGLE && AUTH_PROVIDER_FLAGS.google) providers.push("google");
     return providers;
   }, []);
+
+  useEffect(() => {
+    const parsed = parseOAuthParams(location.search);
+    if (!hasOAuthPayload(parsed)) return;
+
+    const debugPayload = {
+      href: typeof window !== "undefined" ? window.location.href : "",
+      params: parsed,
+      backendUrl: oauthDiagnostics.backendOrigin,
+      frontendOrigin: oauthDiagnostics.frontendOrigin,
+    };
+    setLastOauthDebug(debugPayload);
+    if (import.meta.env.DEV) {
+      console.info("[oauth-debug]", debugPayload);
+    }
+
+    if (parsed.connected === "discord") {
+      toast.success("Discord connected.");
+    }
+
+    const mapped = mapOauthNotice(parsed);
+    if (mapped) setOauthNotice(mapped);
+
+    const stripped = stripOAuthQuery(location.search);
+    if (stripped !== null) {
+      navigate(
+        { pathname: location.pathname, search: stripped },
+        { replace: true }
+      );
+    }
+  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
 
   const clearFieldError = (field) => {
     setErrors((prev) => {
       if (!prev[field]) return prev;
       return { ...prev, [field]: "" };
     });
+  };
+
+  const focusPasswordLogin = () => {
+    identifierRef.current?.focus();
+    passwordRef.current?.focus();
+  };
+
+  const startOAuth = (provider, intent = "login") => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    const cleanIntent = String(intent || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+
+    setOauthBusy(cleanProvider);
+    setPendingOAuthIntent({ provider: cleanProvider, intent: cleanIntent || "login" });
+    const query = new URLSearchParams({ intent: cleanIntent || "login" });
+    const url = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
+    window.location.href = url;
   };
 
   const handleLoginSubmit = async (event) => {
@@ -96,12 +230,6 @@ export default function Login() {
     }
   };
 
-  const startOAuth = (provider) => {
-    setOauthBusy(provider);
-    const url = buildBackendUrl(`/rora/main/auth/${provider}/start`);
-    window.location.href = url;
-  };
-
   return (
     <AuthShell>
       <div className="auth-entry-card">
@@ -110,18 +238,71 @@ export default function Login() {
           <h1>Log in</h1>
           <p>Use your account to continue to Main.</p>
         </div>
-        <p className="auth-entry-session-note">
-          OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
-        </p>
+
+        {import.meta.env.DEV ? (
+          <p className="auth-entry-session-note">
+            OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
+          </p>
+        ) : null}
+        {import.meta.env.DEV && lastOauthDebug ? (
+          <p className="auth-entry-session-note">
+            last oauth params: <code>{JSON.stringify(lastOauthDebug.params)}</code>
+          </p>
+        ) : null}
 
         {sessionNotice ? <p className="auth-entry-session-note">{sessionNotice}</p> : null}
-        {oauthError ? <p className="auth-entry-alert is-error">{oauthError}</p> : null}
+        {oauthNotice ? (
+          <div className={`auth-entry-alert ${oauthNotice.variant}`}>
+            <p><strong>{oauthNotice.title}</strong></p>
+            <p>{oauthNotice.message}</p>
+          </div>
+        ) : null}
         {errors.form ? <p className="auth-entry-alert is-error">{errors.form}</p> : null}
+
+        {oauthNotice ? (
+          <div className="auth-entry-inline-actions">
+            {oauthNotice.code === "oauth_failed" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "login")}>
+                Try Discord again
+              </button>
+            ) : null}
+            {oauthNotice.code === "oauth_not_linked" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
+                Log in with password
+              </button>
+            ) : null}
+            {oauthNotice.code === "oauth_not_linked" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "signup")}>
+                Create account with Discord
+              </button>
+            ) : null}
+            {oauthNotice.code === "session_missing" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "login")}>
+                Retry Discord sign-in
+              </button>
+            ) : null}
+            {oauthNotice.code === "session_missing" ? (
+              <button type="button" className="auth-entry-secondary-btn" onClick={focusPasswordLogin}>
+                Use password login
+              </button>
+            ) : null}
+            {oauthNotice.code === "needs_complete" ? (
+              <button
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => navigate(`/register/complete?token=${encodeURIComponent(oauthNotice.token)}&via=${encodeURIComponent(oauthNotice.via)}`)}
+              >
+                Continue signup
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         <form className="auth-entry-form" onSubmit={handleLoginSubmit}>
           <div className="auth-entry-field">
             <label htmlFor="login-identifier">Email or Username</label>
             <input
+              ref={identifierRef}
               id="login-identifier"
               type="text"
               className={errors.identifier ? "is-error" : ""}
@@ -139,6 +320,7 @@ export default function Login() {
           <div className="auth-entry-field">
             <label htmlFor="login-password">Password</label>
             <input
+              ref={passwordRef}
               id="login-password"
               type="password"
               className={errors.password ? "is-error" : ""}
@@ -172,7 +354,7 @@ export default function Login() {
                   key={provider}
                   type="button"
                   className="auth-entry-oauth-btn"
-                  onClick={() => startOAuth(provider)}
+                  onClick={() => startOAuth(provider, "login")}
                   disabled={oauthBusy === provider}
                 >
                   {oauthBusy === provider ? (

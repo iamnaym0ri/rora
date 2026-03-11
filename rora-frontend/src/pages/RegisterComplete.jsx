@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
@@ -32,14 +32,6 @@ export default function RegisterComplete() {
     username: "",
     form: "",
   });
-
-  useEffect(() => {
-    if (hasToken) return undefined;
-    const timer = window.setTimeout(() => {
-      navigate("/register", { replace: true });
-    }, 2200);
-    return () => window.clearTimeout(timer);
-  }, [hasToken, navigate]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -97,12 +89,12 @@ export default function RegisterComplete() {
         <div className="auth-entry-card">
           <div className="auth-entry-header">
             <p className="auth-entry-kicker">Rora Main</p>
-            <h1>Invalid Link</h1>
-            <p>This completion link is missing or invalid.</p>
+            <h1>Signup Session Expired</h1>
+            <p>This setup token is missing or expired.</p>
           </div>
-          <p className="auth-entry-alert is-error">Redirecting to registration...</p>
+          <p className="auth-entry-alert is-error">Start over from Register to request a new OAuth signup session.</p>
           <button type="button" className="auth-entry-submit" onClick={() => navigate("/register", { replace: true })}>
-            Go to Register
+            Back to Register
           </button>
         </div>
       </AuthShell>

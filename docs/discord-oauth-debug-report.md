@@ -14,6 +14,7 @@ Classification:
 
 - `wrong redirect envs / relative redirect fallback`
 - `session handoff timing risk`
+- `intent mismatch guard needed for login vs signup when provider email differs`
 
 ## Changes Made
 
@@ -43,6 +44,23 @@ Classification:
 5. OAuth env documentation:
    - `docs/auth-envs.md`
 
+6. Intent-aware mismatch guard (login vs signup):
+   - Login/Register now start OAuth with `?intent=login|signup`.
+   - Backend stores OAuth intent at start and consumes it on callback.
+   - For `intent=login` and no identity/email match, callback now redirects with:
+     - `?error=oauth_not_linked&provider=discord`
+   - This prevents silent pending-signup creation when a user expected sign-in.
+
+7. UX guardrails:
+   - Login/Register parse OAuth query params, show clear banners, and strip OAuth params from URL after handling.
+   - Login now shows actionable CTAs for:
+     - `oauth_failed`
+     - `oauth_not_linked`
+     - `session_missing`
+     - `needs_complete`
+   - Session restore now retries before failing and routes to `?error=session_missing` if unresolved.
+   - Google button hidden by default unless `VITE_ENABLE_GOOGLE_OAUTH=1`.
+
 ## Railway Environment Variables (Production)
 
 Set these explicitly:
@@ -63,11 +81,22 @@ VITE_BACKEND_URL=https://<backend-domain>
 
 1. Open Login and click `Continue with Discord`.
 2. Confirm pre-consent URL is:
-   - `https://<backend-domain>/rora/main/auth/discord/start`
+   - login: `https://<backend-domain>/rora/main/auth/discord/start?intent=login`
+   - signup: `https://<backend-domain>/rora/main/auth/discord/start?intent=signup`
 3. After consent, confirm callback URL is:
    - `https://<backend-domain>/rora/main/auth/discord/callback?...`
 4. Confirm post-callback redirect goes to frontend:
    - Existing user: `https://<frontend-domain>/app`
+   - Existing account but Discord email mismatch with login intent:
+     - `https://<frontend-domain>/login?error=oauth_not_linked&provider=discord`
    - New OAuth user: `https://<frontend-domain>/register/complete?token=...&via=discord`
 5. After frontend load, confirm `GET /rora/main/me` succeeds with authenticated user.
 6. Confirm user remains logged in (no bounce to `/login`).
+
+## User Guidance (Different Discord Email)
+
+If Discord email is different from the email used for an existing Rora account:
+
+1. Log in with email/username + password.
+2. Open Settings.
+3. Connect Discord from Connected Accounts.

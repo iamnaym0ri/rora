@@ -61,6 +61,35 @@ function hashCode(code) {
   return crypto.createHash("sha256").update(code).digest("hex");
 }
 
+function normalizeOAuthIntent(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "login" || clean === "signup") return clean;
+  return "";
+}
+
+function consumeOAuthIntent(req, provider) {
+  const queryIntent = normalizeOAuthIntent(req?.query?.intent);
+  if (queryIntent) return queryIntent;
+
+  const snapshot = req?.session?.oauthIntent;
+  if (req?.session && Object.prototype.hasOwnProperty.call(req.session, "oauthIntent")) {
+    delete req.session.oauthIntent;
+  }
+  if (!snapshot || typeof snapshot !== "object") return "";
+
+  const snapshotProvider = String(snapshot.provider || "").trim().toLowerCase();
+  const normalizedProvider = String(provider || "").trim().toLowerCase();
+  if (snapshotProvider && normalizedProvider && snapshotProvider !== normalizedProvider) return "";
+
+  const createdAt = Number(snapshot.createdAt || 0);
+  const maxAgeMs = Number(snapshot.maxAgeMs || 15 * 60 * 1000);
+  if (Number.isFinite(createdAt) && createdAt > 0 && Number.isFinite(maxAgeMs) && maxAgeMs > 0) {
+    if (Date.now() - createdAt > maxAgeMs) return "";
+  }
+
+  return normalizeOAuthIntent(snapshot.intent);
+}
+
 function persistSession(req) {
   if (!req?.session || typeof req.session.save !== "function") {
     return Promise.resolve();
@@ -406,6 +435,7 @@ export async function signupCompleteProfile(req, res) {
  */
 export async function handleOAuthCallback(req, res, profile) {
   const { provider, providerUserId, email, emailVerified, name } = profile;
+  const intent = consumeOAuthIntent(req, provider);
 
   const successUrl = resolveFrontendRedirectTarget(
     process.env.OAUTH_REDIRECT_SUCCESS_URL,
@@ -460,6 +490,13 @@ export async function handleOAuthCallback(req, res, profile) {
         await authModel.updateLastLogin(existingUser.id);
         return redirectWithSession(req, res, successUrl);
       }
+    }
+
+    if (intent === "login") {
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+        error: "oauth_not_linked",
+        provider,
+      }));
     }
 
     // 3. New user -> create pending signup, redirect to username setup

@@ -1,134 +1,195 @@
-CODEX COMMANDER SCRIPT — Fix Discord OAuth “redirects but not logged in” (Main Auth V2)
+```txt
+CODEX SCRIPT — Discord OAuth “Email mismatch vs login” Debug + UX Guards (Rora Main)
 
 Goal
-Find why Discord OAuth returns to /login (or login UI) without an authenticated session, then fix it.
-Keep changes minimal: wiring/URLs/session handoff visibility. No DB work.
+- Confirm whether the “bounced back to /login” behavior is caused by:
+  A) OAuth intent mismatch (user expected login, but flow created pending signup)
+  B) callback error path (oauth_failed)
+  C) session cookie not sticking / not read after redirect
+  D) redirect URL normalization issues
+- Then add UX guards + graceful degradation so users never feel “stuck” or confused.
+- Do NOT do DB migrations. Do NOT do deep backend logic refactors. Light backend changes OK if needed (mainly redirect/query + error codes). Focus on frontend + small glue.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-0) Preflight: reproduce + capture the exact failing path (don’t guess)
-- Use a clean browser profile (or incognito) so cookies/session are obvious.
-- Start from the Login page and click “Continue with Discord”.
-- Observe the URL you’re sent to BEFORE Discord consent:
-  - MUST be:  {BACKEND_ORIGIN}/rora/main/auth/discord/start
-  - If it is: {BACKEND_ORIGIN}/rora/main/auth/connect/discord/start  → that’s the bug (connect flow requires existing login).
-- After consent, observe the callback URL in the address bar:
-  - MUST be: {BACKEND_ORIGIN}/rora/main/auth/discord/callback?code=...&state=...
-- Observe the redirect target after callback:
-  - SHOULD be: {FRONTEND_ORIGIN}/app  (or /register/complete?... for brand-new users)
-  - If it redirects to: {BACKEND_ORIGIN}/app → you’ll see “Cannot GET /app” (backend doesn’t serve SPA)
+Context you MUST assume
+- Backend callback logic:
+  1) existing oauth identity => login => redirect success
+  2) email matches existing user => link => login => redirect success
+  3) else => create pending signup => redirect to /register/complete?token=...&via=discord
+- Users can have Discord email ≠ account email. That should be treated as “not linked” (for login intent) or “new signup” (for signup intent).
+- Railway envs exist:
+  OAUTH_REDIRECT_SUCCESS_URL, OAUTH_REDIRECT_COMPLETE_URL, OAUTH_REDIRECT_ERROR_URL,
+  FRONTEND_ORIGIN/FRONTEND_URL, DISCORD_CALLBACK_URL.
 
-Capture:
-- Final landing URL (where it ends up)
-- Any query params (?error=..., ?connected=..., etc)
+Deliverables
+1) Reproduce + identify which bucket (A/B/C/D) is happening in production and local.
+2) Add UX guards on Login and Register flows:
+   - Clear messaging for oauth_failed vs not_linked vs needs_complete vs session_missing
+   - Toasts + inline banners
+   - A “Fix it” path: link Discord from Settings if already has account
+3) Add an “intent” parameter on frontend start links (login vs signup) and preserve it through callback via state (frontend-only if backend already supports it; otherwise lightweight backend support).
+4) Add graceful fallback when session isn’t recognized after redirect:
+   - auto retry refreshUser
+   - if still not authed, show actionable CTA instead of blank login
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1) Verify frontend buttons hit the correct backend routes
-Read:
+--------------------------------------------------------------------
+PHASE 0 — Quick Inventory (read first)
+A) Frontend auth entry:
 - rora-frontend/src/pages/Login.jsx
 - rora-frontend/src/pages/Register.jsx
-- rora-frontend/src/main/utils/backendUrl.js
-- rora-frontend/src/axios.jsx (baseURL + withCredentials)
+- rora-frontend/src/pages/RegisterComplete.jsx
+- rora-frontend/src/Auth.jsx (setAuthedUser / refreshUser)
 
-Actions:
-- Search the codebase for:
-  - "/rora/main/auth/connect/discord/start"
-  - "/rora/main/auth/discord/start"
-- Ensure:
-  - Login/Register “Continue with Discord” uses ONLY: /auth/discord/start
-  - Settings “Connect Discord” uses ONLY: /auth/connect/discord/start
+B) Backend auth callback handler:
+- backend-logic/roraArch/services/authOnboardingService.js (handleOAuthCallback, handleConnectCallback)
+- backend-logic/roraArch/mainController.js (passport route mounts)
 
-If any auth buttons use /connect/*, change them.
+C) Any redirect normalization helper:
+- backend-logic/roraArch/contracts/oauthRedirects.js (or similar)
+- docs/auth-envs.md
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2) Fix the most common real cause: backend redirects are relative (/app, /login)
-Because the OAuth callback runs on the backend domain, `res.redirect("/app")` sends users to BACKEND/app (wrong).
-The backend already supports env-based redirects:
-- OAUTH_REDIRECT_SUCCESS_URL
-- OAUTH_REDIRECT_COMPLETE_URL
-- OAUTH_REDIRECT_ERROR_URL
+Confirm existing query params used: ?error=..., ?token=..., ?via=..., ?connected=...
 
-Task:
-- Add a tiny client-side “diagnostic banner” on Login.jsx that prints:
-  - backend origin being used (from backendUrl.js)
-  - current window.origin
-This makes mismatched domains obvious.
+--------------------------------------------------------------------
+PHASE 1 — Reproduce + Categorize the bug (DO THIS FIRST)
+1) Add temporary diagnostics (frontend only) to log the exact redirect outcome:
+- In Login.jsx and Register.jsx:
+  - On mount, parse URL params:
+    - error, provider, via, token, connected
+  - console.info("[oauth-debug]", { location.href, params, backendUrl, frontendOrigin })
+  - show a small non-invasive debug line in dev only (import.meta.env.DEV)
 
-Then in code (frontend) enforce correct redirect values are used by the backend by documenting them in the repo:
-- Create/Update docs snippet: docs/auth-envs.md (or parkingLot.md section)
-Include examples:
-  OAUTH_REDIRECT_SUCCESS_URL=https://<frontend-domain>/app
-  OAUTH_REDIRECT_COMPLETE_URL=https://<frontend-domain>/register/complete
-  OAUTH_REDIRECT_ERROR_URL=https://<frontend-domain>/login
+2) Repro scenarios (both local and production if possible):
+Scenario S1: Existing account already linked to Discord
+- Expect: redirect to /app and user is logged in.
 
-(You can’t set Railway envs from code, but you can prevent future confusion by making it explicit + surfaced.)
+Scenario S2: Existing account NOT linked, Discord email == account email
+- Expect: backend links automatically => /app logged in.
 
-Optional (if you want it fully self-healing via code, still “light backend”):
-- In backend authOnboardingService.js, wrap redirect targets:
-  - If successUrl starts with "/" then prefix with process.env.FRONTEND_ORIGIN
-  - Same for completeUrl and errorUrl
-- Only do this if FRONTEND_ORIGIN exists; otherwise keep current behavior.
+Scenario S3: Existing account NOT linked, Discord email != account email
+- Expected behavior depends on INTENT:
+  - login intent: should show “not linked” guidance (NOT create new account silently)
+  - signup intent: should go to /register/complete
 
-But before changing backend, confirm your current env values.
+Scenario S4: OAuth callback errors (invalid secret, mismatch redirect, etc.)
+- Expect: /login?error=oauth_failed
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-3) Confirm session cookie is actually being set on OAuth callback
-If redirect target is correct but you still aren’t logged in, it’s usually cookie domain/origin mismatch.
+3) Determine which bucket is happening NOW:
+- If you see /login?error=oauth_failed => bucket B
+- If you see /register/complete?token=... and then end up at /login => could be C (session not set later), or frontend route guard issues
+- If you see backend host /app (Cannot GET /app) => bucket D (redirect target wrong)
+- If you see /login with no error but you expected /app => bucket C (session cookie not sticking) or route logic
 
-Frontend-side checks (no backend changes yet):
-- In DevTools → Application → Cookies:
-  - Confirm a session cookie exists for BACKEND_ORIGIN after OAuth callback completes.
-- In Network tab, after landing on frontend:
-  - Confirm frontend calls GET /rora/main/me using the SAME BACKEND_ORIGIN that issued the cookie.
-  - Confirm request includes Cookie header (browser does this if same origin + credentials rules correct).
+Write findings into a short comment block at top of Login.jsx so future you remembers why this was fixed.
 
-If frontend is calling a different backend origin than the callback domain:
-- Fix backendUrl.js (or VITE_BACKEND_URL usage) so the app uses ONE canonical backend origin everywhere.
+--------------------------------------------------------------------
+PHASE 2 — UX Guards (required, regardless of bucket)
+Implement user-facing, non-confusing states.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-4) Detect the other plausible cause: Discord didn’t provide email → treated as “new user”
-If the Discord strategy doesn’t request scope "email", the backend can’t link by email and will create a pending oauth signup.
-That should redirect to: /register/complete?token=...&via=discord
+A) Login page guards (Login.jsx)
+- If query param error=oauth_failed:
+  - show inline banner:
+    Title: “Discord sign-in failed”
+    Text: “Try again. If this keeps happening, your Discord app config may be wrong.”
+  - CTA: “Try again” button triggers window.location = `${BACKEND}/rora/main/auth/discord/start?intent=login`
 
-Checks:
-- Inspect backend-logic/roraArch/services/passportSetup.js
-- Confirm Discord strategy scopes include:
-  - identify
-  - email
-- Confirm frontend is requesting the same via /auth/discord/start route.
+- If error=oauth_not_linked (we’ll add this) OR error=provider_not_linked:
+  - show inline banner:
+    Title: “This Discord account isn’t linked”
+    Text: “Log in with your email/password, then connect Discord in Settings. Or create a new account with Discord.”
+  - CTAs:
+    1) “Log in with password” (scroll/focus password form)
+    2) “Create account with Discord” -> backend start with intent=signup
 
-If email isn’t present:
-- Expect new-user flow → /register/complete
-- If you’re being sent to /login instead, backend likely hit errorUrl:
-  - check for ?error=oauth_failed in redirect
+- If connected=discord (from account linking callback):
+  - toast.success("Discord connected.") and remove query params (history.replaceState)
 
-If you see oauth_failed:
-- Add a visible error surface on Login.jsx to show the error param cleanly.
+B) Register page guards (Register.jsx)
+- If error=oauth_failed:
+  - same banner but oriented for signup
+- If token missing on /register/complete:
+  - show clear “Session expired, please start over” state with “Back to Register” CTA
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-5) Implement minimal code changes + leave proof
-Make the fixes you find, then add a tiny verification checklist comment block at the top of:
-- Login.jsx
-- Register.jsx
-- SettingsPage.jsx (connected accounts)
+C) RegisterComplete page (RegisterComplete.jsx)
+- If token present:
+  - render username form
+- If token missing/expired response:
+  - show “Signup session expired” banner + “Start over” CTA
+- If username_taken etc:
+  - inline errors (already exists likely)
 
-Checklist comment should state:
-- Auth buttons use /auth/discord/start
-- Connect buttons use /auth/connect/discord/start
-- Backend redirect envs must be ABSOLUTE frontend URLs
-- frontend backendUrl must match the backend domain used in OAuth callback
+D) Global: always remove OAuth-related query params after showing toast/banner
+- Use a helper: stripParams(["error","token","via","connected"]) via URLSearchParams and history.replaceState
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-6) Output report (required)
-Write: docs/discord-oauth-debug-report.md
+--------------------------------------------------------------------
+PHASE 3 — Add “intent” parameter (login vs signup)
+Goal: prevent confusion. Login button should not silently start a “new account” flow.
 
-Include:
-- Root cause (one of: wrong route, wrong redirect envs, backend origin mismatch, missing email scope)
-- Files changed
-- Exact envs user must set in Railway (names + example values)
-- Manual test steps:
-  1) Click Discord login
-  2) Confirm callback hits BACKEND /auth/discord/callback
-  3) Confirm redirect goes to FRONTEND /app or /register/complete
-  4) Confirm /rora/main/me succeeds and UI enters app
+Frontend change (no backend required yet):
+1) In Login.jsx Discord button:
+- start URL: `${BACKEND}/rora/main/auth/discord/start?intent=login`
 
-Stop when Discord login is actually sticky (me returns user) and redirect lands on the real frontend.
+2) In Register.jsx Discord button:
+- start URL: `${BACKEND}/rora/main/auth/discord/start?intent=signup`
+
+Also do this for Google if it exists but is hidden:
+- keep code, just guard render (see Phase 5).
+
+Backend compatibility:
+- If backend ignores intent, no harm.
+- If backend supports intent via state, great.
+- If backend doesn’t support it and you want minimal backend glue:
+  - Add a tiny pass-through: include intent in state, return it in callback, and set redirect behavior:
+    - intent=login + no match => redirect to errorUrl with error=oauth_not_linked&provider=discord
+    - intent=signup + no match => pending signup => /register/complete
+BUT: only do this if the current behavior is confusing in S3. Implement it as the smallest possible patch in authOnboardingService.js.
+(If you touch backend, do NOT refactor; just parse req.query.intent in start and pass it through state.)
+
+--------------------------------------------------------------------
+PHASE 4 — Session handoff robustness (graceful degradation)
+Even if backend sets session, the first frontend load might not see it immediately (cross-site cookies timing).
+
+In Auth.jsx / Protect route:
+- After OAuth redirect to /app:
+  - call refreshUser({ clearOnError:false }) up to 2 times with short delay (250ms then 750ms) before deciding user is not authed.
+  - If still not authed, route to /login?error=session_missing and show a banner:
+    “We couldn’t restore your session. Try again.”
+
+In Login.jsx when seeing error=session_missing:
+- show “Session didn’t stick” banner
+- CTA “Retry Discord sign-in” and “Go back”
+
+Also ensure axios has withCredentials enabled (already does).
+Ensure backend cookie settings + sameSite=none + secure are consistent with custom domain (don’t change here).
+
+--------------------------------------------------------------------
+PHASE 5 — Hide Google from UI (requested)
+- Do NOT delete code. Just hide rendering.
+- In Login.jsx and Register.jsx:
+  - Wrap Google button in:
+    const SHOW_GOOGLE = Boolean(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH === "1");
+  - default false if env missing
+- Keep Discord visible.
+- Add small comment: “Google disabled until envs configured.”
+
+--------------------------------------------------------------------
+PHASE 6 — Final sanity checklist (code-level)
+- Login page:
+  - shows correct banners for oauth_failed / oauth_not_linked / session_missing
+  - Discord “Continue” starts with intent=login
+- Register page:
+  - Discord “Continue” starts with intent=signup
+- RegisterComplete:
+  - handles missing token
+- Query param cleanup:
+  - after showing banner/toast, strip params via history.replaceState
+- Build passes.
+
+Output
+- After implementing, write a short report (in a comment at top of Login.jsx or in docs/debug-notes.md) with:
+  - Which bucket was the real cause in production
+  - What UX guard now prevents confusion
+  - What to do for users who want to link Discord to an existing account with different email:
+    “Log in with password -> Settings -> Connect Discord”
+
+END.
+```

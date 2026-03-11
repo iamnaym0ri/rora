@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
-import { buildBackendUrl } from "../main/utils/backendUrl.js";
+import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
@@ -16,12 +17,39 @@ import AuthShell from "./auth/AuthShell.jsx";
  * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
  */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
+const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected"];
 
 function normalizeCode(value) {
   return String(value || "").replace(/\D+/g, "").slice(0, 6);
 }
 
+function parseOAuthParams(search) {
+  const params = new URLSearchParams(search || "");
+  return {
+    error: String(params.get("error") || "").trim().toLowerCase(),
+    provider: String(params.get("provider") || "").trim().toLowerCase(),
+    via: String(params.get("via") || "").trim().toLowerCase(),
+    token: String(params.get("token") || "").trim(),
+    connected: String(params.get("connected") || "").trim().toLowerCase(),
+  };
+}
+
+function stripOAuthQuery(search) {
+  const params = new URLSearchParams(search || "");
+  let changed = false;
+  for (const key of STRIP_QUERY_KEYS) {
+    if (!params.has(key)) continue;
+    params.delete(key);
+    changed = true;
+  }
+  if (!changed) return null;
+  const next = params.toString();
+  return next ? `?${next}` : "";
+}
+
 export default function Register() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { setAuthedUser, refreshUser } = useAuth();
 
@@ -36,6 +64,8 @@ export default function Register() {
   const [tokenExpired, setTokenExpired] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [skipStepNotice, setSkipStepNotice] = useState("");
+  const [oauthNotice, setOauthNotice] = useState("");
+  const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [busy, setBusy] = useState({
     start: false,
     verify: false,
@@ -58,10 +88,15 @@ export default function Register() {
     username: "",
     form: "",
   });
+  const oauthDiagnostics = useMemo(() => ({
+    backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
+    frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
+  }), []);
   const visibleProviders = useMemo(() => {
     const providers = [];
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    // Google disabled until envs are configured.
+    if (SHOW_GOOGLE && AUTH_PROVIDER_FLAGS.google) providers.push("google");
     return providers;
   }, []);
 
@@ -88,6 +123,50 @@ export default function Register() {
     }
   };
 
+  useEffect(() => {
+    const parsed = parseOAuthParams(location.search);
+    const hasPayload = Boolean(parsed.error || parsed.provider || parsed.via || parsed.token || parsed.connected);
+    if (!hasPayload) return;
+
+    const debugPayload = {
+      href: typeof window !== "undefined" ? window.location.href : "",
+      params: parsed,
+      backendUrl: oauthDiagnostics.backendOrigin,
+      frontendOrigin: oauthDiagnostics.frontendOrigin,
+    };
+    setLastOauthDebug(debugPayload);
+    if (import.meta.env.DEV) {
+      console.info("[oauth-debug]", debugPayload);
+    }
+
+    if (parsed.connected === "discord") {
+      toast.success("Discord connected.");
+    }
+
+    if (parsed.token && parsed.via) {
+      navigate(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, {
+        replace: true,
+      });
+      return;
+    }
+
+    if (parsed.error === "oauth_failed" || parsed.error === "discord_failed" || parsed.error === "google_failed") {
+      setOauthNotice("Discord signup failed. Try again. If this keeps happening, OAuth app config may be wrong.");
+    } else if (parsed.error === "session_missing") {
+      setOauthNotice("Session restore failed after OAuth redirect. Please retry signup.");
+    } else if (parsed.error === "oauth_not_linked" || parsed.error === "provider_not_linked") {
+      setOauthNotice("That provider is not linked to an existing account. Continue signup or log in with password.");
+    }
+
+    const stripped = stripOAuthQuery(location.search);
+    if (stripped !== null) {
+      navigate(
+        { pathname: location.pathname, search: stripped },
+        { replace: true }
+      );
+    }
+  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
+
   const withBusy = async (key, fn) => {
     setBusy((prev) => ({ ...prev, [key]: true }));
     try {
@@ -98,8 +177,12 @@ export default function Register() {
   };
 
   const startOAuth = (provider) => {
-    setBusy((prev) => ({ ...prev, oauth: provider }));
-    window.location.href = buildBackendUrl(`/rora/main/auth/${provider}/start`);
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+    setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
+    setPendingOAuthIntent({ provider: cleanProvider, intent: "signup" });
+    const query = new URLSearchParams({ intent: "signup" });
+    window.location.href = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
   };
 
   const handleStepOneSubmit = async (event) => {
@@ -339,12 +422,34 @@ export default function Register() {
           <p>Step {step} of 3</p>
         </div>
 
+        {import.meta.env.DEV ? (
+          <p className="auth-entry-session-note">
+            OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
+          </p>
+        ) : null}
+        {import.meta.env.DEV && lastOauthDebug ? (
+          <p className="auth-entry-session-note">
+            last oauth params: <code>{JSON.stringify(lastOauthDebug.params)}</code>
+          </p>
+        ) : null}
+
         <div className="auth-entry-step-dots" aria-hidden="true">
           <span className={step >= 1 ? "is-on" : ""} />
           <span className={step >= 2 ? "is-on" : ""} />
           <span className={step >= 3 ? "is-on" : ""} />
         </div>
 
+        {oauthNotice ? <p className="auth-entry-alert is-warning">{oauthNotice}</p> : null}
+        {oauthNotice ? (
+          <div className="auth-entry-inline-actions">
+            <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord")}>
+              Retry Discord signup
+            </button>
+            <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate("/login")}>
+              Go to Login
+            </button>
+          </div>
+        ) : null}
         {statusText ? <p className="auth-entry-alert is-neutral">{statusText}</p> : null}
         {skipStepNotice ? <p className="auth-entry-alert is-warning">{skipStepNotice}</p> : null}
 
