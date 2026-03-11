@@ -8,6 +8,13 @@ import { buildBackendUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
+/**
+ * OAuth verification checklist:
+ * - Login/Register OAuth buttons must use `/rora/main/auth/{provider}/start`.
+ * - Settings connect buttons must use `/rora/main/auth/connect/{provider}/start`.
+ * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
+ * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
+ */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function normalizeCode(value) {

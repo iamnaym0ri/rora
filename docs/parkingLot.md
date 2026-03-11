@@ -1,175 +1,134 @@
-CODEX COMMANDER SCRIPT — Auth Shell Premium Pass + Hide Google (UI only, no backend changes)
-
-Mission
-- Hide Google signup/login/connect options everywhere in the UI for now (do not delete routes or backend support).
-- Redesign Login/Register pages into a premium dark “cinematic-ready” auth shell (Netflix/Roblox vibe) WITHOUT adding a background image yet.
-- Preserve all auth functionality, routes, and existing flow logic.
-
-Hard rules
-- DO NOT remove backend endpoints or code paths for Google.
-- DO NOT delete any OAuth logic; only hide Google UI entry points.
-- DO NOT introduce bright blue accents. Keep Rora Main theme (black, thin borders, magenta accent).
-- DO NOT change auth flow behavior (email signup wizard + discord oauth + register/complete).
-- Keep responsive behavior: desktop centered card, mobile fluid.
-
-————————————————————————————————————————————
-0) Preflight (MANDATORY)
-Inspect current auth-related files and identify where OAuth buttons are rendered.
-
-Read:
-- rora-frontend/src/main.jsx (routes)
-- rora-frontend/src/pages/Login.jsx
-- rora-frontend/src/pages/Register.jsx
-- rora-frontend/src/pages/RegisterComplete.jsx
-- rora-frontend/src/main/settings/SettingsPage.jsx (Connected Accounts)
-- rora-frontend/src/main/utils/backendUrl.js (if used for redirect building)
-- rora-frontend/src/Auth.jsx (auth context + refresh/set)
-- rora-frontend/src/main/main.css and rora-frontend/src/App.css (current styles)
-
-Output in your working notes:
-- List every place Google appears in UI (login/register/register-complete/settings).
-- Confirm Discord remains visible and working.
-
-————————————————————————————————————————————
-1) Hide Google UI (without deleting code)
-Goal: Google should not appear as an option anywhere in the UI. Discord remains. Email/password remains.
-
-1.1 Login page
-- Remove/hide “Continue with Google” button/CTA.
-- Keep “Continue with Discord”.
-- Keep email/password login.
-
-1.2 Register wizard (step 1)
-- Remove/hide “Continue with Google”.
-- Keep “Continue with Discord”.
-- Keep email/password signup flow.
-
-1.3 RegisterComplete (/register/complete)
-- If UI shows provider label/tiles, ensure it does not advertise Google.
-- Still handle `via=google` gracefully (defensive):
-  - If a user somehow arrives with via=google but Google is hidden, show a neutral message:
-    “This signup method is currently unavailable.”
-  - Provide link back to /register.
-
-1.4 Settings (Connected Accounts)
-- Hide “Connect Google” CTA/button.
-- Keep “Connect Discord” CTA/button.
-- Do not remove underlying connect routes.
-
-1.5 Feature flag (optional but recommended)
-Implement a frontend-only flag so we can re-enable Google later without rewiring:
-- Add constant in rora-frontend/src/main/utils/authProviders.js (new):
-  - AUTH_PROVIDER_FLAGS = { google: false, discord: true }
-- Or derive from env:
-  - VITE_AUTH_GOOGLE_ENABLED (default "0")
-  - VITE_AUTH_DISCORD_ENABLED (default "1")
-Use whichever is simplest, but keep it local to frontend.
-
-Deliverable for this section:
-- Google UI is hidden everywhere, but existing Google code/flows remain intact and won’t crash.
-
-————————————————————————————————————————————
-2) Premium Auth Shell Redesign (cinematic-ready, no background art yet)
+CODEX COMMANDER SCRIPT — Fix Discord OAuth “redirects but not logged in” (Main Auth V2)
 
 Goal
-Transform login/register into a consistent premium auth experience with layered shell structure:
-- auth-shell
-  - auth-background-layer (dark fill for now)
-  - auth-overlay-layer (subtle for now, future-ready)
-  - auth-content-layer
-    - logo (existing Rora name treatment, cleaner)
-    - auth-card (form)
+Find why Discord OAuth returns to /login (or login UI) without an authenticated session, then fix it.
+Keep changes minimal: wiring/URLs/session handoff visibility. No DB work.
 
-2.1 Create shared layout components
-Create:
-- rora-frontend/src/pages/auth/AuthShell.jsx (new)
-- rora-frontend/src/pages/auth/AuthCard.jsx (optional new helper, if useful)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+0) Preflight: reproduce + capture the exact failing path (don’t guess)
+- Use a clean browser profile (or incognito) so cookies/session are obvious.
+- Start from the Login page and click “Continue with Discord”.
+- Observe the URL you’re sent to BEFORE Discord consent:
+  - MUST be:  {BACKEND_ORIGIN}/rora/main/auth/discord/start
+  - If it is: {BACKEND_ORIGIN}/rora/main/auth/connect/discord/start  → that’s the bug (connect flow requires existing login).
+- After consent, observe the callback URL in the address bar:
+  - MUST be: {BACKEND_ORIGIN}/rora/main/auth/discord/callback?code=...&state=...
+- Observe the redirect target after callback:
+  - SHOULD be: {FRONTEND_ORIGIN}/app  (or /register/complete?... for brand-new users)
+  - If it redirects to: {BACKEND_ORIGIN}/app → you’ll see “Cannot GET /app” (backend doesn’t serve SPA)
 
-AuthShell responsibilities:
-- Full screen: min-height: 100vh
-- Centers content
-- Provides layered structure (even if background is only dark fill now)
-- Positions logo above card with breathing room
-- Provides max-width 420–480px for card
-- Uses left-aligned card content (premium look)
+Capture:
+- Final landing URL (where it ends up)
+- Any query params (?error=..., ?connected=..., etc)
 
-2.2 Refactor Login/Register/RegisterComplete to use AuthShell
-- Login.jsx: wrap in <AuthShell>
-- Register.jsx: wrap in <AuthShell>
-- RegisterComplete.jsx: wrap in <AuthShell> (same style, consistent)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1) Verify frontend buttons hit the correct backend routes
+Read:
+- rora-frontend/src/pages/Login.jsx
+- rora-frontend/src/pages/Register.jsx
+- rora-frontend/src/main/utils/backendUrl.js
+- rora-frontend/src/axios.jsx (baseURL + withCredentials)
 
-2.3 Styling (auth-only styles, don’t break app)
-Implement styles in ONE place (preferred):
-- rora-frontend/src/main/main.css (auth section) OR new auth.css imported by those pages
+Actions:
+- Search the codebase for:
+  - "/rora/main/auth/connect/discord/start"
+  - "/rora/main/auth/discord/start"
+- Ensure:
+  - Login/Register “Continue with Discord” uses ONLY: /auth/discord/start
+  - Settings “Connect Discord” uses ONLY: /auth/connect/discord/start
 
-Class naming suggestion:
-- .auth-shell
-- .auth-bg
-- .auth-overlay
-- .auth-content
-- .auth-brand
-- .auth-card
-- .auth-title
-- .auth-subtitle
-- .auth-error
-- .auth-field
-- .auth-input
-- .auth-btn-primary
-- .auth-btn-secondary
-- .auth-oauth-row
-- .auth-footer
+If any auth buttons use /connect/*, change them.
 
-Style requirements:
-- Background fallback: #050505 to #0a0a0a (subtle tonal shift ok, no gradients that look “flashy”)
-- Card background: rgba(8,10,14,0.82) (or very dark solid)
-- Border: rgba(255,255,255,0.10)
-- Radius: 16–20px
-- Soft shadow: subtle, not glowing
-- Text primary: #f5f7fb
-- Text secondary: rgba(255,255,255,0.72)
-- Accent: Rora magenta (reuse existing star/icon accent value)
-- Inputs:
-  - background rgba(255,255,255,0.03)
-  - border rgba(255,255,255,0.10)
-  - focus ring/border: magenta, low opacity (no blue)
-- Buttons:
-  - Primary should feel “confident” and premium (dark + magenta edge)
-  - Secondary is subtle
-- Error area:
-  - Dark red/amber toned border (no bright red block)
-  - Inline error text remains readable
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2) Fix the most common real cause: backend redirects are relative (/app, /login)
+Because the OAuth callback runs on the backend domain, `res.redirect("/app")` sends users to BACKEND/app (wrong).
+The backend already supports env-based redirects:
+- OAUTH_REDIRECT_SUCCESS_URL
+- OAUTH_REDIRECT_COMPLETE_URL
+- OAUTH_REDIRECT_ERROR_URL
 
-2.4 Mobile behavior
-- Reduce padding
-- Card width: 100% minus side padding
-- Logo remains centered
-- Maintain readable spacing and tap targets
+Task:
+- Add a tiny client-side “diagnostic banner” on Login.jsx that prints:
+  - backend origin being used (from backendUrl.js)
+  - current window.origin
+This makes mismatched domains obvious.
 
-2.5 Keep logic intact
-- Do not change endpoint calls or the step wizard logic.
-- Only restructure presentation and shared layout wrappers.
+Then in code (frontend) enforce correct redirect values are used by the backend by documenting them in the repo:
+- Create/Update docs snippet: docs/auth-envs.md (or parkingLot.md section)
+Include examples:
+  OAUTH_REDIRECT_SUCCESS_URL=https://<frontend-domain>/app
+  OAUTH_REDIRECT_COMPLETE_URL=https://<frontend-domain>/register/complete
+  OAUTH_REDIRECT_ERROR_URL=https://<frontend-domain>/login
 
-Deliverable for this section:
-- Login/Register/RegisterComplete all share the same premium shell.
-- The app feels “ready for background art later” without needing it now.
+(You can’t set Railway envs from code, but you can prevent future confusion by making it explicit + surfaced.)
 
-————————————————————————————————————————————
-3) Verification Checklist (must do)
-- Run: npm --prefix rora-frontend run -s build
-- Manually verify in browser:
-  - /login renders new premium shell, Google button NOT visible, Discord visible
-  - /register renders premium shell, Google NOT visible, Discord visible
-  - Email signup step flow still works visually (Step 1/2/3)
-  - /register/complete renders premium shell and handles missing/expired token
-  - Settings “Connected Accounts” shows Discord connect, Google hidden
-- Ensure no console errors from missing Google UI components.
+Optional (if you want it fully self-healing via code, still “light backend”):
+- In backend authOnboardingService.js, wrap redirect targets:
+  - If successUrl starts with "/" then prefix with process.env.FRONTEND_ORIGIN
+  - Same for completeUrl and errorUrl
+- Only do this if FRONTEND_ORIGIN exists; otherwise keep current behavior.
 
-————————————————————————————————————————————
-4) Output
-Produce a short report:
+But before changing backend, confirm your current env values.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3) Confirm session cookie is actually being set on OAuth callback
+If redirect target is correct but you still aren’t logged in, it’s usually cookie domain/origin mismatch.
+
+Frontend-side checks (no backend changes yet):
+- In DevTools → Application → Cookies:
+  - Confirm a session cookie exists for BACKEND_ORIGIN after OAuth callback completes.
+- In Network tab, after landing on frontend:
+  - Confirm frontend calls GET /rora/main/me using the SAME BACKEND_ORIGIN that issued the cookie.
+  - Confirm request includes Cookie header (browser does this if same origin + credentials rules correct).
+
+If frontend is calling a different backend origin than the callback domain:
+- Fix backendUrl.js (or VITE_BACKEND_URL usage) so the app uses ONE canonical backend origin everywhere.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4) Detect the other plausible cause: Discord didn’t provide email → treated as “new user”
+If the Discord strategy doesn’t request scope "email", the backend can’t link by email and will create a pending oauth signup.
+That should redirect to: /register/complete?token=...&via=discord
+
+Checks:
+- Inspect backend-logic/roraArch/services/passportSetup.js
+- Confirm Discord strategy scopes include:
+  - identify
+  - email
+- Confirm frontend is requesting the same via /auth/discord/start route.
+
+If email isn’t present:
+- Expect new-user flow → /register/complete
+- If you’re being sent to /login instead, backend likely hit errorUrl:
+  - check for ?error=oauth_failed in redirect
+
+If you see oauth_failed:
+- Add a visible error surface on Login.jsx to show the error param cleanly.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5) Implement minimal code changes + leave proof
+Make the fixes you find, then add a tiny verification checklist comment block at the top of:
+- Login.jsx
+- Register.jsx
+- SettingsPage.jsx (connected accounts)
+
+Checklist comment should state:
+- Auth buttons use /auth/discord/start
+- Connect buttons use /auth/connect/discord/start
+- Backend redirect envs must be ABSOLUTE frontend URLs
+- frontend backendUrl must match the backend domain used in OAuth callback
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6) Output report (required)
+Write: docs/discord-oauth-debug-report.md
+
+Include:
+- Root cause (one of: wrong route, wrong redirect envs, backend origin mismatch, missing email scope)
 - Files changed
-- Where Google was hidden
-- Screenshot notes (optional)
-- Any follow-up TODOs for when Google is re-enabled (flip flag/env, add button back)
+- Exact envs user must set in Railway (names + example values)
+- Manual test steps:
+  1) Click Discord login
+  2) Confirm callback hits BACKEND /auth/discord/callback
+  3) Confirm redirect goes to FRONTEND /app or /register/complete
+  4) Confirm /rora/main/me succeeds and UI enters app
 
-End.
+Stop when Discord login is actually sticky (me returns user) and redirect lands on the real frontend.

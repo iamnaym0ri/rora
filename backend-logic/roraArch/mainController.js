@@ -57,9 +57,20 @@ import * as verseRootSettings from "./services/verseRootSettingsService.js";
 import * as blockService from "./services/blockService.js";
 import * as blockModel from "./models/blockModel.js";
 import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
+import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oauthRedirects.js";
 import { supabase } from "../shared/db.js";
 
 const router = express.Router();
+
+function oauthErrorRedirect(code) {
+  const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_ERROR_URL, "/login");
+  return appendQueryParams(base, { error: code });
+}
+
+function oauthConnectErrorRedirect(code) {
+  const base = resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_SUCCESS_URL, "/app");
+  return appendQueryParams(base, { error: code });
+}
 
 function parseMediaField(media) {
   if (!media) return [];
@@ -133,14 +144,20 @@ router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile)
 // Google OAuth
 router.get("/auth/google/start", passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
 router.get("/auth/google/callback",
-  passport.authenticate("google", { session: false, failureRedirect: "/login?error=google_failed" }),
+  (req, res, next) => passport.authenticate("google", {
+    session: false,
+    failureRedirect: oauthErrorRedirect("google_failed"),
+  })(req, res, next),
   (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
 );
 
 // Discord OAuth
 router.get("/auth/discord/start", passport.authenticate("discord", { session: false }));
 router.get("/auth/discord/callback",
-  passport.authenticate("discord", { session: false, failureRedirect: "/login?error=discord_failed" }),
+  (req, res, next) => passport.authenticate("discord", {
+    session: false,
+    failureRedirect: oauthErrorRedirect("discord_failed"),
+  })(req, res, next),
   (req, res) => authOnboarding.handleOAuthCallback(req, res, req.user)
 );
 
@@ -148,14 +165,20 @@ router.get("/auth/discord/callback",
 router.get("/auth/connect/google/start", requireAuth, passport.authenticate("google", { session: false, scope: ["profile", "email"] }));
 router.get("/auth/connect/google/callback",
   requireAuth,
-  passport.authenticate("google", { session: false, failureRedirect: "/app?error=google_link_failed" }),
+  (req, res, next) => passport.authenticate("google", {
+    session: false,
+    failureRedirect: oauthConnectErrorRedirect("google_link_failed"),
+  })(req, res, next),
   (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
 );
 
 router.get("/auth/connect/discord/start", requireAuth, passport.authenticate("discord", { session: false }));
 router.get("/auth/connect/discord/callback",
   requireAuth,
-  passport.authenticate("discord", { session: false, failureRedirect: "/app?error=discord_link_failed" }),
+  (req, res, next) => passport.authenticate("discord", {
+    session: false,
+    failureRedirect: oauthConnectErrorRedirect("discord_link_failed"),
+  })(req, res, next),
   (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
 );
 

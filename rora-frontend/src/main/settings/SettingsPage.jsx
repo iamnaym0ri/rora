@@ -26,6 +26,13 @@ import { buildBackendUrl } from "../utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
 import "../main.css";
 
+/**
+ * OAuth verification checklist:
+ * - Login/Register OAuth buttons must use `/rora/main/auth/{provider}/start`.
+ * - Settings connect buttons must use `/rora/main/auth/connect/{provider}/start`.
+ * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
+ * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
+ */
 const CONNECTED_ACCOUNTS_SECTION = {
   key: "connectedAccounts",
   label: "Connected Accounts",

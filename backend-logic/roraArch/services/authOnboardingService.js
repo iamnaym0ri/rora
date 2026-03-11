@@ -17,6 +17,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
+import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
 import { sendVerificationEmail } from "./emailSender.js";
 
 // ─── Rate Limiting (in-memory, beta minimum) ────────────────────────
@@ -58,6 +59,27 @@ function generateCode() {
 
 function hashCode(code) {
   return crypto.createHash("sha256").update(code).digest("hex");
+}
+
+function persistSession(req) {
+  if (!req?.session || typeof req.session.save !== "function") {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+    req.session.save((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+async function redirectWithSession(req, res, targetUrl) {
+  await persistSession(req);
+  return res.redirect(targetUrl);
 }
 
 /**
@@ -385,7 +407,18 @@ export async function signupCompleteProfile(req, res) {
 export async function handleOAuthCallback(req, res, profile) {
   const { provider, providerUserId, email, emailVerified, name } = profile;
 
-  const successUrl = process.env.OAUTH_REDIRECT_SUCCESS_URL || "/app";
+  const successUrl = resolveFrontendRedirectTarget(
+    process.env.OAUTH_REDIRECT_SUCCESS_URL,
+    "/app"
+  );
+  const completeUrl = resolveFrontendRedirectTarget(
+    process.env.OAUTH_REDIRECT_COMPLETE_URL,
+    "/register/complete"
+  );
+  const errorUrl = resolveFrontendRedirectTarget(
+    process.env.OAUTH_REDIRECT_ERROR_URL,
+    "/login"
+  );
 
   try {
     // 1. Check if OAuth identity already exists -> login
@@ -399,7 +432,7 @@ export async function handleOAuthCallback(req, res, profile) {
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         await authModel.updateLastLogin(userRow.id);
-        return res.redirect(successUrl);
+        return redirectWithSession(req, res, successUrl);
       }
     }
 
@@ -425,7 +458,7 @@ export async function handleOAuthCallback(req, res, profile) {
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         await authModel.updateLastLogin(existingUser.id);
-        return res.redirect(successUrl);
+        return redirectWithSession(req, res, successUrl);
       }
     }
 
@@ -440,12 +473,13 @@ export async function handleOAuthCallback(req, res, profile) {
       name: name || null,
     });
 
-    const completeUrl = process.env.OAUTH_REDIRECT_COMPLETE_URL || "/register/complete";
-    return res.redirect(`${completeUrl}?token=${pending.token}&via=${provider}`);
+    return res.redirect(appendQueryParams(completeUrl, {
+      token: pending.token,
+      via: provider,
+    }));
   } catch (err) {
     console.error(`[auth/${provider}/callback] error:`, err.message);
-    const errorUrl = process.env.OAUTH_REDIRECT_ERROR_URL || "/login";
-    return res.redirect(`${errorUrl}?error=oauth_failed`);
+    return res.redirect(appendQueryParams(errorUrl, { error: "oauth_failed" }));
   }
 }
 
@@ -539,7 +573,11 @@ export async function oauthCompleteProfile(req, res) {
 export async function handleConnectCallback(req, res, profile) {
   const userId = req.session?.user?.id;
   if (!userId) {
-    return res.redirect("/login?error=not_authenticated");
+    const loginUrl = resolveFrontendRedirectTarget(
+      process.env.OAUTH_REDIRECT_ERROR_URL,
+      "/login"
+    );
+    return res.redirect(appendQueryParams(loginUrl, { error: "not_authenticated" }));
   }
 
   const { provider, providerUserId, email } = profile;
@@ -574,8 +612,11 @@ export async function handleConnectCallback(req, res, profile) {
       email,
     });
 
-    const successUrl = process.env.OAUTH_REDIRECT_SUCCESS_URL || "/app";
-    return res.redirect(`${successUrl}?connected=${provider}`);
+    const successUrl = resolveFrontendRedirectTarget(
+      process.env.OAUTH_REDIRECT_SUCCESS_URL,
+      "/app"
+    );
+    return res.redirect(appendQueryParams(successUrl, { connected: provider }));
   } catch (err) {
     console.error(`[auth/connect/${provider}] error:`, err.message);
     return res.status(500).json({ message: "Failed to link provider." });

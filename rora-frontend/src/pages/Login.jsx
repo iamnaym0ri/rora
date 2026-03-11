@@ -2,10 +2,17 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
-import { buildBackendUrl } from "../main/utils/backendUrl.js";
+import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
+/**
+ * OAuth verification checklist:
+ * - Login/Register OAuth buttons must use `/rora/main/auth/{provider}/start`.
+ * - Settings connect buttons must use `/rora/main/auth/connect/{provider}/start`.
+ * - Backend OAUTH_REDIRECT_* envs should be absolute frontend URLs.
+ * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
+ */
 function oauthQueryError(search) {
   const params = new URLSearchParams(search || "");
   const code = String(params.get("error") || "").trim().toLowerCase();
@@ -40,6 +47,10 @@ export default function Login() {
 
   const oauthError = useMemo(() => oauthQueryError(location.search), [location.search]);
   const sessionNotice = useMemo(() => sessionQueryNotice(location.search), [location.search]);
+  const oauthDiagnostics = useMemo(() => ({
+    backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
+    frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
+  }), []);
   const visibleProviders = useMemo(() => {
     const providers = [];
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
@@ -99,6 +110,9 @@ export default function Login() {
           <h1>Log in</h1>
           <p>Use your account to continue to Main.</p>
         </div>
+        <p className="auth-entry-session-note">
+          OAuth debug: backend <code>{oauthDiagnostics.backendOrigin}</code> | frontend <code>{oauthDiagnostics.frontendOrigin}</code>
+        </p>
 
         {sessionNotice ? <p className="auth-entry-session-note">{sessionNotice}</p> : null}
         {oauthError ? <p className="auth-entry-alert is-error">{oauthError}</p> : null}
