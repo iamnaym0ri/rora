@@ -33,30 +33,73 @@ export async function sendVerificationEmail({ to, code, purpose }) {
 
     // Dynamic import to avoid requiring resend in dev
     const { default: axios } = await import("axios");
-    const fromAddress = process.env.EMAIL_FROM_ADDRESS || "noreply@rora.app";
-
-    const response = await axios.post(
-      "https://api.resend.com/emails",
-      {
-        from: fromAddress,
-        to: [to],
-        subject: `Your Rora verification code: ${code}`,
-        text: `Your verification code is: ${code}\n\nThis code expires in 10 minutes. If you didn't request this, ignore this email.`,
-        html: `<p>Your verification code is: <strong>${code}</strong></p><p>This code expires in 10 minutes. If you didn't request this, ignore this email.</p>`,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-
-    if (response.status >= 200 && response.status < 300) {
-      return { sent: true };
+    const fromAddress = String(process.env.EMAIL_FROM_ADDRESS || "").trim();
+    if (!fromAddress) {
+      throw Object.assign(
+        new Error("Email sender not configured — missing EMAIL_FROM_ADDRESS"),
+        { code: "email_sender_not_configured" }
+      );
     }
 
-    throw new Error(`Email send failed with status ${response.status}`);
+    try {
+      const response = await axios.post(
+        "https://api.resend.com/emails",
+        {
+          from: fromAddress,
+          to: [to],
+          subject: `Your Rora verification code: ${code}`,
+          text: `Your verification code is: ${code}\n\nThis code expires in 10 minutes. If you didn't request this, ignore this email.`,
+          html: `<p>Your verification code is: <strong>${code}</strong></p><p>This code expires in 10 minutes. If you didn't request this, ignore this email.</p>`,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status >= 200 && response.status < 300) {
+        return { sent: true };
+      }
+
+      throw Object.assign(
+        new Error(`Email provider rejected request (${response.status}).`),
+        { code: "email_sender_failed", status: response.status }
+      );
+    } catch (err) {
+      const status = Number(err?.response?.status || err?.status || 0);
+      const data = err?.response?.data;
+      const providerMessage = typeof data === "string"
+        ? data
+        : String(data?.message || data?.error || err?.message || "Email provider request failed.");
+
+      if (status === 401 || status === 403) {
+        throw Object.assign(
+          new Error(`Email provider forbidden (${status}): ${providerMessage}`),
+          { code: "email_sender_forbidden", status, providerMessage }
+        );
+      }
+
+      if (status === 429) {
+        throw Object.assign(
+          new Error(`Email provider rate-limited (${status}): ${providerMessage}`),
+          { code: "email_sender_rate_limited", status, providerMessage }
+        );
+      }
+
+      if (status > 0) {
+        throw Object.assign(
+          new Error(`Email provider error (${status}): ${providerMessage}`),
+          { code: "email_sender_failed", status, providerMessage }
+        );
+      }
+
+      throw Object.assign(
+        new Error(`Email send request failed: ${providerMessage}`),
+        { code: "email_sender_failed", providerMessage }
+      );
+    }
   }
 
   throw Object.assign(

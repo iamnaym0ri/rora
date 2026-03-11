@@ -206,6 +206,26 @@ export async function signupStart(req, res) {
     if (err.code === "email_sender_not_configured") {
       return res.status(503).json({ message: err.message, code: err.code });
     }
+    if (err.code === "email_sender_forbidden") {
+      const status = [401, 403].includes(Number(err.status)) ? Number(err.status) : 403;
+      return res.status(status).json({
+        message: err.message,
+        code: err.code,
+      });
+    }
+    if (err.code === "email_sender_rate_limited") {
+      const status = Number(err.status) === 429 ? 429 : 429;
+      return res.status(status).json({
+        message: err.message,
+        code: err.code,
+      });
+    }
+    if (err.code === "email_sender_failed") {
+      return res.status(502).json({
+        message: err.message,
+        code: err.code,
+      });
+    }
     console.error("[auth/signup/start] error:", err.message);
     return res.status(500).json({ message: "Internal server error." });
   }
