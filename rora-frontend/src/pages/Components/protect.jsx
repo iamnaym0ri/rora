@@ -13,8 +13,17 @@ export default function Protect({children}){
     if (!user) {
         const pendingOAuth = getPendingOAuthIntent();
         if (pendingOAuth) {
+            if (import.meta.env.DEV) {
+                console.warn("[oauth-guard] blocked protected route with missing session", {
+                    trace: pendingOAuth.trace || null,
+                    provider: pendingOAuth.provider || null,
+                    intent: pendingOAuth.intent || null,
+                });
+            }
             clearPendingOAuthIntent();
-            return <Navigate to="/login?error=session_missing" replace />;
+            const params = new URLSearchParams({ error: "session_missing", oauth_bucket: "protect_guard_redirect" });
+            if (pendingOAuth.trace) params.set("oauth_trace", pendingOAuth.trace);
+            return <Navigate to={`/login?${params.toString()}`} replace />;
         }
         const search = new URLSearchParams(window.location.search);
         const expired = search.get("session");

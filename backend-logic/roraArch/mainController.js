@@ -200,6 +200,15 @@ router.post("/updateProfile", requireAuth, upload.fields([
 ]), identity.updateProfile);
 
 router.get("/me", (req, res) => {
+  const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
+    || normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, false);
+
+  if (oauthDebug) {
+    console.info(
+      `[/me tripwire] host=${req.headers.host || "none"} origin=${req.headers.origin || "none"} referer=${String(req.headers.referer || "none").slice(0, 120)} cookie=${req.headers.cookie ? "present" : "absent"} sessionID=${req.sessionID || "none"} hasUser=${Boolean(req.session?.user)}`
+    );
+  }
+
   if (!req.session?.user) {
     return res.status(401).json({ message: "Not authenticated" });
   }

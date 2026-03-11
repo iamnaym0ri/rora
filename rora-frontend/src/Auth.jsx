@@ -41,9 +41,11 @@ export default function AuthProvider({ children }) {
           && String(window.location?.pathname || "").startsWith("/app");
         const shouldRetryOAuthSession = !!pendingOAuth && onAppRoute;
         const attemptDelays = shouldRetryOAuthSession ? [0, 250, 750] : [0];
+        const trace = String(pendingOAuth?.trace || "").trim();
 
         let authed = null;
-        for (const delay of attemptDelays) {
+        for (let index = 0; index < attemptDelays.length; index += 1) {
+          const delay = attemptDelays[index];
           if (delay > 0) {
             await wait(delay);
           }
@@ -52,8 +54,16 @@ export default function AuthProvider({ children }) {
             const res = await axios.get("/rora/main/me", { withCredentials: true });
             authed = res?.data?.user || null;
             if (authed) break;
-          } catch {
-            // keep retrying
+          } catch (error) {
+            if (shouldRetryOAuthSession && import.meta.env.DEV) {
+              console.warn("[oauth-session-retry] /me attempt failed", {
+                attempt: `${index + 1}/${attemptDelays.length}`,
+                status: Number(error?.response?.status || 0) || "network_or_unknown",
+                trace: trace || null,
+                provider: pendingOAuth?.provider || null,
+                intent: pendingOAuth?.intent || null,
+              });
+            }
           }
         }
 
@@ -65,8 +75,18 @@ export default function AuthProvider({ children }) {
 
         setUser(null);
         if (shouldRetryOAuthSession) {
+          if (import.meta.env.DEV) {
+            console.error("[oauth-session-retry] exhausted retries; redirecting to login", {
+              trace: trace || null,
+              provider: pendingOAuth?.provider || null,
+              intent: pendingOAuth?.intent || null,
+            });
+          }
           clearPendingOAuthIntent();
-          navigate("/login?error=session_missing", { replace: true });
+          const params = new URLSearchParams({ error: "session_missing" });
+          if (trace) params.set("oauth_trace", trace);
+          params.set("oauth_bucket", "session_recovery_failed");
+          navigate(`/login?${params.toString()}`, { replace: true });
         }
         setLoading(false);
       };

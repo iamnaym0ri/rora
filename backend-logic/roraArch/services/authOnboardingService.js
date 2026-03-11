@@ -144,7 +144,16 @@ function persistSession(req) {
   });
 }
 
-async function redirectWithSession(req, res, targetUrl) {
+async function redirectWithSession(req, res, targetUrl, debugLabel = "") {
+  const oauthDebug = String(process.env.OAUTH_DEBUG || process.env.OAUTH_TRIPWIRE_ENABLED || "").trim();
+  if (oauthDebug === "true" || oauthDebug === "1") {
+    try {
+      const targetHost = targetUrl.startsWith("http") ? new URL(targetUrl).host : "(relative)";
+      console.info(
+        `[oauth/callback-exit] bucket=${debugLabel || "unknown"} redirectTarget=${targetHost} sessionID=${req.sessionID || "none"} hasUser=${Boolean(req.session?.user)}`
+      );
+    } catch { /* non-fatal */ }
+  }
   await persistSession(req);
   return res.redirect(targetUrl);
 }
@@ -528,7 +537,7 @@ export async function handleOAuthCallback(req, res, profile) {
           matchedBy: "oauth_identity",
           userId: userRow.id,
         });
-        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "existing_identity_login")));
+        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "existing_identity_login")), "existing_identity_login");
       }
     }
 
@@ -562,7 +571,7 @@ export async function handleOAuthCallback(req, res, profile) {
           matchedBy: "email",
           userId: existingUser.id,
         });
-        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "email_match_link_login")));
+        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "email_match_link_login")), "email_match_link_login");
       }
     }
 
@@ -578,7 +587,7 @@ export async function handleOAuthCallback(req, res, profile) {
         error: "oauth_not_linked",
         provider,
         ...makeOAuthDebugParams(oauthContext, "login_intent_not_linked"),
-      }));
+      }), "login_intent_not_linked");
     }
 
     // 3. New user -> create pending signup, redirect to username setup

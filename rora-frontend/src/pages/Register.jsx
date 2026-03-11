@@ -6,7 +6,7 @@ import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
-import { getPendingOAuthIntent, setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
@@ -67,7 +67,7 @@ export default function Register() {
   const [tokenExpired, setTokenExpired] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [skipStepNotice, setSkipStepNotice] = useState("");
-  const [oauthNotice, setOauthNotice] = useState("");
+  const [oauthNotice, setOauthNotice] = useState(null);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [busy, setBusy] = useState({
     start: false,
@@ -132,12 +132,20 @@ export default function Register() {
       parsed.error || parsed.provider || parsed.via || parsed.token || parsed.connected || parsed.oauthTrace || parsed.oauthBucket
     );
     if (!hasPayload) {
+      // Only show pending tripwire notice if no real notice already set
       const pending = getPendingOAuthIntent();
       if (pending?.intent === "signup") {
-        setOauthNotice("Tripwire: signup OAuth returned without callback details. Check backend tripwire logs.");
+        setOauthNotice((current) => current || {
+          code: "pending_unknown",
+          message: "Tripwire: signup OAuth returned without callback details. Check backend tripwire logs.",
+          variant: "is-warning",
+        });
       }
       return;
     }
+
+    // Real OAuth payload received — clear pending marker to prevent stale notices
+    clearPendingOAuthIntent();
 
     const debugPayload = {
       href: typeof window !== "undefined" ? window.location.href : "",
@@ -162,11 +170,23 @@ export default function Register() {
     }
 
     if (parsed.error === "oauth_failed" || parsed.error === "discord_failed" || parsed.error === "google_failed") {
-      setOauthNotice("Discord signup failed. Try again. If this keeps happening, OAuth app config may be wrong.");
+      setOauthNotice({
+        code: "oauth_failed",
+        message: "Discord signup failed. Try again. If this keeps happening, OAuth app config may be wrong.",
+        variant: "is-error",
+      });
     } else if (parsed.error === "session_missing") {
-      setOauthNotice("Session restore failed after OAuth redirect. Please retry signup.");
+      setOauthNotice({
+        code: "session_missing",
+        message: "Session restore failed after OAuth redirect. Please retry signup.",
+        variant: "is-error",
+      });
     } else if (parsed.error === "oauth_not_linked" || parsed.error === "provider_not_linked") {
-      setOauthNotice("That provider is not linked to an existing account. Continue signup or log in with password.");
+      setOauthNotice({
+        code: "oauth_not_linked",
+        message: "That provider is not linked to an existing account. Continue signup or log in with password.",
+        variant: "is-warning",
+      });
     }
 
     const stripped = stripOAuthQuery(location.search);
@@ -177,6 +197,26 @@ export default function Register() {
       );
     }
   }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
+
+  useEffect(() => {
+    if (!oauthNotice?.message) return;
+
+    const toastId = `oauth-register-${oauthNotice.code || "notice"}`;
+    if (oauthNotice.variant === "is-error") {
+      toast.error(oauthNotice.message, { id: toastId });
+    } else {
+      toast(oauthNotice.message, { id: toastId });
+    }
+
+    if (import.meta.env.DEV) {
+      console.warn("[oauth-guard][register] notice", {
+        code: oauthNotice.code || "unknown",
+        variant: oauthNotice.variant || "is-warning",
+        message: oauthNotice.message,
+        params: lastOauthDebug?.params || null,
+      });
+    }
+  }, [oauthNotice, lastOauthDebug]);
 
   const withBusy = async (key, fn) => {
     setBusy((prev) => ({ ...prev, [key]: true }));
@@ -456,7 +496,7 @@ export default function Register() {
           <span className={step >= 3 ? "is-on" : ""} />
         </div>
 
-        {oauthNotice ? <p className="auth-entry-alert is-warning">{oauthNotice}</p> : null}
+        {oauthNotice ? <p className={`auth-entry-alert ${oauthNotice.variant}`}>{oauthNotice.message}</p> : null}
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
             <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord")}>

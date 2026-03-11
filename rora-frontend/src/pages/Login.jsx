@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
-import { getPendingOAuthIntent, setPendingOAuthIntent } from "../main/utils/oauthIntent.js";
+import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 /**
@@ -150,9 +150,10 @@ export default function Login() {
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
     if (!hasOAuthPayload(parsed)) {
+      // Only show pending_unknown when there's an unexpired pending marker
       const pending = getPendingOAuthIntent();
       if (pending?.intent === "login" && !sessionNotice) {
-        setOauthNotice({
+        setOauthNotice((current) => current || {
           code: "pending_unknown",
           title: "OAuth returned without details",
           message: "Tripwire: no callback error/bucket parameters were returned. Check backend tripwire endpoint and logs.",
@@ -161,6 +162,10 @@ export default function Login() {
       }
       return;
     }
+
+    // Real OAuth payload received — clear the pending marker so it doesn't
+    // produce a stale pending_unknown notice after URL stripping
+    clearPendingOAuthIntent();
 
     const debugPayload = {
       href: typeof window !== "undefined" ? window.location.href : "",
@@ -188,6 +193,27 @@ export default function Login() {
       );
     }
   }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+
+  useEffect(() => {
+    if (!oauthNotice?.message) return;
+
+    const toastId = `oauth-login-${oauthNotice.code || "notice"}`;
+    if (oauthNotice.variant === "is-error") {
+      toast.error(oauthNotice.message, { id: toastId });
+    } else {
+      toast(oauthNotice.message, { id: toastId });
+    }
+
+    if (import.meta.env.DEV) {
+      console.warn("[oauth-guard][login] notice", {
+        code: oauthNotice.code || "unknown",
+        variant: oauthNotice.variant || "is-warning",
+        message: oauthNotice.message,
+        provider: oauthNotice.provider || null,
+        params: lastOauthDebug?.params || null,
+      });
+    }
+  }, [oauthNotice, lastOauthDebug]);
 
   const clearFieldError = (field) => {
     setErrors((prev) => {
