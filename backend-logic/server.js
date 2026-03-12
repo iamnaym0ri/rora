@@ -20,7 +20,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 const PORT = Number(process.env.PORT) || 5000;
-const SESSION_SECRET = String(process.env.SESSION_SECRET || "").trim();
+const SESSION_SECRET = String(process.env.SESSION_SECRET).trim();
 if (!SESSION_SECRET) {
   throw new Error("SESSION_SECRET is required");
 }

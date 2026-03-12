@@ -6,6 +6,28 @@ import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
+import "./verseNav.css";
+
+const VERSE_LOADING_NAME_MAP = Object.freeze({
+  aesthetics: "Aesthetic",
+  tech: "Tech",
+  anime: "Anime",
+  car: "Car",
+});
+
+const VERSE_LOADING_STYLE_CLASS_MAP = Object.freeze({
+  aesthetics: "is-aesthetics",
+  tech: "is-tech",
+  anime: "is-anime",
+  car: "is-car",
+});
+
+function toLoadingVerseName(rawVerseName) {
+  const key = String(rawVerseName || "").trim().toLowerCase();
+  if (!key) return "Verse";
+  if (VERSE_LOADING_NAME_MAP[key]) return VERSE_LOADING_NAME_MAP[key];
+  return `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+}
 
 function MissingRoute({ routeKey }) {
   return (
@@ -1747,7 +1769,24 @@ export default function VerseNav() {
     refetchVerseSettings: fetchVerseSettings,
   }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, verseSettings, fetchVerseSettings]);
 
-  if (!rawPayload) return <div>Entering verse…</div>;
+  if (!rawPayload) {
+    const loadingVerseKey = String(subAccnt?.versetype || verseName || "").trim().toLowerCase();
+    const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
+    const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
+
+    return (
+      <div className="verse-nav-loading-screen" role="status" aria-live="polite" aria-busy="true">
+        <div className="verse-nav-loading-spinner" aria-hidden="true" />
+        <p className="verse-nav-loading-copy">
+          Entering The{" "}
+          <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
+            {loadingVerseNativeName}
+          </span>{" "}
+          Verse
+        </p>
+      </div>
+    );
+  }
 
   return (
     <VerseContext.Provider value={ctxValue}>
