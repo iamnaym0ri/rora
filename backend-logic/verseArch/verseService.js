@@ -3685,10 +3685,92 @@ function stripProfileContent(profiledata) {
   if ("aestheticCanvas" in pd) pd.aestheticCanvas = null;
   if ("aesthetic_canvas" in pd) pd.aesthetic_canvas = null;
   if ("bio" in pd) pd.bio = null;
-  if ("banner" in pd) pd.banner = null;
   if ("interests" in pd) pd.interests = null;
   if ("links" in pd) pd.links = null;
   if ("location" in pd) pd.location = null;
+  return pd;
+}
+
+function extractMediaValue(value, depth = 0) {
+  if (depth > 4) return null;
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed || null;
+  }
+
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const next = extractMediaValue(entry, depth + 1);
+      if (next) return next;
+    }
+    return null;
+  }
+
+  if (!value || typeof value !== "object") return null;
+
+  for (const key of ["publicUrl", "public_url", "url", "src", "path", "mediaUrl", "media_url", "image", "image_url", "cover_url", "cover"]) {
+    const next = extractMediaValue(value?.[key], depth + 1);
+    if (next) return next;
+  }
+
+  for (const key of ["file", "asset", "media", "value", "data"]) {
+    const nested = value?.[key];
+    const next = extractMediaValue(nested, depth + 1);
+    if (next) return next;
+  }
+
+  return null;
+}
+
+function pickProfileMediaField(profiledata, keys = []) {
+  const pd = isObj(profiledata) ? profiledata : {};
+  for (const key of keys) {
+    const next = extractMediaValue(pd?.[key]);
+    if (next) return next;
+  }
+  return null;
+}
+
+function normalizePublicProfileMedia(profiledata) {
+  const pd = isObj(profiledata) ? { ...profiledata } : {};
+
+  const pfp = pickProfileMediaField(pd, [
+    "pfp",
+    "profile_picture",
+    "profilePicture",
+    "profilePic",
+    "avatar",
+    "avatar_url",
+    "avatarUrl",
+    "pfp_url",
+    "photo",
+  ]);
+  const banner = pickProfileMediaField(pd, [
+    "banner",
+    "banner_url",
+    "bannerUrl",
+    "cover",
+    "cover_url",
+    "coverUrl",
+    "cover_image",
+    "coverImage",
+    "header",
+    "header_image",
+    "headerImage",
+  ]);
+
+  if (pfp) {
+    pd.pfp = pfp;
+    if (!pd.profile_picture) pd.profile_picture = pfp;
+    if (!pd.profilePicture) pd.profilePicture = pfp;
+  }
+  if (banner) {
+    pd.banner = banner;
+    if (!pd.bannerUrl) pd.bannerUrl = banner;
+    if (!pd.banner_url) pd.banner_url = banner;
+  }
+
   return pd;
 }
 
@@ -4828,18 +4910,30 @@ export async function getVerseUserProfile(req, res) {
 
     // When restricted: strip all personal content, not just canvas fields
     const targetProfileBase = isObj(target.profiledata) ? target.profiledata : {};
+    const rawProfileSettings = isObj(getAtPath(targetSettings || {}, "profile"))
+      ? { ...getAtPath(targetSettings || {}, "profile") }
+      : {};
+    // Ignore empty media placeholders from settings defaults so existing
+    // subaccount profile media does not get masked on read.
+    for (const mediaKey of ["banner", "pfp"]) {
+      const mediaValue = rawProfileSettings?.[mediaKey];
+      const isBlankString = typeof mediaValue === "string" && mediaValue.trim() === "";
+      if (mediaValue == null || isBlankString) {
+        delete rawProfileSettings[mediaKey];
+      }
+    }
     const profileSettingsPatch = normalizeProfileSettingsPatch(
-      getAtPath(targetSettings || {}, "profile") || {},
+      rawProfileSettings,
       targetProfileBase
     );
-    const targetProfileMerged = {
+    const targetProfileMerged = normalizePublicProfileMedia({
       ...targetProfileBase,
       ...profileSettingsPatch,
-    };
+    });
 
     const safeProfiledata = canView
       ? targetProfileMerged
-      : stripProfileContent(targetProfileMerged);
+      : normalizePublicProfileMedia(stripProfileContent(targetProfileMerged));
 
 
     const dmThreadId = await verseModel.findDirectDmThreadIdBetweenRpc({

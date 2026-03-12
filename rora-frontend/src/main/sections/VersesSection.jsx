@@ -156,7 +156,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   const heroImageLoadTokenRef = useRef(0);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
-  const heroSwipeRef = useRef({ active: false, startX: 0, startY: 0 });
+  const heroSwipeRef = useRef({ active: false, startX: 0, startY: 0, pointerId: null });
+  const heroWheelLockRef = useRef(0);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -349,9 +350,12 @@ export default function VersesSection({ versePriorityContext = null }) {
     };
   }, [hub.settingsContext, versePriorityContext?.defaultVerse, versePriorityContext?.favouriteVerses, versePriorityContext?.pinnedVerses]);
 
-  const joinedCarousel = useMemo(() => {
-    const joined = dedupeByVerse(hub.joined || []);
-    const source = joined.length === 0 ? dedupeByVerse(hub.directory || []) : joined;
+  const previewCarousel = useMemo(() => {
+    const source = dedupeByVerse([
+      ...(hub.joined || []),
+      ...(hub.directory || []),
+      ...recommendationEntries.map((entry) => entry.verse),
+    ]);
     return sortRowsByMainPriority(source, {
       defaultVerse: priorityConfig.defaultVerse,
       pinnedVerses: priorityConfig.pinnedVerses,
@@ -360,12 +364,19 @@ export default function VersesSection({ versePriorityContext = null }) {
       // Keep backend relevance order inside each priority bucket.
       fallback: () => 0,
     });
-  }, [hub.joined, hub.directory, priorityConfig.defaultVerse, priorityConfig.favouriteVerses, priorityConfig.pinnedVerses]);
+  }, [
+    hub.joined,
+    hub.directory,
+    recommendationEntries,
+    priorityConfig.defaultVerse,
+    priorityConfig.favouriteVerses,
+    priorityConfig.pinnedVerses,
+  ]);
 
   const focusVerse = useMemo(() => {
     const key = normalizeVerseKey(focusVerseKey);
-    return joinedCarousel.find((row) => normalizeVerseKey(row.verseType) === key) || joinedCarousel[0] || null;
-  }, [joinedCarousel, focusVerseKey]);
+    return previewCarousel.find((row) => normalizeVerseKey(row.verseType) === key) || previewCarousel[0] || null;
+  }, [previewCarousel, focusVerseKey]);
 
   const browseVerse = useMemo(() => browseVerses[browseIndex] || null, [browseVerses, browseIndex]);
   const activeVerse = verseBrowseMode ? (browseVerse || focusVerse) : focusVerse;
@@ -698,28 +709,70 @@ export default function VersesSection({ versePriorityContext = null }) {
       return;
     }
 
-    if (joinedCarousel.length < 2) return;
-    const current = joinedCarousel.findIndex(
+    if (previewCarousel.length < 2) return;
+    const current = previewCarousel.findIndex(
       (row) => normalizeVerseKey(row.verseType) === normalizeVerseKey(focusVerse?.verseType)
     );
     const at = current >= 0 ? current : 0;
-    const next = (at + direction + joinedCarousel.length) % joinedCarousel.length;
-    setFocusVerseKey(normalizeVerseKey(joinedCarousel[next]?.verseType));
-  }, [verseBrowseMode, browseVerses.length, joinedCarousel, focusVerse?.verseType]);
+    const next = (at + direction + previewCarousel.length) % previewCarousel.length;
+    setFocusVerseKey(normalizeVerseKey(previewCarousel[next]?.verseType));
+  }, [verseBrowseMode, browseVerses.length, previewCarousel, focusVerse?.verseType]);
+
+  const isInteractiveElement = useCallback((target) => {
+    if (!target || typeof target.closest !== "function") return false;
+    return !!target.closest("button, a, input, textarea, select, label, [role='button']");
+  }, []);
 
   const beginHeroSwipe = useCallback((event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (isInteractiveElement(event.target)) return;
+    if (typeof event.currentTarget?.setPointerCapture === "function") {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // no-op: capture can fail on some browsers if pointer is already captured elsewhere
+      }
+    }
     heroSwipeRef.current = {
       active: true,
       startX: Number(event.clientX || 0),
       startY: Number(event.clientY || 0),
+      pointerId: event.pointerId ?? null,
     };
-  }, []);
+  }, [isInteractiveElement]);
+
+  const moveHeroSwipe = useCallback((event) => {
+    const state = heroSwipeRef.current;
+    if (!state.active) return;
+
+    const deltaX = Number(event.clientX || 0) - state.startX;
+    const deltaY = Number(event.clientY || 0) - state.startY;
+    if (Math.abs(deltaX) < 46) return;
+    if (Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    heroSwipeRef.current = { active: false, startX: 0, startY: 0, pointerId: null };
+    if (typeof event.currentTarget?.releasePointerCapture === "function" && state.pointerId != null) {
+      try {
+        event.currentTarget.releasePointerCapture(state.pointerId);
+      } catch {
+        // no-op
+      }
+    }
+    stepCarousel(deltaX < 0 ? 1 : -1);
+  }, [stepCarousel]);
 
   const endHeroSwipe = useCallback((event) => {
     const state = heroSwipeRef.current;
     if (!state.active) return;
-    heroSwipeRef.current = { ...state, active: false };
+    heroSwipeRef.current = { active: false, startX: 0, startY: 0, pointerId: null };
+
+    if (typeof event.currentTarget?.releasePointerCapture === "function" && state.pointerId != null) {
+      try {
+        event.currentTarget.releasePointerCapture(state.pointerId);
+      } catch {
+        // no-op
+      }
+    }
 
     const endX = Number(event.clientX || 0);
     const endY = Number(event.clientY || 0);
@@ -731,8 +784,34 @@ export default function VersesSection({ versePriorityContext = null }) {
   }, [stepCarousel]);
 
   const cancelHeroSwipe = useCallback(() => {
-    heroSwipeRef.current = { active: false, startX: 0, startY: 0 };
+    heroSwipeRef.current = { active: false, startX: 0, startY: 0, pointerId: null };
   }, []);
+
+  const wheelHeroCarousel = useCallback((event) => {
+    const primaryDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : (event.shiftKey ? event.deltaY : 0);
+    if (!Number.isFinite(primaryDelta) || Math.abs(primaryDelta) < 16) return;
+
+    const now = Date.now();
+    if (now - heroWheelLockRef.current < 220) return;
+    heroWheelLockRef.current = now;
+
+    event.preventDefault();
+    stepCarousel(primaryDelta > 0 ? 1 : -1);
+  }, [stepCarousel]);
+
+  const handleHeroKeyDown = useCallback((event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepCarousel(-1);
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepCarousel(1);
+    }
+  }, [stepCarousel]);
 
   if (loadingHub) {
     return (
@@ -779,8 +858,13 @@ export default function VersesSection({ versePriorityContext = null }) {
               <article
                 className="main-hero-box"
                 onPointerDown={beginHeroSwipe}
+                onPointerMove={moveHeroSwipe}
                 onPointerUp={endHeroSwipe}
                 onPointerCancel={cancelHeroSwipe}
+                onWheel={wheelHeroCarousel}
+                onKeyDown={handleHeroKeyDown}
+                tabIndex={0}
+                aria-label="Verse carousel"
               >
                 {heroVisualState.previous ? (
                   <span

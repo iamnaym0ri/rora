@@ -7,10 +7,12 @@ import LoadingState from "../../../components/LoadingState.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
-  if (!u) return null;
-  if (/^(https?:)?\/\//i.test(u)) return u;
-  if (u.startsWith("data:") || u.startsWith("blob:")) return u;
-  const path = u.startsWith("/") ? u : `/${u}`;
+  if (typeof u !== "string") return null;
+  const value = u.trim();
+  if (!value) return null;
+  if (/^(https?:)?\/\//i.test(value)) return value;
+  if (value.startsWith("data:") || value.startsWith("blob:")) return value;
+  const path = value.startsWith("/") ? value : `/${value}`;
   return `${apiBase}${path}`;
 }
 
@@ -23,7 +25,20 @@ function pickField(obj, keys = []) {
       if (trimmed) return trimmed;
       continue;
     }
-    if (value != null) return value;
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        if (typeof entry === "string" && entry.trim()) return entry.trim();
+        if (entry && typeof entry === "object") {
+          const nested = pickField(entry, ["publicUrl", "url", "src", "path", "mediaUrl", "media_url", "image", "image_url"]);
+          if (nested) return nested;
+        }
+      }
+      continue;
+    }
+    if (value && typeof value === "object") {
+      const nested = pickField(value, ["publicUrl", "url", "src", "path", "mediaUrl", "media_url", "image", "image_url"]);
+      if (nested) return nested;
+    }
   }
   return null;
 }
