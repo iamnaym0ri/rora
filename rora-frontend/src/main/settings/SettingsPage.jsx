@@ -506,7 +506,7 @@ export default function SettingsPage() {
             >
               <a
                 className="main-settings-connected-btn main-settings-legal-link"
-                href="/terms"
+                href="/terms?from=settings"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -521,7 +521,7 @@ export default function SettingsPage() {
             >
               <a
                 className="main-settings-connected-btn main-settings-legal-link"
-                href="/privacy"
+                href="/privacy?from=settings"
                 target="_blank"
                 rel="noopener noreferrer"
               >

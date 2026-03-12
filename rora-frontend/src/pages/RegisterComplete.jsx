@@ -218,8 +218,8 @@ export default function RegisterComplete() {
                 }}
               />
               <span>
-                I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
-                <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+                I agree to the <Link to="/terms?from=register" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
+                <Link to="/privacy?from=register" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
               </span>
             </label>
           </div>

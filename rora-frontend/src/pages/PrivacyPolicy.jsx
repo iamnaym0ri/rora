@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import roraLogo from "../assets/1.png";
 import { useAuth } from "../useAuth.js";
 
@@ -10,6 +10,7 @@ function formatAcceptedAt(value) {
 }
 
 export default function PrivacyPolicy() {
+  const location = useLocation();
   const {
     user,
     legalStatus,
@@ -20,6 +21,10 @@ export default function PrivacyPolicy() {
 
   const privacyAccepted = legalStatus?.acceptedPrivacy?.isCurrent === true;
   const privacyAcceptedAt = formatAcceptedAt(legalStatus?.acceptedPrivacy?.acceptedAt);
+  const from = String(new URLSearchParams(location.search || "").get("from") || "").trim().toLowerCase();
+  const source = from === "register" || from === "settings" ? from : "";
+  const sourceQuery = source ? `?from=${encodeURIComponent(source)}` : "";
+  const backTarget = source === "register" ? "/register" : (user ? "/app" : "/register");
 
   return (
     <div className="legal-doc-page">
@@ -179,8 +184,8 @@ export default function PrivacyPolicy() {
         </div>
 
         <div className="legal-doc-footer-actions">
-          <Link className="legal-doc-btn" to="/terms">Open Terms of Service</Link>
-          <Link className="legal-doc-btn" to="/register">Back to Register</Link>
+          <Link className="legal-doc-btn" to={`/terms${sourceQuery}`}>Open Terms of Service</Link>
+          <Link className="legal-doc-btn" to={backTarget}>Back</Link>
           {user && !privacyAccepted ? (
             <button
               type="button"

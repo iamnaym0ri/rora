@@ -218,7 +218,13 @@ export default function AuthProvider({ children }) {
     }, [user?.id, refreshLegalStatus]);
 
     const onLegalDocRoute = /^\/(?:terms|privacy)(?:\/|$)/i.test(String(location.pathname || ""));
-    const shouldShowLegalGate = Boolean(user) && !loading && !onLegalDocRoute && (legalLoading || legalStatus?.acceptedAll !== true);
+    const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
+    const shouldShowLegalGate =
+        Boolean(user)
+        && !loading
+        && !onLegalDocRoute
+        && legalStatusKnown
+        && legalStatus?.acceptedAll !== true;
     const shouldSuspendChildren = shouldShowLegalGate;
 
 
