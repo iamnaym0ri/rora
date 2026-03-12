@@ -14,6 +14,80 @@ function safeUrl(apiBase, u) {
   return `${apiBase}${path}`;
 }
 
+function pickField(obj, keys = []) {
+  if (!obj || typeof obj !== "object") return null;
+  for (const key of keys) {
+    const value = obj?.[key];
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed) return trimmed;
+      continue;
+    }
+    if (value != null) return value;
+  }
+  return null;
+}
+
+function pickPfp(profile = {}, fallback = {}) {
+  return (
+    pickField(profile, [
+      "pfp",
+      "profile_picture",
+      "profilePicture",
+      "profilePic",
+      "avatar",
+      "avatar_url",
+      "avatarUrl",
+      "pfp_url",
+      "photo",
+    ]) ||
+    pickField(fallback, [
+      "pfp",
+      "profile_picture",
+      "profilePicture",
+      "profilePic",
+      "avatar",
+      "avatar_url",
+      "avatarUrl",
+      "pfp_url",
+      "photo",
+    ]) ||
+    null
+  );
+}
+
+function pickBanner(profile = {}, fallback = {}) {
+  return (
+    pickField(profile, [
+      "banner",
+      "banner_url",
+      "bannerUrl",
+      "cover",
+      "cover_image",
+      "coverImage",
+      "cover_url",
+      "coverUrl",
+      "header",
+      "header_image",
+      "headerImage",
+    ]) ||
+    pickField(fallback, [
+      "banner",
+      "banner_url",
+      "bannerUrl",
+      "cover",
+      "cover_image",
+      "coverImage",
+      "cover_url",
+      "coverUrl",
+      "header",
+      "header_image",
+      "headerImage",
+    ]) ||
+    null
+  );
+}
+
 function formatCount(n) {
   const v = Number(n || 0);
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(".0", "")}M`;
@@ -114,7 +188,7 @@ function getLikedByMe(item) {
 }
 
 function getBoardItemPostId(x) {
-  return x?.postId || x?.post_id || x?.id || null;
+  return x?.postId || x?.post_id || x?.post?.id || x?.id || null;
 }
 
 function isBoardPrivate(board) {
@@ -145,8 +219,8 @@ function normalizeConnectionUser(raw = {}) {
     username: raw?.username || "user",
     displayName: raw?.displayName || raw?.name || raw?.username || "Unnamed",
     bio: raw?.bio || "",
-    pfp: raw?.pfp || null,
-    banner: raw?.banner || null,
+    pfp: pickPfp(raw, raw?.profiledata || {}),
+    banner: pickBanner(raw, raw?.profiledata || {}),
     followersCount: Number(raw?.followers_count ?? raw?.followersCount ?? 0),
     followingCount: Number(raw?.following_count ?? raw?.followingCount ?? 0),
     isFollowing: !!raw?.isFollowing,
@@ -211,8 +285,12 @@ export default function AestheticProfileExpandedBlock({
     const settingsBio =
       typeof profileBioSetting === "string" ? profileBioSetting.trim() : "";
 
-    const bannerUrl = safeUrl(API_BASE, profileBannerSetting) || safeUrl(API_BASE, pd?.banner);
-    const pfpUrl = safeUrl(API_BASE, profilePfpSetting) || safeUrl(API_BASE, pd?.pfp);
+    const bannerUrl =
+      safeUrl(API_BASE, profileBannerSetting) ||
+      safeUrl(API_BASE, pickBanner(pd, userSubAccount || {}));
+    const pfpUrl =
+      safeUrl(API_BASE, profilePfpSetting) ||
+      safeUrl(API_BASE, pickPfp(pd, userSubAccount || {}));
     const bannerStyle = bannerUrl
       ? {
           backgroundImage: `url(${bannerUrl})`,
@@ -297,8 +375,8 @@ export default function AestheticProfileExpandedBlock({
           ? user.privacy
           : {};
 
-        const bannerUrl = safeUrl(API_BASE, pd?.banner);
-        const pfpUrl = safeUrl(API_BASE, pd?.pfp);
+        const bannerUrl = safeUrl(API_BASE, pickBanner(pd, user));
+        const pfpUrl = safeUrl(API_BASE, pickPfp(pd, user));
         const nextIdentity = {
           subAccId: user?.id || targetSubAccId,
           username: pd?.username || "user",
@@ -779,25 +857,52 @@ export default function AestheticProfileExpandedBlock({
     [boards, fullBoardCache]
   );
 
+  const normalizeSeedPost = useCallback((rawItem, fallbackPostId = null) => {
+    if (!rawItem || typeof rawItem !== "object") return null;
+    const resolvedPostId = getBoardItemPostId(rawItem) ?? fallbackPostId ?? rawItem?.id ?? null;
+    if (resolvedPostId == null) return null;
+    const media = itemMediaList(rawItem);
+    return {
+      ...rawItem,
+      id: resolvedPostId,
+      postId: resolvedPostId,
+      mediaUrl:
+        rawItem?.mediaUrl ||
+        rawItem?.media_url ||
+        media[0]?.url ||
+        null,
+      media: media.length ? media : rawItem?.media,
+      caption:
+        rawItem?.caption ??
+        rawItem?.text ??
+        rawItem?.text_content ??
+        "",
+    };
+  }, []);
+
   const findPostById = useCallback(
     (id) => {
+      if (id == null) return null;
       const key = String(id);
       const fromProfile = allItemsById.get(key);
       if (fromProfile) return fromProfile;
       // Also search fully-loaded board cache items (board item data has mediaUrl, caption etc.)
       for (const board of Object.values(fullBoardCache)) {
-        const found = (board?.items || []).find((x) => String(x.id) === key);
-        if (found) return found;
+        const found = (board?.items || []).find((x) => {
+          const candidateId = getBoardItemPostId(x) ?? x?.id;
+          return candidateId != null && String(candidateId) === key;
+        });
+        if (found) return normalizeSeedPost(found, key);
       }
       return null;
     },
-    [allItemsById, fullBoardCache]
+    [allItemsById, fullBoardCache, normalizeSeedPost]
   );
 
   // right pane state:
   // { type:'empty' }
   // { type:'board', boardId }
-  // { type:'post', postId, source:'board'|'profile', fromBoardId?:any }
+  // { type:'post', postId, source:'board'|'profile', fromBoardId?:any, seedItem?:object|null }
   const buildInitialRightPane = useCallback(() => {
     if (privateLocked) return { type: "empty" };
 
@@ -887,11 +992,13 @@ export default function AestheticProfileExpandedBlock({
 
   const openPostOnRight = (postId, opts = {}) => {
     if (!postId) return;
+    const seedItem = normalizeSeedPost(opts.seedItem, postId);
     setRightPane({
       type: "post",
-      postId,
+      postId: seedItem?.id ?? postId,
       source: opts.source || "profile",
       fromBoardId: opts.fromBoardId || null,
+      seedItem: seedItem || null,
     });
   };
 
@@ -1280,8 +1387,10 @@ export default function AestheticProfileExpandedBlock({
 
   const activePost = useMemo(() => {
     if (rightPane?.type !== "post") return null;
-    return findPostById(rightPane.postId);
-  }, [findPostById, rightPane]);
+    const found = findPostById(rightPane.postId);
+    if (found) return found;
+    return normalizeSeedPost(rightPane?.seedItem, rightPane?.postId);
+  }, [findPostById, normalizeSeedPost, rightPane]);
 
   const activeConnectionsMode = rightPane?.type === "connections"
     ? (rightPane?.mode === "following" ? "following" : "followers")
@@ -1418,7 +1527,7 @@ export default function AestheticProfileExpandedBlock({
                     items={leftList}
                     username={identity?.username}
                     onOpenItem={(item) =>
-                      openPostOnRight(item?.id, { source: "profile" })
+                      openPostOnRight(item?.id, { source: "profile", seedItem: item })
                     }
                   />
                 </div>
@@ -1444,7 +1553,11 @@ export default function AestheticProfileExpandedBlock({
                 onOpenBoardItem={(boardItem) => {
                   const postId = getBoardItemPostId(boardItem);
                   if (!postId) return;
-                  openPostOnRight(postId, { source: "board", fromBoardId: activeBoard?.id });
+                  openPostOnRight(postId, {
+                    source: "board",
+                    fromBoardId: activeBoard?.id,
+                    seedItem: boardItem,
+                  });
                 }}
               />
             ) : null}
@@ -1589,7 +1702,11 @@ function ProfileHeaderCard({
         <div className="aprofX2__bannerShade" />
         <div className="aprofX2__pfpRing">
           <div className="aprofX2__pfp">
-            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} /> : <span />}
+            {identity?.pfpUrl ? (
+              <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} />
+            ) : (
+              <span>{String(identity?.displayName || identity?.username || "?").slice(0, 1).toUpperCase()}</span>
+            )}
           </div>
         </div>
       </div>
@@ -1703,8 +1820,8 @@ function ConnectionsPane({
 
         {!loading && !error && items.map((entry) => {
           const id = String(entry?.id || "");
-          const banner = safeUrl(apiBase, entry?.banner);
-          const pfp = safeUrl(apiBase, entry?.pfp);
+          const banner = safeUrl(apiBase, pickBanner(entry));
+          const pfp = safeUrl(apiBase, pickPfp(entry));
           const isSelf = selfSubAccId != null && String(selfSubAccId) === id;
           const busy = !!followBusyIds?.has(id);
 
@@ -1792,8 +1909,8 @@ function ConnectionProfilePane({
   const id = String(user.id);
   const isSelf = selfSubAccId != null && String(selfSubAccId) === id;
   const busy = !!followBusyIds?.has(id);
-  const banner = safeUrl(apiBase, user?.banner);
-  const pfp = safeUrl(apiBase, user?.pfp);
+  const banner = safeUrl(apiBase, pickBanner(user));
+  const pfp = safeUrl(apiBase, pickPfp(user));
   const headingName = ownerIdentity?.displayName || ownerIdentity?.username || "User";
   const safeMode = mode === "following" ? "following" : "followers";
 
@@ -2369,7 +2486,11 @@ function PostViewerPane({
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
-            {identity?.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} /> : <span />}
+            {identity?.pfpUrl ? (
+              <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} />
+            ) : (
+              <span>{String(identity?.displayName || identity?.username || "?").slice(0, 1).toUpperCase()}</span>
+            )}
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
@@ -2399,6 +2520,7 @@ function PostViewerPane({
               apiBase={apiBase}
               postId={displayItem?.id}
               className="aprofX2__carouselMedia"
+              fillContainer
               showHud={isCarousel}
               showCount={false}
               onIndexChange={setMediaIdx}
@@ -2511,6 +2633,7 @@ function AprofX2MediaCarousel({
   items = [],
   apiBase = "",
   postId,
+  fillContainer = false,
   showHud = true,
   showCount = true,
   className = "",
@@ -2586,6 +2709,7 @@ function AprofX2MediaCarousel({
   }, [postId]);
 
   const onMediaSize = useCallback((i, w, h) => {
+    if (fillContainer) return;
     const width = Number(w);
     const height = Number(h);
     if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
@@ -2595,7 +2719,7 @@ function AprofX2MediaCarousel({
       if (Number.isFinite(prev[i])) return prev;
       return { ...prev, [i]: ratio };
     });
-  }, []);
+  }, [fillContainer]);
 
   const minHeightRatio = useMemo(() => {
     const vals = Object.values(mediaRatios).filter((v) => Number.isFinite(v) && v > 0);
@@ -2604,10 +2728,11 @@ function AprofX2MediaCarousel({
   }, [mediaRatios]);
 
   const normalizedFrameHeight = useMemo(() => {
+    if (fillContainer) return null;
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return null;
     if (!Number.isFinite(minHeightRatio) || minHeightRatio <= 0) return null;
     return Math.max(1, Math.round(viewportWidth * minHeightRatio));
-  }, [viewportWidth, minHeightRatio]);
+  }, [fillContainer, viewportWidth, minHeightRatio]);
 
   useEffect(() => {
     onIndexChange?.(idx);
@@ -2638,11 +2763,11 @@ function AprofX2MediaCarousel({
             <div key={`${postId || "post"}:${i}`} className="v-carouselSlide">
               <div
                 className="v-carouselFrame aprofX2__carouselFrame"
-                style={
-                  normalizedFrameHeight
+                style={fillContainer
+                  ? { height: "100%", aspectRatio: "auto" }
+                  : normalizedFrameHeight
                     ? { height: `${normalizedFrameHeight}px`, aspectRatio: "auto" }
-                    : undefined
-                }
+                    : undefined}
               >
                 {isVideo ? (
                   <video

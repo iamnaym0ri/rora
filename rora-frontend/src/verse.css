@@ -537,6 +537,7 @@ button {
 .verse-surface .block-aestheticDiscovery .aest-disc__skeleton{
   padding: 12px;
   opacity: 0.75;
+  text-align: center;
 }
 
 /* Optional: masonry variant (if you ever want it) */
@@ -985,14 +986,20 @@ button {
   gap:14px;
 }
 
-.af-exploreTitle{  font-size:1.3rem; font-family: "Delius Swash Caps", cursive; }
+.af-exploreTitle{  font-size:1.3rem; text-align: center; font-family: "Delius Swash Caps", cursive; }
+
 .af-exploreSub{ 
   color:rgba(255,255,255,0.65); 
   margin-top:2px; 
+  text-align: center;
 }
 
 .af-exploreSection{
   flex:1;
+}
+
+.af-exploreSectionHead p{
+  text-align: center;
 }
 
 .af-exploreEmpty{
@@ -4488,6 +4495,7 @@ button {
   font-size: x-large;
   font-weight: 500;
   font-family: "Delius Swash Caps", cursive;
+  text-align: center;
 }
 .v-postFocus-sub{ font-size:.85rem; color:rgba(255,255,255,0.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
@@ -4854,6 +4862,7 @@ button {
   height:100%;
   overflow:hidden;
   overflow-y:auto;
+  text-align: center;
 }
 
 .v-postFocus-relatedHead{
@@ -6823,12 +6832,20 @@ button {
   overflow: hidden;
   background: rgba(255,255,255,0.07);
   border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .aprofX2__pfp img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.aprofX2__pfp span {
+  font-weight: 700;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.86);
 }
 
 .aprofX2__meta {
@@ -7223,11 +7240,15 @@ button {
 }
 
 .aprofX2__pane--post {
-  height: auto;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .aprofX2__pane--post .aprofX2__viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: visible;
 }
 
@@ -7647,11 +7668,19 @@ button {
   overflow: hidden;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .aprofX2__postAuthorPfp img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.aprofX2__postAuthorPfp span {
+  font-weight: 700;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.86);
 }
 .aprofX2__postAuthorName {
   font-weight: 600;
@@ -7674,15 +7703,30 @@ button {
   position: relative;
   background: rgba(0,0,0,0.35);
   margin: 10px;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .aprofX2__viewerMediaWrap .v-carousel {
   margin-top: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.aprofX2__viewerMediaWrap .v-carouselViewport,
+.aprofX2__viewerMediaWrap .v-carouselSlide,
+.aprofX2__viewerMediaWrap .v-carouselFrame {
+  height: 100%;
+  min-height: 0;
 }
 
 .aprofX2__viewerMedia {
   width: 100%;
-  max-height: 62vh;
+  height: 100%;
+  max-height: none;
   display: block;
   object-fit: cover;
   background: rgba(0,0,0,0.55);
@@ -7790,6 +7834,7 @@ button {
 
 .aprofX2__viewerMeta {
   padding: 10px;
+  flex: 0 0 auto;
 }
 
 .aprofX2__pane--post .aprofX2__viewerMeta {

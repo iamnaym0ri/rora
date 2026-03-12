@@ -14,6 +14,80 @@ function safeUrl(apiBase, u) {
   return `${apiBase}${path}`;
 }
 
+function pickField(obj, keys = []) {
+  if (!obj || typeof obj !== "object") return null;
+  for (const key of keys) {
+    const value = obj?.[key];
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (trimmed) return trimmed;
+      continue;
+    }
+    if (value != null) return value;
+  }
+  return null;
+}
+
+function pickPfp(profile = {}, fallback = {}) {
+  return (
+    pickField(profile, [
+      "pfp",
+      "profile_picture",
+      "profilePicture",
+      "profilePic",
+      "avatar",
+      "avatar_url",
+      "avatarUrl",
+      "pfp_url",
+      "photo",
+    ]) ||
+    pickField(fallback, [
+      "pfp",
+      "profile_picture",
+      "profilePicture",
+      "profilePic",
+      "avatar",
+      "avatar_url",
+      "avatarUrl",
+      "pfp_url",
+      "photo",
+    ]) ||
+    null
+  );
+}
+
+function pickBanner(profile = {}, fallback = {}) {
+  return (
+    pickField(profile, [
+      "banner",
+      "banner_url",
+      "bannerUrl",
+      "cover",
+      "cover_image",
+      "coverImage",
+      "cover_url",
+      "coverUrl",
+      "header",
+      "header_image",
+      "headerImage",
+    ]) ||
+    pickField(fallback, [
+      "banner",
+      "banner_url",
+      "bannerUrl",
+      "cover",
+      "cover_image",
+      "coverImage",
+      "cover_url",
+      "coverUrl",
+      "header",
+      "header_image",
+      "headerImage",
+    ]) ||
+    null
+  );
+}
+
 export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthetics" }) {
   const { emitIntent, routeState, userSubAccount, patchUserSubAccount } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
@@ -195,15 +269,18 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
 
   const identity = useMemo(() => {
     const pd = profilePayload?.user?.profiledata || {};
+    const user = profilePayload?.user || {};
     const acc = profilePayload?.user?.acc_settings || {};
+    const rawBanner = pickBanner(pd, user);
+    const rawPfp = pickPfp(pd, user);
 
     return {
       subAccId: targetSubAccId || null,
       username: pd?.username ?? "user",
       displayName: pd?.name ?? pd?.displayName ?? "Unnamed",
       bio: pd?.bio ?? "",
-      bannerUrl: safeUrl(API_BASE, pd?.banner),
-      pfpUrl: safeUrl(API_BASE, pd?.pfp),
+      bannerUrl: safeUrl(API_BASE, rawBanner),
+      pfpUrl: safeUrl(API_BASE, rawPfp),
       followersCount:
         (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
         (Array.isArray(acc.followers) ? acc.followers.length : 0),
