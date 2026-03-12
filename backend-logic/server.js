@@ -124,8 +124,8 @@ app.use(sessionTimeout);
 
 // ─── CSRF Double-Submit Cookie ───────────────────────────────────────
 app.get("/rora/main/csrf", (req, res) => {
-  mintCsrfToken(req, res);
-  res.json({ ok: true });
+  const token = mintCsrfToken(req, res);
+  res.json({ ok: true, token });
 });
 
 app.use(csrfDoubleSubmit([
