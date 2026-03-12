@@ -6138,6 +6138,7 @@
   border-radius: 18px;
   background: rgba(0,0,0,.34);
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .main-hero-media-layer {
@@ -6306,6 +6307,12 @@
   box-shadow: 0 10px 24px rgba(54,178,96,.32);
 }
 
+.main-enter-verse-btn:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .main-hero-description-overlay {
   right: 24px;
   bottom: 22px;
@@ -6416,8 +6423,20 @@
 }
 
 .main-rec-list { flex: 1; overflow-y: auto; padding: 0 14px 16px; }
-.main-rec-entry { margin-bottom: 10px; }
+.main-rec-entry {
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
 .main-rec-entry:last-child { margin-bottom: 0; }
+.main-rec-entry:hover,
+.main-rec-entry:focus-visible {
+  background: rgba(255,255,255,.04);
+  border-color: rgba(203, 218, 244, 0.2);
+  outline: none;
+}
 .main-rec-insights { margin-top: 6px; padding: 0 6px 2px; display: grid; gap: 6px; }
 .main-rec-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .main-rec-chip {

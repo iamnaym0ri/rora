@@ -156,6 +156,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const heroImageLoadTokenRef = useRef(0);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
+  const heroSwipeRef = useRef({ active: false, startX: 0, startY: 0 });
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -706,6 +707,33 @@ export default function VersesSection({ versePriorityContext = null }) {
     setFocusVerseKey(normalizeVerseKey(joinedCarousel[next]?.verseType));
   }, [verseBrowseMode, browseVerses.length, joinedCarousel, focusVerse?.verseType]);
 
+  const beginHeroSwipe = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    heroSwipeRef.current = {
+      active: true,
+      startX: Number(event.clientX || 0),
+      startY: Number(event.clientY || 0),
+    };
+  }, []);
+
+  const endHeroSwipe = useCallback((event) => {
+    const state = heroSwipeRef.current;
+    if (!state.active) return;
+    heroSwipeRef.current = { ...state, active: false };
+
+    const endX = Number(event.clientX || 0);
+    const endY = Number(event.clientY || 0);
+    const deltaX = endX - state.startX;
+    const deltaY = endY - state.startY;
+    if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    stepCarousel(deltaX < 0 ? 1 : -1);
+  }, [stepCarousel]);
+
+  const cancelHeroSwipe = useCallback(() => {
+    heroSwipeRef.current = { active: false, startX: 0, startY: 0 };
+  }, []);
+
   if (loadingHub) {
     return (
       <section className="main-section main-verses-section">
@@ -748,7 +776,12 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <ChevronLeft size={18} />
               </button>
 
-              <article className="main-hero-box">
+              <article
+                className="main-hero-box"
+                onPointerDown={beginHeroSwipe}
+                onPointerUp={endHeroSwipe}
+                onPointerCancel={cancelHeroSwipe}
+              >
                 {heroVisualState.previous ? (
                   <span
                     key={`hero-prev-${heroVisualState.previous}`}
@@ -776,6 +809,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                         type="button"
                         className="main-enter-verse-btn"
                         onClick={() => enterVerse(activeVerse, { ui: "hero" })}
+                        disabled={activeIsComingSoon}
                       >
                         {activeIsComingSoon ? "Coming soon" : "Enter"}
                       </button>
@@ -859,6 +893,18 @@ export default function VersesSection({ versePriorityContext = null }) {
                           key={`rec-${key}`}
                           className="main-rec-entry"
                           onMouseEnter={() => setFocusVerseKey(key)}
+                          onFocus={() => setFocusVerseKey(key)}
+                          onClick={() => setFocusVerseKey(key)}
+                          onKeyDown={(event) => {
+                            if (event.currentTarget !== event.target) return;
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              setFocusVerseKey(key);
+                            }
+                          }}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Preview ${verse.title || meta.displayName || titleCaseVerse(key)}`}
                           ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
                         >
                           <Renderer
