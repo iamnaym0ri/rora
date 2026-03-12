@@ -2,6 +2,7 @@ import * as shellModel from "../roraArch/mainModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
 
 //registers into rora
 export async function register(req, res) {
@@ -9,6 +10,14 @@ export async function register(req, res) {
 
   if (!email || !password || !username) {
     return res.status(400).json({ message: "Missing required fields." });
+  }
+
+  const usernameCheck = validateUsername(username);
+  if (!usernameCheck.valid) {
+    return res.status(400).json({
+      message: usernameCheck.message,
+      code: usernameCheck.code,
+    });
   }
 
   const exist = await shellModel.findUser(email);

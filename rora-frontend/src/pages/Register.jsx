@@ -21,6 +21,9 @@ const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim(
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
 const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
 const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
+const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
+const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
+const REGISTER_DRAFT_TTL_MS = 1000 * 60 * 60 * 6;
 
 function normalizeCode(value) {
   return String(value || "").replace(/\D+/g, "").slice(0, 6);
@@ -50,6 +53,66 @@ function stripOAuthQuery(search) {
   if (!changed) return null;
   const next = params.toString();
   return next ? `?${next}` : "";
+}
+
+function readJsonStorage(storage, key) {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonStorage(storage, key, value) {
+  if (!storage) return;
+  try {
+    storage.setItem(key, JSON.stringify(value || {}));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeStorageKey(storage, key) {
+  if (!storage) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function readRegisterDraft() {
+  if (typeof window === "undefined") return null;
+  const sessionDraft = readJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY);
+  if (sessionDraft) return sessionDraft;
+
+  const localDraft = readJsonStorage(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
+  if (!localDraft) return null;
+
+  const updatedAt = Number(localDraft.updatedAt);
+  if (!Number.isFinite(updatedAt) || (Date.now() - updatedAt) > REGISTER_DRAFT_TTL_MS) {
+    removeStorageKey(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
+    return null;
+  }
+
+  writeJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY, localDraft);
+  return localDraft;
+}
+
+function writeRegisterDraft(draft) {
+  if (typeof window === "undefined") return;
+  writeJsonStorage(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY, draft);
+  writeJsonStorage(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY, draft);
+}
+
+function clearRegisterDraft() {
+  if (typeof window === "undefined") return;
+  removeStorageKey(window.sessionStorage, REGISTER_DRAFT_STORAGE_KEY);
+  removeStorageKey(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
 }
 
 export default function Register() {
@@ -128,6 +191,53 @@ export default function Register() {
       setConfirmPassword("");
     }
   };
+
+  useEffect(() => {
+    const draft = readRegisterDraft();
+    if (!draft) return;
+
+    const nextStep = Number(draft.step);
+    if (Number.isFinite(nextStep) && nextStep >= 1 && nextStep <= 3) {
+      setStep(nextStep);
+    }
+
+    if (typeof draft.signupToken === "string") setSignupToken(draft.signupToken);
+    if (typeof draft.email === "string") setEmail(draft.email);
+    if (typeof draft.verificationCode === "string") setVerificationCode(draft.verificationCode);
+    if (typeof draft.username === "string") setUsername(draft.username);
+    if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
+    if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
+    if (typeof draft.tokenExpired === "boolean") setTokenExpired(draft.tokenExpired);
+    if (typeof draft.statusText === "string") setStatusText(draft.statusText);
+    if (typeof draft.skipStepNotice === "string") setSkipStepNotice(draft.skipStepNotice);
+  }, []);
+
+  useEffect(() => {
+    writeRegisterDraft({
+      step,
+      signupToken,
+      email,
+      verificationCode,
+      username,
+      displayName,
+      legalAccepted,
+      tokenExpired,
+      statusText,
+      skipStepNotice,
+      updatedAt: Date.now(),
+    });
+  }, [
+    step,
+    signupToken,
+    email,
+    verificationCode,
+    username,
+    displayName,
+    legalAccepted,
+    tokenExpired,
+    statusText,
+    skipStepNotice,
+  ]);
 
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
@@ -428,6 +538,7 @@ export default function Register() {
     }
     if (!legalAccepted) {
       setStepThreeErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required" });
       return;
     }
 
@@ -454,6 +565,7 @@ export default function Register() {
           setAuthedUser(nextUser, "signup");
         }
         await refreshUser({ clearOnError: false, source: "signup" });
+        clearRegisterDraft();
         navigate("/app", { replace: true });
       } catch (error) {
         const code = String(error?.response?.data?.code || "").trim();
@@ -726,7 +838,17 @@ export default function Register() {
               </div>
 
               <div className="auth-entry-inline-actions">
-                <button type="submit" className="auth-entry-submit" disabled={busy.complete || tokenExpired}>
+                <button
+                  type="submit"
+                  className={`auth-entry-submit${!legalAccepted ? " is-blocked" : ""}`}
+                  aria-disabled={busy.complete || tokenExpired || !legalAccepted}
+                  onClick={() => {
+                    if (!legalAccepted) {
+                      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required" });
+                    }
+                  }}
+                  disabled={busy.complete || tokenExpired}
+                >
                   {busy.complete ? (
                     <>
                       <span className="auth-entry-inline-spinner" aria-hidden="true" />

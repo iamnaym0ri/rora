@@ -8,6 +8,69 @@ import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
+const REGISTER_COMPLETE_DRAFT_STORAGE_KEY = "rora:signup:register-complete:draft:v1";
+const REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register-complete:draft-local:v1";
+const REGISTER_COMPLETE_DRAFT_TTL_MS = 1000 * 60 * 60 * 6;
+
+function readJsonStorage(storage, key) {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonStorage(storage, key, value) {
+  if (!storage) return;
+  try {
+    storage.setItem(key, JSON.stringify(value || {}));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function removeStorageKey(storage, key) {
+  if (!storage) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function readRegisterCompleteDraft() {
+  if (typeof window === "undefined") return null;
+  const sessionDraft = readJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY);
+  if (sessionDraft) return sessionDraft;
+
+  const localDraft = readJsonStorage(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
+  if (!localDraft) return null;
+
+  const updatedAt = Number(localDraft.updatedAt);
+  if (!Number.isFinite(updatedAt) || (Date.now() - updatedAt) > REGISTER_COMPLETE_DRAFT_TTL_MS) {
+    removeStorageKey(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
+    return null;
+  }
+
+  writeJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY, localDraft);
+  return localDraft;
+}
+
+function writeRegisterCompleteDraft(draft) {
+  if (typeof window === "undefined") return;
+  writeJsonStorage(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY, draft);
+  writeJsonStorage(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY, draft);
+}
+
+function clearRegisterCompleteDraft() {
+  if (typeof window === "undefined") return;
+  removeStorageKey(window.sessionStorage, REGISTER_COMPLETE_DRAFT_STORAGE_KEY);
+  removeStorageKey(window.localStorage, REGISTER_COMPLETE_DRAFT_LOCAL_STORAGE_KEY);
+}
 
 function providerLabel(via) {
   const clean = String(via || "").trim().toLowerCase();
@@ -22,10 +85,16 @@ export default function RegisterComplete() {
   const { setAuthedUser, refreshUser } = useAuth();
 
   const [signupParams] = useState(() => {
+    const draft = readRegisterCompleteDraft();
     const search = new URLSearchParams(location.search);
+    const tokenFromSearch = String(search.get("token") || "").trim();
+    const viaFromSearch = String(search.get("via") || "").trim().toLowerCase();
+    const fallbackToken = String(draft?.token || "").trim();
+    const fallbackVia = String(draft?.via || "").trim().toLowerCase();
+
     return {
-      token: String(search.get("token") || "").trim(),
-      via: String(search.get("via") || "").trim().toLowerCase(),
+      token: tokenFromSearch || fallbackToken,
+      via: viaFromSearch || fallbackVia,
     };
   });
 
@@ -63,6 +132,26 @@ export default function RegisterComplete() {
     form: "",
   });
 
+  useEffect(() => {
+    const draft = readRegisterCompleteDraft();
+    if (!draft) return;
+    if (typeof draft.username === "string") setUsername(draft.username);
+    if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
+    if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    writeRegisterCompleteDraft({
+      token,
+      via,
+      username,
+      displayName,
+      legalAccepted,
+      updatedAt: Date.now(),
+    });
+  }, [token, via, username, displayName, legalAccepted]);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (submitting || !hasToken) return;
@@ -74,6 +163,7 @@ export default function RegisterComplete() {
     }
     if (!legalAccepted) {
       setErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required-oauth" });
       return;
     }
 
@@ -98,6 +188,7 @@ export default function RegisterComplete() {
         setAuthedUser(nextUser, "oauth");
       }
       await refreshUser({ clearOnError: false, source: "oauth" });
+      clearRegisterCompleteDraft();
       navigate("/app", { replace: true });
     } catch (error) {
       const code = String(error?.response?.data?.code || "").trim();
@@ -218,13 +309,23 @@ export default function RegisterComplete() {
                 }}
               />
               <span>
-                I agree to the <Link to="/terms?from=register" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
-                <Link to="/privacy?from=register" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+                I agree to the <Link to="/terms?from=register-complete" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
+                <Link to="/privacy?from=register-complete" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
               </span>
             </label>
           </div>
 
-          <button type="submit" className="auth-entry-submit" disabled={submitting}>
+          <button
+            type="submit"
+            className={`auth-entry-submit${!legalAccepted ? " is-blocked" : ""}`}
+            aria-disabled={submitting || !legalAccepted}
+            onClick={() => {
+              if (!legalAccepted) {
+                toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required-oauth" });
+              }
+            }}
+            disabled={submitting}
+          >
             {submitting ? (
               <>
                 <span className="auth-entry-inline-spinner" aria-hidden="true" />

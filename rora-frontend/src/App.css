@@ -680,6 +680,11 @@ p {
   cursor: not-allowed;
 }
 
+.auth-entry-submit.is-blocked {
+  opacity: .62;
+  cursor: not-allowed;
+}
+
 .auth-entry-expired-panel {
   border-radius: 10px;
   border: 1px solid rgba(255, 120, 120, .38);

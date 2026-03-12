@@ -1,6 +1,27 @@
 const USERNAME_CHARSET_REGEX = /^[A-Za-z0-9_.]+$/;
 const MIN_USERNAME_LENGTH = 3;
 const MAX_USERNAME_LENGTH = 30;
+const OFFICIAL_USERNAME = "rora";
+const LEET_CHAR_MAP = {
+  "0": "o",
+  "1": "i",
+  "3": "e",
+  "4": "a",
+  "5": "s",
+  "7": "t",
+};
+const RESERVED_IMPERSONATION_NORMALIZED = new Set([
+  "rora",
+  "roraofficial",
+  "officialrora",
+]);
+
+function normalizeForImpersonationCheck(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[013457]/g, (char) => LEET_CHAR_MAP[char] || char)
+    .replace(/[._]/g, "");
+}
 
 export function validateUsername(username) {
   if (typeof username !== "string") {
@@ -51,6 +72,21 @@ export function validateUsername(username) {
     };
   }
 
+  const lower = username.toLowerCase();
+  const normalized = normalizeForImpersonationCheck(username);
+  const triesToImpersonateOfficial =
+    lower !== OFFICIAL_USERNAME && (
+      RESERVED_IMPERSONATION_NORMALIZED.has(normalized) ||
+      normalized.includes("roraofficial") ||
+      normalized.includes("officialrora")
+    );
+  if (triesToImpersonateOfficial) {
+    return {
+      ok: false,
+      code: "invalid_username_reserved",
+      message: "That username is reserved. Please choose another.",
+    };
+  }
+
   return { ok: true, code: null, message: "" };
 }
-

@@ -22,9 +22,13 @@ export default function TermsOfService() {
   const termsAccepted = legalStatus?.acceptedTerms?.isCurrent === true;
   const termsAcceptedAt = formatAcceptedAt(legalStatus?.acceptedTerms?.acceptedAt);
   const from = String(new URLSearchParams(location.search || "").get("from") || "").trim().toLowerCase();
-  const source = from === "register" || from === "settings" ? from : "";
+  const source = from === "register" || from === "register-complete" || from === "settings" ? from : "";
   const sourceQuery = source ? `?from=${encodeURIComponent(source)}` : "";
-  const backTarget = source === "register" ? "/register" : (user ? "/app" : "/register");
+  const backTarget = source === "register"
+    ? "/register"
+    : source === "register-complete"
+      ? "/register/complete"
+      : (user ? "/app" : "/register");
 
   return (
     <div className="legal-doc-page">

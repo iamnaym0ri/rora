@@ -12,6 +12,27 @@
 const USERNAME_CHARSET_REGEX = /^[A-Za-z0-9_.]+$/;
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 30;
+const OFFICIAL_USERNAME = "rora";
+const LEET_CHAR_MAP = {
+  "0": "o",
+  "1": "i",
+  "3": "e",
+  "4": "a",
+  "5": "s",
+  "7": "t",
+};
+const RESERVED_IMPERSONATION_NORMALIZED = new Set([
+  "rora",
+  "roraofficial",
+  "officialrora",
+]);
+
+function normalizeForImpersonationCheck(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[013457]/g, (char) => LEET_CHAR_MAP[char] || char)
+    .replace(/[._]/g, "");
+}
 
 /**
  * Validate a username against the policy.
@@ -61,6 +82,22 @@ export function validateUsername(username) {
       valid: false,
       code: "invalid_username_ends_with_period",
       message: "Username may not end with a period.",
+    };
+  }
+
+  const lower = username.toLowerCase();
+  const normalized = normalizeForImpersonationCheck(username);
+  const triesToImpersonateOfficial =
+    lower !== OFFICIAL_USERNAME && (
+      RESERVED_IMPERSONATION_NORMALIZED.has(normalized) ||
+      normalized.includes("roraofficial") ||
+      normalized.includes("officialrora")
+    );
+  if (triesToImpersonateOfficial) {
+    return {
+      valid: false,
+      code: "invalid_username_reserved",
+      message: "That username is reserved. Please choose another.",
     };
   }
 
