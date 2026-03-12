@@ -6840,11 +6840,13 @@ button {
   font-size: 1.1rem;
   font-family: "Playwrite IS", cursive;
   line-height: 1.2;
+  text-align: center;
 }
 .aprofX2__user {
   opacity: 0.75;
   margin-top: 2px;
   font-size: 0.9rem;
+  text-align: center;
 }
 .aprofX2__bio {
   margin-top: 10px;
@@ -6852,6 +6854,7 @@ button {
   line-height: 1.35;
   opacity: 0.92;
   white-space: pre-wrap;
+  text-align: center;
 }
 .aprofX2__stats {
   margin-top: 10px;

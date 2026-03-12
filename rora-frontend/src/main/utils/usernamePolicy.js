@@ -74,6 +74,13 @@ export function validateUsername(username) {
 
   const lower = username.toLowerCase();
   const normalized = normalizeForImpersonationCheck(username);
+  if (lower === OFFICIAL_USERNAME && username !== OFFICIAL_USERNAME) {
+    return {
+      ok: false,
+      code: "invalid_username_reserved",
+      message: "That username is reserved. Please choose another.",
+    };
+  }
   const triesToImpersonateOfficial =
     lower !== OFFICIAL_USERNAME && (
       RESERVED_IMPERSONATION_NORMALIZED.has(normalized) ||
