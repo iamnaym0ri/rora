@@ -10,6 +10,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitUpdatedProfile } from "./friendActivityService.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
 
 /**
  * Legacy register — kept as dev shortcut (bypasses email verification).
@@ -121,48 +122,84 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
-  const { identifier, password } = req.body;
+  const identifierInput = String(req.body?.identifier || "").trim();
+  const passwordInput = String(req.body?.password || "");
 
-  const foundUser = await identityModel.findUserByIdentifier(identifier);
-
-  if (!foundUser) {
-    return res.status(404).json({ message: "User not found." });
+  if (!identifierInput || !passwordInput) {
+    return res.status(400).json({ message: "Identifier and password are required.", code: "missing_fields" });
   }
 
-  const match = await bcrypt.compare(password, foundUser.password);
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown")
+    .split(",")[0]
+    .trim() || "unknown";
+  const loginKey = identifierInput.toLowerCase();
 
-  if (!match) {
-    return res
-      .status(401)
-      .json({ message: "Incorrect password, please try again." });
-  }
-
-  const profile = await identityModel.findUserProfile(foundUser.id);
-  const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
-
-  req.session.user = sessionUser;
-  req.session.lastActivity = Date.now();
-
-  res.status(200).json({
-    message: "Login Successful",
-    user: sessionUser,
-    successful: true,
+  const loginRL = await rateLimitKeyed({
+    key: `login:${loginKey}:${ip}`,
+    windowSec: 15 * 60,
+    limit: 10,
   });
+  if (!loginRL.allowed) {
+    return res.status(429).json({
+      message: "Too many login attempts. Try again later.",
+      code: "rate_limited",
+    });
+  }
+
+  try {
+    const foundUser = await identityModel.findUserByIdentifier(identifierInput);
+    if (!foundUser || !foundUser.password) {
+      return res.status(401).json({ message: "Invalid credentials.", code: "invalid_credentials" });
+    }
+
+    const match = await bcrypt.compare(passwordInput, foundUser.password);
+    if (!match) {
+      return res.status(401).json({ message: "Invalid credentials.", code: "invalid_credentials" });
+    }
+
+    const profile = await identityModel.findUserProfile(foundUser.id);
+    const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
+
+    req.session.user = sessionUser;
+    req.session.lastActivity = Date.now();
+
+    return res.status(200).json({
+      message: "Login Successful",
+      user: sessionUser,
+      successful: true,
+    });
+  } catch (err) {
+    console.error("[login] failed:", err?.message || err);
+    return res.status(500).json({ message: "Unable to process login right now.", code: "login_unavailable" });
+  }
 }
 
 export async function createSubaccount(req, res) {
-  const { user, verseType } = req.body;
-  const type = verseType;
-
-  const create = await identityModel.subAccCreation(user, type);
-
-  if (!create) {
-    return res.status(401).json({ message: "Sub accont creation failed!" });
+  if (String(process.env.NODE_ENV || "").trim().toLowerCase() === "production") {
+    return res.status(410).json({
+      message: "Legacy subaccount bootstrap endpoint is disabled in production.",
+      code: "legacy_endpoint_disabled",
+    });
   }
 
-  return res
-    .status(200)
-    .json({ message: "Sub account created!", succesful: true });
+  const { user, verseType } = req.body || {};
+  if (!user || !verseType) {
+    return res.status(400).json({ message: "Missing user or verse type.", code: "missing_fields" });
+  }
+
+  try {
+    const create = await identityModel.subAccCreation(user, verseType);
+    if (!create) {
+      return res.status(401).json({ message: "Sub account creation failed.", code: "subaccount_create_failed" });
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Sub account created!", succesful: true });
+  } catch (err) {
+    console.error("[createSubaccount] failed:", err?.message || err);
+    return res.status(500).json({ message: "Unable to create subaccount.", code: "subaccount_create_unavailable" });
+  }
 }
 
 function bodyHasField(body, key) {
@@ -175,21 +212,38 @@ function trimOrNull(value) {
 }
 
 export async function updateProfile(req, res) {
+  const authedUserId = Number(req.session?.user?.id);
+  if (!Number.isFinite(authedUserId) || authedUserId <= 0) {
+    return res.status(401).json({ message: "Unauthorized", code: "unauthorized" });
+  }
+
   const userPayload = req.body?.user;
-  let user = userPayload;
-  if (typeof userPayload === "string") {
+  let payloadUserId = null;
+  if (userPayload && typeof userPayload === "object") {
+    payloadUserId = Number(userPayload.id);
+  } else if (typeof userPayload === "string") {
     try {
-      user = JSON.parse(userPayload);
+      const parsed = JSON.parse(userPayload);
+      payloadUserId = Number(parsed?.id);
     } catch {
-      return res.status(400).json({ message: "Invalid user payload." });
+      // Keep legacy body shape acceptance; ignore invalid payload data.
+      payloadUserId = null;
     }
   }
-  if (!user?.id) {
-    return res.status(400).json({ message: "Missing user context." });
+
+  if (Number.isFinite(payloadUserId) && payloadUserId > 0 && payloadUserId !== authedUserId) {
+    return res.status(403).json({
+      message: "You can only update your own profile.",
+      code: "forbidden_profile_update",
+    });
   }
+
   const bio = req.body.bio;
 
-  const profile = await identityModel.findUserProfile(user.id);
+  const profile = await identityModel.findUserProfile(authedUserId);
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found.", code: "profile_not_found" });
+  }
 
   let pfpUrl = profile.profile_picture;
   let bannerUrl = profile.banner_picture;
@@ -210,23 +264,23 @@ export async function updateProfile(req, res) {
   const backgroundFile = req.files?.background?.[0];
 
   if (pfpFile) {
-    const up = await uploadToBucket({ file: pfpFile, folder: `users/${user.id}/pfp` });
+    const up = await uploadToBucket({ file: pfpFile, folder: `users/${authedUserId}/pfp` });
     pfpUrl = up.publicUrl;
   }
 
   if (bannerFile) {
-    const up = await uploadToBucket({ file: bannerFile, folder: `users/${user.id}/banner` });
+    const up = await uploadToBucket({ file: bannerFile, folder: `users/${authedUserId}/banner` });
     bannerUrl = up.publicUrl;
   }
 
   if (backgroundFile) {
-    const up = await uploadToBucket({ file: backgroundFile, folder: `users/${user.id}/background` });
+    const up = await uploadToBucket({ file: backgroundFile, folder: `users/${authedUserId}/background` });
     backgroundUrl = up.publicUrl;
   }
 
   const updateBio = bio ? bio : profile.bio;
 
-  const update = await identityModel.editUserProfile(updateBio, pfpUrl, bannerUrl, backgroundUrl, user.id);
+  const update = await identityModel.editUserProfile(updateBio, pfpUrl, bannerUrl, backgroundUrl, authedUserId);
 
   if (!update) {
     return res.status(401).json({ message: "Profile Update Proccess Failed❌" });
@@ -247,7 +301,7 @@ export async function updateProfile(req, res) {
   if (backgroundFile || backgroundUrl !== profile.background_image) changedFields.push("background");
   if (bio && bio !== profile.bio) changedFields.push("bio");
   if (changedFields.length > 0) {
-    emitUpdatedProfile(user.id, changedFields);
+    emitUpdatedProfile(authedUserId, changedFields);
   }
 
   return res.status(200).json({ message: "Profile Succesfully Updated✨", succesful: true });

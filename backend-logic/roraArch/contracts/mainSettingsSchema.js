@@ -159,7 +159,7 @@ export function validateFullPatch(patch) {
   const errors = [];
 
   // Sections validated by their own schemas (not main schema)
-  const PASSTHROUGH_SECTIONS = new Set(["settings_version", "intelligenceState", "verseSystem", "verseOverrides", "verse_root_version"]);
+  const PASSTHROUGH_SECTIONS = new Set(["settings_version", "verseSystem", "verseOverrides", "verse_root_version"]);
 
   for (const [sectionKey, sectionPatch] of Object.entries(patch)) {
     if (PASSTHROUGH_SECTIONS.has(sectionKey)) continue;

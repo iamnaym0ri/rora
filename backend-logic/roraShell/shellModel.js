@@ -26,7 +26,6 @@ export async function findUser(email) {
 
 
 export async function findUserByIdentifier(identifier) {
-  console.log("findUserByIdentifier", identifier);
   let query = supabase.from("rora").select("*");
 
   if (!isNaN(Number(identifier))) {

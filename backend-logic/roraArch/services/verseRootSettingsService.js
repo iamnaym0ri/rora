@@ -111,12 +111,17 @@ export async function patchVerseRootSettings(req, res) {
 
       if (unjoinedKeys.length > 0) {
         return res.status(400).json({
+          code: "verse_not_joined",
           message: "Verse overrides must reference joined verses only",
           errors: unjoinedKeys.map((k) => `verseOverrides: '${k}' is not a joined verse`),
         });
       }
     } catch (err) {
       console.error("[verseRootSettings.patch] invariant check failed:", err);
+      return res.status(503).json({
+        code: "verse_invariant_check_failed",
+        message: "Unable to validate verse settings right now.",
+      });
     }
   }
 

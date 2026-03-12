@@ -1,31 +1,72 @@
-# Node
+# Dependencies
 node_modules/
-npm-debug.log*
-yarn-error.log*
+**/node_modules/
 
-# Env
+# Package manager caches
+.pnpm-store/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Environment and secrets
 .env
-.env.local
-.env.development
-.env.production
-.env.example
+.env.*
+!.env.example
+!.env.*.example
 
-# Build
+# Build and coverage artifacts
 dist/
 build/
 .next/
 out/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+vite.svg
+.cache/
+.parcel-cache/
+.eslintcache
+tmp/
+temp/
 
-# OS
-.DS_Store
-nul
-
-# Logs
+# Logs and diagnostics
 logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.pid
+*.pid.lock
+*.seed
+*.stackdump
+
+# Test output
+playwright-report/
+test-results/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+nul
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*~
+
+# Local tooling state
+.claude/settings.local.json
 
 # Backend runtime artifacts
 backend-logic/uploads/*
 !backend-logic/uploads/.gitkeep
-
-# Backend local env
-backend-logic/.env

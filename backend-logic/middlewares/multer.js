@@ -6,42 +6,59 @@ const ALLOWED = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
+  "image/gif",
   "video/mp4",
   "video/webm",
 ]);
 
-const CHAT_ALLOWED_APPS = new Set([
+const CHAT_ALLOWED_MIME = new Set([
+  // Images
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+
+  // Video
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+
+  // Audio
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/ogg",
+
+  // Documents
   "application/pdf",
-  "application/zip",
-  "application/x-zip-compressed",
-  "application/x-rar-compressed",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-powerpoint",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  "application/json",
-  "application/octet-stream",
+  "text/plain",
 ]);
+
+function makeUnsupportedMimeError() {
+  const error = new Error("Unsupported attachment type.");
+  error.status = 400;
+  error.code = "unsupported_media_type";
+  return error;
+}
 
 function isAllowedChatMime(mime) {
   const normalized = String(mime || "").toLowerCase().trim();
-  if (!normalized) return true;
-  if (normalized.startsWith("image/")) return true;
-  if (normalized.startsWith("video/")) return true;
-  if (normalized.startsWith("audio/")) return true;
-  if (normalized.startsWith("text/")) return true;
-  if (normalized.startsWith("application/")) return true;
-  return CHAT_ALLOWED_APPS.has(normalized);
+  if (!normalized) return false;
+  return CHAT_ALLOWED_MIME.has(normalized);
 }
 
 export const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+  limits: {
+    fileSize: 8 * 1024 * 1024, // 8MB
+    files: 6,
+    fields: 32,
+    parts: 38,
+  },
   fileFilter: (req, file, cb) => {
     if (!ALLOWED.has(file.mimetype)) {
-      return cb(new Error(`Invalid mime type: ${file.mimetype}`));
+      return cb(makeUnsupportedMimeError());
     }
     cb(null, true);
   },
@@ -49,10 +66,15 @@ export const upload = multer({
 
 export const uploadChat = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024, files: 4 }, // 50MB each, 4 files max
+  limits: {
+    fileSize: 12 * 1024 * 1024, // 12MB each
+    files: 3,
+    fields: 24,
+    parts: 30,
+  },
   fileFilter: (req, file, cb) => {
     if (!isAllowedChatMime(file?.mimetype)) {
-      return cb(new Error(`Invalid chat attachment mime type: ${file?.mimetype}`));
+      return cb(makeUnsupportedMimeError());
     }
     cb(null, true);
   },

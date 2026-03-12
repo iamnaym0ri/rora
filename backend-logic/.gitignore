@@ -1,4 +1,22 @@
 node_modules/
 .env
+.env.*
+!.env.example
+
+# Runtime uploads
 uploads/*
 !uploads/.gitkeep
+
+# Logs and diagnostics
+logs/
+*.log
+*.pid
+*.pid.lock
+
+# Coverage and test artifacts
+coverage/
+.nyc_output/
+
+# Local temp files
+tmp/
+temp/

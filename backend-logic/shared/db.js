@@ -8,18 +8,23 @@ dotenv.config();
 function requireEnv(name) {
   const value = process.env[name];
   if (!value || value.trim() === "") {
-    console.log("value:", value);
     throw new Error(`❌ Missing required environment variable: ${name}`);
   }
   return value;
 }
 
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
+const SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const allowAnonFallbackInDev =
+  process.env.NODE_ENV !== "production"
+  && String(process.env.ALLOW_SUPABASE_ANON_FALLBACK || "").trim() === "1";
 
-// Server-side client uses service_role key (bypasses RLS).
-// Falls back to anon key if service_role unavailable (local dev).
-const SUPABASE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || requireEnv("SUPABASE_ANON_KEY");
+if (!SERVICE_ROLE_KEY && !allowAnonFallbackInDev) {
+  throw new Error("❌ SUPABASE_SERVICE_ROLE_KEY required for backend startup.");
+}
+
+const SUPABASE_KEY = SERVICE_ROLE_KEY || requireEnv("SUPABASE_ANON_KEY");
+const keyType = SERVICE_ROLE_KEY ? "service_role" : "anon_dev_fallback";
 
 /**
  * 🔗 Create Supabase server client (service_role)
@@ -35,9 +40,19 @@ export const supabase = createClient(
   }
 );
 
-const keyType = process.env.SUPABASE_SERVICE_ROLE_KEY ? "service_role" : "anon";
+if (!SERVICE_ROLE_KEY && allowAnonFallbackInDev) {
+  console.warn("⚠️ Supabase initialized with anon key fallback (dev override enabled).");
+}
+
+let supabaseHost = "invalid_url";
+try {
+  supabaseHost = new URL(SUPABASE_URL).host;
+} catch {
+  // Keep startup log non-sensitive even when URL parsing fails.
+}
+
 console.log(`🔗 Supabase client initialized (${keyType})`);
-console.log("→ URL:", SUPABASE_URL);
+console.log(`→ Supabase host: ${supabaseHost}`);
 
 /**
  * 🚨 Legacy guard

@@ -5,6 +5,7 @@ import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
+import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 
 function MissingRoute({ routeKey }) {
   return (
@@ -65,6 +66,10 @@ export default function VerseNav() {
   const focusPostIdFromQuery = queryFromUrl.focusPostId;
   const surfaceFromQuery = queryFromUrl.surface;
   const threadIdFromQuery = queryFromUrl.threadId;
+  const allowedTosOrigins = useMemo(
+    () => parseAllowedOrigins(import.meta.env.VITE_TOS_ALLOWED_ORIGINS || ""),
+    []
+  );
 
   const [rawPayload, setRawPayload] = useState(null);
 
@@ -481,7 +486,12 @@ export default function VerseNav() {
         case "OPEN_EXTERNAL": {
           const { url } = payload;
           if (!url) return console.warn("OPEN_EXTERNAL missing url");
-          window.open(url, "_blank", "noopener,noreferrer");
+          const safeTarget = getSafeNavigationTarget(url, { allowExternal: true });
+          if (!safeTarget) {
+            toast.error("Blocked an unsafe external link.");
+            return;
+          }
+          window.open(safeTarget.href, "_blank", "noopener,noreferrer");
           break;
         }
 
@@ -501,16 +511,50 @@ export default function VerseNav() {
         }
 
         case "SUBSCRIBE_VERSE": {
-          console.warn("[VerseNav] SUBSCRIBE_VERSE is not available in this verse build.");
+          const verseType = String(payload?.verseType || payload?.verseKey || payload?.target || "")
+            .trim()
+            .toLowerCase();
+          if (!verseType) {
+            console.warn("SUBSCRIBE_VERSE missing verseType");
+            break;
+          }
+
+          try {
+            const response = await axios.post("/rora/main/verses/join", { verseType });
+            const alreadyJoined = response?.data?.alreadyJoined === true;
+            toast.success(alreadyJoined ? `Already joined ${verseType}.` : `Joined ${verseType}.`);
+
+            const safeTarget = getSafeNavigationTarget(`/verse/${encodeURIComponent(verseType)}/feed`, {
+              allowExternal: false,
+            });
+            if (!safeTarget) break;
+            navigate(toClientPath(safeTarget), {
+              state: { fromSubscribeIntent: true },
+            });
+          } catch (err) {
+            const message = err?.response?.data?.message || "Failed to join verse.";
+            toast.error(message);
+            logBestEffortIntentError("SUBSCRIBE_VERSE", err);
+          }
           break;
         }
 
         case "OPEN_TOS": {
           const tosUrl = String(payload?.url || "/tos").trim();
-          if (/^https?:\/\//i.test(tosUrl)) {
-            window.open(tosUrl, "_blank", "noopener,noreferrer");
+          const safeTarget = getSafeNavigationTarget(tosUrl || "/tos", {
+            allowExternal: true,
+            allowedOrigins: allowedTosOrigins,
+          });
+          if (!safeTarget) {
+            toast.error("Blocked an unsafe terms link.");
+            navigate("/tos");
+            break;
+          }
+
+          if (safeTarget.sameOrigin) {
+            navigate(toClientPath(safeTarget));
           } else {
-            navigate(tosUrl);
+            window.open(safeTarget.href, "_blank", "noopener,noreferrer");
           }
           break;
         }
@@ -1613,7 +1657,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins]);
 
   useEffect(() => {
     const postId = String(focusPostIdFromQuery || "").trim();
@@ -1734,6 +1778,7 @@ export default function VerseNav() {
 
         {/*Settings */}
         <Route path="settings" element={routeEl("settings")} />
+        <Route path="*" element={<Navigate to="feed" replace />} />
       </Routes>
     </VerseContext.Provider>
   );

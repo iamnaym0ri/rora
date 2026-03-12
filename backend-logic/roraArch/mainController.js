@@ -233,6 +233,11 @@ router.post("/auth/signup/complete-profile", authOnboarding.signupCompleteProfil
 router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile);
 
 router.get("/auth/oauth/tripwire", (req, res) => {
+  const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+  if (isProduction) {
+    return res.status(404).json({ message: "Not found." });
+  }
+
   const enabled = normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, normalizeFlag(process.env.OAUTH_DEBUG, false));
   if (!enabled) {
     return res.status(404).json({ message: "Tripwire endpoint disabled." });
@@ -292,6 +297,7 @@ router.get("/auth/connect/discord/callback",
   })(req, res, next),
   (req, res) => authOnboarding.handleConnectCallback(req, res, req.user)
 );
+router.get("/auth/connect/status", requireAuth, authOnboarding.getConnectStatus);
 
 // ─── Social (Friends + Notifications) ────────────────────────────────
 

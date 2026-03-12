@@ -19,36 +19,9 @@ import { validateUsername, validateEmail, validatePassword } from "../contracts/
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
 import { sendVerificationEmail } from "./emailSender.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
 
-// ─── Rate Limiting (in-memory, beta minimum) ────────────────────────
-
-const rateLimits = {
-  // email -> { count, resetAt }
-  signupStart: new Map(),
-  // token -> { count, resetAt }
-  verifyEmail: new Map(),
-};
-
-const RATE_LIMITS = {
-  signupStart: { max: 5, windowMs: 15 * 60 * 1000 },   // 5 per 15 min per email
-  verifyEmail: { max: 10, windowMs: 15 * 60 * 1000 },   // 10 per 15 min per token
-};
-
-function checkRateLimit(bucket, key) {
-  const limits = RATE_LIMITS[bucket];
-  const map = rateLimits[bucket];
-  const now = Date.now();
-
-  const entry = map.get(key);
-  if (!entry || now > entry.resetAt) {
-    map.set(key, { count: 1, resetAt: now + limits.windowMs });
-    return true;
-  }
-
-  if (entry.count >= limits.max) return false;
-  entry.count++;
-  return true;
-}
+const CONNECTABLE_PROVIDERS = ["google", "discord"];
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
@@ -241,6 +214,41 @@ async function createUserAndSetSession(req, {
   return sessionUser;
 }
 
+/**
+ * GET /rora/main/auth/connect/status
+ * Returns linked-provider truth state from oauth_identities.
+ */
+export async function getConnectStatus(req, res) {
+  const userId = Number(req.user?.id || req.session?.user?.id || 0);
+  if (!userId) {
+    return res.status(401).json({ message: "Not authenticated" });
+  }
+
+  try {
+    const rows = await Promise.all(
+      CONNECTABLE_PROVIDERS.map((provider) =>
+        authModel.findOAuthIdentityByUserId(userId, provider)
+      )
+    );
+
+    const providers = {};
+    for (let index = 0; index < CONNECTABLE_PROVIDERS.length; index += 1) {
+      const provider = CONNECTABLE_PROVIDERS[index];
+      const row = rows[index] || null;
+      providers[provider] = {
+        connected: Boolean(row),
+        connectedAt: row?.created_at || null,
+        email: row?.email || null,
+      };
+    }
+
+    return res.status(200).json({ providers });
+  } catch (err) {
+    console.error("[auth/connect/status] error:", err.message);
+    return res.status(500).json({ message: "Failed to load connected account status." });
+  }
+}
+
 // ═════════════════════════════════════════════════════════════════════
 // 2.1  Email/Password Signup — 3-step flow
 // ═════════════════════════════════════════════════════════════════════
@@ -269,7 +277,8 @@ export async function signupStart(req, res) {
   const normalizedEmail = email.trim().toLowerCase();
 
   // Rate limit
-  if (!checkRateLimit("signupStart", normalizedEmail)) {
+  const signupRL = await rateLimitKeyed({ key: `signup:${normalizedEmail}`, windowSec: 15 * 60, limit: 5 });
+  if (!signupRL.allowed) {
     return res.status(429).json({ message: "Too many signup attempts. Try again later.", code: "rate_limited" });
   }
 
@@ -357,7 +366,8 @@ export async function signupVerifyEmail(req, res) {
   }
 
   // Rate limit
-  if (!checkRateLimit("verifyEmail", signupToken)) {
+  const verifyRL = await rateLimitKeyed({ key: `verify:${signupToken}`, windowSec: 15 * 60, limit: 10 });
+  if (!verifyRL.allowed) {
     return res.status(429).json({ message: "Too many verification attempts.", code: "rate_limited" });
   }
 
@@ -541,37 +551,23 @@ export async function handleOAuthCallback(req, res, profile) {
       }
     }
 
-    // 2. Check if email matches existing user -> link identity
+    // 2. Email matches existing account — do NOT auto-link (prevents pre-registration attack)
     if (email) {
       const existingUser = await identityModel.findUserByEmail(email.trim().toLowerCase());
       if (existingUser) {
-        // Link identity
-        await authModel.createOAuthIdentity({
-          userId: existingUser.id,
-          provider,
-          providerUserId,
-          email,
-        });
-
-        // Mark email as verified if provider verified it
-        if (emailVerified) {
-          await authModel.setEmailVerified(existingUser.id, true);
-        }
-
-        const userProfile = await identityModel.findUserProfile(existingUser.id).catch(() => ({}));
-        const sessionUser = buildSessionUser({ userRow: existingUser, profileRow: userProfile || {} });
-        req.session.user = sessionUser;
-        req.session.lastActivity = Date.now();
-        await authModel.updateLastLogin(existingUser.id);
         setOAuthTripwireSnapshot(req, {
           trace,
           provider,
           intent,
-          bucket: "email_match_link_login",
+          bucket: "email_match_needs_manual_link",
           matchedBy: "email",
           userId: existingUser.id,
         });
-        return redirectWithSession(req, res, appendQueryParams(successUrl, makeOAuthDebugParams(oauthContext, "email_match_link_login")), "email_match_link_login");
+        return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+          error: "oauth_email_match_needs_link",
+          provider,
+          ...makeOAuthDebugParams(oauthContext, "email_match_needs_manual_link"),
+        }), "email_match_needs_manual_link");
       }
     }
 

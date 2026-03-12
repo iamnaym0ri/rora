@@ -2,7 +2,7 @@
  * Email Sender Abstraction — beta-safe email delivery.
  *
  * Modes (controlled by EMAIL_SENDER_MODE env var):
- *   "log"    — DEV: logs verification code to server console (default)
+ *   "log"    — DEV: logs non-sensitive delivery event only (default)
  *   "resend" — PROD: sends real email via Resend API
  *
  * Never returns the code in an API response.
@@ -18,7 +18,8 @@ const MODE = process.env.EMAIL_SENDER_MODE || "log";
  */
 export async function sendVerificationEmail({ to, code, purpose }) {
   if (MODE === "log") {
-    console.log(`[EMAIL-DEV] Verification code for ${to} (${purpose}): ${code}`);
+    const domain = String(to || "").split("@")[1] || "unknown-domain";
+    console.log(`[EMAIL-DEV] Verification email prepared (purpose=${purpose}, domain=${domain})`);
     return { sent: true };
   }
 

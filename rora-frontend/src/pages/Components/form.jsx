@@ -85,10 +85,10 @@ export default function Form({route, setError, ...props }){
             const status = err.response?.status;
             const message = err.response?.data?.message || "Login failed";
 
-            if (status === 404) {
-                toast.error("User Does Not Exist. Please Create An Account😊.");
-            } else if (status === 401) {
-                toast.error("Incorrect password❌. Please Try Again.");
+            if (status === 429) {
+                toast.error(message || "Too many login attempts. Please wait and try again.");
+            } else if (status === 401 || status === 404) {
+                toast.error("Invalid email/username or password.");
             } else {
                 setError?.(message);
                 console.error("Login Failed:", err);

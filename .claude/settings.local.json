@@ -21,7 +21,8 @@
       "Bash(npm run:*)",
       "Bash(npm test:*)",
       "Bash(npm install:*)",
-      "Bash(npm:*)"
+      "Bash(npm:*)",
+      "Bash(cat \"C:\\\\Users\\\\Joshua\\\\.claude\\\\projects\\\\C--Users-Joshua-projects-rora\\\\644937c7-c811-477c-b81b-10a758842e5e\\\\tool-results\\\\toolu_01TxyvSrmncukxZten9vvNZr.json\" | python3 -c \"import sys,json; print\\(json.loads\\(sys.stdin.read\\(\\)\\)[0]['text']\\)\" 2>/dev/null | head -800)"
     ]
   }
 }

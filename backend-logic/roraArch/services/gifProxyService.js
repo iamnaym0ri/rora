@@ -11,6 +11,7 @@
  */
 
 import axios from "axios";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
 
 // ─── Environment ────────────────────────────────────────────────────
 
@@ -62,34 +63,13 @@ function cacheSet(key, payload, ttlSeconds) {
   });
 }
 
-// ─── Per-Session Rate Limiter (30 req/min) ──────────────────────────
+// ─── Per-Session Rate Limiter (30 req/min, distributed) ─────────────
 
-const rateLimitMap = new Map();
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 30;
-
-function checkRateLimit(sessionId) {
+async function checkGifRateLimit(sessionId) {
   if (!sessionId) return true; // no session = allow (requireAuth should catch)
-  const now = Date.now();
-  let bucket = rateLimitMap.get(sessionId);
-
-  if (!bucket || now - bucket.windowStart > RATE_LIMIT_WINDOW_MS) {
-    bucket = { windowStart: now, count: 0 };
-    rateLimitMap.set(sessionId, bucket);
-  }
-
-  bucket.count++;
-  if (bucket.count > RATE_LIMIT_MAX) return false;
-  return true;
+  const result = await rateLimitKeyed({ key: `gif:${sessionId}`, windowSec: 60, limit: 30 });
+  return result.allowed;
 }
-
-// Periodic cleanup of stale rate limit entries (every 5 min)
-setInterval(() => {
-  const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS * 2;
-  for (const [key, bucket] of rateLimitMap) {
-    if (bucket.windowStart < cutoff) rateLimitMap.delete(key);
-  }
-}, 300_000).unref();
 
 // ─── GIPHY API Client ───────────────────────────────────────────────
 
@@ -153,7 +133,7 @@ export async function searchGifs(req, res) {
   }
 
   const sessionId = req.sessionID || req.session?.id;
-  if (!checkRateLimit(sessionId)) {
+  if (!(await checkGifRateLimit(sessionId))) {
     return res.status(429).json({ message: "Rate limit exceeded", code: "rate_limited" });
   }
 
@@ -240,7 +220,7 @@ export async function trendingGifs(req, res) {
   }
 
   const sessionId = req.sessionID || req.session?.id;
-  if (!checkRateLimit(sessionId)) {
+  if (!(await checkGifRateLimit(sessionId))) {
     return res.status(429).json({ message: "Rate limit exceeded", code: "rate_limited" });
   }
 
@@ -306,7 +286,7 @@ export async function getGifById(req, res) {
   }
 
   const sessionId = req.sessionID || req.session?.id;
-  if (!checkRateLimit(sessionId)) {
+  if (!(await checkGifRateLimit(sessionId))) {
     return res.status(429).json({ message: "Rate limit exceeded", code: "rate_limited" });
   }
 

@@ -17,6 +17,7 @@ import LoadingState from "../../components/LoadingState.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
+import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 
@@ -1294,11 +1295,13 @@ export default function FeedSection({ versePriorityContext = null }) {
       || ""
     ).trim();
 
+    const safeDeepLink = deepLink
+      ? getSafeNavigationTarget(deepLink, { allowExternal: false })
+      : null;
     let deepLinkVerseKey = "";
-    if (deepLink) {
+    if (safeDeepLink) {
       try {
-        const parsed = new URL(deepLink, window.location.origin);
-        const match = parsed.pathname.match(/\/verse\/([^/?#]+)/i);
+        const match = String(safeDeepLink.pathname || "").match(/\/verse\/([^/?#]+)/i);
         deepLinkVerseKey = normalizeVerseKey(match?.[1] ? decodeURIComponent(match[1]) : "");
       } catch {
         deepLinkVerseKey = "";
@@ -1325,13 +1328,20 @@ export default function FeedSection({ versePriorityContext = null }) {
       }
     }
 
-    if (deepLink) {
-      window.location.assign(deepLink);
+    if (safeDeepLink) {
+      window.location.assign(safeDeepLink.href);
       return;
+    }
+    if (deepLink && !safeDeepLink) {
+      toast.error("Blocked an unsafe verse link.");
     }
 
     if (!verseKey) return;
-    window.location.assign(`/verse/${verseKey}`);
+    const safeFallback = getSafeNavigationTarget(`/verse/${encodeURIComponent(verseKey)}`, {
+      allowExternal: false,
+    });
+    if (!safeFallback) return;
+    window.location.assign(safeFallback.href);
   }, []);
 
   const openFriendPost = useCallback((friendId, postId, post = null) => {

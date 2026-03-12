@@ -3,6 +3,7 @@ import { ArrowLeft, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../useAuth.js";
+import axios from "../../axios.jsx";
 import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
 import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
 import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
@@ -104,10 +105,14 @@ export default function SettingsPage() {
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
   const [connectingProvider, setConnectingProvider] = useState("");
+  const [linkedAccounts, setLinkedAccounts] = useState(() => ({
+    google: { connected: false, connectedAt: null, email: null },
+    discord: { connected: false, connectedAt: null, email: null },
+  }));
+  const [loadingLinkedAccounts, setLoadingLinkedAccounts] = useState(false);
   const [refreshingLinkedAccounts, setRefreshingLinkedAccounts] = useState(false);
-  const [recentlyConnectedProvider, setRecentlyConnectedProvider] = useState("");
   const [linkedAccountsNotice, setLinkedAccountsNotice] = useState(
-    "Connected accounts will appear here after linking. Click refresh after callback."
+    "Connected account status is synced from server state."
   );
 
   const sectionRefs = useRef(new Map());
@@ -155,6 +160,41 @@ export default function SettingsPage() {
     return () => observer.disconnect();
   }, [loading, loadError, railSections.length]);
 
+  const applyLinkedProviderSnapshot = useCallback((providers) => {
+    const source = providers && typeof providers === "object" ? providers : {};
+    setLinkedAccounts({
+      google: {
+        connected: source?.google?.connected === true,
+        connectedAt: source?.google?.connectedAt || null,
+        email: source?.google?.email || null,
+      },
+      discord: {
+        connected: source?.discord?.connected === true,
+        connectedAt: source?.discord?.connectedAt || null,
+        email: source?.discord?.email || null,
+      },
+    });
+  }, []);
+
+  const loadConnectedAccounts = useCallback(async () => {
+    setLoadingLinkedAccounts(true);
+    try {
+      const response = await axios.get("/rora/main/auth/connect/status");
+      applyLinkedProviderSnapshot(response?.data?.providers || {});
+      return true;
+    } catch (error) {
+      const message = error?.response?.data?.message || "Failed to fetch connected accounts.";
+      setLinkedAccountsNotice(message);
+      return false;
+    } finally {
+      setLoadingLinkedAccounts(false);
+    }
+  }, [applyLinkedProviderSnapshot]);
+
+  useEffect(() => {
+    void loadConnectedAccounts();
+  }, [loadConnectedAccounts]);
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const connected = String(params.get("connected") || "").trim().toLowerCase();
@@ -164,18 +204,19 @@ export default function SettingsPage() {
 
     if (connected === "google" || connected === "discord") {
       const providerName = formatProviderName(connected);
-      setRecentlyConnectedProvider(connected);
-      setLinkedAccountsNotice(`${providerName} linked. If status doesn't update yet, click Refresh.`);
+      setLinkedAccountsNotice(`${providerName} linked.`);
       toast.success(`${providerName} connected.`);
       if (typeof refreshUser === "function") {
         void refreshUser({ clearOnError: false, source: "settings" });
       }
+      void loadConnectedAccounts();
     }
 
     if (error === "google_link_failed" || error === "discord_link_failed") {
       const providerName = error.startsWith("google") ? "Google" : "Discord";
       setLinkedAccountsNotice(`${providerName} linking failed. Try again.`);
       toast.error(`${providerName} linking failed.`);
+      void loadConnectedAccounts();
     }
 
     params.delete("connected");
@@ -188,7 +229,7 @@ export default function SettingsPage() {
       },
       { replace: true }
     );
-  }, [location.pathname, location.search, navigate, refreshUser]);
+  }, [location.pathname, location.search, navigate, refreshUser, loadConnectedAccounts]);
 
   const startProviderLink = useCallback((provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
@@ -198,19 +239,24 @@ export default function SettingsPage() {
   }, []);
 
   const refreshConnectedAccounts = useCallback(async () => {
-    if (refreshingLinkedAccounts) return;
+    if (refreshingLinkedAccounts || loadingLinkedAccounts) return;
     setRefreshingLinkedAccounts(true);
     try {
       if (typeof refreshUser === "function") {
         await refreshUser({ clearOnError: false, source: "settings" });
       }
-      toast.success("Session refreshed.");
+      const ok = await loadConnectedAccounts();
+      if (ok) {
+        toast.success("Connected account status refreshed.");
+      } else {
+        toast.error("Failed to refresh connected account status.");
+      }
     } catch {
       toast.error("Failed to refresh session.");
     } finally {
       setRefreshingLinkedAccounts(false);
     }
-  }, [refreshUser, refreshingLinkedAccounts]);
+  }, [refreshUser, refreshingLinkedAccounts, loadingLinkedAccounts, loadConnectedAccounts]);
 
   const enforcementSummary = useMemo(() => {
     const allSections = getSectionDefinitions();
@@ -454,14 +500,14 @@ export default function SettingsPage() {
                 description="Use your Google account to sign in."
               >
                 <div className="main-settings-connected-control">
-                  <span className={`main-settings-connected-status${recentlyConnectedProvider === "google" ? " is-on" : ""}`}>
-                    {recentlyConnectedProvider === "google" ? "Connected" : "Not connected"}
+                  <span className={`main-settings-connected-status${linkedAccounts.google.connected ? " is-on" : ""}`}>
+                    {linkedAccounts.google.connected ? "Connected" : "Not connected"}
                   </span>
                   <button
                     type="button"
                     className="main-settings-connected-btn"
                     onClick={() => startProviderLink("google")}
-                    disabled={connectingProvider === "google" || refreshingLinkedAccounts}
+                    disabled={connectingProvider === "google" || refreshingLinkedAccounts || loadingLinkedAccounts}
                   >
                     {connectingProvider === "google" ? "Redirecting..." : "Connect"}
                   </button>
@@ -474,14 +520,14 @@ export default function SettingsPage() {
               description="Use your Discord account to sign in."
             >
               <div className="main-settings-connected-control">
-                <span className={`main-settings-connected-status${recentlyConnectedProvider === "discord" ? " is-on" : ""}`}>
-                  {recentlyConnectedProvider === "discord" ? "Connected" : "Not connected"}
+                <span className={`main-settings-connected-status${linkedAccounts.discord.connected ? " is-on" : ""}`}>
+                  {linkedAccounts.discord.connected ? "Connected" : "Not connected"}
                 </span>
                 <button
                   type="button"
                   className="main-settings-connected-btn"
                   onClick={() => startProviderLink("discord")}
-                  disabled={connectingProvider === "discord" || refreshingLinkedAccounts}
+                  disabled={connectingProvider === "discord" || refreshingLinkedAccounts || loadingLinkedAccounts}
                 >
                   {connectingProvider === "discord" ? "Redirecting..." : "Connect"}
                 </button>
@@ -490,16 +536,16 @@ export default function SettingsPage() {
 
             <SettingsRow
               label="Refresh status"
-              description="No dedicated provider-status endpoint is exposed yet."
+              description="Fetches provider link status from the auth identity table."
             >
               <button
                 type="button"
                 className="main-settings-connected-refresh"
                 onClick={refreshConnectedAccounts}
-                disabled={refreshingLinkedAccounts || !!connectingProvider}
+                disabled={refreshingLinkedAccounts || loadingLinkedAccounts || !!connectingProvider}
               >
                 <RefreshCcw size={14} />
-                <span>{refreshingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
+                <span>{refreshingLinkedAccounts || loadingLinkedAccounts ? "Refreshing..." : "Refresh"}</span>
               </button>
             </SettingsRow>
           </SettingsSectionCard>

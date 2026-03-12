@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   Compass,
+  GalleryVertical,
   LibraryBig,
   Mail,
   MessageSquare,
@@ -23,6 +24,7 @@ import animeVerseGif from "../assets/anime2.gif";
 import aestheticVerseGif from "../assets/grunge2.gif";
 import carVerseGif from "../assets/car.gif";
 import techVerseGif from "../assets/tech.gif";
+import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
@@ -39,9 +41,9 @@ import LoadingState from "../components/LoadingState.jsx";
 import "./main.css";
 
 const NAV_ITEMS = [
-  { key: "feed", label: "Feed", Icon: Compass },
+  { key: "feed", label: "Feed", Icon: GalleryVertical },
   { key: "messages", label: "Messages", Icon: MessageSquare },
-  { key: "verses", label: "Verse Hub", Icon: Orbit },
+  { key: "verses", label: "Verse Hub", Icon: Orbit, imageSrc: starIcon },
   { key: "overview", label: "Overview", Icon: SlidersHorizontal },
   { key: "profile", label: "Profile", Icon: UserCircle2 },
 ];
@@ -1580,7 +1582,16 @@ function MainShellInner() {
                 setActiveSection(item.key);
               }}
             >
-              <item.Icon size={item.key === "verses" ? 24 : 22} />
+              {item.key === "verses" && item.imageSrc ? (
+                <img
+                  className="main-dock-star-icon"
+                  src={item.imageSrc}
+                  alt=""
+                  aria-hidden="true"
+                />
+              ) : (
+                <item.Icon size={22} />
+              )}
             </button>
           ))}
         </div>

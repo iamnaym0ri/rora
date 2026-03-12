@@ -34,9 +34,9 @@ async function checkFriendRequestPolicy(receiverId, senderId) {
 
     return { allowed: true, policy };
   } catch (err) {
-    // On error, default to allowing (fail-open for friend requests)
-    console.warn("[social.checkFriendRequestPolicy] error, defaulting to allow:", err?.message);
-    return { allowed: true, policy: "everyone" };
+    // Fail-closed: deny friend request if we can't verify policy
+    console.warn("[social.checkFriendRequestPolicy] settings read failed, denying by policy:", err?.message);
+    return { allowed: false, reason: "Unable to verify friend request policy", policy: "unavailable" };
   }
 }
 
@@ -107,7 +107,11 @@ export async function notifications(req, res) {
           return res.status(403).json({ message: "Cannot send friend request to this user" });
         }
       } catch (blockErr) {
-        console.warn("[social.notifications] block check failed, allowing:", blockErr?.message);
+        console.warn("[social.notifications] block check failed, denying:", blockErr?.message);
+        return res.status(403).json({
+          message: "Unable to verify friend request permissions right now.",
+          code: "block_check_unavailable",
+        });
       }
 
       // Enforce friend request policy

@@ -457,12 +457,19 @@ export async function sendLookIntoMessage(req, res) {
         for (const otherUserId of otherUserIds) {
           const blocked = await blockModel.isBlocked(userId, otherUserId);
           if (blocked) {
-            return res.status(403).json({ error: "Cannot send message to this user" });
+            return res.status(403).json({
+              error: "Cannot send message to this user",
+              code: "blocked_user",
+            });
           }
         }
       }
     } catch (blockErr) {
-      console.warn("[lookInto.sendMessage] block check failed, allowing:", blockErr?.message);
+      console.warn("[lookInto.sendMessage] block check failed:", blockErr?.message || blockErr);
+      return res.status(403).json({
+        error: "Unable to verify messaging permissions right now.",
+        code: "block_check_unavailable",
+      });
     }
 
     // Process attachments

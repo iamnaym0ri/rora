@@ -1,8 +1,6 @@
 import * as shellModel from "../roraArch/mainModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../shared/mediaUpload.js";
-import { error } from "console";
-import path from "path";
 import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 
 //registers into rora
@@ -43,14 +41,11 @@ export async function register(req, res) {
 
 //logs into rora
 export async function login(req, res) {
-  console.log("login route hit!");
   const { identifier, password } = req.body;
 
   const foundUser = await shellModel.findUserByIdentifier(identifier);
 
   if (!foundUser) {
-    console.log("Dont exist");
-    console.log("Found User:",foundUser)
     return res.status(404).json({ message: "User not found." });
   }
 
@@ -89,9 +84,6 @@ export async function createSubaccount(req, res) {
   const { user, verseType } = req.body;
 
   const type = verseType;
-
-  console.log("createSubaccount → user:", user);
-  console.log("createSubaccount → verseType:", verseType);
 
   const create = await shellModel.subAccCreation(user, type);
 
@@ -135,16 +127,12 @@ export async function updateProfile(req, res) {
     return res.status(401).json({message: "Profile Update Proccess Failed❌"});
   }
 
-  console.log("Before:", req.session.user);
-
   req.session.user = {
     ...req.session.user,
     bio: updateBio,
     pfp: pfpUrl,
     banner: bannerUrl,
   };
-
-  console.log("After:", req.session.user);
 
   return res.status(200).json({message: "Profile Succesfully Updated✨", succesful: true});
 }
@@ -172,7 +160,6 @@ export async function getFullUserByIdentifier(identifier) {
 //pulls full user information
 export async function searchUser(req, res) {
   const identifier = req.body.identifier || req.body.username || req.body.id || req.body.email;
-  console.log("Pull User Route hit!");
 
   const fullUser = await getFullUserByIdentifier(identifier);
   if (!fullUser) {
@@ -224,7 +211,6 @@ export async function handleNotificationInsert(notification) {
 
 //Inserts Notifications
 export async function notifications(req, res) {
- console.log("notifications route hit!");
   const { notification } = req.body;
   let username;
 
@@ -266,21 +252,16 @@ export async function previousFriendRqst(req, res){
   const reciverId = reciver.id;
 
   if(duplicate){
-    console.log("duplicate if statement hit!");
     const result = await shellModel.prevFriendReqst(reciverId, senderId, duplicate);
 
     if(result.length != 0 && result[0].senders_notification){
-      console.log("Senders notification pulled, returning empty array");
       return res.status(200).json({previousReq: []})
     }
-    console.log("The result is :", result);
     return res.status(200).json({previousReq: result});
   }else if(other){
     const result = await shellModel.prevFriendReqst(reciverId, senderId, false, other);
 
     if(result.length != 0 && !result[0].friend_status){
-      console.log("friend status is null, returning empty array");
-      console.log(result[0]);
       return res.status(200).json({previousReq: []})
     }
     return res.status(200).json({previousReq: result});
@@ -292,9 +273,7 @@ export async function previousFriendRqst(req, res){
 
 //updates notification tag
 export async function updateReqTag(req, res) {
-  console.log("Tag update on backend hit!");
   const {id, state, idString} = req.body;
-  console.log(id, state, idString);
 
   let result
 
@@ -302,14 +281,11 @@ export async function updateReqTag(req, res) {
     const sederInfo = await shellModel.findUserByIdentifier(id);
     const senderId = sederInfo.id;
     result = await shellModel.updateTag(senderId, state);
-    console.log("The result is: " , result);
   }else{
     result = await shellModel.updateTag(id, state);
-    console.log("The else result is: " , result);
   }
   
   if(result){
-    console.log("Update tag on backend done!");
     return res.status(200).json({message: "tag update done!", updatedRow: result});
   }
 
@@ -318,7 +294,6 @@ export async function updateReqTag(req, res) {
 
 //adds friend and notification
 export async function newFriend(req, res) {
-  console.log("newFriend Function hit");
   const {user, friendU} = req.body;
 
   const friendInfo = await shellModel.findUserByIdentifier(friendU);
@@ -361,7 +336,6 @@ export async function friends(req, res) {
   const { userId } = req.query;
 
   const result = await shellModel.myFriends(userId);
-  console.log("Friends pulled from shell service function: ", result);
 
   if(result){
     return res.status(200).json({message: "Friends Pulled!", friends: result})
@@ -372,18 +346,15 @@ export async function friends(req, res) {
 
 export async function removeFr(req, res) {
   try {
-    console.log("Remove friend function has begun!")
     const { friendUsername, id } = req.body;
 
     if (!friendUsername || !id) {
-      console.log("Ni friend Username or user id!");
       return res.status(400).json({ message: "critical data missing is shell service removeFr!" });
     }
 
     const friendInfo = await getFullUserByIdentifier(friendUsername);
 
     if (!friendInfo) {
-      console.log("Couldnt pull friend info");
       return res.status(404).json({ message: `User '${friendUsername}' not found.` });
     }
 
@@ -392,7 +363,6 @@ export async function removeFr(req, res) {
     const result = await shellModel.removeFriend(friendId, friendUsername, friendPfp, id);
 
     if (result) {
-      console.log("Friend has been removed!");
       return res.status(200).json({ message: "Friend status has been updated!" });
     } else {
       return res.status(500).json({ message: "removeFriend returned no result.(backend message)" });
@@ -479,12 +449,10 @@ export async function post(req, res) {
 export async function fetchPosts(req, res) {
   try {
     const userId = req.user.id; 
-    console.log("fetching posts...");
 
     const payload = await shellModel.allPostsWithUsersAndLikes(userId);
 
     if (payload) {
-      console.log("Post has been fetched!");
       return res.status(200).json({ message: "Post has been fetched", payload: payload });
     } else {
       return res.status(500).json({ message: "shellModel did not fetch posts" });
@@ -506,7 +474,6 @@ export async function getPostInteractions(req, res) {
     const comments = await shellModel.getInteractionsForPost(postId);
 
     if(comments){
-      console.log("Comments has been fetched");
       return res.status(200).json({message: "Comments fetched", payload: comments});
     }else{
       return res.status(500).json({ message: "shellModel did not fetch posts" });
@@ -540,7 +507,6 @@ export async function createPostInteraction(req, res) {
     });
 
     if(comment){
-      console.log("Comment has been created")
        return res.status(201).json({message: "Comment created", payload: comment }); //payload is an object
     }else{
       return res.status(500).json({ message: "shellModel did not create comment" });

@@ -87,10 +87,21 @@ export async function setStatus(userId, status, customStatus = null) {
 export async function getPresence(userId, requestingUserId = null) {
   // Check if user has hidden their online status or is blocked (unless viewing own status)
   if (requestingUserId && requestingUserId !== userId) {
-    const [hidden, blocked] = await Promise.all([
-      isPresenceHidden(userId),
-      blockModel.isBlocked(userId, requestingUserId).catch(() => false),
-    ]);
+    let hidden = true;
+    let blocked = true;
+
+    try {
+      hidden = await isPresenceHidden(userId);
+    } catch {
+      hidden = true;
+    }
+
+    try {
+      blocked = await blockModel.isBlocked(userId, requestingUserId);
+    } catch {
+      blocked = true;
+    }
+
     if (hidden || blocked) return { userId, status: "hidden" };
   }
 
@@ -118,19 +129,28 @@ export async function getPresence(userId, requestingUserId = null) {
 export async function getPresenceBatch(userIds, requestingUserId = null) {
   if (!userIds.length) return new Map();
 
-  // Load presence, privacy settings, and blocks in parallel
-  const [presenceResult, hiddenSet, blockedIds] = await Promise.all([
+  // Load presence + privacy settings in parallel.
+  const [presenceResult, hiddenSet, blockedLookup] = await Promise.all([
     supabase.from("user_presence").select("*").in("user_id", userIds),
     getHiddenUserIds(userIds, requestingUserId),
     requestingUserId
-      ? blockModel.getBidirectionalBlockedIds(requestingUserId).catch(() => [])
-      : Promise.resolve([]),
+      ? blockModel
+          .getBidirectionalBlockedIds(requestingUserId)
+          .then((ids) => ({ ids, failed: false }))
+          .catch(() => ({ ids: [], failed: true }))
+      : Promise.resolve({ ids: [], failed: false }),
   ]);
 
-  // Merge blocked IDs into hidden set
-  const blockedSet = new Set(blockedIds);
-  for (const id of blockedSet) {
-    if (id !== requestingUserId) hiddenSet.add(id);
+  // Merge blocked IDs into hidden set. If lookup fails, fail closed by hiding all targets.
+  if (blockedLookup?.failed) {
+    for (const id of userIds) {
+      if (id !== requestingUserId) hiddenSet.add(id);
+    }
+  } else {
+    const blockedSet = new Set(blockedLookup?.ids || []);
+    for (const id of blockedSet) {
+      if (id !== requestingUserId) hiddenSet.add(id);
+    }
   }
 
   if (presenceResult.error) {
@@ -185,7 +205,8 @@ async function isPresenceHidden(userId) {
     const row = await settingsModel.getSettingsRow(userId);
     return row?.settings?.privacy?.showOnlineStatus === false;
   } catch {
-    return false;
+    // Fail closed on settings read errors.
+    return true;
   }
 }
 
@@ -198,7 +219,12 @@ async function getHiddenUserIds(userIds, requestingUserId) {
       .select("user_id, settings")
       .in("user_id", userIds);
 
-    if (error) return hidden;
+    if (error) {
+      for (const id of userIds) {
+        if (id !== requestingUserId) hidden.add(id);
+      }
+      return hidden;
+    }
 
     for (const row of data || []) {
       if (row.user_id === requestingUserId) continue; // Don't hide own status
@@ -207,7 +233,10 @@ async function getHiddenUserIds(userIds, requestingUserId) {
       }
     }
   } catch {
-    // On error, don't hide anyone
+    // Fail closed on settings read errors.
+    for (const id of userIds) {
+      if (id !== requestingUserId) hidden.add(id);
+    }
   }
   return hidden;
 }

@@ -553,62 +553,42 @@ export async function leaveCall(req, res) {
 
 export async function handleWebhook(req, res) {
   try {
-    const rawBody = req.rawBody || JSON.stringify(req.body);
-
-    // Phase 5: Signature verification if webhook secret is set
-    if (LK_WEBHOOK_SECRET) {
-      const authHeader = req.headers.authorization;
-      if (!authHeader) {
-        return res.status(401).json({ error: "Missing authorization header" });
-      }
-
-      try {
-        const receiver = new WebhookReceiver(LK_API_KEY, LK_API_SECRET);
-        const event = await receiver.receive(rawBody, authHeader);
-
-        // Process verified event
-        return await processWebhookEvent(event, res);
-      } catch (verifyErr) {
-        console.error("[calls] webhook signature verification failed:", verifyErr.message);
-        return res.status(401).json({ error: "Invalid webhook signature" });
-      }
-    }
-
-    // No webhook secret configured — store raw event (legacy behavior)
-    const provider = req.query.provider || req.body.provider || "livekit";
-    const eventId = req.body.id || req.body.event_id || crypto.randomUUID();
-    const eventType = req.body.type || req.body.event || "unknown";
-
-    const { data: existing } = await supabase
-      .from("call_webhook_events")
-      .select("id")
-      .eq("provider", provider)
-      .eq("event_id", eventId)
-      .maybeSingle();
-
-    if (existing) {
-      return res.json({ ok: true, message: "Already processed" });
-    }
-
-    const { error: insertErr } = await supabase
-      .from("call_webhook_events")
-      .insert({
-        provider,
-        event_id: eventId,
-        event_type: eventType,
-        payload: req.body || {},
-        processed: false,
+    if (!LK_WEBHOOK_SECRET) {
+      return res.status(503).json({
+        code: "webhook_not_configured",
+        message: "LiveKit webhook secret not configured.",
       });
+    }
 
-    if (insertErr) throw insertErr;
+    if (!LK_API_KEY || !LK_API_SECRET) {
+      return res.status(503).json({
+        code: "webhook_not_configured",
+        message: "LiveKit webhook secret not configured.",
+      });
+    }
 
-    await supabase
-      .from("call_webhook_events")
-      .update({ processed: true })
-      .eq("provider", provider)
-      .eq("event_id", eventId);
+    const rawBody = req.rawBody || JSON.stringify(req.body || {});
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      return res.status(401).json({
+        code: "invalid_signature",
+        message: "Invalid webhook signature.",
+      });
+    }
 
-    return res.json({ ok: true });
+    try {
+      const receiver = new WebhookReceiver(LK_API_KEY, LK_API_SECRET);
+      const event = await receiver.receive(rawBody, authHeader);
+
+      // Process verified event
+      return await processWebhookEvent(event, res);
+    } catch (verifyErr) {
+      console.error("[calls] webhook signature verification failed:", verifyErr.message);
+      return res.status(401).json({
+        code: "invalid_signature",
+        message: "Invalid webhook signature.",
+      });
+    }
   } catch (err) {
     console.error("[calls] webhook error:", err.message);
     return res.status(500).json({ error: "Webhook processing failed" });

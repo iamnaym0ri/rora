@@ -106,11 +106,36 @@ function normalizeStoredChatMediaType(rawType) {
   return null;
 }
 
+function parseHttpOrigin(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.origin;
+  } catch {
+    return "";
+  }
+}
+
 function publicOriginFromReq(req) {
-  const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
-  const proto = forwarded || req?.protocol || "http";
-  const host = req?.get?.("host") || "localhost:5000";
-  return `${proto}://${host}`;
+  const configuredOrigin = parseHttpOrigin(
+    process.env.BACKEND_PUBLIC_ORIGIN
+    || process.env.BACKEND_PUBLIC_URL
+    || process.env.INTERNAL_API_URL
+  );
+  if (configuredOrigin) return configuredOrigin;
+
+  const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+  if (!isProduction) {
+    const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
+    const proto = forwarded || req?.protocol || "http";
+    const host = req?.get?.("host") || "localhost:5000";
+    return `${proto}://${host}`;
+  }
+
+  const port = Number(process.env.PORT) || 5000;
+  return `http://localhost:${port}`;
 }
 
 async function uploadChatAttachmentWithFallback({ req, file, folder }) {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
@@ -19,11 +19,38 @@ export default function RegisterComplete() {
   const location = useLocation();
   const { setAuthedUser, refreshUser } = useAuth();
 
-  const search = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const token = String(search.get("token") || "").trim();
-  const via = String(search.get("via") || "").trim().toLowerCase();
+  const [signupParams] = useState(() => {
+    const search = new URLSearchParams(location.search);
+    return {
+      token: String(search.get("token") || "").trim(),
+      via: String(search.get("via") || "").trim().toLowerCase(),
+    };
+  });
+
+  const token = signupParams.token;
+  const via = signupParams.via;
   const hasToken = !!token;
   const hiddenProviderFlow = via === "google" && !AUTH_PROVIDER_FLAGS.google;
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    let changed = false;
+    for (const key of ["token", "via"]) {
+      if (!params.has(key)) continue;
+      params.delete(key);
+      changed = true;
+    }
+    if (!changed) return;
+
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : "",
+      },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate]);
 
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");

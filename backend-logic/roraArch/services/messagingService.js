@@ -80,11 +80,36 @@ function extensionFromMime(mime) {
   return "";
 }
 
+function parseHttpOrigin(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.origin;
+  } catch {
+    return "";
+  }
+}
+
 function publicOriginFromReq(req) {
-  const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
-  const proto = forwarded || req?.protocol || "http";
-  const host = req?.get?.("host") || "localhost:5000";
-  return `${proto}://${host}`;
+  const configuredOrigin = parseHttpOrigin(
+    process.env.BACKEND_PUBLIC_ORIGIN
+    || process.env.BACKEND_PUBLIC_URL
+    || process.env.INTERNAL_API_URL
+  );
+  if (configuredOrigin) return configuredOrigin;
+
+  const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+  if (!isProduction) {
+    const forwarded = String(req?.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
+    const proto = forwarded || req?.protocol || "http";
+    const host = req?.get?.("host") || "localhost:5000";
+    return `${proto}://${host}`;
+  }
+
+  const port = Number(process.env.PORT) || 5000;
+  return `http://localhost:${port}`;
 }
 
 function attachmentNameFromUrl(url, fallback = "attachment") {
@@ -212,7 +237,10 @@ export async function getContacts(req, res) {
     try {
       const blockedIds = new Set(await blockModel.getBidirectionalBlockedIds(userId));
       filteredFriendIds = friendIds.filter((id) => !blockedIds.has(id));
-    } catch { /* fail-open */ }
+    } catch (blockErr) {
+      console.warn("[messaging.getContacts] block visibility check failed:", blockErr?.message || blockErr);
+      filteredFriendIds = [];
+    }
 
     const users = await verseHubModel.getUsersByIds(filteredFriendIds);
     const contacts = (users || [])
@@ -411,10 +439,17 @@ export async function sendMessage(req, res) {
       try {
         const blocked = await blockModel.isBlocked(userId, Number(target.id));
         if (blocked) {
-          return res.status(403).json({ message: "Cannot send message to this user" });
+          return res.status(403).json({
+            message: "Cannot send message to this user",
+            code: "blocked_user",
+          });
         }
       } catch (blockErr) {
-        console.warn("[messaging.sendMessage] block check failed, allowing:", blockErr?.message);
+        console.warn("[messaging.sendMessage] block check failed:", blockErr?.message || blockErr);
+        return res.status(403).json({
+          message: "Unable to verify messaging permissions right now.",
+          code: "block_check_unavailable",
+        });
       }
 
       const thread = await messagingModel.findOrCreateDirectThread(userId, Number(target.id));

@@ -16,31 +16,77 @@ function isAbsoluteHttpUrl(value) {
   return /^https?:\/\//i.test(String(value || "").trim());
 }
 
-export function getFrontendOrigin() {
-  const explicitOrigin = normalizeOrigin(process.env.FRONTEND_ORIGIN);
-  if (explicitOrigin) return explicitOrigin;
+function isProtocolRelativeUrl(value) {
+  return /^\/\//.test(String(value || "").trim());
+}
 
-  const frontendUrl = normalizeOrigin(process.env.FRONTEND_URL);
-  if (frontendUrl) return frontendUrl;
+function normalizePath(value, fallback = "/") {
+  const raw = String(value || "").trim();
+  if (!raw) return fallback;
+  if (isProtocolRelativeUrl(raw)) return fallback;
+  if (raw.startsWith("/")) return raw;
+  return `/${raw.replace(/^\/+/, "")}`;
+}
+
+function frontendSafeFallback(pathname = "/") {
+  const safePath = normalizePath(pathname, "/");
+  const origin = getFrontendOrigin();
+  return origin ? `${origin}${safePath}` : safePath;
+}
+
+export function getFrontendOrigin() {
+  const candidates = [
+    normalizeOrigin(process.env.FRONTEND_ORIGIN),
+    normalizeOrigin(process.env.FRONTEND_URL),
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate || !isAbsoluteHttpUrl(candidate)) continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") continue;
+      return parsed.origin;
+    } catch {
+      // skip invalid env values
+    }
+  }
 
   return "";
 }
 
 export function resolveFrontendRedirectTarget(rawTarget, fallbackPath = "/") {
-  const fallback = String(fallbackPath || "/").trim() || "/";
-  const target = String(rawTarget || fallback).trim() || fallback;
+  const fallbackTarget = frontendSafeFallback(fallbackPath);
+  const targetRaw = String(rawTarget || "").trim();
+  const target = targetRaw || normalizePath(fallbackPath, "/");
 
-  if (isAbsoluteHttpUrl(target)) return target;
-  if (!target.startsWith("/")) return target;
+  if (isProtocolRelativeUrl(target)) return fallbackTarget;
 
-  const origin = getFrontendOrigin();
-  if (!origin) return target;
-  return `${origin}${target}`;
+  const frontendOrigin = getFrontendOrigin();
+
+  if (isAbsoluteHttpUrl(target)) {
+    try {
+      const parsed = new URL(target);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return fallbackTarget;
+      }
+      if (!frontendOrigin) return fallbackTarget;
+      if (parsed.origin !== frontendOrigin) return fallbackTarget;
+      return `${frontendOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      return fallbackTarget;
+    }
+  }
+
+  const safePath = normalizePath(target, normalizePath(fallbackPath, "/"));
+  return frontendOrigin ? `${frontendOrigin}${safePath}` : safePath;
 }
 
 export function appendQueryParams(rawUrl, params = {}) {
   const urlValue = String(rawUrl || "").trim();
   if (!urlValue) return urlValue;
+  if (isProtocolRelativeUrl(urlValue)) {
+    return appendQueryParams(frontendSafeFallback("/"), params);
+  }
 
   const entries = Object.entries(params).filter(([, value]) => (
     value !== undefined && value !== null && String(value).trim() !== ""

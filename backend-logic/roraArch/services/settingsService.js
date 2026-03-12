@@ -277,13 +277,17 @@ export async function updateSettings(req, res) {
     }
     if (invariantErrors.length > 0) {
       return res.status(400).json({
+        code: "verse_not_joined",
         message: "Verse settings must reference joined verses only",
         errors: invariantErrors,
       });
     }
   } catch (err) {
     console.error("[settings.updateSettings] invariant check failed:", err);
-    // Non-blocking: if we can't verify, allow the write
+    return res.status(503).json({
+      code: "verse_invariant_check_failed",
+      message: "Unable to validate verse settings right now.",
+    });
   }
 
   // ── Persist ──

@@ -3,10 +3,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import cors from "cors";
+import helmet from "helmet";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
+import cookieParser from "cookie-parser";
 import attachRoutes from "./routes.js";
 import sessionTimeout from "./middlewares/sessionTimeout.js";
+import csrfDoubleSubmit, { mintCsrfToken } from "./middlewares/csrfDoubleSubmit.js";
 import passport from "passport";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -17,7 +20,10 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 const PORT = Number(process.env.PORT) || 5000;
-const SESSION_SECRET = process.env.SESSION_SECRET || "fallback_secret";
+const SESSION_SECRET = String(process.env.SESSION_SECRET || "").trim();
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is required");
+}
 
 function normalizeOrigin(value) {
   const raw = String(value || "").trim();
@@ -38,6 +44,15 @@ app.use((req, res, next) => {
 });
 
 app.set("trust proxy", 1);
+
+app.use(helmet({ hsts: false }));
+if (String(process.env.NODE_ENV || "").trim().toLowerCase() === "production") {
+  app.use(helmet.hsts({
+    maxAge: 15552000,
+    includeSubDomains: true,
+    preload: true,
+  }));
+}
 
 const allowedOrigins = [
   normalizeOrigin("http://localhost:5173"),
@@ -64,6 +79,7 @@ app.use(cors({
 }));
 
 app.use(express.json({
+  limit: "2mb",
   verify: (req, _res, buf) => {
     // Preserve raw body for webhook signature verification (LiveKit)
     if (req.url && req.url.includes("/calls/webhook")) {
@@ -72,6 +88,7 @@ app.use(express.json({
   },
 }));
 
+app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ─── Session store: Postgres in production, MemoryStore for local dev ────
@@ -105,6 +122,19 @@ app.use(session(sessionConfig));
 app.use(passport.initialize());
 app.use(sessionTimeout);
 
+// ─── CSRF Double-Submit Cookie ───────────────────────────────────────
+app.get("/rora/main/csrf", (req, res) => {
+  mintCsrfToken(req, res);
+  res.json({ ok: true });
+});
+
+app.use(csrfDoubleSubmit([
+  "/calls/webhook",
+  "/auth/google/callback",
+  "/auth/discord/callback",
+  "/rora/main/csrf",
+]));
+
 app.get("/", (req, res) => {
   res.send("✅ Backend is running clean");
 });
@@ -115,6 +145,50 @@ try {
 } catch (err) {
   console.error("❌ Failed to attach routes:", err);
 }
+
+// Unified API error response for middleware-level failures (multer, validation, etc.).
+app.use((err, _req, res, next) => {
+  if (!err) return next();
+
+  if (err.code === "unsupported_media_type") {
+    return res.status(400).json({
+      code: "unsupported_media_type",
+      message: "Unsupported attachment type.",
+    });
+  }
+
+  if (err.name === "MulterError") {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({
+        code: "file_too_large",
+        message: "Attachment exceeds upload size limit.",
+      });
+    }
+    if (err.code === "LIMIT_FILE_COUNT") {
+      return res.status(400).json({
+        code: "too_many_files",
+        message: "Too many attachments uploaded.",
+      });
+    }
+    return res.status(400).json({
+      code: "upload_error",
+      message: "Invalid upload payload.",
+    });
+  }
+
+  const status = Number(err.status || 500);
+  if (status >= 400 && status < 600) {
+    return res.status(status).json({
+      code: String(err.code || "request_failed"),
+      message: String(err.message || "Request failed."),
+    });
+  }
+
+  return res.status(500).json({
+    code: "internal_error",
+    message: "Internal server error.",
+  });
+});
 
 process.on("unhandledRejection", (err) => {
   console.error("Unhandled Rejection:", err);

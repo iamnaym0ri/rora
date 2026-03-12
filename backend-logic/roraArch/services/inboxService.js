@@ -14,7 +14,7 @@ async function isNotificationEnabled(userId, category) {
     if (!notifications || typeof notifications !== "object") return true; // default on
     return notifications[category] !== false;
   } catch {
-    return true; // fail-open: deliver on error
+    return false; // fail-closed: suppress notification if we can't verify preference
   }
 }
 
@@ -43,7 +43,10 @@ export async function emitFriendRequestReceived({ senderId, senderUsername, send
   // Gate: suppress if blocked
   try {
     if (await blockModel.isBlocked(senderId, receiverId)) return null;
-  } catch { /* fail-open */ }
+  } catch (err) {
+    console.warn("[inbox.emitFriendRequestReceived] block check unavailable, suppressing event:", err?.message);
+    return null;
+  }
 
   const idempotencyKey = `fr_recv_${senderId}_${receiverId}`;
 
@@ -246,7 +249,10 @@ export async function emitContentShared({
   // Gate: suppress if blocked
   try {
     if (await blockModel.isBlocked(sharerId, recipientId)) return null;
-  } catch { /* fail-open */ }
+  } catch (err) {
+    console.warn("[inbox.emitContentShared] block check unavailable, suppressing event:", err?.message);
+    return null;
+  }
 
   const label = (contentType || "post").replace(/_/g, " ");
 
@@ -294,7 +300,10 @@ export async function emitMentioned({
   // Gate: suppress if blocked
   try {
     if (await blockModel.isBlocked(mentionerId, mentionedUserId)) return null;
-  } catch { /* fail-open */ }
+  } catch (err) {
+    console.warn("[inbox.emitMentioned] block check unavailable, suppressing event:", err?.message);
+    return null;
+  }
 
   const label = postType === "tweet" ? "tweet" : "post";
   const previewText = preview

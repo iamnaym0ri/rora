@@ -48,8 +48,10 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
     if (settingsRow?.settings?.verseSystem?.data?.allowPersonalization === false) {
       allowPersonalization = false;
     }
-  } catch {
-    // Fail-open: if we can't read settings, allow personalization
+  } catch (err) {
+    // Fail-closed: don't track if we can't verify consent
+    allowPersonalization = false;
+    console.warn("[verseEvent] settings read failed, denying personalization by policy:", err?.message);
   }
 
   // Fire all writes in parallel (each is independent and idempotent-safe)

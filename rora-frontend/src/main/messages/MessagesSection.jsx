@@ -6,6 +6,7 @@ import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority, normalizeVersePriorityKey } from "../utils/versePriority.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
+import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -75,6 +76,11 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
+function toSafeAttachmentUrl(rawUrl) {
+  const target = getSafeNavigationTarget(rawUrl, { allowExternal: true });
+  return target?.href || "";
+}
+
 function normalizeMessageMeta(meta) {
   if (!meta) return {};
   if (typeof meta === "object" && !Array.isArray(meta)) return meta;
@@ -109,14 +115,16 @@ function normalizeAttachmentRows(value) {
     .map((item, idx) => {
       if (!item) return null;
       if (typeof item === "string") {
+        const safeUrl = toSafeAttachmentUrl(item);
         return {
-          url: item,
-          type: isImageUrl(item) ? "image/*" : "",
-          name: attachmentNameFromUrl(item),
+          url: safeUrl,
+          type: isImageUrl(safeUrl) ? "image/*" : "",
+          name: attachmentNameFromUrl(safeUrl || item),
         };
       }
 
-      const url = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const rawUrl = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const url = toSafeAttachmentUrl(rawUrl);
       const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
       const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
 
@@ -2166,7 +2174,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   <div className="main-chat-head-main">
                     {activeMode === "main" ? (
                       <>
-                        {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" /> : null}
+                        {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" /> : null}
                         <h3>{selectedMainThreadName}</h3>
                       </>
                     ) : (
@@ -2287,7 +2295,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                               {mainUnreadMarkerMessageId && String(mainUnreadMarkerMessageId) === String(message.id) ? <UnreadMarker /> : null}
                               <article className={`main-chat-row${mine ? " is-self" : ""}`}>
                                 {displayAvatar ? (
-                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" />
+                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
                                 ) : (
                                   <span className="main-chat-row-avatar is-fallback">
                                     {String((displayName || "U").charAt(0)).toUpperCase()}
@@ -2318,14 +2326,14 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                       const key = `${message.id}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
-                                            <img src={item.url} alt={item?.name || "attachment"} />
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
+                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </a>
                                         );
                                       }
                                       if (item?.url) {
                                         return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
                                             <FileText size={14} />
                                             <span>{item?.name || "attachment"}</span>
                                           </a>
@@ -2378,7 +2386,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                               {showDate ? <DateSeparator label={formatDateHeading(message.createdAt)} /> : null}
                               <article className={`main-chat-row${mine ? " is-self" : ""}`}>
                                 {displayAvatar ? (
-                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" />
+                                  <img src={displayAvatar} alt={displayName} className="main-chat-row-avatar" referrerPolicy="no-referrer" />
                                 ) : (
                                   <span className="main-chat-row-avatar is-fallback">
                                     {String((displayName || "U").charAt(0)).toUpperCase()}
@@ -2409,14 +2417,14 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                       const key = `${message.id || message.messageId}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-image">
-                                            <img src={item.url} alt={item?.name || "attachment"} />
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
+                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </a>
                                         );
                                       }
                                       if (item?.url) {
                                         return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" className="main-chat-attachment-link is-file">
+                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
                                             <FileText size={14} />
                                             <span>{item?.name || "attachment"}</span>
                                           </a>
