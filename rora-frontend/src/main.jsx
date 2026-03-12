@@ -9,6 +9,8 @@ import AuthProvider from './Auth.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import RegisterComplete from './pages/RegisterComplete.jsx';
+import TermsOfService from './pages/TermsOfService.jsx';
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Settings from './pages/Settings.jsx';
 import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
@@ -24,6 +26,8 @@ createRoot(document.getElementById('root')).render(
             <Route path='/login' element={<Login />} />
             <Route path='/register' element={<Register />} />
             <Route path='/register/complete' element={<RegisterComplete />} />
+            <Route path='/terms' element={<TermsOfService />} />
+            <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/app' element={<Protect><App /></Protect>} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, LogOut, RefreshCcw } from "lucide-react";
+import { ArrowLeft, ExternalLink, LogOut, RefreshCcw } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../useAuth.js";
@@ -37,6 +37,11 @@ import "../main.css";
 const CONNECTED_ACCOUNTS_SECTION = {
   key: "connectedAccounts",
   label: "Connected Accounts",
+};
+
+const LEGAL_SECTION = {
+  key: "legal",
+  label: "Legal",
 };
 
 const SESSION_SECTION = {
@@ -98,6 +103,7 @@ export default function SettingsPage() {
   const railSections = useMemo(
     () => [
       ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
+      LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
       SESSION_SECTION,
     ],
@@ -482,6 +488,48 @@ export default function SettingsPage() {
               })}
             </SettingsSectionCard>
           ))}
+
+          <SettingsSectionCard
+            id="settings-legal"
+            sectionKey={LEGAL_SECTION.key}
+            title="Legal"
+            description="Review our latest policy documents."
+            innerRef={(node) => registerSectionRef(LEGAL_SECTION.key, node)}
+          >
+            <p className="main-settings-connected-note">
+              Policy pages open in a new tab so your settings draft stays intact.
+            </p>
+
+            <SettingsRow
+              label="Terms of Service"
+              description="Service rules, account responsibilities, and usage terms."
+            >
+              <a
+                className="main-settings-connected-btn main-settings-legal-link"
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={14} />
+                <span>Open Terms</span>
+              </a>
+            </SettingsRow>
+
+            <SettingsRow
+              label="Privacy Policy"
+              description="How account data is collected, used, and safeguarded."
+            >
+              <a
+                className="main-settings-connected-btn main-settings-legal-link"
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={14} />
+                <span>Open Privacy</span>
+              </a>
+            </SettingsRow>
+          </SettingsSectionCard>
 
           <SettingsSectionCard
             id="settings-connected-accounts"

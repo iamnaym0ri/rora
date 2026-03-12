@@ -10601,6 +10601,16 @@
   cursor: not-allowed;
 }
 
+.main-settings-legal-link,
+.main-settings-legal-link:visited {
+  color: var(--main-text);
+  text-decoration: none;
+}
+
+.main-settings-legal-link:hover {
+  text-decoration: none;
+}
+
 .main-settings-error-banner {
   border: 1px solid rgba(255, 159, 170, .58);
   border-radius: 12px;

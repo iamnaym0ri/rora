@@ -7,6 +7,8 @@ import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
+const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
+
 function providerLabel(via) {
   const clean = String(via || "").trim().toLowerCase();
   if (clean === "google") return "Google";
@@ -54,6 +56,7 @@ export default function RegisterComplete() {
 
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [legalAccepted, setLegalAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({
     username: "",
@@ -69,6 +72,10 @@ export default function RegisterComplete() {
       setErrors({ username: usernameCheck.message, form: "" });
       return;
     }
+    if (!legalAccepted) {
+      setErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      return;
+    }
 
     setSubmitting(true);
     setErrors({ username: "", form: "" });
@@ -80,6 +87,8 @@ export default function RegisterComplete() {
           signupToken: token,
           username: String(username || "").trim(),
           name: String(displayName || "").trim() || null,
+          acceptedTerms: legalAccepted,
+          acceptedPrivacy: legalAccepted,
         },
         { withCredentials: true }
       );
@@ -190,6 +199,29 @@ export default function RegisterComplete() {
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
             />
+          </div>
+
+          <div className={`auth-entry-legal-check${!legalAccepted && errors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
+            <label className="auth-entry-legal-label" htmlFor="oauth-legal-check">
+              <input
+                id="oauth-legal-check"
+                type="checkbox"
+                checked={legalAccepted}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setLegalAccepted(checked);
+                  if (checked) {
+                    setErrors((prev) => (
+                      prev.form === LEGAL_REQUIRED_MESSAGE ? { ...prev, form: "" } : prev
+                    ));
+                  }
+                }}
+              />
+              <span>
+                I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
+                <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+              </span>
+            </label>
           </div>
 
           <button type="submit" className="auth-entry-submit" disabled={submitting}>

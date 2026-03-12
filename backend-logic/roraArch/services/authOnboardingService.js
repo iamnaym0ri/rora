@@ -18,6 +18,7 @@ import { buildSessionUser } from "../contracts/sessionUser.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
+import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 
@@ -421,13 +422,19 @@ export async function signupVerifyEmail(req, res) {
 
 /**
  * POST /rora/main/auth/signup/complete-profile
- * Body: { signupToken, username, name? }
+ * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
  */
 export async function signupCompleteProfile(req, res) {
-  const { signupToken, username, name } = req.body;
+  const { signupToken, username, name, acceptedTerms, acceptedPrivacy } = req.body;
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
+  }
+  if (acceptedTerms !== true || acceptedPrivacy !== true) {
+    return res.status(400).json({
+      message: "You must accept the Terms of Service and Privacy Policy.",
+      code: "legal_not_accepted",
+    });
   }
 
   try {
@@ -466,6 +473,11 @@ export async function signupCompleteProfile(req, res) {
       emailVerified: true,
       createdVia: "password",
     });
+    try {
+      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
+    } catch (err) {
+      console.error("[auth/signup/complete-profile] legal acceptance persist failed:", err.message);
+    }
 
     // Clean up pending signup
     await authModel.deletePendingSignup(signupToken);
@@ -630,13 +642,19 @@ export async function handleOAuthCallback(req, res, profile) {
 
 /**
  * POST /rora/main/auth/oauth/complete-profile
- * Body: { signupToken, username, name? }
+ * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
  */
 export async function oauthCompleteProfile(req, res) {
-  const { signupToken, username, name } = req.body;
+  const { signupToken, username, name, acceptedTerms, acceptedPrivacy } = req.body;
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
+  }
+  if (acceptedTerms !== true || acceptedPrivacy !== true) {
+    return res.status(400).json({
+      message: "You must accept the Terms of Service and Privacy Policy.",
+      code: "legal_not_accepted",
+    });
   }
 
   try {
@@ -673,6 +691,11 @@ export async function oauthCompleteProfile(req, res) {
       emailVerified: pending.email_verified || pending.provider_email_verified,
       createdVia: pending.provider,
     });
+    try {
+      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
+    } catch (err) {
+      console.error("[auth/oauth/complete-profile] legal acceptance persist failed:", err.message);
+    }
 
     // Link OAuth identity
     // We need the user id from session

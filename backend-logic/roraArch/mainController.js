@@ -9,6 +9,7 @@ import * as social from "./services/socialService.js";
 import * as feed from "./services/feedService.js";
 import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
+import * as legalConsent from "./services/legalConsentService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 
@@ -363,6 +364,8 @@ router.post("/messages/read", requireAuth, messaging.markThreadRead);
 router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, settings.updateSettings);
 router.post("/settings", requireAuth, settings.updateSettings);
+router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
+router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
 
 // ─── Block List (Safety) ─────────────────────────────────────────────
 

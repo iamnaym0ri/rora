@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "./axios.jsx";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "./authContext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";
+import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -10,10 +11,42 @@ function wait(ms) {
   });
 }
 
+function normalizeLegalStatusPayload(payload) {
+  const terms = payload?.acceptedTerms || {};
+  const privacy = payload?.acceptedPrivacy || {};
+  const acceptedTermsCurrent = terms?.isCurrent === true;
+  const acceptedPrivacyCurrent = privacy?.isCurrent === true;
+
+  return {
+    requiredVersions: {
+      terms: String(payload?.requiredVersions?.terms || "").trim() || null,
+      privacy: String(payload?.requiredVersions?.privacy || "").trim() || null,
+    },
+    acceptedTerms: {
+      isCurrent: acceptedTermsCurrent,
+      version: String(terms?.version || "").trim() || null,
+      acceptedAt: String(terms?.acceptedAt || "").trim() || null,
+    },
+    acceptedPrivacy: {
+      isCurrent: acceptedPrivacyCurrent,
+      version: String(privacy?.version || "").trim() || null,
+      acceptedAt: String(privacy?.acceptedAt || "").trim() || null,
+    },
+    acceptedAll:
+      payload?.acceptedAll === true
+      || (acceptedTermsCurrent && acceptedPrivacyCurrent),
+  };
+}
+
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [legalStatus, setLegalStatus] = useState(null);
+    const [legalLoading, setLegalLoading] = useState(false);
+    const [legalError, setLegalError] = useState("");
+    const [legalAccepting, setLegalAccepting] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const setAuthedUser = (nextUser, source = "manual") => {
         if (!nextUser || typeof nextUser !== "object") {
@@ -130,10 +163,93 @@ export default function AuthProvider({ children }) {
         }
     };
 
+    const refreshLegalStatus = useCallback(async () => {
+        if (!user?.id) {
+            setLegalStatus(null);
+            setLegalError("");
+            setLegalLoading(false);
+            return null;
+        }
+
+        setLegalLoading(true);
+        setLegalError("");
+        try {
+            const response = await axios.get("/rora/main/legal/consent-status", { withCredentials: true });
+            const normalized = normalizeLegalStatusPayload(response?.data || {});
+            setLegalStatus(normalized);
+            return normalized;
+        } catch (err) {
+            const message = String(err?.response?.data?.message || "Unable to verify policy acceptance status.");
+            setLegalStatus(null);
+            setLegalError(message);
+            return null;
+        } finally {
+            setLegalLoading(false);
+        }
+    }, [user?.id]);
+
+    const acceptLegalPolicies = useCallback(async () => {
+        if (!user?.id) return null;
+        setLegalAccepting(true);
+        setLegalError("");
+        try {
+            const response = await axios.post("/rora/main/legal/accept", {}, { withCredentials: true });
+            const normalized = normalizeLegalStatusPayload(response?.data || {});
+            setLegalStatus(normalized);
+            return normalized;
+        } catch (err) {
+            const message = String(err?.response?.data?.message || "Unable to record legal acceptance.");
+            setLegalError(message);
+            throw err;
+        } finally {
+            setLegalAccepting(false);
+        }
+    }, [user?.id]);
+
+    useEffect(() => {
+        if (!user?.id) {
+            setLegalStatus(null);
+            setLegalLoading(false);
+            setLegalError("");
+            setLegalAccepting(false);
+            return;
+        }
+        void refreshLegalStatus();
+    }, [user?.id, refreshLegalStatus]);
+
+    const onLegalDocRoute = /^\/(?:terms|privacy)(?:\/|$)/i.test(String(location.pathname || ""));
+    const shouldShowLegalGate = Boolean(user) && !loading && !onLegalDocRoute && (legalLoading || legalStatus?.acceptedAll !== true);
+    const shouldSuspendChildren = shouldShowLegalGate;
+
 
     return(
-        <AuthContext.Provider value={{ user, login, logout, refreshUser, setAuthedUser, loading }}>
-            {children}
+        <AuthContext.Provider value={{
+            user,
+            login,
+            logout,
+            refreshUser,
+            setAuthedUser,
+            loading,
+            legalStatus,
+            legalLoading,
+            legalError,
+            legalAccepting,
+            refreshLegalStatus,
+            acceptLegalPolicies,
+        }}>
+            {shouldSuspendChildren ? null : children}
+            <LegalConsentOverlay
+                visible={shouldShowLegalGate}
+                loading={legalLoading}
+                accepting={legalAccepting}
+                error={legalError}
+                onAccept={() => {
+                    void acceptLegalPolicies();
+                }}
+                onRetry={() => {
+                    void refreshLegalStatus();
+                }}
+            />
         </AuthContext.Provider>
     );
 }

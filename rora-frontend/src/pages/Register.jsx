@@ -20,6 +20,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
 const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
 
 function normalizeCode(value) {
   return String(value || "").replace(/\D+/g, "").slice(0, 6);
@@ -64,6 +65,7 @@ export default function Register() {
   const [verificationCode, setVerificationCode] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [legalAccepted, setLegalAccepted] = useState(false);
   const [tokenExpired, setTokenExpired] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [skipStepNotice, setSkipStepNotice] = useState("");
@@ -115,6 +117,7 @@ export default function Register() {
     setVerificationCode("");
     setUsername("");
     setDisplayName("");
+    setLegalAccepted(false);
     setTokenExpired(false);
     setStatusText("");
     setSkipStepNotice("");
@@ -423,6 +426,10 @@ export default function Register() {
       setStepThreeErrors({ username: "", form: "Signup session missing. Start over." });
       return;
     }
+    if (!legalAccepted) {
+      setStepThreeErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      return;
+    }
 
     await withBusy("complete", async () => {
       setStepThreeErrors({ username: "", form: "" });
@@ -436,6 +443,8 @@ export default function Register() {
             signupToken,
             username: String(username || "").trim(),
             name: String(displayName || "").trim() || null,
+            acceptedTerms: legalAccepted,
+            acceptedPrivacy: legalAccepted,
           },
           { withCredentials: true }
         );
@@ -691,6 +700,29 @@ export default function Register() {
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
+              </div>
+
+              <div className={`auth-entry-legal-check${!legalAccepted && stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
+                <label className="auth-entry-legal-label" htmlFor="signup-legal-check">
+                  <input
+                    id="signup-legal-check"
+                    type="checkbox"
+                    checked={legalAccepted}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setLegalAccepted(checked);
+                      if (checked) {
+                        setStepThreeErrors((prev) => (
+                          prev.form === LEGAL_REQUIRED_MESSAGE ? { ...prev, form: "" } : prev
+                        ));
+                      }
+                    }}
+                  />
+                  <span>
+                    I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{" "}
+                    <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+                  </span>
+                </label>
               </div>
 
               <div className="auth-entry-inline-actions">

@@ -15,6 +15,12 @@ const SCHEMA = {
     email: { type: "string", default: null, nullable: true },
     name: { type: "string", default: null, nullable: true },
   },
+  legal: {
+    acceptedTermsVersion: { type: "string", default: null, nullable: true },
+    acceptedTermsAt: { type: "string", default: null, nullable: true },
+    acceptedPrivacyVersion: { type: "string", default: null, nullable: true },
+    acceptedPrivacyAt: { type: "string", default: null, nullable: true },
+  },
   privacy: {
     profileVisibility: {
       type: "string",
