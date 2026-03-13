@@ -40,9 +40,9 @@
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
-  padding: var(--pad, 16px);
+  padding: var(--pad, 1rem);
   display: grid;
-  gap: var(--gap, 12px);
+  gap: var(--gap, .75rem);
   overflow: hidden;
 }
 
@@ -65,10 +65,10 @@
 .verse-surface .layout-chat {
   max-width: var(--maxW, 100%);
   margin: 0 auto;
-  padding: var(--pad, 16px);
+  padding: var(--pad, 1rem);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: var(--gap, 12px);
+  gap: var(--gap, .75rem);
   overflow: hidden;
   min-height: 0;
 }
@@ -76,10 +76,10 @@
 .verse-surface .layout-stack {
   max-width: var(--maxW, 100%);
   margin: 0 auto;
-  padding: var(--pad, 16px);
+  padding: var(--pad, 1rem);
   display: flex;
   flex-direction: column;
-  gap: var(--gap, 12px);
+  gap: var(--gap, .75rem);
   height: 100%;
   overflow: auto;
   min-height: 0;
@@ -88,10 +88,10 @@
 .verse-surface .layout-masonry {
   max-width: var(--mMaxW, 100%);
   margin: 0 auto;
-  padding: var(--mPad, 16px);
+  padding: var(--mPad, 1rem);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: var(--mGap, 12px);
+  gap: var(--mGap, .75rem);
   overflow: hidden;
   min-height: 0;
 }
@@ -341,12 +341,12 @@ button {
 
 .verse-surface .v-block-title {
   font-weight: 700;
-  font-size: 14px;
+  font-size: .875rem;
 }
 
 .verse-surface .v-block-actions {
   display: flex;
-  gap: 8px;
+  gap: .5rem;
 }
 
 .verse-surface .v-block-b {

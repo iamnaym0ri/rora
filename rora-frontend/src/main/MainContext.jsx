@@ -6,6 +6,8 @@ export const MainContext = createContext(null);
 export default function MainProvider({ children }) {
   const { user } = useAuth();
   const [activeSection, setActiveSection] = useState("feed");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
   const [profileReturn, setProfileReturn] = useState(null);
   const [profileShellBackground, setProfileShellBackground] = useState(null);
@@ -94,6 +96,10 @@ export default function MainProvider({ children }) {
     user,
     activeSection,
     setActiveSection,
+    composerOpen,
+    setComposerOpen,
+    verseSettingsOpen,
+    setVerseSettingsOpen,
     profileTargetUserId,
     profileReturn,
     profileShellBackground,
@@ -115,6 +121,8 @@ export default function MainProvider({ children }) {
   }), [
     user,
     activeSection,
+    composerOpen,
+    verseSettingsOpen,
     profileTargetUserId,
     profileReturn,
     profileShellBackground,

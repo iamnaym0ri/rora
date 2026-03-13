@@ -159,6 +159,8 @@ function MainShellInner() {
   const {
     activeSection,
     setActiveSection,
+    composerOpen,
+    setComposerOpen,
     user,
     profileTargetUserId,
     profileReturn,
@@ -166,6 +168,8 @@ function MainShellInner() {
     openProfileForUser,
     returnFromProfile,
     profileShellBackground,
+    verseSettingsOpen,
+    setVerseSettingsOpen,
     verseShellBackground,
     verseBrowseMode,
     toggleVerseBrowseMode,
@@ -180,7 +184,6 @@ function MainShellInner() {
   const [pendingSearchRequestsById, setPendingSearchRequestsById] = useState({});
 
   const [inboxOpen, setInboxOpen] = useState(false);
-  const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [verseSettingsState, setVerseSettingsState] = useState({
     loading: false,
     joined: [],
@@ -189,7 +192,6 @@ function MainShellInner() {
   });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
-  const [composerOpen, setComposerOpen] = useState(false);
   const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
   const [shellBackgroundLayers, setShellBackgroundLayers] = useState({
     base: "",
@@ -972,7 +974,7 @@ function MainShellInner() {
           ) : null}
         </div>
       ) : null}
-      <header className="main-top-chrome">
+      <header className="main-top-chrome" data-section={activeSection}>
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
           <div className="main-top-search-wrap" ref={searchSurfaceRef}>
@@ -1183,7 +1185,7 @@ function MainShellInner() {
           ) : null}
           <button
             type="button"
-            className="main-circle-btn"
+            className="main-circle-btn main-top-verse-settings-btn"
             onClick={() => setVerseSettingsOpen((v) => !v)}
             aria-label="Verse settings"
           >
@@ -1191,7 +1193,7 @@ function MainShellInner() {
           </button>
           <button
             type="button"
-            className="main-circle-btn"
+            className="main-circle-btn main-top-main-settings-btn"
             onClick={() => navigate("/settings")}
             aria-label="Main settings"
           >

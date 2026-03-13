@@ -9,9 +9,13 @@ import {
   Loader2,
   MessageCircle,
   Send,
+  Settings,
+  Settings2,
   Share2,
+  SquarePen,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
@@ -858,7 +862,13 @@ function JoinedVerseMediaTile({
 }
 
 export default function FeedSection({ versePriorityContext = null }) {
-  const { openProfileForUser, pushInboxFocusIntent } = useMain();
+  const navigate = useNavigate();
+  const {
+    openProfileForUser,
+    pushInboxFocusIntent,
+    setComposerOpen,
+    setVerseSettingsOpen,
+  } = useMain();
   const defaultPriorityVerse = normalizeVerseKey(versePriorityContext?.defaultVerse);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -890,6 +900,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const overlayViewportRef = useRef(null);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const postOverlayCloseTimerRef = useRef(null);
+  const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
 
   useEffect(() => {
     friendPostsStateRef.current = friendPostsState;
@@ -1409,6 +1420,16 @@ export default function FeedSection({ versePriorityContext = null }) {
 
   return (
     <section className="main-section main-feed-section">
+      <div className={`main-feed-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
+        <button
+          type="button"
+          className="main-feed-tablet-fab"
+          onClick={() => setTabletFriendsOpen(true)}
+          aria-label="Open Friends Corner"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
       <div className="main-feed-grid">
         <div className="main-feed-stream">
           <div className="main-section-head main-feed-head">
@@ -1502,11 +1523,61 @@ export default function FeedSection({ versePriorityContext = null }) {
           )}
         </div>
 
-        <aside className="main-friends-corner">
-          <div className="main-section-head">
-            <h3>Friends Corner</h3>
-            <p>Tap a friend row to expand activity.</p>
+        <aside className={`main-friends-corner${tabletFriendsOpen ? " is-tablet-open" : ""}`}>
+          <div className="main-friends-corner-tablet-head">
+            <div className="main-section-head">
+              <h3>Friends Corner</h3>
+              <p>Tap a friend row to expand activity.</p>
+            </div>
+            <div className="main-friends-corner-tablet-actions">
+              <button
+                type="button"
+                className="main-top-create-btn"
+                onClick={() => {
+                  setTabletFriendsOpen(false);
+                  setComposerOpen(true);
+                }}
+                aria-label="Create on Main"
+                title="Create on Main"
+              >
+                <SquarePen size={15} />
+                <span>Create</span>
+              </button>
+              <button
+                type="button"
+                className="main-circle-btn main-top-verse-settings-btn"
+                onClick={() => {
+                  setTabletFriendsOpen(false);
+                  setVerseSettingsOpen((prev) => !prev);
+                }}
+                aria-label="Verse settings"
+                title="Verse settings"
+              >
+                <Settings size={18} />
+              </button>
+              <button
+                type="button"
+                className="main-circle-btn main-top-main-settings-btn"
+                onClick={() => {
+                  setTabletFriendsOpen(false);
+                  navigate("/settings");
+                }}
+                aria-label="Main settings"
+                title="Main settings"
+              >
+                <Settings2 size={18} />
+              </button>
+            </div>
           </div>
+          <button
+            type="button"
+            className="main-friends-corner-tablet-close"
+            onClick={() => setTabletFriendsOpen(false)}
+            aria-label="Close Friends Corner"
+            title="Close Friends Corner"
+          >
+            <ChevronLeft size={18} />
+          </button>
 
           {loadingFriends ? (
             <div className="main-empty-state">
