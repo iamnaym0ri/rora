@@ -22,15 +22,55 @@ export default function LookIntoRail({
   loading,
   groupedRows,
   activeKey,
+  activeThread = null,
   onOpenThread,
   onEnterVerse,
   replyTargets = [],
+  activeSelectedTarget = null,
   replyTargetSubaccountId = "",
   onChangeReplyTarget,
 }) {
   const groups = Array.from(groupedRows?.entries?.() || []);
   const [openTargetKey, setOpenTargetKey] = useState("");
   const openTargetRef = useRef(null);
+
+  const buildGroupDisplayRow = (verseKey, rows = []) => {
+    const orderedRows = [...rows].sort((left, right) => {
+      const leftUnread = Number(left?.unreadCount || 0);
+      const rightUnread = Number(right?.unreadCount || 0);
+      if (leftUnread !== rightUnread) return rightUnread - leftUnread;
+      const leftTime = left?.lastMessageAt ? new Date(left.lastMessageAt).getTime() : 0;
+      const rightTime = right?.lastMessageAt ? new Date(right.lastMessageAt).getTime() : 0;
+      return rightTime - leftTime;
+    });
+    const representative = orderedRows.find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || orderedRows[0] || null;
+    if (!representative) return null;
+
+    const partyMap = new Map();
+    for (const row of orderedRows) {
+      for (const party of row?.otherParties || []) {
+        const key = String(
+          party?.subaccountId
+          ?? party?.subAccountId
+          ?? party?.id
+          ?? party?.username
+          ?? party?.displayName
+          ?? ""
+        ).trim();
+        if (!key || partyMap.has(key)) continue;
+        partyMap.set(key, party);
+      }
+    }
+
+    return {
+      ...representative,
+      verseKey,
+      otherParties: [...partyMap.values()],
+      unreadCount: orderedRows.reduce((sum, row) => sum + Number(row?.unreadCount || 0), 0),
+      title: representative.title || [...partyMap.values()].map((party) => party?.displayName).filter(Boolean).slice(0, 2).join(", ") || "Direct thread",
+      railOpenRow: representative,
+    };
+  };
 
   useEffect(() => {
     if (!openTargetKey) return undefined;
@@ -80,9 +120,10 @@ export default function LookIntoRail({
             );
           })()}
           <div className="main-look-group-list">
-            {(rows || []).map((row) => {
-              const key = `${row.verseKey}:${row.threadId || "none"}`;
-              const selected = key === activeKey;
+            {(() => {
+              const row = buildGroupDisplayRow(verseKey, rows);
+              if (!row) return null;
+              const selected = String(activeKey || "").startsWith(`${row.verseKey}:`);
               const canOpen = !!row.threadId && row?.capabilities?.canPreview !== false;
               const aesthetic = isAestheticVerse(row.verseKey || row.verseName);
               const participantText = (row.otherParties || [])
@@ -91,17 +132,24 @@ export default function LookIntoRail({
                 .slice(0, 2)
                 .join(", ");
               const primaryParty = (row.otherParties || [])[0] || null;
-              const avatar = targetAvatar(primaryParty) || row.iconUrl || "";
+              const activeThreadParty = selected && String(activeThread?.verseKey || "").trim().toLowerCase() === String(row.verseKey || "").trim().toLowerCase()
+                ? (activeThread?.otherParties || [])[0] || null
+                : null;
               const displayVerse = aesthetic ? starredVerseLabel(row.verseName || row.verseKey) : (row.verseName || row.verseKey);
               const showReplyTargets = selected && canOpen && typeof onChangeReplyTarget === "function";
               const selectedTarget = String(replyTargetSubaccountId || "")
                 ? (replyTargets || []).find((target) => String(target.id) === String(replyTargetSubaccountId))
                 : null;
-              const targetOpen = openTargetKey === key;
+              const displayTarget = selected
+                ? (activeThreadParty || activeSelectedTarget || selectedTarget || replyTargets?.[0] || primaryParty)
+                : primaryParty;
+              const avatar = targetAvatar(displayTarget) || row.iconUrl || "";
+              const rowDisplayName = displayTarget?.shortLabel || displayTarget?.displayName || displayTarget?.name || displayTarget?.username || row.title || participantText || "Direct thread";
+              const targetOpen = openTargetKey === row.verseKey;
 
               return (
                 <div
-                  key={`lookinto-${key}`}
+                  key={`lookinto-${row.verseKey}`}
                   role="button"
                   tabIndex={canOpen ? 0 : -1}
                   aria-disabled={!canOpen}
@@ -109,21 +157,21 @@ export default function LookIntoRail({
                   style={{ "--look-accent": row.accentColor || "#8ea0b9" }}
                   onClick={() => {
                     if (!canOpen) return;
-                    onOpenThread?.(row);
+                    onOpenThread?.(row.railOpenRow || row);
                   }}
                   onKeyDown={(event) => {
                     if (!canOpen) return;
                     if (event.key !== "Enter" && event.key !== " ") return;
                     event.preventDefault();
-                    onOpenThread?.(row);
+                    onOpenThread?.(row.railOpenRow || row);
                   }}
                 >
                   <div className="main-look-into-row-main">
                     {avatar ? (
-                      <img src={avatar} alt={primaryParty?.displayName || "Participant"} className="main-look-into-row-avatar" />
+                      <img src={avatar} alt={rowDisplayName || "Participant"} className="main-look-into-row-avatar" />
                     ) : (
                       <span className="main-look-into-row-avatar is-fallback">
-                        {String((primaryParty?.displayName || row.title || "U").charAt(0)).toUpperCase()}
+                        {String((rowDisplayName || "U").charAt(0)).toUpperCase()}
                       </span>
                     )}
                     <div className="main-look-into-row-content">
@@ -131,7 +179,7 @@ export default function LookIntoRail({
                         <span className={`main-look-into-row-verse ${row.fontClass || ""}${aesthetic ? " main-aesthetic-verse-label" : ""}`}>{displayVerse}</span>
                         {row.unreadCount > 0 ? <small>{row.unreadCount}</small> : null}
                       </div>
-                      <div className="main-look-into-row-title">{row.title || participantText || "Direct thread"}</div>
+                      <div className="main-look-into-row-title">{rowDisplayName}</div>
                       <p>{row.lastMessagePreview || "No messages yet"}</p>
                       <div className="main-look-into-row-foot">
                         <time>{formatShortDate(row.lastMessageAt)}</time>
@@ -198,7 +246,7 @@ export default function LookIntoRail({
                             onClick={(event) => {
                               event.preventDefault();
                               event.stopPropagation();
-                              setOpenTargetKey((current) => (current === key ? "" : key));
+                              setOpenTargetKey((current) => (current === row.verseKey ? "" : row.verseKey));
                             }}
                           >
                             <span>{selectedTarget?.shortLabel || "Everyone"}</span>
@@ -206,38 +254,38 @@ export default function LookIntoRail({
                           </button>
                           <div className="main-look-into-target-menu-wrap">
                             <div className="main-look-into-target-menu" role="listbox">
-                            <button
-                              type="button"
-                              className={!replyTargetSubaccountId ? "is-active" : ""}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                onChangeReplyTarget?.("");
-                                setOpenTargetKey("");
-                              }}
-                            >
-                              <span>Everyone</span>
-                            </button>
-                            {(replyTargets || []).map((target) => (
                               <button
-                                key={`target-${target.id}`}
                                 type="button"
-                                className={String(replyTargetSubaccountId || "") === String(target.id) ? "is-active" : ""}
+                                className={!replyTargetSubaccountId ? "is-active" : ""}
                                 onClick={(event) => {
                                   event.preventDefault();
                                   event.stopPropagation();
-                                  onChangeReplyTarget?.(String(target.id));
+                                  onChangeReplyTarget?.("");
                                   setOpenTargetKey("");
                                 }}
                               >
-                                {targetAvatar(target) ? (
-                                  <img src={targetAvatar(target)} alt={target.label || "target"} />
-                                ) : (
-                                  <span className="is-fallback">{String((target.label || "U").charAt(0)).toUpperCase()}</span>
-                                )}
-                                <span>{target.shortLabel || target.label}</span>
+                                <span>Everyone</span>
                               </button>
-                            ))}
+                              {(replyTargets || []).map((target) => (
+                                <button
+                                  key={`target-${target.id}`}
+                                  type="button"
+                                  className={String(replyTargetSubaccountId || "") === String(target.id) ? "is-active" : ""}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    onChangeReplyTarget?.(String(target.id));
+                                    setOpenTargetKey("");
+                                  }}
+                                >
+                                  {targetAvatar(target) ? (
+                                    <img src={targetAvatar(target)} alt={target.label || "target"} />
+                                  ) : (
+                                    <span className="is-fallback">{String((target.label || "U").charAt(0)).toUpperCase()}</span>
+                                  )}
+                                  <span>{target.shortLabel || target.label}</span>
+                                </button>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -246,7 +294,7 @@ export default function LookIntoRail({
                   ) : null}
                 </div>
               );
-            })}
+            })()}
           </div>
         </section>
       ))}

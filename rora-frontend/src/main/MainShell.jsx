@@ -57,6 +57,7 @@ const SECTION_SHELL_META = {
 };
 
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
+const TABLET_MAIN_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
 const VERSE_SEARCH_GIF_MAP = {
   aesthetics: aestheticVerseGif,
   aesthetic: aestheticVerseGif,
@@ -192,6 +193,7 @@ function MainShellInner() {
   });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
+  const [isTabletChromeLayout, setIsTabletChromeLayout] = useState(false);
   const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
   const [shellBackgroundLayers, setShellBackgroundLayers] = useState({
     base: "",
@@ -252,6 +254,16 @@ function MainShellInner() {
     const timer = setInterval(() => heartbeat(), 60000);
     return () => clearInterval(timer);
   }, [heartbeat]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_MAIN_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletChromeLayout(mediaQueryList.matches);
+
+    syncLayout();
+    mediaQueryList.addEventListener("change", syncLayout);
+    return () => mediaQueryList.removeEventListener("change", syncLayout);
+  }, []);
 
   useEffect(() => {
     clearSearchUi();
@@ -848,6 +860,7 @@ function MainShellInner() {
 
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
   const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
+  const useTabletQuickAccess = isTabletChromeLayout && showPinnedWorkbench;
   const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses";
   const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
 
@@ -977,7 +990,10 @@ function MainShellInner() {
       <header className="main-top-chrome" data-section={activeSection}>
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
-          <div className="main-top-search-wrap" ref={searchSurfaceRef}>
+          <div
+            className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}`}
+            ref={searchSurfaceRef}
+          >
             <TopChromeSearch
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
@@ -1091,7 +1107,55 @@ function MainShellInner() {
             </button>
           ) : null}
           {showPinnedWorkbench ? (
-            showCompactQuickAccess ? (
+            useTabletQuickAccess ? (
+              <div
+                ref={quickAccessRef}
+                className={`main-top-quick-access-tablet${quickAccessDropdownOpen ? " is-open" : ""}`}
+                role="region"
+                aria-label="Verse quick access"
+              >
+                <div className="main-top-quick-access-tablet-content">
+                  <div className="main-top-quick-access-tablet-viewport">
+                    <div className="main-top-quick-access-tablet-track">
+                      {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
+                        const key = normalizeVerseKey(row?.verseType);
+                        const comingSoon = isComingSoonVerse(key);
+                        if (!key) return null;
+                        return (
+                          <button
+                            key={`tablet-pin-workbench-${key}`}
+                            type="button"
+                            className="main-top-quick-access-tablet-card"
+                            onClick={() => {
+                              setQuickAccessDropdownOpen(false);
+                              setVerseSettingsOpen(false);
+                              openVerseFromMain(key);
+                            }}
+                          >
+                            <span className="main-top-quick-access-tablet-card-copy">
+                              <strong>{row.title || titleCaseVerse(key)}</strong>
+                              {comingSoon ? <small>Coming soon</small> : null}
+                              {key === versePriorityContext.defaultVerse ? <small>Default</small> : null}
+                            </span>
+                          </button>
+                        );
+                      }) : (
+                        <span className="main-pinned-workbench-empty">No quick verses</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={`main-circle-btn main-top-quick-access-tablet-toggle${quickAccessDropdownOpen ? " is-open" : ""}`}
+                  onClick={() => setQuickAccessDropdownOpen((prev) => !prev)}
+                  aria-label="Quick access"
+                  aria-expanded={quickAccessDropdownOpen}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              </div>
+            ) : showCompactQuickAccess ? (
               <div
                 ref={quickAccessRef}
                 className={`main-top-quick-access-compact${quickAccessDropdownOpen ? " is-open" : ""}`}
@@ -1567,7 +1631,7 @@ function MainShellInner() {
         />
       </main>
 
-      <nav className="main-bottom-dock">
+      <nav className="main-bottom-dock" data-section={activeSection}>
         <div className="main-bottom-dock-inner">
           {NAV_ITEMS.map((item) => (
             <button

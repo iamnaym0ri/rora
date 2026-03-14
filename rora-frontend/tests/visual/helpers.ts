@@ -1,5 +1,12 @@
 import { expect, Page } from "@playwright/test";
 
+type AuthMockOptions = {
+  feedPages?: Array<Array<Record<string, unknown>>>;
+  useDefaultTabletFeed?: boolean;
+  useDefaultTabletMessages?: boolean;
+  usePinnedWorkbenchFixture?: boolean;
+};
+
 export const DESKTOP_VIEWPORTS = [
   { width: 1366, height: 768 },
   { width: 1440, height: 900 },
@@ -9,6 +16,632 @@ export const DESKTOP_VIEWPORTS = [
   { width: 3440, height: 1440 },
   { width: 3840, height: 2160 },
 ];
+
+function svgDataUri(background: string, accent: string, label: string) {
+  const safeLabel = String(label || "").slice(0, 20);
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="${background}" />
+          <stop offset="100%" stop-color="${accent}" />
+        </linearGradient>
+      </defs>
+      <rect width="900" height="1100" fill="url(#g)" />
+      <circle cx="220" cy="220" r="120" fill="rgba(255,255,255,0.08)" />
+      <circle cx="690" cy="320" r="180" fill="rgba(255,255,255,0.08)" />
+      <rect x="110" y="760" width="680" height="140" rx="28" fill="rgba(0,0,0,0.18)" />
+      <text x="450" y="845" text-anchor="middle" fill="#ffffff" font-size="92" font-family="Arial">${safeLabel}</text>
+    </svg>
+  `.trim();
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function buildFeedPacket(
+  packetId: number,
+  {
+    authorUserId,
+    authorUsername,
+    authorLabel,
+    verseKey,
+    verseName,
+    createdAt,
+    text,
+    mediaItems,
+    likeCount,
+    commentCount,
+    shareCount,
+    saved = false,
+  }: {
+    authorUserId: number;
+    authorUsername: string;
+    authorLabel: string;
+    verseKey: string;
+    verseName: string;
+    createdAt: string;
+    text: string;
+    mediaItems: string[];
+    likeCount: number;
+    commentCount: number;
+    shareCount: number;
+    saved?: boolean;
+  },
+) {
+  return {
+    packetId,
+    packetType: "media",
+    renderVariant: "media_tile",
+    nav: {
+      verseKey,
+    },
+    verse: {
+      verseKey,
+      verseName,
+    },
+    meta: {
+      createdAt,
+      authorUserId,
+      isSaved: saved,
+    },
+    content: {
+      contentId: `content-${packetId}`,
+      contentType: "post",
+      authorUsername,
+      authorPfp: svgDataUri("#1e0e2f", "#f64492", authorLabel),
+    },
+    payload: {
+      text,
+      stats: {
+        likeCount,
+        commentCount,
+        shareCount,
+      },
+      mediaPresentation: {
+        contentKind: mediaItems.length > 1 ? "slideshow" : "image",
+        mediaItems: mediaItems.map((url, index) => ({
+          url,
+          kind: "image",
+          width: 900,
+          height: 1100,
+          alt: `${text} ${index + 1}`,
+        })),
+      },
+      actions: [
+        { key: "like", endpoint: `/rora/main/feed/posts/${packetId}/interaction`, active: false },
+        { key: "comment", endpoint: `/rora/main/feed/posts/${packetId}/interaction` },
+        { key: "save", active: saved, label: saved ? "Unsave" : "Save" },
+        { key: "share", endpoint: "/rora/main/feed/share" },
+        { key: "enter_verse", endpoint: `/verse/${encodeURIComponent(verseKey)}` },
+      ],
+    },
+  };
+}
+
+const DEFAULT_JOINED_FEED_PAGES = [
+  [
+    buildFeedPacket(101, {
+      authorUserId: 1001,
+      authorUsername: "rora",
+      authorLabel: "R",
+      verseKey: "aesthetics",
+      verseName: "Aesthetic Verse",
+      createdAt: "2026-03-12T09:26:00.000Z",
+      text: "First rora post ✨",
+      mediaItems: [svgDataUri("#220214", "#ff2a8f", "Feed 1")],
+      likeCount: 2,
+      commentCount: 0,
+      shareCount: 0,
+    }),
+    buildFeedPacket(102, {
+      authorUserId: 1002,
+      authorUsername: "iamnaym0ri",
+      authorLabel: "M",
+      verseKey: "aesthetics",
+      verseName: "Aesthetic Verse",
+      createdAt: "2026-02-23T02:40:00.000Z",
+      text: "Pretty sweetttt",
+      mediaItems: [
+        svgDataUri("#40271f", "#130509", "Feed 2A"),
+        svgDataUri("#5c4336", "#17070d", "Feed 2B"),
+        svgDataUri("#2f1f23", "#090407", "Feed 2C"),
+      ],
+      likeCount: 3,
+      commentCount: 0,
+      shareCount: 0,
+      saved: true,
+    }),
+    buildFeedPacket(103, {
+      authorUserId: 1003,
+      authorUsername: "mrji",
+      authorLabel: "J",
+      verseKey: "aesthetics",
+      verseName: "Aesthetic Verse",
+      createdAt: "2026-02-08T10:10:00.000Z",
+      text: "moodboard drop",
+      mediaItems: [svgDataUri("#171425", "#f0a7ff", "Feed 3")],
+      likeCount: 1,
+      commentCount: 1,
+      shareCount: 0,
+    }),
+    buildFeedPacket(104, {
+      authorUserId: 1004,
+      authorUsername: "kitten",
+      authorLabel: "K",
+      verseKey: "anime",
+      verseName: "Anime Verse",
+      createdAt: "2026-01-28T05:04:00.000Z",
+      text: "pink panel study",
+      mediaItems: [svgDataUri("#1d031d", "#ff6ca9", "Feed 4")],
+      likeCount: 7,
+      commentCount: 3,
+      shareCount: 1,
+    }),
+    buildFeedPacket(105, {
+      authorUserId: 1005,
+      authorUsername: "nox",
+      authorLabel: "N",
+      verseKey: "tech",
+      verseName: "Tech Verse",
+      createdAt: "2026-01-19T08:15:00.000Z",
+      text: "late-night rig glow",
+      mediaItems: [svgDataUri("#07131f", "#2b7bff", "Feed 5")],
+      likeCount: 9,
+      commentCount: 2,
+      shareCount: 2,
+    }),
+    buildFeedPacket(106, {
+      authorUserId: 1006,
+      authorUsername: "sable",
+      authorLabel: "S",
+      verseKey: "car",
+      verseName: "Car Verse",
+      createdAt: "2026-01-11T00:40:00.000Z",
+      text: "garage polish pass",
+      mediaItems: [svgDataUri("#110a08", "#ff8c5a", "Feed 6")],
+      likeCount: 4,
+      commentCount: 1,
+      shareCount: 0,
+    }),
+  ],
+  [
+    buildFeedPacket(107, {
+      authorUserId: 1007,
+      authorUsername: "violet",
+      authorLabel: "V",
+      verseKey: "aesthetics",
+      verseName: "Aesthetic Verse",
+      createdAt: "2025-12-22T11:15:00.000Z",
+      text: "lace texture notes",
+      mediaItems: [svgDataUri("#25101f", "#e2b0ff", "Feed 7")],
+      likeCount: 6,
+      commentCount: 1,
+      shareCount: 0,
+    }),
+    buildFeedPacket(108, {
+      authorUserId: 1008,
+      authorUsername: "pixelghost",
+      authorLabel: "P",
+      verseKey: "anime",
+      verseName: "Anime Verse",
+      createdAt: "2025-12-08T04:25:00.000Z",
+      text: "panel pacing practice",
+      mediaItems: [svgDataUri("#161122", "#9f8cff", "Feed 8")],
+      likeCount: 12,
+      commentCount: 4,
+      shareCount: 1,
+    }),
+    buildFeedPacket(109, {
+      authorUserId: 1009,
+      authorUsername: "chromerun",
+      authorLabel: "C",
+      verseKey: "car",
+      verseName: "Car Verse",
+      createdAt: "2025-11-26T07:55:00.000Z",
+      text: "midnight lane lines",
+      mediaItems: [svgDataUri("#17100f", "#f8c86a", "Feed 9")],
+      likeCount: 8,
+      commentCount: 2,
+      shareCount: 1,
+    }),
+    buildFeedPacket(110, {
+      authorUserId: 1010,
+      authorUsername: "modemoon",
+      authorLabel: "O",
+      verseKey: "tech",
+      verseName: "Tech Verse",
+      createdAt: "2025-11-03T01:10:00.000Z",
+      text: "interface reference pull",
+      mediaItems: [svgDataUri("#05111d", "#47d1ff", "Feed 10")],
+      likeCount: 5,
+      commentCount: 0,
+      shareCount: 0,
+    }),
+  ],
+];
+
+const DEFAULT_FRIENDS_CORNER = [
+  {
+    userId: 2001,
+    username: "titsikisimps4y0u",
+    displayName: "titsikisimps4y0u",
+    profilePicture: svgDataUri("#0d1230", "#f53b95", "F1"),
+    presenceStatus: "active",
+    unseenCount: 0,
+    hasPosted: true,
+    latestActivity: {
+      postId: 701,
+      createdAt: "2026-03-13T00:54:00.000Z",
+      text: "Shared media on Main.",
+    },
+  },
+  {
+    userId: 2002,
+    username: "leahspikes",
+    displayName: "leah spikes",
+    profilePicture: svgDataUri("#111018", "#d6d6df", "F2"),
+    presenceStatus: "idle",
+    unseenCount: 2,
+    hasPosted: true,
+    latestActivity: {
+      postId: 702,
+      createdAt: "2026-03-12T18:10:00.000Z",
+      text: "voice notes tonight?",
+    },
+  },
+  {
+    userId: 2003,
+    username: "stargirl",
+    displayName: "stargirl",
+    profilePicture: svgDataUri("#180f1d", "#f9ddff", "F3"),
+    presenceStatus: "inactive",
+    unseenCount: 0,
+    hasPosted: false,
+    latestActivity: null,
+  },
+];
+
+const DEFAULT_FRIEND_POSTS: Record<string, Array<Record<string, unknown>>> = {
+  "2001": [
+    {
+      postId: 701,
+      contentKind: "post",
+      text: "Shared media on Main.",
+      createdAt: "2026-03-13T00:54:00.000Z",
+      mediaUrl: svgDataUri("#12061b", "#3d7bff", "Friend A"),
+      likeCount: 2,
+      commentCount: 2,
+    },
+  ],
+  "2002": [
+    {
+      postId: 702,
+      contentKind: "post",
+      text: "voice notes tonight?",
+      createdAt: "2026-03-12T18:10:00.000Z",
+      mediaUrl: svgDataUri("#181012", "#ef8eb8", "Friend B"),
+      likeCount: 1,
+      commentCount: 0,
+    },
+  ],
+};
+
+const DEFAULT_PINNED_WORKBENCH = {
+  joined: [
+    { verseType: "aesthetics", title: "Aesthetics Verse" },
+    { verseType: "anime", title: "Anime Verse" },
+    { verseType: "car", title: "Car Verse" },
+  ],
+  defaultVerse: "aesthetics",
+  pinned: ["aesthetics", "anime", "car"],
+  favourites: ["aesthetics"],
+};
+
+const DEFAULT_MESSAGE_CONTACTS = [
+  {
+    id: 2002,
+    username: "leahspikes",
+    name: "leah spikes",
+    profilePicture: svgDataUri("#111018", "#d6d6df", "L"),
+  },
+  {
+    id: 2001,
+    username: "titsikisimps4y0u",
+    name: "titsikisimps4y0u",
+    profilePicture: svgDataUri("#0d1230", "#f53b95", "T"),
+  },
+  {
+    id: 2011,
+    username: "mangaorbit",
+    name: "manga orbit",
+    profilePicture: svgDataUri("#110d1a", "#ffd46a", "M"),
+  },
+];
+
+const DEFAULT_MESSAGE_THREADS = [
+  {
+    id: "thread-main-1",
+    counterpart: {
+      id: 2002,
+      username: "leahspikes",
+      name: "leah spikes",
+      profilePicture: svgDataUri("#111018", "#d6d6df", "L"),
+    },
+    unreadCount: 0,
+    lastMessage: {
+      id: "thread-main-1-msg-2",
+      senderId: 2002,
+      body: "Aint no waay",
+      createdAt: "2026-03-10T08:27:00.000Z",
+    },
+    updatedAt: "2026-03-10T08:27:00.000Z",
+  },
+  {
+    id: "thread-main-2",
+    counterpart: {
+      id: 2001,
+      username: "titsikisimps4y0u",
+      name: "titsikisimps4y0u",
+      profilePicture: svgDataUri("#0d1230", "#f53b95", "T"),
+    },
+    unreadCount: 2,
+    lastMessage: {
+      id: "thread-main-2-msg-2",
+      senderId: 2001,
+      body: "pull up to aesthetics later",
+      createdAt: "2026-03-12T19:02:00.000Z",
+    },
+    updatedAt: "2026-03-12T19:02:00.000Z",
+  },
+  {
+    id: "thread-main-3",
+    counterpart: {
+      id: 2011,
+      username: "mangaorbit",
+      name: "manga orbit",
+      profilePicture: svgDataUri("#110d1a", "#ffd46a", "M"),
+    },
+    unreadCount: 0,
+    lastMessage: {
+      id: "thread-main-3-msg-1",
+      senderId: 2011,
+      body: "panel refs loaded",
+      createdAt: "2026-03-09T05:16:00.000Z",
+    },
+    updatedAt: "2026-03-09T05:16:00.000Z",
+  },
+];
+
+const DEFAULT_MESSAGE_THREAD_ROWS: Record<string, { messages: Array<Record<string, unknown>>; pagination: Record<string, unknown> }> = {
+  "thread-main-1": {
+    messages: [
+      {
+        id: "thread-main-1-msg-1",
+        threadId: "thread-main-1",
+        senderId: 1001,
+        body: "hii",
+        attachments: [],
+        createdAt: "2026-03-06T18:53:00.000Z",
+      },
+      {
+        id: "thread-main-1-msg-2",
+        threadId: "thread-main-1",
+        senderId: 2002,
+        body: "Aint no waay",
+        attachments: [
+          {
+            url: svgDataUri("#0d0f14", "#e7e7f1", "DM"),
+            type: "image/png",
+            name: "leah-drop.png",
+          },
+        ],
+        createdAt: "2026-03-10T08:27:00.000Z",
+      },
+    ],
+    pagination: { hasMore: false, nextBefore: null, nextSince: "2026-03-10T08:27:00.000Z|thread-main-1-msg-2", limit: 40 },
+  },
+  "thread-main-2": {
+    messages: [
+      {
+        id: "thread-main-2-msg-1",
+        threadId: "thread-main-2",
+        senderId: 1001,
+        body: "you free tonight?",
+        attachments: [],
+        createdAt: "2026-03-12T18:44:00.000Z",
+      },
+      {
+        id: "thread-main-2-msg-2",
+        threadId: "thread-main-2",
+        senderId: 2001,
+        body: "pull up to aesthetics later",
+        attachments: [],
+        createdAt: "2026-03-12T19:02:00.000Z",
+      },
+    ],
+    pagination: { hasMore: false, nextBefore: null, nextSince: "2026-03-12T19:02:00.000Z|thread-main-2-msg-2", limit: 40 },
+  },
+  "thread-main-3": {
+    messages: [
+      {
+        id: "thread-main-3-msg-1",
+        threadId: "thread-main-3",
+        senderId: 2011,
+        body: "panel refs loaded",
+        attachments: [],
+        createdAt: "2026-03-09T05:16:00.000Z",
+      },
+    ],
+    pagination: { hasMore: false, nextBefore: null, nextSince: "2026-03-09T05:16:00.000Z|thread-main-3-msg-1", limit: 40 },
+  },
+};
+
+const DEFAULT_LOOK_INTO_SUMMARIES = [
+  {
+    verseKey: "aesthetics",
+    verseName: "Aesthetic Verse",
+    unreadCount: 1,
+    threads: [
+      {
+        threadId: "look-aesthetic-1",
+        title: "Late night boards",
+        isGroup: false,
+        otherParties: [
+          {
+            subaccountId: 9101,
+            displayName: "titsikisimps4y0u",
+            username: "titsikisimps4y0u",
+            pfp: svgDataUri("#0d1230", "#f53b95", "T"),
+          },
+        ],
+        unreadCount: 1,
+        lastMessagePreview: "Shared media on Main.",
+        lastMessageAt: "2026-03-13T00:54:00.000Z",
+        capabilities: { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true },
+      },
+      {
+        threadId: "look-aesthetic-2",
+        title: "Velvet studies",
+        isGroup: false,
+        otherParties: [
+          {
+            subaccountId: 9102,
+            displayName: "leah spikes",
+            username: "leahspikes",
+            pfp: svgDataUri("#111018", "#d6d6df", "L"),
+          },
+        ],
+        unreadCount: 0,
+        lastMessagePreview: "moodboard updated",
+        lastMessageAt: "2026-03-11T21:14:00.000Z",
+        capabilities: { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true },
+      },
+    ],
+  },
+  {
+    verseKey: "anime",
+    verseName: "Anime Verse",
+    unreadCount: 0,
+    threads: [
+      {
+        threadId: "look-anime-1",
+        title: "Panel pacing",
+        isGroup: false,
+        otherParties: [
+          {
+            subaccountId: 9201,
+            displayName: "manga orbit",
+            username: "mangaorbit",
+            pfp: svgDataUri("#110d1a", "#ffd46a", "M"),
+          },
+        ],
+        unreadCount: 0,
+        lastMessagePreview: "new chapter references",
+        lastMessageAt: "2026-03-09T05:16:00.000Z",
+        capabilities: { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true },
+      },
+    ],
+  },
+  {
+    verseKey: "car",
+    verseName: "Car Verse",
+    unreadCount: 0,
+    threads: [
+      {
+        threadId: "look-car-1",
+        title: "Garage lane",
+        isGroup: false,
+        otherParties: [
+          {
+            subaccountId: 9301,
+            displayName: "sable",
+            username: "sable",
+            pfp: svgDataUri("#17100f", "#f8c86a", "S"),
+          },
+        ],
+        unreadCount: 0,
+        lastMessagePreview: "new wrap photos",
+        lastMessageAt: "2026-03-08T03:30:00.000Z",
+        capabilities: { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true },
+      },
+    ],
+  },
+];
+
+const DEFAULT_LOOK_INTO_THREADS: Record<string, Record<string, unknown>> = {
+  "aesthetics:look-aesthetic-1": {
+    selfSubaccountId: 9001,
+    thread: { title: "Late night boards" },
+    enterVerseUrl: "/verse/aesthetics?surface=messaging&threadId=look-aesthetic-1",
+    messages: [
+      {
+        messageId: "look-aesthetic-1-msg-1",
+        threadId: "look-aesthetic-1",
+        senderSubaccountId: 9101,
+        senderDisplayName: "titsikisimps4y0u",
+        senderPfp: svgDataUri("#0d1230", "#f53b95", "T"),
+        text: "Shared media on Main.",
+        attachments: [],
+        createdAt: "2026-03-13T00:54:00.000Z",
+      },
+    ],
+    pagination: { nextCursor: "2026-03-13T00:54:00.000Z|look-aesthetic-1-msg-1" },
+  },
+  "aesthetics:look-aesthetic-2": {
+    selfSubaccountId: 9001,
+    thread: { title: "Velvet studies" },
+    enterVerseUrl: "/verse/aesthetics?surface=messaging&threadId=look-aesthetic-2",
+    messages: [
+      {
+        messageId: "look-aesthetic-2-msg-1",
+        threadId: "look-aesthetic-2",
+        senderSubaccountId: 9102,
+        senderDisplayName: "leah spikes",
+        senderPfp: svgDataUri("#111018", "#d6d6df", "L"),
+        text: "moodboard updated",
+        attachments: [],
+        createdAt: "2026-03-11T21:14:00.000Z",
+      },
+    ],
+    pagination: { nextCursor: "2026-03-11T21:14:00.000Z|look-aesthetic-2-msg-1" },
+  },
+  "anime:look-anime-1": {
+    selfSubaccountId: 9001,
+    thread: { title: "Panel pacing" },
+    enterVerseUrl: "/verse/anime?surface=messaging&threadId=look-anime-1",
+    messages: [
+      {
+        messageId: "look-anime-1-msg-1",
+        threadId: "look-anime-1",
+        senderSubaccountId: 9201,
+        senderDisplayName: "manga orbit",
+        senderPfp: svgDataUri("#110d1a", "#ffd46a", "M"),
+        text: "new chapter references",
+        attachments: [],
+        createdAt: "2026-03-09T05:16:00.000Z",
+      },
+    ],
+    pagination: { nextCursor: "2026-03-09T05:16:00.000Z|look-anime-1-msg-1" },
+  },
+  "car:look-car-1": {
+    selfSubaccountId: 9001,
+    thread: { title: "Garage lane" },
+    enterVerseUrl: "/verse/car?surface=messaging&threadId=look-car-1",
+    messages: [
+      {
+        messageId: "look-car-1-msg-1",
+        threadId: "look-car-1",
+        senderSubaccountId: 9301,
+        senderDisplayName: "sable",
+        senderPfp: svgDataUri("#17100f", "#f8c86a", "S"),
+        text: "new wrap photos",
+        attachments: [],
+        createdAt: "2026-03-08T03:30:00.000Z",
+      },
+    ],
+    pagination: { nextCursor: "2026-03-08T03:30:00.000Z|look-car-1-msg-1" },
+  },
+};
 
 export async function mockUnauthenticatedApi(page: Page) {
   await page.route("**/rora/main/me", async (route) => {
@@ -20,7 +653,16 @@ export async function mockUnauthenticatedApi(page: Page) {
   });
 }
 
-export async function mockAuthenticatedApi(page: Page) {
+export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions = {}) {
+  const feedPages = options.feedPages && options.feedPages.length > 0
+    ? options.feedPages
+    : options.useDefaultTabletFeed
+      ? DEFAULT_JOINED_FEED_PAGES
+      : [];
+  const includeTabletFeedFixture = feedPages.length > 0;
+  const includeTabletMessagesFixture = options.useDefaultTabletMessages === true;
+  const includePinnedWorkbenchFixture = options.usePinnedWorkbenchFixture === true;
+
   await page.route("**/rora/main/**", async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
@@ -60,6 +702,185 @@ export async function mockAuthenticatedApi(page: Page) {
 
     if (path.endsWith("/rora/main/verses/metadata")) {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ metadata: {} }) });
+    }
+
+    if (path.endsWith("/rora/main/verses/joined-list")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(includePinnedWorkbenchFixture ? DEFAULT_PINNED_WORKBENCH : {
+          joined: [],
+          defaultVerse: "",
+          pinned: [],
+          favourites: [],
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/verses/joined")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(includePinnedWorkbenchFixture ? {
+          subaccounts: DEFAULT_PINNED_WORKBENCH.joined,
+          settingsContext: {
+            defaultVerse: DEFAULT_PINNED_WORKBENCH.defaultVerse,
+            pinnedVerses: DEFAULT_PINNED_WORKBENCH.pinned,
+            favouriteVerses: DEFAULT_PINNED_WORKBENCH.favourites,
+          },
+        } : {
+          subaccounts: [],
+          settingsContext: { defaultVerse: "", pinnedVerses: [], favouriteVerses: [] },
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/verses/hub")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(includePinnedWorkbenchFixture ? {
+          joined: DEFAULT_PINNED_WORKBENCH.joined,
+          settingsContext: {
+            defaultVerse: DEFAULT_PINNED_WORKBENCH.defaultVerse,
+            pinnedVerses: DEFAULT_PINNED_WORKBENCH.pinned,
+            favouriteVerses: DEFAULT_PINNED_WORKBENCH.favourites,
+          },
+        } : {
+          joined: [],
+          settingsContext: { defaultVerse: "", pinnedVerses: [], favouriteVerses: [] },
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/messages/contacts")) {
+      const query = String(url.searchParams.get("q") || "").trim().toLowerCase();
+      const contacts = !includeTabletMessagesFixture
+        ? []
+        : DEFAULT_MESSAGE_CONTACTS.filter((row) => {
+          if (!query) return true;
+          return String(row.username || row.name || "").toLowerCase().includes(query);
+        });
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ contacts }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/messages/threads")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          threads: includeTabletMessagesFixture ? DEFAULT_MESSAGE_THREADS : [],
+        }),
+      });
+    }
+
+    if (/\/rora\/main\/messages\/threads\/[^/]+$/i.test(path) && method === "GET") {
+      const threadId = decodeURIComponent(path.split("/").pop() || "");
+      const payload = includeTabletMessagesFixture
+        ? DEFAULT_MESSAGE_THREAD_ROWS[threadId] || { messages: [], pagination: { hasMore: false, nextBefore: null, nextSince: null, limit: 40 } }
+        : { messages: [], pagination: { hasMore: false, nextBefore: null, nextSince: null, limit: 40 } };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(payload),
+      });
+    }
+
+    if (path.endsWith("/rora/main/messages/look-into")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          summaries: includeTabletMessagesFixture ? DEFAULT_LOOK_INTO_SUMMARIES : [],
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/messages/look-into/thread")) {
+      const verseKey = String(url.searchParams.get("verseKey") || "").trim().toLowerCase();
+      const threadId = String(url.searchParams.get("threadId") || "").trim();
+      const payload = includeTabletMessagesFixture
+        ? DEFAULT_LOOK_INTO_THREADS[`${verseKey}:${threadId}`] || { selfSubaccountId: 9001, messages: [], pagination: { nextCursor: null }, thread: null, enterVerseUrl: null }
+        : { selfSubaccountId: 9001, messages: [], pagination: { nextCursor: null }, thread: null, enterVerseUrl: null };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(payload),
+      });
+    }
+
+    if (path.endsWith("/rora/main/calls/active")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ activeCall: null }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/feed/joined-verses")) {
+      const before = url.searchParams.get("before");
+      const requestedPage = before ? Math.max(0, Number(before.replace("feed-page-", "")) - 1) : 0;
+      const pageIndex = Number.isFinite(requestedPage) ? requestedPage : 0;
+      const packets = includeTabletFeedFixture && Array.isArray(feedPages[pageIndex]) ? feedPages[pageIndex] : [];
+      const hasMore = includeTabletFeedFixture && pageIndex < feedPages.length - 1;
+      const nextCursor = hasMore ? `feed-page-${pageIndex + 2}` : null;
+
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          packets,
+          hasMore,
+          nextCursor,
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/friends-corner")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          friends: includeTabletFeedFixture ? DEFAULT_FRIENDS_CORNER : [],
+        }),
+      });
+    }
+
+    if (/\/rora\/main\/friends-corner\/\d+\/posts$/i.test(path)) {
+      const friendId = String(path.split("/").slice(-2, -1)[0] || "");
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          posts: DEFAULT_FRIEND_POSTS[friendId] || [],
+          hasMore: false,
+          nextCursor: null,
+        }),
+      });
+    }
+
+    if (path.endsWith("/rora/main/friends")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          friends: includeTabletFeedFixture ? DEFAULT_FRIENDS_CORNER : [],
+        }),
+      });
+    }
+
+    if (/\/rora\/main\/feed\/posts\/[^/]+\/interactions$/i.test(path)) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          comments: [],
+        }),
+      });
     }
 
     if (path.includes("/rora/main/inbox")) {

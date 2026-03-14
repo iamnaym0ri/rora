@@ -18,7 +18,34 @@ const SECTION_CASES = [
     key: "feed",
     label: "Feed",
     prefix: "tablet-feed",
+    mockOptions: { useDefaultTabletFeed: true, usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
+      const packetList = page.locator(".main-packet-list");
+      const packetCards = page.locator(".main-joined-grid.is-tablet-single-column > article");
+
+      await expect(page.locator(".main-joined-grid.is-tablet-single-column")).toBeVisible({ timeout: 20000 });
+      await expect(packetCards.first()).toBeVisible({ timeout: 20000 });
+      await expect(page.locator(".main-joined-column")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
+
+      const initialCardCount = await packetCards.count();
+      await expect(packetCards).toHaveCount(initialCardCount);
+
+      await packetList.evaluate((node) => {
+        node.scrollTo({ top: node.scrollHeight, behavior: "auto" });
+      });
+
+      await expect.poll(async () => packetCards.count(), { timeout: 20000 }).toBeGreaterThan(initialCardCount);
+      await expect(page.locator(".main-bottom-dock")).toBeVisible({ timeout: 20000 });
+      await expect.poll(
+        async () => page.locator(".main-bottom-dock").evaluate((node) => window.getComputedStyle(node).position),
+        { timeout: 5000 },
+      ).toBe("fixed");
+
+      await packetList.evaluate((node) => {
+        node.scrollTo({ top: 0, behavior: "auto" });
+      });
+
       const fab = page.getByRole("button", { name: "Open Friends Corner" });
       await expect(fab).toBeVisible({ timeout: 20000 });
       await fab.click();
@@ -31,15 +58,73 @@ const SECTION_CASES = [
     key: "messages",
     label: "Messages",
     prefix: "tablet-messages",
+    mockOptions: { useDefaultTabletMessages: true, usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
       await page.getByRole("button", { name: "Messages" }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Messages", { timeout: 20000 });
+      const rail = page.locator(".main-messages-left.is-tablet-collapsed");
+      await expect(rail).toBeVisible({ timeout: 20000 });
+      await expect(page.locator(".main-messages-side-panel")).toHaveCount(0);
+
+      const collapsedWidth = await rail.evaluate((node) => node.getBoundingClientRect().width);
+      await page.locator(".main-messages-tablet-rail-toggle").click();
+      await expect(page.locator(".main-messages-left.is-tablet-expanded")).toBeVisible({ timeout: 20000 });
+      await expect
+        .poll(async () => page.locator(".main-messages-left").evaluate((node) => node.getBoundingClientRect().width), { timeout: 5000 })
+        .toBeGreaterThan(collapsedWidth);
+
+      await page.locator(".main-messages-tablet-rail-toggle.is-expanded").click();
+      await expect(page.locator(".main-messages-left.is-tablet-collapsed")).toBeVisible({ timeout: 20000 });
+
+      const dmAvatars = page.locator(".main-messages-tablet-avatar-btn");
+      await expect(dmAvatars).toHaveCount(3);
+      await dmAvatars.nth(1).click();
+      await expect(page.locator(".main-chat-head h3")).toContainText("titsikisimps4y0u", { timeout: 20000 });
+
+      const railToggle = page.locator(".main-messages-tablet-mode-toggle");
+      await railToggle.click();
+      await expect(rail).toHaveAttribute("data-collapsed-mode", "lookInto");
+      await expect(rail).toHaveAttribute("data-verse-key", "aesthetics");
+      await expect
+        .poll(async () => rail.evaluate((node) => window.getComputedStyle(node.querySelector(".main-messages-tablet-rail-bg")).backgroundImage), { timeout: 5000 })
+        .not.toBe("none");
+
+      await page.locator(".main-messages-tablet-rail").dispatchEvent("touchstart", {
+        touches: [{ identifier: 1, clientX: 160, clientY: 280 }],
+      });
+      await page.locator(".main-messages-tablet-rail").dispatchEvent("touchend", {
+        changedTouches: [{ identifier: 1, clientX: 20, clientY: 280 }],
+      });
+      await expect(rail).toHaveAttribute("data-verse-key", "anime");
+
+      await railToggle.click();
+      await expect(rail).toHaveAttribute("data-collapsed-mode", "dms");
+
+      const search = page.locator(".main-top-search");
+      const searchWidthBefore = await search.evaluate((node) => node.getBoundingClientRect().width);
+      await page.locator(".main-top-quick-access-tablet-toggle").click();
+      await expect(page.locator(".main-top-quick-access-tablet.is-open")).toBeVisible({ timeout: 20000 });
+      await expect
+        .poll(async () => page.locator(".main-top-search").evaluate((node) => node.getBoundingClientRect().width), { timeout: 5000 })
+        .toBeLessThan(searchWidthBefore);
+
+      const actionsFab = page.getByRole("button", { name: "Open messages actions" });
+      await expect(actionsFab).toBeVisible({ timeout: 20000 });
+      await actionsFab.click();
+      await expect(page.locator(".main-messages-tablet-actions-pill")).toBeVisible({ timeout: 20000 });
+      await expectBackdropBlur(page, [".main-messages-tablet-actions-pill", ".main-top-left"]);
+      await page.getByRole("button", { name: "Close messages actions" }).click();
+      await expect(page.locator(".main-messages-tablet-actions-panel")).not.toHaveClass(/is-open/);
+
+      await page.locator(".main-brand-title").click();
+      await expect(page.locator(".main-top-quick-access-tablet")).not.toHaveClass(/is-open/);
     },
   },
   {
     key: "verses",
     label: "Verse Hub",
     prefix: "tablet-verses",
+    mockOptions: { usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
       await page.getByRole("button", { name: "Verse Hub" }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Verse Hub", { timeout: 20000 });
@@ -50,6 +135,7 @@ const SECTION_CASES = [
     key: "overview",
     label: "Overview",
     prefix: "tablet-overview",
+    mockOptions: { usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
       await page.getByRole("button", { name: "Overview" }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Overview", { timeout: 20000 });
@@ -59,6 +145,7 @@ const SECTION_CASES = [
     key: "profile",
     label: "Profile",
     prefix: "tablet-profile",
+    mockOptions: { usePinnedWorkbenchFixture: true },
     prepare: async (page) => {
       await page.getByRole("button", { name: "Profile" }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Profile", { timeout: 20000 });
@@ -81,7 +168,7 @@ test.describe("visual-tablet-layout", () => {
         const page = await context.newPage();
 
         try {
-          await mockAuthenticatedApi(page);
+          await mockAuthenticatedApi(page, sectionCase.mockOptions || {});
           await page.goto("/app");
           await waitForAppReady(page, ".main-shell-root");
           await sectionCase.prepare(page);

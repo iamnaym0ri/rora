@@ -29,6 +29,8 @@ const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 280;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
+const TABLET_FEED_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
+const TABLET_FEED_END_THRESHOLD = 280;
 
 function dedupePackets(rows = []) {
   const seen = new Set();
@@ -874,6 +876,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [packets, setPackets] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
+  const nextCursorRef = useRef(null);
   const [hasMorePackets, setHasMorePackets] = useState(false);
   const [loadingFeed, setLoadingFeed] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -901,10 +904,35 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const postOverlayCloseTimerRef = useRef(null);
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
+  const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
+  const packetListRef = useRef(null);
+  const tabletAutoLoadLockRef = useRef(false);
 
   useEffect(() => {
     friendPostsStateRef.current = friendPostsState;
   }, [friendPostsState]);
+
+  useEffect(() => {
+    nextCursorRef.current = nextCursor;
+  }, [nextCursor]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_FEED_MEDIA_QUERY);
+    const syncLayout = () => {
+      setIsTabletFeedLayout(mediaQueryList.matches);
+    };
+
+    syncLayout();
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
+  }, []);
 
   useEffect(() => () => {
     if (trapdoorTimerRef.current) {
@@ -927,9 +955,9 @@ export default function FeedSection({ versePriorityContext = null }) {
   }, []);
 
   const loadFeed = useCallback(async ({ append = false } = {}) => {
-    const before = append ? nextCursor : null;
+    const before = append ? nextCursorRef.current : null;
     if (append) {
-      if (!nextCursor) return;
+      if (!before) return;
       setLoadingMore(true);
     } else {
       setLoadingFeed(true);
@@ -953,7 +981,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       if (append) setLoadingMore(false);
       else setLoadingFeed(false);
     }
-  }, [defaultPriorityVerse, nextCursor]);
+  }, [defaultPriorityVerse]);
 
   const loadFriends = useCallback(async () => {
     setLoadingFriends(true);
@@ -1111,6 +1139,54 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!expanded) return friends;
     return [expanded, ...friends.filter((row) => Number(row.userId) !== Number(expandedFriendId))];
   }, [friends, expandedFriendId]);
+
+  const maybeAutoLoadTabletFeed = useCallback(() => {
+    if (!isTabletFeedLayout || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
+    if (tabletAutoLoadLockRef.current) return;
+
+    const scrollSurface = packetListRef.current;
+    if (!scrollSurface) return;
+
+    const remainingScroll = scrollSurface.scrollHeight - scrollSurface.scrollTop - scrollSurface.clientHeight;
+    if (remainingScroll > TABLET_FEED_END_THRESHOLD) return;
+
+    tabletAutoLoadLockRef.current = true;
+    void loadFeed({ append: true }).finally(() => {
+      tabletAutoLoadLockRef.current = false;
+    });
+  }, [feedError, hasMorePackets, isTabletFeedLayout, loadFeed, loadingFeed, loadingMore]);
+
+  useEffect(() => {
+    if (!isTabletFeedLayout) {
+      tabletAutoLoadLockRef.current = false;
+      return undefined;
+    }
+
+    const scrollSurface = packetListRef.current;
+    if (!scrollSurface) return undefined;
+
+    const onScroll = () => {
+      maybeAutoLoadTabletFeed();
+    };
+
+    const onResize = () => {
+      window.requestAnimationFrame(() => {
+        maybeAutoLoadTabletFeed();
+      });
+    };
+
+    scrollSurface.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    const frameId = window.requestAnimationFrame(() => {
+      maybeAutoLoadTabletFeed();
+    });
+
+    return () => {
+      scrollSurface.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [isTabletFeedLayout, maybeAutoLoadTabletFeed, packets.length]);
 
   const loadShareTargets = useCallback(async ({ force = false } = {}) => {
     if (!force && shareTargets.length > 0) return;
@@ -1418,6 +1494,52 @@ export default function FeedSection({ versePriorityContext = null }) {
     openProfileForUser(parsedFriendId);
   }, [openProfileForUser, pushInboxFocusIntent]);
 
+  const renderPacketCard = useCallback((packet) => {
+    const verseKey = packet?.verse?.verseKey;
+    const meta = getVerseMeta(verseKey, metaMap);
+
+    if (isTileEligible(packet)) {
+      return (
+        <JoinedVerseMediaTile
+          key={packet.packetId}
+          packet={packet}
+          meta={meta}
+          shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
+          onToggleSave={toggleSave}
+          onLikeChanged={handleLikeChanged}
+          onOpenShare={openShareModal}
+          onEnterVerse={enterVerseFromPacket}
+          onOpenOverlay={openPostOverlay}
+          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+        />
+      );
+    }
+
+    const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
+    const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+
+    return (
+      <Renderer
+        key={packet.packetId}
+        packet={packet}
+        meta={meta}
+        onSave={toggleSave}
+        onShare={openShareModal}
+        onEnterVerse={enterVerseFromPacket}
+        onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+      />
+    );
+  }, [
+    enterVerseFromPacket,
+    handleLikeChanged,
+    metaMap,
+    openPostOverlay,
+    openProfileForUser,
+    openShareModal,
+    shareIncrementsByPacketId,
+    toggleSave,
+  ]);
+
   return (
     <section className="main-section main-feed-section">
       <div className={`main-feed-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
@@ -1452,54 +1574,19 @@ export default function FeedSection({ versePriorityContext = null }) {
             </div>
           ) : (
             <>
-              <div className="main-packet-list">
-                <div className="main-joined-grid">
-                  {[0, 1].map((col) => (
+              <div ref={packetListRef} className="main-packet-list">
+                <div className={`main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}`}>
+                  {isTabletFeedLayout ? packets.map((packet) => renderPacketCard(packet)) : [0, 1].map((col) => (
                     <div key={`col-${col}`} className="main-joined-column">
                       {packets
                         .filter((_, i) => i % 2 === col)
-                        .map((packet) => {
-                          const verseKey = packet?.verse?.verseKey;
-                          const meta = getVerseMeta(verseKey, metaMap);
-
-                          if (isTileEligible(packet)) {
-                            return (
-                              <JoinedVerseMediaTile
-                                key={packet.packetId}
-                                packet={packet}
-                                meta={meta}
-                                shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
-                                onToggleSave={toggleSave}
-                                onLikeChanged={handleLikeChanged}
-                                onOpenShare={openShareModal}
-                                onEnterVerse={enterVerseFromPacket}
-                                onOpenOverlay={openPostOverlay}
-                                onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-                              />
-                            );
-                          }
-
-                          const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
-                          const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
-
-                          return (
-                            <Renderer
-                              key={packet.packetId}
-                              packet={packet}
-                              meta={meta}
-                              onSave={toggleSave}
-                              onShare={openShareModal}
-                              onEnterVerse={enterVerseFromPacket}
-                              onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-                            />
-                          );
-                        })}
+                        .map((packet) => renderPacketCard(packet))}
                     </div>
                   ))}
                 </div>
               </div>
 
-              {hasMorePackets ? (
+              {!isTabletFeedLayout && hasMorePackets ? (
                 <button
                   type="button"
                   className="main-load-more"
@@ -1525,7 +1612,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
         <aside className={`main-friends-corner${tabletFriendsOpen ? " is-tablet-open" : ""}`}>
           <div className="main-friends-corner-tablet-head">
-            <div className="main-section-head">
+            <div className="main-section-head main-friends-corner-head-copy">
               <h3>Friends Corner</h3>
               <p>Tap a friend row to expand activity.</p>
             </div>

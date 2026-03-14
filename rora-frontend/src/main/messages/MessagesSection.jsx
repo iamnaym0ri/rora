@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, FileText, Phone, PhoneIncoming, PhoneOff } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Phone, PhoneIncoming, PhoneOff, Settings, Settings2, SquarePen } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
-import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
+import { formatShortDate, getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority, normalizeVersePriorityKey } from "../utils/versePriority.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
@@ -31,6 +31,7 @@ const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
 const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
+const TABLET_MESSAGES_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
 
 function isImageUrl(url) {
   const value = String(url || "").toLowerCase();
@@ -396,7 +397,7 @@ function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
 
 export default function MessagesSection({ versePriorityContext = null }) {
   const { user } = useAuth();
-  const { inboxFocusIntent, clearInboxFocusIntent } = useMain();
+  const { inboxFocusIntent, clearInboxFocusIntent, setComposerOpen, setVerseSettingsOpen } = useMain();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const composerInputRef = useRef(null);
@@ -407,6 +408,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const mainSinceCursorRef = useRef(null);
   const lookIntoSinceCursorRef = useRef(null);
   const lookIntoThreadRef = useRef(null);
+  const tabletActionPillRef = useRef(null);
+  const tabletCollapsedRailSwipeRef = useRef(null);
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [threads, setThreads] = useState([]);
@@ -437,6 +440,11 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [lookIntoSending, setLookIntoSending] = useState(false);
   const [activeMode, setActiveMode] = useState("main");
   const [leftRailTab, setLeftRailTab] = useState("dms");
+  const [isTabletMessagesLayout, setIsTabletMessagesLayout] = useState(false);
+  const [tabletRailExpanded, setTabletRailExpanded] = useState(false);
+  const [tabletCollapsedRailMode, setTabletCollapsedRailMode] = useState("dms");
+  const [tabletLookIntoVerseIndex, setTabletLookIntoVerseIndex] = useState(0);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [gifPickerOpen, setGifPickerOpen] = useState(false);
@@ -494,6 +502,37 @@ export default function MessagesSection({ versePriorityContext = null }) {
   useEffect(() => {
     gifAvailabilityRef.current = gifAvailability;
   }, [gifAvailability]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_MESSAGES_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletMessagesLayout(mediaQueryList.matches);
+
+    syncLayout();
+    mediaQueryList.addEventListener("change", syncLayout);
+    return () => mediaQueryList.removeEventListener("change", syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (isTabletMessagesLayout) {
+      setTabletRailExpanded(false);
+      return;
+    }
+    setTabletActionsOpen(false);
+  }, [isTabletMessagesLayout]);
+
+  useEffect(() => {
+    if (!tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (tabletActionPillRef.current?.contains(target)) return;
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletActionsOpen]);
 
   const formatRealtimeReason = useCallback((reason, extras = {}) => {
     const key = String(reason || "").trim().toLowerCase();
@@ -1162,6 +1201,36 @@ export default function MessagesSection({ versePriorityContext = null }) {
     }
     return map;
   }, [lookIntoRows]);
+  const collapsedDmTargets = useMemo(() => (
+    (threads || []).map((thread) => ({
+      id: String(thread?.id || ""),
+      label: thread?.title || userLabel(thread?.counterpart),
+      avatar: threadAvatar(thread),
+      threadId: thread?.id,
+    }))
+  ), [threads]);
+  const collapsedLookIntoVerseKeys = useMemo(() => {
+    const keys = Array.from(groupedLookInto.keys()).filter(Boolean);
+    const aestheticsIndex = keys.findIndex((value) => isAestheticVerseLabel(value));
+    if (aestheticsIndex <= 0) return keys;
+    const next = [...keys];
+    const [aesthetics] = next.splice(aestheticsIndex, 1);
+    return [aesthetics, ...next];
+  }, [groupedLookInto]);
+  const activeCollapsedLookIntoVerseKey = collapsedLookIntoVerseKeys[tabletLookIntoVerseIndex] || collapsedLookIntoVerseKeys[0] || "";
+  const collapsedLookIntoRows = useMemo(() => (
+    activeCollapsedLookIntoVerseKey ? (groupedLookInto.get(activeCollapsedLookIntoVerseKey) || []) : []
+  ), [activeCollapsedLookIntoVerseKey, groupedLookInto]);
+  const activeCollapsedLookIntoVerseMeta = getVerseMeta(activeCollapsedLookIntoVerseKey, metaMap);
+  const collapsedLookIntoBackground = resolveHeroAsset(activeCollapsedLookIntoVerseMeta);
+
+  useEffect(() => {
+    if (collapsedLookIntoVerseKeys.length === 0) {
+      setTabletLookIntoVerseIndex(0);
+      return;
+    }
+    setTabletLookIntoVerseIndex((current) => Math.min(current, collapsedLookIntoVerseKeys.length - 1));
+  }, [collapsedLookIntoVerseKeys.length]);
 
   const startDm = useCallback(async (contact) => {
     try {
@@ -1235,19 +1304,27 @@ export default function MessagesSection({ versePriorityContext = null }) {
     setLookIntoReplyTargetSubaccountId("");
   }, []);
 
-  const openLookIntoThread = useCallback(async (row) => {
+  const openLookIntoThread = useCallback(async (row, options = {}) => {
     if (!row?.verseKey || !row?.threadId) return;
     if (row?.capabilities?.canPreview === false) {
       toast.error("This verse does not allow thread previews.");
       return;
     }
+    const preserveReplyTarget = options?.preserveReplyTarget === true;
+    const preferredReplyTargetId = options?.preferredReplyTargetId != null
+      ? String(options.preferredReplyTargetId).trim()
+      : null;
     setActiveMode("lookInto");
     setLeftRailTab("lookInto");
     setSelectedThreadId(null);
     setLookIntoThread(row);
     lookIntoSinceCursorRef.current = null;
     setComposerReply(null);
-    setLookIntoReplyTargetSubaccountId("");
+    if (preferredReplyTargetId !== null) {
+      setLookIntoReplyTargetSubaccountId(preferredReplyTargetId);
+    } else if (!preserveReplyTarget) {
+      setLookIntoReplyTargetSubaccountId("");
+    }
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
   }, [loadLookIntoThread]);
 
@@ -1260,37 +1337,56 @@ export default function MessagesSection({ versePriorityContext = null }) {
     void openLookIntoThread(firstPreviewable);
   }, [activeMode, leftRailTab, loadingLookInto, lookIntoRows, lookIntoThread?.threadId, openLookIntoThread]);
 
+  const findFirstLookIntoRow = useCallback(() => (
+    (lookIntoRows || []).find((row) => row?.threadId && row?.capabilities?.canPreview !== false) || null
+  ), [lookIntoRows]);
+
+  const findLookIntoRowForTarget = useCallback((verseKeyRaw, targetIdRaw = "") => {
+    const verseKey = String(verseKeyRaw || "").trim().toLowerCase();
+    if (!verseKey) return null;
+    const rows = groupedLookInto.get(verseKey) || [];
+    const openableRows = rows.filter((row) => row?.threadId && row?.capabilities?.canPreview !== false);
+    if (openableRows.length === 0) return null;
+    const targetId = String(targetIdRaw || "").trim();
+    if (!targetId) return openableRows[0];
+    return openableRows.find((row) => (
+      (row?.otherParties || []).some((party) => (
+        String(party?.subaccountId ?? party?.subAccountId ?? party?.id ?? "").trim() === targetId
+      ))
+    )) || openableRows[0];
+  }, [groupedLookInto]);
+
   const switchToDmRail = useCallback(() => {
-    const firstThreadId = threads?.[0]?.id;
-
-    if (activeMode === "lookInto") {
-      if (firstThreadId) {
-        openMainThread(firstThreadId);
-      } else {
-        setLeftRailTab("dms");
-        setActiveMode("main");
-        setSelectedThreadId(null);
-        setLookIntoThread(null);
-        setLookIntoMessages([]);
-        lookIntoSinceCursorRef.current = null;
-        setMainUnreadMarkerMessageId(null);
-        setComposerReply(null);
-        setLookIntoReplyTargetSubaccountId("");
-      }
-      return;
-    }
-
+    setTabletCollapsedRailMode("dms");
+    const firstThreadId = threads?.[0]?.id || null;
     setLeftRailTab("dms");
     setActiveMode("main");
-    if (!selectedThreadId && firstThreadId) {
-      setSelectedThreadId(firstThreadId);
-    }
-  }, [activeMode, openMainThread, selectedThreadId, threads]);
+    setSelectedThreadId(firstThreadId);
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setMainUnreadMarkerMessageId(null);
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
+  }, [threads]);
 
   const switchToLookIntoRail = useCallback(() => {
+    setTabletCollapsedRailMode("lookInto");
     setLeftRailTab("lookInto");
     setActiveMode("lookInto");
-  }, []);
+    setSelectedThreadId(null);
+    setMainUnreadMarkerMessageId(null);
+    const firstPreviewable = findFirstLookIntoRow();
+    if (firstPreviewable) {
+      void openLookIntoThread(firstPreviewable, { preserveReplyTarget: false });
+      return;
+    }
+    setLookIntoThread(null);
+    setLookIntoMessages([]);
+    lookIntoSinceCursorRef.current = null;
+    setComposerReply(null);
+    setLookIntoReplyTargetSubaccountId("");
+  }, [findFirstLookIntoRow, openLookIntoThread]);
 
   const enterVerseMessaging = useCallback(async (target) => {
     const row = target || lookIntoThread;
@@ -2003,11 +2099,11 @@ export default function MessagesSection({ versePriorityContext = null }) {
   }, [roomError]);
 
   const activeLookIntoVerseMeta = getVerseMeta(lookIntoThread?.verseKey, metaMap);
-  const lookIntoParticipants = useMemo(() => (
-    Array.isArray(lookIntoThread?.otherParties)
-      ? lookIntoThread.otherParties.map((row) => row.displayName).filter(Boolean).slice(0, 4).join(", ")
-      : ""
-  ), [lookIntoThread?.otherParties]);
+  const activeLookIntoGroupRows = useMemo(() => {
+    const verseKey = String(lookIntoThread?.verseKey || "").trim().toLowerCase();
+    if (!verseKey) return [];
+    return groupedLookInto.get(verseKey) || [];
+  }, [groupedLookInto, lookIntoThread?.verseKey]);
   const lookIntoReplyTargets = useMemo(() => {
     const entries = new Map();
     const maybePush = (idRaw, labelRaw, handleRaw = "", pfpRaw = "") => {
@@ -2027,6 +2123,17 @@ export default function MessagesSection({ versePriorityContext = null }) {
       });
     };
 
+    for (const row of activeLookIntoGroupRows || []) {
+      for (const party of row?.otherParties || []) {
+        maybePush(
+          party?.subaccountId ?? party?.subAccountId ?? party?.id,
+          party?.displayName || party?.name || party?.username,
+          party?.username,
+          party?.pfp || party?.profilePicture || party?.avatar || ""
+        );
+      }
+    }
+
     for (const party of lookIntoThread?.otherParties || []) {
       maybePush(
         party?.subaccountId ?? party?.subAccountId ?? party?.id,
@@ -2045,8 +2152,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
       );
     }
 
-    return [...entries.values()].sort((a, b) => a.label.localeCompare(b.label));
-  }, [lookIntoMessages, lookIntoSelfSubaccountId, lookIntoThread?.otherParties]);
+    return [...entries.values()];
+  }, [activeLookIntoGroupRows, lookIntoMessages, lookIntoSelfSubaccountId, lookIntoThread?.otherParties]);
   useEffect(() => {
     if (activeMode !== "lookInto") return;
     const activeTarget = String(lookIntoReplyTargetSubaccountId || "");
@@ -2055,8 +2162,88 @@ export default function MessagesSection({ versePriorityContext = null }) {
       setLookIntoReplyTargetSubaccountId(String(lookIntoReplyTargets[0].id));
       return;
     }
-    if (activeTarget) setLookIntoReplyTargetSubaccountId("");
   }, [activeMode, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets]);
+  const activeLookIntoSelectedTarget = useMemo(() => {
+    const normalizeParty = (party) => {
+      if (!party || typeof party !== "object") return null;
+      const id = String(
+        party?.subaccountId
+        ?? party?.subAccountId
+        ?? party?.id
+        ?? ""
+      ).trim();
+      const shortLabel = String(
+        party?.displayName
+        || party?.name
+        || party?.username
+        || (id ? `User ${id}` : "")
+      ).trim();
+      return {
+        id,
+        shortLabel: shortLabel || "Look Into",
+        handle: party?.username ? `@${party.username}` : "",
+        pfp: String(party?.pfp || party?.profilePicture || party?.avatar || "").trim(),
+      };
+    };
+
+    const explicit = String(lookIntoReplyTargetSubaccountId || "").trim();
+    const threadParties = Array.isArray(lookIntoThread?.otherParties) ? lookIntoThread.otherParties : [];
+    if (explicit) {
+      const matchingThreadParty = threadParties.find((party) => (
+        String(party?.subaccountId ?? party?.subAccountId ?? party?.id ?? "").trim() === explicit
+      ));
+      const normalizedThreadParty = normalizeParty(matchingThreadParty);
+      if (normalizedThreadParty) return normalizedThreadParty;
+
+      const matchingTarget = lookIntoReplyTargets.find((row) => String(row.id) === explicit) || null;
+      if (matchingTarget) return matchingTarget;
+
+      const matchingSender = lookIntoMessages.find((row) => String(row?.senderSubaccountId || "").trim() === explicit);
+      if (matchingSender) {
+        return {
+          id: explicit,
+          shortLabel: String(matchingSender.senderDisplayName || `User ${explicit}`).trim(),
+          handle: String(matchingSender.senderHandle || "").trim(),
+          pfp: String(matchingSender.senderPfp || "").trim(),
+        };
+      }
+    }
+
+    const normalizedFirstThreadParty = normalizeParty(threadParties[0]);
+    if (normalizedFirstThreadParty) return normalizedFirstThreadParty;
+    return lookIntoReplyTargets[0] || null;
+  }, [lookIntoMessages, lookIntoReplyTargetSubaccountId, lookIntoReplyTargets, lookIntoThread?.otherParties]);
+  const activeLookIntoHeaderAvatar = String(
+    activeLookIntoSelectedTarget?.pfp
+    || lookIntoThread?.otherParties?.[0]?.pfp
+    || lookIntoThread?.otherParties?.[0]?.profilePicture
+    || lookIntoThread?.otherParties?.[0]?.avatar
+    || ""
+  ).trim();
+  const activeLookIntoHeaderName = String(
+    activeLookIntoSelectedTarget?.shortLabel
+    || lookIntoThread?.otherParties?.[0]?.displayName
+    || lookIntoThread?.title
+    || lookIntoThread?.thread?.title
+    || activeLookIntoVerseMeta?.displayName
+    || "Look Into"
+  ).trim() || "Look Into";
+  const handleLookIntoReplyTargetChange = useCallback((nextTargetIdRaw) => {
+    const nextTargetId = String(nextTargetIdRaw || "").trim();
+    setLookIntoReplyTargetSubaccountId(nextTargetId);
+    const nextRow = findLookIntoRowForTarget(lookIntoThread?.verseKey, nextTargetId);
+    if (!nextRow) return;
+    if (
+      String(nextRow.threadId || "") === String(lookIntoThread?.threadId || "")
+      && String(nextRow.verseKey || "") === String(lookIntoThread?.verseKey || "")
+    ) {
+      return;
+    }
+    void openLookIntoThread(nextRow, {
+      preserveReplyTarget: true,
+      preferredReplyTargetId: nextTargetId,
+    });
+  }, [findLookIntoRowForTarget, lookIntoThread?.threadId, lookIntoThread?.verseKey, openLookIntoThread]);
   const activeReplyContext = (
     composerReply && (
       (activeMode === "main" && composerReply.mode === "main") ||
@@ -2067,7 +2254,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const panelConversationTitle = activeMode === "main"
     ? (selectedMainThreadName || "No thread")
     : (() => {
-      const base = lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
+      const base = activeLookIntoSelectedTarget?.shortLabel || lookIntoThread?.title || lookIntoThread?.thread?.title || "Look Into";
       const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
       return aestheticVerse && isAestheticVerseLabel(base)
         ? decorateVerseTitle(base)
@@ -2104,62 +2291,196 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const vcCallTitle = activeMode === "main"
     ? (selectedMainThreadName ? `Voice Call - ${selectedMainThreadName}` : "Voice Call")
     : (lookIntoThread?.title ? `Voice Call - ${lookIntoThread.title}` : "Voice Call");
+  const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
+  const tabletCollapsedTargets = tabletCollapsedRailMode === "lookInto" ? collapsedLookIntoRows : collapsedDmTargets;
+
+  const toggleTabletCollapsedMode = useCallback(() => {
+    if (tabletCollapsedRailMode === "lookInto") {
+      switchToDmRail();
+      return;
+    }
+    switchToLookIntoRail();
+  }, [switchToDmRail, switchToLookIntoRail, tabletCollapsedRailMode]);
+
+  const selectTabletCollapsedTarget = useCallback((target) => {
+    if (tabletCollapsedRailMode === "lookInto") {
+      if (!target?.threadId || target?.capabilities?.canPreview === false) return;
+      void openLookIntoThread(target);
+      return;
+    }
+    if (!target?.threadId) return;
+    openMainThread(target.threadId);
+  }, [openLookIntoThread, openMainThread, tabletCollapsedRailMode]);
+
+  const cycleTabletLookIntoVerse = useCallback((direction) => {
+    setTabletLookIntoVerseIndex((current) => {
+      const total = collapsedLookIntoVerseKeys.length;
+      if (total <= 1) return current;
+      return (current + direction + total) % total;
+    });
+  }, [collapsedLookIntoVerseKeys.length]);
+
+  const onTabletRailTouchStart = useCallback((event) => {
+    if (tabletCollapsedRailMode !== "lookInto") return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    tabletCollapsedRailSwipeRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  }, [tabletCollapsedRailMode]);
+
+  const onTabletRailTouchEnd = useCallback((event) => {
+    if (tabletCollapsedRailMode !== "lookInto") return;
+    const start = tabletCollapsedRailSwipeRef.current;
+    tabletCollapsedRailSwipeRef.current = null;
+    const touch = event.changedTouches?.[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 36 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    cycleTabletLookIntoVerse(deltaX < 0 ? 1 : -1);
+  }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
 
   return (
     <section className="main-section main-messages-section">
       <div className="main-messages-layout">
-        <div className="main-messaging-core">
-          <aside className="main-messages-left">
-            <div className="main-message-rail-tabs">
-              <button
-                type="button"
-                className={leftRailTab === "dms" ? "is-active" : ""}
-                onClick={switchToDmRail}
+        <div className={`main-messaging-core${isTabletMessagesLayout ? " is-tablet-layout" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-rail-expanded" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-rail-collapsed" : ""}`}>
+          <aside
+            className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
+            data-collapsed-mode={tabletCollapsedRailMode}
+            data-verse-key={tabletCollapsedRailMode === "lookInto" ? activeCollapsedLookIntoVerseKey : ""}
+          >
+            {isTabletMessagesLayout && !tabletRailExpanded ? (
+              <div
+                className="main-messages-tablet-rail"
+                onTouchStart={onTabletRailTouchStart}
+                onTouchEnd={onTabletRailTouchEnd}
               >
-                DMs
-              </button>
-              <button
-                type="button"
-                className={leftRailTab === "lookInto" ? "is-active" : ""}
-                onClick={switchToLookIntoRail}
-              >
-                Look Into
-              </button>
-            </div>
-
-            {leftRailTab === "dms" ? (
-              <ThreadList
-                loadingThreads={loadingThreads}
-                threads={threads}
-                viewerDisplayName={viewerDisplayName}
-                selectedThreadId={activeMode === "main" ? selectedThreadId : null}
-                onSelectThread={openMainThread}
-                contactQuery={contactQuery}
-                onChangeContactQuery={setContactQuery}
-                contacts={contacts}
-                onStartDm={startDm}
-                startingDmId={startingDmId}
-                onRefresh={refreshThreads}
-                groupDraftOpen={groupDraftOpen}
-                onToggleGroupDraft={() => setGroupDraftOpen((v) => !v)}
-                groupTitle={groupTitle}
-                onChangeGroupTitle={setGroupTitle}
-                groupMembers={groupMembers}
-                onToggleGroupMember={toggleGroupMember}
-                onCreateGroup={createGroup}
-                creatingGroup={creatingGroup}
-              />
+                {tabletCollapsedRailMode === "lookInto" && collapsedLookIntoBackground ? (
+                  <span
+                    className="main-messages-tablet-rail-bg"
+                    aria-hidden="true"
+                    style={{ backgroundImage: `url("${collapsedLookIntoBackground}")` }}
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  className="main-messages-tablet-mode-toggle"
+                  onClick={toggleTabletCollapsedMode}
+                >
+                  {tabletCollapsedRailTitle}
+                </button>
+                <div className="main-messages-tablet-avatar-stack">
+                  {tabletCollapsedTargets.length > 0 ? tabletCollapsedTargets.map((target, index) => {
+                    const avatar = tabletCollapsedRailMode === "lookInto"
+                      ? (target?.otherParties?.[0]?.pfp || target?.otherParties?.[0]?.profilePicture || target?.otherParties?.[0]?.avatar || target?.iconUrl || "")
+                      : target?.avatar;
+                    const label = tabletCollapsedRailMode === "lookInto"
+                      ? (target?.otherParties?.[0]?.displayName || target?.title || target?.verseName || `Thread ${index + 1}`)
+                      : target?.label;
+                    const selected = tabletCollapsedRailMode === "lookInto"
+                      ? (activeMode === "lookInto" && String(lookIntoThread?.threadId || "") === String(target?.threadId || "") && String(lookIntoThread?.verseKey || "") === String(target?.verseKey || ""))
+                      : (activeMode === "main" && String(selectedThreadId || "") === String(target?.threadId || ""));
+                    return (
+                      <button
+                        key={`tablet-target-${tabletCollapsedRailMode}-${target?.threadId || target?.id || index}`}
+                        type="button"
+                        className={`main-messages-tablet-avatar-btn${selected ? " is-selected" : ""}`}
+                        onClick={() => selectTabletCollapsedTarget(target)}
+                        aria-label={label}
+                        title={label}
+                      >
+                        {avatar ? (
+                          <img src={avatar} alt={label} className="main-thread-avatar" referrerPolicy="no-referrer" />
+                        ) : (
+                          <span className="main-thread-avatar is-fallback">
+                            {String((label || "U").charAt(0)).toUpperCase()}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }) : (
+                    <span className="main-messages-tablet-empty">
+                      {tabletCollapsedRailMode === "lookInto" ? "No verse chats" : "No DMs"}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="main-messages-tablet-rail-toggle"
+                  onClick={() => setTabletRailExpanded(true)}
+                  aria-label="Expand messages rail"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
             ) : (
-              <LookIntoRail
-                loading={loadingLookInto}
-                groupedRows={groupedLookInto}
-                activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
-                onOpenThread={openLookIntoThread}
-                onEnterVerse={enterVerseMessaging}
-                replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
-                replyTargetSubaccountId={lookIntoReplyTargetSubaccountId}
-                onChangeReplyTarget={setLookIntoReplyTargetSubaccountId}
-              />
+              <>
+                {isTabletMessagesLayout ? (
+                  <button
+                    type="button"
+                    className="main-messages-tablet-rail-toggle is-expanded"
+                    onClick={() => setTabletRailExpanded(false)}
+                    aria-label="Collapse messages rail"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                ) : null}
+                <div className="main-message-rail-tabs">
+                  <button
+                    type="button"
+                    className={leftRailTab === "dms" ? "is-active" : ""}
+                    onClick={switchToDmRail}
+                  >
+                    DMs
+                  </button>
+                  <button
+                    type="button"
+                    className={leftRailTab === "lookInto" ? "is-active" : ""}
+                    onClick={switchToLookIntoRail}
+                  >
+                    Look Into
+                  </button>
+                </div>
+
+                {leftRailTab === "dms" ? (
+                  <ThreadList
+                    loadingThreads={loadingThreads}
+                    threads={threads}
+                    viewerDisplayName={viewerDisplayName}
+                    selectedThreadId={activeMode === "main" ? selectedThreadId : null}
+                    onSelectThread={openMainThread}
+                    contactQuery={contactQuery}
+                    onChangeContactQuery={setContactQuery}
+                    contacts={contacts}
+                    onStartDm={startDm}
+                    startingDmId={startingDmId}
+                    onRefresh={refreshThreads}
+                    groupDraftOpen={groupDraftOpen}
+                    onToggleGroupDraft={() => setGroupDraftOpen((v) => !v)}
+                    groupTitle={groupTitle}
+                    onChangeGroupTitle={setGroupTitle}
+                    groupMembers={groupMembers}
+                    onToggleGroupMember={toggleGroupMember}
+                    onCreateGroup={createGroup}
+                    creatingGroup={creatingGroup}
+                  />
+                ) : (
+                  <LookIntoRail
+                    loading={loadingLookInto}
+                    groupedRows={groupedLookInto}
+                    activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
+                    activeThread={activeMode === "lookInto" ? lookIntoThread : null}
+                    onOpenThread={openLookIntoThread}
+                    onEnterVerse={enterVerseMessaging}
+                    replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
+                    activeSelectedTarget={activeMode === "lookInto" ? activeLookIntoSelectedTarget : null}
+                    replyTargetSubaccountId={lookIntoReplyTargetSubaccountId}
+                    onChangeReplyTarget={handleLookIntoReplyTargetChange}
+                  />
+                )}
+              </>
             )}
           </aside>
 
@@ -2170,7 +2491,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
               </div>
             ) : (
               <>
-                <header className="main-chat-head">
+                <header className={`main-chat-head${activeMode === "lookInto" ? " is-look-into-chat" : ""}`}>
                   <div className="main-chat-head-main">
                     {activeMode === "main" ? (
                       <>
@@ -2179,27 +2500,28 @@ export default function MessagesSection({ versePriorityContext = null }) {
                       </>
                     ) : (
                       <div className="main-look-into-head-copy">
-                        <h3 className={(() => {
-                          const base = lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into";
-                          const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
-                          const decorate = aestheticVerse && isAestheticVerseLabel(base);
-                          return `${activeLookIntoVerseMeta?.fontClass || ""}${decorate ? " main-aesthetic-verse-label" : ""}`.trim();
-                        })()}>
-                          {(() => {
-                            const base = lookIntoThread?.title || lookIntoThread?.thread?.title || activeLookIntoVerseMeta?.displayName || "Look Into";
-                            const aestheticVerse = isAestheticVerseLabel(lookIntoThread?.verseKey || lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName);
-                            const decorate = aestheticVerse && isAestheticVerseLabel(base);
-                            return decorate ? decorateVerseTitle(base) : base;
-                          })()}
-                        </h3>
-                        <p>
-                          {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
-                          {lookIntoParticipants ? ` • ${lookIntoParticipants}` : ""}
-                        </p>
+                        {activeLookIntoHeaderAvatar ? (
+                          <img
+                            src={activeLookIntoHeaderAvatar}
+                            alt={activeLookIntoHeaderName}
+                            className="main-thread-avatar main-chat-head-avatar"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <span className="main-thread-avatar main-chat-head-avatar is-fallback">
+                            {String((activeLookIntoHeaderName || "U").charAt(0)).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="main-chat-head-meta-copy">
+                          <h3>{activeLookIntoHeaderName}</h3>
+                          <p>
+                            {lookIntoThread?.verseName || activeLookIntoVerseMeta?.displayName || lookIntoThread?.verseKey}
+                          </p>
+                        </div>
                       </div>
                     )}
                   </div>
-                  <div className="main-chat-head-right">
+                  <div className={`main-chat-head-right${activeMode === "lookInto" ? " is-look-into-only" : ""}`}>
                     {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
                       <button
                         type="button"
@@ -2209,27 +2531,29 @@ export default function MessagesSection({ versePriorityContext = null }) {
                         {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={13} /></>}
                       </button>
                     ) : null}
-                    <div className="main-vc-ready main-vc-ready-inline">
-                      <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call")}</p>
-                      <div className="main-vc-actions">
-                        <button type="button" onClick={startCall} disabled={callBusy || !activeCallThreadId}>
-                          <Phone size={12} /> Start
-                        </button>
-                        <button type="button" onClick={joinCall} disabled={callBusy || (!activeCall?.id && !hasRoomHandle)}>
-                          <PhoneIncoming size={12} /> {hasRoomHandle ? "Open room" : "Join"}
-                        </button>
-                        {callCreatedByMe ? (
-                          <button
-                            type="button"
-                            className="is-danger"
-                            onClick={cancelCall}
-                            disabled={callBusy || (!activeCall?.id && !callSession?.id)}
-                          >
-                            <PhoneOff size={12} /> End
+                    {activeMode === "main" ? (
+                      <div className="main-vc-ready main-vc-ready-inline">
+                        <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call")}</p>
+                        <div className="main-vc-actions">
+                          <button type="button" onClick={startCall} disabled={callBusy || !activeCallThreadId}>
+                            <Phone size={12} /> Start
                           </button>
-                        ) : null}
+                          <button type="button" onClick={joinCall} disabled={callBusy || (!activeCall?.id && !hasRoomHandle)}>
+                            <PhoneIncoming size={12} /> {hasRoomHandle ? "Open room" : "Join"}
+                          </button>
+                          {callCreatedByMe ? (
+                            <button
+                              type="button"
+                              className="is-danger"
+                              onClick={cancelCall}
+                              disabled={callBusy || (!activeCall?.id && !callSession?.id)}
+                            >
+                              <PhoneOff size={12} /> End
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
+                    ) : null}
                   </div>
                 </header>
 
@@ -2493,78 +2817,146 @@ export default function MessagesSection({ versePriorityContext = null }) {
           </div>
         </div>
 
-        <aside className="main-look-into main-messages-side-panel">
-          <div className="main-section-head main-thread-inspector-head">
-            <h3>Messages Meta</h3>
-            <p>Useful metadata for this conversation</p>
-          </div>
+        {!isTabletMessagesLayout ? (
+          <aside className="main-look-into main-messages-side-panel">
+            <div className="main-section-head main-thread-inspector-head">
+              <h3>Messages Meta</h3>
+              <p>Useful metadata for this conversation</p>
+            </div>
 
-          <div className="main-thread-detail-card">
-            <p className="main-thread-detail-title">Conversation</p>
-            <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
-              {panelConversationTitle}
-            </h4>
-            <small>{panelConversationMeta}</small>
-          </div>
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Conversation</p>
+              <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
+                {panelConversationTitle}
+              </h4>
+              <small>{panelConversationMeta}</small>
+            </div>
 
-          <div className="main-thread-detail-card">
-            <p className="main-thread-detail-title">Messaging Status</p>
-            <div className="main-thread-detail-stat">
-              <span>Replies</span>
-              <strong className={composerCanReply ? "is-good" : "is-muted"}>
-                {composerCanReply ? "Enabled" : "Blocked"}
-              </strong>
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Messaging Status</p>
+              <div className="main-thread-detail-stat">
+                <span>Replies</span>
+                <strong className={composerCanReply ? "is-good" : "is-muted"}>
+                  {composerCanReply ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Media Uploads</span>
+                <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
+                  {composerCanSendMedia ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Realtime</span>
+                <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
+              </div>
             </div>
-            <div className="main-thread-detail-stat">
-              <span>Media Uploads</span>
-              <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
-                {composerCanSendMedia ? "Enabled" : "Blocked"}
-              </strong>
-            </div>
-            <div className="main-thread-detail-stat">
-              <span>Realtime</span>
-              <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
-            </div>
-          </div>
 
-          <div className="main-thread-detail-card">
-            <p className="main-thread-detail-title">Call State</p>
-            <div className="main-thread-detail-stat">
-              <span>Status</span>
-              <strong>{panelCallStatus}</strong>
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Call State</p>
+              <div className="main-thread-detail-stat">
+                <span>Status</span>
+                <strong>{panelCallStatus}</strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Participants</span>
+                <strong>{panelParticipants}</strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Room</span>
+                <strong className="is-muted">{panelRoomName}</strong>
+              </div>
             </div>
-            <div className="main-thread-detail-stat">
-              <span>Participants</span>
-              <strong>{panelParticipants}</strong>
-            </div>
-            <div className="main-thread-detail-stat">
-              <span>Room</span>
-              <strong className="is-muted">{panelRoomName}</strong>
-            </div>
-          </div>
 
-          <div className="main-thread-detail-card">
-            <p className="main-thread-detail-title">Rail Mode</p>
-            <p className="main-thread-detail-muted">{panelRailLabel}</p>
-            <div className="main-thread-rail-switch">
-              <button
-                type="button"
-                className={leftRailTab === "dms" ? "is-active" : ""}
-                onClick={switchToDmRail}
-              >
-                DM Rail
-              </button>
-              <button
-                type="button"
-                className={leftRailTab === "lookInto" ? "is-active" : ""}
-                onClick={switchToLookIntoRail}
-              >
-                Look Into Rail
-              </button>
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Rail Mode</p>
+              <p className="main-thread-detail-muted">{panelRailLabel}</p>
+              <div className="main-thread-rail-switch">
+                <button
+                  type="button"
+                  className={leftRailTab === "dms" ? "is-active" : ""}
+                  onClick={switchToDmRail}
+                >
+                  DM Rail
+                </button>
+                <button
+                  type="button"
+                  className={leftRailTab === "lookInto" ? "is-active" : ""}
+                  onClick={switchToLookIntoRail}
+                >
+                  Look Into Rail
+                </button>
+              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        ) : null}
       </div>
+
+      {isTabletMessagesLayout ? (
+        <div
+          ref={tabletActionPillRef}
+          className={`main-messages-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+        >
+          <div className={`main-messages-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+            <>
+              <button
+                type="button"
+                className="main-messages-tablet-actions-close"
+                onClick={() => setTabletActionsOpen(false)}
+                aria-label="Close messages actions"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <div className="main-messages-tablet-actions-pill" role="menu" aria-label="Messages tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Create on Main"
+                  title="Create on Main"
+                >
+                  <SquarePen size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((value) => !value);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    navigate("/settings");
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Main settings"
+                  title="Main settings"
+                >
+                  <Settings2 size={16} />
+                </button>
+              </div>
+            </>
+          </div>
+          <button
+            type="button"
+            className={`main-messages-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+            onClick={() => setTabletActionsOpen(true)}
+            aria-label="Open messages actions"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+      ) : null}
 
       <VcRoomOverlay
         open={vcOverlayOpen}
