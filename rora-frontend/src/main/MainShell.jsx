@@ -57,7 +57,7 @@ const SECTION_SHELL_META = {
 };
 
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
-const TABLET_MAIN_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
+const TABLET_MAIN_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const VERSE_SEARCH_GIF_MAP = {
   aesthetics: aestheticVerseGif,
   aesthetic: aestheticVerseGif,
@@ -1114,7 +1114,17 @@ function MainShellInner() {
                 role="region"
                 aria-label="Verse quick access"
               >
+                <button
+                  type="button"
+                  className={`main-top-quick-access-tablet-toggle${quickAccessDropdownOpen ? " is-open" : ""}`}
+                  onClick={() => setQuickAccessDropdownOpen((prev) => !prev)}
+                  aria-label="Quick access"
+                  aria-expanded={quickAccessDropdownOpen}
+                >
+                  <ChevronLeft size={18} />
+                </button>
                 <div className="main-top-quick-access-tablet-content">
+                  <span className="main-top-quick-access-title">Quick Access</span>
                   <div className="main-top-quick-access-tablet-viewport">
                     <div className="main-top-quick-access-tablet-track">
                       {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
@@ -1125,18 +1135,20 @@ function MainShellInner() {
                           <button
                             key={`tablet-pin-workbench-${key}`}
                             type="button"
-                            className="main-top-quick-access-tablet-card"
+                            className="main-pinned-workbench-chip main-top-quick-access-tablet-chip"
                             onClick={() => {
                               setQuickAccessDropdownOpen(false);
                               setVerseSettingsOpen(false);
                               openVerseFromMain(key);
                             }}
                           >
-                            <span className="main-top-quick-access-tablet-card-copy">
-                              <strong>{row.title || titleCaseVerse(key)}</strong>
-                              {comingSoon ? <small>Coming soon</small> : null}
-                              {key === versePriorityContext.defaultVerse ? <small>Default</small> : null}
-                            </span>
+                            <span>{row.title || titleCaseVerse(key)}</span>
+                            {comingSoon ? (
+                              <span className="main-pinned-workbench-chip-tag">Coming soon</span>
+                            ) : null}
+                            {key === versePriorityContext.defaultVerse ? (
+                              <span className="main-pinned-workbench-chip-tag">Default</span>
+                            ) : null}
                           </button>
                         );
                       }) : (
@@ -1145,15 +1157,6 @@ function MainShellInner() {
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className={`main-circle-btn main-top-quick-access-tablet-toggle${quickAccessDropdownOpen ? " is-open" : ""}`}
-                  onClick={() => setQuickAccessDropdownOpen((prev) => !prev)}
-                  aria-label="Quick access"
-                  aria-expanded={quickAccessDropdownOpen}
-                >
-                  <ChevronLeft size={18} />
-                </button>
               </div>
             ) : showCompactQuickAccess ? (
               <div

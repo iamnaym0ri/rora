@@ -29,7 +29,7 @@ const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 280;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
-const TABLET_FEED_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
+const TABLET_FEED_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_FEED_END_THRESHOLD = 280;
 
 function dedupePackets(rows = []) {
@@ -304,26 +304,30 @@ function buildShareTargetsFromFriendsCorner(rows = []) {
   );
 }
 
-function MediaCell({ item, alt = "Verse media", maxHeightClass = "" }) {
+function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, forceHeight }) {
   if (!item?.url) {
     return <div className="main-media-empty-cell" />;
   }
+
+  const forcedStyle = forceHeight ? { height: forceHeight, objectFit: "cover" } : undefined;
 
   if (isVideoMedia(item)) {
     return (
       <video
         src={item.url}
         className={`main-media-asset ${maxHeightClass}`.trim()}
+        style={forcedStyle}
         autoPlay
         muted
         loop
         playsInline
         preload="metadata"
+        onLoadedMetadata={onLoad}
       />
     );
   }
 
-  return <img src={item.url} alt={alt} className={`main-media-asset ${maxHeightClass}`.trim()} loading="lazy" />;
+  return <img src={item.url} alt={alt} className={`main-media-asset ${maxHeightClass}`.trim()} style={forcedStyle} loading="lazy" onLoad={onLoad} />;
 }
 
 function FeedShareModal({
@@ -440,6 +444,7 @@ function JoinedVerseMediaTile({
   const [replyTarget, setReplyTarget] = useState(null);
 
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [carouselBaselineHeight, setCarouselBaselineHeight] = useState(null);
   const carouselViewportRef = useRef(null);
 
   useEffect(() => {
@@ -455,6 +460,7 @@ function JoinedVerseMediaTile({
     setPostingComment(false);
     setReplyTarget(null);
     setCarouselIndex(0);
+    setCarouselBaselineHeight(null);
     const viewport = carouselViewportRef.current;
     if (viewport) {
       viewport.scrollTo({ left: 0, behavior: "auto" });
@@ -597,6 +603,13 @@ function JoinedVerseMediaTile({
     scrollCarouselTo(carouselIndex + 1);
   }, [carouselIndex, mediaItems.length, scrollCarouselTo]);
 
+  const onFirstMediaLoad = useCallback((event) => {
+    if (carouselBaselineHeight) return;
+    const el = event.currentTarget;
+    const h = el.getBoundingClientRect().height;
+    if (h > 0) setCarouselBaselineHeight(h);
+  }, [carouselBaselineHeight]);
+
   const onCarouselScroll = useCallback((event) => {
     if (mediaItems.length <= 1) return;
     const viewport = event.currentTarget;
@@ -617,6 +630,7 @@ function JoinedVerseMediaTile({
           <div
             ref={carouselViewportRef}
             className="main-media-carousel-viewport"
+            style={carouselBaselineHeight ? { height: carouselBaselineHeight } : undefined}
             onScroll={onCarouselScroll}
           >
             {mediaItems.map((item, index) => (
@@ -625,6 +639,8 @@ function JoinedVerseMediaTile({
                   item={item}
                   alt={packet?.payload?.text || "Verse media"}
                   maxHeightClass="is-single"
+                  onLoad={index === 0 ? onFirstMediaLoad : undefined}
+                  forceHeight={index > 0 && carouselBaselineHeight ? carouselBaselineHeight : undefined}
                 />
               </div>
             ))}
@@ -907,6 +923,18 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
   const packetListRef = useRef(null);
   const tabletAutoLoadLockRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const shellRoot = document.querySelector(".main-shell-root");
+    const shouldFlagOpen = isTabletFeedLayout && tabletFriendsOpen;
+    shellRoot?.classList.toggle("is-feed-friends-open", shouldFlagOpen);
+    document.body.classList.toggle("is-feed-friends-open", shouldFlagOpen);
+    return () => {
+      shellRoot?.classList.remove("is-feed-friends-open");
+      document.body.classList.remove("is-feed-friends-open");
+    };
+  }, [isTabletFeedLayout, tabletFriendsOpen]);
 
   useEffect(() => {
     friendPostsStateRef.current = friendPostsState;

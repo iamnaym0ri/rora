@@ -31,7 +31,7 @@ const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
 const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
-const TABLET_MESSAGES_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1365px) and (pointer: coarse), (min-width: 768px) and (max-width: 1365px) and (hover: none)";
+const TABLET_MESSAGES_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function isImageUrl(url) {
   const value = String(url || "").toLowerCase();

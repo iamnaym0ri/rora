@@ -11,13 +11,17 @@ import {
   Image,
   LayoutGrid,
   List,
+  Maximize2,
   MessageCircle,
   MessagesSquare,
   MoreHorizontal,
   Palette,
+  Settings,
+  Settings2,
   SlidersHorizontal,
   Sparkles,
   Star,
+  SquarePen,
   Tv,
   UserCheck,
   UserX,
@@ -27,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { CrownI } from "../../assets/svg.jsx";
@@ -93,6 +98,39 @@ const ORBIT_CONNECTOR_LINES = [
   "92,37 65,50",   // top-right slot → core
   "16,80 45,62",   // bottom-left slot → core
   "92,80 65,62",   // bottom-right slot → core
+];
+
+const TABLET_OVERVIEW_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
+
+const TABLET_ORBIT_POSITION_ORDER = [
+  {
+    className: "bottom-left",
+    style: { left: "17%", top: "85%" },
+  },
+  {
+    className: "top-left",
+    style: { left: "15%", top: "40%" },
+  },
+  {
+    className: "top-center",
+    style: { left: "50%", top: "13%" },
+  },
+  {
+    className: "top-right",
+    style: { left: "85%", top: "40%" },
+  },
+  {
+    className: "bottom-right",
+    style: { left: "83%", top: "85%" },
+  },
+];
+
+const TABLET_ORBIT_CONNECTOR_LINES = [
+  "50,16 50,50",
+  "15,40 43,54",
+  "85,40 57,54",
+  "17,84 43,65",
+  "83,84 57,65",
 ];
 
 const SLOT_POSITION_LABELS = [
@@ -1313,7 +1351,8 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
 }
 
 export default function OverviewSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
-  const { user } = useMain();
+  const navigate = useNavigate();
+  const { user, setComposerOpen, setVerseSettingsOpen } = useMain();
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [cockpit, setCockpit] = useState({ visible: [], overflow: [], deactivated: [] });
   const [loading, setLoading] = useState(true);
@@ -1365,8 +1404,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [loadingAestheticActivity, setLoadingAestheticActivity] = useState(false);
 
   const [mainUnreadCount, setMainUnreadCount] = useState(0);
+  const [isTabletOverviewLayout, setIsTabletOverviewLayout] = useState(false);
+  const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
   const pollingRef = useRef({ stop: false, timer: null });
+  const overviewTabletActionsRef = useRef(null);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -1463,6 +1506,41 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, [loadCockpit, loadMetadata]);
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_OVERVIEW_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletOverviewLayout(mediaQueryList.matches);
+
+    syncLayout();
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (isTabletOverviewLayout) return;
+    setTabletDetailOpen(false);
+    setTabletActionsOpen(false);
+  }, [isTabletOverviewLayout]);
+
+  useEffect(() => {
+    if (!tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (overviewTabletActionsRef.current?.contains(target)) return;
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletActionsOpen]);
+
+  useEffect(() => {
     pollingRef.current.stop = false;
 
     const schedule = async () => {
@@ -1539,14 +1617,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, [selectedPanelKey, selectedPanels, selectedSubaccount]);
 
   const selectedPanel = selectedPanels.find((panel) => panel.panelKey === selectedPanelKey) || null;
+  const orbitPositionOrder = isTabletOverviewLayout ? TABLET_ORBIT_POSITION_ORDER : ORBIT_POSITION_ORDER;
+  const orbitConnectorLines = isTabletOverviewLayout ? TABLET_ORBIT_CONNECTOR_LINES : ORBIT_CONNECTOR_LINES;
 
   const slotSummaries = useMemo(() => (
     visibleSlots.map((slot, index) => ({
       slot,
       index,
-      position: ORBIT_POSITION_ORDER[index],
+      position: orbitPositionOrder[index],
     }))
-  ), [visibleSlots]);
+  ), [orbitPositionOrder, visibleSlots]);
 
   const fetchPanelData = useCallback(async (subaccount, panelKey) => {
     if (!subaccount || !panelKey || panelKey === "profile") {
@@ -2054,6 +2134,57 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     ""
   );
   const assignedSlotCount = slotDraft.filter((id) => String(id || "").trim()).length;
+  const selectedBadge = slotBadgeConfig(selectedSubaccount);
+  const selectedBadgeCount = Number(extractBadgeTotal(selectedBadge) || 0);
+  const selectedPostsCount = isAesthetic
+    ? aestheticPosts.length
+    : Array.isArray(contentSlices?.posts?.items)
+    ? contentSlices.posts.items.length
+    : 0;
+  const selectedSupplementalMetric = useMemo(() => {
+    if (!selectedSubaccount) {
+      return { label: "Panels", value: 0 };
+    }
+    if (isAesthetic) {
+      return { label: "Boards", value: aestheticBoards.length };
+    }
+    const activityCount = Array.isArray(contentSlices?.activity?.items) ? contentSlices.activity.items.length : 0;
+    if (activityCount > 0) {
+      return { label: "Activity", value: activityCount };
+    }
+    if (selectedBadgeCount > 0) {
+      return { label: "Unread", value: selectedBadgeCount };
+    }
+    return { label: "Panels", value: selectedPanels.length };
+  }, [
+    aestheticBoards.length,
+    contentSlices?.activity?.items,
+    isAesthetic,
+    selectedBadgeCount,
+    selectedPanels.length,
+    selectedSubaccount,
+  ]);
+  const tabletWidgetMetrics = useMemo(() => ([
+    { label: "Followers", value: resolvedFollowersCount ?? 0 },
+    { label: "Following", value: resolvedFollowingCount ?? 0 },
+    { label: "Posts", value: selectedPostsCount },
+    selectedSupplementalMetric,
+  ]), [
+    resolvedFollowersCount,
+    resolvedFollowingCount,
+    selectedPostsCount,
+    selectedSupplementalMetric,
+  ]);
+
+  const toggleEditMode = useCallback(() => {
+    setEditMode((prev) => {
+      if (!prev) {
+        const draft = [...cockpit.visible.slice(0, 5).map((row) => String(row.id)), "", "", "", "", ""].slice(0, 5);
+        setSlotDraft(draft);
+      }
+      return !prev;
+    });
+  }, [cockpit.visible]);
 
   useEffect(() => {
     if (!showProfilePanel) return;
@@ -2062,6 +2193,341 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       setContentType("posts");
     }
   }, [contentType, showProfilePanel]);
+
+  const tabletWidgetHeroBackground = normalizeImageSource(resolveAssetUrl(
+    selectedMeta?.heroImageUrl ||
+    selectedMeta?.fallbackConfig?.hero_image ||
+    ""
+  ));
+  const tabletWidgetBackgroundStyle = tabletWidgetHeroBackground
+    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.24), rgba(0,0,0,.76)), url(${tabletWidgetHeroBackground})` }
+    : { background: "linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.82))" };
+
+  const overviewSummaryRow = (
+    <div className={`main-overview-top-row${isTabletOverviewLayout ? " is-tablet-widget-row" : ""}`}>
+      <div className="main-overview-top-pill">
+        <span className="main-overview-stat">
+          <Users size={13} />
+          <span>Total <strong>{aggregateCounts.total}</strong></span>
+        </span>
+        <span className="main-overview-stat">
+          <UserCheck size={13} />
+          <span>Active <strong>{aggregateCounts.active}</strong></span>
+        </span>
+        <span className="main-overview-stat">
+          <UserX size={13} />
+          <span>Deactivated <strong>{aggregateCounts.deactivated}</strong></span>
+        </span>
+        <span className="main-overview-stat">
+          <Bell size={13} />
+          <span>Unread <strong>{mainUnreadCount}</strong></span>
+        </span>
+      </div>
+      <button type="button" className="main-slot-edit-trigger" onClick={toggleEditMode}>
+        <SlidersHorizontal size={13} />
+        <span>{editMode ? "Close" : "Edit Slots"}</span>
+      </button>
+    </div>
+  );
+
+  const renderCockpitDetail = ({ isModal = false } = {}) => (
+    <>
+      <div className="main-cockpit-detail-head">
+        <div className="main-cockpit-head-copy">
+          <div className="main-cockpit-head-title-row">
+            <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
+              {selectedVerseTitle}
+            </h3>
+            {selectedIsDefault ? (
+              <span className="main-overview-default-chip">Default</span>
+            ) : null}
+          </div>
+          <p>{selectedSubaccount ? `@${selectedUsername || "subaccount"} · ${selectedDisplayName}` : "Choose a slot or overflow row"}</p>
+        </div>
+        <div className="main-cockpit-detail-head-actions">
+          <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">
+            <MoreHorizontal size={16} />
+          </button>
+          {isModal ? (
+            <button
+              type="button"
+              className="main-icon-btn"
+              onClick={() => {
+                setTabletDetailOpen(false);
+                setMenuOpen(false);
+                setShowOverflow(false);
+              }}
+              aria-label="Close overview details"
+            >
+              <X size={16} />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {menuOpen && selectedSubaccount ? (
+        <div className="main-cockpit-menu">
+          <button type="button" onClick={setDefault}>Set Default</button>
+          <button type="button" onClick={togglePin}>{selectedSubaccount.isPinned ? "Unpin" : "Pin"}</button>
+          <button type="button" className="danger" onClick={() => setDeactivatePrompt(true)}>Deactivate</button>
+        </div>
+      ) : null}
+
+      {showOverflow && cockpit.overflow.length > 0 ? (
+        <div className="main-overflow-panel main-overflow-panel-right">
+          <p>Overflow subaccounts</p>
+          <div className="main-overflow-rows">
+            {cockpit.overflow.map((row) => {
+              const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
+              const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
+              return (
+                <button
+                  key={`overflow-${row.id}`}
+                  type="button"
+                  className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
+                  onClick={() => setSelectedSubId(row.id)}
+                >
+                  <SlotRenderer slot={row} meta={meta} selected={String(selectedSubId) === String(row.id)} onClick={() => setSelectedSubId(row.id)} />
+                </button>
+              );
+            })}
+          </div>
+          {cockpit.deactivated.length > 0 ? (
+            <>
+              <p className="main-overflow-subtitle">Deactivated</p>
+              {cockpit.deactivated.map((row) => (
+                <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => setSelectedSubId(row.id)}>
+                  {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
+                </button>
+              ))}
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="main-cockpit-viewer">
+        {!selectedSubaccount ? (
+          <OverviewEmpty text="Select a subaccount to inspect details." />
+        ) : (
+          <>
+            {!showAestheticNativeProfile ? (
+              <div
+                className="main-cockpit-viewer-identity"
+                style={profileBanner
+                  ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` }
+                  : { backgroundColor: "#000000" }}
+              >
+                <div className="main-cockpit-identity-main">
+                  {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
+                  <div>
+                    <p>{selectedDisplayName}</p>
+                    <span>@{selectedUsername || "subaccount"}</span>
+                  </div>
+                </div>
+                <div className="main-cockpit-identity-metrics">
+                  <p className="main-cockpit-identity-bio">
+                    {selectedBio || "No bio set for this subaccount."}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="main-cockpit-viewer-surface">
+              {showAestheticNativeProfile ? (
+                showAestheticPostFocus ? (
+                  <AestheticPostFocusSurface
+                    posts={focusedAestheticPosts}
+                    avatar={profileAvatar}
+                    displayName={selectedDisplayName}
+                    username={selectedUsername}
+                    commentsByPostId={aestheticCommentsByPostId}
+                    commentsOpenByPostId={aestheticCommentsOpenByPostId}
+                    commentsLoadingByPostId={aestheticCommentsLoadingByPostId}
+                    commentsErrorByPostId={aestheticCommentsErrorByPostId}
+                    onToggleComments={toggleAestheticCommentsForPost}
+                    onBack={() => setAestheticFocusPostId(null)}
+                  />
+                ) : (
+                  <AestheticNativeProfileSurface
+                    displayName={selectedDisplayName}
+                    username={selectedUsername}
+                    bio={selectedBio}
+                    avatar={profileAvatar}
+                    banner={profileBanner}
+                    followersCount={resolvedFollowersCount}
+                    followingCount={resolvedFollowingCount}
+                    boards={aestheticBoards}
+                    posts={aestheticPosts}
+                    activeTab={aestheticFeedTab}
+                    onTabChange={setAestheticFeedTab}
+                    onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                    onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                    onSelectPost={(item) => {
+                      const postId = Number(item?.id);
+                      setSelectedPost(item);
+                      setCommentsExpanded(false);
+                      setPostComments([]);
+                      if (Number.isFinite(postId)) {
+                        setAestheticFocusPostId(postId);
+                      } else {
+                        setAestheticFocusPostId(null);
+                      }
+                    }}
+                    selectedPostId={selectedPost?.id}
+                    loading={aestheticTabLoading}
+                  />
+                )
+              ) : showProfilePanel ? (
+                <div className="main-overview-aesthetic-surface">
+                  {!loadingProfile && !profilePayload && contentSlice.capability === "unavailable" ? (
+                    <p className="main-muted-copy" style={{ padding: "18px 0" }}>
+                      Profile browsing is not yet available for this verse. Content will appear here as support expands.
+                    </p>
+                  ) : null}
+                  <div className="main-overview-content-tabs">
+                    {DEFAULT_PROFILE_CONTENT_OPTIONS.map((option) => (
+                      <button
+                        key={`content-${option.key}`}
+                        type="button"
+                        className={contentType === option.key ? "is-active" : ""}
+                        onClick={() => setContentType(option.key)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedPost ? (
+                    <OverviewPostDetail
+                      post={selectedPost}
+                      comments={postComments}
+                      loadingComments={loadingComments}
+                      commentsExpanded={commentsExpanded}
+                      onToggleComments={async () => {
+                        const nextState = !commentsExpanded;
+                        setCommentsExpanded(nextState);
+                        if (nextState && postComments.length === 0) {
+                          await loadCommentsForPost(selectedPost);
+                        }
+                      }}
+                    />
+                  ) : null}
+
+                  <div
+                    className={`main-overview-content-scroll${
+                      loadingContent || contentSlice.capability === "unavailable" || contentSlice.items.length === 0
+                        ? " is-empty"
+                        : ""
+                    }`}
+                  >
+                    {loadingContent ? (
+                      <LoadingState compact className="main-muted-copy main-overview-empty-copy" />
+                    ) : contentSlice.capability === "unavailable" ? (
+                      <p className="main-muted-copy main-overview-empty-copy">{contentType} are unavailable for this verse right now.</p>
+                    ) : contentSlice.items.length === 0 ? (
+                      <p className="main-muted-copy main-overview-empty-copy">
+                        {contentType === "posts" ? "No posts yet." : `No ${contentType} yet.`}
+                      </p>
+                    ) : (
+                      contentSlice.items.map((item) => {
+                        if (contentType === "posts") {
+                          const cover = postCoverFromItem(item);
+                          return (
+                            <button
+                              key={`post-${item.id}`}
+                              type="button"
+                              className={`main-overview-content-card${String(selectedPost?.id) === String(item.id) ? " is-selected" : ""}`}
+                              onClick={() => {
+                                setSelectedPost(item);
+                                setCommentsExpanded(false);
+                                setPostComments([]);
+                              }}
+                            >
+                              {cover ? <img src={cover} alt="post" /> : null}
+                              <div>
+                                <p>{item?.text || "Post"}</p>
+                                <span>{formatShortDate(item?.createdAt || item?.created_at)}</span>
+                              </div>
+                            </button>
+                          );
+                        }
+
+                        return (
+                          <article key={`activity-own-${item.id}`} className={`main-overview-activity-row${item.is_read ? "" : " is-unread"}`}>
+                            <p>{activityTitle(item)}</p>
+                            <span>{activityBody(item)}</span>
+                            <div className="main-overview-activity-row-actions">
+                              <time>{formatShortDate(item?.created_at || item?.createdAt)}</time>
+                              {!item?.is_read ? (
+                                <button
+                                  type="button"
+                                  className="main-inline-btn"
+                                  onClick={() => markActivityRead([item.id])}
+                                >
+                                  Mark read
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                className="main-inline-btn"
+                                onClick={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                              >
+                                Enter verse
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              ) : showAestheticActivity ? (
+                <AestheticActivitySurface
+                  rows={aestheticActivityRows}
+                  loading={loadingAestheticActivity}
+                  tab={aestheticActivityTab}
+                  onTabChange={setAestheticActivityTab}
+                  onMarkAllRead={markAllActivityRead}
+                  onMarkRead={(activityId) => markActivityRead([activityId])}
+                  onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                />
+              ) : (
+                <PanelDataSurface
+                  selectedSubaccount={selectedSubaccount}
+                  selectedPanel={selectedPanel}
+                  panelData={activePanelData}
+                  loadingPanelData={loadingPanelData}
+                />
+              )}
+            </div>
+
+            {selectedSubaccount.state === "deactivated" ? (
+              <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
+            ) : null}
+
+            <div className="main-state-strip main-state-strip-island">
+              {selectedPanels.map((panel) => {
+                const Icon = panelIcon(panel.icon);
+                const active = panel.panelKey === selectedPanelKey;
+                return (
+                  <button
+                    key={panel.panelKey}
+                    type="button"
+                    className={`main-state-strip-btn${active ? " is-active" : ""}`}
+                    onClick={() => setSelectedPanelKey(panel.panelKey)}
+                    title={panel.label}
+                  >
+                    <Icon size={15} />
+                    <span>{panel.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
 
   if (loading) {
     return (
@@ -2085,44 +2551,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }
 
   return (
-    <section className="main-section main-overview-section">
-      <div className="main-overview-top-row">
-        <div className="main-overview-top-pill">
-          <span className="main-overview-stat">
-            <Users size={13} />
-            <span>Total <strong>{aggregateCounts.total}</strong></span>
-          </span>
-          <span className="main-overview-stat">
-            <UserCheck size={13} />
-            <span>Active <strong>{aggregateCounts.active}</strong></span>
-          </span>
-          <span className="main-overview-stat">
-            <UserX size={13} />
-            <span>Deactivated <strong>{aggregateCounts.deactivated}</strong></span>
-          </span>
-          <span className="main-overview-stat">
-            <Bell size={13} />
-            <span>Unread <strong>{mainUnreadCount}</strong></span>
-          </span>
-        </div>
-        <button type="button" className="main-slot-edit-trigger" onClick={() => {
-          setEditMode((prev) => {
-            if (!prev) {
-              const draft = [...cockpit.visible.slice(0, 5).map((row) => String(row.id)), "", "", "", "", ""].slice(0, 5);
-              setSlotDraft(draft);
-            }
-            return !prev;
-          });
-        }}>
-          <SlidersHorizontal size={13} />
-          <span>{editMode ? "Close" : "Edit Slots"}</span>
-        </button>
-      </div>
+    <section className={`main-section main-overview-section${isTabletOverviewLayout ? " is-tablet-layout" : ""}`}>
+      {!isTabletOverviewLayout ? overviewSummaryRow : null}
 
       <div className="main-cockpit-layout">
         <div className="main-cockpit-orbit">
           <svg className="main-orbit-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {ORBIT_CONNECTOR_LINES.map((points, index) => (
+            {orbitConnectorLines.map((points, index) => (
               <polyline
                 key={`link-${index}`}
                 className="main-orbit-link"
@@ -2153,7 +2588,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             const SlotRenderer = resolveCockpitSlotRenderer(slot?.verseKey);
             const badge = slotBadgeConfig(slot);
             return (
-              <div key={`slot-${index}`} className={`main-orbit-slot slot-${position.className}`}>
+              <div
+                key={`slot-${index}`}
+                className={`main-orbit-slot slot-${position.className}`}
+                style={position?.style || undefined}
+                data-sub-id={slot?.id || ""}
+              >
                 <SlotRenderer
                   slot={slot}
                   meta={meta}
@@ -2184,287 +2624,142 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           ) : null}
         </div>
 
-        <aside className="main-cockpit-detail">
-          <div className="main-cockpit-detail-head">
-            <div className="main-cockpit-head-copy">
-              <div className="main-cockpit-head-title-row">
-                <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
-                  {selectedVerseTitle}
-                </h3>
-                {selectedIsDefault ? (
-                  <span className="main-overview-default-chip">Default</span>
-                ) : null}
-              </div>
-              <p>{selectedSubaccount ? `@${selectedUsername || "subaccount"} · ${selectedDisplayName}` : "Choose a slot or overflow row"}</p>
-            </div>
-            <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">
-              <MoreHorizontal size={16} />
-            </button>
-          </div>
-
-          {menuOpen && selectedSubaccount ? (
-            <div className="main-cockpit-menu">
-              <button type="button" onClick={setDefault}>Set Default</button>
-              <button type="button" onClick={togglePin}>{selectedSubaccount.isPinned ? "Unpin" : "Pin"}</button>
-              <button type="button" className="danger" onClick={() => setDeactivatePrompt(true)}>Deactivate</button>
-            </div>
-          ) : null}
-
-          {showOverflow && cockpit.overflow.length > 0 ? (
-            <div className="main-overflow-panel main-overflow-panel-right">
-              <p>Overflow subaccounts</p>
-              <div className="main-overflow-rows">
-                {cockpit.overflow.map((row) => {
-                  const meta = getVerseMeta(normalizeVerseKey(row.verseKey), metaMap);
-                  const SlotRenderer = resolveCockpitSlotRenderer(row.verseKey);
-                  return (
+        {!isTabletOverviewLayout ? (
+          <aside className="main-cockpit-detail">
+            {renderCockpitDetail()}
+          </aside>
+        ) : (
+          <div className="main-overview-tablet-widget-stack">
+            {overviewSummaryRow}
+            <section
+              className="main-overview-tablet-widget"
+              data-selected-sub-id={selectedSubaccount?.id || ""}
+            >
+              {selectedSubaccount ? (
+                <div className="main-overview-tablet-widget-body" style={tabletWidgetBackgroundStyle}>
+                  <div className="main-overview-tablet-widget-overlay" aria-hidden="true" />
+                  <div className="main-overview-tablet-widget-header">
+                    <div className="main-overview-tablet-widget-copy">
+                      <div className="main-cockpit-head-title-row">
+                        <h3 className={`${selectedMeta?.fontClass || ""}${isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) ? " main-aesthetic-verse-label" : ""}`}>
+                          {selectedVerseTitle}
+                        </h3>
+                        {selectedIsDefault ? (
+                          <span className="main-overview-default-chip">Default</span>
+                        ) : null}
+                      </div>
+                      <p>@{selectedUsername || "subaccount"} · {selectedDisplayName}</p>
+                    </div>
                     <button
-                      key={`overflow-${row.id}`}
                       type="button"
-                      className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
-                      onClick={() => setSelectedSubId(row.id)}
+                      className="main-icon-btn main-overview-tablet-expand"
+                      onClick={() => setTabletDetailOpen(true)}
+                      aria-label="Expand subaccount details"
                     >
-                      <SlotRenderer slot={row} meta={meta} selected={String(selectedSubId) === String(row.id)} onClick={() => setSelectedSubId(row.id)} />
+                      <Maximize2 size={16} />
                     </button>
-                  );
-                })}
-              </div>
-              {cockpit.deactivated.length > 0 ? (
-                <>
-                  <p className="main-overflow-subtitle">Deactivated</p>
-                  {cockpit.deactivated.map((row) => (
-                    <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => setSelectedSubId(row.id)}>
-                      {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
-                    </button>
-                  ))}
-                </>
-              ) : null}
-            </div>
-          ) : null}
-
-          <div className="main-cockpit-viewer">
-            {!selectedSubaccount ? (
-              <OverviewEmpty text="Select a subaccount to inspect details." />
-            ) : (
-              <>
-                {!showAestheticNativeProfile ? (
-                  <div
-                    className="main-cockpit-viewer-identity"
-                    style={profileBanner
-                      ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.68)), url(${profileBanner})` }
-                      : { backgroundColor: "#000000" }}
-                  >
-                    <div className="main-cockpit-identity-main">
-                      {profileAvatar ? <img src={profileAvatar} alt={selectedDisplayName} /> : <div className="main-cockpit-identity-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</div>}
-                      <div>
-                        <p>{selectedDisplayName}</p>
-                        <span>@{selectedUsername || "subaccount"}</span>
-                      </div>
-                    </div>
-                    <div className="main-cockpit-identity-metrics">
-                      <p className="main-cockpit-identity-bio">
-                        {selectedBio || "No bio set for this subaccount."}
-                      </p>
-                    </div>
                   </div>
-                ) : null}
 
-                <div className="main-cockpit-viewer-surface">
-                  {showAestheticNativeProfile ? (
-                    showAestheticPostFocus ? (
-                      <AestheticPostFocusSurface
-                        posts={focusedAestheticPosts}
-                        avatar={profileAvatar}
-                        displayName={selectedDisplayName}
-                        username={selectedUsername}
-                        commentsByPostId={aestheticCommentsByPostId}
-                        commentsOpenByPostId={aestheticCommentsOpenByPostId}
-                        commentsLoadingByPostId={aestheticCommentsLoadingByPostId}
-                        commentsErrorByPostId={aestheticCommentsErrorByPostId}
-                        onToggleComments={toggleAestheticCommentsForPost}
-                        onBack={() => setAestheticFocusPostId(null)}
-                      />
-                    ) : (
-                      <AestheticNativeProfileSurface
-                        displayName={selectedDisplayName}
-                        username={selectedUsername}
-                        bio={selectedBio}
-                        avatar={profileAvatar}
-                        banner={profileBanner}
-                        followersCount={resolvedFollowersCount}
-                        followingCount={resolvedFollowingCount}
-                        boards={aestheticBoards}
-                        posts={aestheticPosts}
-                        activeTab={aestheticFeedTab}
-                        onTabChange={setAestheticFeedTab}
-                        onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                        onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                        onSelectPost={(item) => {
-                          const postId = Number(item?.id);
-                          setSelectedPost(item);
-                          setCommentsExpanded(false);
-                          setPostComments([]);
-                          if (Number.isFinite(postId)) {
-                            setAestheticFocusPostId(postId);
-                          } else {
-                            setAestheticFocusPostId(null);
-                          }
-                        }}
-                        selectedPostId={selectedPost?.id}
-                        loading={aestheticTabLoading}
-                      />
-                    )
-                  ) : showProfilePanel ? (
-                    <div className="main-overview-aesthetic-surface">
-                      {!loadingProfile && !profilePayload && contentSlice.capability === "unavailable" ? (
-                        <p className="main-muted-copy" style={{ padding: "18px 0" }}>
-                          Profile browsing is not yet available for this verse. Content will appear here as support expands.
-                        </p>
-                      ) : null}
-                      <div className="main-overview-content-tabs">
-                        {DEFAULT_PROFILE_CONTENT_OPTIONS.map((option) => (
-                          <button
-                            key={`content-${option.key}`}
-                            type="button"
-                            className={contentType === option.key ? "is-active" : ""}
-                            onClick={() => setContentType(option.key)}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {selectedPost ? (
-                        <OverviewPostDetail
-                          post={selectedPost}
-                          comments={postComments}
-                          loadingComments={loadingComments}
-                          commentsExpanded={commentsExpanded}
-                          onToggleComments={async () => {
-                            const nextState = !commentsExpanded;
-                            setCommentsExpanded(nextState);
-                            if (nextState && postComments.length === 0) {
-                              await loadCommentsForPost(selectedPost);
-                            }
-                          }}
-                        />
-                      ) : null}
-
-                      <div
-                        className={`main-overview-content-scroll${
-                          loadingContent || contentSlice.capability === "unavailable" || contentSlice.items.length === 0
-                            ? " is-empty"
-                            : ""
-                        }`}
-                      >
-                        {loadingContent ? (
-                          <LoadingState compact className="main-muted-copy main-overview-empty-copy" />
-                        ) : contentSlice.capability === "unavailable" ? (
-                          <p className="main-muted-copy main-overview-empty-copy">{contentType} are unavailable for this verse right now.</p>
-                        ) : contentSlice.items.length === 0 ? (
-                          <p className="main-muted-copy main-overview-empty-copy">
-                            {contentType === "posts" ? "No posts yet." : `No ${contentType} yet.`}
-                          </p>
-                        ) : (
-                          contentSlice.items.map((item) => {
-                            if (contentType === "posts") {
-                              const cover = postCoverFromItem(item);
-                              return (
-                                <button
-                                  key={`post-${item.id}`}
-                                  type="button"
-                                  className={`main-overview-content-card${String(selectedPost?.id) === String(item.id) ? " is-selected" : ""}`}
-                                  onClick={() => {
-                                    setSelectedPost(item);
-                                    setCommentsExpanded(false);
-                                    setPostComments([]);
-                                  }}
-                                >
-                                  {cover ? <img src={cover} alt="post" /> : null}
-                                  <div>
-                                    <p>{item?.text || "Post"}</p>
-                                    <span>{formatShortDate(item?.createdAt || item?.created_at)}</span>
-                                  </div>
-                                </button>
-                              );
-                            }
-
-                            return (
-                              <article key={`activity-own-${item.id}`} className={`main-overview-activity-row${item.is_read ? "" : " is-unread"}`}>
-                                <p>{activityTitle(item)}</p>
-                                <span>{activityBody(item)}</span>
-                                <div className="main-overview-activity-row-actions">
-                                  <time>{formatShortDate(item?.created_at || item?.createdAt)}</time>
-                                  {!item?.is_read ? (
-                                    <button
-                                      type="button"
-                                      className="main-inline-btn"
-                                      onClick={() => markActivityRead([item.id])}
-                                    >
-                                      Mark read
-                                    </button>
-                                  ) : null}
-                                  <button
-                                    type="button"
-                                    className="main-inline-btn"
-                                    onClick={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                                  >
-                                    Enter verse
-                                  </button>
-                                </div>
-                              </article>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-                  ) : showAestheticActivity ? (
-                    <AestheticActivitySurface
-                      rows={aestheticActivityRows}
-                      loading={loadingAestheticActivity}
-                      tab={aestheticActivityTab}
-                      onTabChange={setAestheticActivityTab}
-                      onMarkAllRead={markAllActivityRead}
-                      onMarkRead={(activityId) => markActivityRead([activityId])}
-                      onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                    />
-                  ) : (
-                    <PanelDataSurface
-                      selectedSubaccount={selectedSubaccount}
-                      selectedPanel={selectedPanel}
-                      panelData={activePanelData}
-                      loadingPanelData={loadingPanelData}
-                    />
-                  )}
+                  <div className="main-overview-tablet-metrics">
+                    {tabletWidgetMetrics.map((metric) => (
+                      <article key={metric.label} className="main-overview-tablet-metric">
+                        <span>{metric.label}</span>
+                        <strong>{metric.value}</strong>
+                      </article>
+                    ))}
+                  </div>
                 </div>
-
-                {selectedSubaccount.state === "deactivated" ? (
-                  <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
-                ) : null}
-
-                <div className="main-state-strip main-state-strip-island">
-                  {selectedPanels.map((panel) => {
-                    const Icon = panelIcon(panel.icon);
-                    const active = panel.panelKey === selectedPanelKey;
-                    return (
-                      <button
-                        key={panel.panelKey}
-                        type="button"
-                        className={`main-state-strip-btn${active ? " is-active" : ""}`}
-                        onClick={() => setSelectedPanelKey(panel.panelKey)}
-                        title={panel.label}
-                      >
-                        <Icon size={15} />
-                        <span>{panel.label}</span>
-                      </button>
-                    );
-                  })}
+              ) : (
+                <div className="main-overview-tablet-widget-empty">
+                  <p>Select a slot to preview its subaccount summary.</p>
+                  <span>The full viewer opens from the expand control once a slot is selected.</span>
                 </div>
-              </>
-            )}
+              )}
+            </section>
           </div>
-        </aside>
+        )}
       </div>
+
+      {isTabletOverviewLayout ? (
+        <div
+          ref={overviewTabletActionsRef}
+          className={`main-overview-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+        >
+          <div className={`main-overview-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+            <button
+              type="button"
+              className="main-overview-tablet-actions-close"
+              onClick={() => setTabletActionsOpen(false)}
+              aria-label="Close overview actions"
+            >
+              <ChevronRight size={16} />
+            </button>
+            <div className="main-overview-tablet-actions-pill" role="menu" aria-label="Overview tablet actions">
+              <button
+                type="button"
+                className="main-circle-btn"
+                onClick={() => {
+                  setComposerOpen(true);
+                  setTabletActionsOpen(false);
+                }}
+                aria-label="Create on Main"
+                title="Create on Main"
+              >
+                <SquarePen size={15} />
+              </button>
+              <button
+                type="button"
+                className="main-circle-btn"
+                onClick={() => {
+                  setVerseSettingsOpen((value) => !value);
+                  setTabletActionsOpen(false);
+                }}
+                aria-label="Verse settings"
+                title="Verse settings"
+              >
+                <Settings size={16} />
+              </button>
+              <button
+                type="button"
+                className="main-circle-btn"
+                onClick={() => {
+                  navigate("/settings");
+                  setTabletActionsOpen(false);
+                }}
+                aria-label="Main settings"
+                title="Main settings"
+              >
+                <Settings2 size={16} />
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`main-overview-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+            onClick={() => setTabletActionsOpen(true)}
+            aria-label="Open overview actions"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+      ) : null}
+
+      {isTabletOverviewLayout && tabletDetailOpen ? (
+        <div
+          className="main-overview-tablet-detail-overlay"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setTabletDetailOpen(false);
+              setMenuOpen(false);
+              setShowOverflow(false);
+            }
+          }}
+        >
+          <div className="main-cockpit-detail is-tablet-modal">
+            {renderCockpitDetail({ isModal: true })}
+          </div>
+        </div>
+      ) : null}
 
       {editMode ? (
         <div className="main-slot-edit-overlay" onClick={(e) => { if (e.target === e.currentTarget) setEditMode(false); }}>

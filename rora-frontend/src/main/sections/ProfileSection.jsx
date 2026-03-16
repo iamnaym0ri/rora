@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Share2, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Settings, Settings2, Share2, SquarePen, X } from "lucide-react";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
@@ -673,7 +674,10 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
   });
 }
 
+const TABLET_PROFILE_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
+
 export default function ProfileSection() {
+  const navigate = useNavigate();
   const { refreshUser } = useAuth();
   const {
     user,
@@ -684,6 +688,8 @@ export default function ProfileSection() {
     openOwnProfile,
     setActiveSection,
     setProfileShellBackground,
+    setComposerOpen,
+    setVerseSettingsOpen,
     inboxFocusIntent,
     clearInboxFocusIntent,
   } = useMain();
@@ -743,9 +749,14 @@ export default function ProfileSection() {
   const [dmActionBusy, setDmActionBusy] = useState(false);
   const [highlightedPostKey, setHighlightedPostKey] = useState("");
   const [highlightedCommentKey, setHighlightedCommentKey] = useState("");
+  const [isTabletProfileLayout, setIsTabletProfileLayout] = useState(false);
+  const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
+  const profileTabletDrawerRef = useRef(null);
+  const profileTabletActionsRef = useRef(null);
   const ownerMenuRef = useRef(null);
   const profileRef = useRef(null);
   const profileEditFileInputRefs = useRef({
@@ -761,6 +772,65 @@ export default function ProfileSection() {
   const isSelf = viewerRelation === "self";
   const isFriend = viewerRelation === "friend";
   const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_PROFILE_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletProfileLayout(mediaQueryList.matches);
+
+    syncLayout();
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (isTabletProfileLayout && isSelf) return;
+    setTabletFriendsOpen(false);
+    setTabletActionsOpen(false);
+  }, [isSelf, isTabletProfileLayout]);
+
+  useEffect(() => {
+    if (!tabletFriendsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (profileTabletDrawerRef.current?.contains(target)) return;
+      setTabletFriendsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletFriendsOpen]);
+
+  useEffect(() => {
+    if (!tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (profileTabletActionsRef.current?.contains(target)) return;
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletActionsOpen]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const isOpen = isTabletProfileLayout && tabletFriendsOpen;
+    const rootNode = document.querySelector(".main-shell-root");
+    rootNode?.classList.toggle("is-profile-friends-open", isOpen);
+    document.body.classList.toggle("is-profile-friends-open", isOpen);
+
+    return () => {
+      rootNode?.classList.remove("is-profile-friends-open");
+      document.body.classList.remove("is-profile-friends-open");
+    };
+  }, [isTabletProfileLayout, tabletFriendsOpen]);
 
   const setPersistedLike = useCallback((postKey, liked) => {
     const key = String(postKey || "");
@@ -1905,6 +1975,25 @@ export default function ProfileSection() {
     }
   }, [friendsPanelMode, orderedFocusedPosts, loadPostInteractions]);
 
+  useEffect(() => {
+    if (!isTabletProfileLayout) return;
+    if (friendsPanelMode !== "posts") return;
+    const newSource = mode === "saved" ? "saved" : "content";
+    if (focusedPostSource === newSource) return;
+    const posts = newSource === "saved" ? savedPosts : contentPosts;
+    setFocusedPostSource(newSource);
+    if (posts.length > 0) {
+      const first = posts[0];
+      setFocusedPostId(first.rawPostId || first.id);
+      loadPostInteractions(first.rawPostId || first.id, {
+        likeCountHint: Number(first.likeCount || 0),
+        forceLikeActorFetch: newSource === "saved",
+      });
+    } else {
+      setFocusedPostId(null);
+    }
+  }, [mode, friendsPanelMode, isTabletProfileLayout, focusedPostSource, savedPosts, contentPosts, loadPostInteractions]);
+
   const scrollFriendsPanelTop = useCallback((behavior = "smooth") => {
     const panel = friendsPanelRef.current;
     if (!panel) return;
@@ -2222,6 +2311,7 @@ export default function ProfileSection() {
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
   const profileBio = normalizeBioText(profile?.core?.bio);
   const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
+  const profileFriends = profile?.friends?.friends || [];
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",
@@ -2257,6 +2347,399 @@ export default function ProfileSection() {
       </button>
     );
   };
+
+  const renderFriendsList = (collapsed = false) => (
+    <div className="main-profile-friends-list">
+      {profileFriends.map((friend) => {
+        const displayName = friend?.displayName || friend?.username || "Unknown";
+        const username = friend?.username || "user";
+        const statusCopy = friendPresenceCopy(friend?.presenceStatus, username);
+        return (
+          <button
+            key={`friend-${friend.userId}`}
+            type="button"
+            className="main-profile-friend-row"
+            onClick={() => openProfileForUser(friend.userId)}
+          >
+            <span className="main-profile-friend-avatar-wrap">
+              {friend.profilePicture ? (
+                <img src={friend.profilePicture} alt={username} />
+              ) : (
+                <span className="main-profile-friend-avatar-fallback">
+                  {String(displayName).charAt(0).toUpperCase()}
+                </span>
+              )}
+              <span className={`main-presence-dot ${statusClass(friend.presenceStatus)} main-profile-friend-presence`} />
+            </span>
+            {!collapsed ? (
+              <span className="main-profile-friend-copy">
+                <p>{displayName}</p>
+                <span>{statusCopy}</span>
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+      {profileFriends.length === 0 ? (
+        <p className={`main-profile-no-friends${collapsed ? " is-collapsed" : ""}`}>No friends yet.</p>
+      ) : null}
+    </div>
+  );
+
+  const renderFocusedPostsList = () => (
+    <div className="main-profile-post-focus-list">
+      {orderedFocusedPosts.length === 0 ? (
+        <div className="main-empty-state">
+          <p>No posts to preview yet.</p>
+        </div>
+      ) : (
+        orderedFocusedPosts.map((post) => {
+          const postKey = String(post.rawPostId || post.id);
+          const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
+          const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
+          const isLoadingInteractions = !!loadingPostInteractionsById[postKey];
+          const rawLikes = interactionData?.likes || [];
+          const viewerOverride = viewerLikedOverrideByPostId[postKey];
+          const persistedLiked = !!persistedLikedByPostId[postKey];
+          const isSavedFocusedPost = post.source === "saved";
+          const viewerActor = {
+            userId: user?.id ?? null,
+            username: user?.username || "you",
+            displayName: user?.name || user?.username || "You",
+            profilePicture: user?.pfp || "",
+            profileVisibility: "public",
+          };
+          const viewerLiked = typeof viewerOverride === "boolean"
+            ? viewerOverride
+            : (rawLikes.length > 0 ? !!interactionData?.viewerLiked : (isSavedFocusedPost ? false : persistedLiked));
+          let likes = [...rawLikes];
+          if (viewerLiked && !likes.some((actor) => actorKey(actor) === actorKey(viewerActor))) {
+            likes = [viewerActor, ...likes];
+          }
+          if (!viewerLiked) {
+            likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
+          }
+          const likeFallbackCount = Number(
+            postLikeCountOverrideById[postKey] ??
+            (hasInteractionData ? likes.length : null) ??
+            post.likeCount ??
+            likes.length
+          ) || 0;
+          const likeSummary = formatLikeSentence({
+            likes,
+            viewerUserId: user?.id,
+            viewerUsername: user?.username,
+            fallbackCount: likeFallbackCount,
+            ownerPerspective,
+          });
+          const likesHidden = likeSummary.hiddenActors || [];
+          const likesExpandable = likesHidden.length > 0;
+          const likesExpanded = !!likesExpandedByPostId[postKey];
+          const likesSearch = String(likesSearchByPostId[postKey] || "").toLowerCase();
+          const likesFiltered = likesHidden.filter((actor) => {
+            const display = String(actor?.displayName || "").toLowerCase();
+            return !likesSearch || display.includes(likesSearch);
+          });
+          const postActor = {
+            userId: Number(post.userId || profile?.core?.userId || targetUserId),
+            username: post.username,
+            displayName: post.displayName,
+            profileVisibility: post.profileVisibility || profile?.core?.profileVisibility || "public",
+          };
+          const postPolicyUi = resolvePolicyUiState(postKey, {
+            postKind: "post",
+            authorUserId: postActor.userId,
+          });
+          const postVideoMeta = normalizeVideoMeta(post.videoMeta);
+          const postTrimStartSec = Number.isFinite(Number(postVideoMeta?.trimStartMs))
+            ? Number(postVideoMeta.trimStartMs) / 1000
+            : null;
+          const postTrimEndSec = Number.isFinite(Number(postVideoMeta?.trimEndMs))
+            ? Number(postVideoMeta.trimEndMs) / 1000
+            : null;
+          const postCoverSec = Number.isFinite(Number(postVideoMeta?.coverTimeMs))
+            ? Number(postVideoMeta.coverTimeMs) / 1000
+            : null;
+          const mediaUrls = Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0
+            ? post.mediaUrls
+            : (post.mediaUrl ? [post.mediaUrl] : []);
+          const activeIndex = mediaUrls.length > 0
+            ? Math.min(Number(postMediaIndexByPostId[postKey] || 0), mediaUrls.length - 1)
+            : 0;
+          const activeMediaUrl = mediaUrls[activeIndex] || "";
+          const baselineAspect = mediaUrls.length > 1
+            ? Number(postBaselineAspectByPostId[postKey] || 0.72)
+            : null;
+          const parentComments = interactionData?.comments?.parents || [];
+          const commentsCount = Math.max(parentComments.length, Number(post.commentCount || 0));
+          const commentsExpanded = !!commentsExpandedByPostId[postKey];
+          const commentsPanelOpen = commentsExpanded || !!newCommentOpenByPostId[postKey];
+          const isHighlightedPost = highlightedPostKey === postKey;
+
+          return (
+            <article
+              key={`focused-post-${postKey}`}
+              className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}`}
+              data-post-key={postKey}
+            >
+              <header className="main-profile-focused-post-head">
+                <div className="main-profile-focused-post-user">
+                  {post.profilePicture ? (
+                    <img src={post.profilePicture} alt={actorDisplayName(postActor)} />
+                  ) : (
+                    <div className="main-profile-focused-avatar-fallback">
+                      {String(actorDisplayName(postActor) || "U").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <p>{renderActorName(postActor, { className: "main-profile-focused-author-name" })}</p>
+                </div>
+                {!isSavedFocusedPost ? (
+                  <div className="main-profile-focused-post-actions">
+                    <button
+                      type="button"
+                      className={`main-profile-focused-icon-btn is-like${viewerLiked ? " is-active" : ""}`}
+                      onClick={() => {
+                        void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
+                      }}
+                      aria-label="Like post"
+                      title={postPolicyUi.likeDisabled ? "Likes disabled" : "Like post"}
+                      disabled={postPolicyUi.likeDisabled}
+                    >
+                      <Heart size={27} className={`main-profile-focused-heart${viewerLiked ? " is-liked" : ""}`} />
+                    </button>
+                    <button
+                      type="button"
+                      className="main-profile-focused-icon-btn is-comment"
+                      onClick={() => {
+                        void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
+                      }}
+                      aria-label="Comment on post"
+                      title={postPolicyUi.commentDisabled ? postPolicyUi.commentReason : "Comment on post"}
+                      disabled={postPolicyUi.commentDisabled}
+                    >
+                      <MessageCircle size={27} />
+                    </button>
+                  </div>
+                ) : null}
+              </header>
+
+              <div className="main-profile-focused-post-media">
+                {mediaUrls.length > 0 ? (
+                  <div
+                    ref={(node) => setFocusedCarouselViewportRef(postKey, node)}
+                    className="main-profile-focused-post-media-viewport"
+                    style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
+                    onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
+                  >
+                    {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
+                      <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
+                        {isVideoUrl(url) ? (
+                          <video
+                            src={url}
+                            controls
+                            preload="metadata"
+                            className="main-profile-focused-media-asset"
+                            onLoadedMetadata={(event) => {
+                              const media = event.currentTarget;
+                              const seek = Number.isFinite(postCoverSec) ? postCoverSec : postTrimStartSec;
+                              if (Number.isFinite(seek) && seek > 0) {
+                                try { media.currentTime = seek; } catch { /* ignore */ }
+                              }
+                            }}
+                            onPlay={(event) => {
+                              const media = event.currentTarget;
+                              if (Number.isFinite(postTrimStartSec) && media.currentTime < Math.max(0, postTrimStartSec - 0.05)) {
+                                try { media.currentTime = postTrimStartSec; } catch { /* ignore */ }
+                              }
+                            }}
+                            onTimeUpdate={(event) => {
+                              const media = event.currentTarget;
+                              if (Number.isFinite(postTrimEndSec) && media.currentTime >= postTrimEndSec) {
+                                media.pause();
+                                const fallback = Number.isFinite(postTrimStartSec) ? postTrimStartSec : 0;
+                                try { media.currentTime = fallback; } catch { /* ignore */ }
+                              }
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src={url}
+                            alt={post.text || "Focused post"}
+                            className="main-profile-focused-media-asset"
+                            onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="main-profile-media-fallback">Preview unavailable</div>
+                )}
+
+                {mediaUrls.length > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      className="main-profile-focused-media-nav is-left"
+                      onClick={() => shiftFocusedPostMedia(postKey, -1, mediaUrls.length)}
+                      aria-label="Previous media"
+                      title="Previous media"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="main-profile-focused-media-nav is-right"
+                      onClick={() => shiftFocusedPostMedia(postKey, 1, mediaUrls.length)}
+                      aria-label="Next media"
+                      title="Next media"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                    <span className="main-profile-focused-media-count">
+                      {activeIndex + 1}/{mediaUrls.length}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+
+              <div className="main-profile-focused-post-caption">
+                <p>
+                  <MentionRichText
+                    text={post.text || "Shared on Main."}
+                    mentionClassName="main-mention-inline-btn"
+                    onMentionClick={openProfileByMention}
+                  />
+                </p>
+                <span>{formatRelativeAge(post.createdAt)}</span>
+              </div>
+
+              {isSavedFocusedPost ? (
+                <div className="main-media-tile-actions">
+                  <button
+                    type="button"
+                    className={`main-media-tile-action${viewerLiked ? " is-on is-liked" : ""}`}
+                    onClick={() => {
+                      void togglePostLike(postKey, { postKind: "post", authorUserId: postActor.userId });
+                    }}
+                  >
+                    <Heart size={14} fill={viewerLiked ? "currentColor" : "none"} />
+                    {likeFallbackCount}
+                  </button>
+                  <button
+                    type="button"
+                    className="main-media-tile-action"
+                    onClick={() => {
+                      if (commentsCount > 0) {
+                        toggleCommentsDropdown(postKey);
+                        return;
+                      }
+                      void openCommentComposer(postKey, { postKind: "post", authorUserId: postActor.userId });
+                    }}
+                  >
+                    <MessageCircle size={14} />
+                    {commentsCount}
+                  </button>
+                  <button
+                    type="button"
+                    className="main-media-tile-action is-on is-saved"
+                    disabled
+                  >
+                    <Bookmark size={14} fill="currentColor" />
+                    Saved
+                  </button>
+                  <button
+                    type="button"
+                    className="main-media-tile-action"
+                    onClick={() => {
+                      void shareProfilePost(post);
+                    }}
+                  >
+                    <Share2 size={14} />
+                    Share
+                  </button>
+                  <button
+                    type="button"
+                    className="main-media-tile-action"
+                    onClick={() => enterVerseFromProfilePost(post)}
+                    disabled={!normalizeVerseKey(post.sourceVerseKey)}
+                  >
+                    <ArrowUpRight size={14} />
+                    Enter
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={`main-profile-focused-post-likes${likesExpandable ? " is-clickable" : ""}`}
+                    onClick={likesExpandable ? () => toggleLikesDropdown(postKey) : undefined}
+                    disabled={!likesExpandable}
+                  >
+                    {likeSummary.text}
+                  </button>
+
+                  {likesExpandable && likesExpanded ? (
+                    <div className="main-profile-focused-like-users">
+                      <input
+                        type="text"
+                        value={likesSearchByPostId[postKey] || ""}
+                        placeholder="Search display names"
+                        onChange={(event) => setLikesSearchByPostId((prev) => ({ ...prev, [postKey]: event.target.value }))}
+                      />
+                      <div className="main-profile-focused-like-users-list">
+                        {likesFiltered.length === 0 ? (
+                          <p className="main-muted-copy">No matches.</p>
+                        ) : (
+                          likesFiltered.map((actor) => (
+                            <p key={`like-user-${postKey}-${actorKey(actor)}`}>
+                              {renderActorName(actor)}
+                            </p>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {commentsCount === 0 ? (
+                    <p className="main-profile-focused-post-comments-toggle is-empty">No comments yet.</p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="main-profile-focused-post-comments-toggle"
+                      onClick={() => toggleCommentsDropdown(postKey)}
+                    >
+                      {commentsCount} comments
+                    </button>
+                  )}
+                </>
+              )}
+
+              <div className={`main-profile-focused-comments-panel main-profile-collapse${commentsPanelOpen ? " is-open" : ""}`}>
+                <div className="main-profile-collapse-inner">
+                  {isLoadingInteractions && !commentsPanelOpen ? (
+                    <LoadingState compact className="main-muted-copy" />
+                  ) : (
+                    renderThreadList({
+                      postKey,
+                      interactionData,
+                      postKind: "post",
+                      ownerUserId: targetUserId,
+                      ownerUsername: profile?.core?.username || "",
+                      emptyLabel: "No comments yet.",
+                      composerButtonLabel: "Add a comment",
+                      expectedCount: commentsCount,
+                      unavailableLabel: "Comments could not be loaded right now.",
+                    })
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })
+      )}
+    </div>
+  );
 
   const renderThreadList = ({
     postKey,
@@ -2668,9 +3151,26 @@ export default function ProfileSection() {
             </button>
           </div>
 
-          <div className="main-profile-stream-shell">
-            <div className="main-profile-stream">
-              {mode === "content" ? (
+          <div className={`main-profile-stream-shell${isTabletProfileLayout && isPostsMode ? " is-focused-posts" : ""}`}>
+            {isTabletProfileLayout && isPostsMode ? (
+              <>
+                <div className="main-profile-tablet-post-focus-head">
+                  <h3>Posts</h3>
+                  <button
+                    type="button"
+                    className="main-profile-friends-back-btn"
+                    onClick={backToFriendsList}
+                    aria-label="Go back"
+                    title="Go back"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                </div>
+                {renderFocusedPostsList()}
+              </>
+            ) : (
+              <div className="main-profile-stream">
+                {mode === "content" ? (
                 contentTimeline.length === 0 ? (
                   <div className="main-empty-state">
                     <p>No Main content yet.</p>
@@ -3098,10 +3598,11 @@ export default function ProfileSection() {
                   </div>
                 ))
               )}
-            </div>
+              </div>
+            )}
           </div>
 
-          {(mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
+          {!isTabletProfileLayout && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
             <button type="button" className="main-load-more" onClick={onLoadMore} disabled={loadingMore}>
               {loadingMore ? "Loading..." : "Load more"}
             </button>
@@ -3496,44 +3997,112 @@ export default function ProfileSection() {
               )}
             </div>
           ) : (
-            <div className="main-profile-friends-list">
-              {(profile.friends?.friends || []).map((friend) => {
-                const displayName = friend?.displayName || friend?.username || "Unknown";
-                const username = friend?.username || "user";
-                const statusCopy = friendPresenceCopy(friend?.presenceStatus, username);
-                return (
-                  <button
-                    key={`friend-${friend.userId}`}
-                    type="button"
-                    className="main-profile-friend-row"
-                    onClick={() => openProfileForUser(friend.userId)}
-                  >
-                    <span className="main-profile-friend-avatar-wrap">
-                      {friend.profilePicture ? (
-                        <img src={friend.profilePicture} alt={username} />
-                      ) : (
-                        <span className="main-profile-friend-avatar-fallback">
-                          {String(displayName).charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <span className={`main-presence-dot ${statusClass(friend.presenceStatus)} main-profile-friend-presence`} />
-                    </span>
-                    {!isFriendsCollapsed ? (
-                      <span className="main-profile-friend-copy">
-                        <p>{displayName}</p>
-                        <span>{statusCopy}</span>
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-              {(profile.friends?.friends || []).length === 0 ? (
-                <p className={`main-profile-no-friends${isFriendsCollapsed ? " is-collapsed" : ""}`}>No friends yet.</p>
-              ) : null}
-            </div>
+            renderFriendsList(isFriendsCollapsed)
           )}
         </aside>
       </div>
+
+      {isTabletProfileLayout && isSelf ? (
+        <>
+          <div className={`main-profile-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
+            <button
+              type="button"
+              className="main-profile-tablet-fab"
+              onClick={() => setTabletFriendsOpen(true)}
+              aria-label="Open friends list"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          <aside
+            ref={profileTabletDrawerRef}
+            className={`main-profile-tablet-friends-drawer${tabletFriendsOpen ? " is-open" : ""}`}
+          >
+            <div className="main-profile-tablet-friends-head">
+              <div className="main-profile-tablet-friends-head-copy">
+                <h3>Friends List</h3>
+                <p>Tap a friend to open profile.</p>
+              </div>
+            </div>
+            {renderFriendsList(false)}
+            <button
+              type="button"
+              className="main-profile-tablet-friends-close"
+              onClick={() => setTabletFriendsOpen(false)}
+              aria-label="Close friends list"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </aside>
+        </>
+      ) : null}
+
+      {isTabletProfileLayout ? (
+        <>
+          <div
+            ref={profileTabletActionsRef}
+            className={`main-profile-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+          >
+            <div className={`main-profile-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+              <button
+                type="button"
+                className="main-profile-tablet-actions-close"
+                onClick={() => setTabletActionsOpen(false)}
+                aria-label="Close profile actions"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <div className="main-profile-tablet-actions-pill" role="menu" aria-label="Profile tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Create on Main"
+                  title="Create on Main"
+                >
+                  <SquarePen size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((value) => !value);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    navigate("/settings");
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Main settings"
+                  title="Main settings"
+                >
+                  <Settings2 size={16} />
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`main-profile-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+              onClick={() => setTabletActionsOpen(true)}
+              aria-label="Open profile actions"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </div>
+        </>
+      ) : null}
 
       {isSelf && profileEditOpen ? (
         <div

@@ -139,6 +139,41 @@ const SECTION_CASES = [
     prepare: async (page) => {
       await page.getByRole("button", { name: "Overview" }).click();
       await expect(page.locator(".main-shell-watermark span")).toHaveText("Overview", { timeout: 20000 });
+      await expect(page.locator(".main-top-chrome[data-section='overview'] .main-top-create-btn")).toBeHidden();
+      await expect(page.locator(".main-top-chrome[data-section='overview'] .main-top-verse-settings-btn")).toBeHidden();
+      await expect(page.locator(".main-top-chrome[data-section='overview'] .main-top-main-settings-btn")).toBeHidden();
+      await expect(page.locator(".main-cockpit-layout > .main-cockpit-detail")).toHaveCount(0);
+
+      const widget = page.locator(".main-overview-tablet-widget");
+      await expect(widget).toBeVisible({ timeout: 20000 });
+      await expect(page.locator(".main-overview-top-row.is-tablet-widget-row")).toBeVisible({ timeout: 20000 });
+
+      const initialSelectedId = await widget.getAttribute("data-selected-sub-id");
+      const nextSlotId = await page.locator(".main-orbit-slot").evaluateAll((nodes, currentId) => {
+        const next = nodes.find((node) => {
+          const id = node.getAttribute("data-sub-id");
+          return id && id !== currentId;
+        });
+        return next?.getAttribute("data-sub-id") || "";
+      }, initialSelectedId);
+
+      if (nextSlotId) {
+        await page.locator(`.main-orbit-slot[data-sub-id="${nextSlotId}"] .vf-cockpit-slot`).click();
+        await expect(widget).toHaveAttribute("data-selected-sub-id", nextSlotId);
+      }
+
+      await page.getByRole("button", { name: "Expand subaccount details" }).click();
+      await expect(page.locator(".main-overview-tablet-detail-overlay")).toBeVisible({ timeout: 20000 });
+      await page.locator(".main-overview-tablet-detail-overlay").click({ position: { x: 8, y: 8 } });
+      await expect(page.locator(".main-overview-tablet-detail-overlay")).toHaveCount(0);
+
+      const actionsFab = page.getByRole("button", { name: "Open overview actions" });
+      await expect(actionsFab).toBeVisible({ timeout: 20000 });
+      await actionsFab.click();
+      await expect(page.locator(".main-overview-tablet-actions-pill")).toBeVisible({ timeout: 20000 });
+      await expectBackdropBlur(page, [".main-overview-tablet-actions-pill", ".main-top-left"]);
+      await page.getByRole("button", { name: "Close overview actions" }).click();
+      await expect(page.locator(".main-overview-tablet-actions-panel")).not.toHaveClass(/is-open/);
     },
   },
   {

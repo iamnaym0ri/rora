@@ -337,6 +337,182 @@ const DEFAULT_PINNED_WORKBENCH = {
   favourites: ["aesthetics"],
 };
 
+const DEFAULT_OVERVIEW_COCKPIT = {
+  visible: [
+    {
+      id: 9101,
+      verseKey: "aesthetics",
+      verseName: "Aesthetics Verse",
+      isDefault: true,
+      isPinned: true,
+      state: "active",
+      profileData: {
+        username: "missMakim4",
+        displayName: "missMakim4",
+        bio: "Moodboards, references, and visual studies.",
+        profile_picture: svgDataUri("#120b16", "#f5d8ff", "OV1"),
+        banner: svgDataUri("#100910", "#6f617a", "Aesthetics"),
+      },
+      socialCounts: {
+        followers: 2,
+        following: 2,
+      },
+    },
+    {
+      id: 9102,
+      verseKey: "anime",
+      verseName: "Anime Verse",
+      isPinned: true,
+      state: "active",
+      profileData: {
+        username: "missMakim4",
+        displayName: "missMakim4",
+        bio: "Episode notes and scene studies.",
+        profile_picture: svgDataUri("#120b16", "#f5d8ff", "OV2"),
+        banner: svgDataUri("#101424", "#ff77c4", "Anime"),
+      },
+      panels: [
+        { panelKey: "activity", label: "Activity", icon: "Bell", dataSourceKey: "verse.activity.recent", capability: "full" },
+      ],
+      socialCounts: {
+        followers: 3,
+        following: 2,
+      },
+    },
+    {
+      id: 9103,
+      verseKey: "car",
+      verseName: "Car Verse",
+      state: "active",
+      profileData: {
+        username: "missMakim4",
+        displayName: "missMakim4",
+        bio: "Night drives and clean fitment references.",
+        profile_picture: svgDataUri("#120b16", "#f5d8ff", "OV3"),
+        banner: svgDataUri("#15100d", "#7d1b1b", "Car"),
+      },
+      panels: [
+        { panelKey: "activity", label: "Activity", icon: "Bell", dataSourceKey: "verse.activity.recent", capability: "full" },
+      ],
+      socialCounts: {
+        followers: 1,
+        following: 1,
+      },
+    },
+    {
+      id: 9104,
+      verseKey: "tech",
+      verseName: "Tech Verse",
+      state: "active",
+      profileData: {
+        username: "missMakim4",
+        displayName: "missMakim4",
+        bio: "Build logs and shipping notes.",
+        profile_picture: svgDataUri("#120b16", "#f5d8ff", "OV4"),
+        banner: svgDataUri("#081019", "#2d7cff", "Tech"),
+      },
+      panels: [
+        { panelKey: "activity", label: "Activity", icon: "Bell", dataSourceKey: "verse.activity.recent", capability: "full" },
+      ],
+      socialCounts: {
+        followers: 4,
+        following: 3,
+      },
+    },
+  ],
+  overflow: [],
+  deactivated: [],
+};
+
+const DEFAULT_OVERVIEW_PROFILES: Record<string, Record<string, unknown>> = Object.fromEntries(
+  DEFAULT_OVERVIEW_COCKPIT.visible.map((row) => [
+    String(row.id),
+    {
+      profileData: row.profileData,
+      socialCounts: row.socialCounts,
+    },
+  ]),
+);
+
+const DEFAULT_OVERVIEW_CONTENT: Record<string, Record<string, { items: Array<Record<string, unknown>>; hasMore: boolean; capability: string }>> = {
+  "9101": {
+    posts: {
+      items: [
+        { id: "a-post-1", text: "Reference stack", createdAt: "2026-03-13T10:00:00.000Z", mediaUrl: svgDataUri("#1b0716", "#ff87b9", "A1") },
+        { id: "a-post-2", text: "Palette pull", createdAt: "2026-03-12T08:00:00.000Z", mediaUrl: svgDataUri("#180914", "#f5d8ff", "A2") },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+    boards: {
+      items: [
+        { id: "board-1", name: "Soft chaos", displayImageUrl: svgDataUri("#160812", "#fcb4d7", "B1") },
+        { id: "board-2", name: "Night notes", displayImageUrl: svgDataUri("#0f0a13", "#9e85ff", "B2") },
+        { id: "board-3", name: "Texture pull", displayImageUrl: svgDataUri("#120f1a", "#c6b2ff", "B3") },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+    activity: {
+      items: [
+        { id: "a-activity-1", title: "Board liked", body: "Someone saved Soft chaos.", createdAt: "2026-03-13T12:00:00.000Z", is_read: false },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+  },
+  "9102": {
+    posts: {
+      items: [
+        { id: "anime-post-1", text: "Episode breakdown", createdAt: "2026-03-11T10:00:00.000Z", mediaUrl: svgDataUri("#0d1120", "#ff9fd7", "AN") },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+    activity: {
+      items: [
+        { id: "anime-activity-1", title: "Reply from mangaorbit", body: "scene pacing notes", createdAt: "2026-03-10T10:00:00.000Z", is_read: false },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+  },
+  "9103": {
+    posts: {
+      items: [
+        { id: "car-post-1", text: "Late-night lane", createdAt: "2026-03-10T09:00:00.000Z", mediaUrl: svgDataUri("#15110f", "#f58c5a", "CR") },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+    activity: {
+      items: [],
+      hasMore: false,
+      capability: "partial",
+    },
+  },
+  "9104": {
+    posts: {
+      items: [
+        { id: "tech-post-1", text: "Ship notes", createdAt: "2026-03-09T07:00:00.000Z", mediaUrl: svgDataUri("#06111b", "#5fb8ff", "TC") },
+      ],
+      hasMore: false,
+      capability: "full",
+    },
+    activity: {
+      items: [],
+      hasMore: false,
+      capability: "partial",
+    },
+  },
+};
+
+const DEFAULT_OVERVIEW_PANEL_DATA: Record<string, Record<string, unknown>> = {
+  "anime:activity": { panelKey: "activity", dataSourceKey: "verse.activity.recent", loaded: true, capability: "full", data: [] },
+  "car:activity": { panelKey: "activity", dataSourceKey: "verse.activity.recent", loaded: true, capability: "partial", data: [] },
+  "tech:activity": { panelKey: "activity", dataSourceKey: "verse.activity.recent", loaded: true, capability: "partial", data: [] },
+};
+
 const DEFAULT_MESSAGE_CONTACTS = [
   {
     id: 2002,
@@ -753,6 +929,58 @@ export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions 
       });
     }
 
+    if (path.endsWith("/rora/main/overview/poll")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(includePinnedWorkbenchFixture ? {
+          cockpit: DEFAULT_OVERVIEW_COCKPIT,
+          mainUnreadCount: 4,
+        } : {
+          cockpit: { visible: [], overflow: [], deactivated: [] },
+          mainUnreadCount: 0,
+        }),
+      });
+    }
+
+    if (/\/rora\/main\/overview\/panel-data\/[^/]+\/[^/]+$/i.test(path) && method === "GET") {
+      const [, , , , , verseKey = "", panelKey = ""] = path.split("/");
+      const payload = includePinnedWorkbenchFixture
+        ? DEFAULT_OVERVIEW_PANEL_DATA[`${String(verseKey).toLowerCase()}:${String(panelKey).toLowerCase()}`]
+          || { panelKey, dataSourceKey: "overview.panel", loaded: false, capability: "unavailable", data: null }
+        : { panelKey, dataSourceKey: "overview.panel", loaded: false, capability: "unavailable", data: null };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(payload),
+      });
+    }
+
+    if (/\/rora\/main\/overview\/subaccount\/\d+\/profile$/i.test(path) && method === "GET") {
+      const subaccountId = String(path.split("/").slice(-2, -1)[0] || "");
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(includePinnedWorkbenchFixture ? (DEFAULT_OVERVIEW_PROFILES[subaccountId] || { profileData: {}, socialCounts: {} }) : { profileData: {}, socialCounts: {} }),
+      });
+    }
+
+    if (/\/rora\/main\/overview\/subaccount\/\d+\/content$/i.test(path) && method === "GET") {
+      const subaccountId = String(path.split("/").slice(-2, -1)[0] || "");
+      const contentType = String(url.searchParams.get("contentType") || "posts").toLowerCase();
+      const payload = includePinnedWorkbenchFixture
+        ? DEFAULT_OVERVIEW_CONTENT[subaccountId]?.[contentType] || { items: [], hasMore: false, capability: "unavailable" }
+        : { items: [], hasMore: false, capability: "unavailable" };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...payload,
+          dataSourceKey: `overview.${contentType}`,
+        }),
+      });
+    }
+
     if (path.endsWith("/rora/main/messages/contacts")) {
       const query = String(url.searchParams.get("q") || "").trim().toLowerCase();
       const contacts = !includeTabletMessagesFixture
@@ -944,6 +1172,33 @@ export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions 
 
     if (path.endsWith("/verses/settings")) {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ settings: {} }) });
+    }
+
+    if (/\/verses\/users\/subacc\/\d+\/connections$/i.test(path) && method === "GET") {
+      const subaccountId = String(path.split("/").slice(-2, -1)[0] || "");
+      const profile = DEFAULT_OVERVIEW_PROFILES[subaccountId] || { socialCounts: {} };
+      const followersCount = Number((profile.socialCounts as Record<string, unknown>)?.followers || 0);
+      const followingCount = Number((profile.socialCounts as Record<string, unknown>)?.following || 0);
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          followers: Array.from({ length: followersCount }, (_, index) => ({ id: index + 1 })),
+          following: Array.from({ length: followingCount }, (_, index) => ({ id: index + 1 })),
+        }),
+      });
+    }
+
+    if (path.endsWith("/verses/activity") && method === "GET") {
+      const verseType = String(url.searchParams.get("verseType") || "").toLowerCase();
+      const row = verseType === "aesthetics"
+        ? DEFAULT_OVERVIEW_CONTENT["9101"]?.activity?.items || []
+        : [];
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: row }),
+      });
     }
 
     if (method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE") {

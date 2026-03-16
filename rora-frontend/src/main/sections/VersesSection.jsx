@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, LibraryBig, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -27,6 +27,8 @@ const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   anime: "A fandom-forward lane for anime highlights, scenes, character arcs, and watchlist chatter. Follow weekly momentum, discuss episode drops, and keep franchise conversations organized across genres and eras.",
   car: "An automotive lane for builds, meets, tuning culture, and design-first storytelling. Compare platform trends, follow community favorites, and collect references for performance, fitment, and visual execution.",
 };
+
+const TABLET_VERSE_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function dedupeByVerse(rows = []) {
   const map = new Map();
@@ -124,6 +126,9 @@ export default function VersesSection({ versePriorityContext = null }) {
     clearVerseHubIntent,
     verseBrowseMode,
     setVerseShellBackground,
+    setComposerOpen,
+    setVerseSettingsOpen,
+    toggleVerseBrowseMode,
   } = useMain();
 
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
@@ -158,6 +163,11 @@ export default function VersesSection({ versePriorityContext = null }) {
   const recommendationNodeMapRef = useRef(new Map());
   const heroSwipeRef = useRef({ active: false, startX: 0, startY: 0, pointerId: null });
   const heroWheelLockRef = useRef(0);
+  const tabletVerseDrawerRef = useRef(null);
+  const tabletVerseActionsRef = useRef(null);
+  const [isTabletVersesLayout, setIsTabletVersesLayout] = useState(false);
+  const [tabletRecommendationsOpen, setTabletRecommendationsOpen] = useState(false);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -289,6 +299,55 @@ export default function VersesSection({ versePriorityContext = null }) {
     const timer = setTimeout(() => setBrowseModeTransitioning(false), 280);
     return () => clearTimeout(timer);
   }, [verseBrowseMode]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mediaQueryList = window.matchMedia(TABLET_VERSE_MEDIA_QUERY);
+    const syncLayout = () => setIsTabletVersesLayout(mediaQueryList.matches);
+
+    syncLayout();
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (isTabletVersesLayout) return;
+    setTabletRecommendationsOpen(false);
+    setTabletActionsOpen(false);
+  }, [isTabletVersesLayout]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const shellRoot = document.querySelector(".main-shell-root");
+    const shouldFlagOpen = isTabletVersesLayout && tabletRecommendationsOpen;
+    shellRoot?.classList.toggle("is-verses-rec-open", shouldFlagOpen);
+    document.body.classList.toggle("is-verses-rec-open", shouldFlagOpen);
+    return () => {
+      shellRoot?.classList.remove("is-verses-rec-open");
+      document.body.classList.remove("is-verses-rec-open");
+    };
+  }, [isTabletVersesLayout, tabletRecommendationsOpen]);
+
+  useEffect(() => {
+    if (!tabletRecommendationsOpen && !tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (tabletVerseDrawerRef.current?.contains(target)) return;
+      if (tabletVerseActionsRef.current?.contains(target)) return;
+      setTabletRecommendationsOpen(false);
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletRecommendationsOpen, tabletActionsOpen]);
 
   const recommendationEntries = useMemo(() => {
     const sourceBuckets = [
@@ -813,6 +872,169 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
   }, [stepCarousel]);
 
+  const handleTabletBrowseToggle = useCallback(() => {
+    toggleVerseBrowseMode();
+    setTabletRecommendationsOpen(false);
+  }, [toggleVerseBrowseMode]);
+
+  const recommendationPanelContent = isTabletVersesLayout || !verseBrowseMode ? (
+    <>
+      <div className={`main-section-head${isTabletVersesLayout ? " main-verse-rec-tablet-head" : ""}`}>
+        {isTabletVersesLayout ? (
+          <>
+            <div className="main-verse-rec-head-copy">
+              <h3>Recommendations</h3>
+              <p>Verse-native widgets with feedback + like flows.</p>
+            </div>
+            <div className="main-verse-rec-tablet-actions">
+              <button
+                type="button"
+                className="main-top-browse-toggle"
+                onClick={handleTabletBrowseToggle}
+                aria-label={verseBrowseMode ? "Exit browse mode" : "Browse Library"}
+                title={verseBrowseMode ? "Exit Browse Mode" : "Browse Library"}
+              >
+                <LibraryBig size={15} />
+                <span>{verseBrowseMode ? "Exit Browse" : "Browse Library"}</span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h3>Recommendations</h3>
+            <p>Verse-native widgets with feedback + like flows.</p>
+          </>
+        )}
+      </div>
+      <div className="main-rec-list">
+        {!recommendationsEnabled ? (
+          <div className="main-rec-disabled-card">
+            <p>Recommendations disabled in Settings.</p>
+            <span>Enable "Verse Recommendations" to restore this panel.</span>
+          </div>
+        ) : (
+          <>
+            {hasRecommendations ? recommendationEntries.map((entry) => {
+              const { verse, verseKey: key, bucket, rank } = entry;
+              const liked = likesSet.has(key);
+              const meta = getVerseMeta(key, metaMap);
+              const Renderer = resolveRecommendationRenderer(key);
+              const pending = updatingVerse.includes(key);
+              const reasons = recommendationReasons(verse);
+              const tags = recommendationTags(verse);
+              const breakdownBadges = recommendationBreakdownBadges(verse);
+              const likeCount = countValue(verse?.likeCount, verse?.like_count);
+              const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
+              const comingSoon = isComingSoonVerse(key);
+              return (
+                <div
+                  key={`rec-${key}`}
+                  className="main-rec-entry"
+                  onMouseEnter={() => setFocusVerseKey(key)}
+                  onFocus={() => setFocusVerseKey(key)}
+                  onClick={() => setFocusVerseKey(key)}
+                  onKeyDown={(event) => {
+                    if (event.currentTarget !== event.target) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setFocusVerseKey(key);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Preview ${verse.title || meta.displayName || titleCaseVerse(key)}`}
+                  ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
+                >
+                  <Renderer
+                    verse={verse}
+                    meta={meta}
+                    liked={liked}
+                    onLike={toggleLike}
+                    onJoin={joinVerse}
+                    joinDisabled={comingSoon}
+                    joinLabel={comingSoon ? "Coming soon" : "Join"}
+                    onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
+                    enterDisabled={comingSoon}
+                    enterLabel={comingSoon ? "Coming soon" : "Enter"}
+                    onDismiss={toggleDismiss}
+                    pending={pending}
+                  />
+                  {reasons.length > 0 || tags.length > 0 || breakdownBadges.length > 0 || likeCount != null || memberCount != null ? (
+                    <div className="main-rec-insights">
+                      {reasons.length > 0 ? (
+                        <div className="main-rec-chip-row">
+                          {reasons.map((reason) => (
+                            <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
+                          ))}
+                        </div>
+                      ) : null}
+                      {tags.length > 0 ? (
+                        <div className="main-rec-chip-row">
+                          {tags.map((tag) => (
+                            <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
+                          ))}
+                        </div>
+                      ) : null}
+                      {breakdownBadges.length > 0 ? (
+                        <div className="main-rec-chip-row">
+                          {breakdownBadges.map((badge) => (
+                            <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
+                          ))}
+                        </div>
+                      ) : null}
+                      {likeCount != null || memberCount != null ? (
+                        <p className="main-rec-statline">
+                          {likeCount != null ? `${likeCount} likes` : null}
+                          {likeCount != null && memberCount != null ? " | " : null}
+                          {memberCount != null ? `${memberCount} members` : null}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            }) : (
+              <div className="main-rec-disabled-card">
+                <p>No recommendations available right now.</p>
+                <span>Interact with more verses to improve recommendation coverage.</span>
+              </div>
+            )}
+            {hub.hiddenRecommendations.length > 0 ? (
+              <div className="main-hidden-rec-block">
+                <p>Dismissed</p>
+                {hub.hiddenRecommendations.map((verse) => (
+                  <button
+                    key={`hidden-${verse.verseType}`}
+                    type="button"
+                    className="main-inline-btn"
+                    onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
+                  >
+                    Restore {verse.title || titleCaseVerse(verse.verseType)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="main-browse-side-panels">
+        <div className="main-browse-override-card">
+          <h3 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>{browseNativeTitle}</h3>
+          <p>{browseDescription}</p>
+        </div>
+        <div className="main-browse-override-stats">
+          <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>
+          <p><span>Members</span><strong>{membersDisplay}</strong></p>
+          <p><span>Public likes</span><strong>{likesDisplay}</strong></p>
+          <p><span>7d posts</span><strong>{posts7dDisplay}</strong></p>
+        </div>
+      </div>
+    </>
+  );
+
   if (loadingHub) {
     return (
       <section className="main-section main-verses-section">
@@ -835,13 +1057,26 @@ export default function VersesSection({ versePriorityContext = null }) {
   }
 
   return (
-    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}`}>
+    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}`}>
       <div className="main-section-head main-verse-hub-head">
         <h2 className={`main-verse-hub-title${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
           <p className="main-verse-hub-subtitle">{`${subtitleUsername}'s joined verses`}</p>
         ) : null}
       </div>
+
+      {isTabletVersesLayout ? (
+        <div className={`main-verse-rec-tablet-fab-shell${tabletRecommendationsOpen ? " is-hidden" : ""}`}>
+          <button
+            type="button"
+            className="main-verse-rec-tablet-fab"
+            onClick={() => setTabletRecommendationsOpen(true)}
+            aria-label="Open recommendations panel"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      ) : null}
 
       <div className="main-verse-hub-grid">
         <div className="main-verse-hero-column">
@@ -904,25 +1139,44 @@ export default function VersesSection({ versePriorityContext = null }) {
                     </aside>
                   </>
                 ) : (
-                  <div className="main-hero-actions-browse">
-                    <button
-                      type="button"
-                      className={`main-browse-join-btn${activeJoined ? " is-joined" : ""}`}
-                      onClick={() => joinVerse({ verseType: activeVerseKey, title: activeBrowseStats?.displayName || activeMeta?.displayName })}
-                      disabled={activeJoined || updatingVerse === `join:${activeVerseKey}`}
-                    >
-                      {activeJoined ? "Joined" : updatingVerse === `join:${activeVerseKey}` ? "Joining..." : "Join"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`main-hero-like-btn${activeLiked ? " is-on" : ""}`}
-                      onClick={() => toggleLike({ verseType: activeVerseKey })}
-                      aria-label={activeLiked ? "Unlike verse" : "Like verse"}
-                      title={activeLiked ? "Unlike verse" : "Like verse"}
-                    >
-                      <HeartI liked={activeLiked} size={30} likedColor="#f5c542" />
-                    </button>
-                  </div>
+                  <>
+                    {isTabletVersesLayout ? (
+                      <aside className="main-hero-description-overlay is-tablet-browse">
+                        <div className="main-hero-browse-overlay-copy">
+                          <h4 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>
+                            {browseNativeTitle}
+                          </h4>
+                          <p>{browseDescription}</p>
+                        </div>
+                        <div className="main-hero-description-stats">
+                          <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>
+                          <p><span>Members</span><strong>{membersDisplay}</strong></p>
+                          <p><span>Public likes</span><strong>{likesDisplay}</strong></p>
+                          <p><span>7d posts</span><strong>{posts7dDisplay}</strong></p>
+                        </div>
+                      </aside>
+                    ) : null}
+
+                    <div className="main-hero-actions-browse">
+                      <button
+                        type="button"
+                        className={`main-browse-join-btn${activeJoined ? " is-joined" : ""}`}
+                        onClick={() => joinVerse({ verseType: activeVerseKey, title: activeBrowseStats?.displayName || activeMeta?.displayName })}
+                        disabled={activeJoined || updatingVerse === `join:${activeVerseKey}`}
+                      >
+                        {activeJoined ? "Joined" : updatingVerse === `join:${activeVerseKey}` ? "Joining..." : "Join"}
+                      </button>
+                      <button
+                        type="button"
+                        className={`main-hero-like-btn${activeLiked ? " is-on" : ""}`}
+                        onClick={() => toggleLike({ verseType: activeVerseKey })}
+                        aria-label={activeLiked ? "Unlike verse" : "Like verse"}
+                        title={activeLiked ? "Unlike verse" : "Like verse"}
+                      >
+                        <HeartI liked={activeLiked} size={30} likedColor="#f5c542" />
+                      </button>
+                    </div>
+                  </>
                 )}
               </article>
 
@@ -945,141 +1199,93 @@ export default function VersesSection({ versePriorityContext = null }) {
           )}
         </div>
 
-        <aside className={`main-verse-recommendation-column${verseBrowseMode ? " is-browse-override" : ""}`}>
-          {!verseBrowseMode ? (
-            <>
-              <div className="main-section-head">
-                <h3>Recommendations</h3>
-                <p>Verse-native widgets with feedback + like flows.</p>
-              </div>
-              <div className="main-rec-list">
-                {!recommendationsEnabled ? (
-                  <div className="main-rec-disabled-card">
-                    <p>Recommendations disabled in Settings.</p>
-                    <span>Enable "Verse Recommendations" to restore this panel.</span>
-                  </div>
-                ) : (
-                  <>
-                    {hasRecommendations ? recommendationEntries.map((entry) => {
-                      const { verse, verseKey: key, bucket, rank } = entry;
-                      const liked = likesSet.has(key);
-                      const meta = getVerseMeta(key, metaMap);
-                      const Renderer = resolveRecommendationRenderer(key);
-                      const pending = updatingVerse.includes(key);
-                      const reasons = recommendationReasons(verse);
-                      const tags = recommendationTags(verse);
-                      const breakdownBadges = recommendationBreakdownBadges(verse);
-                      const likeCount = countValue(verse?.likeCount, verse?.like_count);
-                      const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
-                      const comingSoon = isComingSoonVerse(key);
-                      return (
-                        <div
-                          key={`rec-${key}`}
-                          className="main-rec-entry"
-                          onMouseEnter={() => setFocusVerseKey(key)}
-                          onFocus={() => setFocusVerseKey(key)}
-                          onClick={() => setFocusVerseKey(key)}
-                          onKeyDown={(event) => {
-                            if (event.currentTarget !== event.target) return;
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              setFocusVerseKey(key);
-                            }
-                          }}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Preview ${verse.title || meta.displayName || titleCaseVerse(key)}`}
-                          ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
-                        >
-                          <Renderer
-                            verse={verse}
-                            meta={meta}
-                            liked={liked}
-                            onLike={toggleLike}
-                            onJoin={joinVerse}
-                            joinDisabled={comingSoon}
-                            joinLabel={comingSoon ? "Coming soon" : "Join"}
-                            onEnter={(row) => enterVerse(row, { ui: "card", bucket, rank })}
-                            enterDisabled={comingSoon}
-                            enterLabel={comingSoon ? "Coming soon" : "Enter"}
-                            onDismiss={toggleDismiss}
-                            pending={pending}
-                          />
-                          {reasons.length > 0 || tags.length > 0 || breakdownBadges.length > 0 || likeCount != null || memberCount != null ? (
-                            <div className="main-rec-insights">
-                              {reasons.length > 0 ? (
-                                <div className="main-rec-chip-row">
-                                  {reasons.map((reason) => (
-                                    <span key={`${key}-reason-${reason}`} className="main-rec-chip">{reason}</span>
-                                  ))}
-                                </div>
-                              ) : null}
-                              {tags.length > 0 ? (
-                                <div className="main-rec-chip-row">
-                                  {tags.map((tag) => (
-                                    <span key={`${key}-tag-${tag}`} className="main-rec-chip is-tag">{tag}</span>
-                                  ))}
-                                </div>
-                              ) : null}
-                              {breakdownBadges.length > 0 ? (
-                                <div className="main-rec-chip-row">
-                                  {breakdownBadges.map((badge) => (
-                                    <span key={`${key}-score-${badge}`} className="main-rec-chip is-score">{badge}</span>
-                                  ))}
-                                </div>
-                              ) : null}
-                              {likeCount != null || memberCount != null ? (
-                                <p className="main-rec-statline">
-                                  {likeCount != null ? `${likeCount} likes` : null}
-                                  {likeCount != null && memberCount != null ? " | " : null}
-                                  {memberCount != null ? `${memberCount} members` : null}
-                                </p>
-                              ) : null}
-                            </div>
-                          ) : null}
-                        </div>
-                      );
-                    }) : (
-                      <div className="main-rec-disabled-card">
-                        <p>No recommendations available right now.</p>
-                        <span>Interact with more verses to improve recommendation coverage.</span>
-                      </div>
-                    )}
-                    {hub.hiddenRecommendations.length > 0 ? (
-                      <div className="main-hidden-rec-block">
-                        <p>Dismissed</p>
-                        {hub.hiddenRecommendations.map((verse) => (
-                          <button
-                            key={`hidden-${verse.verseType}`}
-                            type="button"
-                            className="main-inline-btn"
-                            onClick={() => toggleDismiss({ ...verse, isHiddenByUser: true })}
-                          >
-                            Restore {verse.title || titleCaseVerse(verse.verseType)}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="main-browse-side-panels">
-              <div className="main-browse-override-card">
-                <h3 className={activeIsAesthetic ? "main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}>{browseNativeTitle}</h3>
-                <p>{browseDescription}</p>
-              </div>
-              <div className="main-browse-override-stats">
-                <p><span>Weekly traffic</span><strong>{weeklyTrafficDisplay}</strong></p>
-                <p><span>Members</span><strong>{membersDisplay}</strong></p>
-                <p><span>Public likes</span><strong>{likesDisplay}</strong></p>
-                <p><span>7d posts</span><strong>{posts7dDisplay}</strong></p>
+        {!isTabletVersesLayout ? (
+          <aside className={`main-verse-recommendation-column${verseBrowseMode ? " is-browse-override" : ""}`}>
+            {recommendationPanelContent}
+          </aside>
+        ) : null}
+      </div>
+
+      {isTabletVersesLayout ? (
+        <>
+          <aside
+            ref={tabletVerseDrawerRef}
+            className={`main-verse-recommendation-column is-tablet-drawer${tabletRecommendationsOpen ? " is-tablet-open" : ""}`}
+          >
+            {recommendationPanelContent}
+            <button
+              type="button"
+              className="main-verse-rec-tablet-close"
+              onClick={() => setTabletRecommendationsOpen(false)}
+              aria-label="Close recommendations panel"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </aside>
+
+          <div
+            ref={tabletVerseActionsRef}
+            className={`main-verses-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+          >
+            <div className={`main-verses-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+              <button
+                type="button"
+                className="main-verses-tablet-actions-close"
+                onClick={() => setTabletActionsOpen(false)}
+                aria-label="Close verse actions"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <div className="main-verses-tablet-actions-pill" role="menu" aria-label="Verse hub tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Create on Main"
+                  title="Create on Main"
+                >
+                  <SquarePen size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((value) => !value);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    navigate("/settings");
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Main settings"
+                  title="Main settings"
+                >
+                  <Settings2 size={16} />
+                </button>
               </div>
             </div>
-          )}
-        </aside>
-      </div>
+            <button
+              type="button"
+              className={`main-verses-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+              onClick={() => setTabletActionsOpen(true)}
+              aria-label="Open verse actions"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </div>
+        </>
+      ) : null}
 
       {verseBrowseMode && loadingBrowse ? (
         <div className="main-inline-loader">
