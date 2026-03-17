@@ -69,10 +69,10 @@ export default function WaitlistCard({ content, instagramUrl }) {
   return (
     <section className="waitlist-card" aria-label="Waitlist signup">
       <div className="waitlist-card__inner">
-        <div className="waitlist-card__eyebrow">Early access</div>
-        <h2 className="waitlist-card__title">{content.supportLine}</h2>
+        <div className="waitlist-card__eyebrow">Rora waitlist</div>
+        <h2 className="waitlist-card__title">Request early access</h2>
         <p className="waitlist-card__subcopy">
-          A quiet first step before the doors open.
+          Leave your email first. Add the rest only if you want to.
         </p>
 
         <p className="sr-only" aria-live="polite">
@@ -132,7 +132,9 @@ export default function WaitlistCard({ content, instagramUrl }) {
           </fieldset>
         </form>
 
-        <p className="waitlist-card__meta">{content.reassuranceLine}</p>
+        {content.reassuranceLine ? (
+          <p className="waitlist-card__meta">{content.reassuranceLine}</p>
+        ) : null}
       </div>
     </section>
   );

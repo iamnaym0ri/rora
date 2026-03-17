@@ -18,8 +18,12 @@ export default function OptionalFields({
         <span>{expanded ? "Hide" : "Reveal"}</span>
       </button>
 
-      {expanded ? (
-        <div className="optional-fields__body" id="waitlist-optional-fields">
+      <div
+        className={`optional-fields__region${expanded ? " is-open" : ""}`}
+        id="waitlist-optional-fields"
+        aria-hidden={!expanded}
+      >
+        <div className="optional-fields__body">
           <div className="field">
             <label htmlFor="waitlist-name">Name</label>
             <input
@@ -27,6 +31,8 @@ export default function OptionalFields({
               name="name"
               type="text"
               autoComplete="name"
+              disabled={!expanded}
+              tabIndex={expanded ? 0 : -1}
               value={fields.name}
               onChange={onFieldChange}
             />
@@ -41,6 +47,8 @@ export default function OptionalFields({
               autoComplete="off"
               spellCheck="false"
               inputMode="text"
+              disabled={!expanded}
+              tabIndex={expanded ? 0 : -1}
               value={fields.instagram_handle}
               onChange={onFieldChange}
             />
@@ -51,16 +59,18 @@ export default function OptionalFields({
           </div>
 
           <div className="field">
-            <label htmlFor="waitlist-reason">Why do you want in?</label>
+            <label htmlFor="waitlist-reason">What do u want from Rora the most!</label>
             <textarea
               id="waitlist-reason"
               name="reason"
+              disabled={!expanded}
+              tabIndex={expanded ? 0 : -1}
               value={fields.reason}
               onChange={onFieldChange}
             />
           </div>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

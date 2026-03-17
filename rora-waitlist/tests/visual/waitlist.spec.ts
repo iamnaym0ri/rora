@@ -20,11 +20,11 @@ test.describe("Rora waitlist landing page", () => {
   test("keeps optional details collapsed by default and reveals them on demand", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByLabel("Name")).toHaveCount(0);
+    await expect(page.getByLabel("Name")).toBeHidden();
     await page.getByTestId("optional-toggle").click();
     await expect(page.getByLabel("Name")).toBeVisible();
     await expect(page.getByLabel("Instagram handle")).toBeVisible();
-    await expect(page.getByLabel("Why do you want in?")).toBeVisible();
+    await expect(page.getByLabel("What do u want from Rora the most!")).toBeVisible();
   });
 
   test("shows success state after a 201 submission", async ({ page }) => {
