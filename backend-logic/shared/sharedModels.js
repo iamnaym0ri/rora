@@ -1,4 +1,5 @@
 import { supabase } from "./db.js";
+import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
 
 export async function upload(media, hashtags, tweet, type, userId) {
   const payload =
@@ -84,6 +85,16 @@ export async function createInteraction({ postId, userId, text, parent_comment_i
 
   const row = (data || [])[0];
   if (!row) return null;
+
+  // ── Write-time moderation for comment/interaction ──
+  if (row.id) {
+    moderateSharedContent("comment", {
+      ...row,
+      user_id: userId,
+      post_id: postId,
+      text: text,
+    }, { originArch: verseType ? "verse" : "main" }).catch(() => {});
+  }
 
   const { user_profile, ...rest } = row;
   return { ...rest, user: user_profile };
@@ -178,6 +189,22 @@ export async function createVersePost({
   });
 
   if (error) throw error;
+
+  // ── Write-time moderation for verse post ──
+  if (data) {
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row?.id) {
+      moderateSharedContent("verse_post", {
+        ...row,
+        user_id: userId,
+        verse_type: verseType,
+        verse_subaccount_id: verseSubaccountId,
+        text_content: caption,
+        media,
+      }).catch(() => {});
+    }
+  }
+
   return data; // return row or {id}
 }
 

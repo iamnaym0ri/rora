@@ -17,6 +17,7 @@ import {
   emitContentShared,
 } from "./inboxService.js";
 import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
+import { moderateComment } from "../../moderationArch/moderationHooks.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -236,6 +237,14 @@ export async function createInteractionV2(req, res) {
         displayPfp = sa.profiledata.pfp || sa.profiledata.profile_picture || displayPfp;
       }
     }
+
+    // ── Write-time moderation for verse comment via Main feed ──
+    moderateComment({
+      ...comment,
+      user_id: userId,
+      post_id: postId,
+      verse_subaccount_id: subaccountId,
+    }, postMeta.verse_type ? "verse" : "main").catch(() => {});
 
     // Inbox event (fire-and-forget)
     if (postMeta.user_id !== userId) {

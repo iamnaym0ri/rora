@@ -10,6 +10,7 @@ import cookieParser from "cookie-parser";
 import attachRoutes from "./routes.js";
 import sessionTimeout from "./middlewares/sessionTimeout.js";
 import csrfDoubleSubmit, { mintCsrfToken } from "./middlewares/csrfDoubleSubmit.js";
+import emergencyMiddleware from "./moderationArch/emergencyMiddleware.js";
 import passport from "passport";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -133,7 +134,11 @@ app.use(csrfDoubleSubmit([
   "/auth/google/callback",
   "/auth/discord/callback",
   "/rora/main/csrf",
+  "/p/",  // Privilege portal has its own CSRF
 ]));
+
+// ─── Platform Emergency State Check ──────────────────────────────────
+app.use(emergencyMiddleware);
 
 app.get("/", (req, res) => {
   res.send("✅ Backend is running clean");

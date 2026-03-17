@@ -1,0 +1,295 @@
+/**
+ * Privilege Management Service
+ *
+ * CRUD for privileged accounts. Handles promotion, demotion,
+ * suspension, and revocation of accounts across all tiers.
+ *
+ * Tier authority:
+ *   - Root can manage Admins and Mods
+ *   - Admin can manage Mods only
+ *   - Mod cannot manage any accounts
+ */
+
+import * as accountModel from "./privilegeAccountModel.js";
+import * as authService from "./privilegeAuthService.js";
+import * as auditService from "./privilegeAuditService.js";
+import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
+import {
+  PRIVILEGE_TIERS,
+  PRIV_ACCOUNT_STATUSES,
+  PRIV_AUDIT_ACTIONS,
+  PRIV_AUDIT_TARGETS,
+  validatePasswordPolicy,
+} from "../shared/contracts.js";
+
+/**
+ * Create a new privileged account (promotion).
+ *
+ * @param {Object} actor - req.privilegedActor (the promoter)
+ * @param {Object} params - { username, password, tier, linkedUserId, ipAllowlist }
+ * @param {Object} reqContext - { ipAddress, sessionId, stepUpVerified }
+ * @returns {{ account, totpSecretPlain }}
+ */
+export async function createAccount(actor, params, reqContext = {}) {
+  const { username, password, tier, linkedUserId = null, ipAllowlist = [] } = params;
+
+  // ── Permission check ──
+  const action = tier === PRIVILEGE_TIERS.ADMIN ? "promote_admin" : "promote_mod";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  // ── Step-up check for Admin promotion ──
+  if (requiresStepUp(action) && !reqContext.stepUpVerified) {
+    throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
+  }
+
+  // ── Validate password policy ──
+  const pwResult = validatePasswordPolicy(password);
+  if (!pwResult.valid) {
+    throw Object.assign(new Error(pwResult.errors.join("; ")), { status: 400 });
+  }
+
+  // ── Create account ──
+  const { account, totpSecretPlain } = await accountModel.createAccount({
+    username,
+    password,
+    tier,
+    promotedBy: actor.id,
+    linkedUserId,
+    ipAllowlist,
+  });
+
+  // ── Audit log ──
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_CREATED,
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: account.id,
+    payload: { username, tier, linkedUserId },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+    stepUpVerified: reqContext.stepUpVerified || false,
+  }).catch(() => {});
+
+  return { account, totpSecretPlain };
+}
+
+/**
+ * Suspend a privileged account. Invalidates all their sessions.
+ */
+export async function suspendAccount(actor, targetAccountId, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  assertCan(actor, "force_account_suspend", {
+    targetTier: target.tier,
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  // Cannot suspend self
+  if (actor.id === targetAccountId) {
+    throw Object.assign(new Error("Cannot suspend your own account"), { status: 400 });
+  }
+
+  await accountModel.suspendAccount(targetAccountId);
+  await authService.invalidateAllSessions(targetAccountId);
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: { targetUsername: target.username, targetTier: target.tier },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  }).catch(() => {});
+
+  return { suspended: true };
+}
+
+/**
+ * Revoke a privileged account permanently. Invalidates all sessions.
+ */
+export async function revokeAccount(actor, targetAccountId, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  const action = target.tier === PRIVILEGE_TIERS.ADMIN ? "revoke_admin" : "revoke_mod";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  if (requiresStepUp(action) && !reqContext.stepUpVerified) {
+    throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
+  }
+
+  if (actor.id === targetAccountId) {
+    throw Object.assign(new Error("Cannot revoke your own account"), { status: 400 });
+  }
+
+  await accountModel.revokeAccount(targetAccountId, actor.id);
+  await authService.invalidateAllSessions(targetAccountId);
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_REVOKED,
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: { targetUsername: target.username, targetTier: target.tier },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+    stepUpVerified: reqContext.stepUpVerified || false,
+  }).catch(() => {});
+
+  return { revoked: true };
+}
+
+/**
+ * Reactivate a suspended account (not revoked).
+ */
+export async function reactivateAccount(actor, targetAccountId, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  if (target.status !== PRIV_ACCOUNT_STATUSES.SUSPENDED) {
+    throw Object.assign(new Error("Account is not suspended"), { status: 400 });
+  }
+
+  const action = target.tier === PRIVILEGE_TIERS.ADMIN ? "manage_admins" : "manage_mods";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  await accountModel.reactivateAccount(targetAccountId);
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: "account_reactivated",
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: { targetUsername: target.username, targetTier: target.tier },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  }).catch(() => {});
+
+  return { reactivated: true };
+}
+
+/**
+ * Demote a privileged account (Admin → Mod, or revoke).
+ */
+export async function demoteAccount(actor, targetAccountId, newTier, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  const action = target.tier === PRIVILEGE_TIERS.ADMIN ? "revoke_admin" : "revoke_mod";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  if (requiresStepUp(action) && !reqContext.stepUpVerified) {
+    throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
+  }
+
+  await accountModel.updateAccount(targetAccountId, { tier: newTier });
+  // Invalidate sessions so they re-authenticate at new tier
+  await authService.invalidateAllSessions(targetAccountId);
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_DEMOTED,
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: {
+      targetUsername: target.username,
+      previousTier: target.tier,
+      newTier,
+    },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+    stepUpVerified: reqContext.stepUpVerified || false,
+  }).catch(() => {});
+
+  return { demoted: true, newTier };
+}
+
+/**
+ * List accounts visible to the requesting actor.
+ */
+export async function listAccounts(actor, { tier = null, includeInactive = false } = {}) {
+  if (tier) {
+    // Admin can only see Mods
+    if (actor.tier === PRIVILEGE_TIERS.ADMIN && tier !== PRIVILEGE_TIERS.MOD) {
+      assertCan(actor, "manage_admins"); // will throw
+    }
+    return accountModel.listAccountsByTier(tier, { includeInactive });
+  }
+
+  // Root sees all, Admin sees Mods
+  if (actor.tier === PRIVILEGE_TIERS.ROOT) {
+    return accountModel.listAllAccounts({ includeInactive });
+  }
+
+  // Admin sees only Mods
+  return accountModel.listAccountsByTier(PRIVILEGE_TIERS.MOD, { includeInactive });
+}
+
+/**
+ * Reset credentials for a target account.
+ */
+export async function resetCredentials(actor, targetAccountId, { newPassword = null, resetTotp = false }, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  // Admin can reset Mod creds, Root can reset anyone
+  const action = target.tier === PRIVILEGE_TIERS.ADMIN ? "manage_admins" : "manage_mods";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  let newTotpSecret = null;
+
+  if (newPassword) {
+    const pwResult = validatePasswordPolicy(newPassword);
+    if (!pwResult.valid) {
+      throw Object.assign(new Error(pwResult.errors.join("; ")), { status: 400 });
+    }
+    await accountModel.resetPassword(targetAccountId, newPassword);
+  }
+
+  if (resetTotp) {
+    newTotpSecret = await accountModel.resetTotpSecret(targetAccountId);
+  }
+
+  // Invalidate sessions after credential reset
+  await authService.invalidateAllSessions(targetAccountId);
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: "credential_reset",
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: {
+      passwordReset: !!newPassword,
+      totpReset: resetTotp,
+      targetUsername: target.username,
+    },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  }).catch(() => {});
+
+  return { reset: true, newTotpSecret };
+}

@@ -70,3 +70,4 @@ nul
 # Backend runtime artifacts
 backend-logic/uploads/*
 !backend-logic/uploads/.gitkeep
+backend-logic/priv-portal-dist/

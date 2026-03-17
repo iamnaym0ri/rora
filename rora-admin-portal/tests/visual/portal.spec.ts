@@ -1,0 +1,191 @@
+import { expect, test } from "@playwright/test";
+import {
+  ACTIONS,
+  TEST_PORTAL_TOKEN,
+  buildSession,
+  defaultDetail,
+  defaultQueueItem,
+  defaultReport,
+  gotoPortal,
+  installPortalMock,
+} from "./helpers";
+
+async function fillGate(page) {
+  await page.getByLabel("Username").fill("mod_operator");
+  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("TOTP Code").fill("123456");
+}
+
+test("gate locks after five failed login attempts", async ({ page }) => {
+  await installPortalMock(page, { loginSucceeds: false });
+  await gotoPortal(page, "/");
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await fillGate(page);
+    await page.getByRole("button", { name: "Enter" }).click();
+  }
+
+  await expect(page.getByText("Account temporarily locked.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enter" })).toBeDisabled();
+});
+
+test("unauthenticated deep link redirects to the gate screen", async ({ page }) => {
+  await installPortalMock(page, { session: null });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("heading", { name: "Privileged Access" })).toBeVisible();
+  await expect(page.getByLabel("Username")).toBeVisible();
+});
+
+test("mod navigation is limited to operator tooling", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("mod", ACTIONS.mod),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review Queue" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Audit Log" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Account Management" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Platform Policy" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
+});
+
+test("admin navigation includes policy and account management but not emergency controls", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("link", { name: "Account Management" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Platform Policy" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
+});
+
+test("root navigation includes emergency controls", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("link", { name: "Emergency Controls" })).toBeVisible();
+});
+
+test("queue quarantine and remove confirmations require a reason code", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    queuePending: [structuredClone(defaultQueueItem)],
+  });
+  await gotoPortal(page, "/queue");
+
+  await page.getByRole("button", { name: "Quarantine" }).click();
+  await expect(page.getByText("This will quarantine this content platform-wide.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
+
+  await page.getByLabel("Spam").check();
+  await expect(page.getByRole("button", { name: "Confirm" })).toBeEnabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("This will remove this content platform-wide.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
+
+  await page.getByLabel("Spam").check();
+  await expect(page.getByRole("button", { name: "Confirm" })).toBeEnabled();
+});
+
+test("reports row opens content detail with linked report context", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("mod", ACTIONS.mod),
+    reports: [structuredClone(defaultReport)],
+    detailByKey: {
+      "post:post-1": structuredClone(defaultDetail),
+    },
+  });
+  await gotoPortal(page, "/reports");
+
+  await page.getByText("post-1").click();
+  await expect(page).toHaveURL(new RegExp(`/p/${TEST_PORTAL_TOKEN}/queue/item/post/post-1`));
+  await expect(page.getByText("Linked report context")).toBeVisible();
+  await expect(page.getByText(defaultReport.details)).toBeVisible();
+});
+
+test("policy activation surfaces step_up_required and succeeds on retry", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+    customHandlers: [
+      ({ path, state }) => {
+        if (path === "/policy/2/activate") {
+          state.activateAttempts = Number(state.activateAttempts || 0) + 1;
+          if (state.activateAttempts === 1) {
+            return {
+              status: 403,
+              body: { error: "Step-up required", code: "step_up_required" },
+            };
+          }
+        }
+      },
+    ],
+  });
+  await gotoPortal(page, "/policy");
+
+  await page.getByRole("button", { name: "Activate" }).click();
+  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("TOTP Code").fill("123456");
+  await page.getByRole("button", { name: "Verify and activate" }).click();
+
+  await expect(page.getByText("Step-up required")).toBeVisible();
+
+  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("TOTP Code").fill("123456");
+  await page.getByRole("button", { name: "Verify and activate" }).click();
+
+  await expect(page.getByText("Policy version 1.1.0 activated.")).toBeVisible();
+});
+
+test("emergency overlay locks after three failed step-up attempts", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+    stepUpResponses: [
+      { status: 401, body: { error: "Step-up verification failed" } },
+      { status: 401, body: { error: "Step-up verification failed" } },
+      { status: 401, body: { error: "Step-up verification failed" } },
+    ],
+  });
+  await gotoPortal(page, "/emergency");
+
+  await page.getByRole("button", { name: "Revoke all sessions" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.getByLabel("Password").fill("Password123!Password");
+    await page.getByLabel("TOTP Code").fill("123456");
+    await page.getByLabel("I understand this will revoke all privileged sessions except my own.").check();
+    await page.getByRole("button", { name: "Confirm and execute" }).click();
+  }
+
+  await expect(page.getByText("Too many failed attempts. This action is locked for this session.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm and execute" })).toBeDisabled();
+});
+
+test("503 responses show a maintenance banner without dropping the session", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("mod", ACTIONS.mod),
+    customHandlers: [
+      ({ path }) => {
+        if (path === "/queue/pending") {
+          return {
+            status: 503,
+            body: { message: "Platform writes are temporarily disabled." },
+          };
+        }
+      },
+    ],
+  });
+  await gotoPortal(page, "/queue");
+
+  await expect(page.getByText("Platform maintenance state active.")).toBeVisible();
+  await expect(page.getByText("Platform writes are temporarily disabled.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
+});

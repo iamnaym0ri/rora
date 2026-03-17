@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "portal:dev": "npm --prefix rora-admin-portal run dev",
+    "portal:build": "npm --prefix rora-admin-portal run build",
+    "portal:test:visual": "npm --prefix rora-admin-portal run test:visual"
+  },
   "dependencies": {
     "@pixiv/three-vrm": "^3.4.5",
     "@react-three/drei": "^10.7.7",

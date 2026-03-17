@@ -17,6 +17,11 @@ import {
   toDayKeyInTimeZone,
   toTrackerTheme,
 } from "./aestheticTrackerEngine.js";
+import {
+  moderateVersePost,
+  moderateVerseDm,
+  moderateVerseChatMessage,
+} from "../moderationArch/moderationHooks.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -4730,6 +4735,15 @@ export async function sendDmMessage(req, res) {
       replyToMessageId,
     });
 
+    // ── Write-time moderation for verse DM ──
+    moderateVerseDm({
+      ...msg,
+      sender_id: userId,
+      sender_subaccount_id: subAcc.id,
+      content: storedContent,
+      thread_id: threadId,
+    }, verseType).catch(() => {});
+
     // denormalize thread sidebar fields
     const preview = hasText ? trimmed.slice(0, 280) : "[media]";
     await verseModel.touchDmThread({
@@ -5609,6 +5623,15 @@ export async function sendChatMessage(req, res) {
       mediaType: finalMediaType,
     });
 
+    // ── Write-time moderation for verse chat message ──
+    moderateVerseChatMessage({
+      ...msg,
+      user_id: userId,
+      subaccount_id: subAcc.id,
+      content: storedContent,
+      chat_id: resolvedChannelKey,
+    }, verseType).catch(() => {});
+
     return res.json({
       message: msg,
       routing: {
@@ -5751,11 +5774,24 @@ export async function getFeed(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
-    const allPosts = await filterPostsByPrivateAccess({
+    const privacyFiltered = await filterPostsByPrivateAccess({
       posts: allPostsRaw,
       viewerSubAcc: subAcc,
       verseType,
     });
+
+    // ── Moderation: exclude removed/quarantined content from feed candidates ──
+    let allPosts = privacyFiltered;
+    try {
+      const repoMod = await import("../moderationArch/moderation/repository.js");
+      const postIds = privacyFiltered.map((p) => String(p.id));
+      const hiddenIds = await repoMod.getNonVisibleSubjectIds("post", postIds);
+      if (hiddenIds.size > 0) {
+        allPosts = privacyFiltered.filter((p) => !hiddenIds.has(String(p.id)));
+      }
+    } catch (modErr) {
+      console.warn("[getFeed] moderation filter skipped:", modErr?.message);
+    }
 
     const excludeSet = new Set(
       typeof excludeIds === "string"
@@ -6164,7 +6200,20 @@ export async function logFeedEvent(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
-    // event log 
+    // ── Moderation: skip event logging for moderated content ──
+    if (postId) {
+      try {
+        const repoMod = await import("../moderationArch/moderation/repository.js");
+        const modState = await repoMod.getSubjectState("post", String(postId));
+        if (modState && modState.visibility_state !== "visible") {
+          return res.json({ ok: true, skipped: true, reason: "content_moderated", traceId });
+        }
+      } catch {
+        // Non-fatal: proceed if moderation check fails
+      }
+    }
+
+    // event log
     try {
       await verseModel.insertFeedEvent({
         subAccId: subAcc.id,
@@ -7370,6 +7419,16 @@ export async function createAestheticPost(req, res) {
     }
 
 
+
+    // ── Write-time moderation for verse post ──
+    moderateVersePost({
+      ...post,
+      user_id: userId,
+      verse_type: verseType,
+      verse_subaccount_id: subAcc.id,
+      text_content: caption,
+      media,
+    }).catch(() => {});
 
     res.json({ ok: true, postId: post.id, post });
   } catch (e) {

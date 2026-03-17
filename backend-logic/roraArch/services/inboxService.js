@@ -4,6 +4,19 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
 
+// ─── Moderation gating for content-related events ────────────
+// Suppresses inbox events for content that has been moderated.
+async function isContentModerated(postId) {
+  if (!postId) return false;
+  try {
+    const { getSubjectState } = await import("../../moderationArch/moderation/repository.js");
+    const state = await getSubjectState("post", String(postId));
+    return state && state.visibility_state !== "visible";
+  } catch {
+    return false; // fail-open: deliver notification if moderation check fails
+  }
+}
+
 // ─── Notification gating ─────────────────────────────────────
 // Check if a user has a specific notification category enabled.
 // Returns true (deliver) or false (suppress).
@@ -128,6 +141,9 @@ export async function emitFriendRequestRejected({ rejecterId, rejectorUsername, 
 export async function emitPostLiked({ likerId, likerUsername, likerPfp, postId, postType, postAuthorId }) {
   if (likerId === postAuthorId) return null;
 
+  // Gate: suppress if post is moderated
+  if (await isContentModerated(postId)) return null;
+
   // Gate: check post author's notification settings
   if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {
     return null;
@@ -177,6 +193,9 @@ export async function emitCommentCreated({
   parentCommentId = null,
 }) {
   if (commenterId === postAuthorId) return null;
+
+  // Gate: suppress if post is moderated
+  if (await isContentModerated(postId)) return null;
 
   // Gate: check post author's notification settings
   if (!(await isNotificationEnabled(postAuthorId, "mentions"))) {

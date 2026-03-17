@@ -9,6 +9,7 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
+import { moderateMainDm } from "../../moderationArch/moderationHooks.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -488,6 +489,9 @@ export async function sendMessage(req, res) {
       body: outgoingBody,
       meta: outgoingMeta,
     });
+
+    // ── Write-time moderation for DM ──
+    moderateMainDm({ ...message, sender_id: userId }).catch(() => {});
 
     // Auto-mark sender as read (RPC uses DB server time to avoid clock skew)
     await messagingModel.markThreadRead({

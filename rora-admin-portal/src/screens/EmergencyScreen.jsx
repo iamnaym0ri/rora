@@ -1,0 +1,273 @@
+import { useEffect, useMemo, useState } from "react";
+import EmergencyOverlay from "../components/EmergencyOverlay.jsx";
+import StatusBadge from "../components/StatusBadge.jsx";
+import { api } from "../lib/api.js";
+import { formatDateTime } from "../lib/format.js";
+
+const FAILURE_LIMIT = 3;
+
+function buildOverlayAction(kind, state) {
+  if (kind === "writes-disabled") {
+    return {
+      key: "writes-disabled",
+      endpoint: "/emergency/writes-disabled",
+      title: "Activate Writes Disabled",
+      effect: "This will disable all write operations platform-wide while keeping reads available.",
+      confirmLabel: "Confirm and execute",
+      ackLabel: "I understand this will disable all platform writes.",
+      allowMessage: true,
+      message: state?.message || "",
+    };
+  }
+
+  if (kind === "full-lockdown") {
+    return {
+      key: "full-lockdown",
+      endpoint: "/emergency/full-lockdown",
+      title: "Activate Full Lockdown",
+      effect: "This will disable both reads and writes for all non-Root sessions.",
+      confirmLabel: "Confirm and execute",
+      ackLabel: "I understand this will make the platform inaccessible to users.",
+      allowMessage: true,
+      message: state?.message || "",
+    };
+  }
+
+  if (kind === "deactivate") {
+    return {
+      key: "deactivate",
+      endpoint: "/emergency/deactivate",
+      title: "Deactivate Emergency State",
+      effect: "This will return the platform to normal operating mode.",
+      confirmLabel: "Confirm and execute",
+      ackLabel: "I understand this will restore normal platform access.",
+      allowMessage: false,
+      message: "",
+    };
+  }
+
+  if (kind === "mass-revoke-sessions") {
+    return {
+      key: "mass-revoke-sessions",
+      endpoint: "/emergency/mass-revoke-sessions",
+      title: "Mass Revoke Privileged Sessions",
+      effect: "This will immediately invalidate all active privileged sessions except your current session.",
+      confirmLabel: "Confirm and execute",
+      ackLabel: "I understand this will revoke all privileged sessions except my own.",
+      allowMessage: false,
+      message: "",
+    };
+  }
+
+  return null;
+}
+
+export default function EmergencyScreen() {
+  const [currentState, setCurrentState] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [overlayAction, setOverlayAction] = useState(null);
+  const [overlayError, setOverlayError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [failuresByAction, setFailuresByAction] = useState({});
+
+  async function loadEmergencyState() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const payload = await api.get("/emergency/state");
+      setCurrentState(payload?.state || null);
+    } catch (loadError) {
+      setError(loadError?.message || "Unable to load emergency controls.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadEmergencyState();
+  }, []);
+
+  const overlayLocked = useMemo(() => {
+    if (!overlayAction) return false;
+    return Number(failuresByAction[overlayAction.key] || 0) >= FAILURE_LIMIT;
+  }, [failuresByAction, overlayAction]);
+
+  async function handleOverlayExecute(form) {
+    if (!overlayAction) return;
+
+    setSubmitting(true);
+    setOverlayError("");
+    setNotice("");
+
+    try {
+      const stepUp = await api.post(
+        "/auth/step-up",
+        {
+          password: form.password,
+          totpCode: form.totpCode,
+        },
+        { suppressUnauthorized: true },
+      );
+
+      const response = await api.post(overlayAction.endpoint, {
+        stepUpToken: stepUp.stepUpToken,
+        message: overlayAction.allowMessage ? form.message : undefined,
+      });
+
+      if (overlayAction.key === "mass-revoke-sessions") {
+        setNotice("All active privileged sessions have been revoked.");
+      } else {
+        setCurrentState(response?.state || null);
+        setNotice(`Emergency state updated to ${response?.state?.state || "normal"}.`);
+      }
+
+      setFailuresByAction((current) => ({
+        ...current,
+        [overlayAction.key]: 0,
+      }));
+      setOverlayAction(null);
+      await loadEmergencyState();
+    } catch (actionError) {
+      if (actionError?.status === 401) {
+        const nextFailures = Number(failuresByAction[overlayAction.key] || 0) + 1;
+        setFailuresByAction((current) => ({
+          ...current,
+          [overlayAction.key]: nextFailures,
+        }));
+
+        if (nextFailures >= FAILURE_LIMIT) {
+          setOverlayError("Too many failed attempts. This action is locked for this session.");
+        } else {
+          setOverlayError("Step-up verification failed");
+        }
+      } else {
+        setOverlayError(actionError?.message || "Unable to execute the emergency action.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const writesDisabledActive = currentState?.state === "writes_disabled";
+  const fullLockdownActive = currentState?.state === "full_lockdown";
+
+  return (
+    <section className="screen-panel screen-panel--emergency">
+      <div className="panel-header">
+        <div>
+          <p className="eyebrow">Root only</p>
+          <h1>Emergency Controls</h1>
+        </div>
+      </div>
+
+      {notice ? <div className="inline-success">{notice}</div> : null}
+      {error ? <div className="inline-error">{error}</div> : null}
+
+      <div className="emergency-stack">
+        <div className="emergency-panel">
+          <div className="emergency-panel__header">
+            <div>
+              <h2>Writes Disabled</h2>
+              <p>Disables all write operations platform-wide. Reads remain available.</p>
+            </div>
+            <StatusBadge tone={writesDisabledActive ? "danger" : "accent"}>
+              {writesDisabledActive ? "ACTIVE" : "INACTIVE"}
+            </StatusBadge>
+          </div>
+
+          <div className="detail-meta-grid">
+            <div>
+              <span className="detail-meta-grid__label">Activated at</span>
+              <span>{formatDateTime(currentState?.activated_at)}</span>
+            </div>
+            <div>
+              <span className="detail-meta-grid__label">Message</span>
+              <span>{currentState?.message || "—"}</span>
+            </div>
+          </div>
+
+          <div className="inline-actions">
+            <button
+              type="button"
+              className={`button ${writesDisabledActive ? "button--ghost" : "button--danger"}`}
+              onClick={() => setOverlayAction(buildOverlayAction(writesDisabledActive ? "deactivate" : "writes-disabled", currentState))}
+              disabled={loading}
+            >
+              {writesDisabledActive ? "Deactivate" : "Activate"}
+            </button>
+          </div>
+        </div>
+
+        <div className="emergency-panel">
+          <div className="emergency-panel__header">
+            <div>
+              <h2>Full Lockdown</h2>
+              <p>Disables both reads and writes for all non-Root sessions. Use only in extreme circumstances.</p>
+            </div>
+            <StatusBadge tone={fullLockdownActive ? "danger" : "accent"}>
+              {fullLockdownActive ? "ACTIVE" : "INACTIVE"}
+            </StatusBadge>
+          </div>
+
+          <div className="detail-meta-grid">
+            <div>
+              <span className="detail-meta-grid__label">Activated at</span>
+              <span>{formatDateTime(currentState?.activated_at)}</span>
+            </div>
+            <div>
+              <span className="detail-meta-grid__label">Message</span>
+              <span>{currentState?.message || "—"}</span>
+            </div>
+          </div>
+
+          <div className="inline-actions">
+            <button
+              type="button"
+              className={`button ${fullLockdownActive ? "button--ghost" : "button--danger"}`}
+              onClick={() => setOverlayAction(buildOverlayAction(fullLockdownActive ? "deactivate" : "full-lockdown", currentState))}
+              disabled={loading}
+            >
+              {fullLockdownActive ? "Deactivate" : "Activate"}
+            </button>
+          </div>
+        </div>
+
+        <div className="emergency-panel">
+          <div className="emergency-panel__header">
+            <div>
+              <h2>Mass Session Revocation</h2>
+              <p>Immediately invalidates all active privileged sessions except your current session.</p>
+            </div>
+          </div>
+
+          <div className="inline-actions">
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => setOverlayAction(buildOverlayAction("mass-revoke-sessions", currentState))}
+              disabled={loading}
+            >
+              Revoke all sessions
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <EmergencyOverlay
+        action={overlayAction}
+        error={overlayError}
+        submitting={submitting}
+        locked={overlayLocked}
+        attempts={overlayAction ? Number(failuresByAction[overlayAction.key] || 0) : 0}
+        onCancel={() => {
+          setOverlayAction(null);
+          setOverlayError("");
+        }}
+        onExecute={handleOverlayExecute}
+      />
+    </section>
+  );
+}

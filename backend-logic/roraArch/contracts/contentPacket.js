@@ -120,6 +120,15 @@ export const RENDER_VARIANTS = {
  * @property {boolean} showVerseAttribution - Whether to show verse origin badge
  */
 
+/**
+ * @typedef {Object} ModerationAnnotation
+ * @property {string} moderationState    - visible | soft_hidden | quarantined | removed
+ * @property {boolean} reportable        - false if already reported by this viewer
+ * @property {Object} reportTarget       - { subject_type, subject_id, origin_architecture, verse_type }
+ * @property {string} viewerVisibility   - what the current viewer sees: full | full_audit | removed_notice | under_review_notice | stripped
+ * @property {string|null} removalReasonCode - only sent to owner/moderator contexts
+ */
+
 // --- Factory Functions ---
 
 /**

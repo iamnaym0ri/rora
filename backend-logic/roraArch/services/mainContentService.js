@@ -29,6 +29,13 @@ import {
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitPostLiked, emitPostUnliked, emitCommentCreated, emitMentioned } from "./inboxService.js";
 import { emitPostedMainContent } from "./friendActivityService.js";
+import {
+  moderateMainPost,
+  moderateComment,
+  filterPosts,
+  filterSinglePost,
+  filterComments,
+} from "../../moderationArch/moderationHooks.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -176,6 +183,14 @@ export async function createContent(req, res) {
       profileVisibility: "public",
     };
 
+    // ── Write-time moderation ──
+    const modResult = await moderateMainPost(row);
+    if (modResult.blocked) {
+      // Content was auto-removed or quarantined — still return 201
+      // but the read filter will hide it from other users
+      console.log(`[moderation] Post ${row.id} blocked: ${modResult.decision?.visibility}`);
+    }
+
     const contentRow = toMainContentRow(row, author, false);
 
     // Emit mention inbox events (fire-and-forget)
@@ -233,10 +248,13 @@ export async function listContent(req, res) {
     const postIds = rows.map((r) => r.id);
     const likedSet = await model.checkLikedBatch(postIds, userId);
 
-    const items = rows.map((row) => {
+    const rawItems = rows.map((row) => {
       const author = buildAuthorInfo(row.user_id, userMap, profileMap);
       return toMainContentRow(row, author, likedSet.has(row.id));
     });
+
+    // ── Read-time moderation filter ──
+    const items = await filterPosts(rawItems, userId);
 
     const nextCursor = hasMore ? items[items.length - 1]?.cursor || null : null;
 
@@ -266,7 +284,13 @@ export async function getContent(req, res) {
     const author = buildAuthorInfo(row.user_id, userMap, profileMap);
     const likedSet = await model.checkLikedBatch([postId], userId);
 
-    return res.json(toMainContentRow(row, author, likedSet.has(postId)));
+    const contentRow = toMainContentRow(row, author, likedSet.has(postId));
+
+    // ── Read-time moderation filter ──
+    const filtered = await filterSinglePost(contentRow, userId);
+    if (!filtered) return res.status(404).json({ error: "Content not found" });
+
+    return res.json(filtered);
   } catch (err) {
     console.error("[mainContent] get error:", err.message);
     return res.status(500).json({ error: "Failed to get content" });
@@ -341,10 +365,13 @@ export async function getInteractions(req, res) {
     const userIds = [...new Set(rows.map((r) => r.user_id))];
     const { userMap, profileMap } = await model.resolveAuthors(userIds);
 
-    const interactions = rows.map((row) => {
+    const rawInteractions = rows.map((row) => {
       const info = buildAuthorInfo(row.user_id, userMap, profileMap);
       return toInteractionRow(row, info);
     });
+
+    // ── Read-time moderation filter ──
+    const interactions = await filterComments(rawInteractions, req.session.user.id);
 
     return res.json({ interactions });
   } catch (err) {
@@ -410,6 +437,9 @@ export async function createInteraction(req, res) {
       text,
       parentCommentId,
     });
+
+    // ── Write-time moderation for comment ──
+    moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch(() => {});
 
     const user = req.session.user;
     const userInfo = {

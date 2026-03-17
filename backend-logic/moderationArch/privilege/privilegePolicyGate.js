@@ -1,0 +1,174 @@
+/**
+ * Privilege Policy Gate
+ *
+ * Action-level tier enforcement. Every privileged route and service
+ * function calls assertCan(actor, action) before executing.
+ *
+ * This is a backend check — the UI is not a security boundary.
+ * Every rejection is logged to privilege_audit_log.
+ */
+
+import * as auditService from "./privilegeAuditService.js";
+import {
+  isTierAtLeast,
+  PRIVILEGE_TIERS,
+  PRIV_AUDIT_ACTIONS,
+} from "../shared/contracts.js";
+
+// ─── Action → Minimum Tier Mapping ─────────────────────────────────
+
+const ACTION_TIERS = {
+  // Content moderation actions
+  review_queue: "mod",
+  clear_content: "mod",
+  soft_hide_content: "mod",
+  quarantine_content: "admin",
+  remove_content: "admin",
+  restore_content: "admin",
+  override_decision: "admin",
+
+  // Report handling
+  handle_reports: "mod",
+  escalate_report: "mod",
+  resolve_report: "mod",
+
+  // User management
+  temp_restrict_user_short: "mod",
+  temp_restrict_user_long: "admin",
+  ban_user: "admin",
+  lift_ban: "admin",
+
+  // Reverse decisions
+  reverse_mod_decision: "admin",
+  reverse_admin_decision: "root",
+
+  // Account management
+  promote_mod: "admin",
+  revoke_mod: "admin",
+  promote_admin: "root",
+  revoke_admin: "root",
+  manage_mods: "admin",
+  manage_admins: "root",
+
+  // Audit access
+  view_own_audit: "mod",
+  view_mod_audit: "admin",
+  view_full_audit: "root",
+  view_admin_root_audit: "root",
+
+  // Policy management
+  adjust_policy_thresholds: "admin",
+  create_policy_version: "root",
+  activate_policy: "root",
+
+  // Platform controls
+  platform_kill_switch: "root",
+  configure_portal_path: "root",
+  set_ip_allowlist: "root",
+  mass_session_revoke: "root",
+  force_account_suspend: "admin", // Admin can suspend Mods, Root can suspend anyone
+  revoke_sessions: "admin", // Admin for Mods only, Root for all
+  export_audit: "root",
+  backfill_moderation: "root",
+
+  // View endpoints
+  view_moderation_stats: "mod",
+  view_user_mod_record: "admin",
+  view_platform_config: "root",
+};
+
+// ─── Actions requiring step-up re-authentication (Root only) ────────
+
+const STEP_UP_REQUIRED = new Set([
+  "platform_kill_switch",
+  "activate_policy",
+  "promote_admin",
+  "revoke_admin",
+  "configure_portal_path",
+  "set_ip_allowlist",
+  "mass_session_revoke",
+  "export_audit",
+]);
+
+/**
+ * Assert that the actor has permission for the given action.
+ * Throws with 403 if not permitted. Logs all rejections.
+ *
+ * @param {Object} actor - { id, username, tier } from req.privilegedActor
+ * @param {string} action - Action key from ACTION_TIERS
+ * @param {Object} opts - { ipAddress, sessionId, targetTier }
+ * @throws {Error} with status 403 if not permitted
+ */
+export function assertCan(actor, action, opts = {}) {
+  const requiredTier = ACTION_TIERS[action];
+
+  if (!requiredTier) {
+    // Unknown action — deny by default
+    logRejection(actor, action, "unknown_action", opts);
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+
+  if (!isTierAtLeast(actor.tier, requiredTier)) {
+    logRejection(actor, action, "insufficient_tier", opts);
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+
+  // Additional cross-tier checks
+  if (action === "force_account_suspend" && opts.targetTier) {
+    // Admin can only suspend Mods
+    if (actor.tier === PRIVILEGE_TIERS.ADMIN && opts.targetTier !== PRIVILEGE_TIERS.MOD) {
+      logRejection(actor, action, "admin_cannot_suspend_non_mod", opts);
+      throw Object.assign(new Error("Forbidden"), { status: 403 });
+    }
+  }
+
+  if (action === "revoke_sessions" && opts.targetTier) {
+    // Admin can only revoke Mod sessions
+    if (actor.tier === PRIVILEGE_TIERS.ADMIN && opts.targetTier !== PRIVILEGE_TIERS.MOD) {
+      logRejection(actor, action, "admin_cannot_revoke_non_mod_sessions", opts);
+      throw Object.assign(new Error("Forbidden"), { status: 403 });
+    }
+  }
+}
+
+/**
+ * Check if an action requires step-up authentication.
+ */
+export function requiresStepUp(action) {
+  return STEP_UP_REQUIRED.has(action);
+}
+
+/**
+ * Check permission without throwing (for UI hints, though UI is not the security boundary).
+ */
+export function canDo(actor, action) {
+  const requiredTier = ACTION_TIERS[action];
+  if (!requiredTier) return false;
+  return isTierAtLeast(actor.tier, requiredTier);
+}
+
+/**
+ * Get all actions available to a specific tier (for portal UI rendering).
+ */
+export function getAvailableActions(tier) {
+  const actions = [];
+  for (const [action, requiredTier] of Object.entries(ACTION_TIERS)) {
+    if (isTierAtLeast(tier, requiredTier)) {
+      actions.push(action);
+    }
+  }
+  return actions;
+}
+
+// ─── Internal ───────────────────────────────────────────────────────
+
+function logRejection(actor, action, reason, opts) {
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: `permission_denied`,
+    payload: { action, reason, ...opts },
+    ipAddress: opts.ipAddress || null,
+    sessionId: opts.sessionId || null,
+  }).catch(() => {});
+}

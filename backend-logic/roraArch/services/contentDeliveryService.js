@@ -13,6 +13,7 @@ import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
+import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 
 /**
  * GET /rora/main/feed/joined-verses
@@ -186,13 +187,16 @@ export async function getJoinedVerseFeed(req, res) {
       });
     });
 
+    // ── Read-time moderation filter + annotation ──
+    const filteredPackets = await annotatePacketsForFeed(packets, userId);
+
     // Composite cursor for next page
     const lastItem = trimmed[trimmed.length - 1];
     const nextCursor = hasMore && lastItem
       ? `${lastItem.created_at}|${lastItem.id}`
       : null;
 
-    return res.json({ packets, hasMore, nextCursor });
+    return res.json({ packets: filteredPackets, hasMore, nextCursor });
   } catch (err) {
     console.error("[contentDelivery] getJoinedVerseFeed error:", err.message);
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });
