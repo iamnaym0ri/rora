@@ -52,10 +52,6 @@ export default function OptionalFields({
               value={fields.instagram_handle}
               onChange={onFieldChange}
             />
-            <p className="field__hint">
-              If you type an <code>@</code>, we keep it visible here and normalize
-              it before sending.
-            </p>
           </div>
 
           <div className="field">
