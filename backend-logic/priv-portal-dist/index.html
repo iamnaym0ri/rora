@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <meta name="color-scheme" content="dark" />
+    <base data-portal-base="true" href="/" />
+    <script>
+      (function setPortalBasePath() {
+        var path = window.location.pathname || "/";
+        var match = path.match(/^\/p\/[^/]+/);
+        var basePath = match ? match[0] : "/";
+
+        window.__RORA_PORTAL_BASE_PATH__ = basePath.replace(/\/+$/, "") || "/";
+
+        var baseNode = document.querySelector("base[data-portal-base]");
+        if (!baseNode) {
+          baseNode = document.createElement("base");
+          baseNode.setAttribute("data-portal-base", "true");
+          document.head.prepend(baseNode);
+        }
+        baseNode.href = window.__RORA_PORTAL_BASE_PATH__.replace(/\/+$/, "") + "/";
+      })();
+    </script>
+    <title>Privileged Access</title>
+    <script type="module" crossorigin src="./assets/index-BYN7Ajkh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bqzoo9zJ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

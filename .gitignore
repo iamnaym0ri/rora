@@ -17,7 +17,6 @@ node_modules/
 !.env.*.example
 
 # Build and coverage artifacts
-dist/
 build/
 .next/
 out/
@@ -70,4 +69,3 @@ nul
 # Backend runtime artifacts
 backend-logic/uploads/*
 !backend-logic/uploads/.gitkeep
-backend-logic/priv-portal-dist/

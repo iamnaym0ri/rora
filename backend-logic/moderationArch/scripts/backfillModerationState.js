@@ -9,22 +9,30 @@
  *
  * Processes in batches to avoid overwhelming the database.
  */
-
 import dotenv from "dotenv";
 dotenv.config();
-
 import { supabase } from "../../shared/db.js";
 
 const BATCH_SIZE = 500;
 
-async function backfillTable(tableName, subjectType, originArch, { idCol = "id", userIdCol = "user_id", verseTypeCol = null, subaccountCol = null } = {}) {
+async function backfillTable(
+  tableName,
+  subjectType,
+  originArch,
+  {
+    idCol = "id",
+    userIdCol = "user_id",
+    verseTypeCol = null,
+    subaccountCol = null,
+  } = {}
+) {
   console.log(`Backfilling ${tableName} → ${subjectType}...`);
-
   let offset = 0;
   let total = 0;
 
   while (true) {
-    const cols = [idCol, userIdCol];
+    const cols = [idCol];
+    if (userIdCol) cols.push(userIdCol);
     if (verseTypeCol) cols.push(verseTypeCol);
     if (subaccountCol) cols.push(subaccountCol);
 
@@ -44,9 +52,10 @@ async function backfillTable(tableName, subjectType, originArch, { idCol = "id",
     const inserts = rows.map((row) => ({
       subject_type: subjectType,
       subject_id: String(row[idCol]),
-      origin_architecture: verseTypeCol && row[verseTypeCol] ? "verse" : originArch,
+      origin_architecture:
+        verseTypeCol && row[verseTypeCol] ? "verse" : originArch,
       verse_type: verseTypeCol ? row[verseTypeCol] || null : null,
-      owner_user_id: row[userIdCol],
+      owner_user_id: userIdCol ? row[userIdCol] : null,
       owner_subaccount_id: subaccountCol ? row[subaccountCol] || null : null,
       visibility_state: "visible",
       decision_state: "clean",
@@ -62,7 +71,6 @@ async function backfillTable(tableName, subjectType, originArch, { idCol = "id",
 
     total += rows.length;
     offset += BATCH_SIZE;
-
     if (rows.length < BATCH_SIZE) break;
   }
 
@@ -88,20 +96,22 @@ async function run() {
     userIdCol: "sender_id",
   });
 
-  // Verse DM Messages
+  // Verse DM Messages — no direct user_id, only sender_subaccount_id
   try {
     await backfillTable("dm_messages", "verse_dm_message", "verse", {
-      userIdCol: "sender_id",
+      userIdCol: null,
+      subaccountCol: "sender_subaccount_id",
     });
   } catch (err) {
     console.log("  dm_messages: skipped (table may not exist)");
   }
 
-  // Verse Chat Messages
+  // Verse Chat Messages — no direct user_id, only sender_subaccount_id
   try {
     await backfillTable("verse_chat_messages", "verse_chat_message", "verse", {
-      userIdCol: "user_id",
-      subaccountCol: "subaccount_id",
+      userIdCol: null,
+      subaccountCol: "sender_subaccount_id",
+      verseTypeCol: "verse_type",
     });
   } catch (err) {
     console.log("  verse_chat_messages: skipped (table may not exist)");
