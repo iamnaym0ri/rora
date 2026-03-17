@@ -6,12 +6,13 @@ import mainController from "./roraArch/mainController.js";
 import verseController from "./verseArch/verseController.js";
 import moderationController from "./moderationArch/moderationController.js";
 import privilegeRouter from "./moderationArch/privilege/privilegeRouter.js";
+import waitlistRoute from "./waitlistRoute.js";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PRIV_PORTAL_DIST_DIR = path.join(__dirname, "priv-portal-dist");
-const PRIV_PORTAL_API_PATH = /^\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|users\/[^/]+\/(?:restrict|ban|lift-ban)|accounts(?:\/(?:create|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials)))?|policy\/(?:active|versions|create|\d+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions))$/;
+const PRIV_PORTAL_API_PATH = /^\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban))|accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials)))?|policy\/(?:active|versions|create|[^/]+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions)|bug-reports(?:\/(?:[^/]+(?:\/(?:status|override-severity|assign|comment|resolve))?))?|feedback(?:\/(?:[^/]+(?:\/(?:respond|close|assign))?))?|appeals(?:\/(?:[^/]+(?:\/(?:uphold|overturn|escalate))?))?)/;
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,6 +58,9 @@ export default function attachRoutes(app) {
 
   // Verse backend remains isolated
   app.use("/verses", verseController);
+
+  // Public waitlist signup — no auth required
+  app.use("/waitlist", waitlistRoute);
 
   // Hidden privilege portal — path loaded from environment, not hardcoded.
   // Any request to /p/:token where token doesn't match returns 404.

@@ -12,6 +12,7 @@ export default function GateScreen() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [errorPulse, setErrorPulse] = useState(false);
 
   const locked = loginFailures >= 5;
 
@@ -37,6 +38,8 @@ export default function GateScreen() {
     } catch {
       const nextFailures = loginFailures + 1;
       setError(nextFailures >= 5 ? "Account temporarily locked." : "Invalid credentials.");
+      setErrorPulse(true);
+      window.setTimeout(() => setErrorPulse(false), 800);
     } finally {
       setSubmitting(false);
     }
@@ -45,10 +48,10 @@ export default function GateScreen() {
   return (
     <div className="gate-screen">
       <form className="gate-screen__form" onSubmit={handleSubmit}>
+        <div className={`gate-screen__line${errorPulse ? " is-error" : ""}`} aria-hidden="true" />
         <div className="gate-screen__copy">
           <p className="eyebrow">Restricted</p>
           <h1>Privileged Access</h1>
-          <p>Authorized personnel only.</p>
         </div>
 
         <label className="field">
@@ -87,11 +90,13 @@ export default function GateScreen() {
           />
         </label>
 
-        {error ? <div className="inline-error">{error}</div> : null}
+        {error ? <div className="gate-screen__error">{error}</div> : null}
 
         <button type="submit" className="button button--accent gate-screen__submit" disabled={submitting || locked}>
           {submitting ? "Verifying…" : "Enter"}
         </button>
+
+        <p className="gate-screen__legal">Authorized personnel only.</p>
       </form>
     </div>
   );

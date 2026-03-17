@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { clearPortalAppearance, imageFileToSquareDataUrl, readPortalAppearance, writePortalAppearance } from "../lib/appearance.js";
 import { ApiError, api, bootstrapCsrf, clearCsrfToken, setApiHandlers } from "../lib/api.js";
+import { DEFAULT_SESSION_DURATION_MS } from "../lib/constants.js";
 
 const PortalContext = createContext(null);
 
@@ -15,11 +17,18 @@ export function PortalProvider({ children }) {
   const [availableActions, setAvailableActions] = useState([]);
   const [maintenanceMessage, setMaintenanceMessage] = useState("");
   const [loginFailures, setLoginFailures] = useState(0);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState(0);
+  const [appearance, setAppearance] = useState({
+    profilePhoto: "",
+    backgroundImage: "",
+    backgroundOpacity: 0.85,
+  });
 
   const clearSession = useCallback(() => {
     setAccount(null);
     setAvailableActions([]);
     setBootState("unauthenticated");
+    setSessionExpiresAt(0);
     clearCsrfToken();
   }, []);
 
@@ -28,6 +37,7 @@ export function PortalProvider({ children }) {
     setAccount(payload?.account || null);
     setAvailableActions(Array.isArray(payload?.availableActions) ? payload.availableActions : []);
     setBootState("authenticated");
+    setSessionExpiresAt(Date.now() + DEFAULT_SESSION_DURATION_MS);
     return payload;
   }, []);
 
@@ -72,6 +82,19 @@ export function PortalProvider({ children }) {
     };
   }, [bootstrap, clearSession]);
 
+  useEffect(() => {
+    if (account?.tier === "root" && account?.id) {
+      setAppearance(readPortalAppearance(account.id));
+      return;
+    }
+
+    setAppearance({
+      profilePhoto: "",
+      backgroundImage: "",
+      backgroundOpacity: 0.85,
+    });
+  }, [account?.id, account?.tier]);
+
   const login = useCallback(
     async (credentials) => {
       if (loginFailures >= 5) {
@@ -105,6 +128,47 @@ export function PortalProvider({ children }) {
     }
   }, [clearSession]);
 
+  const updateAppearance = useCallback(
+    async (nextUpdates = {}) => {
+      if (account?.tier !== "root" || !account?.id) return;
+      const merged = {
+        ...appearance,
+        ...nextUpdates,
+      };
+      setAppearance(merged);
+      writePortalAppearance(account.id, merged);
+    },
+    [account?.id, account?.tier, appearance],
+  );
+
+  const setProfilePhotoFromFile = useCallback(
+    async (file) => {
+      if (!file || account?.tier !== "root" || !account?.id) return;
+      const profilePhoto = await imageFileToSquareDataUrl(file, { size: 256, quality: 0.82 });
+      await updateAppearance({ profilePhoto });
+    },
+    [account?.id, account?.tier, updateAppearance],
+  );
+
+  const setBackgroundFromFile = useCallback(
+    async (file) => {
+      if (!file || account?.tier !== "root" || !account?.id) return;
+      const backgroundImage = await imageFileToSquareDataUrl(file, { size: 1600, quality: 0.86 });
+      await updateAppearance({ backgroundImage });
+    },
+    [account?.id, account?.tier, updateAppearance],
+  );
+
+  const resetAppearance = useCallback(() => {
+    if (account?.tier !== "root" || !account?.id) return;
+    clearPortalAppearance(account.id);
+    setAppearance({
+      profilePhoto: "",
+      backgroundImage: "",
+      backgroundOpacity: 0.85,
+    });
+  }, [account?.id, account?.tier]);
+
   const value = useMemo(
     () => ({
       account,
@@ -112,6 +176,8 @@ export function PortalProvider({ children }) {
       bootState,
       loginFailures,
       maintenanceMessage,
+      sessionExpiresAt,
+      appearance,
       isAuthenticated: bootState === "authenticated" && !!account,
       can(action) {
         return availableActions.includes(action);
@@ -126,8 +192,35 @@ export function PortalProvider({ children }) {
       logout,
       refreshSession: hydrateSession,
       refreshCsrf: bootstrapCsrf,
+      setProfilePhotoFromFile,
+      clearProfilePhoto() {
+        updateAppearance({ profilePhoto: "" });
+      },
+      setBackgroundFromFile,
+      setBackgroundOpacity(backgroundOpacity) {
+        updateAppearance({ backgroundOpacity });
+      },
+      clearBackgroundImage() {
+        updateAppearance({ backgroundImage: "" });
+      },
+      resetAppearance,
     }),
-    [account, availableActions, bootState, hydrateSession, login, loginFailures, logout, maintenanceMessage],
+    [
+      account,
+      appearance,
+      availableActions,
+      bootState,
+      hydrateSession,
+      login,
+      loginFailures,
+      logout,
+      maintenanceMessage,
+      resetAppearance,
+      sessionExpiresAt,
+      setBackgroundFromFile,
+      setProfilePhotoFromFile,
+      updateAppearance,
+    ],
   );
 
   return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
@@ -140,3 +233,4 @@ export function usePortal() {
   }
   return context;
 }
+

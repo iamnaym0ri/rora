@@ -135,6 +135,7 @@ app.use(csrfDoubleSubmit([
   "/auth/discord/callback",
   "/rora/main/csrf",
   "/p/",  // Privilege portal has its own CSRF
+  "/waitlist",  // Public waitlist — no session/CSRF
 ]));
 
 // ─── Platform Emergency State Check ──────────────────────────────────

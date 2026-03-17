@@ -1,0 +1,587 @@
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --page-bg: #090807;
+  --panel-bg: rgba(19, 16, 14, 0.78);
+  --panel-border: rgba(255, 242, 220, 0.12);
+  --panel-shadow: 0 32px 90px rgba(0, 0, 0, 0.44);
+  --text-strong: #f7f1e7;
+  --text-body: rgba(245, 236, 223, 0.82);
+  --text-soft: rgba(245, 236, 223, 0.58);
+  --accent: #efc88f;
+  --accent-strong: #ffdfae;
+  --accent-shadow: rgba(239, 200, 143, 0.24);
+  --danger: #ffcfbe;
+  --success: #f8ebcb;
+  --line-soft: rgba(255, 244, 225, 0.08);
+  --field-bg: rgba(255, 248, 238, 0.045);
+  --field-border: rgba(255, 244, 225, 0.12);
+  --field-border-strong: rgba(239, 200, 143, 0.4);
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "URW Palladio L", Georgia, serif;
+  --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, rgba(92, 62, 31, 0.22), transparent 38%),
+    radial-gradient(circle at 20% 20%, rgba(236, 198, 134, 0.1), transparent 28%),
+    linear-gradient(180deg, #090807 0%, #0a0908 40%, #050404 100%);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  background: transparent;
+  color: var(--text-strong);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.waitlist-app {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.waitlist-layout {
+  position: relative;
+  z-index: 1;
+  width: min(1200px, calc(100% - 2rem));
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    max(1.1rem, env(safe-area-inset-top))
+    0
+    max(1.4rem, env(safe-area-inset-bottom))
+    0;
+  display: grid;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.ambient-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-backdrop__orb,
+.ambient-backdrop__beam,
+.ambient-backdrop__halo {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(10px);
+  opacity: 0.9;
+}
+
+.ambient-backdrop__orb {
+  width: 28rem;
+  height: 28rem;
+  top: -8rem;
+  right: -10rem;
+  background: radial-gradient(circle, rgba(252, 226, 183, 0.34), rgba(252, 226, 183, 0.08) 38%, transparent 68%);
+  animation: driftOrb 18s ease-in-out infinite;
+}
+
+.ambient-backdrop__beam {
+  width: 20rem;
+  height: 20rem;
+  left: -6rem;
+  bottom: 15%;
+  background: radial-gradient(circle, rgba(182, 129, 82, 0.22), rgba(182, 129, 82, 0.05) 46%, transparent 70%);
+  animation: driftOrb 20s ease-in-out infinite reverse;
+}
+
+.ambient-backdrop__halo {
+  width: min(110vw, 88rem);
+  height: 52rem;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, rgba(255, 241, 213, 0.06), rgba(255, 241, 213, 0.01) 34%, transparent 70%);
+  filter: blur(22px);
+}
+
+.ambient-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 0%, rgba(255, 243, 225, 0.03) 49%, transparent 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 79px,
+      rgba(255, 243, 225, 0.02) 80px,
+      rgba(255, 243, 225, 0.02) 81px
+    );
+  mask-image: radial-gradient(circle at center, black 35%, transparent 95%);
+  opacity: 0.2;
+}
+
+.hero-panel,
+.waitlist-card {
+  position: relative;
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  background:
+    linear-gradient(180deg, rgba(255, 247, 235, 0.03), transparent 100%),
+    var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+
+.hero-panel {
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  border-radius: 2rem;
+  overflow: hidden;
+}
+
+.hero-panel::before,
+.waitlist-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.02);
+  pointer-events: none;
+}
+
+.hero-panel__mast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: clamp(1rem, 3vw, 1.8rem);
+}
+
+.hero-panel__brand {
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 247, 231, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.hero-panel__signal {
+  width: 2.8rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 243, 225, 0.08), rgba(239, 200, 143, 0.8), rgba(255, 243, 225, 0.08));
+}
+
+.hero-panel h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 12vw, 6.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+
+.hero-panel__lede {
+  margin: 1rem 0 0;
+  max-width: 28ch;
+  font-size: clamp(1.08rem, 3.8vw, 1.55rem);
+  line-height: 1.45;
+  color: var(--text-body);
+}
+
+.hero-panel__support {
+  margin: 1.35rem 0 0;
+  font-size: 0.97rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+}
+
+.hero-panel__note {
+  margin-top: clamp(1.35rem, 3vw, 2rem);
+  max-width: 34ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-soft);
+}
+
+.waitlist-card {
+  border-radius: 1.75rem;
+  padding: 1.15rem;
+}
+
+.waitlist-card__inner {
+  position: relative;
+  border-radius: 1.3rem;
+  padding: clamp(1rem, 2vw, 1.45rem);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 100%),
+    rgba(255, 248, 238, 0.015);
+  border: 1px solid rgba(255, 242, 220, 0.05);
+}
+
+.waitlist-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.waitlist-card__eyebrow::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--accent-strong), rgba(239, 200, 143, 0.2) 65%);
+  box-shadow: 0 0 22px var(--accent-shadow);
+}
+
+.waitlist-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.waitlist-card__subcopy {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.waitlist-card__status {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0.95rem;
+  border-radius: 1rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.waitlist-card__status[data-tone="error"] {
+  background: rgba(255, 194, 172, 0.1);
+  border: 1px solid rgba(255, 194, 172, 0.18);
+  color: var(--danger);
+}
+
+.waitlist-card__status[data-tone="loading"] {
+  background: rgba(248, 235, 203, 0.07);
+  border: 1px solid rgba(248, 235, 203, 0.12);
+  color: var(--success);
+}
+
+.waitlist-form {
+  margin-top: 1rem;
+}
+
+.waitlist-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.waitlist-form__stack {
+  display: grid;
+  gap: 0.92rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field label {
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  color: var(--text-body);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
+  color: var(--text-strong);
+  border-radius: 1rem;
+  padding: 0.92rem 1rem;
+  transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input {
+  min-height: 3.25rem;
+}
+
+.field textarea {
+  min-height: 7.25rem;
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgba(247, 241, 231, 0.36);
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: rgba(255, 244, 225, 0.18);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.waitlist-form__submit:focus-visible,
+.optional-fields__toggle:focus-visible,
+.waitlist-card__cta:focus-visible {
+  outline: none;
+  border-color: var(--field-border-strong);
+  box-shadow: 0 0 0 4px rgba(239, 200, 143, 0.13);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  transform: translateY(-1px);
+  background: rgba(255, 248, 238, 0.06);
+}
+
+.field__hint {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.optional-fields {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 0.92rem;
+}
+
+.optional-fields__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  border: 1px solid rgba(255, 242, 220, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-body);
+  border-radius: 1rem;
+  padding: 0.9rem 1rem;
+  text-align: left;
+}
+
+.optional-fields__toggle span:last-child {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.optional-fields__body {
+  display: grid;
+  gap: 0.92rem;
+  padding-top: 0.92rem;
+}
+
+.waitlist-form__submit {
+  position: relative;
+  width: 100%;
+  min-height: 3.4rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.95rem 1.25rem;
+  background:
+    linear-gradient(135deg, rgba(255, 229, 181, 0.98), rgba(238, 196, 126, 0.94));
+  color: #1c140e;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 16px 40px rgba(239, 200, 143, 0.22),
+    inset 0 1px 0 rgba(255, 248, 238, 0.56);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.waitlist-form__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 20px 46px rgba(239, 200, 143, 0.26),
+    inset 0 1px 0 rgba(255, 248, 238, 0.56);
+}
+
+.waitlist-form__submit:disabled {
+  cursor: default;
+  filter: saturate(0.72);
+  opacity: 0.78;
+}
+
+.waitlist-card__meta {
+  margin: 0.9rem 0 0;
+  font-size: 0.77rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.waitlist-card__success {
+  display: grid;
+  gap: 1rem;
+}
+
+.waitlist-card__success-mark {
+  width: 3rem;
+  height: 3rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  color: #1d140d;
+  background:
+    linear-gradient(135deg, rgba(255, 237, 204, 0.95), rgba(239, 200, 143, 0.92));
+  box-shadow: 0 14px 36px rgba(239, 200, 143, 0.2);
+}
+
+.waitlist-card__success h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 2.7rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.waitlist-card__success p {
+  margin: 0;
+  color: var(--text-body);
+  line-height: 1.7;
+}
+
+.waitlist-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 2.9rem;
+  padding: 0.8rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 242, 220, 0.14);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-strong);
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease, border-color 160ms ease;
+}
+
+.waitlist-card__cta:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 242, 220, 0.2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes driftOrb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, 18px, 0) scale(1.04);
+  }
+}
+
+@media (min-width: 840px) {
+  .waitlist-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 440px);
+    gap: clamp(1.4rem, 3vw, 3rem);
+  }
+
+  .hero-panel {
+    min-height: min(40rem, calc(100vh - 3.5rem));
+    min-height: min(40rem, calc(100dvh - 3.5rem));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .waitlist-card {
+    align-self: center;
+  }
+}
+
+@media (max-width: 839px) {
+  .waitlist-layout {
+    width: min(100%, calc(100% - 1rem));
+    padding-top: max(0.8rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .hero-panel {
+    padding-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-panel,
+  .waitlist-card {
+    border-radius: 1.5rem;
+  }
+
+  .hero-panel,
+  .waitlist-card {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

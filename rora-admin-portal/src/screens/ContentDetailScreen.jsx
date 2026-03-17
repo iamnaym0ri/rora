@@ -4,6 +4,7 @@ import JsonBlock from "../components/JsonBlock.jsx";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import { NOTIFICATION_TYPES } from "../lib/constants.js";
 import {
   formatDateTime,
   formatOrigin,
@@ -37,10 +38,18 @@ export default function ContentDetailScreen() {
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [notifyOpen, setNotifyOpen] = useState(false);
+  const [notifyDraft, setNotifyDraft] = useState({
+    notificationType: "removed",
+    customMessage: "",
+  });
+  const [notifyBusy, setNotifyBusy] = useState(false);
 
   async function loadItem() {
     setLoading(true);
     setError("");
+    setNotice("");
 
     try {
       const nextPayload = await api.get(`/queue/item/${subjectType}/${subjectId}`);
@@ -69,6 +78,32 @@ export default function ContentDetailScreen() {
       reasonCodes,
     });
     await loadItem();
+  }
+
+  async function handleNotifyOwner() {
+    setNotifyBusy(true);
+    setError("");
+    setNotice("");
+
+    try {
+      await api.post("/actions/notify-owner", {
+        subjectType,
+        subjectId,
+        notificationType: notifyDraft.notificationType,
+        customMessage: notifyDraft.customMessage || undefined,
+      });
+      setNotice("Owner notification sent.");
+      setNotifyOpen(false);
+      setNotifyDraft({
+        notificationType: "removed",
+        customMessage: "",
+      });
+      await loadItem();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to notify the owner.");
+    } finally {
+      setNotifyBusy(false);
+    }
   }
 
   if (loading) {
@@ -101,6 +136,9 @@ export default function ContentDetailScreen() {
           <h1>{formatSubjectType(subjectType)}</h1>
         </div>
       </div>
+
+      {notice ? <div className="inline-success">{notice}</div> : null}
+      {error ? <div className="inline-error">{error}</div> : null}
 
       <div className="detail-layout">
         <div className="detail-panel">
@@ -172,6 +210,53 @@ export default function ContentDetailScreen() {
           </div>
 
           <ModerationActionBar item={modState} can={can} allowRestore fullWidth onAction={handleAction} />
+
+          {can("restore_content_any") ? (
+            <div className="detail-panel__section">
+              <div className="panel-header panel-header--compact">
+                <div>
+                  <h2>Notify owner</h2>
+                  <p>Send the owner a moderation status notice from the privileged portal.</p>
+                </div>
+                <button type="button" className="button button--ghost" onClick={() => setNotifyOpen((current) => !current)}>
+                  {notifyOpen ? "Hide" : "Notify owner"}
+                </button>
+              </div>
+
+              {notifyOpen ? (
+                <div className="form-panel form-panel--compact">
+                  <label className="field">
+                    <span>Notification type</span>
+                    <select
+                      value={notifyDraft.notificationType}
+                      onChange={(event) => setNotifyDraft((current) => ({ ...current, notificationType: event.target.value }))}
+                    >
+                      {NOTIFICATION_TYPES.map((notificationType) => (
+                        <option key={notificationType} value={notificationType}>
+                          {notificationType}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="field">
+                    <span>Optional custom message</span>
+                    <textarea
+                      rows={4}
+                      value={notifyDraft.customMessage}
+                      onChange={(event) => setNotifyDraft((current) => ({ ...current, customMessage: event.target.value }))}
+                    />
+                  </label>
+
+                  <div className="inline-actions">
+                    <button type="button" className="button button--accent" onClick={handleNotifyOwner} disabled={notifyBusy}>
+                      {notifyBusy ? "Sending…" : "Send notice"}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="detail-panel detail-panel--rail">

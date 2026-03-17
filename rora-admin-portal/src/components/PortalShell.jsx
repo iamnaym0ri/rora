@@ -1,65 +1,151 @@
-import {
-  AlertTriangle,
-  ClipboardList,
-  FileLock2,
-  Gauge,
-  LogOut,
-  NotebookText,
-  Shield,
-  ShieldAlert,
-} from "lucide-react";
+import { LogOut, PencilLine, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import StatusBadge from "./StatusBadge.jsx";
-import { formatTierLabel } from "../lib/format.js";
+import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
-const NAV_ITEMS = [
-  { label: "Dashboard", to: "/dashboard", icon: Gauge, actions: ["view_moderation_stats"] },
-  { label: "Review Queue", to: "/queue", icon: ClipboardList, actions: ["review_queue"] },
-  { label: "Reports", to: "/reports", icon: FileLock2, actions: ["handle_reports"] },
-  { label: "Audit Log", to: "/audit", icon: NotebookText, actions: ["view_own_audit", "view_mod_audit", "view_full_audit"] },
-  { label: "Account Management", to: "/accounts", icon: Shield, actions: ["manage_mods", "manage_admins"] },
-  { label: "Platform Policy", to: "/policy", icon: AlertTriangle, actions: ["adjust_policy_thresholds", "create_policy_version", "activate_policy"] },
-  { label: "Emergency Controls", to: "/emergency", icon: ShieldAlert, actions: ["platform_kill_switch"], warning: true },
+const NAV_GROUPS = [
+  [
+    { label: "Dashboard", to: "/dashboard", actions: ["view_moderation_stats"] },
+    { label: "Review Queue", to: "/queue", actions: ["review_queue"] },
+    { label: "Reports", to: "/reports", actions: ["handle_reports"] },
+    { label: "Appeals", to: "/appeals", actions: ["review_appeals"] },
+    { label: "Users", to: "/users", actions: ["view_user_history"] },
+  ],
+  [
+    { label: "Bug Reports", to: "/bug-reports", actions: ["review_bug_reports"] },
+    { label: "Feedback", to: "/feedback", actions: ["review_feedback"] },
+    { label: "Performance", to: "/performance", actions: ["view_mod_performance"] },
+    { label: "Transparency", to: "/transparency", actions: ["generate_transparency_report"] },
+    { label: "Audit Log", to: "/audit", actions: ["view_own_audit", "view_mod_audit", "view_full_audit"] },
+  ],
+  [
+    { label: "Accounts", to: "/accounts", actions: ["manage_mods", "manage_admins"] },
+    { label: "Platform Policy", to: "/policy", actions: ["adjust_policy_thresholds", "create_policy_version", "activate_policy"] },
+    { label: "Emergency Controls", to: "/emergency", actions: ["platform_kill_switch"], marker: "danger" },
+    { label: "Settings", to: "/settings", actions: [] },
+  ],
 ];
 
 export default function PortalShell() {
-  const { account, hasAnyAction, logout, maintenanceMessage, clearMaintenance } = usePortal();
+  const {
+    account,
+    appearance,
+    clearMaintenance,
+    hasAnyAction,
+    logout,
+    maintenanceMessage,
+    sessionExpiresAt,
+    setProfilePhotoFromFile,
+  } = usePortal();
+  const [now, setNow] = useState(Date.now());
+  const [uploadError, setUploadError] = useState("");
+  const pfpInputRef = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const visibleGroups = useMemo(
+    () => NAV_GROUPS.map((group) => group.filter((item) => !item.actions?.length || hasAnyAction(item.actions))).filter((group) => group.length),
+    [hasAnyAction],
+  );
+  const countdown = sessionExpiresAt ? Math.max(0, sessionExpiresAt - now) : 0;
+  const countdownWarning = countdown > 0 && countdown <= 30 * 60 * 1000;
+
+  async function handleProfileImageChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      setUploadError("");
+      await setProfilePhotoFromFile(file);
+    } catch (error) {
+      setUploadError(error?.message || "Unable to update the profile image.");
+    }
+  }
 
   return (
     <div className="portal-shell">
+      {appearance.backgroundImage ? (
+        <>
+          <div className="portal-shell__backdrop" style={{ backgroundImage: `url(${appearance.backgroundImage})` }} />
+          <div className="portal-shell__scrim" style={{ opacity: appearance.backgroundOpacity }} />
+        </>
+      ) : null}
+
       <aside className="portal-sidebar">
-        <div className="portal-sidebar__identity">
-          <p className="eyebrow">Privileged session</p>
-          <h1>{account?.username || "Operator"}</h1>
-          <StatusBadge tone={account?.tier === "root" ? "danger" : account?.tier === "admin" ? "warning" : "neutral"}>
-            {formatTierLabel(account?.tier)}
-          </StatusBadge>
+        <div className="portal-sidebar__head">
+          <p className="eyebrow">Privileged portal</p>
+          <h1>Rora</h1>
         </div>
 
-        <nav className="portal-nav">
-          {NAV_ITEMS.filter((item) => hasAnyAction(item.actions)).map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `portal-nav__link${isActive ? " portal-nav__link--active" : ""}${item.warning ? " portal-nav__link--warning" : ""}`
-                }
-              >
-                <Icon size={18} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
+        <nav className="portal-nav" aria-label="Portal sections">
+          {visibleGroups.map((group, groupIndex) => (
+            <div key={`group-${groupIndex}`} className="portal-nav__group">
+              {group.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => `portal-nav__link${isActive ? " portal-nav__link--active" : ""}`}
+                >
+                  {item.marker === "danger" ? <span className="portal-nav__marker" aria-hidden="true" /> : null}
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
         </nav>
 
-        <button type="button" className="button button--ghost portal-sidebar__logout" onClick={logout}>
-          <LogOut size={16} />
-          <span>Logout</span>
-        </button>
+        <div className="portal-sidebar__footer">
+          {uploadError ? <div className="inline-error inline-error--compact">{uploadError}</div> : null}
+
+          <div className="portal-account-block">
+            {account?.tier === "root" ? (
+              <button
+                type="button"
+                className={`portal-pfp${appearance.profilePhoto ? " has-image" : ""}`}
+                onClick={() => pfpInputRef.current?.click()}
+                aria-label={appearance.profilePhoto ? "Replace profile picture" : "Upload profile picture"}
+              >
+                {appearance.profilePhoto ? <img src={appearance.profilePhoto} alt={`${account?.username || "Root"} profile`} /> : <Plus size={14} />}
+                <span className="portal-pfp__overlay"><PencilLine size={12} /></span>
+              </button>
+            ) : null}
+
+            <input
+              ref={pfpInputRef}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={handleProfileImageChange}
+            />
+
+            <div className="stacked-cell">
+              <div className="portal-account-block__topline">
+                <span className="mono">{account?.username || "Operator"}</span>
+                <StatusBadge tone={account?.tier === "root" ? "danger" : account?.tier === "admin" ? "warning" : "neutral"}>
+                  {formatTierLabel(account?.tier)}
+                </StatusBadge>
+              </div>
+              <span className="portal-account-block__meta">Last login {formatDateTime(account?.last_login_at)}</span>
+              <span className={`portal-account-block__meta${countdownWarning ? " is-warning" : ""}`}>
+                Session expiry {sessionExpiresAt ? formatCountdown(countdown) : "server-managed"}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" className="portal-logout" onClick={logout}>
+            <LogOut size={14} />
+            <span>Logout</span>
+          </button>
+        </div>
       </aside>
 
       <main className="portal-main">
@@ -74,6 +160,7 @@ export default function PortalShell() {
             </button>
           </div>
         ) : null}
+
         <Outlet />
       </main>
     </div>

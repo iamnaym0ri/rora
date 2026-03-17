@@ -22,6 +22,10 @@ import { recordPrivilegedEvent } from "../shared/audit.js";
 import { getSubjectAuditTrail } from "../shared/audit.js";
 import { fetchAndNormalize } from "../moderation/subjectNormalizer.js";
 import { invalidateEmergencyCache } from "../emergencyMiddleware.js";
+import * as bugReportService from "../bugReport/bugReportService.js";
+import * as feedbackService from "../feedback/feedbackService.js";
+import * as appealService from "../appeals/appealService.js";
+import { supabase } from "../../shared/db.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -29,6 +33,11 @@ import {
   DECISION_STATES,
   MOD_EVENT_TYPES,
   REPORT_STATUSES,
+  APPEAL_STATUSES,
+  PRIVILEGE_TIERS,
+  BUG_SEVERITY_LEVELS,
+  NOTIFICATION_TYPES,
+  isTierAtLeast,
 } from "../shared/contracts.js";
 
 const router = Router();
@@ -201,6 +210,46 @@ function reqContext(req) {
   };
 }
 
+// ─── Verdict Chain Enrichment ────────────────────────────────────────
+
+const VERDICT_EVENT_TYPES = new Set([
+  MOD_EVENT_TYPES.CLEARED, MOD_EVENT_TYPES.SOFT_HIDDEN, MOD_EVENT_TYPES.QUARANTINED,
+  MOD_EVENT_TYPES.REMOVED, MOD_EVENT_TYPES.RESTORED, MOD_EVENT_TYPES.AUTO_REMOVED,
+  MOD_EVENT_TYPES.AUTO_QUARANTINED, MOD_EVENT_TYPES.AUTO_FLAGGED,
+]);
+
+function enrichVerdictChain(events) {
+  const sorted = [...events].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  let seq = 0;
+
+  const enriched = sorted.map((e, idx) => {
+    const isVerdict = VERDICT_EVENT_TYPES.has(e.event_type);
+    return {
+      ...e,
+      verdict_sequence: isVerdict ? ++seq : null,
+      was_overturned: false,
+      overturned_by_event_id: null,
+    };
+  });
+
+  // Mark overturned verdicts (a restore/clear after an action overturns it)
+  const REVERSAL_TYPES = new Set([MOD_EVENT_TYPES.CLEARED, MOD_EVENT_TYPES.RESTORED]);
+  for (let i = enriched.length - 1; i >= 0; i--) {
+    if (REVERSAL_TYPES.has(enriched[i].event_type) && enriched[i].verdict_sequence) {
+      // Find the most recent prior non-reversal verdict to mark as overturned
+      for (let j = i - 1; j >= 0; j--) {
+        if (enriched[j].verdict_sequence && !REVERSAL_TYPES.has(enriched[j].event_type) && !enriched[j].was_overturned) {
+          enriched[j].was_overturned = true;
+          enriched[j].overturned_by_event_id = enriched[i].id;
+          break;
+        }
+      }
+    }
+  }
+
+  return enriched;
+}
+
 // ─── Review Queue ───────────────────────────────────────────────────
 
 router.get("/queue/pending", async (req, res) => {
@@ -209,9 +258,10 @@ router.get("/queue/pending", async (req, res) => {
     const limit = parseInt(req.query.limit) || 50;
     const offset = parseInt(req.query.offset) || 0;
     const subjectType = req.query.subjectType || null;
+    const assignedTo = req.query.assignedTo || null;
 
     const items = await repository.listByDecisionState(DECISION_STATES.PENDING_REVIEW, {
-      limit, offset, subjectType,
+      limit, offset, subjectType, assignedTo,
     });
 
     return res.json({ items, count: items.length });
@@ -225,8 +275,9 @@ router.get("/queue/flagged", async (req, res) => {
     assertCan(req.privilegedActor, "review_queue");
     const limit = parseInt(req.query.limit) || 50;
     const offset = parseInt(req.query.offset) || 0;
+    const assignedTo = req.query.assignedTo || null;
 
-    const items = await repository.listByDecisionState(DECISION_STATES.FLAGGED, { limit, offset });
+    const items = await repository.listByDecisionState(DECISION_STATES.FLAGGED, { limit, offset, assignedTo });
     return res.json({ items, count: items.length });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -247,7 +298,10 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
 
     if (!modState) return res.status(404).json({ error: "Subject not found" });
 
-    return res.json({ modState, rawContent, auditTrail, reports });
+    // Enrich audit trail with verdict chain fields
+    const enrichedTrail = enrichVerdictChain(auditTrail || []);
+
+    return res.json({ modState, rawContent, auditTrail: enrichedTrail, reports });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -426,21 +480,29 @@ router.post("/actions/remove", async (req, res) => {
 router.post("/actions/restore", async (req, res) => {
   try {
     const { subjectType, subjectId } = req.body;
-    assertCan(req.privilegedActor, "restore_content");
+    const actor = req.privilegedActor;
 
     const prev = await repository.getSubjectState(subjectType, subjectId);
     if (!prev) return res.status(404).json({ error: "Subject not found" });
 
+    // Scope check: Mod can only restore own decisions, Admin can restore Mod/system, Root can restore anything
+    const isOwnDecision = prev.actioned_by === actor.id;
+    if (isOwnDecision) {
+      assertCan(actor, "restore_content_own");
+    } else {
+      assertCan(actor, "restore_content_any");
+    }
+
     const updated = await repository.updateSubjectState(subjectType, subjectId, {
       visibility_state: VISIBILITY_STATES.VISIBLE,
       decision_state: DECISION_STATES.CLEAN,
-      actioned_by: req.privilegedActor.id,
+      actioned_by: actor.id,
     });
 
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.RESTORED,
-      actor: req.privilegedActor,
+      actor,
       previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
       newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
       ipAddress: req.ip,
@@ -448,11 +510,12 @@ router.post("/actions/restore", async (req, res) => {
     }).catch(() => {});
 
     auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
+      actorAccountId: actor.id,
+      actorTier: actor.tier,
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_RESTORED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
+      payload: { restoredOwnDecision: isOwnDecision },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch(() => {});
@@ -630,21 +693,31 @@ router.post("/users/:userId/ban", async (req, res) => {
 
 router.post("/users/:userId/lift-ban", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "lift_ban");
+    const actor = req.privilegedActor;
     const userId = req.params.userId;
+
+    const prev = await repository.getSubjectState("user_profile", String(userId));
+    const isOwnBan = prev && prev.actioned_by === actor.id;
+
+    if (isOwnBan) {
+      assertCan(actor, "lift_own_ban");
+    } else {
+      assertCan(actor, "lift_any_ban");
+    }
 
     await repository.updateSubjectState("user_profile", String(userId), {
       visibility_state: VISIBILITY_STATES.VISIBLE,
       decision_state: DECISION_STATES.CLEAN,
-      actioned_by: req.privilegedActor.id,
+      actioned_by: actor.id,
     });
 
     auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
+      actorAccountId: actor.id,
+      actorTier: actor.tier,
       actionType: PRIV_AUDIT_ACTIONS.USER_BAN_LIFTED,
       targetType: PRIV_AUDIT_TARGETS.USER,
       targetId: userId,
+      payload: { liftedOwnBan: isOwnBan },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch(() => {});
@@ -915,23 +988,794 @@ router.get("/audit", async (req, res) => {
   }
 });
 
-// ─── Dashboard Stats ────────────────────────────────────────────────
+// ─── Dashboard Stats (V2) ──────────────────────────────────────────
 
 router.get("/stats", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "view_moderation_stats");
+    const actor = req.privilegedActor;
+    const isAdmin = isTierAtLeast(actor.tier, "admin");
 
-    const [pendingCount, flaggedCount, openReportsCount] = await Promise.all([
+    const basePromises = [
       repository.countByDecisionState(DECISION_STATES.PENDING_REVIEW),
       repository.countByDecisionState(DECISION_STATES.FLAGGED),
-      repository.listReports({ status: REPORT_STATUSES.OPEN, limit: 0 })
-        .then(() => repository.countOpenReportsForSubject("post", "0").catch(() => 0)),
-    ]);
+      countOpenReports(),
+      appealService.countOpen(),
+      countAssignedToMe(actor.id),
+    ];
+
+    if (isAdmin) {
+      basePromises.push(bugReportService.countOpen());
+      basePromises.push(feedbackService.countOpen());
+    }
+
+    const results = await Promise.all(basePromises);
 
     return res.json({
-      pendingReview: pendingCount,
-      flagged: flaggedCount,
+      pendingReview: results[0],
+      flagged: results[1],
+      openReports: results[2],
+      openAppeals: results[3],
+      openBugReports: isAdmin ? results[5] : null,
+      openFeedback: isAdmin ? results[6] : null,
+      assignedToMe: results[4],
     });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+async function countOpenReports() {
+  const { count, error } = await supabase
+    .from("content_reports")
+    .select("*", { count: "exact", head: true })
+    .in("status", [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_REVIEW, REPORT_STATUSES.ESCALATED]);
+  if (error) return 0;
+  return count || 0;
+}
+
+async function countAssignedToMe(accountId) {
+  const { count, error } = await supabase
+    .from("moderation_subject_state")
+    .select("*", { count: "exact", head: true })
+    .eq("assigned_to", accountId)
+    .eq("decision_state", DECISION_STATES.PENDING_REVIEW);
+  if (error) return 0;
+  return count || 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Bug Reports (Portal)
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/bug-reports", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_bug_reports");
+    const { severity, status, limit, offset } = req.query;
+    const reports = await bugReportService.getBugReports(
+      { severity, status, limit: parseInt(limit) || 50, offset: parseInt(offset) || 0 },
+      req.privilegedActor.tier,
+    );
+    return res.json({ reports, count: reports.length });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/bug-reports/:reportId", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_bug_reports");
+    const detail = await bugReportService.getBugReportDetail(req.params.reportId, req.privilegedActor.tier);
+    return res.json(detail);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/bug-reports/:reportId/status", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_bug_reports");
+    const { status, notes } = req.body;
+    const report = await bugReportService.updateBugStatus(req.params.reportId, status, notes, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BUG_STATUS_CHANGED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.reportId,
+      payload: { status, notes },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/bug-reports/:reportId/override-severity", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "escalate_bug_to_root");
+    const { severity, reason } = req.body;
+    const report = await bugReportService.overrideSeverity(req.params.reportId, severity, reason, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BUG_SEVERITY_OVERRIDDEN,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.reportId,
+      payload: { severity, reason },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/bug-reports/:reportId/assign", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_bug_reports");
+    const { assigneeAccountId } = req.body;
+    const report = await bugReportService.assignBugReport(req.params.reportId, assigneeAccountId, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BUG_ASSIGNED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.reportId,
+      payload: { assigneeAccountId },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/bug-reports/:reportId/comment", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "comment_on_bug");
+    const { body } = req.body;
+    const comment = await bugReportService.addComment(req.params.reportId, body, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BUG_COMMENT_ADDED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.reportId,
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ comment });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/bug-reports/:reportId/resolve", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "mark_bug_resolved");
+    const { resolutionNotes } = req.body;
+    const report = await bugReportService.resolveBugReport(req.params.reportId, resolutionNotes, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BUG_RESOLVED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.reportId,
+      payload: { resolutionNotes },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ report });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Feedback (Portal)
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/feedback", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_feedback");
+    const { category, status, limit, offset } = req.query;
+    const items = await feedbackService.getFeedbackList({
+      category, status, limit: parseInt(limit) || 50, offset: parseInt(offset) || 0,
+    });
+    return res.json({ items, count: items.length });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/feedback/:feedbackId", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_feedback");
+    const detail = await feedbackService.getFeedbackDetail(req.params.feedbackId);
+    return res.json(detail);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/feedback/:feedbackId/respond", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "respond_to_feedback");
+    const { body, isInternal } = req.body;
+    const response = await feedbackService.respondToFeedback(req.params.feedbackId, body, !!isInternal, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.FEEDBACK_RESPONDED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.feedbackId,
+      payload: { isInternal: !!isInternal },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ response });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/feedback/:feedbackId/close", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "close_feedback");
+    const feedback = await feedbackService.closeFeedback(req.params.feedbackId, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.FEEDBACK_CLOSED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.feedbackId,
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ feedback });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/feedback/:feedbackId/assign", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_feedback");
+    const { assigneeAccountId } = req.body;
+    const feedback = await feedbackService.assignFeedback(req.params.feedbackId, assigneeAccountId, req.privilegedActor);
+    return res.json({ feedback });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Appeals (Portal)
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/appeals", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_appeals");
+    const { status, limit, offset } = req.query;
+    const appeals = await appealService.getAppealList({
+      status, limit: parseInt(limit) || 50, offset: parseInt(offset) || 0,
+    });
+    return res.json({ appeals, count: appeals.length });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/appeals/:appealId", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_appeals");
+    const detail = await appealService.getAppealDetail(req.params.appealId);
+    return res.json(detail);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/appeals/:appealId/uphold", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "action_appeal");
+    const { notes } = req.body;
+    const appeal = await appealService.upholdAppeal(req.params.appealId, notes, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.APPEAL_UPHELD,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.appealId,
+      payload: { notes },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ appeal });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/appeals/:appealId/overturn", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "action_appeal");
+    const { notes } = req.body;
+    const appeal = await appealService.overturnAppeal(req.params.appealId, notes, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.APPEAL_OVERTURNED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.appealId,
+      payload: { notes },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ appeal });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/appeals/:appealId/escalate", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_appeals");
+    const appeal = await appealService.escalateAppeal(req.params.appealId, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.APPEAL_ESCALATED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.appealId,
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ appeal });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — User Search & Detail
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/users/search", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_user_history");
+    const q = req.query.q || "";
+    const limit = parseInt(req.query.limit) || 20;
+
+    if (!q || q.length < 2) return res.json({ users: [] });
+
+    // Search by username or user_id
+    const isNumeric = /^\d+$/.test(q);
+    let query;
+    if (isNumeric) {
+      query = supabase.from("user_profiles").select("user_id, username, created_at").eq("user_id", parseInt(q)).limit(1);
+    } else {
+      query = supabase.from("user_profiles").select("user_id, username, created_at").ilike("username", `%${q}%`).limit(limit);
+    }
+
+    const { data: users, error } = await query;
+    if (error) throw error;
+
+    // Enrich with moderation info
+    const enriched = await Promise.all((users || []).map(async (u) => {
+      const uid = String(u.user_id);
+      const [banState, removedCount, reportCount] = await Promise.all([
+        repository.getSubjectState("user_profile", uid),
+        supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", u.user_id).eq("visibility_state", VISIBILITY_STATES.REMOVED),
+        supabase.from("content_reports").select("*", { count: "exact", head: true }).eq("subject_id", uid).in("status", ["open", "under_review", "escalated"]),
+      ]);
+
+      return {
+        user_id: u.user_id,
+        username: u.username,
+        created_at: u.created_at,
+        is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
+        removed_content_count: removedCount.count || 0,
+        active_reports_against: reportCount.count || 0,
+      };
+    }));
+
+    return res.json({ users: enriched });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/users/:userId/detail", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_user_history");
+    const userId = req.params.userId;
+
+    const [profileResult, banState, modEvents, removedCount, appeals] = await Promise.all([
+      supabase.from("user_profiles").select("user_id, username, created_at").eq("user_id", parseInt(userId)).maybeSingle(),
+      repository.getSubjectState("user_profile", userId),
+      supabase.from("moderation_events").select("*").eq("actor_id", userId).order("created_at", { ascending: false }).limit(100),
+      supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", parseInt(userId)).eq("visibility_state", VISIBILITY_STATES.REMOVED),
+      supabase.from("appeal_submissions").select("*").eq("appellant_user_id", parseInt(userId)).order("created_at", { ascending: false }).limit(50),
+    ]);
+
+    if (!profileResult.data) return res.status(404).json({ error: "User not found" });
+
+    return res.json({
+      user: {
+        user_id: profileResult.data.user_id,
+        username: profileResult.data.username,
+        created_at: profileResult.data.created_at,
+        is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
+      },
+      moderationHistory: modEvents.data || [],
+      removedContentCount: removedCount.count || 0,
+      appealHistory: appeals.data || [],
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Batch Actions
+// ═══════════════════════════════════════════════════════════════════
+
+router.post("/actions/batch", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "batch_action");
+    const { action, items, reasonCodes = [] } = req.body;
+    const actor = req.privilegedActor;
+
+    if (!action || !items || !Array.isArray(items)) {
+      return res.status(400).json({ error: "Missing action or items array" });
+    }
+    if (items.length > 100) {
+      return res.status(400).json({ error: "Maximum 100 items per batch" });
+    }
+
+    const validActions = { "clear": "clear_content", "soft-hide": "soft_hide_content", "quarantine": "quarantine_content", "remove": "remove_content" };
+    const gateAction = validActions[action];
+    if (!gateAction) return res.status(400).json({ error: "Invalid batch action" });
+
+    // Tier check for the action type
+    assertCan(actor, gateAction);
+
+    const visibilityMap = {
+      "clear": { v: VISIBILITY_STATES.VISIBLE, d: DECISION_STATES.CLEAN, e: MOD_EVENT_TYPES.CLEARED, a: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED },
+      "soft-hide": { v: VISIBILITY_STATES.SOFT_HIDDEN, d: DECISION_STATES.ACTIONED, e: MOD_EVENT_TYPES.SOFT_HIDDEN, a: PRIV_AUDIT_ACTIONS.CONTENT_SOFT_HIDDEN },
+      "quarantine": { v: VISIBILITY_STATES.QUARANTINED, d: DECISION_STATES.PENDING_REVIEW, e: MOD_EVENT_TYPES.QUARANTINED, a: PRIV_AUDIT_ACTIONS.CONTENT_QUARANTINED },
+      "remove": { v: VISIBILITY_STATES.REMOVED, d: DECISION_STATES.ACTIONED, e: MOD_EVENT_TYPES.REMOVED, a: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED },
+    };
+
+    const mapping = visibilityMap[action];
+    const results = [];
+    let processed = 0;
+    let failed = 0;
+
+    for (const item of items) {
+      try {
+        const prev = await repository.getSubjectState(item.subjectType, item.subjectId);
+        if (!prev) { results.push({ ...item, success: false, error: "Not found" }); failed++; continue; }
+
+        await repository.updateSubjectState(item.subjectType, item.subjectId, {
+          visibility_state: mapping.v,
+          decision_state: mapping.d,
+          reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
+          actioned_by: actor.id,
+        });
+
+        // Individual audit entry per item (per brief requirement)
+        recordPrivilegedEvent({
+          subjectType: item.subjectType, subjectId: item.subjectId,
+          eventType: mapping.e, actor,
+          previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
+          newState: { visibility: mapping.v, decision: mapping.d },
+          reasonCodes, ipAddress: req.ip, sessionId: req.privilegedSession.id,
+        }).catch(() => {});
+
+        auditService.recordAuditEvent({
+          actorAccountId: actor.id, actorTier: actor.tier,
+          actionType: mapping.a, targetType: PRIV_AUDIT_TARGETS.CONTENT,
+          targetId: `${item.subjectType}:${item.subjectId}`,
+          payload: { reasonCodes, batchAction: true },
+          ipAddress: req.ip, sessionId: req.privilegedSession.id,
+        }).catch(() => {});
+
+        results.push({ ...item, success: true });
+        processed++;
+      } catch (itemErr) {
+        results.push({ ...item, success: false, error: itemErr.message });
+        failed++;
+      }
+    }
+
+    return res.json({ processed, failed, results });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Queue Assignment
+// ═══════════════════════════════════════════════════════════════════
+
+router.post("/queue/assign", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "assign_queue_items");
+    const { items, assigneeAccountId } = req.body;
+
+    if (!items || !Array.isArray(items) || !assigneeAccountId) {
+      return res.status(400).json({ error: "Missing items or assigneeAccountId" });
+    }
+
+    let assigned = 0;
+    for (const item of items) {
+      try {
+        await repository.updateSubjectState(item.subjectType, item.subjectId, {
+          assigned_to: assigneeAccountId,
+        });
+        assigned++;
+      } catch (_) { /* skip failures */ }
+    }
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.QUEUE_ITEM_ASSIGNED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      payload: { assigneeAccountId, itemCount: items.length, assigned },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ assigned });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Mod Performance Metrics
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/accounts/performance", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_mod_performance");
+
+    const from = req.query.from || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const to = req.query.to || new Date().toISOString();
+
+    // Get all mod-tier accounts
+    const { data: modAccounts } = await supabase
+      .from("privileged_accounts")
+      .select("id, username")
+      .eq("tier", PRIVILEGE_TIERS.MOD)
+      .eq("status", "active");
+
+    if (!modAccounts || modAccounts.length === 0) return res.json({ mods: [] });
+
+    const mods = await Promise.all(modAccounts.map(async (mod) => {
+      const { data: events } = await supabase
+        .from("moderation_events")
+        .select("event_type, created_at")
+        .eq("actor_id", mod.id)
+        .gte("created_at", from)
+        .lte("created_at", to);
+
+      const rows = events || [];
+      const cleared = rows.filter(e => e.event_type === MOD_EVENT_TYPES.CLEARED).length;
+      const softHidden = rows.filter(e => e.event_type === MOD_EVENT_TYPES.SOFT_HIDDEN).length;
+      const quarantined = rows.filter(e => e.event_type === MOD_EVENT_TYPES.QUARANTINED).length;
+      const removed = rows.filter(e => e.event_type === MOD_EVENT_TYPES.REMOVED).length;
+      const escalated = rows.filter(e => e.event_type === MOD_EVENT_TYPES.ESCALATED).length;
+      const restored = rows.filter(e => e.event_type === MOD_EVENT_TYPES.RESTORED).length;
+      const total = rows.length;
+
+      // Resolved reports
+      const { count: resolvedReports } = await supabase
+        .from("privilege_audit_log")
+        .select("*", { count: "exact", head: true })
+        .eq("actor_account_id", mod.id)
+        .eq("action_type", PRIV_AUDIT_ACTIONS.REPORT_RESOLVED)
+        .gte("created_at", from)
+        .lte("created_at", to);
+
+      return {
+        account_id: mod.id,
+        username: mod.username,
+        actions_taken: total,
+        items_cleared: cleared,
+        items_soft_hidden: softHidden,
+        items_quarantined: quarantined,
+        items_removed: removed,
+        reports_resolved: resolvedReports || 0,
+        escalation_rate: total > 0 ? +(escalated / total).toFixed(4) : 0,
+        reversal_rate: total > 0 ? +(restored / total).toFixed(4) : 0,
+      };
+    }));
+
+    return res.json({ mods });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Transparency Report
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/reports/transparency", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "generate_transparency_report");
+    const from = req.query.from || new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    const to = req.query.to || new Date().toISOString();
+
+    // Content actions from moderation_events
+    const { data: modEvents } = await supabase
+      .from("moderation_events")
+      .select("event_type, subject_type, reason_codes")
+      .gte("created_at", from)
+      .lte("created_at", to);
+
+    const eventRows = modEvents || [];
+    const byActionType = {};
+    const bySubjectType = {};
+    const byReasonCode = {};
+    for (const e of eventRows) {
+      byActionType[e.event_type] = (byActionType[e.event_type] || 0) + 1;
+      bySubjectType[e.subject_type] = (bySubjectType[e.subject_type] || 0) + 1;
+      for (const rc of (e.reason_codes || [])) {
+        byReasonCode[rc] = (byReasonCode[rc] || 0) + 1;
+      }
+    }
+
+    // Reports
+    const reportBase = supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to);
+    const [rTotal, rAction, rNoAction, rEsc, rPending] = await Promise.all([
+      supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to),
+      supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to).eq("status", REPORT_STATUSES.RESOLVED_ACTION),
+      supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to).eq("status", REPORT_STATUSES.RESOLVED_NO_ACTION),
+      supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to).eq("status", REPORT_STATUSES.ESCALATED),
+      supabase.from("content_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to).in("status", [REPORT_STATUSES.OPEN, REPORT_STATUSES.UNDER_REVIEW]),
+    ]);
+
+    // Appeals
+    const appealStats = await appealService.getAppealStats(from, to);
+
+    // User actions from audit log
+    const [banCount, restrictCount, liftCount] = await Promise.all([
+      supabase.from("privilege_audit_log").select("*", { count: "exact", head: true }).eq("action_type", PRIV_AUDIT_ACTIONS.USER_BANNED).gte("created_at", from).lte("created_at", to),
+      supabase.from("privilege_audit_log").select("*", { count: "exact", head: true }).eq("action_type", PRIV_AUDIT_ACTIONS.USER_RESTRICTED).gte("created_at", from).lte("created_at", to),
+      supabase.from("privilege_audit_log").select("*", { count: "exact", head: true }).eq("action_type", PRIV_AUDIT_ACTIONS.USER_BAN_LIFTED).gte("created_at", from).lte("created_at", to),
+    ]);
+
+    // Bug reports
+    const [bugTotal, bugResolved, bugBySeverity] = await Promise.all([
+      supabase.from("bug_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to),
+      supabase.from("bug_reports").select("*", { count: "exact", head: true }).gte("created_at", from).lte("created_at", to).eq("status", "resolved"),
+      supabase.from("bug_reports").select("severity_level").gte("created_at", from).lte("created_at", to),
+    ]);
+
+    const bySeverity = {};
+    for (const b of (bugBySeverity.data || [])) {
+      bySeverity[b.severity_level] = (bySeverity[b.severity_level] || 0) + 1;
+    }
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.TRANSPARENCY_REPORT_GENERATED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      payload: { from, to },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({
+      period: { from, to },
+      content_actions: {
+        total: eventRows.length,
+        by_action_type: byActionType,
+        by_subject_type: bySubjectType,
+        by_reason_code: byReasonCode,
+      },
+      reports: {
+        total_received: rTotal.count || 0,
+        resolved_with_action: rAction.count || 0,
+        resolved_no_action: rNoAction.count || 0,
+        escalated: rEsc.count || 0,
+        pending: rPending.count || 0,
+      },
+      appeals: appealStats,
+      user_actions: {
+        total_bans: banCount.count || 0,
+        total_restrictions: restrictCount.count || 0,
+        bans_lifted: liftCount.count || 0,
+      },
+      bug_reports: {
+        total_received: bugTotal.count || 0,
+        resolved: bugResolved.count || 0,
+        by_severity: bySeverity,
+      },
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// V2 — Owner Notification Control
+// ═══════════════════════════════════════════════════════════════════
+
+router.post("/actions/notify-owner", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "restore_content_any");
+    const { subjectType, subjectId, notificationType, customMessage } = req.body;
+
+    if (!subjectType || !subjectId || !notificationType) {
+      return res.status(400).json({ error: "Missing subjectType, subjectId, or notificationType" });
+    }
+
+    const modState = await repository.getSubjectState(subjectType, subjectId);
+    if (!modState) return res.status(404).json({ error: "Subject not found" });
+
+    await repository.updateSubjectState(subjectType, subjectId, {
+      owner_notified_at: new Date().toISOString(),
+      notification_type: notificationType,
+    });
+
+    // Hook into inbox/notification system (fire-and-forget)
+    try {
+      const { emitModerationNotice } = await import("../../roraArch/services/inboxService.js");
+      if (typeof emitModerationNotice === "function") {
+        emitModerationNotice({
+          userId: modState.owner_user_id,
+          subjectType,
+          subjectId,
+          notificationType,
+          customMessage,
+        }).catch(() => {});
+      }
+    } catch (_) { /* inbox hook not available yet */ }
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.OWNER_NOTIFIED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: `${subjectType}:${subjectId}`,
+      payload: { notificationType, customMessage },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch(() => {});
+
+    return res.json({ notified: true });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }

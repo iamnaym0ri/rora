@@ -1,13 +1,17 @@
 /**
  * Moderation Controller — Public Endpoints
  *
- * Exposes report submission to regular authenticated users.
+ * Exposes report submission, bug reports, feedback, and appeals
+ * to regular authenticated users.
  * Mounted at /rora/main/moderation on the main Express app.
  */
 
 import { Router } from "express";
 import requireAuth from "../middlewares/requireAuth.js";
 import * as reportingService from "./moderation/reportingService.js";
+import * as bugReportService from "./bugReport/bugReportService.js";
+import * as feedbackService from "./feedback/feedbackService.js";
+import * as appealService from "./appeals/appealService.js";
 
 const router = Router();
 
@@ -59,6 +63,114 @@ router.post("/report", requireAuth, async (req, res) => {
     }
     console.error("[moderation] report error:", err.message);
     return res.status(500).json({ error: "Failed to submit report" });
+  }
+});
+
+// ─── Bug Report (public) ────────────────────────────────────────────
+
+router.post("/bug-report", requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      title,
+      description,
+      category,
+      steps_to_reproduce: stepsToReproduce,
+      affected_area: affectedArea,
+      verse_type: verseType,
+      origin_architecture: originArchitecture,
+    } = req.body;
+
+    if (!title || !description || !category) {
+      return res.status(400).json({ error: "Missing required fields: title, description, category" });
+    }
+
+    const { report, severity } = await bugReportService.submitBugReport({
+      reporterUserId: userId,
+      title,
+      description,
+      category,
+      stepsToReproduce,
+      affectedArea,
+      verseType,
+      originArchitecture,
+    });
+
+    // Generic response — don't reveal severity classification to user
+    return res.status(201).json({
+      reportId: report.id,
+      message: "Bug report received. Thank you for helping improve Rora.",
+    });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ error: err.message });
+    console.error("[moderation] bug-report error:", err.message);
+    return res.status(500).json({ error: "Failed to submit bug report" });
+  }
+});
+
+// ─── Feedback (public) ──────────────────────────────────────────────
+
+router.post("/feedback", requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      category,
+      subject,
+      body,
+      verse_type: verseType,
+      origin_architecture: originArchitecture,
+    } = req.body;
+
+    if (!category || !subject || !body) {
+      return res.status(400).json({ error: "Missing required fields: category, subject, body" });
+    }
+
+    const feedback = await feedbackService.submitFeedback({
+      reporterUserId: userId,
+      category,
+      subject,
+      body,
+      verseType,
+      originArchitecture,
+    });
+
+    return res.status(201).json({ feedbackId: feedback.id });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ error: err.message });
+    console.error("[moderation] feedback error:", err.message);
+    return res.status(500).json({ error: "Failed to submit feedback" });
+  }
+});
+
+// ─── Appeal (public) ────────────────────────────────────────────────
+
+router.post("/appeal", requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    const {
+      subject_type: subjectType,
+      subject_id: subjectId,
+      appellant_statement: appellantStatement,
+      subaccount_id: subaccountId,
+    } = req.body;
+
+    if (!subjectType || !subjectId || !appellantStatement) {
+      return res.status(400).json({ error: "Missing required fields: subject_type, subject_id, appellant_statement" });
+    }
+
+    const appeal = await appealService.submitAppeal({
+      appellantUserId: userId,
+      appellantSubaccountId: subaccountId || null,
+      subjectType,
+      subjectId: String(subjectId),
+      appellantStatement,
+    });
+
+    return res.status(201).json({ appealId: appeal.id });
+  } catch (err) {
+    if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    console.error("[moderation] appeal error:", err.message);
+    return res.status(500).json({ error: "Failed to submit appeal" });
   }
 });
 

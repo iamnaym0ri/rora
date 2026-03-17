@@ -22,9 +22,10 @@ const ACTION_TIERS = {
   review_queue: "mod",
   clear_content: "mod",
   soft_hide_content: "mod",
-  quarantine_content: "admin",
-  remove_content: "admin",
-  restore_content: "admin",
+  quarantine_content: "mod",
+  remove_content: "mod",
+  restore_content_own: "mod",
+  restore_content_any: "admin",
   override_decision: "admin",
 
   // Report handling
@@ -34,9 +35,38 @@ const ACTION_TIERS = {
 
   // User management
   temp_restrict_user_short: "mod",
-  temp_restrict_user_long: "admin",
-  ban_user: "admin",
-  lift_ban: "admin",
+  temp_restrict_user_long: "mod",
+  ban_user: "mod",
+  lift_own_ban: "mod",
+  lift_any_ban: "admin",
+
+  // User detail
+  view_user_history: "mod",
+
+  // Queue management
+  assign_queue_items: "admin",
+  batch_action: "mod",
+
+  // Appeals
+  review_appeals: "mod",
+  action_appeal: "admin",
+
+  // Bug reports
+  review_bug_reports: "admin",
+  escalate_bug_to_root: "admin",
+  comment_on_bug: "admin",
+  mark_bug_resolved: "admin",
+
+  // Feedback
+  review_feedback: "admin",
+  respond_to_feedback: "admin",
+  close_feedback: "admin",
+
+  // Transparency
+  generate_transparency_report: "admin",
+
+  // Mod performance
+  view_mod_performance: "admin",
 
   // Reverse decisions
   reverse_mod_decision: "admin",
@@ -66,8 +96,8 @@ const ACTION_TIERS = {
   configure_portal_path: "root",
   set_ip_allowlist: "root",
   mass_session_revoke: "root",
-  force_account_suspend: "admin", // Admin can suspend Mods, Root can suspend anyone
-  revoke_sessions: "admin", // Admin for Mods only, Root for all
+  force_account_suspend: "admin",
+  revoke_sessions: "admin",
   export_audit: "root",
   backfill_moderation: "root",
 

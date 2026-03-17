@@ -38,3 +38,78 @@ export const MODERATION_SORT_OPTIONS = [
   { value: "confidence-desc", label: "Highest confidence" },
   { value: "confidence-asc", label: "Lowest confidence" },
 ];
+
+export const BUG_SEVERITIES = ["critical", "moderate", "minor"];
+
+export const BUG_STATUSES = [
+  "open",
+  "in_progress",
+  "needs_info",
+  "resolved",
+  "closed",
+  "escalated",
+];
+
+export const BUG_CATEGORIES = [
+  "security_vulnerability",
+  "data_integrity",
+  "authentication_issue",
+  "database_error",
+  "architecture_failure",
+  "algorithm_failure",
+  "performance_platform_wide",
+  "feature_broken",
+  "integration_failure",
+  "content_display_error",
+  "notification_failure",
+  "search_failure",
+  "verse_behavior",
+  "dm_failure",
+  "visual_glitch",
+  "copy_error",
+  "minor_interaction",
+  "edge_case",
+  "performance_minor",
+];
+
+export const FEEDBACK_CATEGORIES = [
+  "feature_request",
+  "experience_feedback",
+  "praise",
+  "complaint",
+  "other",
+];
+
+export const FEEDBACK_STATUSES = [
+  "open",
+  "under_review",
+  "responded",
+  "closed",
+];
+
+export const APPEAL_STATUSES = [
+  "open",
+  "under_review",
+  "upheld",
+  "overturned",
+  "escalated",
+];
+
+export const NOTIFICATION_TYPES = [
+  "removed",
+  "quarantined",
+  "soft_hidden",
+  "restored",
+];
+
+export const TRANSPARENCY_FORMATS = ["json", "csv"];
+
+export const BUG_TAB_CONFIG = {
+  root: ["all", "critical", "moderate", "minor"],
+  admin: ["moderate", "minor"],
+};
+
+export const DEFAULT_TRANSPARENCY_RANGE_DAYS = 90;
+export const DEFAULT_PERFORMANCE_RANGE_DAYS = 30;
+export const DEFAULT_SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+

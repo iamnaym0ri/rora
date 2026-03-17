@@ -10,6 +10,11 @@ export default function DashboardScreen() {
   const [stats, setStats] = useState({
     pendingReview: 0,
     flagged: 0,
+    openReports: 0,
+    openAppeals: 0,
+    openBugReports: null,
+    openFeedback: null,
+    assignedToMe: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,6 +32,11 @@ export default function DashboardScreen() {
           setStats({
             pendingReview: Number(payload?.pendingReview || 0),
             flagged: Number(payload?.flagged || 0),
+            openReports: Number(payload?.openReports || 0),
+            openAppeals: Number(payload?.openAppeals || 0),
+            openBugReports: payload?.openBugReports == null ? null : Number(payload.openBugReports || 0),
+            openFeedback: payload?.openFeedback == null ? null : Number(payload.openFeedback || 0),
+            assignedToMe: Number(payload?.assignedToMe || 0),
           });
         }
       } catch (loadError) {
@@ -47,6 +57,16 @@ export default function DashboardScreen() {
     };
   }, []);
 
+  const cards = [
+    { key: "pendingReview", label: "Pending Review", value: stats.pendingReview, to: "/queue?tab=pending" },
+    { key: "flagged", label: "Flagged", value: stats.flagged, to: "/queue?tab=flagged" },
+    { key: "openReports", label: "Open Reports", value: stats.openReports, to: "/reports" },
+    { key: "openAppeals", label: "Open Appeals", value: stats.openAppeals, to: "/appeals" },
+    { key: "assignedToMe", label: "Assigned To Me", value: stats.assignedToMe, to: `/queue?tab=pending&assignedTo=${account?.id || ""}` },
+    { key: "openBugReports", label: "Open Bug Reports", value: stats.openBugReports, to: "/bug-reports" },
+    { key: "openFeedback", label: "Open Feedback", value: stats.openFeedback, to: "/feedback" },
+  ].filter((card) => card.value !== null);
+
   return (
     <section className="screen-panel">
       <div className="panel-header">
@@ -59,14 +79,12 @@ export default function DashboardScreen() {
       {error ? <div className="inline-error">{error}</div> : null}
 
       <div className="stat-grid">
-        <button type="button" className="stat-card" onClick={() => navigate("/queue?tab=pending")}>
-          <span className="stat-card__label">Pending Review</span>
-          <strong className="stat-card__value">{loading ? "…" : stats.pendingReview}</strong>
-        </button>
-        <button type="button" className="stat-card" onClick={() => navigate("/queue?tab=flagged")}>
-          <span className="stat-card__label">Flagged</span>
-          <strong className="stat-card__value">{loading ? "…" : stats.flagged}</strong>
-        </button>
+        {cards.map((card) => (
+          <button key={card.key} type="button" className="stat-card" onClick={() => navigate(card.to)}>
+            <span className="stat-card__label">{card.label}</span>
+            <strong className="stat-card__value">{loading ? "…" : card.value}</strong>
+          </button>
+        ))}
       </div>
 
       <div className="screen-note">

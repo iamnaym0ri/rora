@@ -1,0 +1,127 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import StatusBadge from "../components/StatusBadge.jsx";
+import { api } from "../lib/api.js";
+import { FEEDBACK_CATEGORIES, FEEDBACK_STATUSES } from "../lib/constants.js";
+import { formatDateTime, formatFeedbackCategory, formatStatusLabel, shortId } from "../lib/format.js";
+
+export default function FeedbackScreen() {
+  const navigate = useNavigate();
+  const [items, setItems] = useState([]);
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const payload = await api.get("/feedback", {
+          query: {
+            category: categoryFilter || undefined,
+            status: statusFilter || undefined,
+            limit: 50,
+            offset: 0,
+          },
+        });
+        if (!cancelled) {
+          setItems(Array.isArray(payload?.items) ? payload.items : []);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError?.message || "Unable to load feedback.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryFilter, statusFilter]);
+
+  return (
+    <section className="screen-panel">
+      <div className="panel-header">
+        <div>
+          <p className="eyebrow">Operator inbox</p>
+          <h1>Feedback</h1>
+        </div>
+      </div>
+
+      <div className="toolbar toolbar--compact">
+        <label className="field">
+          <span>Category</span>
+          <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+            <option value="">All categories</option>
+            {FEEDBACK_CATEGORIES.map((category) => (
+              <option key={category} value={category}>{formatFeedbackCategory(category)}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span>Status</span>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+            <option value="">All statuses</option>
+            {FEEDBACK_STATUSES.map((status) => (
+              <option key={status} value={status}>{formatStatusLabel(status)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {error ? <div className="inline-error">{error}</div> : null}
+
+      <div className="table-shell">
+        <div className="table-meta">
+          <span>{loading ? "Loading feedback…" : `${items.length} items loaded`}</span>
+        </div>
+
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Assigned to</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {!loading && !items.length ? (
+                <tr>
+                  <td colSpan={5}><div className="empty-state">No feedback matches the current filters.</div></td>
+                </tr>
+              ) : null}
+
+              {items.map((item) => (
+                <tr key={item.id} className="data-table__interactive-row" onClick={() => navigate(`/feedback/${item.id}`)}>
+                  <td><StatusBadge tone="neutral">{formatFeedbackCategory(item.category)}</StatusBadge></td>
+                  <td>
+                    <div className="stacked-cell">
+                      <span>{item.subject}</span>
+                      <span className="mono">{shortId(item.id, 10)}</span>
+                    </div>
+                  </td>
+                  <td><StatusBadge tone="neutral">{formatStatusLabel(item.status)}</StatusBadge></td>
+                  <td className="mono">{item.assigned_to || "Unassigned"}</td>
+                  <td className="mono">{formatDateTime(item.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}

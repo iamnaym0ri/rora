@@ -6,6 +6,12 @@ const DATETIME_FORMATTER = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
+const DATE_INPUT_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function titleCase(value = "") {
   return String(value || "")
     .split(/[_\s-]+/)
@@ -22,6 +28,14 @@ export function formatDateTime(value) {
   return DATETIME_FORMATTER.format(date);
 }
 
+export function formatDateInput(value) {
+  if (!value) return DATE_INPUT_FORMATTER.format(new Date());
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return DATE_INPUT_FORMATTER.format(new Date());
+  return DATE_INPUT_FORMATTER.format(date);
+}
+
 export function formatRelativeTime(value) {
   if (!value) return "Unknown";
 
@@ -33,6 +47,17 @@ export function formatRelativeTime(value) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   return `${Math.floor(seconds / 86400)}d`;
+}
+
+export function formatCountdown(value) {
+  const remainingMs = Math.max(0, Number(value || 0));
+  const totalMinutes = Math.ceil(remainingMs / 60000);
+  if (totalMinutes >= 60) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
+  }
+  return `${totalMinutes}m`;
 }
 
 export function shortId(value, length = 8) {
@@ -57,7 +82,11 @@ export function formatSubjectType(type) {
 }
 
 export function formatTierLabel(tier) {
-  return String(tier || "").toUpperCase();
+  const normalized = String(tier || "").trim().toLowerCase();
+  if (normalized === "root") return "Root";
+  if (normalized === "admin") return "Admin";
+  if (normalized === "mod") return "Mod";
+  return titleCase(normalized) || "Unknown";
 }
 
 export function formatOrigin(value, verseType = null) {
@@ -66,6 +95,22 @@ export function formatOrigin(value, verseType = null) {
   }
 
   return value === "verse" ? "Verse" : "Main";
+}
+
+export function formatBugCategory(value) {
+  return titleCase(value);
+}
+
+export function formatFeedbackCategory(value) {
+  return titleCase(value);
+}
+
+export function formatBugSeverity(value) {
+  return titleCase(value);
+}
+
+export function formatStatusLabel(value) {
+  return titleCase(value);
 }
 
 export function getTopConfidence(confidenceScores = {}) {
@@ -87,6 +132,30 @@ export function getTopConfidence(confidenceScores = {}) {
 export function formatScore(value) {
   if (!Number.isFinite(Number(value))) return "—";
   return `${Math.round(Number(value) * 100)}%`;
+}
+
+export function formatPercentage(value, digits = 0) {
+  if (!Number.isFinite(Number(value))) return "—";
+  return `${(Number(value) * 100).toFixed(digits)}%`;
+}
+
+export function formatCount(value) {
+  const count = Number(value || 0);
+  if (!Number.isFinite(count)) return "0";
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1).replace(".0", "")}M`;
+  if (count >= 1_000) return `${(count / 1_000).toFixed(1).replace(".0", "")}K`;
+  return String(Math.round(count));
+}
+
+export function formatDurationMinutes(value) {
+  const minutes = Number(value || 0);
+  if (!Number.isFinite(minutes) || minutes <= 0) return "—";
+  if (minutes >= 60) {
+    const hours = Math.floor(minutes / 60);
+    const remainder = Math.round(minutes % 60);
+    return remainder ? `${hours}h ${remainder}m` : `${hours}h`;
+  }
+  return `${Math.round(minutes)}m`;
 }
 
 export function getAccountLabel(accountId, accountMap = new Map()) {
@@ -124,3 +193,4 @@ export function normalizeAccountResetResult(result, { passwordProvided = false, 
     newTotpSecret: result?.newTotpSecret || null,
   };
 }
+

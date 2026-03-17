@@ -120,7 +120,7 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
  */
 export async function listByDecisionState(
   decisionState,
-  { limit = 50, offset = 0, subjectType = null, verseType = null } = {}
+  { limit = 50, offset = 0, subjectType = null, verseType = null, assignedTo = null } = {}
 ) {
   let query = supabase
     .from("moderation_subject_state")
@@ -131,6 +131,7 @@ export async function listByDecisionState(
 
   if (subjectType) query = query.eq("subject_type", subjectType);
   if (verseType) query = query.eq("verse_type", verseType);
+  if (assignedTo) query = query.eq("assigned_to", assignedTo);
 
   const { data, error } = await query;
   if (error) throw error;

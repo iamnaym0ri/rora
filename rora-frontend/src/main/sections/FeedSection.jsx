@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
+import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
@@ -31,6 +32,7 @@ const TRAPDOOR_CLOSE_MS = 280;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
 const TABLET_FEED_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_FEED_END_THRESHOLD = 280;
+const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
 
 function dedupePackets(rows = []) {
   const seen = new Set();
@@ -262,6 +264,43 @@ function resolveVerseBadgeDecor(verseKey) {
   if (key === "tech") return "⚙";
   if (key === "car") return "⚡";
   return "✦";
+}
+
+function resolveAppealMeta(packet, viewerUserId) {
+  const moderation = packet?.moderation;
+  const moderationState = String(moderation?.moderationState || "").toLowerCase();
+  const ownerUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);
+  const viewerId = Number(viewerUserId || 0);
+
+  if (!APPEALABLE_MODERATION_STATES.has(moderationState)) return null;
+  if (!viewerId || !ownerUserId || viewerId !== ownerUserId) return null;
+
+  const target = moderation?.reportTarget && typeof moderation.reportTarget === "object" ? moderation.reportTarget : {};
+  const subjectType = String(target.subject_type || packet?.content?.contentType || "").trim();
+  const subjectId = String(target.subject_id || packet?.content?.contentId || "").trim();
+  if (!subjectType || !subjectId) return null;
+
+  return {
+    key: `${subjectType}:${subjectId}`,
+    subjectType,
+    subjectId,
+    moderationState,
+    reasonCodes: moderation?.removalReasonCode ? [moderation.removalReasonCode] : [],
+    subaccountId: packet?.content?.subaccountId || null,
+  };
+}
+
+function PacketModerationNotice({ appealMeta, onAppeal }) {
+  const stateLabel = String(appealMeta?.moderationState || "").replace(/_/g, " ");
+  return (
+    <div className="main-feed-moderation-notice">
+      <div>
+        <strong>Moderated content</strong>
+        <p>This post is currently {stateLabel}. You can submit one appeal for review.</p>
+      </div>
+      <button type="button" onClick={onAppeal}>Appeal this decision</button>
+    </div>
+  );
 }
 
 function normalizeFriendRow(row = {}) {
@@ -882,6 +921,7 @@ function JoinedVerseMediaTile({
 export default function FeedSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const {
+    user,
     openProfileForUser,
     pushInboxFocusIntent,
     setComposerOpen,
@@ -914,6 +954,10 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [shareTargetsError, setShareTargetsError] = useState("");
   const [sharingFriendId, setSharingFriendId] = useState(null);
   const [shareIncrementsByPacketId, setShareIncrementsByPacketId] = useState({});
+  const [appealModalState, setAppealModalState] = useState({ open: false, appealMeta: null });
+  const [appealDraft, setAppealDraft] = useState("");
+  const [appealSubmitting, setAppealSubmitting] = useState(false);
+  const [hiddenAppeals, setHiddenAppeals] = useState({});
   const [postOverlayState, setPostOverlayState] = useState(null);
   const [postOverlayIndex, setPostOverlayIndex] = useState(0);
   const overlayViewportRef = useRef(null);
@@ -1281,6 +1325,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     setSharingFriendId(null);
   }, []);
 
+  const closeAppealModal = useCallback(() => {
+    if (appealSubmitting) return;
+    setAppealModalState({ open: false, appealMeta: null });
+    setAppealDraft("");
+  }, [appealSubmitting]);
+
   const closePostOverlay = useCallback(() => {
     if (!postOverlayState) return;
     if (postOverlayCloseTimerRef.current) {
@@ -1402,6 +1452,42 @@ export default function FeedSection({ versePriorityContext = null }) {
       setSharingFriendId(null);
     }
   }, [closeShareModal, shareModalState.packet]);
+
+  const submitAppeal = useCallback(async (event) => {
+    event.preventDefault();
+    const appealMeta = appealModalState.appealMeta;
+    if (!appealMeta || !String(appealDraft || "").trim()) return;
+
+    setAppealSubmitting(true);
+    try {
+      await axios.post("/rora/main/moderation/appeal", {
+        subject_type: appealMeta.subjectType,
+        subject_id: appealMeta.subjectId,
+        appellant_statement: String(appealDraft || "").trim(),
+        subaccount_id: appealMeta.subaccountId || undefined,
+      }, { withCredentials: true });
+
+      toast.success("Your appeal has been submitted. You'll be notified of the outcome.");
+      setHiddenAppeals((prev) => ({ ...prev, [appealMeta.key]: true }));
+      closeAppealModal();
+    } catch (error) {
+      const status = Number(error?.response?.status || 0);
+      const message = String(error?.response?.data?.error || "").toLowerCase();
+
+      if (status === 409) {
+        toast.error("You've already submitted an appeal for this content.");
+      } else if (status === 400 && (message.includes("24-hour") || message.includes("cooling-off"))) {
+        toast.error("Appeals can be submitted 24 hours after a decision is made. Please try again later.");
+      } else if (status === 400) {
+        setHiddenAppeals((prev) => ({ ...prev, [appealMeta.key]: true }));
+        closeAppealModal();
+      } else {
+        toast.error("Something went wrong. Please try again.");
+      }
+    } finally {
+      setAppealSubmitting(false);
+    }
+  }, [appealDraft, appealModalState.appealMeta, closeAppealModal]);
 
   const enterVerseFromPacket = useCallback(async (packet) => {
     const deepLink = String(
@@ -1525,11 +1611,13 @@ export default function FeedSection({ versePriorityContext = null }) {
   const renderPacketCard = useCallback((packet) => {
     const verseKey = packet?.verse?.verseKey;
     const meta = getVerseMeta(verseKey, metaMap);
+    const appealMeta = resolveAppealMeta(packet, user?.id);
+    const packetKey = String(packet?.packetId || packet?.content?.contentId || Math.random().toString(16).slice(2));
+    let card = null;
 
     if (isTileEligible(packet)) {
-      return (
+      card = (
         <JoinedVerseMediaTile
-          key={packet.packetId}
           packet={packet}
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
@@ -1541,31 +1629,44 @@ export default function FeedSection({ versePriorityContext = null }) {
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
         />
       );
+    } else {
+      const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
+      const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
+
+      card = (
+        <Renderer
+          packet={packet}
+          meta={meta}
+          onSave={toggleSave}
+          onShare={openShareModal}
+          onEnterVerse={enterVerseFromPacket}
+          onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+        />
+      );
     }
 
-    const rendererId = resolveRenderer(verseKey, packet?.packetType, packet?.renderVariant);
-    const Renderer = RENDERER_COMPONENTS[rendererId] || RENDERER_COMPONENTS.GenericPacketCard;
-
     return (
-      <Renderer
-        key={packet.packetId}
-        packet={packet}
-        meta={meta}
-        onSave={toggleSave}
-        onShare={openShareModal}
-        onEnterVerse={enterVerseFromPacket}
-        onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
-      />
+      <div key={packetKey} className="main-feed-packet-shell">
+        {card}
+        {appealMeta && !hiddenAppeals[appealMeta.key] ? (
+          <PacketModerationNotice
+            appealMeta={appealMeta}
+            onAppeal={() => setAppealModalState({ open: true, appealMeta })}
+          />
+        ) : null}
+      </div>
     );
   }, [
     enterVerseFromPacket,
     handleLikeChanged,
+    hiddenAppeals,
     metaMap,
     openPostOverlay,
     openProfileForUser,
     openShareModal,
     shareIncrementsByPacketId,
     toggleSave,
+    user?.id,
   ]);
 
   return (
@@ -1936,6 +2037,45 @@ export default function FeedSection({ versePriorityContext = null }) {
           </div>
         </div>
       ) : null}
+
+      <MainSurfaceModal
+        open={appealModalState.open}
+        title="Appeal this decision"
+        subtitle="You can submit one appeal for this content. If approved, it will be restored."
+        onClose={closeAppealModal}
+      >
+        <form className="main-support-form" onSubmit={submitAppeal}>
+          <div className="main-feed-appeal-meta">
+            <span>Content type: {appealModalState.appealMeta?.subjectType || "post"}</span>
+            <span>Status: {String(appealModalState.appealMeta?.moderationState || "").replace(/_/g, " ")}</span>
+          </div>
+
+          {appealModalState.appealMeta?.reasonCodes?.length ? (
+            <div className="main-feed-appeal-reasons">
+              {appealModalState.appealMeta.reasonCodes.map((reasonCode) => (
+                <span key={reasonCode}>{reasonCode}</span>
+              ))}
+            </div>
+          ) : null}
+
+          <label className="main-support-field">
+            <span>Appellant statement</span>
+            <textarea
+              value={appealDraft}
+              onChange={(event) => setAppealDraft(event.target.value)}
+              placeholder="Explain why you believe this decision was made in error"
+              rows={5}
+              required
+            />
+          </label>
+
+          <div className="main-support-actions">
+            <button type="submit" className="main-settings-connected-btn" disabled={appealSubmitting}>
+              {appealSubmitting ? "Submitting..." : "Submit appeal"}
+            </button>
+          </div>
+        </form>
+      </MainSurfaceModal>
     </section>
   );
 }

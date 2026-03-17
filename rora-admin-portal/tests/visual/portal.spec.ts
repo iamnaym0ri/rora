@@ -47,7 +47,7 @@ test("mod navigation is limited to operator tooling", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Review Queue" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Reports" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Audit Log" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Account Management" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Accounts" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Platform Policy" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
 });
@@ -58,7 +58,7 @@ test("admin navigation includes policy and account management but not emergency 
   });
   await gotoPortal(page, "/dashboard");
 
-  await expect(page.getByRole("link", { name: "Account Management" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Accounts" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Platform Policy" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
 });

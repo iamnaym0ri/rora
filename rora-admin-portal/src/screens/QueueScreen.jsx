@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
+import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import { api } from "../lib/api.js";
 import { MODERATION_SORT_OPTIONS, SUBJECT_TYPES } from "../lib/constants.js";
 import {
@@ -25,59 +27,91 @@ const ACTION_ENDPOINTS = {
 
 const PAGE_SIZE = 50;
 
+function queueItemKey(item) {
+  return `${item.subject_type}:${item.subject_id}`;
+}
+
 export default function QueueScreen() {
   const navigate = useNavigate();
-  const { can } = usePortal();
+  const { account, can } = usePortal();
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
-  const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [offset, setOffset] = useState(0);
   const [originFilter, setOriginFilter] = useState("all");
   const [reasonFilter, setReasonFilter] = useState("");
   const [sortMode, setSortMode] = useState("time-desc");
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedKeys, setSelectedKeys] = useState(new Set());
+  const [assigneeOptions, setAssigneeOptions] = useState([]);
+  const [assigningKey, setAssigningKey] = useState("");
+  const [assignDraft, setAssignDraft] = useState("");
+  const [busyAction, setBusyAction] = useState("");
+  const [batchAction, setBatchAction] = useState("");
+  const [batchReasonCodes, setBatchReasonCodes] = useState([]);
+  const [batchResult, setBatchResult] = useState(null);
 
   const tab = searchParams.get("tab") === "flagged" ? "flagged" : "pending";
   const subjectTypeFilter = searchParams.get("subjectType") || "all";
+  const assignedToFilter = searchParams.get("assignedTo") || "";
+  const assignedToMe = assignedToFilter === String(account?.id || "");
+  const hasNextPage = items.length === PAGE_SIZE;
+
+  const loadQueue = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const payload = await api.get(tab === "flagged" ? "/queue/flagged" : "/queue/pending", {
+        query: {
+          limit: PAGE_SIZE,
+          offset,
+          assignedTo: assignedToFilter || undefined,
+          subjectType: tab === "pending" && subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
+        },
+      });
+
+      setItems(Array.isArray(payload?.items) ? payload.items : []);
+    } catch (loadError) {
+      setError(loadError?.status === 503 ? "" : loadError?.message || "Unable to load the moderation queue.");
+    } finally {
+      setLoading(false);
+    }
+  }, [assignedToFilter, offset, subjectTypeFilter, tab]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadQueue() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const payload = await api.get(tab === "flagged" ? "/queue/flagged" : "/queue/pending", {
-          query: {
-            limit: PAGE_SIZE,
-            offset,
-            subjectType: tab === "pending" && subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
-          },
-        });
-
-        if (!cancelled) {
-          setItems(Array.isArray(payload?.items) ? payload.items : []);
-          setCount(Number(payload?.count || 0));
-        }
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(loadError?.status === 503 ? "" : loadError?.message || "Unable to load the moderation queue.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
     loadQueue();
+  }, [loadQueue]);
+
+  useEffect(() => {
+    if (!can("assign_queue_items")) return;
+
+    let cancelled = false;
+    loadAccountDirectory(["mod"])
+      .then((directory) => {
+        if (!cancelled) {
+          setAssigneeOptions(directory.accounts.filter((entry) => entry.tier === "mod"));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAssigneeOptions([]);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [offset, subjectTypeFilter, tab]);
+  }, [can]);
+
+  useEffect(() => {
+    setSelectedKeys((current) => {
+      const visibleKeys = new Set(items.map(queueItemKey));
+      return new Set(Array.from(current).filter((key) => visibleKeys.has(key)));
+    });
+  }, [items]);
 
   const visibleItems = useMemo(() => {
     const filtered = items.filter((item) => {
@@ -89,6 +123,11 @@ export default function QueueScreen() {
 
     return sortModerationItems(filtered, sortMode);
   }, [items, originFilter, reasonFilter, sortMode, subjectTypeFilter]);
+
+  const selectedItems = useMemo(
+    () => visibleItems.filter((item) => selectedKeys.has(queueItemKey(item))),
+    [selectedKeys, visibleItems],
+  );
 
   function updateSearch(next) {
     const params = new URLSearchParams(searchParams);
@@ -103,27 +142,95 @@ export default function QueueScreen() {
     setSearchParams(params);
   }
 
+  function toggleSelection(item) {
+    const key = queueItemKey(item);
+    setSelectedKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
   async function handleAction(item, actionKey, { reasonCodes } = {}) {
-    await api.post(ACTION_ENDPOINTS[actionKey], {
-      subjectType: item.subject_type,
-      subjectId: item.subject_id,
-      reasonCodes,
-    });
+    setBusyAction(queueItemKey(item));
+    setError("");
+    setNotice("");
 
-    const payload = await api.get(tab === "flagged" ? "/queue/flagged" : "/queue/pending", {
-      query: {
-        limit: PAGE_SIZE,
-        offset,
-        subjectType: tab === "pending" && subjectTypeFilter !== "all" ? subjectTypeFilter : undefined,
-      },
-    });
+    try {
+      await api.post(ACTION_ENDPOINTS[actionKey], {
+        subjectType: item.subject_type,
+        subjectId: item.subject_id,
+        reasonCodes,
+      });
+      setNotice("Queue item updated.");
+      await loadQueue();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to update the queue item.");
+    } finally {
+      setBusyAction("");
+    }
+  }
 
-    setItems(Array.isArray(payload?.items) ? payload.items : []);
-    setCount(Number(payload?.count || 0));
+  async function handleAssign(itemsToAssign, assigneeAccountId) {
+    if (!assigneeAccountId) return;
+    setBusyAction("assign");
+    setError("");
+    setNotice("");
+
+    try {
+      await api.post("/queue/assign", {
+        assigneeAccountId,
+        items: itemsToAssign.map((item) => ({
+          subjectType: item.subject_type,
+          subjectId: item.subject_id,
+        })),
+      });
+      setAssigningKey("");
+      setAssignDraft("");
+      setNotice(itemsToAssign.length > 1 ? `Assigned ${itemsToAssign.length} queue items.` : "Queue item assigned.");
+      await loadQueue();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to assign queue items.");
+    } finally {
+      setBusyAction("");
+    }
+  }
+
+  async function handleBatchConfirm() {
+    if (!batchAction || !selectedItems.length) return;
+
+    setBusyAction("batch");
+    setError("");
+    setNotice("");
+
+    try {
+      const payload = await api.post("/actions/batch", {
+        action: batchAction,
+        reasonCodes: batchReasonCodes,
+        items: selectedItems.map((item) => ({
+          subjectType: item.subject_type,
+          subjectId: item.subject_id,
+        })),
+      });
+      setBatchResult(payload);
+      setNotice(`Batch action complete. ${payload?.processed || 0} processed, ${payload?.failed || 0} failed.`);
+      setSelectedKeys(new Set());
+      setBatchAction("");
+      setBatchReasonCodes([]);
+      await loadQueue();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to run the batch action.");
+    } finally {
+      setBusyAction("");
+    }
   }
 
   return (
-    <section className="screen-panel">
+    <section className="screen-panel screen-panel--queue">
       <div className="panel-header">
         <div>
           <p className="eyebrow">Moderation</p>
@@ -146,9 +253,7 @@ export default function QueueScreen() {
           <select value={subjectTypeFilter} onChange={(event) => updateSearch({ subjectType: event.target.value })}>
             <option value="all">All</option>
             {SUBJECT_TYPES.map((subjectType) => (
-              <option key={subjectType} value={subjectType}>
-                {formatSubjectType(subjectType)}
-              </option>
+              <option key={subjectType} value={subjectType}>{formatSubjectType(subjectType)}</option>
             ))}
           </select>
         </label>
@@ -164,36 +269,54 @@ export default function QueueScreen() {
 
         <label className="field">
           <span>Reason code</span>
-          <input
-            type="text"
-            placeholder="Filter exact reason code"
-            value={reasonFilter}
-            onChange={(event) => setReasonFilter(event.target.value.trim())}
-          />
+          <input type="text" placeholder="Exact reason code" value={reasonFilter} onChange={(event) => setReasonFilter(event.target.value.trim())} />
         </label>
 
         <label className="field">
           <span>Sort</span>
           <select value={sortMode} onChange={(event) => setSortMode(event.target.value)}>
             {MODERATION_SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+              <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
         </label>
       </div>
 
+      <div className="toolbar toolbar--compact">
+        <div className="inline-actions">
+          <button
+            type="button"
+            className={`button ${selectionMode ? "button--accent" : "button--ghost"}`}
+            onClick={() => {
+              setSelectionMode((current) => !current);
+              setSelectedKeys(new Set());
+              setBatchAction("");
+              setBatchResult(null);
+            }}
+          >
+            {selectionMode ? "Exit select" : "Select"}
+          </button>
+          <button
+            type="button"
+            className={`button ${assignedToMe ? "button--accent" : "button--ghost"}`}
+            onClick={() => updateSearch({ assignedTo: assignedToMe ? "" : String(account?.id || "") })}
+          >
+            Assigned to me
+          </button>
+        </div>
+      </div>
+
+      {notice ? <div className="inline-success">{notice}</div> : null}
       {error ? <div className="inline-error">{error}</div> : null}
 
       <div className="table-shell">
         <div className="table-meta">
-          <span>{loading ? "Loading queue…" : `${visibleItems.length} visible of ${count}`}</span>
+          <span>{loading ? "Loading queue…" : `${visibleItems.length} items loaded`}</span>
           <div className="inline-actions">
             <button type="button" className="button button--ghost" onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))} disabled={offset === 0 || loading}>
               Previous
             </button>
-            <button type="button" className="button button--ghost" onClick={() => setOffset((current) => current + PAGE_SIZE)} disabled={loading || count < PAGE_SIZE}>
+            <button type="button" className="button button--ghost" onClick={() => setOffset((current) => current + PAGE_SIZE)} disabled={loading || !hasNextPage}>
               Next
             </button>
           </div>
@@ -203,8 +326,10 @@ export default function QueueScreen() {
           <table className="data-table">
             <thead>
               <tr>
+                {selectionMode ? <th>Select</th> : null}
                 <th>Type</th>
                 <th>Origin</th>
+                <th>Assigned</th>
                 <th>Reason codes</th>
                 <th>Confidence</th>
                 <th>Time in queue</th>
@@ -214,17 +339,22 @@ export default function QueueScreen() {
             <tbody>
               {!loading && !visibleItems.length ? (
                 <tr>
-                  <td colSpan={6}>
-                    <div className="empty-state">No queue items match the current filters.</div>
-                  </td>
+                  <td colSpan={selectionMode ? 8 : 7}><div className="empty-state">No queue items match the current filters.</div></td>
                 </tr>
               ) : null}
 
               {visibleItems.map((item) => {
                 const topConfidence = getTopConfidence(item.confidence_scores);
+                const rowKey = queueItemKey(item);
+                const assignOpen = assigningKey === rowKey;
 
                 return (
-                  <tr key={`${item.subject_type}:${item.subject_id}`}>
+                  <tr key={rowKey}>
+                    {selectionMode ? (
+                      <td>
+                        <input type="checkbox" checked={selectedKeys.has(rowKey)} onChange={() => toggleSelection(item)} aria-label={`Select ${rowKey}`} />
+                      </td>
+                    ) : null}
                     <td>
                       <div className="stacked-cell">
                         <StatusBadge tone="neutral">{formatSubjectType(item.subject_type)}</StatusBadge>
@@ -232,12 +362,11 @@ export default function QueueScreen() {
                       </div>
                     </td>
                     <td>{formatOrigin(item.origin_architecture, item.verse_type)}</td>
+                    <td className="mono">{item.assigned_to || "Unassigned"}</td>
                     <td>
                       <div className="tag-list">
                         {(item.reason_codes || []).map((reasonCode) => (
-                          <StatusBadge key={reasonCode} tone="neutral">
-                            {formatReasonCode(reasonCode)}
-                          </StatusBadge>
+                          <StatusBadge key={reasonCode} tone="neutral">{formatReasonCode(reasonCode)}</StatusBadge>
                         ))}
                       </div>
                     </td>
@@ -249,12 +378,47 @@ export default function QueueScreen() {
                     </td>
                     <td className="mono">{formatRelativeTime(item.updated_at || item.created_at)}</td>
                     <td>
-                      <ModerationActionBar
-                        item={item}
-                        can={can}
-                        onViewDetail={() => navigate(`/queue/item/${item.subject_type}/${item.subject_id}`)}
-                        onAction={(actionKey, payload) => handleAction(item, actionKey, payload)}
-                      />
+                      <div className="list-column">
+                        {can("assign_queue_items") ? (
+                          <div className="inline-actions inline-actions--wrap">
+                            {!assignOpen ? (
+                              <button type="button" className="button button--ghost" onClick={() => {
+                                setAssigningKey(rowKey);
+                                setAssignDraft("");
+                              }}>
+                                Assign
+                              </button>
+                            ) : (
+                              <>
+                                <select className="inline-select" value={assignDraft} onChange={(event) => setAssignDraft(event.target.value)}>
+                                  <option value="">Select mod</option>
+                                  {assigneeOptions.map((entry) => (
+                                    <option key={entry.id} value={entry.id}>{entry.username}</option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  className="button button--ghost"
+                                  onClick={() => handleAssign([item], assignDraft)}
+                                  disabled={busyAction === "assign" || !assignDraft}
+                                >
+                                  Save
+                                </button>
+                                <button type="button" className="button button--link" onClick={() => setAssigningKey("")} disabled={busyAction === "assign"}>
+                                  Cancel
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        ) : null}
+
+                        <ModerationActionBar
+                          item={item}
+                          can={can}
+                          onViewDetail={() => navigate(`/queue/item/${item.subject_type}/${item.subject_id}`)}
+                          onAction={(actionKey, payload) => handleAction(item, actionKey, payload)}
+                        />
+                      </div>
                     </td>
                   </tr>
                 );
@@ -263,6 +427,54 @@ export default function QueueScreen() {
           </table>
         </div>
       </div>
+
+      {selectionMode && selectedItems.length ? (
+        <div className="batch-bar">
+          <div className="batch-bar__summary">
+            <strong>{selectedItems.length} selected</strong>
+            <span>{tab === "flagged" ? "Flagged queue" : "Pending queue"}</span>
+          </div>
+
+          {!batchAction ? (
+            <div className="inline-actions inline-actions--wrap">
+              {can("clear_content") ? <button type="button" className="button button--accent" onClick={() => setBatchAction("clear")}>Clear</button> : null}
+              {can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("soft-hide")}>Soft-hide</button> : null}
+              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("quarantine")}>Quarantine</button> : null}
+              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("remove")}>Remove</button> : null}
+            </div>
+          ) : (
+            <div className="batch-bar__confirm">
+              <p>This will {batchAction} {selectedItems.length} items platform-wide.</p>
+              {["quarantine", "remove"].includes(batchAction) ? (
+                <ReasonCodeField value={batchReasonCodes} onChange={setBatchReasonCodes} required />
+              ) : null}
+              <div className="inline-actions inline-actions--wrap">
+                <button
+                  type="button"
+                  className="button button--accent"
+                  onClick={handleBatchConfirm}
+                  disabled={busyAction === "batch" || (["quarantine", "remove"].includes(batchAction) && !batchReasonCodes.length)}
+                >
+                  {busyAction === "batch" ? "Processing…" : "Confirm"}
+                </button>
+                <button
+                  type="button"
+                  className="button button--ghost"
+                  onClick={() => {
+                    setBatchAction("");
+                    setBatchReasonCodes([]);
+                  }}
+                  disabled={busyAction === "batch"}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {batchResult ? <div className="batch-bar__result">{batchResult.processed || 0} processed, {batchResult.failed || 0} failed</div> : null}
+        </div>
+      ) : null}
     </section>
   );
 }

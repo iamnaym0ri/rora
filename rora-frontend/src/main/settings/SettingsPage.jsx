@@ -12,6 +12,7 @@ import SettingsRail from "./components/SettingsRail.jsx";
 import SettingsRow from "./components/SettingsRow.jsx";
 import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
 import SettingsSelect from "./components/SettingsSelect.jsx";
+import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
 import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
@@ -42,6 +43,11 @@ const CONNECTED_ACCOUNTS_SECTION = {
 const LEGAL_SECTION = {
   key: "legal",
   label: "Legal",
+};
+
+const SUPPORT_SECTION = {
+  key: "support",
+  label: "Support",
 };
 
 const SESSION_SECTION = {
@@ -103,6 +109,7 @@ export default function SettingsPage() {
   const railSections = useMemo(
     () => [
       ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
+      SUPPORT_SECTION,
       LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
       SESSION_SECTION,
@@ -488,6 +495,10 @@ export default function SettingsPage() {
               })}
             </SettingsSectionCard>
           ))}
+
+          <SettingsSupportSection
+            innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}
+          />
 
           <SettingsSectionCard
             id="settings-legal"

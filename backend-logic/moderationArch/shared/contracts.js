@@ -169,6 +169,25 @@ export const PRIV_AUDIT_ACTIONS = {
   STEP_UP_AUTH_COMPLETED: "step_up_auth_completed",
   STEP_UP_AUTH_FAILED: "step_up_auth_failed",
   EXPORT_REQUESTED: "export_requested",
+  // V2 additions
+  BUG_REPORT_RECEIVED: "bug_report_received",
+  BUG_SEVERITY_OVERRIDDEN: "bug_severity_overridden",
+  BUG_ASSIGNED: "bug_assigned",
+  BUG_STATUS_CHANGED: "bug_status_changed",
+  BUG_RESOLVED: "bug_resolved",
+  BUG_COMMENT_ADDED: "bug_comment_added",
+  FEEDBACK_RECEIVED: "feedback_received",
+  FEEDBACK_RESPONDED: "feedback_responded",
+  FEEDBACK_CLOSED: "feedback_closed",
+  APPEAL_SUBMITTED: "appeal_submitted",
+  APPEAL_REVIEWED: "appeal_reviewed",
+  APPEAL_UPHELD: "appeal_upheld",
+  APPEAL_OVERTURNED: "appeal_overturned",
+  APPEAL_ESCALATED: "appeal_escalated",
+  BATCH_ACTION_EXECUTED: "batch_action_executed",
+  QUEUE_ITEM_ASSIGNED: "queue_item_assigned",
+  OWNER_NOTIFIED: "owner_notified",
+  TRANSPARENCY_REPORT_GENERATED: "transparency_report_generated",
 };
 
 // ─── Privilege Audit Target Types ───────────────────────────────────
@@ -234,6 +253,139 @@ export function validatePasswordPolicy(password) {
   }
   return { valid: errors.length === 0, errors };
 }
+
+// ─── Bug Report Enums ────────────────────────────────────────────────
+
+export const BUG_CATEGORIES = {
+  // Level 1 — Critical (Root only)
+  SECURITY_VULNERABILITY: "security_vulnerability",
+  DATA_INTEGRITY: "data_integrity",
+  AUTHENTICATION_ISSUE: "authentication_issue",
+  DATABASE_ERROR: "database_error",
+  ARCHITECTURE_FAILURE: "architecture_failure",
+  ALGORITHM_FAILURE: "algorithm_failure",
+  PERFORMANCE_PLATFORM_WIDE: "performance_platform_wide",
+  // Level 2 — Moderate (Admin)
+  FEATURE_BROKEN: "feature_broken",
+  INTEGRATION_FAILURE: "integration_failure",
+  CONTENT_DISPLAY_ERROR: "content_display_error",
+  NOTIFICATION_FAILURE: "notification_failure",
+  SEARCH_FAILURE: "search_failure",
+  VERSE_BEHAVIOR: "verse_behavior",
+  DM_FAILURE: "dm_failure",
+  // Level 3 — Minor (Admin)
+  VISUAL_GLITCH: "visual_glitch",
+  COPY_ERROR: "copy_error",
+  MINOR_INTERACTION: "minor_interaction",
+  EDGE_CASE: "edge_case",
+  PERFORMANCE_MINOR: "performance_minor",
+};
+
+export const ALL_BUG_CATEGORIES = Object.values(BUG_CATEGORIES);
+
+export const LEVEL_1_CATEGORIES = new Set([
+  BUG_CATEGORIES.SECURITY_VULNERABILITY,
+  BUG_CATEGORIES.DATA_INTEGRITY,
+  BUG_CATEGORIES.AUTHENTICATION_ISSUE,
+  BUG_CATEGORIES.DATABASE_ERROR,
+  BUG_CATEGORIES.ARCHITECTURE_FAILURE,
+  BUG_CATEGORIES.ALGORITHM_FAILURE,
+  BUG_CATEGORIES.PERFORMANCE_PLATFORM_WIDE,
+]);
+
+export const LEVEL_2_CATEGORIES = new Set([
+  BUG_CATEGORIES.FEATURE_BROKEN,
+  BUG_CATEGORIES.INTEGRATION_FAILURE,
+  BUG_CATEGORIES.CONTENT_DISPLAY_ERROR,
+  BUG_CATEGORIES.NOTIFICATION_FAILURE,
+  BUG_CATEGORIES.SEARCH_FAILURE,
+  BUG_CATEGORIES.VERSE_BEHAVIOR,
+  BUG_CATEGORIES.DM_FAILURE,
+]);
+
+export const LEVEL_1_KEYWORDS = [
+  "sql", "injection", "auth bypass", "data loss", "schema", "migration",
+  "ranking algorithm", "feed algorithm", "rpc", "sharedmodels",
+  "race condition", "data corruption",
+];
+
+export const BUG_SEVERITY_LEVELS = {
+  CRITICAL: "critical",
+  MODERATE: "moderate",
+  MINOR: "minor",
+};
+
+export const BUG_STATUSES = {
+  OPEN: "open",
+  IN_PROGRESS: "in_progress",
+  NEEDS_INFO: "needs_info",
+  RESOLVED: "resolved",
+  CLOSED: "closed",
+  ESCALATED: "escalated",
+};
+
+export const BUG_EVENT_TYPES = {
+  SUBMITTED: "submitted",
+  SEVERITY_CLASSIFIED: "severity_classified",
+  SEVERITY_OVERRIDDEN: "severity_overridden",
+  ASSIGNED: "assigned",
+  STATUS_CHANGED: "status_changed",
+  COMMENT_ADDED: "comment_added",
+  ESCALATED: "escalated",
+  RESOLVED: "resolved",
+  CLOSED: "closed",
+  REOPENED: "reopened",
+};
+
+// ─── Feedback Enums ─────────────────────────────────────────────────
+
+export const FEEDBACK_CATEGORIES = {
+  FEATURE_REQUEST: "feature_request",
+  EXPERIENCE_FEEDBACK: "experience_feedback",
+  PRAISE: "praise",
+  COMPLAINT: "complaint",
+  OTHER: "other",
+};
+
+export const ALL_FEEDBACK_CATEGORIES = Object.values(FEEDBACK_CATEGORIES);
+
+export const FEEDBACK_STATUSES = {
+  OPEN: "open",
+  UNDER_REVIEW: "under_review",
+  RESPONDED: "responded",
+  CLOSED: "closed",
+};
+
+// ─── Appeal Enums ───────────────────────────────────────────────────
+
+export const APPEAL_STATUSES = {
+  OPEN: "open",
+  UNDER_REVIEW: "under_review",
+  UPHELD: "upheld",
+  OVERTURNED: "overturned",
+  ESCALATED: "escalated",
+};
+
+export const APPEAL_EVENT_TYPES = {
+  SUBMITTED: "submitted",
+  ASSIGNED: "assigned",
+  REVIEWED: "reviewed",
+  UPHELD: "upheld",
+  OVERTURNED: "overturned",
+  ESCALATED: "escalated",
+  REOPENED: "reopened",
+};
+
+// ─── Owner Notification Types ───────────────────────────────────────
+
+export const NOTIFICATION_TYPES = {
+  REMOVED: "removed",
+  QUARANTINED: "quarantined",
+  SOFT_HIDDEN: "soft_hidden",
+  RESTORED: "restored",
+  APPEAL_UPHELD: "appeal_upheld",
+  APPEAL_OVERTURNED: "appeal_overturned",
+};
 
 // ─── Content Packet Moderation Extensions ───────────────────────────
 // Fields added to content packets for moderation-aware rendering
