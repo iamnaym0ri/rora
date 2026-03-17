@@ -8,7 +8,7 @@ export const WAITLIST_CONTENT = {
   buttonLabel: "Join the waitlist",
   reassuranceLine: "See you soon :)",
   successTitle: "You’re on the list.",
-  successBody: "We’ll reach out when early access opens.",
+  successBody: "You will be one of the first to try Rora when it's released! Thank you :)",
   successInstagramLine: "Follow the journey on Instagram.",
 };
 
