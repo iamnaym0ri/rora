@@ -1,0 +1,33 @@
+{
+   "adDesc": {
+      "message": "Open current page in Google PageSpeed Insights. Track performance score with line chart and show all report history in table."
+   },
+   "adDesc2": {
+      "message": "Manage Cookies, Local Storage & Session Storage in one place. Powerful, intuitive, and real-time web dev toolkit."
+   },
+   "adName": {
+      "message": "PageSpeed Insights Shortcut & History Report Recorder"
+   },
+   "adSubtitle": {
+      "force": true,
+      "message": "If you work with local storage or website performance on daily basis, don't miss the following two plugins:"
+   },
+   "adTitle": {
+      "message": "For advanced web developers"
+   },
+   "alsolike": {
+      "message": "You might also like these extensions:"
+   },
+   "description": {
+      "message": "Not only inserts outlines (without background color) on all elements, but also inspects size and layout. CSS is awesome!"
+   },
+   "name": {
+      "message": "Pesticide - Advanced CSS Debugger"
+   },
+   "review": {
+      "message": "Please leave a 5-star rating if you like this extension."
+   },
+   "thankYou": {
+      "message": "Thank you for choosing"
+   }
+}

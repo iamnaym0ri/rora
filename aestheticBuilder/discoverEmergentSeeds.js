@@ -25,6 +25,7 @@
 import crypto from "crypto";
 import process from "process";
 import { Client } from "pg";
+import pino from "pino";
 
 // ---------------- CLI args ----------------
 function parseArgs(argv) {
@@ -37,6 +38,15 @@ function parseArgs(argv) {
   return out;
 }
 const args = parseArgs(process.argv);
+
+const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  base: { service: "aesthetic-builder" },
+  timestamp: pino.stdTimeFunctions.isoTime,
+  transport: process.env.NODE_ENV !== "production"
+    ? { target: "pino-pretty" }
+    : undefined,
+});
 
 // ---------------- config ----------------
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -54,7 +64,7 @@ const WINDOW_HOURS = Number(args.windowHours || process.env.WINDOW_HOURS || 336)
 const MAX_CANDIDATES = Number(args.maxCandidates || process.env.MAX_CANDIDATES || 2000);
 
 // Base size gate (still used), but now we ALSO gate on cohesion + novelty.
-const MIN_CLUSTER_SIZE = Number(args.minClusterSize || process.env.MIN_CLUSTER_SIZE || 12);
+const MIN_CLUSTER_SIZE = Number(args.minClusterSize || process.env.MIN_CLUSTER_SIZE || 20);
 
 // NEW: emergent quality gates
 const MIN_EMERGENT_P10 = Number(args.minEmergentP10 || process.env.MIN_EMERGENT_P10 || 0.30);
@@ -70,7 +80,7 @@ const LINK_SIM_THRESH = Number(args.linkSimThresh || process.env.LINK_SIM_THRESH
 const MAX_CLUSTERS = Number(args.maxClusters || process.env.MAX_CLUSTERS || 25);
 
 // Promotion controls (emergent -> canonical)
-const PROMOTE_MIN_SIZE = Number(args.promoteMinSize || process.env.PROMOTE_MIN_SIZE || 50);
+const PROMOTE_MIN_SIZE = Number(args.promoteMinSize || process.env.PROMOTE_MIN_SIZE || 30);
 const PROMOTE_MIN_RUNS = Number(args.promoteMinRuns || process.env.PROMOTE_MIN_RUNS || 2);
 const PROMOTE_MIN_P10 = Number(args.promoteMinP10 || process.env.PROMOTE_MIN_P10 || 0.30);
 
@@ -475,25 +485,104 @@ async function callNamingAPI({ verseType, seedKey, thumbUrl, captions, nearestCa
   }
 }
 
+// Part 4: Compute a keyword-space seed_vec from the cluster's member post aesthetics
+function computeClusterSeedVec(memberPostIds, client) {
+  // Returns a promise — called during cluster minting
+  return (async () => {
+    try {
+      const ids = memberPostIds.slice(0, 500);
+      const res = await client.query(
+        `SELECT post_id, top_aesthetics FROM public.verse_feed_post_features
+         WHERE post_id = ANY($1::int[]) AND top_aesthetics IS NOT NULL`,
+        [ids]
+      );
+      const vec = {};
+      for (const row of (res.rows || [])) {
+        const aesthetics = safeJsonParse(row.top_aesthetics);
+        if (!Array.isArray(aesthetics)) continue;
+        for (const entry of aesthetics) {
+          const key = entry?.aesthetic || entry?.key;
+          const sim = Number(entry?.sim || entry?.score || 1);
+          if (!key || !Number.isFinite(sim)) continue;
+          vec[key] = (vec[key] || 0) + sim;
+        }
+      }
+      const total = Object.values(vec).reduce((a, b) => a + b, 0);
+      if (total === 0) return {};
+      return Object.fromEntries(
+        Object.entries(vec).map(([k, v]) => [k, Number((v / total).toFixed(6))])
+      );
+    } catch {
+      return {};
+    }
+  })();
+}
+
+// Part 8: Derive a human-readable name from the cluster's seed_vec keywords
+function deriveEmergentName(seedVec) {
+  const topKeys = Object.entries(seedVec)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 2)
+    .map(([k]) => k);
+
+  if (topKeys.length === 0) return null;
+  if (topKeys.length === 1) return `${topKeys[0]} adjacent`;
+  return `${topKeys[0]} \u00d7 ${topKeys[1]}`;
+}
+
+// Part 5: Reclassify cluster member posts after promotion
+async function reclassifyClusterPosts(client, postIds, newCanonicalKey) {
+  if (!postIds || postIds.length === 0) return 0;
+  const BATCH = 200;
+  let total = 0;
+  for (let i = 0; i < postIds.length; i += BATCH) {
+    const batch = postIds.slice(i, i + BATCH);
+    try {
+      const res = await client.query(
+        `UPDATE public.verse_feed_post_features
+         SET top_aesthetic = $1
+         WHERE post_id = ANY($2::int[])
+           AND top_aesthetic IS NULL`,
+        [newCanonicalKey, batch]
+      );
+      total += res.rowCount || 0;
+    } catch (err) {
+      logger.error({ err, newCanonicalKey, batch_start: i }, "Reclassification batch failed");
+    }
+  }
+  return total;
+}
+
+// SQL: persist run summary
+const SQL_INSERT_RUN_SUMMARY = `
+INSERT INTO public.verse_aesthetic_builder_runs (
+  run_id, verse_type, window_hours,
+  candidates_processed, clusters_formed,
+  emergents_created, emergents_promoted, emergents_rotated,
+  duration_ms, status, error_message
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+`;
+
 // ---------------- main ----------------
 async function main() {
   const RUN_ID = `run_${new Date().toISOString().replace(/[:.]/g, "-")}_${sha1(Math.random()).slice(0, 6)}`;
 
-  console.log(`\nSeed discovery (emergent -> canonical pipeline)`);
-  console.log(`run_id: ${RUN_ID}`);
-  console.log(`verse_type: ${VERSE_TYPE}`);
-  console.log(`window_hours: ${WINDOW_HOURS}`);
-  console.log(`max_candidates: ${MAX_CANDIDATES}`);
-  console.log(`min_cluster_size: ${MIN_CLUSTER_SIZE}`);
-  console.log(`neighbors_k: ${NEIGHBORS_K}`);
-  console.log(`link_sim_thresh: ${LINK_SIM_THRESH}`);
-  console.log(`min_emergent_p10: ${MIN_EMERGENT_P10}`);
-  console.log(`min_emergent_mean: ${MIN_EMERGENT_MEAN}`);
-  console.log(`novelty_max_canon_sim: ${NOVELTY_MAX_CANON_SIM}`);
-  console.log(`promote_min_size: ${PROMOTE_MIN_SIZE}`);
-  console.log(`promote_min_runs: ${PROMOTE_MIN_RUNS}`);
-  console.log(`promote_min_p10: ${PROMOTE_MIN_P10}`);
-  console.log(`name_api: ${NAME_API_URL ? "on" : "off"}\n`);
+  const startMs = Date.now();
+
+  logger.info({
+    run_id: RUN_ID,
+    verse_type: VERSE_TYPE,
+    window_hours: WINDOW_HOURS,
+    max_candidates: MAX_CANDIDATES,
+    min_cluster_size: MIN_CLUSTER_SIZE,
+    neighbors_k: NEIGHBORS_K,
+    link_sim_thresh: LINK_SIM_THRESH,
+    min_emergent_p10: MIN_EMERGENT_P10,
+    novelty_max_canon_sim: NOVELTY_MAX_CANON_SIM,
+    promote_min_size: PROMOTE_MIN_SIZE,
+    promote_min_runs: PROMOTE_MIN_RUNS,
+    name_api: NAME_API_URL ? "on" : "off",
+  }, "Clustering run started");
 
   const client = new Client({
     connectionString: DATABASE_URL,
@@ -505,10 +594,10 @@ async function main() {
     // 1) Load candidate embeddings (NULL pool)
     const candRes = await client.query(SQL_CANDIDATES, [VERSE_TYPE, String(WINDOW_HOURS), MAX_CANDIDATES]);
     const candidates = candRes.rows || [];
-    console.log(`candidates (top_aesthetic is null): ${candidates.length}`);
+    logger.info({ candidates_count: candidates.length }, "Loaded unclassified candidates");
 
     if (candidates.length < MIN_CLUSTER_SIZE) {
-      console.log("Not enough candidates to cluster. Done.\n");
+      logger.info("Not enough candidates to cluster. Done.");
       return;
     }
 
@@ -547,7 +636,7 @@ async function main() {
         uf.union(i, j);
       }
 
-      if ((i + 1) % 50 === 0) console.log(`linked ${i + 1}/${postIds.length}`);
+      if ((i + 1) % 50 === 0) logger.debug({ progress: i + 1, total: postIds.length }, "KNN linking progress");
     }
 
     let groups = uf.groups();
@@ -555,15 +644,17 @@ async function main() {
 
     // filter by size (base gate)
     groups = groups.filter((g) => g.length >= MIN_CLUSTER_SIZE);
-    console.log(`clusters >= ${MIN_CLUSTER_SIZE}: ${groups.length}`);
+    logger.info({ clusters_passing_size: groups.length, min_cluster_size: MIN_CLUSTER_SIZE }, "Size-filtered clusters");
 
     if (!groups.length) {
-      console.log("No meaningful clusters. Done.\n");
+      logger.info("No meaningful clusters. Done.");
       return;
     }
 
     const clustersToWrite = groups.slice(0, MAX_CLUSTERS);
-    console.log(`writing up to ${clustersToWrite.length} clusters (MAX_CLUSTERS=${MAX_CLUSTERS})\n`);
+    logger.info({ clusters_to_write: clustersToWrite.length, max_clusters: MAX_CLUSTERS }, "Writing clusters");
+
+    let emergentsCreated = 0;
 
     // 4) Mint emergents
     for (let c = 0; c < clustersToWrite.length; c++) {
@@ -619,24 +710,22 @@ async function main() {
       const mean = stats?.mean != null ? Number(stats.mean) : null;
 
       if (!stats || p10 == null || mean == null) {
-        console.log(`- skip cluster (no stats) | size=${vecs.length}`);
+        logger.debug({ size: vecs.length }, "Skip cluster (no stats)");
         continue;
       }
 
       if (p10 < MIN_EMERGENT_P10) {
-        console.log(`- skip cluster (weak cohesion p10=${p10.toFixed(4)} < ${MIN_EMERGENT_P10}) | size=${vecs.length}`);
+        logger.debug({ p10, threshold: MIN_EMERGENT_P10, size: vecs.length }, "Skip cluster (weak cohesion)");
         continue;
       }
 
       if (MIN_EMERGENT_MEAN > 0 && mean < MIN_EMERGENT_MEAN) {
-        console.log(`- skip cluster (weak mean=${mean.toFixed(4)} < ${MIN_EMERGENT_MEAN}) | size=${vecs.length}`);
+        logger.debug({ mean, threshold: MIN_EMERGENT_MEAN, size: vecs.length }, "Skip cluster (weak mean)");
         continue;
       }
 
       if (bestCanonSim != null && bestCanonSim >= NOVELTY_MAX_CANON_SIM) {
-        console.log(
-          `- skip cluster (not novel, bestCanonSim=${bestCanonSim.toFixed(4)} >= ${NOVELTY_MAX_CANON_SIM}) | size=${vecs.length} | nearest=${nearestCanon?.[0]?.seed_key || "n/a"}`
-        );
+        logger.debug({ bestCanonSim, threshold: NOVELTY_MAX_CANON_SIM, size: vecs.length, nearest: nearestCanon?.[0]?.seed_key }, "Skip cluster (not novel)");
         continue;
       }
       // -------------------------------------------------------
@@ -666,8 +755,15 @@ async function main() {
         nearestCanon,
       });
 
+      // Part 4: compute seed_vec from cluster member posts
+      const seedVecJson = await computeClusterSeedVec(memberIds, client);
+
+      // Part 8: derive readable name from seed_vec keywords
+      const derivedName = deriveEmergentName(seedVecJson);
+
       const title =
         (name?.title && name.title.length <= 80 ? name.title : "") ||
+        derivedName ||
         (nearestCanon?.[0]?.seed_key ? `New vibe near ${nearestCanon[0].seed_key}` : "New vibe");
 
       const subtitle =
@@ -722,12 +818,18 @@ async function main() {
         },
       };
 
-      console.log(
-        `+ upsert emergent ${seedKey} | size=${vecs.length} | runs=${meta.runs_seen} | p10=${meta.stats?.p10 ?? "n/a"} | canonSim=${bestCanonSim != null ? bestCanonSim.toFixed(4) : "n/a"} | thumb=${thumbUrl ? "yes" : "no"}`
-      );
+      logger.info({
+        seed_key: seedKey,
+        cluster_size: vecs.length,
+        runs_seen: meta.runs_seen,
+        p10_cohesion: meta.stats?.p10,
+        top_canon_sim: bestCanonSim,
+        title,
+        seed_vec_keys: Object.keys(seedVecJson).length,
+      }, "Emergent seed upserted");
 
-      // seed_vec kept empty for MVP (you can add text vec / tag vec later)
-      const seedVecJson = {};
+      emergentsCreated++;
+
       await client.query(SQL_UPSERT_SEED, [
         VERSE_TYPE,
         seedKey,
@@ -746,10 +848,11 @@ async function main() {
 
     // 5) Rotate out stale emergents (those NOT minted/refreshed in this run)
     const rot = await client.query(SQL_ROTATE_OUT_STALE_EMERGENTS, [VERSE_TYPE, RUN_ID]);
-    console.log(`\nrotated out stale emergents: ${rot.rowCount || 0}`);
+    const emergentsRotated = rot.rowCount || 0;
+    logger.info({ rotated_count: emergentsRotated }, "Stale emergents deactivated");
 
     // 6) Promotion step: emergent -> canonical if stable + strong
-    console.log(`Promotion pass (emergent -> canonical)...`);
+    logger.info("Promotion pass started");
 
     // pull active emergents we just minted/reactivated
     const promos = await client.query(
@@ -787,27 +890,55 @@ async function main() {
       const bestKey = bestCanon?.seed_key ? String(bestCanon.seed_key) : null;
 
       if (bestKey && typeof bestSim === "number" && bestSim >= PROMOTE_CANON_DUP_SIM) {
-        console.log(`- merge ${seedKey} into ${bestKey} (dup sim=${bestSim.toFixed(4)})`);
+        logger.info({ seed_key: seedKey, merged_into: bestKey, dup_sim: bestSim }, "Emergent merged into existing canonical");
         await client.query(SQL_DEACTIVATE_MERGED, [VERSE_TYPE, seedKey, bestKey, RUN_ID]);
         merged += 1;
         continue;
       }
 
-      console.log(`* promote ${seedKey} -> canonical (runs=${runs}, size=${size}, p10=${p10.toFixed(4)})`);
+      logger.info({ seed_key: seedKey, runs_seen: runs, cluster_size: size, p10 }, "Emergent promoted to canonical");
       await client.query(SQL_PROMOTE_TO_CANONICAL, [VERSE_TYPE, RUN_ID, seedKey]);
+
+      // Part 5: reclassify cluster member posts after promotion
+      const memberPostIds = safeJsonParse(meta.sample_post_ids) || [];
+      const reclassified = await reclassifyClusterPosts(client, memberPostIds, seedKey);
+      if (reclassified > 0) {
+        logger.info({ canonical: seedKey, posts_reclassified: reclassified }, "Post reclassification complete");
+      }
+
       promoted += 1;
     }
 
-    console.log(`\nDone.`);
-    console.log(`promoted: ${promoted}`);
-    console.log(`merged/deactivated: ${merged}`);
-    console.log(`active emergents this run: explore gets fresh blood 🩸\n`);
+    const durationMs = Date.now() - startMs;
+
+    logger.info({
+      run_id: RUN_ID,
+      candidates_processed: candidates.length,
+      clusters_formed: groups.length,
+      emergents_created: emergentsCreated,
+      emergents_promoted: promoted,
+      emergents_rotated: emergentsRotated,
+      emergents_merged: merged,
+      duration_ms: durationMs,
+    }, "Clustering run complete");
+
+    // Part 6: persist run summary to database
+    try {
+      await client.query(SQL_INSERT_RUN_SUMMARY, [
+        RUN_ID, VERSE_TYPE, WINDOW_HOURS,
+        candidates.length, groups.length,
+        emergentsCreated, promoted, emergentsRotated,
+        durationMs, "completed", null,
+      ]);
+    } catch (err) {
+      logger.warn({ err }, "Failed to persist run summary (non-fatal)");
+    }
   } finally {
     await client.end();
   }
 }
 
 main().catch((e) => {
-  console.error("\n❌ discoverEmergentSeeds failed:", e?.message || e);
+  logger.fatal({ err: e }, "discoverEmergentSeeds failed");
   process.exit(1);
 });

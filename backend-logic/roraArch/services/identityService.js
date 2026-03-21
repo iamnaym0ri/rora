@@ -11,6 +11,8 @@ import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitUpdatedProfile } from "./friendActivityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Legacy register — kept as dev shortcut (bypasses email verification).
@@ -73,7 +75,7 @@ export async function register(req, res) {
     try {
       await identityModel.ensureProfileDefaults(result.id, getProfileEnsureFields());
     } catch (profileErr) {
-      console.error("[register] profile ensure failed:", profileErr.message);
+      logger.error({ err: profileErr, context: 'register' }, 'Profile ensure failed');
       // Non-fatal — profile row was likely created by save_user RPC
     }
 
@@ -86,7 +88,7 @@ export async function register(req, res) {
       });
       await settingsModel.upsertSettingsRow(result.id, settingsDefaults);
     } catch (settingsErr) {
-      console.error("[register] settings bootstrap failed:", settingsErr.message);
+      logger.error({ err: settingsErr, context: 'register' }, 'Settings bootstrap failed');
       // Non-fatal — settings will be created on first read
     }
 
@@ -116,7 +118,7 @@ export async function register(req, res) {
       return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
     }
 
-    console.error("[register] error:", err.message, err.details, err.hint);
+    logger.error({ err, details: err.details, hint: err.hint, context: 'register' }, 'Registration failed');
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -160,6 +162,14 @@ export async function login(req, res) {
     const profile = await identityModel.findUserProfile(foundUser.id);
     const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
 
+    // Session rotation to prevent fixation attacks
+    const oldSession = req.session;
+    await new Promise((resolve, reject) => {
+      req.session.regenerate((err) => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
     req.session.user = sessionUser;
     req.session.lastActivity = Date.now();
 
@@ -169,7 +179,7 @@ export async function login(req, res) {
       successful: true,
     });
   } catch (err) {
-    console.error("[login] failed:", err?.message || err);
+    logger.error({ err, context: 'login' }, 'Login failed');
     return res.status(500).json({ message: "Unable to process login right now.", code: "login_unavailable" });
   }
 }
@@ -197,7 +207,7 @@ export async function createSubaccount(req, res) {
       .status(200)
       .json({ message: "Sub account created!", succesful: true });
   } catch (err) {
-    console.error("[createSubaccount] failed:", err?.message || err);
+    logger.error({ err, context: 'createSubaccount' }, 'Failed to create subaccount');
     return res.status(500).json({ message: "Unable to create subaccount.", code: "subaccount_create_unavailable" });
   }
 }
@@ -293,6 +303,14 @@ export async function updateProfile(req, res) {
     banner: bannerUrl,
     backgroundImage: backgroundUrl,
   };
+
+  // Fire-and-forget: moderation check on profile content
+  moderateUserProfile({
+    userId: authedUserId,
+    textPayload: [req.session.user.username, updateBio].filter(Boolean).join(" "),
+    mediaPayload: [pfpUrl, bannerUrl, backgroundUrl].filter(Boolean),
+    metadataSnapshot: { bio: updateBio, pfp: pfpUrl, banner: bannerUrl, background: backgroundUrl },
+  }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
   // Fire-and-forget: fan-out profile update to friends
   const changedFields = [];

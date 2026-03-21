@@ -9,7 +9,8 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
-import { moderateMainDm } from "../../moderationArch/moderationHooks.js";
+import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -139,7 +140,7 @@ async function uploadMainAttachmentWithFallback({ req, file, folder }) {
       url: uploaded?.publicUrl || null,
     };
   } catch (bucketErr) {
-    console.error("[messaging.upload] bucket upload failed, using local fallback:", bucketErr?.message || bucketErr);
+    logger.warn({ err: bucketErr, context: "messaging.uploadAttachmentFallback" }, "Bucket upload failed, using local fallback");
 
     const localRoot = path.resolve(__dirname, "..", "..", "uploads", "main-messages", folderSafe);
     await fs.mkdir(localRoot, { recursive: true });
@@ -239,7 +240,7 @@ export async function getContacts(req, res) {
       const blockedIds = new Set(await blockModel.getBidirectionalBlockedIds(userId));
       filteredFriendIds = friendIds.filter((id) => !blockedIds.has(id));
     } catch (blockErr) {
-      console.warn("[messaging.getContacts] block visibility check failed:", blockErr?.message || blockErr);
+      logger.warn({ err: blockErr, context: "messaging.getContacts" }, "Block visibility check failed");
       filteredFriendIds = [];
     }
 
@@ -260,7 +261,7 @@ export async function getContacts(req, res) {
 
     return res.status(200).json({ message: "Contacts fetched", contacts });
   } catch (error) {
-    console.error("[messaging.getContacts] failed:", error);
+    logger.error({ err: error, context: "messaging.getContacts" }, "Failed to fetch contacts");
     return res.status(500).json({ message: "Failed to fetch contacts" });
   }
 }
@@ -272,6 +273,19 @@ export async function getThreads(req, res) {
   try {
     const threads = await messagingModel.listThreadsForUser(userId);
     const enriched = await enrichThreadsWithUsers(userId, threads);
+
+    // Filter moderated message previews from thread list
+    const previews = enriched.map((t) => t.lastMessage).filter(Boolean);
+    if (previews.length > 0) {
+      const filtered = await filterMainMessages(previews, userId);
+      const filteredIds = new Set(filtered.map((m) => m.id));
+      for (const t of enriched) {
+        if (t.lastMessage && !filteredIds.has(t.lastMessage.id)) {
+          t.lastMessage = null;
+        }
+      }
+    }
+
     const backendMode = await messagingModel.getBackendMode();
     return res.status(200).json({
       message: "Threads fetched",
@@ -279,7 +293,7 @@ export async function getThreads(req, res) {
       backendMode,
     });
   } catch (error) {
-    console.error("[messaging.getThreads] failed:", error);
+    logger.error({ err: error, context: "messaging.getThreads" }, "Failed to fetch threads");
     return res.status(500).json({ message: "Failed to fetch threads" });
   }
 }
@@ -299,10 +313,11 @@ export async function getThread(req, res) {
     if (!payload) return res.status(404).json({ message: "Thread not found" });
 
     const [thread] = await enrichThreadsWithUsers(userId, [payload.thread]);
+    const filtered = await filterMainMessages(payload.messages, userId);
     return res.status(200).json({
       message: "Thread fetched",
       thread,
-      messages: payload.messages,
+      messages: filtered,
       pagination: payload.pagination || {
         hasMore: false,
         nextBefore: null,
@@ -310,7 +325,7 @@ export async function getThread(req, res) {
       },
     });
   } catch (error) {
-    console.error("[messaging.getThread] failed:", error);
+    logger.error({ err: error, context: "messaging.getThread" }, "Failed to fetch thread");
     return res.status(500).json({ message: "Failed to fetch thread" });
   }
 }
@@ -395,7 +410,7 @@ export async function createThread(req, res) {
       thread: enriched,
     });
   } catch (error) {
-    console.error("[messaging.createThread] failed:", error);
+    logger.error({ err: error, context: "messaging.createThread" }, "Failed to create thread");
     return res.status(500).json({ message: "Failed to create thread" });
   }
 }
@@ -446,7 +461,7 @@ export async function sendMessage(req, res) {
           });
         }
       } catch (blockErr) {
-        console.warn("[messaging.sendMessage] block check failed:", blockErr?.message || blockErr);
+        logger.warn({ err: blockErr, context: "messaging.sendMessage" }, "Block check failed");
         return res.status(403).json({
           message: "Unable to verify messaging permissions right now.",
           code: "block_check_unavailable",
@@ -491,7 +506,7 @@ export async function sendMessage(req, res) {
     });
 
     // ── Write-time moderation for DM ──
-    moderateMainDm({ ...message, sender_id: userId }).catch(() => {});
+    moderateMainDm({ ...message, sender_id: userId }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     // Auto-mark sender as read (RPC uses DB server time to avoid clock skew)
     await messagingModel.markThreadRead({
@@ -513,7 +528,7 @@ export async function sendMessage(req, res) {
       },
     });
   } catch (error) {
-    console.error("[messaging.sendMessage] failed:", error);
+    logger.error({ err: error, context: "messaging.sendMessage" }, "Failed to send message");
     return res.status(500).json({ message: "Failed to send message" });
   }
 }
@@ -534,7 +549,7 @@ export async function markThreadRead(req, res) {
     if (!result) return res.status(404).json({ message: "Thread not found" });
     return res.status(200).json({ message: "Thread marked as read" });
   } catch (error) {
-    console.error("[messaging.markThreadRead] failed:", error);
+    logger.error({ err: error, context: "messaging.markThreadRead" }, "Failed to mark thread as read");
     return res.status(500).json({ message: "Failed to mark thread as read" });
   }
 }

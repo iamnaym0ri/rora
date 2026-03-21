@@ -2,16 +2,28 @@
  * Distributed Rate Limiting
  *
  * Uses Redis (INCR + EXPIRE) when REDIS_URL is set.
- * Falls back to in-memory Map in non-production environments.
- * In production without Redis, denies all requests with a warning.
+ * Falls back to in-memory Map when Redis is not configured.
+ * When Redis is configured but unreachable, fails open (allows requests).
  *
  * @param {{ key: string, windowSec: number, limit: number }} opts
  * @returns {Promise<{ allowed: boolean, remaining: number, resetAt: number }>}
  */
 
+import { logger } from "./logger.js";
+
 let redisClient = null;
 let redisReady = false;
 let redisInitPromise = null;
+
+// ─── Startup readiness check ────────────────────────────────────────
+if (!process.env.REDIS_URL) {
+  logger.warn(
+    { context: 'rateLimit' },
+    'REDIS_URL not set — rate limiting using in-memory store. ' +
+    'This is not suitable for multi-instance deployments. ' +
+    'Set REDIS_URL before scaling horizontally.'
+  );
+}
 
 async function getRedis() {
   if (redisInitPromise) return redisInitPromise;
@@ -26,15 +38,15 @@ async function getRedis() {
       await client.connect();
       redisClient = client;
       redisReady = true;
-      console.info("[rateLimit] Redis connected");
+      logger.info({ context: 'rateLimit' }, 'Rate limiting using Redis store');
       client.on("error", (err) => {
-        console.error("[rateLimit] Redis error:", err.message);
+        logger.error({ context: 'rateLimit', err: err.message }, 'Redis connection error');
         redisReady = false;
       });
       client.on("ready", () => { redisReady = true; });
       return client;
     } catch (err) {
-      console.error("[rateLimit] Redis init failed:", err.message);
+      logger.error({ context: 'rateLimit', err: err.message }, 'Redis init failed — falling back to in-memory store');
       redisReady = false;
       return null;
     }
@@ -42,7 +54,7 @@ async function getRedis() {
   return redisInitPromise;
 }
 
-// ─── In-Memory Fallback (dev/test only) ──────────────────────────────
+// ─── In-Memory Fallback ─────────────────────────────────────────────
 
 const memStore = new Map();
 
@@ -92,18 +104,23 @@ export async function rateLimitKeyed({ key, windowSec, limit }) {
         const allowed = count <= limit;
         return { allowed, remaining: Math.max(0, limit - count), resetAt };
       } catch (err) {
-        console.error("[rateLimit] Redis command failed:", err.message);
-        // Fall through to deny in prod, memory in dev
+        // Redis configured but command failed — fail open, allow request
+        logger.error(
+          { context: 'rateLimit', key, err: err.message },
+          'Redis command failed — failing open, request allowed'
+        );
+        return { allowed: true, remaining: limit, resetAt: Date.now() + windowSec * 1000 };
       }
     }
+
+    // Redis configured but not connected yet — fail open, allow request
+    logger.error(
+      { context: 'rateLimit', key },
+      'Redis configured but not ready — failing open, request allowed'
+    );
+    return { allowed: true, remaining: limit, resetAt: Date.now() + windowSec * 1000 };
   }
 
-  // In-memory fallback (non-production only)
-  if (process.env.NODE_ENV !== "production") {
-    return memoryRateLimit(key, windowSec, limit);
-  }
-
-  // Production without Redis: deny with warning
-  console.warn("[rateLimit] DENIED — no Redis in production. Key:", key);
-  return { allowed: false, remaining: 0, resetAt: Date.now() + windowSec * 1000 };
+  // No Redis configured — use in-memory store (startup warning already logged)
+  return memoryRateLimit(key, windowSec, limit);
 }

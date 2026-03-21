@@ -166,7 +166,7 @@ export default function PrivacyPolicy() {
             <section>
               <h2>12. Contact</h2>
               <p>
-                Privacy questions? Contact: <a href="mailto:privacy@rorasocial.com">privacy@rorasocial.com</a>.
+                Privacy questions? Contact: <a href="mailto:rora.social77@gmail.com">rora.social77@gmail.com</a>.
               </p>
             </section>
           </div>

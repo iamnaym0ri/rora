@@ -21,6 +21,7 @@ import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/o
 import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
 
 const CONNECTABLE_PROVIDERS = ["google", "discord"];
 
@@ -47,6 +48,12 @@ function normalizeFlag(value, fallback = false) {
   if (["1", "true", "yes", "on"].includes(clean)) return true;
   if (["0", "false", "no", "off"].includes(clean)) return false;
   return fallback;
+}
+
+function getClientIp(req) {
+  return String(req?.ip || req?.headers?.["x-forwarded-for"] || "unknown")
+    .split(",")[0]
+    .trim() || "unknown";
 }
 
 function consumeOAuthIntent(req, provider) {
@@ -123,8 +130,15 @@ async function redirectWithSession(req, res, targetUrl, debugLabel = "") {
   if (oauthDebug === "true" || oauthDebug === "1") {
     try {
       const targetHost = targetUrl.startsWith("http") ? new URL(targetUrl).host : "(relative)";
-      console.info(
-        `[oauth/callback-exit] bucket=${debugLabel || "unknown"} redirectTarget=${targetHost} sessionID=${req.sessionID || "none"} hasUser=${Boolean(req.session?.user)}`
+      logger.info(
+        {
+          context: "authOnboarding.redirectWithSession",
+          bucket: debugLabel || "unknown",
+          redirectTarget: targetHost,
+          sessionId: req.sessionID || "none",
+          hasUser: Boolean(req.session?.user),
+        },
+        "OAuth callback redirect prepared"
       );
     } catch { /* non-fatal */ }
   }
@@ -165,7 +179,7 @@ async function createUserAndSetSession(req, {
     userRow = await identityModel.saveUser(username, passwordHash, name || null, email);
   } catch (rpcErr) {
     // If RPC doesn't support the new columns, use direct insert
-    console.warn("[authOnboarding] save_user RPC failed, using direct insert:", rpcErr.message);
+    logger.warn({ err: rpcErr, context: "authOnboarding.createUserAndSetSession" }, "save_user RPC failed, using direct insert");
     userRow = await authModel.insertUser({
       username,
       passwordHash,
@@ -190,7 +204,7 @@ async function createUserAndSetSession(req, {
   try {
     await identityModel.ensureProfileDefaults(userRow.id, getProfileEnsureFields());
   } catch (err) {
-    console.error("[authOnboarding] profile ensure failed:", err.message);
+    logger.error({ err, context: "authOnboarding.createUserAndSetSession" }, "Profile ensure failed");
   }
 
   // Persist settings row with defaults
@@ -202,13 +216,19 @@ async function createUserAndSetSession(req, {
     });
     await settingsModel.upsertSettingsRow(userRow.id, settingsDefaults);
   } catch (err) {
-    console.error("[authOnboarding] settings bootstrap failed:", err.message);
+    logger.error({ err, context: "authOnboarding.createUserAndSetSession" }, "Settings bootstrap failed");
   }
 
-  // Build session
+  // Build session (with rotation to prevent fixation)
   const profile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
   const sessionUser = buildSessionUser({ userRow, profileRow: profile || {} });
 
+  await new Promise((resolve, reject) => {
+    req.session.regenerate((err) => {
+      if (err) return reject(err);
+      resolve();
+    });
+  });
   req.session.user = sessionUser;
   req.session.lastActivity = Date.now();
 
@@ -245,7 +265,7 @@ export async function getConnectStatus(req, res) {
 
     return res.status(200).json({ providers });
   } catch (err) {
-    console.error("[auth/connect/status] error:", err.message);
+    logger.error({ err, context: "authOnboarding.getConnectStatus" }, "Failed to load connected account status");
     return res.status(500).json({ message: "Failed to load connected account status." });
   }
 }
@@ -276,10 +296,15 @@ export async function signupStart(req, res) {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  const clientIp = getClientIp(req);
 
   // Rate limit
   const signupRL = await rateLimitKeyed({ key: `signup:${normalizedEmail}`, windowSec: 15 * 60, limit: 5 });
   if (!signupRL.allowed) {
+    return res.status(429).json({ message: "Too many signup attempts. Try again later.", code: "rate_limited" });
+  }
+  const signupIpRL = await rateLimitKeyed({ key: `signup_ip:${clientIp}`, windowSec: 15 * 60, limit: 10 });
+  if (!signupIpRL.allowed) {
     return res.status(429).json({ message: "Too many signup attempts. Try again later.", code: "rate_limited" });
   }
 
@@ -350,7 +375,7 @@ export async function signupStart(req, res) {
         code: err.code,
       });
     }
-    console.error("[auth/signup/start] error:", err.message);
+    logger.error({ err, context: "authOnboarding.signupStart" }, "Signup start failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -366,9 +391,15 @@ export async function signupVerifyEmail(req, res) {
     return res.status(400).json({ message: "Token and code are required.", code: "missing_fields" });
   }
 
+  const clientIp = getClientIp(req);
+
   // Rate limit
   const verifyRL = await rateLimitKeyed({ key: `verify:${signupToken}`, windowSec: 15 * 60, limit: 10 });
   if (!verifyRL.allowed) {
+    return res.status(429).json({ message: "Too many verification attempts.", code: "rate_limited" });
+  }
+  const verifyIpRL = await rateLimitKeyed({ key: `verify_ip:${clientIp}`, windowSec: 15 * 60, limit: 30 });
+  if (!verifyIpRL.allowed) {
     return res.status(429).json({ message: "Too many verification attempts.", code: "rate_limited" });
   }
 
@@ -415,7 +446,7 @@ export async function signupVerifyEmail(req, res) {
 
     return res.status(200).json({ message: "Email verified" });
   } catch (err) {
-    console.error("[auth/signup/verify-email] error:", err.message);
+    logger.error({ err, context: "authOnboarding.signupVerifyEmail" }, "Signup email verification failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -476,7 +507,7 @@ export async function signupCompleteProfile(req, res) {
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
     } catch (err) {
-      console.error("[auth/signup/complete-profile] legal acceptance persist failed:", err.message);
+      logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Legal acceptance persistence failed");
     }
 
     // Clean up pending signup
@@ -501,7 +532,7 @@ export async function signupCompleteProfile(req, res) {
       return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
     }
 
-    console.error("[auth/signup/complete-profile] error:", err.message);
+    logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Signup profile completion failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -538,7 +569,14 @@ export async function handleOAuthCallback(req, res, profile) {
   );
 
   try {
-    console.info(`[oauth/callback] trace=${trace} provider=${provider} intent=${intent || "none"} emailPresent=${Boolean(email)} debug=${oauthContext.debugRequested === true}`);
+    logger.info({
+      context: "authOnboarding.handleOAuthCallback",
+      trace,
+      provider,
+      intent: intent || "none",
+      emailPresent: Boolean(email),
+      debugRequested: oauthContext.debugRequested === true,
+    }, "Processing OAuth callback");
 
     // 1. Check if OAuth identity already exists -> login
     const existingIdentity = await authModel.findOAuthIdentity(provider, providerUserId);
@@ -548,6 +586,12 @@ export async function handleOAuthCallback(req, res, profile) {
       if (userRow) {
         const userProfile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));
         const sessionUser = buildSessionUser({ userRow, profileRow: userProfile || {} });
+        await new Promise((resolve, reject) => {
+          req.session.regenerate((err) => {
+            if (err) return reject(err);
+            resolve();
+          });
+        });
         req.session.user = sessionUser;
         req.session.lastActivity = Date.now();
         await authModel.updateLastLogin(userRow.id);
@@ -632,7 +676,7 @@ export async function handleOAuthCallback(req, res, profile) {
       matchedBy: "none",
       error: String(err?.message || "unknown_error"),
     });
-    console.error(`[auth/${provider}/callback] trace=${trace} error:`, err.message);
+    logger.error({ err, context: `authOnboarding.oauthCallback.${provider}`, trace }, "OAuth callback failed");
     return res.redirect(appendQueryParams(errorUrl, {
       error: "oauth_failed",
       ...makeOAuthDebugParams(oauthContext, "callback_error"),
@@ -694,7 +738,7 @@ export async function oauthCompleteProfile(req, res) {
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
     } catch (err) {
-      console.error("[auth/oauth/complete-profile] legal acceptance persist failed:", err.message);
+      logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "Legal acceptance persistence failed");
     }
 
     // Link OAuth identity
@@ -726,7 +770,7 @@ export async function oauthCompleteProfile(req, res) {
       }
     }
 
-    console.error("[auth/oauth/complete-profile] error:", err.message);
+    logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "OAuth profile completion failed");
     return res.status(500).json({ message: "Internal server error." });
   }
 }
@@ -800,7 +844,7 @@ export async function handleConnectCallback(req, res, profile) {
       userId,
       error: String(err?.message || "unknown_error"),
     });
-    console.error(`[auth/connect/${provider}] trace=${trace} error:`, err.message);
+    logger.error({ err, context: `authOnboarding.connect.${provider}`, trace }, "Provider link failed");
     return res.status(500).json({ message: "Failed to link provider." });
   }
 }

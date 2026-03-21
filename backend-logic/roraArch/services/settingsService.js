@@ -9,6 +9,7 @@ import {
   getSectionNames,
 } from "../contracts/mainSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
+import { logger } from "../../shared/logger.js";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -227,7 +228,7 @@ export async function getSettings(req, res) {
       },
     });
   } catch (error) {
-    console.error("[settings.getSettings] failed:", error);
+    logger.error({ err: error, context: 'getSettings' }, 'Failed to fetch settings');
     return res.status(500).json({ message: "Failed to fetch settings" });
   }
 }
@@ -260,7 +261,7 @@ export async function updateSettings(req, res) {
   }
 
   if (!validation.valid) {
-    console.warn(`[settings.updateSettings] validation failed for user ${userId}:`, validation.errors);
+    logger.warn({ userId, errors: validation.errors, context: 'updateSettings' }, 'Settings validation failed');
     return res.status(400).json({
       message: "Invalid settings patch",
       errors: validation.errors,
@@ -283,7 +284,7 @@ export async function updateSettings(req, res) {
       });
     }
   } catch (err) {
-    console.error("[settings.updateSettings] invariant check failed:", err);
+    logger.error({ err, context: 'updateSettings' }, 'Verse invariant check failed');
     return res.status(503).json({
       code: "verse_invariant_check_failed",
       message: "Unable to validate verse settings right now.",
@@ -310,7 +311,7 @@ export async function updateSettings(req, res) {
             ? Object.keys(fields).map((k) => `${sec}.${k}`)
             : []
         );
-    console.log(`[settings.update] userId=${userId} keys=[${changedKeys.join(",")}]`);
+    logger.info({ userId, changedKeys, context: 'updateSettings' }, 'Settings updated');
 
     // Invalidate recommendation cache if relevant keys changed
     if (patchTouchesCacheKeys(sectionKey, patch)) {
@@ -327,7 +328,7 @@ export async function updateSettings(req, res) {
       },
     });
   } catch (error) {
-    console.error("[settings.updateSettings] failed:", error);
+    logger.error({ err: error, context: 'updateSettings' }, 'Failed to update settings');
     return res.status(500).json({ message: "Failed to update settings" });
   }
 }

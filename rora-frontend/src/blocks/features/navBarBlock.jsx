@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import { useVerse } from "../../verseContext.js";
 import axios from "../../axios.jsx";
@@ -6,7 +6,7 @@ import * as Icons from "../../assets/svg.jsx";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {} }) {
-  const { emitIntent, verseName, userSubAccount, routeState } = useVerse();
+  const { emitIntent, verseName, userSubAccount, routeState, isAestheticTablet } = useVerse();
 
   const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL;
 
@@ -21,8 +21,9 @@ export default function NavbarBlock({ ui = {} }) {
     () => (Array.isArray(ui.rightItems) ? ui.rightItems : []),
     [ui.rightItems]
   );
-
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
+  const tabletUnifiedSearch =
+    isAestheticTablet && String(verseName || "").trim().toLowerCase() === "aesthetics" && mode !== "vertical";
   const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
 
   const activeId =
@@ -33,6 +34,9 @@ export default function NavbarBlock({ ui = {} }) {
   const searchEnabled = searchCfg.enabled ?? true;
   const searchPlaceholder =
     searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
+  const resolvedSearchPlaceholder = tabletUnifiedSearch
+    ? "@users or aesthetics…"
+    : searchPlaceholder;
   const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
   const debounceMs =
     Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
@@ -43,11 +47,17 @@ export default function NavbarBlock({ ui = {} }) {
     userSubAccount?.versetype ||
     verseName ||
     "aesthetics";
+  const tabletHistoryKey = `rora:aesthetic:tablet:user-history:${verseType}`;
 
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [contentHistory, setContentHistory] = useState([]);
+  const [userHistory, setUserHistory] = useState([]);
+  const searchMode = tabletUnifiedSearch && q.trim().startsWith("@") ? "user" : "content";
+  const userQuery = searchMode === "user" ? q.trim().slice(1).trim() : "";
+  const contentQuery = searchMode === "content" ? q.trim() : "";
 
   // unread activity count
   const [unread, setUnread] = useState(0);
@@ -59,6 +69,108 @@ export default function NavbarBlock({ ui = {} }) {
     if (!intent) return;
     emitIntent({ type: intent, from: "NavbarBlock", payload, meta });
   };
+
+  const readUserHistory = useCallback(() => {
+    if (!tabletUnifiedSearch) return [];
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(tabletHistoryKey) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }, [tabletHistoryKey, tabletUnifiedSearch]);
+
+  const writeUserHistory = useCallback((entries) => {
+    if (!tabletUnifiedSearch) return;
+    try {
+      window.localStorage.setItem(tabletHistoryKey, JSON.stringify(entries));
+    } catch {
+      // ignore storage failures
+    }
+  }, [tabletHistoryKey, tabletUnifiedSearch]);
+
+  const storeUserHistoryEntry = useCallback((user) => {
+    if (!tabletUnifiedSearch || !user?.id) return;
+    const entry = {
+      id: String(user.id),
+      subAccId: String(user.id),
+      username: String(user.profiledata?.username || user.username || "user"),
+      displayName: String(user.profiledata?.name || user.profiledata?.displayName || user.displayName || user.username || "User"),
+      pfp: user.profiledata?.pfp || user.pfp || "",
+      lastUsedAt: new Date().toISOString(),
+    };
+    const next = [
+      entry,
+      ...readUserHistory().filter((row) => String(row?.subAccId || row?.id || "") !== entry.subAccId),
+    ].slice(0, 12);
+    setUserHistory(next);
+    writeUserHistory(next);
+  }, [readUserHistory, tabletUnifiedSearch, writeUserHistory]);
+
+  const runTabletContentSearch = useCallback(async (queryText) => {
+    const query = String(queryText || "").trim();
+    if (!query) return;
+
+    try {
+      const res = await axios.post("/verses/search/submit", {
+        verseType,
+        query,
+      });
+
+      handle("OPEN_AESTHETIC_TABLET_FEED_SEED", {
+        seed: {
+          kind: "search",
+          title: query,
+          seedId: res.data?.searchId || null,
+          seedText: res.data?.seedText || query,
+          seedTags: Array.isArray(res.data?.seedTags) ? res.data.seedTags : [],
+          seedVec: res.data?.seedVec || null,
+        },
+      });
+      setContentHistory((prev) => [
+        {
+          id: res.data?.searchId || `local-${Date.now()}`,
+          kind: "content",
+          query,
+          queryText: query,
+          seedText: res.data?.seedText || query,
+          seedTags: Array.isArray(res.data?.seedTags) ? res.data.seedTags : [],
+          createdAt: new Date().toISOString(),
+          lastUsedAt: new Date().toISOString(),
+          useCount: 1,
+        },
+        ...prev.filter((item) => String(item?.query || item?.queryText || "").toLowerCase() !== query.toLowerCase()),
+      ].slice(0, 24));
+      setOpen(false);
+      setQ("");
+    } catch (e) {
+      console.error("Content search failed:", e);
+    }
+  }, [handle, verseType]);
+
+  const pickContentHistory = useCallback(async (item) => {
+    if (!item) return;
+    if (
+      (typeof item.seedText === "string" && item.seedText.trim()) ||
+      (Array.isArray(item.seedTags) && item.seedTags.length)
+    ) {
+      handle("OPEN_AESTHETIC_TABLET_FEED_SEED", {
+        seed: {
+          kind: "search",
+          title: item.query || item.queryText || "Search",
+          seedId: item.id || null,
+          seedText: item.seedText || item.query || "",
+          seedTags: Array.isArray(item.seedTags) ? item.seedTags : [],
+          seedVec: item.seedVec || null,
+        },
+      });
+      setOpen(false);
+      setQ("");
+      return;
+    }
+
+    await runTabletContentSearch(item.query || item.queryText || "");
+  }, [handle, runTabletContentSearch]);
 
   const titleAsHome = ui.titleAsHome !== false;
   const titleIntent = ui.titleIntent || "OPEN_HOME";
@@ -73,6 +185,7 @@ export default function NavbarBlock({ ui = {} }) {
     setOpen(false);
     setQ("");
     setResults([]);
+    if (tabletUnifiedSearch) storeUserHistoryEntry(u);
     handle("OPEN_USER_OVERLAY", { subAccId: u.id, verseType });
   };
 
@@ -82,8 +195,13 @@ export default function NavbarBlock({ ui = {} }) {
       if (!wrapRef.current) return;
       if (!wrapRef.current.contains(e.target)) setOpen(false);
     };
+    const onCloseTabletUi = () => setOpen(false);
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    window.addEventListener("rora:aesthetic-tablet-close-ui", onCloseTabletUi);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("rora:aesthetic-tablet-close-ui", onCloseTabletUi);
+    };
   }, []);
 
   // fetch unread activity count (light polling)
@@ -126,16 +244,60 @@ export default function NavbarBlock({ ui = {} }) {
     setOpen(false);
   }, [mode]);
 
+  useEffect(() => {
+    if (!tabletUnifiedSearch) {
+      setContentHistory([]);
+      setUserHistory([]);
+      return;
+    }
+
+    setUserHistory(readUserHistory());
+    let alive = true;
+
+    (async () => {
+      try {
+        const res = await axios.get("/verses/search/history", {
+          params: { verseType, limit: 24 },
+        });
+        if (!alive) return;
+        const items = Array.isArray(res.data?.items) ? res.data.items : [];
+        setContentHistory(items.map((row) => ({
+          id: row.id,
+          kind: "content",
+          query: row.query ?? row.query_text ?? "",
+          queryText: row.query ?? row.query_text ?? "",
+          seedText: row.seedText ?? row.meta?.seedText ?? "",
+          seedTags: row.seedTags ?? row.meta?.seedTags ?? [],
+          createdAt: row.createdAt ?? row.created_at ?? null,
+          lastUsedAt: row.lastUsedAt ?? row.last_used_at ?? row.createdAt ?? row.created_at ?? null,
+          useCount: row.useCount ?? row.use_count ?? 0,
+        })));
+      } catch {
+        if (alive) setContentHistory([]);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [readUserHistory, tabletUnifiedSearch, verseType]);
+
   // user search (horizontal mode only)
   useEffect(() => {
     if (!searchEnabled) return;
     if (mode === "vertical") return;
 
-    const query = q.trim();
+    if (tabletUnifiedSearch && searchMode !== "user") {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
+
+    const query = tabletUnifiedSearch ? userQuery : q.trim();
 
     if (!query) {
       setResults([]);
-      setOpen(false);
+      if (!tabletUnifiedSearch) setOpen(false);
       return;
     }
 
@@ -163,7 +325,7 @@ export default function NavbarBlock({ ui = {} }) {
     return () => {
       if (tRef.current) clearTimeout(tRef.current);
     };
-  }, [q, verseType, mode, searchEnabled, searchLimit, debounceMs]);
+  }, [q, verseType, mode, searchEnabled, searchLimit, debounceMs, tabletUnifiedSearch, searchMode, userQuery]);
 
   const isActivityItem = (it) =>
     it?.intent === "OPEN_ACTIVITY_OVERLAY" || it?.id === "activity";
@@ -226,6 +388,53 @@ export default function NavbarBlock({ ui = {} }) {
     next = ensureSectionItem(next, "tracker", "Tracker", "SparklesI", ["discovery", "profile", "general"]);
     return next;
   }, [isSettingsVerticalNav, leftItems, rightItems, ui.verticalItems]);
+
+  const filteredRightItems = useMemo(
+    () =>
+      tabletUnifiedSearch
+        ? rightItems.filter((item) => item?.icon !== "profile" && item?.id !== "profile")
+        : rightItems,
+    [rightItems, tabletUnifiedSearch]
+  );
+
+  const filteredContentHistory = useMemo(() => {
+    if (!tabletUnifiedSearch) return [];
+    const needle = contentQuery.trim().toLowerCase();
+    if (!needle) return contentHistory;
+    return contentHistory.filter((item) =>
+      String(item?.query || item?.queryText || "").toLowerCase().includes(needle)
+    );
+  }, [contentHistory, contentQuery, tabletUnifiedSearch]);
+
+  const mixedRecentItems = useMemo(() => {
+    if (!tabletUnifiedSearch) return [];
+    const contentRows = contentHistory.map((item) => ({
+      ...item,
+      kind: "content",
+      sortAt: item?.lastUsedAt || item?.createdAt || null,
+    }));
+    const userRows = userHistory.map((item) => ({
+      ...item,
+      kind: "user",
+      sortAt: item?.lastUsedAt || null,
+    }));
+    return [...contentRows, ...userRows]
+      .sort((a, b) => new Date(b?.sortAt || 0).getTime() - new Date(a?.sortAt || 0).getTime())
+      .slice(0, 5);
+  }, [contentHistory, tabletUnifiedSearch, userHistory]);
+
+  const visibleUserHistory = useMemo(() => {
+    if (!tabletUnifiedSearch) return [];
+    if (!userQuery) return userHistory.slice(0, 5);
+    const needle = userQuery.toLowerCase();
+    return userHistory
+      .filter((item) => {
+        const username = String(item?.username || "").toLowerCase();
+        const displayName = String(item?.displayName || "").toLowerCase();
+        return username.includes(needle) || displayName.includes(needle);
+      })
+      .slice(0, 5);
+  }, [tabletUnifiedSearch, userHistory, userQuery]);
 
   const renderBtn = (it) => {
     const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;
@@ -414,55 +623,226 @@ export default function NavbarBlock({ ui = {} }) {
               className="v-nav-search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={searchPlaceholder}
-              onFocus={() => (results.length ? setOpen(true) : null)}
+              placeholder={resolvedSearchPlaceholder}
+              onFocus={() => {
+                if (tabletUnifiedSearch) {
+                  setOpen(true);
+                  return;
+                }
+                if (results.length) setOpen(true);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Escape") setOpen(false);
+                if (tabletUnifiedSearch && searchMode === "content" && e.key === "Enter") {
+                  e.preventDefault();
+                  runTabletContentSearch(contentQuery);
+                }
               }}
             />
 
             {open && (
               <div className="v-nav-searchDrop">
-                {loading && <div className="v-nav-searchHint">Searching…</div>}
+                {tabletUnifiedSearch ? (
+                  <>
+                    {searchMode === "user" ? (
+                      <>
+                        {visibleUserHistory.map((u) => (
+                          <button
+                            key={`hist-${u.subAccId || u.id}`}
+                            type="button"
+                            className="v-nav-userRow"
+                            onClick={() =>
+                              pickUser({
+                                id: u.subAccId || u.id,
+                                profiledata: {
+                                  username: u.username,
+                                  name: u.displayName,
+                                  pfp: u.pfp,
+                                },
+                              })
+                            }
+                          >
+                            <CardContain
+                              dataType="image"
+                              shape="circle"
+                              dimensions="3.4rem"
+                              border="1px solid rgba(255,255,255,.20)"
+                              upData={!!u.pfp}
+                              content={u.pfp || DEFAULT_PFP_URL}
+                            />
+                            <div className="v-nav-userMeta">
+                              <div className="v-nav-userName">{u.displayName || "User"}</div>
+                              <div className="v-nav-userHandle">@{u.username || "user"}</div>
+                            </div>
+                          </button>
+                        ))}
 
-                {!loading && results.length === 0 && (
-                  <div className="v-nav-searchHint">No users found.</div>
+                        {loading && <div className="v-nav-searchHint">Searching…</div>}
+
+                        {!loading &&
+                          results.map((u) => {
+                            const name =
+                              u.profiledata?.name ||
+                              u.profiledata?.username ||
+                              "User";
+
+                            const pfp = u.profiledata?.pfp;
+                            const handleTxt = u.profiledata?.username
+                              ? `@${u.profiledata.username}`
+                              : "";
+
+                            return (
+                              <button
+                                key={u.id}
+                                type="button"
+                                className="v-nav-userRow"
+                                onClick={() => pickUser(u)}
+                              >
+                                <CardContain
+                                  dataType="image"
+                                  shape="circle"
+                                  dimensions="3.4rem"
+                                  border="1px solid rgba(255,255,255,.20)"
+                                  upData={!!pfp}
+                                  content={pfp || DEFAULT_PFP_URL}
+                                />
+                                <div className="v-nav-userMeta">
+                                  <div className="v-nav-userName">{name}</div>
+                                  <div className="v-nav-userHandle">{handleTxt}</div>
+                                </div>
+                              </button>
+                            );
+                          })}
+
+                        {!loading && results.length === 0 && visibleUserHistory.length === 0 ? (
+                          <div className="v-nav-searchHint">No users found.</div>
+                        ) : null}
+                      </>
+                    ) : (
+                      <>
+                        {!contentQuery && mixedRecentItems.length === 0 ? (
+                          <div className="v-nav-searchHint">No recent searches yet.</div>
+                        ) : null}
+
+                        {!contentQuery &&
+                          mixedRecentItems.map((item) =>
+                            item.kind === "user" ? (
+                              <button
+                                key={`recent-user-${item.subAccId || item.id}`}
+                                type="button"
+                                className="v-nav-userRow"
+                                onClick={() =>
+                                  pickUser({
+                                    id: item.subAccId || item.id,
+                                    profiledata: {
+                                      username: item.username,
+                                      name: item.displayName,
+                                      pfp: item.pfp,
+                                    },
+                                  })
+                                }
+                              >
+                                <CardContain
+                                  dataType="image"
+                                  shape="circle"
+                                  dimensions="3.4rem"
+                                  border="1px solid rgba(255,255,255,.20)"
+                                  upData={!!item.pfp}
+                                  content={item.pfp || DEFAULT_PFP_URL}
+                                />
+                                <div className="v-nav-userMeta">
+                                  <div className="v-nav-userName">{item.displayName || "User"}</div>
+                                  <div className="v-nav-userHandle">@{item.username || "user"}</div>
+                                </div>
+                              </button>
+                            ) : (
+                              <button
+                                key={`recent-content-${item.id}`}
+                                type="button"
+                                className="v-nav-searchRow"
+                                onClick={() => pickContentHistory(item)}
+                              >
+                                <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
+                                <span className="v-nav-searchRow__meta">Recent search</span>
+                              </button>
+                            )
+                          )}
+
+                        {contentQuery ? (
+                          <button
+                            type="button"
+                            className="v-nav-searchRow v-nav-searchRow--cta"
+                            onClick={() => runTabletContentSearch(contentQuery)}
+                          >
+                            <span className="v-nav-searchRow__title">Search for "{contentQuery}"</span>
+                            <span className="v-nav-searchRow__meta">Open in Feed</span>
+                          </button>
+                        ) : null}
+
+                        {contentQuery
+                          ? filteredContentHistory.slice(0, 5).map((item) => (
+                              <button
+                                key={`content-${item.id}`}
+                                type="button"
+                                className="v-nav-searchRow"
+                                onClick={() => pickContentHistory(item)}
+                              >
+                                <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
+                                <span className="v-nav-searchRow__meta">Recent search</span>
+                              </button>
+                            ))
+                          : null}
+
+                        {contentQuery && filteredContentHistory.length === 0 ? (
+                          <div className="v-nav-searchHint">Press Enter to search this feed seed.</div>
+                        ) : null}
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {loading && <div className="v-nav-searchHint">Searching…</div>}
+
+                    {!loading && results.length === 0 && (
+                      <div className="v-nav-searchHint">No users found.</div>
+                    )}
+
+                    {!loading &&
+                      results.map((u) => {
+                        const name =
+                          u.profiledata?.name ||
+                          u.profiledata?.username ||
+                          "User";
+
+                        const pfp = u.profiledata?.pfp;
+                        const handleTxt = u.profiledata?.username
+                          ? `@${u.profiledata.username}`
+                          : "";
+
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            className="v-nav-userRow"
+                            onClick={() => pickUser(u)}
+                          >
+                            <CardContain
+                              dataType="image"
+                              shape="circle"
+                              dimensions="3.4rem"
+                              border="1px solid rgba(255,255,255,.20)"
+                              upData={!!pfp}
+                              content={pfp || DEFAULT_PFP_URL}
+                            />
+                            <div className="v-nav-userMeta">
+                              <div className="v-nav-userName">{name}</div>
+                              <div className="v-nav-userHandle">{handleTxt}</div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                  </>
                 )}
-
-                {!loading &&
-                  results.map((u) => {
-                    const name =
-                      u.profiledata?.name ||
-                      u.profiledata?.username ||
-                      "User";
-
-                    const pfp = u.profiledata?.pfp;
-                    const handleTxt = u.profiledata?.username
-                      ? `@${u.profiledata.username}`
-                      : "";
-
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        className="v-nav-userRow"
-                        onClick={() => pickUser(u)}
-                      >
-                        <CardContain
-                          dataType="image"
-                          shape="circle"
-                          dimensions="3.4rem"
-                          border="1px solid rgba(255,255,255,.20)"
-                          upData={!!pfp}
-                          content={pfp || DEFAULT_PFP_URL}
-                        />
-                        <div className="v-nav-userMeta">
-                          <div className="v-nav-userName">{name}</div>
-                          <div className="v-nav-userHandle">{handleTxt}</div>
-                        </div>
-                      </button>
-                    );
-                  })}
               </div>
             )}
           </div>
@@ -477,7 +857,7 @@ export default function NavbarBlock({ ui = {} }) {
         )}
       </div>
 
-      <div className="v-nav-right">{rightItems.map(renderBtn)}</div>
+      <div className="v-nav-right">{filteredRightItems.map(renderBtn)}</div>
     </div>
   );
 }

@@ -36,6 +36,7 @@ import {
   filterSinglePost,
   filterComments,
 } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -188,7 +189,10 @@ export async function createContent(req, res) {
     if (modResult.blocked) {
       // Content was auto-removed or quarantined — still return 201
       // but the read filter will hide it from other users
-      console.log(`[moderation] Post ${row.id} blocked: ${modResult.decision?.visibility}`);
+      logger.warn(
+        { context: "mainContent.createContent", postId: row.id, visibility: modResult.decision?.visibility || null },
+        "Created content was blocked by moderation"
+      );
     }
 
     const contentRow = toMainContentRow(row, author, false);
@@ -205,7 +209,7 @@ export async function createContent(req, res) {
           postId: row.id,
           postType: row.post_type,
           preview: String(mentionSource || "").slice(0, 80),
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
       }
     }
 
@@ -214,7 +218,7 @@ export async function createContent(req, res) {
 
     return res.status(201).json(contentRow);
   } catch (err) {
-    console.error("[mainContent] create error:", err.message);
+    logger.error({ err, context: "mainContent.createContent" }, "Failed to create content");
     return res.status(500).json({ error: "Failed to create content" });
   }
 }
@@ -260,7 +264,7 @@ export async function listContent(req, res) {
 
     return res.json({ items, hasMore, nextCursor });
   } catch (err) {
-    console.error("[mainContent] list error:", err.message);
+    logger.error({ err, context: "mainContent.listContent" }, "Failed to list content");
     return res.status(500).json({ error: "Failed to list content" });
   }
 }
@@ -292,7 +296,7 @@ export async function getContent(req, res) {
 
     return res.json(filtered);
   } catch (err) {
-    console.error("[mainContent] get error:", err.message);
+    logger.error({ err, context: "mainContent.getContent" }, "Failed to get content");
     return res.status(500).json({ error: "Failed to get content" });
   }
 }
@@ -332,9 +336,9 @@ export async function toggleLike(req, res) {
             postId,
             postType: postData.post_type,
             postAuthorId: postData.user_id,
-          }).catch(() => {});
+          }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
         } else {
-          emitPostUnliked({ likerId: userId, postId }).catch(() => {});
+          emitPostUnliked({ likerId: userId, postId }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
         }
       }
     } catch {
@@ -343,7 +347,7 @@ export async function toggleLike(req, res) {
 
     return res.json({ liked: result.liked, likeCount: result.like_count });
   } catch (err) {
-    console.error("[mainContent] toggleLike error:", err.message);
+    logger.error({ err, context: "mainContent.toggleLike" }, "Failed to toggle like");
     return res.status(500).json({ error: "Failed to toggle like" });
   }
 }
@@ -375,7 +379,7 @@ export async function getInteractions(req, res) {
 
     return res.json({ interactions });
   } catch (err) {
-    console.error("[mainContent] getInteractions error:", err.message);
+    logger.error({ err, context: "mainContent.getInteractions" }, "Failed to fetch interactions");
     return res.status(500).json({ error: "Failed to fetch interactions" });
   }
 }
@@ -439,7 +443,7 @@ export async function createInteraction(req, res) {
     });
 
     // ── Write-time moderation for comment ──
-    moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch(() => {});
+    moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     const user = req.session.user;
     const userInfo = {
@@ -463,7 +467,7 @@ export async function createInteraction(req, res) {
           commentId: comment.id,
           commentPreview: String(text).trim(),
           parentCommentId: parentCommentId || null,
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
       }
     } catch {
       // Non-critical
@@ -483,14 +487,14 @@ export async function createInteraction(req, res) {
             postId,
             postType: postData.post_type,
             preview: String(text).trim().slice(0, 80),
-          }).catch(() => {});
+          }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
         }
-      }).catch(() => {});
+      }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
     }
 
     return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
   } catch (err) {
-    console.error("[mainContent] createInteraction error:", err.message);
+    logger.error({ err, context: "mainContent.createInteraction" }, "Failed to create comment");
     return res.status(500).json({ error: "Failed to create comment" });
   }
 }
@@ -531,7 +535,7 @@ export async function getLikeActors(req, res) {
 
     return res.json({ likes });
   } catch (err) {
-    console.error("[mainContent] getLikeActors error:", err.message);
+    logger.error({ err, context: "mainContent.getLikeActors" }, "Failed to fetch likes");
     return res.status(500).json({ error: "Failed to fetch likes" });
   }
 }

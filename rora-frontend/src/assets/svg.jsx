@@ -9,16 +9,16 @@ export function UserI({ size }) {
   return <CircleUserRound size={size || 18} color="#fff" />;
 }
 
-export  function PersonalS() {
-    return <GalleryVertical size={30} color="#fff" />;
+export  function PersonalS({ size }) {
+    return <GalleryVertical size={size || 30} color="#fff" />;
 }
 
-export  function MessageS() {
-    return <MessageCircleMore size={30} color="#fff" />;
+export  function MessageS({ size }) {
+    return <MessageCircleMore size={size || 30} color="#fff" />;
 }
 
-export  function OverviewS() {
-    return <TextSearch size={30} color="#fff" />;
+export  function OverviewS({ size }) {
+    return <TextSearch size={size || 30} color="#fff" />;
 }
 
 export function PencilIcon() {
@@ -33,8 +33,8 @@ export function SearchIcon() {
     return <Search size={20} color="#fff" />
 }
 
-export function SparkleIcon() {
-    return <Sparkle size={30} color="#fff" />
+export function SparkleIcon({ size }) {
+    return <Sparkle size={size || 30} color="#fff" />
 }
 
 export function Back({size}){

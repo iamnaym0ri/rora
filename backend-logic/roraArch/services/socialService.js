@@ -8,6 +8,7 @@ import {
   emitFriendRequestAccepted,
   emitFriendRequestRejected,
 } from "./inboxService.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Settings-based policy check ───
 async function checkFriendRequestPolicy(receiverId, senderId) {
@@ -35,7 +36,7 @@ async function checkFriendRequestPolicy(receiverId, senderId) {
     return { allowed: true, policy };
   } catch (err) {
     // Fail-closed: deny friend request if we can't verify policy
-    console.warn("[social.checkFriendRequestPolicy] settings read failed, denying by policy:", err?.message);
+    logger.warn({ err, context: 'checkFriendRequestPolicy' }, 'Settings read failed, denying by policy');
     return { allowed: false, reason: "Unable to verify friend request policy", policy: "unavailable" };
   }
 }
@@ -107,7 +108,7 @@ export async function notifications(req, res) {
           return res.status(403).json({ message: "Cannot send friend request to this user" });
         }
       } catch (blockErr) {
-        console.warn("[social.notifications] block check failed, denying:", blockErr?.message);
+        logger.warn({ err: blockErr, context: 'notifications' }, 'Block check failed, denying request');
         return res.status(403).json({
           message: "Unable to verify friend request permissions right now.",
           code: "block_check_unavailable",
@@ -117,7 +118,7 @@ export async function notifications(req, res) {
       // Enforce friend request policy
       const policyCheck = await checkFriendRequestPolicy(receiverInfo.id, notification.sender);
       if (!policyCheck.allowed) {
-        console.log(`[social.notifications] friend request blocked by policy: userId=${receiverInfo.id} policy=${policyCheck.policy} senderId=${notification.sender}`);
+        logger.info({ userId: receiverInfo.id, policy: policyCheck.policy, senderId: notification.sender, context: 'notifications' }, 'Friend request blocked by policy');
         return res.status(403).json({ message: policyCheck.reason });
       }
     }
@@ -135,10 +136,10 @@ export async function notifications(req, res) {
             senderPfp: notification.senderPfp || notification.pfp,
             senderDisplayName: notification.senderU,
             receiverId: receiverInfo.id,
-          }).catch((e) => console.error("[inbox] emitFriendRequestReceived failed:", e));
+          }).catch((e) => logger.error({ err: e, context: 'notifications.inbox' }, 'emitFriendRequestReceived failed'));
         }
       } catch (inboxErr) {
-        console.error("[inbox] friend request event emission failed:", inboxErr);
+        logger.error({ err: inboxErr, context: 'notifications.inbox' }, 'Friend request event emission failed');
       }
 
       return res.status(200).json({ message: `You sent a friend request to @${typeof notification.reciver === "number" ? username : notification.reciver}`, result });
@@ -146,7 +147,7 @@ export async function notifications(req, res) {
 
     return res.status(500).json({ message: "Failed to create notification" });
   } catch (error) {
-    console.error("[social.notifications] failed:", error);
+    logger.error({ err: error, context: 'notifications' }, 'Failed to create notification');
     return res.status(500).json({ message: "Failed to create notification" });
   }
 }
@@ -162,7 +163,7 @@ export async function newNotification(req, res) {
 
     return res.status(500).json({ message: "Failed to fetch notifications" });
   } catch (error) {
-    console.error("[social.newNotification] failed:", error);
+    logger.error({ err: error, context: 'newNotification' }, 'Failed to fetch notifications');
     return res.status(500).json({ message: "Failed to fetch notifications" });
   }
 }
@@ -194,7 +195,7 @@ export async function previousFriendRqst(req, res) {
       return res.status(200).json({ previousReq: result });
     }
   } catch (error) {
-    console.error("[social.previousFriendRqst] failed:", error);
+    logger.error({ err: error, context: 'previousFriendRqst' }, 'Failed to check friend request status');
     return res.status(500).json({ message: "Failed to check friend request status", previousReq: [] });
   }
 }
@@ -225,10 +226,10 @@ export async function updateReqTag(req, res) {
               rejecterId,
               rejectorUsername,
               senderId: Number(senderId),
-            }).catch((e) => console.error("[inbox] emitFriendRequestRejected failed:", e));
+            }).catch((e) => logger.error({ err: e, context: 'updateReqTag.inbox' }, 'emitFriendRequestRejected failed'));
           }
         } catch (inboxErr) {
-          console.error("[inbox] friend reject event emission failed:", inboxErr);
+          logger.error({ err: inboxErr, context: 'updateReqTag.inbox' }, 'Friend reject event emission failed');
         }
       }
 
@@ -237,7 +238,7 @@ export async function updateReqTag(req, res) {
 
     return res.status(404).json({ message: "No notification found to update." });
   } catch (error) {
-    console.error("[social.updateReqTag] failed:", error);
+    logger.error({ err: error, context: 'updateReqTag' }, 'Failed to update request tag');
     return res.status(500).json({ message: "Failed to update tag" });
   }
 }
@@ -282,14 +283,14 @@ export async function newFriend(req, res) {
         accepterUsername: user.username,
         accepterPfp: user.pfp,
         senderId: friendId,
-      }).catch((e) => console.error("[inbox] emitFriendRequestAccepted failed:", e));
+      }).catch((e) => logger.error({ err: e, context: 'newFriend.inbox' }, 'emitFriendRequestAccepted failed'));
     } catch (inboxErr) {
-      console.error("[inbox] friend accept event emission failed:", inboxErr);
+      logger.error({ err: inboxErr, context: 'newFriend.inbox' }, 'Friend accept event emission failed');
     }
 
     return res.status(200).json({ result, message: "Friend added!" });
   } catch (error) {
-    console.error("[social.newFriend] failed:", error);
+    logger.error({ err: error, context: 'newFriend' }, 'Failed to add friend');
     return res.status(500).json({ message: "Failed to add friend" });
   }
 }
@@ -305,25 +306,22 @@ export async function friends(req, res) {
 
     return res.status(500).json({ message: "Failed to fetch friends" });
   } catch (error) {
-    console.error("[social.friends] failed:", error);
+    logger.error({ err: error, context: 'friends' }, 'Failed to fetch friends');
     return res.status(500).json({ message: "Failed to fetch friends" });
   }
 }
 
 export async function removeFr(req, res) {
   try {
-    console.log("Remove friend function has begun!");
     const { friendUsername, id } = req.body;
 
     if (!friendUsername || !id) {
-      console.log("No friend Username or user id!");
       return res.status(400).json({ message: "critical data missing in social service removeFr!" });
     }
 
     const friendInfo = await getFullUserByIdentifier(friendUsername);
 
     if (!friendInfo) {
-      console.log("Couldnt pull friend info");
       return res.status(404).json({ message: `User '${friendUsername}' not found.` });
     }
 
@@ -332,13 +330,12 @@ export async function removeFr(req, res) {
     const result = await socialModel.removeFriend(friendId, friendUsername, friendPfp, id);
 
     if (result) {
-      console.log("Friend has been removed!");
       return res.status(200).json({ message: "Friend status has been updated!" });
     } else {
       return res.status(500).json({ message: "removeFriend returned no result.(backend message)" });
     }
   } catch (error) {
-    console.error("removeFriend error:", error);
+    logger.error({ err: error, context: 'removeFriend' }, 'Failed to remove friend');
     return res.status(500).json({
       message: "Something went wrong while removing friends.",
       error: error.message,
@@ -365,7 +362,7 @@ export async function cancelFriendRequest(req, res) {
       removed: updated.length > 0,
     });
   } catch (error) {
-    console.error("[social.cancelFriendRequest] failed:", error);
+    logger.error({ err: error, context: 'cancelFriendRequest' }, 'Failed to cancel friend request');
     return res.status(500).json({ message: "Failed to cancel friend request." });
   }
 }

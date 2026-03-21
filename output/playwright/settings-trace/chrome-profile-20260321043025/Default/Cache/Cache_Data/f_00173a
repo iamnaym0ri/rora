@@ -1,0 +1,271 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/main/profileActivity/cards/FriendsActivityCard.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=3bb45147"; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"];
+import { ChevronDown, ChevronUp, RefreshCw } from "/node_modules/.vite/deps/lucide-react.js?v=3bb45147";
+import {
+  formatFriendActionLine,
+  formatRelativeTimeShort,
+  formatVerseLabel
+} from "/src/main/profileActivity/lib/activityFormatters.js";
+import { DEFAULT_PFP_URL } from "/src/main/utils/profileDefaults.js";
+function normalizeHandle(value = "") {
+  return String(value || "").replace(/^@/, "").trim();
+}
+function resolveVerseKey(row = {}) {
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  const key = String(payload.verseKey || payload.verse_key || "").trim().toLowerCase();
+  if (!key) return "";
+  const eventType = String(row.eventType || "").trim().toLowerCase();
+  if (eventType !== "friend_entered_verse" && eventType !== "friend_joined_verse") return "";
+  return key;
+}
+function ActivitySkeletonRows() {
+  return /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-skeleton-list", children: Array.from({ length: 4 }).map(
+    (_, index) => /* @__PURE__ */ jsxDEV("div", { className: "profile-activity-skeleton-line" }, `friends-skeleton-${index}`, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 47,
+      columnNumber: 7
+    }, this)
+  ) }, void 0, false, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+    lineNumber: 45,
+    columnNumber: 5
+  }, this);
+}
+_c = ActivitySkeletonRows;
+export default function FriendsActivityCard({
+  rows = [],
+  loading = false,
+  error = "",
+  hasFriends = true,
+  onRetry,
+  onVerseNavigate
+}) {
+  _s();
+  const [expanded, setExpanded] = useState(false);
+  const visibleRows = useMemo(
+    () => expanded ? rows : rows.slice(0, 4),
+    [expanded, rows]
+  );
+  const canExpand = rows.length > 4;
+  return /* @__PURE__ */ jsxDEV("article", { className: "main-profile-activity-card profile-activity-card profile-friends-card", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "profile-activity-card-head", children: [
+      /* @__PURE__ */ jsxDEV("h4", { children: "Friends activity" }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+        lineNumber: 73,
+        columnNumber: 9
+      }, this),
+      typeof onRetry === "function" ? /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "profile-activity-refresh-btn is-icon",
+          onClick: onRetry,
+          "aria-label": "Refresh friends activity",
+          title: "Refresh friends activity",
+          children: /* @__PURE__ */ jsxDEV(RefreshCw, { size: 13 }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+            lineNumber: 82,
+            columnNumber: 13
+          }, this)
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+          lineNumber: 75,
+          columnNumber: 9
+        },
+        this
+      ) : null
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 72,
+      columnNumber: 7
+    }, this),
+    loading ? /* @__PURE__ */ jsxDEV(ActivitySkeletonRows, {}, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 87,
+      columnNumber: 18
+    }, this) : null,
+    !loading && error ? /* @__PURE__ */ jsxDEV("div", { className: "profile-activity-error", children: [
+      /* @__PURE__ */ jsxDEV("p", { children: "Couldn't load friends activity." }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+        lineNumber: 91,
+        columnNumber: 11
+      }, this),
+      typeof onRetry === "function" ? /* @__PURE__ */ jsxDEV("button", { type: "button", onClick: onRetry, children: "Retry" }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+        lineNumber: 93,
+        columnNumber: 9
+      }, this) : null
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 90,
+      columnNumber: 7
+    }, this) : null,
+    !loading && !error && rows.length === 0 ? /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-empty-state", children: /* @__PURE__ */ jsxDEV("p", { children: hasFriends ? "Your friends haven't been active recently." : "No friends yet." }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 100,
+      columnNumber: 11
+    }, this) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 99,
+      columnNumber: 7
+    }, this) : null,
+    !loading && !error && rows.length > 0 ? /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-activity-list", children: [
+      visibleRows.map((row, index) => {
+        const username = normalizeHandle(row?.username || "Unknown");
+        const displayName = String(row?.displayName || username || "Unknown").trim();
+        const avatar = String(
+          row?.avatar || row?.profilePicture || row?.profile_picture || row?.pfp || ""
+        ).trim();
+        const resolvedAvatar = avatar || DEFAULT_PFP_URL;
+        const verseKey = resolveVerseKey(row);
+        return /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-activity-row", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-avatar-shell", children: /* @__PURE__ */ jsxDEV("img", { src: resolvedAvatar, alt: displayName, className: "profile-friends-avatar" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+            lineNumber: 122,
+            columnNumber: 19
+          }, this) }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+            lineNumber: 121,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-activity-copy", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "profile-friends-activity-head", children: [
+              /* @__PURE__ */ jsxDEV("strong", { children: [
+                "@",
+                username || "unknown"
+              ] }, void 0, true, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+                lineNumber: 127,
+                columnNumber: 21
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { children: displayName }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+                lineNumber: 128,
+                columnNumber: 21
+              }, this),
+              /* @__PURE__ */ jsxDEV("small", { children: formatRelativeTimeShort(row?.occurredAt) }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+                lineNumber: 129,
+                columnNumber: 21
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+              lineNumber: 126,
+              columnNumber: 19
+            }, this),
+            /* @__PURE__ */ jsxDEV("p", { children: formatFriendActionLine(row) }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+              lineNumber: 132,
+              columnNumber: 19
+            }, this),
+            verseKey ? /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                type: "button",
+                className: "profile-activity-verse-chip",
+                onClick: () => onVerseNavigate?.(verseKey),
+                children: formatVerseLabel(verseKey)
+              },
+              void 0,
+              false,
+              {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+                lineNumber: 135,
+                columnNumber: 17
+              },
+              this
+            ) : null
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+            lineNumber: 125,
+            columnNumber: 17
+          }, this)
+        ] }, `friend-activity-${row?.id || index}`, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+          lineNumber: 120,
+          columnNumber: 13
+        }, this);
+      }),
+      canExpand ? /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "profile-friends-view-more",
+          onClick: () => setExpanded((prev) => !prev),
+          children: [
+            expanded ? /* @__PURE__ */ jsxDEV(ChevronUp, { size: 14 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+              lineNumber: 154,
+              columnNumber: 27
+            }, this) : /* @__PURE__ */ jsxDEV(ChevronDown, { size: 14 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+              lineNumber: 154,
+              columnNumber: 53
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: expanded ? "Show less" : "View more" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+              lineNumber: 155,
+              columnNumber: 15
+            }, this)
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+          lineNumber: 149,
+          columnNumber: 9
+        },
+        this
+      ) : null
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+      lineNumber: 105,
+      columnNumber: 7
+    }, this) : null
+  ] }, void 0, true, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx",
+    lineNumber: 71,
+    columnNumber: 5
+  }, this);
+}
+_s(FriendsActivityCard, "hbjTtzLOzvjV4G/liKQEBnD+twI=");
+_c2 = FriendsActivityCard;
+var _c, _c2;
+$RefreshReg$(_c, "ActivitySkeletonRows");
+$RefreshReg$(_c2, "FriendsActivityCard");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/main/profileActivity/cards/FriendsActivityCard.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUE7QUFBQSxNQU9BLElBQ0U7QUFBQSxTQXBETjtBQUFBO0FBQUE7QUFBQTtBQUFBLFdBcURBLElBQ0U7QUFBQSxPQXhGTjtBQUFBO0FBQUE7QUFBQTtBQUFBLFNBeUZBO0FBRUo7QUFBQ0QsR0E3R3VCUCxxQkFBbUI7QUFBQXVCLE1BQW5CdkI7QUFBbUIsSUFBQUQsSUFBQXdCO0FBQUFDLGFBQUF6QixJQUFBO0FBQUF5QixhQUFBRCxLQUFBIiwibmFtZXMiOlsidXNlTWVtbyIsInVzZVN0YXRlIiwiQ2hldnJvbkRvd24iLCJDaGV2cm9uVXAiLCJSZWZyZXNoQ3ciLCJmb3JtYXRGcmllbmRBY3Rpb25MaW5lIiwiZm9ybWF0UmVsYXRpdmVUaW1lU2hvcnQiLCJmb3JtYXRWZXJzZUxhYmVsIiwiREVGQVVMVF9QRlBfVVJMIiwibm9ybWFsaXplSGFuZGxlIiwidmFsdWUiLCJTdHJpbmciLCJyZXBsYWNlIiwidHJpbSIsInJlc29sdmVWZXJzZUtleSIsInJvdyIsInBheWxvYWQiLCJrZXkiLCJ2ZXJzZUtleSIsInZlcnNlX2tleSIsInRvTG93ZXJDYXNlIiwiZXZlbnRUeXBlIiwiQWN0aXZpdHlTa2VsZXRvblJvd3MiLCJBcnJheSIsImZyb20iLCJsZW5ndGgiLCJtYXAiLCJfIiwiaW5kZXgiLCJfYyIsIkZyaWVuZHNBY3Rpdml0eUNhcmQiLCJyb3dzIiwibG9hZGluZyIsImVycm9yIiwiaGFzRnJpZW5kcyIsIm9uUmV0cnkiLCJvblZlcnNlTmF2aWdhdGUiLCJfcyIsImV4cGFuZGVkIiwic2V0RXhwYW5kZWQiLCJ2aXNpYmxlUm93cyIsInNsaWNlIiwiY2FuRXhwYW5kIiwidXNlcm5hbWUiLCJkaXNwbGF5TmFtZSIsImF2YXRhciIsInByb2ZpbGVQaWN0dXJlIiwicHJvZmlsZV9waWN0dXJlIiwicGZwIiwicmVzb2x2ZWRBdmF0YXIiLCJvY2N1cnJlZEF0IiwiaWQiLCJwcmV2IiwiX2MyIiwiJFJlZnJlc2hSZWckIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkZyaWVuZHNBY3Rpdml0eUNhcmQuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZU1lbW8sIHVzZVN0YXRlIH0gZnJvbSBcInJlYWN0XCI7XG5pbXBvcnQgeyBDaGV2cm9uRG93biwgQ2hldnJvblVwLCBSZWZyZXNoQ3cgfSBmcm9tIFwibHVjaWRlLXJlYWN0XCI7XG5pbXBvcnQge1xuICBmb3JtYXRGcmllbmRBY3Rpb25MaW5lLFxuICBmb3JtYXRSZWxhdGl2ZVRpbWVTaG9ydCxcbiAgZm9ybWF0VmVyc2VMYWJlbCxcbn0gZnJvbSBcIi4uL2xpYi9hY3Rpdml0eUZvcm1hdHRlcnMuanNcIjtcbmltcG9ydCB7IERFRkFVTFRfUEZQX1VSTCB9IGZyb20gXCIuLi8uLi91dGlscy9wcm9maWxlRGVmYXVsdHMuanNcIjtcblxuZnVuY3Rpb24gbm9ybWFsaXplSGFuZGxlKHZhbHVlID0gXCJcIikge1xuICByZXR1cm4gU3RyaW5nKHZhbHVlIHx8IFwiXCIpLnJlcGxhY2UoL15ALywgXCJcIikudHJpbSgpO1xufVxuXG5mdW5jdGlvbiByZXNvbHZlVmVyc2VLZXkocm93ID0ge30pIHtcbiAgY29uc3QgcGF5bG9hZCA9IHJvdz8ucGF5bG9hZCAmJiB0eXBlb2Ygcm93LnBheWxvYWQgPT09IFwib2JqZWN0XCIgPyByb3cucGF5bG9hZCA6IHt9O1xuICBjb25zdCBrZXkgPSBTdHJpbmcocGF5bG9hZC52ZXJzZUtleSB8fCBwYXlsb2FkLnZlcnNlX2tleSB8fCBcIlwiKS50cmltKCkudG9Mb3dlckNhc2UoKTtcbiAgaWYgKCFrZXkpIHJldHVybiBcIlwiO1xuXG4gIGNvbnN0IGV2ZW50VHlwZSA9IFN0cmluZyhyb3cuZXZlbnRUeXBlIHx8IFwiXCIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpO1xuICBpZiAoZXZlbnRUeXBlICE9PSBcImZyaWVuZF9lbnRlcmVkX3ZlcnNlXCIgJiYgZXZlbnRUeXBlICE9PSBcImZyaWVuZF9qb2luZWRfdmVyc2VcIikgcmV0dXJuIFwiXCI7XG4gIHJldHVybiBrZXk7XG59XG5cbmZ1bmN0aW9uIEFjdGl2aXR5U2tlbGV0b25Sb3dzKCkge1xuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwicHJvZmlsZS1mcmllbmRzLXNrZWxldG9uLWxpc3RcIj5cbiAgICAgIHtBcnJheS5mcm9tKHsgbGVuZ3RoOiA0IH0pLm1hcCgoXywgaW5kZXgpID0+IChcbiAgICAgICAgPGRpdiBrZXk9e2BmcmllbmRzLXNrZWxldG9uLSR7aW5kZXh9YH0gY2xhc3NOYW1lPVwicHJvZmlsZS1hY3Rpdml0eS1za2VsZXRvbi1saW5lXCIgLz5cbiAgICAgICkpfVxuICAgIDwvZGl2PlxuICApO1xufVxuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBGcmllbmRzQWN0aXZpdHlDYXJkKHtcbiAgcm93cyA9IFtdLFxuICBsb2FkaW5nID0gZmFsc2UsXG4gIGVycm9yID0gXCJcIixcbiAgaGFzRnJpZW5kcyA9IHRydWUsXG4gIG9uUmV0cnksXG4gIG9uVmVyc2VOYXZpZ2F0ZSxcbn0pIHtcbiAgY29uc3QgW2V4cGFuZGVkLCBzZXRFeHBhbmRlZF0gPSB1c2VTdGF0ZShmYWxzZSk7XG5cbiAgY29uc3QgdmlzaWJsZVJvd3MgPSB1c2VNZW1vKFxuICAgICgpID0+IChleHBhbmRlZCA/IHJvd3MgOiByb3dzLnNsaWNlKDAsIDQpKSxcbiAgICBbZXhwYW5kZWQsIHJvd3NdXG4gICk7XG5cbiAgY29uc3QgY2FuRXhwYW5kID0gcm93cy5sZW5ndGggPiA0O1xuXG4gIHJldHVybiAoXG4gICAgPGFydGljbGUgY2xhc3NOYW1lPVwibWFpbi1wcm9maWxlLWFjdGl2aXR5LWNhcmQgcHJvZmlsZS1hY3Rpdml0eS1jYXJkIHByb2ZpbGUtZnJpZW5kcy1jYXJkXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cInByb2ZpbGUtYWN0aXZpdHktY2FyZC1oZWFkXCI+XG4gICAgICAgIDxoND5GcmllbmRzIGFjdGl2aXR5PC9oND5cbiAgICAgICAge3R5cGVvZiBvblJldHJ5ID09PSBcImZ1bmN0aW9uXCIgPyAoXG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICBjbGFzc05hbWU9XCJwcm9maWxlLWFjdGl2aXR5LXJlZnJlc2gtYnRuIGlzLWljb25cIlxuICAgICAgICAgICAgb25DbGljaz17b25SZXRyeX1cbiAgICAgICAgICAgIGFyaWEtbGFiZWw9XCJSZWZyZXNoIGZyaWVuZHMgYWN0aXZpdHlcIlxuICAgICAgICAgICAgdGl0bGU9XCJSZWZyZXNoIGZyaWVuZHMgYWN0aXZpdHlcIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxSZWZyZXNoQ3cgc2l6ZT17MTN9IC8+XG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICkgOiBudWxsfVxuICAgICAgPC9kaXY+XG5cbiAgICAgIHtsb2FkaW5nID8gPEFjdGl2aXR5U2tlbGV0b25Sb3dzIC8+IDogbnVsbH1cblxuICAgICAgeyFsb2FkaW5nICYmIGVycm9yID8gKFxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInByb2ZpbGUtYWN0aXZpdHktZXJyb3JcIj5cbiAgICAgICAgICA8cD5Db3VsZG4ndCBsb2FkIGZyaWVuZHMgYWN0aXZpdHkuPC9wPlxuICAgICAgICAgIHt0eXBlb2Ygb25SZXRyeSA9PT0gXCJmdW5jdGlvblwiID8gKFxuICAgICAgICAgICAgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgb25DbGljaz17b25SZXRyeX0+UmV0cnk8L2J1dHRvbj5cbiAgICAgICAgICApIDogbnVsbH1cbiAgICAgICAgPC9kaXY+XG4gICAgICApIDogbnVsbH1cblxuICAgICAgeyFsb2FkaW5nICYmICFlcnJvciAmJiByb3dzLmxlbmd0aCA9PT0gMCA/IChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwcm9maWxlLWZyaWVuZHMtZW1wdHktc3RhdGVcIj5cbiAgICAgICAgICA8cD57aGFzRnJpZW5kcyA/IFwiWW91ciBmcmllbmRzIGhhdmVuJ3QgYmVlbiBhY3RpdmUgcmVjZW50bHkuXCIgOiBcIk5vIGZyaWVuZHMgeWV0LlwifTwvcD5cbiAgICAgICAgPC9kaXY+XG4gICAgICApIDogbnVsbH1cblxuICAgICAgeyFsb2FkaW5nICYmICFlcnJvciAmJiByb3dzLmxlbmd0aCA+IDAgPyAoXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicHJvZmlsZS1mcmllbmRzLWFjdGl2aXR5LWxpc3RcIj5cbiAgICAgICAgICB7dmlzaWJsZVJvd3MubWFwKChyb3csIGluZGV4KSA9PiB7XG4gICAgICAgICAgICBjb25zdCB1c2VybmFtZSA9IG5vcm1hbGl6ZUhhbmRsZShyb3c/LnVzZXJuYW1lIHx8IFwiVW5rbm93blwiKTtcbiAgICAgICAgICAgIGNvbnN0IGRpc3BsYXlOYW1lID0gU3RyaW5nKHJvdz8uZGlzcGxheU5hbWUgfHwgdXNlcm5hbWUgfHwgXCJVbmtub3duXCIpLnRyaW0oKTtcbiAgICAgICAgICAgIGNvbnN0IGF2YXRhciA9IFN0cmluZyhcbiAgICAgICAgICAgICAgcm93Py5hdmF0YXIgfHxcbiAgICAgICAgICAgICAgcm93Py5wcm9maWxlUGljdHVyZSB8fFxuICAgICAgICAgICAgICByb3c/LnByb2ZpbGVfcGljdHVyZSB8fFxuICAgICAgICAgICAgICByb3c/LnBmcCB8fFxuICAgICAgICAgICAgICBcIlwiXG4gICAgICAgICAgICApLnRyaW0oKTtcbiAgICAgICAgICAgIGNvbnN0IHJlc29sdmVkQXZhdGFyID0gYXZhdGFyIHx8IERFRkFVTFRfUEZQX1VSTDtcbiAgICAgICAgICAgIGNvbnN0IHZlcnNlS2V5ID0gcmVzb2x2ZVZlcnNlS2V5KHJvdyk7XG5cbiAgICAgICAgICAgIHJldHVybiAoXG4gICAgICAgICAgICAgIDxkaXYga2V5PXtgZnJpZW5kLWFjdGl2aXR5LSR7cm93Py5pZCB8fCBpbmRleH1gfSBjbGFzc05hbWU9XCJwcm9maWxlLWZyaWVuZHMtYWN0aXZpdHktcm93XCI+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwcm9maWxlLWZyaWVuZHMtYXZhdGFyLXNoZWxsXCI+XG4gICAgICAgICAgICAgICAgICA8aW1nIHNyYz17cmVzb2x2ZWRBdmF0YXJ9IGFsdD17ZGlzcGxheU5hbWV9IGNsYXNzTmFtZT1cInByb2ZpbGUtZnJpZW5kcy1hdmF0YXJcIiAvPlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwcm9maWxlLWZyaWVuZHMtYWN0aXZpdHktY29weVwiPlxuICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwcm9maWxlLWZyaWVuZHMtYWN0aXZpdHktaGVhZFwiPlxuICAgICAgICAgICAgICAgICAgICA8c3Ryb25nPkB7dXNlcm5hbWUgfHwgXCJ1bmtub3duXCJ9PC9zdHJvbmc+XG4gICAgICAgICAgICAgICAgICAgIDxzcGFuPntkaXNwbGF5TmFtZX08L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgIDxzbWFsbD57Zm9ybWF0UmVsYXRpdmVUaW1lU2hvcnQocm93Py5vY2N1cnJlZEF0KX08L3NtYWxsPlxuICAgICAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgICAgIDxwPntmb3JtYXRGcmllbmRBY3Rpb25MaW5lKHJvdyl9PC9wPlxuXG4gICAgICAgICAgICAgICAgICB7dmVyc2VLZXkgPyAoXG4gICAgICAgICAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJwcm9maWxlLWFjdGl2aXR5LXZlcnNlLWNoaXBcIlxuICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IG9uVmVyc2VOYXZpZ2F0ZT8uKHZlcnNlS2V5KX1cbiAgICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICAgIHtmb3JtYXRWZXJzZUxhYmVsKHZlcnNlS2V5KX1cbiAgICAgICAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICAgICAgICApIDogbnVsbH1cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICApO1xuICAgICAgICAgIH0pfVxuXG4gICAgICAgICAge2NhbkV4cGFuZCA/IChcbiAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgIGNsYXNzTmFtZT1cInByb2ZpbGUtZnJpZW5kcy12aWV3LW1vcmVcIlxuICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRFeHBhbmRlZCgocHJldikgPT4gIXByZXYpfVxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICB7ZXhwYW5kZWQgPyA8Q2hldnJvblVwIHNpemU9ezE0fSAvPiA6IDxDaGV2cm9uRG93biBzaXplPXsxNH0gLz59XG4gICAgICAgICAgICAgIDxzcGFuPntleHBhbmRlZCA/IFwiU2hvdyBsZXNzXCIgOiBcIlZpZXcgbW9yZVwifTwvc3Bhbj5cbiAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICkgOiBudWxsfVxuICAgICAgICA8L2Rpdj5cbiAgICAgICkgOiBudWxsfVxuICAgIDwvYXJ0aWNsZT5cbiAgKTtcbn1cclxuIl0sImZpbGUiOiJDOi9Vc2Vycy9Kb3NodWEvcHJvamVjdHMvcm9yYS9yb3JhLWZyb250ZW5kL3NyYy9tYWluL3Byb2ZpbGVBY3Rpdml0eS9jYXJkcy9GcmllbmRzQWN0aXZpdHlDYXJkLmpzeCJ9

@@ -17,6 +17,7 @@ import {
   ALL_REASON_CODES,
   HARD_POLICY_REASONS,
 } from "../shared/contracts.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Submit a content report from a regular user.
@@ -84,7 +85,9 @@ export async function submitReport({
     userId: reporterUserId,
     reasonCodes: [reasonCode],
     policyVersion: policyVersionId,
-  }).catch(() => {});
+  }).catch((err) => {
+    logger.error({ err, context: "reportingService.submitReport", subjectType, subjectId }, "Failed to record user report audit event");
+  });
 
   // ── Threshold checks ──
   let autoActioned = false;
@@ -141,7 +144,9 @@ async function escalateToQuarantine(subjectType, subjectId, existingState, reaso
     },
     reasonCodes,
     policyVersion: policyVersionId,
-  }).catch(() => {});
+  }).catch((err) => {
+    logger.error({ err, context: "reportingService.escalateToQuarantine", subjectType, subjectId }, "Failed to record system quarantine event");
+  });
 }
 
 /**
@@ -173,7 +178,9 @@ async function escalateToFlagged(subjectType, subjectId, existingState, reasonCo
     },
     reasonCodes,
     policyVersion: policyVersionId,
-  }).catch(() => {});
+  }).catch((err) => {
+    logger.error({ err, context: "reportingService.escalateToFlagged", subjectType, subjectId }, "Failed to record system flagged event");
+  });
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────

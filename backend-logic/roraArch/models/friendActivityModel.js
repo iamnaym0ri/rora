@@ -8,6 +8,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Insert a batch of friend activity events (fan-out).
@@ -28,7 +29,7 @@ export async function insertFanout(rows) {
     .insert(mapped);
 
   if (error) {
-    console.error("[friendActivityModel.insertFanout] error:", error.message);
+    logger.error({ err: error, context: "insertFanout" }, "Friend activity fan-out insert failed");
     // Non-critical: don't throw, just log
   }
 }
@@ -48,7 +49,7 @@ export async function getRecentForViewer(viewerUserId, limit = 20) {
     .limit(limit);
 
   if (error) {
-    console.error("[friendActivityModel.getRecentForViewer] error:", error.message);
+    logger.error({ err: error, context: "getRecentForViewer" }, "Failed to load recent friend activity");
     return [];
   }
   return data || [];

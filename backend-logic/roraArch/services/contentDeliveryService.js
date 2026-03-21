@@ -14,6 +14,7 @@ import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * GET /rora/main/feed/joined-verses
@@ -25,10 +26,10 @@ export async function getJoinedVerseFeed(req, res) {
     const limit = parseInt(req.query.limit) || 30;
     const before = req.query.before || null;
 
-    // 1. Get user's active subaccounts
+    // 1. Get user's active subaccounts (include acc_settings for follow lists)
     const { data: subaccounts, error: saErr } = await supabase
       .from("verse_sub_accounts")
-      .select("id, versetype, profiledata")
+      .select("id, versetype, profiledata, acc_settings")
       .eq("user_id", userId)
       .is("deactivated_at", null);
 
@@ -44,35 +45,61 @@ export async function getJoinedVerseFeed(req, res) {
     const metaMap = {};
     for (const m of metadataEntries) metaMap[m.verseKey] = m;
 
-    // 3. Fetch recent verse posts from joined verses
-    let query = supabase
-      .from("rora_posts")
-      .select("*")
-      .in("verse_type", verseKeys)
-      .not("verse_subaccount_id", "is", null)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(limit + 1);
+    // 3. Iterative fetch-filter loop: fetch batches, filter private posts,
+    //    collect until we have `limit` visible items or exhaust the result set.
+    const batchSize = limit * 2; // over-fetch to compensate for filtered-out posts
+    const maxIterations = 5;     // cap iterations to prevent runaway loops
+    let currentCursor = before;
+    let trimmed = [];
+    let hasMore = false;
 
-    // Composite cursor: "created_at|id" for deterministic pagination
-    if (before) {
-      const pipeIdx = before.indexOf("|");
-      if (pipeIdx > 0) {
-        const cursorTs = before.slice(0, pipeIdx);
-        const cursorId = before.slice(pipeIdx + 1);
-        query = query.or(
-          `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
-        );
-      } else {
-        query = query.lt("created_at", before);
+    for (let iteration = 0; iteration < maxIterations; iteration++) {
+      let query = supabase
+        .from("rora_posts")
+        .select("*")
+        .in("verse_type", verseKeys)
+        .not("verse_subaccount_id", "is", null)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(batchSize + 1);
+
+      if (currentCursor) {
+        const pipeIdx = currentCursor.indexOf("|");
+        if (pipeIdx > 0) {
+          const cursorTs = currentCursor.slice(0, pipeIdx);
+          const cursorId = currentCursor.slice(pipeIdx + 1);
+          query = query.or(
+            `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
+          );
+        } else {
+          query = query.lt("created_at", currentCursor);
+        }
       }
+
+      const { data: posts, error: postErr } = await query;
+      if (postErr) throw postErr;
+
+      const batchRaw = (posts || []).slice(0, batchSize);
+      const batchHasMore = (posts || []).length > batchSize;
+      const filtered = await filterPrivateAccountPosts(batchRaw, subaccounts);
+
+      trimmed = trimmed.concat(filtered);
+
+      if (trimmed.length >= limit) {
+        trimmed = trimmed.slice(0, limit);
+        hasMore = true;
+        break;
+      }
+
+      if (!batchHasMore || batchRaw.length === 0) {
+        hasMore = false;
+        break;
+      }
+
+      // Advance cursor to the last item in this batch
+      const lastBatch = batchRaw[batchRaw.length - 1];
+      currentCursor = `${lastBatch.created_at}|${lastBatch.id}`;
     }
-
-    const { data: posts, error: postErr } = await query;
-    if (postErr) throw postErr;
-
-    const hasMore = (posts || []).length > limit;
-    const trimmed = (posts || []).slice(0, limit);
 
     // 4. Get user's friends for friend tagging
     const { data: friends } = await supabase
@@ -198,9 +225,96 @@ export async function getJoinedVerseFeed(req, res) {
 
     return res.json({ packets: filteredPackets, hasMore, nextCursor });
   } catch (err) {
-    console.error("[contentDelivery] getJoinedVerseFeed error:", err.message);
+    logger.error({ err, context: "getJoinedVerseFeed" }, "Failed to fetch joined-verse feed");
     return res.status(500).json({ error: "Failed to fetch joined-verse feed" });
   }
+}
+
+// ─── Privacy Filter ─────────────────────────────────────────
+
+/**
+ * Filter out posts from private accounts the viewer doesn't mutually follow.
+ * Mirrors the privacy model in verseService.filterPostsByPrivateAccess.
+ */
+async function filterPrivateAccountPosts(posts, viewerSubaccounts) {
+  if (!posts.length) return posts;
+
+  // Build viewer following map: verseType → Set of followed subaccount IDs
+  const viewerSubAccByVerse = {};
+  const viewerFollowingByVerse = {};
+  for (const sa of viewerSubaccounts) {
+    viewerSubAccByVerse[sa.versetype] = sa;
+    const accSettings = typeof sa.acc_settings === "string"
+      ? JSON.parse(sa.acc_settings || "{}")
+      : (sa.acc_settings || {});
+    const following = Array.isArray(accSettings.following)
+      ? new Set(accSettings.following.map(String))
+      : new Set();
+    viewerFollowingByVerse[sa.versetype] = { subAccId: String(sa.id), following };
+  }
+
+  // Collect unique author subaccount IDs
+  const authorSubAccIds = [...new Set(
+    posts
+      .map((p) => p.verse_subaccount_id)
+      .filter((id) => id != null)
+      .map(String)
+  )];
+  if (!authorSubAccIds.length) return posts;
+
+  // Fetch author subaccounts with acc_settings
+  const { data: authorSubs } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, acc_settings")
+    .in("id", authorSubAccIds);
+
+  // Fetch author verse_user_settings for privacy flag
+  const authorUserIds = [...new Set((authorSubs || []).map((s) => s.user_id))];
+  const { data: userSettings } = await supabase
+    .from("verse_user_settings")
+    .select("user_id, verse_type, settings")
+    .in("user_id", authorUserIds);
+
+  // Build privacy lookup: "userId:verseType" → accountPrivate
+  const privacyMap = new Map();
+  for (const us of userSettings || []) {
+    const s = typeof us.settings === "string" ? JSON.parse(us.settings || "{}") : (us.settings || {});
+    privacyMap.set(`${us.user_id}:${us.verse_type}`, !!s?.privacy?.accountPrivate);
+  }
+
+  // Build author following lookup: subAccId → Set of followed IDs
+  const authorFollowingMap = new Map();
+  for (const as of authorSubs || []) {
+    const acc = typeof as.acc_settings === "string"
+      ? JSON.parse(as.acc_settings || "{}")
+      : (as.acc_settings || {});
+    const following = Array.isArray(acc?.following)
+      ? new Set(acc.following.map(String))
+      : new Set();
+    authorFollowingMap.set(String(as.id), { userId: as.user_id, verseType: as.versetype, following });
+  }
+
+  return posts.filter((post) => {
+    const authorSubAccId = post.verse_subaccount_id;
+    if (authorSubAccId == null) return true;
+
+    const authorInfo = authorFollowingMap.get(String(authorSubAccId));
+    if (!authorInfo) return true;
+
+    const isPrivate = privacyMap.get(`${authorInfo.userId}:${authorInfo.verseType}`);
+    if (!isPrivate) return true;
+
+    // Private account — check mutual following
+    const viewer = viewerFollowingByVerse[authorInfo.verseType];
+    if (!viewer) return false;
+
+    // Self-posts always visible
+    if (viewer.subAccId === String(authorSubAccId)) return true;
+
+    const viewerFollowsAuthor = viewer.following.has(String(authorSubAccId));
+    const authorFollowsViewer = authorInfo.following.has(viewer.subAccId);
+    return viewerFollowsAuthor && authorFollowsViewer;
+  });
 }
 
 // ─── Media Helpers ───────────────────────────────────────────

@@ -1,5 +1,7 @@
 import { supabase } from "../shared/db.js";
 import * as sharedModels from "../shared/sharedModels.js";
+import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
+import { logger } from "../shared/logger.js";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -344,7 +346,7 @@ export async function resolveVerseIdByName(verseName) {
     .single();
 
   if (error) {
-    console.error("resolveVerseIdByName error:", error);
+    logger.error({ err: error, context: "resolveVerseIdByName" }, "Failed to resolve verse ID by name");
     throw error;
   }
 
@@ -443,6 +445,17 @@ export async function updateProfileDataForSubAccId(subAccId, profileDataPatch = 
     .single();
 
   if (error) throw error;
+
+  // Fire-and-forget: moderation check on verse profile content
+  moderateVerseProfile({
+    userId: data.user_id,
+    subaccountId: data.id,
+    verseType: data.versetype,
+    textPayload: [data.profiledata?.displayName, data.profiledata?.bio].filter(Boolean).join(" "),
+    mediaPayload: data.profiledata?.avatarUrl ? [data.profiledata.avatarUrl] : null,
+    metadataSnapshot: data.profiledata,
+  }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
   return data;
 }
 
@@ -474,6 +487,21 @@ export async function addDmMembers({ threadId, subAccIds }) {
   return true;
 }
 
+export async function removeDmMembers({ threadId, subAccIds }) {
+  const ids = Array.from(new Set((subAccIds || []).filter((id) => id != null)));
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("dm_members")
+    .delete()
+    .eq("thread_id", threadId)
+    .in("subaccount_id", ids)
+    .select("subaccount_id");
+
+  if (error) throw error;
+  return (data || []).map((row) => row.subaccount_id);
+}
+
 export async function getDmMemberThreadIds({ subAccId }) {
   const { data, error } = await supabase
     .from("dm_members")
@@ -482,6 +510,54 @@ export async function getDmMemberThreadIds({ subAccId }) {
 
   if (error) throw error;
   return (data || []).map((r) => r.thread_id);
+}
+
+export async function getDmMembershipsByThreadIds({ threadIds }) {
+  const ids = Array.from(new Set((threadIds || []).filter((id) => id != null)));
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("dm_members")
+    .select("thread_id, subaccount_id, last_read_at")
+    .in("thread_id", ids);
+
+  if (error) throw error;
+  return data || [];
+}
+
+async function getUnreadDmCountsByThread({ threadIds, memberships, selfSubAccId }) {
+  const ids = Array.from(new Set((threadIds || []).filter((id) => id != null)));
+  if (!ids.length) return new Map();
+
+  const selfId = String(selfSubAccId || "");
+  const lastReadByThread = new Map(
+    (memberships || [])
+      .filter((row) => String(row?.subaccount_id || "") === selfId)
+      .map((row) => [String(row.thread_id), row.last_read_at || null])
+  );
+
+  const minLastRead = Array.from(lastReadByThread.values()).filter(Boolean).sort()[0] || null;
+
+  let q = supabase
+    .from("dm_messages")
+    .select("thread_id, created_at")
+    .in("thread_id", ids)
+    .neq("sender_subaccount_id", selfSubAccId);
+
+  if (minLastRead) q = q.gt("created_at", minLastRead);
+
+  const { data, error } = await q;
+  if (error) throw error;
+
+  const unreadByThread = new Map();
+  for (const row of data || []) {
+    const tid = String(row.thread_id);
+    const lastReadAt = lastReadByThread.get(tid);
+    if (lastReadAt && String(row.created_at || "") <= String(lastReadAt)) continue;
+    unreadByThread.set(tid, Number(unreadByThread.get(tid) || 0) + 1);
+  }
+
+  return unreadByThread;
 }
 
 export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) {
@@ -498,50 +574,52 @@ export async function getDmThreadsByIds({ threadIds, verseType, selfSubAccId }) 
   if (tErr) throw tErr;
   if (!threads?.length) return [];
 
-  // 2) members for those threads
-  const { data: members, error: mErr } = await supabase
-    .from("dm_members")
-    .select("thread_id, subaccount_id")
-    .in("thread_id", threadIds);
+  const memberships = await getDmMembershipsByThreadIds({ threadIds });
+  const memberIds = Array.from(
+    new Set((memberships || []).map((row) => row?.subaccount_id).filter((id) => id != null))
+  );
+  const memberSubs = await fetchSubAccountsByIds({ subAccIds: memberIds, verseType });
+  const subById = new Map((memberSubs || []).map((sub) => [String(sub.id), sub]));
+  const unreadByThread = await getUnreadDmCountsByThread({
+    threadIds,
+    memberships,
+    selfSubAccId,
+  });
 
-  if (mErr) throw mErr;
-
-  // 3) For each thread, pick "other" participant (first non-self). Group threads can have many.
-  const otherIds = new Set();
-  const othersByThread = new Map();
-
-  for (const r of members || []) {
-    if (r.subaccount_id === selfSubAccId) continue;
-    if (!othersByThread.has(r.thread_id)) othersByThread.set(r.thread_id, []);
-    othersByThread.get(r.thread_id).push(r.subaccount_id);
-    otherIds.add(r.subaccount_id);
-  }
-
-  // 4) Fetch other subaccounts profiles
-  let otherSubs = [];
-  if (otherIds.size) {
-    const { data: subs, error: sErr } = await supabase
-      .from("verse_sub_accounts")
-      .select("id, profiledata")
-      .in("id", Array.from(otherIds));
-
-    if (sErr) throw sErr;
-    otherSubs = subs || [];
-  }
-
-  const subById = new Map(otherSubs.map((s) => [s.id, s]));
-
-  // 5) Attach `other` (for 1:1) + `others` (for later group UI if you want)
   return (threads || []).map((t) => {
-    const ids = othersByThread.get(t.id) || [];
-    const others = ids.map((id) => subById.get(id)).filter(Boolean);
+    const members = (memberships || [])
+      .filter((row) => String(row.thread_id) === String(t.id))
+      .map((row) => {
+        const sub = subById.get(String(row.subaccount_id));
+        return {
+          id: row.subaccount_id,
+          userId: sub?.user_id ?? null,
+          versetype: sub?.versetype || verseType,
+          profiledata: sub?.profiledata || {},
+          lastReadAt: row.last_read_at || null,
+        };
+      });
+
+    const others = members.filter((member) => String(member.id) !== String(selfSubAccId));
 
     return {
       ...t,
-      other: others[0] || null,     // 1:1 convenience
-      others: others || [],         // optional (groups)
+      createdBySubaccountId: t.created_by_subaccount_id ?? null,
+      unreadCount: Number(unreadByThread.get(String(t.id)) || 0),
+      other: others[0] || null,
+      others,
+      members,
     };
   });
+}
+
+export async function getDmThreadById({ threadId, verseType, selfSubAccId }) {
+  const rows = await getDmThreadsByIds({
+    threadIds: [threadId],
+    verseType,
+    selfSubAccId,
+  });
+  return rows?.[0] || null;
 }
 
 
@@ -677,6 +755,95 @@ export async function findDirectDmThreadIdBetweenRpc({ verseType, meSubAccId, ta
   if (error) throw error;
 
   return data || null; // `data` is a text thread id or null
+}
+
+export async function deleteDmMessagesByThreadId({ threadId }) {
+  const { error } = await supabase
+    .from("dm_messages")
+    .delete()
+    .eq("thread_id", threadId);
+
+  if (error) throw error;
+  return true;
+}
+
+export async function deleteDmThreadRow({ threadId }) {
+  const { error } = await supabase
+    .from("dm_threads")
+    .delete()
+    .eq("id", threadId);
+
+  if (error) throw error;
+  return true;
+}
+
+export async function hardDeleteDmThread({ threadId }) {
+  await deleteDmMessagesByThreadId({ threadId });
+  const { error } = await supabase.from("dm_members").delete().eq("thread_id", threadId);
+  if (error) throw error;
+  await deleteDmThreadRow({ threadId });
+  return true;
+}
+
+export async function getChatPresenceRow({ verseType, channelKey, subAccId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_presence")
+    .select("verse_type, channel_key, subaccount_id, last_seen_at")
+    .eq("verse_type", verseType)
+    .eq("channel_key", channelKey)
+    .eq("subaccount_id", subAccId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+export async function getLatestRoomMessage({ verseType, channelKey }) {
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .select(`
+      id,
+      verse_type,
+      channel_key,
+      sender_subaccount_id,
+      content,
+      reply_to_message_id,
+      media_url,
+      media_type,
+      created_at,
+      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
+        id,
+        profiledata
+      )
+    `)
+    .eq("verse_type", verseType)
+    .eq("channel_key", channelKey)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+export async function countUnreadRoomMessages({
+  verseType,
+  channelKey,
+  selfSubAccId,
+  after = null,
+}) {
+  let q = supabase
+    .from("verse_chat_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_type", verseType)
+    .eq("channel_key", channelKey)
+    .neq("sender_subaccount_id", selfSubAccId);
+
+  if (after) q = q.gt("created_at", after);
+
+  const { count, error } = await q;
+  if (error) throw error;
+  return Number(count || 0);
 }
 
 export async function getRoomMessages({ verseType, channelKey, limit = 50, before }) {
@@ -1176,7 +1343,7 @@ export async function getActiveCanonicalAesthetics(verseType) {
     .order("seed_key");
 
   if (error) {
-    console.error("[verseModel] getActiveCanonicalAesthetics error:", error.message);
+    logger.error({ err: error, context: "getActiveCanonicalAesthetics" }, "Failed to fetch active canonical aesthetics");
     return null;
   }
   return data;
@@ -1192,7 +1359,7 @@ export async function getActiveEmergentAesthetics(verseType) {
     .order("updated_at", { ascending: false });
 
   if (error) {
-    console.error("[verseModel] getActiveEmergentAesthetics error:", error.message);
+    logger.error({ err: error, context: "getActiveEmergentAesthetics" }, "Failed to fetch active emergent aesthetics");
     return null;
   }
   return data;
@@ -1208,7 +1375,7 @@ export async function getAllActiveAesthetics(verseType) {
     .order("updated_at", { ascending: false });
 
   if (error) {
-    console.error("[verseModel] getAllActiveAesthetics error:", error.message);
+    logger.error({ err: error, context: "getAllActiveAesthetics" }, "Failed to fetch all active aesthetics");
     return null;
   }
   return data;
@@ -2355,5 +2522,30 @@ export async function getPostSaves({ postId, verseType, limit = 80 }) {
   };
 }
 
+/**
+ * Get subaccount IDs of users the viewer follows within a verse type.
+ * Uses the main friends table (user-level) joined through verse_sub_accounts.
+ */
+export async function getFollowedSubaccountIds(viewerUserId, verseType) {
+  // Get friend user IDs from the main friends table
+  const { data: friendRows, error: friendErr } = await supabase
+    .from("friends")
+    .select("friend_id")
+    .eq("user_id", viewerUserId);
 
+  if (friendErr || !friendRows?.length) return [];
+
+  const friendUserIds = friendRows.map((r) => r.friend_id).filter(Boolean);
+  if (!friendUserIds.length) return [];
+
+  // Map friend user IDs to their verse subaccount IDs
+  const { data: subAccRows, error: subAccErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id")
+    .eq("versetype", verseType)
+    .in("user_id", friendUserIds);
+
+  if (subAccErr || !subAccRows) return [];
+  return subAccRows.map((r) => r.id);
+}
 

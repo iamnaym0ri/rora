@@ -237,7 +237,7 @@ function normalizeBreakdownPayload(raw, post) {
 }
 
 export default function PostFocusBlock({ data, ui, behavior }) {
-  const { emitIntent, userSubAccount, verseName, routeState } = useVerse();
+  const { emitIntent, userSubAccount, verseName, routeState, isAestheticTablet } = useVerse();
 
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -263,6 +263,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [savesRefreshTick, setSavesRefreshTick] = useState(0);
   const [boardPickerMounted, setBoardPickerMounted] = useState(false);
   const [boardPickerClosing, setBoardPickerClosing] = useState(false);
+  const [tabletCommentsOpen, setTabletCommentsOpen] = useState(false);
+  const [tabletCommentsDragOffset, setTabletCommentsDragOffset] = useState(0);
+  const [tabletPostHeight, setTabletPostHeight] = useState(0);
   const savePickerRef = useRef(null);
   const rightPanelScrollRef = useRef(null);
   const preBoardPickerScrollTopRef = useRef(0);
@@ -271,6 +274,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const focusScrollRef = useRef(null);
   const relatedScrollRef = useRef(null);
   const pendingRelatedScrollResetRef = useRef(false);
+  const tabletCommentsDragRef = useRef(null);
+  const tabletPostInnerRef = useRef(null);
 
   const verseType =
     behavior?.verseType ||
@@ -571,10 +576,22 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   useEffect(() => {
     const valid = ["stats", "comments", "saves"];
     const requested = data?.initialLeftView;
-    setLeftView(valid.includes(requested) ? requested : "stats");
+    setLeftView(isAestheticTablet ? "stats" : valid.includes(requested) ? requested : "stats");
     setRightView("breakdown");
     setBreakdown(data?.breakdown || null);
-  }, [activePostId, data?.initialLeftView, data?.breakdown]);
+  }, [activePostId, data?.initialLeftView, data?.breakdown, isAestheticTablet]);
+
+  useEffect(() => {
+    if (!isAestheticTablet) {
+      setTabletCommentsOpen(false);
+      setTabletCommentsDragOffset(0);
+      return;
+    }
+
+    const requested = data?.initialLeftView;
+    setTabletCommentsOpen(requested === "comments");
+    setTabletCommentsDragOffset(0);
+  }, [activePostId, data?.initialLeftView, isAestheticTablet]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
@@ -689,6 +706,55 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, [activePostId]);
 
   useEffect(() => {
+    if (!tabletCommentsOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setTabletCommentsOpen(false);
+        setTabletCommentsDragOffset(0);
+      }
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [tabletCommentsOpen]);
+
+  useEffect(() => {
+    const active = isAestheticTablet && tabletCommentsOpen;
+    document.body.classList.toggle("is-aesthetic-tablet-comments-open", active);
+    return () => document.body.classList.remove("is-aesthetic-tablet-comments-open");
+  }, [isAestheticTablet, tabletCommentsOpen]);
+
+  useEffect(() => {
+    if (!isAestheticTablet) {
+      setTabletPostHeight(0);
+      return undefined;
+    }
+
+    const root = tabletPostInnerRef.current;
+    if (!root) return undefined;
+
+    const measure = () => {
+      const nextHeight = Math.max(0, Math.ceil(root.getBoundingClientRect().height || 0));
+      setTabletPostHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+    };
+
+    measure();
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => measure());
+      ro.observe(root);
+    }
+
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [activePostId, isAestheticTablet, post?.id, post?.text, post?.hashtags?.length, mediaItems.length, tabletCommentsOpen]);
+
+  useEffect(() => {
     if (!pendingRelatedScrollResetRef.current) return;
     pendingRelatedScrollResetRef.current = false;
 
@@ -753,6 +819,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const onBack = () => {
+    if (isAestheticTablet && tabletCommentsOpen) {
+      setTabletCommentsOpen(false);
+      setTabletCommentsDragOffset(0);
+      return;
+    }
+
     // Step 1: if left panel is open (comments/saves), collapse it first
     if (leftView !== "stats") {
       setLeftView("stats");
@@ -775,6 +847,66 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     setSaveFeedback(null);
     setBoardPickerOpen((prev) => !prev);
   };
+
+  const openTabletComments = useCallback(() => {
+    setTabletCommentsDragOffset(0);
+    setTabletCommentsOpen(true);
+  }, []);
+
+  const closeTabletComments = useCallback(() => {
+    setTabletCommentsDragOffset(0);
+    setTabletCommentsOpen(false);
+  }, []);
+
+  const startTabletCommentsDrag = useCallback((event) => {
+    if (!tabletCommentsOpen) return;
+
+    const pointerY = Number(event.clientY || 0);
+    tabletCommentsDragRef.current = {
+      pointerY,
+      offset: tabletCommentsDragOffset,
+    };
+
+    const onMove = (moveEvent) => {
+      if (!tabletCommentsDragRef.current) return;
+      const delta = Math.max(0, Number(moveEvent.clientY || 0) - tabletCommentsDragRef.current.pointerY);
+      tabletCommentsDragRef.current.offset = delta;
+      setTabletCommentsDragOffset(delta);
+    };
+
+    const onUp = (upEvent) => {
+      if (event.currentTarget?.releasePointerCapture && upEvent.pointerId != null) {
+        try {
+          event.currentTarget.releasePointerCapture(upEvent.pointerId);
+        } catch {
+          // ignore capture cleanup failures on browsers that do not support it
+        }
+      }
+
+      const nextOffset = Math.max(0, tabletCommentsDragRef.current?.offset || tabletCommentsDragOffset);
+      tabletCommentsDragRef.current = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+
+      if (nextOffset >= 110) {
+        closeTabletComments();
+        return;
+      }
+
+      setTabletCommentsDragOffset(0);
+    };
+
+    if (event.currentTarget?.setPointerCapture && event.pointerId != null) {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // ignore browsers that fail pointer capture on synthetic mouse paths
+      }
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }, [closeTabletComments, tabletCommentsDragOffset, tabletCommentsOpen]);
 
   const openCreateBoard = () => {
     setBoardPickerOpen(false);
@@ -905,6 +1037,272 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const title = ui?.title || post?.author?.name || "Post";
 
+  const renderPostPresentation = (mode = "desktop") => {
+    const isTabletLayout = mode === "tablet";
+
+    if (loading && !post) {
+      return <LoadingState compact className="v-postFocus-loading" />;
+    }
+
+    if (!post) {
+      return <div className="v-postFocus-empty">No post selected.</div>;
+    }
+
+    return (
+      <>
+        <div className="v-postFocus-authorRow">
+          <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.subAccId || post.author?.id)}>
+            {post.author?.pfp ? (
+              <CardContain
+                dataType="image"
+                dimensions="3rem"
+                border="1px solid rgba(255,255,255,0.10)"
+                shape="circle"
+                upData={true}
+                content={post.author.pfp}
+              />
+            ) : (
+              <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
+            )}
+            <div className="v-postFocus-authorMeta">
+              <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
+              <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
+            </div>
+          </button>
+        </div>
+
+        {mediaItems.length ? (
+          <PostMediaCarousel items={mediaItems} baseUrl={BASE_URL} postId={post?.id} />
+        ) : null}
+
+        <div className={`v-postFocus-caption${isTabletLayout ? " v-postFocus-caption--tablet" : ""}`}>
+          {post.createdAt && post.text ? (
+            <>
+              <div className={`v-postFocus-authorHandle${isTabletLayout ? " v-postFocus-captionHandle" : " v-no-padding"}`}>
+                {post.author?.username ? `@${post.author.username}: ` : ""}
+              </div>
+              <div className={`v-postFocus-text${isTabletLayout ? " v-postFocus-captionText" : " v-no-padding"}`}>
+                {post.text}
+                <span className={`v-postFocus-time${isTabletLayout ? "" : " v-no-padding"}`}>{getRelativeTime(post.createdAt)}</span>
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        {Array.isArray(post.hashtags) && post.hashtags.length ? (
+          <div className="v-postFocus-tags">
+            {post.hashtags.map((t, i) => (
+              <span key={i} className="v-postFocus-tag">#{String(t).replace(/^#/, "")}</span>
+            ))}
+          </div>
+        ) : null}
+
+        {isTabletLayout ? (
+          <div className="v-postFocus-tabletActions" aria-label="Post actions">
+            <button
+              type="button"
+              className={`v-postFocus-tabletAction${post?.likedByMe ? " is-on" : ""}`}
+              onClick={toggleLike}
+            >
+              <span className="v-postFocus-tabletActionIcon"><HeartI filled={!!post?.likedByMe} /></span>
+              <span className="v-postFocus-tabletActionValue">{post?.likeCount ?? 0}</span>
+            </button>
+            <button
+              type="button"
+              className="v-postFocus-tabletAction"
+              onClick={openTabletComments}
+            >
+              <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
+              <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>
+            </button>
+            <span className="v-postFocus-tabletStat" aria-label="Board saves">
+              <span className="v-postFocus-tabletActionIcon"><StarI /></span>
+              <span className="v-postFocus-tabletActionValue">{post?.saveCount ?? 0}</span>
+            </span>
+            <span className="v-postFocus-tabletStat" aria-label="Views">
+              <span className="v-postFocus-tabletActionIcon"><EyeI /></span>
+              <span className="v-postFocus-tabletActionValue">{post?.viewCount ?? 0}</span>
+            </span>
+          </div>
+        ) : null}
+      </>
+    );
+  };
+
+  const renderBreakdownPanel = () => (
+    <div className="v-postFocus-breakdown">
+      <section className="v-postFocus-breakCard v-postFocus-breakIntro">
+        <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
+        <p className="v-postFocus-breakText">{breakdownData.summary}</p>
+      </section>
+
+      <section className="v-postFocus-breakCard">
+        <div className="v-postFocus-breakStrong">Key motifs</div>
+        <ul className="v-postFocus-breakList">
+          {breakdownData.motifs.length ? (
+            breakdownData.motifs.map((motif, idx) => (
+              <li
+                key={`motif-${motif.id || idx}`}
+                className="v-postFocus-breakItem"
+              >
+                <span className="v-postFocus-dot" />
+                <span className="v-postFocus-breakItemMain">{motif.label}</span>
+              </li>
+            ))
+          ) : (
+            <li className="v-postFocus-breakItem">
+              <span className="v-postFocus-dot" />
+              <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section className="v-postFocus-breakCard">
+        <div className="v-postFocus-breakStrong">Board matches</div>
+        <ul className="v-postFocus-breakList">
+          {breakdownData.boardMatches.length ? (
+            breakdownData.boardMatches.map((match, idx) => (
+              <li
+                key={`match-${match.id || idx}`}
+                className="v-postFocus-breakItem"
+              >
+                <span className="v-postFocus-dot" />
+                <div className="v-postFocus-breakItemBody">
+                  <div className="v-postFocus-breakItemTop">
+                    <span className="v-postFocus-breakItemMain">{match.label}</span>
+                    {match.confidence != null ? (
+                      <span className="v-postFocus-breakConfidence">{match.confidence}%</span>
+                    ) : null}
+                  </div>
+                  {match.reason ? (
+                    <span className="v-postFocus-breakReason">{match.reason}</span>
+                  ) : null}
+                </div>
+              </li>
+            ))
+          ) : (
+            <li className="v-postFocus-breakItem">
+              <span className="v-postFocus-dot" />
+              <span className="v-postFocus-breakItemMain">Save this post to build match history.</span>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <section className="v-postFocus-breakCard">
+        <div className="v-postFocus-breakStrong">Suggestions</div>
+        <ul className="v-postFocus-breakList">
+          {breakdownData.suggestions.map((tip, idx) => (
+            <li
+              key={`tip-${idx}`}
+              className="v-postFocus-breakItem"
+            >
+              <span className="v-postFocus-dot" />
+              <span className="v-postFocus-breakItemMain">{tip}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="v-postFocus-breakHint">
+          {breakdownData.clipEnabled
+            ? "Visual style read is active for stronger matches."
+            : "Matches are based on your caption and hashtags for now."}
+        </div>
+      </section>
+
+      <div className="v-postFocus-saveFlow" ref={savePickerRef}>
+        <button
+          type="button"
+          className="v-postFocus-primary"
+          onClick={toggleBoardPicker}
+          disabled={!post?.id || !!savingBoardId}
+        >
+          Save to board
+        </button>
+
+        {boardPickerMounted ? (
+          <div
+            className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
+          >
+            {boardsLoading ? <LoadingState compact className="v-postFocus-saveHint" /> : null}
+
+            {!boardsLoading && orderedBoards.length > 0 ? (
+              <>
+                <div className="v-postFocus-saveBoardTitle">Pick a board</div>
+                <div className="v-postFocus-saveList">
+                  {orderedBoards.map((board, idx) => {
+                    const id = board?.id || `board-${idx}`;
+                    const count = getBoardItemCount(board);
+                    const alreadySaved = savedBoardIds.has(String(board?.id));
+                    const privateBoard = isBoardPrivate(board);
+                    const isSaving =
+                      savingBoardId != null &&
+                      String(savingBoardId) === String(board?.id);
+
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`v-postFocus-saveOption${alreadySaved ? " is-saved" : " action"}`}
+                        onClick={() => savePostToBoard(board)}
+                        disabled={!board?.id || !!savingBoardId || alreadySaved}
+                      >
+                        <span className="v-postFocus-saveBoardStar">
+                          <StarI filled={alreadySaved} size={16} />
+                        </span>
+                        <span className="v-postFocus-saveBoardNameWrap">
+                          {privateBoard ? (
+                            <span
+                              className="v-postFocus-savePrivateBadge"
+                              title="Private board"
+                              aria-label="Private board"
+                            >
+                              <PrivateI size={14} />
+                            </span>
+                          ) : null}
+                          <span className="v-postFocus-saveBoardName">
+                            {board?.name || "Untitled board"}
+                          </span>
+                        </span>
+                        <span className="v-postFocus-saveBoardMeta">
+                          {isSaving
+                            ? "Saving..."
+                            : alreadySaved
+                            ? "Saved"
+                            : `${count} item${count === 1 ? "" : "s"}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : null}
+
+            {!boardsLoading && boardsLoaded && !boardsError && orderedBoards.length === 0 ? (
+              <button
+                type="button"
+                className="v-postFocus-saveCreate action"
+                onClick={openCreateBoard}
+              >
+                Create a board
+              </button>
+            ) : null}
+
+            {boardsError ? (
+              <div className="v-postFocus-saveHint is-error">{boardsError}</div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {saveFeedback?.text ? (
+          <div className={`v-postFocus-saveFeedback is-${saveFeedback.tone || "info"}`}>
+            {saveFeedback.text}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
@@ -936,305 +1334,126 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       </div>
 
       <div className="v-postFocus-scroll" ref={focusScrollRef}>
-        <div className="v-postFocus-grid">
-          {/* LEFT PANEL */}
-          <aside className="v-postFocus-panel v-postFocus-left">
-            <div className="v-postFocus-panelHead">
-              <div className="v-postFocus-panelTitle">Activity</div>
-            </div>
-
-            <div className="v-postFocus-panelScroll">
-              {leftView === "stats" ? (
-                <div className="v-postFocus-stats">
-                  <div className="v-postFocus-statRow-T">
-                    <div className="v-postFocus-statLabel-T action" onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
-                    <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
-                  </div>
-                  <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
-                    <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
-                    <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
-                  </div>
-                  <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
-                    <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
-                    <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
-                  </div>
+        {isAestheticTablet ? (
+          <div className="v-postFocus-tabletTop">
+            <div className="v-postFocus-tabletGrid">
+              <section className="v-postFocus-tabletPost">
+                <div className="v-postFocus-tabletPostInner" ref={tabletPostInnerRef}>
+                  {renderPostPresentation("tablet")}
                 </div>
-              ) : null}
+              </section>
 
-              {leftView === "comments" ? (
-                <PostFocusCommentsPanel
-                  postId={post?.id}
-                  verseType={verseType}
-                  cfg={cfg.comments}
-                  onOpenProfile={openProfile}
-                  postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
-                  postOwnerUsername={post?.author?.username || null}
-                  onOptimisticAdd={() => bumpCommentCount(1)}
-                  onOptimisticRollback={() => bumpCommentCount(-1)}
-                />
-              ) : null}
-
-              {leftView === "saves" ? (
-                <PostFocusSavesPanel
-                  postId={post?.id}
-                  verseType={verseType}
-                  cfg={cfg.saves}
-                  onOpenProfile={openProfile}
-                  apiBase={BASE_URL}
-                  refreshKey={`${routeState?.boardMutationNonce || 0}:${savesRefreshTick}`}
-                />
-              ) : null}
-            </div>
-          </aside>
-
-          {/* CENTER PANEL */}
-          <main className="v-postFocus-panel v-postFocus-center">
-            <div className="v-postFocus-panelScroll v-postFocus-centerScroll">
-              {loading && !post ? <LoadingState compact className="v-postFocus-loading" /> : null}
-
-              {post ? (
-                <>
-                  <div className="v-postFocus-authorRow">
-                    <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.subAccId || post.author?.id)}>
-                      {post.author?.pfp ? (
-                        <CardContain
-                          dataType="image"
-                          dimensions="3rem"
-                          border="1px solid rgba(255,255,255,0.10)"
-                          shape="circle"
-                          upData={true}
-                          content={post.author.pfp}
-                        />
-                      ) : (
-                        <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
-                      )}
-                      <div className="v-postFocus-authorMeta">
-                        <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
-                        <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  {mediaItems.length ? (
-                    <PostMediaCarousel items={mediaItems} baseUrl={BASE_URL} postId={post?.id} />
-                  ) : null}
-
-                  <div className="v-postFocus-caption">
-                    {post.createdAt && post.text ? 
-                      <>
-                        <div className="v-postFocus-authorHandle v-no-padding">{post.author?.username ? `@${post.author.username}: ` : ""}</div>
-                        <div className="v-postFocus-text v-no-padding">{post.text}<span className="v-postFocus-time v-no-padding">{getRelativeTime(post.createdAt)}</span></div>
-                      </>
-                      : null
-                    }
-                  </div>
-
-                  {Array.isArray(post.hashtags) && post.hashtags.length ? (
-                    <div className="v-postFocus-tags">
-                      {post.hashtags.map((t, i) => (
-                        <span key={i} className="v-postFocus-tag">#{String(t).replace(/^#/, "")}</span>
-                      ))}
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                !loading && <div className="v-postFocus-empty">No post selected.</div>
-              )}
-            </div>
-          </main>
-
-          {/* RIGHT PANEL */}
-          <aside className="v-postFocus-panel v-postFocus-right">
-            <div className="v-postFocus-panelHead">
-              <div className="v-postFocus-panelTitle">Breakdown</div>
-              <div className="v-postFocus-tabs">
-                <button
-                  type="button"
-                  className={`v-postFocus-tab ${rightView === "breakdown" ? "is-on" : ""}`}
-                  onClick={() => setRightView("breakdown")}
-                >
-                  Insight
-                </button>
-              </div>
-            </div>
-
-            <div className="v-postFocus-panelScroll v-postFocus-rightScroll" ref={rightPanelScrollRef}>
-              {rightView === "breakdown" ? (
-                <div className="v-postFocus-breakdown">
-                  <section className="v-postFocus-breakCard v-postFocus-breakIntro">
-                    <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
-                    <p className="v-postFocus-breakText">{breakdownData.summary}</p>
-                  </section>
-
-                  <section className="v-postFocus-breakCard">
-                    <div className="v-postFocus-breakStrong">Key motifs</div>
-                    <ul className="v-postFocus-breakList">
-                      {breakdownData.motifs.length ? (
-                        breakdownData.motifs.map((motif, idx) => (
-                          <li
-                            key={`motif-${motif.id || idx}`}
-                            className="v-postFocus-breakItem"
-                          >
-                            <span className="v-postFocus-dot" />
-                            <span className="v-postFocus-breakItemMain">{motif.label}</span>
-                          </li>
-                        ))
-                      ) : (
-                        <li className="v-postFocus-breakItem">
-                          <span className="v-postFocus-dot" />
-                          <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
-                        </li>
-                      )}
-                    </ul>
-                  </section>
-
-                  <section className="v-postFocus-breakCard">
-                    <div className="v-postFocus-breakStrong">Board matches</div>
-                    <ul className="v-postFocus-breakList">
-                      {breakdownData.boardMatches.length ? (
-                        breakdownData.boardMatches.map((match, idx) => (
-                          <li
-                            key={`match-${match.id || idx}`}
-                            className="v-postFocus-breakItem"
-                          >
-                            <span className="v-postFocus-dot" />
-                            <div className="v-postFocus-breakItemBody">
-                              <div className="v-postFocus-breakItemTop">
-                                <span className="v-postFocus-breakItemMain">{match.label}</span>
-                                {match.confidence != null ? (
-                                  <span className="v-postFocus-breakConfidence">{match.confidence}%</span>
-                                ) : null}
-                              </div>
-                              {match.reason ? (
-                                <span className="v-postFocus-breakReason">{match.reason}</span>
-                              ) : null}
-                            </div>
-                          </li>
-                        ))
-                      ) : (
-                        <li className="v-postFocus-breakItem">
-                          <span className="v-postFocus-dot" />
-                          <span className="v-postFocus-breakItemMain">Save this post to build match history.</span>
-                        </li>
-                      )}
-                    </ul>
-                  </section>
-
-                  <section className="v-postFocus-breakCard">
-                    <div className="v-postFocus-breakStrong">Suggestions</div>
-                    <ul className="v-postFocus-breakList">
-                      {breakdownData.suggestions.map((tip, idx) => (
-                        <li
-                          key={`tip-${idx}`}
-                          className="v-postFocus-breakItem"
-                        >
-                          <span className="v-postFocus-dot" />
-                          <span className="v-postFocus-breakItemMain">{tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="v-postFocus-breakHint">
-                      {breakdownData.clipEnabled
-                        ? "Visual style read is active for stronger matches."
-                        : "Matches are based on your caption and hashtags for now."}
-                    </div>
-                  </section>
-
-                  <div className="v-postFocus-saveFlow" ref={savePickerRef}>
+              <aside
+                className="v-postFocus-panel v-postFocus-right v-postFocus-tabletBreakdown"
+                style={
+                  tabletPostHeight > 0
+                    ? {
+                        height: `${tabletPostHeight}px`,
+                        minHeight: `${tabletPostHeight}px`,
+                        maxHeight: `${tabletPostHeight}px`,
+                      }
+                    : undefined
+                }
+              >
+                <div className="v-postFocus-panelHead">
+                  <div className="v-postFocus-panelTitle">Breakdown</div>
+                  <div className="v-postFocus-tabs">
                     <button
                       type="button"
-                      className="v-postFocus-primary"
-                      onClick={toggleBoardPicker}
-                      disabled={!post?.id || !!savingBoardId}
+                      className={`v-postFocus-tab ${rightView === "breakdown" ? "is-on" : ""}`}
+                      onClick={() => setRightView("breakdown")}
                     >
-                      Save to board
+                      Insight
                     </button>
-
-                    {boardPickerMounted ? (
-                      <div
-                        className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
-                      >
-                        {boardsLoading ? <LoadingState compact className="v-postFocus-saveHint" /> : null}
-
-                        {!boardsLoading && orderedBoards.length > 0 ? (
-                          <>
-                            <div className="v-postFocus-saveBoardTitle">Pick a board</div>
-                            <div className="v-postFocus-saveList">
-                              {orderedBoards.map((board, idx) => {
-                                const id = board?.id || `board-${idx}`;
-                                const count = getBoardItemCount(board);
-                                const alreadySaved = savedBoardIds.has(String(board?.id));
-                                const privateBoard = isBoardPrivate(board);
-                                const isSaving =
-                                  savingBoardId != null &&
-                                  String(savingBoardId) === String(board?.id);
-
-                                return (
-                                  <button
-                                    key={id}
-                                    type="button"
-                                    className={`v-postFocus-saveOption${alreadySaved ? " is-saved" : " action"}`}
-                                    onClick={() => savePostToBoard(board)}
-                                    disabled={!board?.id || !!savingBoardId || alreadySaved}
-                                  >
-                                    <span className="v-postFocus-saveBoardStar">
-                                      <StarI filled={alreadySaved} size={16} />
-                                    </span>
-                                    <span className="v-postFocus-saveBoardNameWrap">
-                                      {privateBoard ? (
-                                        <span
-                                          className="v-postFocus-savePrivateBadge"
-                                          title="Private board"
-                                          aria-label="Private board"
-                                        >
-                                          <PrivateI size={14} />
-                                        </span>
-                                      ) : null}
-                                      <span className="v-postFocus-saveBoardName">
-                                        {board?.name || "Untitled board"}
-                                      </span>
-                                    </span>
-                                    <span className="v-postFocus-saveBoardMeta">
-                                      {isSaving
-                                        ? "Saving..."
-                                        : alreadySaved
-                                        ? "Saved"
-                                        : `${count} item${count === 1 ? "" : "s"}`}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </>
-                        ) : null}
-
-                        {!boardsLoading && boardsLoaded && !boardsError && orderedBoards.length === 0 ? (
-                          <button
-                            type="button"
-                            className="v-postFocus-saveCreate action"
-                            onClick={openCreateBoard}
-                          >
-                            Create a board
-                          </button>
-                        ) : null}
-
-                        {boardsError ? (
-                          <div className="v-postFocus-saveHint is-error">{boardsError}</div>
-                        ) : null}
-                      </div>
-                    ) : null}
-
-                    {saveFeedback?.text ? (
-                      <div className={`v-postFocus-saveFeedback is-${saveFeedback.tone || "info"}`}>
-                        {saveFeedback.text}
-                      </div>
-                    ) : null}
                   </div>
                 </div>
-              ) : null}
+
+                <div className="v-postFocus-panelScroll v-postFocus-rightScroll v-postFocus-tabletBreakdownScroll" ref={rightPanelScrollRef}>
+                  {rightView === "breakdown" ? renderBreakdownPanel() : null}
+                </div>
+              </aside>
             </div>
-          </aside>
-        </div>
+          </div>
+        ) : (
+          <div className="v-postFocus-grid">
+            {/* LEFT PANEL */}
+            <aside className="v-postFocus-panel v-postFocus-left">
+              <div className="v-postFocus-panelHead">
+                <div className="v-postFocus-panelTitle">Activity</div>
+              </div>
+
+              <div className="v-postFocus-panelScroll">
+                {leftView === "stats" ? (
+                  <div className="v-postFocus-stats">
+                    <div className="v-postFocus-statRow-T">
+                      <div className="v-postFocus-statLabel-T action" onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
+                      <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
+                    </div>
+                    <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
+                      <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
+                      <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
+                    </div>
+                    <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
+                      <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
+                      <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {leftView === "comments" ? (
+                  <PostFocusCommentsPanel
+                    postId={post?.id}
+                    verseType={verseType}
+                    cfg={cfg.comments}
+                    onOpenProfile={openProfile}
+                    postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
+                    postOwnerUsername={post?.author?.username || null}
+                    onOptimisticAdd={() => bumpCommentCount(1)}
+                    onOptimisticRollback={() => bumpCommentCount(-1)}
+                  />
+                ) : null}
+
+                {leftView === "saves" ? (
+                  <PostFocusSavesPanel
+                    postId={post?.id}
+                    verseType={verseType}
+                    cfg={cfg.saves}
+                    onOpenProfile={openProfile}
+                    apiBase={BASE_URL}
+                    refreshKey={`${routeState?.boardMutationNonce || 0}:${savesRefreshTick}`}
+                  />
+                ) : null}
+              </div>
+            </aside>
+
+            {/* CENTER PANEL */}
+            <main className="v-postFocus-panel v-postFocus-center">
+              <div className="v-postFocus-panelScroll v-postFocus-centerScroll">
+                {renderPostPresentation("desktop")}
+              </div>
+            </main>
+
+            {/* RIGHT PANEL */}
+            <aside className="v-postFocus-panel v-postFocus-right">
+              <div className="v-postFocus-panelHead">
+                <div className="v-postFocus-panelTitle">Breakdown</div>
+                <div className="v-postFocus-tabs">
+                  <button
+                    type="button"
+                    className={`v-postFocus-tab ${rightView === "breakdown" ? "is-on" : ""}`}
+                    onClick={() => setRightView("breakdown")}
+                  >
+                    Insight
+                  </button>
+                </div>
+              </div>
+
+              <div className="v-postFocus-panelScroll v-postFocus-rightScroll" ref={rightPanelScrollRef}>
+                {rightView === "breakdown" ? renderBreakdownPanel() : null}
+              </div>
+            </aside>
+          </div>
+        )}
         <div className="v-postFocus-related" ref={relatedScrollRef}>
           <div className="v-postFocus-relatedHead">More Aesthetics like this</div>
 
@@ -1269,6 +1488,52 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           )}
         </div>
       </div>
+
+      {isAestheticTablet && tabletCommentsOpen ? (
+        <div className="v-postFocus-commentsSheetLayer">
+          <button
+            type="button"
+            className="v-postFocus-commentsSheetBackdrop"
+            onClick={closeTabletComments}
+            aria-label="Close comments"
+          />
+
+          <section
+            className="v-postFocus-commentsSheet"
+            style={{ "--v-postFocus-sheet-offset": `${tabletCommentsDragOffset}px` }}
+            aria-label="Comments sheet"
+          >
+            <div
+              className="v-postFocus-commentsSheetGrip"
+              onPointerDown={startTabletCommentsDrag}
+            >
+              <span className="v-postFocus-commentsSheetHandle" />
+              <span className="v-postFocus-commentsSheetTitle">Comments</span>
+              <button
+                type="button"
+                className="v-postFocus-commentsSheetClose action"
+                onClick={closeTabletComments}
+                aria-label="Close comments"
+              >
+                <XI size={14} />
+              </button>
+            </div>
+
+            <div className="v-postFocus-commentsSheetBody">
+              <PostFocusCommentsPanel
+                postId={post?.id}
+                verseType={verseType}
+                cfg={cfg.comments}
+                onOpenProfile={openProfile}
+                postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
+                postOwnerUsername={post?.author?.username || null}
+                onOptimisticAdd={() => bumpCommentCount(1)}
+                onOptimisticRollback={() => bumpCommentCount(-1)}
+              />
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -7,6 +7,9 @@
 
 import { Router } from "express";
 import { supabase } from "./shared/db.js";
+import { validate } from "./middlewares/validate.js";
+import { logger } from "./shared/logger.js";
+import { waitlistSchema } from "./roraArch/schemas/waitlistSchema.js";
 
 const router = Router();
 
@@ -89,7 +92,7 @@ function validateEmail(email) {
 
 // ─── Endpoint ───────────────────────────────────────────────────────
 
-router.post("/", rateLimit, async (req, res) => {
+router.post("/", rateLimit, validate(waitlistSchema), async (req, res) => {
   try {
     const { email, name, instagram_handle, reason } = req.body;
 
@@ -127,7 +130,7 @@ router.post("/", rateLimit, async (req, res) => {
 
     return res.status(201).json({ success: true });
   } catch (err) {
-    console.error("[waitlist] signup error:", err.message);
+    logger.error({ err, context: 'waitlist.signup' }, 'Waitlist signup failed');
     return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 });

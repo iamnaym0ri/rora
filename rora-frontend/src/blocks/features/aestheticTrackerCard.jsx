@@ -237,7 +237,7 @@ function pulseDirection(delta) {
   };
 }
 
-export default function AestheticTrackerCard({ variant = "profile", className = "" }) {
+export default function AestheticTrackerCard({ variant = "profile", className = "", onThemeChange = null }) {
   const { emitIntent, userSubAccount, verseSettings, verseName } = useVerse();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -418,6 +418,12 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
     accent: "#9cb5d8",
   };
 
+  useEffect(() => {
+    if (typeof onThemeChange === "function") {
+      onThemeChange(theme);
+    }
+  }, [onThemeChange, theme.accent, theme.bg, theme.border]);
+
   const titleText =
     widget?.headline ||
     (latelyStatus === "ready"
@@ -482,6 +488,84 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       : latelyStatus === "ready"
       ? "lately"
       : coreStatus;
+
+  const miniIdentityText =
+    latelyStatus === "ready"
+      ? /\baesthetic\b/i.test(latelyIdentityName || "")
+        ? latelyIdentityName
+        : `${latelyIdentityName} Aesthetic`
+      : "Forming";
+
+  if (variant === "tabletMini") {
+    return (
+      <section
+        className={`atrk-card atrk-card--v3 variant-${variant} status-${statusForClass} ${className}`.trim()}
+        style={{
+          "--atrk-bg": theme.bg,
+          "--atrk-border": theme.border,
+          "--atrk-accent": theme.accent,
+        }}
+      >
+        <div className="atrkV3__glow" aria-hidden />
+
+        <div className="atrkMini__top">
+          <div className="atrkMini__eyebrow">Lately Pulse</div>
+          <div className="atrkMini__status">
+            {stale ? <div className="atrk-pill is-stale">Updating</div> : null}
+            <div className="atrk-pill">{pct(latestPulseTrust)}</div>
+          </div>
+        </div>
+
+        {error ? (
+          <div className="atrk-message is-error">{error}</div>
+        ) : (
+          <>
+            <div className="atrkMini__hint">
+              This tracks your current mood from recent likes, saves, comments, and board activity.
+            </div>
+
+            <div className="atrkMini__stats">
+              <div className="atrkMini__stat">
+                <span className="atrkMini__statLabel">Now</span>
+                <strong>{miniIdentityText}</strong>
+                <small>Confidence {pct(latestPulseTrust)}</small>
+              </div>
+              <div className="atrkMini__stat">
+                <span className="atrkMini__statLabel">Direction</span>
+                <strong>{pulseTrend.label}</strong>
+                <small>{pulseTrend.note}</small>
+              </div>
+            </div>
+
+            <div className="atrkMini__why">
+              <span className="atrkMini__whyLabel">Why it matters</span>
+              <p>{pulseImpact}</p>
+            </div>
+
+            <div className="atrkMini__sparkWrap">
+              <div className="atrkV3__sparkline atrkMini__sparkline" aria-hidden>
+                {pulseSeries.map((pt, idx) => {
+                  const pointTrust = clamp01(pt?.trust ?? 0);
+                  return (
+                    <div
+                      key={`mini-pulse-${idx}`}
+                      className={`atrkV3__sparkBar ${pt?.status === "ready" ? "is-ready" : "is-forming"}`}
+                      style={{ "--h": `${Math.max(12, Math.round(pointTrust * 52))}px` }}
+                      title={pt?.label ? `${pt.label} trust ${pct(pointTrust)}` : `Pulse ${idx + 1} trust ${pct(pointTrust)}`}
+                    />
+                  );
+                })}
+              </div>
+              <div className="atrkMini__legend">
+                <span>Older activity</span>
+                <span>Newer activity</span>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section

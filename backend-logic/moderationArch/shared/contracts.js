@@ -140,6 +140,7 @@ export const PRIV_ACCOUNT_STATUSES = {
 
 export const PRIV_AUDIT_ACTIONS = {
   LOGIN: "login",
+  LOGIN_FAILED: "login_failed",
   LOGOUT: "logout",
   SESSION_REVOKED: "session_revoked",
   ACCOUNT_CREATED: "account_created",
@@ -177,6 +178,7 @@ export const PRIV_AUDIT_ACTIONS = {
   BUG_RESOLVED: "bug_resolved",
   BUG_COMMENT_ADDED: "bug_comment_added",
   FEEDBACK_RECEIVED: "feedback_received",
+  FEEDBACK_ASSIGNED: "feedback_assigned",
   FEEDBACK_RESPONDED: "feedback_responded",
   FEEDBACK_CLOSED: "feedback_closed",
   APPEAL_SUBMITTED: "appeal_submitted",

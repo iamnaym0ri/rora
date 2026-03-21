@@ -4,6 +4,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxService.js";
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 function resolveAuthorId(post) {
   const candidates = [
@@ -75,12 +76,7 @@ export async function post(req, res) {
         const up = await uploadToBucket({ file, folder: `shell/posts/${parsedUser.id}` });
         urls.push(up.publicUrl);
       } catch (e) {
-        console.error("uploadToBucket failed:", {
-          name: file.originalname,
-          mime: file.mimetype,
-          size: file.size,
-          err: e?.message,
-        });
+        logger.error({ err: e, fileName: file.originalname, mime: file.mimetype, size: file.size, context: 'post' }, 'uploadToBucket failed');
         throw e;
       }
     }
@@ -103,7 +99,7 @@ export async function post(req, res) {
 
     return res.status(500).json({ message: "feedModel did not save post to database" });
   } catch (err) {
-    console.error("upload error(feedService):", err.message);
+    logger.error({ err, context: 'post' }, 'Upload failed');
     return res.status(500).json({
       message: "Something went wrong while Uploading posts",
       error: err.message,
@@ -148,7 +144,7 @@ export async function fetchPosts(req, res) {
       return res.status(500).json({ message: "feedModel did not fetch posts" });
     }
   } catch (err) {
-    console.error("fetching error(feedService):", err.message);
+    logger.error({ err, context: 'fetchPosts' }, 'Failed to fetch posts');
     return res.status(500).json({
       message: "Something went wrong while fetching posts",
       error: err.message,
@@ -169,7 +165,7 @@ export async function getPostInteractions(req, res) {
       return res.status(500).json({ message: "feedModel did not fetch posts" });
     }
   } catch (err) {
-    console.error("getPostComments:", err);
+    logger.error({ err, context: 'getPostInteractions' }, 'Failed to fetch comments');
     res.status(500).json({ message: "Failed to fetch comments" });
   }
 }
@@ -215,10 +211,10 @@ export async function createPostInteraction(req, res) {
             commentId: comment.id,
             commentPreview: text,
             parentCommentId: parent_comment_id,
-          }).catch((e) => console.error("[inbox] emitCommentCreated failed:", e));
+          }).catch((e) => logger.error({ err: e, context: 'createPostInteraction.inbox' }, 'emitCommentCreated failed'));
         }
       } catch (inboxErr) {
-        console.error("[inbox] comment event emission failed:", inboxErr);
+        logger.error({ err: inboxErr, context: 'createPostInteraction.inbox' }, 'Comment event emission failed');
       }
 
       return res.status(201).json({ message: "Comment created", payload: comment });
@@ -226,7 +222,7 @@ export async function createPostInteraction(req, res) {
       return res.status(500).json({ message: "feedModel did not create comment" });
     }
   } catch (err) {
-    console.error("createPostComment:", err);
+    logger.error({ err, context: 'createPostInteraction' }, 'Failed to create comment');
     res.status(500).json({ message: "Failed to create comment" });
   }
 }
@@ -262,15 +258,15 @@ export async function togglePostLike(req, res) {
             postId,
             postType: post.post_type,
             postAuthorId: post.user_id,
-          }).catch((e) => console.error("[inbox] emitPostLiked failed:", e));
+          }).catch((e) => logger.error({ err: e, context: 'togglePostLike.inbox' }, 'emitPostLiked failed'));
         } else {
           emitPostUnliked({ likerId: userId, postId }).catch((e) =>
-            console.error("[inbox] emitPostUnliked failed:", e)
+            logger.error({ err: e, context: 'togglePostLike.inbox' }, 'emitPostUnliked failed')
           );
         }
       }
     } catch (inboxErr) {
-      console.error("[inbox] like event emission failed:", inboxErr);
+      logger.error({ err: inboxErr, context: 'togglePostLike.inbox' }, 'Like event emission failed');
     }
 
     return res.status(200).json({
@@ -278,7 +274,7 @@ export async function togglePostLike(req, res) {
       payload: result,
     });
   } catch (err) {
-    console.error("togglePostLike:", err);
+    logger.error({ err, context: 'togglePostLike' }, 'Failed to toggle like');
     res.status(500).json({ message: "Failed to toggle like" });
   }
 }
@@ -291,7 +287,7 @@ export async function getPostLikeActors(req, res) {
     const actors = await feedModel.getLikeActorsForPost(postId);
     return res.status(200).json({ message: "Likes fetched", payload: actors || [] });
   } catch (err) {
-    console.error("getPostLikeActors:", err);
+    logger.error({ err, context: 'getPostLikeActors' }, 'Failed to fetch like actors');
     return res.status(500).json({ message: "Failed to fetch likes" });
   }
 }

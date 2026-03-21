@@ -15,6 +15,7 @@
 import * as policyService from "./policyService.js";
 import * as repository from "./repository.js";
 import { recordSystemEvent } from "../shared/audit.js";
+import { logger } from "../../shared/logger.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -140,7 +141,7 @@ export async function applyDecision(subject, decision) {
       newState: { visibility: decision.visibility, decision: decision.decision },
       reasonCodes: decision.reasonCodes,
       policyVersion: decision.policyVersionId,
-    }).catch(() => {}); // fire-and-forget
+    }).catch((err) => logger.error({ err, context: "moderationAudit" }, "Moderation audit event failed")); // fire-and-forget
   }
 
   return stateRow;
@@ -281,7 +282,7 @@ async function checkRateAbuse(subject) {
     .gte("created_at", since);
 
   if (error) {
-    console.error("[moderation-decision] Rate check error:", error.message);
+    logger.error({ err: error, context: "checkRateAbuse" }, "Moderation rate check failed");
     return result;
   }
 

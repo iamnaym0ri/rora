@@ -53,6 +53,7 @@ import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 import { useMain } from "../useMain.js";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 const PANEL_ICON_MAP = {
   Bell,
@@ -101,36 +102,19 @@ const ORBIT_CONNECTOR_LINES = [
 ];
 
 const TABLET_OVERVIEW_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
-
-const TABLET_ORBIT_POSITION_ORDER = [
-  {
-    className: "bottom-left",
-    style: { left: "17%", top: "85%" },
-  },
-  {
-    className: "top-left",
-    style: { left: "15%", top: "40%" },
-  },
-  {
-    className: "top-center",
-    style: { left: "50%", top: "13%" },
-  },
-  {
-    className: "top-right",
-    style: { left: "85%", top: "40%" },
-  },
-  {
-    className: "bottom-right",
-    style: { left: "83%", top: "85%" },
-  },
+const TABLET_ORBIT_POSITIONS = [
+  { className: "bottom-left" },
+  { className: "top-left" },
+  { className: "top-center" },
+  { className: "top-right" },
+  { className: "bottom-right" },
 ];
-
-const TABLET_ORBIT_CONNECTOR_LINES = [
-  "50,16 50,50",
-  "15,40 43,54",
-  "85,40 57,54",
-  "17,84 43,65",
-  "83,84 57,65",
+const TABLET_ORBIT_CONNECTORS = [
+  "50,10 50,60",
+  "18,35 50,60",
+  "82,35 50,60",
+  "18,85 50,60",
+  "82,85 50,60",
 ];
 
 const SLOT_POSITION_LABELS = [
@@ -1617,8 +1601,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, [selectedPanelKey, selectedPanels, selectedSubaccount]);
 
   const selectedPanel = selectedPanels.find((panel) => panel.panelKey === selectedPanelKey) || null;
-  const orbitPositionOrder = isTabletOverviewLayout ? TABLET_ORBIT_POSITION_ORDER : ORBIT_POSITION_ORDER;
-  const orbitConnectorLines = isTabletOverviewLayout ? TABLET_ORBIT_CONNECTOR_LINES : ORBIT_CONNECTOR_LINES;
+  const orbitPositionOrder = isTabletOverviewLayout ? TABLET_ORBIT_POSITIONS : ORBIT_POSITION_ORDER;
+  const orbitConnectorLines = isTabletOverviewLayout ? TABLET_ORBIT_CONNECTORS : ORBIT_CONNECTOR_LINES;
 
   const slotSummaries = useMemo(() => (
     visibleSlots.map((slot, index) => ({
@@ -2551,7 +2535,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }
 
   return (
-    <section className={`main-section main-overview-section${isTabletOverviewLayout ? " is-tablet-layout" : ""}`}>
+    <section
+      className={`main-section main-overview-section${isTabletOverviewLayout ? " is-tablet-layout" : ""}`}
+    >
       {!isTabletOverviewLayout ? overviewSummaryRow : null}
 
       <div className="main-cockpit-layout">
@@ -2694,10 +2680,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
             >
               <ChevronRight size={16} />
             </button>
-            <div className="main-overview-tablet-actions-pill" role="menu" aria-label="Overview tablet actions">
-              <button
-                type="button"
-                className="main-circle-btn"
+              <div className="main-overview-tablet-actions-pill" role="menu" aria-label="Overview tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
                 onClick={() => {
                   setComposerOpen(true);
                   setTabletActionsOpen(false);
@@ -2728,11 +2714,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 }}
                 aria-label="Main settings"
                 title="Main settings"
-              >
-                <Settings2 size={16} />
-              </button>
+                >
+                  <Settings2 size={16} />
+                </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
+              </div>
             </div>
-          </div>
           <button
             type="button"
             className={`main-overview-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}

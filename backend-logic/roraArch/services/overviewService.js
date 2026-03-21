@@ -17,6 +17,7 @@ import { getPanel } from "../contracts/statePanelRegistry.js";
 import { getCapability, isCapable } from "../contracts/verseCapabilityGate.js";
 import { buildBadgeSummary, buildPanelDataSlice, buildPollPayload } from "../contracts/overviewPollingContract.js";
 import { countUnreadThreads } from "../models/messagingModel.js";
+import { logger } from "../../shared/logger.js";
 import {
   countUnreadActivities,
   getDmMemberThreadIds,
@@ -45,7 +46,7 @@ async function computeBadges(verseKey, subaccountId) {
       });
     }
   } catch (err) {
-    console.error(`[overview] badge activity error (${verseKey}:${subaccountId}):`, err.message);
+    logger.error({ err, verseKey, subaccountId, context: "computeBadges.activity" }, "Overview badge activity load failed");
   }
 
   try {
@@ -66,7 +67,7 @@ async function computeBadges(verseKey, subaccountId) {
       }
     }
   } catch (err) {
-    console.error(`[overview] badge message error (${verseKey}:${subaccountId}):`, err.message);
+    logger.error({ err, verseKey, subaccountId, context: "computeBadges.message" }, "Overview badge message load failed");
   }
 
   return buildBadgeSummary({ activityUnread, messageUnread });
@@ -154,7 +155,7 @@ async function loadPanelData(verseKey, panelKey, subaccountId) {
     const data = await resolver(verseKey, subaccountId);
     return buildPanelDataSlice({ panelKey, dataSourceKey, capability, data });
   } catch (err) {
-    console.error(`[overview] panel data error (${verseKey}/${panelKey}):`, err.message);
+    logger.error({ err, verseKey, panelKey, subaccountId, context: "loadPanelData" }, "Overview panel data load failed");
     return buildPanelDataSlice({
       panelKey,
       dataSourceKey,
@@ -237,7 +238,7 @@ export async function getOverviewPoll(req, res) {
 
     return res.json(buildPollPayload({ cockpit, activePanelData, mainUnreadCount }));
   } catch (err) {
-    console.error("[overview] poll error:", err.message);
+    logger.error({ err, context: "getOverviewPoll" }, "Failed to fetch overview poll data");
     return res.status(500).json({ error: "Failed to fetch overview poll data" });
   }
 }
@@ -282,7 +283,7 @@ export async function getPanelDataDirect(req, res) {
     const panelData = await loadPanelData(verseKey, panelKey, subaccountId);
     return res.json(panelData);
   } catch (err) {
-    console.error("[overview] panel-data error:", err.message);
+    logger.error({ err, context: "getPanelDataDirect" }, "Failed to load overview panel data");
     return res.status(500).json({ error: "Failed to load panel data" });
   }
 }

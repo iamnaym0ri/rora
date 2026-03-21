@@ -12,6 +12,7 @@
 
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import { logger } from "../../shared/logger.js";
 
 // ─── Config ──────────────────────────────────────────────────────────
 
@@ -91,7 +92,7 @@ export async function getRealtimeToken(req, res) {
       ttlSeconds: TOKEN_TTL_SECONDS,
     });
   } catch (err) {
-    console.error("[realtimeToken] failed:", err.message);
+    logger.error({ err, context: "getRealtimeToken" }, "Failed to generate realtime token");
     return res.status(500).json({ error: "Failed to generate realtime token" });
   }
 }

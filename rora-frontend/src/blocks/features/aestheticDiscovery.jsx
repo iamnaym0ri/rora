@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
-import { XI } from "../../assets/svg.jsx";
+import { PostI, XI } from "../../assets/svg.jsx";
 import { useVerse } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
@@ -141,7 +141,7 @@ function normalizeDiscoveryList(rows = []) {
     .filter((item) => item.image && item.label);
 }
 
-export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior }) {
+export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior, tabletDrawer = false }) {
   const { emitIntent, routeState, userSubAccount, verseName, verseSettings } = useVerse();
 
   const verseType =
@@ -199,7 +199,8 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     routeState?.aestheticId ??
     null;
 
-  const saveSearchHistory = verseSettings?.discovery?.saveSearchHistory !== false;
+  const isTabletDrawer = tabletDrawer === true;
+  const saveSearchHistory = !isTabletDrawer && verseSettings?.discovery?.saveSearchHistory !== false;
 
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]); // [{id, query, seedText, seedTags, createdAt}]
@@ -443,7 +444,6 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
   );
 
   const isRail = cfg.variant === "rail" || cfg.columns === 1;
-
   const onKeyDown = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -467,7 +467,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         "--aest-disc-cols": String(cfg.columns || 1),
       }}
     >
-      {isRail && (
+      {!isTabletDrawer && isRail ? (
         <div className="aest-disc__search">
           <div className="aest-disc__searchWrap">
             <input
@@ -527,7 +527,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
             {busy ? "…" : "Enter"}
           </button>
         </div>
-      )}
+      ) : null}
 
       {saveSearchHistory ? (
       <div className="aest-disc__sectionHead">
@@ -569,12 +569,38 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       ) : null}
 
       {/* Dynamic aesthetic rows */}
-      <div className="aest-disc__sectionT">
-        <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
-        <div className="aest-disc__sectionHint">
-          {loadingDiscovery ? "Refreshing…" : "Click to explore"}
-          {discoveryError ? " (showing fallback list)" : ""}
-        </div>
+      <div className={`aest-disc__sectionT${isTabletDrawer ? " is-tabletDrawer" : ""}`}>
+        {isTabletDrawer ? (
+          <div className="aest-disc__drawerHeader">
+            <span className="aest-disc__drawerHeaderGhost" aria-hidden="true" />
+            <div className="aest-disc__drawerHeaderCopy">
+              <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
+              <div className="aest-disc__sectionHint">
+                {loadingDiscovery ? "Refreshing…" : "Click to explore"}
+                {discoveryError ? " (showing fallback list)" : ""}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="aest-disc__drawerPostBtn"
+              onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticDiscoveryBlock", payload: {}, meta: {} })}
+              aria-label="Create post"
+              title="Post"
+            >
+              <span className="aest-disc__drawerPostBtnIcon" aria-hidden="true">
+                <PostI />
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="aest-disc__sectionTitle">Aesthetics Filters</div>
+        )}
+        {!isTabletDrawer ? (
+          <div className="aest-disc__sectionHint">
+            {loadingDiscovery ? "Refreshing…" : "Click to explore"}
+            {discoveryError ? " (showing fallback list)" : ""}
+          </div>
+        ) : null}
       </div>
 
       <div className="aest-disc__list" role="list">

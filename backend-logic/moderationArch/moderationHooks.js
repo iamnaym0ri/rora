@@ -12,6 +12,7 @@
 import * as decisionService from "./moderation/decisionService.js";
 import * as readFilter from "./moderation/readFilter.js";
 import * as normalizer from "./moderation/subjectNormalizer.js";
+import { logger } from "../shared/logger.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -36,7 +37,7 @@ export async function moderateMainPost(row) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateMainPost error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateMainPost" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -53,7 +54,7 @@ export async function moderateVersePost(row) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateVersePost error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateVersePost" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -70,7 +71,7 @@ export async function moderateComment(row, originArch = "main") {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateComment error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateComment" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -87,7 +88,7 @@ export async function moderateMainDm(row) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateMainDm error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateMainDm" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -104,7 +105,7 @@ export async function moderateVerseDm(row, verseType) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateVerseDm error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateVerseDm" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -121,7 +122,7 @@ export async function moderateVerseChatMessage(row, verseType) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateVerseChatMessage error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateVerseChatMessage" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }
@@ -139,7 +140,52 @@ export async function moderateSharedContent(contentKind, row, opts = {}) {
       decision,
     };
   } catch (err) {
-    console.error("[moderation-hooks] moderateSharedContent error:", err.message);
+    logger.error({ err, context: "moderationHooks.moderateSharedContent" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a user profile update (Main).
+ */
+export async function moderateUserProfile({ userId, textPayload, mediaPayload, metadataSnapshot }) {
+  try {
+    const subject = normalizer.normalizeUserProfile(userId, {
+      ...metadataSnapshot,
+      _textPayload: textPayload,
+      _mediaPayload: mediaPayload,
+    });
+    const decision = await decisionService.moderateAtWriteTime(subject);
+    return {
+      blocked: decision.visibility !== VISIBILITY_STATES.VISIBLE,
+      decision,
+    };
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateUserProfile" }, "Moderation hook failed");
+    return { blocked: false, decision: null };
+  }
+}
+
+/**
+ * Moderate a verse subaccount profile update.
+ */
+export async function moderateVerseProfile({ userId, subaccountId, verseType, textPayload, mediaPayload, metadataSnapshot }) {
+  try {
+    const subject = normalizer.normalizeVerseProfile({
+      user_id: userId,
+      id: subaccountId,
+      versetype: verseType,
+      profiledata: metadataSnapshot,
+      _textPayload: textPayload,
+      _mediaPayload: mediaPayload,
+    });
+    const decision = await decisionService.moderateAtWriteTime(subject);
+    return {
+      blocked: decision.visibility !== VISIBILITY_STATES.VISIBLE,
+      decision,
+    };
+  } catch (err) {
+    logger.error({ err, context: "moderationHooks.moderateVerseProfile" }, "Moderation hook failed");
     return { blocked: false, decision: null };
   }
 }

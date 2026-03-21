@@ -13,6 +13,7 @@
 
 import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Config ──────────────────────────────────────────────────────────
 
@@ -156,7 +157,7 @@ export async function handleSpotifyCallback(req, res) {
 
     if (!tokenResponse.ok) {
       const errBody = await tokenResponse.text();
-      console.error("[spotify] token exchange failed:", errBody);
+      logger.error({ errBody, context: "handleSpotifyCallback.tokenExchange" }, "Spotify token exchange failed");
       return res.status(502).json({ error: "Failed to exchange Spotify tokens" });
     }
 
@@ -200,7 +201,7 @@ export async function handleSpotifyCallback(req, res) {
       );
 
     if (dbError) {
-      console.error("[spotify] db upsert error:", dbError.message);
+      logger.error({ err: dbError, context: "handleSpotifyCallback.dbUpsert" }, "Failed to save Spotify connection");
       return res.status(500).json({ error: "Failed to save Spotify connection" });
     }
 
@@ -209,7 +210,7 @@ export async function handleSpotifyCallback(req, res) {
       externalUsername: spotifyProfile.display_name || spotifyProfile.id || null,
     });
   } catch (err) {
-    console.error("[spotify] callback error:", err.message);
+    logger.error({ err, context: "handleSpotifyCallback" }, "Spotify callback failed");
     return res.status(500).json({ error: "Spotify connection failed" });
   }
 }
@@ -235,7 +236,7 @@ export async function disconnectSpotify(req, res) {
     .eq("connector_key", "spotify");
 
   if (error) {
-    console.error("[spotify] disconnect error:", error.message);
+    logger.error({ err: error, context: "disconnectSpotify" }, "Failed to disconnect Spotify");
     return res.status(500).json({ error: "Failed to disconnect Spotify" });
   }
 
@@ -289,7 +290,7 @@ export async function refreshAccessToken(connectorRow) {
 
     return tokens.access_token;
   } catch (err) {
-    console.error("[spotify] refresh error:", err.message);
+    logger.error({ err, context: "refreshAccessToken" }, "Spotify access token refresh failed");
     return null;
   }
 }

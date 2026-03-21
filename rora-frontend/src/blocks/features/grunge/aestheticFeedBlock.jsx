@@ -2,34 +2,51 @@ import FeedBlock from "../feedBlock.jsx";
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import axios from "../../../axios.jsx";
-import { ImageI, EyeOffI, SparklesI, PostI, XI, ActivityI } from "../../../assets/svg.jsx";
+import { EyeOffI, SparklesI, PostI, XI } from "../../../assets/svg.jsx";
 import { SearchIcon } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
 import AestheticDiscoveryBlock from "../aestheticDiscovery.jsx";
-import AestheticTrackerCard from "../aestheticTrackerCard.jsx";
 import "../../../verse.css";
 
-const TABLET_MQ = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
+const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
+
+function normalizeSeedTitle(value) {
+  return String(value || "")
+    .trim()
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+}
+
+function resolveTabletFeedTitle(feedSeed) {
+  const defaultTitle = "Aesthetic Feed";
+  if (!feedSeed || typeof feedSeed !== "object") return defaultTitle;
+
+  const seedKind = String(feedSeed.kind || "").trim().toLowerCase();
+  if (seedKind === "aesthetic") {
+    const baseTitle = normalizeSeedTitle(
+      feedSeed.title ||
+      (Array.isArray(feedSeed.seedTags) ? feedSeed.seedTags[0] : "") ||
+      feedSeed.seedId
+    );
+
+    if (!baseTitle) return defaultTitle;
+    return /\baesthetic\b/i.test(baseTitle) ? baseTitle : `${baseTitle} Aesthetic`;
+  }
+
+  const mixedTitle = String(feedSeed.title || "").trim();
+  return mixedTitle || defaultTitle;
+}
 
 export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data, ui, behavior }) {
-  const { emitIntent, routeState } = useVerse();
+  const { emitIntent, routeState, isAestheticTablet, tabletSection } = useVerse();
 
   const [hideMode, setHideMode] = useState(false);
   const [hiddenIds, setHiddenIds] = useState([]);
-
-  // Tablet detection
-  const [isTablet, setIsTablet] = useState(false);
-  useEffect(() => {
-    const mql = window.matchMedia(TABLET_MQ);
-    const sync = () => setIsTablet(mql.matches);
-    sync();
-    mql.addEventListener("change", sync);
-    return () => mql.removeEventListener("change", sync);
-  }, []);
-
-  // Drawer state
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
-  const [trackerOpen, setTrackerOpen] = useState(false);
+  const [hideMenu, setHideMenu] = useState(null);
+  const isTabletFeed = isAestheticTablet && tabletSection === "feed";
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
   const feedSeed = routeState?.feedSeed || null;
@@ -37,8 +54,15 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
 
   // Auto-close discovery drawer when filter changes
   useEffect(() => {
-    if (isTablet) setDiscoveryOpen(false);
-  }, [activeAestheticId, isTablet]);
+    if (isTabletFeed) setDiscoveryOpen(false);
+  }, [activeAestheticId, isTabletFeed]);
+
+  useEffect(() => {
+    if (!isTabletFeed) {
+      setDiscoveryOpen(false);
+      setHideMenu(null);
+    }
+  }, [isTabletFeed]);
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "AestheticFeedBlock", payload, meta });
@@ -73,33 +97,33 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     }
   }, [behavior?.verseType]);
 
-  const title = ui?.title || "Aesthetic Feed";
+  const title = isTabletFeed
+    ? resolveTabletFeedTitle(feedSeed)
+    : (ui?.title || "Aesthetic Feed");
   const showExploreChip = !activeAestheticId && feedSeed?.title;
 
   const closeAllDrawers = useCallback(() => {
     setDiscoveryOpen(false);
-    setTrackerOpen(false);
+    setHideMenu(null);
   }, []);
 
-  const anyDrawerOpen = discoveryOpen || trackerOpen;
+  useEffect(() => {
+    const closeTabletUi = () => closeAllDrawers();
+    window.addEventListener("rora:aesthetic-tablet-close-ui", closeTabletUi);
+    return () => window.removeEventListener("rora:aesthetic-tablet-close-ui", closeTabletUi);
+  }, [closeAllDrawers]);
+
+  useEffect(() => {
+    if (routeState?.overlayOverride) {
+      closeAllDrawers();
+    }
+  }, [closeAllDrawers, routeState?.overlayOverride]);
 
   return (
     <div className="aesthetic-feed-block">
       <div className="af-toolbar">
         <div className="af-left">
-          {isTablet && (
-            <button
-              type="button"
-              className="aest-tablet-fab"
-              onClick={() => { setTrackerOpen(false); setDiscoveryOpen(true); }}
-              title="Discovery"
-              aria-label="Open discovery panel"
-            >
-              <SearchIcon />
-            </button>
-          )}
-
-          {activeAestheticId ? (
+          {!isTabletFeed && activeAestheticId ? (
             <span className="af-chip" title={activeAestheticId}>
               <span className="af-chip-label">{activeAestheticId}</span>
               <button
@@ -111,18 +135,18 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
                 <XI size={10} />
               </button>
             </span>
-          ) : showExploreChip ? (
+          ) : !isTabletFeed && showExploreChip ? (
             <span className="af-chip" title={feedSeed.title}>
               <span className="af-chip-label">Exploring: {feedSeed.title}</span>
               <button type="button" className="af-chip-x" onClick={clearFeedSeed}>
                 <XI size={10} />
               </button>
             </span>
-          ) : (
+          ) : !isTabletFeed ? (
             <button type="button" className="af-btn af-btnIcon" onClick={openExplore} title="Explore">
               Explore <SparklesI />
             </button>
-          )}
+          ) : null}
         </div>
 
         <div className="af-center">
@@ -130,35 +154,27 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         </div>
 
         <div className="af-right">
-          <button
-            type="button"
-            className="af-btn af-btnIcon"
-            onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
-            title="Post"
-          >
-            <PostI />
-          </button>
+          {!isTabletFeed ? (
+            <>
+              <button
+                type="button"
+                className="af-btn af-btnIcon"
+                onClick={() => emitIntent({ type: "OPEN_POST_MODAL", from: "AestheticFeedBlock", payload: {}, meta: {} })}
+                title="Post"
+              >
+                <PostI />
+              </button>
 
-          <button
-            type="button"
-            className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
-            onClick={() => setHideMode((x) => !x)}
-            title="Hide mode"
-          >
-            <EyeOffI />
-          </button>
-
-          {isTablet && (
-            <button
-              type="button"
-              className="aest-tablet-fab"
-              onClick={() => { setDiscoveryOpen(false); setTrackerOpen(true); }}
-              title="Tracker"
-              aria-label="Open tracker panel"
-            >
-              <ActivityI />
-            </button>
-          )}
+              <button
+                type="button"
+                className={`af-btn af-btnIcon ${hideMode ? "is-on" : ""}`}
+                onClick={() => setHideMode((x) => !x)}
+                title="Hide mode"
+              >
+                <EyeOffI />
+              </button>
+            </>
+          ) : null}
         </div>
       </div>
 
@@ -168,42 +184,78 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         data={data}
         ui={{ title: "", dense: true, variant: "masonry", card: "media" }}
         behavior={{ ...behavior, filters }}
-        interaction={{ mode: hideMode ? "hide" : "open", hiddenIds, onHide: onHidePost }}
+        interaction={{
+          mode: hideMode ? "hide" : "open",
+          hiddenIds,
+          onHide: onHidePost,
+          onLongPress: isTabletFeed
+            ? (post, meta = {}) => setHideMenu({ post, anchorRect: meta?.anchorRect || null })
+            : null,
+          longPressMs: 450,
+        }}
       />
 
-      {isTablet && createPortal(
+      {isTabletFeed && createPortal(
         <>
-          {/* Backdrop */}
-          <div
-            className={`aest-tablet-backdrop ${anyDrawerOpen ? "is-visible" : ""}`}
-            onClick={closeAllDrawers}
-          />
+          {discoveryOpen ? (
+            <div
+              className="aest-tablet-backdrop is-visible"
+              onClick={closeAllDrawers}
+            />
+          ) : null}
 
-          {/* Discovery drawer (left) */}
-          <div className={`aest-tablet-drawer-left ${discoveryOpen ? "is-open" : ""}`}>
-            <button
-              type="button"
-              className="aest-tablet-drawer-close"
-              onClick={() => setDiscoveryOpen(false)}
-              aria-label="Close discovery"
-            >
-              <XI size={14} />
-            </button>
-            <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={behavior} />
-          </div>
+          {!discoveryOpen ? (
+            <div className="aest-tablet-feed-fab-shell">
+              <button
+                type="button"
+                className="aest-tablet-feed-fab"
+                onClick={() => {
+                  window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
+                  setDiscoveryOpen(true);
+                }}
+                title="Discovery"
+                aria-label="Open discovery panel"
+              >
+                <SearchIcon />
+              </button>
+            </div>
+          ) : null}
 
-          {/* Tracker drawer (right) */}
-          <div className={`aest-tablet-drawer-right ${trackerOpen ? "is-open" : ""}`}>
-            <button
-              type="button"
-              className="aest-tablet-drawer-close"
-              onClick={() => setTrackerOpen(false)}
-              aria-label="Close tracker"
+          {discoveryOpen ? (
+            <div className="aest-tablet-drawer-left is-open">
+              <button
+                type="button"
+                className="aest-tablet-drawer-close"
+                onClick={() => setDiscoveryOpen(false)}
+                aria-label="Close discovery"
+              >
+                <XI size={14} />
+              </button>
+              <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={behavior} tabletDrawer />
+            </div>
+          ) : null}
+
+          {hideMenu?.post ? (
+            <div
+              className="aest-tablet-hideMenu"
+              style={{
+                left: `${Math.max(16, (hideMenu.anchorRect?.x || 0) + ((hideMenu.anchorRect?.w || 0) / 2) - 90)}px`,
+                top: `${Math.max(90, (hideMenu.anchorRect?.y || 0) + 18)}px`,
+              }}
             >
-              <XI size={14} />
-            </button>
-            <AestheticTrackerCard variant="discover" />
-          </div>
+              <button
+                type="button"
+                className="aest-tablet-hideMenu__action"
+                onClick={() => {
+                  onHidePost(hideMenu.post);
+                  setHideMenu(null);
+                }}
+              >
+                <EyeOffI size={16} />
+                <span>Hide</span>
+              </button>
+            </div>
+          ) : null}
         </>,
         document.body
       )}

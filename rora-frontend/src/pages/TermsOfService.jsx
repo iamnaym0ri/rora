@@ -193,7 +193,7 @@ export default function TermsOfService() {
             <section>
               <h2>14. Contact</h2>
               <p>
-                Questions about these Terms? Contact: <a href="mailto:support@rorasocial.com">support@rorasocial.com</a>.
+                Questions about these Terms? Contact: <a href="mailto:rora.social77@gmail.com">rora.social77@gmail.com</a>.
               </p>
             </section>
           </div>

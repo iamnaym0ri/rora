@@ -7,6 +7,7 @@ import helmet from "helmet";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import cookieParser from "cookie-parser";
+import pinoHttp from "pino-http";
 import attachRoutes from "./routes.js";
 import sessionTimeout from "./middlewares/sessionTimeout.js";
 import csrfDoubleSubmit, { mintCsrfToken } from "./middlewares/csrfDoubleSubmit.js";
@@ -14,6 +15,7 @@ import emergencyMiddleware from "./moderationArch/emergencyMiddleware.js";
 import passport from "passport";
 import path from "path";
 import { fileURLToPath } from "url";
+import { logger } from "./shared/logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,10 +41,7 @@ function parseOriginList(value) {
     .filter(Boolean);
 }
 
-app.use((req, res, next) => {
-  console.log("➡️ Incoming:", req.method, req.path);
-  next();
-});
+app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === "/" } }));
 
 app.set("trust proxy", 1);
 
@@ -63,7 +62,7 @@ const allowedOrigins = [
 ];
 const uniqueAllowedOrigins = Array.from(new Set(allowedOrigins.filter(Boolean)));
 
-console.log("Allowed origins:", uniqueAllowedOrigins);
+logger.info({ origins: uniqueAllowedOrigins }, "Allowed origins");
 
 app.use(cors({
   origin: (origin, cb) => {
@@ -79,15 +78,8 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json({
-  limit: "2mb",
-  verify: (req, _res, buf) => {
-    // Preserve raw body for webhook signature verification (LiveKit)
-    if (req.url && req.url.includes("/calls/webhook")) {
-      req.rawBody = buf.toString();
-    }
-  },
-}));
+app.use("/rora/main/calls/webhook", express.raw({ type: "application/json", limit: "2mb" }));
+app.use(express.json({ limit: "2mb" }));
 
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -113,9 +105,9 @@ if (process.env.DATABASE_URL) {
     createTableIfMissing: true,
     pruneSessionInterval: 60 * 15, // prune expired sessions every 15 min
   });
-  console.log("[session] Using Postgres session store");
+  logger.info("[session] Using Postgres session store");
 } else {
-  console.warn("[session] No DATABASE_URL — using in-memory session store (dev only)");
+  logger.warn("[session] No DATABASE_URL — using in-memory session store (dev only)");
 }
 
 app.use(session(sessionConfig));
@@ -147,14 +139,19 @@ app.get("/", (req, res) => {
 
 try {
   attachRoutes(app);
-  console.log("✅ Routes attached");
+  logger.info("Routes attached");
 } catch (err) {
-  console.error("❌ Failed to attach routes:", err);
+  logger.fatal({ err }, "Failed to attach routes");
 }
 
-// Unified API error response for middleware-level failures (multer, validation, etc.).
+// Unified API error response for middleware-level failures (multer, validation, ApiError, etc.).
 app.use((err, _req, res, next) => {
   if (!err) return next();
+
+  // ApiError: structured error from service/controller code
+  if (err.name === "ApiError") {
+    return res.status(err.status || 500).json(err.toJSON());
+  }
 
   if (err.code === "unsupported_media_type") {
     return res.status(400).json({
@@ -197,10 +194,10 @@ app.use((err, _req, res, next) => {
 });
 
 process.on("unhandledRejection", (err) => {
-  console.error("Unhandled Rejection:", err);
+  logger.error({ err }, "Unhandled Rejection");
 });
 process.on("uncaughtException", (err) => {
-  console.error("Uncaught Exception:", err);
+  logger.fatal({ err }, "Uncaught Exception");
 });
 
 // ─── Startup: OAuth host consistency check ──────────────────────────
@@ -215,7 +212,7 @@ process.on("uncaughtException", (err) => {
     // Callback is on backend, frontend is separate — that's expected.
     // But warn if callback host matches frontend host (misconfiguration).
     if (callbackHost === frontendHost) {
-      console.warn("[oauth-host-check] DISCORD_CALLBACK_URL host matches FRONTEND_URL — callback should point to the backend, not the frontend.");
+      logger.warn("[oauth-host-check] DISCORD_CALLBACK_URL host matches FRONTEND_URL — callback should point to the backend, not the frontend.");
     }
   } catch {
     // non-fatal parse error
@@ -228,12 +225,12 @@ process.on("uncaughtException", (err) => {
       const gHost = new URL(googleCallback).host;
       const fHost = new URL(frontendUrl).host;
       if (gHost === fHost) {
-        console.warn("[oauth-host-check] GOOGLE_CALLBACK_URL host matches FRONTEND_URL — callback should point to the backend, not the frontend.");
+        logger.warn("[oauth-host-check] GOOGLE_CALLBACK_URL host matches FRONTEND_URL — callback should point to the backend, not the frontend.");
       }
     } catch { /* */ }
   }
 })();
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server listening at http://localhost:${PORT}`);
+  logger.info({ port: PORT }, "Server listening");
 });

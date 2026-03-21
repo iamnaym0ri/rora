@@ -1,0 +1,27 @@
+- generic [ref=e5]:
+  - img "Rora" [ref=e7]
+  - generic [ref=e9]:
+    - generic [ref=e10]:
+      - paragraph [ref=e11]: Rora Main
+      - heading "Log in" [level=1] [ref=e12]
+      - paragraph [ref=e13]: Use your account to continue to Main.
+    - paragraph [ref=e14]:
+      - text: "OAuth debug: backend"
+      - code [ref=e15]: http://rora-production-94a0.up.railway.app
+      - text: "| frontend"
+      - code [ref=e16]: http://localhost:5173
+    - paragraph [ref=e17]: Please log in to continue.
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]: Email or Username
+        - textbox "Email or Username" [ref=e21]
+      - generic [ref=e22]:
+        - generic [ref=e23]: Password
+        - textbox "Password" [ref=e24]
+      - button "Log in" [ref=e25] [cursor=pointer]
+    - separator "Or continue with" [ref=e26]
+    - button "Continue with Discord" [ref=e28] [cursor=pointer]
+    - paragraph [ref=e29]:
+      - text: New to Rora?
+      - link "Create account" [ref=e30] [cursor=pointer]:
+        - /url: /register

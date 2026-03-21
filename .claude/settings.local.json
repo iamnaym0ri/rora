@@ -22,7 +22,20 @@
       "Bash(npm test:*)",
       "Bash(npm install:*)",
       "Bash(npm:*)",
-      "Bash(cat \"C:\\\\Users\\\\Joshua\\\\.claude\\\\projects\\\\C--Users-Joshua-projects-rora\\\\644937c7-c811-477c-b81b-10a758842e5e\\\\tool-results\\\\toolu_01TxyvSrmncukxZten9vvNZr.json\" | python3 -c \"import sys,json; print\\(json.loads\\(sys.stdin.read\\(\\)\\)[0]['text']\\)\" 2>/dev/null | head -800)"
+      "Bash(cat \"C:\\\\Users\\\\Joshua\\\\.claude\\\\projects\\\\C--Users-Joshua-projects-rora\\\\644937c7-c811-477c-b81b-10a758842e5e\\\\tool-results\\\\toolu_01TxyvSrmncukxZten9vvNZr.json\" | python3 -c \"import sys,json; print\\(json.loads\\(sys.stdin.read\\(\\)\\)[0]['text']\\)\" 2>/dev/null | head -800)",
+      "Bash(find /c/Users/Joshua/projects/rora/backend-logic/verseArch -type f -name \"*.js\" 2>/dev/null | head -50)",
+      "Bash(find /c/Users/Joshua/projects/rora -name \"*embedding*\" -o -name \"*worker*\" -o -name \"*python*\" 2>/dev/null | grep -v node_modules | head -20)",
+      "Bash(wc -l /c/Users/Joshua/projects/rora/backend-logic/verseArch/*.js)",
+      "Bash(ls -la /c/Users/Joshua/projects/rora/backend-logic/roraArch/services/*.js | wc -l && ls /c/Users/Joshua/projects/rora/backend-logic/roraArch/services/ | head -20)",
+      "Bash(find /c/Users/Joshua/projects/rora -name \".env*\" -o -name \"*.env\" 2>/dev/null | head -5)",
+      "Bash(grep -r \"\\\\.rpc\\\\\\(\" /c/Users/Joshua/projects/rora/backend-logic --include=\"*.js\" | sed 's/.*\\\\.rpc\\(//' | sed \"s/[',].*//\" | sort | uniq)",
+      "Bash(grep -rh \"rpc\\(\" /c/Users/Joshua/projects/rora/backend-logic --include=\"*.js\" | grep -o \"rpc\\(\\\\\"[^\\\\\"]*\\\\|rpc\\('[^']*\" | sed 's/rpc[\\(\"'\\\\'']//g' | sort | uniq)",
+      "Bash(which supabase:*)",
+      "Bash(cd C:/Users/Joshua/projects/rora && npx supabase init 2>&1)",
+      "Bash(wc -l /c/Users/Joshua/AppData/Local/Temp/claude/C--Users-Joshua-projects-rora/f4540b1f-1e43-4d26-af53-26f7951202dc/tasks/*.output 2>/dev/null || echo \"No output files yet\")",
+      "Bash(python -m py_compile embed-worker/rora_embed_worker.py 2>&1 && echo \"EXIT_0\")",
+      "Bash(cd /c/Users/Joshua/projects/rora && python -m py_compile embed-worker/rora_embed_worker.py 2>&1 && echo \"EXIT_0\")",
+      "Bash(mv _rls_check.mjs backend-logic/_rls_check.mjs && cd backend-logic && node _rls_check.mjs 2>&1)"
     ]
   }
 }

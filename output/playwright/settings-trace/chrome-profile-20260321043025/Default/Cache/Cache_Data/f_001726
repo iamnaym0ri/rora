@@ -1,0 +1,217 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/main/verseSettings/components/VerseOverrideEditorModal.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=3bb45147"; const useEffect = __vite__cjsImport3_react["useEffect"]; const useState = __vite__cjsImport3_react["useState"];
+import SettingsToggle from "/src/main/settings/components/SettingsToggle.jsx";
+export default function VerseOverrideEditorModal({
+  open,
+  verseKey,
+  verseLabel,
+  fields,
+  initialOverride,
+  fallbackOverride,
+  saving = false,
+  errorByKeyPath = /* @__PURE__ */ new Map(),
+  onClose,
+  onSave,
+  onResetField,
+  onReset
+}) {
+  _s();
+  const [draft, setDraft] = useState({});
+  useEffect(() => {
+    if (!open) return;
+    setDraft({ ...fallbackOverride || {}, ...initialOverride || {} });
+  }, [open, initialOverride, fallbackOverride]);
+  if (!open) return null;
+  return /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-modal-overlay", children: /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-modal", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-modal-head", children: [
+      /* @__PURE__ */ jsxDEV("h3", { children: "Edit Overrides" }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+        lineNumber: 50,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("button", { type: "button", onClick: onClose, children: "Close" }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+        lineNumber: 51,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+      lineNumber: 49,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ jsxDEV("p", { className: "main-verse-override-modal-subtitle", children: [
+      verseLabel,
+      " (",
+      verseKey,
+      ")"
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+      lineNumber: 53,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-modal-body", children: fields.map((field) => {
+      const keyPath = `verseOverrides.${verseKey}.${field.key}`;
+      return /* @__PURE__ */ jsxDEV("div", { className: `main-verse-override-field${errorByKeyPath.get(keyPath) ? " has-error" : ""}`, children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-field-copy", children: [
+          /* @__PURE__ */ jsxDEV("p", { children: field.label }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+            lineNumber: 63,
+            columnNumber: 19
+          }, this),
+          field.description ? /* @__PURE__ */ jsxDEV("small", { children: field.description }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+            lineNumber: 64,
+            columnNumber: 40
+          }, this) : null,
+          errorByKeyPath.get(keyPath) ? /* @__PURE__ */ jsxDEV("span", { className: "main-verse-override-field-error", children: errorByKeyPath.get(keyPath) }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+            lineNumber: 66,
+            columnNumber: 19
+          }, this) : null
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+          lineNumber: 62,
+          columnNumber: 17
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          SettingsToggle,
+          {
+            checked: Boolean(draft?.[field.key]),
+            disabled: saving,
+            ariaLabel: field.label,
+            onChange: (next) => {
+              setDraft((prev) => ({ ...prev || {}, [field.key]: next }));
+            }
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+            lineNumber: 69,
+            columnNumber: 17
+          },
+          this
+        ),
+        typeof onResetField === "function" ? /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "button",
+            className: "main-verse-override-field-reset-btn",
+            disabled: saving || draft?.[field.key] === fallbackOverride?.[field.key],
+            onClick: () => {
+              void onResetField(field.key);
+            },
+            children: "Reset"
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+            lineNumber: 78,
+            columnNumber: 17
+          },
+          this
+        ) : null
+      ] }, field.key, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+        lineNumber: 61,
+        columnNumber: 15
+      }, this);
+    }) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+      lineNumber: 57,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "main-verse-override-modal-actions", children: [
+      typeof onReset === "function" ? /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "main-verse-override-modal-btn is-subtle",
+          disabled: saving,
+          onClick: () => {
+            if (!window.confirm(`Reset all overrides for ${verseLabel || verseKey}?`)) return;
+            void onReset();
+          },
+          children: "Reset all overrides"
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+          lineNumber: 96,
+          columnNumber: 11
+        },
+        this
+      ) : null,
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "main-verse-override-modal-btn is-primary",
+          disabled: saving,
+          onClick: () => {
+            void onSave(draft);
+          },
+          children: saving ? "Saving..." : "Save overrides"
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+          lineNumber: 108,
+          columnNumber: 11
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+      lineNumber: 94,
+      columnNumber: 9
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+    lineNumber: 48,
+    columnNumber: 7
+  }, this) }, void 0, false, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx",
+    lineNumber: 47,
+    columnNumber: 5
+  }, this);
+}
+_s(VerseOverrideEditorModal, "R2HzLHxL/v9U0Nr8snd870NwPSs=");
+_c = VerseOverrideEditorModal;
+var _c;
+$RefreshReg$(_c, "VerseOverrideEditorModal");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/main/verseSettings/components/VerseOverrideEditorModal.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUFBQyxhQUFBRCxJQUFBIiwibmFtZXMiOlsidXNlRWZmZWN0IiwidXNlU3RhdGUiLCJTZXR0aW5nc1RvZ2dsZSIsIlZlcnNlT3ZlcnJpZGVFZGl0b3JNb2RhbCIsIm9wZW4iLCJ2ZXJzZUtleSIsInZlcnNlTGFiZWwiLCJmaWVsZHMiLCJpbml0aWFsT3ZlcnJpZGUiLCJmYWxsYmFja092ZXJyaWRlIiwic2F2aW5nIiwiZXJyb3JCeUtleVBhdGgiLCJNYXAiLCJvbkNsb3NlIiwib25TYXZlIiwib25SZXNldEZpZWxkIiwib25SZXNldCIsIl9zIiwiZHJhZnQiLCJzZXREcmFmdCIsIm1hcCIsImZpZWxkIiwia2V5UGF0aCIsImtleSIsImdldCIsImxhYmVsIiwiZGVzY3JpcHRpb24iLCJCb29sZWFuIiwibmV4dCIsInByZXYiLCJ3aW5kb3ciLCJjb25maXJtIiwiX2MiLCIkUmVmcmVzaFJlZyQiXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiVmVyc2VPdmVycmlkZUVkaXRvck1vZGFsLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSBcInJlYWN0XCI7XG5pbXBvcnQgU2V0dGluZ3NUb2dnbGUgZnJvbSBcIi4uLy4uL3NldHRpbmdzL2NvbXBvbmVudHMvU2V0dGluZ3NUb2dnbGUuanN4XCI7XG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFZlcnNlT3ZlcnJpZGVFZGl0b3JNb2RhbCh7XG4gIG9wZW4sXG4gIHZlcnNlS2V5LFxuICB2ZXJzZUxhYmVsLFxuICBmaWVsZHMsXG4gIGluaXRpYWxPdmVycmlkZSxcbiAgZmFsbGJhY2tPdmVycmlkZSxcbiAgc2F2aW5nID0gZmFsc2UsXG4gIGVycm9yQnlLZXlQYXRoID0gbmV3IE1hcCgpLFxuICBvbkNsb3NlLFxuICBvblNhdmUsXG4gIG9uUmVzZXRGaWVsZCxcbiAgb25SZXNldCxcbn0pIHtcbiAgY29uc3QgW2RyYWZ0LCBzZXREcmFmdF0gPSB1c2VTdGF0ZSh7fSk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBpZiAoIW9wZW4pIHJldHVybjtcbiAgICBzZXREcmFmdCh7IC4uLihmYWxsYmFja092ZXJyaWRlIHx8IHt9KSwgLi4uKGluaXRpYWxPdmVycmlkZSB8fCB7fSkgfSk7XG4gIH0sIFtvcGVuLCBpbml0aWFsT3ZlcnJpZGUsIGZhbGxiYWNrT3ZlcnJpZGVdKTtcblxuICBpZiAoIW9wZW4pIHJldHVybiBudWxsO1xuXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLXZlcnNlLW92ZXJyaWRlLW1vZGFsLW92ZXJsYXlcIj5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi12ZXJzZS1vdmVycmlkZS1tb2RhbFwiPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tdmVyc2Utb3ZlcnJpZGUtbW9kYWwtaGVhZFwiPlxuICAgICAgICAgIDxoMz5FZGl0IE92ZXJyaWRlczwvaDM+XG4gICAgICAgICAgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgb25DbGljaz17b25DbG9zZX0+Q2xvc2U8L2J1dHRvbj5cbiAgICAgICAgPC9kaXY+XG4gICAgICAgIDxwIGNsYXNzTmFtZT1cIm1haW4tdmVyc2Utb3ZlcnJpZGUtbW9kYWwtc3VidGl0bGVcIj5cbiAgICAgICAgICB7dmVyc2VMYWJlbH0gKHt2ZXJzZUtleX0pXG4gICAgICAgIDwvcD5cblxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tdmVyc2Utb3ZlcnJpZGUtbW9kYWwtYm9keVwiPlxuICAgICAgICAgIHtmaWVsZHMubWFwKChmaWVsZCkgPT4ge1xuICAgICAgICAgICAgY29uc3Qga2V5UGF0aCA9IGB2ZXJzZU92ZXJyaWRlcy4ke3ZlcnNlS2V5fS4ke2ZpZWxkLmtleX1gO1xuICAgICAgICAgICAgcmV0dXJuIChcbiAgICAgICAgICAgICAgPGRpdiBrZXk9e2ZpZWxkLmtleX0gY2xhc3NOYW1lPXtgbWFpbi12ZXJzZS1vdmVycmlkZS1maWVsZCR7ZXJyb3JCeUtleVBhdGguZ2V0KGtleVBhdGgpID8gXCIgaGFzLWVycm9yXCIgOiBcIlwifWB9PlxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi12ZXJzZS1vdmVycmlkZS1maWVsZC1jb3B5XCI+XG4gICAgICAgICAgICAgICAgICA8cD57ZmllbGQubGFiZWx9PC9wPlxuICAgICAgICAgICAgICAgICAge2ZpZWxkLmRlc2NyaXB0aW9uID8gPHNtYWxsPntmaWVsZC5kZXNjcmlwdGlvbn08L3NtYWxsPiA6IG51bGx9XG4gICAgICAgICAgICAgICAgICB7ZXJyb3JCeUtleVBhdGguZ2V0KGtleVBhdGgpID8gKFxuICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJtYWluLXZlcnNlLW92ZXJyaWRlLWZpZWxkLWVycm9yXCI+e2Vycm9yQnlLZXlQYXRoLmdldChrZXlQYXRoKX08L3NwYW4+XG4gICAgICAgICAgICAgICAgICApIDogbnVsbH1cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8U2V0dGluZ3NUb2dnbGVcbiAgICAgICAgICAgICAgICAgIGNoZWNrZWQ9e0Jvb2xlYW4oZHJhZnQ/LltmaWVsZC5rZXldKX1cbiAgICAgICAgICAgICAgICAgIGRpc2FibGVkPXtzYXZpbmd9XG4gICAgICAgICAgICAgICAgICBhcmlhTGFiZWw9e2ZpZWxkLmxhYmVsfVxuICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhuZXh0KSA9PiB7XG4gICAgICAgICAgICAgICAgICAgIHNldERyYWZ0KChwcmV2KSA9PiAoeyAuLi4ocHJldiB8fCB7fSksIFtmaWVsZC5rZXldOiBuZXh0IH0pKTtcbiAgICAgICAgICAgICAgICAgIH19XG4gICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgICB7dHlwZW9mIG9uUmVzZXRGaWVsZCA9PT0gXCJmdW5jdGlvblwiID8gKFxuICAgICAgICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi12ZXJzZS1vdmVycmlkZS1maWVsZC1yZXNldC1idG5cIlxuICAgICAgICAgICAgICAgICAgICBkaXNhYmxlZD17c2F2aW5nIHx8IGRyYWZ0Py5bZmllbGQua2V5XSA9PT0gZmFsbGJhY2tPdmVycmlkZT8uW2ZpZWxkLmtleV19XG4gICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHtcbiAgICAgICAgICAgICAgICAgICAgICB2b2lkIG9uUmVzZXRGaWVsZChmaWVsZC5rZXkpO1xuICAgICAgICAgICAgICAgICAgICB9fVxuICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICBSZXNldFxuICAgICAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICAgICAgKSA6IG51bGx9XG4gICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgKTtcbiAgICAgICAgICB9KX1cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLXZlcnNlLW92ZXJyaWRlLW1vZGFsLWFjdGlvbnNcIj5cbiAgICAgICAgICB7dHlwZW9mIG9uUmVzZXQgPT09IFwiZnVuY3Rpb25cIiA/IChcbiAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgIGNsYXNzTmFtZT1cIm1haW4tdmVyc2Utb3ZlcnJpZGUtbW9kYWwtYnRuIGlzLXN1YnRsZVwiXG4gICAgICAgICAgICAgIGRpc2FibGVkPXtzYXZpbmd9XG4gICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHtcbiAgICAgICAgICAgICAgICBpZiAoIXdpbmRvdy5jb25maXJtKGBSZXNldCBhbGwgb3ZlcnJpZGVzIGZvciAke3ZlcnNlTGFiZWwgfHwgdmVyc2VLZXl9P2ApKSByZXR1cm47XG4gICAgICAgICAgICAgICAgdm9pZCBvblJlc2V0KCk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICA+XG4gICAgICAgICAgICAgIFJlc2V0IGFsbCBvdmVycmlkZXNcbiAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICkgOiBudWxsfVxuICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi12ZXJzZS1vdmVycmlkZS1tb2RhbC1idG4gaXMtcHJpbWFyeVwiXG4gICAgICAgICAgICBkaXNhYmxlZD17c2F2aW5nfVxuICAgICAgICAgICAgb25DbGljaz17KCkgPT4ge1xuICAgICAgICAgICAgICB2b2lkIG9uU2F2ZShkcmFmdCk7XG4gICAgICAgICAgICB9fVxuICAgICAgICAgID5cbiAgICAgICAgICAgIHtzYXZpbmcgPyBcIlNhdmluZy4uLlwiIDogXCJTYXZlIG92ZXJyaWRlc1wifVxuICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICApO1xufVxuIl0sImZpbGUiOiJDOi9Vc2Vycy9Kb3NodWEvcHJvamVjdHMvcm9yYS9yb3JhLWZyb250ZW5kL3NyYy9tYWluL3ZlcnNlU2V0dGluZ3MvY29tcG9uZW50cy9WZXJzZU92ZXJyaWRlRWRpdG9yTW9kYWwuanN4In0=

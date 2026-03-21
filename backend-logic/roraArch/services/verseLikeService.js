@@ -9,6 +9,7 @@
 import { supabase } from "../../shared/db.js";
 import { incrementVerseLikeCount, decrementVerseLikeCount } from "../contracts/verseMetadataRegistry.js";
 import { recordEventSafe } from "./verseEventService.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Toggle a verse like for a user.
@@ -53,7 +54,7 @@ export async function toggleVerseLike(req, res) {
       return res.json({ liked: true, likeCount: count });
     }
   } catch (err) {
-    console.error("[verseLike] toggle error:", err.message);
+    logger.error({ err, context: "toggleVerseLike" }, "Failed to toggle verse like");
     return res.status(500).json({ error: "Failed to toggle verse like" });
   }
 }
@@ -74,7 +75,7 @@ export async function getUserVerseLikes(req, res) {
     if (error) throw error;
     return res.json({ likes: data || [] });
   } catch (err) {
-    console.error("[verseLike] getUserLikes error:", err.message);
+    logger.error({ err, context: "getUserVerseLikes" }, "Failed to fetch verse likes");
     return res.status(500).json({ error: "Failed to fetch verse likes" });
   }
 }

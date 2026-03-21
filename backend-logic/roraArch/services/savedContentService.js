@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * POST /rora/main/saved/toggle
@@ -71,7 +72,7 @@ export async function toggleSave(req, res) {
 
     return res.json({ saved: true });
   } catch (err) {
-    console.error("[savedContent] toggleSave error:", err.message);
+    logger.error({ err, context: 'toggleSave' }, 'Failed to toggle save');
     return res.status(500).json({ error: "Failed to toggle save" });
   }
 }
@@ -106,7 +107,7 @@ export async function getSavedContent(req, res) {
 
     return res.json({ items, hasMore });
   } catch (err) {
-    console.error("[savedContent] getSavedContent error:", err.message);
+    logger.error({ err, context: 'getSavedContent' }, 'Failed to fetch saved content');
     return res.status(500).json({ error: "Failed to fetch saved content" });
   }
 }
@@ -145,7 +146,7 @@ export async function checkSaved(req, res) {
 
     return res.json({ saved: result });
   } catch (err) {
-    console.error("[savedContent] checkSaved error:", err.message);
+    logger.error({ err, context: 'checkSaved' }, 'Failed to check saved status');
     return res.status(500).json({ error: "Failed to check saved status" });
   }
 }

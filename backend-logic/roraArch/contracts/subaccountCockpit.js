@@ -10,6 +10,7 @@
 import { supabase } from "../../shared/db.js";
 import { getPanelsForVerse } from "./statePanelRegistry.js";
 import { getVerseMetadata } from "./verseMetadataRegistry.js";
+import { logger } from "../../shared/logger.js";
 
 // --- Subaccount States ---
 
@@ -64,7 +65,7 @@ export async function buildCockpitData(userId) {
     .eq("user_id", userId);
 
   if (error) {
-    console.error("[cockpit] fetch error:", error.message);
+    logger.error({ err: error, context: "buildCockpitData" }, "Failed to fetch cockpit subaccounts");
     return { visible: [], overflow: [], deactivated: [] };
   }
 

@@ -38,6 +38,7 @@ import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import LoadingState from "../components/LoadingState.jsx";
+import { MainSupportProvider } from "./support/MainSupportContext.jsx";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -254,6 +255,24 @@ function MainShellInner() {
     const timer = setInterval(() => heartbeat(), 60000);
     return () => clearInterval(timer);
   }, [heartbeat]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+
+    const htmlNode = document.documentElement;
+    const bodyNode = document.body;
+    const rootNode = document.getElementById("root");
+
+    htmlNode.classList.add("main-shell-viewport-lock");
+    bodyNode.classList.add("main-shell-viewport-lock");
+    rootNode?.classList.add("main-shell-viewport-lock");
+
+    return () => {
+      htmlNode.classList.remove("main-shell-viewport-lock");
+      bodyNode.classList.remove("main-shell-viewport-lock");
+      rootNode?.classList.remove("main-shell-viewport-lock");
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -987,6 +1006,7 @@ function MainShellInner() {
           ) : null}
         </div>
       ) : null}
+      <MainSupportProvider activeSection={activeSection}>
       <header className="main-top-chrome" data-section={activeSection}>
         <div className="main-top-left">
           <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
@@ -1669,6 +1689,7 @@ function MainShellInner() {
       <div className="main-shell-watermark">
         <span>{sectionLabel}</span>
       </div>
+      </MainSupportProvider>
     </div>
   );
 }

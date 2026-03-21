@@ -24,6 +24,8 @@ import {
 } from "../../verseArch/verseModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
+import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Canonical deep-link contract ───────────────────────────────────
 
@@ -322,7 +324,7 @@ export async function getLookIntoSummaries(req, res) {
     const sorted = sortLookIntoSummaries(summaries);
     return res.json({ summaries: sorted });
   } catch (err) {
-    console.error("[lookInto] getLookIntoSummaries error:", err.message);
+    logger.error({ err, context: "lookInto.getLookIntoSummaries" }, "Failed to fetch Look Into summaries");
     return res.status(500).json({ error: "Failed to fetch Look Into summaries" });
   }
 }
@@ -392,19 +394,20 @@ export async function getLookIntoThread(req, res) {
       .maybeSingle();
 
     const normalized = paged.map(normalizeMessage);
+    const filtered = await filterVerseDmMessages(normalized, userId);
     const nextCursor = paged.length > 0 ? buildCursor(paged[paged.length - 1]) : null;
 
     return res.json({
       threadId,
       verseKey,
       thread: thread || null,
-      messages: normalized,
+      messages: filtered,
       selfSubaccountId: sa.id,
       pagination: { hasMore, nextCursor },
       enterVerseUrl: buildEnterVerseUrl(verseKey, threadId),
     });
   } catch (err) {
-    console.error("[lookInto] getLookIntoThread error:", err.message);
+    logger.error({ err, context: "lookInto.getLookIntoThread" }, "Failed to fetch Look Into thread");
     return res.status(500).json({ error: "Failed to fetch thread" });
   }
 }
@@ -465,7 +468,7 @@ export async function sendLookIntoMessage(req, res) {
         }
       }
     } catch (blockErr) {
-      console.warn("[lookInto.sendMessage] block check failed:", blockErr?.message || blockErr);
+      logger.warn({ err: blockErr, context: "lookInto.sendLookIntoMessage" }, "Block check failed");
       return res.status(403).json({
         error: "Unable to verify messaging permissions right now.",
         code: "block_check_unavailable",
@@ -488,7 +491,7 @@ export async function sendLookIntoMessage(req, res) {
           mime: file.mimetype || null,
         });
       } catch (uploadErr) {
-        console.error("[lookInto] attachment upload error:", uploadErr.message);
+        logger.error({ err: uploadErr, context: "lookInto.sendLookIntoMessage" }, "Attachment upload failed");
       }
     }
 
@@ -518,6 +521,9 @@ export async function sendLookIntoMessage(req, res) {
       mediaType: primaryAttachment?.type || null,
       replyToMessageId: replyToMessageId || null,
     });
+
+    // Fire-and-forget write-time moderation
+    moderateVerseDm(message, verseKey).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     // Store full attachments array
     if (attachments.length > 0) {
@@ -558,7 +564,7 @@ export async function sendLookIntoMessage(req, res) {
         });
       }
     } catch (actErr) {
-      console.error("[lookInto] activity creation error:", actErr.message);
+      logger.error({ err: actErr, context: "lookInto.sendLookIntoMessage" }, "Activity creation failed");
     }
 
     return res.json({
@@ -577,7 +583,7 @@ export async function sendLookIntoMessage(req, res) {
       },
     });
   } catch (err) {
-    console.error("[lookInto] sendLookIntoMessage error:", err.message);
+    logger.error({ err, context: "lookInto.sendLookIntoMessage" }, "Failed to send Look Into message");
     return res.status(500).json({ error: "Failed to send message" });
   }
 }
@@ -625,7 +631,7 @@ export async function markLookIntoRead(req, res) {
 
     return res.json({ ok: true, unreadCount: remainingUnread || 0 });
   } catch (err) {
-    console.error("[lookInto] markLookIntoRead error:", err.message);
+    logger.error({ err, context: "lookInto.markLookIntoRead" }, "Failed to mark Look Into thread as read");
     return res.status(500).json({ error: "Failed to mark as read" });
   }
 }

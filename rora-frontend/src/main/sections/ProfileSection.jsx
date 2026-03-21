@@ -11,6 +11,7 @@ import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -4090,6 +4091,7 @@ export default function ProfileSection() {
                 >
                   <Settings2 size={16} />
                 </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>
             </div>
             <button

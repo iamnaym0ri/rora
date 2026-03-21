@@ -1,12 +1,292 @@
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import toast from "react-hot-toast";
 import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
+import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
+import { MessageS, OverviewS, SparkleIcon, PersonalS, UserI, StarI } from "./assets/svg.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import "./verseNav.css";
+
+const AESTHETIC_TABLET_MQ =
+  "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
+const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
+const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile"]);
+const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
+  "aestheticTabletMessages",
+  "aestheticTabletBoard",
+  "aestheticTabletViewer",
+  "aestheticProfile",
+  "aestheticProfileExpanded",
+]);
+
+function isAestheticTabletCenterOverride(override) {
+  if (!override || typeof override !== "object") return false;
+  if (AESTHETIC_TABLET_CENTER_TYPE_SET.has(String(override.type || ""))) return true;
+  return String(override.key || "").startsWith("aesthetic-tablet-");
+}
+
+function getAestheticTabletSection(pathname, enabled) {
+  if (!enabled) return null;
+  const path = String(pathname || "").toLowerCase();
+  if (/\/explore(?:[/?#]|$)/.test(path)) return "explore";
+  if (/\/messages(?:[/?#]|$)/.test(path)) return "messages";
+  if (/\/board(?:[/?#]|$)/.test(path)) return "board";
+  if (/\/profile(?:[/?#]|$)/.test(path)) return "profile";
+  if (/\/feed(?:[/?#]|$)/.test(path)) return "feed";
+  return null;
+}
+
+function moveClickedPostFirst(items = [], startPostId) {
+  const list = Array.isArray(items) ? items.filter(Boolean) : [];
+  const target = String(startPostId || "").trim();
+  if (!target) return list;
+  const index = list.findIndex((item) => {
+    const itemId =
+      item?.id ??
+      item?.postId ??
+      item?.post_id ??
+      item?.post?.id ??
+      null;
+    return String(itemId || "") === target;
+  });
+  if (index <= 0) return list;
+  return [list[index], ...list.slice(0, index), ...list.slice(index + 1)];
+}
+
+function resolveDockAssetUrl(url) {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  if (/^(https?:)?\/\//i.test(value) || value.startsWith("data:") || value.startsWith("blob:")) {
+    return value;
+  }
+  const base = import.meta.env.VITE_API_BASE_URL || "";
+  if (!base) return value;
+  return value.startsWith("/") ? `${base}${value}` : `${base}/${value}`;
+}
+
+function readCachedAestheticTrackerTheme(userSubAccount) {
+  const acc = userSubAccount?.acc_settings || {};
+  const tracker = acc.aesthetic_tracker || acc.aestheticTracker || null;
+  return tracker?.theme || null;
+}
+
+function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fallbackPfp }) {
+  const items = [
+    { key: "messages", label: "Chats", Icon: MessageS },
+    { key: "explore", label: "Explore", Icon: OverviewS },
+    { key: "feed", label: "Feed", Icon: SparkleIcon },
+    { key: "board", label: "Boards", Icon: PersonalS },
+  ];
+  const resolvedPfp = resolveDockAssetUrl(profilePfp) || fallbackPfp || "";
+
+  return (
+    <div className="main-bottom-dock aest-tablet-bottom-dock">
+      <div className="main-bottom-dock-inner aest-tablet-bottom-dock__inner">
+        {items.map(({ key, label, Icon }) => (
+          <button
+            key={key}
+            type="button"
+            className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === key ? "is-active" : ""}`}
+            onClick={() => onNavigate(key)}
+            aria-label={label}
+            title={label}
+          >
+            <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
+              <Icon size={26} />
+            </span>
+          </button>
+        ))}
+
+        <button
+          type="button"
+          className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--profile ${activeSection === "profile" ? "is-active" : ""}`}
+          onClick={() => onNavigate("profile")}
+          aria-label="Profile"
+          title="Profile"
+        >
+          {resolvedPfp ? (
+            <img className="aest-tablet-dock-btn__pfp" src={resolvedPfp} alt="" />
+          ) : (
+            <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
+              <UserI size={26} />
+            </span>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
+  const clickTimerRef = useRef(null);
+  const dragStartRef = useRef(null);
+  const [widgetOpen, setWidgetOpen] = useState(false);
+  const [top, setTop] = useState(210);
+  const [trackerTheme, setTrackerTheme] = useState(() => ({
+    bg: initialTheme?.bg || "#241d28",
+    border: initialTheme?.border || "#745f7d",
+    accent: initialTheme?.accent || "#d7a3c6",
+  }));
+
+  const clampTop = useCallback((value) => {
+    const min = 108;
+    const max = Math.max(min, window.innerHeight - 176);
+    return Math.max(min, Math.min(max, value));
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setTop((prev) => clampTop(prev || Math.round(window.innerHeight * 0.42)));
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [clampTop]);
+
+  useEffect(() => {
+    if (!active) {
+      setWidgetOpen(false);
+    }
+  }, [active]);
+
+  useEffect(() => {
+    setTrackerTheme((prev) => ({
+      bg: initialTheme?.bg || prev.bg || "#241d28",
+      border: initialTheme?.border || prev.border || "#745f7d",
+      accent: initialTheme?.accent || prev.accent || "#d7a3c6",
+    }));
+  }, [initialTheme?.accent, initialTheme?.bg, initialTheme?.border]);
+
+  useEffect(() => {
+    const close = () => setWidgetOpen(false);
+    window.addEventListener(AESTHETIC_TABLET_CLOSE_UI_EVENT, close);
+    return () => window.removeEventListener(AESTHETIC_TABLET_CLOSE_UI_EVENT, close);
+  }, []);
+
+  useEffect(() => {
+    if (!widgetOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setWidgetOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [widgetOpen]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    const activeClass = active && widgetOpen;
+    document.body.classList.toggle("is-aesthetic-tablet-tracker-widget-open", activeClass);
+    return () => document.body.classList.remove("is-aesthetic-tablet-tracker-widget-open");
+  }, [active, widgetOpen]);
+
+  const runSingle = useCallback((fn) => {
+    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    clickTimerRef.current = setTimeout(() => {
+      clickTimerRef.current = null;
+      fn();
+    }, 220);
+  }, []);
+
+  const runDouble = useCallback(() => {
+    if (clickTimerRef.current) {
+      clearTimeout(clickTimerRef.current);
+      clickTimerRef.current = null;
+    }
+    window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
+    onOpenTracker();
+  }, [onOpenTracker]);
+
+  const startDrag = useCallback((event) => {
+    const originY = "clientY" in event ? event.clientY : 0;
+    dragStartRef.current = { pointerY: originY, top };
+
+    const onMove = (moveEvent) => {
+      if (!dragStartRef.current) return;
+      const next = dragStartRef.current.top + (moveEvent.clientY - dragStartRef.current.pointerY);
+      setTop(clampTop(next));
+    };
+
+    const onUp = () => {
+      dragStartRef.current = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }, [clampTop, top]);
+
+  if (!active) return null;
+
+  return (
+    <>
+      {widgetOpen ? (
+        <button
+          type="button"
+          className="aest-tablet-backdrop aest-tablet-tracker-backdrop is-visible"
+          aria-label="Close tracker widget"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setWidgetOpen(false);
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setWidgetOpen(false);
+          }}
+        />
+      ) : null}
+
+      <div
+        className="aest-tablet-tracker-rail"
+        style={{
+          top: `${top}px`,
+          "--aest-tablet-tracker-accent": trackerTheme?.accent || "#d7a3c6",
+          "--aest-tablet-tracker-border": trackerTheme?.border || "#745f7d",
+          "--aest-tablet-tracker-bg": trackerTheme?.bg || "#241d28",
+        }}
+      >
+        <div className="aest-tablet-tracker-rail__hitbox" />
+
+        {!widgetOpen ? (
+          <button
+            type="button"
+            className="aest-tablet-tracker-rail__button"
+            onClick={() =>
+              runSingle(() => {
+                window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
+                setWidgetOpen(true);
+              })
+            }
+            onDoubleClick={runDouble}
+            onPointerDown={startDrag}
+            aria-label="Open tracker widget"
+            title="Tracker"
+          >
+            <StarI size={20} />
+          </button>
+        ) : (
+          <div
+            className="aest-tablet-tracker-rail__widget"
+            onClick={() => runSingle(() => setWidgetOpen(false))}
+            onDoubleClick={runDouble}
+            onPointerDown={startDrag}
+            role="button"
+            tabIndex={0}
+          >
+            <AestheticTrackerCard
+              variant="tabletMini"
+              className="aest-tablet-tracker-card"
+              onThemeChange={setTrackerTheme}
+            />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
 
 const VERSE_LOADING_NAME_MAP = Object.freeze({
   aesthetics: "Aesthetic",
@@ -58,9 +338,9 @@ export default function VerseNav() {
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
-    if (state && typeof state === "object") {
-      setRouteState((s) => ({ ...s, ...state }));
-    }
+    const nextState = state && typeof state === "object" ? { ...state } : {};
+    routeStateRef.current = nextState;
+    setRouteState(nextState);
   }, [state]);
 
   useEffect(() => {
@@ -68,6 +348,30 @@ export default function VerseNav() {
   }, [routeState]);
 
   const navigate = useNavigate();
+  const [isTabletViewport, setIsTabletViewport] = useState(false);
+
+  useEffect(() => {
+    const mql = window.matchMedia(AESTHETIC_TABLET_MQ);
+    const sync = () => setIsTabletViewport(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, []);
+
+  const isAestheticTablet = normalizedVerseName === "aesthetics" && isTabletViewport;
+  const tabletSection = useMemo(
+    () => getAestheticTabletSection(location.pathname, isAestheticTablet),
+    [isAestheticTablet, location.pathname]
+  );
+  const dispatchTabletUiClose = useCallback(() => {
+    window.dispatchEvent(new Event(AESTHETIC_TABLET_CLOSE_UI_EVENT));
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    document.body.classList.toggle("is-aesthetic-tablet-ui", isAestheticTablet);
+    return () => document.body.classList.remove("is-aesthetic-tablet-ui");
+  }, [isAestheticTablet]);
 
   useEffect(() => {
     if (!verseRouteUnauthorized) return;
@@ -244,74 +548,56 @@ export default function VerseNav() {
     s.regionOverride = ro;
     s.chatMode = null;
     s.activeRoomKey = null;
+    s.activeRoomLabel = null;
     s.activeDmThreadId = null;
+    s.activeDmThreadLabel = null;
     delete s.prevRegionOverrideBeforeDM;
     delete s.prevActiveRoomKey;
 
     return s;
   }, []);
 
-  const stripCenterOverlaysForSettings = useCallback((state) => {
-    const current = state || {};
-    const s = { ...current };
-    const ro = { ...(s.regionOverride || {}) };
-    let changed = false;
+  const buildSettingsRouteState = useCallback((state, { sectionId = null, backTo = null } = {}) => {
+    const current = state && typeof state === "object" ? state : {};
+    const resolvedSection = String(
+      sectionId ||
+      current?.settings?.section ||
+      "general"
+    ).trim() || "general";
+    const resolvedBackTo = String(
+      typeof backTo === "string" ? backTo : (current?.settingsReturnTo || "")
+    ).trim();
 
-    const setCenter = (nextCenter) => {
-      const hasCenter = Object.prototype.hasOwnProperty.call(ro, "center");
-      if (nextCenter) {
-        if (!hasCenter || ro.center !== nextCenter) {
-          ro.center = nextCenter;
-          changed = true;
-        }
-        return;
-      }
-      if (hasCenter) {
-        delete ro.center;
-        changed = true;
-      }
+    const next = {
+      settings: { section: resolvedSection },
     };
 
-    let center = ro?.center || null;
-    const postFocusOpen = center?.type === "postFocus" || !!s?.postFocus;
-
-    if (postFocusOpen) {
-      const prevCenter = s?.prevCenterOverrideBeforePostFocus || null;
-      const prevIsPostFocus = prevCenter?.type === "postFocus";
-      setCenter(prevCenter && !prevIsPostFocus ? prevCenter : null);
-      center = ro?.center || null;
-
-      if (s?.postFocus != null) {
-        s.postFocus = null;
-        changed = true;
-      }
-      if (s?.prevCenterOverrideBeforePostFocus != null) {
-        s.prevCenterOverrideBeforePostFocus = null;
-        changed = true;
-      }
+    if (resolvedBackTo) {
+      next.settingsReturnTo = resolvedBackTo;
     }
 
-    const exploreOpen = center?.type === "explore" || center?.type === "aestheticExplore";
-    if (exploreOpen) {
-      const prevCenter = s?.prevCenterOverrideBeforeExplore || null;
-      const prevIsExplore =
-        prevCenter?.type === "explore" || prevCenter?.type === "aestheticExplore";
-      setCenter(prevCenter && !prevIsExplore ? prevCenter : null);
-      if (s?.prevCenterOverrideBeforeExplore != null) {
-        s.prevCenterOverrideBeforeExplore = null;
-        changed = true;
-      }
-    }
-
-    if (s?.overlayOverride != null) {
-      s.overlayOverride = null;
-      changed = true;
-    }
-
-    if (!changed) return current;
-    s.regionOverride = ro;
-    return s;
+    return next;
   }, []);
+
+  const normalizeSettingsRouteState = useCallback((state) => {
+    const current = state && typeof state === "object" ? state : {};
+    const next = buildSettingsRouteState(current);
+    const currentKeys = Object.keys(current).sort();
+    const nextKeys = Object.keys(next).sort();
+    const currentSection = String(current?.settings?.section || "general").trim() || "general";
+    const nextSection = String(next?.settings?.section || "general").trim() || "general";
+    const currentBackTo = String(current?.settingsReturnTo || "").trim();
+    const nextBackTo = String(next?.settingsReturnTo || "").trim();
+    const sameKeys =
+      currentKeys.length === nextKeys.length &&
+      currentKeys.every((key, index) => key === nextKeys[index]);
+
+    if (sameKeys && currentSection === nextSection && currentBackTo === nextBackTo) {
+      return current;
+    }
+
+    return next;
+  }, [buildSettingsRouteState]);
 
   const nav = useCallback(
     (subpath = "", extraState = {}) => {
@@ -362,6 +648,225 @@ export default function VerseNav() {
     [navigate, resolvedVerseId]
   );
 
+  const navTabletSection = useCallback(
+    (section, extraState = {}) => {
+      const safeSection = AESTHETIC_TABLET_SECTIONS.has(section) ? section : "feed";
+      const nextPath = `/verse/${verseName}/${safeSection}`;
+      const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+      const merged = {
+        ...baseState,
+        verseId: resolvedVerseId,
+        ...extraState,
+      };
+      routeStateRef.current = merged;
+      setRouteState(merged);
+      navigate(nextPath, { state: merged });
+    },
+    [navigate, resolvedVerseId, stripLiveChatState, verseName]
+  );
+
+  const buildAestheticTabletCenterOverride = useCallback(
+    (section, currentState) => {
+      const verseType =
+        subAccnt?.versetype ||
+        currentState?.activeVerseType ||
+        currentState?.verseType ||
+        verseName ||
+        "aesthetics";
+      const viewer = currentState?.tabletViewer || null;
+
+      if (section === "explore") {
+        return {
+          type: "explore",
+          key: "aesthetic-tablet-explore",
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {
+            data: {},
+            ui: { title: "Explore" },
+            behavior: { verseType },
+          },
+        };
+      }
+
+      if (section === "messages") {
+        return {
+          type: "aestheticTabletMessages",
+          key: `aesthetic-tablet-messages-${currentState?.activeDmThreadId || currentState?.activeRoomKey || "empty"}`,
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {},
+        };
+      }
+
+      if (section === "board") {
+        if (viewer?.section === "board") {
+          return {
+            type: "aestheticTabletViewer",
+            key: `aesthetic-tablet-viewer-board-${viewer?.startPostId || "start"}`,
+            shell: { title: "", chrome: "surface", pad: "none" },
+            props: {},
+          };
+        }
+
+        return {
+          type: "aestheticTabletBoard",
+          key: `aesthetic-tablet-board-${currentState?.tabletBoardSelection?.boardId || "placeholder"}`,
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {},
+        };
+      }
+
+      if (section === "profile") {
+        const targetProfileId =
+          params?.id != null && String(params.id).trim() !== ""
+            ? String(params.id).trim()
+            : (subAccnt?.id || "me");
+        if (viewer?.section === "profile") {
+          return {
+            type: "aestheticTabletViewer",
+            key: `aesthetic-tablet-viewer-profile-${viewer?.startPostId || "start"}`,
+            shell: { title: "", chrome: "surface", pad: "none" },
+            props: {},
+          };
+        }
+
+        return {
+          type: "aestheticProfile",
+          key: `aesthetic-tablet-profile-${targetProfileId}`,
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {
+            subAccId: targetProfileId,
+            ui: {
+              showClose: false,
+              showExpand: false,
+              defaultTab: "posts",
+              tabletSection: true,
+            },
+          },
+        };
+      }
+
+      return null;
+    },
+    [params?.id, subAccnt?.id, subAccnt?.versetype, verseName]
+  );
+
+  useLayoutEffect(() => {
+    if (!rawPayload || !tabletSection || !isAestheticTablet) return;
+    if (isSettingsPath(location.pathname)) return;
+
+    const current = routeStateRef.current || {};
+    const nextRegionOverride = { ...(current.regionOverride || {}) };
+    let changed = false;
+
+    const nextLeft = { clear: true, reason: "aesthetic-tablet" };
+    const nextRight = { clear: true, reason: "aesthetic-tablet" };
+
+    if (JSON.stringify(nextRegionOverride.left || null) !== JSON.stringify(nextLeft)) {
+      nextRegionOverride.left = nextLeft;
+      changed = true;
+    }
+
+    if (JSON.stringify(nextRegionOverride.right || null) !== JSON.stringify(nextRight)) {
+      nextRegionOverride.right = nextRight;
+      changed = true;
+    }
+
+    if (tabletSection === "feed") {
+      const centerType = nextRegionOverride.center?.type || null;
+      if (
+        centerType === "explore" ||
+        centerType === "aestheticTabletMessages" ||
+        centerType === "aestheticTabletBoard" ||
+        centerType === "aestheticTabletViewer" ||
+        centerType === "aestheticProfile" ||
+        centerType === "aestheticProfileExpanded"
+      ) {
+        delete nextRegionOverride.center;
+        changed = true;
+      }
+    } else {
+      const nextCenter = buildAestheticTabletCenterOverride(tabletSection, current);
+      if (JSON.stringify(nextRegionOverride.center || null) !== JSON.stringify(nextCenter || null)) {
+        nextRegionOverride.center = nextCenter;
+        changed = true;
+      }
+    }
+
+    if (!changed) return;
+
+    const nextState = {
+      ...current,
+      regionOverride: nextRegionOverride,
+    };
+
+    routeStateRef.current = nextState;
+    setRouteState(nextState);
+    navigate(
+      {
+        pathname: location.pathname,
+        search: location.search,
+        hash: location.hash,
+      },
+      {
+        replace: true,
+        state: nextState,
+      }
+    );
+  }, [
+    buildAestheticTabletCenterOverride,
+    isAestheticTablet,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    rawPayload,
+    routeState,
+    tabletSection,
+  ]);
+
+  useEffect(() => {
+    if (!rawPayload || isAestheticTablet) return;
+
+    const current = routeStateRef.current || {};
+    const currentOverride = current.regionOverride || {};
+    const nextRegionOverride = { ...currentOverride };
+    let changed = false;
+
+    if (nextRegionOverride.left?.reason === "aesthetic-tablet") {
+      delete nextRegionOverride.left;
+      changed = true;
+    }
+
+    if (nextRegionOverride.right?.reason === "aesthetic-tablet") {
+      delete nextRegionOverride.right;
+      changed = true;
+    }
+
+    if (isAestheticTabletCenterOverride(nextRegionOverride.center)) {
+      delete nextRegionOverride.center;
+      changed = true;
+    }
+
+    const nextState = { ...current };
+
+    if (current.tabletViewer) {
+      nextState.tabletViewer = null;
+      changed = true;
+    }
+
+    if (!changed) return;
+
+    if (Object.keys(nextRegionOverride).length) {
+      nextState.regionOverride = nextRegionOverride;
+    } else {
+      delete nextState.regionOverride;
+    }
+
+    routeStateRef.current = nextState;
+    setRouteState(nextState);
+    navigate(".", { replace: true, state: nextState, relative: "path" });
+  }, [isAestheticTablet, navigate, rawPayload]);
+
   useEffect(() => {
     if (isMessagesPath(location.pathname)) return;
 
@@ -387,13 +892,13 @@ export default function VerseNav() {
   useEffect(() => {
     if (!isSettingsPath(location.pathname)) return;
     const cur = routeStateRef.current || {};
-    const cleaned = stripCenterOverlaysForSettings(cur);
+    const cleaned = normalizeSettingsRouteState(cur);
     if (cleaned === cur) return;
 
     routeStateRef.current = cleaned;
     setRouteState(cleaned);
     navigate(".", { replace: true, state: cleaned, relative: "path" });
-  }, [location.pathname, navigate, stripCenterOverlaysForSettings]);
+  }, [location.pathname, navigate, normalizeSettingsRouteState]);
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
@@ -468,6 +973,18 @@ export default function VerseNav() {
         case "OPEN_CHAT_ROOM": {
           const { channelKey, label } = payload;
           if (!channelKey) return console.warn("OPEN_CHAT_ROOM missing channelKey");
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("messages", {
+              chatMode: null,
+              activeRoomKey: channelKey,
+              activeRoomLabel: label || "Global chat",
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+              tabletViewer: null,
+            });
+            break;
+          }
           // route to messages, pass which room to open
           nav("messages", { chatRoom: { channelKey, label } });
           break;
@@ -587,6 +1104,19 @@ export default function VerseNav() {
         }
 
         case "OPEN_HOME": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("feed", {
+              chatMode: null,
+              activeRoomKey: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+              tabletBoardSelection: null,
+              tabletViewer: null,
+            });
+            break;
+          }
+
           const nextState = {
             verseId: resolvedVerseId,
           };
@@ -952,6 +1482,7 @@ export default function VerseNav() {
         }
 
         case "OPEN_AESTHETIC_TRACKER": {
+          if (isAestheticTablet) dispatchTabletUiClose();
           setRouteState((s) => ({
             ...s,
             overlayOverride: {
@@ -962,6 +1493,8 @@ export default function VerseNav() {
                 maxWidth: "96vw",
                 height: "min(88vh, 920px)",
                 maxHeight: "88vh",
+                justifySelf: "center",
+                alignSelf: "center",
               },
               props: {
                 verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
@@ -996,6 +1529,19 @@ export default function VerseNav() {
           const label = payload.label || channelKey;
 
           if (!channelKey) return;
+
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("messages", {
+              chatMode: null,
+              activeRoomKey: channelKey,
+              activeRoomLabel: label || "Global chat",
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+              tabletViewer: null,
+            });
+            break;
+          }
 
           setRouteState((s) => {
             const verseType =
@@ -1044,11 +1590,34 @@ export default function VerseNav() {
         }
 
         case "LEAVE_CHAT_ROOM": {
+          if (isAestheticTablet) {
+            patchState({
+              chatMode: "dm",
+              activeRoomKey: "__pm__",
+              activeRoomLabel: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            });
+            break;
+          }
           setRouteState((s) => stripLiveChatState(s));
           break;
         }
 
         case "OPEN_PRIVATE_MESSAGES": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("messages", {
+              chatMode: "dm",
+              activeRoomKey: "__pm__",
+              activeRoomLabel: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+              tabletViewer: null,
+            });
+            break;
+          }
+
           setRouteState((s) => {
             const base = stripLiveChatState(s);
             const ro = { ...(base?.regionOverride || {}) };
@@ -1058,6 +1627,7 @@ export default function VerseNav() {
               overlayOverride: null,
               chatMode: "dm",
               activeRoomKey: "__pm__",
+              activeRoomLabel: null,
               activeDmThreadId: null,
 
               regionOverride: {
@@ -1083,6 +1653,18 @@ export default function VerseNav() {
         }
 
         case "CLOSE_PRIVATE_MESSAGES": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("feed", {
+              chatMode: null,
+              activeRoomKey: null,
+              activeRoomLabel: null,
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+            });
+            break;
+          }
+
           setRouteState((s) => stripLiveChatState(s));
           break;
         }
@@ -1090,6 +1672,19 @@ export default function VerseNav() {
         case "OPEN_DM_THREAD": {
           const { threadId, label } = payload;
           if (!threadId) return console.warn("OPEN_DM_THREAD missing threadId");
+
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("messages", {
+              chatMode: "dm",
+              activeRoomKey: "__pm__",
+              activeRoomLabel: null,
+              activeDmThreadId: threadId,
+              activeDmThreadLabel: label || null,
+              tabletViewer: null,
+            });
+            break;
+          }
 
           setRouteState((s) => {
             const verseType =
@@ -1105,6 +1700,7 @@ export default function VerseNav() {
               overlayOverride: null,
               chatMode: "dm",
               activeRoomKey: "__pm__",
+              activeRoomLabel: null,
               activeDmThreadId: threadId,
 
               regionOverride: {
@@ -1138,6 +1734,17 @@ export default function VerseNav() {
         }
 
         case "LEAVE_DM_THREAD": {
+          if (isAestheticTablet) {
+            patchState({
+              activeDmThreadId: null,
+              activeDmThreadLabel: null,
+              chatMode: "dm",
+              activeRoomKey: "__pm__",
+              activeRoomLabel: null,
+            });
+            break;
+          }
+
           setRouteState((s) => ({
             ...s,
             activeDmThreadId: null,
@@ -1156,6 +1763,7 @@ export default function VerseNav() {
         case "OPEN_USER_OVERLAY": {
           const { subAccId, verseType } = payload;
           if (!subAccId) return;
+          if (isAestheticTablet) dispatchTabletUiClose();
           
           setRouteState((s) => ({
             ...s,
@@ -1427,6 +2035,7 @@ export default function VerseNav() {
         }
 
         case "OPEN_POST_MODAL": {
+          if (isAestheticTablet) dispatchTabletUiClose();
           const {
             mode = "create",        // "create" | "edit"
             postId = null,          // if edit
@@ -1471,6 +2080,12 @@ export default function VerseNav() {
         }
 
         case "OPEN_EXPLORE": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("explore", { tabletViewer: null });
+            break;
+          }
+
           setRouteState((s) => {
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center || null;
@@ -1526,6 +2141,12 @@ export default function VerseNav() {
         }
 
         case "CLOSE_EXPLORE": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("feed", { tabletViewer: null });
+            break;
+          }
+
           setRouteState((s) => {
             const ro = { ...(s.regionOverride || {}) };
             const prev = s?.prevCenterOverrideBeforeExplore || null;
@@ -1547,6 +2168,7 @@ export default function VerseNav() {
         }
 
         case "OPEN_ACTIVITY_OVERLAY": {
+          if (isAestheticTablet) dispatchTabletUiClose();
           const rect = intent?.anchorRect || null;
 
           setRouteState((prev) => ({
@@ -1581,16 +2203,12 @@ export default function VerseNav() {
 
           // remember where we came from so CLOSE can go back
           const backTo = location.pathname;
-          const cleanedState = stripCenterOverlaysForSettings(cur) || {};
-          const nextState = {
-            ...cleanedState,
-            verseId: resolvedVerseId,
-            settings: { ...(cleanedState?.settings || {}), section: String(sectionId) },
-            settingsReturnTo: backTo,
-          };
+          const nextState = buildSettingsRouteState({}, {
+            sectionId: String(sectionId),
+            backTo,
+          });
 
           routeStateRef.current = nextState;
-          setRouteState(nextState);
 
           navigate(`/verse/${verseName}/settings`, {
             state: nextState,
@@ -1605,9 +2223,10 @@ export default function VerseNav() {
           );
           if (!sectionId) break;
 
-          patchState({
-            settings: { ...(cur?.settings || {}), section: sectionId },
-          });
+          const nextState = buildSettingsRouteState(cur, { sectionId });
+          routeStateRef.current = nextState;
+          setRouteState(nextState);
+          navigate(".", { replace: true, state: nextState, relative: "path" });
           break;
         }
 
@@ -1628,6 +2247,7 @@ export default function VerseNav() {
         }
 
         case "OPEN_BOARD_CREATION": {
+          if (isAestheticTablet) dispatchTabletUiClose();
           const subAccId =
             intent?.payload?.subAccId ||
             subAccnt?.id ||
@@ -1673,13 +2293,120 @@ export default function VerseNav() {
           return;
         }
 
+        case "OPEN_AESTHETIC_TABLET_BOARD": {
+          const boardId = payload?.boardId || payload?.board?.id || null;
+          if (!boardId) break;
+          dispatchTabletUiClose();
+          navTabletSection("board", {
+            tabletViewer: null,
+            tabletBoardSelection: {
+              boardId,
+              boardTitle:
+                payload?.boardTitle ||
+                payload?.board?.title ||
+                payload?.board?.name ||
+                "Board",
+              items: Array.isArray(payload?.items)
+                ? payload.items
+                : (Array.isArray(payload?.board?.items) ? payload.board.items : []),
+              originProfileSubAccId:
+                payload?.originProfileSubAccId ||
+                payload?.board?.originProfileSubAccId ||
+                payload?.board?.subAccId ||
+                subAccnt?.id ||
+                null,
+              readOnly: !!payload?.readOnly,
+              profileIdentity: payload?.profileIdentity || null,
+            },
+          });
+          break;
+        }
+
+        case "OPEN_AESTHETIC_TABLET_BOARD_SECTION": {
+          dispatchTabletUiClose();
+          navTabletSection("board", {
+            tabletViewer: null,
+            tabletBoardSelection: null,
+          });
+          break;
+        }
+
+        case "OPEN_AESTHETIC_TABLET_VIEWER": {
+          const section = payload?.section === "board" ? "board" : "profile";
+          const startPostId = payload?.startPostId || payload?.post?.id || null;
+          if (!startPostId) break;
+          dispatchTabletUiClose();
+          navTabletSection(section, {
+            tabletViewer: {
+              section,
+              source: payload?.source || section,
+              startPostId,
+              items: moveClickedPostFirst(payload?.items || [], startPostId),
+              identity: payload?.identity || null,
+              readOnly: !!payload?.readOnly,
+              fromBoardId: payload?.fromBoardId || null,
+            },
+          });
+          break;
+        }
+
+        case "CLEAR_AESTHETIC_TABLET_VIEWER": {
+          patchState({ tabletViewer: null });
+          break;
+        }
+
+        case "OPEN_AESTHETIC_TABLET_FEED_SEED": {
+          dispatchTabletUiClose();
+          navTabletSection("feed", {
+            feedSeed: payload?.seed || null,
+            aestheticFilter: null,
+            postFocus: null,
+            prevCenterOverrideBeforePostFocus: null,
+            prevCenterOverrideBeforeExplore: null,
+            tabletViewer: null,
+          });
+          break;
+        }
+
+        case "OPEN_AESTHETIC_TABLET_POST_FOCUS": {
+          const postId = payload?.postId || payload?.itemId || null;
+          if (!postId) break;
+          dispatchTabletUiClose();
+          const targetSection =
+            isAestheticTablet &&
+            tabletSection === "board" &&
+            !!routeStateRef.current?.tabletBoardSelection?.boardId
+              ? "board"
+              : "feed";
+          const nextState = {
+            ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})),
+            verseId: resolvedVerseId,
+            tabletViewer: null,
+            activeDmThreadId: null,
+            activeDmThreadLabel: null,
+            chatMode: null,
+            activeRoomKey: null,
+          };
+          routeStateRef.current = nextState;
+          setRouteState(nextState);
+          navigate(`/verse/${verseName}/${targetSection}?focusPostId=${encodeURIComponent(String(postId))}`, {
+            state: nextState,
+          });
+          break;
+        }
+
         default:
           console.warn("Unknown Intent:", intent);
       }
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, stripCenterOverlaysForSettings, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection]);
+
+  useEffect(() => {
+    if (focusPostIdFromQuery) return;
+    focusPostIntentHandledRef.current = "";
+  }, [focusPostIdFromQuery]);
 
   useEffect(() => {
     const postId = String(focusPostIdFromQuery || "").trim();
@@ -1689,7 +2416,8 @@ export default function VerseNav() {
     if (focusPostIntentHandledRef.current === handledKey) return;
 
     const onFeedPath = /\/feed(?:[/?#]|$)/i.test(String(location.pathname || ""));
-    if (!onFeedPath) {
+    const onBoardPath = /\/board(?:[/?#]|$)/i.test(String(location.pathname || ""));
+    if (!onFeedPath && !onBoardPath) {
       const nextState = {
         ...(routeStateRef.current || {}),
         verseId: resolvedVerseId,
@@ -1711,6 +2439,46 @@ export default function VerseNav() {
       },
     });
   }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName]);
+
+  useEffect(() => {
+    const postId = String(focusPostIdFromQuery || "").trim();
+    if (!postId || !verseName || !resolvedVerseId || !rawPayload) return;
+
+    const onFeedPath = /\/feed(?:[/?#]|$)/i.test(String(location.pathname || ""));
+    const onBoardPath = /\/board(?:[/?#]|$)/i.test(String(location.pathname || ""));
+    if (!onFeedPath && !onBoardPath) return;
+    if (String(routeState?.postFocus?.postId || "") !== postId) return;
+
+    const nextQuery = new URLSearchParams(location.search || "");
+    nextQuery.delete("focusPostId");
+
+    const nextState = {
+      ...(routeStateRef.current || {}),
+      verseId: resolvedVerseId,
+    };
+
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextQuery.toString() ? `?${nextQuery.toString()}` : "",
+        hash: location.hash,
+      },
+      {
+        replace: true,
+        state: nextState,
+      }
+    );
+  }, [
+    focusPostIdFromQuery,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+    rawPayload,
+    resolvedVerseId,
+    routeState?.postFocus?.postId,
+    verseName,
+  ]);
 
   useEffect(() => {
     const threadId = String(threadIdFromQuery || "").trim();
@@ -1765,9 +2533,11 @@ export default function VerseNav() {
     routeParams: params,
     routeState,
     setRouteState,
+    isAestheticTablet,
+    tabletSection,
     verseSettings,
     refetchVerseSettings: fetchVerseSettings,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, verseSettings, fetchVerseSettings]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings]);
 
   if (!rawPayload) {
     const loadingVerseKey = String(subAccnt?.versetype || verseName || "").trim().toLowerCase();
@@ -1788,6 +2558,20 @@ export default function VerseNav() {
     );
   }
 
+  const aestheticTabletMessageDetailOpen =
+    isAestheticTablet &&
+    tabletSection === "messages" &&
+    (
+      !!routeState?.activeDmThreadId ||
+      (!!routeState?.activeRoomKey && String(routeState.activeRoomKey) !== "__pm__")
+    );
+  const aestheticTabletBoardDetailOpen =
+    isAestheticTablet &&
+    tabletSection === "board" &&
+    !!routeState?.tabletBoardSelection?.boardId;
+  const aestheticTabletFullDetailOpen =
+    aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen;
+
   return (
     <VerseContext.Provider value={ctxValue}>
       <Routes>
@@ -1795,10 +2579,11 @@ export default function VerseNav() {
 
         {/* Base */}
         <Route path="feed" element={routeEl("feed")} />
-        <Route path="messages" element={routeEl("messages")} />
+        <Route path="explore" element={isAestheticTablet ? routeEl("feed") : <Navigate to={`/verse/${verseName}/feed`} replace />} />
+        <Route path="messages" element={isAestheticTablet ? routeEl("feed") : routeEl("messages")} />
 
         {/* Profile: allow BOTH self and other users */}
-        <Route path="profile" element={routeEl("profile")} />
+        <Route path="profile" element={isAestheticTablet ? routeEl("feed") : routeEl("profile")} />
         <Route path="profile/:id" element={routeEl("profile")} />
 
         {/* Grunge focused aesthetic */}
@@ -1808,7 +2593,7 @@ export default function VerseNav() {
         <Route path="news" element={routeEl("news")} />
         <Route path="watchlist" element={routeEl("watchlist")} />
         <Route path="art" element={routeEl("art")} />
-        <Route path="board" element={routeEl("board")} />
+        <Route path="board" element={isAestheticTablet ? routeEl("feed") : routeEl("board")} />
 
         {/* Series / projects with params (payload must exist under these keys to be meaningful) */}
         <Route path="series/:seriesId" element={routeEl("series")} />
@@ -1819,6 +2604,54 @@ export default function VerseNav() {
         <Route path="settings" element={routeEl("settings")} />
         <Route path="*" element={<Navigate to="feed" replace />} />
       </Routes>
+
+      {isAestheticTablet && tabletSection ? (
+        <>
+          {!aestheticTabletFullDetailOpen ? (
+            <AestheticTabletTrackerRail
+              active={AESTHETIC_TABLET_SECTIONS.has(tabletSection)}
+              initialTheme={readCachedAestheticTrackerTheme(subAccnt)}
+              onOpenTracker={() =>
+                handleIntent({
+                  type: "OPEN_AESTHETIC_TRACKER",
+                  payload: { verseType: subAccnt?.versetype || verseName || "aesthetics" },
+                })
+              }
+            />
+          ) : null}
+          {!aestheticTabletFullDetailOpen ? (
+            <AestheticTabletBottomDock
+              activeSection={tabletSection}
+              profilePfp={subAccnt?.profiledata?.pfp || subAccnt?.profileData?.pfp || ""}
+              fallbackPfp={import.meta.env.VITE_DEFAULT_PFP_URL || ""}
+              onNavigate={(section) => {
+                dispatchTabletUiClose();
+                if (section === "board") {
+                  navTabletSection("board", {
+                    tabletViewer: null,
+                    tabletBoardSelection: null,
+                  });
+                  return;
+                }
+                if (section === "messages") {
+                  navTabletSection("messages", {
+                    chatMode: "dm",
+                    activeRoomKey: "__pm__",
+                    activeRoomLabel: null,
+                    activeDmThreadId: null,
+                    activeDmThreadLabel: null,
+                    tabletViewer: null,
+                  });
+                  return;
+                }
+                navTabletSection(section, {
+                  tabletViewer: null,
+                });
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
     </VerseContext.Provider>
   );
 }

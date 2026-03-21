@@ -5,6 +5,8 @@
  * Quality-of-life toggles MAY fail-open (allow on error).
  */
 
+import { logger } from "../../shared/logger.js";
+
 /**
  * Wrap an async function with fail-closed semantics.
  * If fn throws, returns the denied result instead of allowing.
@@ -19,7 +21,7 @@ export async function withFailClosed(fn, { deniedResult, label = "enforcement" }
   try {
     return await fn();
   } catch (err) {
-    console.warn(`[${label}] settings read failed, denying by policy:`, err?.message);
+    logger.warn({ err, label }, "Settings read failed, denying by policy");
     return deniedResult;
   }
 }
@@ -38,7 +40,7 @@ export async function withFailOpen(fn, { allowedResult, label = "enforcement" } 
   try {
     return await fn();
   } catch (err) {
-    console.warn(`[${label}] settings read failed, allowing by policy:`, err?.message);
+    logger.warn({ err, label }, "Settings read failed, allowing by policy");
     return allowedResult;
   }
 }

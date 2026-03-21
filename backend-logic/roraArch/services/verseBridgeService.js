@@ -19,6 +19,8 @@ import {
   getDmThreadMemberSubAccIds,
   upsertDmMessageActivity,
 } from "../../verseArch/verseModel.js";
+import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 async function hasBlockWithThreadMembers({ userId, threadId, selfSubAccId }) {
   const memberSubAccIds = await getDmThreadMemberSubAccIds({ threadId: Number(threadId) });
@@ -120,6 +122,9 @@ export async function replyToVerseDm(req, res) {
       replyToMessageId: null,
     });
 
+    // Fire-and-forget write-time moderation
+    moderateVerseDm(message, verseKey).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
     // Touch thread timestamp
     await touchDmThread({
       threadId: Number(threadId),
@@ -147,7 +152,7 @@ export async function replyToVerseDm(req, res) {
       }
     } catch (actErr) {
       // Activity creation is best-effort — don't fail the reply
-      console.error("[verseBridge] activity creation error:", actErr.message);
+      logger.error({ err: actErr, context: "replyToVerseDm.activity" }, "Verse DM activity creation failed");
     }
 
     return res.json({
@@ -157,7 +162,7 @@ export async function replyToVerseDm(req, res) {
       sentAt: message.created_at,
     });
   } catch (err) {
-    console.error("[verseBridge] replyToVerseDm error:", err.message);
+    logger.error({ err, context: "replyToVerseDm" }, "Failed to reply to verse DM");
     return res.status(500).json({ error: "Failed to send verse reply" });
   }
 }
@@ -226,15 +231,16 @@ export async function getVerseThreadPreview(req, res) {
       .eq("id", threadId)
       .maybeSingle();
 
+    const filtered = await filterVerseDmMessages(messages.reverse(), userId);
     return res.json({
       threadId,
       verseKey,
       thread: thread || null,
-      messages: messages.reverse(), // chronological order for display
+      messages: filtered,
       selfSubaccountId: sa.id,
     });
   } catch (err) {
-    console.error("[verseBridge] getVerseThreadPreview error:", err.message);
+    logger.error({ err, context: "getVerseThreadPreview" }, "Failed to fetch verse thread preview");
     return res.status(500).json({ error: "Failed to fetch thread preview" });
   }
 }

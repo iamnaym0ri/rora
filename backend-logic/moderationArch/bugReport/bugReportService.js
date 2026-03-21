@@ -21,6 +21,7 @@ import {
   PRIV_AUDIT_TARGETS,
   isTierAtLeast,
 } from "../shared/contracts.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Severity Classification ────────────────────────────────────────
 
@@ -348,5 +349,7 @@ async function insertEvent(bugReportId, eventType, actorType, actorId, { previou
       new_severity: newSeverity || null,
       notes: notes || null,
     })
-    .catch(() => {});
+    .catch((err) => {
+      logger.error({ err, context: "bugReportService.insertEvent", bugReportId, eventType }, "Failed to insert bug report event");
+    });
 }

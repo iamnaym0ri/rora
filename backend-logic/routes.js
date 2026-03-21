@@ -8,6 +8,7 @@ import moderationController from "./moderationArch/moderationController.js";
 import privilegeRouter from "./moderationArch/privilege/privilegeRouter.js";
 import waitlistRoute from "./waitlistRoute.js";
 import { fileURLToPath } from "url";
+import { logger } from "./shared/logger.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,9 +84,9 @@ export default function attachRoutes(app) {
       }
       return sendPortalIndex(res, portalBasePath);
     });
-    console.log("[privilege] Portal route mounted");
+    logger.info("Privilege portal route mounted");
   } else {
-    console.warn("[privilege] PRIV_PORTAL_TOKEN not set — privilege portal disabled");
+    logger.warn("PRIV_PORTAL_TOKEN not set - privilege portal disabled");
   }
 
   // Catch-all for /p/* — return generic 404 (no indication portal exists)

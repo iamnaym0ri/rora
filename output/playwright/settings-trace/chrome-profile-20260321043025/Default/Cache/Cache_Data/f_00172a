@@ -1,0 +1,352 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/main/composer/components/MediaGridPicker.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=3bb45147"; const useRef = __vite__cjsImport3_react["useRef"];
+import { Image, Trash2, Upload, Video } from "/node_modules/.vite/deps/lucide-react.js?v=3bb45147";
+import { bytesToSize, toAcceptString } from "/src/main/composer/lib/mediaUtils.js";
+export default function MediaGridPicker({
+  contentType,
+  assets = [],
+  onAddFiles,
+  onRemoveAsset,
+  flaggedAssetIds = [],
+  layout = "grid",
+  title = "Pick Content",
+  helper = "",
+  addLabel = "Add Files",
+  showHeader = true
+}) {
+  _s();
+  const fileRef = useRef(null);
+  const flagged = new Set(Array.isArray(flaggedAssetIds) ? flaggedAssetIds : []);
+  const isStrip = layout === "strip";
+  const helperText = helper || "Attach up to 10 images or videos.";
+  return /* @__PURE__ */ jsxDEV("section", { className: "main-composer-media-picker", children: [
+    showHeader ? /* @__PURE__ */ jsxDEV("div", { className: "main-composer-step-head", children: [
+      /* @__PURE__ */ jsxDEV("h3", { children: title }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 45,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { children: helperText }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 46,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+      lineNumber: 44,
+      columnNumber: 7
+    }, this) : null,
+    /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-actions", children: [
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "main-composer-nav-btn is-primary",
+          onClick: () => fileRef.current?.click(),
+          children: [
+            /* @__PURE__ */ jsxDEV(Upload, { size: 15 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 56,
+              columnNumber: 11
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: addLabel }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 57,
+              columnNumber: 11
+            }, this)
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 51,
+          columnNumber: 9
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV("small", { children: helperText }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 59,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+      lineNumber: 50,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV(
+      "input",
+      {
+        ref: fileRef,
+        type: "file",
+        hidden: true,
+        accept: toAcceptString(contentType),
+        multiple: true,
+        onChange: (event) => {
+          onAddFiles?.(event.target.files);
+          event.target.value = "";
+        }
+      },
+      void 0,
+      false,
+      {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 62,
+        columnNumber: 7
+      },
+      this
+    ),
+    assets.length > 0 ? isStrip ? /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-strip", children: assets.map(
+      (asset) => /* @__PURE__ */ jsxDEV(
+        "article",
+        {
+          className: `main-composer-media-strip-item${flagged.has(asset.id) ? " is-flagged" : ""}`,
+          children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-strip-thumb", children: asset.kind === "video" ? /* @__PURE__ */ jsxDEV("video", { src: asset.previewUrl, muted: true, playsInline: true, preload: "metadata" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 83,
+              columnNumber: 13
+            }, this) : /* @__PURE__ */ jsxDEV("img", { src: asset.previewUrl, alt: asset.name, loading: "lazy" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 85,
+              columnNumber: 13
+            }, this) }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 81,
+              columnNumber: 15
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                type: "button",
+                className: "main-composer-icon-btn main-composer-media-strip-remove main-composer-media-remove-btn",
+                onClick: () => onRemoveAsset?.(asset.id),
+                title: "Remove media",
+                children: /* @__PURE__ */ jsxDEV(Trash2, { size: 15 }, void 0, false, {
+                  fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                  lineNumber: 94,
+                  columnNumber: 17
+                }, this)
+              },
+              void 0,
+              false,
+              {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 88,
+                columnNumber: 15
+              },
+              this
+            ),
+            flagged.has(asset.id) ? /* @__PURE__ */ jsxDEV("span", { className: "main-composer-media-strip-flag", children: "Needs review" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 96,
+              columnNumber: 40
+            }, this) : null,
+            /* @__PURE__ */ jsxDEV("span", { className: "main-composer-media-strip-meta", children: [
+              asset.kind === "video" ? /* @__PURE__ */ jsxDEV(Video, { size: 12 }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 98,
+                columnNumber: 43
+              }, this) : /* @__PURE__ */ jsxDEV(Image, { size: 12 }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 98,
+                columnNumber: 65
+              }, this),
+              /* @__PURE__ */ jsxDEV("small", { children: bytesToSize(asset.size) }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 99,
+                columnNumber: 17
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 97,
+              columnNumber: 15
+            }, this)
+          ]
+        },
+        asset.id,
+        true,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 77,
+          columnNumber: 9
+        },
+        this
+      )
+    ) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+      lineNumber: 75,
+      columnNumber: 7
+    }, this) : /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-grid", children: assets.map(
+      (asset) => /* @__PURE__ */ jsxDEV("article", { className: `main-composer-media-cell${flagged.has(asset.id) ? " is-flagged" : ""}`, children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-thumb", children: asset.kind === "video" ? /* @__PURE__ */ jsxDEV("video", { src: asset.previewUrl, muted: true, playsInline: true, preload: "metadata" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 110,
+          columnNumber: 13
+        }, this) : /* @__PURE__ */ jsxDEV("img", { src: asset.previewUrl, alt: asset.name, loading: "lazy" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 112,
+          columnNumber: 13
+        }, this) }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 108,
+          columnNumber: 15
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-meta", children: [
+          /* @__PURE__ */ jsxDEV("span", { children: asset.kind === "video" ? /* @__PURE__ */ jsxDEV(Video, { size: 13 }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 116,
+            columnNumber: 49
+          }, this) : /* @__PURE__ */ jsxDEV(Image, { size: 13 }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 116,
+            columnNumber: 71
+          }, this) }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 116,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: asset.name }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 117,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ jsxDEV("small", { children: bytesToSize(asset.size) }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 118,
+            columnNumber: 17
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 115,
+          columnNumber: 15
+        }, this),
+        flagged.has(asset.id) ? /* @__PURE__ */ jsxDEV("p", { className: "main-composer-media-flag", children: "Needs review" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 120,
+          columnNumber: 40
+        }, this) : null,
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "button",
+            className: "main-composer-icon-btn main-composer-media-remove-btn",
+            onClick: () => onRemoveAsset?.(asset.id),
+            title: "Remove media",
+            children: /* @__PURE__ */ jsxDEV(Trash2, { size: 15 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+              lineNumber: 127,
+              columnNumber: 17
+            }, this)
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 121,
+            columnNumber: 15
+          },
+          this
+        )
+      ] }, asset.id, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 107,
+        columnNumber: 9
+      }, this)
+    ) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+      lineNumber: 105,
+      columnNumber: 7
+    }, this) : /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-placeholder", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "main-composer-media-placeholder-head", children: [
+        /* @__PURE__ */ jsxDEV("p", { children: isStrip ? "No attachments yet" : "No media yet" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+          lineNumber: 135,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "button",
+            className: "main-composer-nav-btn main-composer-placeholder-add-btn",
+            onClick: () => fileRef.current?.click(),
+            children: [
+              /* @__PURE__ */ jsxDEV(Upload, { size: 15 }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 141,
+                columnNumber: 15
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { children: isStrip ? "Attach media" : "Add media" }, void 0, false, {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+                lineNumber: 142,
+                columnNumber: 15
+              }, this)
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+            lineNumber: 136,
+            columnNumber: 13
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 134,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("small", { children: isStrip ? "Add images/videos, or publish text only." : "Add images/videos, or post text-only if you want." }, void 0, false, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+        lineNumber: 145,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+      lineNumber: 133,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx",
+    lineNumber: 42,
+    columnNumber: 5
+  }, this);
+}
+_s(MediaGridPicker, "4UJHyBFm9OsKaahfnaT9HCATB1E=");
+_c = MediaGridPicker;
+var _c;
+$RefreshReg$(_c, "MediaGridPicker");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/main/composer/components/MediaGridPicker.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QTtBQUFBO0FBQUE7QUFBQSxhQXNCQTtBQUFBLElBQ0QsS0F6Qkg7QUFBQTtBQUFBO0FBQUE7QUFBQSxXQTBCQSxJQUVBLHVCQUFDLFNBQUksV0FBVSxtQ0FDYjtBQUFBLDZCQUFDLFNBQUksV0FBVSx3Q0FDYjtBQUFBLCtCQUFDLE9BQUdaLG9CQUFVLHVCQUF1QixrQkFBckM7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQUFvRDtBQUFBLFFBQ3BEO0FBQUEsVUFBQztBQUFBO0FBQUEsWUFDQyxNQUFLO0FBQUEsWUFDTCxXQUFVO0FBQUEsWUFDVixTQUFTLE1BQU1MLFFBQVFPLFNBQVNDLE1BQU07QUFBQSxZQUV0QztBQUFBLHFDQUFDLFVBQU8sTUFBTSxNQUFkO0FBQUE7QUFBQTtBQUFBO0FBQUEscUJBQWlCO0FBQUEsY0FDakIsdUJBQUMsVUFBTUgsb0JBQVUsaUJBQWlCLGVBQWxDO0FBQUE7QUFBQTtBQUFBO0FBQUEscUJBQThDO0FBQUE7QUFBQTtBQUFBLFVBTmhEO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxRQU9BO0FBQUEsV0FURjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBVUE7QUFBQSxNQUNBLHVCQUFDLFdBQU9BLG9CQUFVLDZDQUE2Qyx1REFBL0Q7QUFBQTtBQUFBO0FBQUE7QUFBQSxhQUFtSDtBQUFBLFNBWnJIO0FBQUE7QUFBQTtBQUFBO0FBQUEsV0FhQTtBQUFBLE9BeEdKO0FBQUE7QUFBQTtBQUFBO0FBQUEsU0EwR0E7QUFFSjtBQUFDTixHQTlIdUJYLGlCQUFlO0FBQUFrQyxLQUFmbEM7QUFBZSxJQUFBa0M7QUFBQUMsYUFBQUQsSUFBQSIsIm5hbWVzIjpbInVzZVJlZiIsIkltYWdlIiwiVHJhc2gyIiwiVXBsb2FkIiwiVmlkZW8iLCJieXRlc1RvU2l6ZSIsInRvQWNjZXB0U3RyaW5nIiwiTWVkaWFHcmlkUGlja2VyIiwiY29udGVudFR5cGUiLCJhc3NldHMiLCJvbkFkZEZpbGVzIiwib25SZW1vdmVBc3NldCIsImZsYWdnZWRBc3NldElkcyIsImxheW91dCIsInRpdGxlIiwiaGVscGVyIiwiYWRkTGFiZWwiLCJzaG93SGVhZGVyIiwiX3MiLCJmaWxlUmVmIiwiZmxhZ2dlZCIsIlNldCIsIkFycmF5IiwiaXNBcnJheSIsImlzU3RyaXAiLCJoZWxwZXJUZXh0IiwiY3VycmVudCIsImNsaWNrIiwiZXZlbnQiLCJ0YXJnZXQiLCJmaWxlcyIsInZhbHVlIiwibGVuZ3RoIiwibWFwIiwiYXNzZXQiLCJoYXMiLCJpZCIsImtpbmQiLCJwcmV2aWV3VXJsIiwibmFtZSIsInNpemUiLCJfYyIsIiRSZWZyZXNoUmVnJCJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJNZWRpYUdyaWRQaWNrZXIuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZVJlZiB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IHsgSW1hZ2UsIFRyYXNoMiwgVXBsb2FkLCBWaWRlbyB9IGZyb20gXCJsdWNpZGUtcmVhY3RcIjtcbmltcG9ydCB7IGJ5dGVzVG9TaXplLCB0b0FjY2VwdFN0cmluZyB9IGZyb20gXCIuLi9saWIvbWVkaWFVdGlscy5qc1wiO1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBNZWRpYUdyaWRQaWNrZXIoe1xuICBjb250ZW50VHlwZSxcbiAgYXNzZXRzID0gW10sXG4gIG9uQWRkRmlsZXMsXG4gIG9uUmVtb3ZlQXNzZXQsXG4gIGZsYWdnZWRBc3NldElkcyA9IFtdLFxuICBsYXlvdXQgPSBcImdyaWRcIixcbiAgdGl0bGUgPSBcIlBpY2sgQ29udGVudFwiLFxuICBoZWxwZXIgPSBcIlwiLFxuICBhZGRMYWJlbCA9IFwiQWRkIEZpbGVzXCIsXG4gIHNob3dIZWFkZXIgPSB0cnVlLFxufSkge1xuICBjb25zdCBmaWxlUmVmID0gdXNlUmVmKG51bGwpO1xuICBjb25zdCBmbGFnZ2VkID0gbmV3IFNldChBcnJheS5pc0FycmF5KGZsYWdnZWRBc3NldElkcykgPyBmbGFnZ2VkQXNzZXRJZHMgOiBbXSk7XG4gIGNvbnN0IGlzU3RyaXAgPSBsYXlvdXQgPT09IFwic3RyaXBcIjtcbiAgY29uc3QgaGVscGVyVGV4dCA9IGhlbHBlciB8fCBcIkF0dGFjaCB1cCB0byAxMCBpbWFnZXMgb3IgdmlkZW9zLlwiO1xuXG4gIHJldHVybiAoXG4gICAgPHNlY3Rpb24gY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1tZWRpYS1waWNrZXJcIj5cbiAgICAgIHtzaG93SGVhZGVyID8gKFxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tY29tcG9zZXItc3RlcC1oZWFkXCI+XG4gICAgICAgICAgPGgzPnt0aXRsZX08L2gzPlxuICAgICAgICAgIDxwPntoZWxwZXJUZXh0fTwvcD5cbiAgICAgICAgPC9kaXY+XG4gICAgICApIDogbnVsbH1cblxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLWNvbXBvc2VyLW1lZGlhLWFjdGlvbnNcIj5cbiAgICAgICAgPGJ1dHRvblxuICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgIGNsYXNzTmFtZT1cIm1haW4tY29tcG9zZXItbmF2LWJ0biBpcy1wcmltYXJ5XCJcbiAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBmaWxlUmVmLmN1cnJlbnQ/LmNsaWNrKCl9XG4gICAgICAgID5cbiAgICAgICAgICA8VXBsb2FkIHNpemU9ezE1fSAvPlxuICAgICAgICAgIDxzcGFuPnthZGRMYWJlbH08L3NwYW4+XG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgICA8c21hbGw+e2hlbHBlclRleHR9PC9zbWFsbD5cbiAgICAgIDwvZGl2PlxuXG4gICAgICA8aW5wdXRcbiAgICAgICAgcmVmPXtmaWxlUmVmfVxuICAgICAgICB0eXBlPVwiZmlsZVwiXG4gICAgICAgIGhpZGRlblxuICAgICAgICBhY2NlcHQ9e3RvQWNjZXB0U3RyaW5nKGNvbnRlbnRUeXBlKX1cbiAgICAgICAgbXVsdGlwbGVcbiAgICAgICAgb25DaGFuZ2U9eyhldmVudCkgPT4ge1xuICAgICAgICAgIG9uQWRkRmlsZXM/LihldmVudC50YXJnZXQuZmlsZXMpO1xuICAgICAgICAgIGV2ZW50LnRhcmdldC52YWx1ZSA9IFwiXCI7XG4gICAgICAgIH19XG4gICAgICAvPlxuXG4gICAgICB7YXNzZXRzLmxlbmd0aCA+IDAgPyBpc1N0cmlwID8gKFxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tY29tcG9zZXItbWVkaWEtc3RyaXBcIj5cbiAgICAgICAgICB7YXNzZXRzLm1hcCgoYXNzZXQpID0+IChcbiAgICAgICAgICAgIDxhcnRpY2xlXG4gICAgICAgICAgICAgIGtleT17YXNzZXQuaWR9XG4gICAgICAgICAgICAgIGNsYXNzTmFtZT17YG1haW4tY29tcG9zZXItbWVkaWEtc3RyaXAtaXRlbSR7ZmxhZ2dlZC5oYXMoYXNzZXQuaWQpID8gXCIgaXMtZmxhZ2dlZFwiIDogXCJcIn1gfVxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tY29tcG9zZXItbWVkaWEtc3RyaXAtdGh1bWJcIj5cbiAgICAgICAgICAgICAgICB7YXNzZXQua2luZCA9PT0gXCJ2aWRlb1wiID8gKFxuICAgICAgICAgICAgICAgICAgPHZpZGVvIHNyYz17YXNzZXQucHJldmlld1VybH0gbXV0ZWQgcGxheXNJbmxpbmUgcHJlbG9hZD1cIm1ldGFkYXRhXCIgLz5cbiAgICAgICAgICAgICAgICApIDogKFxuICAgICAgICAgICAgICAgICAgPGltZyBzcmM9e2Fzc2V0LnByZXZpZXdVcmx9IGFsdD17YXNzZXQubmFtZX0gbG9hZGluZz1cImxhenlcIiAvPlxuICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1pY29uLWJ0biBtYWluLWNvbXBvc2VyLW1lZGlhLXN0cmlwLXJlbW92ZSBtYWluLWNvbXBvc2VyLW1lZGlhLXJlbW92ZS1idG5cIlxuICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IG9uUmVtb3ZlQXNzZXQ/Lihhc3NldC5pZCl9XG4gICAgICAgICAgICAgICAgdGl0bGU9XCJSZW1vdmUgbWVkaWFcIlxuICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgPFRyYXNoMiBzaXplPXsxNX0gLz5cbiAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICAgIHtmbGFnZ2VkLmhhcyhhc3NldC5pZCkgPyA8c3BhbiBjbGFzc05hbWU9XCJtYWluLWNvbXBvc2VyLW1lZGlhLXN0cmlwLWZsYWdcIj5OZWVkcyByZXZpZXc8L3NwYW4+IDogbnVsbH1cbiAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1tZWRpYS1zdHJpcC1tZXRhXCI+XG4gICAgICAgICAgICAgICAge2Fzc2V0LmtpbmQgPT09IFwidmlkZW9cIiA/IDxWaWRlbyBzaXplPXsxMn0gLz4gOiA8SW1hZ2Ugc2l6ZT17MTJ9IC8+fVxuICAgICAgICAgICAgICAgIDxzbWFsbD57Ynl0ZXNUb1NpemUoYXNzZXQuc2l6ZSl9PC9zbWFsbD5cbiAgICAgICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgICAgPC9hcnRpY2xlPlxuICAgICAgICAgICkpfVxuICAgICAgICA8L2Rpdj5cbiAgICAgICkgOiAoXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1tZWRpYS1ncmlkXCI+XG4gICAgICAgICAge2Fzc2V0cy5tYXAoKGFzc2V0KSA9PiAoXG4gICAgICAgICAgICA8YXJ0aWNsZSBrZXk9e2Fzc2V0LmlkfSBjbGFzc05hbWU9e2BtYWluLWNvbXBvc2VyLW1lZGlhLWNlbGwke2ZsYWdnZWQuaGFzKGFzc2V0LmlkKSA/IFwiIGlzLWZsYWdnZWRcIiA6IFwiXCJ9YH0+XG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1tZWRpYS10aHVtYlwiPlxuICAgICAgICAgICAgICAgIHthc3NldC5raW5kID09PSBcInZpZGVvXCIgPyAoXG4gICAgICAgICAgICAgICAgICA8dmlkZW8gc3JjPXthc3NldC5wcmV2aWV3VXJsfSBtdXRlZCBwbGF5c0lubGluZSBwcmVsb2FkPVwibWV0YWRhdGFcIiAvPlxuICAgICAgICAgICAgICAgICkgOiAoXG4gICAgICAgICAgICAgICAgICA8aW1nIHNyYz17YXNzZXQucHJldmlld1VybH0gYWx0PXthc3NldC5uYW1lfSBsb2FkaW5nPVwibGF6eVwiIC8+XG4gICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1tZWRpYS1tZXRhXCI+XG4gICAgICAgICAgICAgICAgPHNwYW4+e2Fzc2V0LmtpbmQgPT09IFwidmlkZW9cIiA/IDxWaWRlbyBzaXplPXsxM30gLz4gOiA8SW1hZ2Ugc2l6ZT17MTN9IC8+fTwvc3Bhbj5cbiAgICAgICAgICAgICAgICA8cD57YXNzZXQubmFtZX08L3A+XG4gICAgICAgICAgICAgICAgPHNtYWxsPntieXRlc1RvU2l6ZShhc3NldC5zaXplKX08L3NtYWxsPlxuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAge2ZsYWdnZWQuaGFzKGFzc2V0LmlkKSA/IDxwIGNsYXNzTmFtZT1cIm1haW4tY29tcG9zZXItbWVkaWEtZmxhZ1wiPk5lZWRzIHJldmlldzwvcD4gOiBudWxsfVxuICAgICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1pY29uLWJ0biBtYWluLWNvbXBvc2VyLW1lZGlhLXJlbW92ZS1idG5cIlxuICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IG9uUmVtb3ZlQXNzZXQ/Lihhc3NldC5pZCl9XG4gICAgICAgICAgICAgICAgdGl0bGU9XCJSZW1vdmUgbWVkaWFcIlxuICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgPFRyYXNoMiBzaXplPXsxNX0gLz5cbiAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICA8L2FydGljbGU+XG4gICAgICAgICAgKSl9XG4gICAgICAgIDwvZGl2PlxuICAgICAgKSA6IChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLWNvbXBvc2VyLW1lZGlhLXBsYWNlaG9sZGVyXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLWNvbXBvc2VyLW1lZGlhLXBsYWNlaG9sZGVyLWhlYWRcIj5cbiAgICAgICAgICAgIDxwPntpc1N0cmlwID8gXCJObyBhdHRhY2htZW50cyB5ZXRcIiA6IFwiTm8gbWVkaWEgeWV0XCJ9PC9wPlxuICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi1jb21wb3Nlci1uYXYtYnRuIG1haW4tY29tcG9zZXItcGxhY2Vob2xkZXItYWRkLWJ0blwiXG4gICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IGZpbGVSZWYuY3VycmVudD8uY2xpY2soKX1cbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgPFVwbG9hZCBzaXplPXsxNX0gLz5cbiAgICAgICAgICAgICAgPHNwYW4+e2lzU3RyaXAgPyBcIkF0dGFjaCBtZWRpYVwiIDogXCJBZGQgbWVkaWFcIn08L3NwYW4+XG4gICAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8c21hbGw+e2lzU3RyaXAgPyBcIkFkZCBpbWFnZXMvdmlkZW9zLCBvciBwdWJsaXNoIHRleHQgb25seS5cIiA6IFwiQWRkIGltYWdlcy92aWRlb3MsIG9yIHBvc3QgdGV4dC1vbmx5IGlmIHlvdSB3YW50LlwifTwvc21hbGw+XG4gICAgICAgIDwvZGl2PlxuICAgICAgKX1cbiAgICA8L3NlY3Rpb24+XG4gICk7XG59XG4iXSwiZmlsZSI6IkM6L1VzZXJzL0pvc2h1YS9wcm9qZWN0cy9yb3JhL3JvcmEtZnJvbnRlbmQvc3JjL21haW4vY29tcG9zZXIvY29tcG9uZW50cy9NZWRpYUdyaWRQaWNrZXIuanN4In0=

@@ -1,0 +1,37 @@
+{
+   "checksum": "1e54fbb25d92a354f7aeaf576726429e",
+   "roots": {
+      "bookmark_bar": {
+         "children": [  ],
+         "date_added": "13355813645832655",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Bookmarks bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [  ],
+         "date_added": "13355813645832658",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13355813645832660",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "sync_metadata": "CmEKQQiIgQISOyAAkgE2CjQKDmNocm9tZV9zeW5jX2JtEgU1MSFibRoSCQMzjm2hMgYAEQMzjm2hMgYAKURxjm2hMgYAEgAqGE5SNlN5SHJJN2lCK3pscXR5bWdHVEE9PUgDEsMBCAMSvgEKHG5qZ0R1ODhlQ3J2WHA4NnBEN2ZIR2NxRnA4OD0SZlo6QURxdEFaeEs2dGtBZFZwOW9UZ0hIYjdRaFJFencwNFlPdHhVV2ZHaDBlWm90TzhENXZONlFweDJvRm1IQllSSEdSWE5lWXdoSTczcVdCOEFvQStvVmFvVGYxd1lUNDVmblE9PRgAIAAoADDXwdaV0ZCFAzgAQABKHHl6TkIwMWNuNTRBN2NSVTB1VCsvUGdtVHRVbz1aAGUAAAAAEqsBCAESpgEKHHl4Si82ZnZrZWNyN2twNUVRekI0dFdMcGRiRT0STlo6QURxdEFad3BML0dlRUlRWlNJNlNQR3pyeXVQZ2hOY0ZWUTF5aG5QN04rMU00N1NzZ05INlUzYmZKZC9OREhROHRtQ2JNUlpteXFSUhgAIAAoADDXwdaV0ZCFAzgAQABKHGFSQ1dMZ2hGOWI1SW5xS0lEdnVKL2p2UWtGYz1aAGUAAAAAEsMBCAISvgEKHFljU1RvbnZFU1B3cUNzNEwyY3JWaHY2OEw5OD0SZlo6QURxdEFaeVljeFh1YjVkRE9PRTZjdDhTYmpjTUJGZjdQOEduL0FaZ0hhdFlsSVNLVzJoU3gxeUJZQytxQ25RZzZ0UkF2alhhWHBsdmlldjlFbWtvZVNWWlhDbFhlbzdIVVE9PRgAIAAoADDXwdaV0ZCFAzgAQABKHG9QVmtod0JSYlY2NUtDV1IyK0lPTkhXb091OD1aAGUAAAAAMAE4AA==",
+   "version": 1
+}

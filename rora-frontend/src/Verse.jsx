@@ -4,7 +4,7 @@ import { useVerse } from "./verseContext.js";
 import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
 export default function Verse({ payload }) {
-  const { routeState, emitIntent, verseSettings } = useVerse();
+  const { routeState, emitIntent, verseSettings, isAestheticTablet } = useVerse();
 
   const { layout, features, regions } = payload;
 
@@ -191,6 +191,9 @@ export default function Verse({ payload }) {
         maxWidth: shell.maxWidth || "92vw",
         height: shell.height || "90vh",
         maxHeight: shell.maxHeight || "100vh",
+        justifySelf: shell.justifySelf || undefined,
+        alignSelf: shell.alignSelf || undefined,
+        margin: shell.margin || undefined,
       };
 
       const popStyle =
@@ -249,6 +252,7 @@ export default function Verse({ payload }) {
      <div
        className={[
          "verse-surface",
+         isAestheticTablet ? "is-aesthetic-tablet" : "",
          verseSettings?.ui?.reduceMotion ? "reduce-motion" : "",
          verseSettings?.ui?.compactMode ? "compact-mode" : "",
        ].filter(Boolean).join(" ")}

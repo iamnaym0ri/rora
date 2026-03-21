@@ -104,7 +104,7 @@ function pickBanner(profile = {}, fallback = {}) {
 }
 
 export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthetics" }) {
-  const { emitIntent, routeState, userSubAccount, patchUserSubAccount } = useVerse();
+  const { emitIntent, routeState, userSubAccount, patchUserSubAccount, isAestheticTablet } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const resolvedVerseType = String(verseType || "aesthetics").trim() || "aesthetics";
 
@@ -632,6 +632,8 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
       boardsTitle={boardTitle}
       boardsEmptyHint={boardHint}
       rootClassName="userDisplayReadOnly"
+      titleOverride={identity?.displayName ? `${identity.displayName} Profile` : "Profile"}
+      tabletRouteSection={isAestheticTablet ? "profile" : ""}
     />
   );
 }

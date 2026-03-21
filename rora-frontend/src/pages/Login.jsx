@@ -14,9 +14,29 @@ import AuthShell from "./auth/AuthShell.jsx";
  * - This screen now guards both with explicit banners + actionable CTAs.
  */
 
-const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
 const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
+
+function normalizeOAuthProvider(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "google" || clean === "discord") return clean;
+  return "";
+}
+
+function providerLabel(provider) {
+  return normalizeOAuthProvider(provider) === "google" ? "Google" : "Discord";
+}
+
+function inferOauthProvider(payload, fallbackProvider = "") {
+  const directProvider = normalizeOAuthProvider(payload.provider || payload.via);
+  if (directProvider) return directProvider;
+
+  const errorCode = String(payload.error || "").trim().toLowerCase();
+  if (errorCode.startsWith("google")) return "google";
+  if (errorCode.startsWith("discord")) return "discord";
+
+  return normalizeOAuthProvider(fallbackProvider) || "discord";
+}
 
 function parseOAuthParams(search) {
   const params = new URLSearchParams(search || "");
@@ -56,15 +76,15 @@ function sessionQueryNotice(search) {
   return "";
 }
 
-function mapOauthNotice(payload) {
-  const provider = payload.provider || payload.via || "discord";
-  const providerLabel = provider === "google" ? "Google" : "Discord";
+function mapOauthNotice(payload, fallbackProvider = "") {
+  const provider = inferOauthProvider(payload, fallbackProvider);
+  const providerName = providerLabel(provider);
 
   if (payload.token && payload.via) {
     return {
       code: "needs_complete",
       title: "Finish account setup",
-      message: `Your ${providerLabel} signup needs a username before you can log in.`,
+      message: `Your ${providerName} signup needs a username before you can log in.`,
       token: payload.token,
       via: payload.via,
       variant: "is-warning",
@@ -74,8 +94,8 @@ function mapOauthNotice(payload) {
   if (payload.error === "oauth_not_linked" || payload.error === "provider_not_linked") {
     return {
       code: "oauth_not_linked",
-      title: `This ${providerLabel} account is not linked`,
-      message: "Log in with your password, then connect Discord in Settings. Or create a new account with Discord.",
+      title: `This ${providerName} account is not linked`,
+      message: `Log in with your password, then connect ${providerName} in Settings. Or create a new account with ${providerName}.`,
       provider,
       variant: "is-warning",
     };
@@ -85,7 +105,7 @@ function mapOauthNotice(payload) {
     return {
       code: "session_missing",
       title: "Session didn't stick",
-      message: "We couldn't restore your session after redirect. Retry Discord sign-in.",
+      message: `We couldn't restore your session after redirect. Retry ${providerName} sign-in.`,
       provider,
       variant: "is-error",
     };
@@ -94,7 +114,7 @@ function mapOauthNotice(payload) {
   if (payload.error === "discord_failed" || payload.error === "oauth_failed" || payload.error === "google_failed") {
     return {
       code: "oauth_failed",
-      title: `${providerLabel} sign-in failed`,
+      title: `${providerName} sign-in failed`,
       message: "Try again. If this keeps happening, OAuth app config might be incorrect.",
       provider,
       variant: "is-error",
@@ -142,16 +162,15 @@ export default function Login() {
   const visibleProviders = useMemo(() => {
     const providers = [];
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    // Google disabled until envs are configured.
-    if (SHOW_GOOGLE && AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
     return providers;
   }, []);
 
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
+    const pending = getPendingOAuthIntent();
     if (!hasOAuthPayload(parsed)) {
       // Only show pending_unknown when there's an unexpired pending marker
-      const pending = getPendingOAuthIntent();
       if (pending?.intent === "login" && !sessionNotice) {
         setOauthNotice((current) => current || {
           code: "pending_unknown",
@@ -178,11 +197,12 @@ export default function Login() {
       console.info("[oauth-debug]", debugPayload);
     }
 
-    if (parsed.connected === "discord") {
-      toast.success("Discord connected.");
+    const connectedProvider = normalizeOAuthProvider(parsed.connected);
+    if (connectedProvider) {
+      toast.success(`${providerLabel(connectedProvider)} connected.`);
     }
 
-    const mapped = mapOauthNotice(parsed);
+    const mapped = mapOauthNotice(parsed, pending?.provider || "");
     if (mapped) setOauthNotice(mapped);
 
     const stripped = stripOAuthQuery(location.search);
@@ -244,6 +264,9 @@ export default function Login() {
     const url = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
     window.location.href = url;
   };
+
+  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider) || "discord";
+  const oauthNoticeProviderLabel = providerLabel(oauthNoticeProvider);
 
   const handleLoginSubmit = async (event) => {
     event.preventDefault();
@@ -308,8 +331,8 @@ export default function Login() {
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
             {oauthNotice.code === "oauth_failed" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "login")}>
-                Try Discord again
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
+                {`Try ${oauthNoticeProviderLabel} again`}
               </button>
             ) : null}
             {oauthNotice.code === "oauth_not_linked" ? (
@@ -318,13 +341,13 @@ export default function Login() {
               </button>
             ) : null}
             {oauthNotice.code === "oauth_not_linked" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "signup")}>
-                Create account with Discord
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "signup")}>
+                {`Create account with ${oauthNoticeProviderLabel}`}
               </button>
             ) : null}
             {oauthNotice.code === "session_missing" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord", "login")}>
-                Retry Discord sign-in
+              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "login")}>
+                {`Retry ${oauthNoticeProviderLabel} sign-in`}
               </button>
             ) : null}
             {oauthNotice.code === "session_missing" ? (

@@ -13,6 +13,7 @@ import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
+import { logger } from "../../shared/logger.js";
 import {
   SESSION_LIMITS,
   AUTH_RATE_LIMIT,
@@ -76,11 +77,25 @@ function hashSessionToken(token) {
  * @param {string} userAgent
  */
 export async function authenticate({ username, password, totpCode, ipAddress, userAgent }) {
+  const logLoginFailed = (reason, accountId = null) => {
+    auditService.recordAuditEvent({
+      actorAccountId: accountId,
+      actorTier: null,
+      actionType: PRIV_AUDIT_ACTIONS.LOGIN_FAILED,
+      targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+      targetId: accountId,
+      payload: { username, reason },
+      ipAddress,
+    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
+  };
+
   // ── Rate limit check ──
   if (checkRateLimit(ipAddress, _rateLimitByIp)) {
+    logLoginFailed("rate_limit_ip");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
   if (checkRateLimit(username, _rateLimitByUser)) {
+    logLoginFailed("rate_limit_username");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
@@ -90,6 +105,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   if (!account) {
     recordAttempt(ipAddress, _rateLimitByIp);
     recordAttempt(username, _rateLimitByUser);
+    logLoginFailed("account_not_found");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
@@ -97,6 +113,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   if (account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE) {
     recordAttempt(ipAddress, _rateLimitByIp);
     recordAttempt(username, _rateLimitByUser);
+    logLoginFailed("account_inactive", account.id);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
@@ -105,6 +122,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   if (!passwordValid) {
     recordAttempt(ipAddress, _rateLimitByIp);
     recordAttempt(username, _rateLimitByUser);
+    logLoginFailed("bad_password", account.id);
     await checkAccountLockout(username, account);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
@@ -115,6 +133,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
   if (!totpValid) {
     recordAttempt(ipAddress, _rateLimitByIp);
     recordAttempt(username, _rateLimitByUser);
+    logLoginFailed("bad_totp", account.id);
     await checkAccountLockout(username, account);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
@@ -124,6 +143,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
     const allowlist = account.ip_allowlist || [];
     if (allowlist.length > 0 && !isIpAllowed(ipAddress, allowlist)) {
       recordAttempt(ipAddress, _rateLimitByIp);
+      logLoginFailed("ip_not_allowed", account.id);
       throw Object.assign(new Error("Invalid credentials"), { status: 401 });
     }
   }
@@ -162,7 +182,7 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
     ipAddress,
     sessionId: sessionRow.id,
     payload: { ip: ipAddress, userAgent },
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
 
   return {
     sessionToken, // plaintext — sent to client as cookie
@@ -234,7 +254,7 @@ export async function verifyStepUp({ accountId, password, totpCode, ipAddress, s
       ipAddress,
       sessionId,
       payload: { reason: "account_not_found" },
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
     return false;
   }
 
@@ -247,7 +267,7 @@ export async function verifyStepUp({ accountId, password, totpCode, ipAddress, s
       ipAddress,
       sessionId,
       payload: { reason: "invalid_password" },
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
     return false;
   }
 
@@ -261,7 +281,7 @@ export async function verifyStepUp({ accountId, password, totpCode, ipAddress, s
       ipAddress,
       sessionId,
       payload: { reason: "invalid_totp" },
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
     return false;
   }
 
@@ -272,7 +292,7 @@ export async function verifyStepUp({ accountId, password, totpCode, ipAddress, s
     ipAddress,
     sessionId,
     stepUpVerified: true,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
 
   return true;
 }
@@ -350,6 +370,6 @@ async function checkAccountLockout(username, account) {
       targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
       targetId: account.id,
       payload: { reason: "rate_limit_lockout", attempts: entry.count },
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
   }
 }

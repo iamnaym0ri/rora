@@ -9,6 +9,7 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Strategy as DiscordStrategy } from "passport-discord-auth";
 import { extractGoogleProfile, extractDiscordProfile } from "../contracts/oauthContracts.js";
+import { logger } from "../../shared/logger.js";
 
 // Passport serialize/deserialize stubs (we don't use passport sessions)
 passport.serializeUser((user, done) => done(null, user));
@@ -35,9 +36,9 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
       }
     )
   );
-  console.log("[passport] Google strategy registered");
+  logger.info("Google strategy registered");
 } else {
-  console.warn("[passport] Google OAuth not configured — missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET");
+  logger.warn("Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET");
 }
 
 // ─── Discord Strategy ────────────────────────────────────────────────
@@ -61,9 +62,9 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
       }
     )
   );
-  console.log("[passport] Discord strategy registered");
+  logger.info("Discord strategy registered");
 } else {
-  console.warn("[passport] Discord OAuth not configured — missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET");
+  logger.warn("Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET");
 }
 
 export default passport;

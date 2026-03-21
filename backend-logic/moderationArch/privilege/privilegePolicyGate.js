@@ -9,6 +9,7 @@
  */
 
 import * as auditService from "./privilegeAuditService.js";
+import { logger } from "../../shared/logger.js";
 import {
   isTierAtLeast,
   PRIVILEGE_TIERS,
@@ -200,5 +201,5 @@ function logRejection(actor, action, reason, opts) {
     payload: { action, reason, ...opts },
     ipAddress: opts.ipAddress || null,
     sessionId: opts.sessionId || null,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegePolicyGate' }, 'Audit event write failed'));
 }

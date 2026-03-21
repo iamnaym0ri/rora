@@ -17,6 +17,8 @@ function resolveMediaUrl(url, baseUrl = "") {
   return `${baseUrl}/${u}`;
 }
 
+const FEED_EVENT_ENDPOINT = "/verses/feed/event";
+
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
   const {
     emitIntent,
@@ -91,7 +93,8 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const scrollRef = useRef(null);
   const cursorRef = useRef(null);
-  const viewedOnceRef = useRef(new Set()); 
+  const viewedOnceRef = useRef(new Set());
+  const viewEmittedRef = useRef(new Set());
 
   const handleIntent = (type, payload = {}, meta = {}) =>
     emitIntent({ type, from: "FeedBlock", payload, meta });
@@ -156,7 +159,15 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
     return {
       id: p.id,
-      verseSubaccountId: p.verse_subaccount_id ?? p.verseSubaccountId ?? null,
+      verseSubaccountId:
+        p.verse_subaccount_id ??
+        p.verseSubaccountId ??
+        p.subAccId ??
+        p.sub_acc_id ??
+        p.subaccountId ??
+        p.authorSubAccId ??
+        p.author_sub_acc_id ??
+        null,
       userId: p.user_id ?? p.userId ?? null,
       postType: p.post_type ?? p.postType ?? p.type ?? "media",
       text: p.text_content ?? p.textContent ?? p.caption ?? p.text ?? "",
@@ -165,7 +176,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       commentCount: p.comment_count ?? p.commentCount ?? 0,
       likedByMe: p.liked_by_me ?? p.likedByMe ?? false,
       viewCount: Number(p.view_count ?? p.viewCount ?? 0),
-      author: { username },
+      author: { username: p.author?.username || username },
       score: p.score ?? null,
       reasons: p.reasons ?? null,
       sensitive: p.sensitive ?? p.is_sensitive ?? false,
@@ -317,6 +328,56 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return () => el.removeEventListener("scroll", onScroll);
   }, [hasMore, loadingMore, loading, fetchPage]);
 
+  // Part 3: IntersectionObserver for view events — fires when a post card
+  // is >= 50% visible for at least 500ms.
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container || !verseType) return;
+
+    const timers = new Map();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const postId = entry.target.dataset.feedPostId;
+          if (!postId) continue;
+
+          if (entry.isIntersecting) {
+            if (viewEmittedRef.current.has(postId)) continue;
+            if (timers.has(postId)) continue;
+            const tid = setTimeout(() => {
+              timers.delete(postId);
+              if (viewEmittedRef.current.has(postId)) return;
+              viewEmittedRef.current.add(postId);
+              axios.post(FEED_EVENT_ENDPOINT, {
+                verseType,
+                postId: Number(postId),
+                eventType: "view",
+              }).catch(() => {});
+            }, 500);
+            timers.set(postId, tid);
+          } else {
+            const tid = timers.get(postId);
+            if (tid != null) {
+              clearTimeout(tid);
+              timers.delete(postId);
+            }
+          }
+        }
+      },
+      { root: container, threshold: 0.5 }
+    );
+
+    const cards = container.querySelectorAll("[data-feed-post-id]");
+    cards.forEach((card) => observer.observe(card));
+
+    return () => {
+      observer.disconnect();
+      for (const tid of timers.values()) clearTimeout(tid);
+      timers.clear();
+    };
+  }, [visibleItems, verseType]);
+
   return (
     <div className={`feed-block mode-${mode} ${items.length === 0 ? "feedBlock-empty" : ""} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""}`}>
       {uiCfg.title ? (
@@ -351,7 +412,9 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                 showSensitive={verseSettings?.feed?.showSensitive ?? true}
                 autoPlay={verseSettings?.feed?.autoplay ?? false}
                 onHide={() => interaction?.onHide?.(p)}
-                onOpen={() => onOpen(p)}
+                onOpen={() => (interaction?.onOpen ? interaction.onOpen(p) : onOpen(p))}
+                onLongPress={(meta) => interaction?.onLongPress?.(p, meta)}
+                longPressMs={interaction?.longPressMs}
                 onUser={() =>
                   handleIntent("OPEN_USER_OVERLAY", {
                     subAccId: p.verseSubaccountId,
@@ -374,18 +437,75 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   );
 }
 
-function FeedCard({ post, actionMode="open", onHide, onOpen, onUser, card="media", showSensitive=true, autoPlay=false }) {
+function FeedCard({
+  post,
+  actionMode = "open",
+  onHide,
+  onOpen,
+  onLongPress,
+  longPressMs = 450,
+  onUser,
+  card = "media",
+  showSensitive = true,
+  autoPlay = false,
+}) {
   const isMedia = card === "media";
   const isSensitiveBlurred = post.sensitive && !showSensitive;
   const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(post.coverUrl || "");
-
-  const onClick = () => (actionMode === "hide" ? onHide?.() : onOpen?.());
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  const longPressTimerRef = useRef(null);
+  const longPressHandledRef = useRef(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearLongPress(), []);
+
+  const onClick = () => {
+    if (longPressHandledRef.current) {
+      longPressHandledRef.current = false;
+      return;
+    }
+    if (actionMode === "hide") onHide?.();
+    else onOpen?.();
+  };
+
+  const startLongPress = (event) => {
+    if (typeof onLongPress !== "function") return;
+    clearLongPress();
+    longPressHandledRef.current = false;
+    const target = event.currentTarget;
+    const rect = target?.getBoundingClientRect?.() || null;
+    longPressTimerRef.current = setTimeout(() => {
+      longPressHandledRef.current = true;
+      onLongPress({
+        anchorRect: rect
+          ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
+          : null,
+      });
+    }, Math.max(250, Number(longPressMs) || 450));
+  };
+
+  const cancelLongPress = () => {
+    clearLongPress();
+    setTimeout(() => {
+      longPressHandledRef.current = false;
+    }, 0);
+  };
 
   return (
     <article
       className={`feed-card card-${card} type-${post.postType}${isSensitiveBlurred ? " is-sensitive" : ""}`}
+      data-feed-post-id={post.id}
       onClick={onClick}
+      onPointerDown={startLongPress}
+      onPointerUp={cancelLongPress}
+      onPointerLeave={cancelLongPress}
+      onPointerCancel={cancelLongPress}
       role="button"
       tabIndex={0}
       title={actionMode === "hide" ? "Click to hide" : "Open"}

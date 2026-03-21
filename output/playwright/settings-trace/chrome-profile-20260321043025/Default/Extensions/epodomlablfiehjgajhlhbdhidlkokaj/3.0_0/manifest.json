@@ -1,0 +1,22 @@
+{
+   "action": {
+      "default_icon": "assets/images/icon_19.png",
+      "default_popup": "popup.html",
+      "default_title": "Outliner CSS"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "description": "A totally awesome structure and layout debugger that inserts CSS outlines to all elements.",
+   "icons": {
+      "128": "assets/images/icon_128.png",
+      "16": "assets/images/icon_16.png",
+      "48": "assets/images/icon_48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl9OXjBXdjb5d9TdEQVc9iqDYgEdLZrx330/FIMLuuoECv9tAkig5cpJ8hIP1PJ4GKi9AvCTCvbaHm38w5k1GWaNgo0+KFxNcZg3/PX3Lug9qx1wjAj42/ezBIS6au2UmeH7zDzQJ5RqYE9mHkdO6dn0nvJ25ZhYoK5+grPSGm568snaiP32AOOtFud90Jk3fd84ILKroVCjhwXHGqAAMPhY98IHL2YelHPqRhZMAXunRZAF5O/kLYg8R2ZcvUuaRBDjnr0sYiZyLwdaOfIzxGxjSB6A1bpqAgAWLwejyXuvIqknc3g4Wrw6DL6r5VDH1RRt68zwhcNxEVY1q6QJFRwIDAQAB",
+   "manifest_version": 3,
+   "name": "Outliner CSS",
+   "permissions": [ "storage", "activeTab", "scripting" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "3.0"
+}

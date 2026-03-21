@@ -21,6 +21,7 @@ import LoadingState from "../../components/LoadingState.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
 import { useMain } from "../useMain.js";
@@ -963,7 +964,9 @@ export default function FeedSection({ versePriorityContext = null }) {
   const overlayViewportRef = useRef(null);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const postOverlayCloseTimerRef = useRef(null);
+  const tabletActionPillRef = useRef(null);
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
+  const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
   const packetListRef = useRef(null);
   const tabletAutoLoadLockRef = useRef(false);
@@ -987,6 +990,24 @@ export default function FeedSection({ versePriorityContext = null }) {
   useEffect(() => {
     nextCursorRef.current = nextCursor;
   }, [nextCursor]);
+
+  useEffect(() => {
+    if (isTabletFeedLayout) return;
+    setTabletActionsOpen(false);
+  }, [isTabletFeedLayout]);
+
+  useEffect(() => {
+    if (!tabletActionsOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      const target = event?.target;
+      if (tabletActionPillRef.current?.contains(target)) return;
+      setTabletActionsOpen(false);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [tabletActionsOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -1745,45 +1766,6 @@ export default function FeedSection({ versePriorityContext = null }) {
               <h3>Friends Corner</h3>
               <p>Tap a friend row to expand activity.</p>
             </div>
-            <div className="main-friends-corner-tablet-actions">
-              <button
-                type="button"
-                className="main-top-create-btn"
-                onClick={() => {
-                  setTabletFriendsOpen(false);
-                  setComposerOpen(true);
-                }}
-                aria-label="Create on Main"
-                title="Create on Main"
-              >
-                <SquarePen size={15} />
-                <span>Create</span>
-              </button>
-              <button
-                type="button"
-                className="main-circle-btn main-top-verse-settings-btn"
-                onClick={() => {
-                  setTabletFriendsOpen(false);
-                  setVerseSettingsOpen((prev) => !prev);
-                }}
-                aria-label="Verse settings"
-                title="Verse settings"
-              >
-                <Settings size={18} />
-              </button>
-              <button
-                type="button"
-                className="main-circle-btn main-top-main-settings-btn"
-                onClick={() => {
-                  setTabletFriendsOpen(false);
-                  navigate("/settings");
-                }}
-                aria-label="Main settings"
-                title="Main settings"
-              >
-                <Settings2 size={18} />
-              </button>
-            </div>
           </div>
           <button
             type="button"
@@ -1945,6 +1927,73 @@ export default function FeedSection({ versePriorityContext = null }) {
           )}
         </aside>
       </div>
+
+      {isTabletFeedLayout ? (
+        <div
+          ref={tabletActionPillRef}
+          className={`main-feed-tablet-actions-shell${tabletActionsOpen ? " is-open" : ""}`}
+        >
+          <div className={`main-feed-tablet-actions-panel${tabletActionsOpen ? " is-open" : ""}`} aria-hidden={!tabletActionsOpen}>
+            <>
+              <button
+                type="button"
+                className="main-feed-tablet-actions-close"
+                onClick={() => setTabletActionsOpen(false)}
+                aria-label="Close feed actions"
+              >
+                <ChevronRight size={16} />
+              </button>
+              <div className="main-feed-tablet-actions-pill" role="menu" aria-label="Feed tablet actions">
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setComposerOpen(true);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Create on Main"
+                  title="Create on Main"
+                >
+                  <SquarePen size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    setVerseSettingsOpen((prev) => !prev);
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Verse settings"
+                  title="Verse settings"
+                >
+                  <Settings size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="main-circle-btn"
+                  onClick={() => {
+                    navigate("/settings");
+                    setTabletActionsOpen(false);
+                  }}
+                  aria-label="Main settings"
+                  title="Main settings"
+                >
+                  <Settings2 size={16} />
+                </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
+              </div>
+            </>
+          </div>
+          <button
+            type="button"
+            className={`main-feed-tablet-actions-fab${tabletActionsOpen ? " is-hidden" : ""}`}
+            onClick={() => setTabletActionsOpen(true)}
+            aria-label="Open feed actions"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+      ) : null}
 
       <FeedShareModal
         open={shareModalState.open}

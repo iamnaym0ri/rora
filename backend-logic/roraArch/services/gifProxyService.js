@@ -12,6 +12,7 @@
 
 import axios from "axios";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Environment ────────────────────────────────────────────────────
 
@@ -200,7 +201,7 @@ export async function searchGifs(req, res) {
 
     return res.json({ ...payload, cached: false, ttlSeconds: GIPHY_CACHE_TTL_S });
   } catch (err) {
-    console.error("[gifProxy.search] error:", err.code || err.message);
+    logger.error({ err, context: "searchGifs" }, "GIF proxy search failed");
     if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
       return res.status(502).json({ message: "GIF provider unavailable", code: "provider_unavailable" });
     }
@@ -269,7 +270,7 @@ export async function trendingGifs(req, res) {
 
     return res.json({ ...payload, cached: false, ttlSeconds: GIPHY_CACHE_TTL_S });
   } catch (err) {
-    console.error("[gifProxy.trending] error:", err.code || err.message);
+    logger.error({ err, context: "trendingGifs" }, "GIF proxy trending lookup failed");
     if (err.code === "ECONNABORTED" || err.message?.includes("timeout")) {
       return res.status(502).json({ message: "GIF provider unavailable", code: "provider_unavailable" });
     }
@@ -317,7 +318,7 @@ export async function getGifById(req, res) {
 
     return res.json({ ...payload, cached: false });
   } catch (err) {
-    console.error("[gifProxy.getById] error:", err.code || err.message);
+    logger.error({ err, context: "getGifById" }, "GIF proxy get-by-id failed");
     if (err.response?.status === 404) {
       return res.status(404).json({ message: "GIF not found", code: "not_found" });
     }

@@ -59,6 +59,7 @@ export default function GateScreen() {
           <input
             type="text"
             autoComplete="username"
+            data-filled={form.username ? "true" : "false"}
             value={form.username}
             onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))}
             required
@@ -70,6 +71,7 @@ export default function GateScreen() {
           <input
             type="password"
             autoComplete="current-password"
+            data-filled={form.password ? "true" : "false"}
             value={form.password}
             onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
             required
@@ -84,6 +86,7 @@ export default function GateScreen() {
             pattern="[0-9]{6}"
             maxLength={6}
             autoComplete="one-time-code"
+            data-filled={form.totpCode ? "true" : "false"}
             value={form.totpCode}
             onChange={(event) => setForm((current) => ({ ...current, totpCode: event.target.value }))}
             required

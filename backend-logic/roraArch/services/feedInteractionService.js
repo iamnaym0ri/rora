@@ -17,7 +17,8 @@ import {
   emitContentShared,
 } from "./inboxService.js";
 import { findOrCreateDirectThread, addMessage } from "../models/messagingModel.js";
-import { moderateComment } from "../../moderationArch/moderationHooks.js";
+import { moderateComment, filterComments } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Helpers ─────────────────────────────────────────────────
 
@@ -150,15 +151,15 @@ export async function toggleLikeV2(req, res) {
           postId,
           postType: postMeta.post_type,
           postAuthorId: postMeta.user_id,
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
       } else {
-        emitPostUnliked({ likerId: userId, postId }).catch(() => {});
+        emitPostUnliked({ likerId: userId, postId }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
       }
     }
 
     return res.json({ liked, likeCount, subaccountId });
   } catch (err) {
-    console.error("[feedInteraction] toggleLikeV2 error:", err.message);
+    logger.error({ err, context: 'toggleLikeV2' }, 'Failed to toggle like');
     return res.status(500).json({ error: "Failed to toggle like" });
   }
 }
@@ -244,7 +245,7 @@ export async function createInteractionV2(req, res) {
       user_id: userId,
       post_id: postId,
       verse_subaccount_id: subaccountId,
-    }, postMeta.verse_type ? "verse" : "main").catch(() => {});
+    }, postMeta.verse_type ? "verse" : "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     // Inbox event (fire-and-forget)
     if (postMeta.user_id !== userId) {
@@ -258,7 +259,7 @@ export async function createInteractionV2(req, res) {
         commentId: comment.id,
         commentPreview: String(text).trim(),
         parentCommentId: parentCommentId || null,
-      }).catch(() => {});
+      }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
     }
 
     return res.status(201).json({
@@ -275,7 +276,7 @@ export async function createInteractionV2(req, res) {
       },
     });
   } catch (err) {
-    console.error("[feedInteraction] createInteractionV2 error:", err.message);
+    logger.error({ err, context: 'createInteractionV2' }, 'Failed to create comment');
     return res.status(500).json({ error: "Failed to create comment" });
   }
 }
@@ -352,9 +353,10 @@ export async function getInteractionsV2(req, res) {
       };
     });
 
-    return res.json({ interactions });
+    const filtered = await filterComments(interactions, req.session.user.id);
+    return res.json({ interactions: filtered });
   } catch (err) {
-    console.error("[feedInteraction] getInteractionsV2 error:", err.message);
+    logger.error({ err, context: 'getInteractionsV2' }, 'Failed to fetch interactions');
     return res.status(500).json({ error: "Failed to fetch interactions" });
   }
 }
@@ -432,7 +434,7 @@ export async function shareContent(req, res) {
       contentType,
       contentPreview: contentPreview || null,
       navTarget: navTarget || null,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Inbox event emission failed'));
 
     return res.json({
       shared: true,
@@ -440,7 +442,7 @@ export async function shareContent(req, res) {
       deliveredToUserId: friendId,
     });
   } catch (err) {
-    console.error("[feedInteraction] shareContent error:", err.message);
+    logger.error({ err, context: 'shareContent' }, 'Failed to share content');
     return res.status(500).json({ error: "Failed to share content" });
   }
 }

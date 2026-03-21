@@ -275,10 +275,52 @@ a {
 }
 
 .gate-screen__form {
-  width: min(24rem, 100%);
+  width: min(30rem, 100%);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  padding: 1.35rem;
+  border: 1px solid var(--portal-line-strong);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.gate-screen__form .field input {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 0.78rem 0.85rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.gate-screen__form .field input:focus {
+  border-color: rgba(255, 142, 170, 0.34);
+  box-shadow: 0 0 0 1px rgba(255, 142, 170, 0.12);
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.gate-screen__form .field input[data-filled="true"] {
+  background: rgba(255, 112, 144, 0.06);
+}
+
+.gate-screen__form .field input[data-filled="true"]:focus {
+  background: rgba(255, 112, 144, 0.08);
+}
+
+.gate-screen__form .field input:-webkit-autofill,
+.gate-screen__form .field input:-webkit-autofill:hover,
+.gate-screen__form .field input:-webkit-autofill:focus,
+.gate-screen__form .field input:-webkit-autofill:active {
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 1000px rgba(255, 112, 144, 0.08) inset,
+    0 0 0 1px rgba(255, 142, 170, 0.16);
+  border: 1px solid rgba(255, 142, 170, 0.22);
+  caret-color: rgba(255, 255, 255, 0.96);
+}
+
+.gate-screen__form .field input::selection {
+  background: rgba(255, 142, 170, 0.22);
 }
 
 .gate-screen__line {
@@ -313,6 +355,7 @@ a {
 
 .gate-screen__submit {
   width: 100%;
+  border-radius: 0;
 }
 
 .gate-screen__legal {

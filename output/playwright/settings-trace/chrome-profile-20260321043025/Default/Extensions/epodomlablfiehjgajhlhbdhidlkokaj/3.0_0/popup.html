@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/styles.min.css"> 
+</head>
+<body>
+    <div class="card">
+        <header class="card-header">
+          <p class="card-header-title">
+            Outliner CSS &nbsp;<span class="message"></span>
+          </p> 
+        </header>
+        <div class="card-content">
+          <div class="content"> 
+          <div class="columns"> 
+            <div class="column">   
+              <p>A structure and layout debugger that outlines all elements for easy visualization.</p> 
+            </div>
+          </div> 
+          <div class="columns"> 
+            <div class="column column--full">   
+              <h2>Color</h2> 
+            </div>
+            <div class="column">  
+              <button class="button u-red radio radio--color"  data-color="rgba(255,0,0,1)"><span class="tag"></span></button>
+            </div> 
+            <div class="column">
+              <button class="button u-green radio radio--color" data-color="rgba(0,255,0,1)"><span class="tag"></span></button>
+            </div>  
+            <div class="column">
+              <button class="button u-blue radio radio--color" data-color="rgba(0,0,255,1)"><span class="tag"></span></button>
+            </div>  
+            <div class="column">
+              <button class="button u-yellow radio radio--color" data-color="rgba(255,205,50,1)"><span class="tag"></span></button>
+            </div>   
+            <div class="column">
+              <button class="button u-black radio radio--color" data-color="rgba(0,0,0,1)"><span class="tag"></span></button>
+            </div> 
+          </div> 
+          <div class="columns"> 
+            <div class="column column--full">   
+              <h2>Background</h2> 
+            </div>
+            <div class="column">   
+              <input id="toggle-opacity" class="switch js-switch"  type="checkbox">
+              <label for="toggle-opacity"></label> 
+            </div> 
+          </div> 
+          </div>
+        </div>
+        <footer class="card-footer">  
+          <a id="reset" class="card-footer-item button-reset js-reset">Reset</a> 
+        </footer>
+      </div>
+  <script src="popup.js"></script>
+</body>
+</html>

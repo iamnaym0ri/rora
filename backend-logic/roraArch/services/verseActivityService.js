@@ -9,6 +9,7 @@
 
 import * as verseActivityModel from "../models/verseActivityModel.js";
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 // Rate limit: at most 1 dwell_ping per 60s per user+verse
 const DWELL_PING_INTERVAL_MS = 60 * 1000;
@@ -34,7 +35,7 @@ async function getJoinedVerseSet(userId) {
     .is("deactivated_at", null);
 
   if (error) {
-    console.error("[verseActivityService] joined verse lookup failed:", error.message);
+    logger.error({ err: error, context: "getJoinedVerseSet" }, "Joined verse lookup failed");
     return new Set();
   }
 
@@ -78,7 +79,7 @@ export async function recordProfileActivitySafe(userId, verseKey, sourceEventTyp
   try {
     await recordProfileActivity(userId, verseKey, sourceEventType, surface, context);
   } catch (err) {
-    console.warn("[verseActivityService] suppressed:", err.message);
+    logger.warn({ err, context: "recordProfileActivitySafe" }, "Profile activity side-write suppressed");
   }
 }
 

@@ -1,0 +1,501 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/PrivacyPolicy.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import { Link, useLocation } from "/node_modules/.vite/deps/react-router-dom.js?v=3bb45147";
+import roraLogo from "/src/assets/1.png?import";
+import { useAuth } from "/src/useAuth.js";
+function formatAcceptedAt(value) {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleString();
+}
+export default function PrivacyPolicy() {
+  _s();
+  const location = useLocation();
+  const {
+    user,
+    legalStatus,
+    legalLoading,
+    legalAccepting,
+    acceptLegalPolicies
+  } = useAuth();
+  const privacyAccepted = legalStatus?.acceptedPrivacy?.isCurrent === true;
+  const privacyAcceptedAt = formatAcceptedAt(legalStatus?.acceptedPrivacy?.acceptedAt);
+  const from = String(new URLSearchParams(location.search || "").get("from") || "").trim().toLowerCase();
+  const source = from === "register" || from === "register-complete" || from === "settings" ? from : "";
+  const sourceQuery = source ? `?from=${encodeURIComponent(source)}` : "";
+  const backTarget = source === "register" ? "/register" : source === "register-complete" ? "/register/complete" : user ? "/app" : "/register";
+  return /* @__PURE__ */ jsxDEV("div", { className: "legal-doc-page", children: [
+    /* @__PURE__ */ jsxDEV("header", { className: "legal-doc-header", children: /* @__PURE__ */ jsxDEV("img", { src: roraLogo, alt: "Rora", className: "legal-doc-logo" }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+      lineNumber: 55,
+      columnNumber: 9
+    }, this) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+      lineNumber: 54,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("main", { className: "legal-doc-main", children: /* @__PURE__ */ jsxDEV("article", { className: "legal-doc-paper", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "legal-doc-meta", children: [
+        /* @__PURE__ */ jsxDEV("p", { className: "legal-doc-kicker", children: "Rora Main" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 61,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("h1", { children: "Privacy Policy" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 62,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { children: "Last updated: March 12, 2026" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 63,
+          columnNumber: 13
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+        lineNumber: 60,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "legal-doc-content", role: "document", "aria-label": "Privacy Policy content", children: [
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "1. Overview" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 68,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "This Privacy Policy explains how Rora collects, uses, and shares information when you use the service. We aim to minimize unnecessary data collection and reduce data leakage from embedded third-party media where feasible." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 69,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 67,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "2. Information We Collect" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 77,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("ul", { children: [
+            /* @__PURE__ */ jsxDEV("li", { children: "Account information: email, username, display name, and authentication identifiers." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 79,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Profile information: profile photo, banner/background images, and bio if provided." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 80,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Content you create: posts, messages, attachments, and related metadata." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 81,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Usage/device data: logs for security/debugging and basic device/browser data." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 82,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Cookies: session cookies and security cookies (for example CSRF protection)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 83,
+              columnNumber: 17
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 78,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 76,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "3. How We Use Information" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 88,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("ul", { children: [
+            /* @__PURE__ */ jsxDEV("li", { children: "Provide and operate the service (account access, content delivery, messaging)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 90,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Secure the service (fraud prevention, abuse detection, and rate limiting)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 91,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Improve performance and reliability (monitoring and debugging)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 92,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Send transactional emails (verification codes and security notices)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 93,
+              columnNumber: 17
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 89,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 87,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "4. How We Share Information" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 98,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "We share information only as needed to operate the service, including with service providers that help us run Rora." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 99,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("ul", { children: [
+            /* @__PURE__ */ jsxDEV("li", { children: "Infrastructure/hosting providers (application, database, and storage)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 104,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Email delivery providers for verification and security emails." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 105,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "OAuth providers when you choose those sign-in methods." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 106,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Real-time communications providers for voice/video features." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 107,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "GIF providers when you search for GIFs." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 108,
+              columnNumber: 17
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 103,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "We may also share information if required by law, or to protect the rights, safety, and security of Rora and its users." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 110,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 97,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "5. Third-Party Content and Embedded Media" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 117,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "Some user content may include links or embedded media hosted by third parties. When media is loaded directly from third-party domains, that third party may receive your IP address and request metadata." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 118,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "Where feasible, we route certain discovery requests through our backend to reduce exposure." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 122,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 116,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "6. Cookies and Similar Technologies" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 128,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "We use cookies to keep you signed in and protect your account and the service. Session cookies are typically required for core functionality." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 129,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "You can control cookies through browser settings, but disabling cookies may break login and other features." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 133,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 127,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "7. Data Retention" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 140,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "We retain information as long as needed to provide the service and comply with legal obligations. We may delete or anonymize data when it is no longer needed." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 141,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "Beta note: certain event logs and activity streams may be retained for limited periods based on operational needs." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 145,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 139,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "8. Security" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 152,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "We use reasonable security measures including HTTPS, access controls, and monitoring. However, no system is 100% secure." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 153,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 151,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "9. Your Choices and Rights" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 160,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("ul", { children: [
+            /* @__PURE__ */ jsxDEV("li", { children: "You can update profile information in the app." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 162,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "You can request account deletion by contacting us (beta: manual processing)." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 163,
+              columnNumber: 17
+            }, this),
+            /* @__PURE__ */ jsxDEV("li", { children: "Depending on your location, you may have rights to access, correct, or delete personal data." }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 164,
+              columnNumber: 17
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 161,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 159,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "10. Children's Privacy" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 169,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: "The service is not intended for children under 16. We do not knowingly collect personal information from children under 16. If you believe a child provided personal information, contact us and we will take steps to delete it." }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 170,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 168,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "11. Changes to this Policy" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 178,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: 'We may update this Privacy Policy over time. We will update the "Last updated" date and provide notice in-app if changes are material.' }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 179,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 177,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("section", { children: [
+          /* @__PURE__ */ jsxDEV("h2", { children: "12. Contact" }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 186,
+            columnNumber: 15
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { children: [
+            "Privacy questions? Contact: ",
+            /* @__PURE__ */ jsxDEV("a", { href: "mailto:rora.social77@gmail.com", children: "rora.social77@gmail.com" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+              lineNumber: 188,
+              columnNumber: 45
+            }, this),
+            "."
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 187,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 185,
+          columnNumber: 13
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+        lineNumber: 66,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+      lineNumber: 59,
+      columnNumber: 9
+    }, this) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+      lineNumber: 58,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("footer", { className: "legal-doc-footer", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: `legal-doc-status${privacyAccepted ? " is-accepted" : " is-pending"}`, children: [
+        /* @__PURE__ */ jsxDEV("span", { children: "Privacy Status" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 197,
+          columnNumber: 11
+        }, this),
+        !user ? /* @__PURE__ */ jsxDEV("strong", { children: "Sign in to view acceptance status." }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 199,
+          columnNumber: 11
+        }, this) : legalLoading ? /* @__PURE__ */ jsxDEV("strong", { children: "Checking acceptance status..." }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 201,
+          columnNumber: 11
+        }, this) : privacyAccepted ? /* @__PURE__ */ jsxDEV("strong", { children: privacyAcceptedAt ? `Accepted on ${privacyAcceptedAt}` : "Accepted" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 203,
+          columnNumber: 11
+        }, this) : /* @__PURE__ */ jsxDEV("strong", { children: "Not accepted yet." }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 205,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+        lineNumber: 196,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "legal-doc-footer-actions", children: [
+        /* @__PURE__ */ jsxDEV(Link, { className: "legal-doc-btn", to: `/terms${sourceQuery}`, children: "Open Terms of Service" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 210,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV(Link, { className: "legal-doc-btn", to: backTarget, children: "Back" }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+          lineNumber: 211,
+          columnNumber: 11
+        }, this),
+        user && !privacyAccepted ? /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "button",
+            className: "legal-doc-btn is-primary",
+            onClick: () => {
+              void acceptLegalPolicies();
+            },
+            disabled: legalLoading || legalAccepting,
+            children: legalAccepting ? "Accepting..." : "Accept and Continue"
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+            lineNumber: 213,
+            columnNumber: 11
+          },
+          this
+        ) : null
+      ] }, void 0, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+        lineNumber: 209,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+      lineNumber: 195,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx",
+    lineNumber: 53,
+    columnNumber: 5
+  }, this);
+}
+_s(PrivacyPolicy, "PeTDjCof6qNDZzsWs9g696M3UCo=", false, function() {
+  return [useLocation, useAuth];
+});
+_c = PrivacyPolicy;
+var _c;
+$RefreshReg$(_c, "PrivacyPolicy");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/pages/PrivacyPolicy.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUFBQTtBQUFBO0FBQUE7QUFBQSxRQVNBLElBQ0U7QUFBQSxXQWROO0FBQUE7QUFBQTtBQUFBO0FBQUEsYUFlQTtBQUFBLFNBN0JGO0FBQUE7QUFBQTtBQUFBO0FBQUEsV0E4QkE7QUFBQSxPQTVLRjtBQUFBO0FBQUE7QUFBQTtBQUFBLFNBNktBO0FBRUo7QUFBQ0wsR0FyTXVCRCxlQUFhO0FBQUEsVUFDbEJYLGFBT2JFLE9BQU87QUFBQTtBQUFBaUMsS0FSV3hCO0FBQWEsSUFBQXdCO0FBQUFDLGFBQUFELElBQUEiLCJuYW1lcyI6WyJMaW5rIiwidXNlTG9jYXRpb24iLCJyb3JhTG9nbyIsInVzZUF1dGgiLCJmb3JtYXRBY2NlcHRlZEF0IiwidmFsdWUiLCJwYXJzZWQiLCJEYXRlIiwiTnVtYmVyIiwiaXNOYU4iLCJnZXRUaW1lIiwidG9Mb2NhbGVTdHJpbmciLCJQcml2YWN5UG9saWN5IiwiX3MiLCJsb2NhdGlvbiIsInVzZXIiLCJsZWdhbFN0YXR1cyIsImxlZ2FsTG9hZGluZyIsImxlZ2FsQWNjZXB0aW5nIiwiYWNjZXB0TGVnYWxQb2xpY2llcyIsInByaXZhY3lBY2NlcHRlZCIsImFjY2VwdGVkUHJpdmFjeSIsImlzQ3VycmVudCIsInByaXZhY3lBY2NlcHRlZEF0IiwiYWNjZXB0ZWRBdCIsImZyb20iLCJTdHJpbmciLCJVUkxTZWFyY2hQYXJhbXMiLCJzZWFyY2giLCJnZXQiLCJ0cmltIiwidG9Mb3dlckNhc2UiLCJzb3VyY2UiLCJzb3VyY2VRdWVyeSIsImVuY29kZVVSSUNvbXBvbmVudCIsImJhY2tUYXJnZXQiLCJfYyIsIiRSZWZyZXNoUmVnJCJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJQcml2YWN5UG9saWN5LmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBMaW5rLCB1c2VMb2NhdGlvbiB9IGZyb20gXCJyZWFjdC1yb3V0ZXItZG9tXCI7XG5pbXBvcnQgcm9yYUxvZ28gZnJvbSBcIi4uL2Fzc2V0cy8xLnBuZ1wiO1xuaW1wb3J0IHsgdXNlQXV0aCB9IGZyb20gXCIuLi91c2VBdXRoLmpzXCI7XG5cbmZ1bmN0aW9uIGZvcm1hdEFjY2VwdGVkQXQodmFsdWUpIHtcbiAgaWYgKCF2YWx1ZSkgcmV0dXJuIFwiXCI7XG4gIGNvbnN0IHBhcnNlZCA9IG5ldyBEYXRlKHZhbHVlKTtcbiAgaWYgKE51bWJlci5pc05hTihwYXJzZWQuZ2V0VGltZSgpKSkgcmV0dXJuIFwiXCI7XG4gIHJldHVybiBwYXJzZWQudG9Mb2NhbGVTdHJpbmcoKTtcbn1cblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gUHJpdmFjeVBvbGljeSgpIHtcbiAgY29uc3QgbG9jYXRpb24gPSB1c2VMb2NhdGlvbigpO1xuICBjb25zdCB7XG4gICAgdXNlcixcbiAgICBsZWdhbFN0YXR1cyxcbiAgICBsZWdhbExvYWRpbmcsXG4gICAgbGVnYWxBY2NlcHRpbmcsXG4gICAgYWNjZXB0TGVnYWxQb2xpY2llcyxcbiAgfSA9IHVzZUF1dGgoKTtcblxuICBjb25zdCBwcml2YWN5QWNjZXB0ZWQgPSBsZWdhbFN0YXR1cz8uYWNjZXB0ZWRQcml2YWN5Py5pc0N1cnJlbnQgPT09IHRydWU7XG4gIGNvbnN0IHByaXZhY3lBY2NlcHRlZEF0ID0gZm9ybWF0QWNjZXB0ZWRBdChsZWdhbFN0YXR1cz8uYWNjZXB0ZWRQcml2YWN5Py5hY2NlcHRlZEF0KTtcbiAgY29uc3QgZnJvbSA9IFN0cmluZyhuZXcgVVJMU2VhcmNoUGFyYW1zKGxvY2F0aW9uLnNlYXJjaCB8fCBcIlwiKS5nZXQoXCJmcm9tXCIpIHx8IFwiXCIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpO1xuICBjb25zdCBzb3VyY2UgPSBmcm9tID09PSBcInJlZ2lzdGVyXCIgfHwgZnJvbSA9PT0gXCJyZWdpc3Rlci1jb21wbGV0ZVwiIHx8IGZyb20gPT09IFwic2V0dGluZ3NcIiA/IGZyb20gOiBcIlwiO1xuICBjb25zdCBzb3VyY2VRdWVyeSA9IHNvdXJjZSA/IGA/ZnJvbT0ke2VuY29kZVVSSUNvbXBvbmVudChzb3VyY2UpfWAgOiBcIlwiO1xuICBjb25zdCBiYWNrVGFyZ2V0ID0gc291cmNlID09PSBcInJlZ2lzdGVyXCJcbiAgICA/IFwiL3JlZ2lzdGVyXCJcbiAgICA6IHNvdXJjZSA9PT0gXCJyZWdpc3Rlci1jb21wbGV0ZVwiXG4gICAgICA/IFwiL3JlZ2lzdGVyL2NvbXBsZXRlXCJcbiAgICAgIDogKHVzZXIgPyBcIi9hcHBcIiA6IFwiL3JlZ2lzdGVyXCIpO1xuXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJsZWdhbC1kb2MtcGFnZVwiPlxuICAgICAgPGhlYWRlciBjbGFzc05hbWU9XCJsZWdhbC1kb2MtaGVhZGVyXCI+XG4gICAgICAgIDxpbWcgc3JjPXtyb3JhTG9nb30gYWx0PVwiUm9yYVwiIGNsYXNzTmFtZT1cImxlZ2FsLWRvYy1sb2dvXCIgLz5cbiAgICAgIDwvaGVhZGVyPlxuXG4gICAgICA8bWFpbiBjbGFzc05hbWU9XCJsZWdhbC1kb2MtbWFpblwiPlxuICAgICAgICA8YXJ0aWNsZSBjbGFzc05hbWU9XCJsZWdhbC1kb2MtcGFwZXJcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImxlZ2FsLWRvYy1tZXRhXCI+XG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJsZWdhbC1kb2Mta2lja2VyXCI+Um9yYSBNYWluPC9wPlxuICAgICAgICAgICAgPGgxPlByaXZhY3kgUG9saWN5PC9oMT5cbiAgICAgICAgICAgIDxwPkxhc3QgdXBkYXRlZDogTWFyY2ggMTIsIDIwMjY8L3A+XG4gICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImxlZ2FsLWRvYy1jb250ZW50XCIgcm9sZT1cImRvY3VtZW50XCIgYXJpYS1sYWJlbD1cIlByaXZhY3kgUG9saWN5IGNvbnRlbnRcIj5cbiAgICAgICAgICAgIDxzZWN0aW9uPlxuICAgICAgICAgICAgICA8aDI+MS4gT3ZlcnZpZXc8L2gyPlxuICAgICAgICAgICAgICA8cD5cbiAgICAgICAgICAgICAgICBUaGlzIFByaXZhY3kgUG9saWN5IGV4cGxhaW5zIGhvdyBSb3JhIGNvbGxlY3RzLCB1c2VzLCBhbmQgc2hhcmVzIGluZm9ybWF0aW9uIHdoZW4geW91IHVzZSB0aGUgc2VydmljZS5cbiAgICAgICAgICAgICAgICBXZSBhaW0gdG8gbWluaW1pemUgdW5uZWNlc3NhcnkgZGF0YSBjb2xsZWN0aW9uIGFuZCByZWR1Y2UgZGF0YSBsZWFrYWdlIGZyb20gZW1iZWRkZWQgdGhpcmQtcGFydHkgbWVkaWFcbiAgICAgICAgICAgICAgICB3aGVyZSBmZWFzaWJsZS5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9zZWN0aW9uPlxuXG4gICAgICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICAgICAgPGgyPjIuIEluZm9ybWF0aW9uIFdlIENvbGxlY3Q8L2gyPlxuICAgICAgICAgICAgICA8dWw+XG4gICAgICAgICAgICAgICAgPGxpPkFjY291bnQgaW5mb3JtYXRpb246IGVtYWlsLCB1c2VybmFtZSwgZGlzcGxheSBuYW1lLCBhbmQgYXV0aGVudGljYXRpb24gaWRlbnRpZmllcnMuPC9saT5cbiAgICAgICAgICAgICAgICA8bGk+UHJvZmlsZSBpbmZvcm1hdGlvbjogcHJvZmlsZSBwaG90bywgYmFubmVyL2JhY2tncm91bmQgaW1hZ2VzLCBhbmQgYmlvIGlmIHByb3ZpZGVkLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPkNvbnRlbnQgeW91IGNyZWF0ZTogcG9zdHMsIG1lc3NhZ2VzLCBhdHRhY2htZW50cywgYW5kIHJlbGF0ZWQgbWV0YWRhdGEuPC9saT5cbiAgICAgICAgICAgICAgICA8bGk+VXNhZ2UvZGV2aWNlIGRhdGE6IGxvZ3MgZm9yIHNlY3VyaXR5L2RlYnVnZ2luZyBhbmQgYmFzaWMgZGV2aWNlL2Jyb3dzZXIgZGF0YS48L2xpPlxuICAgICAgICAgICAgICAgIDxsaT5Db29raWVzOiBzZXNzaW9uIGNvb2tpZXMgYW5kIHNlY3VyaXR5IGNvb2tpZXMgKGZvciBleGFtcGxlIENTUkYgcHJvdGVjdGlvbikuPC9saT5cbiAgICAgICAgICAgICAgPC91bD5cbiAgICAgICAgICAgIDwvc2VjdGlvbj5cblxuICAgICAgICAgICAgPHNlY3Rpb24+XG4gICAgICAgICAgICAgIDxoMj4zLiBIb3cgV2UgVXNlIEluZm9ybWF0aW9uPC9oMj5cbiAgICAgICAgICAgICAgPHVsPlxuICAgICAgICAgICAgICAgIDxsaT5Qcm92aWRlIGFuZCBvcGVyYXRlIHRoZSBzZXJ2aWNlIChhY2NvdW50IGFjY2VzcywgY29udGVudCBkZWxpdmVyeSwgbWVzc2FnaW5nKS48L2xpPlxuICAgICAgICAgICAgICAgIDxsaT5TZWN1cmUgdGhlIHNlcnZpY2UgKGZyYXVkIHByZXZlbnRpb24sIGFidXNlIGRldGVjdGlvbiwgYW5kIHJhdGUgbGltaXRpbmcpLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPkltcHJvdmUgcGVyZm9ybWFuY2UgYW5kIHJlbGlhYmlsaXR5IChtb25pdG9yaW5nIGFuZCBkZWJ1Z2dpbmcpLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPlNlbmQgdHJhbnNhY3Rpb25hbCBlbWFpbHMgKHZlcmlmaWNhdGlvbiBjb2RlcyBhbmQgc2VjdXJpdHkgbm90aWNlcykuPC9saT5cbiAgICAgICAgICAgICAgPC91bD5cbiAgICAgICAgICAgIDwvc2VjdGlvbj5cblxuICAgICAgICAgICAgPHNlY3Rpb24+XG4gICAgICAgICAgICAgIDxoMj40LiBIb3cgV2UgU2hhcmUgSW5mb3JtYXRpb248L2gyPlxuICAgICAgICAgICAgICA8cD5cbiAgICAgICAgICAgICAgICBXZSBzaGFyZSBpbmZvcm1hdGlvbiBvbmx5IGFzIG5lZWRlZCB0byBvcGVyYXRlIHRoZSBzZXJ2aWNlLCBpbmNsdWRpbmcgd2l0aCBzZXJ2aWNlIHByb3ZpZGVycyB0aGF0IGhlbHBcbiAgICAgICAgICAgICAgICB1cyBydW4gUm9yYS5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgICA8dWw+XG4gICAgICAgICAgICAgICAgPGxpPkluZnJhc3RydWN0dXJlL2hvc3RpbmcgcHJvdmlkZXJzIChhcHBsaWNhdGlvbiwgZGF0YWJhc2UsIGFuZCBzdG9yYWdlKS48L2xpPlxuICAgICAgICAgICAgICAgIDxsaT5FbWFpbCBkZWxpdmVyeSBwcm92aWRlcnMgZm9yIHZlcmlmaWNhdGlvbiBhbmQgc2VjdXJpdHkgZW1haWxzLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPk9BdXRoIHByb3ZpZGVycyB3aGVuIHlvdSBjaG9vc2UgdGhvc2Ugc2lnbi1pbiBtZXRob2RzLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPlJlYWwtdGltZSBjb21tdW5pY2F0aW9ucyBwcm92aWRlcnMgZm9yIHZvaWNlL3ZpZGVvIGZlYXR1cmVzLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPkdJRiBwcm92aWRlcnMgd2hlbiB5b3Ugc2VhcmNoIGZvciBHSUZzLjwvbGk+XG4gICAgICAgICAgICAgIDwvdWw+XG4gICAgICAgICAgICAgIDxwPlxuICAgICAgICAgICAgICAgIFdlIG1heSBhbHNvIHNoYXJlIGluZm9ybWF0aW9uIGlmIHJlcXVpcmVkIGJ5IGxhdywgb3IgdG8gcHJvdGVjdCB0aGUgcmlnaHRzLCBzYWZldHksIGFuZCBzZWN1cml0eSBvZlxuICAgICAgICAgICAgICAgIFJvcmEgYW5kIGl0cyB1c2Vycy5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9zZWN0aW9uPlxuXG4gICAgICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICAgICAgPGgyPjUuIFRoaXJkLVBhcnR5IENvbnRlbnQgYW5kIEVtYmVkZGVkIE1lZGlhPC9oMj5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgU29tZSB1c2VyIGNvbnRlbnQgbWF5IGluY2x1ZGUgbGlua3Mgb3IgZW1iZWRkZWQgbWVkaWEgaG9zdGVkIGJ5IHRoaXJkIHBhcnRpZXMuIFdoZW4gbWVkaWEgaXMgbG9hZGVkXG4gICAgICAgICAgICAgICAgZGlyZWN0bHkgZnJvbSB0aGlyZC1wYXJ0eSBkb21haW5zLCB0aGF0IHRoaXJkIHBhcnR5IG1heSByZWNlaXZlIHlvdXIgSVAgYWRkcmVzcyBhbmQgcmVxdWVzdCBtZXRhZGF0YS5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgICA8cD5cbiAgICAgICAgICAgICAgICBXaGVyZSBmZWFzaWJsZSwgd2Ugcm91dGUgY2VydGFpbiBkaXNjb3ZlcnkgcmVxdWVzdHMgdGhyb3VnaCBvdXIgYmFja2VuZCB0byByZWR1Y2UgZXhwb3N1cmUuXG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgIDwvc2VjdGlvbj5cblxuICAgICAgICAgICAgPHNlY3Rpb24+XG4gICAgICAgICAgICAgIDxoMj42LiBDb29raWVzIGFuZCBTaW1pbGFyIFRlY2hub2xvZ2llczwvaDI+XG4gICAgICAgICAgICAgIDxwPlxuICAgICAgICAgICAgICAgIFdlIHVzZSBjb29raWVzIHRvIGtlZXAgeW91IHNpZ25lZCBpbiBhbmQgcHJvdGVjdCB5b3VyIGFjY291bnQgYW5kIHRoZSBzZXJ2aWNlLiBTZXNzaW9uIGNvb2tpZXMgYXJlXG4gICAgICAgICAgICAgICAgdHlwaWNhbGx5IHJlcXVpcmVkIGZvciBjb3JlIGZ1bmN0aW9uYWxpdHkuXG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgWW91IGNhbiBjb250cm9sIGNvb2tpZXMgdGhyb3VnaCBicm93c2VyIHNldHRpbmdzLCBidXQgZGlzYWJsaW5nIGNvb2tpZXMgbWF5IGJyZWFrIGxvZ2luIGFuZCBvdGhlclxuICAgICAgICAgICAgICAgIGZlYXR1cmVzLlxuICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICA8L3NlY3Rpb24+XG5cbiAgICAgICAgICAgIDxzZWN0aW9uPlxuICAgICAgICAgICAgICA8aDI+Ny4gRGF0YSBSZXRlbnRpb248L2gyPlxuICAgICAgICAgICAgICA8cD5cbiAgICAgICAgICAgICAgICBXZSByZXRhaW4gaW5mb3JtYXRpb24gYXMgbG9uZyBhcyBuZWVkZWQgdG8gcHJvdmlkZSB0aGUgc2VydmljZSBhbmQgY29tcGx5IHdpdGggbGVnYWwgb2JsaWdhdGlvbnMuIFdlIG1heVxuICAgICAgICAgICAgICAgIGRlbGV0ZSBvciBhbm9ueW1pemUgZGF0YSB3aGVuIGl0IGlzIG5vIGxvbmdlciBuZWVkZWQuXG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgQmV0YSBub3RlOiBjZXJ0YWluIGV2ZW50IGxvZ3MgYW5kIGFjdGl2aXR5IHN0cmVhbXMgbWF5IGJlIHJldGFpbmVkIGZvciBsaW1pdGVkIHBlcmlvZHMgYmFzZWQgb25cbiAgICAgICAgICAgICAgICBvcGVyYXRpb25hbCBuZWVkcy5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9zZWN0aW9uPlxuXG4gICAgICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICAgICAgPGgyPjguIFNlY3VyaXR5PC9oMj5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgV2UgdXNlIHJlYXNvbmFibGUgc2VjdXJpdHkgbWVhc3VyZXMgaW5jbHVkaW5nIEhUVFBTLCBhY2Nlc3MgY29udHJvbHMsIGFuZCBtb25pdG9yaW5nLiBIb3dldmVyLCBubyBzeXN0ZW1cbiAgICAgICAgICAgICAgICBpcyAxMDAlIHNlY3VyZS5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9zZWN0aW9uPlxuXG4gICAgICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICAgICAgPGgyPjkuIFlvdXIgQ2hvaWNlcyBhbmQgUmlnaHRzPC9oMj5cbiAgICAgICAgICAgICAgPHVsPlxuICAgICAgICAgICAgICAgIDxsaT5Zb3UgY2FuIHVwZGF0ZSBwcm9maWxlIGluZm9ybWF0aW9uIGluIHRoZSBhcHAuPC9saT5cbiAgICAgICAgICAgICAgICA8bGk+WW91IGNhbiByZXF1ZXN0IGFjY291bnQgZGVsZXRpb24gYnkgY29udGFjdGluZyB1cyAoYmV0YTogbWFudWFsIHByb2Nlc3NpbmcpLjwvbGk+XG4gICAgICAgICAgICAgICAgPGxpPkRlcGVuZGluZyBvbiB5b3VyIGxvY2F0aW9uLCB5b3UgbWF5IGhhdmUgcmlnaHRzIHRvIGFjY2VzcywgY29ycmVjdCwgb3IgZGVsZXRlIHBlcnNvbmFsIGRhdGEuPC9saT5cbiAgICAgICAgICAgICAgPC91bD5cbiAgICAgICAgICAgIDwvc2VjdGlvbj5cblxuICAgICAgICAgICAgPHNlY3Rpb24+XG4gICAgICAgICAgICAgIDxoMj4xMC4gQ2hpbGRyZW4ncyBQcml2YWN5PC9oMj5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgVGhlIHNlcnZpY2UgaXMgbm90IGludGVuZGVkIGZvciBjaGlsZHJlbiB1bmRlciAxNi4gV2UgZG8gbm90IGtub3dpbmdseSBjb2xsZWN0IHBlcnNvbmFsIGluZm9ybWF0aW9uIGZyb21cbiAgICAgICAgICAgICAgICBjaGlsZHJlbiB1bmRlciAxNi4gSWYgeW91IGJlbGlldmUgYSBjaGlsZCBwcm92aWRlZCBwZXJzb25hbCBpbmZvcm1hdGlvbiwgY29udGFjdCB1cyBhbmQgd2Ugd2lsbCB0YWtlXG4gICAgICAgICAgICAgICAgc3RlcHMgdG8gZGVsZXRlIGl0LlxuICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICA8L3NlY3Rpb24+XG5cbiAgICAgICAgICAgIDxzZWN0aW9uPlxuICAgICAgICAgICAgICA8aDI+MTEuIENoYW5nZXMgdG8gdGhpcyBQb2xpY3k8L2gyPlxuICAgICAgICAgICAgICA8cD5cbiAgICAgICAgICAgICAgICBXZSBtYXkgdXBkYXRlIHRoaXMgUHJpdmFjeSBQb2xpY3kgb3ZlciB0aW1lLiBXZSB3aWxsIHVwZGF0ZSB0aGUgXCJMYXN0IHVwZGF0ZWRcIiBkYXRlIGFuZCBwcm92aWRlIG5vdGljZVxuICAgICAgICAgICAgICAgIGluLWFwcCBpZiBjaGFuZ2VzIGFyZSBtYXRlcmlhbC5cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9zZWN0aW9uPlxuXG4gICAgICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICAgICAgPGgyPjEyLiBDb250YWN0PC9oMj5cbiAgICAgICAgICAgICAgPHA+XG4gICAgICAgICAgICAgICAgUHJpdmFjeSBxdWVzdGlvbnM/IENvbnRhY3Q6IDxhIGhyZWY9XCJtYWlsdG86cm9yYS5zb2NpYWw3N0BnbWFpbC5jb21cIj5yb3JhLnNvY2lhbDc3QGdtYWlsLmNvbTwvYT4uXG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgIDwvc2VjdGlvbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgPC9hcnRpY2xlPlxuICAgICAgPC9tYWluPlxuXG4gICAgICA8Zm9vdGVyIGNsYXNzTmFtZT1cImxlZ2FsLWRvYy1mb290ZXJcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9e2BsZWdhbC1kb2Mtc3RhdHVzJHtwcml2YWN5QWNjZXB0ZWQgPyBcIiBpcy1hY2NlcHRlZFwiIDogXCIgaXMtcGVuZGluZ1wifWB9PlxuICAgICAgICAgIDxzcGFuPlByaXZhY3kgU3RhdHVzPC9zcGFuPlxuICAgICAgICAgIHshdXNlciA/IChcbiAgICAgICAgICAgIDxzdHJvbmc+U2lnbiBpbiB0byB2aWV3IGFjY2VwdGFuY2Ugc3RhdHVzLjwvc3Ryb25nPlxuICAgICAgICAgICkgOiBsZWdhbExvYWRpbmcgPyAoXG4gICAgICAgICAgICA8c3Ryb25nPkNoZWNraW5nIGFjY2VwdGFuY2Ugc3RhdHVzLi4uPC9zdHJvbmc+XG4gICAgICAgICAgKSA6IHByaXZhY3lBY2NlcHRlZCA/IChcbiAgICAgICAgICAgIDxzdHJvbmc+e3ByaXZhY3lBY2NlcHRlZEF0ID8gYEFjY2VwdGVkIG9uICR7cHJpdmFjeUFjY2VwdGVkQXR9YCA6IFwiQWNjZXB0ZWRcIn08L3N0cm9uZz5cbiAgICAgICAgICApIDogKFxuICAgICAgICAgICAgPHN0cm9uZz5Ob3QgYWNjZXB0ZWQgeWV0Ljwvc3Ryb25nPlxuICAgICAgICAgICl9XG4gICAgICAgIDwvZGl2PlxuXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibGVnYWwtZG9jLWZvb3Rlci1hY3Rpb25zXCI+XG4gICAgICAgICAgPExpbmsgY2xhc3NOYW1lPVwibGVnYWwtZG9jLWJ0blwiIHRvPXtgL3Rlcm1zJHtzb3VyY2VRdWVyeX1gfT5PcGVuIFRlcm1zIG9mIFNlcnZpY2U8L0xpbms+XG4gICAgICAgICAgPExpbmsgY2xhc3NOYW1lPVwibGVnYWwtZG9jLWJ0blwiIHRvPXtiYWNrVGFyZ2V0fT5CYWNrPC9MaW5rPlxuICAgICAgICAgIHt1c2VyICYmICFwcml2YWN5QWNjZXB0ZWQgPyAoXG4gICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJsZWdhbC1kb2MtYnRuIGlzLXByaW1hcnlcIlxuICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiB7XG4gICAgICAgICAgICAgICAgdm9pZCBhY2NlcHRMZWdhbFBvbGljaWVzKCk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICAgIGRpc2FibGVkPXtsZWdhbExvYWRpbmcgfHwgbGVnYWxBY2NlcHRpbmd9XG4gICAgICAgICAgICA+XG4gICAgICAgICAgICAgIHtsZWdhbEFjY2VwdGluZyA/IFwiQWNjZXB0aW5nLi4uXCIgOiBcIkFjY2VwdCBhbmQgQ29udGludWVcIn1cbiAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICkgOiBudWxsfVxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZm9vdGVyPlxuICAgIDwvZGl2PlxuICApO1xufVxuIl0sImZpbGUiOiJDOi9Vc2Vycy9Kb3NodWEvcHJvamVjdHMvcm9yYS9yb3JhLWZyb250ZW5kL3NyYy9wYWdlcy9Qcml2YWN5UG9saWN5LmpzeCJ9

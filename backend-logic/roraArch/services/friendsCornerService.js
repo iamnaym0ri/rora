@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { getPresenceBatch } from "../contracts/presenceContract.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * GET /rora/main/friends-corner
@@ -131,7 +132,7 @@ export async function getFriendsCorner(req, res) {
 
     return res.json({ friends });
   } catch (err) {
-    console.error("[friendsCorner] error:", err.message);
+    logger.error({ err, context: "getFriendsCorner" }, "Failed to fetch Friends Corner");
     return res.status(500).json({ error: "Failed to fetch Friends Corner" });
   }
 }
@@ -208,7 +209,7 @@ export async function getFriendPosts(req, res) {
 
     return res.json({ posts, hasMore, nextCursor });
   } catch (err) {
-    console.error("[friendsCorner] getFriendPosts error:", err.message);
+    logger.error({ err, context: "getFriendPosts" }, "Failed to fetch friend posts");
     return res.status(500).json({ error: "Failed to fetch friend posts" });
   }
 }
@@ -255,7 +256,7 @@ export async function markFriendSeen(req, res) {
     if (error) throw error;
     return res.json({ success: true });
   } catch (err) {
-    console.error("[friendsCorner] markSeen error:", err.message);
+    logger.error({ err, context: "markFriendSeen" }, "Failed to mark friend content seen");
     return res.status(500).json({ error: "Failed to mark seen" });
   }
 }

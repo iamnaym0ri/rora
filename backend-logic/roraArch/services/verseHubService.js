@@ -10,6 +10,7 @@ import {
   invalidateSnapshotCache,
 } from "./recommendationService.js";
 import { recordEventSafe } from "./verseEventService.js";
+import { logger } from "../../shared/logger.js";
 
 function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
   return Object.entries(friendVerseParticipation || {})
@@ -199,7 +200,7 @@ export async function getJoinedVerses(req, res) {
       settingsContext: snapshot.settingsContext,
     });
   } catch (err) {
-    console.error("getJoinedVerses error:", err);
+    logger.error({ err, context: 'getJoinedVerses' }, 'Failed to fetch joined verses');
     return res.status(500).json({ message: "Failed to fetch joined verses" });
   }
 }
@@ -290,7 +291,7 @@ export async function joinVerse(req, res) {
       alreadyJoined: false,
     });
   } catch (error) {
-    console.error("[verseHub.joinVerse] failed:", compactError(error));
+    logger.error({ err: error, context: 'joinVerse' }, 'Failed to join verse');
     return res.status(500).json({
       message: "Failed to join verse",
       ...(process.env.NODE_ENV === "production"
@@ -323,7 +324,7 @@ export async function recordFeedback(req, res) {
       },
     });
   } catch (error) {
-    console.error("[verseHub.recordFeedback] failed:", error);
+    logger.error({ err: error, context: 'recordFeedback' }, 'Failed to record feedback');
     if (String(error?.message || "").toLowerCase().includes("unsupported")) {
       return res.status(400).json({ message: error.message });
     }
@@ -360,7 +361,7 @@ export async function setDefaultVerse(req, res) {
       defaultVerse: settings?.verses?.defaultVerse || verseType,
     });
   } catch (error) {
-    console.error("[verseHub.setDefaultVerse] failed:", error);
+    logger.error({ err: error, context: 'setDefaultVerse' }, 'Failed to set default verse');
     return res.status(500).json({ message: "Failed to update default verse" });
   }
 }
@@ -403,7 +404,7 @@ export async function updatePinnedVerse(req, res) {
       pinnedVerses: listToLower(saved?.platform?.quickSwitchPinnedVerses || []),
     });
   } catch (error) {
-    console.error("[verseHub.updatePinnedVerse] failed:", error);
+    logger.error({ err: error, context: 'updatePinnedVerse' }, 'Failed to update pinned verses');
     return res.status(500).json({ message: "Failed to update pinned verses" });
   }
 }
@@ -451,7 +452,7 @@ export async function toggleFavouriteVerse(req, res) {
       favouriteVerses: listToLower(saved?.verses?.favouriteVerses || []),
     });
   } catch (error) {
-    console.error("[verseHub.toggleFavouriteVerse] failed:", error);
+    logger.error({ err: error, context: 'toggleFavouriteVerse' }, 'Failed to toggle favourite verse');
     return res.status(500).json({ message: "Failed to update favourite verses" });
   }
 }
@@ -468,7 +469,7 @@ export async function getSubaccountPanel(req, res) {
       settingsContext: snapshot.settingsContext,
     });
   } catch (error) {
-    console.error("[verseHub.getSubaccountPanel] failed:", error);
+    logger.error({ err: error, context: 'getSubaccountPanel' }, 'Failed to fetch subaccount panel');
     return res.status(500).json({ message: "Failed to fetch subaccount panel" });
   }
 }
@@ -486,7 +487,7 @@ export async function getVerseDirectory(req, res) {
       signals: snapshot.signals,
     });
   } catch (err) {
-    console.error("getVerseDirectory error:", err);
+    logger.error({ err, context: 'getVerseDirectory' }, 'Failed to fetch verse directory');
     return res.status(500).json({ message: "Failed to fetch verse directory" });
   }
 }
@@ -512,7 +513,7 @@ export async function getRecommendations(req, res) {
       signals: snapshot.signals,
     });
   } catch (err) {
-    console.error("getRecommendations error:", err);
+    logger.error({ err, context: 'getRecommendations' }, 'Failed to fetch recommendations');
     return res.status(500).json({ message: "Failed to fetch recommendations" });
   }
 }
@@ -536,7 +537,7 @@ export async function getVerseHub(req, res) {
       v1: snapshot.v1 || null,
     });
   } catch (err) {
-    console.error("getVerseHub error:", err);
+    logger.error({ err, context: 'getVerseHub' }, 'Failed to fetch verse hub');
     return res.status(500).json({
       message: "Failed to fetch verse hub",
       ...(process.env.NODE_ENV === "production"
@@ -559,7 +560,7 @@ export async function searchVerses(req, res) {
       matches,
     });
   } catch (err) {
-    console.error("searchVerses error:", err);
+    logger.error({ err, context: 'searchVerses' }, 'Failed to search verses');
     return res.status(500).json({ message: "Failed to search verses" });
   }
 }
@@ -643,7 +644,7 @@ export async function leaveVerse(req, res) {
       canRejoinBefore: result.purge_after,
     });
   } catch (error) {
-    console.error("[verseHub.leaveVerse] failed:", error);
+    logger.error({ err: error, context: 'leaveVerse' }, 'Failed to leave verse');
     return res.status(500).json({ message: "Failed to leave verse" });
   }
 }
@@ -713,7 +714,7 @@ export async function getOverview(req, res) {
       settingsContext: snapshot.settingsContext,
     });
   } catch (error) {
-    console.error("[overview] failed:", error);
+    logger.error({ err: error, context: 'getOverview' }, 'Failed to fetch overview');
     return res.status(500).json({ message: "Failed to fetch overview" });
   }
 }

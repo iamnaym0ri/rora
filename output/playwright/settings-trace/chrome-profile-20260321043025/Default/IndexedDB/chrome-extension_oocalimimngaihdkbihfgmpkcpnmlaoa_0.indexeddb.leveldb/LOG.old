@@ -1,0 +1,34 @@
+2026/03/20-23:30:59.745 c2d8 Reusing MANIFEST C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\chrome-extension_oocalimimngaihdkbihfgmpkcpnmlaoa_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/20-23:30:59.750 c2d8 Recovering log #13357
+2026/03/20-23:30:59.751 c2d8 Reusing old log C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\chrome-extension_oocalimimngaihdkbihfgmpkcpnmlaoa_0.indexeddb.leveldb/013357.log 
+2026/03/20-23:30:59.751 c2d8 Delete type=2 #13355
+2026/03/20-23:31:00.137 11548 Level-0 table #13362: started
+2026/03/20-23:31:00.139 11548 Level-0 table #13362: 2031 bytes OK
+2026/03/20-23:31:00.141 11548 Delete type=0 #13357
+2026/03/20-23:31:00.142 b810 Manual compaction at level-0 from ' #\x0d\x00\x00\x00' @ 72057594037927935 : 1 .. ' $\x0d\x00\x00\x00' @ 0 : 0; will stop at ' #\x0d\x00\x00\x05' @ 119013 : 1
+2026/03/20-23:31:00.142 b810 Compacting 1@0 + 1@1 files
+2026/03/20-23:31:00.146 b810 Generated table #13363@0: 21 keys, 1316 bytes
+2026/03/20-23:31:00.146 b810 Compacted 1@0 + 1@1 files => 1316 bytes
+2026/03/20-23:31:00.148 b810 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/03/20-23:31:00.149 b810 Delete type=2 #13362
+2026/03/20-23:31:00.151 b810 Manual compaction at level-0 from ' #\x0d\x00\x00\x05' @ 119013 : 1 .. ' $\x0d\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/03/20-23:31:33.565 a3e8 Level-0 table #13365: started
+2026/03/20-23:31:33.567 a3e8 Level-0 table #13365: 1237 bytes OK
+2026/03/20-23:31:33.569 a3e8 Delete type=2 #13359
+2026/03/20-23:31:33.569 a3e8 Delete type=0 #13361
+2026/03/20-23:31:33.571 a3e8 Manual compaction at level-0 from (begin) .. (end); will stop at '\x00\x03\x01\x02\x013\x00[\x00D\x00E\x00F\x00A\x00U\x00L\x00T\x00]\x00!\x001\x00:\x009\x006\x001\x009\x007\x004\x006\x006\x005\x009\x008\x000\x00:\x00w\x00e\x00b\x00:\x00f\x00e\x004\x001\x007\x009\x00d\x00b\x008\x005\x009\x001\x003\x003\x001\x00a\x00e\x00b\x008\x00d\x007\x009' @ 119048 : 1
+2026/03/20-23:31:33.571 a3e8 Compacting 1@0 + 1@1 files
+2026/03/20-23:31:33.573 a3e8 Generated table #13366@0: 23 keys, 1233 bytes
+2026/03/20-23:31:33.573 a3e8 Compacted 1@0 + 1@1 files => 1233 bytes
+2026/03/20-23:31:33.574 a3e8 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/03/20-23:31:33.575 a3e8 Delete type=2 #13363
+2026/03/20-23:31:33.575 a3e8 Delete type=2 #13365
+2026/03/20-23:31:33.577 a3e8 Manual compaction at level-0 from '\x00\x03\x01\x02\x013\x00[\x00D\x00E\x00F\x00A\x00U\x00L\x00T\x00]\x00!\x001\x00:\x009\x006\x001\x009\x007\x004\x006\x006\x005\x009\x008\x000\x00:\x00w\x00e\x00b\x00:\x00f\x00e\x004\x001\x007\x009\x00d\x00b\x008\x005\x009\x001\x003\x003\x001\x00a\x00e\x00b\x008\x00d\x007\x009' @ 119048 : 1 .. (end); will stop at (end)
+2026/03/20-23:31:33.577 a3e8 Manual compaction at level-1 from (begin) .. (end); will stop at '\x00\x03\x01\x02\x013\x00[\x00D\x00E\x00F\x00A\x00U\x00L\x00T\x00]\x00!\x001\x00:\x009\x006\x001\x009\x007\x004\x006\x006\x005\x009\x008\x000\x00:\x00w\x00e\x00b\x00:\x00f\x00e\x004\x001\x007\x009\x00d\x00b\x008\x005\x009\x001\x003\x003\x001\x00a\x00e\x00b\x008\x00d\x007\x009' @ 119048 : 1
+2026/03/20-23:31:33.577 a3e8 Compacting 1@1 + 1@2 files
+2026/03/20-23:31:33.579 a3e8 Generated table #13367@1: 34 keys, 1353 bytes
+2026/03/20-23:31:33.579 a3e8 Compacted 1@1 + 1@2 files => 1353 bytes
+2026/03/20-23:31:33.580 a3e8 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/03/20-23:31:33.581 a3e8 Delete type=2 #13344
+2026/03/20-23:31:33.581 a3e8 Delete type=2 #13366
+2026/03/20-23:31:33.582 a3e8 Manual compaction at level-1 from '\x00\x03\x01\x02\x013\x00[\x00D\x00E\x00F\x00A\x00U\x00L\x00T\x00]\x00!\x001\x00:\x009\x006\x001\x009\x007\x004\x006\x006\x005\x009\x008\x000\x00:\x00w\x00e\x00b\x00:\x00f\x00e\x004\x001\x007\x009\x00d\x00b\x008\x005\x009\x001\x003\x003\x001\x00a\x00e\x00b\x008\x00d\x007\x009' @ 119048 : 1 .. (end); will stop at (end)

@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 // --- Connector Types ---
 
@@ -74,7 +75,7 @@ export async function linkConnector(userId, { connectorType, connectorKey, displ
     );
 
   if (error) {
-    console.error("[connector] linkConnector error:", error.message);
+    logger.error({ err: error, context: "linkConnector" }, "Failed to link connector");
     throw error;
   }
   return data;
@@ -92,7 +93,7 @@ export async function unlinkConnector(userId, connectorType, connectorKey) {
     .eq("connector_key", connectorKey);
 
   if (error) {
-    console.error("[connector] unlinkConnector error:", error.message);
+    logger.error({ err: error, context: "unlinkConnector" }, "Failed to unlink connector");
     throw error;
   }
 }
@@ -109,7 +110,7 @@ export async function getUserConnectors(userId) {
     .order("linked_at", { ascending: false });
 
   if (error) {
-    console.error("[connector] getUserConnectors error:", error.message);
+    logger.error({ err: error, context: "getUserConnectors" }, "Failed to load user connectors");
     return [];
   }
   return data || [];
@@ -134,7 +135,7 @@ export async function recordActivity(userId, { connectorType, connectorKey, acti
       occurred_at: new Date().toISOString(),
     });
 
-  if (error) console.error("[connector] recordActivity error:", error.message);
+  if (error) logger.error({ err: error, context: "recordActivity" }, "Failed to record connector activity");
 }
 
 /**
@@ -151,7 +152,7 @@ export async function getRecentActivity(userId, limit = 10) {
     .limit(limit);
 
   if (error) {
-    console.error("[connector] getRecentActivity error:", error.message);
+    logger.error({ err: error, context: "getRecentActivity" }, "Failed to load recent connector activity");
     return [];
   }
   return data || [];

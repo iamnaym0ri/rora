@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Record a privilege audit event. Fire-and-forget safe — never throws.
@@ -47,10 +48,10 @@ export async function recordAuditEvent({
     });
 
     if (error) {
-      console.error("[privilege-audit] Failed to record event:", error.message);
+      logger.error({ err: error, context: 'recordPrivilegeEvent' }, 'Failed to record privilege audit event');
     }
   } catch (err) {
-    console.error("[privilege-audit] Unexpected error:", err.message);
+    logger.error({ err, context: 'recordPrivilegeEvent' }, 'Unexpected error in privilege audit');
   }
 }
 

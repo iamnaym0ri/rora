@@ -10,6 +10,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { MOD_EVENT_TYPES, ACTOR_TYPES } from "./contracts.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Record a moderation event (immutable, append-only).
@@ -60,7 +61,7 @@ export async function recordModerationEvent({
 
   if (error) {
     // Audit writes must not crash the calling flow — log and swallow
-    console.error("[moderation-audit] Failed to record event:", error.message, row);
+    logger.error({ err: error, row, context: 'recordModerationEvent' }, 'Failed to record moderation event');
   }
 }
 
@@ -154,7 +155,7 @@ export async function getSubjectAuditTrail(subjectType, subjectId, { limit = 50 
     .limit(limit);
 
   if (error) {
-    console.error("[moderation-audit] Failed to fetch audit trail:", error.message);
+    logger.error({ err: error, context: 'getAuditTrail' }, 'Failed to fetch audit trail');
     return [];
   }
 

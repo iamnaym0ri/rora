@@ -9,6 +9,7 @@
  */
 
 import * as authService from "./privilegeAuthService.js";
+import { logger } from "../../shared/logger.js";
 
 const COOKIE_NAME = "priv_session";
 
@@ -38,7 +39,7 @@ export default async function privilegeSessionMiddleware(req, res, next) {
     req.privilegedSession = result.session;
     next();
   } catch (err) {
-    console.error("[privilege-session] Validation error:", err.message);
+    logger.error({ err, context: 'privilegeSessionMiddleware' }, 'Privilege session validation error');
     res.clearCookie(COOKIE_NAME, cookieOptions());
     return res.status(401).json({ error: "Unauthorized" });
   }

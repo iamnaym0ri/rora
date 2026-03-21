@@ -1,4 +1,5 @@
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 const VALID_EVENT_TYPES = new Set([
   "impression", "click", "enter", "join", "dismiss", "undismiss", "like", "unlike", "dwell", "return",
@@ -46,7 +47,7 @@ export async function insertEvent(userId, verseKey, eventType, surface, context)
     context: context || {},
   });
   if (error) {
-    console.error("[verseEventModel.insertEvent]", error.message);
+    logger.error({ err: error, userId, verseKey, eventType, surface }, "verseEventModel insertEvent failed");
     throw error;
   }
 }
@@ -161,7 +162,7 @@ export async function updateTagWeights(userId, verseTags, eventType) {
             .eq("tag", cleanTag);
         }
       } else if (error) {
-        console.warn("[verseEventModel.updateTagWeights] insert failed:", error.message);
+        logger.warn({ err: error, userId, tag: cleanTag, eventType }, "verseEventModel updateTagWeights insert failed");
       }
     }
   }
@@ -206,7 +207,7 @@ export async function upsertGlobalStatsDaily(verseKey, eventType) {
           .eq("verse_key", verseKey);
       }
     } else if (error) {
-      console.warn("[verseEventModel.upsertGlobalStatsDaily]", error.message);
+      logger.warn({ err: error, verseKey, eventType }, "verseEventModel upsertGlobalStatsDaily failed");
     }
   }
 }
@@ -218,7 +219,7 @@ export async function getUserVerseStats(userId) {
     .eq("user_id", userId);
 
   if (error) {
-    console.warn("[verseEventModel.getUserVerseStats]", error.message);
+    logger.warn({ err: error, userId }, "verseEventModel getUserVerseStats fallback to empty");
     return [];
   }
   return data || [];
@@ -231,7 +232,7 @@ export async function getUserTagWeights(userId) {
     .eq("user_id", userId);
 
   if (error) {
-    console.warn("[verseEventModel.getUserTagWeights]", error.message);
+    logger.warn({ err: error, userId }, "verseEventModel getUserTagWeights fallback to empty");
     return [];
   }
   return data || [];
@@ -246,7 +247,7 @@ export async function getGlobalStatsByWindow(windowDays = 7) {
     .gte("day", cutoff);
 
   if (error) {
-    console.warn("[verseEventModel.getGlobalStatsByWindow]", error.message);
+    logger.warn({ err: error, windowDays }, "verseEventModel getGlobalStatsByWindow fallback to empty");
     return [];
   }
   return data || [];
@@ -261,7 +262,7 @@ export async function getPairStatsByWindow(windowDays = 30) {
     .gte("day", cutoff);
 
   if (error) {
-    console.warn("[verseEventModel.getPairStatsByWindow]", error.message);
+    logger.warn({ err: error, windowDays }, "verseEventModel getPairStatsByWindow fallback to empty");
     return [];
   }
   return data || [];

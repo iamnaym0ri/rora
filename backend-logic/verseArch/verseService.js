@@ -21,7 +21,12 @@ import {
   moderateVersePost,
   moderateVerseDm,
   moderateVerseChatMessage,
+  filterVerseDmMessages,
+  filterVerseChatMessages,
+  filterComments,
+  filterSinglePost,
 } from "../moderationArch/moderationHooks.js";
+import { logger } from "../shared/logger.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -153,7 +158,7 @@ async function uploadChatAttachmentWithFallback({ req, file, folder }) {
       mediaType: file?.mimetype || null,
     };
   } catch (bucketErr) {
-    console.error("[chat_attachment] bucket upload failed, using local fallback:", bucketErr?.message || bucketErr);
+    logger.error({ err: bucketErr, context: 'uploadChatAttachmentWithFallback' }, 'Bucket upload failed, using local fallback');
 
     const folderSafe = safeFolderPath(folder, "chat");
     const localRoot = path.resolve(__dirname, "..", "uploads", "chat", folderSafe);
@@ -208,7 +213,7 @@ async function refreshAestheticsIfNeeded() {
     }
     _lastAestheticRefresh = Date.now();
   } catch (e) {
-    console.error("[aesthetics] registry refresh failed:", e?.message);
+    logger.error({ err: e, context: 'refreshAestheticsIfNeeded' }, 'Aesthetics registry refresh failed');
     // keep stale cache, retry next time
   }
 }
@@ -1098,7 +1103,7 @@ async function embedTextViaWorker(text, { traceId, timeoutMs = 6000 } = {}) {
 
     if (!resp.ok) {
       const body = await resp.text().catch(() => "");
-      console.warn("[embedTextViaWorker] non-OK:", resp.status, body?.slice?.(0, 200));
+      logger.warn({ status: resp.status, body: body?.slice?.(0, 200), context: 'embedTextViaWorker' }, 'Embed worker returned non-OK status');
       return null;
     }
 
@@ -1110,18 +1115,18 @@ async function embedTextViaWorker(text, { traceId, timeoutMs = 6000 } = {}) {
     // AbortController throws a DOMException named AbortError
     const name = err?.name || "";
     if (name === "AbortError") {
-      console.warn("[embedTextViaWorker] timed out:", timeoutMs, "ms");
+      logger.warn({ timeoutMs, context: 'embedTextViaWorker' }, 'Embed worker request timed out');
       return null;
     }
 
-    console.warn("[embedTextViaWorker] failed:", err?.message || err);
+    logger.warn({ err, context: 'embedTextViaWorker' }, 'Embed worker request failed');
     return null;
   }
 }
 
 async function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId } = {}) {
   if (!EMBED_WORKER_URL) {
-    console.warn("[embedWorker] EMBED_WORKER_URL missing, cannot wake worker");
+    logger.warn({ context: 'triggerEmbedWorkerProcess' }, 'EMBED_WORKER_URL missing, cannot wake worker');
     return;
   }
 
@@ -1139,13 +1144,13 @@ async function triggerEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 25, traceId
 
     const txt = await resp.text().catch(() => "");
     if (!resp.ok) {
-      console.warn("[embedWorker] /process failed:", resp.status, txt.slice(0, 300));
+      logger.warn({ status: resp.status, body: txt.slice(0, 300), context: 'triggerEmbedWorkerProcess' }, 'Embed worker /process failed');
       return;
     }
 
-    console.log("[embedWorker] /process ok:", txt.slice(0, 300));
+    logger.info({ body: txt.slice(0, 300), context: 'triggerEmbedWorkerProcess' }, 'Embed worker /process ok');
   } catch (e) {
-    console.warn("[embedWorker] /process fetch error:", e?.message || e);
+    logger.warn({ err: e, context: 'triggerEmbedWorkerProcess' }, 'Embed worker /process fetch error');
   }
 }
 
@@ -1193,15 +1198,7 @@ function safeJsonParse(val, fallback = {}) {
 
 function trackerLog(traceId, event, payload = {}) {
   try {
-    console.log(
-      "[aestheticTracker]",
-      JSON.stringify({
-        traceId: traceId || null,
-        event,
-        ...payload,
-        ts: new Date().toISOString(),
-      })
-    );
+    logger.info({ traceId: traceId || null, event, ...payload }, 'aestheticTracker');
   } catch (_) {}
 }
 
@@ -3195,7 +3192,7 @@ function logError({ traceId, where, req, extra, err }) {
     ts: new Date().toISOString(),
   };
 
-  console.error("[verseService]", JSON.stringify(payload));
+  logger.error(payload, 'verseService error');
 }
 
 function sendError(res, traceId, status, publicMessage) {
@@ -3207,7 +3204,7 @@ function sendError(res, traceId, status, publicMessage) {
 
 function logFeedDebug(traceId, payload) {
   try {
-    console.info("[feedDebug]", JSON.stringify({ traceId, ...payload }));
+    logger.info({ traceId, ...payload }, 'feedDebug');
   } catch (_) {}
 }
 
@@ -3221,13 +3218,37 @@ function summarizeThreadsForCache(threads) {
   return (threads || []).map((t) => ({
     id: t.id,
     title: t.title,
-    isGroup: t.is_group,
-    verseType: t.verse_type,
-    updatedAt: t.updated_at,
-    lastMessageText: t.last_message_text,
-    lastMessageAt: t.last_message_at,
-    lastSenderSubAccId: t.last_sender_subaccount_id,
+    isGroup: t.isGroup ?? t.is_group,
+    verseType: t.verseType ?? t.verse_type,
+    updatedAt: t.updatedAt ?? t.updated_at,
+    lastMessageText: t.lastMessageText ?? t.last_message_text,
+    lastMessageAt: t.lastMessageAt ?? t.last_message_at,
+    lastSenderSubAccId: t.lastSenderSubAccId ?? t.last_sender_subaccount_id,
+    createdBySubaccountId: t.createdBySubaccountId ?? t.created_by_subaccount_id ?? null,
+    unreadCount: Number(t.unreadCount || 0),
+    other: t.other || null,
+    others: Array.isArray(t.others) ? t.others : [],
+    members: Array.isArray(t.members) ? t.members : [],
   }));
+}
+
+function normalizeVerseDmThread(thread) {
+  if (!thread || typeof thread !== "object") return null;
+  return {
+    ...thread,
+    isGroup: !!(thread.isGroup ?? thread.is_group),
+    verseType: thread.verseType || thread.verse_type || null,
+    updatedAt: thread.updatedAt || thread.updated_at || null,
+    lastMessageText: thread.lastMessageText || thread.last_message_text || "",
+    lastMessageAt: thread.lastMessageAt || thread.last_message_at || null,
+    lastSenderSubAccId: thread.lastSenderSubAccId || thread.last_sender_subaccount_id || null,
+    createdBySubaccountId:
+      thread.createdBySubaccountId || thread.created_by_subaccount_id || null,
+    unreadCount: Number(thread.unreadCount || 0),
+    other: thread.other || null,
+    others: Array.isArray(thread.others) ? thread.others : [],
+    members: Array.isArray(thread.members) ? thread.members : [],
+  };
 }
 
 function logActivityDebug(...args) {
@@ -3254,10 +3275,9 @@ function logActivityDebug(...args) {
   );
   if (!ACTIVITY_DEBUG && level === "info") return;
 
-  const line = "[activityDebug] " + JSON.stringify(payload);
-  if (level === "error") console.error(line);
-  else if (level === "warn") console.warn(line);
-  else console.info(line);
+  if (level === "error") logger.error(payload, 'activityDebug');
+  else if (level === "warn") logger.warn(payload, 'activityDebug');
+  else logger.info(payload, 'activityDebug');
 }
 
 function pickOwnerUserIdFromPost(post) {
@@ -3418,6 +3438,35 @@ async function tryUpdateDmCacheForUser({ userId, verseType, threads }) {
   } catch (_) {
     // best-effort cache; never fail the request
     return null;
+  }
+}
+
+async function refreshDmCachesForSubAccIds({ verseType, subAccIds = [] }) {
+  try {
+    const subs = await verseModel.fetchSubAccountsByIds({
+      subAccIds: Array.from(new Set((subAccIds || []).filter((id) => id != null))),
+      verseType,
+    });
+
+    await Promise.all(
+      (subs || [])
+        .filter((sub) => sub?.user_id != null)
+        .map(async (sub) => {
+          const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: sub.id });
+          const threads = await verseModel.getDmThreadsByIds({
+            threadIds,
+            verseType,
+            selfSubAccId: sub.id,
+          });
+          await tryUpdateDmCacheForUser({
+            userId: sub.user_id,
+            verseType,
+            threads,
+          });
+        })
+    );
+  } catch (_) {
+    // best-effort cache refresh
   }
 }
 
@@ -4111,16 +4160,7 @@ export async function verse(req, res) {
       }
 
       if (!subAcc) {
-        console.error("[verseService]", JSON.stringify({
-          level: "error",
-          traceId,
-          where: "verse.subAccMissingAfterCreate",
-          route: req.originalUrl,
-          method: req.method,
-          userId: user.id,
-          extra: { verseType, verseId },
-          ts: new Date().toISOString(),
-        }));
+        logger.error({ traceId, where: 'verse.subAccMissingAfterCreate', route: req.originalUrl, method: req.method, userId: user.id, verseType, verseId }, 'Subaccount created but not found');
         return sendError(res, traceId, 500, "Subaccount created but not found");
       }
     }
@@ -4496,14 +4536,19 @@ export async function getDmThreads(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
-    const threads = await verseModel.getDmThreadsByIds({ threadIds, verseType, selfSubAccId: subAcc.id });
+    const threads = await verseModel.getDmThreadsByIds({
+      threadIds,
+      verseType,
+      selfSubAccId: subAcc.id,
+    });
+    const normalizedThreads = threads.map(normalizeVerseDmThread).filter(Boolean);
 
     // best-effort cache refresh
-    await tryUpdateDmCacheForUser({ userId, verseType, threads });
+    await tryUpdateDmCacheForUser({ userId, verseType, threads: normalizedThreads });
 
-    return res.json({ threads, subAccId: subAcc.id });
+    return res.json({ threads: normalizedThreads, subAccId: subAcc.id });
   } catch (err) {
-    console.error("[getDmThreads] failed:", err);
+    logger.error({ err, context: 'getDmThreads' }, 'Failed to load DM threads');
     return res.status(500).json({ error: "Failed to load threads" });
   }
 }
@@ -4600,7 +4645,7 @@ export async function createDmThread(req, res) {
 
     return res.json({ thread });
   } catch (err) {
-    console.error("[createDmThread] failed:", err);
+    logger.error({ err, context: 'createDmThread' }, 'Failed to create DM thread');
     return res.status(500).json({ error: "Failed to create thread" });
   }
 }
@@ -4632,11 +4677,20 @@ export async function getDmMessages(req, res) {
       limit: Math.min(Number(limit || 50), 100),
       before: before || null,
     });
+    const thread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: subAcc.id,
+    });
 
     // return oldest->newest for UI
-    return res.json({ messages: messages.slice().reverse() });
+    const filtered = await filterVerseDmMessages(messages.slice().reverse(), userId);
+    return res.json({
+      messages: filtered,
+      thread: normalizeVerseDmThread(thread),
+    });
   } catch (err) {
-    console.error("[getDmMessages] failed:", err);
+    logger.error({ err, context: 'getDmMessages' }, 'Failed to load DM messages');
     return res.status(500).json({ error: "Failed to load messages" });
   }
 }
@@ -4742,7 +4796,7 @@ export async function sendDmMessage(req, res) {
       sender_subaccount_id: subAcc.id,
       content: storedContent,
       thread_id: threadId,
-    }, verseType).catch(() => {});
+    }, verseType).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     // denormalize thread sidebar fields
     const preview = hasText ? trimmed.slice(0, 280) : "[media]";
@@ -4788,12 +4842,12 @@ export async function sendDmMessage(req, res) {
       }
     } catch (e) {
       // notification failure should not block message delivery
-      console.error("[sendDmMessage] activity write failed:", e);
+      logger.error({ err: e, context: 'sendDmMessage.activity' }, 'DM activity write failed');
     }
 
     return res.json({ message: msg });
   } catch (err) {
-    console.error("[sendDmMessage] failed:", err);
+    logger.error({ err, context: 'sendDmMessage' }, 'Failed to send DM message');
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
 }
@@ -4841,8 +4895,219 @@ export async function markDmThreadRead(req, res) {
 
     return res.json({ ok: true, lastReadAt: rpcResult });
   } catch (err) {
-    console.error("[markDmThreadRead] failed:", err);
+    logger.error({ err, context: 'markDmThreadRead' }, 'Failed to mark DM thread as read');
     return res.status(500).json({ error: "Failed to mark thread as read" });
+  }
+}
+
+export async function deleteDmThread(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType || !threadId) {
+      return res.status(400).json({ error: "verseType and threadId are required" });
+    }
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const thread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+    if (!thread) return res.status(404).json({ error: "Thread not found" });
+
+    const isMember = await verseModel.isSubAccMemberOfThread({
+      threadId,
+      subAccId: me.id,
+    });
+    if (!isMember) return res.status(403).json({ error: "Not a member of this thread" });
+
+    const memberIds = (thread.members || []).map((member) => member.id);
+
+    if (!thread.isGroup) {
+      await verseModel.hardDeleteDmThread({ threadId });
+      await refreshDmCachesForSubAccIds({ verseType, subAccIds: memberIds });
+      return res.json({ ok: true, deleted: "thread" });
+    }
+
+    if (String(thread.createdBySubaccountId || "") === String(me.id)) {
+      await verseModel.hardDeleteDmThread({ threadId });
+      await refreshDmCachesForSubAccIds({ verseType, subAccIds: memberIds });
+      return res.json({ ok: true, deleted: "group" });
+    }
+
+    await verseModel.removeDmMembers({ threadId, subAccIds: [me.id] });
+    await refreshDmCachesForSubAccIds({ verseType, subAccIds: memberIds });
+    return res.json({ ok: true, deleted: "membership" });
+  } catch (err) {
+    logger.error({ err, context: "deleteDmThread" }, "Failed to delete DM thread");
+    return res.status(500).json({ error: "Failed to delete thread" });
+  }
+}
+
+export async function addDmGroupMembers(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId, participantSubAccIds } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType || !threadId) {
+      return res.status(400).json({ error: "verseType and threadId are required" });
+    }
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const thread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+    if (!thread) return res.status(404).json({ error: "Thread not found" });
+    if (!thread.isGroup) return res.status(400).json({ error: "Thread is not a group" });
+    if (String(thread.createdBySubaccountId || "") !== String(me.id)) {
+      return res.status(403).json({ error: "Only the group author can add members" });
+    }
+
+    const existingIds = new Set((thread.members || []).map((member) => String(member.id)));
+    const candidateIds = uniqBigints(participantSubAccIds || []).filter(
+      (id) => String(id) !== String(me.id) && !existingIds.has(String(id))
+    );
+    if (!candidateIds.length) {
+      return res.status(400).json({ error: "No new members selected" });
+    }
+
+    const meFollowing = Array.isArray(me.acc_settings?.following)
+      ? me.acc_settings.following.map(String)
+      : [];
+
+    for (const subAccId of candidateIds) {
+      const target = await verseModel.fetchSubAccountById({ subAccId });
+      if (!target) return res.status(404).json({ error: "Participant not found" });
+      if (String(target.versetype) !== String(verseType)) {
+        return res.status(400).json({ error: "Participant not in this verseType" });
+      }
+
+      const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
+      const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
+      const isFollowing = meFollowing.includes(String(target.id));
+      if (!canDmTarget({ allowDMs, isSelf: false, isFollowing })) {
+        return res.status(403).json({
+          error:
+            allowDMs === "no_one"
+              ? "This user is not accepting DMs"
+              : "This user only accepts DMs from followers",
+        });
+      }
+    }
+
+    await verseModel.addDmMembers({ threadId, subAccIds: candidateIds });
+    await refreshDmCachesForSubAccIds({
+      verseType,
+      subAccIds: [...existingIds].map(Number).filter((id) => Number.isFinite(id)).concat(candidateIds),
+    });
+
+    const nextThread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+
+    return res.json({ ok: true, thread: normalizeVerseDmThread(nextThread) });
+  } catch (err) {
+    logger.error({ err, context: "addDmGroupMembers" }, "Failed to add DM group members");
+    return res.status(500).json({ error: "Failed to add group members" });
+  }
+}
+
+export async function removeDmGroupMembers(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId, participantSubAccIds } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType || !threadId) {
+      return res.status(400).json({ error: "verseType and threadId are required" });
+    }
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const thread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+    if (!thread) return res.status(404).json({ error: "Thread not found" });
+    if (!thread.isGroup) return res.status(400).json({ error: "Thread is not a group" });
+    if (String(thread.createdBySubaccountId || "") !== String(me.id)) {
+      return res.status(403).json({ error: "Only the group author can remove members" });
+    }
+
+    const removeIds = uniqBigints(participantSubAccIds || []).filter(
+      (id) => String(id) !== String(me.id)
+    );
+    if (!removeIds.length) {
+      return res.status(400).json({ error: "No members selected" });
+    }
+
+    await verseModel.removeDmMembers({ threadId, subAccIds: removeIds });
+    await refreshDmCachesForSubAccIds({
+      verseType,
+      subAccIds: (thread.members || []).map((member) => member.id),
+    });
+
+    const nextThread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+
+    return res.json({ ok: true, thread: normalizeVerseDmThread(nextThread) });
+  } catch (err) {
+    logger.error({ err, context: "removeDmGroupMembers" }, "Failed to remove DM group members");
+    return res.status(500).json({ error: "Failed to remove group members" });
+  }
+}
+
+export async function leaveDmGroup(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { verseType, threadId } = req.body || {};
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType || !threadId) {
+      return res.status(400).json({ error: "verseType and threadId are required" });
+    }
+
+    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    const thread = await verseModel.getDmThreadById({
+      threadId,
+      verseType,
+      selfSubAccId: me.id,
+    });
+    if (!thread) return res.status(404).json({ error: "Thread not found" });
+    if (!thread.isGroup) return res.status(400).json({ error: "Thread is not a group" });
+    if (String(thread.createdBySubaccountId || "") === String(me.id)) {
+      return res.status(403).json({ error: "Group authors must delete the group instead" });
+    }
+
+    await verseModel.removeDmMembers({ threadId, subAccIds: [me.id] });
+    await refreshDmCachesForSubAccIds({
+      verseType,
+      subAccIds: (thread.members || []).map((member) => member.id),
+    });
+
+    return res.json({ ok: true });
+  } catch (err) {
+    logger.error({ err, context: "leaveDmGroup" }, "Failed to leave DM group");
+    return res.status(500).json({ error: "Failed to leave group" });
   }
 }
 
@@ -4875,7 +5140,7 @@ export async function searchVerseUsers(req, res) {
 
     return res.json({ users: safe });
   } catch (err) {
-    console.error("[searchVerseUsers] failed:", err);
+    logger.error({ err, context: 'searchVerseUsers' }, 'Failed to search verse users');
     return res.status(500).json({ error: "Failed to search users" });
   }
 }
@@ -4983,7 +5248,7 @@ export async function getVerseUserProfile(req, res) {
       dmThreadId,
     });
   } catch (err) {
-    console.error("[getVerseUserProfile] failed:", err);
+    logger.error({ err, context: 'getVerseUserProfile' }, 'Failed to load verse user profile');
     return res.status(500).json({ error: "Failed to load profile" });
   }
 }
@@ -5078,7 +5343,7 @@ export async function getVerseUserConnections(req, res) {
       privacy: access,
     });
   } catch (err) {
-    console.error("[getVerseUserConnections] failed:", err);
+    logger.error({ err, context: 'getVerseUserConnections' }, 'Failed to load verse user connections');
     return res.status(500).json({ error: "Failed to load user connections" });
   }
 }
@@ -5327,7 +5592,7 @@ export async function toggleFollowUser(req, res) {
       user: { id: updatedTarget.id, acc_settings: updatedTarget.acc_settings },
     });
   } catch (err) {
-    console.error("[toggleFollowUser] failed:", err);
+    logger.error({ err, context: 'toggleFollowUser' }, 'Failed to toggle follow');
     return res.status(500).json({ error: "Failed to toggle follow" });
   }
 }
@@ -5477,7 +5742,7 @@ export async function respondFollowRequest(req, res) {
       requester: { id: updatedRequester.id, acc_settings: updatedRequester.acc_settings },
     });
   } catch (err) {
-    console.error("[respondFollowRequest] failed:", err);
+    logger.error({ err, context: 'respondFollowRequest' }, 'Failed to respond to follow request');
     return res.status(500).json({ error: "Failed to respond to follow request" });
   }
 }
@@ -5527,8 +5792,9 @@ export async function getChatMessages(req, res) {
       before: before || null,
     });
 
+    const filteredChat = await filterVerseChatMessages(messages.slice().reverse(), userId);
     return res.json({
-      messages: messages.slice().reverse(),
+      messages: filteredChat,
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
@@ -5537,7 +5803,7 @@ export async function getChatMessages(req, res) {
       },
     });
   } catch (err) {
-    console.error("[getChatMessages] failed:", err);
+    logger.error({ err, context: 'getChatMessages' }, 'Failed to load chat messages');
     return res.status(500).json({ error: "Failed to load messages" });
   }
 }
@@ -5630,7 +5896,7 @@ export async function sendChatMessage(req, res) {
       subaccount_id: subAcc.id,
       content: storedContent,
       chat_id: resolvedChannelKey,
-    }, verseType).catch(() => {});
+    }, verseType).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     return res.json({
       message: msg,
@@ -5642,7 +5908,7 @@ export async function sendChatMessage(req, res) {
       },
     });
   } catch (err) {
-    console.error("[sendChatMessage] failed:", err);
+    logger.error({ err, context: 'sendChatMessage' }, 'Failed to send chat message');
     return res.status(500).json({ error: "Failed to send message", detail: err?.message || null });
   }
 }
@@ -5685,8 +5951,76 @@ export async function heartbeatChatPresence(req, res) {
       },
     });
   } catch (err) {
-    console.error("[heartbeatChatPresence] failed:", err);
+    logger.error({ err, context: 'heartbeatChatPresence' }, 'Failed to heartbeat chat presence');
     return res.status(500).json({ error: "Failed to heartbeat presence" });
+  }
+}
+
+export async function getChatSummary(req, res) {
+  try {
+    const traceId = getTraceId(req, res);
+    const userId = req.user?.id;
+    const { verseType, channelKey } = req.query;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType" });
+    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+
+    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = resolveChatChannelForSnapshot({
+      verseType,
+      requestedChannelKey: channelKey,
+      snapshot,
+    });
+    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+
+    const [latestMessage, presence] = await Promise.all([
+      verseModel.getLatestRoomMessage({
+        verseType,
+        channelKey: resolvedChannelKey,
+      }),
+      verseModel.getChatPresenceRow({
+        verseType,
+        channelKey: resolvedChannelKey,
+        subAccId: subAcc.id,
+      }),
+    ]);
+
+    const unreadCount = await verseModel.countUnreadRoomMessages({
+      verseType,
+      channelKey: resolvedChannelKey,
+      selfSubAccId: subAcc.id,
+      after: presence?.last_seen_at || null,
+    });
+
+    return res.json({
+      ok: true,
+      summary: {
+        unreadCount,
+        lastSeenAt: presence?.last_seen_at || null,
+        latestMessage: latestMessage || null,
+        latestMessagePreview: latestMessage?.content || "",
+        latestMessageAt: latestMessage?.created_at || null,
+      },
+      routing: {
+        requestedChannelKey: String(channelKey),
+        resolvedChannelKey,
+        source: routing?.source || "requested",
+        reason: routing?.reason || null,
+      },
+    });
+  } catch (err) {
+    logger.error({ err, context: "getChatSummary" }, "Failed to load chat summary");
+    return res.status(500).json({ error: "Failed to load chat summary" });
   }
 }
 
@@ -5741,7 +6075,7 @@ export async function getActiveChatMembers(req, res) {
       },
     });
   } catch (err) {
-    console.error("[getActiveChatMembers] failed:", err);
+    logger.error({ err, context: 'getActiveChatMembers' }, 'Failed to load active chat members');
     return res.status(500).json({ error: "Failed to load active members" });
   }
 }
@@ -5773,7 +6107,12 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    // Part 10: fetch followed subaccount IDs in parallel with posts
+    const [allPostsRaw, followedIds] = await Promise.all([
+      verseModel.getVersePostsForSubaccount(userId, subAcc.id),
+      verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
+    ]);
+    const followedSubaccountIds = new Set(followedIds);
     const privacyFiltered = await filterPostsByPrivateAccess({
       posts: allPostsRaw,
       viewerSubAcc: subAcc,
@@ -5790,7 +6129,7 @@ export async function getFeed(req, res) {
         allPosts = privacyFiltered.filter((p) => !hiddenIds.has(String(p.id)));
       }
     } catch (modErr) {
-      console.warn("[getFeed] moderation filter skipped:", modErr?.message);
+      logger.warn({ err: modErr, context: 'getFeed' }, 'Moderation filter skipped');
     }
 
     const excludeSet = new Set(
@@ -6020,7 +6359,9 @@ export async function getFeed(req, res) {
       const recency = Math.exp(-ageHrs / 48);
 
       const likeCount = Number(post.like_count || post.likes_count || 0);
-      const pop = Math.log(1 + likeCount) / 5;
+      const commentCount = Number(post.comment_count || 0);
+      const viewCount = Number(post.view_count || 0);
+      const pop = Math.log(1 + (likeCount * 1.0) + (commentCount * 0.8) + (viewCount * 0.1)) / 5;
 
       // keyword sim
       const simTasteKW = dotAesthetic(vec, tasteVecNorm);
@@ -6048,7 +6389,8 @@ export async function getFeed(req, res) {
 
       const exploreJitter = seedVecNorm ? 0 : (stableUnitFloatFromString(`${userId}:${post.id}`) * 0.03);
 
-      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + exploreJitter;
+      const socialBoost = followedSubaccountIds.has(post.verse_subaccount_id) ? 0.08 : 0;
+      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + exploreJitter + socialBoost;
 
       const reasonTags =
         seedVecNorm
@@ -6174,7 +6516,7 @@ export async function getFeed(req, res) {
       },
     });
   } catch (err) {
-    console.error("[getFeed] failed:", err);
+    logger.error({ err, context: 'getFeed' }, 'Failed to fetch feed');
     return res.status(500).json({ error: "Failed to fetch feed" });
   }
 }
@@ -6225,7 +6567,7 @@ export async function logFeedEvent(req, res) {
         meta,
       });
     } catch (e) {
-      console.warn("[logFeedEvent] insertFeedEvent failed (continuing):", e?.message || e);
+      logger.warn({ err: e, context: "verseService.logFeedEvent", traceId, verseType, eventType }, "Feed event insert failed");
     }
 
     // taste update (keyword vec) 
@@ -6270,9 +6612,13 @@ export async function logFeedEvent(req, res) {
                   aestheticVec: targetVec,
                   topAesthetics: topAesthetics(targetVec, 3),
                 });
-              } catch (e) {console.error("logFeedEvent seedPost try catch: ", e.message);}
+              } catch (e) {
+                logger.warn({ err: e, context: "verseService.logFeedEvent", traceId, verseType, postId: seedPostId }, "Seed post feature cache update failed");
+              }
             }
-          } catch (e) {console.error("logFeedEvent !target vector try catch: ", e.message);}
+          } catch (e) {
+            logger.warn({ err: e, context: "verseService.logFeedEvent", traceId, verseType, postId: seedPostId }, "Seed post vector fallback failed");
+          }
         }
 
         if (!targetVec) targetVec = emptyVec();
@@ -6396,7 +6742,7 @@ export async function logFeedEvent(req, res) {
         }
       }
     } catch (e) {
-      console.warn("[logFeedEvent] embedding taste update failed (continuing):", e?.message || e);
+      logger.warn({ err: e, context: "verseService.logFeedEvent", traceId, verseType, eventType }, "Embedding taste update failed");
     }
 
     refreshAestheticTrackerSnapshot({
@@ -6417,7 +6763,7 @@ export async function logFeedEvent(req, res) {
 
     return res.json({ ok: true, traceId, tasteUpdated: true, tasteEmbUpdated, alpha });
   } catch (err) {
-    console.error("[logFeedEvent] failed:", err);
+    logger.error({ err, context: "verseService.logFeedEvent", traceId }, "Failed to log feed event");
     return res.status(500).json({ error: "Failed to log event" });
   }
 }
@@ -6476,6 +6822,18 @@ async function applyTasteSignalFromPostInteraction({
     tasteVec: nextTaste,
   });
 
+  // Part 1 fix: also write to verse_feed_events so the lately layer sees
+  // likes, saves, comments, and other high-weight interaction signals.
+  verseModel.insertFeedEvent({
+    subAccId: subAcc.id,
+    verseType,
+    postId: pid,
+    sessionId: null,
+    eventType,
+    weight: weight ?? 1,
+    meta: { source: "post_interaction" },
+  }).catch((err) => logger.error({ err, context: 'feedEventInsert' }, 'Failed to insert feed event from interaction'));
+
   let tasteEmbUpdated = false;
   try {
     const targetEmb =
@@ -6498,7 +6856,7 @@ async function applyTasteSignalFromPostInteraction({
       }
     }
   } catch (e) {
-    console.warn("[applyTasteSignalFromPostInteraction] embedding update failed:", e?.message || e);
+    logger.warn({ err: e, context: 'applyTasteSignalFromPostInteraction' }, 'Embedding update failed');
   }
 
   if (refreshTracker) {
@@ -6588,7 +6946,10 @@ export async function getFeedItem(req, res) {
       return res.json({ post: null, breakdown: null, related: [], traceId });
     }
 
-    const post = posts.find((p) => String(p.id) === String(postId));
+    const postRaw2 = posts.find((p) => String(p.id) === String(postId));
+    if (!postRaw2) return sendError(res, traceId, 404, "Post not found");
+
+    const post = await filterSinglePost(postRaw2, userId);
     if (!post) return sendError(res, traceId, 404, "Post not found");
 
     // 3) likedByMe
@@ -7144,7 +7505,7 @@ export async function getSearchHistory(req, res) {
     return res.json({ ok: true, items, traceId });
 
   } catch (err) {
-    console.error("[getSearchHistory] failed:", err);
+    logger.error({ err, context: "verseService.getSearchHistory", traceId }, "Failed to fetch search history");
     return res.status(500).json({ error: "Failed to fetch search history" });
   }
 }
@@ -7247,6 +7608,25 @@ export async function submitSearch(req, res) {
       tasteVec: nextTaste,
     });
 
+    try {
+      await verseModel.insertFeedEvent({
+        subAccId: subAcc.id,
+        verseType,
+        postId: null,
+        sessionId: null,
+        eventType: "search_submit",
+        weight: 1,
+        meta: {
+          query: q,
+          seedText: q,
+          seedTags: top,
+          historyId: entry?.id ?? searchId ?? null,
+        },
+      });
+    } catch (err) {
+      logger.warn({ err, context: "verseService.submitSearch", traceId, verseType }, "Search feed event insert failed");
+    }
+
     // 5) CLIP text emb for this query (compute once, cache forever)
     if(allowHistoryWrite && entry){
       try {
@@ -7285,7 +7665,7 @@ export async function submitSearch(req, res) {
           }
         }
       } catch (e) {
-        console.warn("[submitSearch] embedding step failed (continuing):", e?.message || e);
+        logger.warn({ err: e, context: "verseService.submitSearch", traceId }, "Search embedding step failed");
       }
     }
 
@@ -7328,7 +7708,7 @@ export async function submitSearch(req, res) {
       },
     });
   } catch (err) {
-    console.error("[submitSearch] failed:", err);
+    logger.error({ err, context: "verseService.submitSearch", traceId }, "Failed to submit search");
     return res.status(500).json({ error: "Failed to submit search", traceId: getTraceId(req, res) });
   }
 }
@@ -7349,7 +7729,7 @@ export async function deleteSearchHistory(req, res) {
     await verseModel.deleteSearchHistoryEntry(id, subAcc.id, verseType);
     return res.json({ ok: true });
   } catch (err) {
-    console.error("[deleteSearchHistory] failed:", err);
+    logger.error({ err, context: "verseService.deleteSearchHistory" }, "Failed to delete search history entry");
     return res.status(500).json({ error: "Failed to delete search history entry" });
   }
 }
@@ -7412,10 +7792,10 @@ export async function createAestheticPost(req, res) {
         status: "pending",
       });
 
-      triggerEmbedWorkerProcess({ maxJobs: 25, maxSeconds: 60, traceId }).catch((e) => console.warn("[embedWorker] kick failed:", e?.message || e));
+      triggerEmbedWorkerProcess({ maxJobs: 25, maxSeconds: 60, traceId }).catch((e) => logger.warn({ err: e, context: 'embedWorker' }, 'Embed worker kick failed'));
 
     } catch (err) {
-      console.warn("[createAestheticPost] enqueue embeddings failed:", err?.message || err);
+      logger.warn({ err, context: 'createAestheticPost' }, 'Enqueue embeddings failed');
     }
 
 
@@ -7428,11 +7808,11 @@ export async function createAestheticPost(req, res) {
       verse_subaccount_id: subAcc.id,
       text_content: caption,
       media,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     res.json({ ok: true, postId: post.id, post });
   } catch (e) {
-    console.error("createAestheticPost failed:", e);
+    logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "create failed" });
   }
 }
@@ -7475,9 +7855,12 @@ export async function updateAestheticPost(req, res) {
       },
     });
 
+    // Fire-and-forget write-time moderation
+    moderateVersePost(post).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+
     return res.json({ ok: true, postId: post.id, post });
   } catch (e) {
-    console.error("updateAestheticPost failed:", e);
+    logger.error({ err: e, context: 'updateAestheticPost' }, 'Update aesthetic post failed');
     return res.status(400).json({ ok: false, error: e.message || "update failed" });
   }
 }
@@ -7517,9 +7900,12 @@ export async function getAestheticPost(req, res) {
       return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
     }
 
-    res.json({ ok: true, post });
+    const filteredPost = await filterSinglePost(post, userId);
+    if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
+
+    res.json({ ok: true, post: filteredPost });
   } catch (e) {
-    console.error("getAestheticPost failed:", e);
+    logger.error({ err: e, context: 'getAestheticPost' }, 'Get aesthetic post failed');
     res.status(400).json({ ok: false, error: e.message || "get failed" });
   }
 }
@@ -7737,7 +8123,8 @@ export async function getVersePostComments(req, res) {
       verseType,
     });
 
-    return res.json({ comments: comments || [], traceId });
+    const filteredComments = await filterComments(comments || [], userId);
+    return res.json({ comments: filteredComments, traceId });
   } catch (err) {
     logError({ traceId, where: "getVersePostComments.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -7826,7 +8213,7 @@ export async function createVersePostComment(req, res) {
           const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
 
           if(!recipientSubAccId || !actorSubAcc?.id || String(recipientSubAccId) === String(actorSubAcc.id)){
-            console.log("no activity. Origin: createVersePostComment");
+            // skip activity write for self-comment or missing IDs
           }else{
             const okNotify = await shouldNotify(Number(recipientSubAccId), verseType, "comments");
             if (okNotify) {
@@ -8928,11 +9315,7 @@ export async function listBoards(req, res) {
 
     return res.json({ ok: true, boards: boardsWithVisibleItems, privacy: access });
   } catch (err) {
-    console.error("[verseService] error listBoards", {
-      message: err?.message,
-      stack: err?.stack,
-      query: req.query,
-    });
+    logger.error({ err, query: req.query, context: 'listBoards' }, 'Failed to list boards');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to list boards" });
   }
@@ -9020,12 +9403,7 @@ export async function getBoard(req, res) {
 
     return res.json({ ok: true, board: safeBoard });
   } catch (err) {
-    console.error("[verseService] error getBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      query: req.query,
-    });
+    logger.error({ err, params: req.params, query: req.query, context: 'getBoard' }, 'Failed to get board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to get board" });
   }
@@ -9088,20 +9466,12 @@ export async function createBoard(req, res) {
         : null;
 
     if (warning) {
-      console.warn("[verseService] createBoard warning:", {
-        warning,
-        verseType,
-        userId,
-      });
+      logger.warn({ warning, verseType, userId, context: 'createBoard' }, 'Board created with warning');
     }
 
     return res.status(201).json({ ok: true, board, warning });
   } catch (err) {
-    console.error("[verseService] error createBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      body: req.body,
-    });
+    logger.error({ err, body: req.body, context: 'createBoard' }, 'Failed to create board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to create board" });
   }
@@ -9175,12 +9545,7 @@ export async function updateBoard(req, res) {
 
     return res.json({ ok: true, board });
   } catch (err) {
-    console.error("[verseService] error updateBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      body: req.body,
-    });
+    logger.error({ err, params: req.params, body: req.body, context: 'updateBoard' }, 'Failed to update board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to update board" });
   }
@@ -9212,13 +9577,7 @@ export async function deleteBoard(req, res) {
 
     return res.json({ ok: true });
   } catch (err) {
-    console.error("[verseService] error deleteBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      query: req.query,
-      body: req.body,
-    });
+    logger.error({ err, params: req.params, query: req.query, body: req.body, context: 'deleteBoard' }, 'Failed to delete board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to delete board" });
   }
@@ -9301,12 +9660,7 @@ export async function addPostToBoard(req, res) {
       postSaveCount: Number(result?.postSaveCount ?? 0),
     });
   } catch (err) {
-    console.error("[verseService] error addPostToBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      body: req.body,
-    });
+    logger.error({ err, params: req.params, body: req.body, context: 'addPostToBoard' }, 'Failed to add post to board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to add post to board" });
   }
@@ -9345,13 +9699,7 @@ export async function removePostFromBoard(req, res) {
       postSaveCount: Number(result?.postSaveCount ?? 0),
     });
   } catch (err) {
-    console.error("[verseService] error removePostFromBoard", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      query: req.query,
-      body: req.body,
-    });
+    logger.error({ err, params: req.params, query: req.query, body: req.body, context: 'removePostFromBoard' }, 'Failed to remove post from board');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to remove post from board" });
   }
@@ -9389,12 +9737,7 @@ export async function getPostSaves(req, res) {
 
     return res.json({ ok: true, ...result });
   } catch (err) {
-    console.error("[verseService] error getPostSaves", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      query: req.query,
-    });
+    logger.error({ err, params: req.params, query: req.query, context: 'getPostSaves' }, 'Failed to get post saves');
     const status = Number(err?.status) || 500;
     return res.status(status).json({ error: err?.message || "Failed to get post saves" });
   }
@@ -9436,11 +9779,7 @@ export async function getMyBoardSavesForPost(req, res) {
 
     return res.json({ ok: true, boardIds });
   } catch (err) {
-    console.error("[verseService] error getMyBoardSavesForPost", {
-      message: err?.message,
-      stack: err?.stack,
-      query: req.query,
-    });
+    logger.error({ err, query: req.query, context: 'getMyBoardSavesForPost' }, 'Failed to check saved boards');
     return res.status(500).json({ error: err?.message || "Failed to check saved boards" });
   }
 }
@@ -9483,12 +9822,7 @@ export async function getSubAccountPosts(req, res) {
 
     return res.json({ ok: true, posts, privacy: access });
   } catch (err) {
-    console.error("[verseService] error getSubAccountPosts", {
-      message: err?.message,
-      stack: err?.stack,
-      params: req.params,
-      query: req.query,
-    });
+    logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountPosts' }, 'Failed to get subaccount posts');
     return res.status(500).json({ error: err?.message || "Failed to get posts" });
   }
 }

@@ -17,13 +17,36 @@ import AuthShell from "./auth/AuthShell.jsx";
  * - Frontend backend origin (VITE_BACKEND_URL) must match callback backend origin.
  */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SHOW_GOOGLE = String(import.meta.env.VITE_ENABLE_GOOGLE_OAUTH || "").trim() === "1";
 const ENABLE_OAUTH_TRIPWIRE = String(import.meta.env.VITE_OAUTH_TRIPWIRE || "1").trim() === "1";
 const STRIP_QUERY_KEYS = ["error", "provider", "via", "token", "connected", "oauth_trace", "oauth_bucket", "trace", "oauth_debug"];
 const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
 const REGISTER_DRAFT_STORAGE_KEY = "rora:signup:register:draft:v1";
 const REGISTER_DRAFT_LOCAL_STORAGE_KEY = "rora:signup:register:draft-local:v1";
 const REGISTER_DRAFT_TTL_MS = 1000 * 60 * 60 * 6;
+
+function normalizeOAuthProvider(value) {
+  const clean = String(value || "").trim().toLowerCase();
+  if (clean === "google" || clean === "discord") return clean;
+  return "";
+}
+
+function providerLabel(provider) {
+  const clean = normalizeOAuthProvider(provider);
+  if (clean === "google") return "Google";
+  if (clean === "discord") return "Discord";
+  return "OAuth";
+}
+
+function inferOauthProvider(payload, fallbackProvider = "") {
+  const directProvider = normalizeOAuthProvider(payload.provider || payload.via);
+  if (directProvider) return directProvider;
+
+  const errorCode = String(payload.error || "").trim().toLowerCase();
+  if (errorCode.startsWith("google")) return "google";
+  if (errorCode.startsWith("discord")) return "discord";
+
+  return normalizeOAuthProvider(fallbackProvider);
+}
 
 function normalizeCode(value) {
   return String(value || "").replace(/\D+/g, "").slice(0, 6);
@@ -163,8 +186,7 @@ export default function Register() {
   const visibleProviders = useMemo(() => {
     const providers = [];
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
-    // Google disabled until envs are configured.
-    if (SHOW_GOOGLE && AUTH_PROVIDER_FLAGS.google) providers.push("google");
+    if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
     return providers;
   }, []);
 
@@ -241,12 +263,12 @@ export default function Register() {
 
   useEffect(() => {
     const parsed = parseOAuthParams(location.search);
+    const pending = getPendingOAuthIntent();
     const hasPayload = Boolean(
       parsed.error || parsed.provider || parsed.via || parsed.token || parsed.connected || parsed.oauthTrace || parsed.oauthBucket
     );
     if (!hasPayload) {
       // Only show pending tripwire notice if no real notice already set
-      const pending = getPendingOAuthIntent();
       if (pending?.intent === "signup") {
         setOauthNotice((current) => current || {
           code: "pending_unknown",
@@ -271,8 +293,9 @@ export default function Register() {
       console.info("[oauth-debug]", debugPayload);
     }
 
-    if (parsed.connected === "discord") {
-      toast.success("Discord connected.");
+    const connectedProvider = normalizeOAuthProvider(parsed.connected);
+    if (connectedProvider) {
+      toast.success(`${providerLabel(connectedProvider)} connected.`);
     }
 
     if (parsed.token && parsed.via) {
@@ -283,22 +306,28 @@ export default function Register() {
     }
 
     if (parsed.error === "oauth_failed" || parsed.error === "discord_failed" || parsed.error === "google_failed") {
+      const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
       setOauthNotice({
         code: "oauth_failed",
-        message: "Discord signup failed. Try again. If this keeps happening, OAuth app config may be wrong.",
+        message: `${providerLabel(failedProvider)} signup failed. Try again. If this keeps happening, OAuth app config may be wrong.`,
         variant: "is-error",
+        provider: failedProvider || null,
       });
     } else if (parsed.error === "session_missing") {
+      const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
       setOauthNotice({
         code: "session_missing",
         message: "Session restore failed after OAuth redirect. Please retry signup.",
         variant: "is-error",
+        provider: failedProvider || null,
       });
     } else if (parsed.error === "oauth_not_linked" || parsed.error === "provider_not_linked") {
+      const failedProvider = inferOauthProvider(parsed, pending?.provider || "");
       setOauthNotice({
         code: "oauth_not_linked",
         message: "That provider is not linked to an existing account. Continue signup or log in with password.",
         variant: "is-warning",
+        provider: failedProvider || null,
       });
     }
 
@@ -354,6 +383,9 @@ export default function Register() {
     }
     window.location.href = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
   };
+
+  const oauthNoticeProvider = normalizeOAuthProvider(oauthNotice?.provider) || "discord";
+  const oauthNoticeProviderLabel = providerLabel(oauthNoticeProvider);
 
   const handleStepOneSubmit = async (event) => {
     event.preventDefault();
@@ -620,8 +652,8 @@ export default function Register() {
         {oauthNotice ? <p className={`auth-entry-alert ${oauthNotice.variant}`}>{oauthNotice.message}</p> : null}
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">
-            <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth("discord")}>
-              Retry Discord signup
+            <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider)}>
+              {`Retry ${oauthNoticeProviderLabel} signup`}
             </button>
             <button type="button" className="auth-entry-secondary-btn" onClick={() => navigate("/login")}>
               Go to Login

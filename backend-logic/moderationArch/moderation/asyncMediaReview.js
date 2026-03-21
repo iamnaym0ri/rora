@@ -13,6 +13,7 @@
 import * as repository from "./repository.js";
 import { recordSystemEvent } from "../shared/audit.js";
 import * as policyService from "./policyService.js";
+import { logger } from "../../shared/logger.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -36,7 +37,10 @@ export async function queueForMediaReview(subject) {
 
   // TODO: Push to job queue (e.g., Bull, SQS, or Supabase Edge Function)
   // For now, log intent
-  console.log(`[async-media-review] Queued ${subject.subject_type}:${subject.subject_id} for media scan`);
+  logger.info(
+    { subjectType: subject.subject_type, subjectId: subject.subject_id },
+    "Queued subject for async media review",
+  );
 }
 
 /**
@@ -89,7 +93,7 @@ export async function applyMediaReviewResult(subjectType, subjectId, reviewResul
     newState: { visibility: newVisibility, decision: newDecision },
     reasonCodes: reviewResult.reasonCodes,
     policyVersion: policyVersionId,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: "moderationAudit" }, "Moderation audit event failed"));
 }
 
 function mergeReasonCodes(existing, newCodes) {

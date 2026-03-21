@@ -40,7 +40,7 @@ function readCsrfCookie(req) {
 export default function csrfDoubleSubmit(exemptPatterns = []) {
   return (req, res, next) => {
     // Skip exempt paths
-    if (exemptPatterns.some((p) => req.path.includes(p))) {
+    if (exemptPatterns.some((p) => req.path === p || req.path.startsWith(p))) {
       return next();
     }
 

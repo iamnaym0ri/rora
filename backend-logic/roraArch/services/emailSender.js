@@ -8,6 +8,8 @@
  * Never returns the code in an API response.
  */
 
+import { logger } from "../../shared/logger.js";
+
 const MODE = process.env.EMAIL_SENDER_MODE || "log";
 
 /**
@@ -19,7 +21,7 @@ const MODE = process.env.EMAIL_SENDER_MODE || "log";
 export async function sendVerificationEmail({ to, code, purpose }) {
   if (MODE === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
-    console.log(`[EMAIL-DEV] Verification email prepared (purpose=${purpose}, domain=${domain})`);
+    logger.info({ purpose, domain }, "Verification email prepared in log mode");
     return { sent: true };
   }
 

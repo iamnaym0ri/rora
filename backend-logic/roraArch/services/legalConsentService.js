@@ -4,6 +4,7 @@ import {
   buildLegalAcceptancePatch,
   buildLegalStatusFromSettings,
 } from "../contracts/legalPolicy.js";
+import { logger } from "../../shared/logger.js";
 
 function clone(value) {
   if (!value || typeof value !== "object") return {};
@@ -78,7 +79,7 @@ export async function getConsentStatus(req, res) {
     const { merged } = await loadResolvedSettings(userId, req.user || req.session?.user || null);
     return res.status(200).json(buildLegalStatusFromSettings(merged));
   } catch (error) {
-    console.error("[legal.getConsentStatus] failed:", error);
+    logger.error({ err: error, context: "getConsentStatus" }, "Failed to fetch legal consent status");
     return res.status(500).json({ message: "Failed to fetch legal consent status." });
   }
 }
@@ -94,7 +95,7 @@ export async function acceptLegalDocuments(req, res) {
       ...buildLegalStatusFromSettings(nextSettings),
     });
   } catch (error) {
-    console.error("[legal.acceptLegalDocuments] failed:", error);
+    logger.error({ err: error, context: "acceptLegalDocuments" }, "Failed to save legal consent");
     return res.status(500).json({ message: "Failed to save legal consent." });
   }
 }

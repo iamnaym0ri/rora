@@ -1,5 +1,6 @@
 import { supabase } from "../../shared/db.js";
 import * as socialModel from "./socialModel.js";
+import { logger } from "../../shared/logger.js";
 
 function relationMissing(error) {
   const msg = String(error?.message || "").toLowerCase();
@@ -32,10 +33,14 @@ function compactError(error) {
 }
 
 function warnRecoverable(scope, primaryError, fallbackError = null) {
-  console.warn(`[verseHubModel.${scope}] using empty fallback`, {
-    primary: compactError(primaryError),
-    fallback: fallbackError ? compactError(fallbackError) : null,
-  });
+  logger.warn(
+    {
+      scope,
+      primary: compactError(primaryError),
+      fallback: fallbackError ? compactError(fallbackError) : null,
+    },
+    "verseHubModel using empty fallback"
+  );
 }
 
 function asIsoCutoff(days) {
@@ -228,7 +233,7 @@ export async function getFriendIds(userId) {
       )
     );
   } catch (error) {
-    console.warn("[verseHubModel.getFriendIds] fallback to empty friend list", compactError(error));
+    logger.warn({ error: compactError(error), userId }, "verseHubModel getFriendIds fallback to empty list");
     return [];
   }
 }
@@ -521,7 +526,9 @@ export async function purgeSubaccountDependents(subaccountId) {
     .from("verse_user_settings")
     .delete({ count: "exact" })
     .eq("subaccount_id", subaccountId);
-  if (e1 && !relationMissing(e1)) console.warn("[purge] verse_user_settings:", e1.message);
+  if (e1 && !relationMissing(e1)) {
+    logger.warn({ err: e1, subaccountId, table: "verse_user_settings" }, "Subaccount purge dependent delete failed");
+  }
   counts.verse_user_settings = c1 || 0;
 
   // Delete dm_members memberships
@@ -529,7 +536,9 @@ export async function purgeSubaccountDependents(subaccountId) {
     .from("dm_members")
     .delete({ count: "exact" })
     .eq("sub_account_id", subaccountId);
-  if (e2 && !relationMissing(e2)) console.warn("[purge] dm_members:", e2.message);
+  if (e2 && !relationMissing(e2)) {
+    logger.warn({ err: e2, subaccountId, table: "dm_members" }, "Subaccount purge dependent delete failed");
+  }
   counts.dm_members = c2 || 0;
 
   // Delete verse_search_history
@@ -537,7 +546,9 @@ export async function purgeSubaccountDependents(subaccountId) {
     .from("verse_search_history")
     .delete({ count: "exact" })
     .eq("subaccount_id", subaccountId);
-  if (e3 && !relationMissing(e3)) console.warn("[purge] verse_search_history:", e3.message);
+  if (e3 && !relationMissing(e3)) {
+    logger.warn({ err: e3, subaccountId, table: "verse_search_history" }, "Subaccount purge dependent delete failed");
+  }
   counts.verse_search_history = c3 || 0;
 
   // Delete verse_chat_memberships
@@ -545,7 +556,9 @@ export async function purgeSubaccountDependents(subaccountId) {
     .from("verse_chat_memberships")
     .delete({ count: "exact" })
     .eq("subaccount_id", subaccountId);
-  if (e4 && !relationMissing(e4)) console.warn("[purge] verse_chat_memberships:", e4.message);
+  if (e4 && !relationMissing(e4)) {
+    logger.warn({ err: e4, subaccountId, table: "verse_chat_memberships" }, "Subaccount purge dependent delete failed");
+  }
   counts.verse_chat_memberships = c4 || 0;
 
   // Delete verse_chat_presence
@@ -553,7 +566,9 @@ export async function purgeSubaccountDependents(subaccountId) {
     .from("verse_chat_presence")
     .delete({ count: "exact" })
     .eq("subaccount_id", subaccountId);
-  if (e5 && !relationMissing(e5)) console.warn("[purge] verse_chat_presence:", e5.message);
+  if (e5 && !relationMissing(e5)) {
+    logger.warn({ err: e5, subaccountId, table: "verse_chat_presence" }, "Subaccount purge dependent delete failed");
+  }
   counts.verse_chat_presence = c5 || 0;
 
   return counts;

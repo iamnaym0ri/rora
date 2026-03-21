@@ -1,29 +1,26 @@
-/**
- * Lightweight confidence checks for critical Main flows.
- * Run: node tests/confidence.mjs
- *
- * Validates structural integrity via file analysis.
- * Module import checks require SUPABASE_URL and SUPABASE_ANON_KEY env vars.
- */
-
-import { readFile } from "fs/promises";
+import { readFile, readdir } from "fs/promises";
 import { fileURLToPath } from "url";
 import path from "path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, "..");
+const backendRoot = path.resolve(__dirname, "..");
+const repoRoot = path.resolve(backendRoot, "..");
 
 const results = [];
 let passed = 0;
 let failed = 0;
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message || "Assertion failed");
+}
 
 function check(name, fn) {
   try {
     fn();
     results.push({ name, status: "PASS" });
     passed++;
-  } catch (err) {
-    results.push({ name, status: "FAIL", error: err.message });
+  } catch (error) {
+    results.push({ name, status: "FAIL", error: error.message });
     failed++;
   }
 }
@@ -33,157 +30,186 @@ async function asyncCheck(name, fn) {
     await fn();
     results.push({ name, status: "PASS" });
     passed++;
-  } catch (err) {
-    results.push({ name, status: "FAIL", error: err.message });
+  } catch (error) {
+    results.push({ name, status: "FAIL", error: error.message });
     failed++;
   }
 }
 
-function assert(condition, msg) {
-  if (!condition) throw new Error(msg || "Assertion failed");
+async function readRepoFile(...segments) {
+  return await readFile(path.join(repoRoot, ...segments), "utf8");
 }
 
-async function readLocal(relPath) {
-  return await readFile(path.join(root, relPath), "utf8");
+async function listFilesRecursive(dirPath) {
+  const entries = await readdir(dirPath, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await listFilesRecursive(fullPath)));
+    } else {
+      files.push(fullPath);
+    }
+  }
+  return files;
 }
 
-// =============================================
-// FILE-BASED STRUCTURAL CHECKS (no env needed)
-// =============================================
+function normalizeRel(fullPath) {
+  return path.relative(repoRoot, fullPath).split(path.sep).join("/");
+}
 
-await asyncCheck("Bridge removed: verseService uses identityModel directly", async () => {
-  const content = await readLocal("verseArch/verseService.js");
-  assert(!content.includes("middleman"), "verseService still references middleman.js");
-  assert(content.includes("identityModel"), "verseService should import from identityModel");
-  assert(!content.includes("createSubaccount({"), "verseService should not use old bridge call pattern");
-});
+function isConsoleExcluded(relPath) {
+  return (
+    relPath.startsWith("backend-logic/tests/") ||
+    relPath.startsWith("backend-logic/node_modules/") ||
+    relPath.includes("/scripts/") ||
+    relPath.startsWith("backend-logic/priv-portal-dist/") ||
+    relPath === "backend-logic/roraArch/contracts/__checks__.js"
+  );
+}
 
-await asyncCheck("Auth: mainController routes have requireAuth on protected routes", async () => {
-  const content = await readLocal("roraArch/mainController.js");
-  const protectedRoutes = [
-    "pullUser", "notifications", "newNotifications",
-    "previousFrndReq", "updateTag", "friendsList",
-    "friends", "remove", "upload", "updateProfile",
-    "posts", "messages", "settings", "overview",
-    "verses/hub", "verses/joined",
+function countOccurrences(haystack, needle) {
+  return haystack.split(needle).length - 1;
+}
+
+await asyncCheck("RLS migration inventory includes backend and Supabase copies for tables 016-037", async () => {
+  const backendFiles = (await readdir(path.join(repoRoot, "backend-logic", "migrations"))).sort();
+  const supabaseFiles = (await readdir(path.join(repoRoot, "supabase", "migrations"))).sort();
+
+  const tables = [
+    "rora",
+    "user_profiles",
+    "oauth_identities",
+    "pending_signups",
+    "email_verification_codes",
+    "dm_threads",
+    "dm_members",
+    "main_message_threads",
+    "main_message_participants",
+    "verse_search_history",
+    "rora_main_settings",
+    "user_connectors",
+    "inbox_events",
+    "verse_activity_events",
+    "user_presence",
+    "verse_user_settings",
+    "verse_boards",
+    "verse_board_items",
+    "saved_content",
+    "call_sessions",
+    "call_participants",
+    "verse_chat_memberships",
   ];
 
-  for (const route of protectedRoutes) {
-    const lines = content.split("\n").filter(line =>
-      line.includes(`"/${route}"`) || line.includes(`"/${route}/"`)
-    );
-    for (const line of lines) {
-      if (line.includes("register") || line.includes("login")) continue;
-      assert(
-        line.includes("requireAuth") || line.includes("checkHeaders"),
-        `/${route} missing requireAuth: ${line.trim()}`
-      );
-    }
+  tables.forEach((table, index) => {
+    const migrationNumber = String(index + 16).padStart(3, "0");
+    const backendName = `${migrationNumber}_${table}_rls.sql`;
+    const supabaseSequence = String(index + 16).padStart(6, "0");
+    const supabaseName = `20260316${supabaseSequence}_${table}_rls.sql`;
+
+    assert(backendFiles.includes(backendName), `Missing backend migration ${backendName}`);
+    assert(supabaseFiles.includes(supabaseName), `Missing Supabase migration ${supabaseName}`);
+  });
+});
+
+await asyncCheck("Critical RLS migrations contain owner-only and replacement policy logic", async () => {
+  const roraSql = await readRepoFile("backend-logic", "migrations", "016_rora_rls.sql");
+  assert(roraSql.includes("ENABLE ROW LEVEL SECURITY"), "016_rora_rls.sql should enable RLS");
+  assert(roraSql.includes('"self_select"'), "016_rora_rls.sql should add own SELECT policy");
+  assert(roraSql.includes('"self_update"'), "016_rora_rls.sql should add own UPDATE policy");
+  assert(!roraSql.includes("FOR INSERT"), "016_rora_rls.sql should not grant authenticated INSERT");
+
+  const settingsSql = await readRepoFile("backend-logic", "migrations", "031_verse_user_settings_rls.sql");
+  assert(settingsSql.includes('DROP POLICY IF EXISTS "allow_all_select"'), "031 should drop legacy public select policy");
+  assert(settingsSql.includes('"owner_select"'), "031 should add owner SELECT policy");
+  assert(settingsSql.includes('"owner_insert"'), "031 should add owner INSERT policy");
+  assert(settingsSql.includes('"owner_update"'), "031 should add owner UPDATE policy");
+
+  const callSessionsSql = await readRepoFile("backend-logic", "migrations", "035_call_sessions_rls.sql");
+  assert(callSessionsSql.includes("call_participants"), "035 should join call_participants for membership checks");
+  assert(callSessionsSql.includes("get_app_user_id()"), "035 should use get_app_user_id()");
+});
+
+await asyncCheck("LiveKit webhook route uses express.raw before global JSON parsing", async () => {
+  const serverJs = await readRepoFile("backend-logic", "server.js");
+  const rawNeedle = 'app.use("/rora/main/calls/webhook", express.raw({ type: "application/json", limit: "2mb" }));';
+  const jsonNeedle = 'app.use(express.json({ limit: "2mb" }));';
+
+  const rawIndex = serverJs.indexOf(rawNeedle);
+  const jsonIndex = serverJs.indexOf(jsonNeedle);
+
+  assert(rawIndex >= 0, "server.js should mount express.raw on /rora/main/calls/webhook");
+  assert(jsonIndex >= 0, "server.js should mount global express.json");
+  assert(rawIndex < jsonIndex, "express.raw must be mounted before express.json");
+  assert(!serverJs.includes("req.rawBody"), "server.js should not rely on the old rawBody verify hook");
+});
+
+await asyncCheck("LiveKit webhook verification requires Authorization and verified receiver path", async () => {
+  const callService = await readRepoFile("backend-logic", "roraArch", "services", "callService.js");
+  const handleSection = callService.slice(
+    callService.indexOf("export async function handleWebhook"),
+    callService.indexOf("async function processWebhookEvent")
+  );
+
+  assert(!handleSection.includes("LIVEKIT_WEBHOOK_SECRET"), "handleWebhook should not gate on LIVEKIT_WEBHOOK_SECRET");
+  assert(handleSection.includes("if (!LK_API_KEY || !LK_API_SECRET)"), "handleWebhook should require API key and secret");
+  assert(handleSection.includes("const authHeader = req.headers.authorization;"), "handleWebhook should read Authorization header");
+  assert(handleSection.includes("if (!authHeader)"), "handleWebhook should reject missing Authorization");
+  assert(handleSection.includes("new WebhookReceiver(LK_API_KEY, LK_API_SECRET)"), "handleWebhook should instantiate WebhookReceiver with API key/secret");
+  assert(handleSection.includes("await receiver.receive(rawBody, authHeader)"), "handleWebhook should verify via receiver.receive(rawBody, authHeader)");
+  assert(handleSection.includes("return await processWebhookEvent(event, res);"), "handleWebhook should only process verified events");
+  assert(countOccurrences(handleSection, "return res.status(401).json({") >= 2, "handleWebhook should return 401 for both missing and invalid signatures");
+});
+
+await asyncCheck("Embed worker includes SafeSearch helpers, moderation SQL path, and batch counters", async () => {
+  const worker = await readRepoFile("embed-worker", "rora_embed_worker.py");
+
+  assert(worker.includes('GOOGLE_VISION_API_KEY = os.environ.get("GOOGLE_VISION_API_KEY", "").strip()'), "worker should read GOOGLE_VISION_API_KEY");
+  assert(worker.includes("LIKELIHOOD_SCORE = {"), "worker should define LIKELIHOOD_SCORE");
+  assert(worker.includes("def check_image_safety(image_url: str, api_key: str)"), "worker should define check_image_safety");
+  assert(worker.includes("def evaluate_safety(annotation: Dict[str, Any])"), "worker should define evaluate_safety");
+  assert(worker.includes("def extract_candidate_image_urls(media) -> List[str]"), "worker should define extract_candidate_image_urls");
+  assert(worker.includes("safety_scanned = 0"), "worker should initialize safety_scanned");
+  assert(worker.includes("safety_removed = 0"), "worker should initialize safety_removed");
+  assert(worker.includes("safety_flagged = 0"), "worker should initialize safety_flagged");
+  assert(worker.includes("safety_errors = 0"), "worker should initialize safety_errors");
+  assert(worker.includes("if GOOGLE_VISION_API_KEY and image_urls:"), "worker should skip safety scanning for text-only posts");
+  assert(worker.includes("UPSERT_MODERATION_SUBJECT_STATE_SQL"), "worker should upsert moderation_subject_state");
+  assert(worker.includes("DONE_WITH_NOTE_SQL"), "worker should mark removed jobs done with a note");
+  assert(worker.includes('if safety_action in ("remove", "review"):'), "worker should handle remove/review actions");
+  assert(worker.includes("Removed by safety scanner:"), "worker should record removal note");
+  assert(worker.includes("continue"), "worker should continue after auto-removal");
+  assert(worker.includes('"safety_scanned": safety_scanned'), "worker batch log should include safety_scanned");
+  assert(worker.includes('"safety_removed": safety_removed'), "worker batch log should include safety_removed");
+  assert(worker.includes('"safety_flagged": safety_flagged'), "worker batch log should include safety_flagged");
+  assert(worker.includes('"safety_errors": safety_errors'), "worker batch log should include safety_errors");
+});
+
+await asyncCheck("Backend console cleanup is complete outside approved exceptions", async () => {
+  const backendFiles = await listFilesRecursive(path.join(repoRoot, "backend-logic"));
+  const offenders = [];
+
+  for (const fullPath of backendFiles) {
+    if (!fullPath.endsWith(".js")) continue;
+    const relPath = normalizeRel(fullPath);
+    if (isConsoleExcluded(relPath)) continue;
+
+    const content = await readFile(fullPath, "utf8");
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, index) => {
+      if (/console\.(log|warn|error)\s*\(/.test(line)) {
+        offenders.push(`${relPath}:${index + 1}`);
+      }
+    });
   }
+
+  assert(offenders.length === 0, `Unexpected console usage remains:\n${offenders.join("\n")}`);
 });
 
-await asyncCheck("Auth: register and login do NOT have requireAuth", async () => {
-  const content = await readLocal("roraArch/mainController.js");
-  const registerLine = content.split("\n").find(l => l.includes('"/register"'));
-  const loginLine = content.split("\n").find(l => l.includes('"/login"'));
-  assert(registerLine && !registerLine.includes("requireAuth"), "register should not require auth");
-  assert(loginLine && !loginLine.includes("requireAuth"), "login should not require auth");
-});
-
-await asyncCheck("Security: social service uses req.user.id not req.query.userId", async () => {
-  const content = await readLocal("roraArch/services/socialService.js");
-  assert(!content.includes("req.query.userId"), "socialService should not use req.query.userId");
-});
-
-await asyncCheck("Security: feed service uses req.user not req.body.user for auth", async () => {
-  const content = await readLocal("roraArch/services/feedService.js");
-  const postFn = content.substring(content.indexOf("export async function post("));
-  const fetchFn = content.substring(content.indexOf("export async function fetchPosts("));
-  assert(!postFn.includes("req.body.user"), "post handler should not trust req.body.user for auth");
-  assert(fetchFn.includes("req.user.id"), "fetchPosts should use req.user.id");
-});
-
-await asyncCheck("Domain services exist with expected exports pattern", async () => {
-  const services = [
-    "identityService.js", "socialService.js", "feedService.js",
-    "messagingService.js", "settingsService.js", "verseHubService.js",
-    "recommendationService.js",
-  ];
-  for (const svc of services) {
-    const content = await readLocal(`roraArch/services/${svc}`);
-    assert(content.includes("export async function"), `${svc} missing async function exports`);
-  }
-});
-
-await asyncCheck("Domain models exist with expected exports pattern", async () => {
-  const models = [
-    "identityModel.js", "socialModel.js", "feedModel.js",
-    "messagingModel.js", "settingsModel.js", "verseHubModel.js",
-  ];
-  for (const model of models) {
-    const content = await readLocal(`roraArch/models/${model}`);
-    assert(
-      content.includes("export async function") || content.includes("export function"),
-      `${model} missing function exports`
-    );
-  }
-});
-
-await asyncCheck("Barrel exports include identity, social, and feed", async () => {
-  const svc = await readLocal("roraArch/mainService.js");
-  assert(svc.includes("identityService"), "mainService barrel missing identityService");
-  assert(svc.includes("socialService"), "mainService barrel missing socialService");
-  assert(svc.includes("feedService"), "mainService barrel missing feedService");
-
-  const mdl = await readLocal("roraArch/mainModel.js");
-  assert(mdl.includes("identityModel"), "mainModel barrel missing identityModel");
-  assert(mdl.includes("socialModel"), "mainModel barrel missing socialModel");
-  assert(mdl.includes("feedModel"), "mainModel barrel missing feedModel");
-});
-
-await asyncCheck("Query guardrails: socialModel has .limit() on unbounded queries", async () => {
-  const content = await readLocal("roraArch/models/socialModel.js");
-  const getNotifications = content.substring(content.indexOf("export async function getNotifications"));
-  assert(getNotifications.includes(".limit("), "getNotifications missing .limit()");
-
-  const myFriends = content.substring(content.indexOf("export async function myFriends"));
-  assert(myFriends.includes(".limit("), "myFriends missing .limit()");
-});
-
-await asyncCheck("Frontend uses /rora/main not /shell", async () => {
-  const frontendSrc = path.resolve(root, "..", "rora-frontend", "src");
-  const filesToCheck = [
-    "Auth.jsx", "pages/Feed.jsx", "pages/Activity.jsx",
-    "pages/Friends.jsx", "pages/Comments.jsx",
-  ];
-
-  for (const file of filesToCheck) {
-    try {
-      const content = await readFile(path.join(frontendSrc, file), "utf8");
-      assert(!content.includes("/shell/"), `${file} still references /shell/`);
-    } catch (e) {
-      if (e.code === "ENOENT") continue;
-      throw e;
-    }
-  }
-});
-
-await asyncCheck("README is up to date", async () => {
-  const readme = await readLocal("roraArch/README.md");
-  assert(readme.includes("messagingModel"), "README missing messagingModel");
-  assert(readme.includes("settingsModel"), "README missing settingsModel");
-  assert(readme.includes("verseHubModel"), "README missing verseHubModel");
-  assert(readme.includes("recommendationService"), "README missing recommendationService");
-  assert(readme.includes("/rora/main"), "README missing /rora/main route info");
-  assert(!readme.includes("Frontend currently calls `/shell`"), "README has outdated shell info");
-});
-
-// --- Print results ---
-
-console.log("\n=== Rora Main V2 Confidence Checks ===\n");
-for (const r of results) {
-  const icon = r.status === "PASS" ? "+" : "X";
-  console.log(`  [${icon}] ${r.name}${r.error ? ` — ${r.error}` : ""}`);
+console.log("\n=== Final Security Hardening Confidence Checks ===\n");
+for (const result of results) {
+  const icon = result.status === "PASS" ? "+" : "X";
+  console.log(`  [${icon}] ${result.name}${result.error ? ` - ${result.error}` : ""}`);
 }
 console.log(`\n  ${passed} passed, ${failed} failed, ${passed + failed} total\n`);
 

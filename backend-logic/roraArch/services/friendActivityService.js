@@ -14,6 +14,7 @@ import * as friendActivityModel from "../models/friendActivityModel.js";
 import * as blockModel from "../models/blockModel.js";
 import { supabase } from "../../shared/db.js";
 import { DEFAULT_PRIVACY } from "../contracts/profilePrivacy.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Get the friend IDs for a user.
@@ -127,7 +128,7 @@ export async function emitFriendActivity(actorUserId, eventType, payload = {}) {
     await friendActivityModel.insertFanout(rows);
   } catch (err) {
     // Fire-and-forget: log but don't throw
-    console.warn("[friendActivityService.emitFriendActivity] suppressed:", err.message);
+    logger.warn({ err, context: "emitFriendActivity" }, "Friend activity fan-out suppressed");
   }
 }
 

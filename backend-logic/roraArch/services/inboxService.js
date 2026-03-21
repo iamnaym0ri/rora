@@ -3,6 +3,7 @@ import * as socialModel from "../models/socialModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -49,7 +50,10 @@ const EVENT_TO_SETTING = {
 export async function emitFriendRequestReceived({ senderId, senderUsername, senderPfp, senderDisplayName, receiverId }) {
   // Gate: check receiver's notification settings
   if (!(await isNotificationEnabled(receiverId, "friendRequests"))) {
-    console.log(`[inbox] friend_request_received suppressed for userId=${receiverId} (notifications.friendRequests=false)`);
+    logger.info(
+      { userId: receiverId, category: "friendRequests", eventType: "friend_request_received" },
+      "Inbox event suppressed by notification settings"
+    );
     return null;
   }
 
@@ -57,7 +61,10 @@ export async function emitFriendRequestReceived({ senderId, senderUsername, send
   try {
     if (await blockModel.isBlocked(senderId, receiverId)) return null;
   } catch (err) {
-    console.warn("[inbox.emitFriendRequestReceived] block check unavailable, suppressing event:", err?.message);
+    logger.warn(
+      { err, senderId, receiverId, eventType: "friend_request_received" },
+      "Inbox block check unavailable; suppressing event"
+    );
     return null;
   }
 
@@ -88,7 +95,10 @@ export async function emitFriendRequestReceived({ senderId, senderUsername, send
 export async function emitFriendRequestAccepted({ accepterId, accepterUsername, accepterPfp, senderId }) {
   // Gate: check original sender's notification settings
   if (!(await isNotificationEnabled(senderId, "friendRequests"))) {
-    console.log(`[inbox] friend_request_accepted suppressed for userId=${senderId} (notifications.friendRequests=false)`);
+    logger.info(
+      { userId: senderId, category: "friendRequests", eventType: "friend_request_accepted" },
+      "Inbox event suppressed by notification settings"
+    );
     // Still resolve the actionable event for the accepter even if notification is suppressed
     const pending = await inboxModel.findPendingFriendRequest(accepterId, senderId);
     if (pending) {
@@ -269,7 +279,10 @@ export async function emitContentShared({
   try {
     if (await blockModel.isBlocked(sharerId, recipientId)) return null;
   } catch (err) {
-    console.warn("[inbox.emitContentShared] block check unavailable, suppressing event:", err?.message);
+    logger.warn(
+      { err, sharerId, recipientId, eventType: "content_shared" },
+      "Inbox block check unavailable; suppressing event"
+    );
     return null;
   }
 
@@ -320,7 +333,10 @@ export async function emitMentioned({
   try {
     if (await blockModel.isBlocked(mentionerId, mentionedUserId)) return null;
   } catch (err) {
-    console.warn("[inbox.emitMentioned] block check unavailable, suppressing event:", err?.message);
+    logger.warn(
+      { err, mentionerId, mentionedUserId, eventType: "mention" },
+      "Inbox block check unavailable; suppressing event"
+    );
     return null;
   }
 
@@ -356,6 +372,41 @@ export async function emitMentioned({
   });
 }
 
+// ─── Moderation Notice ──────────────────────────────────────
+
+/**
+ * Emit a moderation notice to a user's inbox.
+ * Called from the privilege router when moderators take action.
+ */
+export async function emitModerationNotice({
+  userId,
+  subjectType,
+  subjectId,
+  notificationType,
+  customMessage,
+}) {
+  const message =
+    customMessage ||
+    `A moderation action (${notificationType || "review"}) was taken on your ${subjectType || "content"}.`;
+
+  return inboxModel.createInboxEvent({
+    userId,
+    actorId: null,
+    eventType: "moderation_notice",
+    status: "unread",
+    message,
+    targetType: subjectType || "content",
+    targetId: subjectId || null,
+    navTarget: subjectId ? { route: subjectType, id: subjectId } : null,
+    actorUsername: "Rora Moderation",
+    actorPfp: null,
+    actorDisplayName: "Rora Moderation",
+    idempotencyKey: `mod_notice_${userId}_${subjectType}_${subjectId}_${Date.now()}`,
+    bodyPreview: message.slice(0, 80),
+    focusTarget: null,
+  });
+}
+
 // ─── Route Handlers ─────────────────────────────────────────
 
 export async function getInbox(req, res) {
@@ -376,7 +427,7 @@ export async function getInbox(req, res) {
       nextCursor: result.nextCursor,
     });
   } catch (error) {
-    console.error("[inbox.getInbox] failed:", error);
+    logger.error({ err: error, userId: req.user?.id }, "Inbox fetch failed");
     return res.status(500).json({ message: "Failed to fetch inbox." });
   }
 }
@@ -387,7 +438,7 @@ export async function getUnreadCount(req, res) {
     const count = await inboxModel.getUnreadCount(userId);
     return res.status(200).json({ count });
   } catch (error) {
-    console.error("[inbox.getUnreadCount] failed:", error);
+    logger.error({ err: error, userId: req.user?.id }, "Inbox unread count fetch failed");
     return res.status(500).json({ message: "Failed to fetch unread count." });
   }
 }
@@ -404,7 +455,7 @@ export async function markRead(req, res) {
     const updated = await inboxModel.markEventRead(eventId, userId);
     return res.status(200).json({ updated: !!updated });
   } catch (error) {
-    console.error("[inbox.markRead] failed:", error);
+    logger.error({ err: error, userId: req.user?.id, eventId: req.body?.eventId }, "Inbox markRead failed");
     return res.status(500).json({ message: "Failed to mark event as read." });
   }
 }
@@ -415,7 +466,7 @@ export async function markAllRead(req, res) {
     const updated = await inboxModel.markAllRead(userId);
     return res.status(200).json({ markedCount: updated.length });
   } catch (error) {
-    console.error("[inbox.markAllRead] failed:", error);
+    logger.error({ err: error, userId: req.user?.id }, "Inbox markAllRead failed");
     return res.status(500).json({ message: "Failed to mark all as read." });
   }
 }
@@ -432,7 +483,7 @@ export async function dismissInboxEvent(req, res) {
     const dismissed = await inboxModel.dismissEvent(eventId, userId);
     return res.status(200).json({ dismissed: !!dismissed });
   } catch (error) {
-    console.error("[inbox.dismiss] failed:", error);
+    logger.error({ err: error, userId: req.user?.id, eventId: req.body?.eventId }, "Inbox dismiss failed");
     return res.status(500).json({ message: "Failed to dismiss event." });
   }
 }
@@ -468,7 +519,10 @@ export async function handleInboxAction(req, res) {
         } catch (friendErr) {
           // If friendship already exists (duplicate key), that's OK — idempotent
           if (friendErr?.code !== "23505") {
-            console.error("[inbox.action] friendship insert failed:", friendErr);
+            logger.error(
+              { err: friendErr, userId, senderId, action: "accept" },
+              "Inbox action friendship insert failed"
+            );
             return res.status(500).json({ message: "Failed to create friendship." });
           }
         }
@@ -478,7 +532,10 @@ export async function handleInboxAction(req, res) {
           await socialModel.updateTag(senderId, "accept");
         } catch (tagErr) {
           // Non-fatal: legacy table may not have a matching row
-          console.warn("[inbox.action] legacy updateTag failed (non-fatal):", tagErr?.message);
+          logger.warn(
+            { err: tagErr, senderId, action: "accept" },
+            "Inbox action legacy updateTag failed"
+          );
         }
 
         // 3. Create legacy acceptance notification for sender (compat, direct RPC)
@@ -489,7 +546,10 @@ export async function handleInboxAction(req, res) {
             null, "/viewProfile", user.pfp, "accepted"
           );
         } catch (legacyErr) {
-          console.warn("[inbox.action] legacy notify failed (non-fatal):", legacyErr?.message);
+          logger.warn(
+            { err: legacyErr, senderId, userId, action: "accept" },
+            "Inbox action legacy notify failed"
+          );
         }
 
         // 4. Resolve the inbox event
@@ -506,7 +566,10 @@ export async function handleInboxAction(req, res) {
             senderId,
           });
         } catch (emitErr) {
-          console.warn("[inbox.action] emit accepted failed (non-fatal):", emitErr?.message);
+          logger.warn(
+            { err: emitErr, senderId, userId, action: "accept" },
+            "Inbox action emit accepted failed"
+          );
         }
 
         return res.status(200).json({ resolved: true, action: "accept" });
@@ -519,7 +582,10 @@ export async function handleInboxAction(req, res) {
         try {
           await socialModel.updateTag(senderId, "reject");
         } catch (tagErr) {
-          console.warn("[inbox.action] legacy reject updateTag failed (non-fatal):", tagErr?.message);
+          logger.warn(
+            { err: tagErr, senderId, action: "reject" },
+            "Inbox action legacy reject updateTag failed"
+          );
         }
 
         // 2. Resolve the inbox event
@@ -533,7 +599,10 @@ export async function handleInboxAction(req, res) {
 
     return res.status(400).json({ message: `Unknown action '${action}' for event type '${event.event_type}'.` });
   } catch (error) {
-    console.error("[inbox.handleAction] failed:", error);
+    logger.error(
+      { err: error, userId: req.user?.id, eventId: req.body?.eventId, action: req.body?.action },
+      "Inbox handleAction failed"
+    );
     return res.status(500).json({ message: "Failed to handle inbox action." });
   }
 }

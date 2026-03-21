@@ -1,6 +1,7 @@
 import * as blockModel from "../models/blockModel.js";
 import * as identityModel from "../models/identityModel.js";
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * GET /settings/blocks — return the user's block list with basic user info.
@@ -30,7 +31,7 @@ export async function getBlocks(req, res) {
 
     return res.status(200).json({ message: "Block list fetched", blocks: list });
   } catch (error) {
-    console.error("[blocks.getBlocks] failed:", error);
+    logger.error({ err: error, context: 'getBlocks' }, 'Failed to fetch block list');
     return res.status(500).json({ message: "Failed to fetch block list" });
   }
 }
@@ -76,7 +77,7 @@ export async function addBlock(req, res) {
       blockCount: blocks.length,
     });
   } catch (error) {
-    console.error("[blocks.addBlock] failed:", error);
+    logger.error({ err: error, context: 'addBlock' }, 'Failed to block user');
     return res.status(500).json({ message: "Failed to block user" });
   }
 }
@@ -102,7 +103,7 @@ export async function removeBlock(req, res) {
       blockCount: blocks.length,
     });
   } catch (error) {
-    console.error("[blocks.removeBlock] failed:", error);
+    logger.error({ err: error, context: 'removeBlock' }, 'Failed to unblock user');
     return res.status(500).json({ message: "Failed to unblock user" });
   }
 }

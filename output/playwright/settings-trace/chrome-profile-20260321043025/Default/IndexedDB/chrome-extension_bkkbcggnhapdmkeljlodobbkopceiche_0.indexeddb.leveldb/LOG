@@ -1,0 +1,6 @@
+2026/03/20-23:31:01.200 c2d8 Reusing MANIFEST C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\chrome-extension_bkkbcggnhapdmkeljlodobbkopceiche_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/20-23:31:01.201 c2d8 Recovering log #454
+2026/03/20-23:31:01.242 c2d8 Reusing old log C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\chrome-extension_bkkbcggnhapdmkeljlodobbkopceiche_0.indexeddb.leveldb/000454.log 
+2026/03/20-23:31:05.954 b810 Level-0 table #458: started
+2026/03/20-23:31:06.390 b810 Level-0 table #458: 1052246 bytes OK
+2026/03/20-23:31:06.392 b810 Delete type=0 #454

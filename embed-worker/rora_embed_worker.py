@@ -7,14 +7,40 @@
 # With lazy imports, the app can boot and you can hit /debug/imports to see what's missing.
 
 import os
+import sys
 import time
 import json
+import logging
 import uuid
 import traceback
 from typing import Any, Dict, List, Optional, Tuple
+from datetime import datetime, timedelta
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
+
+
+# ---------------- structured JSON logging ----------------
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        log_obj = {
+            "timestamp": self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
+            "level": record.levelname.lower(),
+            "service": "rora-embed-worker",
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            log_obj["error"] = self.formatException(record.exc_info)
+        if hasattr(record, 'extra'):
+            log_obj.update(record.extra)
+        return json.dumps(log_obj)
+
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(JsonFormatter())
+logger = logging.getLogger("embed_worker")
+logger.setLevel(logging.INFO)
+logger.addHandler(handler)
 
 # ---------------- config ----------------
 
@@ -23,6 +49,7 @@ EMBED_MODEL = os.environ.get("EMBED_MODEL", "ViT-B-32")
 EMBED_PRETRAINED = os.environ.get("EMBED_PRETRAINED", "laion2b_s34b_b79k")
 WORKER_ID = os.environ.get("WORKER_ID", f"rora-embed-{uuid.uuid4().hex[:8]}")
 MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "4"))
+GOOGLE_VISION_API_KEY = os.environ.get("GOOGLE_VISION_API_KEY", "").strip()
 
 # Poller is optional (debug only). For serverless, leave this off.
 RUN_POLLER = os.environ.get("RUN_POLLER", "0").strip().lower() in ("1", "true", "yes", "on")
@@ -37,6 +64,24 @@ AESTHETIC_TOPK = int(os.environ.get("AESTHETIC_TOPK", "3"))
 # NEW: embedding + labeling versions (keeps experiments cheap)
 EMB_VERSION = int(os.environ.get("EMB_VERSION", "1"))
 LABEL_VERSION = int(os.environ.get("LABEL_VERSION", "1"))
+
+LIKELIHOOD_SCORE = {
+    "UNKNOWN": 0,
+    "VERY_UNLIKELY": 1,
+    "UNLIKELY": 2,
+    "POSSIBLE": 3,
+    "LIKELY": 4,
+    "VERY_LIKELY": 5,
+}
+
+SAFETY_ACTION_PRIORITY = {
+    "pass": 0,
+    "review": 1,
+    "remove": 2,
+}
+
+if not GOOGLE_VISION_API_KEY:
+    logger.warning("GOOGLE_VISION_API_KEY not set - image safety scanning disabled")
 
 # ---------------- app + model cache ----------------
 
@@ -78,8 +123,12 @@ def _lazy_torch_openclip():
     return torch, open_clip
 
 
+def _lazy_requests():
+    return _import_or_500("requests", "requests")
+
+
 def _lazy_requests_pil():
-    requests = _import_or_500("requests", "requests")
+    requests = _lazy_requests()
     PIL = _import_or_500("PIL", "pillow (module name is PIL)")
     return requests, PIL
 
@@ -121,7 +170,7 @@ def load_model():
     torch, open_clip = _lazy_torch_openclip()
     device = _get_device()
 
-    print(f"[model] loading {EMBED_MODEL} / {EMBED_PRETRAINED} on {device} ...", flush=True)
+    logger.info("Loading model", extra={"extra": {"model": EMBED_MODEL, "pretrained": EMBED_PRETRAINED, "device": device}})
     try:
         model, _, preprocess = open_clip.create_model_and_transforms(
             EMBED_MODEL,
@@ -134,23 +183,73 @@ def load_model():
         _preprocess = preprocess
         _tokenizer = tokenizer
     except Exception as e:
-        tb = traceback.format_exc()
-        print("[model] load failed:\n", tb, flush=True)
+        logger.error("Model load failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)}"}})
         raise HTTPException(status_code=500, detail=f"Model load failed: {type(e).__name__}: {str(e)}")
 
     try:
         with torch.no_grad():
             t = _tokenizer(["test"]).to(device)
             emb = _l2_normalize(_model.encode_text(t), torch)
-            print("[model] text emb dim:", emb.shape[-1], flush=True)
+            logger.info("Model loaded successfully", extra={"extra": {"text_emb_dim": int(emb.shape[-1])}})
     except Exception as e:
-        print("[model] dim check failed:", e, flush=True)
+        logger.warning("Model dimension check failed", extra={"extra": {"error": str(e)}})
 
 
 @app.on_event("startup")
 def _startup():
     if LOAD_MODEL_ON_STARTUP:
         load_model()
+
+
+def check_image_safety(image_url: str, api_key: str) -> Dict[str, Any]:
+    """Call Google Cloud Vision SafeSearch and fail open on any error."""
+    try:
+        requests = _lazy_requests()
+        url = f"https://vision.googleapis.com/v1/images:annotate?key={api_key}"
+        payload = {
+            "requests": [{
+                "image": {"source": {"imageUri": image_url}},
+                "features": [{"type": "SAFE_SEARCH_DETECTION"}],
+            }]
+        }
+        response = requests.post(url, json=payload, timeout=10)
+        response.raise_for_status()
+        result = response.json()
+        responses = result.get("responses") or [{}]
+        return responses[0].get("safeSearchAnnotation") or {}
+    except Exception as e:
+        logger.error(
+            "Vision API call failed",
+            extra={"extra": {"error": str(e), "image_url": image_url}},
+        )
+        return {}
+
+
+def evaluate_safety(annotation: Dict[str, Any]) -> Tuple[str, List[str]]:
+    """Translate a SafeSearch annotation into moderation action + reason codes."""
+    adult_score = LIKELIHOOD_SCORE.get(annotation.get("adult", "UNKNOWN"), 0)
+    violence_score = LIKELIHOOD_SCORE.get(annotation.get("violence", "UNKNOWN"), 0)
+    racy_score = LIKELIHOOD_SCORE.get(annotation.get("racy", "UNKNOWN"), 0)
+
+    reason_codes: List[str] = []
+
+    if adult_score >= 4:
+        reason_codes.append("adult_policy_violation")
+    if violence_score >= 4:
+        reason_codes.append("credible_threat")
+    if reason_codes:
+        return ("remove", sorted(set(reason_codes)))
+
+    if adult_score >= 3:
+        reason_codes.append("adult_policy_violation")
+    if violence_score >= 3:
+        reason_codes.append("credible_threat")
+    if racy_score >= 4:
+        reason_codes.append("adult_policy_violation")
+    if reason_codes:
+        return ("review", sorted(set(reason_codes)))
+
+    return ("pass", [])
 
 
 # ---------------- API models ----------------
@@ -239,8 +338,7 @@ def embed_text(req: TextReq, authorization: Optional[str] = Header(default=None)
     except HTTPException:
         raise
     except Exception as e:
-        tb = traceback.format_exc()
-        print("[embed/text] error:\n", tb, flush=True)
+        logger.error("embed/text failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)}"}})
         raise HTTPException(status_code=500, detail=f"embed/text failed: {type(e).__name__}: {str(e)}")
 
 
@@ -267,8 +365,7 @@ def embed_image(req: ImageReq, authorization: Optional[str] = Header(default=Non
     except HTTPException:
         raise
     except Exception as e:
-        tb = traceback.format_exc()
-        print("[embed/image] error:\n", tb, flush=True)
+        logger.error("embed/image failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)}"}})
         raise HTTPException(status_code=500, detail=f"embed/image failed: {type(e).__name__}: {str(e)}")
 
 
@@ -286,10 +383,17 @@ def process_queue(
     max_jobs = int(max(1, min(max_jobs, 50)))
     max_seconds = float(max(1.0, min(max_seconds, 120.0)))
 
+    # Reap stale jobs before claiming new ones
+    reap_stale_jobs()
+
     t0 = time.time()
     claimed = 0
     done = 0
     errors = 0
+    safety_scanned = 0
+    safety_removed = 0
+    safety_flagged = 0
+    safety_errors = 0
 
     psycopg = _lazy_psycopg()
 
@@ -303,17 +407,18 @@ def process_queue(
                     rows = cur.fetchall() or []
                 conn.commit()
         except Exception as e:
-            tb = traceback.format_exc()
-            print("[process] DB claim failed:\n", tb, flush=True)
+            logger.error("DB claim failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}"}})
             raise HTTPException(status_code=500, detail=f"DB claim failed: {type(e).__name__}: {str(e)[:200]}")
 
         if not rows:
             break
 
         claimed += len(rows)
+        logger.info("Jobs claimed", extra={"extra": {"count": len(rows), "worker_id": WORKER_ID}})
 
         for (job_id, post_id, verse_type, payload) in rows:
             try:
+                logger.info("Processing job", extra={"extra": {"job_id": job_id, "post_id": post_id, "verse_type": verse_type}})
                 payload = payload or {}
 
                 # mode:
@@ -326,6 +431,84 @@ def process_queue(
                 # allow per-job overrides (optional)
                 thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
                 topk = int(payload.get("topk") or AESTHETIC_TOPK)
+                media = normalize_media_payload(payload)
+                image_urls = extract_candidate_image_urls(media)
+
+                safety_action = "pass"
+                safety_reason_codes = set()
+                if GOOGLE_VISION_API_KEY and image_urls:
+                    for image_url in image_urls:
+                        annotation = check_image_safety(image_url, GOOGLE_VISION_API_KEY)
+                        if not annotation:
+                            safety_errors += 1
+                            continue
+
+                        safety_scanned += 1
+                        candidate_action, candidate_reasons = evaluate_safety(annotation)
+                        if SAFETY_ACTION_PRIORITY[candidate_action] > SAFETY_ACTION_PRIORITY[safety_action]:
+                            safety_action = candidate_action
+                        safety_reason_codes.update(candidate_reasons)
+
+                safety_reason_codes = sorted(safety_reason_codes)
+
+                if safety_action in ("remove", "review"):
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            owner_user_id, owner_subaccount_id = fetch_post_owner_context(cur, int(post_id))
+
+                            if safety_action == "remove":
+                                upsert_moderation_subject_state(
+                                    cur=cur,
+                                    post_id=int(post_id),
+                                    verse_type=str(verse_type),
+                                    owner_user_id=owner_user_id,
+                                    owner_subaccount_id=owner_subaccount_id,
+                                    visibility_state="removed",
+                                    decision_state="actioned",
+                                    reason_codes=safety_reason_codes,
+                                    confidence_score=1.0,
+                                )
+                                cur.execute(
+                                    DONE_WITH_NOTE_SQL,
+                                    (f"Removed by safety scanner: {', '.join(safety_reason_codes)}", int(job_id)),
+                                )
+                                safety_removed += 1
+                                done += 1
+                                logger.warning(
+                                    "Image auto-removed by safety scanner",
+                                    extra={
+                                        "extra": {
+                                            "post_id": post_id,
+                                            "job_id": job_id,
+                                            "reason_codes": safety_reason_codes,
+                                        }
+                                    },
+                                )
+                                continue
+
+                            upsert_moderation_subject_state(
+                                cur=cur,
+                                post_id=int(post_id),
+                                verse_type=str(verse_type),
+                                owner_user_id=owner_user_id,
+                                owner_subaccount_id=owner_subaccount_id,
+                                visibility_state="quarantined",
+                                decision_state="pending_review",
+                                reason_codes=safety_reason_codes,
+                                confidence_score=0.7,
+                            )
+
+                    safety_flagged += 1
+                    logger.info(
+                        "Image flagged for human review by safety scanner",
+                        extra={
+                            "extra": {
+                                "post_id": post_id,
+                                "job_id": job_id,
+                                "reason_codes": safety_reason_codes,
+                            }
+                        },
+                    )
 
                 # ---------------- label-only / auto path ----------------
                 if mode in ("label", "auto") and not force_embed:
@@ -441,19 +624,34 @@ def process_queue(
 
             except Exception as e:
                 errors += 1
-                tb = traceback.format_exc()
-                print(f"[process] ERROR job_id={job_id} post_id={post_id}:\n", tb, flush=True)
+                logger.error("Job processing failed", exc_info=True, extra={"extra": {"job_id": job_id, "post_id": post_id, "error": f"{type(e).__name__}: {str(e)}"}})
                 err_msg = f"{type(e).__name__}: {str(e)}"[:900]
                 try:
                     with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
                         with conn.cursor() as cur:
                             cur.execute(ERROR_SQL, (err_msg, int(job_id)))
-                except Exception:
-                    pass
+                    logger.error("Job marked as error", extra={"extra": {"job_id": job_id, "error": err_msg[:200]}})
+                except Exception as mark_err:
+                    logger.error("Failed to mark job as error in DB", extra={"extra": {"job_id": job_id, "mark_error": str(mark_err)}})
 
         if (time.time() - t0) >= max_seconds:
             break
 
+    logger.info(
+        "Batch complete",
+        extra={
+            "extra": {
+                "claimed": claimed,
+                "done": done,
+                "errors": errors,
+                "worker_id": WORKER_ID,
+                "safety_scanned": safety_scanned,
+                "safety_removed": safety_removed,
+                "safety_flagged": safety_flagged,
+                "safety_errors": safety_errors,
+            }
+        },
+    )
     return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
 
 
@@ -487,12 +685,72 @@ set status = 'done',
 where id = %s;
 """
 
+DONE_WITH_NOTE_SQL = """
+update verse_embedding_jobs
+set status = 'done',
+    last_error = %s,
+    updated_at = now()
+where id = %s;
+"""
+
 ERROR_SQL = """
 update verse_embedding_jobs
 set status = 'error',
     last_error = %s,
     updated_at = now()
 where id = %s;
+"""
+
+GET_POST_OWNER_SQL = """
+select user_id, verse_subaccount_id
+from rora_posts
+where id = %s
+limit 1;
+"""
+
+UPSERT_MODERATION_SUBJECT_STATE_SQL = """
+insert into moderation_subject_state (
+  subject_type,
+  subject_id,
+  origin_architecture,
+  verse_type,
+  owner_user_id,
+  owner_subaccount_id,
+  visibility_state,
+  decision_state,
+  reason_codes,
+  confidence_scores,
+  policy_version,
+  actioned_by,
+  updated_at
+) values (
+  'post',
+  %s,
+  'verse',
+  %s,
+  %s,
+  %s,
+  %s,
+  %s,
+  %s::jsonb,
+  %s::jsonb,
+  null,
+  null,
+  now()
+)
+on conflict (subject_type, subject_id)
+do update set
+  origin_architecture = excluded.origin_architecture,
+  verse_type = excluded.verse_type,
+  owner_user_id = excluded.owner_user_id,
+  owner_subaccount_id = excluded.owner_subaccount_id,
+  visibility_state = excluded.visibility_state,
+  decision_state = excluded.decision_state,
+  reason_codes = excluded.reason_codes,
+  confidence_scores = excluded.confidence_scores,
+  policy_version = excluded.policy_version,
+  actioned_by = excluded.actioned_by,
+  updated_at = now();
 """
 
 # NEW: fetch existing embeddings for label-only mode
@@ -568,6 +826,78 @@ do update set
 """
 
 
+# ---------------- stale job reaper ----------------
+
+REAP_STALE_SQL = """
+update verse_embedding_jobs
+set status = 'pending',
+    last_error = 'Reclaimed by reaper',
+    updated_at = now()
+where status = 'processing'
+  and updated_at < %s
+returning id;
+"""
+
+
+def fetch_post_owner_context(cur, post_id: int) -> Tuple[Optional[int], Optional[int]]:
+    cur.execute(GET_POST_OWNER_SQL, (int(post_id),))
+    row = cur.fetchone()
+    if not row:
+        raise Exception(f"rora_posts row not found for post_id={post_id}")
+    return row[0], row[1]
+
+
+def upsert_moderation_subject_state(
+    cur,
+    *,
+    post_id: int,
+    verse_type: str,
+    owner_user_id: Optional[int],
+    owner_subaccount_id: Optional[int],
+    visibility_state: str,
+    decision_state: str,
+    reason_codes: List[str],
+    confidence_score: float,
+):
+    cur.execute(
+        UPSERT_MODERATION_SUBJECT_STATE_SQL,
+        (
+            str(post_id),
+            str(verse_type),
+            int(owner_user_id) if owner_user_id is not None else None,
+            int(owner_subaccount_id) if owner_subaccount_id is not None else None,
+            visibility_state,
+            decision_state,
+            json.dumps(reason_codes),
+            json.dumps({"vision_api": float(confidence_score)}),
+        ),
+    )
+
+
+def reap_stale_jobs(threshold_minutes=10):
+    """Reset jobs stuck in processing state back to pending."""
+    if not DATABASE_URL:
+        return 0
+
+    psycopg = _lazy_psycopg()
+    threshold = datetime.utcnow() - timedelta(minutes=threshold_minutes)
+
+    try:
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(REAP_STALE_SQL, (threshold.isoformat(),))
+                rows = cur.fetchall() or []
+                reaped = len(rows)
+    except Exception as e:
+        logger.warning("Reaper query failed", extra={"extra": {"error": str(e)}})
+        return 0
+
+    if reaped > 0:
+        logger.info("Stale jobs reaped", extra={"extra": {"count": reaped, "threshold_minutes": threshold_minutes}})
+
+    return reaped
+
+
 # ---------------- canonical matching helper ----------------
 
 def classify_aesthetic(
@@ -602,7 +932,7 @@ def classify_aesthetic(
 
     except Exception as e:
         # fail-safe: don't crash the worker just because matching had an issue
-        print("[classify] error:", type(e).__name__, str(e)[:200], flush=True)
+        logger.warning("Aesthetic classification failed", extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}", "verse_type": verse_type}})
         return (None, None, None)
 
 
@@ -613,16 +943,52 @@ def io_bytes(b: bytes):
     return io.BytesIO(b)
 
 
+def normalize_media_payload(payload: Dict[str, Any]):
+    media = payload.get("media")
+    if isinstance(media, str):
+        try:
+            media = json.loads(media)
+        except Exception:
+            media = None
+    return media
+
+
+def extract_candidate_image_urls(media) -> List[str]:
+    urls: List[str] = []
+    if isinstance(media, list):
+        cover = None
+        for item in media:
+            if isinstance(item, dict) and item.get("isCover"):
+                cover = item.get("url")
+                break
+        if cover:
+            urls.append(str(cover))
+
+        for item in media:
+            if len(urls) >= MAX_IMAGES:
+                break
+            if not isinstance(item, dict):
+                continue
+            if item.get("kind") and str(item.get("kind")) != "image":
+                continue
+            candidate = item.get("url") or item.get("image") or item.get("src")
+            if candidate and str(candidate) not in urls:
+                urls.append(str(candidate))
+    return urls
+
+
 def fetch_image(url: str):
     requests, PIL = _lazy_requests_pil()
     Image = PIL.Image
     try:
         r = requests.get(url, timeout=15)
         if r.status_code != 200:
+            logger.warning("Image fetch failed", extra={"extra": {"url": url, "status_code": r.status_code}})
             return None
         img = Image.open(io_bytes(r.content)).convert("RGB")
         return img
-    except Exception:
+    except Exception as e:
+        logger.warning("Image fetch exception", extra={"extra": {"url": url, "error": str(e)}})
         return None
 
 
@@ -632,32 +998,8 @@ def compute_post_embeddings(payload: Dict[str, Any]) -> Dict[str, Any]:
     torch, _ = _lazy_torch_openclip()
     device = _get_device()
 
-    media = payload.get("media")
-    if isinstance(media, str):
-        try:
-            media = json.loads(media)
-        except Exception:
-            media = None
-
-    urls: List[str] = []
-    if isinstance(media, list):
-        cover = None
-        for m in media:
-            if isinstance(m, dict) and m.get("isCover"):
-                cover = m.get("url")
-                break
-        if cover:
-            urls.append(str(cover))
-        for m in media:
-            if len(urls) >= MAX_IMAGES:
-                break
-            if not isinstance(m, dict):
-                continue
-            if m.get("kind") and str(m.get("kind")) != "image":
-                continue
-            u = m.get("url") or m.get("image") or m.get("src")
-            if u and str(u) not in urls:
-                urls.append(str(u))
+    media = normalize_media_payload(payload)
+    urls = extract_candidate_image_urls(media)
 
     caption = str(payload.get("caption") or "").strip()
 
@@ -699,9 +1041,9 @@ def vec_literal(arr: Optional[List[float]]) -> Optional[str]:
 
 def run_forever(poll_interval_sec: float = 1.0):
     if not DATABASE_URL:
-        print("[poller] disabled (no DATABASE_URL)")
+        logger.warning("Poller disabled", extra={"extra": {"reason": "no DATABASE_URL"}})
         return
-    print(f"[poller] starting as {WORKER_ID} ...", flush=True)
+    logger.info("Poller starting", extra={"extra": {"worker_id": WORKER_ID}})
     while True:
         try:
             process_queue(
@@ -710,7 +1052,7 @@ def run_forever(poll_interval_sec: float = 1.0):
                 authorization=(f"Bearer {AUTH_TOKEN}" if AUTH_TOKEN else None),
             )
         except Exception as e:
-            print("[poller] loop error:", e, flush=True)
+            logger.error("Poller loop error", extra={"extra": {"error": str(e)}})
         time.sleep(max(1.0, float(poll_interval_sec)))
 
 
@@ -718,4 +1060,4 @@ if __name__ == "__main__":
     if RUN_POLLER:
         run_forever()
     else:
-        print("[main] RUN_POLLER is false; start with uvicorn to use the HTTP API.", flush=True)
+        logger.info("RUN_POLLER is false; start with uvicorn to use the HTTP API")

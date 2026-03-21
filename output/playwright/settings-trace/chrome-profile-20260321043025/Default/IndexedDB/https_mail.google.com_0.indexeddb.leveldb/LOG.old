@@ -1,0 +1,12 @@
+2026/03/11-01:05:05.664 86f4 Reusing MANIFEST C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_mail.google.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/11-01:05:05.665 86f4 Recovering log #54
+2026/03/11-01:05:05.671 86f4 Reusing old log C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_mail.google.com_0.indexeddb.leveldb/000054.log 
+2026/03/11-01:05:09.233 86f4 Compacting 1@1 + 1@2 files
+2026/03/11-01:05:09.256 86f4 Generated table #57@1: 263 keys, 1373089 bytes
+2026/03/11-01:05:09.256 86f4 Compacted 1@1 + 1@2 files => 1373089 bytes
+2026/03/11-01:05:09.257 86f4 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/03/11-01:05:09.258 86f4 Delete type=2 #53
+2026/03/11-01:05:09.258 86f4 Delete type=2 #55
+2026/03/11-01:05:26.131 7144 Level-0 table #59: started
+2026/03/11-01:05:26.346 7144 Level-0 table #59: 3126729 bytes OK
+2026/03/11-01:05:26.347 7144 Delete type=0 #54

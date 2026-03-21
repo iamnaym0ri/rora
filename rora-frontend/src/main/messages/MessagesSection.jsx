@@ -24,6 +24,7 @@ import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
 import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
 import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -2944,6 +2945,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                 >
                   <Settings2 size={16} />
                 </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>
             </>
           </div>

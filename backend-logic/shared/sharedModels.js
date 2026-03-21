@@ -1,5 +1,6 @@
 import { supabase } from "./db.js";
 import { moderateSharedContent } from "../moderationArch/moderationHooks.js";
+import { logger } from "./logger.js";
 
 export async function upload(media, hashtags, tweet, type, userId) {
   const payload =
@@ -36,6 +37,13 @@ export async function upload(media, hashtags, tweet, type, userId) {
     .single();
 
   if (error) throw error;
+
+  if (data?.id) {
+    moderateSharedContent("main_post", data).catch((err) =>
+      logger.error({ err, context: "moderationHook" }, "Moderation hook failed")
+    );
+  }
+
   return data;
 }
 
@@ -93,7 +101,7 @@ export async function createInteraction({ postId, userId, text, parent_comment_i
       user_id: userId,
       post_id: postId,
       text: text,
-    }, { originArch: verseType ? "verse" : "main" }).catch(() => {});
+    }, { originArch: verseType ? "verse" : "main" }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
   }
 
   const { user_profile, ...rest } = row;
@@ -201,7 +209,7 @@ export async function createVersePost({
         verse_subaccount_id: verseSubaccountId,
         text_content: caption,
         media,
-      }).catch(() => {});
+      }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
     }
   }
 
@@ -228,6 +236,15 @@ export async function updateVersePost({
   });
 
   if (error) throw error;
+
+  // Fire-and-forget write-time moderation
+  const row = Array.isArray(data) ? data[0] : data;
+  if (row?.id) {
+    moderateSharedContent("verse_post", row).catch((err) =>
+      logger.error({ err, context: "moderationHook" }, "Moderation hook failed")
+    );
+  }
+
   return data;
 }
 

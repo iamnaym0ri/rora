@@ -22,13 +22,13 @@
 import { supabase } from "../../shared/db.js";
 import crypto from "crypto";
 import { AccessToken, WebhookReceiver } from "livekit-server-sdk";
+import { logger } from "../../shared/logger.js";
 
 // ─── LiveKit config (env) ────────────────────────────────────────────
 
 const LK_WS_URL = process.env.LIVEKIT_URL || null;
 const LK_API_KEY = process.env.LIVEKIT_API_KEY || null;
 const LK_API_SECRET = process.env.LIVEKIT_API_SECRET || null;
-const LK_WEBHOOK_SECRET = process.env.LIVEKIT_WEBHOOK_SECRET || null;
 
 function isLiveKitConfigured() {
   return !!(LK_WS_URL && LK_API_KEY && LK_API_SECRET);
@@ -112,7 +112,7 @@ async function findAnyParticipant(sessionId, identity) {
 
 function traceLog(action, details) {
   const traceId = crypto.randomUUID().slice(0, 8);
-  console.log(`[calls:${action}] trace=${traceId}`, JSON.stringify(details));
+  logger.info({ traceId, action, ...details }, `calls:${action}`);
 }
 
 // ─── POST /rora/main/calls/create ───────────────────────────────────
@@ -209,7 +209,7 @@ export async function createCall(req, res) {
 
     return res.json({ session, isExisting: false });
   } catch (err) {
-    console.error("[calls] createCall error:", err.message);
+    logger.error({ err, context: 'createCall' }, 'Failed to create call');
     return res.status(500).json({ error: "Failed to create call", code: "internal_error" });
   }
 }
@@ -291,7 +291,7 @@ export async function joinCall(req, res) {
 
     return res.json({ session: { ...session, status: "active" }, participant });
   } catch (err) {
-    console.error("[calls] joinCall error:", err.message);
+    logger.error({ err, context: 'joinCall' }, 'Failed to join call');
     return res.status(500).json({ error: "Failed to join call", code: "internal_error" });
   }
 }
@@ -412,7 +412,7 @@ export async function getCallToken(req, res) {
       },
     });
   } catch (err) {
-    console.error("[calls] getCallToken error:", err.message);
+    logger.error({ err, context: 'getCallToken' }, 'Failed to get call token');
     return res.status(500).json({ error: "Failed to get call token", code: "internal_error" });
   }
 }
@@ -480,7 +480,7 @@ export async function endCall(req, res) {
 
     return res.json({ session: updated });
   } catch (err) {
-    console.error("[calls] endCall error:", err.message);
+    logger.error({ err, context: 'endCall' }, 'Failed to end call');
     return res.status(500).json({ error: "Failed to end call", code: "internal_error" });
   }
 }
@@ -544,7 +544,7 @@ export async function leaveCall(req, res) {
 
     return res.json({ ok: true });
   } catch (err) {
-    console.error("[calls] leaveCall error:", err.message);
+    logger.error({ err, context: 'leaveCall' }, 'Failed to leave call');
     return res.status(500).json({ error: "Failed to leave call", code: "internal_error" });
   }
 }
@@ -553,21 +553,18 @@ export async function leaveCall(req, res) {
 
 export async function handleWebhook(req, res) {
   try {
-    if (!LK_WEBHOOK_SECRET) {
-      return res.status(503).json({
-        code: "webhook_not_configured",
-        message: "LiveKit webhook secret not configured.",
-      });
-    }
-
     if (!LK_API_KEY || !LK_API_SECRET) {
       return res.status(503).json({
         code: "webhook_not_configured",
-        message: "LiveKit webhook secret not configured.",
+        message: "LiveKit API credentials not configured.",
       });
     }
 
-    const rawBody = req.rawBody || JSON.stringify(req.body || {});
+    const rawBody = Buffer.isBuffer(req.body)
+      ? req.body.toString("utf8")
+      : typeof req.body === "string"
+        ? req.body
+        : JSON.stringify(req.body || {});
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       return res.status(401).json({
@@ -583,14 +580,14 @@ export async function handleWebhook(req, res) {
       // Process verified event
       return await processWebhookEvent(event, res);
     } catch (verifyErr) {
-      console.error("[calls] webhook signature verification failed:", verifyErr.message);
+      logger.warn({ err: verifyErr, context: "handleWebhook" }, "Webhook signature verification failed");
       return res.status(401).json({
         code: "invalid_signature",
         message: "Invalid webhook signature.",
       });
     }
   } catch (err) {
-    console.error("[calls] webhook error:", err.message);
+    logger.error({ err, context: 'handleWebhook' }, 'Webhook processing failed');
     return res.status(500).json({ error: "Webhook processing failed" });
   }
 }
@@ -759,7 +756,7 @@ export async function getActiveCall(req, res) {
       },
     });
   } catch (err) {
-    console.error("[calls] getActiveCall error:", err.message);
+    logger.error({ err, context: 'getActiveCall' }, 'Failed to get active call');
     return res.status(500).json({ error: "Failed to get active call", code: "internal_error" });
   }
 }
@@ -772,7 +769,7 @@ async function logCallEvent(sessionId, eventType, payload = {}) {
       .from("call_events")
       .insert({ session_id: sessionId, event_type: eventType, payload });
   } catch (err) {
-    console.error("[calls] logCallEvent error:", err.message);
+    logger.error({ err, context: 'logCallEvent' }, 'Failed to log call event');
   }
 }
 

@@ -2,6 +2,18 @@ import express from "express";
 import { upload, uploadChat } from "../middlewares/multer.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
+import { rateLimitKeyed } from "../shared/rateLimit.js";
+
+// Rate limit middleware factory
+function rateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const userId = req.session?.user?.id || req.user?.id;
+    if (!userId) return next();
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${userId}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ error: "Too many requests" });
+    next();
+  };
+}
 
 // Domain services
 import * as identity from "./services/identityService.js";
@@ -26,6 +38,40 @@ import * as mainContent from "./services/mainContentService.js";
 
 // V1 Recommender event ingestion
 import * as verseEvent from "./services/verseEventService.js";
+
+// Zod validation
+import { validate } from "../middlewares/validate.js";
+import { registerSchema } from "./schemas/registerSchema.js";
+import { loginSchema } from "./schemas/loginSchema.js";
+import { createContentSchema } from "./schemas/createContentSchema.js";
+import { sendMessageSchema } from "./schemas/sendMessageSchema.js";
+import { friendRequestSchema } from "./schemas/friendRequestSchema.js";
+import { createSubaccountSchema } from "./schemas/createSubaccountSchema.js";
+import { updateProfileSchema } from "./schemas/updateProfileSchema.js";
+import { signupStartSchema } from "./schemas/signupStartSchema.js";
+import { signupVerifyEmailSchema } from "./schemas/signupVerifyEmailSchema.js";
+import { signupCompleteProfileSchema } from "./schemas/signupCompleteProfileSchema.js";
+import { oauthCompleteProfileSchema } from "./schemas/oauthCompleteProfileSchema.js";
+import { legacyUploadSchema } from "./schemas/legacyUploadSchema.js";
+import { verseHubEventSchema } from "./schemas/verseHubEventSchema.js";
+import { createInteractionSchema } from "./schemas/createInteractionSchema.js";
+import { createInteractionV2Schema } from "./schemas/createInteractionV2Schema.js";
+import { shareContentSchema } from "./schemas/shareContentSchema.js";
+import { createThreadSchema } from "./schemas/createThreadSchema.js";
+import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
+import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
+import { joinVerseSchema } from "./schemas/joinVerseSchema.js";
+import { linkConnectorSchema } from "./schemas/linkConnectorSchema.js";
+import { unlinkConnectorSchema } from "./schemas/unlinkConnectorSchema.js";
+import { cockpitDefaultSchema } from "./schemas/cockpitDefaultSchema.js";
+import { cockpitPinSchema } from "./schemas/cockpitPinSchema.js";
+import { cockpitDeactivateSchema } from "./schemas/cockpitDeactivateSchema.js";
+import { cockpitReactivateSchema } from "./schemas/cockpitReactivateSchema.js";
+import { cockpitSlotsSchema } from "./schemas/cockpitSlotsSchema.js";
+import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
+import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
+import { createCallSchema } from "./schemas/createCallSchema.js";
+import { callSessionSchema } from "./schemas/callSessionSchema.js";
 
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
@@ -60,6 +106,7 @@ import * as blockModel from "./models/blockModel.js";
 import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oauthRedirects.js";
 import { supabase } from "../shared/db.js";
+import { logger } from "../shared/logger.js";
 
 const router = express.Router();
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
@@ -120,7 +167,17 @@ function stashOAuthIntent(req, provider) {
     debugRequested,
   };
 
-  console.info(`[oauth/start] trace=${trace} provider=${providerKey} intent=${intent} debug=${debugRequested} session=${req.sessionID || "none"} origin=${req.headers?.origin || ""}`);
+  logger.info(
+    {
+      trace,
+      provider: providerKey,
+      intent,
+      debugRequested,
+      sessionId: req.sessionID || "none",
+      origin: req.headers?.origin || "",
+    },
+    "OAuth start",
+  );
 
   if (typeof req.session.save !== "function") return Promise.resolve();
   return new Promise((resolve) => {
@@ -148,8 +205,18 @@ function logOAuthCallbackEntry(provider) {
     const hasCode = Boolean(String(req.query?.code || "").trim());
     const hasState = Boolean(String(req.query?.state || "").trim());
 
-    console.info(
-      `[oauth/callback-entry] trace=${trace} provider=${provider} intent=${intent || "none"} debug=${debugRequested} hasCode=${hasCode} hasState=${hasState} session=${req.sessionID || "none"} user=${sessionUserId ?? "none"}`
+    logger.info(
+      {
+        trace,
+        provider,
+        intent: intent || "none",
+        debugRequested,
+        hasCode,
+        hasState,
+        sessionId: req.sessionID || "none",
+        sessionUserId,
+      },
+      "OAuth callback entry",
     );
     next();
   };
@@ -190,23 +257,36 @@ function truncate(text, max = 90) {
 
 // ─── Identity ────────────────────────────────────────────────────────
 
-router.post("/register", identity.register);
-router.post("/login", identity.login);
-router.post("/createSubaccount", checkHeaders, identity.createSubaccount);
+router.post("/register", async (req, res, next) => {
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({ key: `register:${ip}`, windowSec: 3600, limit: 5 });
+  if (!allowed) return res.status(429).json({ error: "Too many requests" });
+  next();
+}, validate(registerSchema), identity.register);
+router.post("/login", validate(loginSchema), identity.login);
+router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
 router.post("/pullUser", requireAuth, identity.searchUser);
 router.post("/updateProfile", requireAuth, upload.fields([
   { name: "pfp", maxCount: 1 },
   { name: "banner", maxCount: 1 },
   { name: "background", maxCount: 1 },
-]), identity.updateProfile);
+]), validate(updateProfileSchema), identity.updateProfile);
 
 router.get("/me", (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
     || normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, false);
 
   if (oauthDebug) {
-    console.info(
-      `[/me tripwire] host=${req.headers.host || "none"} origin=${req.headers.origin || "none"} referer=${String(req.headers.referer || "none").slice(0, 120)} cookie=${req.headers.cookie ? "present" : "absent"} sessionID=${req.sessionID || "none"} hasUser=${Boolean(req.session?.user)}`
+    logger.info(
+      {
+        host: req.headers.host || "none",
+        origin: req.headers.origin || "none",
+        referer: String(req.headers.referer || "none").slice(0, 120),
+        cookiePresent: Boolean(req.headers.cookie),
+        sessionId: req.sessionID || "none",
+        hasUser: Boolean(req.session?.user),
+      },
+      "/me tripwire",
     );
   }
 
@@ -226,12 +306,12 @@ router.post("/logout", (req, res) => {
 // ─── Auth Onboarding (OAuth + Email Verification) ───────────────────
 
 // Email/password 3-step signup
-router.post("/auth/signup/start", authOnboarding.signupStart);
-router.post("/auth/signup/verify-email", authOnboarding.signupVerifyEmail);
-router.post("/auth/signup/complete-profile", authOnboarding.signupCompleteProfile);
+router.post("/auth/signup/start", validate(signupStartSchema), authOnboarding.signupStart);
+router.post("/auth/signup/verify-email", validate(signupVerifyEmailSchema), authOnboarding.signupVerifyEmail);
+router.post("/auth/signup/complete-profile", validate(signupCompleteProfileSchema), authOnboarding.signupCompleteProfile);
 
 // OAuth complete profile (username setup after OAuth redirect)
-router.post("/auth/oauth/complete-profile", authOnboarding.oauthCompleteProfile);
+router.post("/auth/oauth/complete-profile", validate(oauthCompleteProfileSchema), authOnboarding.oauthCompleteProfile);
 
 router.get("/auth/oauth/tripwire", (req, res) => {
   const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
@@ -306,7 +386,7 @@ router.post("/notifications", requireAuth, social.notifications);
 router.get("/newNotifications", requireAuth, social.newNotification);
 router.get("/previousFrndReq", requireAuth, social.previousFriendRqst);
 router.post("/updateTag", requireAuth, social.updateReqTag);
-router.post("/friendsList", requireAuth, social.newFriend);
+router.post("/friendsList", requireAuth, rateLimit("friend", 300, 20), validate(friendRequestSchema), social.newFriend);
 router.get("/friends", requireAuth, social.friends);
 router.post("/remove", requireAuth, social.removeFr);
 router.post("/friend-request/cancel", requireAuth, social.cancelFriendRequest);
@@ -322,12 +402,12 @@ router.post("/inbox/action", requireAuth, inbox.handleInboxAction);
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
 
-router.post("/content/create", requireAuth, upload.array("media"), mainContent.createContent);
+router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
 router.get("/content/:postId", requireAuth, mainContent.getContent);
 router.post("/content/:postId/like", requireAuth, mainContent.toggleLike);
 router.get("/content/:postId/interactions", requireAuth, mainContent.getInteractions);
-router.post("/content/:postId/interaction", requireAuth, mainContent.createInteraction);
+router.post("/content/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
 router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 
 // ─── Feed Legacy (DEPRECATED — use /content/* above) ────────────────
@@ -335,27 +415,27 @@ router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 // They now delegate to mainContentService internally for like/interaction/likes.
 // Target removal: next major pass after all consumers migrate.
 
-router.post("/upload", requireAuth, upload.array("media"), feed.post);
+router.post("/upload", requireAuth, upload.array("media"), validate(legacyUploadSchema), feed.post);
 router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
-router.post("/posts/:postId/interaction", requireAuth, mainContent.createInteraction);
+router.post("/posts/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
 router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 
 // ─── Feed V2 (Subaccount-Aware Interactions) ────────────────────────
 
 router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV2);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
-router.post("/feed/posts/:postId/interaction", requireAuth, feedInteraction.createInteractionV2);
-router.post("/feed/share", requireAuth, feedInteraction.shareContent);
+router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
+router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
 
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 
 router.get("/messages/contacts", requireAuth, messaging.getContacts);
 router.get("/messages/threads", requireAuth, messaging.getThreads);
 router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
-router.post("/messages/thread", requireAuth, messaging.createThread);
-router.post("/messages/send", requireAuth, uploadChat.array("attachments", 4), messaging.sendMessage);
+router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
+router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), uploadChat.array("attachments", 4), validate(sendMessageSchema), messaging.sendMessage);
 router.post("/messages/threads/:threadId/read", requireAuth, messaging.markThreadRead);
 router.post("/messages/read", requireAuth, messaging.markThreadRead);
 
@@ -378,7 +458,7 @@ router.delete("/settings/blocks/:targetUserId", requireAuth, blockService.remove
 router.get("/overview", requireAuth, verseHub.getOverview);
 router.get("/verses/hub", requireAuth, verseHub.getVerseHub);
 router.get("/verses/joined", requireAuth, verseHub.getJoinedVerses);
-router.post("/verses/join", requireAuth, verseHub.joinVerse);
+router.post("/verses/join", requireAuth, validate(joinVerseSchema), verseHub.joinVerse);
 router.post("/verses/feedback", requireAuth, verseHub.recordFeedback);
 router.get("/verses/subaccounts", requireAuth, verseHub.getSubaccountPanel);
 router.post("/verses/subaccounts/default", requireAuth, verseHub.setDefaultVerse);
@@ -438,14 +518,14 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       favourites,
     });
   } catch (error) {
-    console.error("[verses.joined-list] failed:", error);
+    logger.error({ err: error, context: "verses.joined-list" }, "Failed to fetch joined verse list");
     return res.status(500).json({ message: "Failed to fetch joined list" });
   }
 });
 
 // ─── Verse Event Ingestion (V1 Recommender) ─────────────────────────
 
-router.post("/verses/event", requireAuth, async (req, res) => {
+router.post("/verses/event", requireAuth, validate(verseHubEventSchema), async (req, res) => {
   const userId = req.user?.id || req.session?.user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
@@ -462,7 +542,7 @@ router.post("/verses/event", requireAuth, async (req, res) => {
     if (msg.includes("invalid") || msg.includes("unknown") || msg.includes("disabled") || msg.includes("required")) {
       return res.status(400).json({ message: error.message });
     }
-    console.error("[verses/event] error:", error.message);
+    logger.error({ err: error, context: "verses.event" }, "Failed to record verse event");
     return res.status(500).json({ message: "Failed to record verse event" });
   }
 });
@@ -487,7 +567,7 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
-router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", 4), lookInto.sendLookIntoMessage);
+router.post("/messages/look-into/send", requireAuth, uploadChat.array("attachments", 4), validate(sendLookIntoMessageSchema), lookInto.sendLookIntoMessage);
 router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
 
 // ─── Verse Likes (Popularity + Recommendation Signal) ───────────────
@@ -564,7 +644,7 @@ router.patch("/verses/metadata/:verseKey/assets/cache-buster", requireAuth, asyn
     if (err.message?.includes("not found")) {
       return res.status(404).json({ error: err.message });
     }
-    console.error("[cache-buster] error:", err.message);
+    logger.error({ err, context: "cache-buster" }, "Failed to bump verse visual cache buster");
     return res.status(500).json({ error: "Failed to bump cache buster" });
   }
 });
@@ -577,12 +657,12 @@ router.get("/cockpit", requireAuth, async (req, res) => {
     const data = await cockpit.buildCockpitData(userId);
     return res.json(data);
   } catch (err) {
-    console.error("[cockpit] error:", err.message);
+    logger.error({ err, context: "cockpit" }, "Failed to build cockpit data");
     return res.status(500).json({ error: "Failed to build cockpit data" });
   }
 });
 
-router.post("/cockpit/default", requireAuth, async (req, res) => {
+router.post("/cockpit/default", requireAuth, validate(cockpitDefaultSchema), async (req, res) => {
   try {
     await cockpit.setDefault(req.session.user.id, req.body.subaccountId);
     return res.json({ success: true });
@@ -591,7 +671,7 @@ router.post("/cockpit/default", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/cockpit/pin", requireAuth, async (req, res) => {
+router.post("/cockpit/pin", requireAuth, validate(cockpitPinSchema), async (req, res) => {
   try {
     const pinned = await cockpit.togglePin(req.session.user.id, req.body.subaccountId);
     return res.json({ pinned });
@@ -600,7 +680,7 @@ router.post("/cockpit/pin", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/cockpit/deactivate", requireAuth, async (req, res) => {
+router.post("/cockpit/deactivate", requireAuth, validate(cockpitDeactivateSchema), async (req, res) => {
   try {
     await cockpit.deactivateSubaccount(req.session.user.id, req.body.subaccountId, {
       duration: req.body.duration,
@@ -612,7 +692,7 @@ router.post("/cockpit/deactivate", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/cockpit/reactivate", requireAuth, async (req, res) => {
+router.post("/cockpit/reactivate", requireAuth, validate(cockpitReactivateSchema), async (req, res) => {
   try {
     await cockpit.reactivateSubaccount(req.session.user.id, req.body.subaccountId);
     return res.json({ success: true });
@@ -621,7 +701,7 @@ router.post("/cockpit/reactivate", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/cockpit/slots", requireAuth, async (req, res) => {
+router.post("/cockpit/slots", requireAuth, validate(cockpitSlotsSchema), async (req, res) => {
   try {
     await cockpit.updateSlotOrder(req.session.user.id, req.body.slotMap);
     return res.json({ success: true });
@@ -657,7 +737,7 @@ router.post("/presence/heartbeat", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/presence/status", requireAuth, async (req, res) => {
+router.post("/presence/status", requireAuth, validate(presenceStatusSchema), async (req, res) => {
   try {
     await presence.setStatus(req.session.user.id, req.body.status, req.body.customStatus);
     return res.json({ success: true });
@@ -675,7 +755,7 @@ router.get("/presence/:userId", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/presence/batch", requireAuth, async (req, res) => {
+router.post("/presence/batch", requireAuth, validate(presenceBatchSchema), async (req, res) => {
   try {
     const map = await presence.getPresenceBatch(req.body.userIds || [], req.session.user.id);
     return res.json({ presences: Object.fromEntries(map) });
@@ -695,7 +775,7 @@ router.get("/connectors", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/connectors/link", requireAuth, async (req, res) => {
+router.post("/connectors/link", requireAuth, validate(linkConnectorSchema), async (req, res) => {
   try {
     await connectors.linkConnector(req.session.user.id, req.body);
     return res.json({ success: true });
@@ -704,7 +784,7 @@ router.post("/connectors/link", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/connectors/unlink", requireAuth, async (req, res) => {
+router.post("/connectors/unlink", requireAuth, validate(unlinkConnectorSchema), async (req, res) => {
   try {
     await connectors.unlinkConnector(req.session.user.id, req.body.connectorType, req.body.connectorKey);
     return res.json({ success: true });
@@ -981,7 +1061,7 @@ router.get("/profile/:userId", requireAuth, async (req, res) => {
 
     return res.json(aggregated);
   } catch (err) {
-    console.error("[profile] aggregated error:", err.message);
+    logger.error({ err, context: "profile.aggregate" }, "Failed to build aggregated profile");
     return res.status(500).json({ error: "Failed to build profile" });
   }
 });
@@ -1058,7 +1138,7 @@ router.get("/profile/:userId/activity", requireAuth, async (req, res) => {
 
     return res.json({ activity, viewerRelation });
   } catch (err) {
-    console.error("[profile/activity] error:", err.message);
+    logger.error({ err, context: "profile.activity" }, "Failed to load profile activity");
     return res.status(500).json({ error: "Failed to load activity" });
   }
 });
@@ -1075,16 +1155,16 @@ router.get("/overview/subaccount/:subaccountId/profile", requireAuth, subaccount
 
 // ─── Verse Message Bridge (Reply from Main) ────────────────────────
 
-router.post("/messages/verse-reply", requireAuth, verseBridge.replyToVerseDm);
+router.post("/messages/verse-reply", requireAuth, validate(replyVerseDmSchema), verseBridge.replyToVerseDm);
 router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerseThreadPreview);
 
 // ─── Calls (VC Foundation) ───────────────────────────────────────────
 
-router.post("/calls/create", requireAuth, calls.createCall);
-router.post("/calls/join", requireAuth, calls.joinCall);
-router.post("/calls/token", requireAuth, calls.getCallToken);
-router.post("/calls/end", requireAuth, calls.endCall);
-router.post("/calls/leave", requireAuth, calls.leaveCall);
+router.post("/calls/create", requireAuth, validate(createCallSchema), calls.createCall);
+router.post("/calls/join", requireAuth, validate(callSessionSchema), calls.joinCall);
+router.post("/calls/token", requireAuth, validate(callSessionSchema), calls.getCallToken);
+router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCall);
+router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
 router.get("/calls/active", requireAuth, calls.getActiveCall);
 router.post("/calls/webhook", calls.handleWebhook);
 

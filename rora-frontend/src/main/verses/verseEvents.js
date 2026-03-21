@@ -165,8 +165,9 @@ export function emitVerseClick({ verseKey, surface, context } = {}) {
   return emitVerseEvent({ verseKey, eventType: "click", surface, context });
 }
 
-export function emitVerseDwell({ verseKey, surface, seconds, context } = {}) {
+export function emitVerseDwell({ verseKey, surface, seconds, postId, context } = {}) {
   const dwellSeconds = Number(seconds);
+  const pid = postId != null ? Number(postId) : undefined;
   return emitVerseEvent({
     verseKey,
     eventType: "dwell",
@@ -176,6 +177,7 @@ export function emitVerseDwell({ verseKey, surface, seconds, context } = {}) {
       seconds: Number.isFinite(dwellSeconds) && dwellSeconds > 0
         ? Number(dwellSeconds.toFixed(2))
         : undefined,
+      postId: Number.isFinite(pid) && pid > 0 ? pid : undefined,
     },
   });
 }

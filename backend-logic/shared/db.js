@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 dotenv.config();
+import { logger } from "./logger.js";
 
 /**
  * 🔒 ENV VALIDATION (fail fast)
@@ -41,7 +42,7 @@ export const supabase = createClient(
 );
 
 if (!SERVICE_ROLE_KEY && allowAnonFallbackInDev) {
-  console.warn("⚠️ Supabase initialized with anon key fallback (dev override enabled).");
+  logger.warn("Supabase initialized with anon key fallback (dev override enabled)");
 }
 
 let supabaseHost = "invalid_url";
@@ -51,8 +52,7 @@ try {
   // Keep startup log non-sensitive even when URL parsing fails.
 }
 
-console.log(`🔗 Supabase client initialized (${keyType})`);
-console.log(`→ Supabase host: ${supabaseHost}`);
+logger.info({ keyType, host: supabaseHost }, "Supabase client initialized");
 
 /**
  * 🚨 Legacy guard

@@ -1,0 +1,301 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/main/components/MainInboxItem.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const Fragment = __vite__cjsImport0_react_jsxDevRuntime["Fragment"]; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+import {
+  Bell,
+  Check,
+  Heart,
+  MessageCircle,
+  UserRoundCheck,
+  UserRoundPlus,
+  UserRoundX,
+  X
+} from "/node_modules/.vite/deps/lucide-react.js?v=3bb45147";
+import {
+  getInboxBodyPreview,
+  getInboxBucketLabel,
+  getInboxActorInitial,
+  getInboxActorName,
+  getInboxEventMeta,
+  isActionableStatus,
+  isUnreadLikeStatus
+} from "/src/main/inbox/inboxEventRegistry.js";
+import { formatInboxRelativeTime } from "/src/main/inbox/inboxTime.js";
+const ICON_MAP = {
+  Bell,
+  Check,
+  Heart,
+  MessageCircle,
+  UserRoundCheck,
+  UserRoundPlus,
+  UserRoundX
+};
+export default function MainInboxItem({
+  event,
+  pending = false,
+  onOpen,
+  onMarkRead,
+  onDismiss,
+  onAction
+}) {
+  const meta = getInboxEventMeta(event?.event_type);
+  const Icon = ICON_MAP[meta.icon] || Bell;
+  const unread = isUnreadLikeStatus(event?.status);
+  const actionable = isActionableStatus(event?.status) && meta.actionable;
+  const messageText = String(event?.message || "").trim();
+  const resolvedText = String(event?.resolved_message || "").trim();
+  const showResolved = resolvedText && resolvedText !== messageText;
+  const bodyPreview = getInboxBodyPreview(event);
+  const bucketLabel = getInboxBucketLabel(event?.bucket);
+  const sourceDomain = String(event?.source_domain || "main").trim().toUpperCase();
+  const primaryText = resolvedText || messageText || "Activity update";
+  const actorName = getInboxActorName(event);
+  const actorInitial = getInboxActorInitial(event);
+  const avatar = String(event?.actor_pfp || "").trim();
+  const handleOpen = () => {
+    if (pending) return;
+    onOpen?.(event);
+  };
+  return /* @__PURE__ */ jsxDEV(
+    "article",
+    {
+      className: `main-inbox-row${unread ? " is-unread" : ""}${actionable ? " is-actionable" : ""} bucket-${String(event?.bucket || "social").toLowerCase()}`,
+      onClick: handleOpen,
+      tabIndex: 0,
+      role: "button",
+      onKeyDown: (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleOpen();
+        }
+      },
+      "aria-label": primaryText,
+      children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "main-inbox-row-avatarWrap", children: [
+          /* @__PURE__ */ jsxDEV("span", { className: "main-inbox-row-avatar", children: avatar ? /* @__PURE__ */ jsxDEV("img", { src: avatar, alt: actorName }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 95,
+            columnNumber: 21
+          }, this) : actorInitial }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 94,
+            columnNumber: 9
+          }, this),
+          /* @__PURE__ */ jsxDEV("span", { className: "main-inbox-row-icon", children: /* @__PURE__ */ jsxDEV(Icon, { size: 13 }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 98,
+            columnNumber: 11
+          }, this) }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 97,
+            columnNumber: 9
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+          lineNumber: 93,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "main-inbox-row-body", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "main-inbox-row-head", children: [
+            /* @__PURE__ */ jsxDEV("p", { children: primaryText }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 104,
+              columnNumber: 11
+            }, this),
+            /* @__PURE__ */ jsxDEV("time", { children: formatInboxRelativeTime(event?.created_at) }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 105,
+              columnNumber: 11
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 103,
+            columnNumber: 9
+          }, this),
+          showResolved ? /* @__PURE__ */ jsxDEV("p", { className: "main-inbox-row-sub", children: messageText }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 108,
+            columnNumber: 25
+          }, this) : null,
+          bodyPreview ? /* @__PURE__ */ jsxDEV("p", { className: "main-inbox-row-preview", children: bodyPreview }, void 0, false, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 109,
+            columnNumber: 24
+          }, this) : null,
+          /* @__PURE__ */ jsxDEV("div", { className: "main-inbox-row-meta", children: [
+            /* @__PURE__ */ jsxDEV("span", { children: bucketLabel }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 112,
+              columnNumber: 11
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: meta.label }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 113,
+              columnNumber: 11
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: sourceDomain }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 114,
+              columnNumber: 11
+            }, this),
+            unread ? /* @__PURE__ */ jsxDEV("span", { className: "main-inbox-unread-dot", "aria-hidden": "true" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 115,
+              columnNumber: 21
+            }, this) : null
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 111,
+            columnNumber: 9
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "main-inbox-row-actions", children: [
+            actionable ? /* @__PURE__ */ jsxDEV(Fragment, { children: [
+              /* @__PURE__ */ jsxDEV(
+                "button",
+                {
+                  type: "button",
+                  className: "main-inline-btn",
+                  disabled: pending,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    onAction?.(event, "accept");
+                  },
+                  children: pending ? "..." : "Accept"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+                  lineNumber: 121,
+                  columnNumber: 15
+                },
+                this
+              ),
+              /* @__PURE__ */ jsxDEV(
+                "button",
+                {
+                  type: "button",
+                  className: "main-inline-btn is-danger",
+                  disabled: pending,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    onAction?.(event, "reject");
+                  },
+                  children: pending ? "..." : "Reject"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+                  lineNumber: 132,
+                  columnNumber: 15
+                },
+                this
+              )
+            ] }, void 0, true, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+              lineNumber: 120,
+              columnNumber: 11
+            }, this) : null,
+            unread && !actionable ? /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                type: "button",
+                className: "main-inline-btn",
+                disabled: pending,
+                onClick: (e) => {
+                  e.stopPropagation();
+                  onMarkRead?.(event);
+                },
+                children: "Mark read"
+              },
+              void 0,
+              false,
+              {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+                lineNumber: 147,
+                columnNumber: 11
+              },
+              this
+            ) : null,
+            /* @__PURE__ */ jsxDEV(
+              "button",
+              {
+                type: "button",
+                className: "main-inbox-row-dismiss",
+                "aria-label": "Dismiss notification",
+                title: "Dismiss",
+                disabled: pending,
+                onClick: (e) => {
+                  e.stopPropagation();
+                  onDismiss?.(event);
+                },
+                children: /* @__PURE__ */ jsxDEV(X, { size: 14 }, void 0, false, {
+                  fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+                  lineNumber: 171,
+                  columnNumber: 13
+                }, this)
+              },
+              void 0,
+              false,
+              {
+                fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+                lineNumber: 160,
+                columnNumber: 11
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+            lineNumber: 118,
+            columnNumber: 9
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+          lineNumber: 102,
+          columnNumber: 7
+        }, this)
+      ]
+    },
+    void 0,
+    true,
+    {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx",
+      lineNumber: 80,
+      columnNumber: 5
+    },
+    this
+  );
+}
+_c = MainInboxItem;
+var _c;
+$RefreshReg$(_c, "MainInboxItem");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/main/components/MainInboxItem.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLFlBWUE7QUFBQSxlQXRERjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQXVEQTtBQUFBLGFBdkVGO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUF3RUE7QUFBQTtBQUFBO0FBQUEsSUE5RkY7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLEVBK0ZBO0FBRUo7QUFBQ3VDLEtBOUh1QnhDO0FBQWEsSUFBQXdDO0FBQUFDLGFBQUFELElBQUEiLCJuYW1lcyI6WyJCZWxsIiwiQ2hlY2siLCJIZWFydCIsIk1lc3NhZ2VDaXJjbGUiLCJVc2VyUm91bmRDaGVjayIsIlVzZXJSb3VuZFBsdXMiLCJVc2VyUm91bmRYIiwiWCIsImdldEluYm94Qm9keVByZXZpZXciLCJnZXRJbmJveEJ1Y2tldExhYmVsIiwiZ2V0SW5ib3hBY3RvckluaXRpYWwiLCJnZXRJbmJveEFjdG9yTmFtZSIsImdldEluYm94RXZlbnRNZXRhIiwiaXNBY3Rpb25hYmxlU3RhdHVzIiwiaXNVbnJlYWRMaWtlU3RhdHVzIiwiZm9ybWF0SW5ib3hSZWxhdGl2ZVRpbWUiLCJJQ09OX01BUCIsIk1haW5JbmJveEl0ZW0iLCJldmVudCIsInBlbmRpbmciLCJvbk9wZW4iLCJvbk1hcmtSZWFkIiwib25EaXNtaXNzIiwib25BY3Rpb24iLCJtZXRhIiwiZXZlbnRfdHlwZSIsIkljb24iLCJpY29uIiwidW5yZWFkIiwic3RhdHVzIiwiYWN0aW9uYWJsZSIsIm1lc3NhZ2VUZXh0IiwiU3RyaW5nIiwibWVzc2FnZSIsInRyaW0iLCJyZXNvbHZlZFRleHQiLCJyZXNvbHZlZF9tZXNzYWdlIiwic2hvd1Jlc29sdmVkIiwiYm9keVByZXZpZXciLCJidWNrZXRMYWJlbCIsImJ1Y2tldCIsInNvdXJjZURvbWFpbiIsInNvdXJjZV9kb21haW4iLCJ0b1VwcGVyQ2FzZSIsInByaW1hcnlUZXh0IiwiYWN0b3JOYW1lIiwiYWN0b3JJbml0aWFsIiwiYXZhdGFyIiwiYWN0b3JfcGZwIiwiaGFuZGxlT3BlbiIsInRvTG93ZXJDYXNlIiwiZSIsImtleSIsInByZXZlbnREZWZhdWx0IiwiY3JlYXRlZF9hdCIsImxhYmVsIiwic3RvcFByb3BhZ2F0aW9uIiwiX2MiLCIkUmVmcmVzaFJlZyQiXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiTWFpbkluYm94SXRlbS5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHtcbiAgQmVsbCxcbiAgQ2hlY2ssXG4gIEhlYXJ0LFxuICBNZXNzYWdlQ2lyY2xlLFxuICBVc2VyUm91bmRDaGVjayxcbiAgVXNlclJvdW5kUGx1cyxcbiAgVXNlclJvdW5kWCxcbiAgWCxcbn0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xuaW1wb3J0IHtcbiAgZ2V0SW5ib3hCb2R5UHJldmlldyxcbiAgZ2V0SW5ib3hCdWNrZXRMYWJlbCxcbiAgZ2V0SW5ib3hBY3RvckluaXRpYWwsXG4gIGdldEluYm94QWN0b3JOYW1lLFxuICBnZXRJbmJveEV2ZW50TWV0YSxcbiAgaXNBY3Rpb25hYmxlU3RhdHVzLFxuICBpc1VucmVhZExpa2VTdGF0dXMsXG59IGZyb20gXCIuLi9pbmJveC9pbmJveEV2ZW50UmVnaXN0cnkuanNcIjtcbmltcG9ydCB7IGZvcm1hdEluYm94UmVsYXRpdmVUaW1lIH0gZnJvbSBcIi4uL2luYm94L2luYm94VGltZS5qc1wiO1xuXG5jb25zdCBJQ09OX01BUCA9IHtcbiAgQmVsbCxcbiAgQ2hlY2ssXG4gIEhlYXJ0LFxuICBNZXNzYWdlQ2lyY2xlLFxuICBVc2VyUm91bmRDaGVjayxcbiAgVXNlclJvdW5kUGx1cyxcbiAgVXNlclJvdW5kWCxcbn07XG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIE1haW5JbmJveEl0ZW0oe1xuICBldmVudCxcbiAgcGVuZGluZyA9IGZhbHNlLFxuICBvbk9wZW4sXG4gIG9uTWFya1JlYWQsXG4gIG9uRGlzbWlzcyxcbiAgb25BY3Rpb24sXG59KSB7XG4gIGNvbnN0IG1ldGEgPSBnZXRJbmJveEV2ZW50TWV0YShldmVudD8uZXZlbnRfdHlwZSk7XG4gIGNvbnN0IEljb24gPSBJQ09OX01BUFttZXRhLmljb25dIHx8IEJlbGw7XG4gIGNvbnN0IHVucmVhZCA9IGlzVW5yZWFkTGlrZVN0YXR1cyhldmVudD8uc3RhdHVzKTtcbiAgY29uc3QgYWN0aW9uYWJsZSA9IGlzQWN0aW9uYWJsZVN0YXR1cyhldmVudD8uc3RhdHVzKSAmJiBtZXRhLmFjdGlvbmFibGU7XG4gIGNvbnN0IG1lc3NhZ2VUZXh0ID0gU3RyaW5nKGV2ZW50Py5tZXNzYWdlIHx8IFwiXCIpLnRyaW0oKTtcbiAgY29uc3QgcmVzb2x2ZWRUZXh0ID0gU3RyaW5nKGV2ZW50Py5yZXNvbHZlZF9tZXNzYWdlIHx8IFwiXCIpLnRyaW0oKTtcbiAgY29uc3Qgc2hvd1Jlc29sdmVkID0gcmVzb2x2ZWRUZXh0ICYmIHJlc29sdmVkVGV4dCAhPT0gbWVzc2FnZVRleHQ7XG4gIGNvbnN0IGJvZHlQcmV2aWV3ID0gZ2V0SW5ib3hCb2R5UHJldmlldyhldmVudCk7XG4gIGNvbnN0IGJ1Y2tldExhYmVsID0gZ2V0SW5ib3hCdWNrZXRMYWJlbChldmVudD8uYnVja2V0KTtcbiAgY29uc3Qgc291cmNlRG9tYWluID0gU3RyaW5nKGV2ZW50Py5zb3VyY2VfZG9tYWluIHx8IFwibWFpblwiKS50cmltKCkudG9VcHBlckNhc2UoKTtcbiAgY29uc3QgcHJpbWFyeVRleHQgPSByZXNvbHZlZFRleHQgfHwgbWVzc2FnZVRleHQgfHwgXCJBY3Rpdml0eSB1cGRhdGVcIjtcbiAgY29uc3QgYWN0b3JOYW1lID0gZ2V0SW5ib3hBY3Rvck5hbWUoZXZlbnQpO1xuICBjb25zdCBhY3RvckluaXRpYWwgPSBnZXRJbmJveEFjdG9ySW5pdGlhbChldmVudCk7XG4gIGNvbnN0IGF2YXRhciA9IFN0cmluZyhldmVudD8uYWN0b3JfcGZwIHx8IFwiXCIpLnRyaW0oKTtcblxuICBjb25zdCBoYW5kbGVPcGVuID0gKCkgPT4ge1xuICAgIGlmIChwZW5kaW5nKSByZXR1cm47XG4gICAgb25PcGVuPy4oZXZlbnQpO1xuICB9O1xuXG4gIHJldHVybiAoXG4gICAgPGFydGljbGVcbiAgICAgIGNsYXNzTmFtZT17YG1haW4taW5ib3gtcm93JHt1bnJlYWQgPyBcIiBpcy11bnJlYWRcIiA6IFwiXCJ9JHthY3Rpb25hYmxlID8gXCIgaXMtYWN0aW9uYWJsZVwiIDogXCJcIn0gYnVja2V0LSR7U3RyaW5nKGV2ZW50Py5idWNrZXQgfHwgXCJzb2NpYWxcIikudG9Mb3dlckNhc2UoKX1gfVxuICAgICAgb25DbGljaz17aGFuZGxlT3Blbn1cbiAgICAgIHRhYkluZGV4PXswfVxuICAgICAgcm9sZT1cImJ1dHRvblwiXG4gICAgICBvbktleURvd249eyhlKSA9PiB7XG4gICAgICAgIGlmIChlLmtleSA9PT0gXCJFbnRlclwiIHx8IGUua2V5ID09PSBcIiBcIikge1xuICAgICAgICAgIGUucHJldmVudERlZmF1bHQoKTtcbiAgICAgICAgICBoYW5kbGVPcGVuKCk7XG4gICAgICAgIH1cbiAgICAgIH19XG4gICAgICBhcmlhLWxhYmVsPXtwcmltYXJ5VGV4dH1cbiAgICA+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LWF2YXRhcldyYXBcIj5cbiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwibWFpbi1pbmJveC1yb3ctYXZhdGFyXCI+XG4gICAgICAgICAge2F2YXRhciA/IDxpbWcgc3JjPXthdmF0YXJ9IGFsdD17YWN0b3JOYW1lfSAvPiA6IGFjdG9ySW5pdGlhbH1cbiAgICAgICAgPC9zcGFuPlxuICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJtYWluLWluYm94LXJvdy1pY29uXCI+XG4gICAgICAgICAgPEljb24gc2l6ZT17MTN9IC8+XG4gICAgICAgIDwvc3Bhbj5cbiAgICAgIDwvZGl2PlxuXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LWJvZHlcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYWluLWluYm94LXJvdy1oZWFkXCI+XG4gICAgICAgICAgPHA+e3ByaW1hcnlUZXh0fTwvcD5cbiAgICAgICAgICA8dGltZT57Zm9ybWF0SW5ib3hSZWxhdGl2ZVRpbWUoZXZlbnQ/LmNyZWF0ZWRfYXQpfTwvdGltZT5cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAge3Nob3dSZXNvbHZlZCA/IDxwIGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LXN1YlwiPnttZXNzYWdlVGV4dH08L3A+IDogbnVsbH1cbiAgICAgICAge2JvZHlQcmV2aWV3ID8gPHAgY2xhc3NOYW1lPVwibWFpbi1pbmJveC1yb3ctcHJldmlld1wiPntib2R5UHJldmlld308L3A+IDogbnVsbH1cblxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LW1ldGFcIj5cbiAgICAgICAgICA8c3Bhbj57YnVja2V0TGFiZWx9PC9zcGFuPlxuICAgICAgICAgIDxzcGFuPnttZXRhLmxhYmVsfTwvc3Bhbj5cbiAgICAgICAgICA8c3Bhbj57c291cmNlRG9tYWlufTwvc3Bhbj5cbiAgICAgICAgICB7dW5yZWFkID8gPHNwYW4gY2xhc3NOYW1lPVwibWFpbi1pbmJveC11bnJlYWQtZG90XCIgYXJpYS1oaWRkZW49XCJ0cnVlXCIgLz4gOiBudWxsfVxuICAgICAgICA8L2Rpdj5cblxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LWFjdGlvbnNcIj5cbiAgICAgICAgICB7YWN0aW9uYWJsZSA/IChcbiAgICAgICAgICAgIDw+XG4gICAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJtYWluLWlubGluZS1idG5cIlxuICAgICAgICAgICAgICAgIGRpc2FibGVkPXtwZW5kaW5nfVxuICAgICAgICAgICAgICAgIG9uQ2xpY2s9eyhlKSA9PiB7XG4gICAgICAgICAgICAgICAgICBlLnN0b3BQcm9wYWdhdGlvbigpO1xuICAgICAgICAgICAgICAgICAgb25BY3Rpb24/LihldmVudCwgXCJhY2NlcHRcIik7XG4gICAgICAgICAgICAgICAgfX1cbiAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgIHtwZW5kaW5nID8gXCIuLi5cIiA6IFwiQWNjZXB0XCJ9XG4gICAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwibWFpbi1pbmxpbmUtYnRuIGlzLWRhbmdlclwiXG4gICAgICAgICAgICAgICAgZGlzYWJsZWQ9e3BlbmRpbmd9XG4gICAgICAgICAgICAgICAgb25DbGljaz17KGUpID0+IHtcbiAgICAgICAgICAgICAgICAgIGUuc3RvcFByb3BhZ2F0aW9uKCk7XG4gICAgICAgICAgICAgICAgICBvbkFjdGlvbj8uKGV2ZW50LCBcInJlamVjdFwiKTtcbiAgICAgICAgICAgICAgICB9fVxuICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAge3BlbmRpbmcgPyBcIi4uLlwiIDogXCJSZWplY3RcIn1cbiAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICA8Lz5cbiAgICAgICAgICApIDogbnVsbH1cblxuICAgICAgICAgIHt1bnJlYWQgJiYgIWFjdGlvbmFibGUgPyAoXG4gICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJtYWluLWlubGluZS1idG5cIlxuICAgICAgICAgICAgICBkaXNhYmxlZD17cGVuZGluZ31cbiAgICAgICAgICAgICAgb25DbGljaz17KGUpID0+IHtcbiAgICAgICAgICAgICAgICBlLnN0b3BQcm9wYWdhdGlvbigpO1xuICAgICAgICAgICAgICAgIG9uTWFya1JlYWQ/LihldmVudCk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICA+XG4gICAgICAgICAgICAgIE1hcmsgcmVhZFxuICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgKSA6IG51bGx9XG5cbiAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgIGNsYXNzTmFtZT1cIm1haW4taW5ib3gtcm93LWRpc21pc3NcIlxuICAgICAgICAgICAgYXJpYS1sYWJlbD1cIkRpc21pc3Mgbm90aWZpY2F0aW9uXCJcbiAgICAgICAgICAgIHRpdGxlPVwiRGlzbWlzc1wiXG4gICAgICAgICAgICBkaXNhYmxlZD17cGVuZGluZ31cbiAgICAgICAgICAgIG9uQ2xpY2s9eyhlKSA9PiB7XG4gICAgICAgICAgICAgIGUuc3RvcFByb3BhZ2F0aW9uKCk7XG4gICAgICAgICAgICAgIG9uRGlzbWlzcz8uKGV2ZW50KTtcbiAgICAgICAgICAgIH19XG4gICAgICAgICAgPlxuICAgICAgICAgICAgPFggc2l6ZT17MTR9IC8+XG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgIDwvZGl2PlxuICAgICAgPC9kaXY+XG4gICAgPC9hcnRpY2xlPlxuICApO1xufVxuIl0sImZpbGUiOiJDOi9Vc2Vycy9Kb3NodWEvcHJvamVjdHMvcm9yYS9yb3JhLWZyb250ZW5kL3NyYy9tYWluL2NvbXBvbmVudHMvTWFpbkluYm94SXRlbS5qc3gifQ==

@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Compass, GalleryVertical } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import { BellI, PrivateI, RightI, Settings as SettingsI, SparklesI, UserI, XI } from "../../assets/svg.jsx";
 
 function isObj(x) {
   return x && typeof x === "object" && !Array.isArray(x);
@@ -434,6 +436,27 @@ function defaultSectionsFor(verseType) {
   ];
 }
 
+function SettingsSectionIcon({ sectionId }) {
+  switch (String(sectionId || "").trim().toLowerCase()) {
+    case "general":
+      return <SettingsI />;
+    case "profile":
+      return <UserI size={18} />;
+    case "feed":
+      return <GalleryVertical size={18} />;
+    case "discovery":
+      return <Compass size={18} />;
+    case "tracker":
+      return <SparklesI />;
+    case "notifications":
+      return <BellI size={18} />;
+    case "privacy":
+      return <PrivateI size={18} />;
+    default:
+      return <SettingsI />;
+  }
+}
+
 function ProfileEditorField({
   field,
   value,
@@ -819,7 +842,14 @@ function Field({ field, value, onChange, userSubAccount, apiBase, verseType }) {
 }
 
 export default function VerseSettingsBlock(props) {
-  const { routeState, verseName, userSubAccount, refetchVerseSettings } = useVerse();
+  const {
+    routeState,
+    verseName,
+    userSubAccount,
+    refetchVerseSettings,
+    emitIntent,
+    isAestheticTablet,
+  } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const verseType =
@@ -838,13 +868,22 @@ export default function VerseSettingsBlock(props) {
     routeState?.settings?.section ||
     sections?.[0]?.id ||
     "general";
+  const isAestheticTabletSettings =
+    isAestheticTablet &&
+    String(verseType || verseName || "").trim().toLowerCase() === "aesthetics";
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   const [serverSettings, setServerSettings] = useState({});
   const [draft, setDraft] = useState({});
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTriggerTop, setDrawerTriggerTop] = useState(0);
+  const [drawerTriggerDragging, setDrawerTriggerDragging] = useState(false);
   const dirtyRef = useRef(new Set());
+  const drawerTriggerDragRef = useRef(null);
+  const drawerTriggerCleanupRef = useRef(null);
+  const drawerTriggerSuppressClickRef = useRef(false);
 
   const dirtyCount = dirtyRef.current.size;
 
@@ -871,6 +910,56 @@ export default function VerseSettingsBlock(props) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verseType]);
+
+  useEffect(() => {
+    if (!isAestheticTabletSettings) {
+      setDrawerOpen(false);
+      return;
+    }
+    setDrawerOpen(false);
+  }, [activeSectionId, isAestheticTabletSettings]);
+
+  const clampDrawerTriggerTop = useCallback((value) => {
+    if (typeof window === "undefined") return Number(value) || 0;
+    const min = 104;
+    const max = Math.max(min, window.innerHeight - 104);
+    const next = Number.isFinite(Number(value)) ? Number(value) : Math.round(window.innerHeight * 0.5);
+    return Math.max(min, Math.min(max, next));
+  }, []);
+
+  useEffect(() => {
+    if (!isAestheticTabletSettings) {
+      drawerTriggerCleanupRef.current?.();
+      drawerTriggerDragRef.current = null;
+      drawerTriggerSuppressClickRef.current = false;
+      setDrawerTriggerDragging(false);
+      return undefined;
+    }
+
+    const sync = () => {
+      setDrawerTriggerTop((prev) => {
+        const base = Number.isFinite(Number(prev)) && Number(prev) > 0
+          ? Number(prev)
+          : Math.round(window.innerHeight * 0.5);
+        return clampDrawerTriggerTop(base);
+      });
+    };
+
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [clampDrawerTriggerTop, isAestheticTabletSettings]);
+
+  useEffect(() => () => drawerTriggerCleanupRef.current?.(), []);
+
+  useEffect(() => {
+    if (!isAestheticTabletSettings || !drawerOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen, isAestheticTabletSettings]);
 
   function setField(path, value) {
     setDraft((prev) => {
@@ -923,9 +1012,162 @@ export default function VerseSettingsBlock(props) {
   }
 
   const activeSection = sections.find((s) => s.id === activeSectionId) || sections[0];
+  const sectionTitle = activeSection?.label || "Settings";
+
+  const openDrawer = useCallback(() => {
+    if (!isAestheticTabletSettings) return;
+    setDrawerOpen(true);
+  }, [isAestheticTabletSettings]);
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    setDrawerTriggerDragging(false);
+    drawerTriggerSuppressClickRef.current = false;
+  }, []);
+
+  const startDrawerTriggerDrag = useCallback((event) => {
+    if (!isAestheticTabletSettings || drawerOpen) return;
+
+    const target = event.currentTarget;
+    const pointerId = event.pointerId;
+    const pointerY = Number(event.clientY || 0);
+    const startTop = clampDrawerTriggerTop(
+      drawerTriggerTop || Math.round((typeof window !== "undefined" ? window.innerHeight : 0) * 0.5)
+    );
+
+    drawerTriggerCleanupRef.current?.();
+    drawerTriggerSuppressClickRef.current = false;
+    drawerTriggerDragRef.current = {
+      pointerY,
+      top: startTop,
+      moved: false,
+    };
+
+    setDrawerTriggerDragging(false);
+    target?.setPointerCapture?.(pointerId);
+
+    const cleanup = () => {
+      try {
+        target?.releasePointerCapture?.(pointerId);
+      } catch {}
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      drawerTriggerCleanupRef.current = null;
+    };
+
+    const onMove = (moveEvent) => {
+      if (!drawerTriggerDragRef.current) return;
+      const delta = Number(moveEvent.clientY || 0) - drawerTriggerDragRef.current.pointerY;
+      if (Math.abs(delta) > 4) {
+        drawerTriggerDragRef.current.moved = true;
+        drawerTriggerSuppressClickRef.current = true;
+        setDrawerTriggerDragging(true);
+      }
+      setDrawerTriggerTop(clampDrawerTriggerTop(drawerTriggerDragRef.current.top + delta));
+    };
+
+    const onUp = () => {
+      const moved = !!drawerTriggerDragRef.current?.moved;
+      drawerTriggerDragRef.current = null;
+      setDrawerTriggerDragging(false);
+      drawerTriggerSuppressClickRef.current = moved;
+      cleanup();
+    };
+
+    drawerTriggerCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }, [clampDrawerTriggerTop, drawerOpen, drawerTriggerTop, isAestheticTabletSettings]);
+
+  const handleDrawerTriggerClick = useCallback((event) => {
+    if (drawerTriggerSuppressClickRef.current) {
+      drawerTriggerSuppressClickRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    openDrawer();
+  }, [openDrawer]);
+
+  const openSection = (sectionId) => {
+    if (!sectionId) return;
+    emitIntent?.({
+      type: "OPEN_VERSE_SETTINGS_SECTION",
+      from: "VerseSettingsBlock",
+      payload: { section: String(sectionId) },
+    });
+    closeDrawer();
+  };
 
   return (
-    <div className="vs-root">
+    <div className={`vs-root${isAestheticTabletSettings ? " is-aesthetic-tablet-settings" : ""}`}>
+      {isAestheticTabletSettings ? (
+        <>
+          {!drawerOpen ? (
+            <button
+              type="button"
+              className={`vs-drawer-triggerOverlay${drawerTriggerDragging ? " is-dragging" : ""}`}
+              style={drawerTriggerTop ? { top: `${drawerTriggerTop}px` } : undefined}
+              onPointerDown={startDrawerTriggerDrag}
+              onClick={handleDrawerTriggerClick}
+              aria-label="Open controls"
+              title="Controls"
+            >
+              <span className="vs-drawer-triggerOverlayIcon" aria-hidden="true">
+                <RightI size={16} />
+              </span>
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className={`vs-drawer-backdrop${drawerOpen ? " is-open" : ""}`}
+            aria-label="Close controls"
+            onClick={closeDrawer}
+          />
+
+          <aside
+            className={`vs-drawer-shell${drawerOpen ? " is-open" : ""}`}
+            aria-hidden={drawerOpen ? "false" : "true"}
+          >
+            <div className="vs-drawer-header">
+              <div className="vs-drawer-title">Controls</div>
+              <button
+                type="button"
+                className="vs-drawer-close"
+                aria-label="Close controls"
+                onClick={closeDrawer}
+              >
+                <span className="vs-drawer-closeIcon" aria-hidden="true">
+                  <XI size={16} />
+                </span>
+              </button>
+            </div>
+
+            <div className="vs-nav">
+              {sections.map((section) => {
+                const isActive = section?.id === activeSectionId;
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    className={`vs-nav-item${isActive ? " is-active" : ""}`}
+                    onClick={() => openSection(section.id)}
+                  >
+                    <span className="vs-nav-itemIcon" aria-hidden="true">
+                      <SettingsSectionIcon sectionId={section.id} />
+                    </span>
+                    <span className="vs-nav-itemLabel">{section.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        </>
+      ) : null}
+
       <div className="vs-shell vs-shell-noAside">
         <main className="vs-right">
           {loading ? (
@@ -940,7 +1182,10 @@ export default function VerseSettingsBlock(props) {
           ) : (
             <>
               <div className="vs-right-header">
-                <div className="vs-section-title">{activeSection?.label}</div>
+                <div className="vs-header-left">
+                  <div className="vs-section-title">{sectionTitle}</div>
+                </div>
+
                 <div className="vs-header-right">
                   <div className="vs-section-meta">
                     {dirtyCount > 0 ? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}` : "Up to date"}

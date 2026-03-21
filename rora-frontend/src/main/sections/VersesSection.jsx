@@ -18,8 +18,10 @@ import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { useMain } from "../useMain.js";
 import {
   emitVerseEnter,
+  emitVerseDwell,
   emitVerseImpressionOnce,
 } from "../verses/verseEvents.js";
+import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
@@ -161,6 +163,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   const heroImageLoadTokenRef = useRef(0);
   const recommendationObserverRef = useRef(null);
   const recommendationNodeMapRef = useRef(new Map());
+  const recommendationDwellTimersRef = useRef(new Map());
+  const recommendationDwellEmittedRef = useRef(new Set());
   const heroSwipeRef = useRef({ active: false, startX: 0, startY: 0, pointerId: null });
   const heroWheelLockRef = useRef(0);
   const tabletVerseDrawerRef = useRef(null);
@@ -585,7 +589,24 @@ export default function VersesSection({ versePriorityContext = null }) {
     };
   }, [recommendationContextByKey]);
 
-  const attachRecommendationNode = useCallback((verseKey, bucket, rank, node) => {
+  const clearRecommendationDwellTimer = useCallback((verseKey) => {
+    const key = normalizeVerseKey(verseKey);
+    if (!key) return;
+    const timerId = recommendationDwellTimersRef.current.get(key);
+    if (timerId != null) {
+      window.clearTimeout(timerId);
+      recommendationDwellTimersRef.current.delete(key);
+    }
+  }, []);
+
+  const clearAllRecommendationDwellTimers = useCallback(() => {
+    for (const timerId of recommendationDwellTimersRef.current.values()) {
+      window.clearTimeout(timerId);
+    }
+    recommendationDwellTimersRef.current.clear();
+  }, []);
+
+  const attachRecommendationNode = useCallback((verseKey, bucket, rank, postId, node) => {
     const key = normalizeVerseKey(verseKey);
     if (!key) return;
 
@@ -593,6 +614,9 @@ export default function VersesSection({ versePriorityContext = null }) {
     const prevNode = knownNodes.get(key);
     if (prevNode && recommendationObserverRef.current) {
       recommendationObserverRef.current.unobserve(prevNode);
+    }
+    if (prevNode) {
+      clearRecommendationDwellTimer(key);
     }
 
     if (!node) {
@@ -603,14 +627,17 @@ export default function VersesSection({ versePriorityContext = null }) {
     node.dataset.verseKey = key;
     node.dataset.bucket = String(bucket || "explore");
     node.dataset.rank = String(rank || 0);
+    node.dataset.postId = postId != null ? String(postId) : "";
     knownNodes.set(key, node);
     if (recommendationObserverRef.current) {
       recommendationObserverRef.current.observe(node);
     }
-  }, []);
+  }, [clearRecommendationDwellTimer]);
 
   useEffect(() => {
     if (verseBrowseMode) {
+      clearAllRecommendationDwellTimers();
+      recommendationDwellEmittedRef.current.clear();
       recommendationObserverRef.current?.disconnect();
       recommendationObserverRef.current = null;
       return;
@@ -622,12 +649,17 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     const observer = new window.IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
         const target = entry.target;
         const key = normalizeVerseKey(target?.dataset?.verseKey);
         if (!key) continue;
         const bucket = String(target?.dataset?.bucket || "explore");
         const rank = Number(target?.dataset?.rank || 0);
+        const postId = Number(target?.dataset?.postId || 0);
+
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) {
+          clearRecommendationDwellTimer(key);
+          continue;
+        }
 
         void emitVerseImpressionOnce({
           verseKey: key,
@@ -640,7 +672,32 @@ export default function VersesSection({ versePriorityContext = null }) {
           },
           sessionKey: `versesHub:${bucket}:${key}`,
         });
-        observer.unobserve(target);
+
+        if (
+          recommendationDwellEmittedRef.current.has(key) ||
+          recommendationDwellTimersRef.current.has(key)
+        ) {
+          continue;
+        }
+
+        const timerId = window.setTimeout(() => {
+          recommendationDwellTimersRef.current.delete(key);
+          if (recommendationDwellEmittedRef.current.has(key)) return;
+          recommendationDwellEmittedRef.current.add(key);
+          void emitVerseDwell({
+            verseKey: key,
+            surface: "versesHub",
+            seconds: 2,
+            postId: Number.isFinite(postId) && postId > 0 ? postId : undefined,
+            context: {
+              source: "hub",
+              ui: "card",
+              bucket,
+              rank: Number.isFinite(rank) && rank > 0 ? rank : undefined,
+            },
+          });
+        }, 2000);
+        recommendationDwellTimersRef.current.set(key, timerId);
       }
     }, { threshold: [0.5] });
 
@@ -651,11 +708,12 @@ export default function VersesSection({ versePriorityContext = null }) {
 
     return () => {
       observer.disconnect();
+      clearAllRecommendationDwellTimers();
       if (recommendationObserverRef.current === observer) {
         recommendationObserverRef.current = null;
       }
     };
-  }, [verseBrowseMode]);
+  }, [clearAllRecommendationDwellTimers, clearRecommendationDwellTimer, verseBrowseMode]);
 
   useEffect(() => {
     if (verseBrowseMode) return;
@@ -926,6 +984,13 @@ export default function VersesSection({ versePriorityContext = null }) {
               const likeCount = countValue(verse?.likeCount, verse?.like_count);
               const memberCount = countValue(verse?.memberCount, verse?.member_count, verse?.members);
               const comingSoon = isComingSoonVerse(key);
+              const recommendationPostId = Number(
+                verse?.postId ??
+                verse?.post_id ??
+                verse?.sourcePostId ??
+                verse?.source_post_id ??
+                0
+              );
               return (
                 <div
                   key={`rec-${key}`}
@@ -943,7 +1008,15 @@ export default function VersesSection({ versePriorityContext = null }) {
                   role="button"
                   tabIndex={0}
                   aria-label={`Preview ${verse.title || meta.displayName || titleCaseVerse(key)}`}
-                  ref={(node) => attachRecommendationNode(key, bucket, rank, node)}
+                  ref={(node) => attachRecommendationNode(
+                    key,
+                    bucket,
+                    rank,
+                    Number.isFinite(recommendationPostId) && recommendationPostId > 0
+                      ? recommendationPostId
+                      : null,
+                    node
+                  )}
                 >
                   <Renderer
                     verse={verse}
@@ -1273,6 +1346,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                 >
                   <Settings2 size={16} />
                 </button>
+                <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>
             </div>
             <button

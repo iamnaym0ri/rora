@@ -11,6 +11,7 @@ import * as settingsModel from "../models/settingsModel.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { recordProfileActivitySafe } from "./verseActivityService.js";
 import { emitEnteredVerse } from "./friendActivityService.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Record a verse hub event. This is the ONE function all surfaces call.
@@ -51,7 +52,7 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
   } catch (err) {
     // Fail-closed: don't track if we can't verify consent
     allowPersonalization = false;
-    console.warn("[verseEvent] settings read failed, denying personalization by policy:", err?.message);
+    logger.warn({ err, context: "recordEvent.settings" }, "Settings read failed, denying personalization by policy");
   }
 
   // Fire all writes in parallel (each is independent and idempotent-safe)
@@ -74,7 +75,7 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
   // Log any failures but don't throw — event log insert is the critical one
   for (const result of results) {
     if (result.status === "rejected") {
-      console.warn("[verseEventService.recordEvent] partial write failure:", result.reason?.message);
+      logger.warn({ err: result.reason, context: "recordEvent.partialWrite" }, "Verse event partial write failure");
     }
   }
 
@@ -91,6 +92,27 @@ export async function recordEvent(userId, { verseKey, eventType, surface = null,
     emitEnteredVerse(userId, cleanKey);
   }
 
+  // Part 2 fix: cross-write dwell events to verse_feed_events so the feed
+  // learning pipeline can use dwell as a taste signal (weight 0.10).
+  if (cleanType === "dwell" && context?.postId) {
+    const postId = Number(context.postId);
+    if (Number.isFinite(postId) && postId > 0) {
+      import("../../verseArch/verseModel.js").then(async (verseModel) => {
+        const subAcc = await verseModel.fetchSubAccountUser(userId, cleanKey);
+        if (!subAcc?.id) return;
+        await verseModel.insertFeedEvent({
+          subAccId: subAcc.id,
+          verseType: cleanKey,
+          postId,
+          sessionId: null,
+          eventType: "dwell",
+          weight: 1,
+          meta: { source: "verse_hub_crosswrite", dwellSeconds: context.seconds || null },
+        });
+      }).catch((err) => logger.error({ err, context: 'dwellCrossWrite' }, 'Failed to cross-write dwell to feed events'));
+    }
+  }
+
   return { ok: true, verseKey: cleanKey, eventType: cleanType };
 }
 
@@ -102,7 +124,7 @@ export async function recordEventSafe(userId, params) {
   try {
     return await recordEvent(userId, params);
   } catch (error) {
-    console.warn("[verseEventService.recordEventSafe] suppressed:", error.message);
+    logger.warn({ err: error, context: "recordEventSafe" }, "Verse event side-write suppressed");
     return { ok: false, verseKey: params?.verseKey, eventType: params?.eventType, error: error.message };
   }
 }

@@ -25,6 +25,7 @@ import {
   RECOMMENDATION_SIGNAL_WEIGHTS,
   RECOMMENDATION_PENALTIES,
 } from "./recommendationConfig.js";
+import { logger } from "../../shared/logger.js";
 
 // ─── Per-user snapshot cache ─────────────────────────────────────────
 
@@ -113,7 +114,10 @@ function rankByMainPriority(state, hasDefault) {
 
 async function safeValue(label, task, fallback) {
   try { return await task(); }
-  catch (e) { console.warn(`[recommendation.${label}]`, e?.message); return fallback; }
+  catch (e) {
+    logger.warn({ err: e, scope: label }, "Recommendation fallback applied");
+    return fallback;
+  }
 }
 
 function compactError(e) {
@@ -151,7 +155,7 @@ async function loadUserSettings(userId) {
     const row = await settingsModel.getSettingsRow(userId);
     return { row, settings: ensureSettingsShape(row?.settings || {}) };
   } catch (e) {
-    console.warn("[recommendation.loadUserSettings] fallback", compactError(e));
+    logger.warn({ error: compactError(e), userId }, "Recommendation settings fallback applied");
     return { row: null, settings: ensureSettingsShape({}) };
   }
 }

@@ -11,6 +11,8 @@
 import { supabase } from "../../shared/db.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { getCapability } from "../contracts/verseCapabilityGate.js";
+import { filterPosts } from "../../moderationArch/moderationHooks.js";
+import { logger } from "../../shared/logger.js";
 import {
   listSubAccountPosts,
   listActivities,
@@ -87,7 +89,8 @@ export async function getSubaccountContent(req, res) {
         offset,
       });
       hasMore = posts.length > limit;
-      items = hasMore ? posts.slice(0, limit) : posts;
+      const visiblePosts = await filterPosts(hasMore ? posts.slice(0, limit) : posts, userId);
+      items = visiblePosts;
     } else if (contentType === "boards") {
       // Owner profile boards include private boards + itemCount + preview items.
       // This must match the native Aesthetic profile surface contract.
@@ -118,7 +121,7 @@ export async function getSubaccountContent(req, res) {
       capability,
     });
   } catch (err) {
-    console.error("[subaccountContent] content error:", err.message);
+    logger.error({ err, context: "subaccountContent.getContent" }, "Failed to fetch subaccount content");
     return res.status(500).json({ error: "Failed to fetch subaccount content" });
   }
 }
@@ -163,7 +166,7 @@ export async function getSubaccountProfile(req, res) {
       lastActiveAt: sa.last_active_at || null,
     });
   } catch (err) {
-    console.error("[subaccountContent] profile error:", err.message);
+    logger.error({ err, context: "subaccountContent.getProfile" }, "Failed to fetch subaccount profile");
     return res.status(500).json({ error: "Failed to fetch subaccount profile" });
   }
 }

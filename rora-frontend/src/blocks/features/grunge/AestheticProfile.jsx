@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { FullI, TrashI, XI, PrivateI } from "../../../assets/svg.jsx";
+import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
 import axios from "../../../axios.jsx";
+import LoadingState from "../../../components/LoadingState.jsx";
+import { pickBanner, pickPfp } from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -24,6 +26,10 @@ function clampNum(v, min, max, fallback) {
   const n = Number(v);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(min, Math.min(max, n));
+}
+
+function getProfileItemId(item) {
+  return item?.id ?? item?.postId ?? item?.post_id ?? item?.post?.id ?? null;
 }
 
 function isBoardPrivate(board) {
@@ -57,7 +63,7 @@ function sortBoardsPrivateFirst(list = []) {
  * NOTE: This is intentionally UI-first.
  * Hook your real posts/tweets later via props or routeState injection.
  */
-export default function AestheticProfileBlock({ data, ui }) {
+export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
@@ -67,9 +73,23 @@ export default function AestheticProfileBlock({ data, ui }) {
       showClose: ui?.showClose ?? true,
       showExpand: ui?.showExpand ?? true,
       defaultTab: ui?.defaultTab ?? "posts", // posts | tweets | media | tagged
+      tabletSection: !!ui?.tabletSection,
+      readOnly: !!ui?.readOnly,
     }),
     [ui]
   );
+
+  const requestedSubAccId =
+    subAccId != null &&
+    String(subAccId).trim() !== "" &&
+    String(subAccId).trim().toLowerCase() !== "me"
+      ? String(subAccId).trim()
+      : null;
+  const selfSubAccId =
+    userSubAccount?.id != null && String(userSubAccount.id).trim() !== ""
+      ? String(userSubAccount.id).trim()
+      : null;
+  const isViewingSelf = !requestedSubAccId || (selfSubAccId != null && requestedSubAccId === selfSubAccId);
 
   // ---- identity (prefer props > subaccount profiledata) ----
   const profileDisplayNameSetting = verseSettings?.profile?.displayName;
@@ -83,7 +103,7 @@ export default function AestheticProfileBlock({ data, ui }) {
   const profilePfpPosY = verseSettings?.profile?.pfpPosY;
   const profilePfpZoom = verseSettings?.profile?.pfpZoom;
 
-  const identity = useMemo(() => {
+  const ownIdentity = useMemo(() => {
     const pd =
       userSubAccount?.profiledata ||
       userSubAccount?.profileData ||
@@ -164,26 +184,133 @@ export default function AestheticProfileBlock({ data, ui }) {
     profilePfpSetting,
     userSubAccount,
   ]);
-  const incomingPrivacy =
-    data?.privacy && typeof data.privacy === "object" ? data.privacy : null;
-  const isAccountPrivate =
-    incomingPrivacy?.accountPrivate ?? !!verseSettings?.privacy?.accountPrivate;
-  const privateLocked =
-    !!incomingPrivacy?.accountPrivate &&
-    incomingPrivacy?.canViewPrivateContent === false;
+  const [remoteIdentity, setRemoteIdentity] = useState(null);
+  const [remotePrivacy, setRemotePrivacy] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    if (isViewingSelf || !requestedSubAccId) {
+      setRemoteIdentity(null);
+      setRemotePrivacy(null);
+      setProfileLoading(false);
+      setProfileError("");
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        setProfileLoading(true);
+        setProfileError("");
+        const res = await axios.get(`/verses/users/subacc/${requestedSubAccId}`, {
+          params: { verseType: "aesthetics" },
+        });
+        if (cancelled) return;
+
+        const user = res?.data?.user || {};
+        const pd = user?.profiledata || {};
+        const acc = user?.acc_settings || {};
+        const serverPrivacy =
+          user?.privacy && typeof user.privacy === "object"
+            ? user.privacy
+            : {};
+
+        const bannerUrl = safeUrl(API_BASE, pickBanner(pd, user));
+        const pfpUrl = safeUrl(API_BASE, pickPfp(pd, user));
+
+        setRemoteIdentity({
+          subAccId: user?.id || requestedSubAccId,
+          username: pd?.username || "user",
+          displayName: pd?.displayName || pd?.name || pd?.username || "Unnamed",
+          bio: pd?.bio || "",
+          bannerUrl,
+          bannerStyle: bannerUrl
+            ? {
+                backgroundImage: `url(${bannerUrl})`,
+                backgroundPosition: `${clampNum(pd?.bannerPosX, 0, 100, 50)}% ${clampNum(pd?.bannerPosY, 0, 100, 50)}%`,
+                backgroundSize: `${Math.max(100, clampNum(pd?.bannerZoom, 1, 3, 1) * 100)}%`,
+              }
+            : undefined,
+          pfpUrl,
+          pfpStyle: {
+            objectPosition: `${clampNum(pd?.pfpPosX, 0, 100, 50)}% ${clampNum(pd?.pfpPosY, 0, 100, 50)}%`,
+            transform: `scale(${clampNum(pd?.pfpZoom, 1, 3, 1)})`,
+            transformOrigin: "center center",
+          },
+          followersCount: Number(acc?.followers_count ?? 0),
+          followingCount: Number(acc?.following_count ?? 0),
+        });
+        setRemotePrivacy({
+          accountPrivate: !!serverPrivacy?.accountPrivate,
+          canViewPrivateContent: serverPrivacy?.canViewPrivateContent !== false,
+        });
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[AestheticProfileBlock] fetch remote identity failed", err);
+        setRemoteIdentity(null);
+        setRemotePrivacy(null);
+        setProfileError(err?.response?.data?.error || "Failed to load profile.");
+      } finally {
+        if (!cancelled) setProfileLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [API_BASE, isViewingSelf, requestedSubAccId]);
+
+  const ownPrivacy = useMemo(
+    () => ({
+      accountPrivate: !!verseSettings?.privacy?.accountPrivate,
+      canViewPrivateContent: true,
+    }),
+    [verseSettings?.privacy?.accountPrivate]
+  );
+
+  const identity = useMemo(() => {
+    if (isViewingSelf) return ownIdentity;
+    if (remoteIdentity) return remoteIdentity;
+    return {
+      subAccId: requestedSubAccId,
+      username: "user",
+      displayName: "Profile",
+      bio: "",
+      bannerUrl: null,
+      bannerStyle: undefined,
+      pfpUrl: null,
+      pfpStyle: undefined,
+      followersCount: 0,
+      followingCount: 0,
+    };
+  }, [isViewingSelf, ownIdentity, remoteIdentity, requestedSubAccId]);
+
+  const privacy = useMemo(() => {
+    const incomingPrivacy =
+      data?.privacy && typeof data.privacy === "object" ? data.privacy : null;
+    if (incomingPrivacy) return incomingPrivacy;
+    return isViewingSelf ? ownPrivacy : (remotePrivacy || { accountPrivate: false, canViewPrivateContent: true });
+  }, [data?.privacy, isViewingSelf, ownPrivacy, remotePrivacy]);
+
+  const isAccountPrivate = !!privacy?.accountPrivate;
+  const privateLocked = isAccountPrivate && privacy?.canViewPrivateContent === false;
+  const targetSubAccId = identity?.subAccId ?? requestedSubAccId ?? userSubAccount?.id ?? null;
+  const readOnly = cfg.readOnly || !isViewingSelf;
 
   // ---- posts — fetched from backend ----
   const [fetchedPosts, setFetchedPosts] = useState(null);
 
   const fetchPosts = useCallback(async () => {
-    const subAccId = identity.subAccId;
-    if (!subAccId || subAccId === "me") return;
+    const nextSubAccId = targetSubAccId;
+    if (!nextSubAccId || nextSubAccId === "me") return;
     if (privateLocked) {
       setFetchedPosts([]);
       return;
     }
     try {
-      const res = await axios.get(`/verses/users/subacc/${subAccId}/posts`, {
+      const res = await axios.get(`/verses/users/subacc/${nextSubAccId}/posts`, {
         params: { verseType: "aesthetics", limit: 50 },
       });
       setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
@@ -191,7 +318,7 @@ export default function AestheticProfileBlock({ data, ui }) {
       console.error("[AestheticProfileBlock] fetchPosts failed", err);
       setFetchedPosts([]);
     }
-  }, [identity.subAccId, privateLocked]);
+  }, [privateLocked, targetSubAccId]);
 
   useEffect(() => {
     fetchPosts();
@@ -201,15 +328,15 @@ export default function AestheticProfileBlock({ data, ui }) {
   const [fetchedBoards, setFetchedBoards] = useState(null);
 
   const fetchBoards = useCallback(async () => {
-    const subAccId = identity.subAccId;
-    if (!subAccId || subAccId === "me") return;
+    const nextSubAccId = targetSubAccId;
+    if (!nextSubAccId || nextSubAccId === "me") return;
     if (privateLocked) {
       setFetchedBoards([]);
       return;
     }
     try {
       const res = await axios.get("/verses/boards", {
-        params: { verseType: "aesthetics", subAccId, previewPerBoard: 1 },
+        params: { verseType: "aesthetics", subAccId: nextSubAccId, previewPerBoard: 1, limit: 80 },
       });
       if (Array.isArray(res.data?.boards)) {
         setFetchedBoards(res.data.boards);
@@ -220,7 +347,7 @@ export default function AestheticProfileBlock({ data, ui }) {
       console.error("[AestheticProfileBlock] fetchBoards failed", err);
       setFetchedBoards([]);
     }
-  }, [identity.subAccId, privateLocked]);
+  }, [privateLocked, targetSubAccId]);
 
   useEffect(() => {
     fetchBoards();
@@ -234,6 +361,13 @@ export default function AestheticProfileBlock({ data, ui }) {
   const [boardRemoveMode, setBoardRemoveMode] = useState(false);
   const [deletingBoardIds, setDeletingBoardIds] = useState(() => new Set());
   const [deletedBoardIds, setDeletedBoardIds] = useState(() => new Set());
+
+  useEffect(() => {
+    setFetchedBoards(null);
+    setFetchedPosts(null);
+    setDeletedBoardIds(new Set());
+    setBoardRemoveMode(false);
+  }, [targetSubAccId]);
 
   const visibleBoards = useMemo(
     () => boards.filter((b) => !deletedBoardIds.has(String(b?.id))),
@@ -374,17 +508,76 @@ export default function AestheticProfileBlock({ data, ui }) {
     });
   }, [emitIntent, identity, posts, tab, tagged, tweets, visibleBoards]);
 
+  const openTabletBoardSection = useCallback(() => {
+    emitIntent({
+      type: "OPEN_AESTHETIC_TABLET_BOARD_SECTION",
+      from: "AestheticProfileBlock",
+      payload: { tabletViewer: null, tabletBoardSelection: null },
+    });
+  }, [emitIntent]);
+
+  const openBoard = useCallback((board) => {
+    if (!board?.id) return;
+    if (cfg.tabletSection) {
+      emitIntent({
+        type: "OPEN_AESTHETIC_TABLET_BOARD",
+        from: "AestheticProfileBlock",
+        payload: {
+          boardId: board.id,
+          boardTitle: board.title || board.name || "Board",
+          board,
+          items: Array.isArray(board.items) ? board.items : [],
+          originProfileSubAccId: targetSubAccId || null,
+          readOnly,
+          profileIdentity: identity,
+        },
+      });
+      return;
+    }
+
+    openExpanded({
+      focus: { kind: "board", id: board.id },
+      initialTab: "posts",
+    });
+  }, [cfg.tabletSection, emitIntent, identity, openExpanded, readOnly, targetSubAccId]);
+
+  const openTimelineItem = useCallback((item) => {
+    const itemId = getProfileItemId(item);
+    if (!itemId) return;
+
+    if (cfg.tabletSection) {
+      emitIntent({
+        type: "OPEN_AESTHETIC_TABLET_VIEWER",
+        from: "AestheticProfileBlock",
+        payload: {
+          section: "profile",
+          source: "profile",
+          startPostId: itemId,
+          items: timeline,
+          identity,
+          readOnly,
+        },
+      });
+      return;
+    }
+
+    openExpanded({
+      focus: { kind: item.kind || "post", id: itemId },
+      initialTab: tab,
+    });
+  }, [cfg.tabletSection, emitIntent, identity, openExpanded, readOnly, tab, timeline]);
+
   const boardsCarouselItems = useMemo(() => {
     return [
-      {
+      ...(!readOnly ? [{
         id: "__create_board__",
         isCreateTile: true,
         name: "Create Board",
         items: [],
-      },
+      }] : []),
       ...(Array.isArray(visibleBoards) ? visibleBoards : []),
     ];
-  }, [visibleBoards]);
+  }, [readOnly, visibleBoards]);
 
   return (
     <div className="aprof">
@@ -401,7 +594,7 @@ export default function AestheticProfileBlock({ data, ui }) {
         </div>
 
         <div className="aprof__topActions">
-          {cfg.showExpand && (
+          {cfg.showExpand && !cfg.tabletSection && (
             <button
               type="button"
               className="aprof__btn"
@@ -412,7 +605,7 @@ export default function AestheticProfileBlock({ data, ui }) {
             </button>
           )}
 
-          {cfg.showClose && (
+          {cfg.showClose && !cfg.tabletSection && (
             <button
               type="button"
               className="aprof__iconBtn"
@@ -431,6 +624,21 @@ export default function AestheticProfileBlock({ data, ui }) {
       </div>
 
       <div className="aprof__scroll">
+        {!isViewingSelf && profileLoading && !remoteIdentity ? (
+          <div className="aprof__privateState">
+            <LoadingState compact className="aprof__privateStateText" />
+          </div>
+        ) : null}
+
+        {!isViewingSelf && profileError && !remoteIdentity ? (
+          <div className="aprof__privateState">
+            <div className="aprof__privateStateTitle">Profile unavailable</div>
+            <div className="aprof__privateStateText">{profileError}</div>
+          </div>
+        ) : null}
+
+        {!isViewingSelf && profileLoading && !remoteIdentity ? null : !isViewingSelf && profileError && !remoteIdentity ? null : (
+        <>
         {/* banner */}
         <div
           className="aprof__banner"
@@ -484,7 +692,7 @@ export default function AestheticProfileBlock({ data, ui }) {
               <div className="aprof__sectionHead">
                 <div className="aprof__sectionTitle">Boards</div>
                 <div className="aprof__sectionHeadActions">
-                  {visibleBoards.length ? (
+                  {!readOnly && visibleBoards.length ? (
                     !boardRemoveMode ? (
                       <button
                         className="aprof__linkBtn"
@@ -508,7 +716,7 @@ export default function AestheticProfileBlock({ data, ui }) {
                   <button
                     className="aprof__linkBtn"
                     type="button"
-                    onClick={() => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
+                    onClick={cfg.tabletSection ? openTabletBoardSection : () => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
                   >
                     View all
                   </button>
@@ -545,24 +753,20 @@ export default function AestheticProfileBlock({ data, ui }) {
                     <div key={b.id} className="aprof__boardCardWrap">
                       <button
                         type="button"
-                        className={`aprof__boardCard${boardRemoveMode ? " is-remove-mode" : ""}`}
+                        className={`aprof__boardCard${boardRemoveMode && !readOnly ? " is-remove-mode" : ""}`}
                         style={cover ? { backgroundImage: `url(${cover})` } : undefined}
                         onClick={
-                          !boardRemoveMode
-                            ? () =>
-                                openExpanded({
-                                  focus: { kind: "board", id: b.id },
-                                  initialTab: "posts",
-                                })
+                          !(boardRemoveMode && !readOnly)
+                            ? () => openBoard(b)
                             : undefined
                         }
-                        title={!boardRemoveMode ? b.name : undefined}
+                        title={!(boardRemoveMode && !readOnly) ? b.name : undefined}
                       >
                         <div className="aprof__boardShade" />
                         {isPrivateBoard ? (
                           <span
                             className="aprof__boardPrivateBadge"
-                            style={boardRemoveMode ? { right: "36px" } : undefined}
+                            style={boardRemoveMode && !readOnly ? { right: "36px" } : undefined}
                             title="Private board"
                           >
                             <PrivateI size={14} />
@@ -573,7 +777,7 @@ export default function AestheticProfileBlock({ data, ui }) {
                           <div className="aprof__boardCount">{count}</div>
                         </div>
                       </button>
-                      {boardRemoveMode ? (
+                      {boardRemoveMode && !readOnly ? (
                         <button
                           type="button"
                           className="aprof__boardRemoveBtn"
@@ -600,21 +804,23 @@ export default function AestheticProfileBlock({ data, ui }) {
             {/* timeline */}
             <div className="aprof__feed">
               {timeline.length ? (
-                timeline.map((it) => (
+                timeline.map((it, index) => (
                   <ProfileEntryCard
-                    key={`${it.kind || "post"}:${it.id}`}
+                    key={`${it.kind || "post"}:${getProfileItemId(it) || `fallback-${index}`}`}
                     identity={identity}
                     item={it}
                     apiBase={API_BASE}
-                    onOpen={() =>
-                      openExpanded({
-                        focus: { kind: it.kind || "post", id: it.id },
-                        initialTab: tab,
-                      })
-                    }
+                    tabletSection={cfg.tabletSection}
+                    onOpen={() => openTimelineItem(it)}
                   />
                 ))
               ) : (
+                readOnly ? (
+                  <div className="aprof__empty">
+                    <div className="aprof__emptyTitle">No posts yet</div>
+                    <div className="aprof__emptySub">This profile hasn&apos;t posted here yet.</div>
+                  </div>
+                ) : (
                 <button
                   type="button"
                   className="aprof__emptyCta"
@@ -631,9 +837,12 @@ export default function AestheticProfileBlock({ data, ui }) {
                     No posts yet. Create your first post
                   </span>
                 </button>
+                )
               )}
             </div>
           </>
+        )}
+        </>
         )}
       </div>
     </div>
@@ -652,11 +861,18 @@ function TabBtn({ label, active, onClick }) {
   );
 }
 
-function ProfileEntryCard({ identity, item, apiBase, onOpen }) {
+function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = false }) {
   const media = safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
   const caption = item?.caption || item?.text || "";
-  const likeCount = item?.likeCount ?? 0;
-  const commentCount = item?.commentCount ?? 0;
+  const likeCount = item?.likeCount ?? item?.like_count ?? 0;
+  const commentCount = item?.commentCount ?? item?.comment_count ?? 0;
+  const saveCount =
+    item?.saveCount ??
+    item?.save_count ??
+    item?.saves ??
+    item?.boardSaveCount ??
+    item?.board_save_count ??
+    0;
 
   // Media card (instagram-ish)
   if (media) {
@@ -669,6 +885,22 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen }) {
             <div className="aprof__mediaUser">@{identity.username}</div>
             {caption ? <div className="aprof__mediaCaption">{caption}</div> : null}
           </div>
+          {tabletSection ? (
+            <div className="aprof__mediaStats" aria-hidden="true">
+              <span className="aprof__mediaStat">
+                <HeartI size={15} />
+                <span>{formatCount(likeCount)}</span>
+              </span>
+              <span className="aprof__mediaStat">
+                <CommentI size={15} />
+                <span>{formatCount(commentCount)}</span>
+              </span>
+              <span className="aprof__mediaStat">
+                <StarI size={15} />
+                <span>{formatCount(saveCount)}</span>
+              </span>
+            </div>
+          ) : null}
         </div>
         <div className="aprof__cardRow">
           <span>♡ {likeCount}</span>
@@ -686,9 +918,19 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen }) {
         <span className="aprof__tweetKind">{item?.kind === "tweet" ? "tweet" : "post"}</span>
       </div>
       <div className="aprof__tweetText">{caption || "…"}</div>
-      <div className="aprof__tweetRow">
-        <span>♡ {likeCount}</span>
-        <span>💬 {commentCount}</span>
+      <div className={`aprof__tweetRow${tabletSection ? " is-tabletStats" : ""}`}>
+        <span className="aprof__tweetStat">
+          <HeartI size={15} />
+          <span>{formatCount(likeCount)}</span>
+        </span>
+        <span className="aprof__tweetStat">
+          <CommentI size={15} />
+          <span>{formatCount(commentCount)}</span>
+        </span>
+        <span className="aprof__tweetStat">
+          <StarI size={15} />
+          <span>{formatCount(saveCount)}</span>
+        </span>
       </div>
     </button>
   );

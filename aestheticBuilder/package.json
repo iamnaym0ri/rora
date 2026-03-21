@@ -4,7 +4,9 @@
   "type": "module",
   "version": "1.0.0",
   "dependencies": {
-    "pg": "^8.11.5"
+    "pg": "^8.11.5",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0"
   },
   "scripts": {
     "start": "node discoverEmergentSeeds.js"

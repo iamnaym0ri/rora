@@ -261,6 +261,16 @@ export async function reactivateAccount(accountId) {
 /**
  * List accounts by tier.
  */
+export async function countActiveByTier(tier) {
+  const { count, error } = await supabase
+    .from("privileged_accounts")
+    .select("id", { count: "exact", head: true })
+    .eq("tier", tier)
+    .eq("status", PRIV_ACCOUNT_STATUSES.ACTIVE);
+  if (error) throw error;
+  return count || 0;
+}
+
 export async function listAccountsByTier(tier, { includeInactive = false } = {}) {
   let query = supabase
     .from("privileged_accounts")

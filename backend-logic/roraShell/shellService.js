@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
 import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
+import { logger } from "../shared/logger.js";
 
 //registers into rora
 export async function register(req, res) {
@@ -43,7 +44,7 @@ export async function register(req, res) {
 
     return res.status(201).json({ message: "Regestration was succsesful⭐" });
   } catch (err) {
-    console.error("The problem is:", err.message, err.details, err.hint);
+    logger.error({ err, email, username }, "Shell register failed");
     return res.status(500).json({ message: "Internal Sever Error😞." });
   }
 }
@@ -378,7 +379,7 @@ export async function removeFr(req, res) {
     }
 
   } catch (error) {
-    console.error("removeFriend error:", error);
+    logger.error({ err: error, userId: req.body?.id, friendUsername: req.body?.friendUsername }, "Shell removeFriend failed");
     return res.status(500).json({
       message: "Something went wrong while removing friends.",
       error: error.message,
@@ -398,7 +399,7 @@ export async function post(req, res) {
     try {
       if (typeof user === "string") parsedUser = JSON.parse(user);
     } catch (err) {
-      console.warn("Failed to parse user JSON:", err.message);
+      logger.warn({ err, userPayloadType: typeof user }, "Shell upload failed to parse user JSON");
       parsedUser = null;
     }
 
@@ -419,12 +420,16 @@ export async function post(req, res) {
         const up = await uploadToBucket({ file, folder: `shell/posts/${parsedUser.id}` });
         urls.push(up.publicUrl);
       } catch (e) {
-        console.error("uploadToBucket failed:", {
-          name: file.originalname,
-          mime: file.mimetype,
-          size: file.size,
-          err: e?.message,
-        });
+        logger.error(
+          {
+            err: e,
+            fileName: file.originalname,
+            mimeType: file.mimetype,
+            size: file.size,
+            userId: parsedUser.id,
+          },
+          "Shell uploadToBucket failed"
+        );
         throw e;
       }
     }
@@ -447,7 +452,7 @@ export async function post(req, res) {
 
     return res.status(500).json({ message: "shellModel did not save post to database" });
   } catch (err) {
-    console.error("upload error(shellService):", err.message);
+    logger.error({ err, userId: req.user?.id }, "Shell upload failed");
     return res.status(500).json({
       message: "Something went wrong while Uploading posts",
       error: err.message,
@@ -468,7 +473,7 @@ export async function fetchPosts(req, res) {
     }
 
   } catch (err) {
-    console.error("fetching error(shellService):", err.message);
+    logger.error({ err, userId: req.user?.id }, "Shell fetchPosts failed");
     return res.status(500).json({
       message: "Something went wrong while fetching posts",
       error: err.message,
@@ -489,7 +494,7 @@ export async function getPostInteractions(req, res) {
     }
    
   } catch (err) {
-    console.error("getPostComments:", err);
+    logger.error({ err, postId: req.params?.postId }, "Shell getPostInteractions failed");
     res.status(500).json({ message: "Failed to fetch comments" });
   }
 }
@@ -522,7 +527,7 @@ export async function createPostInteraction(req, res) {
     }
    
   } catch (err) {
-    console.error("createPostComment:", err);
+    logger.error({ err, postId: req.params?.postId, userId: req.user?.id }, "Shell createPostInteraction failed");
     res.status(500).json({ message: "Failed to create comment" });
   }
 }
@@ -547,7 +552,7 @@ export async function togglePostLike(req, res) {
     });
 
   } catch (err) {
-    console.error("togglePostLike:", err);
+    logger.error({ err, postId: req.params?.postId, userId: req.user?.id }, "Shell togglePostLike failed");
     res.status(500).json({ message: "Failed to toggle like" });
   }
 }

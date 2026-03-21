@@ -11,6 +11,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { resolvePublicStorageUrl, resolveVerseVisuals, appendCacheBuster } from "../../shared/storageUrl.js";
+import { logger } from "../../shared/logger.js";
 
 // --- In-memory cache ---
 let _cache = null;
@@ -52,7 +53,7 @@ export async function getAllVerseMetadata() {
     .order("verse_key");
 
   if (error) {
-    console.error("[verseMetadataRegistry] fetch error:", error.message);
+    logger.error({ err: error, context: 'verseMetadataRegistry.fetch' }, 'Failed to fetch verse metadata');
     if (_cache) return _cache; // stale cache better than nothing
     return new Map();
   }
@@ -124,7 +125,7 @@ export async function updateVerseMetadata(verseKey, patch) {
     .eq("verse_key", verseKey);
 
   if (error) {
-    console.error("[verseMetadataRegistry] update error:", error.message);
+    logger.error({ err: error, context: 'verseMetadataRegistry.update' }, 'Failed to update verse metadata');
     throw error;
   }
 

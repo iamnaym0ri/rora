@@ -15,6 +15,7 @@
 import { supabase } from "../../shared/db.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
+import { logger } from "../../shared/logger.js";
 
 // --- Constants ---
 
@@ -51,7 +52,7 @@ export async function heartbeat(userId) {
       { onConflict: "user_id" }
     );
 
-  if (error) console.error("[presence] heartbeat error:", error.message);
+  if (error) logger.error({ err: error, context: "heartbeat" }, "Presence heartbeat failed");
 }
 
 /**
@@ -76,7 +77,7 @@ export async function setStatus(userId, status, customStatus = null) {
       { onConflict: "user_id" }
     );
 
-  if (error) console.error("[presence] setStatus error:", error.message);
+  if (error) logger.error({ err: error, context: "setStatus" }, "Presence status update failed");
 }
 
 /**
@@ -112,7 +113,7 @@ export async function getPresence(userId, requestingUserId = null) {
     .maybeSingle();
 
   if (error) {
-    console.error("[presence] getPresence error:", error.message);
+    logger.error({ err: error, context: "getPresence" }, "Presence lookup failed");
     return null;
   }
   if (!data) return { userId, status: PRESENCE_STATUS.OFFLINE };
@@ -154,7 +155,7 @@ export async function getPresenceBatch(userIds, requestingUserId = null) {
   }
 
   if (presenceResult.error) {
-    console.error("[presence] getPresenceBatch error:", presenceResult.error.message);
+    logger.error({ err: presenceResult.error, context: "getPresenceBatch" }, "Presence batch lookup failed");
     return new Map();
   }
 
@@ -195,7 +196,7 @@ export async function goOffline(userId) {
       { onConflict: "user_id" }
     );
 
-  if (error) console.error("[presence] goOffline error:", error.message);
+  if (error) logger.error({ err: error, context: "goOffline" }, "Failed to mark presence offline");
 }
 
 // --- Privacy helpers ---

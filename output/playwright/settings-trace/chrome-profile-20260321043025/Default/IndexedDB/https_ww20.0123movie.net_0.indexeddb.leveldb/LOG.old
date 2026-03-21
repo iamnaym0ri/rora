@@ -1,0 +1,6 @@
+2025/07/10-23:23:02.545 5184 Creating DB C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_ww20.0123movie.net_0.indexeddb.leveldb since it was missing.
+2025/07/10-23:23:02.552 5184 Reusing MANIFEST C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_ww20.0123movie.net_0.indexeddb.leveldb/MANIFEST-000001
+2025/07/11-00:27:30.698 4f1c Level-0 table #5: started
+2025/07/11-00:27:30.701 4f1c Level-0 table #5: 847 bytes OK
+2025/07/11-00:27:30.702 4f1c Delete type=0 #3
+2025/07/11-00:27:30.703 4f1c Manual compaction at level-0 from (begin) .. (end); will stop at (end)

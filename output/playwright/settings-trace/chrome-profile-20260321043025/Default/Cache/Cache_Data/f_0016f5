@@ -1,0 +1,194 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/main/settings/components/SettingsVerseMultiSelect.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3bb45147"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=3bb45147"; const useEffect = __vite__cjsImport3_react["useEffect"]; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"];
+import { Plus, X } from "/node_modules/.vite/deps/lucide-react.js?v=3bb45147";
+function normalizeOptions(options) {
+  return (Array.isArray(options) ? options : []).map((option) => ({
+    value: String(option?.value || "").trim().toLowerCase(),
+    label: String(option?.label || option?.value || "").trim()
+  })).filter((option) => option.value && option.label);
+}
+export default function SettingsVerseMultiSelect({
+  values,
+  options,
+  disabled = false,
+  onChange
+}) {
+  _s();
+  const normalizedOptions = useMemo(() => normalizeOptions(options), [options]);
+  const selectedValues = Array.isArray(values) ? values : [];
+  const selectedSet = useMemo(
+    () => new Set(selectedValues.map((value) => String(value || "").trim().toLowerCase()).filter(Boolean)),
+    [selectedValues]
+  );
+  const availableOptions = useMemo(
+    () => normalizedOptions.filter((option) => !selectedSet.has(option.value)),
+    [normalizedOptions, selectedSet]
+  );
+  const labelMap = useMemo(
+    () => new Map(normalizedOptions.map((option) => [option.value, option.label])),
+    [normalizedOptions]
+  );
+  const [pendingValue, setPendingValue] = useState("");
+  useEffect(() => {
+    if (availableOptions.length === 0) {
+      setPendingValue("");
+      return;
+    }
+    const hasSelected = availableOptions.some((option) => option.value === pendingValue);
+    if (!hasSelected) {
+      setPendingValue(availableOptions[0].value);
+    }
+  }, [availableOptions, pendingValue]);
+  const addValue = () => {
+    const next = String(pendingValue || "").trim().toLowerCase();
+    if (disabled || !next || selectedSet.has(next)) return;
+    onChange([...selectedValues, next]);
+  };
+  const removeValue = (value) => {
+    const token = String(value || "").trim().toLowerCase();
+    if (disabled || !token) return;
+    onChange(selectedValues.filter((entry) => String(entry || "").trim().toLowerCase() !== token));
+  };
+  return /* @__PURE__ */ jsxDEV("div", { className: "main-settings-verse-multi", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "main-settings-verse-picker", children: [
+      /* @__PURE__ */ jsxDEV(
+        "select",
+        {
+          className: "main-settings-select",
+          value: pendingValue,
+          disabled: disabled || availableOptions.length === 0,
+          onChange: (event) => setPendingValue(event.target.value),
+          children: availableOptions.map(
+            (option) => /* @__PURE__ */ jsxDEV("option", { value: option.value, children: option.label }, option.value, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+              lineNumber: 91,
+              columnNumber: 11
+            }, this)
+          )
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+          lineNumber: 84,
+          columnNumber: 9
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          type: "button",
+          className: "main-settings-verse-picker-btn",
+          disabled: disabled || !pendingValue,
+          onClick: addValue,
+          children: [
+            /* @__PURE__ */ jsxDEV(Plus, { size: 13 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+              lineNumber: 102,
+              columnNumber: 11
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: "Add" }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+              lineNumber: 103,
+              columnNumber: 11
+            }, this)
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+          lineNumber: 96,
+          columnNumber: 9
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+      lineNumber: 83,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "main-settings-chips", children: selectedValues.map((value) => {
+      const key = String(value || "").trim().toLowerCase();
+      if (!key) return null;
+      return /* @__PURE__ */ jsxDEV("span", { className: "main-settings-chip", children: [
+        /* @__PURE__ */ jsxDEV("span", { children: labelMap.get(key) || key }, void 0, false, {
+          fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+          lineNumber: 113,
+          columnNumber: 15
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "button",
+            "aria-label": `Remove ${key}`,
+            disabled,
+            onClick: () => removeValue(key),
+            children: /* @__PURE__ */ jsxDEV(X, { size: 12 }, void 0, false, {
+              fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+              lineNumber: 120,
+              columnNumber: 17
+            }, this)
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+            lineNumber: 114,
+            columnNumber: 15
+          },
+          this
+        )
+      ] }, key, true, {
+        fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+        lineNumber: 112,
+        columnNumber: 13
+      }, this);
+    }) }, void 0, false, {
+      fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+      lineNumber: 107,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx",
+    lineNumber: 82,
+    columnNumber: 5
+  }, this);
+}
+_s(SettingsVerseMultiSelect, "bZrBk9o2b3gKTFb6DyCgOE1wVfQ=");
+_c = SettingsVerseMultiSelect;
+var _c;
+$RefreshReg$(_c, "SettingsVerseMultiSelect");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Joshua/projects/rora/rora-frontend/src/main/settings/components/SettingsVerseMultiSelect.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUE7QUFBQTtBQUFBLGVBQWdDO0FBQUEsUUFDaEM7QUFBQSxVQUFDO0FBQUE7QUFBQSxZQUNDLE1BQUs7QUFBQSxZQUNMLGNBQVksVUFBVUEsR0FBRztBQUFBLFlBQ3pCO0FBQUEsWUFDQSxTQUFTLE1BQU1MLFlBQVlLLEdBQUc7QUFBQSxZQUU5QixpQ0FBQyxLQUFFLE1BQU0sTUFBVDtBQUFBO0FBQUE7QUFBQTtBQUFBLG1CQUFZO0FBQUE7QUFBQSxVQU5kO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxRQU9BO0FBQUEsV0FUU0EsS0FBWDtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBVUE7QUFBQSxJQUVKLENBQUMsS0FqQkg7QUFBQTtBQUFBO0FBQUE7QUFBQSxXQWtCQTtBQUFBLE9BM0NGO0FBQUE7QUFBQTtBQUFBO0FBQUEsU0E0Q0E7QUFFSjtBQUFDdEIsR0FoR3VCSiwwQkFBd0I7QUFBQTRCLEtBQXhCNUI7QUFBd0IsSUFBQTRCO0FBQUFDLGFBQUFELElBQUEiLCJuYW1lcyI6WyJ1c2VFZmZlY3QiLCJ1c2VNZW1vIiwidXNlU3RhdGUiLCJQbHVzIiwiWCIsIm5vcm1hbGl6ZU9wdGlvbnMiLCJvcHRpb25zIiwiQXJyYXkiLCJpc0FycmF5IiwibWFwIiwib3B0aW9uIiwidmFsdWUiLCJTdHJpbmciLCJ0cmltIiwidG9Mb3dlckNhc2UiLCJsYWJlbCIsImZpbHRlciIsIlNldHRpbmdzVmVyc2VNdWx0aVNlbGVjdCIsInZhbHVlcyIsImRpc2FibGVkIiwib25DaGFuZ2UiLCJfcyIsIm5vcm1hbGl6ZWRPcHRpb25zIiwic2VsZWN0ZWRWYWx1ZXMiLCJzZWxlY3RlZFNldCIsIlNldCIsIkJvb2xlYW4iLCJhdmFpbGFibGVPcHRpb25zIiwiaGFzIiwibGFiZWxNYXAiLCJNYXAiLCJwZW5kaW5nVmFsdWUiLCJzZXRQZW5kaW5nVmFsdWUiLCJsZW5ndGgiLCJoYXNTZWxlY3RlZCIsInNvbWUiLCJhZGRWYWx1ZSIsIm5leHQiLCJyZW1vdmVWYWx1ZSIsInRva2VuIiwiZW50cnkiLCJldmVudCIsInRhcmdldCIsImtleSIsImdldCIsIl9jIiwiJFJlZnJlc2hSZWckIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIlNldHRpbmdzVmVyc2VNdWx0aVNlbGVjdC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VNZW1vLCB1c2VTdGF0ZSB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IHsgUGx1cywgWCB9IGZyb20gXCJsdWNpZGUtcmVhY3RcIjtcblxuZnVuY3Rpb24gbm9ybWFsaXplT3B0aW9ucyhvcHRpb25zKSB7XG4gIHJldHVybiAoQXJyYXkuaXNBcnJheShvcHRpb25zKSA/IG9wdGlvbnMgOiBbXSlcbiAgICAubWFwKChvcHRpb24pID0+ICh7XG4gICAgICB2YWx1ZTogU3RyaW5nKG9wdGlvbj8udmFsdWUgfHwgXCJcIikudHJpbSgpLnRvTG93ZXJDYXNlKCksXG4gICAgICBsYWJlbDogU3RyaW5nKG9wdGlvbj8ubGFiZWwgfHwgb3B0aW9uPy52YWx1ZSB8fCBcIlwiKS50cmltKCksXG4gICAgfSkpXG4gICAgLmZpbHRlcigob3B0aW9uKSA9PiBvcHRpb24udmFsdWUgJiYgb3B0aW9uLmxhYmVsKTtcbn1cblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gU2V0dGluZ3NWZXJzZU11bHRpU2VsZWN0KHtcbiAgdmFsdWVzLFxuICBvcHRpb25zLFxuICBkaXNhYmxlZCA9IGZhbHNlLFxuICBvbkNoYW5nZSxcbn0pIHtcbiAgY29uc3Qgbm9ybWFsaXplZE9wdGlvbnMgPSB1c2VNZW1vKCgpID0+IG5vcm1hbGl6ZU9wdGlvbnMob3B0aW9ucyksIFtvcHRpb25zXSk7XG4gIGNvbnN0IHNlbGVjdGVkVmFsdWVzID0gQXJyYXkuaXNBcnJheSh2YWx1ZXMpID8gdmFsdWVzIDogW107XG5cbiAgY29uc3Qgc2VsZWN0ZWRTZXQgPSB1c2VNZW1vKFxuICAgICgpID0+IG5ldyBTZXQoc2VsZWN0ZWRWYWx1ZXMubWFwKCh2YWx1ZSkgPT4gU3RyaW5nKHZhbHVlIHx8IFwiXCIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpKS5maWx0ZXIoQm9vbGVhbikpLFxuICAgIFtzZWxlY3RlZFZhbHVlc11cbiAgKTtcblxuICBjb25zdCBhdmFpbGFibGVPcHRpb25zID0gdXNlTWVtbyhcbiAgICAoKSA9PiBub3JtYWxpemVkT3B0aW9ucy5maWx0ZXIoKG9wdGlvbikgPT4gIXNlbGVjdGVkU2V0LmhhcyhvcHRpb24udmFsdWUpKSxcbiAgICBbbm9ybWFsaXplZE9wdGlvbnMsIHNlbGVjdGVkU2V0XVxuICApO1xuXG4gIGNvbnN0IGxhYmVsTWFwID0gdXNlTWVtbyhcbiAgICAoKSA9PiBuZXcgTWFwKG5vcm1hbGl6ZWRPcHRpb25zLm1hcCgob3B0aW9uKSA9PiBbb3B0aW9uLnZhbHVlLCBvcHRpb24ubGFiZWxdKSksXG4gICAgW25vcm1hbGl6ZWRPcHRpb25zXVxuICApO1xuXG4gIGNvbnN0IFtwZW5kaW5nVmFsdWUsIHNldFBlbmRpbmdWYWx1ZV0gPSB1c2VTdGF0ZShcIlwiKTtcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGlmIChhdmFpbGFibGVPcHRpb25zLmxlbmd0aCA9PT0gMCkge1xuICAgICAgc2V0UGVuZGluZ1ZhbHVlKFwiXCIpO1xuICAgICAgcmV0dXJuO1xuICAgIH1cbiAgICBjb25zdCBoYXNTZWxlY3RlZCA9IGF2YWlsYWJsZU9wdGlvbnMuc29tZSgob3B0aW9uKSA9PiBvcHRpb24udmFsdWUgPT09IHBlbmRpbmdWYWx1ZSk7XG4gICAgaWYgKCFoYXNTZWxlY3RlZCkge1xuICAgICAgc2V0UGVuZGluZ1ZhbHVlKGF2YWlsYWJsZU9wdGlvbnNbMF0udmFsdWUpO1xuICAgIH1cbiAgfSwgW2F2YWlsYWJsZU9wdGlvbnMsIHBlbmRpbmdWYWx1ZV0pO1xuXG4gIGNvbnN0IGFkZFZhbHVlID0gKCkgPT4ge1xuICAgIGNvbnN0IG5leHQgPSBTdHJpbmcocGVuZGluZ1ZhbHVlIHx8IFwiXCIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpO1xuICAgIGlmIChkaXNhYmxlZCB8fCAhbmV4dCB8fCBzZWxlY3RlZFNldC5oYXMobmV4dCkpIHJldHVybjtcbiAgICBvbkNoYW5nZShbLi4uc2VsZWN0ZWRWYWx1ZXMsIG5leHRdKTtcbiAgfTtcblxuICBjb25zdCByZW1vdmVWYWx1ZSA9ICh2YWx1ZSkgPT4ge1xuICAgIGNvbnN0IHRva2VuID0gU3RyaW5nKHZhbHVlIHx8IFwiXCIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpO1xuICAgIGlmIChkaXNhYmxlZCB8fCAhdG9rZW4pIHJldHVybjtcbiAgICBvbkNoYW5nZShzZWxlY3RlZFZhbHVlcy5maWx0ZXIoKGVudHJ5KSA9PiBTdHJpbmcoZW50cnkgfHwgXCJcIikudHJpbSgpLnRvTG93ZXJDYXNlKCkgIT09IHRva2VuKSk7XG4gIH07XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cIm1haW4tc2V0dGluZ3MtdmVyc2UtbXVsdGlcIj5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi1zZXR0aW5ncy12ZXJzZS1waWNrZXJcIj5cbiAgICAgICAgPHNlbGVjdFxuICAgICAgICAgIGNsYXNzTmFtZT1cIm1haW4tc2V0dGluZ3Mtc2VsZWN0XCJcbiAgICAgICAgICB2YWx1ZT17cGVuZGluZ1ZhbHVlfVxuICAgICAgICAgIGRpc2FibGVkPXtkaXNhYmxlZCB8fCBhdmFpbGFibGVPcHRpb25zLmxlbmd0aCA9PT0gMH1cbiAgICAgICAgICBvbkNoYW5nZT17KGV2ZW50KSA9PiBzZXRQZW5kaW5nVmFsdWUoZXZlbnQudGFyZ2V0LnZhbHVlKX1cbiAgICAgICAgPlxuICAgICAgICAgIHthdmFpbGFibGVPcHRpb25zLm1hcCgob3B0aW9uKSA9PiAoXG4gICAgICAgICAgICA8b3B0aW9uIGtleT17b3B0aW9uLnZhbHVlfSB2YWx1ZT17b3B0aW9uLnZhbHVlfT5cbiAgICAgICAgICAgICAge29wdGlvbi5sYWJlbH1cbiAgICAgICAgICAgIDwvb3B0aW9uPlxuICAgICAgICAgICkpfVxuICAgICAgICA8L3NlbGVjdD5cbiAgICAgICAgPGJ1dHRvblxuICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgIGNsYXNzTmFtZT1cIm1haW4tc2V0dGluZ3MtdmVyc2UtcGlja2VyLWJ0blwiXG4gICAgICAgICAgZGlzYWJsZWQ9e2Rpc2FibGVkIHx8ICFwZW5kaW5nVmFsdWV9XG4gICAgICAgICAgb25DbGljaz17YWRkVmFsdWV9XG4gICAgICAgID5cbiAgICAgICAgICA8UGx1cyBzaXplPXsxM30gLz5cbiAgICAgICAgICA8c3Bhbj5BZGQ8L3NwYW4+XG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgPC9kaXY+XG5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWFpbi1zZXR0aW5ncy1jaGlwc1wiPlxuICAgICAgICB7c2VsZWN0ZWRWYWx1ZXMubWFwKCh2YWx1ZSkgPT4ge1xuICAgICAgICAgIGNvbnN0IGtleSA9IFN0cmluZyh2YWx1ZSB8fCBcIlwiKS50cmltKCkudG9Mb3dlckNhc2UoKTtcbiAgICAgICAgICBpZiAoIWtleSkgcmV0dXJuIG51bGw7XG4gICAgICAgICAgcmV0dXJuIChcbiAgICAgICAgICAgIDxzcGFuIGtleT17a2V5fSBjbGFzc05hbWU9XCJtYWluLXNldHRpbmdzLWNoaXBcIj5cbiAgICAgICAgICAgICAgPHNwYW4+e2xhYmVsTWFwLmdldChrZXkpIHx8IGtleX08L3NwYW4+XG4gICAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgICBhcmlhLWxhYmVsPXtgUmVtb3ZlICR7a2V5fWB9XG4gICAgICAgICAgICAgICAgZGlzYWJsZWQ9e2Rpc2FibGVkfVxuICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHJlbW92ZVZhbHVlKGtleSl9XG4gICAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgICA8WCBzaXplPXsxMn0gLz5cbiAgICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgKTtcbiAgICAgICAgfSl9XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgKTtcbn1cbiJdLCJmaWxlIjoiQzovVXNlcnMvSm9zaHVhL3Byb2plY3RzL3JvcmEvcm9yYS1mcm9udGVuZC9zcmMvbWFpbi9zZXR0aW5ncy9jb21wb25lbnRzL1NldHRpbmdzVmVyc2VNdWx0aVNlbGVjdC5qc3gifQ==

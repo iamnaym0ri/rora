@@ -14,6 +14,7 @@ import * as accountModel from "./privilegeAccountModel.js";
 import * as authService from "./privilegeAuthService.js";
 import * as auditService from "./privilegeAuditService.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
+import { logger } from "../../shared/logger.js";
 import {
   PRIVILEGE_TIERS,
   PRIV_ACCOUNT_STATUSES,
@@ -51,6 +52,14 @@ export async function createAccount(actor, params, reqContext = {}) {
     throw Object.assign(new Error(pwResult.errors.join("; ")), { status: 400 });
   }
 
+  // ── Root hard cap ──
+  if (tier === PRIVILEGE_TIERS.ROOT) {
+    const activeRoots = await accountModel.countActiveByTier(PRIVILEGE_TIERS.ROOT);
+    if (activeRoots >= 3) {
+      throw Object.assign(new Error("Maximum number of root accounts reached (3)"), { status: 400 });
+    }
+  }
+
   // ── Create account ──
   const { account, totpSecretPlain } = await accountModel.createAccount({
     username,
@@ -72,7 +81,7 @@ export async function createAccount(actor, params, reqContext = {}) {
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { account, totpSecretPlain };
 }
@@ -107,7 +116,7 @@ export async function suspendAccount(actor, targetAccountId, reqContext = {}) {
     payload: { targetUsername: target.username, targetTier: target.tier },
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { suspended: true };
 }
@@ -146,7 +155,7 @@ export async function revokeAccount(actor, targetAccountId, reqContext = {}) {
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { revoked: true };
 }
@@ -179,7 +188,7 @@ export async function reactivateAccount(actor, targetAccountId, reqContext = {})
     payload: { targetUsername: target.username, targetTier: target.tier },
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { reactivated: true };
 }
@@ -219,7 +228,7 @@ export async function demoteAccount(actor, targetAccountId, newTier, reqContext 
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { demoted: true, newTier };
 }
@@ -289,7 +298,7 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
     },
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { reset: true, newTotpSecret };
 }

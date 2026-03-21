@@ -4,6 +4,10 @@ import { XI, Back, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } fr
 import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import {
+  BoardFocusPane as SharedBoardFocusPane,
+  PostViewerPane as SharedPostViewerPane,
+} from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -257,6 +261,9 @@ export default function AestheticProfileExpandedBlock({
   boardsTitle = "Boards",
   boardsEmptyHint = "No boards yet.",
   rootClassName = "",
+  titleOverride = "",
+  showCloseButton = true,
+  tabletRouteSection = "",
 }) {
   const { emitIntent, userSubAccount, routeState, verseSettings, patchUserSubAccount } = useVerse();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
@@ -993,9 +1000,32 @@ export default function AestheticProfileExpandedBlock({
   }, [rightPane?.type, connectionsLoadedKey, connectionsKey, connectionsLoading, fetchConnections, privateLocked]);
 
   const [showCaptionOverlay, setShowCaptionOverlay] = useState(true);
+  const useTabletRouteNavigation = tabletRouteSection === "profile";
+  const routeReadOnly =
+    !!effectiveProfileActions ||
+    (profileSubAccId != null &&
+      selfSubAccId != null &&
+      String(profileSubAccId) !== String(selfSubAccId));
 
   const openBoardOnRight = (boardId) => {
     if (!boardId) return;
+    if (useTabletRouteNavigation) {
+      const board = findBoardById(boardId);
+      emitIntent({
+        type: "OPEN_AESTHETIC_TABLET_BOARD",
+        from: "AestheticProfileExpandedBlock",
+        payload: {
+          boardId,
+          boardTitle: board?.title || board?.name || "Board",
+          board,
+          items: Array.isArray(board?.items) ? board.items : [],
+          originProfileSubAccId: profileSubAccId || identity?.subAccId || null,
+          readOnly: routeReadOnly,
+          profileIdentity: identity,
+        },
+      });
+      return;
+    }
     setRightPane({ type: "board", boardId });
     setRemoveModeForBoard(null);
     setBoardRemoveMode(false);
@@ -1008,6 +1038,22 @@ export default function AestheticProfileExpandedBlock({
   const openPostOnRight = (postId, opts = {}) => {
     if (!postId) return;
     const seedItem = normalizeSeedPost(opts.seedItem, postId);
+    if (useTabletRouteNavigation) {
+      emitIntent({
+        type: "OPEN_AESTHETIC_TABLET_VIEWER",
+        from: "AestheticProfileExpandedBlock",
+        payload: {
+          section: "profile",
+          source: opts.source || "profile",
+          startPostId: seedItem?.id ?? postId,
+          items: Array.isArray(opts.items) ? opts.items : (seedItem ? [seedItem] : []),
+          identity,
+          readOnly: routeReadOnly,
+          fromBoardId: opts.fromBoardId || null,
+        },
+      });
+      return;
+    }
     setRightPane({
       type: "post",
       postId: seedItem?.id ?? postId,
@@ -1450,7 +1496,7 @@ export default function AestheticProfileExpandedBlock({
       <div className="aprofX2__topbar">
         <div className="aprofX2__titleWrap">
           <div className="aprofX2__title">
-            {identity?.displayName ? `${identity.displayName}'s Profile` : "Profile"}
+            {titleOverride || (identity?.displayName ? `${identity.displayName}'s Profile` : "Profile")}
           </div>
           {isPrivateAccount ? (
             <div className="aprofX2__privateBadge" title="Private account">
@@ -1476,17 +1522,19 @@ export default function AestheticProfileExpandedBlock({
             </button>
           ) : null}
 
-          <button
-            type="button"
-            className="aprofX2__iconBtn"
-            onClick={closeOverlay}
-            aria-label="Close"
-            title="Close"
-          >
-            <span className="v-nav-ic" aria-hidden="true">
-              <XI />
-            </span>
-          </button>
+          {showCloseButton ? (
+            <button
+              type="button"
+              className="aprofX2__iconBtn"
+              onClick={closeOverlay}
+              aria-label="Close"
+              title="Close"
+            >
+              <span className="v-nav-ic" aria-hidden="true">
+                <XI />
+              </span>
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -1542,7 +1590,7 @@ export default function AestheticProfileExpandedBlock({
                     items={leftList}
                     username={identity?.username}
                     onOpenItem={(item) =>
-                      openPostOnRight(item?.id, { source: "profile", seedItem: item })
+                      openPostOnRight(item?.id, { source: "profile", seedItem: item, items: leftList })
                     }
                   />
                 </div>
@@ -1557,7 +1605,7 @@ export default function AestheticProfileExpandedBlock({
             {privateLocked ? <PrivateAccessPane /> : null}
 
             {!privateLocked && rightPane?.type === "board" ? (
-              <BoardFocusPane
+              <SharedBoardFocusPane
                 apiBase={API_BASE}
                 board={activeBoard}
                 removeMode={removeModeForBoard === String(activeBoard?.id)}
@@ -1578,7 +1626,7 @@ export default function AestheticProfileExpandedBlock({
             ) : null}
 
             {!privateLocked && rightPane?.type === "post" ? (
-              <PostViewerPane
+              <SharedPostViewerPane
                 apiBase={API_BASE}
                 item={activePost}
                 identity={identity}

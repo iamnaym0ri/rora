@@ -7,6 +7,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 
 /**
  * Insert a verse activity event for profile display.
@@ -28,7 +29,7 @@ export async function insertEvent(userId, verseKey, eventType, surface = null, c
     });
 
   if (error) {
-    console.error("[verseActivityModel.insertEvent] error:", error.message);
+    logger.error({ err: error, context: "insertEvent" }, "Verse activity insert failed");
     throw error;
   }
 }
@@ -52,7 +53,7 @@ export async function getRecentEvents(userId, windowHours = 24, limit = 50) {
     .limit(limit);
 
   if (error) {
-    console.error("[verseActivityModel.getRecentEvents] error:", error.message);
+    logger.error({ err: error, context: "getRecentEvents" }, "Failed to load recent verse activity");
     return [];
   }
   return data || [];

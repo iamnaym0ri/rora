@@ -8,6 +8,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 import {
   VISIBILITY_STATES,
   DECISION_STATES,
@@ -116,6 +117,87 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
 }
 
 /**
+ * Restore a subject with actor-aware ownership enforcement.
+ *
+ * Scope rules:
+ * - Root: can restore any decision
+ * - Admin: can restore decisions made by Mods or by the system;
+ *          cannot restore decisions made by other Admins or Root
+ * - Mod: can only restore their own decisions
+ *
+ * @param {string} subjectType
+ * @param {string} subjectId
+ * @param {{ actorAccountId: string, actorTier: 'mod'|'admin'|'root' }} actorContext
+ * @returns {Promise<{ prev: object, updated: object, restoredOwnDecision: boolean }>}
+ */
+export async function restoreSubject(subjectType, subjectId, actorContext) {
+  const prev = await getSubjectState(subjectType, subjectId);
+  if (!prev) {
+    throw Object.assign(new Error("Subject not found"), { status: 404 });
+  }
+
+  const { actorAccountId, actorTier } = actorContext;
+  const restoredOwnDecision = prev.actioned_by === actorAccountId;
+
+  if (actorTier === "root") {
+    // Root can restore anything — no ownership check
+  } else if (actorTier === "admin") {
+    // Admin can restore Mod or system decisions
+    // Admin cannot restore decisions made by other Admins or Root
+    if (prev.actioned_by && prev.actioned_by !== actorAccountId) {
+      const actionedByTier = await lookupAccountTier(prev.actioned_by);
+      if (actionedByTier === "admin" || actionedByTier === "root") {
+        throw Object.assign(
+          new Error("Admins cannot restore decisions made by Admin or Root tier"),
+          { status: 403 }
+        );
+      }
+    }
+  } else if (actorTier === "mod") {
+    // Mod can only restore their own decisions
+    if (!restoredOwnDecision) {
+      throw Object.assign(
+        new Error("Mods can only restore their own decisions"),
+        { status: 403 }
+      );
+    }
+  } else {
+    throw Object.assign(new Error("Unknown actor tier"), { status: 403 });
+  }
+
+  const updated = await updateSubjectState(subjectType, subjectId, {
+    visibility_state: VISIBILITY_STATES.VISIBLE,
+    decision_state: DECISION_STATES.CLEAN,
+    actioned_by: actorAccountId,
+  });
+
+  return { prev, updated, restoredOwnDecision };
+}
+
+/**
+ * Look up the tier of a privileged account by ID.
+ * Returns null for system actions or unknown accounts.
+ */
+async function lookupAccountTier(accountId) {
+  try {
+    const { data, error } = await supabase
+      .from("privileged_accounts")
+      .select("tier")
+      .eq("id", accountId)
+      .maybeSingle();
+
+    if (error) {
+      logger.error({ err: error, accountId }, "Failed to look up account tier for restore scope check");
+      return null;
+    }
+    return data?.tier || null;
+  } catch (err) {
+    logger.error({ err, accountId }, "Failed to look up account tier for restore scope check");
+    return null;
+  }
+}
+
+/**
  * List subjects by decision state (for review queue).
  */
 export async function listByDecisionState(
@@ -185,7 +267,7 @@ export async function getNonVisibleSubjectIds(subjectType, subjectIds) {
     .neq("visibility_state", VISIBILITY_STATES.VISIBLE);
 
   if (error) {
-    console.error("[moderation-repo] getNonVisibleSubjectIds error:", error.message);
+    logger.error({ err: error, context: 'getNonVisibleSubjectIds' }, 'Failed to query non-visible subject IDs');
     return new Set();
   }
 
@@ -207,7 +289,7 @@ export async function getSubjectModerationMap(subjectType, subjectIds) {
     .in("subject_id", ids);
 
   if (error) {
-    console.error("[moderation-repo] getSubjectModerationMap error:", error.message);
+    logger.error({ err: error, context: 'getSubjectModerationMap' }, 'Failed to query subject moderation map');
     return new Map();
   }
 
@@ -372,7 +454,7 @@ export async function getUserReportedSubjectIds(reporterUserId, subjectType, sub
     .in("subject_id", ids);
 
   if (error) {
-    console.error("[moderation-repo] getUserReportedSubjectIds error:", error.message);
+    logger.error({ err: error, context: 'getUserReportedSubjectIds' }, 'Failed to query user reported subject IDs');
     return new Set();
   }
 

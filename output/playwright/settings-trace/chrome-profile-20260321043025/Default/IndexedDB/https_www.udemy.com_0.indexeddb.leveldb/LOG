@@ -1,0 +1,7 @@
+2026/01/20-17:37:47.505 76a4 Reusing MANIFEST C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.udemy.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/01/20-17:37:47.506 76a4 Recovering log #3
+2026/01/20-17:37:47.507 76a4 Reusing old log C:\Users\Joshua\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.udemy.com_0.indexeddb.leveldb/000003.log 
+2026/01/20-21:41:39.578 799c Level-0 table #5: started
+2026/01/20-21:41:39.584 799c Level-0 table #5: 23607 bytes OK
+2026/01/20-21:41:39.588 799c Delete type=0 #3
+2026/01/20-21:41:39.589 799c Manual compaction at level-0 from (begin) .. (end); will stop at (end)

@@ -1,79 +1,58 @@
-Yes this is straightforward. One small correction — you said "only the email is optional" but I think you meant only the email is **required** and everything else is optional. I'll write it that way.
+Do not debug backend settings APIs. The bug is in the Aesthetic iPad frontend route-state flow.
 
-Here's the Claude Code script:
+The current issue is most likely that the iPad faux-section sync logic in `verseNav.jsx` is still reapplying or preserving stale `regionOverride.center` state during transition to the dedicated `/verse/aesthetics/settings` route.
 
----
+Treat settings as a hard dedicated-route boundary, not as another tablet section transition.
 
-**Implement a waitlist signup backend for Rora.**
+Investigate and fix in this order:
 
-**1. Create this table in Supabase:**
+1. In `verseNav.jsx`, find the tablet/iPad faux-section sync effect that writes `routeState.regionOverride.center` (and left/right clear overrides) for Aesthetic tablet sections.
+   - Add a hard guard so that if the current path is the settings path, that effect does NOTHING.
+   - It must not write `regionOverride.center`
+   - It must not write `regionOverride.left`
+   - It must not write `regionOverride.right`
+   - It must not rebuild faux-section shell state on `/settings`
 
-```sql
-create table public.waitlist_signups (
-  id bigserial primary key,
-  email text not null unique,
-  name text,
-  instagram_handle text,
-  reason text,
-  source text default 'waitlist',
-  created_at timestamptz default now()
-);
-```
+2. In the `OPEN_VERSE_SETTINGS` intent handler, stop carrying forward stale faux-section state.
+   - Do not navigate to settings with a mutated copy of the current fake-section-heavy `routeState`
+   - Build a clean minimal settings state object instead
+   - Preserve only what is truly needed for settings:
+     - `settings.section`
+     - `settingsReturnTo`
+   - Do NOT carry:
+     - `regionOverride`
+     - `overlayOverride`
+     - `overlay`
+     - `postFocus`
+     - `prevCenterOverrideBeforePostFocus`
+     - `prevCenterOverrideBeforeExplore`
+     - `tabletBoardSelection`
+     - `tabletViewer`
+     - or other faux-section view state
 
-Enable RLS on the table. Allow inserts from anon but no reads — the table should be write-only from the public side:
+3. Strengthen the settings-path cleanup/normalization effect.
+   - On `/settings`, sanitize route state so it cannot retain old faux-section overrides
+   - Explicitly clear:
+     - `regionOverride.center`
+     - `regionOverride.left`
+     - `regionOverride.right`
+     - overlay/postFocus leftovers
+     - tablet board/viewer leftovers if present
 
-```sql
-alter table public.waitlist_signups enable row level security;
+4. Do not change the stored settings payload or backend. The route exists and is correct.
 
-create policy "allow public insert"
-on public.waitlist_signups
-for insert
-to anon
-with check (true);
-```
+5. Add temporary debug logging only if needed to prove order of writes:
+   - `location.pathname`
+   - `tabletSection`
+   - `routeState.regionOverride`
+   - `routeState.settings`
+   - log before and after:
+     - `OPEN_VERSE_SETTINGS`
+     - tablet section sync effect
+     - settings cleanup effect
 
-**2. Create a public endpoint on the main app:**
-
-```
-POST /waitlist
-Auth: none (public)
-Rate limit: 3 requests per IP per hour
-```
-
-Request body:
-```json
-{
-  "email": "string, required",
-  "name": "string, optional",
-  "instagram_handle": "string, optional",
-  "reason": "string, optional"
-}
-```
-
-**3. Email validation logic (no verification code needed):**
-
-Validate the email server-side using a strict regex plus these additional checks:
-- Must contain exactly one `@`
-- Domain part must contain at least one `.`
-- No spaces anywhere
-- No consecutive dots
-- TLD must be at least 2 characters
-- Reject known disposable email domains — maintain a short blocklist of the most common ones: `mailinator.com`, `guerrillamail.com`, `tempmail.com`, `throwaway.email`, `sharklasers.com`, `10minutemail.com`
-
-Do not use any third-party email validation service. Server-side regex plus the disposable domain blocklist is sufficient for a waitlist.
-
-**4. Endpoint behavior:**
-
-- Validate email format — return `400 { error: "Invalid email address" }` if it fails
-- Check disposable domain — return `400 { error: "Please use a permanent email address" }` if matched
-- Normalize email to lowercase before insert
-- On duplicate email — return `200 { already_registered: true }` not a 409. Don't tell the user their email already exists — just silently succeed so you don't leak who's signed up.
-- On success — return `201 { success: true }`
-- Strip and trim all string inputs before storing
-- `instagram_handle`: if provided, strip a leading `@` so storage is consistent
-
-**5. No confirmation email needed for now.** Just store and return success.
-
----
-
-That's the entire backend. Once Claude Code ships it you give the frontend agent the endpoint `POST /waitlist` with that request/response shape and they build the landing page against it. The DNS side is just pointing your domain to wherever your frontend is hosted — if it's a separate static page you can point it straight at a Vercel/Netlify deploy, or if you want it served from your existing backend just mount it as a static route.
+Expected outcome:
+- clicking settings from feed, explore, messages, board, or profile should always render the dedicated settings route
+- old faux-section center content should never remain visible on `/settings`
+- explore should not snap back
+- settings should become the sole owner of the screen on its path

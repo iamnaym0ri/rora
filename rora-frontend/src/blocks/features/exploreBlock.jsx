@@ -75,7 +75,7 @@ function resolveMediaUrl(url, baseUrl = "") {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function ExploreBlock({ data, ui, behavior }) {
-  const { emitIntent, verseSettings, userSubAccount, verseName } = useVerse();
+  const { emitIntent, verseSettings, userSubAccount, verseName, isAestheticTablet } = useVerse();
 
   const verseType =
     behavior?.verseType ||
@@ -136,6 +136,25 @@ export default function ExploreBlock({ data, ui, behavior }) {
     async (seed) => {
       if (!seed?.id) return;
 
+      if (isAestheticTablet) {
+        emitIntent({
+          type: "OPEN_AESTHETIC_TABLET_FEED_SEED",
+          from: "AestheticExploreBlock",
+          payload: {
+            seed: {
+              kind: seed.kind || "aesthetic",
+              title: seed.title,
+              seedId: seed.id,
+              seedText: seed.seedText,
+              seedTags: seed.seedTags,
+              seedVec: seed.seedVec || null,
+            },
+          },
+          meta: {},
+        });
+        return;
+      }
+
       emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
       emitIntent({
@@ -168,7 +187,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
 
       } catch (e) {console.error("error sending request in explore block: ", e.message);}
     },
-    [emitIntent, verseType, endpoints.feedEvent]
+    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseType]
   );
 
   const onOpenPost = useCallback(
@@ -181,6 +200,16 @@ export default function ExploreBlock({ data, ui, behavior }) {
         eventType: "open",
       }).catch(() => {});
 
+      if (isAestheticTablet) {
+        emitIntent({
+          type: "OPEN_AESTHETIC_TABLET_POST_FOCUS",
+          from: "AestheticExploreBlock",
+          payload: { postId: post.id, verseType },
+          meta: { src: "explore_trending" },
+        });
+        return;
+      }
+
       emitIntent({ type: "CLOSE_EXPLORE", from: "AestheticExploreBlock", payload: {}, meta: {} });
 
       // swap intent name if yours differs
@@ -191,10 +220,16 @@ export default function ExploreBlock({ data, ui, behavior }) {
         meta: { src: "explore_trending" },
       });
     },
-    [emitIntent, endpoints.feedEvent, verseType]
+    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseType]
   );
 
   const title = ui?.title || "Explore";
+  const toolbarTitle = isAestheticTablet ? title : "Aesthetic Feed";
+  const tasteRowTitle = isAestheticTablet ? "Your top 3 aesthetics" : "Explore";
+  const tasteRowCopy = isAestheticTablet
+    ? "Tap an aesthetic to re-tune the feed."
+    : "Tap a theme to re-tune the feed.";
+  const stylesTitle = isAestheticTablet ? "New Styles" : "Styles";
 
   const hero = useMemo(() => {
     const row = tasteRow?.length ? tasteRow : FALLBACK_SEEDS.slice(0, 3);
@@ -204,33 +239,37 @@ export default function ExploreBlock({ data, ui, behavior }) {
   return (
     <div className="aesthetic-explore-block">
       <div className="af-toolbar">
-        <div className="af-left">
-          <span className="af-chip-ex" title={title}>
-            <span className="af-chip-label">{title}</span>
-            <SparklesI />
-          </span>
-        </div>
+        {!isAestheticTablet ? (
+          <div className="af-left">
+            <span className="af-chip-ex" title={title}>
+              <span className="af-chip-label">{title}</span>
+              <SparklesI />
+            </span>
+          </div>
+        ) : null}
 
         <div className="af-center">
-          <div className="af-title">Aesthetic Feed</div>
+          <div className="af-title">{toolbarTitle}</div>
         </div>
 
         <div className="af-right">
           <button type="button" className="af-btn" onClick={refresh} title="Refresh">
             Refresh
           </button>
-          <button type="button" className="af-btn af-btnIcon" onClick={onClose} title="Close">
-            <XI size={20} />
-          </button>
+          {!isAestheticTablet ? (
+            <button type="button" className="af-btn af-btnIcon" onClick={onClose} title="Close">
+              <XI size={20} />
+            </button>
+          ) : null}
         </div>
       </div>
 
       <div className="af-explore">
         {verseSettings?.discovery?.showTasteRow !== false && (
         <div className="af-exploreHero af-ex">
-          <div className="af-exploreTitle">Explore</div>
+          <div className="af-exploreTitle">{tasteRowTitle}</div>
           <div className="af-exploreSub">
-            Tap a theme to re-tune the feed.
+            {tasteRowCopy}
             {err ? <span style={{ marginLeft: 10, opacity: 0.7 }}>({err})</span> : null}
           </div>
 
@@ -257,7 +296,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
 
         <ExploreTrending loading={loading} items={trending} onOpen={onOpenPost} />
         {verseSettings?.discovery?.showEmergentStyles !== false && (
-          <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} />
+          <ExploreStyles loading={loading} items={emergent} onPick={onPickSeed} title={stylesTitle} />
         )}
       </div>
     </div>
@@ -313,11 +352,11 @@ function ExploreTrending({ loading, items, onOpen }) {
   );
 }
 
-function ExploreStyles({ loading, items, onPick }) {
+function ExploreStyles({ loading, items, onPick, title = "Styles" }) {
   return (
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">
-        <div className="af-exploreTitle">Styles</div>
+        <div className="af-exploreTitle">{title}</div>
         <p style={{ opacity: 0.7 }}>
           Auto-named style clusters ranked by how well they match your vibe profile.
         </p>

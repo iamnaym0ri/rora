@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
-import { FileI } from "../../assets/svg.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
+import { FileI, SendI } from "../../assets/svg.jsx";
+import { formatShortDate } from "../../main/utils/verseVisuals.js";
 import "../../verse.css";
 
 function attachmentNameFromUrl(url, fallback = "attachment") {
@@ -67,24 +70,47 @@ function revokeDraftPreview(draft) {
     try {
       URL.revokeObjectURL(draft.previewUrl);
     } catch {
-      // Ignore preview URL revoke errors for stale browser object URLs.
+      // Ignore stale object URL cleanup failures.
     }
   }
+}
+
+function safeLower(value) {
+  return String(value || "").trim().toLowerCase();
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
   const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName } = useVerse();
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
+  const [threadMeta, setThreadMeta] = useState(data?.thread || null);
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState(null);
   const [files, setFiles] = useState([]);
   const [justSentId, setJustSentId] = useState(null);
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const [groupModalMode, setGroupModalMode] = useState(null);
+  const [groupQuery, setGroupQuery] = useState("");
+  const [groupResults, setGroupResults] = useState([]);
+  const [groupSelectedIds, setGroupSelectedIds] = useState([]);
+  const [groupSearching, setGroupSearching] = useState(false);
+  const [groupBusy, setGroupBusy] = useState(false);
+  const [groupError, setGroupError] = useState("");
 
   const listRef = useRef(null);
   const fileInputRef = useRef(null);
   const fileDraftsRef = useRef([]);
+  const headerMenuRef = useRef(null);
+  const mountedRef = useRef(true);
 
   const verseId = verseIdProp || verseIdCtx;
+  const kind = behavior?.kind || data?.kind || "room";
+  const channelKey = data?.channelKey || behavior?.channelKey || "global";
+  const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
+  const threadId = behavior?.threadId || data?.threadId || null;
+  const selfSubAccId = userSubAccount?.id || null;
+  const autoFetch = behavior?.autoFetch ?? true;
+  const pollMs = behavior?.pollMs ?? 2500;
+  const heartbeatMs = behavior?.heartbeatMs ?? 0;
 
   useEffect(() => {
     fileDraftsRef.current = files;
@@ -92,15 +118,10 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   useEffect(() => {
     return () => {
+      mountedRef.current = false;
       fileDraftsRef.current.forEach(revokeDraftPreview);
     };
   }, []);
-
-  // kind: "room" (default) or "dm"
-  const kind = behavior?.kind || data?.kind || "room";
-  const channelKey = data?.channelKey || behavior?.channelKey || "global";
-  const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
-  const threadId = behavior?.threadId || data?.threadId || null;
 
   const normalizeMessage = useCallback((m) => {
     const row = m && typeof m === "object" ? m : {};
@@ -243,8 +264,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     });
   }, []);
 
-  const handleIntent = (type, payload = {}, meta = {}) =>
+  const handleIntent = useCallback((type, payload = {}, meta = {}) => {
     emitIntent({ type, from: "ChatBlock", payload, meta });
+  }, [emitIntent]);
 
   const openProfileFromMessage = useCallback((message) => {
     const subAccId = message?.senderSubAccId;
@@ -261,17 +283,33 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setReplyTo(message);
   }, []);
 
-  
-  const autoFetch =
-    behavior?.autoFetch ??
-    (kind === "dm" ? true : true); // set room true once endpoint exists
-  
-  const cfg = useMemo(() => {
+  const loadMessages = useCallback(async () => {
+    if (!autoFetch) return;
+
     if (kind === "dm") {
-      return { kind: "dm", endpointBase: "/verses/dm", autoFetch, verseType, threadId };
+      if (!threadId || !verseType) return;
+      const res = await axios.get("/verses/dm/messages", {
+        params: { verseType, threadId, limit: 50 },
+      });
+      const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+      const normalized = rows.map(normalizeMessage);
+      const withReplies = enrichReplies(normalized);
+      if (!mountedRef.current) return;
+      setMessages(withReplies);
+      setThreadMeta(res.data?.thread || null);
+      return;
     }
-    return { kind: "room", endpointBase: "/verses/chat", autoFetch, channelKey };
-  }, [kind, autoFetch, verseType, threadId, channelKey]);
+
+    if (!channelKey || !verseType) return;
+    const res = await axios.get("/verses/chat/messages", {
+      params: { verseType, channelKey, limit: 50 },
+    });
+    const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
+    const normalized = rows.map(normalizeMessage);
+    const withReplies = enrichReplies(normalized);
+    if (!mountedRef.current) return;
+    setMessages(withReplies);
+  }, [autoFetch, channelKey, enrichReplies, kind, normalizeMessage, threadId, verseType]);
 
   useEffect(() => {
     setFiles((prev) => {
@@ -279,47 +317,85 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       return [];
     });
     setMessages([]);
+    setThreadMeta(data?.thread || null);
     setReplyTo(null);
     setJustSentId(null);
     setText("");
-  }, [kind, threadId, channelKey, verseType]);
+    setHeaderMenuOpen(false);
+    setGroupModalMode(null);
+    setGroupQuery("");
+    setGroupResults([]);
+    setGroupSelectedIds([]);
+    setGroupError("");
+  }, [channelKey, data?.thread, kind, threadId, verseType]);
 
-  // Fetch messages (DM or room)
   useEffect(() => {
-    if (!autoFetch) return;
+    void loadMessages();
+  }, [loadMessages, verseId]);
 
-    let cancelled = false;
+  useEffect(() => {
+    const canPoll =
+      autoFetch &&
+      ((kind === "dm" && threadId && verseType) || (kind === "room" && channelKey && verseType));
 
-    (async () => {
+    if (!canPoll) return undefined;
+
+    const timer = setInterval(async () => {
       try {
-        if (kind === "dm") {
-          if (!threadId || !verseType) return;
-
-          const res = await axios.get(`/verses/dm/messages`, {
-            params: { verseType, threadId, limit: 50 },
-          });
-
-          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          const normalized = rows.map(normalizeMessage);
-          const withReplies = enrichReplies(normalized);
-          if (!cancelled) setMessages(withReplies);
-        } else {
-          const res = await axios.get("/verses/chat/messages", {
-            params: { verseType, channelKey, limit: 50 },
-          });
-
-          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          const normalized = rows.map(normalizeMessage);
-          const withReplies = enrichReplies(normalized);
-          if (!cancelled) setMessages(withReplies);
-        }
-      } catch (e) {
-        if (!cancelled) console.error("ChatBlock fetch failed:", e);
+        if (document.visibilityState !== "visible") return;
+        await loadMessages();
+      } catch {
+        // Polling is best-effort.
       }
-    })();
+    }, pollMs);
 
-    return () => { cancelled = true; };
-  }, [kind, autoFetch, threadId, verseType, channelKey, verseId, normalizeMessage, enrichReplies]);
+    return () => clearInterval(timer);
+  }, [autoFetch, channelKey, kind, loadMessages, pollMs, threadId, verseType]);
+
+  useEffect(() => {
+    if (kind !== "room" || !heartbeatMs || !channelKey || !verseType) return undefined;
+
+    let alive = true;
+
+    const beat = async () => {
+      try {
+        if (!alive || document.visibilityState !== "visible") return;
+        await axios.post("/verses/chat/presence/heartbeat", {
+          verseType,
+          channelKey,
+        });
+      } catch {
+        // Presence heartbeat is best-effort.
+      }
+    };
+
+    void beat();
+    const timer = setInterval(() => void beat(), heartbeatMs);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [channelKey, heartbeatMs, kind, verseType]);
+
+  useEffect(() => {
+    if (kind !== "dm" || !behavior?.markReadOnOpen || !threadId || !verseType) return;
+    axios.post("/verses/dm/read", {
+      verseType,
+      threadId,
+    }).catch(() => {
+      // Read state is best-effort.
+    });
+  }, [behavior?.markReadOnOpen, kind, threadId, verseType]);
+
+  useEffect(() => {
+    if (!headerMenuOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (headerMenuRef.current?.contains(event.target)) return;
+      setHeaderMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [headerMenuOpen]);
 
   const isNearBottom = (el, px = 80) =>
     el.scrollHeight - el.scrollTop - el.clientHeight < px;
@@ -330,10 +406,8 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     if (isNearBottom(el)) el.scrollTop = el.scrollHeight;
   }, [messages.length]);
 
-  const pollMs = behavior?.pollMs ?? 2500;
-
-  const onPickFiles = (e) => {
-    const picked = Array.from(e.target.files || []);
+  const onPickFiles = (event) => {
+    const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     const maxFiles = Math.max(1, Number(behavior?.maxAttachments) || 1);
     const drafts = picked.map(makeFileDraft).filter(Boolean);
@@ -344,7 +418,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       dropped.forEach(revokeDraftPreview);
       return clipped;
     });
-    e.target.value = "";
+    event.target.value = "";
   };
 
   const removeFile = (idx) => {
@@ -365,17 +439,19 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     const optimistic = normalizeMessage({
       id: tempId,
       userHandle: selfHandle,
+      displayName: userSubAccount?.profiledata?.name || selfHandle,
       content,
       createdAt: new Date().toISOString(),
-      attachments: files.map((f) => ({ name: f.name, type: f.type })),
-      _optimistic: true,
+      attachments: files.map((file) => ({ name: file.name, type: file.type })),
       replyToId: replyTo?.id || null,
-      replyToSnippet: replyTo?.content?.trim()?.slice(0, 120) || (replyTo?.attachments?.length ? "[attachment]" : "[message]"),
+      replyToSnippet:
+        replyTo?.content?.trim()?.slice(0, 120) ||
+        (replyTo?.attachments?.length ? "[attachment]" : "[message]"),
       replyToName: replyTo?.displayName || replyTo?.userHandle || null,
       replyToHandle: replyTo?.userHandle || null,
     });
 
-    setMessages((m) => [...m, optimistic]);
+    setMessages((current) => [...current, optimistic]);
     setText("");
     setFiles((prev) => {
       prev.forEach(revokeDraftPreview);
@@ -385,126 +461,322 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setJustSentId(tempId);
 
     handleIntent("SEND_CHAT_MESSAGE", {
-      kind: cfg.kind,
-      channelKey: cfg.kind === "room" ? cfg.channelKey : undefined,
-      threadId: cfg.kind === "dm" ? cfg.threadId : undefined,
+      kind,
+      channelKey: kind === "room" ? channelKey : undefined,
+      threadId: kind === "dm" ? threadId : undefined,
       content,
       replyToId: optimistic.replyToId,
       attachments: optimistic.attachments,
     });
 
-    if (!cfg.autoFetch) return;
-
     try {
-      if (cfg.kind === "dm") {
-        if (!cfg.threadId || !cfg.verseType) return;
+      if (kind === "dm") {
+        if (!threadId || !verseType) return;
 
         if (files.length > 0) {
           const form = new FormData();
-          form.append("verseType", String(cfg.verseType));
-          form.append("threadId", String(cfg.threadId));
+          form.append("verseType", String(verseType));
+          form.append("threadId", String(threadId));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToMessageId", String(optimistic.replyToId));
-          files.forEach((f) => form.append("attachments", f.file, f.name));
-
-          await axios.post(`${cfg.endpointBase}/message`, form);
+          files.forEach((file) => form.append("attachments", file.file, file.name));
+          await axios.post("/verses/dm/message", form);
         } else {
-          await axios.post(`${cfg.endpointBase}/message`, {
-            verseType: cfg.verseType,
-            threadId: cfg.threadId,
+          await axios.post("/verses/dm/message", {
+            verseType,
+            threadId,
             content,
             replyToMessageId: optimistic.replyToId,
           });
         }
-
-        const res = await axios.get(`${cfg.endpointBase}/messages`, {
-          params: { verseType: cfg.verseType, threadId: cfg.threadId, limit: 50 },
-        });
-
-        const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-        const normalized = rows.map(normalizeMessage);
-        const withReplies = enrichReplies(normalized);
-        setMessages(withReplies);
       } else {
         if (files.length > 0) {
           const form = new FormData();
           form.append("verseType", String(verseType || ""));
-          form.append("channelKey", String(channelKey || cfg.channelKey || ""));
+          form.append("channelKey", String(channelKey || ""));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
-          files.forEach((f) => form.append("attachments", f.file, f.name));
-
-          await axios.post(`${cfg.endpointBase}/send`, form);
+          files.forEach((file) => form.append("attachments", file.file, file.name));
+          await axios.post("/verses/chat/send", form);
         } else {
-          await axios.post(`${cfg.endpointBase}/send`, {
-            verseType, channelKey, content, replyToId: optimistic.replyToId 
+          await axios.post("/verses/chat/send", {
+            verseType,
+            channelKey,
+            content,
+            replyToId: optimistic.replyToId,
           });
         }
-
-        const res = await axios.get(`${cfg.endpointBase}/messages`, {
-          params: { verseType, channelKey: cfg.channelKey, limit: 50 },
-        });
-
-        const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-        const normalized = rows.map(normalizeMessage);
-        const withReplies = enrichReplies(normalized);
-        setMessages(withReplies);
       }
-    } catch (e) {
-      console.error("Send failed:", e);
+
+      await loadMessages();
+    } catch {
+      // Sending failures are surfaced by the next refresh.
     }
   };
 
+  const currentMembers = useMemo(
+    () => (Array.isArray(threadMeta?.members) ? threadMeta.members : []),
+    [threadMeta]
+  );
+  const currentMemberIds = useMemo(
+    () => new Set(currentMembers.map((member) => String(member.id))),
+    [currentMembers]
+  );
+  const isGroupThread = kind === "dm" && !!threadMeta?.isGroup;
+  const isGroupAuthor =
+    isGroupThread && String(threadMeta?.createdBySubaccountId || "") === String(selfSubAccId || "");
+  const showGroupMenu = !!ui?.enableGroupMenu && isGroupThread;
+
   useEffect(() => {
-    if (!autoFetch) return;
+    if (groupModalMode !== "add") {
+      setGroupResults([]);
+      setGroupSearching(false);
+      return;
+    }
 
-    const canPoll =
-      (kind === "dm" && threadId && verseType) ||
-      (kind === "room" && channelKey && verseType);
+    const query = String(groupQuery || "").trim();
+    if (!query) {
+      setGroupResults([]);
+      setGroupSearching(false);
+      return;
+    }
 
-    if (!canPoll) return;
+    let cancelled = false;
+    setGroupSearching(true);
 
-    const t = setInterval(async () => {
+    const timer = setTimeout(async () => {
       try {
-        if (document.visibilityState !== "visible") return;
-
-        if (kind === "dm") {
-          const res = await axios.get("/verses/dm/messages", { params: { verseType, threadId, limit: 50 }});
-          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          const normalized = rows.map(normalizeMessage);
-          const withReplies = enrichReplies(normalized);
-          setMessages(withReplies);
-        } else {
-          const res = await axios.get("/verses/chat/messages", { params: { verseType, channelKey, limit: 50 }});
-          const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
-          const normalized = rows.map(normalizeMessage);
-          const withReplies = enrichReplies(normalized);
-          setMessages(withReplies);
-        }
+        const res = await axios.get("/verses/users/search", {
+          params: {
+            verseType,
+            q: query,
+            limit: 8,
+          },
+        });
+        const rows = Array.isArray(res.data?.users) ? res.data.users : [];
+        if (cancelled) return;
+        setGroupResults(
+          rows.filter((user) => {
+            const userId = String(user?.id || "");
+            return userId && !currentMemberIds.has(userId) && userId !== String(selfSubAccId || "");
+          })
+        );
       } catch {
-        // Polling is best-effort; next tick will retry.
+        if (!cancelled) setGroupResults([]);
+      } finally {
+        if (!cancelled) setGroupSearching(false);
       }
-    }, pollMs);
+    }, 250);
 
-    return () => clearInterval(t);
-  }, [kind, threadId, channelKey, verseType, autoFetch, pollMs, normalizeMessage, enrichReplies]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [currentMemberIds, groupModalMode, groupQuery, selfSubAccId, verseType]);
+
+  const toggleGroupSelection = useCallback((id) => {
+    const key = String(id);
+    setGroupSelectedIds((prev) => (
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    ));
+  }, []);
+
+  const closeGroupModal = useCallback(() => {
+    setGroupModalMode(null);
+    setGroupQuery("");
+    setGroupResults([]);
+    setGroupSelectedIds([]);
+    setGroupError("");
+    setGroupBusy(false);
+  }, []);
+
+  const runGroupAction = useCallback(async (mode) => {
+    if (!threadId || !verseType) return;
+    if ((mode === "add" || mode === "remove") && groupSelectedIds.length === 0) return;
+
+    setGroupBusy(true);
+    setGroupError("");
+    try {
+      if (mode === "add") {
+        await axios.post("/verses/dm/group/members/add", {
+          verseType,
+          threadId,
+          participantSubAccIds: groupSelectedIds,
+        });
+      } else {
+        await axios.post("/verses/dm/group/members/remove", {
+          verseType,
+          threadId,
+          participantSubAccIds: groupSelectedIds,
+        });
+      }
+
+      closeGroupModal();
+      await loadMessages();
+    } catch (error) {
+      setGroupError(error?.response?.data?.error || "Could not update the group.");
+    } finally {
+      setGroupBusy(false);
+    }
+  }, [closeGroupModal, groupSelectedIds, loadMessages, threadId, verseType]);
+
+  const handleLeaveGroup = useCallback(async () => {
+    if (!threadId || !verseType) return;
+    setGroupBusy(true);
+    try {
+      await axios.post("/verses/dm/group/leave", {
+        verseType,
+        threadId,
+      });
+      handleIntent("LEAVE_DM_THREAD");
+    } catch (error) {
+      setGroupError(error?.response?.data?.error || "Could not leave the group.");
+    } finally {
+      setGroupBusy(false);
+      setHeaderMenuOpen(false);
+    }
+  }, [handleIntent, threadId, verseType]);
+
+  const handleDeleteGroup = useCallback(async () => {
+    if (!threadId || !verseType) return;
+    setGroupBusy(true);
+    try {
+      await axios.post("/verses/dm/thread/delete", {
+        verseType,
+        threadId,
+      });
+      handleIntent("LEAVE_DM_THREAD");
+    } catch (error) {
+      setGroupError(error?.response?.data?.error || "Could not delete the group.");
+    } finally {
+      setGroupBusy(false);
+      setHeaderMenuOpen(false);
+    }
+  }, [handleIntent, threadId, verseType]);
+
+  const handleBack = useCallback(() => {
+    if (ui?.backIntent === "room" || kind === "room") {
+      handleIntent("LEAVE_CHAT_ROOM");
+      return;
+    }
+    handleIntent("LEAVE_DM_THREAD");
+  }, [handleIntent, kind, ui?.backIntent]);
+
+  const displayTitle = useMemo(() => {
+    if (kind === "room") return ui?.title || "Global chat";
+    const otherProfile =
+      threadMeta?.other?.profiledata ||
+      threadMeta?.others?.[0]?.profiledata ||
+      threadMeta?.members?.find((member) => String(member?.id || "") !== String(selfSubAccId || ""))?.profiledata ||
+      null;
+    const directTitle =
+      otherProfile?.name ||
+      otherProfile?.displayName ||
+      otherProfile?.username ||
+      "";
+
+    if (threadMeta?.isGroup) {
+      return threadMeta?.title || ui?.title || "Messages";
+    }
+
+    return directTitle || ui?.title || "Messages";
+  }, [
+    kind,
+    selfSubAccId,
+    threadMeta?.isGroup,
+    threadMeta?.members,
+    threadMeta?.other?.profiledata,
+    threadMeta?.others,
+    threadMeta?.title,
+    ui?.title,
+  ]);
+
+  const removableMembers = useMemo(
+    () => currentMembers.filter((member) => String(member.id) !== String(threadMeta?.createdBySubaccountId || "")),
+    [currentMembers, threadMeta?.createdBySubaccountId]
+  );
+
+  const selectedMemberSet = useMemo(() => new Set(groupSelectedIds.map(String)), [groupSelectedIds]);
+  const filteredRemovableMembers = useMemo(() => {
+    const query = safeLower(groupQuery);
+    if (!query) return removableMembers;
+    return removableMembers.filter((member) => {
+      const username = safeLower(member?.profiledata?.username);
+      const name = safeLower(member?.profiledata?.name);
+      return username.includes(query) || name.includes(query);
+    });
+  }, [groupQuery, removableMembers]);
 
   return (
     <div className="v-chat">
       <div className="v-chat-head">
-        <div className="v-chat-title">
-          <div className="v-chat-name">{ui?.title || "Chat"}</div>
+        <div className="v-chat-headMain">
+          <div className="v-chat-title">
+            <div className="v-chat-name">{displayTitle}</div>
+          </div>
         </div>
 
-        {ui?.showLeave && (
-          <button
-            type="button"
-            className="v-chat-leave"
-            onClick={() => handleIntent("LEAVE_CHAT_ROOM")}
-          >
-            Leave
-          </button>
-        )}
+        <div className="v-chat-headActions" ref={headerMenuRef}>
+          {showGroupMenu ? (
+            <>
+              <button
+                type="button"
+                className="v-chat-menuBtn"
+                onClick={() => setHeaderMenuOpen((open) => !open)}
+                aria-label="Open group actions"
+                aria-expanded={headerMenuOpen}
+              >
+                <span className="v-chat-menuBtnIcon" aria-hidden="true">
+                  <EllipsisVertical size={18} />
+                </span>
+              </button>
+
+              {headerMenuOpen ? (
+                <div className="v-chat-menu">
+                  {isGroupAuthor ? (
+                    <>
+                      <button type="button" onClick={() => { setGroupModalMode("add"); setHeaderMenuOpen(false); }}>
+                        <UserPlus size={14} />
+                        <span>Add members</span>
+                      </button>
+                      <button type="button" onClick={() => { setGroupModalMode("remove"); setHeaderMenuOpen(false); }}>
+                        <UserMinus size={14} />
+                        <span>Remove members</span>
+                      </button>
+                      <button type="button" className="is-danger" onClick={() => void handleDeleteGroup()}>
+                        <Trash2 size={14} />
+                        <span>Delete group</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="is-danger" onClick={() => void handleLeaveGroup()}>
+                      <LogOut size={14} />
+                      <span>Leave group</span>
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {ui?.showLeave ? (
+            <button
+              type="button"
+              className="v-chat-leave"
+              onClick={() => handleIntent("LEAVE_CHAT_ROOM")}
+            >
+              Leave
+            </button>
+          ) : null}
+
+          {ui?.showBack ? (
+            <button type="button" className="v-chat-back" onClick={handleBack} aria-label="Back to threads">
+              <span className="v-chat-backIcon" aria-hidden="true">
+                <ArrowLeft size={18} />
+              </span>
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className={`v-chat-list ${!messages.length ? "v-chat-center" : "v-chat-start"}`} ref={listRef}>
@@ -515,29 +787,40 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             onClick={() => openProfileFromMessage(m)}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
                 openProfileFromMessage(m);
               }
             }}
             title="Open profile"
           >
-            <div >
-              {m.pfp ? <CardContain dataType="image" dimensions="3rem" border="1px solid rgba(255,255,255,0.10)" shape="circle" upData={true} content={m.pfp} /> : <div className="v-chat-avatarFallback">{(m.displayName||"?")[0]}</div>}
+            <div>
+              {m.pfp ? (
+                <CardContain
+                  dataType="image"
+                  dimensions="3rem"
+                  border="1px solid rgba(255,255,255,0.10)"
+                  shape="circle"
+                  upData={true}
+                  content={m.pfp}
+                />
+              ) : (
+                <div className="v-chat-avatarFallback">{(m.displayName || "?")[0]}</div>
+              )}
             </div>
 
             <div className="v-chat-body">
               <div className="v-chat-meta">
                 <span className="v-chat-displayName">{m.displayName}</span>
                 <span className="v-chat-handle">@{m.userHandle}</span>
-                <span className="v-chat-time">{m.createdAt ? new Date(m.createdAt).toLocaleTimeString() : ""}</span>
+                <span className="v-chat-time">{m.createdAt ? formatShortDate(m.createdAt) : ""}</span>
                 <button
                   type="button"
                   className="v-chat-replyAction"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
                     startReply(m);
                   }}
                 >
@@ -545,7 +828,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                 </button>
               </div>
 
-              {m.replyToId && (
+              {m.replyToId ? (
                 <div className="v-chat-replyPreview">
                   <div className="v-chat-replyPreviewLine" />
                   <div className="v-chat-replyPreviewBody">
@@ -557,9 +840,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                     </div>
                   </div>
                 </div>
-              )}
+              ) : null}
 
-              {Array.isArray(m.attachments) && m.attachments.length > 0 && (
+              {Array.isArray(m.attachments) && m.attachments.length > 0 ? (
                 <div className="v-chat-attachments">
                   {m.attachments.map((a, i) => (
                     (a?.url && (isImageMime(a?.type) || isImageUrl(a?.url))) ? (
@@ -569,7 +852,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                         href={a.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(event) => event.stopPropagation()}
                       >
                         <img
                           className="v-chat-attachmentImage"
@@ -585,7 +868,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                         href={a.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(event) => event.stopPropagation()}
                       >
                         <span className="v-chat-attachmentFile">
                           <FileI size={14} />
@@ -602,7 +885,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                     )
                   ))}
                 </div>
-              )}
+              ) : null}
 
               {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
                 <div className="v-chat-text">{m.content}</div>
@@ -611,10 +894,10 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           </div>
         ))}
 
-        {!messages.length && <div className="v-chat-empty ">Be the first to chat!</div>}
+        {!messages.length ? <div className="v-chat-empty">Be the first to chat!</div> : null}
       </div>
 
-      {replyTo && (
+      {replyTo ? (
         <div className="v-chat-replybar">
           <div className="v-chat-replybarMeta">
             <div className="v-chat-replybarTop">
@@ -629,12 +912,12 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             ×
           </button>
         </div>
-      )}
+      ) : null}
 
-      {files.length > 0 && (
+      {files.length > 0 ? (
         <div className="v-chat-files">
           {files.map((f, idx) => (
-            <div key={idx} className="v-chat-file">
+            <div key={f.id || idx} className="v-chat-file">
               <div className="v-chat-fileMain">
                 {f.previewUrl ? (
                   <img className="v-chat-filePreview" src={f.previewUrl} alt={f.name} />
@@ -649,7 +932,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             </div>
           ))}
         </div>
-      )}
+      ) : null}
 
       <div className="v-chat-compose">
         <button
@@ -672,18 +955,116 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
         <input
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(event) => setText(event.target.value)}
           placeholder={ui?.placeholder || "Start Yapping"}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              send();
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              void send();
             }
           }}
         />
 
-        <button className="v-chat-sendBtn" type="button" onClick={send}>Send</button>
+        <button
+          className="v-chat-sendBtn"
+          type="button"
+          onClick={() => void send()}
+          aria-label="Send message"
+          title="Send"
+        >
+          <span className="v-chat-sendBtnIcon" aria-hidden="true">
+            <SendI size={18} />
+          </span>
+        </button>
       </div>
+
+      {groupModalMode ? (
+        <div className="v-chat-groupModalRoot" role="dialog" aria-modal="true">
+          <button type="button" className="v-chat-groupModalBackdrop" onClick={closeGroupModal} />
+          <div className="v-chat-groupModalCard">
+            <div className="v-chat-groupModalTitle">
+              {groupModalMode === "add" ? "Add members" : "Remove members"}
+            </div>
+
+            <input
+              className="v-chat-groupModalInput"
+              value={groupQuery}
+              onChange={(event) => setGroupQuery(event.target.value)}
+              placeholder={groupModalMode === "add" ? "Search usernames" : "Search current members"}
+            />
+
+            {groupError ? <div className="v-chat-groupModalError">{groupError}</div> : null}
+
+            <div className="v-chat-groupModalList">
+              {groupModalMode === "add" ? (
+                <>
+                  {groupSearching ? <LoadingState compact /> : null}
+                  {!groupSearching && groupResults.length === 0 ? (
+                    <div className="v-chat-groupModalHint">No matching users.</div>
+                  ) : null}
+                  {groupResults.map((user) => {
+                    const username = user?.profiledata?.username || "";
+                    const name = user?.profiledata?.name || username || "User";
+                    const selected = selectedMemberSet.has(String(user.id));
+                    return (
+                      <button
+                        key={user.id}
+                        type="button"
+                        className={`v-chat-groupModalRow${selected ? " is-selected" : ""}`}
+                        onClick={() => toggleGroupSelection(user.id)}
+                      >
+                        <div className="v-chat-groupModalRowCopy">
+                          <span>{name}</span>
+                          <small>@{username}</small>
+                        </div>
+                        <span className={`v-chat-groupModalCheck${selected ? " is-on" : ""}`}>{selected ? "Selected" : "Select"}</span>
+                      </button>
+                    );
+                  })}
+                </>
+              ) : (
+                <>
+                  {!filteredRemovableMembers.length ? (
+                    <div className="v-chat-groupModalHint">No removable members.</div>
+                  ) : null}
+                  {filteredRemovableMembers.map((member) => {
+                    const username = member?.profiledata?.username || "";
+                    const name = member?.profiledata?.name || username || "User";
+                    const selected = selectedMemberSet.has(String(member.id));
+                    return (
+                      <button
+                        key={member.id}
+                        type="button"
+                        className={`v-chat-groupModalRow${selected ? " is-selected" : ""}`}
+                        onClick={() => toggleGroupSelection(member.id)}
+                      >
+                        <div className="v-chat-groupModalRowCopy">
+                          <span>{name}</span>
+                          <small>@{username}</small>
+                        </div>
+                        <span className={`v-chat-groupModalCheck${selected ? " is-on" : ""}`}>{selected ? "Selected" : "Select"}</span>
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+
+            <div className="v-chat-groupModalActions">
+              <button type="button" onClick={closeGroupModal}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={groupBusy || groupSelectedIds.length === 0}
+                onClick={() => void runGroupAction(groupModalMode)}
+              >
+                {groupModalMode === "add" ? "Add" : "Remove"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

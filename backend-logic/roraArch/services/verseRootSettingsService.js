@@ -7,6 +7,7 @@ import {
   validateVerseRootPatch,
 } from "../contracts/verseRootSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
+import { logger } from "../../shared/logger.js";
 
 function clone(v) {
   return JSON.parse(JSON.stringify(v));
@@ -71,7 +72,7 @@ export async function getVerseRootSettings(req, res) {
       },
     });
   } catch (error) {
-    console.error("[verseRootSettings.get] failed:", error);
+    logger.error({ err: error, context: "getVerseRootSettings" }, "Failed to fetch verse root settings");
     return res.status(500).json({ message: "Failed to fetch verse root settings" });
   }
 }
@@ -117,7 +118,7 @@ export async function patchVerseRootSettings(req, res) {
         });
       }
     } catch (err) {
-      console.error("[verseRootSettings.patch] invariant check failed:", err);
+      logger.error({ err, context: "patchVerseRootSettings.invariant" }, "Verse root invariant check failed");
       return res.status(503).json({
         code: "verse_invariant_check_failed",
         message: "Unable to validate verse settings right now.",
@@ -196,7 +197,7 @@ export async function patchVerseRootSettings(req, res) {
         changedKeys.push(`verseOverrides.${verseKey}`);
       }
     }
-    console.log(`[verseRootSettings.patch] userId=${userId} keys=[${changedKeys.join(",")}]`);
+    logger.info({ userId, changedKeys }, "Verse root settings updated");
 
     // Invalidate recommendation cache if recommendation-related toggles changed
     if (patch.verseSystem?.recommendations || patch.verseSystem?.data) {
@@ -216,7 +217,7 @@ export async function patchVerseRootSettings(req, res) {
       },
     });
   } catch (error) {
-    console.error("[verseRootSettings.patch] failed:", error);
+    logger.error({ err: error, context: "patchVerseRootSettings" }, "Failed to update verse root settings");
     return res.status(500).json({ message: "Failed to update verse root settings" });
   }
 }

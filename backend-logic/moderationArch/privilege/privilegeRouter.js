@@ -26,6 +26,7 @@ import * as bugReportService from "../bugReport/bugReportService.js";
 import * as feedbackService from "../feedback/feedbackService.js";
 import * as appealService from "../appeals/appealService.js";
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -141,7 +142,7 @@ router.post("/auth/logout", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.LOGOUT,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     res.clearCookie(getCookieName(), cookieOptions());
     return res.json({ ok: true });
@@ -208,6 +209,17 @@ function reqContext(req) {
     sessionId: req.privilegedSession.id,
     stepUpVerified: verifyStepUpToken(req),
   };
+}
+
+async function restoreContentWithScope({ actor, subjectType, subjectId }) {
+  // Base permission check — at minimum the actor needs restore_content_own
+  assertCan(actor, "restore_content_own");
+
+  // Delegate ownership enforcement to the repository layer
+  return repository.restoreSubject(subjectType, subjectId, {
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+  });
 }
 
 // ─── Verdict Chain Enrichment ────────────────────────────────────────
@@ -330,7 +342,7 @@ router.post("/actions/clear", async (req, res) => {
       newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
@@ -340,7 +352,7 @@ router.post("/actions/clear", async (req, res) => {
       targetId: `${subjectType}:${subjectId}`,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ updated });
   } catch (err) {
@@ -372,7 +384,7 @@ router.post("/actions/soft-hide", async (req, res) => {
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
@@ -383,7 +395,7 @@ router.post("/actions/soft-hide", async (req, res) => {
       payload: { reasonCodes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ updated });
   } catch (err) {
@@ -415,7 +427,7 @@ router.post("/actions/quarantine", async (req, res) => {
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
@@ -426,7 +438,7 @@ router.post("/actions/quarantine", async (req, res) => {
       payload: { reasonCodes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ updated });
   } catch (err) {
@@ -458,7 +470,7 @@ router.post("/actions/remove", async (req, res) => {
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
@@ -469,7 +481,7 @@ router.post("/actions/remove", async (req, res) => {
       payload: { reasonCodes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ updated });
   } catch (err) {
@@ -481,22 +493,10 @@ router.post("/actions/restore", async (req, res) => {
   try {
     const { subjectType, subjectId } = req.body;
     const actor = req.privilegedActor;
-
-    const prev = await repository.getSubjectState(subjectType, subjectId);
-    if (!prev) return res.status(404).json({ error: "Subject not found" });
-
-    // Scope check: Mod can only restore own decisions, Admin can restore Mod/system, Root can restore anything
-    const isOwnDecision = prev.actioned_by === actor.id;
-    if (isOwnDecision) {
-      assertCan(actor, "restore_content_own");
-    } else {
-      assertCan(actor, "restore_content_any");
-    }
-
-    const updated = await repository.updateSubjectState(subjectType, subjectId, {
-      visibility_state: VISIBILITY_STATES.VISIBLE,
-      decision_state: DECISION_STATES.CLEAN,
-      actioned_by: actor.id,
+    const { prev, updated, restoredOwnDecision } = await restoreContentWithScope({
+      actor,
+      subjectType,
+      subjectId,
     });
 
     recordPrivilegedEvent({
@@ -507,7 +507,7 @@ router.post("/actions/restore", async (req, res) => {
       newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: actor.id,
@@ -515,10 +515,10 @@ router.post("/actions/restore", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_RESTORED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
-      payload: { restoredOwnDecision: isOwnDecision },
+      payload: { restoredOwnDecision },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ updated });
   } catch (err) {
@@ -576,7 +576,7 @@ router.post("/reports/:reportId/resolve", async (req, res) => {
       payload: { action, status },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -600,7 +600,7 @@ router.post("/reports/:reportId/escalate", async (req, res) => {
       targetId: req.params.reportId,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -638,7 +638,7 @@ router.post("/users/:userId/restrict", async (req, res) => {
       payload: { durationHours, restrictions },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ restricted: true, durationHours });
   } catch (err) {
@@ -672,7 +672,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       reasonCodes: [reason || "other"],
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     auditService.recordAuditEvent({
       actorAccountId: req.privilegedActor.id,
@@ -683,7 +683,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       payload: { reason },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ banned: true });
   } catch (err) {
@@ -720,7 +720,7 @@ router.post("/users/:userId/lift-ban", async (req, res) => {
       payload: { liftedOwnBan: isOwnBan },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ banLifted: true });
   } catch (err) {
@@ -859,7 +859,7 @@ router.post("/policy/create", async (req, res) => {
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
       stepUpVerified: ctx.stepUpVerified,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.status(201).json({ policyVersion });
   } catch (err) {
@@ -887,7 +887,7 @@ router.post("/policy/:policyId/activate", async (req, res) => {
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
       stepUpVerified: true,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ activated });
   } catch (err) {
@@ -1087,7 +1087,7 @@ router.post("/bug-reports/:reportId/status", async (req, res) => {
       payload: { status, notes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -1110,7 +1110,7 @@ router.post("/bug-reports/:reportId/override-severity", async (req, res) => {
       payload: { severity, reason },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -1133,7 +1133,7 @@ router.post("/bug-reports/:reportId/assign", async (req, res) => {
       payload: { assigneeAccountId },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -1155,7 +1155,7 @@ router.post("/bug-reports/:reportId/comment", async (req, res) => {
       targetId: req.params.reportId,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ comment });
   } catch (err) {
@@ -1178,7 +1178,7 @@ router.post("/bug-reports/:reportId/resolve", async (req, res) => {
       payload: { resolutionNotes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ report });
   } catch (err) {
@@ -1228,7 +1228,7 @@ router.post("/feedback/:feedbackId/respond", async (req, res) => {
       payload: { isInternal: !!isInternal },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ response });
   } catch (err) {
@@ -1249,7 +1249,7 @@ router.post("/feedback/:feedbackId/close", async (req, res) => {
       targetId: req.params.feedbackId,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ feedback });
   } catch (err) {
@@ -1262,6 +1262,18 @@ router.post("/feedback/:feedbackId/assign", async (req, res) => {
     assertCan(req.privilegedActor, "review_feedback");
     const { assigneeAccountId } = req.body;
     const feedback = await feedbackService.assignFeedback(req.params.feedbackId, assigneeAccountId, req.privilegedActor);
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.FEEDBACK_ASSIGNED,
+      targetType: PRIV_AUDIT_TARGETS.CONTENT,
+      targetId: req.params.feedbackId,
+      payload: { assigneeAccountId },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
     return res.json({ feedback });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -1310,7 +1322,7 @@ router.post("/appeals/:appealId/uphold", async (req, res) => {
       payload: { notes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ appeal });
   } catch (err) {
@@ -1333,7 +1345,7 @@ router.post("/appeals/:appealId/overturn", async (req, res) => {
       payload: { notes },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ appeal });
   } catch (err) {
@@ -1354,7 +1366,7 @@ router.post("/appeals/:appealId/escalate", async (req, res) => {
       targetId: req.params.appealId,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ appeal });
   } catch (err) {
@@ -1497,7 +1509,7 @@ router.post("/actions/batch", async (req, res) => {
           previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
           newState: { visibility: mapping.v, decision: mapping.d },
           reasonCodes, ipAddress: req.ip, sessionId: req.privilegedSession.id,
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
         auditService.recordAuditEvent({
           actorAccountId: actor.id, actorTier: actor.tier,
@@ -1505,7 +1517,7 @@ router.post("/actions/batch", async (req, res) => {
           targetId: `${item.subjectType}:${item.subjectId}`,
           payload: { reasonCodes, batchAction: true },
           ipAddress: req.ip, sessionId: req.privilegedSession.id,
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
         results.push({ ...item, success: true });
         processed++;
@@ -1552,7 +1564,7 @@ router.post("/queue/assign", async (req, res) => {
       payload: { assigneeAccountId, itemCount: items.length, assigned },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ assigned });
   } catch (err) {
@@ -1695,7 +1707,7 @@ router.get("/reports/transparency", async (req, res) => {
       payload: { from, to },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({
       period: { from, to },
@@ -1760,7 +1772,7 @@ router.post("/actions/notify-owner", async (req, res) => {
           subjectId,
           notificationType,
           customMessage,
-        }).catch(() => {});
+        }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
       }
     } catch (_) { /* inbox hook not available yet */ }
 
@@ -1773,7 +1785,7 @@ router.post("/actions/notify-owner", async (req, res) => {
       payload: { notificationType, customMessage },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
-    }).catch(() => {});
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ notified: true });
   } catch (err) {

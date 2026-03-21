@@ -16,6 +16,7 @@ import * as authService from "./privilegeAuthService.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
+import { logger } from "../../shared/logger.js";
 import {
   EMERGENCY_STATES,
   PRIV_AUDIT_ACTIONS,
@@ -68,7 +69,7 @@ export async function activateWritesDisabled(actor, params = {}, reqContext = {}
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
 
   return newState;
 }
@@ -108,7 +109,7 @@ export async function activateFullLockdown(actor, params = {}, reqContext = {}) 
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
 
   return newState;
 }
@@ -144,7 +145,7 @@ export async function deactivateKillSwitch(actor, reqContext = {}) {
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
 
   return newState;
 }
@@ -173,7 +174,7 @@ export async function massSessionRevoke(actor, reqContext = {}) {
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
 
   return { revoked: true };
 }
@@ -212,7 +213,7 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
     },
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
-  }).catch(() => {});
+  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
 
   return { suspended: true };
 }

@@ -22,6 +22,7 @@ import {
   MOD_EVENT_TYPES,
 } from "../shared/contracts.js";
 import { fetchAndNormalize } from "../moderation/subjectNormalizer.js";
+import { logger } from "../../shared/logger.js";
 
 const APPEALABLE_STATES = new Set([
   VISIBILITY_STATES.SOFT_HIDDEN,
@@ -121,7 +122,10 @@ export async function getAppealDetail(appealId) {
   if (!appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
 
   const [contentDetail, currentModState, eventsResult] = await Promise.all([
-    fetchAndNormalize(appeal.subject_type, appeal.subject_id).catch(() => null),
+    fetchAndNormalize(appeal.subject_type, appeal.subject_id).catch((err) => {
+      logger.error({ err, context: "appealService.getAppealDetail", appealId }, "Failed to normalize appealed content");
+      return null;
+    }),
     repository.getSubjectState(appeal.subject_type, appeal.subject_id),
     supabase.from("appeal_events").select("*").eq("appeal_id", appealId).order("created_at", { ascending: true }),
   ]);
@@ -166,15 +170,14 @@ export async function overturnAppeal(appealId, notes, callerAccount) {
   const appeal = await getAppeal(appealId);
   if (!appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
 
-  // Restore the content
-  const prev = await repository.getSubjectState(appeal.subject_type, appeal.subject_id);
-  if (prev) {
-    await repository.updateSubjectState(appeal.subject_type, appeal.subject_id, {
-      visibility_state: VISIBILITY_STATES.VISIBLE,
-      decision_state: DECISION_STATES.CLEAN,
-      actioned_by: callerAccount.id,
-    });
+  // Restore the content via repository-enforced scope check
+  const { prev } = await repository.restoreSubject(
+    appeal.subject_type,
+    appeal.subject_id,
+    { actorAccountId: callerAccount.id, actorTier: callerAccount.tier },
+  );
 
+  if (prev) {
     recordPrivilegedEvent({
       subjectType: appeal.subject_type,
       subjectId: appeal.subject_id,
@@ -184,7 +187,9 @@ export async function overturnAppeal(appealId, notes, callerAccount) {
       newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
       ipAddress: null,
       notes: `Appeal overturned: ${notes}`,
-    }).catch(() => {});
+    }).catch((err) => {
+      logger.error({ err, context: "appealService.overturnAppeal", appealId }, "Failed to record privileged restore event");
+    });
   }
 
   const { data: updated, error } = await supabase
@@ -291,5 +296,7 @@ async function insertEvent(appealId, eventType, actorAccountId, notes) {
       actor_account_id: actorAccountId,
       notes,
     })
-    .catch(() => {});
+    .catch((err) => {
+      logger.error({ err, context: "appealService.insertEvent", appealId, eventType }, "Failed to insert appeal event");
+    });
 }
