@@ -1277,7 +1277,7 @@ function MainShellInner() {
             onClick={() => setVerseSettingsOpen((v) => !v)}
             aria-label="Verse settings"
           >
-            <Settings size={18} />
+            <Settings2 size={18} />
           </button>
           <button
             type="button"
@@ -1285,7 +1285,7 @@ function MainShellInner() {
             onClick={() => navigate("/settings")}
             aria-label="Main settings"
           >
-            <Settings2 size={18} />
+            <Settings size={18} />
           </button>
         </div>
       </header>

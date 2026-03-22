@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
+import {
+  getPacketAuthorUsername,
+  getPacketCreatedAt,
+  getPacketLikedByMe,
+  getPacketMetricCounts,
+  getPacketPostText,
+  getPacketPostType,
+  getPacketSubaccountId,
+} from "../../../main/contracts/contentPacket.js";
 import "../../../verse.css";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI, LeftI, RightI } from "../../../assets/svg.jsx";
 
@@ -260,7 +270,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [availableBoards, setAvailableBoards] = useState([]);
   const [savedBoardIds, setSavedBoardIds] = useState(new Set());
   const [savingBoardId, setSavingBoardId] = useState(null);
-  const [saveFeedback, setSaveFeedback] = useState(null);
+  // save feedback now uses toast notifications
   const [savesRefreshTick, setSavesRefreshTick] = useState(0);
   const [boardPickerMounted, setBoardPickerMounted] = useState(false);
   const [boardPickerClosing, setBoardPickerClosing] = useState(false);
@@ -423,29 +433,27 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     const profile = p.user_profile || p.userProfile || p.author || {};
     const media = p.media || null;
-
-    const subAccId = p.verse_subaccount_id ?? p.verseSubaccountId ?? profile.verse_subaccount_id ?? null;
+    const subAccId = getPacketSubaccountId(p, profile);
+    const counts = getPacketMetricCounts(p);
 
     return {
       id: p.id,
       subAccId,
-      postType: p.post_type || p.postType || "post",
-      text: p.text_content || p.text || p.caption || "",
+      postType: getPacketPostType(p),
+      text: getPacketPostText(p),
       hashtags: p.hashtags || [],
-      createdAt: p.created_at || p.createdAt || null,
-
-      likeCount: Number(p.like_count ?? p.likeCount ?? 0),
-      commentCount: Number(p.comment_count ?? p.commentCount ?? 0),
-      saveCount: Number(p.save_count ?? p.saveCount ?? 0),
-
-      likedByMe: !!(p.liked_by_me ?? p.likedByMe ?? p.liked ?? false),
-      viewCount: Number(p.view_count ?? p.viewCount ?? 0),
+      createdAt: getPacketCreatedAt(p),
+      likeCount: counts.likes,
+      commentCount: counts.comments,
+      saveCount: counts.saves,
+      likedByMe: getPacketLikedByMe(p),
+      viewCount: counts.views,
 
       author: {
         id: profile.id,
         subAccId,
-        username: profile.username,
-        name: profile.name || profile.username,
+        username: getPacketAuthorUsername(p, profile),
+        name: profile.name || getPacketAuthorUsername(p, profile),
         pfp: profile.pfp || profile.profile_picture || null,
       },
 
@@ -541,11 +549,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           res.data?.item ||
           res.data;
 
-        console.log("feed/item view fields:", {
-          view_count: payloadPost?.view_count,
-          viewCount: payloadPost?.viewCount,
-          full: payloadPost,
-        });
+        if (import.meta.env.DEV) {
+          console.log("feed/item view fields:", {
+            view_count: payloadPost?.view_count,
+            viewCount: payloadPost?.viewCount,
+            full: payloadPost,
+          });
+        }
 
         const nextPost = normalizePost(payloadPost);
         const nextBreakdown = res.data?.breakdown || null;
@@ -707,7 +717,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   useEffect(() => {
     setBoardPickerOpen(false);
-    setSaveFeedback(null);
+
     setSavingBoardId(null);
     setSavedBoardIds(new Set());
     setSavesRefreshTick(0);
@@ -885,7 +895,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const toggleBoardPicker = () => {
     if (!post?.id) return;
-    setSaveFeedback(null);
+
     setBoardPickerOpen((prev) => !prev);
   };
 
@@ -1016,10 +1026,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const openCreateBoard = () => {
     setBoardPickerOpen(false);
-    setSaveFeedback({
-      tone: "info",
-      text: "Create a board, then tap Save to board again.",
-    });
+    toast("Create a board, then tap Save to board again.");
     handleIntent("OPEN_BOARD_CREATION", { subAccId, verseType });
   };
 
@@ -1037,7 +1044,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     try {
       setSavingBoardId(boardId);
       setBoardsError("");
-      setSaveFeedback(null);
+  
 
       // Optimistic: mark board as saved and bump visible save count instantly.
       setSavedBoardIds((prev) => {
@@ -1095,22 +1102,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       if (added) {
         setSavesRefreshTick((n) => n + 1);
-        handleIntent("BOARD_CONTENT_UPDATED", {
-          boardId,
-          postId: post.id,
-          verseType,
-          action: "add",
-        });
         setBoardPickerOpen(false);
-        setSaveFeedback({
-          tone: "success",
-          text: `Saved to ${board?.name || "board"}.`,
-        });
+        toast.success(`Saved to ${board?.name || "board"}.`);
       } else {
-        setSaveFeedback({
-          tone: "info",
-          text: `Already saved in ${board?.name || "that board"}.`,
-        });
+        toast(`Already saved in ${board?.name || "that board"}.`);
       }
     } catch (e) {
       // Roll back optimistic updates on failure.
@@ -1129,13 +1124,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       );
 
       console.error("[PostFocus] save to board failed:", e);
-      setSaveFeedback({
-        tone: "error",
-        text:
-          e?.response?.data?.error ||
-          e?.response?.data?.message ||
-          "Could not save this post to that board.",
-      });
+      toast.error(
+        e?.response?.data?.error ||
+        e?.response?.data?.message ||
+        "Could not save this post to that board."
+      );
     } finally {
       setSavingBoardId(null);
     }
@@ -1406,11 +1399,6 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           </div>
         ) : null}
 
-        {saveFeedback?.text ? (
-          <div className={`v-postFocus-saveFeedback is-${saveFeedback.tone || "info"}`}>
-            {saveFeedback.text}
-          </div>
-        ) : null}
       </div>
     </div>
   );
@@ -2436,4 +2424,3 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
     </div>
   );
 }
-

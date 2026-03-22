@@ -1332,7 +1332,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   aria-label="Verse settings"
                   title="Verse settings"
                 >
-                  <Settings size={16} />
+                  <Settings2 size={16} />
                 </button>
                 <button
                   type="button"
@@ -1344,7 +1344,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                   aria-label="Main settings"
                   title="Main settings"
                 >
-                  <Settings2 size={16} />
+                  <Settings size={16} />
                 </button>
                 <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>

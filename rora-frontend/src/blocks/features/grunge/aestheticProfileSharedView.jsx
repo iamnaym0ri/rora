@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI } from "../../../assets/svg.jsx";
+import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
 import "../../../verse.css";
 
 export function safeUrl(apiBase, u) {
@@ -184,20 +185,15 @@ export function firstMediaUrl(item) {
 }
 
 export function itemCaption(item) {
-  return item?.caption || item?.text || item?.text_content || "";
+  return getPacketPostText(item);
 }
 
 export function getItemCounts(item) {
-  return {
-    likes: Number(item?.likeCount ?? item?.like_count ?? 0),
-    comments: Number(item?.commentCount ?? item?.comment_count ?? 0),
-    views: Number(item?.viewCount ?? item?.view_count ?? 0),
-    saves: Number(item?.saveCount ?? item?.save_count ?? 0),
-  };
+  return getPacketMetricCounts(item);
 }
 
 export function getLikedByMe(item) {
-  return !!(item?.likedByMe ?? item?.liked_by_me ?? item?.liked ?? false);
+  return getPacketLikedByMe(item);
 }
 
 export function getBoardItemPostId(x) {

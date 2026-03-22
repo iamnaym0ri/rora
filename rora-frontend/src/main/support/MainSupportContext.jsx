@@ -120,7 +120,7 @@ function DesktopSupportRail({
       setAnchorFromClientY(event.clientY);
     }
 
-    function handlePointerUp(event) {
+    function handlePointerUp() {
       if (!dragRef.current.active) return;
       const wasTap = !dragRef.current.moved;
       if (dragRef.current.pointerId != null) {

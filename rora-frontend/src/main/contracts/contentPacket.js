@@ -22,6 +22,18 @@ export const RENDER_VARIANTS = {
   HERO: "hero",
 };
 
+function firstDefinedValue(...values) {
+  for (const value of values) {
+    if (value !== undefined && value !== null) return value;
+  }
+  return null;
+}
+
+function toSafeNumber(value, fallback = 0) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+}
+
 /**
  * Extract verse attribution info from a packet for badge rendering.
  */
@@ -112,4 +124,57 @@ export function sortPackets(packets, { friendsFirst = false } = {}) {
     }
     return new Date(b.meta.createdAt) - new Date(a.meta.createdAt);
   });
+}
+
+export function getPacketPostType(row = {}) {
+  return String(firstDefinedValue(row.post_type, row.postType, row.type, "post") || "post");
+}
+
+export function getPacketPostText(row = {}) {
+  return String(firstDefinedValue(row.text_content, row.textContent, row.caption, row.text, "") || "");
+}
+
+export function getPacketMetricCounts(row = {}) {
+  return {
+    likes: toSafeNumber(firstDefinedValue(row.likeCount, row.like_count), 0),
+    comments: toSafeNumber(firstDefinedValue(row.commentCount, row.comment_count), 0),
+    views: toSafeNumber(firstDefinedValue(row.viewCount, row.view_count), 0),
+    saves: toSafeNumber(firstDefinedValue(row.saveCount, row.save_count), 0),
+  };
+}
+
+export function getPacketLikedByMe(row = {}) {
+  return Boolean(firstDefinedValue(row.likedByMe, row.liked_by_me, row.liked, false));
+}
+
+export function getPacketSubaccountId(row = {}, profile = {}) {
+  return firstDefinedValue(
+    row.verse_subaccount_id,
+    row.verseSubaccountId,
+    row.subAccId,
+    row.sub_acc_id,
+    row.subaccountId,
+    row.authorSubAccId,
+    row.author_sub_acc_id,
+    profile.verse_subaccount_id,
+    null
+  );
+}
+
+export function getPacketAuthorUsername(row = {}, profile = {}) {
+  return String(
+    firstDefinedValue(
+      row.userHandle,
+      row.user_handle,
+      row.user_profile?.username,
+      row.userProfile?.username,
+      row.author?.username,
+      profile.username,
+      "anon"
+    ) || "anon"
+  );
+}
+
+export function getPacketCreatedAt(row = {}) {
+  return firstDefinedValue(row.created_at, row.createdAt, null);
 }

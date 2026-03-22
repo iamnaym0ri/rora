@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
+import { getSafeNavigationTarget } from "../../utils/safeNavigation.js";
 import {
   dedupeConnectorActivityRows,
   normalizeConnectorActivityRows,
@@ -18,6 +19,7 @@ const FALLBACK_COMING_SOON = {
 
 const COMING_SOON_ORDER = ["discord", "steam", "spotify", "xbox", "playstation", "youtube"];
 const FORCED_COMING_SOON_KEYS = new Set(["steam", "spotify", "xbox"]);
+const ALLOWED_CONNECTOR_ORIGINS = ["https://accounts.spotify.com"];
 
 function normalizeLinkedConnectorRow(row = {}) {
   const connectorKey = String(row.connector_key || row.connectorKey || row.key || "").trim().toLowerCase();
@@ -200,7 +202,15 @@ export default function useConnectorActivity({ activity, isSelf }) {
         toast.error("Spotify connection URL is unavailable.");
         return;
       }
-      window.location.assign(authUrl);
+      const safeTarget = getSafeNavigationTarget(authUrl, {
+        allowedOrigins: ALLOWED_CONNECTOR_ORIGINS,
+      });
+      if (!safeTarget || !ALLOWED_CONNECTOR_ORIGINS.includes(String(safeTarget.origin || "").trim().toLowerCase())) {
+        console.error("Blocked unsafe connector redirect:", authUrl);
+        toast.error("Blocked an unsafe Spotify redirect.");
+        return;
+      }
+      window.location.assign(safeTarget.href);
     } catch (err) {
       toast.error(summarizeError(err, "Could not start Spotify connection."));
     } finally {

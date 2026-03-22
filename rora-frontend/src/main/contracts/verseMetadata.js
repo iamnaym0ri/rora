@@ -7,6 +7,8 @@
  * The API endpoint GET /rora/main/verses/metadata returns the live version.
  */
 
+import { VERSE_READINESS } from "../utils/verseAvailability.js";
+
 export const VERSE_METADATA = {
   aesthetics: {
     verseKey: "aesthetics",
@@ -15,6 +17,7 @@ export const VERSE_METADATA = {
     accentColor: null,
     iconUrl: null,
     description: "Visual aesthetics, style curation, and creative expression",
+    readiness: VERSE_READINESS.aesthetics,
     status: "beta",
     browseMetadata: { tagline: "Curate your visual identity", category: "creative" },
   },
@@ -25,6 +28,7 @@ export const VERSE_METADATA = {
     accentColor: null,
     iconUrl: null,
     description: "Technology discussions, projects, and knowledge sharing",
+    readiness: VERSE_READINESS.tech,
     status: "coming_soon",
     browseMetadata: { tagline: "Build and share knowledge", category: "knowledge" },
   },
@@ -35,6 +39,7 @@ export const VERSE_METADATA = {
     accentColor: null,
     iconUrl: null,
     description: "Anime community, watchlists, and fan content",
+    readiness: VERSE_READINESS.anime,
     status: "coming_soon",
     browseMetadata: { tagline: "Your anime universe", category: "entertainment" },
   },
@@ -45,6 +50,7 @@ export const VERSE_METADATA = {
     accentColor: null,
     iconUrl: null,
     description: "Automotive culture, builds, and community",
+    readiness: VERSE_READINESS.car,
     status: "coming_soon",
     browseMetadata: { tagline: "Drive the culture", category: "lifestyle" },
   },

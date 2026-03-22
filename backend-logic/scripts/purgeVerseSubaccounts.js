@@ -43,6 +43,9 @@ async function purgeDependents(subaccountId) {
     { table: "verse_search_history", column: "subaccount_id" },
     { table: "verse_chat_memberships", column: "subaccount_id" },
     { table: "verse_chat_presence", column: "subaccount_id" },
+    { table: "verse_feed_events", column: "subaccount_id" },
+    { table: "verse_feed_user_profiles", column: "subaccount_id" },
+    { table: "verse_chat_messages", column: "sender_subaccount_id" },
   ];
 
   for (const { table, column } of tables) {
@@ -59,6 +62,51 @@ async function purgeDependents(subaccountId) {
       console.warn(`[purge] ${table}: ${e.message}`);
       counts[table] = 0;
     }
+  }
+
+  // verse_activity_events: subaccount can be recipient or actor
+  for (const col of ["recipient_sub_acc_id", "actor_sub_acc_id"]) {
+    const key = `verse_activity_events(${col})`;
+    try {
+      const { count, error } = await supabase
+        .from("verse_activity_events")
+        .delete({ count: "exact" })
+        .eq(col, subaccountId);
+      if (error && !relationMissing(error)) {
+        console.warn(`[purge] ${key}: ${error.message}`);
+      }
+      counts[key] = count || 0;
+    } catch (e) {
+      console.warn(`[purge] ${key}: ${e.message}`);
+      counts[key] = 0;
+    }
+  }
+
+  // verse_board_items: owned via verse_boards.subaccount_id → board items
+  try {
+    const { data: boards, error: boardErr } = await supabase
+      .from("verse_boards")
+      .select("id")
+      .eq("subaccount_id", subaccountId);
+    if (boardErr && !relationMissing(boardErr)) {
+      console.warn(`[purge] verse_boards (lookup): ${boardErr.message}`);
+    }
+    const boardIds = (boards || []).map((b) => b.id);
+    if (boardIds.length > 0) {
+      const { count, error: itemErr } = await supabase
+        .from("verse_board_items")
+        .delete({ count: "exact" })
+        .in("board_id", boardIds);
+      if (itemErr && !relationMissing(itemErr)) {
+        console.warn(`[purge] verse_board_items: ${itemErr.message}`);
+      }
+      counts["verse_board_items"] = count || 0;
+    } else {
+      counts["verse_board_items"] = 0;
+    }
+  } catch (e) {
+    console.warn(`[purge] verse_board_items: ${e.message}`);
+    counts["verse_board_items"] = 0;
   }
 
   return counts;

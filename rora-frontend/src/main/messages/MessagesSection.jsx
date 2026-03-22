@@ -4,9 +4,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";
-import { sortRowsByMainPriority, normalizeVersePriorityKey } from "../utils/versePriority.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
-import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
 import { useAuth } from "../../useAuth.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -15,6 +13,19 @@ import useMessageScroll from "./hooks/useMessageScroll.js";
 import { getRealtimeDebugSnapshot, getRealtimeEnabled, subscribeToThreadInserts } from "./lib/realtimeAdapter.js";
 import { dateKeyFromIso, dedupeById, formatDateHeading } from "./lib/cursorUtils.js";
 import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";
+import {
+  buildLookIntoRows,
+  isImageMime,
+  isImageUrl,
+  makeComposerDraft,
+  messageMedia,
+  normalizeMessageMeta,
+  revokeComposerDraft,
+  threadAvatar,
+  toLookIntoMessage,
+  toMainMessage,
+  userLabel,
+} from "./lib/messageNormalize.js";
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
@@ -33,15 +44,6 @@ const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
 const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
 const TABLET_MESSAGES_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
-
-function isImageUrl(url) {
-  const value = String(url || "").toLowerCase();
-  return /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/.test(value);
-}
-
-function isImageMime(type) {
-  return String(type || "").toLowerCase().startsWith("image/");
-}
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -65,108 +67,6 @@ function normalizeGifPayload(gif) {
   };
 }
 
-function attachmentNameFromUrl(url, fallback = "attachment") {
-  const raw = String(url || "").trim();
-  if (!raw) return fallback;
-  const tail = raw.split("/").pop() || "";
-  const clean = tail.split("?")[0] || "";
-  if (!clean) return fallback;
-  try {
-    return decodeURIComponent(clean);
-  } catch {
-    return clean;
-  }
-}
-
-function toSafeAttachmentUrl(rawUrl) {
-  const target = getSafeNavigationTarget(rawUrl, { allowExternal: true });
-  return target?.href || "";
-}
-
-function normalizeMessageMeta(meta) {
-  if (!meta) return {};
-  if (typeof meta === "object" && !Array.isArray(meta)) return meta;
-  if (typeof meta === "string") {
-    try {
-      const parsed = JSON.parse(meta);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch {
-      return {};
-    }
-  }
-  return {};
-}
-
-function normalizeMedia(value) {
-  if (!value) return [];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [parsed];
-    } catch {
-      return [{ url: value, type: isImageUrl(value) ? "image" : "file" }];
-    }
-  }
-  if (typeof value === "object") return [value];
-  return [];
-}
-
-function normalizeAttachmentRows(value) {
-  return normalizeMedia(value)
-    .map((item, idx) => {
-      if (!item) return null;
-      if (typeof item === "string") {
-        const safeUrl = toSafeAttachmentUrl(item);
-        return {
-          url: safeUrl,
-          type: isImageUrl(safeUrl) ? "image/*" : "",
-          name: attachmentNameFromUrl(safeUrl || item),
-        };
-      }
-
-      const rawUrl = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
-      const url = toSafeAttachmentUrl(rawUrl);
-      const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
-      const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
-
-      return { url, type, name, size: item.size || null };
-    })
-    .filter(Boolean);
-}
-
-function messageMedia(message, mode = "main") {
-  if (mode === "lookInto") {
-    return normalizeAttachmentRows(message?.attachments || []);
-  }
-  const meta = normalizeMessageMeta(message?.meta);
-  const rawMedia = normalizeMedia(message?.attachments || meta.media || meta.attachments || []);
-  return normalizeAttachmentRows(rawMedia);
-}
-
-function makeComposerDraft(file) {
-  const safeFile = file instanceof File ? file : null;
-  if (!safeFile) return null;
-  const previewUrl = isImageMime(safeFile.type) ? URL.createObjectURL(safeFile) : null;
-  return {
-    id: `draft_${Date.now()}_${Math.random().toString(16).slice(2)}`,
-    file: safeFile,
-    previewUrl,
-    name: safeFile.name || "attachment",
-    type: safeFile.type || "",
-    size: Number(safeFile.size) || null,
-  };
-}
-
-function revokeComposerDraft(draft) {
-  if (draft?.previewUrl) {
-    try {
-      URL.revokeObjectURL(draft.previewUrl);
-    } catch {
-      // Ignore stale object URL cleanup failures.
-    }
-  }
-}
 
 function linkifyMessage(text) {
   const source = String(text || "");
@@ -211,21 +111,6 @@ function UnreadMarker() {
     <div className="main-chat-unread-marker">
       <span>Unread messages</span>
     </div>
-  );
-}
-
-function userLabel(entity) {
-  if (!entity) return "Unknown";
-  return entity.name || entity.username || "Unknown";
-}
-
-function threadAvatar(thread) {
-  return (
-    thread?.counterpart?.profilePicture ||
-    thread?.counterpart?.pfp ||
-    thread?.counterpart?.avatar ||
-    thread?.avatar ||
-    ""
   );
 }
 
@@ -275,125 +160,6 @@ function decorateVerseTitle(value) {
   const clean = String(value || "").replace(/✨/g, "").trim();
   if (!clean) return "✨ Aesthetic Verse ✨";
   return `✨ ${clean} ✨`;
-}
-
-function toMainMessage(row) {
-  const safe = row && typeof row === "object" ? row : {};
-  const meta = normalizeMessageMeta(safe.meta);
-  const attachments = Array.isArray(safe.attachments)
-    ? safe.attachments
-    : normalizeMedia(meta.attachments || meta.media || []);
-  return {
-    id: safe.id,
-    threadId: safe.threadId || safe.thread_id,
-    senderId: Number(safe.senderId || safe.sender_id),
-    body: safe.body || "",
-    meta,
-    attachments,
-    createdAt: safe.createdAt || safe.created_at || null,
-    pending: !!safe.pending,
-  };
-}
-
-function toLookIntoMessage(row) {
-  const safe = row && typeof row === "object" ? row : {};
-  const messageId = safe.messageId || safe.id;
-  return {
-    id: messageId,
-    messageId,
-    threadId: safe.threadId || safe.thread_id,
-    senderSubaccountId: Number(safe.senderSubaccountId || safe.sender_subaccount_id),
-    senderDisplayName: safe.senderDisplayName || safe.sender_display_name || "Unknown",
-    senderPfp: safe.senderPfp || safe.sender_pfp || null,
-    text: safe.text || safe.content || "",
-    attachments: normalizeAttachmentRows(safe.attachments || []),
-    replyToMessageId: safe.replyToMessageId || safe.reply_to_message_id || null,
-    createdAt: safe.createdAt || safe.created_at || null,
-    pending: !!safe.pending,
-  };
-}
-
-function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
-  const rows = [];
-
-  for (const summary of summaries || []) {
-    const verseKey = String(summary?.verseKey || "").trim().toLowerCase();
-    const verseMeta = getVerseMeta(verseKey, metaMap);
-    const comingSoon = isComingSoonVerse(verseKey);
-    const baseCaps = summary?.capabilities || {};
-    const base = {
-      verseKey,
-      verseName: summary?.verseName || verseMeta?.displayName || verseKey,
-      accentColor: summary?.accentColor || verseMeta?.accentColor || "#8ea0b9",
-      fontClass: summary?.fontClass || verseMeta?.fontClass || "",
-      iconUrl: summary?.iconUrl || verseMeta?.iconUrl || null,
-      capabilities: {
-        canReply: baseCaps.canReply !== false,
-        canPreview: baseCaps.canPreview !== false,
-        canSendMedia: baseCaps.canSendMedia !== false,
-        canEnterVerse: baseCaps.canEnterVerse !== false && !comingSoon,
-        comingSoon,
-      },
-      enterVerseUrl: summary?.enterVerseUrl || null,
-    };
-
-    const threadRows = Array.isArray(summary?.threads) ? summary.threads : [];
-    if (threadRows.length > 0) {
-      for (const thread of threadRows) {
-        const threadCaps = thread.capabilities || {};
-        rows.push({
-          ...base,
-          threadId: thread.threadId || null,
-          title: thread.title || null,
-          isGroup: !!thread.isGroup,
-          otherParties: Array.isArray(thread.otherParties) ? thread.otherParties : [],
-          unreadCount: Number(thread.unreadCount || 0),
-          lastMessagePreview: thread.lastMessagePreview || "",
-          lastMessageAt: thread.lastMessageAt || null,
-          capabilities: {
-            ...base.capabilities,
-            ...threadCaps,
-            canEnterVerse: (threadCaps.canEnterVerse ?? base.capabilities.canEnterVerse) !== false && !comingSoon,
-            comingSoon,
-          },
-          enterVerseUrl: thread.enterVerseUrl || base.enterVerseUrl,
-        });
-      }
-      continue;
-    }
-
-    const fallbackThreadId = summary?.lastMessage?.threadId || null;
-    rows.push({
-      ...base,
-      threadId: fallbackThreadId,
-      title: summary?.lastMessage?.threadTitle || null,
-      isGroup: false,
-      otherParties: [],
-      unreadCount: Number(summary?.unreadCount || 0),
-      lastMessagePreview: summary?.lastMessage?.body || "",
-      lastMessageAt: summary?.lastActivityAt || summary?.lastMessage?.sentAt || null,
-      enterVerseUrl: fallbackThreadId
-        ? base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging&threadId=${fallbackThreadId}`
-        : base.enterVerseUrl || `/verse/${encodeURIComponent(summary?.verseKey || "")}?surface=messaging`,
-    });
-  }
-
-  const baseSort = (a, b) => {
-    const aUnread = Number(a.unreadCount || 0);
-    const bUnread = Number(b.unreadCount || 0);
-    if (aUnread !== bUnread) return bUnread - aUnread;
-    const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
-    const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
-    return bTime - aTime;
-  };
-
-  return sortRowsByMainPriority(rows, {
-    defaultVerse: normalizeVersePriorityKey(priority?.defaultVerse),
-    pinnedVerses: [],
-    favouriteVerses: [],
-    keyOf: (row) => row?.verseKey,
-    fallback: baseSort,
-  });
 }
 
 export default function MessagesSection({ versePriorityContext = null }) {
@@ -2931,7 +2697,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   aria-label="Verse settings"
                   title="Verse settings"
                 >
-                  <Settings size={16} />
+                  <Settings2 size={16} />
                 </button>
                 <button
                   type="button"
@@ -2943,7 +2709,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                   aria-label="Main settings"
                   title="Main settings"
                 >
-                  <Settings2 size={16} />
+                  <Settings size={16} />
                 </button>
                 <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>

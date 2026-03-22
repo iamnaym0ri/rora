@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Settings, Settings2, Share2, SquarePen, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -91,6 +91,11 @@ function resolveMediaUrls(media) {
     if (typeof candidate === "string" && candidate) return [candidate];
   }
   return [];
+}
+
+function logProfileDebug(method, ...args) {
+  if (!import.meta.env.DEV) return;
+  console[method](...args);
 }
 
 function resolveMediaCaption(media) {
@@ -677,6 +682,41 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
 
 const TABLET_PROFILE_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
+function omitObjectKeys(map = {}, keys = []) {
+  if (!map || typeof map !== "object") return map;
+  if (!Array.isArray(keys) || keys.length === 0) return map;
+  const next = { ...(map || {}) };
+  let changed = false;
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(next, key)) continue;
+    delete next[key];
+    changed = true;
+  }
+  return changed ? next : map;
+}
+
+function omitObjectKeysByPrefix(map = {}, prefixes = []) {
+  if (!map || typeof map !== "object") return map;
+  if (!Array.isArray(prefixes) || prefixes.length === 0) return map;
+  const next = {};
+  let changed = false;
+  for (const [key, value] of Object.entries(map || {})) {
+    const shouldDelete = prefixes.some((prefix) => key === prefix || key.startsWith(prefix));
+    if (shouldDelete) {
+      changed = true;
+      continue;
+    }
+    next[key] = value;
+  }
+  return changed ? next : map;
+}
+
+function isLongPressInteractiveTarget(target) {
+  const node = target instanceof Element ? target : null;
+  if (!node) return false;
+  return !!node.closest("button, a, input, textarea, select, option, label, video, audio");
+}
+
 export default function ProfileSection() {
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
@@ -731,6 +771,11 @@ export default function ProfileSection() {
   const [friendActionError, setFriendActionError] = useState("");
   const [friendMenuOpen, setFriendMenuOpen] = useState(false);
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
+  const [deleteSelectionMode, setDeleteSelectionMode] = useState(false);
+  const [deleteSelectedIds, setDeleteSelectedIds] = useState([]);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletePendingTarget, setDeletePendingTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [profileEditSaving, setProfileEditSaving] = useState(false);
   const [profileEditDraft, setProfileEditDraft] = useState(() => buildProfileVisualDraft(null));
@@ -770,12 +815,27 @@ export default function ProfileSection() {
   const focusedPostLastTapRef = useRef({ postKey: "", time: 0, x: 0, y: 0 });
   const focusedPostTouchStartRef = useRef(null);
   const focusedPostTouchMovedRef = useRef(false);
+  const focusedPostTouchLikedAtRef = useRef(0);
+  const focusedPostLikePendingRef = useRef(false);
+  const deleteLongPressRef = useRef({
+    postKey: "",
+    timer: null,
+    fired: false,
+    x: 0,
+    y: 0,
+  });
+  const suppressDeleteTapUntilRef = useRef(0);
 
   const targetUserId = Number(profileTargetUserId || user?.id);
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
   const isFriend = viewerRelation === "friend";
   const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
+  const selectedDeleteIdSet = useMemo(
+    () => new Set((deleteSelectedIds || []).map((id) => String(id))),
+    [deleteSelectedIds]
+  );
+  const isDesktopDeleteSelectionMode = deleteSelectionMode && !isTabletProfileLayout;
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -1457,10 +1517,25 @@ export default function ProfileSection() {
     setFriendActionBusy(false);
     setFriendActionError("");
     setFriendMenuOpen(false);
+    setDeleteSelectionMode(false);
+    setDeleteSelectedIds([]);
+    setDeleteConfirmOpen(false);
+    setDeletePendingTarget(null);
+    setDeleteBusy(false);
     setDmThreadState({ loading: false, hasThread: false, threadId: null });
     setDmActionBusy(false);
     setHighlightedPostKey("");
     setHighlightedCommentKey("");
+    if (deleteLongPressRef.current?.timer) {
+      clearTimeout(deleteLongPressRef.current.timer);
+    }
+    deleteLongPressRef.current = {
+      postKey: "",
+      timer: null,
+      fired: false,
+      x: 0,
+      y: 0,
+    };
     fetchedPostInteractionsRef.current = new Set();
     handledInboxFocusTokensRef.current.clear();
     loadProfile({ append: false });
@@ -1854,7 +1929,7 @@ export default function ProfileSection() {
     const targetKey = String(focusedPostId);
     const selected = focusSourcePosts.find((post) => String(post.rawPostId) === targetKey || String(post.id) === targetKey);
     if (!selected) {
-      console.warn("[ProfileDeepLink] focusedPostId missing from focusSourcePosts", {
+      logProfileDebug("warn", "[ProfileDeepLink] focusedPostId missing from focusSourcePosts", {
         focusedPostId: targetKey,
         focusedPostSource,
         sourcePostsCount: focusSourcePosts.length,
@@ -1866,11 +1941,156 @@ export default function ProfileSection() {
     return [selected, ...remaining];
   }, [contentPosts, focusedPostId, focusedPostSource, savedPosts]);
 
+  const clearDeleteLongPressTimer = useCallback(() => {
+    const activeTimer = deleteLongPressRef.current?.timer || null;
+    if (activeTimer) {
+      clearTimeout(activeTimer);
+    }
+    if (deleteLongPressRef.current) {
+      deleteLongPressRef.current.timer = null;
+    }
+  }, []);
+
+  const resetDeleteLongPress = useCallback(() => {
+    clearDeleteLongPressTimer();
+    deleteLongPressRef.current = {
+      postKey: "",
+      timer: null,
+      fired: false,
+      x: 0,
+      y: 0,
+    };
+  }, [clearDeleteLongPressTimer]);
+
+  const closeDeletePendingTarget = useCallback(() => {
+    if (deleteBusy) return;
+    resetDeleteLongPress();
+    setDeletePendingTarget(null);
+  }, [deleteBusy, resetDeleteLongPress]);
+
+  const exitDeleteSelectionMode = useCallback(() => {
+    setDeleteConfirmOpen(false);
+    setDeleteSelectedIds([]);
+    setDeleteSelectionMode(false);
+  }, []);
+
+  const enterDeleteSelectionMode = useCallback(() => {
+    if (isTabletProfileLayout || !isSelf) return;
+    setOwnerMenuOpen(false);
+    setMode("content");
+    setFriendsPanelMode("friends");
+    setFocusedPostId(null);
+    setFocusedPostSource("content");
+    setDeletePendingTarget(null);
+    resetDeleteLongPress();
+    setDeleteConfirmOpen(false);
+    setDeleteSelectedIds([]);
+    setDeleteSelectionMode(true);
+  }, [isSelf, isTabletProfileLayout, resetDeleteLongPress]);
+
+  const toggleDeleteSelectedId = useCallback((postId) => {
+    const key = String(postId || "").trim();
+    if (!key) return;
+    setDeleteSelectedIds((prev) => {
+      const hasKey = prev.some((entry) => String(entry) === key);
+      if (hasKey) return prev.filter((entry) => String(entry) !== key);
+      return [...prev, key];
+    });
+  }, []);
+
+  const shouldSuppressDeleteTap = useCallback(() => Date.now() < suppressDeleteTapUntilRef.current, []);
+
+  const beginTabletDeletePrompt = useCallback((target) => {
+    const nextTarget = target && typeof target === "object" ? target : null;
+    const postKey = String(nextTarget?.postKey || "").trim();
+    if (!isTabletProfileLayout || !isSelf || mode !== "content" || !postKey) return;
+
+    setOwnerMenuOpen(false);
+    exitDeleteSelectionMode();
+    setDeletePendingTarget({
+      postKey,
+      postKind: nextTarget?.postKind === "tweet" ? "tweet" : "post",
+      surface: nextTarget?.surface || "stream",
+    });
+    suppressDeleteTapUntilRef.current = Date.now() + 700;
+  }, [exitDeleteSelectionMode, isSelf, isTabletProfileLayout, mode]);
+
+  const onDeleteLongPressTouchStart = useCallback((target) => (event) => {
+    if (!isTabletProfileLayout || !isSelf || mode !== "content" || deleteBusy) return;
+    if ((event.touches?.length || 0) !== 1) {
+      resetDeleteLongPress();
+      return;
+    }
+    if (isLongPressInteractiveTarget(event.target)) {
+      resetDeleteLongPress();
+      return;
+    }
+
+    const touch = event.touches?.[0];
+    const postKey = String(target?.postKey || "").trim();
+    if (!touch || !postKey) {
+      resetDeleteLongPress();
+      return;
+    }
+
+    resetDeleteLongPress();
+    const timer = window.setTimeout(() => {
+      deleteLongPressRef.current = {
+        ...deleteLongPressRef.current,
+        timer: null,
+        fired: true,
+      };
+      beginTabletDeletePrompt(target);
+    }, 420);
+
+    deleteLongPressRef.current = {
+      postKey,
+      timer,
+      fired: false,
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  }, [beginTabletDeletePrompt, deleteBusy, isSelf, isTabletProfileLayout, mode, resetDeleteLongPress]);
+
+  const onDeleteLongPressTouchMove = useCallback((event) => {
+    if (!isTabletProfileLayout || !isSelf || mode !== "content") return;
+    const touch = event.touches?.[0];
+    const active = deleteLongPressRef.current;
+    if (!touch || !active?.postKey) return;
+
+    if (
+      Math.abs(touch.clientX - Number(active.x || 0)) > 14
+      || Math.abs(touch.clientY - Number(active.y || 0)) > 14
+    ) {
+      resetDeleteLongPress();
+    }
+  }, [isSelf, isTabletProfileLayout, mode, resetDeleteLongPress]);
+
+  const onDeleteLongPressTouchEnd = useCallback((event) => {
+    const fired = !!deleteLongPressRef.current?.fired;
+    resetDeleteLongPress();
+    if (fired) {
+      suppressDeleteTapUntilRef.current = Date.now() + 700;
+      if (event?.cancelable) {
+        event.preventDefault();
+      }
+    }
+  }, [resetDeleteLongPress]);
+
+  const onDeleteLongPressTouchCancel = useCallback(() => {
+    resetDeleteLongPress();
+  }, [resetDeleteLongPress]);
+
+  const onDeleteLongPressContextMenu = useCallback((event) => {
+    if (!isTabletProfileLayout || !isSelf || mode !== "content") return;
+    event.preventDefault();
+  }, [isSelf, isTabletProfileLayout, mode]);
+
   useEffect(() => {
     if (!inboxFocusIntent) return;
     if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
     if (Number(inboxFocusIntent?.profileUserId) !== Number(targetUserId)) return;
-    console.info("[ProfileDeepLink] State snapshot", {
+    logProfileDebug("info", "[ProfileDeepLink] State snapshot", {
       targetUserId,
       friendsPanelMode,
       focusedPostId,
@@ -1915,6 +2135,43 @@ export default function ProfileSection() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeProfileEditOverlay, profileEditOpen, profileEditSaving]);
+
+  useEffect(() => () => resetDeleteLongPress(), [resetDeleteLongPress]);
+
+  useEffect(() => {
+    if (isSelf && mode === "content") return;
+    resetDeleteLongPress();
+    setDeletePendingTarget(null);
+    exitDeleteSelectionMode();
+  }, [exitDeleteSelectionMode, isSelf, mode, resetDeleteLongPress]);
+
+  useEffect(() => {
+    if (!isTabletProfileLayout) {
+      setDeletePendingTarget(null);
+      resetDeleteLongPress();
+      return;
+    }
+    if (deleteSelectionMode) {
+      exitDeleteSelectionMode();
+    }
+  }, [deleteSelectionMode, exitDeleteSelectionMode, isTabletProfileLayout, resetDeleteLongPress]);
+
+  useEffect(() => {
+    if (!deletePendingTarget && !deleteConfirmOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape" || deleteBusy) return;
+      if (deletePendingTarget) {
+        closeDeletePendingTarget();
+      }
+      if (deleteConfirmOpen) {
+        setDeleteConfirmOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeDeletePendingTarget, deleteBusy, deleteConfirmOpen, deletePendingTarget]);
 
   useEffect(() => {
     setExpandedReplies({});
@@ -2027,6 +2284,153 @@ export default function ProfileSection() {
     setFriendsCollapsed(friendsCollapsedBeforePosts);
   }, [friendsCollapsedBeforePosts]);
 
+  const pruneDeletedProfileState = useCallback((postIds = []) => {
+    const normalizedIds = [...new Set((postIds || []).map((id) => String(id || "").trim()).filter(Boolean))];
+    if (!normalizedIds.length) return;
+
+    const deletedIdSet = new Set(normalizedIds);
+    const commentPrefixes = normalizedIds.map((id) => `${id}:`);
+    const contentPrefixes = normalizedIds.map((id) => `content-${id}`);
+
+    setProfile((prev) => {
+      if (!prev) return prev;
+      const previousContentItems = Array.isArray(prev.content?.items) ? prev.content.items : [];
+      const nextContentItems = previousContentItems.filter((row) => !deletedIdSet.has(String(row?.id || "")));
+      const previousSavedItems = Array.isArray(prev.savedContent?.items) ? prev.savedContent.items : [];
+      const nextSavedItems = previousSavedItems.filter((row) => {
+        const key = String(row?.contentId ?? row?.id ?? "").trim();
+        return !deletedIdSet.has(key);
+      });
+      const removedCount = Math.max(0, previousContentItems.length - nextContentItems.length);
+      const currentContentCount = Number(prev?.publicCounts?.contentCount || previousContentItems.length);
+
+      return {
+        ...prev,
+        publicCounts: {
+          ...(prev.publicCounts || {}),
+          contentCount: Math.max(0, currentContentCount - removedCount),
+        },
+        content: prev.content ? {
+          ...(prev.content || {}),
+          items: nextContentItems,
+        } : prev.content,
+        savedContent: prev.savedContent ? {
+          ...(prev.savedContent || {}),
+          items: nextSavedItems,
+        } : prev.savedContent,
+      };
+    });
+
+    setPostInteractionsById((prev) => omitObjectKeys(prev, normalizedIds));
+    setLoadingPostInteractionsById((prev) => omitObjectKeys(prev, normalizedIds));
+    setContentPolicyByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setPostMediaIndexByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setPostBaselineAspectByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setPostLikeCountOverrideById((prev) => omitObjectKeys(prev, normalizedIds));
+    setViewerLikedOverrideByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setLikesExpandedByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setLikesSearchByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setCommentsExpandedByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setNewCommentOpenByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setNewCommentDraftByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setSubmittingCommentByPostId((prev) => omitObjectKeys(prev, normalizedIds));
+    setExpandedReplies((prev) => omitObjectKeys(prev, contentPrefixes));
+    setRepliesExpandedByCommentKey((prev) => omitObjectKeysByPrefix(prev, commentPrefixes));
+    setReplyDraftByCommentKey((prev) => omitObjectKeysByPrefix(prev, commentPrefixes));
+    setReplyOpenByCommentKey((prev) => omitObjectKeysByPrefix(prev, commentPrefixes));
+    setSubmittingReplyByCommentKey((prev) => omitObjectKeysByPrefix(prev, commentPrefixes));
+
+    focusedCarouselViewportRefs.current = Object.fromEntries(
+      Object.entries(focusedCarouselViewportRefs.current || {}).filter(([key]) => !deletedIdSet.has(String(key)))
+    );
+    fetchedPostInteractionsRef.current = new Set(
+      [...(fetchedPostInteractionsRef.current || [])].filter((key) => !deletedIdSet.has(String(key)))
+    );
+
+    if (highlightedPostKey && deletedIdSet.has(String(highlightedPostKey))) {
+      setHighlightedPostKey("");
+    }
+    if (highlightedCommentKey && normalizedIds.some((id) => String(highlightedCommentKey).startsWith(`${id}:`))) {
+      setHighlightedCommentKey("");
+    }
+
+    const currentFocusedId = String(focusedPostId || "").trim();
+    if (!currentFocusedId || !deletedIdSet.has(currentFocusedId)) return;
+
+    const focusedIndex = orderedFocusedPosts.findIndex((post) => String(post?.rawPostId || post?.id || "") === currentFocusedId);
+    const nextCandidate = focusedIndex >= 0
+      ? orderedFocusedPosts.slice(focusedIndex + 1).find((post) => !deletedIdSet.has(String(post?.rawPostId || post?.id || "")))
+      : null;
+    const previousCandidate = focusedIndex >= 0
+      ? [...orderedFocusedPosts.slice(0, focusedIndex)].reverse().find((post) => !deletedIdSet.has(String(post?.rawPostId || post?.id || "")))
+      : null;
+    const replacement = nextCandidate || previousCandidate || null;
+
+    if (replacement) {
+      setFocusedPostId(replacement.rawPostId || replacement.id);
+      setFocusedPostSource(replacement.source === "saved" ? "saved" : "content");
+      return;
+    }
+
+    setFocusedPostId(null);
+    setFocusedPostSource("content");
+    if (friendsPanelMode === "posts") {
+      backToFriendsList();
+    }
+  }, [
+    backToFriendsList,
+    friendsPanelMode,
+    focusedPostId,
+    highlightedCommentKey,
+    highlightedPostKey,
+    orderedFocusedPosts,
+  ]);
+
+  const deleteSingleProfileContent = useCallback(async (target) => {
+    const postKey = String(target?.postKey || "").trim();
+    if (!postKey || deleteBusy) return;
+
+    setDeleteBusy(true);
+    try {
+      await axios.delete(`/rora/main/content/${postKey}`);
+      pruneDeletedProfileState([postKey]);
+      setDeletePendingTarget(null);
+      toast.success(target?.postKind === "tweet" ? "Tweet deleted." : "Post deleted.");
+      await loadProfile({ append: false });
+    } catch (error) {
+      const message = error?.response?.data?.error
+        || error?.response?.data?.message
+        || "Failed to delete content.";
+      toast.error(message);
+    } finally {
+      setDeleteBusy(false);
+    }
+  }, [deleteBusy, loadProfile, pruneDeletedProfileState]);
+
+  const deleteSelectedProfileContent = useCallback(async () => {
+    const ids = [...selectedDeleteIdSet]
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id) && id > 0);
+    if (!ids.length || deleteBusy) return;
+
+    setDeleteBusy(true);
+    try {
+      await axios.post("/rora/main/content/delete-batch", { postIds: ids });
+      pruneDeletedProfileState(ids);
+      setDeleteConfirmOpen(false);
+      exitDeleteSelectionMode();
+      toast.success(ids.length === 1 ? "Item deleted." : `${ids.length} items deleted.`);
+      await loadProfile({ append: false });
+    } catch (error) {
+      const message = error?.response?.data?.error
+        || error?.response?.data?.message
+        || "Failed to delete content.";
+      toast.error(message);
+    } finally {
+      setDeleteBusy(false);
+    }
+  }, [deleteBusy, exitDeleteSelectionMode, loadProfile, pruneDeletedProfileState, selectedDeleteIdSet]);
+
   const shareProfilePost = useCallback(async (post) => {
     const postId = String(post?.rawPostId || post?.id || "").trim();
     if (!postId) {
@@ -2061,8 +2465,8 @@ export default function ProfileSection() {
       toast.error("No verse linked for this saved post.");
       return;
     }
-    window.location.assign(`/verse/${verseKey}`);
-  }, []);
+    navigate(`/verse/${verseKey}`);
+  }, [navigate]);
 
   useEffect(() => {
     if (friendsPanelMode !== "posts" || !focusedPostId) return;
@@ -2145,7 +2549,7 @@ export default function ProfileSection() {
     });
   }, []);
 
-  const togglePostLike = useCallback(async (postKey, { postKind = "post", authorUserId = null } = {}) => {
+  const togglePostLike = useCallback(async (postKey) => {
     const key = String(postKey || "");
     if (!key) return;
 
@@ -2186,10 +2590,22 @@ export default function ProfileSection() {
     authorUserId = null,
   } = {}) => {
     if (!isTabletProfileLayout || liked) return;
-    void togglePostLike(postKey, { postKind, authorUserId });
+    if (focusedPostLikePendingRef.current) return;
+    focusedPostLikePendingRef.current = true;
+    const run = async () => {
+      try {
+        await togglePostLike(postKey, { postKind, authorUserId });
+      } finally {
+        focusedPostLikePendingRef.current = false;
+      }
+    };
+    void run();
   }, [isTabletProfileLayout, togglePostLike]);
 
-  const onFocusedPostMediaTouchStart = useCallback((postKey) => (event) => {
+  const onFocusedPostMediaTouchStart = useCallback((postKey, deleteTarget = null) => (event) => {
+    if (deleteTarget) {
+      onDeleteLongPressTouchStart(deleteTarget)(event);
+    }
     if (!isTabletProfileLayout) return;
     if ((event.touches?.length || 0) !== 1) {
       focusedPostTouchStartRef.current = null;
@@ -2206,9 +2622,10 @@ export default function ProfileSection() {
       y: touch.clientY,
     };
     focusedPostTouchMovedRef.current = false;
-  }, [isTabletProfileLayout]);
+  }, [isTabletProfileLayout, onDeleteLongPressTouchStart]);
 
   const onFocusedPostMediaTouchMove = useCallback((event) => {
+    onDeleteLongPressTouchMove(event);
     if (!isTabletProfileLayout) return;
 
     const touch = event.touches?.[0];
@@ -2221,18 +2638,21 @@ export default function ProfileSection() {
     ) {
       focusedPostTouchMovedRef.current = true;
     }
-  }, [isTabletProfileLayout]);
+  }, [isTabletProfileLayout, onDeleteLongPressTouchMove]);
 
   const onFocusedPostMediaTouchCancel = useCallback(() => {
+    onDeleteLongPressTouchCancel();
     focusedPostTouchStartRef.current = null;
     focusedPostTouchMovedRef.current = false;
-  }, []);
+  }, [onDeleteLongPressTouchCancel]);
 
   const onFocusedPostMediaTouchEnd = useCallback((postKey, {
     liked = false,
     postKind = "post",
     authorUserId = null,
   } = {}) => (event) => {
+    const deleteLongPressFired = !!deleteLongPressRef.current?.fired;
+    onDeleteLongPressTouchEnd(event);
     if (!isTabletProfileLayout || liked) return;
 
     const touch = event.changedTouches?.[0];
@@ -2243,7 +2663,7 @@ export default function ProfileSection() {
     focusedPostTouchStartRef.current = null;
     focusedPostTouchMovedRef.current = false;
 
-    if (!touch || !start || moved || String(start.postKey || "") !== key) return;
+    if (deleteLongPressFired || !touch || !start || moved || String(start.postKey || "") !== key) return;
 
     const now = Date.now();
     const lastTap = focusedPostLastTapRef.current || { postKey: "", time: 0, x: 0, y: 0 };
@@ -2255,6 +2675,7 @@ export default function ProfileSection() {
     if (isSamePost && elapsed > 0 && elapsed < 280 && dx < 24 && dy < 24) {
       event.preventDefault();
       focusedPostLastTapRef.current = { postKey: "", time: 0, x: 0, y: 0 };
+      focusedPostTouchLikedAtRef.current = Date.now();
       triggerFocusedPostDoubleLike(key, { liked, postKind, authorUserId });
       return;
     }
@@ -2265,7 +2686,7 @@ export default function ProfileSection() {
       x: touch.clientX,
       y: touch.clientY,
     };
-  }, [isTabletProfileLayout, triggerFocusedPostDoubleLike]);
+  }, [isTabletProfileLayout, onDeleteLongPressTouchEnd, triggerFocusedPostDoubleLike]);
 
   const onFocusedPostMediaDoubleClick = useCallback((postKey, {
     liked = false,
@@ -2273,6 +2694,8 @@ export default function ProfileSection() {
     authorUserId = null,
   } = {}) => (event) => {
     if (!isTabletProfileLayout || liked) return;
+    // Suppress synthetic dblclick that fires after a touch-based double-tap
+    if (Date.now() - focusedPostTouchLikedAtRef.current < 600) return;
     event.preventDefault();
     focusedPostLastTapRef.current = { postKey: "", time: 0, x: 0, y: 0 };
     triggerFocusedPostDoubleLike(postKey, { liked, postKind, authorUserId });
@@ -2422,7 +2845,7 @@ export default function ProfileSection() {
   ].filter(Boolean).join(" ");
 
   // Diagnostic: log every render's panel decision
-  console.debug("[ProfilePanel] render", {
+  logProfileDebug("debug", "[ProfilePanel] render", {
     friendsPanelMode,
     isPostsMode,
     showFriendsPanel,
@@ -2577,11 +3000,13 @@ export default function ProfileSection() {
           const commentsExpanded = !!commentsExpandedByPostId[postKey];
           const commentsPanelOpen = commentsExpanded || !!newCommentOpenByPostId[postKey];
           const isHighlightedPost = highlightedPostKey === postKey;
+          const isDeleteTarget = String(deletePendingTarget?.postKey || "") === postKey;
+          const canLongPressDelete = isTabletProfileLayout && isSelf && mode === "content" && !isSavedFocusedPost;
 
           return (
             <article
               key={`focused-post-${postKey}`}
-              className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}`}
+              className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
               data-post-key={postKey}
             >
               <header className="main-profile-focused-post-head">
@@ -2633,10 +3058,15 @@ export default function ProfileSection() {
                     style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
                     onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
                     onDoubleClick={onFocusedPostMediaDoubleClick(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
-                    onTouchStart={onFocusedPostMediaTouchStart(postKey)}
+                    onTouchStart={onFocusedPostMediaTouchStart(postKey, canLongPressDelete ? {
+                      postKey,
+                      postKind: "post",
+                      surface: "focused-post",
+                    } : null)}
                     onTouchMove={onFocusedPostMediaTouchMove}
                     onTouchEnd={onFocusedPostMediaTouchEnd(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
                     onTouchCancel={onFocusedPostMediaTouchCancel}
+                    onContextMenu={canLongPressDelete ? onDeleteLongPressContextMenu : undefined}
                   >
                     {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
                       <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
@@ -3093,6 +3523,16 @@ export default function ProfileSection() {
               >
                 Edit profile
               </button>
+              {!isTabletProfileLayout ? (
+                <button
+                  type="button"
+                  className="main-profile-corner-edit main-profile-corner-delete"
+                  onClick={enterDeleteSelectionMode}
+                  disabled={!ownerMenuOpen}
+                >
+                  Delete posts
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="main-profile-owner-menu-btn"
@@ -3258,6 +3698,35 @@ export default function ProfileSection() {
             </button>
           </div>
 
+          {isDesktopDeleteSelectionMode ? (
+            <div className="main-profile-delete-toolbar">
+              <div className="main-profile-delete-toolbar-copy">
+                <p>Delete posts</p>
+                <span>Select posts or tweets to remove from Main.</span>
+              </div>
+              <div className="main-profile-delete-toolbar-actions">
+                <strong>{deleteSelectedIds.length} selected</strong>
+                <button
+                  type="button"
+                  className="main-inline-btn is-danger"
+                  onClick={() => setDeleteConfirmOpen(true)}
+                  disabled={deleteBusy || deleteSelectedIds.length < 1}
+                >
+                  <Trash2 size={14} />
+                  <span>Delete</span>
+                </button>
+                <button
+                  type="button"
+                  className="main-inline-btn"
+                  onClick={exitDeleteSelectionMode}
+                  disabled={deleteBusy}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           <div className={`main-profile-stream-shell${isTabletProfileLayout && isPostsMode ? " is-focused-posts" : ""}`}>
             {isTabletProfileLayout && isPostsMode ? (
               <>
@@ -3293,19 +3762,43 @@ export default function ProfileSection() {
                               <div key={row.key} className={`main-profile-post-row${row.items.length === 2 ? " is-paired" : ""}`}>
                                 {row.items.map((item) => {
                                   const verseMeta = item.sourceVerseKey ? getVerseMeta(item.sourceVerseKey, metaMap) : null;
+                                  const postKey = String(item.rawPostId || item.id);
+                                  const isSelectedForDelete = isDesktopDeleteSelectionMode && selectedDeleteIdSet.has(postKey);
+                                  const isDeleteTarget = String(deletePendingTarget?.postKey || "") === postKey;
+                                  const canLongPressDelete = isTabletProfileLayout && isSelf && mode === "content";
                                   return (
                                     <article
                                       key={item.id}
-                                      className="main-profile-media-card is-clickable"
+                                      className={`main-profile-media-card is-clickable${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
                                       role="button"
                                       tabIndex={0}
-                                      onClick={() => openPostViewer(item)}
+                                      onClick={() => {
+                                        if (shouldSuppressDeleteTap()) return;
+                                        if (isDesktopDeleteSelectionMode) {
+                                          toggleDeleteSelectedId(postKey);
+                                          return;
+                                        }
+                                        openPostViewer(item);
+                                      }}
                                       onKeyDown={(event) => {
                                         if (event.key === "Enter" || event.key === " ") {
                                           event.preventDefault();
+                                          if (isDesktopDeleteSelectionMode) {
+                                            toggleDeleteSelectedId(postKey);
+                                            return;
+                                          }
                                           openPostViewer(item);
                                         }
                                       }}
+                                      onTouchStart={canLongPressDelete ? onDeleteLongPressTouchStart({
+                                        postKey,
+                                        postKind: "post",
+                                        surface: "stream-post",
+                                      }) : undefined}
+                                      onTouchMove={canLongPressDelete ? onDeleteLongPressTouchMove : undefined}
+                                      onTouchEnd={canLongPressDelete ? onDeleteLongPressTouchEnd : undefined}
+                                      onTouchCancel={canLongPressDelete ? onDeleteLongPressTouchCancel : undefined}
+                                      onContextMenu={canLongPressDelete ? onDeleteLongPressContextMenu : undefined}
                                     >
                                       {item.mediaUrl ? (
                                         <img src={item.mediaUrl} alt={item.text || "post preview"} />
@@ -3313,6 +3806,11 @@ export default function ProfileSection() {
                                         <div className="main-profile-media-fallback">Preview unavailable</div>
                                       )}
                                       {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                                      {isDesktopDeleteSelectionMode ? (
+                                        <span className={`main-profile-delete-check${isSelectedForDelete ? " is-selected" : ""}`}>
+                                          <Check size={14} />
+                                        </span>
+                                      ) : null}
                                       <div className="main-profile-media-overlay">
                                         <p>
                                           <MentionRichText
@@ -3388,14 +3886,40 @@ export default function ProfileSection() {
                           const tweetMediaUrls = Array.isArray(item.mediaUrls) && item.mediaUrls.length > 0
                             ? item.mediaUrls
                             : (item.mediaUrl ? [item.mediaUrl] : []);
+                          const isSelectedForDelete = isDesktopDeleteSelectionMode && selectedDeleteIdSet.has(postKey);
+                          const isDeleteTarget = String(deletePendingTarget?.postKey || "") === postKey;
+                          const canLongPressDelete = isTabletProfileLayout && isSelf && mode === "content";
 
                           return (
                             <article
                               key={row.key}
-                              className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}
+                              className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
                               data-post-key={postKey}
+                              role={isDesktopDeleteSelectionMode ? "button" : undefined}
+                              tabIndex={isDesktopDeleteSelectionMode ? 0 : undefined}
+                              onClick={isDesktopDeleteSelectionMode ? () => toggleDeleteSelectedId(postKey) : undefined}
+                              onKeyDown={isDesktopDeleteSelectionMode ? (event) => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                  event.preventDefault();
+                                  toggleDeleteSelectedId(postKey);
+                                }
+                              } : undefined}
+                              onTouchStart={canLongPressDelete ? onDeleteLongPressTouchStart({
+                                postKey,
+                                postKind: "tweet",
+                                surface: "stream-tweet",
+                              }) : undefined}
+                              onTouchMove={canLongPressDelete ? onDeleteLongPressTouchMove : undefined}
+                              onTouchEnd={canLongPressDelete ? onDeleteLongPressTouchEnd : undefined}
+                              onTouchCancel={canLongPressDelete ? onDeleteLongPressTouchCancel : undefined}
+                              onContextMenu={canLongPressDelete ? onDeleteLongPressContextMenu : undefined}
                             >
                               {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                              {isDesktopDeleteSelectionMode ? (
+                                <span className={`main-profile-delete-check${isSelectedForDelete ? " is-selected" : ""}`}>
+                                  <Check size={14} />
+                                </span>
+                              ) : null}
                               <div className="main-profile-tweet-head">
                                 <div className="main-profile-tweet-user">
                                   {item.profilePicture ? (
@@ -3416,7 +3940,7 @@ export default function ProfileSection() {
                                   }}
                                   aria-label="Like tweet"
                                   title={tweetPolicyUi.likeDisabled ? "Likes disabled" : "Like tweet"}
-                                  disabled={tweetPolicyUi.likeDisabled}
+                                  disabled={isDesktopDeleteSelectionMode || tweetPolicyUi.likeDisabled}
                                 >
                                   <Heart size={16} className="main-profile-tweet-like-icon" />
                                 </button>
@@ -3450,7 +3974,7 @@ export default function ProfileSection() {
                                     type="button"
                                     className={`main-profile-replies-toggle${replyCount > 0 ? " is-clickable" : ""}`}
                                     onClick={() => (replyCount > 0 ? toggleReplies(item.replyKey, postKey) : undefined)}
-                                    disabled={replyCount === 0}
+                                    disabled={isDesktopDeleteSelectionMode || replyCount === 0}
                                   >
                                     {replyCount > 0 ? replySentence : "No replies yet."}
                                   </button>
@@ -3709,7 +4233,7 @@ export default function ProfileSection() {
             )}
           </div>
 
-          {!isTabletProfileLayout && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
+          {!isTabletProfileLayout && !isDesktopDeleteSelectionMode && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
             <button type="button" className="main-load-more" onClick={onLoadMore} disabled={loadingMore}>
               {loadingMore ? "Loading..." : "Load more"}
             </button>
@@ -4114,6 +4638,90 @@ export default function ProfileSection() {
         </aside>
       </div>
 
+      {deletePendingTarget && isTabletProfileLayout ? (
+        <div
+          className="main-profile-delete-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete content"
+          onClick={(event) => {
+            if (event.target !== event.currentTarget || deleteBusy) return;
+            closeDeletePendingTarget();
+          }}
+        >
+          <div className="main-profile-delete-card" onClick={(event) => event.stopPropagation()}>
+            <div className="main-profile-delete-card-copy">
+              <h3>Delete this {deletePendingTarget.postKind === "tweet" ? "tweet" : "post"}?</h3>
+              <p>This removes it from Main immediately.</p>
+            </div>
+            <div className="main-profile-delete-card-actions">
+              <button
+                type="button"
+                className="main-inline-btn is-danger"
+                onClick={() => {
+                  void deleteSingleProfileContent(deletePendingTarget);
+                }}
+                disabled={deleteBusy}
+              >
+                <Trash2 size={14} />
+                <span>{deleteBusy ? "Deleting..." : "Delete"}</span>
+              </button>
+              <button
+                type="button"
+                className="main-inline-btn"
+                onClick={closeDeletePendingTarget}
+                disabled={deleteBusy}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {deleteConfirmOpen && isDesktopDeleteSelectionMode ? (
+        <div
+          className="main-profile-delete-confirm main-surface-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm delete"
+          onMouseDown={(event) => {
+            if (event.target !== event.currentTarget || deleteBusy) return;
+            setDeleteConfirmOpen(false);
+          }}
+        >
+          <div className="main-profile-delete-confirm-card" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="main-profile-delete-confirm-copy">
+              <h3>Are you sure you want to continue?</h3>
+              <p>
+                Delete {deleteSelectedIds.length} selected item{deleteSelectedIds.length === 1 ? "" : "s"} from Main.
+              </p>
+            </div>
+            <div className="main-profile-delete-confirm-actions">
+              <button
+                type="button"
+                className="main-inline-btn is-danger"
+                onClick={() => {
+                  void deleteSelectedProfileContent();
+                }}
+                disabled={deleteBusy || deleteSelectedIds.length < 1}
+              >
+                <Trash2 size={14} />
+                <span>{deleteBusy ? "Deleting..." : "Delete"}</span>
+              </button>
+              <button
+                type="button"
+                className="main-inline-btn"
+                onClick={() => setDeleteConfirmOpen(false)}
+                disabled={deleteBusy}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {isTabletProfileLayout && isSelf ? (
         <>
           <div className={`main-profile-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
@@ -4188,7 +4796,7 @@ export default function ProfileSection() {
                   aria-label="Verse settings"
                   title="Verse settings"
                 >
-                  <Settings size={16} />
+                  <Settings2 size={16} />
                 </button>
                 <button
                   type="button"
@@ -4200,7 +4808,7 @@ export default function ProfileSection() {
                   aria-label="Main settings"
                   title="Main settings"
                 >
-                  <Settings2 size={16} />
+                  <Settings size={16} />
                 </button>
                 <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>

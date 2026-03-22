@@ -98,30 +98,45 @@ export const RENDERER_COMPONENTS = {
 };
 
 const LOOK_INTO_RENDERERS = {
+  // Implemented summary families: aesthetics, tech.
+  // TODO(anime): add Anime Verse summary widget when the verse leaves scaffold status.
+  // TODO(car): add Car Verse summary widget when the verse leaves scaffold status.
   aesthetics: "AestheticSummaryWidget",
   tech: "TechSummaryWidget",
   "*": "VerseSummaryWidget",
 };
 
 const RECOMMENDATION_RENDERERS = {
+  // Implemented recommendation families: aesthetics, tech.
+  // TODO(anime): add Anime Verse recommendation widget when generic fallback is no longer sufficient.
+  // TODO(car): add Car Verse recommendation widget when generic fallback is no longer sufficient.
   aesthetics: "AestheticRecommendationWidget",
   tech: "TechRecommendationWidget",
   "*": "VerseRecommendationWidget",
 };
 
 const COCKPIT_SLOT_RENDERERS = {
+  // Implemented cockpit slot families: aesthetics, tech.
+  // TODO(anime): add Anime Verse cockpit slot renderer.
+  // TODO(car): add Car Verse cockpit slot renderer.
   aesthetics: "AestheticCockpitSlotWidget",
   tech: "TechCockpitSlotWidget",
   "*": "CockpitSlotWidget",
 };
 
 const COCKPIT_DETAIL_RENDERERS = {
+  // Implemented detail-panel families: aesthetics, tech.
+  // TODO(anime): add Anime Verse cockpit detail renderer.
+  // TODO(car): add Car Verse cockpit detail renderer.
   aesthetics: "AestheticDetailPanel",
   tech: "TechDetailPanel",
   "*": "CockpitDetailPanel",
 };
 
 const HERO_RENDERERS = {
+  // Implemented hero families: aesthetics, tech.
+  // TODO(anime): add Anime Verse hero renderer.
+  // TODO(car): add Car Verse hero renderer.
   aesthetics: "AestheticHeroCard",
   tech: "TechHeroCard",
   "*": "VerseHeroCard",
@@ -147,6 +162,7 @@ const FAMILY_COMPONENTS = {
 
 function resolveFamilyRenderer(map, verseKey) {
   const key = String(verseKey || "").trim().toLowerCase();
+  // Safe fallback is intentional for scaffold verses until their dedicated families exist.
   return map[key] || map["*"];
 }
 

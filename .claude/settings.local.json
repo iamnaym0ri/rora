@@ -59,7 +59,10 @@
       "Bash(find /c/Users/Joshua/.claude -name *.json -type f)",
       "Bash(find /c/Users/Joshua/.claude -maxdepth 2 -name *.json -type f)",
       "Bash(find /c/Users/Joshua -maxdepth 2 -name *config* -type f)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/rora/main/me)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/rora/main/me)",
+      "Bash(for f:*)",
+      "Bash(do echo:*)",
+      "Bash(done)"
     ]
   }
 }

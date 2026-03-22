@@ -60,7 +60,6 @@ export default function AuthProvider({ children }) {
     //timeout useEffect
     useEffect(() => {
         window.onSessionTimeout = () =>{
-            console.log("session expired");
             setUser(null);
             navigate("/login?session=expired", { replace: true });
         };
@@ -134,7 +133,7 @@ export default function AuthProvider({ children }) {
             setAuthedUser(res.data.user, source);
             return res.data;
         } catch (err) {
-            console.log("Error inside login:", err);
+            console.error("Error inside login:", err);
             throw err; 
         }
     };

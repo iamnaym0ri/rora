@@ -29,7 +29,6 @@ export default function ConnectorActivityCard({
   spotifyConnector,
   comingSoonTiles,
   actionBusy,
-  onConnectSpotify,
   onDisconnectSpotify,
   onRefresh,
 }) {

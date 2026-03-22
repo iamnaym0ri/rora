@@ -45,7 +45,9 @@ async function fetchRealtimeToken() {
     _lastTokenErrorStatus = err?.response?.status ?? null;
     const rawMessage = err?.response?.data?.error || err?.response?.data?.message || err?.message || "unknown_error";
     _lastTokenError = String(rawMessage);
-    console.warn("[realtimeAdapter] token fetch failed:", err?.message || err);
+    if (import.meta.env.DEV) {
+      console.warn("[realtimeAdapter] token fetch failed:", err?.message || err);
+    }
     return null;
   } finally {
     _tokenFetching = false;

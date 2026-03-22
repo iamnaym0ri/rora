@@ -1,151 +1,79 @@
-# Switch to Chromium — Use CDP Device Emulation
-
-## Why Chromium
-
-Chromium fully supports the Chrome DevTools Protocol (CDP).
-`Emulation.setDeviceMetricsOverride` via CDP is the programmatic equivalent of
-clicking the tablet icon in DevTools Responsive Design Mode — it sets the viewport,
-device scale factor, touch, AND makes CSS media queries like `pointer: coarse` and
-`(min-height: ...)` fire correctly. This is exactly what the DevTools phone/tablet
-button does under the hood.
+# Feed Pagination Alignment — Brief
+**Agent:** Codex (Frontend)
+**Scope:** Verify the frontend feed correctly handles the new paginated backend response
+and align if it doesn't. Nothing else.
 
 ---
 
-## Setup
+## Context
 
-```js
-const { chromium } = require('playwright');
-
-const browser = await chromium.launch({ headless: false });
-const context = await browser.newContext();
-const page = await context.newPage();
-
-// matchMedia mock — still needed for React's JS detection
-await page.addInitScript({ content: `
-  (function() {
-    const _orig = window.matchMedia.bind(window);
-    window.matchMedia = function(query) {
-      if (query.includes('pointer: coarse') || query.includes('hover: none')) {
-        return {
-          matches: true,
-          media: query,
-          onchange: null,
-          addListener: () => {},
-          removeListener: () => {},
-          addEventListener: () => {},
-          removeEventHandler: () => {},
-          dispatchEvent: () => false,
-        };
-      }
-      return _orig(query);
-    };
-  })();
-`});
-```
-
----
-
-## How to set viewport per range using CDP
-
-Open a CDP session and call `Emulation.setDeviceMetricsOverride`.
-This is what DevTools RDM does internally when you type a width/height.
-
-```js
-async function setTabletViewport(page, width, height) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: width,
-    height: height,
-    deviceScaleFactor: 2,
-    mobile: true,
-    screenWidth: width,
-    screenHeight: height,
-    positionX: 0,
-    positionY: 0,
-    hasTouch: true,
-  });
-  await cdp.send('Emulation.setTouchEmulationEnabled', {
-    enabled: true,
-    maxTouchPoints: 5,
-  });
-  await cdp.detach();
+The backend feed endpoint was updated. It now returns:
+```json
+{
+  "posts": [...],
+  "nextCursor": "2026-03-21T14:22:00.000Z|abc123"
 }
 ```
 
-Call this BEFORE navigating so dimensions are set when the page loads:
+Previously it returned either a flat array `[...]` or `{ posts: [...] }` with no cursor.
 
-```js
-await setTabletViewport(page, 820, 1133);
-await page.goto('http://localhost:5173/app');
-await page.waitForLoadState('networkidle');
-```
-
-To switch range during the loop:
-
-```js
-await setTabletViewport(page, 820, 834);
-await page.reload();
-await page.waitForLoadState('networkidle');
-```
+The frontend `FeedSection.jsx` needs to:
+1. Read `posts` from the response correctly (not treat the whole object as the array)
+2. Store `nextCursor` and send it as a query param on the next fetch
+3. Know when there are no more posts (`nextCursor` is null or absent = end of feed)
 
 ---
 
-## Confirm it's working — run this after first load
+## Steps
 
-```js
-const check = await page.evaluate(() => ({
-  orbitSlots:     document.querySelectorAll('.main-orbit-slot').length,
-  widgetStack:    !!document.querySelector('.main-overview-tablet-widget-stack'),
-  connectorSVG:   !!document.querySelector('.main-orbit-links'),
-  hasTabletClass: document.querySelector('.main-overview-section')
-                    ?.classList.contains('is-tablet-layout'),
-  orbitMinHeight: parseInt(
-    window.getComputedStyle(
-      document.querySelector('.main-cockpit-orbit') ?? document.body
-    ).minHeight
-  ),
-  viewportW: window.innerWidth,
-  viewportH: window.innerHeight,
-}));
-console.log('Mount check:', check);
-```
+**1. Read these files first:**
+- `src/main/sections/FeedSection.jsx` — find every place the feed API is called
+  and where the response is consumed
+- `src/main/hooks/useFeed.js` or equivalent feed hook if one exists
+- `src/axios.jsx` — understand how requests are made
 
-Expected at R4 (820x1133):
-- `orbitSlots`: 5
-- `widgetStack`: true
-- `hasTabletClass`: true
-- `orbitMinHeight`: between 560–680 (confirms R4 height @media block fired)
-- `viewportW`: 820, `viewportH`: 1133
+**2. Find the feed fetch call.** Look for the API call that hits the main feed
+endpoint. It will be something like `/rora/main/feed` or `/rora/feed`.
 
-If `orbitMinHeight` is the same value at 750px and 1366px, the height @media
-queries are not firing — report back before continuing.
+**3. Check the response consumption.** Identify exactly how the response data is
+being read. Is it expecting `response.data` as an array, or `response.data.posts`?
 
-Take a screenshot:
-```js
-await page.screenshot({ path: 'screenshots/chromium_preflight.png', fullPage: false });
-```
+**4. Check if pagination is already handled.** Look for any existing `cursor`,
+`nextCursor`, `page`, or `offset` logic. If it already exists and is correct, report
+that and stop — do not change anything.
 
----
+**5. If not handled — align the frontend:**
 
-## Range table
+- Update the response destructuring to read `posts` and `nextCursor` from the response
+- Add state for `nextCursor` (initial value `null`)
+- On first load: fetch with no cursor param
+- On "load more" trigger (scroll to bottom or button): fetch with
+  `?cursor={nextCursor}` appended to the request
+- Append the new posts to the existing list (do not replace)
+- When `nextCursor` comes back as `null` or missing: set a `hasMore = false` flag
+  and stop triggering further fetches
+- If there is already an infinite scroll or load-more mechanism, wire it to this
+  cursor rather than replacing the whole mechanism
 
-| Range | Width | Height |
-|-------|-------|--------|
-| R1    | 820   | 750    |
-| R2    | 820   | 834    |
-| R3    | 820   | 1024   |
-| R4    | 820   | 1133   |
-| R5    | 820   | 1366   |
+**6. Smoke test mentally:** trace through the logic —
+- First load: no cursor → gets posts 1–20 + nextCursor A
+- Scroll to bottom: cursor A → gets posts 21–40 + nextCursor B
+- Scroll to bottom again: cursor B → gets posts 41–60 + nextCursor null
+- No more fetches triggered after that
 
 ---
 
-## If this preflight passes
+## Constraints
+- Do not change anything in `FeedSection.jsx` unrelated to the feed fetch and
+  response handling
+- Do not touch the backend
+- Do not change the scroll or layout logic — only the data fetching and response
+  consumption
+- If the response shape already matches and pagination is already wired correctly,
+  just report that — zero changes needed
 
-Proceed with the full v3 fix loop using `setTabletViewport()` instead of
-`page.setViewportSize()` everywhere. Everything else in the v3 brief stays the same.
-
-## If orbitMinHeight is identical across all ranges
-
-The height @media blocks are not firing. Also run the CSSOM extraction from
-v3 brief Step 3 after each navigation, then re-check `orbitMinHeight`.
-Report which approach makes it vary correctly per range before starting the loop.
+## Output
+Report back:
+- What the feed fetch currently expects vs what the backend now returns
+- What you changed (or that nothing needed changing)
+- File and line numbers of every change made

@@ -3,6 +3,12 @@ import { useAuth } from "../useAuth.js";
 
 export const MainContext = createContext(null);
 
+function logMainContextInfo(...args) {
+  if (import.meta.env.DEV) {
+    console.info(...args);
+  }
+}
+
 export default function MainProvider({ children }) {
   const { user } = useAuth();
   const [activeSection, setActiveSection] = useState("feed");
@@ -28,7 +34,7 @@ export default function MainProvider({ children }) {
       console.error("[MainContext] openProfileForUser received invalid userId", { userId, nextUserId });
       return;
     }
-    console.info("[MainContext] openProfileForUser", {
+    logMainContextInfo("[MainContext] openProfileForUser", {
       fromSection: activeSection,
       nextUserId,
     });
@@ -84,7 +90,7 @@ export default function MainProvider({ children }) {
       token: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       createdAt: Date.now(),
     };
-    console.info("[MainContext] pushInboxFocusIntent", nextIntent);
+    logMainContextInfo("[MainContext] pushInboxFocusIntent", nextIntent);
     setInboxFocusIntent(nextIntent);
   }, []);
 

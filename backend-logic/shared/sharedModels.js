@@ -62,6 +62,101 @@ export async function allPostsWithUsersAndLikes(userId) {
   }));
 }
 
+// Paginated replacement for the unbounded allPostsWithUsersAndLikes.
+// Uses composite cursor (created_at|id) for stable keyset pagination.
+export async function allPostsWithUsersAndLikesPaginated(userId, { cursor = null, limit = 20 } = {}) {
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 20, 50));
+
+  let query = supabase
+    .from("rora_posts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(safeLimit + 1); // fetch one extra to detect next page
+
+  // Apply cursor filter: posts older than cursor position
+  if (cursor) {
+    const sepIdx = cursor.lastIndexOf("|");
+    if (sepIdx > 0) {
+      const cursorDate = cursor.slice(0, sepIdx);
+      const cursorId = Number(cursor.slice(sepIdx + 1));
+      if (cursorDate && Number.isFinite(cursorId)) {
+        // Keyset condition: (created_at < cursorDate) OR (created_at = cursorDate AND id < cursorId)
+        query = query.or(
+          `created_at.lt.${cursorDate},and(created_at.eq.${cursorDate},id.lt.${cursorId})`
+        );
+      }
+    }
+  }
+
+  const { data: posts, error } = await query;
+  if (error) throw error;
+
+  const hasMore = (posts || []).length > safeLimit;
+  const page = hasMore ? posts.slice(0, safeLimit) : (posts || []);
+
+  // Compute nextCursor from last item in the page
+  let nextCursor = null;
+  if (hasMore && page.length > 0) {
+    const last = page[page.length - 1];
+    nextCursor = `${last.created_at}|${last.id}`;
+  }
+
+  if (page.length === 0) {
+    return { posts: [], nextCursor: null };
+  }
+
+  // Collect unique user IDs to fetch profiles and like status in batch
+  const userIds = [...new Set(
+    page.map((p) => Number(p.user_id)).filter((id) => Number.isFinite(id))
+  )];
+  const postIds = page.map((p) => p.id);
+
+  const [profilesResult, likesResult, likeCountsResult] = await Promise.all([
+    supabase
+      .from("user_profiles")
+      .select("user_id, username, profile_picture, name, bio")
+      .in("user_id", userIds),
+    userId
+      ? supabase
+          .from("rora_post_likes")
+          .select("post_id")
+          .eq("user_id", userId)
+          .in("post_id", postIds)
+      : Promise.resolve({ data: [] }),
+    supabase
+      .from("rora_post_likes")
+      .select("post_id")
+      .in("post_id", postIds),
+  ]);
+
+  if (profilesResult.error) throw profilesResult.error;
+  if (likesResult.error) throw likesResult.error;
+  if (likeCountsResult.error) throw likeCountsResult.error;
+
+  const profileMap = Object.fromEntries(
+    (profilesResult.data || []).map((p) => [Number(p.user_id), p])
+  );
+  const likedPostIds = new Set(
+    (likesResult.data || []).map((r) => r.post_id)
+  );
+
+  // Count likes per post
+  const likeCountMap = {};
+  for (const row of likeCountsResult.data || []) {
+    likeCountMap[row.post_id] = (likeCountMap[row.post_id] || 0) + 1;
+  }
+
+  const enriched = page.map((post) => ({
+    ...post,
+    user: profileMap[Number(post.user_id)] || null,
+    liked_by_user: likedPostIds.has(post.id),
+    like_count: likeCountMap[post.id] || 0,
+  }));
+
+  return { posts: enriched, nextCursor };
+}
+
 export async function getInteractionsForPost({ postId, scope = null, verseType = null, verseId = null }) {
   const { data, error } = await supabase.rpc("get_interactions_for_post", {
     p_post_id: postId,

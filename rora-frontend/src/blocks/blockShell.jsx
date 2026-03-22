@@ -1,10 +1,8 @@
 export default function BlockShell({
-  title,
   chrome = "card",
   join = "none",
   pad = "md",
   className = "",
-  actions,
   children,
 }) {
   if (chrome === "none") return <>{children}</>;

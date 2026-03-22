@@ -2,6 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { HeartI, CommentI } from "../../assets/svg.jsx";
+import {
+  getPacketAuthorUsername,
+  getPacketLikedByMe,
+  getPacketMetricCounts,
+  getPacketPostText,
+  getPacketPostType,
+  getPacketSubaccountId,
+} from "../../main/contracts/contentPacket.js";
 import "../../verse.css";
 
 function resolveMediaUrl(url, baseUrl = "") {
@@ -149,33 +157,20 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const normalizePost = useCallback((p) => {
     const cover = pickCoverUrl(p);
-
-    const username =
-      p.userHandle ||
-      p.user_handle ||
-      p.user_profile?.username ||
-      p.userProfile?.username ||
-      "anon";
+    const counts = getPacketMetricCounts(p);
+    const username = getPacketAuthorUsername(p);
 
     return {
       id: p.id,
-      verseSubaccountId:
-        p.verse_subaccount_id ??
-        p.verseSubaccountId ??
-        p.subAccId ??
-        p.sub_acc_id ??
-        p.subaccountId ??
-        p.authorSubAccId ??
-        p.author_sub_acc_id ??
-        null,
+      verseSubaccountId: getPacketSubaccountId(p),
       userId: p.user_id ?? p.userId ?? null,
-      postType: p.post_type ?? p.postType ?? p.type ?? "media",
-      text: p.text_content ?? p.textContent ?? p.caption ?? p.text ?? "",
+      postType: getPacketPostType(p),
+      text: getPacketPostText(p),
       coverUrl: cover,
-      likeCount: p.like_count ?? p.likeCount ?? 0,
-      commentCount: p.comment_count ?? p.commentCount ?? 0,
-      likedByMe: p.liked_by_me ?? p.likedByMe ?? false,
-      viewCount: Number(p.view_count ?? p.viewCount ?? 0),
+      likeCount: counts.likes,
+      commentCount: counts.comments,
+      likedByMe: getPacketLikedByMe(p),
+      viewCount: counts.views,
       author: { username: p.author?.username || username },
       score: p.score ?? null,
       reasons: p.reasons ?? null,
@@ -244,6 +239,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         cursorRef.current = nextCursor;
         setHasMore(Boolean(nextCursor) && normalized.length > 0);
       } catch (e) {
+        // Feed card layout still resolves block-specific cover selection locally.
         console.error("FeedBlock fetch failed:", e);
         if (reset) setItems([]);
         setHasMore(false);

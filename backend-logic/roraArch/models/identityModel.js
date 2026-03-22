@@ -1,4 +1,5 @@
 import { supabase } from "../../shared/db.js";
+import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
 
 export async function saveUser(username, password, name, email) {
   const { data, error } = await supabase.rpc("save_user", {
@@ -97,15 +98,16 @@ export async function ensureProfileDefaults(userId, defaults) {
 }
 
 export async function findUserByIdentifier(identifier) {
+  const safe = sanitizePostgrestValue(identifier);
   let query = supabase.from("rora").select("*");
 
-  if (!isNaN(Number(identifier))) {
+  if (!isNaN(Number(safe))) {
     query = query.or(
-      `email.eq.${identifier},username.eq.${identifier},id.eq.${Number(identifier)}`
+      `email.eq.${safe},username.eq.${safe},id.eq.${Number(safe)}`
     );
   } else {
     query = query.or(
-      `email.eq.${identifier},username.eq.${identifier}`
+      `email.eq.${safe},username.eq.${safe}`
     );
   }
 

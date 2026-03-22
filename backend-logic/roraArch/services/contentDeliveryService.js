@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
@@ -66,13 +67,13 @@ export async function getJoinedVerseFeed(req, res) {
       if (currentCursor) {
         const pipeIdx = currentCursor.indexOf("|");
         if (pipeIdx > 0) {
-          const cursorTs = currentCursor.slice(0, pipeIdx);
-          const cursorId = currentCursor.slice(pipeIdx + 1);
+          const cursorTs = sanitizePostgrestValue(currentCursor.slice(0, pipeIdx));
+          const cursorId = sanitizePostgrestValue(currentCursor.slice(pipeIdx + 1));
           query = query.or(
             `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
           );
         } else {
-          query = query.lt("created_at", currentCursor);
+          query = query.lt("created_at", sanitizePostgrestValue(currentCursor));
         }
       }
 

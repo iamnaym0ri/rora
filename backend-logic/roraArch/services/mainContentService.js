@@ -7,6 +7,8 @@
  * Endpoints:
  *   POST   /rora/main/content/create
  *   GET    /rora/main/content/list
+ *   POST   /rora/main/content/delete-batch
+ *   DELETE /rora/main/content/:postId
  *   GET    /rora/main/content/:postId
  *   POST   /rora/main/content/:postId/like
  *   GET    /rora/main/content/:postId/interactions
@@ -298,6 +300,64 @@ export async function getContent(req, res) {
   } catch (err) {
     logger.error({ err, context: "mainContent.getContent" }, "Failed to get content");
     return res.status(500).json({ error: "Failed to get content" });
+  }
+}
+
+// ─── Delete ─────────────────────────────────────────────────────
+
+/**
+ * DELETE /rora/main/content/:postId
+ * Returns { deleted, postId }
+ */
+export async function deleteContent(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postId = parseInt(req.params.postId, 10);
+    if (!Number.isFinite(postId) || postId <= 0) {
+      return res.status(400).json({ error: "Missing postId" });
+    }
+
+    const deletedRows = await model.deleteOwnedMainContent([postId], userId);
+    if (!deletedRows || deletedRows.length !== 1) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+
+    return res.json({ deleted: true, postId });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.deleteContent" }, "Failed to delete content");
+    return res.status(500).json({ error: "Failed to delete content" });
+  }
+}
+
+/**
+ * POST /rora/main/content/delete-batch
+ * Body: { postIds: number[] }
+ * Returns { deleted, postIds, count }
+ */
+export async function deleteContentBatch(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const postIds = Array.isArray(req.body?.postIds)
+      ? req.body.postIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)
+      : [];
+
+    if (!postIds.length) {
+      return res.status(400).json({ error: "postIds required" });
+    }
+
+    const deletedRows = await model.deleteOwnedMainContent(postIds, userId);
+    if (!deletedRows || deletedRows.length !== postIds.length) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+
+    return res.json({
+      deleted: true,
+      postIds,
+      count: postIds.length,
+    });
+  } catch (err) {
+    logger.error({ err, context: "mainContent.deleteContentBatch" }, "Failed to batch delete content");
+    return res.status(500).json({ error: "Failed to delete content" });
   }
 }
 

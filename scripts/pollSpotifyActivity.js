@@ -28,40 +28,9 @@ const supabase = createClient(
   { auth: { persistSession: false, autoRefreshToken: false } }
 );
 
-// ─── Encryption helpers (duplicated to keep script standalone) ───────
+// ─── Encryption helpers (canonical source: spotifyConnectorService) ──
 
-import crypto from "crypto";
-
-const ENC_KEY_HEX = process.env.CONNECTOR_TOKEN_ENC_KEY || "";
-
-function getEncryptionKey() {
-  if (!ENC_KEY_HEX || ENC_KEY_HEX.length < 64) {
-    throw new Error("CONNECTOR_TOKEN_ENC_KEY must be a 32-byte hex string");
-  }
-  return Buffer.from(ENC_KEY_HEX, "hex");
-}
-
-function decryptToken(encryptedStr) {
-  const key = getEncryptionKey();
-  const [ivB64, tagB64, cipherB64] = encryptedStr.split(":");
-  const iv = Buffer.from(ivB64, "base64");
-  const tag = Buffer.from(tagB64, "base64");
-  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
-  decipher.setAuthTag(tag);
-  let decrypted = decipher.update(cipherB64, "base64", "utf8");
-  decrypted += decipher.final("utf8");
-  return decrypted;
-}
-
-function encryptToken(plaintext) {
-  const key = getEncryptionKey();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  let encrypted = cipher.update(plaintext, "utf8", "base64");
-  encrypted += cipher.final("base64");
-  const tag = cipher.getAuthTag();
-  return `${iv.toString("base64")}:${tag.toString("base64")}:${encrypted}`;
-}
+import { encryptToken, decryptToken } from "../backend-logic/roraArch/services/spotifyConnectorService.js";
 
 // ─── Spotify API helpers ─────────────────────────────────────────────
 

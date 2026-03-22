@@ -1049,7 +1049,9 @@ export default function VerseSettingsBlock(props) {
     const cleanup = () => {
       try {
         target?.releasePointerCapture?.(pointerId);
-      } catch {}
+      } catch {
+        void 0;
+      }
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);

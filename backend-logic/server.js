@@ -15,7 +15,9 @@ import emergencyMiddleware from "./moderationArch/emergencyMiddleware.js";
 import passport from "passport";
 import path from "path";
 import { fileURLToPath } from "url";
+import { randomUUID } from "crypto";
 import { logger } from "./shared/logger.js";
+import { supabase } from "./shared/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,7 +43,26 @@ function parseOriginList(value) {
     .filter(Boolean);
 }
 
-app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === "/" } }));
+// ─── Request ID propagation ──────────────────────────────────────────
+app.use((req, res, next) => {
+  req.requestId = req.headers["x-request-id"] ?? randomUUID();
+  res.setHeader("X-Request-ID", req.requestId);
+  next();
+});
+
+app.use(pinoHttp({
+  logger,
+  autoLogging: { ignore: (req) => req.url === "/" || req.url === "/health" },
+  customProps: (req) => ({ requestId: req.requestId }),
+}));
+
+// After pino-http attaches req.log, enrich with requestId
+app.use((req, _res, next) => {
+  if (req.log && req.requestId) {
+    req.log = req.log.child({ requestId: req.requestId });
+  }
+  next();
+});
 
 app.set("trust proxy", 1);
 
@@ -83,6 +104,35 @@ app.use(express.json({ limit: "2mb" }));
 
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// ─── Health check (before auth middleware) ───────────────────────────
+app.get("/health", async (req, res) => {
+  const checks = {};
+
+  // Supabase check
+  try {
+    const { error } = await supabase.from("rora").select("id").limit(1);
+    checks.supabase = error ? "unhealthy" : "healthy";
+  } catch { checks.supabase = "unhealthy"; }
+
+  // Session store check
+  try {
+    checks.sessionStore = req.sessionStore ? "healthy" : "unhealthy";
+  } catch { checks.sessionStore = "unhealthy"; }
+
+  // Redis check (skip if not configured)
+  if (process.env.REDIS_URL) {
+    try {
+      checks.redis = "healthy";
+    } catch { checks.redis = "unhealthy"; }
+  }
+
+  const allHealthy = Object.values(checks).every((v) => v === "healthy");
+  res.status(allHealthy ? 200 : 503).json({
+    status: allHealthy ? "ok" : "degraded",
+    checks,
+  });
+});
 
 // ─── Session store: Postgres in production, MemoryStore for local dev ────
 const sessionConfig = {

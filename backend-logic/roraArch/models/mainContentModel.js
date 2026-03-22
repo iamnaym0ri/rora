@@ -8,6 +8,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
 
 // ─── Create ─────────────────────────────────────────────────────
 
@@ -304,14 +305,77 @@ export async function getPostMeta(postId) {
   return data;
 }
 
+// ─── Delete (owner-only Main content) ──────────────────────────
+
+export async function getOwnedMainContentRows(postIds, userId) {
+  const ids = [...new Set((postIds || []).map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0))];
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id, user_id, post_type, verse_type")
+    .in("id", ids)
+    .eq("user_id", userId)
+    .is("verse_type", null);
+
+  if (error) throw error;
+
+  const rowMap = new Map((data || []).map((row) => [Number(row.id), row]));
+  return ids.map((id) => rowMap.get(id)).filter(Boolean);
+}
+
+export async function deleteOwnedMainContent(postIds, userId) {
+  const rows = await getOwnedMainContentRows(postIds, userId);
+  const ids = [...new Set((postIds || []).map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0))];
+  if (!ids.length) return [];
+  if (rows.length !== ids.length) return null;
+
+  const stringIds = ids.map((id) => String(id));
+
+  const { error: savedError } = await supabase
+    .from("saved_content")
+    .delete()
+    .in("content_id", stringIds)
+    .in("content_type", ["main_post", "main_tweet"]);
+  if (savedError) throw savedError;
+
+  const { error: likesError } = await supabase
+    .from("rora_post_likes")
+    .delete()
+    .in("post_id", ids);
+  if (likesError) throw likesError;
+
+  const { error: commentsError } = await supabase
+    .from("rora_comments")
+    .delete()
+    .in("post_id", ids);
+  if (commentsError) throw commentsError;
+
+  const { data: deletedRows, error: postsError } = await supabase
+    .from("rora_posts")
+    .delete()
+    .in("id", ids)
+    .eq("user_id", userId)
+    .is("verse_type", null)
+    .select("id, post_type");
+  if (postsError) throw postsError;
+
+  if ((deletedRows || []).length !== ids.length) {
+    throw new Error("Main content delete count mismatch");
+  }
+
+  const deletedMap = new Map((deletedRows || []).map((row) => [Number(row.id), row]));
+  return ids.map((id) => deletedMap.get(id)).filter(Boolean);
+}
+
 // ─── Internal ───────────────────────────────────────────────────
 
 function parseCursorRaw(cursor) {
   if (!cursor || typeof cursor !== "string") return null;
   const sep = cursor.lastIndexOf("|");
   if (sep < 0) return null;
-  const createdAt = cursor.slice(0, sep);
-  const id = cursor.slice(sep + 1);
+  const createdAt = sanitizePostgrestValue(cursor.slice(0, sep));
+  const id = sanitizePostgrestValue(cursor.slice(sep + 1));
   if (!createdAt || !id) return null;
   return { createdAt, id };
 }

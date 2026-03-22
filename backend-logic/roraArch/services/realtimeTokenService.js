@@ -59,9 +59,9 @@ export async function getRealtimeToken(req, res) {
     }
 
     if (!JWT_SECRET) {
+      logger.error("SUPABASE_JWT_SECRET environment variable is missing");
       return res.status(503).json({
-        error: "Realtime token service not configured",
-        detail: "SUPABASE_JWT_SECRET is not set",
+        error: "Realtime token service is not configured correctly",
       });
     }
 

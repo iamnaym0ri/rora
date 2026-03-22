@@ -113,22 +113,6 @@ const TABLET_ORBIT_POSITIONS = [
 // Format: "slot_x,slot_y core_x,core_y"
 // Core anchor varies per range to match the core's CSS top% offset.
 
-const TABLET_ORBIT_CONNECTORS_R1 = [
-  "50,8  50,55",    // top-center → core  (core top: 55%)
-  "18,30 50,55",    // top-left → core
-  "82,30 50,55",    // top-right → core
-  "18,76 50,55",    // bottom-left → core
-  "82,76 50,55",    // bottom-right → core
-];
-
-const TABLET_ORBIT_CONNECTORS_R2 = [
-  "50,9  50,57",    // core top: 57%
-  "18,32 50,57",
-  "82,32 50,57",
-  "18,78 50,57",
-  "82,78 50,57",
-];
-
 const TABLET_ORBIT_CONNECTORS_R3 = [
   "50,10 50,58",    // core top: 58%
   "18,33 50,58",
@@ -154,8 +138,6 @@ const TABLET_ORBIT_CONNECTORS_R5 = [
 ];
 
 const TABLET_CONNECTOR_MAP = {
-  1: TABLET_ORBIT_CONNECTORS_R1,
-  2: TABLET_ORBIT_CONNECTORS_R2,
   3: TABLET_ORBIT_CONNECTORS_R3,
   4: TABLET_ORBIT_CONNECTORS_R4,
   5: TABLET_ORBIT_CONNECTORS_R5,
@@ -1433,11 +1415,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   const [mainUnreadCount, setMainUnreadCount] = useState(0);
   const [isTabletOverviewLayout, setIsTabletOverviewLayout] = useState(false);
-  const [tabletHeightRange, setTabletHeightRange] = useState(4);
+  const [tabletHeightRange, setTabletHeightRange] = useState(null);
   const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
-  const pollingRef = useRef({ stop: false, timer: null });
+  const pollingRef = useRef({ timer: null });
   const overviewTabletActionsRef = useRef(null);
 
   const loadMetadata = useCallback(async () => {
@@ -1554,16 +1536,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
 
     const ranges = [
-      { range: 1, mq: window.matchMedia("(min-height: 600px) and (max-height: 767px)") },
-      { range: 2, mq: window.matchMedia("(min-height: 768px) and (max-height: 899px)") },
-      { range: 3, mq: window.matchMedia("(min-height: 900px) and (max-height: 1079px)") },
+      { range: 3, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1000px) and (max-height: 1079px)") },
       { range: 4, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1080px) and (max-height: 1199px)") },
       { range: 5, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1200px) and (max-height: 1400px)") },
     ];
 
     const sync = () => {
       const active = ranges.find(r => r.mq.matches);
-      setTabletHeightRange(active ? active.range : 4);
+      setTabletHeightRange(active ? active.range : null);
     };
 
     sync();
@@ -1600,38 +1580,47 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, [tabletActionsOpen]);
 
   useEffect(() => {
-    pollingRef.current.stop = false;
+    const pollingState = pollingRef.current;
+    let disposed = false;
+    let timerId = null;
+
+    const scheduleNext = (delay) => {
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+      timerId = setTimeout(schedule, delay);
+      pollingState.timer = timerId;
+    };
 
     const schedule = async () => {
+      if (disposed) return;
       await syncPoll();
-      if (pollingRef.current.stop) return;
+      if (disposed) return;
       const isVisible = typeof document !== "undefined" ? document.visibilityState === "visible" : true;
       const wait = isVisible ? POLL_INTERVAL_MS : POLL_INTERVAL_IDLE_MS;
-      pollingRef.current.timer = setTimeout(schedule, wait);
+      scheduleNext(wait);
     };
 
     const handleVisibilityChange = () => {
-      if (pollingRef.current.timer) {
-        clearTimeout(pollingRef.current.timer);
-        pollingRef.current.timer = null;
-      }
+      if (disposed) return;
       schedule();
     };
 
     const initialDelay = typeof document !== "undefined" && document.visibilityState !== "visible"
       ? POLL_INTERVAL_IDLE_MS
       : POLL_INTERVAL_MS;
-    pollingRef.current.timer = setTimeout(schedule, initialDelay);
+    scheduleNext(initialDelay);
 
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", handleVisibilityChange);
     }
 
     return () => {
-      pollingRef.current.stop = true;
-      if (pollingRef.current.timer) {
-        clearTimeout(pollingRef.current.timer);
-        pollingRef.current.timer = null;
+      disposed = true;
+      const activeTimerId = timerId;
+      pollingState.timer = null;
+      if (activeTimerId) {
+        clearTimeout(activeTimerId);
       }
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -1952,8 +1941,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } catch {
       // Best effort; never block navigation.
     }
-    window.location.assign(`/verse/${key}?surface=activity`);
-  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, selectedPanelKey, selectedSubaccount?.id]);
+    navigate(`/verse/${key}?surface=activity`);
+  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, navigate, selectedPanelKey, selectedSubaccount?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {
@@ -2785,7 +2774,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 aria-label="Verse settings"
                 title="Verse settings"
               >
-                <Settings size={16} />
+                <Settings2 size={16} />
               </button>
               <button
                 type="button"
@@ -2797,7 +2786,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 aria-label="Main settings"
                 title="Main settings"
                 >
-                  <Settings2 size={16} />
+                  <Settings size={16} />
                 </button>
                 <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>

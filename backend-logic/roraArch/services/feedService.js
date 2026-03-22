@@ -102,17 +102,21 @@ export async function post(req, res) {
     logger.error({ err, context: 'post' }, 'Upload failed');
     return res.status(500).json({
       message: "Something went wrong while Uploading posts",
-      error: err.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }
 
+// Paginated feed — replaced the old unbounded allPostsWithUsersAndLikes call.
+// Accepts optional query params: cursor (format "created_at|id") and limit (1-50, default 20).
 export async function fetchPosts(req, res) {
   try {
     const userId = req.user.id;
+    const cursor = req.query.cursor || null;
+    const limit = req.query.limit ? Number(req.query.limit) : 20;
 
-    const [payload, friendRows, settingsRow] = await Promise.all([
-      feedModel.allPostsWithUsersAndLikes(userId),
+    const [{ posts, nextCursor }, friendRows, settingsRow] = await Promise.all([
+      feedModel.allPostsWithUsersAndLikesPaginated(userId, { cursor, limit }),
       socialModel.myFriends(userId).catch(() => []),
       settingsModel.getSettingsRow(userId).catch(() => null),
     ]);
@@ -126,28 +130,25 @@ export async function fetchPosts(req, res) {
     const prioritizeFriends =
       settingsRow?.settings?.social?.prioritizeFriendsInFeed !== false;
     const rankedPayload = prioritizeFriends
-      ? prioritizeFriendsFirst(payload || [], friendIds)
-      : sortByRecencyDesc(payload || []);
+      ? prioritizeFriendsFirst(posts || [], friendIds)
+      : sortByRecencyDesc(posts || []);
     const friendPostCount = countFriendPosts(rankedPayload, friendIds);
 
-    if (rankedPayload) {
-      return res.status(200).json({
-        message: "Post has been fetched",
-        payload: rankedPayload,
-        meta: {
-          rankingMode: prioritizeFriends ? "friends_first" : "recent",
-          friendPostCount,
-          totalPosts: rankedPayload.length,
-        },
-      });
-    } else {
-      return res.status(500).json({ message: "feedModel did not fetch posts" });
-    }
+    return res.status(200).json({
+      message: "Post has been fetched",
+      payload: rankedPayload,
+      nextCursor,
+      meta: {
+        rankingMode: prioritizeFriends ? "friends_first" : "recent",
+        friendPostCount,
+        totalPosts: rankedPayload.length,
+      },
+    });
   } catch (err) {
     logger.error({ err, context: 'fetchPosts' }, 'Failed to fetch posts');
     return res.status(500).json({
       message: "Something went wrong while fetching posts",
-      error: err.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }

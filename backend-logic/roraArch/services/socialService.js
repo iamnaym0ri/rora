@@ -338,7 +338,7 @@ export async function removeFr(req, res) {
     logger.error({ err: error, context: 'removeFriend' }, 'Failed to remove friend');
     return res.status(500).json({
       message: "Something went wrong while removing friends.",
-      error: error.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }

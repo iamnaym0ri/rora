@@ -4556,28 +4556,6 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 .v-lobby-roomDesc{ margin-top:6px; font-size:.88rem; color:rgba(255,255,255,0.70); }
 
 
-/* ===== Discover Rooms ===== */
-.v-discoverRooms{ width:100%; display:flex; flex-direction:column; }
-.v-discoverRooms-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }
-.v-discoverRooms-title{ font-weight:900; }
-.v-discoverRooms-sub{ font-size:.85rem; color:rgba(255,255,255,0.65); margin-top:3px; }
-.v-discoverRooms-close{ display: inline-flex; border:1px solid rgba(255,255,255,0.1); border-radius: 13px; padding: 10px; background:transparent; color:#fff;  cursor:pointer; width: fit-content; height: fit-content; }
-.v-discoverRooms-close:hover{border-color:rgba(255,255,255,0.18); transform: translateY(-1px)}
-
-.v-discoverRooms-grid{ padding:10px; display:grid; grid-template-columns:1fr; gap:10px; max-height:62vh; overflow:auto; }
-.v-roomCard{ text-align:left; border-radius:16px; border:1px solid rgba(255,255,255,0.10); background:rgba(0,0,0,0.18); padding:10px 12px; cursor:pointer; }
-.v-roomCard:hover{ border-color:rgba(255,255,255,0.18); }
-.v-roomCard.is-on{ background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.22); }
-
-.v-roomCard-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
-.v-roomCard-name{ font-weight:900; }
-.v-roomCard-key{ font-size:.75rem; color:rgba(255,255,255,0.45); }
-.v-roomCard-desc{ margin-top:6px; font-size:.88rem; color:rgba(255,255,255,0.70); }
-.v-roomCard-state{ margin-top:8px; font-size:.8rem; color:rgba(255,255,255,0.6); }
-
-.v-discoverRooms-foot{ padding:10px 12px 12px; border-top:1px solid rgba(255,255,255,0.08); }
-.v-discoverRooms-save{ width:100%; border-radius:14px; border:1px solid rgba(255,255,255,0.12); background:rgba(0,0,0,0.55); color:#fff; padding:11px 12px; font-weight:900; cursor:pointer; }
-
 /* ===== Room Gate Overlay ===== */
 .v-roomGate{ padding:16px; }
 .v-roomGate-top{ padding:6px 2px 12px; border-bottom:1px solid rgba(255,255,255,0.08); }

@@ -44,6 +44,10 @@ async function computeGlobalStatsDaily(cutoffDate) {
     return;
   }
 
+  if (events && events.length === 50000) {
+    console.warn(`[computeDailyStats] Hit 50K event cap for global stats from ${cutoffDate} — stats may be incomplete`);
+  }
+
   const COL_MAP = {
     impression: "impressions",
     click: "clicks",
@@ -68,19 +72,13 @@ async function computeGlobalStatsDaily(cutoffDate) {
 
   let upserted = 0;
   for (const row of buckets.values()) {
-    // Delete existing row for this day+verse to avoid conflicts, then insert
-    await supabase
+    // Upsert: insert with ON CONFLICT update — safe if script crashes mid-run
+    const { error: upsertError } = await supabase
       .from("verse_global_stats_daily")
-      .delete()
-      .eq("day", row.day)
-      .eq("verse_key", row.verse_key);
+      .upsert(row, { onConflict: "day,verse_key" });
 
-    const { error: insertError } = await supabase
-      .from("verse_global_stats_daily")
-      .insert(row);
-
-    if (insertError) {
-      console.warn(`[batch] global stats upsert failed for ${row.day}/${row.verse_key}:`, insertError.message);
+    if (upsertError) {
+      console.warn(`[batch] global stats upsert failed for ${row.day}/${row.verse_key}:`, upsertError.message);
     } else {
       upserted++;
     }
@@ -104,6 +102,10 @@ async function computePairStatsDaily(cutoffDate) {
   if (error) {
     console.error("[batch] Failed to fetch events for pairs:", error.message);
     return;
+  }
+
+  if (events && events.length === 50000) {
+    console.warn(`[computeDailyStats] Hit 50K event cap for pair stats from ${cutoffDate} — stats may be incomplete`);
   }
 
   // Group by user+day to find which verses each user touched
@@ -145,19 +147,13 @@ async function computePairStatsDaily(cutoffDate) {
 
   let upserted = 0;
   for (const row of pairBuckets.values()) {
-    await supabase
+    // Upsert: insert with ON CONFLICT update — safe if script crashes mid-run
+    const { error: upsertError } = await supabase
       .from("verse_pair_stats_daily")
-      .delete()
-      .eq("day", row.day)
-      .eq("verse_key_a", row.verse_key_a)
-      .eq("verse_key_b", row.verse_key_b);
+      .upsert(row, { onConflict: "day,verse_key_a,verse_key_b" });
 
-    const { error: insertError } = await supabase
-      .from("verse_pair_stats_daily")
-      .insert(row);
-
-    if (insertError) {
-      console.warn(`[batch] pair stats insert failed:`, insertError.message);
+    if (upsertError) {
+      console.warn(`[batch] pair stats upsert failed:`, upsertError.message);
     } else {
       upserted++;
     }

@@ -94,20 +94,23 @@ function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fall
   return (
     <div className="main-bottom-dock aest-tablet-bottom-dock">
       <div className="main-bottom-dock-inner aest-tablet-bottom-dock__inner">
-        {items.map(({ key, label, Icon }) => (
-          <button
-            key={key}
-            type="button"
-            className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === key ? "is-active" : ""}`}
-            onClick={handleNavigate(key)}
-            aria-label={label}
-            title={label}
-          >
-            <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
-              <Icon size={26} />
-            </span>
-          </button>
-        ))}
+        {items.map((item) => {
+          const DockIcon = item.Icon;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === item.key ? "is-active" : ""}`}
+              onClick={handleNavigate(item.key)}
+              aria-label={item.label}
+              title={item.label}
+            >
+              <span className="aest-tablet-dock-btn__icon" aria-hidden="true">
+                <DockIcon size={26} />
+              </span>
+            </button>
+          );
+        })}
 
         <button
           type="button"
@@ -329,6 +332,12 @@ function MissingRoute({ routeKey }) {
   );
 }
 
+function logVerseDebugWarn(...args) {
+  if (import.meta.env.DEV) {
+    console.warn(...args);
+  }
+}
+
 export default function VerseNav() {
   const params = useParams(); 
   const verseName = params.verseName;
@@ -389,8 +398,6 @@ export default function VerseNav() {
     navigate("/app", { replace: true });
   }, [navigate, verseRouteUnauthorized]);
 
-  if (verseRouteUnauthorized) return null;
-
   const queryFromUrl = useMemo(() => {
     const query = new URLSearchParams(location.search || "");
     return {
@@ -413,6 +420,7 @@ export default function VerseNav() {
   const [resolvedVerseId, setResolvedVerseId] = useState(null);
 
   useEffect(() => {
+    if (verseRouteUnauthorized) return;
     if (verseIdFromState) {
       setResolvedVerseId(verseIdFromState);
       return;
@@ -428,9 +436,10 @@ export default function VerseNav() {
     };
 
     resolveVerse();
-  }, [verseIdFromState, verseName]);
+  }, [verseIdFromState, verseName, verseRouteUnauthorized]);
 
   useEffect(() => {
+    if (verseRouteUnauthorized) return;
     if (!resolvedVerseId) return;
 
     const fetchVerse = async () => {
@@ -443,7 +452,7 @@ export default function VerseNav() {
     };
 
     fetchVerse();
-  }, [resolvedVerseId, verseName]);
+  }, [resolvedVerseId, verseName, verseRouteUnauthorized]);
 
   const { verse, subAcc } = rawPayload ?? {};
 
@@ -530,7 +539,7 @@ export default function VerseNav() {
 
   const logBestEffortIntentError = useCallback((context, err) => {
     const msg = err?.response?.data?.error || err?.message || "request failed";
-    console.warn(`[VerseNav] ${context}: ${msg}`);
+    console.error(`[VerseNav] ${context}: ${msg}`);
   }, []);
 
   const isMessagesPath = (path) => /\/messages(?:[/?#]|$)/i.test(String(path || ""));
@@ -970,7 +979,7 @@ export default function VerseNav() {
 
   const handleIntent = useCallback(async (intent) => {
     if (!intent?.type) {
-      console.warn("Bad intent:", intent);
+      logVerseDebugWarn("Bad intent:", intent);
       return;
     }
 
@@ -981,7 +990,7 @@ export default function VerseNav() {
         // GRUNGE / AESTHETICS
         case "FOCUS_AESTHETIC": {
           const { aestheticId } = payload;
-          if (!aestheticId) return console.warn("FOCUS_AESTHETIC missing aestheticId");
+          if (!aestheticId) return logVerseDebugWarn("FOCUS_AESTHETIC missing aestheticId");
           nav(`aesthetic/${aestheticId}`, { aestheticId });
           break;
         }
@@ -1021,7 +1030,7 @@ export default function VerseNav() {
 
         case "OPEN_THREAD": {
           const { threadId } = payload;
-          if (!threadId) return console.warn("OPEN_THREAD missing threadId");
+          if (!threadId) return logVerseDebugWarn("OPEN_THREAD missing threadId");
           nav("messages", { threadId });
           break;
         }
@@ -1040,7 +1049,7 @@ export default function VerseNav() {
 
         case "OPEN_CHAT_ROOM": {
           const { channelKey, label } = payload;
-          if (!channelKey) return console.warn("OPEN_CHAT_ROOM missing channelKey");
+          if (!channelKey) return logVerseDebugWarn("OPEN_CHAT_ROOM missing channelKey");
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
@@ -1060,7 +1069,7 @@ export default function VerseNav() {
 
         case "SHARE_POST": {
           const postId = payload.postId;
-          if (!postId) return console.warn("SHARE_POST missing postId");
+          if (!postId) return logVerseDebugWarn("SHARE_POST missing postId");
 
           const shareUrl = `${window.location.origin}/verse/${verseName}/feed#post-${postId}`;
 
@@ -1092,7 +1101,7 @@ export default function VerseNav() {
 
         case "OPEN_EXTERNAL": {
           const { url } = payload;
-          if (!url) return console.warn("OPEN_EXTERNAL missing url");
+          if (!url) return logVerseDebugWarn("OPEN_EXTERNAL missing url");
           const safeTarget = getSafeNavigationTarget(url, { allowExternal: true });
           if (!safeTarget) {
             toast.error("Blocked an unsafe external link.");
@@ -1104,7 +1113,7 @@ export default function VerseNav() {
 
         case "UPDATE_VERSE_PREF": {
           const { key, value } = payload;
-          if (!key) return console.warn("UPDATE_VERSE_PREF missing key");
+          if (!key) return logVerseDebugWarn("UPDATE_VERSE_PREF missing key");
 
           try {
             const verseType = subAccnt?.versetype || verseName || "aesthetics";
@@ -1122,7 +1131,7 @@ export default function VerseNav() {
             .trim()
             .toLowerCase();
           if (!verseType) {
-            console.warn("SUBSCRIBE_VERSE missing verseType");
+            logVerseDebugWarn("SUBSCRIBE_VERSE missing verseType");
             break;
           }
 
@@ -1264,7 +1273,7 @@ export default function VerseNav() {
         case "OPEN_SERIES_FEED":
         case "OPEN_SERIES_CHAT": {
           const { seriesId } = payload;
-          if (!seriesId) return console.warn(`${intent.type} missing seriesId`);
+          if (!seriesId) return logVerseDebugWarn(`${intent.type} missing seriesId`);
 
           // If you created dedicated series route payload in DB, use it
           if (hasRoute("series")) {
@@ -1335,7 +1344,7 @@ export default function VerseNav() {
 
         case "OPEN_TECH_PROJECT": {
           const { projectId } = payload;
-          if (!projectId) return console.warn("OPEN_TECH_PROJECT missing projectId");
+          if (!projectId) return logVerseDebugWarn("OPEN_TECH_PROJECT missing projectId");
           if (hasRoute("project")) nav(`project/${projectId}`, { projectId });
           else nav("feed", { projectId });
           break;
@@ -1428,7 +1437,7 @@ export default function VerseNav() {
 
         case "PROFILE_EXPANDED_GO_TO_POST": {
           const postId = payload?.postId;
-          if (!postId) return console.warn("PROFILE_EXPANDED_GO_TO_POST missing postId");
+          if (!postId) return logVerseDebugWarn("PROFILE_EXPANDED_GO_TO_POST missing postId");
 
           setRouteState((s) => {
             const verseType =
@@ -1538,14 +1547,14 @@ export default function VerseNav() {
             return next;
           });
 
-          console.warn("SAVE_JOINED_ROOMS is deprecated. Chatrooms are now tracker-routed.");
+          logVerseDebugWarn("SAVE_JOINED_ROOMS is deprecated. Chatrooms are now tracker-routed.");
 
           break;
         }
 
         case "REMOVE_CHATROOM":
         case "REMOVE_JOINED_ROOM": {
-          console.warn("REMOVE_JOINED_ROOM is deprecated. Chatrooms are now tracker-routed.");
+          logVerseDebugWarn("REMOVE_JOINED_ROOM is deprecated. Chatrooms are now tracker-routed.");
           break;
         }
 
@@ -1754,7 +1763,7 @@ export default function VerseNav() {
 
         case "OPEN_DM_THREAD": {
           const { threadId, label } = payload;
-          if (!threadId) return console.warn("OPEN_DM_THREAD missing threadId");
+          if (!threadId) return logVerseDebugWarn("OPEN_DM_THREAD missing threadId");
 
           if (isAestheticTablet) {
             dispatchTabletUiClose();
@@ -1880,7 +1889,7 @@ export default function VerseNav() {
         case "OPEN_POST": {
           const postId = payload.postId || payload.itemId;
           const initialLeftView = payload.initialLeftView || null;
-          if (!postId) return console.warn("OPEN_POST_FOCUS missing postId");
+          if (!postId) return logVerseDebugWarn("OPEN_POST_FOCUS missing postId");
 
           setRouteState((s) => {
             const verseType =
@@ -1988,7 +1997,7 @@ export default function VerseNav() {
         // Clicking a related post while PostFocus is open
         case "POSTFOCUS_OPEN_POST": {
           const postId = payload.postId || payload.itemId;
-          if (!postId) return console.warn("POSTFOCUS_OPEN_POST missing postId");
+          if (!postId) return logVerseDebugWarn("POSTFOCUS_OPEN_POST missing postId");
 
           setRouteState((s) => {
             const verseType =
@@ -2552,7 +2561,7 @@ export default function VerseNav() {
         }
 
         default:
-          console.warn("Unknown Intent:", intent);
+          logVerseDebugWarn("Unknown Intent:", intent);
       }
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
@@ -2694,6 +2703,8 @@ export default function VerseNav() {
     verseSettings,
     refetchVerseSettings: fetchVerseSettings,
   }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings]);
+
+  if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
     const loadingVerseKey = String(subAccnt?.versetype || verseName || "").trim().toLowerCase();

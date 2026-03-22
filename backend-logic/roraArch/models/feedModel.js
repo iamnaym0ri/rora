@@ -8,6 +8,10 @@ export async function allPostsWithUsersAndLikes(userId) {
   return await sharedModels.allPostsWithUsersAndLikes(userId);
 }
 
+export async function allPostsWithUsersAndLikesPaginated(userId, opts) {
+  return await sharedModels.allPostsWithUsersAndLikesPaginated(userId, opts);
+}
+
 export async function getInteractionsForPost(postId) {
   return await sharedModels.getInteractionsForPost({ postId });
 }

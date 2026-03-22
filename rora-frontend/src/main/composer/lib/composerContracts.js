@@ -65,7 +65,7 @@ export function isTweetType(type) {
   return normalizeComposerType(type) === CONTENT_TYPES.TWEET;
 }
 
-export function isVideoType(type) {
+export function isVideoType() {
   return false;
 }
 

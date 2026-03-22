@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import ConnectorActivityCard from "./cards/ConnectorActivityCard.jsx";
 import FriendsActivityCard from "./cards/FriendsActivityCard.jsx";
@@ -22,6 +23,7 @@ export default function ProfileActivityBar({
   onProfileRetry,
   connectionsBackground,
 }) {
+  const navigate = useNavigate();
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
   const profileUserId = useMemo(
     () => resolveProfileUserId(profile),
@@ -97,8 +99,8 @@ export default function ProfileActivityBar({
   const navigateToVerse = useCallback((verseKey) => {
     const key = String(verseKey || "").trim().toLowerCase();
     if (!key) return;
-    window.location.assign(`/verse/${encodeURIComponent(key)}`);
-  }, []);
+    navigate(`/verse/${encodeURIComponent(key)}`);
+  }, [navigate]);
 
   return (
     <div

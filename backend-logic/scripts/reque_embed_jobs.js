@@ -11,7 +11,8 @@ if (!DATABASE_URL) {
 
 const VERSE_TYPE = (process.env.VERSE_TYPE || "aesthetics").trim();
 const EMB_VERSION = Number(process.env.EMB_VERSION || 1);
-const LIMIT = Number(process.env.LIMIT || 0); // 0 = no limit
+// Safety cap — run script multiple times if >500 jobs need requeuing
+const LIMIT = Number(process.env.LIMIT || 0) || 500;
 const DRY_RUN = String(process.env.DRY_RUN || "").toLowerCase() === "1";
 
 // NEW: job mode controls
@@ -306,7 +307,7 @@ async function main() {
     await client.end();
   }
 }
-1   
+
 main().catch((e) => {
   console.error("requeue failed:", e);
   process.exit(1);

@@ -8188,6 +8188,15 @@ body.main-shell-viewport-lock {
   pointer-events: auto;
   transform: translateX(0);
 }
+.main-profile-corner-delete {
+  border-color: rgba(255, 104, 104, .24);
+  color: rgba(255, 224, 224, .92);
+}
+.main-profile-corner-delete:hover {
+  border-color: rgba(255, 126, 126, .46);
+  background: rgba(120, 24, 24, .22);
+  color: #fff1f1;
+}
 .main-profile-corner-edit:hover {
   border-color: rgba(255,255,255,.3);
   background: rgba(255,255,255,.09);
@@ -9291,6 +9300,49 @@ body.main-shell-viewport-lock {
   padding: 12px;
 }
 .main-profile-stream { margin-top: 0; display: grid; gap: 12px; }
+.main-profile-delete-toolbar {
+  margin-top: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: linear-gradient(180deg, rgba(9, 10, 14, .96), rgba(6, 6, 9, .96));
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.main-profile-delete-toolbar-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.main-profile-delete-toolbar-copy p {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 600;
+  color: rgba(248, 250, 255, .96);
+}
+.main-profile-delete-toolbar-copy span {
+  color: rgba(214, 223, 235, .72);
+  font-size: .8rem;
+}
+.main-profile-delete-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.main-profile-delete-toolbar-actions strong {
+  font-size: .8rem;
+  color: rgba(230, 238, 250, .84);
+}
+.main-profile-delete-toolbar .main-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .main-profile-date-group { margin-bottom: 0; display: grid; gap: 8px; }
 .main-profile-date {
   margin: 0;
@@ -9314,6 +9366,19 @@ body.main-shell-viewport-lock {
 .main-profile-media-card.is-clickable { cursor: pointer; }
 .main-profile-media-card.is-clickable:hover { border-color: rgba(255,255,255,.25); transform: translateY(-1px); }
 .main-profile-media-card.is-clickable:focus-visible { outline: 2px solid rgba(255,255,255,.34); outline-offset: 1px; }
+.main-profile-media-card.is-delete-selectable {
+  cursor: pointer;
+}
+.main-profile-media-card.is-delete-selectable:hover,
+.main-profile-media-card.is-delete-target {
+  border-color: rgba(255, 173, 173, .44);
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .28);
+}
+.main-profile-media-card.is-selected {
+  border-color: rgba(255, 120, 120, .62);
+  box-shadow: 0 0 0 1px rgba(255, 120, 120, .42), 0 18px 40px rgba(0, 0, 0, .32);
+}
 .main-profile-media-card.is-saved { height: 154px; }
 .main-profile-media-card img {
   width: 100%;
@@ -9377,6 +9442,28 @@ body.main-shell-viewport-lock {
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+.main-profile-delete-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.56);
+  color: rgba(248, 251, 255, .82);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .22s ease, background-color .22s ease, color .22s ease, transform .22s ease;
+}
+.main-profile-delete-check.is-selected {
+  border-color: rgba(255, 126, 126, .52);
+  background: rgba(124, 24, 24, .82);
+  color: #fff3f3;
+  transform: scale(1.04);
+}
 .main-profile-tweet-row {
   position: relative;
   border-radius: 12px;
@@ -9389,6 +9476,20 @@ body.main-shell-viewport-lock {
   gap: 8px;
 }
 .main-profile-tweet-row.is-saved { background: rgba(8,11,16,.3); }
+.main-profile-tweet-row.is-delete-selectable {
+  cursor: pointer;
+}
+.main-profile-tweet-row.is-delete-selectable:hover,
+.main-profile-tweet-row.is-delete-target {
+  border-color: rgba(255, 173, 173, .44);
+  background: rgba(14, 10, 14, .52);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .26);
+}
+.main-profile-tweet-row.is-selected {
+  border-color: rgba(255, 120, 120, .62);
+  background: rgba(22, 10, 12, .62);
+  box-shadow: 0 0 0 1px rgba(255, 126, 126, .4), 0 18px 38px rgba(0, 0, 0, .3);
+}
 .main-profile-tweet-head {
   display: flex;
   justify-content: space-between;
@@ -9859,6 +9960,11 @@ body.main-shell-viewport-lock {
 .main-profile-focused-post-card.is-focus-hit {
   border-color: rgba(145, 216, 255, 0.66);
   box-shadow: 0 0 0 1px rgba(145, 216, 255, 0.45), 0 0 0 9px rgba(145, 216, 255, 0.1);
+}
+.main-profile-focused-post-card.is-delete-target {
+  border-color: rgba(255, 173, 173, .46);
+  box-shadow: 0 0 0 1px rgba(255, 126, 126, .38), 0 18px 38px rgba(0, 0, 0, .32);
+  transform: translateY(-1px) scale(1.01);
 }
 .main-profile-focused-post-head {
   display: flex;
@@ -10333,16 +10439,21 @@ body.main-shell-viewport-lock {
 /* Main Settings */
 .main-settings-shell {
   min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
   padding: 18px 22px 104px;
   background: #050607;
   color: var(--main-text);
   font-family: "Sora","Space Grotesk","Trebuchet MS",sans-serif;
+  overflow-x: hidden;
 }
 
 .main-settings-top {
   position: sticky;
   top: 0;
   z-index: 25;
+  width: 100%;
+  max-width: 100%;
   padding: 8px 0 12px;
   border-bottom: 1px solid rgba(255,255,255,.08);
   background: rgba(5,6,8,.95);
@@ -10355,6 +10466,7 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
 }
 
 .main-settings-head-left {
@@ -10397,7 +10509,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-save-state {
-  color: #cbe2ff !important;
+  color: rgba(255,255,255,.76) !important;
   font-size: .78rem !important;
   font-weight: 600;
   letter-spacing: .04em;
@@ -10405,7 +10517,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-save-state.is-dirty {
-  color: #ffd8a8 !important;
+  color: rgba(255,255,255,.96) !important;
 }
 
 .main-settings-body {
@@ -10414,20 +10526,26 @@ body.main-shell-viewport-lock {
   grid-template-columns: minmax(220px, 250px) minmax(0, 1fr) minmax(220px, 260px);
   gap: 14px;
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .main-settings-rail-wrap {
   position: sticky;
   top: 102px;
+  min-width: 0;
 }
 
 .main-settings-rail {
   border: 1px solid var(--main-border-soft);
   border-radius: 14px;
-  background: rgba(9,12,17,.86);
+  background: rgba(6,6,8,.96);
   display: grid;
   gap: 6px;
   padding: 8px;
+  width: 100%;
+  min-width: 0;
 }
 
 .main-settings-rail-btn {
@@ -10435,15 +10553,15 @@ body.main-shell-viewport-lock {
   text-align: left;
   border-radius: 10px;
   border: 1px solid transparent;
-  background: rgba(255,255,255,.02);
-  color: var(--main-muted);
+  background: rgba(255,255,255,.025);
+  color: rgba(255,255,255,.68);
   padding: 9px 10px;
   font-size: .82rem;
 }
 
 .main-settings-rail-btn.is-active {
-  border-color: rgba(255,255,255,.34);
-  background: rgba(255,255,255,.1);
+  border-color: rgba(255,255,255,.28);
+  background: rgba(255,255,255,.08);
   color: var(--main-text);
 }
 
@@ -10451,17 +10569,21 @@ body.main-shell-viewport-lock {
   min-width: 0;
   display: grid;
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .main-settings-status-wrap {
   position: sticky;
   top: 102px;
+  min-width: 0;
 }
 
 .main-settings-status-card {
   border: 1px solid var(--main-border-soft);
   border-radius: 14px;
-  background: rgba(9,12,17,.86);
+  background: rgba(6,6,8,.96);
   padding: 12px;
   display: grid;
   gap: 9px;
@@ -10497,7 +10619,7 @@ body.main-shell-viewport-lock {
 .main-settings-state-card {
   border: 1px solid var(--main-border-soft);
   border-radius: 14px;
-  background: rgba(9,12,17,.86);
+  background: rgba(6,6,8,.96);
   padding: 14px;
   min-height: 120px;
   display: flex;
@@ -10525,10 +10647,14 @@ body.main-shell-viewport-lock {
   scroll-margin-top: 120px;
   border: 1px solid var(--main-border-soft);
   border-radius: 14px;
-  background: rgba(9,12,17,.86);
+  background: rgba(6,6,8,.96);
   padding: 14px;
   display: grid;
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .main-settings-card-head {
@@ -10551,17 +10677,20 @@ body.main-shell-viewport-lock {
 .main-settings-card-body {
   display: grid;
   gap: 10px;
+  min-width: 0;
 }
 
 .main-settings-row {
   border: 1px solid rgba(255,255,255,.08);
   border-radius: 12px;
-  background: rgba(5,7,10,.72);
+  background: rgba(0,0,0,.5);
   padding: 10px;
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(220px, 320px);
   align-items: center;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .main-settings-row.has-error {
@@ -10595,7 +10724,7 @@ body.main-shell-viewport-lock {
 .main-settings-row-helper {
   margin-top: 5px;
   font-size: .7rem;
-  color: rgba(193,206,226,.8);
+  color: rgba(255,255,255,.58);
   line-height: 1.4;
 }
 
@@ -10614,6 +10743,7 @@ body.main-shell-viewport-lock {
 .main-settings-row-control {
   display: flex;
   justify-content: flex-end;
+  min-width: 0;
 }
 
 .main-settings-badge {
@@ -10623,17 +10753,18 @@ body.main-shell-viewport-lock {
   font-size: .62rem;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: rgba(216,226,240,.88);
+  color: rgba(255,255,255,.78);
+  background: rgba(255,255,255,.03);
 }
 
 .main-settings-badge.is-enforced {
-  border-color: rgba(147, 204, 255, .45);
-  color: #b7dcff;
+  border-color: rgba(255,255,255,.22);
+  color: rgba(255,255,255,.86);
 }
 
 .main-settings-badge.is-ui {
-  border-color: rgba(196, 200, 255, .42);
-  color: #c9d2ff;
+  border-color: rgba(255,255,255,.2);
+  color: rgba(255,255,255,.74);
 }
 
 .main-settings-badge.is-muted {
@@ -10645,12 +10776,13 @@ body.main-shell-viewport-lock {
 .main-settings-select {
   width: min(320px, 100%);
   border-radius: 10px;
-  border: 1px solid var(--main-border);
-  background: rgba(0,0,0,.58);
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(0,0,0,.72);
   color: var(--main-text);
   padding: 8px 10px;
   font-size: .82rem;
   font-family: "Sora","Space Grotesk","Trebuchet MS",sans-serif;
+  min-width: 0;
 }
 
 .main-settings-input:read-only {
@@ -10670,8 +10802,8 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-toggle-switch.is-on {
-  border-color: rgba(134, 204, 255, .65);
-  background: rgba(89, 161, 215, .26);
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.16);
 }
 
 .main-settings-toggle-thumb {
@@ -10689,18 +10821,20 @@ body.main-shell-viewport-lock {
 
 .main-settings-chips-wrap {
   width: min(360px, 100%);
+  min-width: 0;
 }
 
 .main-settings-chips {
-  border: 1px solid var(--main-border);
+  border: 1px solid rgba(255,255,255,.16);
   border-radius: 10px;
-  background: rgba(0,0,0,.58);
+  background: rgba(0,0,0,.72);
   min-height: 40px;
   padding: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .main-settings-chips input {
@@ -10773,6 +10907,9 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .main-settings-connected-status {
@@ -10785,9 +10922,9 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-connected-status.is-on {
-  border-color: rgba(116, 211, 153, .48);
-  background: rgba(16, 75, 45, .33);
-  color: rgba(197, 250, 214, .95);
+  border-color: rgba(255,255,255,.26);
+  background: rgba(255,255,255,.1);
+  color: rgba(255,255,255,.94);
 }
 
 .main-settings-connected-btn,
@@ -10801,6 +10938,7 @@ body.main-shell-viewport-lock {
   align-items: center;
   gap: 6px;
   font-size: .76rem;
+  max-width: 100%;
 }
 
 .main-settings-connected-btn:hover,
@@ -10914,6 +11052,73 @@ body.main-shell-viewport-lock {
   background: rgba(3, 6, 12, .72);
   backdrop-filter: blur(7.5px);
   -webkit-backdrop-filter: blur(7.5px);
+}
+
+.main-profile-delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1260;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 4, 7, .66);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.main-profile-delete-card,
+.main-profile-delete-confirm-card {
+  width: min(420px, 100%);
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, rgba(9, 9, 12, .98), rgba(4, 4, 6, .98));
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .44);
+  padding: 20px 22px;
+  display: grid;
+  gap: 18px;
+}
+
+.main-profile-delete-confirm {
+  background: rgba(1, 1, 3, .82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.main-profile-delete-card-copy,
+.main-profile-delete-confirm-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.main-profile-delete-card-copy h3,
+.main-profile-delete-confirm-copy h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: rgba(248, 250, 255, .98);
+}
+
+.main-profile-delete-card-copy p,
+.main-profile-delete-confirm-copy p {
+  margin: 0;
+  color: rgba(218, 226, 238, .74);
+  line-height: 1.5;
+}
+
+.main-profile-delete-card-actions,
+.main-profile-delete-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.main-profile-delete-card .main-inline-btn,
+.main-profile-delete-confirm-card .main-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
 .main-surface-modal-card {
@@ -11540,6 +11745,7 @@ body.main-shell-viewport-lock {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .main-settings-footer p {
@@ -11552,6 +11758,9 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .main-settings-footer-btn {
@@ -11567,8 +11776,8 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-footer-btn.is-primary {
-  border-color: rgba(140, 204, 255, .56);
-  background: rgba(94, 166, 224, .22);
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.12);
 }
 
 .main-rec-disabled-card {
@@ -11595,11 +11804,13 @@ body.main-shell-viewport-lock {
   width: min(360px, 100%);
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .main-settings-verse-picker {
   display: flex;
   gap: 8px;
+  min-width: 0;
 }
 
 .main-settings-verse-picker .main-settings-select {
@@ -12474,10 +12685,30 @@ body.main-shell-viewport-lock {
 
 @media (max-width: 1280px) {
   .main-settings-body {
-    grid-template-columns: minmax(200px, 230px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .main-settings-status-wrap {
     display: none;
+  }
+  .main-settings-rail-wrap {
+    position: sticky;
+    top: 96px;
+    z-index: 20;
+  }
+  .main-settings-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
+  }
+  .main-settings-rail-btn {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }
 
@@ -14899,110 +15130,6 @@ body.main-shell-viewport-lock {
     margin-bottom: 0;
   }
 
-  /* ─── Range 1: 600–767px (very short) ──────────────── */
-  /* iPad Mini landscape, Pixel Tablet landscape, Tab A7 Lite landscape */
-  @media (min-height: 600px) and (max-height: 767px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.3rem, 1.5vw, .5rem);
-      padding: 8px 12px clamp(70px, 11vh, 90px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(140px, 27%, 220px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(340px, 58vh, 440px);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(110px, 14vw, 150px);
-      height: clamp(110px, 14vw, 150px);
-      top: 55%;
-    }
-    /* Slot positions — tightened vertically to match R1 connectors */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 8%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 30%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 30%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 76%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 76%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(220px, 100%);
-      min-height: clamp(80px, 13vw, 120px);
-    }
-    /* Hide widget stack — not enough vertical space */
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack {
-      display: none;
-    }
-  }
-
-  /* ─── Range 2: 768–899px (short) ───────────────────── */
-  /* iPad 9th/10th gen landscape, iPad Air 4/5 landscape, iPad Pro 11" landscape */
-  @media (min-height: 768px) and (max-height: 899px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.4rem, 2vw, .55rem);
-      padding: 10px 12px clamp(74px, 11vh, 96px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(160px, 29%, 240px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(420px, 62vh, 520px);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(130px, 16vw, 170px);
-      height: clamp(130px, 16vw, 170px);
-      top: 57%;
-    }
-    /* Slot positions — slightly tighter than R4 */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 9%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 32%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 32%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 78%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 78%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(220px, 100%);
-      min-height: clamp(95px, 14vw, 145px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 150px; }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-metrics      { gap: 7px; }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-metric       { min-height: 58px; padding: 8px 10px; }
-  }
-
-  /* ─── Range 3: 900–999px (medium) ──────────────────── */
-  /* iPad Pro 12.9" landscape, iPad Pro 13" M4 landscape, Surface Pro landscape */
-  @media (min-height: 900px) and (max-height: 999px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.45rem, 2.2vw, .6rem);
-      padding: 12px 12px clamp(76px, 11vh, 104px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(160px, 30%, 250px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(480px, 64vh, 580px);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(145px, 17vw, 185px);
-      height: clamp(145px, 17vw, 185px);
-      top: 58%;
-    }
-    /* Slot positions */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 10%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 33%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 33%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 80%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 80%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(240px, 100%);
-      min-height: clamp(110px, 17vw, 185px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 185px; }
-  }
-
   /* ─── Range 3b: 1000–1079px (medium-tall) ────────────── */
   /* iPad Air landscape stretched, transitional portrait heights */
   @media (min-height: 1000px) and (max-height: 1079px) {
@@ -15297,6 +15424,25 @@ body.main-shell-viewport-lock {
     font-family: "Pacifico", cursive;
     font-weight: 400;
     font-size: 1.55rem;
+  }
+
+  .main-profile-media-card.can-long-press-delete,
+  .main-profile-tweet-row.can-long-press-delete,
+  .main-profile-focused-post-card.can-long-press-delete,
+  .main-profile-focused-post-media-viewport {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .main-profile-media-card.can-long-press-delete,
+  .main-profile-tweet-row.can-long-press-delete,
+  .main-profile-focused-post-card.can-long-press-delete {
+    touch-action: manipulation;
+  }
+
+  .main-profile-focused-post-media-viewport {
+    touch-action: pan-x pinch-zoom;
   }
 
   .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list {

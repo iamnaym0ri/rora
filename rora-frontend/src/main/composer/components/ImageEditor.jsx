@@ -77,14 +77,6 @@ export default function ImageEditor({
     [overlays, selectedOverlayId]
   );
 
-  if (!asset) {
-    return (
-      <div className="main-composer-empty-state">
-        <p>Select an image to edit.</p>
-      </div>
-    );
-  }
-
   const previewStyle = imagePreviewStyle(edit);
   const cropRect = edit?.cropRect || { x: 0, y: 0, w: 1, h: 1 };
   const filters = edit?.filters || {};
@@ -240,6 +232,14 @@ export default function ImageEditor({
       h: clamp(Number(cropRect.h || 1), 0.05, 1),
     };
   }, [cropAspectMode, cropRect.h, cropRect.w, cropRect.x, cropRect.y]);
+
+  if (!asset) {
+    return (
+      <div className="main-composer-empty-state">
+        <p>Select an image to edit.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="main-composer-image-editor">

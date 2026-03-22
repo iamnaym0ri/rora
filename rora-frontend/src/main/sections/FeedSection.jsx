@@ -23,7 +23,7 @@ import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
-import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
+import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -35,6 +35,11 @@ const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
 const TABLET_FEED_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_FEED_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
+
+function logFriendsCornerDebug(method, ...args) {
+  if (!import.meta.env.DEV) return;
+  console[method](...args);
+}
 
 function dedupePackets(rows = []) {
   const seen = new Set();
@@ -1465,7 +1470,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
     const bounded = Math.max(0, Math.min(overlayMediaCount - 1, Number(postOverlayIndex || 0)));
     viewport.scrollTo({ left: bounded * width, behavior: "auto" });
-  }, [overlayMediaCount, postOverlayState?.postKey]);
+  }, [overlayMediaCount, postOverlayIndex, postOverlayState]);
 
   const sharePacketToFriend = useCallback(async (friendId) => {
     const packet = shareModalState.packet;
@@ -1580,7 +1585,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
 
     if (safeDeepLink) {
-      window.location.assign(safeDeepLink.href);
+      navigate(toClientPath(safeDeepLink));
       return;
     }
     if (deepLink && !safeDeepLink) {
@@ -1592,14 +1597,14 @@ export default function FeedSection({ versePriorityContext = null }) {
       allowExternal: false,
     });
     if (!safeFallback) return;
-    window.location.assign(safeFallback.href);
-  }, []);
+    navigate(toClientPath(safeFallback));
+  }, [navigate]);
 
   const openFriendPost = useCallback((friendId, postId, post = null) => {
     const parsedFriendId = Number(friendId);
     const postKey = String(postId || "").trim();
     if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) {
-      console.error("[FriendsCornerDeepLink] Invalid deep-link inputs", {
+      logFriendsCornerDebug("error", "[FriendsCornerDeepLink] Invalid deep-link inputs", {
         friendId,
         parsedFriendId,
         postId,
@@ -1613,7 +1618,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     const hasMedia = !!String(post?.mediaUrl || "").trim();
     let entityType = String(post?.contentKind || "").toLowerCase();
     if (hasMedia && entityType !== "post") {
-      console.warn("[FriendsCornerDeepLink] Overriding entityType to post due to mediaUrl", {
+      logFriendsCornerDebug("warn", "[FriendsCornerDeepLink] Overriding entityType to post due to mediaUrl", {
         contentKind: post?.contentKind,
         type: post?.type,
         postType: post?.postType,
@@ -1647,14 +1652,16 @@ export default function FeedSection({ versePriorityContext = null }) {
       },
     };
 
-    console.groupCollapsed(`[FriendsCornerDeepLink] Clicked post ${postKey} (entityType=${entityType})`);
-    console.info("[FriendsCornerDeepLink] Source row payload", post);
-    console.info("[FriendsCornerDeepLink] Intent payload", intentPayload);
-    console.groupEnd();
+    if (import.meta.env.DEV) {
+      console.groupCollapsed(`[FriendsCornerDeepLink] Clicked post ${postKey} (entityType=${entityType})`);
+      console.info("[FriendsCornerDeepLink] Source row payload", post);
+      console.info("[FriendsCornerDeepLink] Intent payload", intentPayload);
+      console.groupEnd();
+    }
 
     pushInboxFocusIntent(intentPayload);
 
-    console.info("[FriendsCornerDeepLink] Opening profile for user", parsedFriendId);
+    logFriendsCornerDebug("info", "[FriendsCornerDeepLink] Opening profile for user", parsedFriendId);
     openProfileForUser(parsedFriendId);
   }, [openProfileForUser, pushInboxFocusIntent]);
 
@@ -1997,7 +2004,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                   aria-label="Verse settings"
                   title="Verse settings"
                 >
-                  <Settings size={16} />
+                  <Settings2 size={16} />
                 </button>
                 <button
                   type="button"
@@ -2009,7 +2016,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                   aria-label="Main settings"
                   title="Main settings"
                 >
-                  <Settings2 size={16} />
+                  <Settings size={16} />
                 </button>
                 <SupportQuickActionButtons onAfterAction={() => setTabletActionsOpen(false)} />
               </div>

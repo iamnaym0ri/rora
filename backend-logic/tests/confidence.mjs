@@ -206,6 +206,25 @@ await asyncCheck("Backend console cleanup is complete outside approved exception
   assert(offenders.length === 0, `Unexpected console usage remains:\n${offenders.join("\n")}`);
 });
 
+await asyncCheck("Main content delete flow is wired through controller, service, model, and profile UI", async () => {
+  const controller = await readRepoFile("backend-logic", "roraArch", "mainController.js");
+  const service = await readRepoFile("backend-logic", "roraArch", "services", "mainContentService.js");
+  const model = await readRepoFile("backend-logic", "roraArch", "models", "mainContentModel.js");
+  const profileSection = await readRepoFile("rora-frontend", "src", "main", "sections", "ProfileSection.jsx");
+
+  assert(controller.includes('router.post("/content/delete-batch"'), "mainController should expose batch delete route");
+  assert(controller.includes('router.delete("/content/:postId"'), "mainController should expose single delete route");
+  assert(service.includes("export async function deleteContent("), "mainContentService should implement single delete");
+  assert(service.includes("export async function deleteContentBatch("), "mainContentService should implement batch delete");
+  assert(model.includes("export async function deleteOwnedMainContent("), "mainContentModel should implement owner delete cleanup");
+  assert(model.includes('.from("saved_content")'), "mainContentModel delete should clean saved_content rows");
+  assert(model.includes('.from("rora_post_likes")'), "mainContentModel delete should clean likes");
+  assert(model.includes('.from("rora_comments")'), "mainContentModel delete should clean comments");
+  assert(profileSection.includes("Delete posts"), "ProfileSection should expose desktop delete entry");
+  assert(profileSection.includes("/rora/main/content/delete-batch"), "ProfileSection should call batch delete endpoint");
+  assert(profileSection.includes("Delete this"), "ProfileSection should expose tablet delete prompt");
+});
+
 console.log("\n=== Final Security Hardening Confidence Checks ===\n");
 for (const result of results) {
   const icon = result.status === "PASS" ? "+" : "X";

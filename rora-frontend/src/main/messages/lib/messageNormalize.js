@@ -1,5 +1,7 @@
 import { getVerseMeta } from "../../utils/verseVisuals.js";
 import { isComingSoonVerse } from "../../utils/verseAvailability.js";
+import { normalizeVersePriorityKey, sortRowsByMainPriority } from "../../utils/versePriority.js";
+import { getSafeNavigationTarget } from "../../utils/safeNavigation.js";
 
 export function isImageUrl(url) {
   const value = String(url || "").toLowerCase();
@@ -21,6 +23,11 @@ export function attachmentNameFromUrl(url, fallback = "attachment") {
   } catch {
     return clean;
   }
+}
+
+function toSafeAttachmentUrl(rawUrl) {
+  const target = getSafeNavigationTarget(rawUrl, { allowExternal: true });
+  return target?.href || "";
 }
 
 export function normalizeMessageMeta(meta) {
@@ -57,15 +64,17 @@ export function normalizeAttachmentRows(value) {
     .map((item, idx) => {
       if (!item) return null;
       if (typeof item === "string") {
+        const safeUrl = toSafeAttachmentUrl(item);
         return {
-          url: item,
-          type: isImageUrl(item) ? "image/*" : "",
-          name: attachmentNameFromUrl(item),
+          url: safeUrl,
+          type: isImageUrl(safeUrl) ? "image/*" : "",
+          name: attachmentNameFromUrl(safeUrl || item),
           size: null,
         };
       }
 
-      const url = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const rawUrl = item.url || item.href || item.mediaUrl || item.media_url || item.fileUrl || item.file_url || null;
+      const url = toSafeAttachmentUrl(rawUrl);
       const type = item.type || item.mime || item.mimetype || item.mediaType || item.media_type || item.fileType || item.file_type || "";
       const name = item.name || item.fileName || item.file_name || item.originalName || item.original_name || (url ? attachmentNameFromUrl(url) : `attachment-${idx + 1}`);
 
@@ -191,7 +200,7 @@ export function threadAvatar(thread) {
   );
 }
 
-export function buildLookIntoRows(summaries = [], metaMap = {}) {
+export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
   const rows = [];
 
   for (const summary of summaries || []) {
@@ -256,13 +265,21 @@ export function buildLookIntoRows(summaries = [], metaMap = {}) {
     });
   }
 
-  return rows.sort((a, b) => {
+  const fallbackSort = (a, b) => {
     const aUnread = Number(a.unreadCount || 0);
     const bUnread = Number(b.unreadCount || 0);
     if (aUnread !== bUnread) return bUnread - aUnread;
     const aTime = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
     const bTime = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
     return bTime - aTime;
+  };
+
+  return sortRowsByMainPriority(rows, {
+    defaultVerse: normalizeVersePriorityKey(priority?.defaultVerse),
+    pinnedVerses: [],
+    favouriteVerses: [],
+    keyOf: (row) => row?.verseKey,
+    fallback: fallbackSort,
   });
 }
 

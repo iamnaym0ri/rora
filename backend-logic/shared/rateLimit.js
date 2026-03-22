@@ -3,7 +3,8 @@
  *
  * Uses Redis (INCR + EXPIRE) when REDIS_URL is set.
  * Falls back to in-memory Map when Redis is not configured.
- * When Redis is configured but unreachable, fails open (allows requests).
+ * When Redis is configured but unreachable, falls back to in-memory
+ * store (not fail-open) to prevent total bypass while Redis is down.
  *
  * @param {{ key: string, windowSec: number, limit: number }} opts
  * @returns {Promise<{ allowed: boolean, remaining: number, resetAt: number }>}
@@ -84,6 +85,21 @@ function memoryRateLimit(key, windowSec, limit) {
   return { allowed: true, remaining: limit - entry.count, resetAt: entry.resetAt };
 }
 
+// ─── Throttled Redis-fallback warning (once per minute) ─────────────
+
+let lastFallbackWarnAt = 0;
+
+function logRedisFallbackThrottled(key, reason, errMsg) {
+  const now = Date.now();
+  if (now - lastFallbackWarnAt > 60_000) {
+    lastFallbackWarnAt = now;
+    logger.warn(
+      { context: 'rateLimit', key, reason, err: errMsg },
+      'Redis unavailable — falling back to in-memory rate limiting'
+    );
+  }
+}
+
 // ─── Main Export ─────────────────────────────────────────────────────
 
 export async function rateLimitKeyed({ key, windowSec, limit }) {
@@ -104,21 +120,15 @@ export async function rateLimitKeyed({ key, windowSec, limit }) {
         const allowed = count <= limit;
         return { allowed, remaining: Math.max(0, limit - count), resetAt };
       } catch (err) {
-        // Redis configured but command failed — fail open, allow request
-        logger.error(
-          { context: 'rateLimit', key, err: err.message },
-          'Redis command failed — failing open, request allowed'
-        );
-        return { allowed: true, remaining: limit, resetAt: Date.now() + windowSec * 1000 };
+        // Redis configured but command failed — fall back to in-memory store
+        logRedisFallbackThrottled(key, 'command_failed', err.message);
+        return memoryRateLimit(key, windowSec, limit);
       }
     }
 
-    // Redis configured but not connected yet — fail open, allow request
-    logger.error(
-      { context: 'rateLimit', key },
-      'Redis configured but not ready — failing open, request allowed'
-    );
-    return { allowed: true, remaining: limit, resetAt: Date.now() + windowSec * 1000 };
+    // Redis configured but not connected yet — fall back to in-memory store
+    logRedisFallbackThrottled(key, 'not_ready');
+    return memoryRateLimit(key, windowSec, limit);
   }
 
   // No Redis configured — use in-memory store (startup warning already logged)

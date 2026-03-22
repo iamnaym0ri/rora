@@ -382,7 +382,7 @@ export async function removeFr(req, res) {
     logger.error({ err: error, userId: req.body?.id, friendUsername: req.body?.friendUsername }, "Shell removeFriend failed");
     return res.status(500).json({
       message: "Something went wrong while removing friends.",
-      error: error.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }
@@ -455,7 +455,7 @@ export async function post(req, res) {
     logger.error({ err, userId: req.user?.id }, "Shell upload failed");
     return res.status(500).json({
       message: "Something went wrong while Uploading posts",
-      error: err.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }
@@ -476,7 +476,7 @@ export async function fetchPosts(req, res) {
     logger.error({ err, userId: req.user?.id }, "Shell fetchPosts failed");
     return res.status(500).json({
       message: "Something went wrong while fetching posts",
-      error: err.message,
+      error: "Something went wrong. Please try again.",
     });
   }
 }
