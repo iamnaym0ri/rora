@@ -498,38 +498,38 @@ export default function NavbarBlock({ ui = {} }) {
       );
     }
 
+    if (iconProfile) {
+      return (
+        <span key={it.id} className="v-nav-ic" aria-label={true} title="open profile">
+          {iconProfile}
+        </span>
+      );
+    }
+
     return (
-      <>
-        {iconProfile ? (
-          <span className="v-nav-ic" aria-label={true} title="open profile">
-            {iconProfile}
+      <button
+        key={it.id}
+        type="button"
+        className={`v-nav-btn ${it.variant ? `is-${it.variant}` : ""}`}
+        onClick={onClick}
+        disabled={!!it.disabled}
+        aria-label={it.ariaLabel || it.label || it.id}
+        title={it.label || it.id}
+      >
+        {iconNode ? (
+          <span className="v-nav-ic" aria-hidden="true">
+            {iconNode}
           </span>
-        ) : (
-          <button
-            key={it.id}
-            type="button"
-            className={`v-nav-btn ${it.variant ? `is-${it.variant}` : ""}`}
-            onClick={onClick}
-            disabled={!!it.disabled}
-            aria-label={it.ariaLabel || it.label || it.id}
-            title={it.label || it.id}
-          >
-            {iconNode ? (
-              <span className="v-nav-ic" aria-hidden="true">
-                {iconNode}
-              </span>
-            ) : null}
+        ) : null}
 
-            {it.label ? <span className="v-nav-label">{it.label}</span> : null}
+        {it.label ? <span className="v-nav-label">{it.label}</span> : null}
 
-            {showDot ? <span className="v-nav-dot" /> : null}
+        {showDot ? <span className="v-nav-dot" /> : null}
 
-            {typeof it.badge === "number" ? (
-              <span className="v-nav-badge">{it.badge}</span>
-            ) : null}
-          </button>
-        )}
-      </>
+        {typeof it.badge === "number" ? (
+          <span className="v-nav-badge">{it.badge}</span>
+        ) : null}
+      </button>
     );
   };
 

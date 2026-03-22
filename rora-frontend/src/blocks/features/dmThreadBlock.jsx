@@ -191,7 +191,7 @@ export default function DmThreadsBlock({ data, ui }) {
   }, [chatMode]);
 
   useEffect(() => {
-    if (isTabletMessages) return;
+    if (isAestheticTablet) return;
     if (chatMode !== "dm") return;
     if (!loadedOnce) return;
     if (active) return;
@@ -204,7 +204,7 @@ export default function DmThreadsBlock({ data, ui }) {
 
     autoSelectedRef.current = true;
     intent("OPEN_DM_THREAD", { threadId: first.threadId || first.id, label: first.title });
-  }, [active, chatMode, hasCachedDmThreads, intent, isTabletMessages, loadedOnce, threads]);
+  }, [active, chatMode, hasCachedDmThreads, intent, isAestheticTablet, loadedOnce, threads]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -248,7 +248,7 @@ export default function DmThreadsBlock({ data, ui }) {
     const filtered = q
       ? orderedThreads.filter((thread) => thread.searchText.includes(q))
       : orderedThreads;
-    return [globalRow, ...filtered];
+    return q ? filtered : [globalRow, ...filtered];
   }, [globalRow, isTabletMessages, orderedThreads, searchQuery]);
 
   const selectedSet = useMemo(() => new Set(selectedIds.map(String)), [selectedIds]);
@@ -506,7 +506,7 @@ export default function DmThreadsBlock({ data, ui }) {
 
       <div className={`v-dmThreads-list v-dmThreads-list--tablet ${!visibleRows.length ? "v-dmThreads-center" : ""}`}>
         {!visibleRows.length && (
-          <div className="v-dmThreads-empty">You don’t have any chats yet.</div>
+          <div className="v-dmThreads-empty">{searchQuery ? "No results" : "You don’t have any chats yet."}</div>
         )}
 
         {visibleRows.map((thread) => {

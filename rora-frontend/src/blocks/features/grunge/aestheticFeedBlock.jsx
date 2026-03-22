@@ -51,6 +51,16 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
   const feedSeed = routeState?.feedSeed || null;
   const feedNonce = routeState?.feedNonce || 0;
+  const tabletTitleSeed =
+    feedSeed ||
+    (activeAestheticId
+      ? {
+          kind: "aesthetic",
+          title: activeAestheticId,
+          seedId: activeAestheticId,
+          seedTags: [activeAestheticId],
+        }
+      : null);
 
   // Auto-close discovery drawer when filter changes
   useEffect(() => {
@@ -98,14 +108,38 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   }, [behavior?.verseType]);
 
   const title = isTabletFeed
-    ? resolveTabletFeedTitle(feedSeed)
+    ? resolveTabletFeedTitle(tabletTitleSeed)
     : (ui?.title || "Aesthetic Feed");
   const showExploreChip = !activeAestheticId && feedSeed?.title;
+  const showTabletClearButton = isTabletFeed && (Boolean(activeAestheticId) || Boolean(feedSeed));
 
   const closeAllDrawers = useCallback(() => {
     setDiscoveryOpen(false);
     setHideMenu(null);
   }, []);
+
+  const clearTabletFeed = useCallback(() => {
+    closeAllDrawers();
+
+    if (activeAestheticId) {
+      emitIntent({
+        type: "SET_AESTHETIC_FILTER",
+        from: "AestheticFeedBlock",
+        payload: { aestheticId: null },
+        meta: { source: "tablet_header_clear" },
+      });
+      return;
+    }
+
+    if (feedSeed) {
+      emitIntent({
+        type: "CLEAR_FEED_SEED",
+        from: "AestheticFeedBlock",
+        payload: {},
+        meta: { source: "tablet_header_clear" },
+      });
+    }
+  }, [activeAestheticId, closeAllDrawers, emitIntent, feedSeed]);
 
   useEffect(() => {
     const closeTabletUi = () => closeAllDrawers();
@@ -154,7 +188,17 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         </div>
 
         <div className="af-right">
-          {!isTabletFeed ? (
+          {showTabletClearButton ? (
+            <button
+              type="button"
+              className="af-btn af-btnIcon af-btnClear"
+              onClick={clearTabletFeed}
+              title="Back to mixed feed"
+              aria-label="Back to mixed feed"
+            >
+              <XI size={14} />
+            </button>
+          ) : !isTabletFeed ? (
             <>
               <button
                 type="button"

@@ -191,6 +191,7 @@ export default function Verse({ payload }) {
         maxWidth: shell.maxWidth || "92vw",
         height: shell.height || "90vh",
         maxHeight: shell.maxHeight || "100vh",
+        placeSelf: shell.placeSelf || undefined,
         justifySelf: shell.justifySelf || undefined,
         alignSelf: shell.alignSelf || undefined,
         margin: shell.margin || undefined,
@@ -212,7 +213,7 @@ export default function Verse({ payload }) {
             onMouseDown={() => emitIntent({ type: "CLOSE_OVERLAY", from: "OverlayRoot" })}
           />
           <div
-            className="v-overlay-panel"
+            className={`v-overlay-panel ${shell.className || ""}`.trim()}
             style={{
               ...panelBaseStyle,
               ...(popStyle || {}),

@@ -5,7 +5,7 @@ import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
-import { MessageS, OverviewS, SparkleIcon, PersonalS, UserI, StarI } from "./assets/svg.jsx";
+import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import "./verseNav.css";
@@ -13,11 +13,13 @@ import "./verseNav.css";
 const AESTHETIC_TABLET_MQ =
   "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
-const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile"]);
+const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile", "viewProfile", "viewBoard"]);
 const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
   "aestheticTabletMessages",
   "aestheticTabletBoard",
   "aestheticTabletViewer",
+  "aestheticTabletViewProfile",
+  "aestheticTabletViewBoard",
   "aestheticProfile",
   "aestheticProfileExpanded",
 ]);
@@ -31,6 +33,8 @@ function isAestheticTabletCenterOverride(override) {
 function getAestheticTabletSection(pathname, enabled) {
   if (!enabled) return null;
   const path = String(pathname || "").toLowerCase();
+  if (/\/viewboard(?:[/?#]|$)/.test(path)) return "viewBoard";
+  if (/\/viewprofile(?:[/?#]|$)/.test(path)) return "viewProfile";
   if (/\/explore(?:[/?#]|$)/.test(path)) return "explore";
   if (/\/messages(?:[/?#]|$)/.test(path)) return "messages";
   if (/\/board(?:[/?#]|$)/.test(path)) return "board";
@@ -77,10 +81,15 @@ function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fall
   const items = [
     { key: "messages", label: "Chats", Icon: MessageS },
     { key: "explore", label: "Explore", Icon: OverviewS },
-    { key: "feed", label: "Feed", Icon: SparkleIcon },
-    { key: "board", label: "Boards", Icon: PersonalS },
+    { key: "feed", label: "Feed", Icon: PersonalS },
+    { key: "board", label: "Boards", Icon: ImageI },
   ];
   const resolvedPfp = resolveDockAssetUrl(profilePfp) || fallbackPfp || "";
+  const handleNavigate = (section) => (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onNavigate(section);
+  };
 
   return (
     <div className="main-bottom-dock aest-tablet-bottom-dock">
@@ -90,7 +99,7 @@ function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fall
             key={key}
             type="button"
             className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--icon ${activeSection === key ? "is-active" : ""}`}
-            onClick={() => onNavigate(key)}
+            onClick={handleNavigate(key)}
             aria-label={label}
             title={label}
           >
@@ -103,7 +112,7 @@ function AestheticTabletBottomDock({ activeSection, onNavigate, profilePfp, fall
         <button
           type="button"
           className={`main-dock-btn is-verse aest-tablet-dock-btn aest-tablet-dock-btn--profile ${activeSection === "profile" ? "is-active" : ""}`}
-          onClick={() => onNavigate("profile")}
+          onClick={handleNavigate("profile")}
           aria-label="Profile"
           title="Profile"
         >
@@ -265,7 +274,7 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme }) {
             aria-label="Open tracker widget"
             title="Tracker"
           >
-            <StarI size={20} />
+            <SparklesI size={20} />
           </button>
         ) : (
           <div
@@ -335,6 +344,7 @@ export default function VerseNav() {
   const routeStateRef = useRef(routeState);
   const focusPostIntentHandledRef = useRef("");
   const dmThreadIntentHandledRef = useRef("");
+  const prevTabletSectionRef = useRef(null);
 
   // Keep local routeState in sync when navigation updates location.state
   useEffect(() => {
@@ -648,23 +658,6 @@ export default function VerseNav() {
     [navigate, resolvedVerseId]
   );
 
-  const navTabletSection = useCallback(
-    (section, extraState = {}) => {
-      const safeSection = AESTHETIC_TABLET_SECTIONS.has(section) ? section : "feed";
-      const nextPath = `/verse/${verseName}/${safeSection}`;
-      const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
-      const merged = {
-        ...baseState,
-        verseId: resolvedVerseId,
-        ...extraState,
-      };
-      routeStateRef.current = merged;
-      setRouteState(merged);
-      navigate(nextPath, { state: merged });
-    },
-    [navigate, resolvedVerseId, stripLiveChatState, verseName]
-  );
-
   const buildAestheticTabletCenterOverride = useCallback(
     (section, currentState) => {
       const verseType =
@@ -745,14 +738,80 @@ export default function VerseNav() {
         };
       }
 
+      if (section === "viewProfile") {
+        const viewSubAccId = currentState?.viewProfileSubAccId || null;
+        if (viewer?.section === "profile") {
+          return {
+            type: "aestheticTabletViewer",
+            key: `aesthetic-tablet-viewer-viewProfile-${viewer?.startPostId || "start"}`,
+            shell: { title: "", chrome: "surface", pad: "none" },
+            props: {},
+          };
+        }
+        return {
+          type: "aestheticTabletViewProfile",
+          key: `aesthetic-tablet-viewProfile-${viewSubAccId || "none"}`,
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {},
+        };
+      }
+
+      if (section === "viewBoard") {
+        const viewBoardId = currentState?.viewBoardId || null;
+        return {
+          type: "aestheticTabletViewBoard",
+          key: `aesthetic-tablet-viewBoard-${viewBoardId || "none"}`,
+          shell: { title: "", chrome: "surface", pad: "none" },
+          props: {},
+        };
+      }
+
       return null;
     },
     [params?.id, subAccnt?.id, subAccnt?.versetype, verseName]
   );
 
+  const navTabletSection = useCallback(
+    (section, extraState = {}) => {
+      const safeSection = AESTHETIC_TABLET_SECTIONS.has(section) ? section : "feed";
+      const nextPath = `/verse/${verseName}/${safeSection}`;
+      const baseState = stripLiveChatState(stripEphemeral(routeStateRef.current || {}));
+      const merged = {
+        ...baseState,
+        verseId: resolvedVerseId,
+        ...extraState,
+      };
+      // Build the correct center override for the target section up front
+      // so there is no stale center for useLayoutEffect to misinterpret.
+      const ro = { ...(merged.regionOverride || {}) };
+      ro.left = { clear: true, reason: "aesthetic-tablet" };
+      ro.right = { clear: true, reason: "aesthetic-tablet" };
+      if (safeSection === "feed") {
+        delete ro.center;
+      } else {
+        const nextCenter = buildAestheticTabletCenterOverride(safeSection, merged);
+        if (nextCenter) {
+          ro.center = nextCenter;
+        } else {
+          delete ro.center;
+        }
+      }
+      merged.regionOverride = ro;
+      prevTabletSectionRef.current = safeSection;
+      routeStateRef.current = merged;
+      setRouteState(merged);
+      navigate(nextPath, { state: merged });
+    },
+    [buildAestheticTabletCenterOverride, navigate, resolvedVerseId, stripLiveChatState, verseName]
+  );
+
   useLayoutEffect(() => {
     if (!rawPayload || !tabletSection || !isAestheticTablet) return;
     if (isSettingsPath(location.pathname)) return;
+
+    // If navTabletSection already set prevTabletSectionRef to a different
+    // section, location hasn't caught up yet — skip until it does.
+    if (prevTabletSectionRef.current && prevTabletSectionRef.current !== tabletSection) return;
 
     const current = routeStateRef.current || {};
     const nextRegionOverride = { ...(current.regionOverride || {}) };
@@ -778,19 +837,28 @@ export default function VerseNav() {
         centerType === "aestheticTabletMessages" ||
         centerType === "aestheticTabletBoard" ||
         centerType === "aestheticTabletViewer" ||
+        centerType === "aestheticTabletViewProfile" ||
+        centerType === "aestheticTabletViewBoard" ||
         centerType === "aestheticProfile" ||
-        centerType === "aestheticProfileExpanded"
+        centerType === "aestheticProfileExpanded" ||
+        centerType === "postFocus"
       ) {
         delete nextRegionOverride.center;
         changed = true;
       }
     } else {
-      const nextCenter = buildAestheticTabletCenterOverride(tabletSection, current);
-      if (JSON.stringify(nextRegionOverride.center || null) !== JSON.stringify(nextCenter || null)) {
-        nextRegionOverride.center = nextCenter;
-        changed = true;
+      const centerType = nextRegionOverride.center?.type || null;
+      // Preserve postFocus only while staying within the same section
+      if (centerType !== "postFocus") {
+        const nextCenter = buildAestheticTabletCenterOverride(tabletSection, current);
+        if (JSON.stringify(nextRegionOverride.center || null) !== JSON.stringify(nextCenter || null)) {
+          nextRegionOverride.center = nextCenter;
+          changed = true;
+        }
       }
     }
+
+    prevTabletSectionRef.current = tabletSection;
 
     if (!changed) return;
 
@@ -1483,19 +1551,34 @@ export default function VerseNav() {
 
         case "OPEN_AESTHETIC_TRACKER": {
           if (isAestheticTablet) dispatchTabletUiClose();
-          setRouteState((s) => ({
-            ...s,
-            overlayOverride: {
-              type: "aestheticTrackerOverlay",
-              shell: {
+          const trackerShell = isAestheticTablet
+            ? {
+                variant: "modal",
+                width: "min(850px, calc(100vw - 48px))",
+                maxWidth: "calc(100vw - 48px)",
+                height: "min(1040px, calc(100dvh - 16px))",
+                maxHeight: "calc(100dvh - 16px)",
+                className: "v-overlay-panel--aesthetic-tracker-tablet",
+                placeSelf: "center",
+                justifySelf: "center",
+                alignSelf: "center",
+                margin: "0",
+              }
+            : {
                 variant: "modal",
                 width: "850px",
                 maxWidth: "96vw",
                 height: "min(88vh, 920px)",
                 maxHeight: "88vh",
+                placeSelf: "center",
                 justifySelf: "center",
                 alignSelf: "center",
-              },
+              };
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "aestheticTrackerOverlay",
+              shell: trackerShell,
               props: {
                 verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
               },
@@ -1763,8 +1846,17 @@ export default function VerseNav() {
         case "OPEN_USER_OVERLAY": {
           const { subAccId, verseType } = payload;
           if (!subAccId) return;
-          if (isAestheticTablet) dispatchTabletUiClose();
-          
+
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("viewProfile", {
+              viewProfileSubAccId: subAccId,
+              viewBoardId: null,
+              viewBoardTitle: null,
+            });
+            break;
+          }
+
           setRouteState((s) => ({
             ...s,
             overlayOverride: {
@@ -1861,6 +1953,17 @@ export default function VerseNav() {
         }
 
         case "CLOSE_POST_FOCUS": {
+          const returnTo = payload?.ignorePFReturnTo ? null : routeStateRef.current?.postFocusReturnTo;
+
+          if (isAestheticTablet && returnTo === "viewBoard") {
+            navTabletSection("viewBoard", {
+              postFocus: null,
+              prevCenterOverrideBeforePostFocus: null,
+              postFocusReturnTo: null,
+            });
+            break;
+          }
+
           setRouteState((s) => {
             const ro = { ...(s.regionOverride || {}) };
 
@@ -1872,6 +1975,7 @@ export default function VerseNav() {
               ...s,
               regionOverride: ro,
               postFocus: null,
+              postFocusReturnTo: null,
             };
 
             delete next.prevCenterOverrideBeforePostFocus;
@@ -2297,6 +2401,20 @@ export default function VerseNav() {
           const boardId = payload?.boardId || payload?.board?.id || null;
           if (!boardId) break;
           dispatchTabletUiClose();
+
+          // If we're in viewProfile, redirect to viewBoard instead of the user's own board section
+          if (isAestheticTablet && tabletSection === "viewProfile") {
+            navTabletSection("viewBoard", {
+              viewBoardId: boardId,
+              viewBoardTitle:
+                payload?.boardTitle ||
+                payload?.board?.title ||
+                payload?.board?.name ||
+                "Board",
+            });
+            break;
+          }
+
           navTabletSection("board", {
             tabletViewer: null,
             tabletBoardSelection: {
@@ -2336,7 +2454,9 @@ export default function VerseNav() {
           const startPostId = payload?.startPostId || payload?.post?.id || null;
           if (!startPostId) break;
           dispatchTabletUiClose();
-          navTabletSection(section, {
+          // Stay in viewProfile when viewing a post from a viewed user's profile
+          const targetSection = tabletSection === "viewProfile" ? "viewProfile" : section;
+          navTabletSection(targetSection, {
             tabletViewer: {
               section,
               source: payload?.source || section,
@@ -2368,16 +2488,51 @@ export default function VerseNav() {
           break;
         }
 
+        case "CLOSE_VIEW_PROFILE": {
+          dispatchTabletUiClose();
+          navTabletSection("feed", {
+            viewProfileSubAccId: null,
+            viewBoardId: null,
+            viewBoardTitle: null,
+          });
+          break;
+        }
+
+        case "OPEN_AESTHETIC_TABLET_VIEW_BOARD": {
+          const boardId = payload?.boardId || null;
+          if (!boardId) break;
+          dispatchTabletUiClose();
+          navTabletSection("viewBoard", {
+            viewBoardId: boardId,
+            viewBoardTitle: payload?.boardTitle || "Board",
+          });
+          break;
+        }
+
+        case "CLOSE_VIEW_BOARD": {
+          dispatchTabletUiClose();
+          navTabletSection("viewProfile", {
+            viewBoardId: null,
+            viewBoardTitle: null,
+          });
+          break;
+        }
+
         case "OPEN_AESTHETIC_TABLET_POST_FOCUS": {
           const postId = payload?.postId || payload?.itemId || null;
           if (!postId) break;
           dispatchTabletUiClose();
-          const targetSection =
+
+          const returnTo = payload?.returnTo || null;
+          let targetSection = "feed";
+          if (
             isAestheticTablet &&
             tabletSection === "board" &&
             !!routeStateRef.current?.tabletBoardSelection?.boardId
-              ? "board"
-              : "feed";
+          ) {
+            targetSection = "board";
+          }
+
           const nextState = {
             ...stripLiveChatState(stripEphemeral(routeStateRef.current || {})),
             verseId: resolvedVerseId,
@@ -2386,6 +2541,7 @@ export default function VerseNav() {
             activeDmThreadLabel: null,
             chatMode: null,
             activeRoomKey: null,
+            postFocusReturnTo: returnTo,
           };
           routeStateRef.current = nextState;
           setRouteState(nextState);
@@ -2569,8 +2725,12 @@ export default function VerseNav() {
     isAestheticTablet &&
     tabletSection === "board" &&
     !!routeState?.tabletBoardSelection?.boardId;
+  const aestheticTabletViewProfileOpen =
+    isAestheticTablet && tabletSection === "viewProfile";
+  const aestheticTabletViewBoardOpen =
+    isAestheticTablet && tabletSection === "viewBoard";
   const aestheticTabletFullDetailOpen =
-    aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen;
+    aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen || aestheticTabletViewProfileOpen || aestheticTabletViewBoardOpen;
 
   return (
     <VerseContext.Provider value={ctxValue}>
@@ -2594,6 +2754,8 @@ export default function VerseNav() {
         <Route path="watchlist" element={routeEl("watchlist")} />
         <Route path="art" element={routeEl("art")} />
         <Route path="board" element={isAestheticTablet ? routeEl("feed") : routeEl("board")} />
+        <Route path="viewProfile" element={isAestheticTablet ? routeEl("feed") : <Navigate to={`/verse/${verseName}/feed`} replace />} />
+        <Route path="viewBoard" element={isAestheticTablet ? routeEl("feed") : <Navigate to={`/verse/${verseName}/feed`} replace />} />
 
         {/* Series / projects with params (payload must exist under these keys to be meaningful) */}
         <Route path="series/:seriesId" element={routeEl("series")} />

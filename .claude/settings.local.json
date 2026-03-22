@@ -35,7 +35,31 @@
       "Bash(wc -l /c/Users/Joshua/AppData/Local/Temp/claude/C--Users-Joshua-projects-rora/f4540b1f-1e43-4d26-af53-26f7951202dc/tasks/*.output 2>/dev/null || echo \"No output files yet\")",
       "Bash(python -m py_compile embed-worker/rora_embed_worker.py 2>&1 && echo \"EXIT_0\")",
       "Bash(cd /c/Users/Joshua/projects/rora && python -m py_compile embed-worker/rora_embed_worker.py 2>&1 && echo \"EXIT_0\")",
-      "Bash(mv _rls_check.mjs backend-logic/_rls_check.mjs && cd backend-logic && node _rls_check.mjs 2>&1)"
+      "Bash(mv _rls_check.mjs backend-logic/_rls_check.mjs && cd backend-logic && node _rls_check.mjs 2>&1)",
+      "WebSearch",
+      "Bash(claude mcp:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173)",
+      "mcp__playwright__browser_navigate",
+      "Bash(npx -y @playwright/mcp@latest --help)",
+      "mcp__playwright__browser_install",
+      "mcp__playwright__browser_resize",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_fill_form",
+      "mcp__playwright__browser_type",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_close",
+      "mcp__playwright__browser_run_code",
+      "Bash(find /c/Users/Joshua/.claude -type f -name *.json)",
+      "Bash(find /c/Users/Joshua/AppData -name claude_desktop_config.json -o -name mcp*.json)",
+      "Bash(find /c/Users/Joshua -type f -name *playwright*)",
+      "Bash(npx @playwright/mcp@latest --help)",
+      "Bash(find /c/Users/Joshua/.claude -name *.json -type f)",
+      "Bash(find /c/Users/Joshua/.claude -maxdepth 2 -name *.json -type f)",
+      "Bash(find /c/Users/Joshua -maxdepth 2 -name *config* -type f)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000/rora/main/me)"
     ]
   }
 }

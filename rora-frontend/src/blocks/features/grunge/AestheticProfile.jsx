@@ -581,7 +581,8 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
 
   return (
     <div className="aprof">
-      {/* top bar */}
+      {/* top bar — hidden when rendered inside viewProfile wrapper */}
+      {!(cfg.readOnly && cfg.tabletSection) ? (
       <div className="aprof__topbar">
         <div className="aprof__titleWrap">
           <div className="aprof__title">Profile</div>
@@ -622,6 +623,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           )}
         </div>
       </div>
+      ) : null}
 
       <div className="aprof__scroll">
         {!isViewingSelf && profileLoading && !remoteIdentity ? (
@@ -713,16 +715,23 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                       </button>
                     )
                   ) : null}
-                  <button
-                    className="aprof__linkBtn"
-                    type="button"
-                    onClick={cfg.tabletSection ? openTabletBoardSection : () => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
-                  >
-                    View all
-                  </button>
+                  {boardsCarouselItems.length > 0 ? (
+                    <button
+                      className="aprof__linkBtn"
+                      type="button"
+                      onClick={cfg.tabletSection ? openTabletBoardSection : () => openExpanded({ focus: { kind: "board", id: visibleBoards?.[0]?.id } })}
+                    >
+                      View all
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
+              {readOnly && !boardsCarouselItems.length ? (
+                <div className="aprof__empty">
+                  <div className="aprof__emptySub">{identity.displayName} has no public boards</div>
+                </div>
+              ) : (
               <div className="aprof__carousel">
                 {boardsCarouselItems.map((b) => {
                   if (b.isCreateTile) {
@@ -792,6 +801,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                   );
                 })}
               </div>
+              )}
             </div>
 
             {/* tabs */}
@@ -818,7 +828,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                 readOnly ? (
                   <div className="aprof__empty">
                     <div className="aprof__emptyTitle">No posts yet</div>
-                    <div className="aprof__emptySub">This profile hasn&apos;t posted here yet.</div>
+                    <div className="aprof__emptySub">{identity.displayName} hasn&apos;t posted here yet.</div>
                   </div>
                 ) : (
                 <button

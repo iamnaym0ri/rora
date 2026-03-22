@@ -122,8 +122,8 @@ export function ActivityI(){
     return <ChartNoAxesColumn size={25} color="#ffffffff" />
 }
 
-export function SparklesI(){
-    return <Sparkles size={18} color="#ffffffff" />
+export function SparklesI({ size }){
+    return <Sparkles size={size || 18} color="#ffffffff" />
 }
 
 export function EyeOffI({size}){

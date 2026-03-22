@@ -24,6 +24,7 @@ import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegis
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { getSafeNavigationTarget } from "../utils/safeNavigation.js";
+import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
 import { useMain } from "../useMain.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
 
@@ -448,6 +449,7 @@ function JoinedVerseMediaTile({
   packet,
   meta,
   shareIncrement = 0,
+  enableDoubleTapLike = false,
   onOpenAuthorProfile,
   onToggleSave,
   onOpenShare,
@@ -659,6 +661,32 @@ function JoinedVerseMediaTile({
     setCarouselIndex((prev) => (prev === nextIndex ? prev : nextIndex));
   }, [mediaItems.length]);
 
+  const openMediaOverlay = useCallback(() => {
+    onOpenOverlay?.(packet, carouselIndex);
+  }, [carouselIndex, onOpenOverlay, packet]);
+
+  const handleMediaDoubleLike = useCallback(() => {
+    if (!enableDoubleTapLike || likedByMe || likePending || !likeAction?.endpoint) return;
+    void onToggleLike();
+  }, [enableDoubleTapLike, likeAction?.endpoint, likePending, likedByMe, onToggleLike]);
+
+  const mediaDoubleTap = useDoubleTapAction({
+    enabled: enableDoubleTapLike,
+    onDoubleTap: handleMediaDoubleLike,
+    onSingleTap: openMediaOverlay,
+  });
+
+  const mediaInteractionHandlers = enableDoubleTapLike
+    ? {
+        onClick: mediaDoubleTap.onClick,
+        onDoubleClick: mediaDoubleTap.onDoubleClick,
+        onTouchStart: mediaDoubleTap.onTouchStart,
+        onTouchMove: mediaDoubleTap.onTouchMove,
+        onTouchEnd: mediaDoubleTap.onTouchEnd,
+        onTouchCancel: mediaDoubleTap.onTouchCancel,
+      }
+    : {};
+
   const renderMediaArea = () => {
     if (mediaItems.length === 0) {
       return <div className="main-media-empty">Media unavailable</div>;
@@ -672,6 +700,7 @@ function JoinedVerseMediaTile({
             className="main-media-carousel-viewport"
             style={carouselBaselineHeight ? { height: carouselBaselineHeight } : undefined}
             onScroll={onCarouselScroll}
+            {...mediaInteractionHandlers}
           >
             {mediaItems.map((item, index) => (
               <div key={`page-${packet?.packetId}-${index}`} className="main-media-carousel-slide">
@@ -714,7 +743,7 @@ function JoinedVerseMediaTile({
     }
 
     return (
-      <div className="main-media-single">
+      <div className="main-media-single" {...mediaInteractionHandlers}>
         <MediaCell item={mediaItems[0]} alt={packet?.payload?.text || "Verse media"} maxHeightClass="is-single" />
       </div>
     );
@@ -759,11 +788,11 @@ function JoinedVerseMediaTile({
         className="main-media-tile-media"
         role="button"
         tabIndex={0}
-        onClick={() => onOpenOverlay?.(packet, carouselIndex)}
+        onClick={!enableDoubleTapLike ? openMediaOverlay : undefined}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            onOpenOverlay?.(packet, carouselIndex);
+            openMediaOverlay();
           }
         }}
       >
@@ -1642,6 +1671,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           packet={packet}
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
+          enableDoubleTapLike={isTabletFeedLayout}
           onToggleSave={toggleSave}
           onLikeChanged={handleLikeChanged}
           onOpenShare={openShareModal}
@@ -1687,6 +1717,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     openShareModal,
     shareIncrementsByPacketId,
     toggleSave,
+    isTabletFeedLayout,
     user?.id,
   ]);
 

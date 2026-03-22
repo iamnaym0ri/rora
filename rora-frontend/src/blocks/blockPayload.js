@@ -34,6 +34,8 @@ import PostFocusBlock from "./features/grunge/postFocusBlock.jsx";
 import AestheticTabletMessagesBlock from "./features/grunge/aestheticTabletMessagesBlock.jsx";
 import AestheticTabletBoardBlock from "./features/grunge/aestheticTabletBoardBlock.jsx";
 import AestheticTabletViewerBlock from "./features/grunge/aestheticTabletViewerBlock.jsx";
+import AestheticTabletViewProfileBlock from "./features/grunge/aestheticTabletViewProfileBlock.jsx";
+import AestheticTabletViewBoardBlock from "./features/grunge/aestheticTabletViewBoardBlock.jsx";
 
 // ANIME
 import AnimeTasteProfilerBlock from "./features/anime/animeTasteProfileBlock.jsx";
@@ -90,6 +92,8 @@ const blockPayload = {
   aestheticTabletMessages: AestheticTabletMessagesBlock,
   aestheticTabletBoard: AestheticTabletBoardBlock,
   aestheticTabletViewer: AestheticTabletViewerBlock,
+  aestheticTabletViewProfile: AestheticTabletViewProfileBlock,
+  aestheticTabletViewBoard: AestheticTabletViewBoardBlock,
 
   // Anime
   animeTasteProfiler: AnimeTasteProfilerBlock,

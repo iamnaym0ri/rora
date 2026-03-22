@@ -109,13 +109,57 @@ const TABLET_ORBIT_POSITIONS = [
   { className: "top-right" },
   { className: "bottom-right" },
 ];
-const TABLET_ORBIT_CONNECTORS = [
-  "50,10 50,60",
+// Connector endpoints correspond to slot CSS positions per height range.
+// Format: "slot_x,slot_y core_x,core_y"
+// Core anchor varies per range to match the core's CSS top% offset.
+
+const TABLET_ORBIT_CONNECTORS_R1 = [
+  "50,8  50,55",    // top-center → core  (core top: 55%)
+  "18,30 50,55",    // top-left → core
+  "82,30 50,55",    // top-right → core
+  "18,76 50,55",    // bottom-left → core
+  "82,76 50,55",    // bottom-right → core
+];
+
+const TABLET_ORBIT_CONNECTORS_R2 = [
+  "50,9  50,57",    // core top: 57%
+  "18,32 50,57",
+  "82,32 50,57",
+  "18,78 50,57",
+  "82,78 50,57",
+];
+
+const TABLET_ORBIT_CONNECTORS_R3 = [
+  "50,10 50,58",    // core top: 58%
+  "18,33 50,58",
+  "82,33 50,58",
+  "18,80 50,58",
+  "82,80 50,58",
+];
+
+const TABLET_ORBIT_CONNECTORS_R4 = [
+  "50,10 50,60",    // current working values
   "18,35 50,60",
   "82,35 50,60",
   "18,85 50,60",
   "82,85 50,60",
 ];
+
+const TABLET_ORBIT_CONNECTORS_R5 = [
+  "50,10 50,60",    // same as R4, spacious screen
+  "18,35 50,60",
+  "82,35 50,60",
+  "18,85 50,60",
+  "82,85 50,60",
+];
+
+const TABLET_CONNECTOR_MAP = {
+  1: TABLET_ORBIT_CONNECTORS_R1,
+  2: TABLET_ORBIT_CONNECTORS_R2,
+  3: TABLET_ORBIT_CONNECTORS_R3,
+  4: TABLET_ORBIT_CONNECTORS_R4,
+  5: TABLET_ORBIT_CONNECTORS_R5,
+};
 
 const SLOT_POSITION_LABELS = [
   "Bottom Left",
@@ -1389,6 +1433,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   const [mainUnreadCount, setMainUnreadCount] = useState(0);
   const [isTabletOverviewLayout, setIsTabletOverviewLayout] = useState(false);
+  const [tabletHeightRange, setTabletHeightRange] = useState(4);
   const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
@@ -1506,6 +1551,36 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+
+    const ranges = [
+      { range: 1, mq: window.matchMedia("(min-height: 600px) and (max-height: 767px)") },
+      { range: 2, mq: window.matchMedia("(min-height: 768px) and (max-height: 899px)") },
+      { range: 3, mq: window.matchMedia("(min-height: 900px) and (max-height: 1079px)") },
+      { range: 4, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1080px) and (max-height: 1199px)") },
+      { range: 5, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1200px) and (max-height: 1400px)") },
+    ];
+
+    const sync = () => {
+      const active = ranges.find(r => r.mq.matches);
+      setTabletHeightRange(active ? active.range : 4);
+    };
+
+    sync();
+
+    const cleanup = ranges.map(({ mq }) => {
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", sync);
+        return () => mq.removeEventListener("change", sync);
+      }
+      mq.addListener(sync);
+      return () => mq.removeListener(sync);
+    });
+
+    return () => cleanup.forEach(fn => fn());
+  }, []);
+
+  useEffect(() => {
     if (isTabletOverviewLayout) return;
     setTabletDetailOpen(false);
     setTabletActionsOpen(false);
@@ -1602,7 +1677,9 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   const selectedPanel = selectedPanels.find((panel) => panel.panelKey === selectedPanelKey) || null;
   const orbitPositionOrder = isTabletOverviewLayout ? TABLET_ORBIT_POSITIONS : ORBIT_POSITION_ORDER;
-  const orbitConnectorLines = isTabletOverviewLayout ? TABLET_ORBIT_CONNECTORS : ORBIT_CONNECTOR_LINES;
+  const orbitConnectorLines = isTabletOverviewLayout
+    ? (TABLET_CONNECTOR_MAP[tabletHeightRange] ?? TABLET_ORBIT_CONNECTORS_R4)
+    : ORBIT_CONNECTOR_LINES;
 
   const slotSummaries = useMemo(() => (
     visibleSlots.map((slot, index) => ({

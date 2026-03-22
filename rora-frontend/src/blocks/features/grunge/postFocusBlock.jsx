@@ -3,8 +3,9 @@ import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
 import "../../../verse.css";
-import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI } from "../../../assets/svg.jsx";
+import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI, LeftI, RightI } from "../../../assets/svg.jsx";
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -264,8 +265,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const [boardPickerMounted, setBoardPickerMounted] = useState(false);
   const [boardPickerClosing, setBoardPickerClosing] = useState(false);
   const [tabletCommentsOpen, setTabletCommentsOpen] = useState(false);
+  const [tabletCommentsClosing, setTabletCommentsClosing] = useState(false);
   const [tabletCommentsDragOffset, setTabletCommentsDragOffset] = useState(0);
   const [tabletPostHeight, setTabletPostHeight] = useState(0);
+  const [mediaOverlayOpen, setMediaOverlayOpen] = useState(false);
+  const [mediaOverlayClosing, setMediaOverlayClosing] = useState(false);
+  const [mediaOverlayIndex, setMediaOverlayIndex] = useState(0);
   const savePickerRef = useRef(null);
   const rightPanelScrollRef = useRef(null);
   const preBoardPickerScrollTopRef = useRef(0);
@@ -276,6 +281,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const pendingRelatedScrollResetRef = useRef(false);
   const tabletCommentsDragRef = useRef(null);
   const tabletPostInnerRef = useRef(null);
+  const mediaOverlayViewportRef = useRef(null);
+  const mediaOverlayCloseTimerRef = useRef(null);
+  const carouselIndexRef = useRef(0);
 
   const verseType =
     behavior?.verseType ||
@@ -803,12 +811,45 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     }
   };
 
+  const handlePostMediaDoubleLike = useCallback(() => {
+    if (!isAestheticTablet || !post?.id || liking || post?.likedByMe) return;
+    void toggleLike();
+  }, [isAestheticTablet, liking, post?.id, post?.likedByMe, toggleLike]);
+
+  const openMediaOverlayRef = useRef(null);
+
+  const handlePostMediaSingleTap = useCallback(() => {
+    openMediaOverlayRef.current?.(carouselIndexRef.current);
+  }, []);
+
+  const postMediaDoubleTap = useDoubleTapAction({
+    enabled: isAestheticTablet,
+    onDoubleTap: handlePostMediaDoubleLike,
+    onSingleTap: handlePostMediaSingleTap,
+  });
+
+  const postMediaInteractionHandlers = isAestheticTablet
+    ? {
+        onClick: postMediaDoubleTap.onClick,
+        onDoubleClick: postMediaDoubleTap.onDoubleClick,
+        onTouchStart: postMediaDoubleTap.onTouchStart,
+        onTouchMove: postMediaDoubleTap.onTouchMove,
+        onTouchEnd: postMediaDoubleTap.onTouchEnd,
+        onTouchCancel: postMediaDoubleTap.onTouchCancel,
+      }
+    : null;
+
+  const onCarouselIndexChange = useCallback((idx) => {
+    carouselIndexRef.current = idx;
+  }, []);
+
   const openProfile = (subAccIdOrUserId) => {
     if (!subAccIdOrUserId) return;
     handleIntent("OPEN_USER_OVERLAY", { subAccId: subAccIdOrUserId, verseType });
   };
 
   const close = () => handleIntent("CLOSE_POST_FOCUS");
+  const closeToFeed = () => handleIntent("CLOSE_POST_FOCUS", { ignorePFReturnTo: true });
 
   const focusRelated = (id) => {
     if (!id) return;
@@ -850,12 +891,17 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const openTabletComments = useCallback(() => {
     setTabletCommentsDragOffset(0);
+    setTabletCommentsClosing(false);
     setTabletCommentsOpen(true);
   }, []);
 
   const closeTabletComments = useCallback(() => {
-    setTabletCommentsDragOffset(0);
-    setTabletCommentsOpen(false);
+    setTabletCommentsClosing(true);
+    setTimeout(() => {
+      setTabletCommentsOpen(false);
+      setTabletCommentsClosing(false);
+      setTabletCommentsDragOffset(0);
+    }, 220);
   }, []);
 
   const startTabletCommentsDrag = useCallback((event) => {
@@ -907,6 +953,66 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
   }, [closeTabletComments, tabletCommentsDragOffset, tabletCommentsOpen]);
+
+  // ── Media overlay (single-tap image viewer) ──
+  const openMediaOverlay = useCallback((startIndex = 0) => {
+    if (!mediaItems.length) return;
+    setMediaOverlayClosing(false);
+    setMediaOverlayIndex(Math.max(0, Math.min(mediaItems.length - 1, startIndex)));
+    setMediaOverlayOpen(true);
+  }, [mediaItems.length]);
+  openMediaOverlayRef.current = openMediaOverlay;
+
+  const closeMediaOverlay = useCallback(() => {
+    if (mediaOverlayCloseTimerRef.current) {
+      window.clearTimeout(mediaOverlayCloseTimerRef.current);
+    }
+    setMediaOverlayClosing(true);
+    mediaOverlayCloseTimerRef.current = window.setTimeout(() => {
+      setMediaOverlayOpen(false);
+      setMediaOverlayClosing(false);
+      setMediaOverlayIndex(0);
+      mediaOverlayCloseTimerRef.current = null;
+    }, 200);
+  }, []);
+
+  useEffect(() => {
+    if (!mediaOverlayOpen) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") closeMediaOverlay(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeMediaOverlay, mediaOverlayOpen]);
+
+  useEffect(() => {
+    if (!mediaOverlayOpen || mediaItems.length <= 0) return;
+    const vp = mediaOverlayViewportRef.current;
+    if (!vp) return;
+    const w = vp.clientWidth || vp.getBoundingClientRect().width || 1;
+    const bounded = Math.max(0, Math.min(mediaItems.length - 1, mediaOverlayIndex));
+    vp.scrollTo({ left: bounded * w, behavior: "auto" });
+  }, [mediaOverlayOpen, mediaItems.length]);
+
+  const onMediaOverlayScroll = useCallback((e) => {
+    if (mediaItems.length <= 1) return;
+    const vp = e.currentTarget;
+    const w = vp.clientWidth || 1;
+    const next = Math.max(0, Math.min(mediaItems.length - 1, Math.round(vp.scrollLeft / w)));
+    setMediaOverlayIndex((prev) => (prev === next ? prev : next));
+  }, [mediaItems.length]);
+
+  const shiftMediaOverlay = useCallback((delta) => {
+    if (mediaItems.length <= 1) return;
+    const vp = mediaOverlayViewportRef.current;
+    if (!vp) return;
+    const next = ((mediaOverlayIndex + delta) % mediaItems.length + mediaItems.length) % mediaItems.length;
+    const w = vp.clientWidth || 1;
+    vp.scrollTo({ left: next * w, behavior: "smooth" });
+    setMediaOverlayIndex(next);
+  }, [mediaItems.length, mediaOverlayIndex]);
+
+  useEffect(() => () => {
+    if (mediaOverlayCloseTimerRef.current) window.clearTimeout(mediaOverlayCloseTimerRef.current);
+  }, []);
 
   const openCreateBoard = () => {
     setBoardPickerOpen(false);
@@ -1072,7 +1178,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
 
         {mediaItems.length ? (
-          <PostMediaCarousel items={mediaItems} baseUrl={BASE_URL} postId={post?.id} />
+          <PostMediaCarousel
+            items={mediaItems}
+            baseUrl={BASE_URL}
+            postId={post?.id}
+            interactionHandlers={postMediaInteractionHandlers}
+            onIndexChange={onCarouselIndexChange}
+          />
         ) : null}
 
         <div className={`v-postFocus-caption${isTabletLayout ? " v-postFocus-caption--tablet" : ""}`}>
@@ -1329,7 +1441,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
 
         <div className="v-postFocus-headActions">
-          <button type="button" className="v-postFocus-close action" onClick={close} title="Close"><XI size={15} /></button>
+          <button type="button" className="v-postFocus-close action" onClick={closeToFeed} title="Close"><XI size={15} /></button>
         </div>
       </div>
 
@@ -1490,7 +1602,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       </div>
 
       {isAestheticTablet && tabletCommentsOpen ? (
-        <div className="v-postFocus-commentsSheetLayer">
+        <div className={`v-postFocus-commentsSheetLayer${tabletCommentsClosing ? " is-closing" : ""}`}>
           <button
             type="button"
             className="v-postFocus-commentsSheetBackdrop"
@@ -1532,6 +1644,95 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               />
             </div>
           </section>
+        </div>
+      ) : null}
+
+      {isAestheticTablet && mediaOverlayOpen && mediaItems.length > 0 ? (
+        <div
+          className={`v-postFocus-mediaOverlay${mediaOverlayClosing ? " is-closing" : ""}`}
+          onMouseDown={closeMediaOverlay}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="v-postFocus-mediaOverlay-shell"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="v-postFocus-mediaOverlay-frame">
+              <div
+                ref={mediaOverlayViewportRef}
+                className="v-postFocus-mediaOverlay-viewport"
+                onScroll={onMediaOverlayScroll}
+              >
+                {mediaItems.map((m, i) => {
+                  const src = resolveMediaUrl(m.url, BASE_URL);
+                  const isVideo = String(m.type || "image").toLowerCase().startsWith("video");
+                  return (
+                    <div key={`ov-${post?.id}-${i}`} className="v-postFocus-mediaOverlay-slide">
+                      {isVideo ? (
+                        <video
+                          src={src}
+                          controls
+                          autoPlay={i === mediaOverlayIndex}
+                          playsInline
+                          preload="metadata"
+                          className="v-postFocus-mediaOverlay-media"
+                        />
+                      ) : (
+                        <img
+                          src={src}
+                          alt=""
+                          draggable={false}
+                          className="v-postFocus-mediaOverlay-media"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {mediaItems.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    className="v-postFocus-mediaOverlay-nav is-left"
+                    onClick={() => shiftMediaOverlay(-1)}
+                    aria-label="Previous"
+                  >
+                    <LeftI size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="v-postFocus-mediaOverlay-nav is-right"
+                    onClick={() => shiftMediaOverlay(1)}
+                    aria-label="Next"
+                  >
+                    <RightI size={20} />
+                  </button>
+                  <div className="v-postFocus-mediaOverlay-indicator">
+                    {mediaOverlayIndex + 1}/{mediaItems.length}
+                  </div>
+                  <div className="v-postFocus-mediaOverlay-dots">
+                    {mediaItems.map((_, i) => (
+                      <button
+                        key={`ov-dot-${i}`}
+                        type="button"
+                        className={`v-postFocus-mediaOverlay-dot${i === mediaOverlayIndex ? " is-active" : ""}`}
+                        onClick={() => {
+                          const vp = mediaOverlayViewportRef.current;
+                          if (!vp) return;
+                          const w = vp.clientWidth || 1;
+                          vp.scrollTo({ left: i * w, behavior: "smooth" });
+                          setMediaOverlayIndex(i);
+                        }}
+                        aria-label={`Go to media ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </div>
         </div>
       ) : null}
     </div>
@@ -2033,7 +2234,7 @@ function PostFocusSavesPanel({
   );
 }
 
-function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
+function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
   const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
   const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
@@ -2077,9 +2278,12 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
       if (!vp) return;
       const w = vp.clientWidth || 1;
       const nextIdx = clamp(Math.round(vp.scrollLeft / w));
-      setIdx(nextIdx);
+      setIdx((prev) => {
+        if (prev !== nextIdx) onIndexChange?.(nextIdx);
+        return nextIdx;
+      });
     });
-  }, [clamp]);
+  }, [clamp, onIndexChange]);
 
   useEffect(() => {
     return () => {
@@ -2159,6 +2363,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId }) {
         ref={viewportRef}
         className="v-carouselViewport"
         onScroll={onScroll}
+        {...(interactionHandlers || {})}
       >
         {items.map((m, i) => {
           const mediaSrc = resolveMediaUrl(m.url, baseUrl);

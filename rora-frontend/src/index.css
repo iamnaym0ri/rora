@@ -91,6 +91,7 @@ button {
   font-weight: 500;
   font-family: "Sora", "Space Grotesk", system-ui, sans-serif;
   background-color: #000000;
+  color: inherit;
   cursor: pointer;
   transition: border-color 0.25s;
 }

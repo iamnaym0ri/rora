@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useRef } from "react";
+
+const EMPTY_TAP = { time: 0, x: 0, y: 0 };
+
+export function useDoubleTapAction({
+  enabled = true,
+  onDoubleTap,
+  onSingleTap,
+  maxDelay = 280,
+  maxDistance = 24,
+  moveThreshold = 16,
+}) {
+  const lastTapRef = useRef(EMPTY_TAP);
+  const touchStartRef = useRef(null);
+  const touchMovedRef = useRef(false);
+  const singleTapTimerRef = useRef(null);
+  const ignoreClickUntilRef = useRef(0);
+
+  const clearPendingSingleTap = useCallback(() => {
+    if (singleTapTimerRef.current != null) {
+      window.clearTimeout(singleTapTimerRef.current);
+      singleTapTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearPendingSingleTap(), [clearPendingSingleTap]);
+
+  const resetLastTap = useCallback(() => {
+    lastTapRef.current = EMPTY_TAP;
+  }, []);
+
+  const scheduleSingleTap = useCallback(() => {
+    if (typeof onSingleTap !== "function") return;
+
+    clearPendingSingleTap();
+    singleTapTimerRef.current = window.setTimeout(() => {
+      singleTapTimerRef.current = null;
+      onSingleTap();
+    }, maxDelay);
+  }, [clearPendingSingleTap, maxDelay, onSingleTap]);
+
+  const fireDoubleTap = useCallback(() => {
+    clearPendingSingleTap();
+    resetLastTap();
+    ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
+    onDoubleTap?.();
+  }, [clearPendingSingleTap, maxDelay, onDoubleTap, resetLastTap]);
+
+  const onTouchStart = useCallback((event) => {
+    if (!enabled) return;
+    if ((event.touches?.length || 0) !== 1) {
+      touchStartRef.current = null;
+      touchMovedRef.current = false;
+      return;
+    }
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    touchMovedRef.current = false;
+  }, [enabled]);
+
+  const onTouchMove = useCallback((event) => {
+    if (!enabled) return;
+    const touch = event.touches?.[0];
+    const start = touchStartRef.current;
+    if (!touch || !start) return;
+    if (
+      Math.abs(touch.clientX - start.x) > moveThreshold
+      || Math.abs(touch.clientY - start.y) > moveThreshold
+    ) {
+      touchMovedRef.current = true;
+    }
+  }, [enabled, moveThreshold]);
+
+  const onTouchCancel = useCallback(() => {
+    touchStartRef.current = null;
+    touchMovedRef.current = false;
+  }, []);
+
+  const onTouchEnd = useCallback((event) => {
+    if (!enabled) return;
+
+    const touch = event.changedTouches?.[0];
+    const start = touchStartRef.current;
+    const moved = touchMovedRef.current;
+
+    touchStartRef.current = null;
+    touchMovedRef.current = false;
+
+    if (!touch || !start || moved) return;
+
+    ignoreClickUntilRef.current = Date.now() + maxDelay + 80;
+
+    const now = Date.now();
+    const lastTap = lastTapRef.current || EMPTY_TAP;
+    const elapsed = now - Number(lastTap.time || 0);
+    const dx = Math.abs(Number(lastTap.x || 0) - touch.clientX);
+    const dy = Math.abs(Number(lastTap.y || 0) - touch.clientY);
+
+    if (elapsed > 0 && elapsed < maxDelay && dx < maxDistance && dy < maxDistance) {
+      event.preventDefault();
+      fireDoubleTap();
+      return;
+    }
+
+    lastTapRef.current = {
+      time: now,
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+    scheduleSingleTap();
+  }, [enabled, fireDoubleTap, maxDelay, maxDistance, scheduleSingleTap]);
+
+  const onClick = useCallback((event) => {
+    if (typeof onSingleTap !== "function") return;
+
+    if (!enabled) {
+      onSingleTap();
+      return;
+    }
+
+    if (Date.now() < ignoreClickUntilRef.current) {
+      event.preventDefault();
+      return;
+    }
+
+    scheduleSingleTap();
+  }, [enabled, onSingleTap, scheduleSingleTap]);
+
+  const onDoubleClick = useCallback((event) => {
+    if (!enabled) return;
+    event.preventDefault();
+    fireDoubleTap();
+  }, [enabled, fireDoubleTap]);
+
+  return {
+    onClick,
+    onDoubleClick,
+    onTouchStart,
+    onTouchMove,
+    onTouchEnd,
+    onTouchCancel,
+    cancelPendingSingleTap: clearPendingSingleTap,
+  };
+}

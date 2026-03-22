@@ -767,6 +767,9 @@ export default function ProfileSection() {
   });
   const focusedCarouselViewportRefs = useRef({});
   const mentionUserIdCacheRef = useRef(new Map());
+  const focusedPostLastTapRef = useRef({ postKey: "", time: 0, x: 0, y: 0 });
+  const focusedPostTouchStartRef = useRef(null);
+  const focusedPostTouchMovedRef = useRef(false);
 
   const targetUserId = Number(profileTargetUserId || user?.id);
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
@@ -2177,6 +2180,104 @@ export default function ProfileSection() {
     }
   }, [applyPolicyHintFromError, fetchContentPolicy, loadPostInteractions, setPersistedLike]);
 
+  const triggerFocusedPostDoubleLike = useCallback((postKey, {
+    liked = false,
+    postKind = "post",
+    authorUserId = null,
+  } = {}) => {
+    if (!isTabletProfileLayout || liked) return;
+    void togglePostLike(postKey, { postKind, authorUserId });
+  }, [isTabletProfileLayout, togglePostLike]);
+
+  const onFocusedPostMediaTouchStart = useCallback((postKey) => (event) => {
+    if (!isTabletProfileLayout) return;
+    if ((event.touches?.length || 0) !== 1) {
+      focusedPostTouchStartRef.current = null;
+      focusedPostTouchMovedRef.current = false;
+      return;
+    }
+
+    const touch = event.touches?.[0];
+    if (!touch) return;
+
+    focusedPostTouchStartRef.current = {
+      postKey: String(postKey || ""),
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+    focusedPostTouchMovedRef.current = false;
+  }, [isTabletProfileLayout]);
+
+  const onFocusedPostMediaTouchMove = useCallback((event) => {
+    if (!isTabletProfileLayout) return;
+
+    const touch = event.touches?.[0];
+    const start = focusedPostTouchStartRef.current;
+    if (!touch || !start) return;
+
+    if (
+      Math.abs(touch.clientX - start.x) > 16
+      || Math.abs(touch.clientY - start.y) > 16
+    ) {
+      focusedPostTouchMovedRef.current = true;
+    }
+  }, [isTabletProfileLayout]);
+
+  const onFocusedPostMediaTouchCancel = useCallback(() => {
+    focusedPostTouchStartRef.current = null;
+    focusedPostTouchMovedRef.current = false;
+  }, []);
+
+  const onFocusedPostMediaTouchEnd = useCallback((postKey, {
+    liked = false,
+    postKind = "post",
+    authorUserId = null,
+  } = {}) => (event) => {
+    if (!isTabletProfileLayout || liked) return;
+
+    const touch = event.changedTouches?.[0];
+    const start = focusedPostTouchStartRef.current;
+    const moved = focusedPostTouchMovedRef.current;
+    const key = String(postKey || "");
+
+    focusedPostTouchStartRef.current = null;
+    focusedPostTouchMovedRef.current = false;
+
+    if (!touch || !start || moved || String(start.postKey || "") !== key) return;
+
+    const now = Date.now();
+    const lastTap = focusedPostLastTapRef.current || { postKey: "", time: 0, x: 0, y: 0 };
+    const elapsed = now - Number(lastTap.time || 0);
+    const dx = Math.abs(Number(lastTap.x || 0) - touch.clientX);
+    const dy = Math.abs(Number(lastTap.y || 0) - touch.clientY);
+    const isSamePost = String(lastTap.postKey || "") === key;
+
+    if (isSamePost && elapsed > 0 && elapsed < 280 && dx < 24 && dy < 24) {
+      event.preventDefault();
+      focusedPostLastTapRef.current = { postKey: "", time: 0, x: 0, y: 0 };
+      triggerFocusedPostDoubleLike(key, { liked, postKind, authorUserId });
+      return;
+    }
+
+    focusedPostLastTapRef.current = {
+      postKey: key,
+      time: now,
+      x: touch.clientX,
+      y: touch.clientY,
+    };
+  }, [isTabletProfileLayout, triggerFocusedPostDoubleLike]);
+
+  const onFocusedPostMediaDoubleClick = useCallback((postKey, {
+    liked = false,
+    postKind = "post",
+    authorUserId = null,
+  } = {}) => (event) => {
+    if (!isTabletProfileLayout || liked) return;
+    event.preventDefault();
+    focusedPostLastTapRef.current = { postKey: "", time: 0, x: 0, y: 0 };
+    triggerFocusedPostDoubleLike(postKey, { liked, postKind, authorUserId });
+  }, [isTabletProfileLayout, triggerFocusedPostDoubleLike]);
+
   const toggleLikesDropdown = useCallback((postKey) => {
     const key = String(postKey || "");
     if (!key) return;
@@ -2531,6 +2632,11 @@ export default function ProfileSection() {
                     className="main-profile-focused-post-media-viewport"
                     style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
                     onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
+                    onDoubleClick={onFocusedPostMediaDoubleClick(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
+                    onTouchStart={onFocusedPostMediaTouchStart(postKey)}
+                    onTouchMove={onFocusedPostMediaTouchMove}
+                    onTouchEnd={onFocusedPostMediaTouchEnd(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
+                    onTouchCancel={onFocusedPostMediaTouchCancel}
                   >
                     {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
                       <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">
@@ -3788,6 +3894,11 @@ export default function ProfileSection() {
                             className="main-profile-focused-post-media-viewport"
                             style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}
                             onScroll={mediaUrls.length > 1 ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event) : undefined}
+                            onDoubleClick={onFocusedPostMediaDoubleClick(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
+                            onTouchStart={onFocusedPostMediaTouchStart(postKey)}
+                            onTouchMove={onFocusedPostMediaTouchMove}
+                            onTouchEnd={onFocusedPostMediaTouchEnd(postKey, { liked: viewerLiked, postKind: "post", authorUserId: postActor.userId })}
+                            onTouchCancel={onFocusedPostMediaTouchCancel}
                           >
                             {(mediaUrls.length > 1 ? mediaUrls : [activeMediaUrl]).map((url, index) => (
                               <div key={`focused-media-${postKey}-${index}`} className="main-profile-focused-media-slide">

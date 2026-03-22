@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { LeftI, RightI, XI } from "../../../assets/svg.jsx";
+import { pickBanner, pickPfp, safeUrl } from "../grunge/aestheticProfileSharedView.jsx";
 import "../../../verse.css";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 function clamp01(v) {
   const n = Number(v);
@@ -583,7 +586,9 @@ function UserCard({ user, lane, onOpen }) {
 
 function PeopleProfileWidget({ user, lane = "core", onOpen }) {
   if (!user) return null;
-  const banner = user?.banner || null;
+  const profileData = user?.profiledata || user?.profileData || user?.profile || {};
+  const banner = safeUrl(API_BASE, pickBanner(profileData, user));
+  const pfp = safeUrl(API_BASE, pickPfp(profileData, user));
   const primary =
     lane === "core"
       ? (user?.primaryAestheticLabel || "Core match")
@@ -600,11 +605,11 @@ function PeopleProfileWidget({ user, lane = "core", onOpen }) {
       </div>
       <div className="atrkV3ov__matchBody">
         <div className="atrkV3ov__matchAvatar">
-          {user?.pfp ? <img src={user.pfp} alt="" loading="lazy" /> : <span>{(user.displayName || "U").slice(0, 1)}</span>}
+          {pfp ? <img src={pfp} alt="" loading="lazy" /> : <span>{(user.displayName || "U").slice(0, 1)}</span>}
         </div>
         <div className="atrkV3ov__matchMain">
           <div className="atrkV3ov__matchTop">
-            <strong>{user.displayName || "User"}</strong>
+            <strong className="atrkV3ov__matchDisplayName">{user.displayName || "User"}</strong>
             <span>{pct(user.similarity)}</span>
           </div>
           <div className="atrkV3ov__matchHandle">@{user.username || "user"}</div>
@@ -871,7 +876,7 @@ function TrackerOverlaySkeleton() {
 }
 
 export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
-  const { emitIntent, userSubAccount } = useVerse();
+  const { emitIntent, userSubAccount, isAestheticTablet } = useVerse();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -1226,7 +1231,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
   return (
     <div
-      className={`atrkOverlay atrkOverlay--v3 ${overlaySwitching ? "is-switching" : ""}`}
+      className={`atrkOverlay atrkOverlay--v3 ${overlaySwitching ? "is-switching" : ""} ${isAestheticTablet ? "is-aesthetic-tablet-modal" : ""} is-section-${activeSection}`}
       style={{
         "--atrk-bg": theme.bg,
         "--atrk-border": theme.border,
@@ -1550,10 +1555,10 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
             isSectionLocked("recommendations") ? (
               <LockedSection section={avail.recommendations} snapshot={snapshot} label="Recommendations" />
             ) : (
-              <section className="atrkV3ov__sectionGrid">
+              <section className="atrkV3ov__sectionGrid atrkV3ov__sectionGrid--recs">
                 <div className="atrkV3ov__recCard">
                   <div className="atrkV3ov__sectionTitle">Core Recommendations</div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--boards">
                     <div className="atrkV3ov__subTitle">Boards</div>
                     <RecommendationMediaRail
                       items={recs?.core?.boards || []}
@@ -1565,7 +1570,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                       emptyText="As more public boards connect to your core cluster, they will appear here."
                     />
                   </div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--content">
                     <div className="atrkV3ov__subTitle">Content</div>
                     <RecommendationMediaRail
                       items={recs?.core?.posts || []}
@@ -1576,7 +1581,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                       emptyText="Core-aligned posts from the wider verse will appear here."
                     />
                   </div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--creators">
                     <div className="atrkV3ov__subTitle">Creators</div>
                     <div className="atrkV3ov__peopleList">
                       {(recs?.core?.creators || []).map((u) => (
@@ -1594,7 +1599,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
 
                 <div className="atrkV3ov__recCard atrkV3ov__recCard--lately">
                   <div className="atrkV3ov__sectionTitle">Lately Recommendations</div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--boards">
                     <div className="atrkV3ov__subTitle">Boards</div>
                     <RecommendationMediaRail
                       items={recs?.lately?.boards || []}
@@ -1606,7 +1611,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                       emptyText="Fresh public boards around your current pulse will appear here."
                     />
                   </div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--content">
                     <div className="atrkV3ov__subTitle">Content</div>
                     <RecommendationMediaRail
                       items={recs?.lately?.posts || []}
@@ -1617,7 +1622,7 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
                       emptyText="Recent-vibe content from the broader verse will appear here."
                     />
                   </div>
-                  <div className="atrkV3ov__recCategory">
+                  <div className="atrkV3ov__recCategory atrkV3ov__recCategory--creators">
                     <div className="atrkV3ov__subTitle">Creators</div>
                     <div className="atrkV3ov__peopleList">
                       {(recs?.lately?.creators || []).map((u) => (
