@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { RefreshCw, X } from "lucide-react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { RefreshCw, Trash2, X } from "lucide-react";
 import MainInboxItem from "./MainInboxItem.jsx";
 import { INBOX_FILTER_TABS } from "../inbox/inboxEventRegistry.js";
 import { getInboxDateGroupLabel } from "../inbox/inboxTime.js";
@@ -79,6 +79,7 @@ export default function MainInboxOverlay({
   onOpenEvent,
   onMarkRead,
   onDismiss,
+  onDismissBatch,
   onAction,
   onMarkAllRead,
 }) {
@@ -89,6 +90,51 @@ export default function MainInboxOverlay({
     width: 480,
     maxHeight: 620,
   });
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+
+  // Exit select mode when overlay closes or events change drastically
+  useEffect(() => {
+    if (!open) {
+      setSelectMode(false);
+      setSelectedIds(new Set());
+    }
+  }, [open]);
+
+  const toggleSelectMode = useCallback(() => {
+    setSelectMode((prev) => {
+      if (prev) setSelectedIds(new Set());
+      return !prev;
+    });
+  }, []);
+
+  const toggleSelected = useCallback((eventId) => {
+    const key = String(eventId);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const selectAll = useCallback(() => {
+    setSelectedIds(new Set(events.map((e) => String(e.id))));
+  }, [events]);
+
+  const deselectAll = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
+  const deleteSelected = useCallback(async () => {
+    if (!selectedIds.size) return;
+    const ids = Array.from(selectedIds).map(Number).filter(Number.isFinite);
+    if (!ids.length) return;
+    setSelectedIds(new Set());
+    setSelectMode(false);
+    await onDismissBatch?.(ids);
+  }, [onDismissBatch, selectedIds]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -144,6 +190,7 @@ export default function MainInboxOverlay({
 
   const emptyCopy = EMPTY_COPY[filter] || EMPTY_COPY.all;
   const timelineRows = buildTimelineRows(events);
+  const allSelected = events.length > 0 && selectedIds.size === events.length;
 
   return (
     <aside
@@ -164,6 +211,17 @@ export default function MainInboxOverlay({
           <h3>Inbox</h3>
         </div>
         <div className="main-inbox-head-actions">
+          {events.length > 0 ? (
+            <button
+              type="button"
+              className={`main-icon-btn${selectMode ? " is-active" : ""}`}
+              title={selectMode ? "Cancel selection" : "Select items"}
+              aria-label={selectMode ? "Cancel selection" : "Select items"}
+              onClick={toggleSelectMode}
+            >
+              <Trash2 size={14} />
+            </button>
+          ) : null}
           <button
             type="button"
             className="main-icon-btn"
@@ -186,37 +244,60 @@ export default function MainInboxOverlay({
         </div>
       </header>
 
-      <div className="main-inbox-toolbar">
-        <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
-          {INBOX_FILTER_TABS.map((tab) => {
-            const active = filter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                className={`main-inbox-tab${active ? " is-active" : ""}`}
-                onClick={() => onFilterChange?.(tab.key)}
-                role="tab"
-                aria-selected={active}
-              >
-                {tab.label}
-                {tab.key === "unread" ? (
-                  <span>{unreadCount > 99 ? "99+" : unreadCount}</span>
-                ) : null}
-              </button>
-            );
-          })}
+      {selectMode ? (
+        <div className="main-inbox-select-bar">
+          <button
+            type="button"
+            className="main-inline-btn"
+            onClick={allSelected ? deselectAll : selectAll}
+          >
+            {allSelected ? "Deselect all" : "Select all"}
+          </button>
+          <span className="main-inbox-select-count">
+            {selectedIds.size} selected
+          </span>
+          <button
+            type="button"
+            className="main-inline-btn is-danger"
+            disabled={!selectedIds.size}
+            onClick={deleteSelected}
+          >
+            Delete selected
+          </button>
         </div>
+      ) : (
+        <div className="main-inbox-toolbar">
+          <div className="main-inbox-tabs" role="tablist" aria-label="Inbox filters">
+            {INBOX_FILTER_TABS.map((tab) => {
+              const active = filter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`main-inbox-tab${active ? " is-active" : ""}`}
+                  onClick={() => onFilterChange?.(tab.key)}
+                  role="tab"
+                  aria-selected={active}
+                >
+                  {tab.label}
+                  {tab.key === "unread" ? (
+                    <span>{unreadCount > 99 ? "99+" : unreadCount}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
 
-        <button
-          type="button"
-          className="main-inline-btn"
-          onClick={onMarkAllRead}
-          disabled={unreadCount <= 0}
-        >
-          Mark all read
-        </button>
-      </div>
+          <button
+            type="button"
+            className="main-inline-btn"
+            onClick={onMarkAllRead}
+            disabled={unreadCount <= 0}
+          >
+            Mark all read
+          </button>
+        </div>
+      )}
 
       <div className="main-inbox-list">
         {loading ? (
@@ -244,6 +325,9 @@ export default function MainInboxOverlay({
                 key={`inbox-${row.event.id}`}
                 event={row.event}
                 pending={!!pendingById[String(row.event.id)]}
+                selectMode={selectMode}
+                selected={selectedIds.has(String(row.event.id))}
+                onToggleSelect={toggleSelected}
                 onOpen={onOpenEvent}
                 onMarkRead={onMarkRead}
                 onDismiss={onDismiss}

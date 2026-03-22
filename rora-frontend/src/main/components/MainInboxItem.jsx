@@ -32,6 +32,9 @@ const ICON_MAP = {
 export default function MainInboxItem({
   event,
   pending = false,
+  selectMode = false,
+  selected = false,
+  onToggleSelect,
   onOpen,
   onMarkRead,
   onDismiss,
@@ -54,12 +57,16 @@ export default function MainInboxItem({
 
   const handleOpen = () => {
     if (pending) return;
+    if (selectMode) {
+      onToggleSelect?.(event?.id);
+      return;
+    }
     onOpen?.(event);
   };
 
   return (
     <article
-      className={`main-inbox-row${unread ? " is-unread" : ""}${actionable ? " is-actionable" : ""} bucket-${String(event?.bucket || "social").toLowerCase()}`}
+      className={`main-inbox-row${unread ? " is-unread" : ""}${actionable ? " is-actionable" : ""}${selectMode ? " is-select-mode" : ""}${selected ? " is-selected" : ""} bucket-${String(event?.bucket || "social").toLowerCase()}`}
       onClick={handleOpen}
       tabIndex={0}
       role="button"
@@ -69,16 +76,24 @@ export default function MainInboxItem({
           handleOpen();
         }
       }}
-      aria-label={primaryText}
+      aria-label={selectMode ? `${selected ? "Deselect" : "Select"} ${primaryText}` : primaryText}
     >
-      <div className="main-inbox-row-avatarWrap">
-        <span className="main-inbox-row-avatar">
-          {avatar ? <img src={avatar} alt={actorName} /> : actorInitial}
-        </span>
-        <span className="main-inbox-row-icon">
-          <Icon size={13} />
-        </span>
-      </div>
+      {selectMode ? (
+        <div className="main-inbox-row-checkWrap">
+          <span className={`main-inbox-row-checkbox${selected ? " is-checked" : ""}`}>
+            {selected ? <Check size={14} /> : null}
+          </span>
+        </div>
+      ) : (
+        <div className="main-inbox-row-avatarWrap">
+          <span className="main-inbox-row-avatar">
+            {avatar ? <img src={avatar} alt={actorName} /> : actorInitial}
+          </span>
+          <span className="main-inbox-row-icon">
+            <Icon size={13} />
+          </span>
+        </div>
+      )}
 
       <div className="main-inbox-row-body">
         <div className="main-inbox-row-head">
@@ -96,62 +111,64 @@ export default function MainInboxItem({
           {unread ? <span className="main-inbox-unread-dot" aria-hidden="true" /> : null}
         </div>
 
-        <div className="main-inbox-row-actions">
-          {actionable ? (
-            <>
+        {!selectMode ? (
+          <div className="main-inbox-row-actions">
+            {actionable ? (
+              <>
+                <button
+                  type="button"
+                  className="main-inline-btn"
+                  disabled={pending}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAction?.(event, "accept");
+                  }}
+                >
+                  {pending ? "..." : "Accept"}
+                </button>
+                <button
+                  type="button"
+                  className="main-inline-btn is-danger"
+                  disabled={pending}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAction?.(event, "reject");
+                  }}
+                >
+                  {pending ? "..." : "Reject"}
+                </button>
+              </>
+            ) : null}
+
+            {unread && !actionable ? (
               <button
                 type="button"
                 className="main-inline-btn"
                 disabled={pending}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onAction?.(event, "accept");
+                  onMarkRead?.(event);
                 }}
               >
-                {pending ? "..." : "Accept"}
+                Mark read
               </button>
-              <button
-                type="button"
-                className="main-inline-btn is-danger"
-                disabled={pending}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAction?.(event, "reject");
-                }}
-              >
-                {pending ? "..." : "Reject"}
-              </button>
-            </>
-          ) : null}
+            ) : null}
 
-          {unread && !actionable ? (
             <button
               type="button"
-              className="main-inline-btn"
+              className="main-inbox-row-dismiss"
+              aria-label="Dismiss notification"
+              title="Dismiss"
               disabled={pending}
               onClick={(e) => {
                 e.stopPropagation();
-                onMarkRead?.(event);
+                onDismiss?.(event);
               }}
             >
-              Mark read
+              <X size={14} />
             </button>
-          ) : null}
-
-          <button
-            type="button"
-            className="main-inbox-row-dismiss"
-            aria-label="Dismiss notification"
-            title="Dismiss"
-            disabled={pending}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDismiss?.(event);
-            }}
-          >
-            <X size={14} />
-          </button>
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );

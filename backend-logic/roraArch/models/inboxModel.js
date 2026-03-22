@@ -247,6 +247,22 @@ export async function dismissEvent(eventId, userId) {
   return data;
 }
 
+export async function dismissBatch(eventIds, userId) {
+  if (!Array.isArray(eventIds) || !eventIds.length) return [];
+  const ids = eventIds.map(Number).filter(Number.isFinite);
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("inbox_events")
+    .update({ status: "dismissed" })
+    .in("id", ids)
+    .eq("user_id", userId)
+    .select();
+
+  if (error) throw error;
+  return data || [];
+}
+
 // ─── Lookup helpers ─────────────────────────────────────────
 
 export async function findByIdempotencyKey(key) {

@@ -229,6 +229,7 @@ function MainShellInner() {
     markEventRead: markInboxEventRead,
     markAllRead: markAllInboxRead,
     dismissEvent: dismissInboxEvent,
+    dismissBatch: dismissInboxBatch,
     actOnEvent: actOnInboxEvent,
   } = useMainInbox({ open: inboxOpen });
 
@@ -1632,6 +1633,7 @@ function MainShellInner() {
         onOpenEvent={openInboxEvent}
         onMarkRead={markInboxItemRead}
         onDismiss={dismissInboxItem}
+        onDismissBatch={dismissInboxBatch}
         onAction={runInboxAction}
         onMarkAllRead={markAllInboxRead}
       />

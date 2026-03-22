@@ -228,6 +228,25 @@ export default function useMainInbox({ open = false } = {}) {
     }
   }, [events, fetchUnreadCount, filter, pendingById, refreshInbox, setPending]);
 
+  const dismissBatch = useCallback(async (eventIds) => {
+    if (!Array.isArray(eventIds) || !eventIds.length) return false;
+    const keys = eventIds.map(String);
+    const unreadDelta = events.filter(
+      (row) => keys.includes(String(row?.id)) && isUnreadLikeStatus(row?.status)
+    ).length;
+
+    setEvents((prev) => prev.filter((row) => !keys.includes(String(row?.id))));
+    if (unreadDelta) setUnreadCount((prev) => Math.max(0, prev - unreadDelta));
+
+    try {
+      await axios.post("/rora/main/inbox/dismiss-batch", { eventIds });
+      return true;
+    } catch {
+      await refreshInbox();
+      return false;
+    }
+  }, [events, refreshInbox]);
+
   const loadMore = useCallback(async () => {
     if (!hasMore || loading || loadingMore) return;
     await fetchInbox({ reset: false });
@@ -270,6 +289,7 @@ export default function useMainInbox({ open = false } = {}) {
     markEventRead,
     markAllRead,
     dismissEvent,
+    dismissBatch,
     actOnEvent,
   };
 }

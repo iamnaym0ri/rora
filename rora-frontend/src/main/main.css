@@ -218,8 +218,8 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border);
   border-radius: 999px;
   background: rgba(0,0,0,.36);
-  backdrop-filter: blur(11.08px);
-  -webkit-backdrop-filter: blur(11.08px);
+  backdrop-filter: blur(8.5px);
+  -webkit-backdrop-filter: blur(8.5px);
   padding: 0 10px 0 9px;
   overflow: hidden;
   transform-origin: center right;
@@ -428,8 +428,8 @@ body.main-shell-viewport-lock {
   border-radius: 25px;
   border: 1px solid var(--main-border);
   background: rgba(0,0,0,.35);
-  backdrop-filter: blur(14.24px);
-  -webkit-backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
 }
 
 .main-top-left {  gap: 1.875rem; min-width: 0; width: 65%; }
@@ -545,8 +545,8 @@ body.main-shell-viewport-lock {
   border-radius: 12px;
   border: 1px solid var(--main-border);
   background: rgba(0,0,0,.4);
-  backdrop-filter: blur(12.66px);
-  -webkit-backdrop-filter: blur(12.66px);
+  backdrop-filter: blur(9.5px);
+  -webkit-backdrop-filter: blur(9.5px);
   padding: 0 14px;
   min-height: 44px;
 }
@@ -680,8 +680,8 @@ body.main-shell-viewport-lock {
   inset: 0;
   z-index: 210;
   background: rgba(0,0,0,.86);
-  backdrop-filter: blur(1.58px);
-  -webkit-backdrop-filter: blur(1.58px);
+  backdrop-filter: blur(1.2px);
+  -webkit-backdrop-filter: blur(1.2px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1355,8 +1355,8 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.14);
   background: rgba(0,0,0,.58);
-  backdrop-filter: blur(6.33px);
-  -webkit-backdrop-filter: blur(6.33px);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .main-composer-filter-chip {
@@ -2381,7 +2381,7 @@ body.main-shell-viewport-lock {
   max-height: min(82vh, 760px);
   overflow: auto;
   padding: 14px;
-  backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
 }
 
 .main-verse-settings-list { margin-top: .625rem; display: flex; flex-direction: column; gap: .5rem; }
@@ -2400,7 +2400,7 @@ body.main-shell-viewport-lock {
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.58);
   min-height: 320px;
   min-width: 340px;
-  backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
 }
 
 .main-inbox-header {
@@ -2744,6 +2744,65 @@ body.main-shell-viewport-lock {
   color: rgba(232, 238, 250, 0.5);
 }
 
+/* Inbox select mode */
+.main-inbox-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--main-border-soft);
+  background: rgba(255,255,255,.03);
+}
+
+.main-inbox-select-count {
+  flex: 1;
+  font-size: .72rem;
+  color: var(--main-muted);
+  text-align: center;
+}
+
+.main-icon-btn.is-active {
+  color: var(--main-accent);
+  border-color: var(--main-accent);
+  background: rgba(var(--main-accent-rgb, 100, 160, 255), .12);
+}
+
+.main-inbox-row.is-select-mode {
+  cursor: pointer;
+}
+
+.main-inbox-row.is-selected {
+  background: rgba(var(--main-accent-rgb, 100, 160, 255), .08);
+  border-color: rgba(var(--main-accent-rgb, 100, 160, 255), .25);
+}
+
+.main-inbox-row-checkWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+}
+
+.main-inbox-row-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(255,255,255,.25);
+  background: rgba(0,0,0,.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  transition: all .15s ease;
+}
+
+.main-inbox-row-checkbox.is-checked {
+  border-color: var(--main-accent);
+  background: var(--main-accent);
+  color: #fff;
+}
+
 .main-start-dm input,.main-group-draft input,.main-cockpit-edit select,.main-modal-card select,.main-modal-card textarea {
   width: 100%;
   border-radius: 10px;
@@ -3029,8 +3088,8 @@ body.main-shell-viewport-lock {
   justify-content: center;
   padding: 18px;
   background: rgba(2, 4, 7, 0.46);
-  backdrop-filter: blur(11.08px);
-  -webkit-backdrop-filter: blur(11.08px);
+  backdrop-filter: blur(8.5px);
+  -webkit-backdrop-filter: blur(8.5px);
   animation: main-feed-overlay-fade-in .2s ease;
   opacity: 1;
   transition: opacity .2s ease;
@@ -3606,7 +3665,7 @@ body.main-shell-viewport-lock {
   position: sticky;
   top: 0;
   z-index: 3;
-  backdrop-filter: blur(9.49px);
+  backdrop-filter: blur(7.2px);
 }
 
 .main-friend-main {
@@ -3900,8 +3959,8 @@ body.main-shell-viewport-lock {
 .vf-card,.vf-rec-widget,.vf-summary-widget,.vf-cockpit-panel,.vf-saved-item,.vf-fallback-card { border-radius: 14px; border: 1px solid var(--main-border-soft); background: #030405; padding: 12px; text-align: left; }
 .vf-rec-widget {
   background: linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.5));
-  backdrop-filter: blur(4.75px);
-  -webkit-backdrop-filter: blur(4.75px);
+  backdrop-filter: blur(3.8px);
+  -webkit-backdrop-filter: blur(3.8px);
   min-height: 152px;
   padding: 14px;
   display: flex;
@@ -4639,7 +4698,7 @@ body.main-shell-viewport-lock {
   z-index: 115;
   padding: 20px;
   background: rgba(0,0,0,.78);
-  backdrop-filter: blur(7px);
+  backdrop-filter: blur(5.5px);
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -6075,7 +6134,7 @@ body.main-shell-viewport-lock {
   border-radius: 14px;
   border: 1px solid var(--main-border-soft);
   background: rgba(7,9,12,.98);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(7.5px);
   display: flex;
   flex-direction: column;
   gap: 11px;
@@ -6246,8 +6305,8 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border-soft);
   border-radius: 16px;
   background: transparent;
-  backdrop-filter: blur(12.66px);
-  -webkit-backdrop-filter: blur(12.66px);
+  backdrop-filter: blur(9.5px);
+  -webkit-backdrop-filter: blur(9.5px);
   overflow: hidden;
 }
 
@@ -6328,8 +6387,8 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(6.33px);
-  -webkit-backdrop-filter: blur(6.33px);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   cursor: pointer;
   transition: border-color .18s, transform .18s;
 }
@@ -6451,8 +6510,8 @@ body.main-shell-viewport-lock {
   border-radius: 12px;
   background: rgba(0,0,0,.56);
   padding: 16px;
-  backdrop-filter: blur(4.75px);
-  -webkit-backdrop-filter: blur(4.75px);
+  backdrop-filter: blur(3.8px);
+  -webkit-backdrop-filter: blur(3.8px);
 }
 
 .main-hero-description-overlay p {
@@ -6547,8 +6606,8 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border-soft);
   border-radius: 16px;
   background: transparent;
-  backdrop-filter: blur(12.66px);
-  -webkit-backdrop-filter: blur(12.66px);
+  backdrop-filter: blur(9.5px);
+  -webkit-backdrop-filter: blur(9.5px);
 }
 
 .main-rec-list { flex: 1; overflow-y: auto; padding: 0 .875rem 1rem; }
@@ -6606,8 +6665,8 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border-soft);
   border-radius: 14px;
   background: rgba(0,0,0,.56);
-  backdrop-filter: blur(7.91px);
-  -webkit-backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   overflow: hidden;
 }
 
@@ -6676,7 +6735,7 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   border: 1px solid var(--main-border-soft);
   background: rgba(0,0,0,.48);
-  backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
 }
 
 .main-slot-edit-trigger {
@@ -6687,7 +6746,7 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   border: 1px solid var(--main-border-soft);
   background: rgba(0,0,0,.48);
-  backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
   color: var(--main-muted);
   font-size: .74rem;
   cursor: pointer;
@@ -6923,7 +6982,7 @@ body.main-shell-viewport-lock {
   border-radius: 18px;
   border: 1px solid var(--main-border-soft);
   background: rgba(10,10,10,.74);
-  backdrop-filter: blur(11.08px);
+  backdrop-filter: blur(8.5px);
   padding: 12px;
   text-align: left;
   overflow: hidden;
@@ -7420,7 +7479,7 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(3.16px);
+  backdrop-filter: blur(2.5px);
   transition: background .15s;
 }
 
@@ -7825,7 +7884,7 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: center;
   background: rgba(0,0,0,.58);
-  backdrop-filter: blur(4.75px);
+  backdrop-filter: blur(3.8px);
 }
 
 .main-slot-edit-panel {
@@ -7833,7 +7892,7 @@ body.main-shell-viewport-lock {
   border-radius: 18px;
   border: 1px solid rgba(255,255,255,.1);
   background: rgba(10,10,10,.74);
-  backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
   box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.02);
   padding: 18px 22px 18px;
 }
@@ -7964,7 +8023,7 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: center;
   background: rgba(0,0,0,.58);
-  backdrop-filter: blur(4.75px);
+  backdrop-filter: blur(3.8px);
 }
 
 .main-enter-verse-card {
@@ -8056,8 +8115,8 @@ body.main-shell-viewport-lock {
   overflow-y: auto;
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
-  backdrop-filter: blur(14.24px);
-  -webkit-backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
   background: rgba(0,0,0,.38);
   padding: 14px 18px 18px;
   position: relative;
@@ -8366,8 +8425,8 @@ body.main-shell-viewport-lock {
   inset: 0;
   z-index: 220;
   background: rgba(0,0,0,.7);
-  backdrop-filter: blur(2.37px);
-  -webkit-backdrop-filter: blur(2.37px);
+  backdrop-filter: blur(1.9px);
+  -webkit-backdrop-filter: blur(1.9px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8685,8 +8744,8 @@ body.main-shell-viewport-lock {
   border-radius: 9px;
   border: 1px solid rgba(255,255,255,.14);
   background: rgba(8, 11, 16, .32);
-  backdrop-filter: blur(11.08px);
-  -webkit-backdrop-filter: blur(11.08px);
+  backdrop-filter: blur(8.5px);
+  -webkit-backdrop-filter: blur(8.5px);
   padding: 7px;
 }
 .main-profile-activity-card h4 {
@@ -9311,8 +9370,8 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.16);
   background: rgba(0,0,0,.46);
-  backdrop-filter: blur(7.91px);
-  -webkit-backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   padding: 4px 8px;
   font-size: .68rem;
   letter-spacing: .06em;
@@ -9323,8 +9382,8 @@ body.main-shell-viewport-lock {
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,.1);
   background: rgba(8,11,16,.34);
-  backdrop-filter: blur(7.91px);
-  -webkit-backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   padding: 10px 12px;
   display: grid;
   gap: 8px;
@@ -9508,8 +9567,8 @@ body.main-shell-viewport-lock {
   overflow-x: hidden;
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 16px;
-  backdrop-filter: blur(14.24px);
-  -webkit-backdrop-filter: blur(14.24px);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
   background: rgba(0,0,0,.42);
   padding: 14px 12px;
   position: relative;
@@ -10287,8 +10346,8 @@ body.main-shell-viewport-lock {
   padding: 8px 0 12px;
   border-bottom: 1px solid rgba(255,255,255,.08);
   background: rgba(5,6,8,.95);
-  backdrop-filter: blur(9.49px);
-  -webkit-backdrop-filter: blur(9.49px);
+  backdrop-filter: blur(7.2px);
+  -webkit-backdrop-filter: blur(7.2px);
 }
 
 .main-settings-head {
@@ -10853,8 +10912,8 @@ body.main-shell-viewport-lock {
   place-items: center;
   padding: 18px;
   background: rgba(3, 6, 12, .72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(7.5px);
+  -webkit-backdrop-filter: blur(7.5px);
 }
 
 .main-surface-modal-card {
@@ -10920,8 +10979,8 @@ body.main-shell-viewport-lock {
 
 .main-support-modal-overlay {
   background: rgba(1, 2, 4, .82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .main-support-modal-card {
@@ -11287,8 +11346,8 @@ body.main-shell-viewport-lock {
   border: 1px solid rgba(255,255,255,.12);
   background: rgba(8, 8, 10, .7);
   color: rgba(255,255,255,.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 18px 40px rgba(0,0,0,.3);
   touch-action: none;
   cursor: grab;
@@ -11474,8 +11533,8 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border-soft);
   border-radius: 12px;
   background: rgba(7,10,14,.95);
-  backdrop-filter: blur(7.91px);
-  -webkit-backdrop-filter: blur(7.91px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   padding: 9px 12px;
   display: flex;
   justify-content: space-between;
@@ -12037,8 +12096,8 @@ body.main-shell-viewport-lock {
   padding: 8px 0 12px;
   border-bottom: 1px solid rgba(255,255,255,.08);
   background: rgba(5,6,8,.95);
-  backdrop-filter: blur(9.49px);
-  -webkit-backdrop-filter: blur(9.49px);
+  backdrop-filter: blur(7.2px);
+  -webkit-backdrop-filter: blur(7.2px);
 }
 
 .main-verse-root-head {
@@ -12765,8 +12824,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root:has(.main-top-chrome[data-section="verses"]) .main-verses-section.is-tablet-layout .main-verse-hero-column {
-    backdrop-filter: blur(34px);
-    -webkit-backdrop-filter: blur(34px);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
   }
 
   .main-shell-stage {
@@ -12885,8 +12944,8 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--main-border);
     border-radius: 999px;
     background: rgba(0,0,0,.36);
-    backdrop-filter: blur(11.08px);
-    -webkit-backdrop-filter: blur(11.08px);
+    backdrop-filter: blur(8.5px);
+    -webkit-backdrop-filter: blur(8.5px);
     padding: 0 14px 0 12px;
     overflow: hidden;
     transform-origin: center right;
@@ -12972,7 +13031,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-bottom-dock {
-    bottom: 22px;
+    bottom: 15px;
     width: min(520px, calc(100vw - 24px));
     z-index: 124;
   }
@@ -13135,8 +13194,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(0,0,0,.6);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13200,8 +13259,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13234,8 +13293,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-feed-tablet-actions-close {
@@ -13244,8 +13303,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13266,8 +13325,8 @@ body.main-shell-viewport-lock {
     border-left: none;
     border-radius: 0 24px 24px 0;
     background: rgba(0,0,0,.82);
-    backdrop-filter: blur(28px) saturate(1.3);
-    -webkit-backdrop-filter: blur(28px) saturate(1.3);
+    backdrop-filter: blur(21px) saturate(1.3);
+    -webkit-backdrop-filter: blur(21px) saturate(1.3);
     opacity: 0;
     overflow: hidden;
   }
@@ -13329,8 +13388,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(255,255,255,.08);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13425,8 +13484,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(0,0,0,.6);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13449,8 +13508,8 @@ body.main-shell-viewport-lock {
     border-left: none;
     border-radius: 0 24px 24px 0;
     background: rgba(0,0,0,.82);
-    backdrop-filter: blur(28px) saturate(1.3);
-    -webkit-backdrop-filter: blur(28px) saturate(1.3);
+    backdrop-filter: blur(21px) saturate(1.3);
+    -webkit-backdrop-filter: blur(21px) saturate(1.3);
     opacity: 0;
     transition: transform .38s cubic-bezier(.22,.61,.36,1), opacity .26s ease;
     z-index: 99999 !important;
@@ -13506,8 +13565,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(255,255,255,.08);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13580,8 +13639,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.5);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13599,8 +13658,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.1);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-profile-tablet-actions-fab {
@@ -13609,8 +13668,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13781,8 +13840,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.16);
     background: rgba(0,0,0,.28);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -13814,8 +13873,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -13969,8 +14028,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14003,8 +14062,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-messages-tablet-actions-close {
@@ -14013,8 +14072,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14188,8 +14247,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(0,0,0,.6);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14211,8 +14270,8 @@ body.main-shell-viewport-lock {
     z-index: 99999 !important;
     transition: transform .32s cubic-bezier(.22,.61,.36,1), opacity .26s ease;
     background: rgba(7,10,14,.38);
-    backdrop-filter: blur(32px) saturate(1.4);
-    -webkit-backdrop-filter: blur(32px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid rgba(255,255,255,.2);
     border-left: none;
     border-radius: 0 24px 24px 0;
@@ -14285,8 +14344,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid rgba(255,255,255,.2);
     background: rgba(255,255,255,.08);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(15px) saturate(1.2);
+    -webkit-backdrop-filter: blur(15px) saturate(1.2);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14380,8 +14439,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14413,8 +14472,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-verses-tablet-actions-close {
@@ -14423,8 +14482,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14444,8 +14503,8 @@ body.main-shell-viewport-lock {
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hero-column {
-    backdrop-filter: blur(34px);
-    -webkit-backdrop-filter: blur(34px);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
   }
 
   .main-verses-section.is-tablet-layout .main-hero-shell {
@@ -14582,8 +14641,8 @@ body.main-shell-viewport-lock {
     border: 1px solid var(--main-border-soft);
     border-radius: 18px;
     background: rgba(8,10,12,.62);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     padding: 14px;
     overflow: hidden;
   }
@@ -14652,8 +14711,8 @@ body.main-shell-viewport-lock {
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,.14);
     background: rgba(0,0,0,.22);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     padding: 11px 12px;
     min-width: 0;
   }
@@ -14774,8 +14833,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14807,8 +14866,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
   }
 
   .main-overview-tablet-actions-close {
@@ -14817,8 +14876,8 @@ body.main-shell-viewport-lock {
     border-radius: 999px;
     border: 1px solid var(--main-border);
     background: rgba(0,0,0,.35);
-    backdrop-filter: blur(14.24px);
-    -webkit-backdrop-filter: blur(14.24px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     color: var(--main-text);
     display: inline-flex;
     align-items: center;
@@ -14911,9 +14970,9 @@ body.main-shell-viewport-lock {
     .main-overview-section.is-tablet-layout .main-overview-tablet-metric       { min-height: 58px; padding: 8px 10px; }
   }
 
-  /* ─── Range 3: 900–1079px (medium) ─────────────────── */
+  /* ─── Range 3: 900–999px (medium) ──────────────────── */
   /* iPad Pro 12.9" landscape, iPad Pro 13" M4 landscape, Surface Pro landscape */
-  @media (min-height: 900px) and (max-height: 1079px) {
+  @media (min-height: 900px) and (max-height: 999px) {
     .main-overview-section.is-tablet-layout .main-cockpit-layout {
       gap: clamp(.45rem, 2.2vw, .6rem);
       padding: 12px 12px clamp(76px, 11vh, 104px);
@@ -14944,7 +15003,49 @@ body.main-shell-viewport-lock {
     .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 185px; }
   }
 
-} /* end 600–1399px width gate for R1–R3 */
+  /* ─── Range 3b: 1000–1079px (medium-tall) ────────────── */
+  /* iPad Air landscape stretched, transitional portrait heights */
+  @media (min-height: 1000px) and (max-height: 1079px) {
+    .main-overview-section.is-tablet-layout .main-cockpit-layout {
+      gap: clamp(.48rem, 2.3vw, 1rem);
+      padding: 15px 12px clamp(80px, 11.5vh, 112px);
+    }
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
+      --_orbit-slot-w: clamp(160px, 30%, 250px);
+      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
+      min-height: clamp(400px, 66vh, 475px);
+    }
+    .main-overview-section.is-tablet-layout .main-account-core {
+      width: clamp(120px, 14vw, 195px);
+      height: clamp(120px, 14vw, 195px);
+      top: 59%;
+    }
+    /* Slot positions — vertical + horizontal, interpolated between R3 and R4 */
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 14%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 36%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 36%; left: 84%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 82%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 82%; left: 84%; }
+
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
+      width: min(260px, 100%);
+      min-height: clamp(120px, 18vw, 200px);
+    }
+    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 210px; }
+  }
+
+  /* Stepped orbit→widget-stack gap scaling within R3b (1000–1079px) */
+  /* 1000px = base gap ~.48rem, 2 checkpoints across 80px range */
+  @media (min-height: 1026px) and (max-height: 1079px) {
+    .main-overview-section.is-tablet-layout .main-cockpit-layout { gap: clamp(1.6rem, 6.5vw, 2.3rem); }
+  }
+  @media (min-height: 1053px) and (max-height: 1079px) {
+    .main-overview-section.is-tablet-layout .main-cockpit-layout { gap: clamp(3.1rem, 8.5vw, 3.5rem); }
+  }
+
+} /* end 600–1399px width gate for R1–R3b */
 
 @media (min-width: 810px) and (max-width: 1032px) and (pointer: coarse), (min-width: 810px) and (max-width: 1032px) and (hover: none) {
 

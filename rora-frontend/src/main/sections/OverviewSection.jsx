@@ -1650,6 +1650,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     return slots;
   }, [cockpit.visible]);
 
+  const totalUnreadCount = useMemo(() => {
+    const slotTotal = activeAccounts.reduce((sum, s) => sum + (extractBadgeTotal(s) || 0), 0);
+    return slotTotal + mainUnreadCount;
+  }, [activeAccounts, mainUnreadCount]);
+
   const selectedSubaccount = useMemo(() => (
     [...activeAccounts, ...(cockpit.deactivated || [])].find((row) => String(row.id) === String(selectedSubId)) || null
   ), [activeAccounts, cockpit.deactivated, selectedSubId]);
@@ -2281,7 +2286,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         </span>
         <span className="main-overview-stat">
           <Bell size={13} />
-          <span>Unread <strong>{mainUnreadCount}</strong></span>
+          <span>Unread <strong>{totalUnreadCount}</strong></span>
         </span>
       </div>
       <button type="button" className="main-slot-edit-trigger" onClick={toggleEditMode}>

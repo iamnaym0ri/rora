@@ -488,6 +488,23 @@ export async function dismissInboxEvent(req, res) {
   }
 }
 
+export async function dismissBatch(req, res) {
+  try {
+    const userId = req.user.id;
+    const { eventIds } = req.body;
+
+    if (!Array.isArray(eventIds) || !eventIds.length) {
+      return res.status(400).json({ message: "Missing or empty eventIds array." });
+    }
+
+    const dismissed = await inboxModel.dismissBatch(eventIds, userId);
+    return res.status(200).json({ dismissedCount: dismissed.length });
+  } catch (error) {
+    logger.error({ err: error, userId: req.user?.id }, "Inbox dismissBatch failed");
+    return res.status(500).json({ message: "Failed to dismiss events." });
+  }
+}
+
 export async function handleInboxAction(req, res) {
   try {
     const userId = req.user.id;

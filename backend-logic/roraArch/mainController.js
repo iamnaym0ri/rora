@@ -398,6 +398,7 @@ router.get("/inbox/unread-count", requireAuth, inbox.getUnreadCount);
 router.post("/inbox/read", requireAuth, inbox.markRead);
 router.post("/inbox/read-all", requireAuth, inbox.markAllRead);
 router.post("/inbox/dismiss", requireAuth, inbox.dismissInboxEvent);
+router.post("/inbox/dismiss-batch", requireAuth, inbox.dismissBatch);
 router.post("/inbox/action", requireAuth, inbox.handleInboxAction);
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────
