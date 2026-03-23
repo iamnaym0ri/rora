@@ -423,6 +423,18 @@ export async function shareContent(req, res) {
       },
     });
 
+    // Persist share: log to rora_post_shares + atomically increment share_count
+    if (postData) {
+      await Promise.all([
+        supabase
+          .from("rora_post_shares")
+          .insert({ post_id: postData.id, user_id: userId }),
+        supabase.rpc("increment_share_count", {
+          p_post_id: postData.id,
+        }),
+      ]);
+    }
+
     // Also deliver via inbox notification (fire-and-forget)
     emitContentShared({
       sharerId: userId,

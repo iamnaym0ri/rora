@@ -16,6 +16,7 @@ import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
 import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
 import ProfileSection from './main/sections/ProfileSection.jsx';
+import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 
 createRoot(document.getElementById('root')).render(
@@ -44,6 +45,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="overview" element={<MainOverviewRoute />} />
               </Route>
               <Route path="/profile/:username" element={<ProfileSection />} />
+              <Route path="/profile" element={<OwnProfileRedirect />} />
             </Route>
             <Route path="*" element={<Navigate to="/main/feed" replace />} />
           </Routes>

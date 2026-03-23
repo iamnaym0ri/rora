@@ -835,7 +835,7 @@ router.post("/connectors/spotify/disconnect", requireAuth, spotifyConnector.disc
 router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
   try {
     const viewerUserId = req.session.user.id;
-    const rawUsername = sanitizePostgrestValue(String(req.params.username || "").trim());
+    const rawUsername = String(req.params.username || "").trim();
 
     if (!rawUsername) {
       return res.status(400).json({ error: "Username is required" });

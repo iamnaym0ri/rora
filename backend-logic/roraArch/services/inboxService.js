@@ -529,19 +529,15 @@ export async function handleInboxAction(req, res) {
       if (action === "accept") {
         // ── FULL FRIEND ACCEPT: social graph + legacy compat + inbox ──
 
-        // 1. Create bidirectional friendship rows
+        // 1. Create bidirectional friendship rows (atomic transaction via RPC)
         try {
-          await socialModel.friends(userId, senderId);
-          await socialModel.friends(senderId, userId);
+          await socialModel.createFriendship(userId, senderId);
         } catch (friendErr) {
-          // If friendship already exists (duplicate key), that's OK — idempotent
-          if (friendErr?.code !== "23505") {
-            logger.error(
-              { err: friendErr, userId, senderId, action: "accept" },
-              "Inbox action friendship insert failed"
-            );
-            return res.status(500).json({ message: "Failed to create friendship." });
-          }
+          logger.error(
+            { err: friendErr, userId, senderId, action: "accept" },
+            "Inbox action friendship insert failed"
+          );
+          return res.status(500).json({ message: "Failed to create friendship." });
         }
 
         // 2. Update legacy notification status (compat with old system)

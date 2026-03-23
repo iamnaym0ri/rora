@@ -82,6 +82,14 @@ export async function friends(user_id, friends_id) {
   return data;
 }
 
+export async function createFriendship(userA, userB) {
+  const { error } = await supabase.rpc("create_friendship", {
+    p_user_a: userA,
+    p_user_b: userB,
+  });
+  if (error) throw error;
+}
+
 export async function myFriends(user_id) {
   const { data, error } = await supabase
     .from("friends")
