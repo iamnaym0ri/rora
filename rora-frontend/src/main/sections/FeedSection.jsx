@@ -459,6 +459,7 @@ function JoinedVerseMediaTile({
   onOpenAuthorProfile,
   canOpenCommentProfile,
   onOpenCommentProfile,
+  onMentionClick,
   onToggleSave,
   onOpenShare,
   onEnterVerse,
@@ -850,7 +851,7 @@ function JoinedVerseMediaTile({
           <MentionRichText
             text={packet.payload.text}
             mentionClassName="main-mention-inline-btn"
-            onMentionClick={openMentionProfile}
+            onMentionClick={onMentionClick}
           />
         </p>
       ) : null}
@@ -930,7 +931,7 @@ function JoinedVerseMediaTile({
                       </div>
                     </div>
                     <p className="main-media-comment-text">
-                      <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                      <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
                     </p>
                     <button
                       type="button"
@@ -952,7 +953,7 @@ function JoinedVerseMediaTile({
                               </div>
                             </div>
                             <p className="main-media-comment-text">
-                              <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                              <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={onMentionClick} />
                             </p>
                           </div>
                         ))}
@@ -1753,6 +1754,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           enableDoubleTapLike={isTabletFeedLayout}
           canOpenCommentProfile={canOpenCommentProfile}
           onOpenCommentProfile={openCommentProfile}
+          onMentionClick={openMentionProfile}
           onToggleSave={toggleSave}
           onLikeChanged={handleLikeChanged}
           onOpenShare={openShareModal}
