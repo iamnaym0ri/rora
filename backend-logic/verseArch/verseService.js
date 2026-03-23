@@ -3828,11 +3828,15 @@ function normalizePublicProfileMedia(profiledata) {
   return pd;
 }
 
-function canDmTarget({ allowDMs, isSelf, isFollowing }) {
-  const v = String(allowDMs || "followers");
+function canDmTarget({ allowDMs, isSelf, isFollowing, verseType }) {
+  const v = String(allowDMs || "followers").trim().toLowerCase();
+  const normalizedVerseType = normalizeVerseType(verseType);
   if (isSelf) return true;
   if (v === "everyone") return true;
-  if (v === "followers") return !!isFollowing;
+  if (v === "followers") {
+    if (normalizedVerseType === AESTHETIC_VERSE_TYPE) return true;
+    return !!isFollowing;
+  }
   if (v === "no_one") return false;
   return false;
 }
@@ -4617,6 +4621,7 @@ export async function createDmThread(req, res) {
         allowDMs,
         isSelf: false,
         isFollowing,
+        verseType,
       });
 
       if (!ok) {
@@ -4749,7 +4754,7 @@ export async function sendDmMessage(req, res) {
       const isFollowing = meFollowing.includes(String(recipientId));
       const isSelf = false;
 
-      if (!canDmTarget({ allowDMs, isSelf, isFollowing })) {
+      if (!canDmTarget({ allowDMs, isSelf, isFollowing, verseType })) {
         return res.status(403).json({
           error: allowDMs === "no_one"
             ? "A participant is no longer accepting DMs"
@@ -4995,7 +5000,7 @@ export async function addDmGroupMembers(req, res) {
       const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
       const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
       const isFollowing = meFollowing.includes(String(target.id));
-      if (!canDmTarget({ allowDMs, isSelf: false, isFollowing })) {
+      if (!canDmTarget({ allowDMs, isSelf: false, isFollowing, verseType })) {
         return res.status(403).json({
           error:
             allowDMs === "no_one"

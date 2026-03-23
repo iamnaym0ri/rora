@@ -85,8 +85,12 @@ export async function handleNotificationInsert(notification) {
 
 export async function notifications(req, res) {
   const { notification } = req.body;
+  const authUser = req.user || req.session?.user || null;
+  const senderId = Number(authUser?.id ?? notification?.sender);
+  const senderUsername = String(authUser?.username || notification?.senderU || "").trim();
+  const senderPfp = String(authUser?.pfp || notification?.senderPfp || notification?.pfp || "").trim();
 
-  if (!notification || !notification.reciver || !notification.sender) {
+  if (!notification || !notification.reciver || !Number.isFinite(senderId) || senderId <= 0) {
     return res.status(400).json({ message: "Invalid notification payload." });
   }
 
@@ -99,11 +103,27 @@ export async function notifications(req, res) {
     } else {
       receiverInfo = await identityModel.findUserByIdentifier(notification.reciver);
     }
+    if (!receiverInfo?.id) {
+      return res.status(404).json({ message: "Receiver not found." });
+    }
+    if (Number(receiverInfo.id) === senderId) {
+      return res.status(400).json({ message: "You cannot send a friend request to yourself." });
+    }
+
+    const normalizedNotification = {
+      ...notification,
+      sender: senderId,
+      senderU: senderUsername || String(notification?.senderU || "").trim(),
+      senderPfp: senderPfp || String(notification?.senderPfp || notification?.pfp || "").trim(),
+      pfp: senderPfp || String(notification?.senderPfp || notification?.pfp || "").trim(),
+    };
+
+    const isFriendRequest = normalizedNotification.type === "friend_request";
 
     // Enforce block check before friend request
-    if (notification.type === "friend_request" && receiverInfo?.id) {
+    if (isFriendRequest && receiverInfo?.id) {
       try {
-        const blocked = await blockModel.isBlocked(receiverInfo.id, notification.sender);
+        const blocked = await blockModel.isBlocked(receiverInfo.id, senderId);
         if (blocked) {
           return res.status(403).json({ message: "Cannot send friend request to this user" });
         }
@@ -116,25 +136,39 @@ export async function notifications(req, res) {
       }
 
       // Enforce friend request policy
-      const policyCheck = await checkFriendRequestPolicy(receiverInfo.id, notification.sender);
+      const policyCheck = await checkFriendRequestPolicy(receiverInfo.id, senderId);
       if (!policyCheck.allowed) {
-        logger.info({ userId: receiverInfo.id, policy: policyCheck.policy, senderId: notification.sender, context: 'notifications' }, 'Friend request blocked by policy');
+        logger.info({ userId: receiverInfo.id, policy: policyCheck.policy, senderId, context: 'notifications' }, 'Friend request blocked by policy');
         return res.status(403).json({ message: policyCheck.reason });
+      }
+
+      const existingFriends = await socialModel.myFriends(senderId);
+      if ((existingFriends || []).some((row) => Number(row?.friend_id) === Number(receiverInfo.id))) {
+        return res.status(409).json({ message: "You are already friends with this user." });
+      }
+
+      const previousRequests = await socialModel.prevFriendReqst(receiverInfo.id, senderId);
+      const pendingOutgoing = (previousRequests || []).some((row) => {
+        const type = String(row?.type || "").toLowerCase();
+        const status = String(row?.friend_status || "").toLowerCase();
+        return type === "friend_request" && !["accepted", "rejected", "removed"].includes(status);
+      });
+      if (pendingOutgoing) {
+        return res.status(409).json({ message: "Friend request already pending." });
       }
     }
 
-    const result = await handleNotificationInsert(notification);
+    const result = await handleNotificationInsert(normalizedNotification);
 
     if (result) {
       // Also emit to new inbox_events system (fire-and-forget)
       try {
-        const receiverInfo = await identityModel.findUserByIdentifier(notification.reciver);
-        if (receiverInfo) {
+        if (isFriendRequest && receiverInfo) {
           emitFriendRequestReceived({
-            senderId: notification.sender,
-            senderUsername: notification.senderU,
-            senderPfp: notification.senderPfp || notification.pfp,
-            senderDisplayName: notification.senderU,
+            senderId,
+            senderUsername: normalizedNotification.senderU,
+            senderPfp: normalizedNotification.senderPfp || normalizedNotification.pfp,
+            senderDisplayName: normalizedNotification.senderU,
             receiverId: receiverInfo.id,
           }).catch((e) => logger.error({ err: e, context: 'notifications.inbox' }, 'emitFriendRequestReceived failed'));
         }
@@ -244,14 +278,25 @@ export async function updateReqTag(req, res) {
 }
 
 export async function newFriend(req, res) {
-  const { user, friendU } = req.body;
-
   try {
-    const friendInfo = await identityModel.findUserByIdentifier(friendU);
+    const authUser = req.user || req.session?.user || null;
+    const userId = Number(authUser?.id);
+    const friendIdentifier = String(req.body?.friendU || "").trim();
+    const targetUserId = req.body?.targetUserId;
+
+    if (!Number.isFinite(userId) || userId <= 0) {
+      return res.status(400).json({ message: "Missing authenticated user." });
+    }
+
+    const friendInfo = friendIdentifier
+      ? await identityModel.findUserByIdentifier(friendIdentifier)
+      : await identityModel.findUserByIdentifier(targetUserId);
     if (!friendInfo) return res.status(404).json({ message: "Friend not found." });
 
     const friendId = friendInfo.id;
-    const userId = user.id;
+    if (Number(friendId) === userId) {
+      return res.status(400).json({ message: "You cannot add yourself as a friend." });
+    }
 
     const result = await socialModel.friends(userId, friendId);
     const secResult = await socialModel.friends(friendId, userId);
@@ -264,9 +309,9 @@ export async function newFriend(req, res) {
       reciver: friendId,
       sender: userId,
       type: "notify",
-      message: `@${user.username} accepted your friend request`,
+      message: `@${authUser?.username || "user"} accepted your friend request`,
       link: "/viewProfile",
-      pfp: user.pfp,
+      pfp: authUser?.pfp || "",
       friend: "accepted",
     };
 
@@ -280,8 +325,8 @@ export async function newFriend(req, res) {
     try {
       emitFriendRequestAccepted({
         accepterId: userId,
-        accepterUsername: user.username,
-        accepterPfp: user.pfp,
+        accepterUsername: authUser?.username || "user",
+        accepterPfp: authUser?.pfp || "",
         senderId: friendId,
       }).catch((e) => logger.error({ err: e, context: 'newFriend.inbox' }, 'emitFriendRequestAccepted failed'));
     } catch (inboxErr) {

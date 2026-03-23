@@ -55,6 +55,9 @@ export function FeedbackPanel({
   onSubmit,
 }) {
   const verseOptions = getVerseSupportOptions();
+  const needsVerse = form.originArchitecture === "verse" && !form.verseType;
+  const needsBody = !form.body.trim();
+  const needsRating = !form.rating;
 
   return (
     <form className="main-support-sheet" onSubmit={onSubmit}>
@@ -120,10 +123,19 @@ export function FeedbackPanel({
       </div>
 
       <div className="main-support-actions">
-        <button type="submit" className="main-support-primary-btn" disabled={submitting || !form.rating}>
+        <button type="submit" className="main-support-primary-btn" disabled={submitting}>
           {submitting ? "Sending..." : "Send feedback"}
         </button>
       </div>
+      <p className="main-support-caption">
+        {needsVerse || needsBody || needsRating
+          ? [
+            needsVerse ? "pick a verse" : "",
+            needsBody ? "write a short note" : "",
+            needsRating ? "add a rating" : "",
+          ].filter(Boolean).join(" • ")
+          : "Ready to send."}
+      </p>
     </form>
   );
 }
@@ -136,6 +148,9 @@ export function BugReportPanel({
 }) {
   const verseOptions = getVerseSupportOptions();
   const areaOptions = getSupportAreaOptions(form.originArchitecture);
+  const needsVerse = form.originArchitecture === "verse" && !form.verseType;
+  const needsArea = !form.areaKey;
+  const needsDescription = !form.description.trim();
 
   return (
     <form className="main-support-sheet" onSubmit={onSubmit}>
@@ -267,17 +282,20 @@ export function BugReportPanel({
         <button
           type="submit"
           className="main-support-primary-btn"
-          disabled={
-            submitting
-            || !form.category
-            || !form.areaKey
-            || !form.description.trim()
-            || (form.originArchitecture === "verse" && !form.verseType)
-          }
+          disabled={submitting}
         >
           {submitting ? "Submitting..." : "Submit report"}
         </button>
       </div>
+      <p className="main-support-caption">
+        {needsVerse || needsArea || needsDescription
+          ? [
+            needsVerse ? "pick a verse" : "",
+            needsArea ? "choose the affected section" : "",
+            needsDescription ? "describe what happened" : "",
+          ].filter(Boolean).join(" • ")
+          : "Ready to send."}
+      </p>
     </form>
   );
 }

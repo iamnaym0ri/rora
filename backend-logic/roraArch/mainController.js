@@ -80,6 +80,7 @@ import { removeSchema } from "./schemas/removeSchema.js";
 import { cancelFriendRequestSchema } from "./schemas/cancelFriendRequestSchema.js";
 import { inboxReadSchema } from "./schemas/inboxReadSchema.js";
 import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
+import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
 
@@ -408,7 +409,7 @@ router.get("/inbox/unread-count", requireAuth, inbox.getUnreadCount);
 router.post("/inbox/read", requireAuth, rateLimit("inbox", 60, 30), validate(inboxReadSchema), inbox.markRead);
 router.post("/inbox/read-all", requireAuth, rateLimit("inbox", 60, 30), inbox.markAllRead);
 router.post("/inbox/dismiss", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissSchema), inbox.dismissInboxEvent);
-router.post("/inbox/dismiss-batch", requireAuth, rateLimit("inbox", 60, 30), inbox.dismissBatch);
+router.post("/inbox/dismiss-batch", requireAuth, rateLimit("inbox", 60, 30), validate(inboxDismissBatchSchema), inbox.dismissBatch);
 router.post("/inbox/action", requireAuth, rateLimit("inbox", 60, 30), validate(inboxActionSchema), inbox.handleInboxAction);
 
 // ─── Main Content V1 (Canonical) ────────────────────────────────────

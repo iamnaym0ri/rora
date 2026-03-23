@@ -106,13 +106,30 @@ export async function removeFriend(friendId, friendU, friendPfp, userId) {
 }
 
 export async function cancelOutgoingFriendRequest(senderId, receiverId) {
-  const { data, error } = await supabase
+  const { data: pendingRows, error: readErr } = await supabase
     .from("notifications")
-    .update({ friend_status: "removed" })
+    .select("id, friend_status")
     .eq("type", "friend_request")
     .eq("sender_id", senderId)
     .eq("user_id", receiverId)
-    .is("friend_status", null)
+    .limit(50);
+
+  if (readErr) throw readErr;
+
+  const pendingIds = (pendingRows || [])
+    .filter((row) => {
+      const status = String(row?.friend_status || "").toLowerCase();
+      return !["accepted", "rejected", "removed"].includes(status);
+    })
+    .map((row) => row.id)
+    .filter((id) => id != null);
+
+  if (!pendingIds.length) return [];
+
+  const { data, error } = await supabase
+    .from("notifications")
+    .update({ friend_status: "removed" })
+    .in("id", pendingIds)
     .select("id");
 
   if (error) throw error;
