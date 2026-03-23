@@ -456,6 +456,8 @@ function JoinedVerseMediaTile({
   shareIncrement = 0,
   enableDoubleTapLike = false,
   onOpenAuthorProfile,
+  canOpenCommentProfile,
+  onOpenCommentProfile,
   onToggleSave,
   onOpenShare,
   onEnterVerse,
@@ -759,6 +761,44 @@ function JoinedVerseMediaTile({
   const verseKey = packet?.verse?.verseKey || packet?.nav?.verseKey || "";
   const verseDecor = resolveVerseBadgeDecor(verseKey);
   const timestamp = formatShortDate(packet?.meta?.createdAt);
+  const renderCommentAvatar = (comment = {}) => {
+    const username = String(comment?.username || "user").replace(/^@/, "") || "user";
+    const avatar = comment.pfp ? (
+      <img src={comment.pfp} alt={username} />
+    ) : (
+      <span className="main-media-comment-avatar-fallback">
+        {String(username || "U").charAt(0).toUpperCase()}
+      </span>
+    );
+    const isClickable = canOpenCommentProfile?.(comment?.userId) === true;
+    if (!isClickable) return avatar;
+    return (
+      <button
+        type="button"
+        className="main-media-comment-avatar-button"
+        onClick={() => onOpenCommentProfile?.(comment)}
+        aria-label={`Open @${username} profile`}
+      >
+        {avatar}
+      </button>
+    );
+  };
+
+  const renderCommentAuthor = (comment = {}) => {
+    const isClickable = canOpenCommentProfile?.(comment?.userId) === true;
+    if (!isClickable) {
+      return <p>@{comment.username}</p>;
+    }
+    return (
+      <button
+        type="button"
+        className="main-media-comment-author-link"
+        onClick={() => onOpenCommentProfile?.(comment)}
+      >
+        @{comment.username}
+      </button>
+    );
+  };
 
   return (
     <article className="main-media-tile">
@@ -876,15 +916,9 @@ function JoinedVerseMediaTile({
                 return (
                   <div key={`comment-${packet?.packetId}-${comment.id}`} className="main-media-comment-item">
                     <div className="main-media-comment-head">
-                      {comment.pfp ? (
-                        <img src={comment.pfp} alt={comment.username} />
-                      ) : (
-                        <span className="main-media-comment-avatar-fallback">
-                          {String(comment.username || "U").charAt(0).toUpperCase()}
-                        </span>
-                      )}
+                      {renderCommentAvatar(comment)}
                       <div>
-                        <p>@{comment.username}</p>
+                        {renderCommentAuthor(comment)}
                         <small>{formatShortDate(comment.createdAt)}</small>
                       </div>
                     </div>
@@ -902,15 +936,9 @@ function JoinedVerseMediaTile({
                         {replies.map((reply) => (
                           <div key={`reply-${packet?.packetId}-${reply.id}`} className="main-media-comment-item is-reply">
                             <div className="main-media-comment-head">
-                              {reply.pfp ? (
-                                <img src={reply.pfp} alt={reply.username} />
-                              ) : (
-                                <span className="main-media-comment-avatar-fallback">
-                                  {String(reply.username || "U").charAt(0).toUpperCase()}
-                                </span>
-                              )}
+                              {renderCommentAvatar(reply)}
                               <div>
-                                <p>@{reply.username}</p>
+                                {renderCommentAuthor(reply)}
                                 <small>{formatShortDate(reply.createdAt)}</small>
                               </div>
                             </div>
@@ -957,6 +985,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const {
     user,
+    openProfileByUsername,
     openProfileForUser,
     pushInboxFocusIntent,
     setComposerOpen,
@@ -1004,6 +1033,14 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
   const packetListRef = useRef(null);
   const tabletAutoLoadLockRef = useRef(false);
+  const viewerFriendIdSet = useMemo(
+    () => new Set(
+      (friends || [])
+        .map((row) => Number(row?.userId))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    ),
+    [friends]
+  );
 
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -1266,6 +1303,24 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!expanded) return friends;
     return [expanded, ...friends.filter((row) => Number(row.userId) !== Number(expandedFriendId))];
   }, [friends, expandedFriendId]);
+
+  const canOpenCommentProfile = useCallback((actorUserId) => {
+    const actorId = Number(actorUserId);
+    if (!Number.isFinite(actorId) || actorId <= 0) return false;
+    if (actorId === Number(user?.id)) return true;
+    return viewerFriendIdSet.has(actorId);
+  }, [user?.id, viewerFriendIdSet]);
+
+  const openCommentProfile = useCallback((comment = {}) => {
+    const actorUserId = Number(comment?.userId ?? comment);
+    if (!canOpenCommentProfile(actorUserId)) return;
+    const username = String(comment?.username || "").replace(/^@/, "").trim();
+    if (username) {
+      openProfileByUsername(username);
+      return;
+    }
+    openProfileForUser(actorUserId);
+  }, [canOpenCommentProfile, openProfileByUsername, openProfileForUser]);
 
   const maybeAutoLoadTabletFeed = useCallback(() => {
     if (!isTabletFeedLayout || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
@@ -1679,6 +1734,8 @@ export default function FeedSection({ versePriorityContext = null }) {
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
           enableDoubleTapLike={isTabletFeedLayout}
+          canOpenCommentProfile={canOpenCommentProfile}
+          onOpenCommentProfile={openCommentProfile}
           onToggleSave={toggleSave}
           onLikeChanged={handleLikeChanged}
           onOpenShare={openShareModal}
@@ -1719,6 +1776,8 @@ export default function FeedSection({ versePriorityContext = null }) {
     handleLikeChanged,
     hiddenAppeals,
     metaMap,
+    canOpenCommentProfile,
+    openCommentProfile,
     openPostOverlay,
     openProfileForUser,
     openShareModal,

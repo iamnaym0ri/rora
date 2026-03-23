@@ -14,6 +14,12 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 
+function isMissingProfileRowError(error) {
+  const code = String(error?.code || "").trim().toUpperCase();
+  const message = String(error?.message || "").toLowerCase();
+  return code === "PGRST116" || message.includes("0 rows");
+}
+
 /**
  * Legacy register — kept as dev shortcut (bypasses email verification).
  * In production (NODE_ENV=production), returns 410 — use /auth/signup/* instead.
@@ -329,7 +335,12 @@ export async function getFullUserByIdentifier(identifier) {
   const user = await identityModel.findUserByIdentifier(identifier);
   if (!user) return null;
 
-  const profile = await identityModel.findUserProfile(user.id);
+  let profile = null;
+  try {
+    profile = await identityModel.findUserProfile(user.id);
+  } catch (error) {
+    if (!isMissingProfileRowError(error)) throw error;
+  }
   const profileVisibility = String(profile?.profile_visibility || "public").toLowerCase();
 
   return {

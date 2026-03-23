@@ -1,5 +1,4 @@
 import { supabase } from "../../shared/db.js";
-import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
 
 export async function saveUser(username, password, name, email) {
   const { data, error } = await supabase.rpc("save_user", {
@@ -53,6 +52,22 @@ export async function findUserByUsername(username) {
 }
 
 /**
+ * Resolve a username to its canonical stored form (case-insensitive).
+ * Returns { userId, canonicalUsername } or null if not found.
+ */
+export async function resolveCanonicalUsername(username) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("id, username")
+    .ilike("username", username)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+  return { userId: data.id, canonicalUsername: data.username };
+}
+
+/**
  * Ensure profile row has all default fields filled.
  * Only sets fields that are null/missing — never overwrites existing values.
  */
@@ -98,22 +113,28 @@ export async function ensureProfileDefaults(userId, defaults) {
 }
 
 export async function findUserByIdentifier(identifier) {
-  const safe = sanitizePostgrestValue(identifier);
-  let query = supabase.from("rora").select("*");
+  const raw = typeof identifier === "string" ? identifier.trim() : identifier;
+  if (raw == null || raw === "") return null;
 
-  if (!isNaN(Number(safe))) {
-    query = query.or(
-      `email.eq.${safe},username.eq.${safe},id.eq.${Number(safe)}`
-    );
-  } else {
-    query = query.or(
-      `email.eq.${safe},username.eq.${safe}`
-    );
+  const numericId = Number(raw);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("*")
+      .eq("id", numericId)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data) return data;
   }
 
-  const { data, error } = await query.maybeSingle();
-  if (error) throw error;
-  return data;
+  const usernameMatch = await findUserByUsername(String(raw));
+  if (usernameMatch) return usernameMatch;
+
+  const emailMatch = await findUserByEmail(String(raw));
+  if (emailMatch) return emailMatch;
+
+  return null;
 }
 
 export async function findUserProfile(userId) {

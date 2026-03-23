@@ -15,6 +15,8 @@ import Settings from './pages/Settings.jsx';
 import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
 import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
+import ProfileSection from './main/sections/ProfileSection.jsx';
+import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -28,12 +30,22 @@ createRoot(document.getElementById('root')).render(
             <Route path='/register/complete' element={<RegisterComplete />} />
             <Route path='/terms' element={<TermsOfService />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
-            <Route path='/app' element={<Protect><App /></Protect>} />
+            <Route path='/app' element={<Navigate to="/main/feed" replace />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />
             <Route path='/connectors/spotify/callback' element={<Protect><SpotifyConnectorCallback /></Protect>} />
             <Route path="/verse/:verseName/*" element={<Protect><VerseNav /></Protect>} />
-            <Route path="*" element={<Navigate to="/app" replace />} />
+            <Route element={<Protect><App /></Protect>}>
+              <Route path="/main">
+                <Route index element={<Navigate to="feed" replace />} />
+                <Route path="feed" element={<MainFeedRoute />} />
+                <Route path="messages" element={<MainMessagesRoute />} />
+                <Route path="verses" element={<MainVersesRoute />} />
+                <Route path="overview" element={<MainOverviewRoute />} />
+              </Route>
+              <Route path="/profile/:username" element={<ProfileSection />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/main/feed" replace />} />
           </Routes>
         </AuthProvider>
     </BrowserRouter>

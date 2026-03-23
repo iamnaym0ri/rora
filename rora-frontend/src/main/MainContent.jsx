@@ -1,26 +1,59 @@
-import { useMemo } from "react";
-import { useMain } from "./useMain.js";
+import { Outlet, useOutletContext } from "react-router-dom";
 import FeedSection from "./sections/FeedSection.jsx";
 import MessagesSection from "./sections/MessagesSection.jsx";
 import OverviewSection from "./sections/OverviewSection.jsx";
-import ProfileSection from "./sections/ProfileSection.jsx";
 import VersesSection from "./sections/VersesSection.jsx";
 
-const SECTION_COMPONENTS = {
-  feed: FeedSection,
-  messages: MessagesSection,
-  verses: VersesSection,
-  overview: OverviewSection,
-  profile: ProfileSection,
-};
+function useMainShellOutletContext() {
+  const context = useOutletContext() || {};
+  return {
+    versePriorityContext: context.versePriorityContext || null,
+    refreshVersePriorityContext: context.refreshVersePriorityContext || null,
+  };
+}
 
-export default function MainContent({ versePriorityContext = null, refreshVersePriorityContext = null }) {
-  const { activeSection } = useMain();
-  const Section = useMemo(() => SECTION_COMPONENTS[activeSection] || FeedSection, [activeSection]);
+export function MainFeedRoute() {
+  const { versePriorityContext, refreshVersePriorityContext } = useMainShellOutletContext();
   return (
-    <Section
+    <FeedSection
       versePriorityContext={versePriorityContext}
       refreshVersePriorityContext={refreshVersePriorityContext}
     />
+  );
+}
+
+export function MainMessagesRoute() {
+  const { versePriorityContext, refreshVersePriorityContext } = useMainShellOutletContext();
+  return (
+    <MessagesSection
+      versePriorityContext={versePriorityContext}
+      refreshVersePriorityContext={refreshVersePriorityContext}
+    />
+  );
+}
+
+export function MainVersesRoute() {
+  const { versePriorityContext, refreshVersePriorityContext } = useMainShellOutletContext();
+  return (
+    <VersesSection
+      versePriorityContext={versePriorityContext}
+      refreshVersePriorityContext={refreshVersePriorityContext}
+    />
+  );
+}
+
+export function MainOverviewRoute() {
+  const { versePriorityContext, refreshVersePriorityContext } = useMainShellOutletContext();
+  return (
+    <OverviewSection
+      versePriorityContext={versePriorityContext}
+      refreshVersePriorityContext={refreshVersePriorityContext}
+    />
+  );
+}
+
+export default function MainContent({ versePriorityContext = null, refreshVersePriorityContext = null }) {
+  return (
+    <Outlet context={{ versePriorityContext, refreshVersePriorityContext }} />
   );
 }

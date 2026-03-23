@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
 import animeVerseGif from "../assets/anime2.gif";
 import aestheticVerseGif from "../assets/grunge2.gif";
@@ -158,14 +158,14 @@ function normalizeRequestState(value) {
 
 function MainShellInner() {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     activeSection,
-    setActiveSection,
     composerOpen,
     setComposerOpen,
     user,
     profileTargetUserId,
-    profileReturn,
+    openProfileByUsername,
     openOwnProfile,
     openProfileForUser,
     returnFromProfile,
@@ -177,6 +177,10 @@ function MainShellInner() {
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
   } = useMain();
+  const routeProfileUsername = useMemo(() => {
+    const match = String(location.pathname || "").match(/^\/profile\/([^/?#]+)/i);
+    return String(match?.[1] || "").trim().replace(/^@/, "");
+  }, [location.pathname]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -206,8 +210,10 @@ function MainShellInner() {
   const quickAccessRef = useRef(null);
   const searchSurfaceRef = useRef(null);
   const userSearchCardRef = useRef(null);
+  const searchRunIdRef = useRef(0);
 
   const clearSearchUi = useCallback(() => {
+    searchRunIdRef.current += 1;
     setSearchOpen(false);
     setSearching(false);
     setSearchQuery("");
@@ -377,7 +383,7 @@ function MainShellInner() {
         }
       }
       rememberFocus({ surface: "messages" });
-      setActiveSection("messages");
+      navigate("/main/messages");
       return true;
     }
 
@@ -385,7 +391,7 @@ function MainShellInner() {
       const userId = parseNumericId(navTarget?.userId, navTarget?.user_id, event?.target_id, event?.actor_id);
       if (userId) {
         rememberFocus({ surface: "profile", profileUserId: userId });
-        openProfileForUser(userId);
+        void openProfileForUser(userId);
         return true;
       }
     }
@@ -432,9 +438,9 @@ function MainShellInner() {
       });
 
       if (profileUserId && Number(profileUserId) !== Number(user?.id)) {
-        openProfileForUser(profileUserId);
+        void openProfileForUser(profileUserId);
       } else {
-        openOwnProfile();
+        void openOwnProfile();
       }
       return true;
     }
@@ -444,7 +450,7 @@ function MainShellInner() {
       const userId = parseNumericId(event?.target_id, event?.actor_id);
       if (userId) {
         rememberFocus({ surface: "profile", profileUserId: userId });
-        openProfileForUser(userId);
+        void openProfileForUser(userId);
         return true;
       }
     }
@@ -464,16 +470,16 @@ function MainShellInner() {
         },
       });
       if (profileUserId && Number(profileUserId) !== Number(user?.id)) {
-        openProfileForUser(profileUserId);
+        void openProfileForUser(profileUserId);
       } else {
-        openOwnProfile();
+        void openOwnProfile();
       }
       return true;
     }
 
-    setActiveSection("feed");
+    navigate("/main/feed");
     return false;
-  }, [openOwnProfile, openProfileForUser, pushInboxFocusIntent, setActiveSection, user?.id]);
+  }, [navigate, openOwnProfile, openProfileForUser, pushInboxFocusIntent, user?.id]);
 
   const openInboxEvent = useCallback((event) => {
     if (!event) return;
@@ -510,6 +516,8 @@ function MainShellInner() {
       return;
     }
 
+    const runId = searchRunIdRef.current + 1;
+    searchRunIdRef.current = runId;
     setSearchOpen(true);
 
     if (mode === "verses") {
@@ -537,6 +545,7 @@ function MainShellInner() {
           return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
         });
 
+      if (searchRunIdRef.current !== runId) return;
       setSearching(false);
       setSearchResults({ users: [], verses: verseRows, errors: [] });
       return;
@@ -556,9 +565,13 @@ function MainShellInner() {
         errors.push("User search unavailable");
       }
 
-      setSearchResults({ users, verses: [], errors });
+      if (searchRunIdRef.current === runId) {
+        setSearchResults({ users, verses: [], errors });
+      }
     } finally {
-      setSearching(false);
+      if (searchRunIdRef.current === runId) {
+        setSearching(false);
+      }
     }
   }, [clearSearchUi, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
 
@@ -891,8 +904,15 @@ function MainShellInner() {
       : null;
   const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
   const viewingOtherProfile = activeSection === "profile"
-    && Number.isFinite(Number(profileTargetUserId))
-    && Number(profileTargetUserId) !== Number(user?.id);
+    && (
+      (
+        Number.isFinite(Number(profileTargetUserId))
+        && Number(profileTargetUserId) !== Number(user?.id)
+      ) || (
+        !!routeProfileUsername
+        && routeProfileUsername.toLowerCase() !== String(user?.username || "").replace(/^@/, "").trim().toLowerCase()
+      )
+    );
 
   const clearShellBackgroundTransitionTimers = useCallback(() => {
     for (const timerId of shellBackgroundTransitionTimersRef.current) {
@@ -1104,13 +1124,7 @@ function MainShellInner() {
               className="main-circle-btn main-top-profile-back-btn"
               aria-label="Back from profile"
               title="Back"
-              onClick={() => {
-                if (profileReturn?.section) {
-                  returnFromProfile();
-                } else {
-                  openOwnProfile();
-                }
-              }}
+              onClick={() => returnFromProfile()}
             >
               <ChevronLeft size={18} />
             </button>
@@ -1322,7 +1336,7 @@ function MainShellInner() {
                     const username = String(row?.username || "").replace(/^@/, "") || "unknown";
                     const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
                     const avatar = normalizeAvatarSource(row?.pfp || row?.profilePicture || row?.avatar);
-                    const canOpen = uiState.canOpenProfile && Number.isFinite(uiState.userId);
+                    const canOpen = uiState.canOpenProfile && !!username;
 
                     if (canOpen) {
                       return (
@@ -1331,7 +1345,7 @@ function MainShellInner() {
                           type="button"
                           className="main-search-user-row is-clickable"
                           onClick={() => {
-                            openProfileForUser(uiState.userId);
+                            openProfileByUsername(username);
                             clearSearchUi();
                           }}
                         >
@@ -1479,7 +1493,7 @@ function MainShellInner() {
                   className="main-verse-settings-cta"
                   onClick={() => {
                     setVerseSettingsOpen(false);
-                    setActiveSection("verses");
+                    navigate("/main/verses");
                   }}
                 >
                   Open Verse Hub
@@ -1645,7 +1659,7 @@ function MainShellInner() {
           void loadVerseSettings({ silent: true });
         }}
         onNavigateProfile={() => {
-          openOwnProfile();
+          void openOwnProfile();
         }}
       />
 
@@ -1667,10 +1681,10 @@ function MainShellInner() {
               title={item.label}
               onClick={() => {
                 if (item.key === "profile") {
-                  openOwnProfile();
+                  void openOwnProfile();
                   return;
                 }
-                setActiveSection(item.key);
+                navigate(`/main/${item.key}`);
               }}
             >
               {item.key === "verses" && item.imageSrc ? (

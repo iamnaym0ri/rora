@@ -1,497 +1,194 @@
-# Rora Backend — Fix Brief (One Pass)
-**Agent:** Claude Code (Backend)
-**Source:** Backend Audit Report (2026-03-22)
-**Scope:** All P0 and P1 fixes from the audit, plus targeted P2 fixes that are low-effort
-**Constraint:** Production is live. Do not modify any running cron job logic without
-understanding its current operational state first. Read before touching.
+# Hybrid Routing — Static Code Verification Brief
+**Agent:** Claude Code
+**Scope:** Static inspection of the hybrid routing implementation for bugs,
+conflicts, and hidden failure modes. No live testing, no code changes.
+**Output:** A findings report only.
 
 ---
 
-## Pre-work — read these files before touching anything
+## Context
 
-Read the full backend audit report findings. Then read:
-- `server.js` (full file)
-- `feedService.js` (full file) — especially lines 74–82, 105, 115, 150
-- `shellService.js` — lines 385, 458, 479
-- `mainController.js` — lines 821–1071 (profile aggregation), and the 9 unvalidated endpoints
-- `mainContentModel.js` — lines 115–161 (toggleLike), 71, 77
-- `verseEventModel.js` — lines 55–213 (updateTagWeights, upsertUserVerseStats)
-- `messagingModel.js` — lines 155–160 (listThreadsFromDb)
-- `purgeVerseSubaccounts.js` (full file)
-- `computeDailyStats.js` (full file)
-- `reque_embed_jobs.js` (full file)
-- `rateLimit.js` (full file)
-- `identityModel.js` — lines 103–109
-- `verseModel.js` — lines 708–732, 724
-- `contentDeliveryService.js` — lines 71–72
-- `roraArch/schemas/` — all schema files
-- `verseArch/schemas/` — all schema files
+Rora Main was migrated from a state-driven pseudo-router (`activeSection` in
+`MainContext`) to a real hybrid routing system. The implementation report confirmed
+4 phases completed. You are verifying the implementation is correct by reading the
+code — not running it.
 
-Do not make any changes until all pre-work reading is done.
-
----
-
-## Fix 1 — Paginate the main feed (P0 — highest priority in entire audit)
-
-**Severity:** Critical
-**File:** `feedService.js:115`
-
-**Problem:** `allPostsWithUsersAndLikes()` loads the entire posts table with joins,
-no LIMIT, no cursor, no pagination. Will cause memory exhaustion and request timeouts
-at ~10K posts. This is the single most dangerous issue in the codebase.
-
-**Fix:** Replace `allPostsWithUsersAndLikes()` with a cursor-paginated query.
-Follow the same cursor pattern already used in `mainContentModel`, `contentDeliveryService`,
-and `inboxModel` — composite `created_at|id` cursor.
-
-The paginated query should:
-- Accept `cursor` (optional, format: `created_at|id`) and `limit` (default 20, max 50)
-- Return posts in descending `created_at` order
-- Return a `nextCursor` in the response for the client to use on the next request
-- Preserve the existing joins (users, likes) but only for the paginated subset
-
-Update the controller that calls this service to:
-- Accept `cursor` and `limit` from the request query params
-- Pass them through to the service
-- Return `{ posts, nextCursor }` in the response
-
-Do not remove the friends-first sorting logic if it exists — apply it within the
-paginated window, not across all posts.
-
-**Verify:** After fix, no single feed request should load more than 50 posts from DB.
-Add a comment above the new query noting the old unbounded version was removed and why.
+The intended system:
+- `/main/feed`, `/main/messages`, `/main/verses`, `/main/overview` are real routes
+- `/profile/:username` is a real route under the same persistent shell
+- `/app` and `/main` redirect to `/main/feed`
+- `MainShell` is the persistent layout — it must never unmount on section switch
+- `activeSection` in `MainContext` is derived from `location.pathname`, not the
+  other way around
+- `sessionStorage` no longer drives section state
+- All profile opens end on `/profile/:username` — no compat route
+- `openProfileForUser(userId)` resolves userId → username via `/pullUser` then navigates
+- `openOwnProfile()` navigates to `/profile/:ownUsername` directly
+- `openProfileByUsername(username)` navigates to `/profile/:username` directly
+- `ProfileSection` has two entry paths — URL params (route-driven) and context
+  (legacy transition) — URL params take priority
+- `returnFromProfile()` uses browser history (`navigate(-1)`) with fallback to
+  `/main/feed` for direct profile visits
 
 ---
 
-## Fix 2 — Add health check endpoint (P0)
+## Files to read
 
-**Severity:** Critical for operations
-**File:** `server.js` or a new `src/routes/healthRoute.js`
+Read all of these in full before writing any findings:
 
-**Fix:** Add `GET /health` endpoint that checks:
-1. Supabase connectivity — run a trivial query (`SELECT 1`) via the Supabase client
-2. Session store connectivity — check `connect-pg-simple` pool is alive
-3. Redis connectivity — ping Redis if `REDIS_URL` is set, skip if not
-4. Returns `200 { status: 'ok', checks: { supabase, sessionStore, redis } }` if all pass
-5. Returns `503 { status: 'degraded', checks: {...} }` if any fail, with per-service status
-
-Mount this route before auth middleware so it is always reachable.
-Do not log health check requests to reduce noise.
+- `rora-frontend/src/main.jsx`
+- `rora-frontend/src/App.jsx`
+- `rora-frontend/src/main/MainContent.jsx`
+- `rora-frontend/src/main/MainContext.jsx`
+- `rora-frontend/src/main/MainShell.jsx`
+- `rora-frontend/src/main/sections/ProfileSection.jsx`
+- `rora-frontend/src/main/sections/FeedSection.jsx`
 
 ---
 
-## Fix 3 — Add request ID propagation (P0)
+## What to check
 
-**Severity:** High for debuggability
-**Files:** `server.js`, and any fire-and-forget async paths
+### 1. Route structure
 
-**Fix:** Add `X-Request-ID` middleware early in the Express stack:
+- Does `main.jsx` or `App.jsx` set up the layout route correctly so `MainShell`
+  is the persistent parent for both `/main/*` and `/profile/:username`?
+- Is `<Outlet />` placed correctly inside `MainShell` or `MainContent` so sections
+  render inside the shell without remounting the shell?
+- Are the redirects from `/app` and `/main` correct and using `replace` so they
+  don't pollute browser history?
+- Is there a catch-all route? Does it redirect correctly?
+- Is `/profile/:username` a sibling of `/main/*` under the same shell layout, or
+  is it nested differently in a way that would unmount the shell?
 
-```js
-import { randomUUID } from 'crypto';
+### 2. Shell persistence
 
-app.use((req, res, next) => {
-  req.requestId = req.headers['x-request-id'] ?? randomUUID();
-  res.setHeader('X-Request-ID', req.requestId);
-  next();
-});
-```
+- Is there any condition in `MainShell` that would cause it to unmount or
+  hard-reset when the route changes between `/main/feed` and `/main/messages`
+  or between `/main/*` and `/profile/:username`?
+- Are there any key props on the shell or its children that would force a remount
+  on route change?
+- Does the `<Outlet />` render in a stable position in the JSX tree, or is it
+  conditionally rendered in a way that could cause layout shifts or remounts?
 
-Then pass `requestId` into Pino log calls on all request handlers so fire-and-forget
-operations can be traced back to the originating request. Add it to the Pino child
-logger pattern if one exists:
+### 3. activeSection derivation
 
-```js
-req.log = logger.child({ requestId: req.requestId });
-```
+- In `MainContext`, is `activeSection` derived from `useLocation()` cleanly?
+- Is there any remaining code path where `setActiveSection` is called with a
+  section name that doesn't match the current URL — creating a conflict between
+  URL state and context state?
+- Is there any `useEffect` that reads `sessionStorage` for `main.activeSection`
+  on mount? If so, can it override the URL?
+- Are there any consumers of `activeSection` in the shell or sections that would
+  behave incorrectly if `activeSection` briefly lags behind the URL during
+  a navigation?
 
-Do not thread `requestId` through every single function call — just make it available
-on `req` and use `req.log` in handlers. The goal is traceability, not perfect propagation.
+### 4. Profile route dual-path
 
----
+- In `ProfileSection`, is the URL param path (`useParams`) checked before the
+  context path (`profileTargetUserId`)? If both are present simultaneously, does
+  the URL param win?
+- Is there a loading state that prevents the aggregate profile loader from firing
+  before the resolver has finished? If the resolver is async and the aggregate
+  loader reads `profileTargetUserId` from context, could it fire with a stale
+  userId before the new one is set?
+- Does the resolver call `GET /rora/main/profile/resolve/:username`? Confirm the
+  endpoint path matches exactly what the backend registered.
+- Is the canonical redirect using `replace: true`? If not, the wrong-casing URL
+  gets added to browser history and back-button behavior breaks.
+- Are all resolver error states handled — resolving, ready, private, not-found,
+  unavailable, generic error? Is there a fallthrough case that would render nothing
+  or crash?
+- When `isPrivate: true`, does the component skip the aggregate loader entirely?
+  If the aggregate loader fires for private profiles it will likely 403 or return
+  empty data.
 
-## Fix 4 — Stop leaking err.message to clients (P1)
+### 5. openProfileForUser / openProfileByUsername / openOwnProfile
 
-**Severity:** Medium
-**Files:** `feedService.js:105,150`, `shellService.js:385,458,479`
+- In `openProfileForUser(userId)`, is the `/pullUser` call awaited correctly
+  before `navigate()` is called? If `navigate()` fires before the username is
+  resolved, the URL will be `/profile/undefined`.
+- Is there null/undefined handling on the username returned by `/pullUser`?
+  What happens if `/pullUser` returns an unexpected shape?
+- Does `openOwnProfile()` read the signed-in user's username from a reliable
+  source (context, session)? Could it navigate to `/profile/undefined` if the
+  own-user data hasn't loaded yet?
+- Does `openProfileByUsername(username)` do any validation before navigating?
+  Could an empty string or null navigate to `/profile/`?
 
-**Problem:** `err.message` is returned directly to clients, potentially exposing
-database schema details, connection strings, and internal error information.
+### 6. returnFromProfile
 
-**Fix:** In each catch block that currently returns `err.message` to the client,
-replace with a generic message. Keep the full error logged server-side via Pino:
+- Is `returnFromProfile()` using `navigate(-1)` correctly? Is there a check
+  for whether there is actual prior history before calling it, or does it
+  blindly call `navigate(-1)` which could navigate outside the app?
+- Is the fallback to `/main/feed` implemented for the case where there is no
+  prior in-app history (direct profile visit)?
+- Is the back button in the profile UI (`ProfileSection` or `MainShell`) wired
+  to `returnFromProfile()` or still calling `setActiveSection`?
 
-```js
-// Before
-return res.status(500).json({ error: err.message });
+### 7. Navigation calls in MainShell
 
-// After
-logger.error({ err, requestId: req.requestId }, 'Feed fetch failed');
-return res.status(500).json({ error: 'Something went wrong. Please try again.' });
-```
+- Are all dock/bottom-nav section buttons now calling `navigate('/main/section')`?
+  Are there any remaining `setActiveSection(...)` calls on dock buttons that
+  should have been replaced?
+- Are there any `window.location.assign` or `window.location.href` assignments
+  for internal Main navigation that should have been replaced with `navigate()`?
+- Is the verse settings CTA navigating to `/main/verses` correctly?
+- Are inbox/notification open-target navigations route-aware or still using
+  `setActiveSection`?
 
-Go through every catch block in `feedService.js` and `shellService.js` and apply this.
-Do not change the HTTP status codes — only replace the exposed message content.
+### 8. FeedSection profile opens
 
----
+- In `FeedSection`, when a comment author or post author card is clicked, does
+  it call `openProfileByUsername` when username is available or fall back to
+  `openProfileForUser(userId)` when only userId is present?
+- Is there any place in `FeedSection` where a profile open navigates directly
+  without going through the context helpers — bypassing the canonical URL?
 
-## Fix 5 — Add Zod schemas to 9 unvalidated write endpoints (P1)
+### 9. Edge cases
 
-**Severity:** Medium
-**File:** `mainController.js` and relevant schema files in `roraArch/schemas/`
-
-**The 9 endpoints missing validation:**
-1. `POST /pullUser`
-2. `POST /notifications`
-3. `POST /updateTag`
-4. `POST /remove`
-5. `POST /friend-request/cancel`
-6. `POST /inbox/read`
-7. `POST /inbox/dismiss`
-8. `POST /inbox/action`
-9. `PATCH /settings`
-
-**Fix:** For each endpoint:
-1. Read the request body shape it currently expects (from the controller logic)
-2. Create a Zod schema in `roraArch/schemas/` following the existing schema patterns
-3. Add schema validation at the top of the controller handler using the same
-   validation pattern already established in the codebase
-4. Return `400` with a structured error if validation fails — match the existing
-   error response format
-
-Keep schemas minimal but correct — validate required fields and their types.
-Do not add optional fields that aren't already used.
-
----
-
-## Fix 6 — Rate limit missing endpoints (P1)
-
-**Severity:** Medium
-**Files:** `mainController.js`, `verseController.js`, `rateLimit.js`
-
-**The ~15 endpoints missing rate limits (prioritized):**
-
-**Immediate priority (DoS vectors):**
-- `GET /rora/main/profile/:username` or equivalent profile aggregation endpoint — 10 req/min per user
-- `POST /verses/join` — 5 req/min per user
-- `POST /verses/event` — already has 120/min for feed events, apply same to verse event ingestion
-
-**Secondary priority:**
-- `POST /inbox/read`, `POST /inbox/dismiss`, `POST /inbox/action`
-- `POST /saved/toggle`
-- `POST /friends-corner/seen`
-- `PATCH /presence/heartbeat`, `PATCH /presence/status`
-- `POST /connectors/link`
-- All `/cockpit/*` operations
-
-**Fix:** Apply rate limiters using the existing `rateLimit.js` patterns.
-Do not create new rate limit configurations from scratch — use or extend what already exists.
-Apply the most permissive reasonable limit for secondary endpoints (30 req/min per user)
-and the strict limits for DoS vectors as listed above.
-
----
-
-## Fix 7 — Fix computeDailyStats transaction safety (P1)
-
-**Severity:** Medium
-**File:** `computeDailyStats.js`
-
-**Problem A:** Delete+insert is not wrapped in a transaction. If the script crashes
-between delete and insert, that day's stats are permanently lost.
-
-**Problem B:** `.limit(50000)` cap silently drops events beyond that count with no warning.
-
-**Fix A:** Wrap the delete and insert operations in a Supabase transaction or RPC.
-If Supabase JS client transactions are not available, convert to a database RPC that
-does both operations atomically.
-
-**Fix B:** After the `.limit(50000)` query, check if the result count equals 50000.
-If it does, log a structured warning via Pino (not console.log):
-```js
-if (events.length === 50000) {
-  logger.warn({ date: targetDate }, 'computeDailyStats hit 50K event cap — stats may be incomplete');
-}
-```
+- What happens if a user navigates to `/profile/:username` without being logged
+  in? Is auth protection applied to the profile route?
+- What happens if `/pullUser` fails (network error, 404) inside
+  `openProfileForUser`? Is the error caught and handled gracefully, or does it
+  silently fail and navigate to `/profile/undefined`?
+- Is there any place where `profileTargetUserId` is set in context but the route
+  is NOT updated to `/profile/:username`? That would mean the profile renders
+  without a URL, breaking refresh and sharing.
+- Does `MainContent.jsx` render anything when the route is `/profile/:username`,
+  or does the `<Outlet />` correctly render `ProfileSection` instead?
 
 ---
 
-## Fix 8 — Fix purgeVerseSubaccounts missing table cleanup (P1)
-
-**Severity:** Medium
-**File:** `purgeVerseSubaccounts.js`
-
-**Problem:** The script purges deactivated subaccounts but misses cleanup of 5 dependent
-tables, leaving orphaned rows that persist indefinitely:
-- `verse_feed_events`
-- `verse_feed_user_profiles`
-- `verse_activity_events`
-- `verse_board_items`
-- `verse_chat_messages`
-
-**Fix:** After the existing subaccount purge logic, add delete operations for each
-of these tables where the `subaccount_id` (or equivalent FK column) matches the
-purged subaccount IDs. Follow the existing pattern in the script — batched, with
-per-table error handling that logs failures but continues to the next table.
-
-Read the schema for each table first to confirm the correct FK column name before
-writing the delete queries.
-
----
-
-## Fix 9 — Create missing operational scripts (P1)
-
-**Severity:** Medium-High
-**Location:** Scripts directory (wherever `cleanupActivityRetention.js` lives)
-
-Create 2 new scripts following the exact pattern of `cleanupActivityRetention.js`
-(batched, idempotent, per-table error handling, Pino logging):
-
-**Script A: `cleanupInboxRetention.js`**
-- Delete `inbox_events` rows older than 30 days where status is `dismissed` or `archived`
-- Delete `inbox_events` rows older than 90 days regardless of status
-- Batch size: 5000 rows per iteration
-- Schedule: daily (document the recommended cron time in a comment at the top)
-
-**Script B: `reapStaleEmbedJobs.js`**
-- Find `verse_embedding_jobs` rows where status is `locked` and `updated_at` is
-  older than 30 minutes
-- Reset their status back to `pending` so they can be reprocessed
-- Log the count of reset jobs per run
-- Batch size: 100 rows per iteration (smaller batch — these are high-value jobs)
-- Schedule: every 15 minutes (document in comment)
-
-Do not add these to any cron schedule in code — document the recommended schedule
-in a comment at the top of each file. Cron configuration lives in Railway dashboard.
-
----
-
-## Fix 10 — Fix reque_embed_jobs.js issues (P1)
-
-**Severity:** Low-Medium
-**File:** `reque_embed_jobs.js`
-
-**Problem A:** No default LIMIT — fetches all qualifying posts into memory.
-**Problem B:** Stray `1` on line 309.
-
-**Fix A:** Add a `.limit(500)` to the initial fetch query. Add a comment explaining
-this is a safety cap — if more than 500 jobs need requeuing, the script should be
-run multiple times or the cap raised deliberately.
-
-**Fix B:** Remove the stray `1` on line 309. Read the surrounding context first
-to confirm it is genuinely orphaned and not part of an expression.
-
----
-
-## Fix 11 — Sanitize PostgREST filter inputs (P1)
-
-**Severity:** Medium
-**Files:** `identityModel.js:103–109`, `verseModel.js:724`, `mainContentModel.js:71,77`,
-`contentDeliveryService.js:71–72`
-
-**Problem:** User input is interpolated directly into Supabase `.or()` filter strings.
-PostgREST filter syntax characters (commas, periods, parentheses, colons) in user input
-can alter query filter logic.
-
-**Fix:** Add a sanitization helper that escapes PostgREST special characters before
-interpolation. Place it in `shared/` or equivalent:
-
-```js
-// Escape characters that have meaning in PostgREST filter syntax
-export function sanitizePostgrestValue(value) {
-  if (typeof value !== 'string') return value;
-  return value.replace(/[(),]/g, '');  // remove filter-syntax chars
-}
-```
-
-Apply this to every place user-supplied values are interpolated into `.or()`,
-`.filter()`, or `.ilike()` calls with dynamic values. Read each call site to
-understand what the user input is before applying — do not blindly apply to
-system-generated values.
-
----
-
-## Fix 12 — Fix rate limiter fail-open behavior (P1)
-
-**Severity:** Medium
-**File:** `rateLimit.js:107–121`
-
-**Problem:** If Redis connection fails, the rate limiter fails open — all rate limits
-are bypassed. An attacker who causes Redis failure bypasses all rate limiting.
-
-**Fix:** Read the current fail-open logic first. Then add a fallback in-memory
-store that activates when Redis is unavailable, rather than bypassing entirely:
-- When Redis ping fails, log a `logger.error` alert and switch to the in-memory
-  store for that request
-- The in-memory store is per-process and resets on restart, but it prevents
-  total bypass
-- Log each Redis failure once per minute (not per request) to avoid log flooding
-
-If the existing rate limiter library already supports a fallback store option,
-use that rather than building custom logic.
-
----
-
-## Fix 13 — Fix realtimeTokenService config leak (Low)
-
-**Severity:** Low
-**File:** `realtimeTokenService.js:63`
-
-**Problem:** Returns `"SUPABASE_JWT_SECRET is not set"` revealing configuration details.
-
-**Fix:** Replace with a generic message:
-```js
-// Before
-throw new Error('SUPABASE_JWT_SECRET is not set');
-
-// After
-throw new Error('Realtime token service is not configured correctly');
-```
-
-Keep the specific message in a server-side log:
-```js
-logger.error('SUPABASE_JWT_SECRET environment variable is missing');
-throw new Error('Realtime token service is not configured correctly');
-```
-
----
-
-## Fix 14 — Create top 5 missing database indexes (P0)
-
-**Severity:** High
-**Location:** A new migration file
-
-**Create a migration** that adds composite indexes for the 5 highest-traffic
-unindexed query patterns identified in the audit:
-
-```sql
--- 1. Inbox events — most queried by user + status + time
-CREATE INDEX IF NOT EXISTS idx_inbox_events_user_status_created
-  ON inbox_events (user_id, status, created_at DESC);
-
--- 2. Inbox events — idempotency key lookup
-CREATE INDEX IF NOT EXISTS idx_inbox_events_idempotency
-  ON inbox_events (idempotency_key)
-  WHERE idempotency_key IS NOT NULL;
-
--- 3. Friends — user_id lookup
-CREATE INDEX IF NOT EXISTS idx_friends_user_id
-  ON friends (user_id);
-
--- 4. Post likes — post + user lookup (also needed for UNIQUE constraint)
-CREATE INDEX IF NOT EXISTS idx_rora_post_likes_post_user
-  ON rora_post_likes (post_id, user_id);
-
--- 5. DM messages — thread + time
-CREATE INDEX IF NOT EXISTS idx_dm_messages_thread_created
-  ON dm_messages (thread_id, created_at DESC);
-```
-
-Run this migration. Use `CREATE INDEX CONCURRENTLY` if the tables already have
-significant data and the DB supports it, to avoid locking.
-
-After running, add 5 more indexes in a second migration for:
-- `verse_feed_events(subaccount_id, verse_type)`
-- `rora_comments(post_id, created_at DESC)`
-- `verse_chat_messages(verse_type, channel_key, created_at DESC)`
-- `verse_activity_events(recipient_sub_acc_id, verse_type)`
-- `friend_activity_events(friend_user_id, created_at DESC)`
-
----
-
-## Fix 15 — Add UNIQUE constraint for post likes (Low)
-
-**Severity:** Low
-**Location:** Migration file (can be same migration as Fix 14)
-
-**Problem:** `rora_post_likes(post_id, user_id)` UNIQUE constraint is required by
-`toggleLike` logic but no migration creates it. Concurrent like requests can create
-duplicates.
-
-**Fix:** Add to the migration:
-```sql
-ALTER TABLE rora_post_likes
-  ADD CONSTRAINT uq_rora_post_likes_post_user
-  UNIQUE (post_id, user_id);
-```
-
-Run this after the index in Fix 14 since the index already covers this column pair.
-
----
-
-## Fix 16 — Replace pollSpotifyActivity duplicate crypto helpers (Low)
-
-**Severity:** Low
-**File:** `pollSpotifyActivity.js:33–64`
-
-**Problem:** Encryption helpers are duplicated from the main codebase. Format changes
-in main code would silently break token decryption.
-
-**Fix:** Import the shared encryption helpers from their canonical location in the
-main codebase instead of redefining them. Read both implementations first to confirm
-they are identical before removing the duplicate. If they diverge for any reason,
-document why before choosing which to keep.
-
----
-
-## What this patch does NOT do
-
-These are intentionally deferred — do not attempt them:
-
-- **No FK cascade constraints** — application-level cleanup works at beta scale.
-  User deletion flow doesn't exist yet. Address post-beta.
-- **No caching layer** — user profile/settings/verse metadata caching needs
-  architectural decisions about invalidation. Address when approaching 1K users.
-- **No overview poll optimization** — can reduce polling frequency as interim measure
-  if needed. Queue-based approach is post-beta work.
-- **No friend activity fan-out queue** — inline fan-out works at beta scale.
-- **No full test suite** — expand post-beta.
-- **No RLS enablement** — service-role key is secure as long as middleware is correct.
-  Enable as defense-in-depth post-beta.
-- **No like toggle atomicity via RPC** — the UNIQUE constraint in Fix 15 prevents
-  duplicates at DB level. Full atomic RPC is a post-beta optimization.
-- **No `updateTagWeights` batch conversion** — N+1 pattern is acceptable at beta
-  scale. Convert to batch RPC when tag volume becomes measurable.
-- **No `listThreadsFromDb` pagination** — 3000-row limit is fine for beta user count.
-- **No in-memory cache migration to Redis** — `runtimeStore.js` filesystem JSON
-  works in single-process Railway deployment. Address when horizontally scaling.
-
----
-
-## Verification checklist — run before submitting
-
-- [ ] `npm run build` (or equivalent) — succeeds with no errors
-- [ ] `GET /health` returns `200` with supabase/session/redis checks
-- [ ] Feed endpoint returns paginated response with `nextCursor` — confirm max 50 posts per request
-- [ ] `npm audit` on backend — no new high/critical vulnerabilities introduced
-- [ ] All 9 previously unvalidated endpoints now return `400` with structured error on bad input
-- [ ] Migration ran successfully — confirm indexes exist via `\d inbox_events` or equivalent
-- [ ] `computeDailyStats.js` — manually verify transaction wrapping is correct by reading the diff
-- [ ] `purgeVerseSubaccounts.js` — confirm the 5 new table cleanups are present in the diff
-- [ ] Both new scripts (`cleanupInboxRetention.js`, `reapStaleEmbedJobs.js`) exist and are readable
-- [ ] No `err.message` returned to clients in `feedService.js` or `shellService.js`
-
-## Output — write a report when done
-
-Structure the report as follows so it can be used for cross-system analysis:
+## Output format
 
 ```
-# Rora Backend Fix Report
+# Hybrid Routing Static Verification Report
 
-## Fixes Completed
-[List each fix number, what was done, files changed, line numbers]
+## Summary
+[Overall assessment — is the implementation correct, or are there bugs?]
 
-## Fixes Partially Completed
-[Anything that couldn't be fully implemented and why]
+## Confirmed Correct
+[List each check that passed with a one-line explanation]
 
-## Fixes Skipped
-[Anything from the brief that was not attempted and why]
+## Bugs Found
+[For each bug:]
+- Severity: critical / high / medium / low
+- File: path/to/file.jsx
+- Line: approx line number
+- Description: what is wrong
+- Why it fails: what the user would observe
+- Suggested fix: minimal code change to resolve it
 
-## New Issues Found During Implementation
-[Anything discovered while reading/fixing that wasn't in the original audit]
+## Conflicts Found
+[Anything where two parts of the system contradict each other]
 
-## Verification Results
-[Results of each checklist item]
+## Warnings
+[Things that are not bugs but could become problems — missing null checks,
+potential race conditions, brittle assumptions]
 
-## Files Changed
-[Complete list of every file modified]
+## Verdict
+PASS — implementation is correct and ready for live testing
+NEEDS FIXES — implementation has bugs that must be resolved first
 ```
+
+Do not make any code changes. Report only.

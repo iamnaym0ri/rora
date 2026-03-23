@@ -111,13 +111,16 @@ import { getAllVerseMetadata, getVerseMetadata, getBrowsableVerses, getBrowseSta
 import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
 import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
+import { resolveProfilePicture } from "./contracts/profileDefaults.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
 import * as blockService from "./services/blockService.js";
 import * as blockModel from "./models/blockModel.js";
 import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
+import * as identityModel from "./models/identityModel.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "./contracts/oauthRedirects.js";
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
+import { sanitizePostgrestValue } from "../shared/sanitizePostgrest.js";
 
 const router = express.Router();
 const OAUTH_INTENT_MAX_AGE_MS = 15 * 60 * 1000;
@@ -276,6 +279,7 @@ router.post("/register", async (req, res, next) => {
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
+// /pullUser is for internal search lookups. The canonical profile resolver is GET /profile/resolve/:username.
 router.post("/pullUser", requireAuth, validate(pullUserSchema), identity.searchUser);
 router.post("/updateProfile", requireAuth, upload.fields([
   { name: "pfp", maxCount: 1 },
@@ -825,6 +829,139 @@ router.get("/connectors/catalog", requireAuth, (req, res) => {
 router.get("/connectors/spotify/start", requireAuth, spotifyConnector.startSpotifyOAuth);
 router.get("/connectors/spotify/callback", requireAuth, spotifyConnector.handleSpotifyCallback);
 router.post("/connectors/spotify/disconnect", requireAuth, spotifyConnector.disconnectSpotify);
+
+// ─── Profile Resolver (username-first, canonical URL support) ────────
+
+router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
+  try {
+    const viewerUserId = req.session.user.id;
+    const rawUsername = sanitizePostgrestValue(String(req.params.username || "").trim());
+
+    if (!rawUsername) {
+      return res.status(400).json({ error: "Username is required" });
+    }
+
+    // Resolve username to canonical form (case-insensitive)
+    const resolved = await identityModel.resolveCanonicalUsername(rawUsername);
+    if (!resolved) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const { userId: profileUserId, canonicalUsername } = resolved;
+    const isOwnProfile = Number(viewerUserId) === Number(profileUserId);
+
+    // Block check
+    if (!isOwnProfile) {
+      try {
+        const blocked = await blockModel.isBlocked(viewerUserId, profileUserId);
+        if (blocked) {
+          return res.status(403).json({ error: "Profile unavailable" });
+        }
+      } catch {
+        return res.status(403).json({ error: "Profile unavailable" });
+      }
+    }
+
+    // Fetch core user + profile + friends
+    const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+      supabase.from("rora").select("id, username, name").eq("id", profileUserId).maybeSingle(),
+      supabase.from("user_profiles").select("*").eq("user_id", profileUserId).maybeSingle(),
+      supabase.from("friends").select("friend_id").eq("user_id", profileUserId),
+    ]);
+
+    if (userErr || !user) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const friendIds = (friendRows || []).map((f) => Number(f.friend_id)).filter((id) => Number.isFinite(id));
+    const viewerRelation = getViewerRelation(viewerUserId, profileUserId, friendIds);
+
+    // Privacy check — return limited data for private profiles
+    if (!isOwnProfile) {
+      try {
+        const { allowed } = await canViewUserProfile(viewerUserId, profileUserId);
+        if (!allowed) {
+          return res.status(200).json({
+            userId: profileUserId,
+            username: rawUsername,
+            canonicalUsername,
+            isPrivate: true,
+            profile: {
+              core: {
+                userId: profileUserId,
+                username: canonicalUsername,
+                profilePicture: resolveProfilePicture((profile || {}).profile_picture),
+                profileVisibility: (profile || {}).profile_visibility || "private",
+              },
+            },
+            verses: [],
+            isOwnProfile: false,
+          });
+        }
+      } catch {
+        return res.status(500).json({ error: "Unable to verify profile access" });
+      }
+    }
+
+    // Build full aggregated profile
+    const [
+      { count: verseCount },
+      { count: contentCount },
+      presenceData,
+      verseRowsResult,
+    ] = await Promise.all([
+      supabase.from("verse_sub_accounts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("deactivated_at", null),
+      supabase.from("rora_posts").select("*", { count: "exact", head: true }).eq("user_id", profileUserId).is("verse_type", null),
+      presence.getPresence(profileUserId, viewerUserId),
+      supabase.from("verse_sub_accounts").select("versetype, last_active_at").eq("user_id", profileUserId).is("deactivated_at", null),
+    ]);
+
+    // Friend enrichment
+    let friendsForAggregation = [];
+    if (friendIds.length > 0) {
+      const [{ data: fu }, { data: fp }] = await Promise.all([
+        supabase.from("rora").select("id, username, name").in("id", friendIds),
+        supabase.from("user_profiles").select("user_id, profile_picture").in("user_id", friendIds),
+      ]);
+      const friendUserMap = Object.fromEntries((fu || []).map((row) => [Number(row.id), row]));
+      const friendPfpMap = Object.fromEntries((fp || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+      friendsForAggregation = friendIds.map((id) => ({
+        friend_id: id,
+        username: friendUserMap[id]?.username || "Unknown",
+        display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
+        profile_picture: friendPfpMap[id] || null,
+      }));
+    }
+
+    const aggregated = buildAggregatedProfile({
+      user,
+      profile: profile || {},
+      viewerRelation,
+      counts: { verseCount: verseCount || 0, subaccountCount: verseCount || 0, contentCount: contentCount || 0 },
+      friends: friendsForAggregation,
+      presence: presenceData,
+    });
+
+    // Verse list for the profile
+    const verses = (verseRowsResult?.data || []).map((row) => ({
+      verseKey: String(row.versetype || "").trim().toLowerCase(),
+      lastActiveAt: row.last_active_at || null,
+    }));
+
+    return res.status(200).json({
+      userId: profileUserId,
+      username: rawUsername,
+      canonicalUsername,
+      isPrivate: false,
+      profile: aggregated,
+      verses,
+      isOwnProfile,
+    });
+  } catch (err) {
+    logger.error({ err, context: "profile.resolve" }, "Failed to resolve profile by username");
+    return res.status(500).json({ error: "Failed to resolve profile" });
+  }
+});
 
 // ─── Profile (Aggregated + Privacy) ─────────────────────────────────
 

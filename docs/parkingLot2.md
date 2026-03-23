@@ -1,79 +1,150 @@
-# Feed Pagination Alignment — Brief
-**Agent:** Codex (Frontend)
-**Scope:** Verify the frontend feed correctly handles the new paginated backend response
-and align if it doesn't. Nothing else.
+# Rora Backend — Hybrid Routing Support Brief
+**Agent:** Claude Code (Backend)
+**Scope:** Add backend support for the new hybrid routing system on Rora Main.
+**Context:** Read `docs/reports/main-hybrid-routing-architecture-report-2026-03-22.md` before starting.
 
 ---
 
-## Context
+## Why the backend is involved
 
-The backend feed endpoint was updated. It now returns:
+The frontend is introducing real URL routes for Major Main surfaces including
+`/profile/:username`. For this to work, the backend needs a clean, public,
+username-first profile resolution endpoint. The current `/rora/main/pullUser`
+endpoint exists but is not suitable as the canonical resolver — it was built
+for internal search lookups, not as a durable public route resolver.
+
+Everything else in this migration is frontend-only. Do not touch anything
+outside what is described below.
+
+---
+
+## Fix 1 — Add a canonical profile resolver endpoint (Required)
+
+**New endpoint:** `GET /rora/main/profile/resolve/:username`
+
+This endpoint is the backbone of the new `/profile/:username` frontend route.
+When the frontend navigates to `/profile/naym0ri`, it calls this endpoint to
+resolve the username into a full profile payload.
+
+**Behaviour:**
+- Accept `:username` as a case-insensitive path param
+- Look up the user by username in the database
+- If found: return the canonical profile data needed to render ProfileSection
+- If not found: return `404 { error: 'Profile not found' }`
+- If the user is blocked by the requesting user: return `403 { error: 'Profile unavailable' }`
+- If the profile is private and the requesting user is not a friend: return
+  the profile with a `{ isPrivate: true }` flag and limited data — same
+  behaviour as the current privacy gating in `buildAggregatedProfile()`
+
+**Response shape:**
 ```json
 {
-  "posts": [...],
-  "nextCursor": "2026-03-21T14:22:00.000Z|abc123"
+  "userId": "uuid",
+  "username": "naym0ri",
+  "canonicalUsername": "naym0ri",
+  "isPrivate": false,
+  "profile": { ... },
+  "verses": [ ... ],
+  "isOwnProfile": false
 }
 ```
 
-Previously it returned either a flat array `[...]` or `{ posts: [...] }` with no cursor.
+Include `canonicalUsername` in the response — this is the exact casing stored
+in the database. If the requested username casing differs from canonical
+(e.g. `/profile/NAYM0RI` → resolves to `naym0ri`), the frontend will redirect
+to the canonical URL.
 
-The frontend `FeedSection.jsx` needs to:
-1. Read `posts` from the response correctly (not treat the whole object as the array)
-2. Store `nextCursor` and send it as a query param on the next fetch
-3. Know when there are no more posts (`nextCursor` is null or absent = end of feed)
+**Auth:** Require auth (`requireAuth` middleware). Unauthenticated profile
+browsing is not in scope for this migration.
 
----
+**Rate limit:** Apply the same 10/min per user limit already on the profile
+aggregation endpoint.
 
-## Steps
+**Reuse existing logic:** Do not rewrite profile fetching from scratch. Import
+and call the existing `buildAggregatedProfile()` and `getViewerRelation()`
+functions from `identityService.js` or equivalent. This endpoint is a
+username-first entry point into logic that already exists.
 
-**1. Read these files first:**
-- `src/main/sections/FeedSection.jsx` — find every place the feed API is called
-  and where the response is consumed
-- `src/main/hooks/useFeed.js` or equivalent feed hook if one exists
-- `src/axios.jsx` — understand how requests are made
-
-**2. Find the feed fetch call.** Look for the API call that hits the main feed
-endpoint. It will be something like `/rora/main/feed` or `/rora/feed`.
-
-**3. Check the response consumption.** Identify exactly how the response data is
-being read. Is it expecting `response.data` as an array, or `response.data.posts`?
-
-**4. Check if pagination is already handled.** Look for any existing `cursor`,
-`nextCursor`, `page`, or `offset` logic. If it already exists and is correct, report
-that and stop — do not change anything.
-
-**5. If not handled — align the frontend:**
-
-- Update the response destructuring to read `posts` and `nextCursor` from the response
-- Add state for `nextCursor` (initial value `null`)
-- On first load: fetch with no cursor param
-- On "load more" trigger (scroll to bottom or button): fetch with
-  `?cursor={nextCursor}` appended to the request
-- Append the new posts to the existing list (do not replace)
-- When `nextCursor` comes back as `null` or missing: set a `hasMore = false` flag
-  and stop triggering further fetches
-- If there is already an infinite scroll or load-more mechanism, wire it to this
-  cursor rather than replacing the whole mechanism
-
-**6. Smoke test mentally:** trace through the logic —
-- First load: no cursor → gets posts 1–20 + nextCursor A
-- Scroll to bottom: cursor A → gets posts 21–40 + nextCursor B
-- Scroll to bottom again: cursor B → gets posts 41–60 + nextCursor null
-- No more fetches triggered after that
+**Input sanitization:** Apply `sanitizePostgrestValue()` to the username param
+before any database query — imported from `shared/sanitizePostgrest.js`.
 
 ---
 
-## Constraints
-- Do not change anything in `FeedSection.jsx` unrelated to the feed fetch and
-  response handling
-- Do not touch the backend
-- Do not change the scroll or layout logic — only the data fetching and response
-  consumption
-- If the response shape already matches and pagination is already wired correctly,
-  just report that — zero changes needed
+## Fix 2 — Add username canonicalization check (Required)
 
-## Output
-Report back:
-- What the feed fetch currently expects vs what the backend now returns
-- What you changed (or that nothing needed changing)
-- File and line numbers of every change made
+Add a helper function (in `shared/` or `identityService.js`) that given a
+username string returns the canonical stored version:
+
+```js
+export async function resolveCanonicalUsername(username) {
+  // Case-insensitive lookup, returns { userId, canonicalUsername } or null
+}
+```
+
+This is used by the resolver endpoint in Fix 1 and can be reused elsewhere
+(search, mentions, inbox deep links) as the frontend migrates those flows.
+
+---
+
+## Fix 3 — Verify /pullUser is not the only resolution path (Audit)
+
+Read `roraArch/services/identityService.js` and `mainController.js` and confirm:
+- `/rora/main/pullUser` still works as-is for internal search (do not change it)
+- The new `/rora/main/profile/resolve/:username` is a separate clean endpoint
+- Document in a comment on `/pullUser` that it is for search lookup and the
+  canonical profile resolver is the new endpoint
+
+No code change required if the endpoints are already separate. Just add the comment.
+
+---
+
+## Fix 4 — Add migration for username index if missing (Optional but recommended)
+
+Check whether the `users` or `rora` table (whichever stores usernames) has a
+case-insensitive index on the username column. A `/profile/:username` route will
+hit this lookup on every profile page load.
+
+If no index exists:
+```sql
+CREATE INDEX IF NOT EXISTS idx_rora_username_lower
+  ON rora (LOWER(username));
+```
+
+Add this to a new migration file `migrations/039_username_resolution_index.sql`.
+Run it after creating the file.
+
+If the index already exists, document that in the report and skip.
+
+---
+
+## What NOT to do
+
+- Do not change any existing endpoints
+- Do not change how verses work
+- Do not change the feed
+- Do not touch `MainShell`, `MainContext`, or any frontend file
+- Do not implement section-level routing on the backend — sections have no
+  backend representation, they are purely frontend concerns
+
+---
+
+## Verification checklist
+
+- [ ] `GET /rora/main/profile/resolve/testusername` returns correct profile data
+- [ ] `GET /rora/main/profile/resolve/TESTUSERNAME` returns same data with canonical username
+- [ ] `GET /rora/main/profile/resolve/nonexistent` returns 404
+- [ ] Rate limit fires after 10 requests/min
+- [ ] `node --check` passes on all new/modified files
+- [ ] Existing confidence tests still pass (7/7)
+
+## Output — write a report
+
+```
+# Rora Backend Hybrid Routing Support Report
+
+## Fixes Completed
+## Fixes Skipped (with reason)
+## New Issues Found
+## Verification Results
+## Files Changed
+```

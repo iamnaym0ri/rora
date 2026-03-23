@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
@@ -177,6 +177,65 @@ function normalizeHandle(value = "") {
   return String(value || "").replace(/^@/, "").trim();
 }
 
+function buildRouteProfileState(overrides = {}) {
+  return {
+    status: "idle",
+    username: "",
+    canonicalUsername: "",
+    userId: null,
+    isPrivate: false,
+    ...overrides,
+  };
+}
+
+function buildLimitedProfilePayload(resolved = {}, viewerUserId = null) {
+  const routeProfile = resolved?.profile && typeof resolved.profile === "object" ? resolved.profile : {};
+  const routeCore = routeProfile?.core && typeof routeProfile.core === "object" ? routeProfile.core : {};
+  const profileUserId = firstFiniteNumber(resolved?.userId, routeCore?.userId, routeCore?.id);
+  const canonicalUsername = normalizeHandle(
+    resolved?.canonicalUsername || routeCore?.username || resolved?.username || ""
+  );
+  const viewerId = firstFiniteNumber(viewerUserId);
+  const isSelf = Number.isFinite(viewerId) && Number.isFinite(profileUserId) && viewerId === profileUserId;
+
+  return {
+    core: {
+      userId: profileUserId,
+      username: canonicalUsername,
+      name: String(routeCore?.name || routeCore?.displayName || canonicalUsername || "User"),
+      bio: String(routeCore?.bio || ""),
+      profilePicture: routeCore?.profilePicture || "",
+      profileVisibility: String(routeCore?.profileVisibility || "private"),
+    },
+    banner: {
+      bannerPicture: "",
+      backgroundImage: "",
+    },
+    presence: {
+      status: "offline",
+      lastActiveAt: null,
+    },
+    viewerRelation: isSelf ? "self" : "outsider",
+    friends: {
+      totalCount: 0,
+      friends: [],
+    },
+    publicCounts: {
+      subaccountCount: 0,
+      joinedVerseCount: 0,
+      contentCount: 0,
+    },
+    subaccounts: [],
+    activity: {},
+    content: {
+      items: [],
+      hasMore: false,
+      nextCursor: null,
+    },
+    savedContent: null,
+  };
+}
+
 function actorDisplayName(actor = {}) {
   const display = String(actor?.displayName || "").trim();
   if (display) return display;
@@ -186,6 +245,16 @@ function actorDisplayName(actor = {}) {
 function actorKey(actor = {}) {
   if (Number.isFinite(Number(actor?.userId))) return `id:${Number(actor.userId)}`;
   return `username:${normalizeHandle(actor?.username || "").toLowerCase()}`;
+}
+
+function normalizeViewerFriendIds(rows = []) {
+  return Array.from(
+    new Set(
+      (rows || [])
+        .map((row) => Number(row?.friend_id ?? row?.friendId ?? row?.userId ?? row?.id))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    )
+  );
 }
 
 function isOwnerActor(actor = {}, ownerUserId = null, ownerUsername = "") {
@@ -719,6 +788,7 @@ function isLongPressInteractiveTarget(target) {
 
 export default function ProfileSection() {
   const navigate = useNavigate();
+  const { username: routeUsernameParam = "" } = useParams();
   const { refreshUser } = useAuth();
   const {
     user,
@@ -726,8 +796,9 @@ export default function ProfileSection() {
     profileReturn,
     returnFromProfile,
     openProfileForUser,
+    openProfileByUsername,
     openOwnProfile,
-    setActiveSection,
+    setProfileTargetUserId,
     setProfileShellBackground,
     setComposerOpen,
     setVerseSettingsOpen,
@@ -798,6 +869,9 @@ export default function ProfileSection() {
   const [isTabletProfileLayout, setIsTabletProfileLayout] = useState(false);
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
+  const [viewerFriendIds, setViewerFriendIds] = useState([]);
+  const [routeProfileState, setRouteProfileState] = useState(() => buildRouteProfileState());
+  const resolveGenerationRef = useRef(0);
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
@@ -811,7 +885,6 @@ export default function ProfileSection() {
     background: null,
   });
   const focusedCarouselViewportRefs = useRef({});
-  const mentionUserIdCacheRef = useRef(new Map());
   const focusedPostLastTapRef = useRef({ postKey: "", time: 0, x: 0, y: 0 });
   const focusedPostTouchStartRef = useRef(null);
   const focusedPostTouchMovedRef = useRef(false);
@@ -826,11 +899,32 @@ export default function ProfileSection() {
   });
   const suppressDeleteTapUntilRef = useRef(0);
 
-  const targetUserId = Number(profileTargetUserId || user?.id);
+  const routeUsername = useMemo(
+    () => normalizeHandle(routeUsernameParam),
+    [routeUsernameParam]
+  );
+  const isRouteDrivenProfile = !!routeUsername;
+  const targetUserId = useMemo(() => {
+    if (isRouteDrivenProfile) {
+      const resolvedRouteUserId = Number(routeProfileState.userId);
+      return Number.isFinite(resolvedRouteUserId) && resolvedRouteUserId > 0 ? resolvedRouteUserId : null;
+    }
+    const fallbackUserId = Number(profileTargetUserId || user?.id);
+    return Number.isFinite(fallbackUserId) && fallbackUserId > 0 ? fallbackUserId : null;
+  }, [isRouteDrivenProfile, profileTargetUserId, routeProfileState.userId, user?.id]);
+  const canLoadAggregatedProfile = !isRouteDrivenProfile || routeProfileState.status === "ready";
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
   const isFriend = viewerRelation === "friend";
   const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
+  const viewerFriendIdSet = useMemo(
+    () => new Set(
+      (viewerFriendIds || [])
+        .map((id) => Number(id))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    ),
+    [viewerFriendIds]
+  );
   const selectedDeleteIdSet = useMemo(
     () => new Set((deleteSelectedIds || []).map((id) => String(id))),
     [deleteSelectedIds]
@@ -980,32 +1074,11 @@ export default function ProfileSection() {
     }
   }, [profileEditPreviewUrls]);
 
-  const openProfileByMention = useCallback(async (rawUsername) => {
-    const username = String(rawUsername || "").replace(/^@/, "").trim();
+  const openProfileByMention = useCallback((rawUsername) => {
+    const username = normalizeHandle(rawUsername);
     if (!username) return;
-
-    const cachedUserId = mentionUserIdCacheRef.current.get(username.toLowerCase());
-    if (Number.isFinite(Number(cachedUserId))) {
-      openProfileForUser(Number(cachedUserId));
-      return;
-    }
-
-    try {
-      const response = await axios.post("/rora/main/pullUser", { identifier: username });
-      const row = response?.data?.fUser || null;
-      const nextUserId = Number(row?.id || 0);
-      if (!Number.isFinite(nextUserId) || nextUserId <= 0) return;
-
-      mentionUserIdCacheRef.current.set(username.toLowerCase(), nextUserId);
-      if (row?.canOpenProfile === false) {
-        toast.error("This profile is not available.");
-        return;
-      }
-      openProfileForUser(nextUserId);
-    } catch {
-      toast.error("Could not open this profile.");
-    }
-  }, [openProfileForUser]);
+    openProfileByUsername(username);
+  }, [openProfileByUsername]);
 
   useEffect(() => {
     profileRef.current = profile;
@@ -1033,6 +1106,23 @@ export default function ProfileSection() {
     }
   }, [likesStorageKey, user?.id]);
 
+  const loadViewerFriendIds = useCallback(async () => {
+    if (!user?.id) {
+      setViewerFriendIds([]);
+      return;
+    }
+    try {
+      const res = await axios.get("/rora/main/friends");
+      setViewerFriendIds(normalizeViewerFriendIds(res.data?.friends || []));
+    } catch {
+      setViewerFriendIds([]);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    void loadViewerFriendIds();
+  }, [loadViewerFriendIds]);
+
   const loadMetadata = useCallback(async () => {
     try {
       const res = await axios.get("/rora/main/verses/metadata");
@@ -1042,8 +1132,122 @@ export default function ProfileSection() {
     }
   }, []);
 
-  const loadProfile = useCallback(async ({ contentBefore = null, savedBefore = null, append = false, appendMode = "content" } = {}) => {
-    if (!Number.isFinite(targetUserId)) return;
+  const resolveRouteProfile = useCallback(async () => {
+    if (!isRouteDrivenProfile) {
+      const idleState = buildRouteProfileState();
+      setRouteProfileState(idleState);
+      return idleState;
+    }
+
+    const generation = ++resolveGenerationRef.current;
+
+    setRouteProfileState(buildRouteProfileState({
+      status: "resolving",
+      username: routeUsername,
+      canonicalUsername: routeUsername,
+    }));
+    setProfile(null);
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await axios.get(`/rora/main/profile/resolve/${encodeURIComponent(routeUsername)}`);
+      if (resolveGenerationRef.current !== generation) return buildRouteProfileState();
+
+      const payload = res?.data || {};
+      const canonicalUsername = normalizeHandle(payload?.canonicalUsername || routeUsername);
+      const resolvedUserId = firstFiniteNumber(
+        payload?.userId,
+        payload?.profile?.core?.userId,
+        payload?.profile?.core?.id
+      );
+
+      if (canonicalUsername && canonicalUsername.toLowerCase() !== routeUsername.toLowerCase()) {
+        navigate(`/profile/${encodeURIComponent(canonicalUsername)}`, { replace: true });
+        const redirectState = buildRouteProfileState({
+          status: "redirecting",
+          username: routeUsername,
+          canonicalUsername,
+          userId: resolvedUserId,
+          isPrivate: payload?.isPrivate === true,
+        });
+        setRouteProfileState(redirectState);
+        return redirectState;
+      }
+
+      if (!Number.isFinite(resolvedUserId) || resolvedUserId <= 0) {
+        throw new Error("Profile resolver returned an invalid user.");
+      }
+
+      setProfileTargetUserId(resolvedUserId);
+
+      if (payload?.isPrivate === true) {
+        const privateState = buildRouteProfileState({
+          status: "private",
+          username: canonicalUsername || routeUsername,
+          canonicalUsername: canonicalUsername || routeUsername,
+          userId: resolvedUserId,
+          isPrivate: true,
+        });
+        setRouteProfileState(privateState);
+        setProfile(buildLimitedProfilePayload(payload, user?.id));
+        setLoading(false);
+        setError("");
+        return privateState;
+      }
+
+      const readyState = buildRouteProfileState({
+        status: "ready",
+        username: canonicalUsername || routeUsername,
+        canonicalUsername: canonicalUsername || routeUsername,
+        userId: resolvedUserId,
+        isPrivate: false,
+      });
+      setRouteProfileState(readyState);
+      return readyState;
+    } catch (err) {
+      if (resolveGenerationRef.current !== generation) return buildRouteProfileState();
+
+      const status = Number(err?.response?.status || 0);
+      const nextError = status === 404
+        ? "Profile not found."
+        : status === 403
+          ? "This profile is unavailable."
+          : err?.response?.data?.error || err?.message || "Failed to resolve profile.";
+      const nextStatus = status === 404
+        ? "not_found"
+        : status === 403
+          ? "unavailable"
+          : "error";
+
+      setRouteProfileState(buildRouteProfileState({
+        status: nextStatus,
+        username: routeUsername,
+        canonicalUsername: routeUsername,
+      }));
+      setProfile(null);
+      setLoading(false);
+      setError(nextError);
+      return buildRouteProfileState({
+        status: nextStatus,
+        username: routeUsername,
+        canonicalUsername: routeUsername,
+      });
+    }
+  }, [isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id]);
+
+  const loadProfile = useCallback(async ({
+    contentBefore = null,
+    savedBefore = null,
+    append = false,
+    appendMode = "content",
+    targetUserIdOverride = null,
+  } = {}) => {
+    const overrideUserId = Number(targetUserIdOverride);
+    const effectiveTargetUserId = Number.isFinite(overrideUserId) && overrideUserId > 0
+      ? overrideUserId
+      : targetUserId;
+    if (!Number.isFinite(effectiveTargetUserId) || effectiveTargetUserId <= 0) return;
     if (!append) {
       setLoading(true);
       setError("");
@@ -1052,7 +1256,7 @@ export default function ProfileSection() {
     }
 
     try {
-      const res = await axios.get(`/rora/main/profile/${targetUserId}`, {
+      const res = await axios.get(`/rora/main/profile/${effectiveTargetUserId}`, {
         params: {
           contentLimit: 24,
           savedLimit: 24,
@@ -1091,17 +1295,38 @@ export default function ProfileSection() {
     }
   }, [targetUserId]);
 
+  const reloadProfileSurface = useCallback(async () => {
+    if (isRouteDrivenProfile) {
+      const resolved = await resolveRouteProfile();
+      const resolvedUserId = Number(resolved?.userId);
+      if (resolved?.status !== "ready" || !Number.isFinite(resolvedUserId) || resolvedUserId <= 0) {
+        return;
+      }
+      await loadProfile({ append: false, targetUserIdOverride: resolvedUserId });
+      return;
+    }
+    await loadProfile({ append: false });
+  }, [isRouteDrivenProfile, loadProfile, resolveRouteProfile]);
+
+  useEffect(() => {
+    if (!isRouteDrivenProfile) {
+      setRouteProfileState(buildRouteProfileState());
+      return;
+    }
+    void resolveRouteProfile();
+  }, [isRouteDrivenProfile, resolveRouteProfile]);
+
   useEffect(() => {
     const handleContentCreated = (event) => {
       const payloadAuthorId = Number(event?.detail?.authorUserId || 0);
       if (!Number.isFinite(payloadAuthorId) || payloadAuthorId <= 0) return;
       if (payloadAuthorId !== Number(targetUserId)) return;
-      void loadProfile();
+      void reloadProfileSurface();
     };
 
     window.addEventListener("rora:main-content-created", handleContentCreated);
     return () => window.removeEventListener("rora:main-content-created", handleContentCreated);
-  }, [loadProfile, targetUserId]);
+  }, [reloadProfileSurface, targetUserId]);
 
   const applyPolicyHintFromError = useCallback((rawPostId, errorMessage) => {
     const postId = String(rawPostId || "");
@@ -1228,10 +1453,34 @@ export default function ProfileSection() {
 
   const openActorProfile = useCallback((actor = {}) => {
     if (!canOpenActorProfile(actor)) return;
+    const actorUsername = normalizeHandle(actor?.username || "");
+    if (actorUsername) {
+      openProfileByUsername(actorUsername);
+      return;
+    }
     const actorId = Number(actor?.userId);
     if (!Number.isFinite(actorId)) return;
     openProfileForUser(actorId);
-  }, [canOpenActorProfile, openProfileForUser]);
+  }, [canOpenActorProfile, openProfileByUsername, openProfileForUser]);
+
+  const canOpenCommentActorProfile = useCallback((actor = {}) => {
+    const actorId = Number(actor?.userId);
+    if (!Number.isFinite(actorId) || actorId <= 0) return false;
+    if (actorId === Number(user?.id)) return true;
+    return viewerFriendIdSet.has(actorId);
+  }, [user?.id, viewerFriendIdSet]);
+
+  const openCommentActorProfile = useCallback((actor = {}) => {
+    if (!canOpenCommentActorProfile(actor)) return;
+    const actorUsername = normalizeHandle(actor?.username || "");
+    if (actorUsername) {
+      openProfileByUsername(actorUsername);
+      return;
+    }
+    const actorId = Number(actor?.userId);
+    if (!Number.isFinite(actorId) || actorId <= 0) return;
+    openProfileForUser(actorId);
+  }, [canOpenCommentActorProfile, openProfileByUsername, openProfileForUser]);
 
   const loadFriendRequestState = useCallback(async () => {
     if (!user?.id || isSelf || isFriend) return;
@@ -1328,7 +1577,8 @@ export default function ProfileSection() {
         action: "accept",
       });
       setFriendRequestState("friends");
-      await loadProfile({ append: false });
+      await loadViewerFriendIds();
+      await reloadProfileSurface();
     } catch (err) {
       const fallbackMessage = err?.message === "No pending friend request."
         ? "No pending friend request was found."
@@ -1337,7 +1587,7 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadProfile, targetUserId, user?.id]);
+  }, [friendActionBusy, loadViewerFriendIds, reloadProfileSurface, targetUserId, user?.id]);
 
   const rejectIncomingFriendRequest = useCallback(async () => {
     if (!user?.id || !Number.isFinite(targetUserId) || friendActionBusy) return;
@@ -1360,7 +1610,7 @@ export default function ProfileSection() {
         action: "reject",
       });
       setFriendRequestState("idle");
-      await loadProfile({ append: false });
+      await reloadProfileSurface();
     } catch (err) {
       const fallbackMessage = err?.message === "No pending friend request."
         ? "No pending friend request was found."
@@ -1369,7 +1619,7 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadProfile, targetUserId, user?.id]);
+  }, [friendActionBusy, reloadProfileSurface, targetUserId, user?.id]);
 
   const unfriendProfileUser = useCallback(async () => {
     if (friendActionBusy || !profile?.core?.username || !user?.id) return;
@@ -1383,17 +1633,18 @@ export default function ProfileSection() {
         id: user.id,
       });
       setFriendMenuOpen(false);
-      await loadProfile({ append: false });
+      await loadViewerFriendIds();
+      await reloadProfileSurface();
       const visibility = String(profile?.core?.profileVisibility || "public").toLowerCase();
       if (visibility === "private") {
-        openOwnProfile();
+        void openOwnProfile();
       }
     } catch (err) {
       setFriendActionError(err?.response?.data?.message || "Failed to unfriend.");
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadProfile, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, user?.id]);
+  }, [friendActionBusy, loadViewerFriendIds, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, reloadProfileSurface, user?.id]);
 
   const openDmWithProfileUser = useCallback(async () => {
     if (!isFriend || !Number.isFinite(targetUserId) || dmActionBusy) return;
@@ -1417,13 +1668,13 @@ export default function ProfileSection() {
         }
       }
 
-      setActiveSection("messages");
+      navigate("/main/messages");
     } catch {
       // If thread bootstrap fails, user stays on profile.
     } finally {
       setDmActionBusy(false);
     }
-  }, [dmActionBusy, dmThreadState.threadId, isFriend, setActiveSection, targetUserId]);
+  }, [dmActionBusy, dmThreadState.threadId, isFriend, navigate, targetUserId]);
 
   useEffect(() => {
     loadMetadata();
@@ -1538,8 +1789,10 @@ export default function ProfileSection() {
     };
     fetchedPostInteractionsRef.current = new Set();
     handledInboxFocusTokensRef.current.clear();
-    loadProfile({ append: false });
-  }, [loadProfile, targetUserId]);
+    if (canLoadAggregatedProfile && Number.isFinite(targetUserId)) {
+      void loadProfile({ append: false });
+    }
+  }, [canLoadAggregatedProfile, loadProfile, targetUserId]);
 
   // ── Deep-link intent: opens panel for posts, scrolls for tweets ──
   // Fires when inboxFocusIntent changes. When it becomes null (cleared),
@@ -1860,7 +2113,7 @@ export default function ProfileSection() {
       if (typeof refreshUser === "function") {
         await refreshUser();
       }
-      await loadProfile({ append: false });
+      await reloadProfileSurface();
       toast.success("Profile visuals updated.");
       closeProfileEditOverlay();
     } catch (err) {
@@ -1871,7 +2124,6 @@ export default function ProfileSection() {
   }, [
     closeProfileEditOverlay,
     isSelf,
-    loadProfile,
     profile?.core?.bio,
     profile?.core?.name,
     profile?.core?.username,
@@ -1883,6 +2135,7 @@ export default function ProfileSection() {
     profileEditFiles.pfp,
     profileEditSaving,
     refreshUser,
+    reloadProfileSurface,
     user?.id,
     user?.name,
     user?.username,
@@ -2396,7 +2649,7 @@ export default function ProfileSection() {
       pruneDeletedProfileState([postKey]);
       setDeletePendingTarget(null);
       toast.success(target?.postKind === "tweet" ? "Tweet deleted." : "Post deleted.");
-      await loadProfile({ append: false });
+      await reloadProfileSurface();
     } catch (error) {
       const message = error?.response?.data?.error
         || error?.response?.data?.message
@@ -2405,7 +2658,7 @@ export default function ProfileSection() {
     } finally {
       setDeleteBusy(false);
     }
-  }, [deleteBusy, loadProfile, pruneDeletedProfileState]);
+  }, [deleteBusy, pruneDeletedProfileState, reloadProfileSurface]);
 
   const deleteSelectedProfileContent = useCallback(async () => {
     const ids = [...selectedDeleteIdSet]
@@ -2420,7 +2673,7 @@ export default function ProfileSection() {
       setDeleteConfirmOpen(false);
       exitDeleteSelectionMode();
       toast.success(ids.length === 1 ? "Item deleted." : `${ids.length} items deleted.`);
-      await loadProfile({ append: false });
+      await reloadProfileSurface();
     } catch (error) {
       const message = error?.response?.data?.error
         || error?.response?.data?.message
@@ -2429,7 +2682,7 @@ export default function ProfileSection() {
     } finally {
       setDeleteBusy(false);
     }
-  }, [deleteBusy, exitDeleteSelectionMode, loadProfile, pruneDeletedProfileState, selectedDeleteIdSet]);
+  }, [deleteBusy, exitDeleteSelectionMode, pruneDeletedProfileState, reloadProfileSurface, selectedDeleteIdSet]);
 
   const shareProfilePost = useCallback(async (post) => {
     const postId = String(post?.rawPostId || post?.id || "").trim();
@@ -2837,6 +3090,7 @@ export default function ProfileSection() {
   const profileBio = normalizeBioText(profile?.core?.bio);
   const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
   const profileFriends = profile?.friends?.friends || [];
+  const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
   const friendsPanelClassName = [
     "main-profile-friends-panel",
     isPostsMode ? "is-posts-mode" : "is-friends-mode",
@@ -2869,6 +3123,48 @@ export default function ProfileSection() {
         onClick={() => openActorProfile(actor)}
       >
         {name}
+      </button>
+    );
+  };
+
+  const renderCommentActorName = (actor = {}, { className = "" } = {}) => {
+    const name = actorDisplayName(actor);
+    const isClickable = canOpenCommentActorProfile(actor);
+    if (!isClickable) {
+      return <span className={className}>{name}</span>;
+    }
+    return (
+      <button
+        type="button"
+        className={`main-profile-actor-link${className ? ` ${className}` : ""}`}
+        onClick={() => openCommentActorProfile(actor)}
+      >
+        {name}
+      </button>
+    );
+  };
+
+  const renderCommentActorAvatar = (actor = {}) => {
+    const name = actorDisplayName(actor);
+    const avatar = actor?.profilePicture ? (
+      <img src={actor.profilePicture} alt={name} />
+    ) : (
+      <div className="main-profile-thread-avatar-fallback">
+        {String(name || "U").charAt(0).toUpperCase()}
+      </div>
+    );
+    const isClickable = canOpenCommentActorProfile(actor);
+    if (!isClickable) {
+      return avatar;
+    }
+    return (
+      <button
+        type="button"
+        className="main-profile-thread-avatar-button"
+        onClick={() => openCommentActorProfile(actor)}
+        aria-label={`Open ${name} profile`}
+      >
+        {avatar}
       </button>
     );
   };
@@ -3370,16 +3666,10 @@ export default function ProfileSection() {
                 data-comment-key={commentKey}
               >
                 <header className="main-profile-thread-comment-head">
-                  {comment.actor?.profilePicture ? (
-                    <img src={comment.actor.profilePicture} alt={actorDisplayName(comment.actor)} />
-                  ) : (
-                    <div className="main-profile-thread-avatar-fallback">
-                      {String(actorDisplayName(comment.actor) || "U").charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  {renderCommentActorAvatar(comment.actor)}
                   <div>
                     <p>
-                      {renderActorName(comment.actor, { className: "main-profile-actor-inline" })}
+                      {renderCommentActorName(comment.actor, { className: "main-profile-actor-inline" })}
                       {isOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                     </p>
                     <span>{formatRelativeAge(comment.createdAt)}</span>
@@ -3454,16 +3744,10 @@ export default function ProfileSection() {
                               data-comment-key={replyKey}
                             >
                               <header className="main-profile-thread-comment-head">
-                                {reply.actor?.profilePicture ? (
-                                  <img src={reply.actor.profilePicture} alt={actorDisplayName(reply.actor)} />
-                                ) : (
-                                  <div className="main-profile-thread-avatar-fallback">
-                                    {String(actorDisplayName(reply.actor) || "U").charAt(0).toUpperCase()}
-                                  </div>
-                                )}
+                                {renderCommentActorAvatar(reply.actor)}
                                 <div>
                                   <p>
-                                    {renderActorName(reply.actor, { className: "main-profile-actor-inline" })}
+                                    {renderCommentActorName(reply.actor, { className: "main-profile-actor-inline" })}
                                     {replyIsOwner ? <span className="main-profile-thread-owner-crown"><CrownI size={10} /></span> : null}
                                   </p>
                                   <span>{formatRelativeAge(reply.createdAt)}</span>
@@ -3500,7 +3784,7 @@ export default function ProfileSection() {
       <section className="main-section main-profile-section">
         <div className="main-empty-state is-error">
           <p>{error || "Profile unavailable."}</p>
-          <button type="button" onClick={() => loadProfile({ append: false })}>Retry</button>
+          <button type="button" onClick={() => void reloadProfileSurface()}>Retry</button>
         </div>
       </section>
     );
@@ -3681,22 +3965,30 @@ export default function ProfileSection() {
             <div><span>Content: <strong>{counts.contentCount ?? 0}</strong></span></div>
           </div>
 
-          <ProfileActivityBar
-            profile={profile}
-            viewerRelation={viewerRelation}
-            metaMap={metaMap}
-            onProfileRetry={() => loadProfile({ append: false })}
-            connectionsBackground={connectionsBackground}
-          />
+          {!isLimitedPrivateProfile ? (
+            <>
+              <ProfileActivityBar
+                profile={profile}
+                viewerRelation={viewerRelation}
+                metaMap={metaMap}
+                onProfileRetry={() => void reloadProfileSurface()}
+                connectionsBackground={connectionsBackground}
+              />
 
-          <div className="main-profile-tabs">
-            <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => setMode("content")}>
-              {profile.core?.username} content
-            </button>
-            <button type="button" className={mode === "saved" ? "is-active" : ""} onClick={() => setMode("saved")}>
-              Saved
-            </button>
-          </div>
+              <div className="main-profile-tabs">
+                <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => setMode("content")}>
+                  {profile.core?.username} content
+                </button>
+                <button type="button" className={mode === "saved" ? "is-active" : ""} onClick={() => setMode("saved")}>
+                  Saved
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="main-empty-state">
+              <p>This profile is private. Become friends to view Main content.</p>
+            </div>
+          )}
 
           {isDesktopDeleteSelectionMode ? (
             <div className="main-profile-delete-toolbar">
@@ -3727,25 +4019,27 @@ export default function ProfileSection() {
             </div>
           ) : null}
 
-          <div className={`main-profile-stream-shell${isTabletProfileLayout && isPostsMode ? " is-focused-posts" : ""}`}>
-            {isTabletProfileLayout && isPostsMode ? (
-              <>
-                <div className="main-profile-tablet-post-focus-head">
-                  <h3>Posts</h3>
-                  <button
-                    type="button"
-                    className="main-profile-friends-back-btn"
-                    onClick={backToFriendsList}
-                    aria-label="Go back"
-                    title="Go back"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                </div>
-                {renderFocusedPostsList()}
-              </>
-            ) : (
-              <div className="main-profile-stream">
+          {!isLimitedPrivateProfile ? (
+            <>
+              <div className={`main-profile-stream-shell${isTabletProfileLayout && isPostsMode ? " is-focused-posts" : ""}`}>
+                {isTabletProfileLayout && isPostsMode ? (
+                  <>
+                    <div className="main-profile-tablet-post-focus-head">
+                      <h3>Posts</h3>
+                      <button
+                        type="button"
+                        className="main-profile-friends-back-btn"
+                        onClick={backToFriendsList}
+                        aria-label="Go back"
+                        title="Go back"
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+                    </div>
+                    {renderFocusedPostsList()}
+                  </>
+                ) : (
+                  <div className="main-profile-stream">
                 {mode === "content" ? (
                 contentTimeline.length === 0 ? (
                   <div className="main-empty-state">
@@ -4229,14 +4523,16 @@ export default function ProfileSection() {
                   </div>
                 ))
               )}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {!isTabletProfileLayout && !isDesktopDeleteSelectionMode && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
-            <button type="button" className="main-load-more" onClick={onLoadMore} disabled={loadingMore}>
-              {loadingMore ? "Loading..." : "Load more"}
-            </button>
+              {!isTabletProfileLayout && !isDesktopDeleteSelectionMode && (mode === "content" ? profile.content?.hasMore : profile.savedContent?.hasMore) ? (
+                <button type="button" className="main-load-more" onClick={onLoadMore} disabled={loadingMore}>
+                  {loadingMore ? "Loading..." : "Load more"}
+                </button>
+              ) : null}
+            </>
           ) : null}
         </div>
 

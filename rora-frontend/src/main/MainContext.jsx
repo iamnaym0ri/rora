@@ -1,7 +1,12 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 
 export const MainContext = createContext(null);
+
+const MAIN_SECTION_KEYS = new Set(["feed", "messages", "verses", "overview"]);
 
 function logMainContextInfo(...args) {
   if (import.meta.env.DEV) {
@@ -9,9 +14,28 @@ function logMainContextInfo(...args) {
   }
 }
 
+function normalizeUsername(value = "") {
+  return String(value || "").replace(/^@/, "").trim();
+}
+
+function resolveSectionFromPath(pathname = "") {
+  const normalizedPath = String(pathname || "").trim();
+  if (/^\/profile\/[^/]+/i.test(normalizedPath)) return "profile";
+  const match = normalizedPath.match(/^\/main\/([^/?#]+)/i);
+  const section = String(match?.[1] || "").trim().toLowerCase();
+  return MAIN_SECTION_KEYS.has(section) ? section : "feed";
+}
+
 export default function MainProvider({ children }) {
   const { user } = useAuth();
-  const [activeSection, setActiveSection] = useState("feed");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const derivedSection = useMemo(() => resolveSectionFromPath(location.pathname), [location.pathname]);
+
+  const [activeSection, setActiveSectionRaw] = useState(() => derivedSection);
+  const setActiveSection = useCallback((section) => {
+    setActiveSectionRaw(String(section || "").trim().toLowerCase() || "feed");
+  }, []);
   const [composerOpen, setComposerOpen] = useState(false);
   const [verseSettingsOpen, setVerseSettingsOpen] = useState(false);
   const [profileTargetUserId, setProfileTargetUserId] = useState(null);
@@ -23,54 +47,113 @@ export default function MainProvider({ children }) {
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
-    if (user?.id && !profileTargetUserId) {
+    setActiveSectionRaw((prev) => (prev === derivedSection ? prev : derivedSection));
+  }, [derivedSection]);
+
+  useEffect(() => {
+    if (user?.id && !Number.isFinite(Number(profileTargetUserId))) {
       setProfileTargetUserId(Number(user.id));
     }
   }, [user?.id, profileTargetUserId]);
 
-  const openProfileForUser = useCallback((userId) => {
-    const nextUserId = Number(userId);
-    if (!Number.isFinite(nextUserId)) {
-      console.error("[MainContext] openProfileForUser received invalid userId", { userId, nextUserId });
-      return;
+  const rememberProfileReturn = useCallback(() => {
+    if (derivedSection === "profile") return;
+    setProfileReturn({
+      section: derivedSection,
+      path: location.pathname,
+      at: Date.now(),
+    });
+  }, [derivedSection, location.pathname]);
+
+  const openProfileByUsername = useCallback((rawUsername) => {
+    const username = normalizeUsername(rawUsername);
+    if (!username) return false;
+
+    rememberProfileReturn();
+
+    const ownUsername = normalizeUsername(user?.username || "");
+    if (ownUsername && ownUsername.toLowerCase() === username.toLowerCase() && Number.isFinite(Number(user?.id))) {
+      setProfileTargetUserId(Number(user.id));
     }
+
+    navigate(`/profile/${encodeURIComponent(username)}`);
+    return true;
+  }, [navigate, rememberProfileReturn, user?.id, user?.username]);
+
+  const openProfileForUser = useCallback(async (userId) => {
+    const nextUserId = Number(userId);
+    if (!Number.isFinite(nextUserId) || nextUserId <= 0) {
+      console.error("[MainContext] openProfileForUser received invalid userId", { userId, nextUserId });
+      return false;
+    }
+
     logMainContextInfo("[MainContext] openProfileForUser", {
-      fromSection: activeSection,
+      fromSection: derivedSection,
       nextUserId,
     });
-    if (activeSection !== "profile") {
-      setProfileReturn({ section: activeSection, at: Date.now() });
-    }
-    setProfileTargetUserId(nextUserId);
-    setActiveSection("profile");
-  }, [activeSection]);
 
-  const openOwnProfile = useCallback(() => {
-    if (user?.id) {
+    try {
+      const response = await axios.post("/rora/main/pullUser", { identifier: nextUserId });
+      const row = response?.data?.fUser || null;
+      const username = normalizeUsername(row?.username || "");
+      const canOpenProfile = row?.canOpenProfile !== false;
+
+      if (!username || !canOpenProfile) {
+        toast.error("This profile is not available.");
+        return false;
+      }
+
+      rememberProfileReturn();
+      setProfileTargetUserId(nextUserId);
+      navigate(`/profile/${encodeURIComponent(username)}`);
+      return true;
+    } catch {
+      toast.error("Could not open this profile.");
+      return false;
+    }
+  }, [derivedSection, navigate, rememberProfileReturn]);
+
+  const openOwnProfile = useCallback(async () => {
+    if (Number.isFinite(Number(user?.id))) {
       setProfileTargetUserId(Number(user.id));
     }
     setProfileReturn(null);
-    setActiveSection("profile");
-  }, [user?.id]);
+
+    const username = normalizeUsername(user?.username || "");
+    if (username) {
+      navigate(`/profile/${encodeURIComponent(username)}`);
+      return true;
+    }
+
+    if (Number.isFinite(Number(user?.id))) {
+      return openProfileForUser(Number(user.id));
+    }
+
+    return false;
+  }, [navigate, openProfileForUser, user?.id, user?.username]);
 
   const returnFromProfile = useCallback(() => {
-    if (profileReturn?.section) {
-      setActiveSection(profileReturn.section);
+    if (profileReturn?.path) {
+      if (window.history.length > 1) {
+        navigate(-1);
+      } else {
+        navigate(profileReturn.path, { replace: true });
+      }
     } else {
-      setActiveSection("feed");
+      navigate("/main/feed");
     }
     if (user?.id) {
       setProfileTargetUserId(Number(user.id));
     }
     setProfileReturn(null);
-  }, [profileReturn, user?.id]);
+  }, [navigate, profileReturn?.path, user?.id]);
 
   const openVerseHubFor = useCallback((verseKey) => {
     const key = String(verseKey || "").trim().toLowerCase();
     if (!key) return;
     setVerseHubIntent({ verseKey: key, at: Date.now() });
-    setActiveSection("verses");
-  }, []);
+    navigate("/main/verses");
+  }, [navigate]);
 
   const clearVerseHubIntent = useCallback(() => {
     setVerseHubIntent(null);
@@ -107,10 +190,12 @@ export default function MainProvider({ children }) {
     verseSettingsOpen,
     setVerseSettingsOpen,
     profileTargetUserId,
+    setProfileTargetUserId,
     profileReturn,
     profileShellBackground,
     verseShellBackground,
     openProfileForUser,
+    openProfileByUsername,
     openOwnProfile,
     returnFromProfile,
     setProfileShellBackground,
@@ -127,6 +212,7 @@ export default function MainProvider({ children }) {
   }), [
     user,
     activeSection,
+    setActiveSection,
     composerOpen,
     verseSettingsOpen,
     profileTargetUserId,
@@ -134,6 +220,7 @@ export default function MainProvider({ children }) {
     profileShellBackground,
     verseShellBackground,
     openProfileForUser,
+    openProfileByUsername,
     openOwnProfile,
     returnFromProfile,
     setProfileShellBackground,

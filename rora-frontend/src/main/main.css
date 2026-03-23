@@ -3371,6 +3371,23 @@ body.main-shell-viewport-lock {
   border-radius: 50%;
 }
 
+.main-media-comment-avatar-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.main-media-comment-avatar-button:hover,
+.main-media-comment-avatar-button:focus-visible {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.3);
+}
+
 .main-media-comment-head img {
   border: 1px solid rgba(255,255,255,.18);
   object-fit: cover;
@@ -3391,6 +3408,22 @@ body.main-shell-viewport-lock {
   margin: 0;
   font-size: .74rem;
   color: rgba(244,248,254,.94);
+}
+
+.main-media-comment-author-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: rgba(244,248,254,.94);
+  font: inherit;
+  font-size: .74rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.main-media-comment-author-link:hover,
+.main-media-comment-author-link:focus-visible {
+  color: #fff;
 }
 
 .main-media-comment-head small {
@@ -10332,6 +10365,23 @@ body.main-shell-viewport-lock {
   width: 30px;
   height: 30px;
   border-radius: 50%;
+}
+
+.main-profile-thread-avatar-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.main-profile-thread-avatar-button:hover,
+.main-profile-thread-avatar-button:focus-visible {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.32);
 }
 .main-profile-thread-comment-head img {
   object-fit: cover;
