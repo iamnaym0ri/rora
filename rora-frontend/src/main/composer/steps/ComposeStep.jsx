@@ -3,6 +3,9 @@ import MediaGridPicker from "../components/MediaGridPicker.jsx";
 import ComposerMediaPreview from "../components/ComposerMediaPreview.jsx";
 import { CONTENT_TYPES, LIMITS } from "../lib/composerContracts.js";
 
+// Note: MediaGridPicker & ComposerMediaPreview are only used for Post mode.
+// Tweet mode is text-only (no media attachments).
+
 export default function ComposeStep({
   contentType,
   onContentType,
@@ -59,27 +62,6 @@ export default function ComposeStep({
             rows={6}
             maxLength={LIMITS.tweetMaxChars}
             helper="Type @ to mention a friend."
-          />
-
-          {mediaAssets.length > 0 ? (
-            <ComposerMediaPreview
-              assets={mediaAssets}
-              activeIndex={activeMediaIndex}
-              onSelectIndex={onSelectMediaIndex}
-              className="is-secondary"
-            />
-          ) : mediaPreviewPlaceholder}
-
-          <MediaGridPicker
-            contentType={type}
-            assets={mediaAssets}
-            onAddFiles={onAddFiles}
-            onRemoveAsset={onRemoveAsset}
-            flaggedAssetIds={flaggedAssetIds}
-            layout="strip"
-            showHeader={false}
-            helper="Optional attachments."
-            addLabel="Attach"
           />
         </>
       ) : (

@@ -1534,8 +1534,11 @@ export default function ProfileSection() {
       };
       await axios.post("/rora/main/notifications", { notification });
       setFriendRequestState("sent");
+      toast.success("Friend request sent!");
     } catch (err) {
-      setFriendActionError(err?.response?.data?.message || "Failed to send friend request.");
+      const msg = err?.response?.data?.message || "Failed to send friend request.";
+      setFriendActionError(msg);
+      toast.error(msg);
     } finally {
       setFriendActionBusy(false);
     }
@@ -1549,8 +1552,11 @@ export default function ProfileSection() {
     try {
       await axios.post("/rora/main/friend-request/cancel", { receiverUsername });
       setFriendRequestState("idle");
+      toast.success("Friend request cancelled.");
     } catch (err) {
-      setFriendActionError(err?.response?.data?.message || "Failed to unsend friend request.");
+      const msg = err?.response?.data?.message || "Failed to unsend friend request.";
+      setFriendActionError(msg);
+      toast.error(msg);
     } finally {
       setFriendActionBusy(false);
     }

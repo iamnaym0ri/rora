@@ -15,6 +15,7 @@ import SettingsSelect from "./components/SettingsSelect.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
+import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -360,6 +361,15 @@ export default function SettingsPage() {
           disabled={disabled || field.readOnly}
           placeholder="Type verse key, press Enter"
           onChange={(next) => setFieldValue(section.key, field.key, next)}
+        />
+      );
+    }
+
+    if (field.control === "username") {
+      return (
+        <SettingsUsernameInput
+          value={value ?? ""}
+          disabled={disabled}
         />
       );
     }

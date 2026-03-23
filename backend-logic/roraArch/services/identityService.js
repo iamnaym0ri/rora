@@ -331,6 +331,81 @@ export async function updateProfile(req, res) {
   return res.status(200).json({ message: "Profile Succesfully Updated✨", succesful: true });
 }
 
+const USERNAME_COOLDOWN_DAYS = 30;
+
+export async function changeUsername(req, res) {
+  const userId = Number(req.session?.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    return res.status(401).json({ message: "Unauthorized", code: "unauthorized" });
+  }
+
+  const newUsername = String(req.body?.username || "").trim();
+  const validation = validateUsername(newUsername);
+  if (!validation.valid) {
+    return res.status(400).json({ message: validation.message, code: validation.code });
+  }
+
+  const current = await identityModel.getUsernameChangedAt(userId);
+  if (!current) {
+    return res.status(404).json({ message: "Account not found.", code: "account_not_found" });
+  }
+
+  if (current.username?.toLowerCase() === newUsername.toLowerCase()) {
+    return res.status(400).json({ message: "That is already your username.", code: "same_username" });
+  }
+
+  if (current.username_changed_at) {
+    const lastChanged = new Date(current.username_changed_at);
+    const cooldownEnd = new Date(lastChanged.getTime() + USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
+    if (new Date() < cooldownEnd) {
+      const daysLeft = Math.ceil((cooldownEnd - new Date()) / (24 * 60 * 60 * 1000));
+      return res.status(429).json({
+        message: `You can change your username again in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`,
+        code: "username_cooldown",
+        cooldownEndsAt: cooldownEnd.toISOString(),
+        daysLeft,
+      });
+    }
+  }
+
+  const taken = await identityModel.isUsernameTaken(newUsername, userId);
+  if (taken) {
+    return res.status(409).json({ message: "That username is already taken.", code: "username_taken" });
+  }
+
+  const updated = await identityModel.updateUsername(userId, newUsername);
+  req.session.user = { ...req.session.user, username: updated.username };
+
+  return res.json({
+    message: "Username updated successfully.",
+    username: updated.username,
+    usernameChangedAt: updated.username_changed_at,
+  });
+}
+
+export async function getUsernameCooldown(req, res) {
+  const userId = Number(req.session?.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const row = await identityModel.getUsernameChangedAt(userId);
+  if (!row?.username_changed_at) {
+    return res.json({ canChange: true, daysLeft: 0, cooldownEndsAt: null });
+  }
+
+  const lastChanged = new Date(row.username_changed_at);
+  const cooldownEnd = new Date(lastChanged.getTime() + USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
+  const now = new Date();
+
+  if (now >= cooldownEnd) {
+    return res.json({ canChange: true, daysLeft: 0, cooldownEndsAt: cooldownEnd.toISOString() });
+  }
+
+  const daysLeft = Math.ceil((cooldownEnd - now) / (24 * 60 * 60 * 1000));
+  return res.json({ canChange: false, daysLeft, cooldownEndsAt: cooldownEnd.toISOString() });
+}
+
 export async function getFullUserByIdentifier(identifier) {
   const user = await identityModel.findUserByIdentifier(identifier);
   if (!user) return null;

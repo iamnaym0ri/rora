@@ -10946,6 +10946,57 @@ body.main-shell-viewport-lock {
   font-size: .79rem;
 }
 
+.main-settings-username-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.main-settings-username-value {
+  font-size: .82rem;
+  color: var(--main-text);
+}
+
+.main-settings-username-edit-btn,
+.main-settings-username-save-btn,
+.main-settings-username-cancel-btn {
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06);
+  color: var(--main-text);
+  padding: 5px 10px;
+  font-size: .76rem;
+  cursor: pointer;
+}
+
+.main-settings-username-edit-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.main-settings-username-save-btn {
+  border-color: rgba(77, 161, 255, .5);
+  background: rgba(77, 161, 255, .12);
+  color: #8bc8ff;
+}
+
+.main-settings-username-cancel-btn {
+  background: transparent;
+}
+
+.main-settings-username-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.main-settings-username-error {
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: .72rem;
+  color: #ffb7c2;
+}
+
 .main-settings-connected-note {
   margin: 0 0 8px;
   padding: 9px 10px;

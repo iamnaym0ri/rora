@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
+import MentionRichText from "../components/MentionRichText.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
@@ -845,7 +846,13 @@ function JoinedVerseMediaTile({
       </div>
 
       {packet?.payload?.text ? (
-        <p className="main-media-tile-caption">{packet.payload.text}</p>
+        <p className="main-media-tile-caption">
+          <MentionRichText
+            text={packet.payload.text}
+            mentionClassName="main-mention-inline-btn"
+            onMentionClick={openMentionProfile}
+          />
+        </p>
       ) : null}
 
       <div className="main-media-tile-actions">
@@ -922,7 +929,9 @@ function JoinedVerseMediaTile({
                         <small>{formatShortDate(comment.createdAt)}</small>
                       </div>
                     </div>
-                    <p className="main-media-comment-text">{comment.text}</p>
+                    <p className="main-media-comment-text">
+                      <MentionRichText text={comment.text} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                    </p>
                     <button
                       type="button"
                       className="main-media-comment-reply"
@@ -942,7 +951,9 @@ function JoinedVerseMediaTile({
                                 <small>{formatShortDate(reply.createdAt)}</small>
                               </div>
                             </div>
-                            <p className="main-media-comment-text">{reply.text}</p>
+                            <p className="main-media-comment-text">
+                              <MentionRichText text={reply.text} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                            </p>
                           </div>
                         ))}
                       </div>
@@ -1321,6 +1332,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
     openProfileForUser(actorUserId);
   }, [canOpenCommentProfile, openProfileByUsername, openProfileForUser]);
+
+  const openMentionProfile = useCallback((rawUsername) => {
+    const username = String(rawUsername || "").replace(/^@/, "").trim();
+    if (!username) return;
+    openProfileByUsername(username);
+  }, [openProfileByUsername]);
 
   const maybeAutoLoadTabletFeed = useCallback(() => {
     if (!isTabletFeedLayout || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
@@ -1973,7 +1990,9 @@ export default function FeedSection({ versePriorityContext = null }) {
                                         loading="lazy"
                                       />
                                     </div>
-                                    <p className="main-friend-post-caption">{post.text || "Shared media on Main."}</p>
+                                    <p className="main-friend-post-caption">
+                                      <MentionRichText text={post.text || "Shared media on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                                    </p>
                                   </>
                                 ) : (
                                   <>
@@ -1994,7 +2013,9 @@ export default function FeedSection({ versePriorityContext = null }) {
                                         <small>@{friend.username || `user-${friendId}`}</small>
                                       </span>
                                     </div>
-                                    <p className="main-friend-post-tweet-body">{post.text || "Shared a tweet on Main."}</p>
+                                    <p className="main-friend-post-tweet-body">
+                                      <MentionRichText text={post.text || "Shared a tweet on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                                    </p>
                                   </>
                                 )}
                                 <span className="main-friend-post-meta">
@@ -2179,7 +2200,9 @@ export default function FeedSection({ versePriorityContext = null }) {
                 </>
               ) : null}
             </div>
-            <p className="main-feed-post-overlay-caption">{postOverlayState.text || "Shared on Main."}</p>
+            <p className="main-feed-post-overlay-caption">
+              <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+            </p>
           </div>
         </div>
       ) : null}

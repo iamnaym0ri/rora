@@ -83,6 +83,7 @@ import { inboxDismissSchema } from "./schemas/inboxDismissSchema.js";
 import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
+import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
 
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
@@ -286,6 +287,9 @@ router.post("/updateProfile", requireAuth, upload.fields([
   { name: "banner", maxCount: 1 },
   { name: "background", maxCount: 1 },
 ]), validate(updateProfileSchema), identity.updateProfile);
+
+router.post("/account/change-username", requireAuth, validate(changeUsernameSchema), identity.changeUsername);
+router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldown);
 
 router.get("/me", (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)

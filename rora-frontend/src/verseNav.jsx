@@ -1176,7 +1176,12 @@ export default function VerseNav() {
         }
 
         case "EXIT_VERSE": {
-          navigate("/app"); 
+          navigate("/app");
+          break;
+        }
+
+        case "NAVIGATE_TO_FEED": {
+          nav("feed");
           break;
         }
 

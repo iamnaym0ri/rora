@@ -68,7 +68,9 @@
       "Bash(curl:*)",
       "Bash(find C:/Users/Joshua/projects/rora -iname *slot* -o -iname *cockpit*)",
       "Bash(ls -la /c/Users/Joshua/projects/rora/aestheticBuilder/*.js)",
-      "Bash(sqlite3 /c/Users/Joshua/projects/rora/supabase/db.sqlite)"
+      "Bash(sqlite3 /c/Users/Joshua/projects/rora/supabase/db.sqlite)",
+      "Bash(find C:UsersJoshuaprojectsrorasrc -type f -name *Settings* -o -name *settings*)",
+      "Bash(find /c/Users/Joshua/projects/rora/src -type f \\\\\\(-name *Settings* -o -name *settings* \\\\\\))"
     ]
   }
 }

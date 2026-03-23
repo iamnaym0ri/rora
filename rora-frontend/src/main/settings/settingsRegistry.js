@@ -14,9 +14,8 @@ const SECTION_DEFINITIONS = [
         type: "string",
         defaultValue: null,
         nullable: true,
-        control: "text",
-        readOnly: true,
-        helpText: "Username is managed from your account identity.",
+        control: "username",
+        helpText: "You can change your username once every 30 days.",
       },
       {
         key: "email",

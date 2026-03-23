@@ -237,3 +237,36 @@ export async function editUserProfile(bio, pfp, banner, backgroundImage, userId)
   if (error) throw error;
   return data;
 }
+
+export async function getUsernameChangedAt(userId) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("username, username_changed_at")
+    .eq("id", userId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function isUsernameTaken(username, excludeUserId) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("id")
+    .ilike("username", username)
+    .neq("id", excludeUserId)
+    .maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
+export async function updateUsername(userId, newUsername) {
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("rora")
+    .update({ username: newUsername, username_changed_at: now })
+    .eq("id", userId)
+    .select("username, username_changed_at")
+    .single();
+  if (error) throw error;
+  return data;
+}

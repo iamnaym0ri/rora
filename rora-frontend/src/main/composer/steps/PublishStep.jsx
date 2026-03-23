@@ -143,7 +143,6 @@ export default function PublishStep({
                       mentionClassName="main-composer-mention-inline"
                     />
                   </p>
-                  <TweetAttachmentRow assets={mediaAssets} />
                 </div>
               ) : (
                 <div className="main-composer-final-preview">

@@ -336,20 +336,24 @@ async function getAndEnforceTier(reportId, callerTier) {
 }
 
 async function insertEvent(bugReportId, eventType, actorType, actorId, { previousStatus, newStatus, previousSeverity, newSeverity, notes } = {}) {
-  await supabase
-    .from("bug_report_events")
-    .insert({
-      bug_report_id: bugReportId,
-      event_type: eventType,
-      actor_type: actorType,
-      actor_id: actorId,
-      previous_status: previousStatus || null,
-      new_status: newStatus || null,
-      previous_severity: previousSeverity || null,
-      new_severity: newSeverity || null,
-      notes: notes || null,
-    })
-    .catch((err) => {
-      logger.error({ err, context: "bugReportService.insertEvent", bugReportId, eventType }, "Failed to insert bug report event");
-    });
+  try {
+    const { error } = await supabase
+      .from("bug_report_events")
+      .insert({
+        bug_report_id: bugReportId,
+        event_type: eventType,
+        actor_type: actorType,
+        actor_id: actorId,
+        previous_status: previousStatus || null,
+        new_status: newStatus || null,
+        previous_severity: previousSeverity || null,
+        new_severity: newSeverity || null,
+        notes: notes || null,
+      });
+    if (error) {
+      logger.error({ err: error, context: "bugReportService.insertEvent", bugReportId, eventType }, "Failed to insert bug report event");
+    }
+  } catch (err) {
+    logger.error({ err, context: "bugReportService.insertEvent", bugReportId, eventType }, "Failed to insert bug report event");
+  }
 }
