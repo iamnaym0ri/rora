@@ -382,27 +382,49 @@ export async function shareContent(req, res) {
       return res.status(400).json({ error: "friendId, contentId, and contentType required" });
     }
 
+    // Coerce IDs to numbers for DB queries (schema accepts strings but columns are bigint)
+    const numericFriendId = Number(friendId);
+    const numericContentId = Number(contentId);
+
+    if (!Number.isFinite(numericFriendId) || numericFriendId <= 0) {
+      return res.status(400).json({ error: "Invalid friendId" });
+    }
+
     // Verify friendship
-    const { data: friendship } = await supabase
+    const { data: friendship, error: friendErr } = await supabase
       .from("friends")
       .select("friend_id")
       .eq("user_id", userId)
-      .eq("friend_id", friendId)
+      .eq("friend_id", numericFriendId)
       .maybeSingle();
+
+    if (friendErr) {
+      logger.error({ err: friendErr, context: 'shareContent.friendship' }, 'Friendship check failed');
+      return res.status(500).json({ error: "Failed to verify friendship" });
+    }
 
     if (!friendship) {
       return res.status(403).json({ error: "Not friends with recipient" });
     }
 
-    // Load post data for DM embed
-    const { data: postData } = await supabase
-      .from("rora_posts")
-      .select("id, text_content, media, post_type, verse_type, like_count, comment_count")
-      .eq("id", contentId)
-      .maybeSingle();
+    // Load post data for DM embed (contentId may be non-numeric for future content types)
+    let postData = null;
+    if (Number.isFinite(numericContentId) && numericContentId > 0) {
+      const { data, error: postErr } = await supabase
+        .from("rora_posts")
+        .select("id, text_content, media, post_type, verse_type, like_count, comment_count")
+        .eq("id", numericContentId)
+        .maybeSingle();
+
+      if (postErr) {
+        logger.warn({ err: postErr, context: 'shareContent.postLookup' }, 'Post lookup failed, continuing without embed');
+      } else {
+        postData = data;
+      }
+    }
 
     // Deliver via DM (find or create thread, then send message with shared content meta)
-    const thread = await findOrCreateDirectThread(userId, friendId);
+    const thread = await findOrCreateDirectThread(userId, numericFriendId);
     await addMessage({
       threadId: thread.id,
       senderUserId: userId,
@@ -423,16 +445,16 @@ export async function shareContent(req, res) {
       },
     });
 
-    // Persist share: log to rora_post_shares + atomically increment share_count
+    // Persist share (fire-and-forget — don't block the response)
     if (postData) {
-      await Promise.all([
+      Promise.all([
         supabase
           .from("rora_post_shares")
           .insert({ post_id: postData.id, user_id: userId }),
         supabase.rpc("increment_share_count", {
           p_post_id: postData.id,
         }),
-      ]);
+      ]).catch((err) => logger.error({ err, context: 'shareContent.persist' }, 'Share tracking failed'));
     }
 
     // Also deliver via inbox notification (fire-and-forget)
@@ -441,7 +463,7 @@ export async function shareContent(req, res) {
       sharerUsername: user.username,
       sharerPfp: user.pfp,
       sharerDisplayName: user.name || user.username,
-      recipientId: friendId,
+      recipientId: numericFriendId,
       contentId: String(contentId),
       contentType,
       contentPreview: contentPreview || null,
@@ -451,10 +473,12 @@ export async function shareContent(req, res) {
     return res.json({
       shared: true,
       threadId: thread.id,
-      deliveredToUserId: friendId,
+      deliveredToUserId: numericFriendId,
     });
   } catch (err) {
     logger.error({ err, context: 'shareContent' }, 'Failed to share content');
-    return res.status(500).json({ error: "Failed to share content" });
+    if (!res.headersSent) {
+      return res.status(500).json({ error: "Failed to share content" });
+    }
   }
 }

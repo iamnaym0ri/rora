@@ -60,7 +60,7 @@ export async function handleNotificationInsert(notification) {
     const reciverId = reciver.id;
     const senderId = notification.sender;
 
-    const notificationInsert = await socialModel.notification(reciverId, senderId, nType, sType, message, sendersMsg, link, pfp);
+    const notificationInsert = await socialModel.notification(reciverId, senderId, nType, sType, message, sendersMsg, link, pfp, "pending");
 
     if (notificationInsert) return notificationInsert;
   }

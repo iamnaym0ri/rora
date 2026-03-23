@@ -270,6 +270,14 @@ export async function reactivateSubaccount(userId, subaccountId) {
  * @param {Array<{subaccountId: number, slot: number}>} slotMap
  */
 export async function updateSlotOrder(userId, slotMap) {
+  // Clear all existing slots for this user first
+  await supabase
+    .from("verse_sub_accounts")
+    .update({ display_slot: null })
+    .eq("user_id", userId)
+    .not("display_slot", "is", null);
+
+  // Set the new slot assignments
   for (const { subaccountId, slot } of slotMap) {
     await supabase
       .from("verse_sub_accounts")

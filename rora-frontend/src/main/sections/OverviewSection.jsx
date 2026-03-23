@@ -2007,6 +2007,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const updateSlotDraft = useCallback((slotIndex, subId) => {
     setSlotDraft((prev) => {
       const next = [...prev];
+      // If assigning a subaccount that's already in another slot, clear it there first
+      if (subId) {
+        for (let i = 0; i < next.length; i++) {
+          if (i !== slotIndex && String(next[i]) === String(subId)) {
+            next[i] = "";
+          }
+        }
+      }
       next[slotIndex] = subId;
       return next;
     });
@@ -2015,11 +2023,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const saveSlotOrder = useCallback(async () => {
     const slotMap = slotDraft
       .map((id, idx) => ({ subaccountId: Number(id), slot: idx }))
-      .filter((row) => Number.isFinite(row.subaccountId));
-    if (slotMap.length === 0) {
-      toast.error("Assign at least one slot.");
-      return;
-    }
+      .filter((row) => row.subaccountId > 0);
     setSavingSlots(true);
     try {
       await axios.post("/rora/main/cockpit/slots", { slotMap });

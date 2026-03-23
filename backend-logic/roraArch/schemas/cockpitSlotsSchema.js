@@ -9,5 +9,5 @@ export const cockpitSlotsSchema = z.object({
       ]),
       slot: z.number().int().min(0).max(20),
     })
-  ).min(1).max(20),
+  ).min(0).max(20),
 });
