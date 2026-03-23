@@ -270,3 +270,13 @@ export async function updateUsername(userId, newUsername) {
   if (error) throw error;
   return data;
 }
+
+export async function updateEmail(userId, newEmail) {
+  const { data, error } = await supabase
+    .from("rora")
+    .update({ email: newEmail.trim().toLowerCase(), email_verified: true })
+    .eq("id", userId)
+    .select("email")
+    .single();
+  return { data, error };
+}

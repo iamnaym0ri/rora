@@ -10997,6 +10997,17 @@ body.main-shell-viewport-lock {
   color: #ffb7c2;
 }
 
+.main-settings-email-verify-label {
+  width: 100%;
+  font-size: .76rem;
+  color: rgba(255,255,255,.7);
+  margin: 0 0 4px;
+}
+
+.main-settings-email-verify-label strong {
+  color: var(--main-text);
+}
+
 .main-settings-connected-note {
   margin: 0 0 8px;
   padding: 9px 10px;

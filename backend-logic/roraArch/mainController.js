@@ -84,6 +84,8 @@ import { inboxDismissBatchSchema } from "./schemas/inboxDismissBatchSchema.js";
 import { inboxActionSchema } from "./schemas/inboxActionSchema.js";
 import { updateSettingsSchema } from "./schemas/updateSettingsSchema.js";
 import { changeUsernameSchema } from "./schemas/changeUsernameSchema.js";
+import { requestEmailChangeSchema } from "./schemas/requestEmailChangeSchema.js";
+import { confirmEmailChangeSchema } from "./schemas/confirmEmailChangeSchema.js";
 
 // Overview & bridge services (overview/message foundation pass)
 import * as overview from "./services/overviewService.js";
@@ -290,6 +292,8 @@ router.post("/updateProfile", requireAuth, upload.fields([
 
 router.post("/account/change-username", requireAuth, validate(changeUsernameSchema), identity.changeUsername);
 router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldown);
+router.post("/account/change-email", requireAuth, validate(requestEmailChangeSchema), identity.requestEmailChange);
+router.post("/account/confirm-email", requireAuth, validate(confirmEmailChangeSchema), identity.confirmEmailChange);
 
 router.get("/me", (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)

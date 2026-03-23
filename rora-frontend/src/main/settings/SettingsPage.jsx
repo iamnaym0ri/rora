@@ -15,6 +15,7 @@ import SettingsSelect from "./components/SettingsSelect.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsTextInput from "./components/SettingsTextInput.jsx";
 import SettingsToggle from "./components/SettingsToggle.jsx";
+import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseMultiSelect from "./components/SettingsVerseMultiSelect.jsx";
 import useMainSettings from "./hooks/useMainSettings.js";
@@ -368,6 +369,15 @@ export default function SettingsPage() {
     if (field.control === "username") {
       return (
         <SettingsUsernameInput
+          value={value ?? ""}
+          disabled={disabled}
+        />
+      );
+    }
+
+    if (field.control === "email") {
+      return (
+        <SettingsEmailInput
           value={value ?? ""}
           disabled={disabled}
         />

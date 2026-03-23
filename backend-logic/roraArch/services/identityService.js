@@ -13,6 +13,9 @@ import { emitUpdatedProfile } from "./friendActivityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import crypto from "crypto";
+import * as authModel from "../models/authOnboardingModel.js";
+import { sendVerificationEmail } from "./emailSender.js";
 
 function isMissingProfileRowError(error) {
   const code = String(error?.code || "").trim().toUpperCase();
@@ -331,7 +334,7 @@ export async function updateProfile(req, res) {
   return res.status(200).json({ message: "Profile Succesfully Updated✨", succesful: true });
 }
 
-const USERNAME_COOLDOWN_DAYS = 30;
+const USERNAME_COOLDOWN_DAYS = 7;
 
 export async function changeUsername(req, res) {
   const userId = Number(req.session?.user?.id);
@@ -404,6 +407,128 @@ export async function getUsernameCooldown(req, res) {
 
   const daysLeft = Math.ceil((cooldownEnd - now) / (24 * 60 * 60 * 1000));
   return res.json({ canChange: false, daysLeft, cooldownEndsAt: cooldownEnd.toISOString() });
+}
+
+// ─── Email Change (with verification) ────────────────────────────────
+
+const EMAIL_CHANGE_PURPOSE = "email_change";
+
+function generateCode() {
+  return String(crypto.randomInt(100000, 999999));
+}
+
+function hashCode(code) {
+  return crypto.createHash("sha256").update(code).digest("hex");
+}
+
+/**
+ * Step 1: User requests an email change. We send a verification code to the NEW email.
+ */
+export async function requestEmailChange(req, res) {
+  const userId = Number(req.session?.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const newEmail = String(req.body?.email || "").trim().toLowerCase();
+  const validation = validateEmail(newEmail);
+  if (!validation.valid) {
+    return res.status(400).json({ message: validation.message, code: validation.code });
+  }
+
+  const currentEmail = String(req.session?.user?.email || "").trim().toLowerCase();
+  if (newEmail === currentEmail) {
+    return res.status(400).json({ message: "That is already your email.", code: "same_email" });
+  }
+
+  // Check if email is already used by another account
+  const existing = await identityModel.findUser(newEmail);
+  if (existing) {
+    return res.status(409).json({ message: "That email is already in use.", code: "email_taken" });
+  }
+
+  // Rate limit: 5 per 15 min per user
+  const { allowed } = await rateLimitKeyed({ key: `email_change:${userId}`, windowSec: 900, limit: 5 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many requests. Try again later." });
+  }
+
+  const code = generateCode();
+  const codeHash = hashCode(code);
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+  await authModel.expireActiveVerificationCodes(newEmail, EMAIL_CHANGE_PURPOSE);
+  await authModel.createVerificationCode({
+    email: newEmail,
+    purpose: EMAIL_CHANGE_PURPOSE,
+    codeHash,
+    expiresAt,
+  });
+
+  await sendVerificationEmail({ to: newEmail, code, purpose: EMAIL_CHANGE_PURPOSE });
+
+  return res.json({ message: "Verification code sent to your new email." });
+}
+
+/**
+ * Step 2: User submits the 6-digit code. We verify and update the email.
+ */
+export async function confirmEmailChange(req, res) {
+  const userId = Number(req.session?.user?.id);
+  if (!Number.isFinite(userId) || userId <= 0) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const newEmail = String(req.body?.email || "").trim().toLowerCase();
+  const code = String(req.body?.code || "").trim();
+
+  if (!newEmail || !code || code.length !== 6) {
+    return res.status(400).json({ message: "Email and 6-digit code are required." });
+  }
+
+  // Rate limit: 10 per 15 min per user
+  const { allowed } = await rateLimitKeyed({ key: `email_confirm:${userId}`, windowSec: 900, limit: 10 });
+  if (!allowed) {
+    return res.status(429).json({ message: "Too many attempts. Try again later." });
+  }
+
+  const activeCode = await authModel.getActiveVerificationCode(newEmail, EMAIL_CHANGE_PURPOSE);
+  if (!activeCode) {
+    return res.status(400).json({ message: "No active verification code. Request a new one.", code: "code_expired" });
+  }
+
+  if (new Date(activeCode.expires_at) < new Date()) {
+    return res.status(400).json({ message: "Verification code expired. Request a new one.", code: "code_expired" });
+  }
+
+  const updated = await authModel.incrementAndGetVerification(activeCode.id);
+  if (updated.attempts > (updated.max_attempts || 8)) {
+    return res.status(429).json({ message: "Too many failed attempts. Request a new code." });
+  }
+
+  const submittedHash = hashCode(code);
+  if (submittedHash !== activeCode.code_hash) {
+    return res.status(400).json({ message: "Invalid verification code.", code: "invalid_code" });
+  }
+
+  // Double-check email isn't taken (race condition guard)
+  const existing = await identityModel.findUser(newEmail);
+  if (existing && existing.id !== userId) {
+    return res.status(409).json({ message: "That email is already in use.", code: "email_taken" });
+  }
+
+  await authModel.consumeVerificationCode(activeCode.id);
+
+  // Update email in rora table
+  const { error } = await identityModel.updateEmail(userId, newEmail);
+  if (error) {
+    logger.error({ err: error, context: "confirmEmailChange" }, "Failed to update email");
+    return res.status(500).json({ message: "Failed to update email." });
+  }
+
+  req.session.user = { ...req.session.user, email: newEmail };
+
+  return res.json({ message: "Email updated successfully.", email: newEmail });
 }
 
 export async function getFullUserByIdentifier(identifier) {

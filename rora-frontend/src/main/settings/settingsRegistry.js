@@ -15,7 +15,7 @@ const SECTION_DEFINITIONS = [
         defaultValue: null,
         nullable: true,
         control: "username",
-        helpText: "You can change your username once every 30 days.",
+        helpText: "You can change your username once every 7 days.",
       },
       {
         key: "email",
@@ -23,9 +23,8 @@ const SECTION_DEFINITIONS = [
         type: "string",
         defaultValue: null,
         nullable: true,
-        control: "text",
-        readOnly: true,
-        helpText: "Email updates are managed by account security flows.",
+        control: "email",
+        helpText: "Changing your email requires verification of the new address.",
       },
       {
         key: "name",
