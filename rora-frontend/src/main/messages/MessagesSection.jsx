@@ -36,6 +36,8 @@ import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
 import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
+import SharedPostCard from "./components/SharedPostCard.jsx";
+import SharedPostOverlay from "./components/SharedPostOverlay.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -245,6 +247,9 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [isHidden, setIsHidden] = useState(typeof document !== "undefined" ? document.hidden : false);
   const realtimeEnabled = getRealtimeEnabled();
   const showDevRealtimeLabel = String(import.meta.env.VITE_MAIN_MESSAGES_SHOW_REALTIME_LABEL || "").trim() === "1";
+
+  const [sharedPostOverlay, setSharedPostOverlay] = useState(null);
+  const [sharedLikeCache, setSharedLikeCache] = useState({});
 
   const [groupDraftOpen, setGroupDraftOpen] = useState(false);
   const [groupTitle, setGroupTitle] = useState("");
@@ -954,6 +959,36 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const selectedMainThreadAvatar = threadAvatar(selectedThread);
   const selectedMainThreadHandle = selectedThread?.counterpart?.username ? `@${selectedThread.counterpart.username}` : "";
   const selfHandle = user?.username ? `@${user.username}` : "";
+
+  const joinedVerseKeys = useMemo(() => {
+    const rows = versePriorityContext?.joinedVerses || [];
+    return new Set(rows.map((row) => String(row?.verseType || row?.verseKey || "").toLowerCase()).filter(Boolean));
+  }, [versePriorityContext?.joinedVerses]);
+
+  const isUserInVerse = useCallback((verseType) => {
+    if (!verseType) return false;
+    return joinedVerseKeys.has(String(verseType).toLowerCase());
+  }, [joinedVerseKeys]);
+
+  const handleJoinVerseFromShared = useCallback(async (verseType) => {
+    if (!verseType) return;
+    try {
+      await axios.post("/rora/main/verses/join", { verseType: verseType.toLowerCase() });
+      toast.success(`Joined ${verseType.charAt(0).toUpperCase() + verseType.slice(1)} Verse`);
+      setSharedPostOverlay(null);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to join verse.");
+    }
+  }, []);
+
+  const openSharedPostOverlay = useCallback((sharedContent, initialSlide = 0) => {
+    setSharedPostOverlay({ sharedContent, initialSlide });
+  }, []);
+
+  const handleSharedLikeChange = useCallback((contentId, liked, likeCount) => {
+    if (!contentId) return;
+    setSharedLikeCache((prev) => ({ ...prev, [String(contentId)]: { liked, likeCount } }));
+  }, []);
 
   const lookIntoRows = useMemo(
     () => buildLookIntoRows(lookInto, metaMap, { defaultVerse: versePriorityContext?.defaultVerse }),
@@ -2410,40 +2445,52 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                     </div>
                                   </div>
                                 ) : null}
-                                {media.length > 0 ? (
-                                  <div className="main-chat-media">
-                                    {media.map((item, idx) => {
-                                      const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
-                                      const key = `${message.id}-m-${idx}`;
-                                      if (imageLike && item?.url) {
-                                        return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
-                                            <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
-                                          </a>
-                                        );
-                                      }
-                                      if (item?.url) {
-                                        return (
-                                          <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
-                                            <FileText size={14} />
-                                            <span>{item?.name || "attachment"}</span>
-                                          </a>
-                                        );
-                                      }
-                                      return (
-                                        <span key={key} className="main-chat-attachment-link is-file">
-                                          <FileText size={14} />
-                                          <span>{item?.name || "attachment"}</span>
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
-                                ) : null}
-                                {message.body && !hideBody ? (
-                                  <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
-                                    {linkifyMessage(message.body)}
-                                  </p>
-                                ) : null}
+                                {messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
+                                  <SharedPostCard
+                                    sharedContent={messageMeta.sharedContent}
+                                    messageBody={message.body}
+                                    createdAt={message.createdAt}
+                                    pending={message.pending}
+                                    onOpenOverlay={(slideIdx) => openSharedPostOverlay(messageMeta.sharedContent, slideIdx)}
+                                  />
+                                ) : (
+                                  <>
+                                    {media.length > 0 ? (
+                                      <div className="main-chat-media">
+                                        {media.map((item, idx) => {
+                                          const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
+                                          const key = `${message.id}-m-${idx}`;
+                                          if (imageLike && item?.url) {
+                                            return (
+                                              <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-image">
+                                                <img src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                              </a>
+                                            );
+                                          }
+                                          if (item?.url) {
+                                            return (
+                                              <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
+                                                <FileText size={14} />
+                                                <span>{item?.name || "attachment"}</span>
+                                              </a>
+                                            );
+                                          }
+                                          return (
+                                            <span key={key} className="main-chat-attachment-link is-file">
+                                              <FileText size={14} />
+                                              <span>{item?.name || "attachment"}</span>
+                                            </span>
+                                          );
+                                        })}
+                                      </div>
+                                    ) : null}
+                                    {message.body && !hideBody ? (
+                                      <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
+                                        {linkifyMessage(message.body)}
+                                      </p>
+                                    ) : null}
+                                  </>
+                                )}
                                 </div>
                               </article>
                             </div>
@@ -2756,6 +2803,23 @@ export default function MessagesSection({ versePriorityContext = null }) {
         cooldownUntil={gifAvailability.cooldownUntil}
         onSelect={selectGif}
       />
+
+      {sharedPostOverlay ? (() => {
+        const cid = String(sharedPostOverlay.sharedContent?.contentId || "");
+        const cached = sharedLikeCache[cid];
+        return (
+          <SharedPostOverlay
+            sharedContent={sharedPostOverlay.sharedContent}
+            initialSlide={sharedPostOverlay.initialSlide}
+            isInVerse={isUserInVerse(sharedPostOverlay.sharedContent?.verseType)}
+            likedByMe={cached?.liked ?? false}
+            liveLikeCount={cached?.likeCount ?? null}
+            onLikeChange={(liked, count) => handleSharedLikeChange(cid, liked, count)}
+            onJoinVerse={() => handleJoinVerseFromShared(sharedPostOverlay.sharedContent?.verseType)}
+            onClose={() => setSharedPostOverlay(null)}
+          />
+        );
+      })() : null}
     </section>
   );
 }
