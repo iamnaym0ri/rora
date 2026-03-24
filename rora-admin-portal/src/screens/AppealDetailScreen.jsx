@@ -69,7 +69,7 @@ export default function AppealDetailScreen() {
     return <section className="screen-panel"><div className="empty-state">Loading appeal…</div></section>;
   }
 
-  if (!appeal || error) {
+  if (!appeal) {
     return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">Appeal not found.</div>}</section>;
   }
 

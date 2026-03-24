@@ -353,6 +353,7 @@ export default function VerseNav() {
   const routeStateRef = useRef(routeState);
   const focusPostIntentHandledRef = useRef("");
   const dmThreadIntentHandledRef = useRef("");
+  const profileBoardsIntentHandledRef = useRef("");
   const prevTabletSectionRef = useRef(null);
 
   // Keep local routeState in sync when navigation updates location.state
@@ -2691,6 +2692,35 @@ export default function VerseNav() {
     threadIdFromQuery,
     verseName,
   ]);
+
+  // Deep-link: ?surface=profile-boards → open profile expanded with boards tab (laptop)
+  useEffect(() => {
+    const surface = String(surfaceFromQuery || "").trim().toLowerCase();
+    if (surface !== "profile-boards" || !rawPayload || !subAccnt?.id) return;
+
+    const handledKey = `${verseName}:profile-boards`;
+    if (profileBoardsIntentHandledRef.current === handledKey) return;
+    profileBoardsIntentHandledRef.current = handledKey;
+
+    setRouteState((s) => ({
+      ...s,
+      overlayOverride: {
+        type: "aestheticProfileExpanded",
+        shell: {
+          variant: "modal",
+          width: "60vw",
+          maxWidth: "96vw",
+          height: "min(88vh, 900px)",
+          maxHeight: "88vh",
+        },
+        props: {
+          subAccId: subAccnt.id,
+          tab: "boards",
+          focusBoards: true,
+        },
+      },
+    }));
+  }, [rawPayload, subAccnt?.id, surfaceFromQuery, verseName]);
 
   // Provide params + location state to blocks if needed later
   const ctxValue = useMemo(() => ({

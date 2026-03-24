@@ -11,5 +11,5 @@ export const shareContentSchema = z.object({
   ]),
   contentType: z.string().min(1).max(50),
   contentPreview: z.string().max(500).optional().nullable(),
-  navTarget: z.record(z.unknown()).optional().nullable(),
+  navTarget: z.record(z.string(), z.unknown()).optional().nullable(),
 });

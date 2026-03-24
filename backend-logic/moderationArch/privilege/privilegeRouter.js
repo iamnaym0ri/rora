@@ -73,14 +73,14 @@ function csrfCheck(req, res, next) {
   const headerVal = req.get(PORTAL_CSRF_HEADER) || "";
 
   if (!cookieVal || !headerVal) {
-    return res.status(403).json({ error: "CSRF token missing" });
+    return res.status(403).json({ code: "csrf_invalid", error: "CSRF token missing" });
   }
 
   const cookieBuf = Buffer.from(cookieVal);
   const headerBuf = Buffer.from(headerVal);
 
   if (cookieBuf.length !== headerBuf.length || !crypto.timingSafeEqual(cookieBuf, headerBuf)) {
-    return res.status(403).json({ error: "CSRF token invalid" });
+    return res.status(403).json({ code: "csrf_invalid", error: "CSRF token invalid" });
   }
 
   next();

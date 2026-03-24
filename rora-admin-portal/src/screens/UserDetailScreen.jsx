@@ -82,7 +82,7 @@ export default function UserDetailScreen() {
     return <section className="screen-panel"><div className="empty-state">Loading user detail…</div></section>;
   }
 
-  if (!user || error) {
+  if (!user) {
     return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">User not found.</div>}</section>;
   }
 

@@ -247,6 +247,7 @@ export default function AestheticProfileExpandedBlock({
   subAccId,
   focus, // { kind, id } | null
   tab = "posts",
+  focusBoards = false,
   identity: identityProp,
   privacy: privacyProp = null,
   boards: boardsProp,
@@ -936,6 +937,11 @@ export default function AestheticProfileExpandedBlock({
       return { type: "post", postId: focus.id, source: "profile" };
     }
 
+    // Only show the first board when deep-linked from "View All" in Rora Main
+    if (focusBoards && boards[0]?.id != null) {
+      return { type: "board", boardId: boards[0].id };
+    }
+
     const firstMediaPost = posts.find((p) => !!firstMediaUrl(p));
     if (firstMediaPost?.id != null) {
       return { type: "post", postId: firstMediaPost.id, source: "profile" };
@@ -951,7 +957,7 @@ export default function AestheticProfileExpandedBlock({
     }
 
     return { type: "empty" };
-  }, [boards, focus, posts, privateLocked, tagged, tweets]);
+  }, [boards, focus, focusBoards, posts, privateLocked, tagged, tweets]);
 
   const [rightPane, setRightPane] = useState(buildInitialRightPane);
   useEffect(() => {

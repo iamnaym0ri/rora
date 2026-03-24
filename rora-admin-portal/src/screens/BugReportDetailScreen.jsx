@@ -102,7 +102,7 @@ export default function BugReportDetailScreen() {
     return <section className="screen-panel"><div className="empty-state">Loading bug report…</div></section>;
   }
 
-  if (!report || error) {
+  if (!report) {
     return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">Bug report not found.</div>}</section>;
   }
 

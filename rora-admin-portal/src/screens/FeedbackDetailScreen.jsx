@@ -67,7 +67,7 @@ export default function FeedbackDetailScreen() {
     return <section className="screen-panel"><div className="empty-state">Loading feedback…</div></section>;
   }
 
-  if (!feedback || error) {
+  if (!feedback) {
     return <section className="screen-panel">{error ? <div className="inline-error">{error}</div> : <div className="empty-state">Feedback not found.</div>}</section>;
   }
 

@@ -1386,6 +1386,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     open: false,
     verseKey: "",
     verseName: "",
+    deepLink: null,
   });
 
   const [profilePayload, setProfilePayload] = useState(null);
@@ -1900,13 +1901,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     }
   }, [selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
-  const promptEnterVerse = useCallback((verseKey, verseName = "") => {
+  const promptEnterVerse = useCallback((verseKey, verseName = "", deepLink = null) => {
     const key = normalizeVerseKey(verseKey);
     if (!key) return;
     setEnterVersePrompt({
       open: true,
       verseKey: key,
       verseName: String(verseName || ""),
+      deepLink,
     });
   }, []);
 
@@ -1915,11 +1917,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       open: false,
       verseKey: "",
       verseName: "",
+      deepLink: null,
     });
   }, []);
 
   const confirmEnterVersePrompt = useCallback(async () => {
     const key = normalizeVerseKey(enterVersePrompt.verseKey);
+    const deepLink = enterVersePrompt.deepLink;
     if (!key) {
       closeEnterVersePrompt();
       return;
@@ -1932,7 +1936,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
           surface: "overview",
           context: {
             sourcePanel: selectedPanelKey || "activity",
-            surfaceHint: "activityPrompt",
+            surfaceHint: deepLink?.surface || "activityPrompt",
             subaccountId: selectedSubaccount?.id || undefined,
           },
         }),
@@ -1941,8 +1945,17 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } catch {
       // Best effort; never block navigation.
     }
-    navigate(`/verse/${key}?surface=activity`);
-  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, navigate, selectedPanelKey, selectedSubaccount?.id]);
+
+    if (deepLink?.surface === "boards") {
+      if (isTabletOverviewLayout) {
+        navigate(`/verse/${key}/board`);
+      } else {
+        navigate(`/verse/${key}?surface=profile-boards`);
+      }
+    } else {
+      navigate(`/verse/${key}?surface=activity`);
+    }
+  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, enterVersePrompt.deepLink, isTabletOverviewLayout, navigate, selectedPanelKey, selectedSubaccount?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {
@@ -2420,7 +2433,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     activeTab={aestheticFeedTab}
                     onTabChange={setAestheticFeedTab}
                     onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                    onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                    onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName, { surface: "boards" })}
                     onSelectPost={(item) => {
                       const postId = Number(item?.id);
                       setSelectedPost(item);

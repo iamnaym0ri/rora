@@ -138,9 +138,6 @@ export async function buildCockpitData(userId) {
   const visible = active.slice(0, COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
   const overflow = active.slice(COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
 
-  // Assign display slots
-  visible.forEach((s, i) => (s.displaySlot = i));
-
   return { visible, overflow, deactivated };
 }
 

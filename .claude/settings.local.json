@@ -70,7 +70,10 @@
       "Bash(ls -la /c/Users/Joshua/projects/rora/aestheticBuilder/*.js)",
       "Bash(sqlite3 /c/Users/Joshua/projects/rora/supabase/db.sqlite)",
       "Bash(find C:UsersJoshuaprojectsrorasrc -type f -name *Settings* -o -name *settings*)",
-      "Bash(find /c/Users/Joshua/projects/rora/src -type f \\\\\\(-name *Settings* -o -name *settings* \\\\\\))"
+      "Bash(find /c/Users/Joshua/projects/rora/src -type f \\\\\\(-name *Settings* -o -name *settings* \\\\\\))",
+      "Bash(ls -la /c/Users/Joshua/projects/rora/backend-logic/migrations/*main_message*)",
+      "Bash(ls -la /c/Users/Joshua/projects/rora/docs/*.md)",
+      "Bash(xargs wc:*)"
     ]
   }
 }

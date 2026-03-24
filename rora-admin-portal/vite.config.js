@@ -3,7 +3,7 @@ import path from "path";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
-const PORTAL_API_PATTERN = /^\/p\/[^/]+\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|accounts(?:\/(?:create|[^/]+\/(?:suspend|revoke|reset-credentials)))?|policy\/(?:active|versions|create|\d+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions))$/;
+const PORTAL_API_PATTERN = /^\/p\/[^/]+\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban))|accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials)))?|policy\/(?:active|versions|create|[^/]+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions)|bug-reports(?:\/(?:[^/]+(?:\/(?:status|override-severity|assign|comment|resolve))?))?|feedback(?:\/(?:[^/]+(?:\/(?:respond|close|assign))?))?|appeals(?:\/(?:[^/]+(?:\/(?:uphold|overturn|escalate)))?)?)$/;
 
 function shouldServePortalShell(req) {
   const pathname = String(req.url || "").split("?")[0];

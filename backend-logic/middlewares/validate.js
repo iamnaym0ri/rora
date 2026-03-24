@@ -12,7 +12,16 @@
 
 export function validate(schema) {
   return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    let result;
+    try {
+      result = schema.safeParse(req.body);
+    } catch (err) {
+      return res.status(400).json({
+        code: "validation_error",
+        error: "Invalid request body",
+        message: "Invalid request body",
+      });
+    }
     if (!result.success) {
       const details = result.error.issues.map((issue) => ({
         path: issue.path.join("."),
@@ -20,6 +29,7 @@ export function validate(schema) {
       }));
       return res.status(400).json({
         code: "validation_error",
+        error: "Invalid request body",
         message: "Invalid request body",
         details,
       });
