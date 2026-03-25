@@ -40,6 +40,7 @@ const ACTION_TIERS = {
   ban_user: "mod",
   lift_own_ban: "mod",
   lift_any_ban: "admin",
+  erase_user: "root",
 
   // User detail
   view_user_history: "mod",
@@ -119,6 +120,7 @@ const STEP_UP_REQUIRED = new Set([
   "set_ip_allowlist",
   "mass_session_revoke",
   "export_audit",
+  "erase_user",
 ]);
 
 /**

@@ -55,37 +55,10 @@ export default function SharedPostOverlay({
   const [commentCount, setCommentCount] = useState(Number(sharedContent?.commentCount || 0));
   const [busy, setBusy] = useState("");
   const overlayRef = useRef(null);
-  const hydratedRef = useRef(false);
 
-  // Sync from parent when props change (e.g. parent already fetched)
+  // Sync from parent — parent fetches fresh like status BEFORE opening this overlay
   useEffect(() => { setLiked(likedByMe); }, [likedByMe]);
   useEffect(() => { if (liveLikeCount != null) setLikeCount(liveLikeCount); }, [liveLikeCount]);
-
-  // Hydrate real-time like status from backend on first mount
-  useEffect(() => {
-    const postId = sharedContent?.contentId;
-    if (!postId || !isInVerse || hydratedRef.current) return;
-    hydratedRef.current = true;
-    let cancelled = false;
-    axios.get(`/rora/main/content/${postId}`)
-      .then((res) => {
-        if (cancelled) return;
-        const post = res.data;
-        const realLiked = !!post?.likedByMe;
-        const counters = post?.counters || {};
-        const realLikeCount = counters.likeCount != null ? Number(counters.likeCount) : null;
-        const realCommentCount = counters.commentCount != null ? Number(counters.commentCount) : null;
-
-        setLiked(realLiked);
-        if (realLikeCount != null) setLikeCount(realLikeCount);
-        if (realCommentCount != null) setCommentCount(realCommentCount);
-
-        // Push to parent so it persists across overlay close/reopen
-        if (onLikeChange && realLikeCount != null) onLikeChange(realLiked, realLikeCount);
-      })
-      .catch(() => { /* non-critical */ });
-    return () => { cancelled = true; };
-  }, [sharedContent?.contentId, isInVerse, onLikeChange]);
 
   // Touch swipe support
   const touchStartRef = useRef(null);

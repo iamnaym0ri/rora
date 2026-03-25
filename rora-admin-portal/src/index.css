@@ -997,6 +997,18 @@ a {
   gap: 0.9rem;
 }
 
+.inline-confirm--destructive {
+  border: 1px solid var(--portal-danger, #e53935);
+  padding: 1rem;
+  border-radius: 4px;
+}
+
+.inline-confirm__warning {
+  color: var(--portal-danger, #e53935);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 .reason-field {
   border: 1px solid var(--portal-line);
   padding: 0.85rem;

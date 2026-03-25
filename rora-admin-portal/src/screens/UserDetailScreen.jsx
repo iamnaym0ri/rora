@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
@@ -7,6 +7,8 @@ import { formatCount, formatDateTime, formatReasonCode, formatStatusLabel, forma
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const USER_TABS = ["moderation", "restrictions", "bans", "appeals"];
+const ERASE_CONFIRM_TEXT = "ERASE ACCOUNT";
+const PURGE_CONFIRM_TEXT = "PURGE RECORDS";
 
 function banTone(isBanned) {
   return isBanned ? "danger" : "accent";
@@ -15,6 +17,7 @@ function banTone(isBanned) {
 export default function UserDetailScreen() {
   const { userId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { can } = usePortal();
   const [detail, setDetail] = useState(null);
   const [activeTab, setActiveTab] = useState("moderation");
@@ -24,6 +27,11 @@ export default function UserDetailScreen() {
   const [busy, setBusy] = useState("");
   const [restrictionOpen, setRestrictionOpen] = useState(false);
   const [banOpen, setBanOpen] = useState(false);
+  const [eraseOpen, setEraseOpen] = useState(false);
+  const [eraseConfirm, setEraseConfirm] = useState("");
+  const [accountErased, setAccountErased] = useState(false);
+  const [purgeOpen, setPurgeOpen] = useState(false);
+  const [purgeConfirm, setPurgeConfirm] = useState("");
   const [restrictionHours, setRestrictionHours] = useState("24");
   const [restrictionReasons, setRestrictionReasons] = useState([]);
   const [banReason, setBanReason] = useState([]);
@@ -68,6 +76,8 @@ export default function UserDetailScreen() {
       await loadDetail();
       setRestrictionOpen(false);
       setBanOpen(false);
+      setEraseOpen(false);
+      setEraseConfirm("");
       setRestrictionReasons([]);
       setBanReason([]);
       setNotice("User action applied.");
@@ -125,7 +135,7 @@ export default function UserDetailScreen() {
             </div>
           </div>
 
-          {(canRestrict || can("ban_user") || can("lift_own_ban") || can("lift_any_ban")) ? (
+          {(canRestrict || can("ban_user") || can("lift_own_ban") || can("lift_any_ban") || can("erase_user")) ? (
             <div className="detail-panel__section">
               <h2>Action bar</h2>
               <div className="inline-actions">
@@ -147,6 +157,15 @@ export default function UserDetailScreen() {
                     disabled={busy === "lift-ban" || !user.is_banned}
                   >
                     {busy === "lift-ban" ? "Lifting…" : "Lift ban"}
+                  </button>
+                ) : null}
+                {can("erase_user") ? (
+                  <button
+                    type="button"
+                    className="button button--danger"
+                    onClick={() => { setEraseOpen((current) => !current); setEraseConfirm(""); }}
+                  >
+                    Erase account
                   </button>
                 ) : null}
               </div>
@@ -198,6 +217,116 @@ export default function UserDetailScreen() {
                       Cancel
                     </button>
                   </div>
+                </div>
+              ) : null}
+
+              {eraseOpen && !accountErased ? (
+                <div className="inline-confirm inline-confirm--destructive">
+                  <p className="inline-confirm__warning">
+                    This will permanently delete all data for <strong>@{user.username}</strong> (ID {user.user_id}).
+                    Posts, messages, likes, friends, verse sub-accounts, settings — everything.
+                    Moderation records will be preserved. This action cannot be undone.
+                  </p>
+                  <label className="field">
+                    <span>Type <strong>{ERASE_CONFIRM_TEXT}</strong> to confirm</span>
+                    <input
+                      type="text"
+                      value={eraseConfirm}
+                      onChange={(event) => setEraseConfirm(event.target.value)}
+                      placeholder={ERASE_CONFIRM_TEXT}
+                      autoComplete="off"
+                    />
+                  </label>
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="button button--danger"
+                      onClick={() => {
+                        setBusy("erase");
+                        setError("");
+                        setNotice("");
+                        api.post(`/users/${userId}/erase`, {})
+                          .then(() => {
+                            setNotice("Account permanently erased. Moderation records preserved.");
+                            setEraseOpen(false);
+                            setEraseConfirm("");
+                            setAccountErased(true);
+                            setBusy("");
+                          })
+                          .catch((actionError) => {
+                            setError(actionError?.message || "Unable to erase account.");
+                            setBusy("");
+                          });
+                      }}
+                      disabled={busy === "erase" || eraseConfirm !== ERASE_CONFIRM_TEXT}
+                    >
+                      {busy === "erase" ? "Erasing…" : "Permanently erase account"}
+                    </button>
+                    <button type="button" className="button button--ghost" onClick={() => { setEraseOpen(false); setEraseConfirm(""); }} disabled={busy === "erase"}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {accountErased ? (
+                <div className="inline-confirm inline-confirm--destructive">
+                  <p className="inline-confirm__warning">
+                    Account erased. Moderation records (reports, decisions, appeals, events) are still on file.
+                  </p>
+                  {!purgeOpen ? (
+                    <div className="inline-actions">
+                      <button type="button" className="button button--danger" onClick={() => setPurgeOpen(true)}>
+                        Purge moderation records
+                      </button>
+                      <button type="button" className="button button--ghost" onClick={() => navigate("/users")}>
+                        Done — return to users
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <p style={{ fontSize: "0.82rem", opacity: 0.8 }}>
+                        This will delete all moderation states, content reports filed by this user, moderation events, and appeals.
+                        The audit log entry for the erasure itself is retained.
+                      </p>
+                      <label className="field">
+                        <span>Type <strong>{PURGE_CONFIRM_TEXT}</strong> to confirm</span>
+                        <input
+                          type="text"
+                          value={purgeConfirm}
+                          onChange={(event) => setPurgeConfirm(event.target.value)}
+                          placeholder={PURGE_CONFIRM_TEXT}
+                          autoComplete="off"
+                        />
+                      </label>
+                      <div className="inline-actions">
+                        <button
+                          type="button"
+                          className="button button--danger"
+                          onClick={() => {
+                            setBusy("purge");
+                            setError("");
+                            api.post(`/users/${userId}/purge-records`, {})
+                              .then(() => {
+                                setNotice("Moderation records purged.");
+                                setBusy("");
+                                setTimeout(() => navigate("/users"), 1500);
+                              })
+                              .catch((actionError) => {
+                                setError(actionError?.message || "Unable to purge records.");
+                                setBusy("");
+                              });
+                          }}
+                          disabled={busy === "purge" || purgeConfirm !== PURGE_CONFIRM_TEXT}
+                        >
+                          {busy === "purge" ? "Purging…" : "Confirm purge"}
+                        </button>
+                        <button type="button" className="button button--ghost" onClick={() => { setPurgeOpen(false); setPurgeConfirm(""); }} disabled={busy === "purge"}>
+                          Cancel
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : null}
             </div>

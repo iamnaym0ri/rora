@@ -728,6 +728,97 @@ router.post("/users/:userId/lift-ban", async (req, res) => {
   }
 });
 
+// ─── Root-only: Erase user (atomic cascade delete via DB transaction) ─
+
+router.post("/users/:userId/erase", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const userId = parseInt(req.params.userId);
+    if (!userId || isNaN(userId)) return res.status(400).json({ error: "Invalid user ID" });
+
+    // Root-only, requires step-up
+    assertCan(actor, "erase_user");
+    if (requiresStepUp("erase_user") && !req.stepUpVerified) {
+      return res.status(403).json({ code: "step_up_required", error: "Step-up authentication required for account erasure" });
+    }
+
+    // Atomic cascade — single DB transaction, all-or-nothing
+    const { data: result, error: rpcErr } = await supabase.rpc("erase_user_cascade", {
+      p_user_id: userId,
+    });
+
+    if (rpcErr) {
+      // RPC raised an exception — nothing was deleted
+      logger.error({ err: rpcErr, userId, context: "eraseUser" }, "Atomic erase failed — rolled back");
+      const status = rpcErr.message?.includes("not found") ? 404 : 500;
+      return res.status(status).json({ error: rpcErr.message });
+    }
+
+    // ── Audit log (fire-and-forget, after successful erase) ──
+    auditService.recordAuditEvent({
+      actorAccountId: actor.id,
+      actorTier: actor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.USER_ERASED,
+      targetType: PRIV_AUDIT_TARGETS.USER,
+      targetId: String(userId),
+      payload: {
+        username: result?.username,
+        subAccountsErased: result?.sub_accounts_erased || 0,
+        postsErased: result?.posts_erased || 0,
+        boardsErased: result?.boards_erased || 0,
+      },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+      stepUpVerified: true,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ erased: true, ...result });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ─── Root-only: Purge moderation records for an already-erased user ──
+
+router.post("/users/:userId/purge-records", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const userId = parseInt(req.params.userId);
+    if (!userId || isNaN(userId)) return res.status(400).json({ error: "Invalid user ID" });
+
+    assertCan(actor, "erase_user");
+    if (requiresStepUp("erase_user") && !req.stepUpVerified) {
+      return res.status(403).json({ code: "step_up_required", error: "Step-up authentication required for record purge" });
+    }
+
+    const { data: result, error: rpcErr } = await supabase.rpc("purge_user_mod_records", {
+      p_user_id: userId,
+    });
+
+    if (rpcErr) {
+      logger.error({ err: rpcErr, userId, context: "purgeRecords" }, "Record purge failed");
+      const status = rpcErr.message?.includes("still exists") ? 400 : 500;
+      return res.status(status).json({ error: rpcErr.message });
+    }
+
+    auditService.recordAuditEvent({
+      actorAccountId: actor.id,
+      actorTier: actor.tier,
+      actionType: "mod_records_purged",
+      targetType: PRIV_AUDIT_TARGETS.USER,
+      targetId: String(userId),
+      payload: result,
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+      stepUpVerified: true,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ purged: true, ...result });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
 // ─── Account Management ─────────────────────────────────────────────
 
 router.get("/accounts", async (req, res) => {
@@ -1386,13 +1477,13 @@ router.get("/users/search", async (req, res) => {
 
     if (!q || q.length < 2) return res.json({ users: [] });
 
-    // Search by username or user_id
+    // Search by username or user_id — username lives on the `rora` table, not user_profiles
     const isNumeric = /^\d+$/.test(q);
     let query;
     if (isNumeric) {
-      query = supabase.from("user_profiles").select("user_id, username, created_at").eq("user_id", parseInt(q)).limit(1);
+      query = supabase.from("rora").select("id, username, created_at").eq("id", parseInt(q)).limit(1);
     } else {
-      query = supabase.from("user_profiles").select("user_id, username, created_at").ilike("username", `%${q}%`).limit(limit);
+      query = supabase.from("rora").select("id, username, created_at").ilike("username", `%${q}%`).limit(limit);
     }
 
     const { data: users, error } = await query;
@@ -1400,15 +1491,15 @@ router.get("/users/search", async (req, res) => {
 
     // Enrich with moderation info
     const enriched = await Promise.all((users || []).map(async (u) => {
-      const uid = String(u.user_id);
+      const uid = String(u.id);
       const [banState, removedCount, reportCount] = await Promise.all([
         repository.getSubjectState("user_profile", uid),
-        supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", u.user_id).eq("visibility_state", VISIBILITY_STATES.REMOVED),
+        supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", u.id).eq("visibility_state", VISIBILITY_STATES.REMOVED),
         supabase.from("content_reports").select("*", { count: "exact", head: true }).eq("subject_id", uid).in("status", ["open", "under_review", "escalated"]),
       ]);
 
       return {
-        user_id: u.user_id,
+        user_id: u.id,
         username: u.username,
         created_at: u.created_at,
         is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
@@ -1429,7 +1520,7 @@ router.get("/users/:userId/detail", async (req, res) => {
     const userId = req.params.userId;
 
     const [profileResult, banState, modEvents, removedCount, appeals] = await Promise.all([
-      supabase.from("user_profiles").select("user_id, username, created_at").eq("user_id", parseInt(userId)).maybeSingle(),
+      supabase.from("rora").select("id, username, created_at").eq("id", parseInt(userId)).maybeSingle(),
       repository.getSubjectState("user_profile", userId),
       supabase.from("moderation_events").select("*").eq("actor_id", userId).order("created_at", { ascending: false }).limit(100),
       supabase.from("moderation_subject_state").select("*", { count: "exact", head: true }).eq("owner_user_id", parseInt(userId)).eq("visibility_state", VISIBILITY_STATES.REMOVED),
@@ -1440,7 +1531,7 @@ router.get("/users/:userId/detail", async (req, res) => {
 
     return res.json({
       user: {
-        user_id: profileResult.data.user_id,
+        user_id: profileResult.data.id,
         username: profileResult.data.username,
         created_at: profileResult.data.created_at,
         is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,

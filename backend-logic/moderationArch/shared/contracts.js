@@ -95,6 +95,7 @@ export const MOD_EVENT_TYPES = {
   RESTORED: "restored",
   ACCOUNT_RESTRICTED: "account_restricted",
   ACCOUNT_BANNED: "account_banned",
+  ACCOUNT_ERASED: "account_erased",
 };
 
 // ─── Actor Types ────────────────────────────────────────────────────
@@ -157,6 +158,7 @@ export const PRIV_AUDIT_ACTIONS = {
   USER_RESTRICTED: "user_restricted",
   USER_BANNED: "user_banned",
   USER_BAN_LIFTED: "user_ban_lifted",
+  USER_ERASED: "user_erased",
   REPORT_RESOLVED: "report_resolved",
   REPORT_ESCALATED: "report_escalated",
   POLICY_VERSION_CREATED: "policy_version_created",

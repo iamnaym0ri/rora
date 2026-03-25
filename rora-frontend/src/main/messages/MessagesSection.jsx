@@ -981,7 +981,25 @@ export default function MessagesSection({ versePriorityContext = null }) {
     }
   }, []);
 
-  const openSharedPostOverlay = useCallback((sharedContent, initialSlide = 0) => {
+  const openSharedPostOverlay = useCallback(async (sharedContent, initialSlide = 0) => {
+    const cid = String(sharedContent?.contentId || "");
+    // Always fetch fresh like status from backend BEFORE showing the overlay
+    if (cid) {
+      try {
+        const res = await axios.get(`/rora/main/content/${cid}`);
+        const post = res.data;
+        const counters = post?.counters || {};
+        setSharedLikeCache((prev) => ({
+          ...prev,
+          [cid]: {
+            liked: post?.likedByMe === true,
+            likeCount: Number(counters.likeCount ?? post?.likeCount ?? sharedContent?.likeCount ?? 0),
+          },
+        }));
+      } catch {
+        // fall back to snapshot data from the shared content
+      }
+    }
     setSharedPostOverlay({ sharedContent, initialSlide });
   }, []);
 
