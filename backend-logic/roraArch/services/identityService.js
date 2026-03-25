@@ -13,6 +13,7 @@ import { emitUpdatedProfile } from "./friendActivityService.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { supabase } from "../../shared/db.js";
 import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
@@ -166,6 +167,47 @@ export async function login(req, res) {
     const match = await bcrypt.compare(passwordInput, foundUser.password);
     if (!match) {
       return res.status(401).json({ message: "Invalid credentials.", code: "invalid_credentials" });
+    }
+
+    // ── Ban / suspension check ──────────────────────────────────
+    const { data: modState } = await supabase
+      .from("moderation_subject_state")
+      .select("visibility_state, metadata")
+      .eq("subject_type", "user_profile")
+      .eq("subject_id", String(foundUser.id))
+      .maybeSingle();
+
+    if (modState && modState.visibility_state === "removed") {
+      const meta = modState.metadata || {};
+      if (meta.ban_type === "suspension" && meta.suspended_until) {
+        const expiresAt = new Date(meta.suspended_until);
+        if (expiresAt > new Date()) {
+          return res.status(403).json({
+            message: "Your account has been suspended.",
+            code: "account_suspended",
+            suspended_until: meta.suspended_until,
+            appeal_eligible: true,
+          });
+        }
+        // Suspension expired — auto-lift and allow login
+        await supabase
+          .from("moderation_subject_state")
+          .update({
+            visibility_state: "visible",
+            decision_state: "clean",
+            metadata: { ...meta, ban_type: "expired", lifted_at: new Date().toISOString() },
+            updated_at: new Date().toISOString(),
+          })
+          .eq("subject_type", "user_profile")
+          .eq("subject_id", String(foundUser.id));
+      } else {
+        // Permanent ban — no appeal
+        return res.status(403).json({
+          message: "Your account has been permanently banned.",
+          code: "account_banned",
+          appeal_eligible: false,
+        });
+      }
     }
 
     const profile = await identityModel.findUserProfile(foundUser.id);

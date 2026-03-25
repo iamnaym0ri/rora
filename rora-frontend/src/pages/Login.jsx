@@ -284,9 +284,20 @@ export default function Login() {
       navigate("/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);
+      const code = String(error?.response?.data?.code || "");
       const message = String(error?.response?.data?.message || "Unable to log in right now.");
 
-      if (status === 404) {
+      if (code === "account_banned") {
+        setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned." }));
+      } else if (code === "account_suspended") {
+        const until = error?.response?.data?.suspended_until;
+        const formattedDate = until ? new Date(until).toLocaleDateString() : "a future date";
+        setErrors((prev) => ({
+          ...prev,
+          form: `Your account has been suspended until ${formattedDate}. You may submit an appeal.`,
+          _suspended: true,
+        }));
+      } else if (status === 404) {
         setErrors((prev) => ({ ...prev, identifier: "No account found with that email or username." }));
       } else if (status === 401) {
         setErrors((prev) => ({ ...prev, password: "Incorrect password. Please try again." }));
@@ -326,7 +337,14 @@ export default function Login() {
             <p>{oauthNotice.message}</p>
           </div>
         ) : null}
-        {errors.form ? <p className="auth-entry-alert is-error">{errors.form}</p> : null}
+        {errors.form ? (
+          <div className="auth-entry-alert is-error">
+            <p>{errors.form}</p>
+            {errors._suspended ? (
+              <Link to="/appeal" className="auth-entry-appeal-link">Submit an appeal</Link>
+            ) : null}
+          </div>
+        ) : null}
 
         {oauthNotice ? (
           <div className="auth-entry-inline-actions">

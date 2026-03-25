@@ -72,6 +72,7 @@ export async function upsertSubjectState({
   confidenceScores = {},
   policyVersion = null,
   actionedBy = null,
+  metadata = {},
 }) {
   const row = {
     subject_type: subjectType,
@@ -86,6 +87,7 @@ export async function upsertSubjectState({
     confidence_scores: confidenceScores,
     policy_version: policyVersion,
     actioned_by: actionedBy,
+    metadata,
     updated_at: new Date().toISOString(),
   };
 

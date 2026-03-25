@@ -661,7 +661,13 @@ router.post("/users/:userId/ban", async (req, res) => {
       decisionState: DECISION_STATES.ACTIONED,
       reasonCodes: [reason || "other"],
       actionedBy: req.privilegedActor.id,
+      metadata: { ban_type: "permanent" },
     });
+
+    // Revoke all active sessions for the banned user
+    supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) })
+      .then(({ data }) => logger.info({ userId, sessionsRevoked: data, context: "ban" }, "Sessions revoked after ban"))
+      .catch((err) => logger.error({ err, userId, context: "ban" }, "Failed to revoke sessions after ban"));
 
     recordPrivilegedEvent({
       subjectType: "user_profile",
@@ -680,12 +686,65 @@ router.post("/users/:userId/ban", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.USER_BANNED,
       targetType: PRIV_AUDIT_TARGETS.USER,
       targetId: userId,
-      payload: { reason },
+      payload: { reason, ban_type: "permanent" },
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ banned: true });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/users/:userId/suspend", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "suspend_user");
+    const userId = req.params.userId;
+    const { reason, duration_days } = req.body;
+    const days = Math.max(1, Math.min(365, parseInt(duration_days) || 7));
+    const suspendedUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+    await repository.upsertSubjectState({
+      subjectType: "user_profile",
+      subjectId: String(userId),
+      originArchitecture: "main",
+      ownerUserId: Number(userId),
+      visibilityState: VISIBILITY_STATES.REMOVED,
+      decisionState: DECISION_STATES.ACTIONED,
+      reasonCodes: [reason || "other"],
+      actionedBy: req.privilegedActor.id,
+      metadata: { ban_type: "suspension", suspended_until: suspendedUntil },
+    });
+
+    // Revoke all active sessions for the suspended user
+    supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) })
+      .then(({ data }) => logger.info({ userId, sessionsRevoked: data, context: "suspend" }, "Sessions revoked after suspension"))
+      .catch((err) => logger.error({ err, userId, context: "suspend" }, "Failed to revoke sessions after suspension"));
+
+    recordPrivilegedEvent({
+      subjectType: "user_profile",
+      subjectId: String(userId),
+      eventType: MOD_EVENT_TYPES.ACCOUNT_RESTRICTED,
+      actor: req.privilegedActor,
+      newState: { visibility: VISIBILITY_STATES.REMOVED, decision: DECISION_STATES.ACTIONED },
+      reasonCodes: [reason || "other"],
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.USER_RESTRICTED,
+      targetType: PRIV_AUDIT_TARGETS.USER,
+      targetId: userId,
+      payload: { reason, ban_type: "suspension", duration_days: days, suspended_until: suspendedUntil },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+    return res.json({ suspended: true, duration_days: days, suspended_until: suspendedUntil });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1529,12 +1588,17 @@ router.get("/users/:userId/detail", async (req, res) => {
 
     if (!profileResult.data) return res.status(404).json({ error: "User not found" });
 
+    const isBanned = banState?.visibility_state === VISIBILITY_STATES.REMOVED;
+    const banMeta = banState?.metadata || {};
+
     return res.json({
       user: {
         user_id: profileResult.data.id,
         username: profileResult.data.username,
         created_at: profileResult.data.created_at,
-        is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
+        is_banned: isBanned,
+        ban_type: isBanned ? (banMeta.ban_type || "permanent") : null,
+        suspended_until: isBanned && banMeta.ban_type === "suspension" ? banMeta.suspended_until : null,
       },
       moderationHistory: modEvents.data || [],
       removedContentCount: removedCount.count || 0,

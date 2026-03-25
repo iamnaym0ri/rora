@@ -74,7 +74,9 @@
       "Bash(ls -la /c/Users/Joshua/projects/rora/backend-logic/migrations/*main_message*)",
       "Bash(ls -la /c/Users/Joshua/projects/rora/docs/*.md)",
       "Bash(xargs wc:*)",
-      "Bash(ls -la backend-logic/migrations/*.sql)"
+      "Bash(ls -la backend-logic/migrations/*.sql)",
+      "Bash(find /c/Users/Joshua/projects/rora -path */node_modules -prune -o -type f -name server.js -o -name app.js -o -name index.js)",
+      "Bash(find /c/Users/Joshua/projects/rora/backend-logic -path */node_modules -prune -o -type f -name *ogin* -o -name *auth* -o -name *session*)"
     ]
   }
 }

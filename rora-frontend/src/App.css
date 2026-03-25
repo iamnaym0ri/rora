@@ -1202,3 +1202,97 @@ p {
     max-height: none;
   }
 }
+
+/* ─── Appeal Page ────────────────────────────────────────────────── */
+
+.appeal-error {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.appeal-form {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.appeal-field {
+  display: grid;
+  gap: 5px;
+}
+
+.appeal-field label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: rgba(230, 238, 250, 0.82);
+}
+
+.appeal-field input,
+.appeal-field textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.5);
+  color: rgba(244, 248, 255, 0.95);
+  font-size: 0.92rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.appeal-field input:focus,
+.appeal-field textarea:focus {
+  outline: none;
+  border-color: rgba(140, 160, 220, 0.6);
+}
+
+.appeal-hint {
+  font-size: 0.76rem;
+  color: rgba(200, 210, 230, 0.55);
+}
+
+.appeal-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.appeal-actions button {
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(244, 248, 255, 0.95);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.appeal-actions button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.appeal-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.appeal-actions a {
+  font-size: 0.88rem;
+  color: rgba(180, 195, 230, 0.8);
+}
+
+.auth-entry-appeal-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: rgba(180, 195, 230, 0.9);
+  text-decoration: underline;
+}

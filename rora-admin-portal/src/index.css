@@ -151,6 +151,18 @@ a {
   color: #fff;
 }
 
+.button--warning {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.94);
+  background: transparent;
+}
+
+.button--warning:hover:not(:disabled) {
+  border-color: #f59e0b;
+  background: #f59e0b;
+  color: #000;
+}
+
 .button--ghost,
 .button--link {
   padding-left: 0;

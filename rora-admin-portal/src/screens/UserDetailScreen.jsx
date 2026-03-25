@@ -35,6 +35,9 @@ export default function UserDetailScreen() {
   const [restrictionHours, setRestrictionHours] = useState("24");
   const [restrictionReasons, setRestrictionReasons] = useState([]);
   const [banReason, setBanReason] = useState([]);
+  const [suspendOpen, setSuspendOpen] = useState(false);
+  const [suspendDays, setSuspendDays] = useState("7");
+  const [suspendReason, setSuspendReason] = useState([]);
 
   async function loadDetail() {
     setLoading(true);
@@ -75,10 +78,12 @@ export default function UserDetailScreen() {
       await request();
       await loadDetail();
       setRestrictionOpen(false);
+      setSuspendOpen(false);
       setBanOpen(false);
       setEraseOpen(false);
       setEraseConfirm("");
       setRestrictionReasons([]);
+      setSuspendReason([]);
       setBanReason([]);
       setNotice("User action applied.");
     } catch (actionError) {
@@ -122,7 +127,13 @@ export default function UserDetailScreen() {
               </div>
               <div>
                 <span className="detail-meta-grid__label">Ban status</span>
-                <StatusBadge tone={banTone(user.is_banned)}>{user.is_banned ? "Banned" : "Active"}</StatusBadge>
+                <StatusBadge tone={banTone(user.is_banned)}>
+                  {user.is_banned
+                    ? user.ban_type === "suspension"
+                      ? `Suspended until ${new Date(user.suspended_until).toLocaleDateString()}`
+                      : "Permanently banned"
+                    : "Active"}
+                </StatusBadge>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Removed content</span>
@@ -135,13 +146,18 @@ export default function UserDetailScreen() {
             </div>
           </div>
 
-          {(canRestrict || can("ban_user") || can("lift_own_ban") || can("lift_any_ban") || can("erase_user")) ? (
+          {(canRestrict || can("suspend_user") || can("ban_user") || can("lift_own_ban") || can("lift_any_ban") || can("erase_user")) ? (
             <div className="detail-panel__section">
               <h2>Action bar</h2>
               <div className="inline-actions">
                 {canRestrict ? (
                   <button type="button" className="button button--ghost" onClick={() => setRestrictionOpen((current) => !current)}>
                     Temp restrict
+                  </button>
+                ) : null}
+                {can("suspend_user") ? (
+                  <button type="button" className="button button--warning" onClick={() => setSuspendOpen((current) => !current)} disabled={user.is_banned}>
+                    Suspend
                   </button>
                 ) : null}
                 {can("ban_user") ? (
@@ -195,6 +211,40 @@ export default function UserDetailScreen() {
                       {busy === "restrict" ? "Applying…" : "Confirm restriction"}
                     </button>
                     <button type="button" className="button button--ghost" onClick={() => setRestrictionOpen(false)} disabled={busy === "restrict"}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {suspendOpen ? (
+                <div className="inline-confirm">
+                  <p style={{ fontSize: "0.84rem", opacity: 0.8, margin: "0 0 8px" }}>
+                    Suspend this account for a set duration. The user will be unable to log in but may submit an appeal.
+                  </p>
+                  <div className="field-grid field-grid--two">
+                    <label className="field">
+                      <span>Duration (days)</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="365"
+                        value={suspendDays}
+                        onChange={(event) => setSuspendDays(event.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <ReasonCodeField value={suspendReason} onChange={setSuspendReason} required />
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="button button--warning"
+                      onClick={() => runAction("suspend", () => api.post(`/users/${userId}/suspend`, { reason: suspendReason[0] || "other", duration_days: suspendDays }))}
+                      disabled={busy === "suspend" || !suspendReason.length}
+                    >
+                      {busy === "suspend" ? "Suspending…" : "Confirm suspension"}
+                    </button>
+                    <button type="button" className="button button--ghost" onClick={() => setSuspendOpen(false)} disabled={busy === "suspend"}>
                       Cancel
                     </button>
                   </div>

@@ -38,6 +38,7 @@ const ACTION_TIERS = {
   temp_restrict_user_short: "mod",
   temp_restrict_user_long: "mod",
   ban_user: "mod",
+  suspend_user: "mod",
   lift_own_ban: "mod",
   lift_any_ban: "admin",
   erase_user: "root",

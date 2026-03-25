@@ -326,6 +326,86 @@ router.post("/logout", (req, res) => {
   });
 });
 
+// ─── Public Appeal Submission (no auth — user is banned) ─────────────
+
+router.post("/appeal/submit", async (req, res) => {
+  const ip = String(req.ip || req.headers?.["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  const { allowed } = await rateLimitKeyed({ key: `appeal:${ip}`, windowSec: 3600, limit: 3 });
+  if (!allowed) return res.status(429).json({ error: "Too many appeal attempts. Try again later." });
+
+  try {
+    const { identifier, password, statement } = req.body;
+    if (!identifier || !password || !statement) {
+      return res.status(400).json({ error: "All fields are required." });
+    }
+    if (String(statement).trim().length < 20) {
+      return res.status(400).json({ error: "Appeal statement must be at least 20 characters." });
+    }
+
+    // Verify identity
+    const { default: bcrypt } = await import("bcrypt");
+    const { findUserByIdentifier } = await import("./models/identityModel.js");
+    const foundUser = await findUserByIdentifier(String(identifier).trim());
+    if (!foundUser || !foundUser.password) {
+      return res.status(401).json({ error: "Invalid credentials." });
+    }
+    const match = await bcrypt.compare(String(password), foundUser.password);
+    if (!match) {
+      return res.status(401).json({ error: "Invalid credentials." });
+    }
+
+    // Verify they are actually suspended (not permanently banned)
+    const { supabase } = await import("../shared/db.js");
+    const { data: modState } = await supabase
+      .from("moderation_subject_state")
+      .select("visibility_state, metadata")
+      .eq("subject_type", "user_profile")
+      .eq("subject_id", String(foundUser.id))
+      .maybeSingle();
+
+    if (!modState || modState.visibility_state !== "removed") {
+      return res.status(400).json({ error: "Your account is not currently suspended." });
+    }
+    const meta = modState.metadata || {};
+    if (meta.ban_type === "permanent") {
+      return res.status(403).json({ error: "Permanent bans are not eligible for appeal." });
+    }
+
+    // Check for existing open appeal
+    const { data: existingAppeal } = await supabase
+      .from("appeal_submissions")
+      .select("id, status")
+      .eq("subject_type", "user_profile")
+      .eq("subject_id", String(foundUser.id))
+      .in("status", ["open", "under_review"])
+      .maybeSingle();
+
+    if (existingAppeal) {
+      return res.status(409).json({ error: "You already have a pending appeal. Please wait for a response." });
+    }
+
+    // Submit appeal
+    const { data: appeal, error: appealErr } = await supabase
+      .from("appeal_submissions")
+      .insert({
+        appellant_user_id: foundUser.id,
+        subject_type: "user_profile",
+        subject_id: String(foundUser.id),
+        appellant_statement: String(statement).trim(),
+        status: "open",
+      })
+      .select("id")
+      .single();
+
+    if (appealErr) throw appealErr;
+
+    return res.status(201).json({ submitted: true, appealId: appeal.id });
+  } catch (err) {
+    logger.error({ err, context: "publicAppeal" }, "Appeal submission failed");
+    return res.status(500).json({ error: "Unable to submit appeal right now." });
+  }
+});
+
 // ─── Auth Onboarding (OAuth + Email Verification) ───────────────────
 
 // Email/password 3-step signup
