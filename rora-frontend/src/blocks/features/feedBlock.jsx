@@ -12,22 +12,31 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import "../../verse.css";
 
+const FEED_EVENT_ENDPOINT = "/verses/feed/event";
+const FEED_SEED_EVENT_ENDPOINT = "/verses/feed/seed-event";
+const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
+
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
   const u = String(url);
 
-  // already absolute or special schemes
   if (/^https?:\/\//i.test(u) || u.startsWith("data:") || u.startsWith("blob:")) return u;
 
-  // relative path => prefix base
   if (!baseUrl) return u;
   if (u.startsWith("/")) return `${baseUrl}${u}`;
   return `${baseUrl}/${u}`;
 }
 
-const FEED_EVENT_ENDPOINT = "/verses/feed/event";
+function formatSeedLine(item) {
+  const creator = String(item?.creatorName || "").trim();
+  const license = String(item?.licenseType || "").trim();
+  if (creator && license) return `${creator} · ${license}`;
+  if (creator) return creator;
+  if (license) return license;
+  return String(item?.sourcePlatform || "").trim() || "Editorial seed";
+}
 
-export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction}) {
+export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction }) {
   const {
     emitIntent,
     verseId: verseIdCtx,
@@ -39,8 +48,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   } = useVerse();
 
   const verseId = verseIdProp || verseIdCtx;
-
-  // Feed context
   const verseType =
     behavior?.verseType ||
     data?.verseType ||
@@ -48,9 +55,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     verseName ||
     "aesthetics";
 
-  // Aesthetic filter can come from:
-  // - SET_AESTHETIC_FILTER => routeState.aestheticFilter
-  // - FOCUS_AESTHETIC route => routeParams.id
   const aestheticId =
     behavior?.aestheticId ||
     data?.aestheticId ||
@@ -58,8 +62,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     routeParams?.id ||
     null;
 
-  // defaultLane is a feed category (fits, bands, albums…), not an aestheticId.
-  // Pass it as a separate filter param so the backend can use it independently.
   const defaultLane = verseSettings?.feed?.defaultLane || null;
 
   const uiCfg = useMemo(
@@ -72,23 +74,16 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     [ui, mode]
   );
 
-  // --- seed from routeState (SET_FEED_SEED) ---
   const feedSeed = routeState?.feedSeed || null;
-
-  // Normalize seed fields
   const seedIdQ = feedSeed?.seedId || undefined;
-
   const seedKindQ = feedSeed?.kind || (seedIdQ ? "aesthetic" : undefined);
-
   const seedTextQ = feedSeed?.seedText || undefined;
-
   const seedTagsQRaw = feedSeed?.seedTags || undefined;
   const seedTagsQ =
     Array.isArray(seedTagsQRaw)
       ? seedTagsQRaw.map((t) => String(t).replace(/^#/, "").trim()).filter(Boolean).join(",")
       : (typeof seedTagsQRaw === "string" ? seedTagsQRaw : undefined);
 
-  // use this to trigger refetches when the seed changes
   const seedKey = useMemo(
     () => JSON.stringify({ seedIdQ, seedKindQ, seedTextQ, seedTagsQ }),
     [seedIdQ, seedKindQ, seedTextQ, seedTagsQ]
@@ -109,8 +104,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const cfg = useMemo(() => {
     const baseFilters = behavior?.filters || {};
-    // Apply defaultSort from settings only when it's a non-default value
-    // and no explicit sort filter is already set by the block behavior
     const settingsSort = verseSettings?.feed?.defaultSort;
     const sort = baseFilters.sort || (settingsSort && settingsSort !== "trending" ? settingsSort : undefined);
     return {
@@ -132,16 +125,14 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     const m = p.media;
     if (!m) return null;
 
-    // media may be json string (rpc) or array (normal) or object (single)
     let arr = null;
-
     if (Array.isArray(m)) {
       arr = m;
     } else if (typeof m === "string") {
       try {
         const parsed = JSON.parse(m);
         arr = Array.isArray(parsed) ? parsed : null;
-        if (!arr && typeof parsed === "string") return parsed; 
+        if (!arr && typeof parsed === "string") return parsed;
       } catch {
         return m;
       }
@@ -155,48 +146,83 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return cover?.url || cover?.src || cover?.image || null;
   }, []);
 
-  const normalizePost = useCallback((p) => {
-    const cover = pickCoverUrl(p);
-    const counts = getPacketMetricCounts(p);
-    const username = getPacketAuthorUsername(p);
+  const normalizeFeedItem = useCallback((item) => {
+    if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN || item?.seedAssetId) {
+      const seedAssetId = String(item?.seedAssetId || item?.assetId || "").trim();
+      const cover = item?.coverUrl || item?.thumbUrl || item?.imageUrl || null;
+      return {
+        id: item?.id || `seed:${seedAssetId}`,
+        contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
+        seedAssetId,
+        postType: "editorial_seed",
+        text: item?.text || "",
+        coverUrl: cover,
+        imageUrl: item?.imageUrl || cover,
+        thumbUrl: item?.thumbUrl || cover,
+        curatedLabel: item?.curatedLabel || "Curated by Rora",
+        sourcePlatform: item?.sourcePlatform || null,
+        sourcePageUrl: item?.sourcePageUrl || null,
+        sourceUrl: item?.sourceUrl || item?.imageUrl || cover || null,
+        creatorName: item?.creatorName || null,
+        creatorUrl: item?.creatorUrl || null,
+        licenseType: item?.licenseType || null,
+        licenseUrl: item?.licenseUrl || null,
+        attributionText: item?.attributionText || null,
+        likedByMe: Boolean(item?.likedByMe),
+        savedByMe: Boolean(item?.savedByMe),
+        hiddenByMe: Boolean(item?.hiddenByMe),
+        dismissedByMe: Boolean(item?.dismissedByMe),
+        score: item?.score ?? null,
+        sensitive: false,
+      };
+    }
+
+    const cover = pickCoverUrl(item);
+    const counts = getPacketMetricCounts(item);
+    const username = getPacketAuthorUsername(item);
 
     return {
-      id: p.id,
-      verseSubaccountId: getPacketSubaccountId(p),
-      userId: p.user_id ?? p.userId ?? null,
-      postType: getPacketPostType(p),
-      text: getPacketPostText(p),
+      id: item.id,
+      contentOrigin: "post",
+      verseSubaccountId: getPacketSubaccountId(item),
+      userId: item.user_id ?? item.userId ?? null,
+      postType: getPacketPostType(item),
+      text: getPacketPostText(item),
       coverUrl: cover,
       likeCount: counts.likes,
       commentCount: counts.comments,
-      likedByMe: getPacketLikedByMe(p),
+      likedByMe: getPacketLikedByMe(item),
       viewCount: counts.views,
-      author: { username: p.author?.username || username },
-      score: p.score ?? null,
-      reasons: p.reasons ?? null,
-      sensitive: p.sensitive ?? p.is_sensitive ?? false,
+      author: { username: item.author?.username || username },
+      score: item.score ?? null,
+      reasons: item.reasons ?? null,
+      sensitive: item.sensitive ?? item.is_sensitive ?? false,
     };
   }, [pickCoverUrl]);
 
+  const emitSeedEvent = useCallback(async (assetId, eventType, metadata = {}) => {
+    if (!assetId) return null;
+    const response = await axios.post(FEED_SEED_EVENT_ENDPOINT, {
+      verseType,
+      assetId,
+      eventType,
+      metadata,
+    });
+    return response?.data || null;
+  }, [verseType]);
+
   const visibleItems = useMemo(
-    () => items.filter((p) => !hiddenSet.has(String(p.id))),
+    () => items.filter((item) => !hiddenSet.has(String(item.id))),
     [items, hiddenSet]
   );
 
-
   const fetchPage = useCallback(
     async ({ reset = false } = {}) => {
-      if (!cfg.autoFetch) return;
-      if (!verseId) return;
-
-      // if parent supplies items, don’t fetch
+      if (!cfg.autoFetch || !verseId) return;
       if (Array.isArray(data?.items)) return;
 
-      if (reset) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
+      if (reset) setLoading(true);
+      else setLoadingMore(true);
 
       try {
         const res = await axios.get(cfg.endpoint, {
@@ -216,12 +242,9 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
           },
         });
 
-        // Expected response shape (adjust to your backend):
-        // { items: [], nextCursor: "abc" | null }
         const rows = Array.isArray(res.data?.items) ? res.data.items : [];
         const nextCursor = res.data?.nextCursor ?? null;
-
-        const normalized = rows.map(normalizePost);
+        const normalized = rows.map(normalizeFeedItem);
 
         setItems((prev) => {
           if (reset) return normalized;
@@ -239,7 +262,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         cursorRef.current = nextCursor;
         setHasMore(Boolean(nextCursor) && normalized.length > 0);
       } catch (e) {
-        // Feed card layout still resolves block-specific cover selection locally.
         console.error("FeedBlock fetch failed:", e);
         if (reset) setItems([]);
         setHasMore(false);
@@ -263,18 +285,32 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       seedKindQ,
       seedTextQ,
       seedTagsQ,
-      normalizePost,
+      normalizeFeedItem,
     ]
   );
 
-  const onOpen = async (p) => {
-    const key = `${userSubAccount?.id || "me"}:${p.id}`;
+  const onOpen = async (item) => {
+    if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN) {
+      try {
+        await emitSeedEvent(item.seedAssetId, "open", { surface: "feed_card" });
+      } catch {
+        // best-effort analytics only
+      }
 
-    let vc = p.viewCount; // default
+      handleIntent("OPEN_SEED_ASSET_FOCUS", {
+        assetId: item.seedAssetId,
+        verseType,
+        seedAsset: item,
+      });
+      return;
+    }
+
+    const key = `${userSubAccount?.id || "me"}:${item.id}`;
+    let vc = item.viewCount;
 
     if (!viewedOnceRef.current.has(key)) {
       try {
-        const r = await axios.post(`/verses/posts/${p.id}/view`, { verseType });
+        const r = await axios.post(`/verses/posts/${item.id}/view`, { verseType });
         viewedOnceRef.current.add(key);
         vc = r.data?.viewCount ?? vc;
       } catch (e) {
@@ -283,21 +319,19 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     }
 
     handleIntent("OPEN_POST_FOCUS", {
-      postId: p.id,
+      postId: item.id,
       verseType,
-      post: { ...p, viewCount: vc }
+      post: { ...item, viewCount: vc },
     });
   };
 
   useEffect(() => {
     if (!Array.isArray(data?.items)) return;
-    setItems(data.items.map(normalizePost));
+    setItems(data.items.map(normalizeFeedItem));
     cursorRef.current = null;
-    setHasMore(false); 
-  }, [data?.items, normalizePost]);
+    setHasMore(false);
+  }, [data?.items, normalizeFeedItem]);
 
-
-  // Reset + refetch when filter context changes
   const filtersKey = useMemo(() => JSON.stringify(cfg.filters || {}), [cfg.filters]);
 
   useEffect(() => {
@@ -309,7 +343,6 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     fetchPage({ reset: true });
   }, [verseId, verseType, mode, aestheticId, filtersKey, cfg.endpoint, cfg.limit, seedKey, data?.items, fetchPage]);
 
-  // Infinite scroll
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -324,39 +357,48 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return () => el.removeEventListener("scroll", onScroll);
   }, [hasMore, loadingMore, loading, fetchPage]);
 
-  // Part 3: IntersectionObserver for view events — fires when a post card
-  // is >= 50% visible for at least 500ms.
   useEffect(() => {
     const container = scrollRef.current;
     if (!container || !verseType) return;
 
     const timers = new Map();
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const postId = entry.target.dataset.feedPostId;
-          if (!postId) continue;
+          const entityId = entry.target.dataset.feedEntityId;
+          const entityKind = entry.target.dataset.feedEntityKind || "post";
+          if (!entityId) continue;
 
+          const seenKey = `${entityKind}:${entityId}`;
           if (entry.isIntersecting) {
-            if (viewEmittedRef.current.has(postId)) continue;
-            if (timers.has(postId)) continue;
+            if (viewEmittedRef.current.has(seenKey) || timers.has(seenKey)) continue;
             const tid = setTimeout(() => {
-              timers.delete(postId);
-              if (viewEmittedRef.current.has(postId)) return;
-              viewEmittedRef.current.add(postId);
+              timers.delete(seenKey);
+              if (viewEmittedRef.current.has(seenKey)) return;
+              viewEmittedRef.current.add(seenKey);
+
+              if (entityKind === "seed_asset") {
+                axios.post(FEED_SEED_EVENT_ENDPOINT, {
+                  verseType,
+                  assetId: entityId,
+                  eventType: "view",
+                  metadata: { surface: "feed_card" },
+                }).catch(() => {});
+                return;
+              }
+
               axios.post(FEED_EVENT_ENDPOINT, {
                 verseType,
-                postId: Number(postId),
+                postId: Number(entityId),
                 eventType: "view",
               }).catch(() => {});
             }, 500);
-            timers.set(postId, tid);
+            timers.set(seenKey, tid);
           } else {
-            const tid = timers.get(postId);
+            const tid = timers.get(seenKey);
             if (tid != null) {
               clearTimeout(tid);
-              timers.delete(postId);
+              timers.delete(seenKey);
             }
           }
         }
@@ -364,7 +406,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       { root: container, threshold: 0.5 }
     );
 
-    const cards = container.querySelectorAll("[data-feed-post-id]");
+    const cards = container.querySelectorAll("[data-feed-entity-id]");
     cards.forEach((card) => observer.observe(card));
 
     return () => {
@@ -396,26 +438,28 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         </div>
       )}
 
-      {!loading && visibleItems.length != 0 && (
+      {!loading && visibleItems.length !== 0 && (
         <div className="feed-scroll" ref={scrollRef}>
           <div className="feed-list">
-            {visibleItems.map((p) => (
+            {visibleItems.map((item) => (
               <FeedCard
-                key={p.id}
-                post={p}
+                key={item.id}
+                item={item}
                 card={uiCfg.card}
-                actionMode={interaction?.mode || "open"}  // "open" | "hide"
+                actionMode={interaction?.mode || "open"}
                 showSensitive={verseSettings?.feed?.showSensitive ?? true}
                 autoPlay={verseSettings?.feed?.autoplay ?? false}
-                onHide={() => interaction?.onHide?.(p)}
-                onOpen={() => (interaction?.onOpen ? interaction.onOpen(p) : onOpen(p))}
-                onLongPress={(meta) => interaction?.onLongPress?.(p, meta)}
+                onHide={() => interaction?.onHide?.(item)}
+                onOpen={() => (interaction?.onOpen ? interaction.onOpen(item) : onOpen(item))}
+                onLongPress={(meta) => interaction?.onLongPress?.(item, meta)}
                 longPressMs={interaction?.longPressMs}
-                onUser={() =>
-                  handleIntent("OPEN_USER_OVERLAY", {
-                    subAccId: p.verseSubaccountId,
-                    verseType,
-                  })
+                onUser={
+                  item.contentOrigin === SEED_ASSET_CONTENT_ORIGIN
+                    ? null
+                    : () => handleIntent("OPEN_USER_OVERLAY", {
+                        subAccId: item.verseSubaccountId,
+                        verseType,
+                      })
                 }
               />
             ))}
@@ -434,7 +478,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 }
 
 function FeedCard({
-  post,
+  item,
   actionMode = "open",
   onHide,
   onOpen,
@@ -446,11 +490,15 @@ function FeedCard({
   autoPlay = false,
 }) {
   const isMedia = card === "media";
-  const isSensitiveBlurred = post.sensitive && !showSensitive;
-  const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(post.coverUrl || "");
+  const isSeedAsset = item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN;
+  const isSensitiveBlurred = item.sensitive && !showSensitive;
+  const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(item.coverUrl || "");
+  const entityKind = isSeedAsset ? "seed_asset" : "post";
+  const entityId = isSeedAsset ? item.seedAssetId : item.id;
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const longPressTimerRef = useRef(null);
   const longPressHandledRef = useRef(false);
+  const curatedLine = formatSeedLine(item);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current) {
@@ -495,8 +543,9 @@ function FeedCard({
 
   return (
     <article
-      className={`feed-card card-${card} type-${post.postType}${isSensitiveBlurred ? " is-sensitive" : ""}`}
-      data-feed-post-id={post.id}
+      className={`feed-card card-${card} type-${item.postType}${isSensitiveBlurred ? " is-sensitive" : ""}${isSeedAsset ? " origin-editorial_seed" : ""}`}
+      data-feed-entity-id={entityId}
+      data-feed-entity-kind={entityKind}
       onClick={onClick}
       onPointerDown={startLongPress}
       onPointerUp={cancelLongPress}
@@ -511,12 +560,13 @@ function FeedCard({
           <span>Sensitive content</span>
         </div>
       )}
-      {isMedia && post.coverUrl ? (
+
+      {isMedia && item.coverUrl ? (
         <div className="fc-media">
           {isVideo ? (
             <video
               className="fc-img"
-              src={resolveMediaUrl(post.coverUrl, BASE_URL)}
+              src={resolveMediaUrl(item.coverUrl, BASE_URL)}
               autoPlay={autoPlay}
               muted
               loop
@@ -524,47 +574,71 @@ function FeedCard({
               loading="lazy"
             />
           ) : (
-            <img className="fc-img" src={resolveMediaUrl(post.coverUrl, BASE_URL)} alt={post.text || ""} loading="lazy" />
+            <img className="fc-img" src={resolveMediaUrl(item.coverUrl, BASE_URL)} alt={item.text || ""} loading="lazy" />
           )}
+
           <div className="fc-overlay">
-            <div className="fc-meta">
-              <button
-                type="button"
-                className="fc-user"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onUser?.();
-                }}
-              >
-                @{post.author.username}
-              </button>
+            {isSeedAsset ? (
+              <>
+                <div className="fc-meta fc-meta-curated">
+                  <div className="fc-badge">{item.curatedLabel || "Curated by Rora"}</div>
+                  <div className="fc-curatedLine">{curatedLine}</div>
+                </div>
 
-              <div className="fc-stats">
-                <span><HeartI size={25} />{post.likeCount}</span>
-                <span><CommentI size={25} /> {post.commentCount}</span>
-              </div>
-            </div>
+                {item.text ? <div className="fc-caption">{item.text}</div> : null}
+                {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
+              </>
+            ) : (
+              <>
+                <div className="fc-meta">
+                  <button
+                    type="button"
+                    className="fc-user"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onUser?.();
+                    }}
+                  >
+                    @{item.author.username}
+                  </button>
 
-            {post.text ? <div className="fc-caption">{post.text}</div> : null}
+                  <div className="fc-stats">
+                    <span><HeartI size={25} />{item.likeCount}</span>
+                    <span><CommentI size={25} /> {item.commentCount}</span>
+                  </div>
+                </div>
 
-            {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
+                {item.text ? <div className="fc-caption">{item.text}</div> : null}
+                {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
+              </>
+            )}
           </div>
         </div>
       ) : (
         <div className="feed-card-body">
-          <div className="feed-card-top">
-            <button
-              type="button"
-              className="feed-user"
-              onClick={(e) => {
-                e.stopPropagation();
-                onUser?.();
-              }}
-            >
-              @{post.author.username}
-            </button>
-          </div>
-          <h4 className="feed-title">{post.text?.slice(0, 80) || "Post"}</h4>
+          {isSeedAsset ? (
+            <>
+              <div className="fc-badge">{item.curatedLabel || "Curated by Rora"}</div>
+              <div className="feed-title">{item.text?.slice(0, 120) || "Curated seed"}</div>
+              <div className="fc-curatedLine">{curatedLine}</div>
+            </>
+          ) : (
+            <>
+              <div className="feed-card-top">
+                <button
+                  type="button"
+                  className="feed-user"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onUser?.();
+                  }}
+                >
+                  @{item.author.username}
+                </button>
+              </div>
+              <h4 className="feed-title">{item.text?.slice(0, 80) || "Post"}</h4>
+            </>
+          )}
         </div>
       )}
     </article>

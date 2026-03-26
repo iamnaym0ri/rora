@@ -1889,6 +1889,40 @@ export default function VerseNav() {
           break;
         }
         
+        case "OPEN_SEED_ASSET_FOCUS": {
+          const assetId = payload?.assetId || payload?.seedAssetId || null;
+          if (!assetId) return logVerseDebugWarn("OPEN_SEED_ASSET_FOCUS missing assetId");
+          if (isAestheticTablet) dispatchTabletUiClose();
+
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: {
+              type: "seedAssetFocus",
+              shell: {
+                variant: "modal",
+                width: "min(1080px, 96vw)",
+                maxWidth: "96vw",
+                height: "min(90vh, 980px)",
+                maxHeight: "90vh",
+              },
+              props: {
+                data: {
+                  assetId,
+                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+                  seedAsset: payload?.seedAsset || null,
+                },
+                ui: { title: "Curated by Rora" },
+                behavior: {
+                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+                  getItem: "/verses/feed/seed-item",
+                  eventEndpoint: "/verses/feed/seed-event",
+                },
+              },
+            },
+          }));
+          break;
+        }
+
         // POST FOCUS (center override only)
 
         case "OPEN_POST_FOCUS":

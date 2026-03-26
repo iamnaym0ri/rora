@@ -9,6 +9,8 @@ import AestheticDiscoveryBlock from "../aestheticDiscovery.jsx";
 import "../../../verse.css";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
+const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
+const SEED_ASSET_SUPPRESSED_EVENT = "rora:seed-asset-suppressed";
 
 function normalizeSeedTitle(value) {
   return String(value || "")
@@ -91,21 +93,43 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     return base;
   }, [behavior?.filters, hiddenIds]);
 
-  const onHidePost = useCallback(async (post) => {
-    if (!post?.id) return;
-    const id = String(post.id);
+  const onHidePost = useCallback(async (item) => {
+    if (!item?.id) return;
+    const id = String(item.id);
     setHiddenIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
     try {
+      if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN) {
+        await axios.post("/verses/feed/seed-event", {
+          verseType: behavior?.verseType || "aesthetics",
+          assetId: item.seedAssetId,
+          eventType: "hide",
+          metadata: { surface: "feed_hide_mode" },
+        });
+        return;
+      }
+
       await axios.post("/verses/feed/event", {
         verseType: behavior?.verseType || "aesthetics",
-        postId: post.id,
+        postId: item.id,
         eventType: "hide",
       });
     } catch {
       // Hide analytics is best-effort; local hide state is already updated.
     }
   }, [behavior?.verseType]);
+
+  useEffect(() => {
+    const onSuppressed = (event) => {
+      const assetId = String(event?.detail?.assetId || "").trim();
+      if (!assetId) return;
+      const hiddenKey = `seed:${assetId}`;
+      setHiddenIds((prev) => (prev.includes(hiddenKey) ? prev : [...prev, hiddenKey]));
+    };
+
+    window.addEventListener(SEED_ASSET_SUPPRESSED_EVENT, onSuppressed);
+    return () => window.removeEventListener(SEED_ASSET_SUPPRESSED_EVENT, onSuppressed);
+  }, []);
 
   const title = isTabletFeed
     ? resolveTabletFeedTitle(tabletTitleSeed)

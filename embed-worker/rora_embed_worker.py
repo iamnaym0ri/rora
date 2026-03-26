@@ -15,6 +15,7 @@ import uuid
 import traceback
 from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
@@ -45,10 +46,13 @@ logger.addHandler(handler)
 # ---------------- config ----------------
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
+SUPABASE_MEDIA_BUCKET = os.environ.get("SUPABASE_MEDIA_BUCKET", "rora-media").strip() or "rora-media"
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "ViT-B-32")
 EMBED_PRETRAINED = os.environ.get("EMBED_PRETRAINED", "laion2b_s34b_b79k")
 WORKER_ID = os.environ.get("WORKER_ID", f"rora-embed-{uuid.uuid4().hex[:8]}")
 MAX_IMAGES = int(os.environ.get("MAX_IMAGES", "4"))
+MAX_SEED_ASSET_RETRIES = int(os.environ.get("MAX_SEED_ASSET_RETRIES", "3"))
 GOOGLE_VISION_API_KEY = os.environ.get("GOOGLE_VISION_API_KEY", "").strip()
 
 # Poller is optional (debug only). For serverless, leave this off.
@@ -385,6 +389,7 @@ def process_queue(
 
     # Reap stale jobs before claiming new ones
     reap_stale_jobs()
+    reap_stale_seed_jobs()
 
     t0 = time.time()
     claimed = 0
@@ -637,6 +642,51 @@ def process_queue(
         if (time.time() - t0) >= max_seconds:
             break
 
+    while claimed < max_jobs and (time.time() - t0) < max_seconds:
+        remaining = max_jobs - claimed
+
+        try:
+            with psycopg.connect(DATABASE_URL, autocommit=False) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(CLAIM_SEED_BATCH_SQL, (remaining, WORKER_ID))
+                    seed_rows = cur.fetchall() or []
+                conn.commit()
+        except Exception as e:
+            logger.error("Seed DB claim failed", exc_info=True, extra={"extra": {"error": f"{type(e).__name__}: {str(e)[:200]}"}})
+            raise HTTPException(status_code=500, detail=f"Seed DB claim failed: {type(e).__name__}: {str(e)[:200]}")
+
+        if not seed_rows:
+            break
+
+        claimed += len(seed_rows)
+        logger.info("Seed jobs claimed", extra={"extra": {"count": len(seed_rows), "worker_id": WORKER_ID}})
+
+        for (job_id, asset_id, verse_type, payload, attempt_count) in seed_rows:
+            try:
+                logger.info("Processing seed job", extra={"extra": {"job_id": job_id, "asset_id": asset_id, "verse_type": verse_type}})
+                process_seed_asset_job(job_id, asset_id, verse_type, payload or {}, int(attempt_count or 1))
+                done += 1
+            except Exception as e:
+                errors += 1
+                err_msg = f"{type(e).__name__}: {str(e)}"[:900]
+                logger.error("Seed job processing failed", exc_info=True, extra={"extra": {"job_id": job_id, "asset_id": asset_id, "error": err_msg}})
+                try:
+                    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+                        with conn.cursor() as cur:
+                            if int(attempt_count or 1) >= MAX_SEED_ASSET_RETRIES:
+                                cur.execute(MARK_SEED_ASSET_ERROR_SQL, (str(asset_id),))
+                                cur.execute(ERROR_SEED_SQL, (err_msg, str(job_id)))
+                            else:
+                                retry_delay = max(15, min(300, 30 * int(attempt_count or 1)))
+                                cur.execute(MARK_SEED_ASSET_QUEUED_SQL, (str(asset_id),))
+                                cur.execute(REQUEUE_SEED_SQL, (err_msg, retry_delay, str(job_id)))
+                    logger.error("Seed job state updated after failure", extra={"extra": {"job_id": job_id, "asset_id": asset_id}})
+                except Exception as mark_err:
+                    logger.error("Failed to mark seed job after error", extra={"extra": {"job_id": job_id, "asset_id": asset_id, "mark_error": str(mark_err)}})
+
+        if (time.time() - t0) >= max_seconds:
+            break
+
     logger.info(
         "Batch complete",
         extra={
@@ -825,6 +875,143 @@ do update set
   updated_at = excluded.updated_at;
 """
 
+CLAIM_SEED_BATCH_SQL = """
+with jobs as (
+  select id
+  from verse_seed_embedding_jobs
+  where status = 'pending'
+    and available_at <= now()
+  order by priority desc, available_at asc, created_at asc
+  limit %s
+  for update skip locked
+)
+update verse_seed_embedding_jobs j
+set status = 'processing',
+    attempt_count = j.attempt_count + 1,
+    claimed_at = now(),
+    claimed_by = %s,
+    updated_at = now()
+from jobs
+where j.id = jobs.id
+returning j.id, j.asset_id, j.verse_type, j.payload, j.attempt_count;
+"""
+
+DONE_SEED_SQL = """
+update verse_seed_embedding_jobs
+set status = 'done',
+    last_error = null,
+    updated_at = now()
+where id = %s;
+"""
+
+DONE_SEED_WITH_NOTE_SQL = """
+update verse_seed_embedding_jobs
+set status = 'done',
+    last_error = %s,
+    updated_at = now()
+where id = %s;
+"""
+
+ERROR_SEED_SQL = """
+update verse_seed_embedding_jobs
+set status = 'error',
+    last_error = %s,
+    updated_at = now()
+where id = %s;
+"""
+
+REQUEUE_SEED_SQL = """
+update verse_seed_embedding_jobs
+set status = 'pending',
+    last_error = %s,
+    claimed_at = null,
+    claimed_by = null,
+    available_at = now() + (%s::text || ' seconds')::interval,
+    updated_at = now()
+where id = %s;
+"""
+
+GET_SEED_ASSET_SQL = """
+select
+  image_url,
+  thumb_url,
+  storage_object_key,
+  caption_raw,
+  feed_eligible,
+  moderation_status
+from verse_seed_assets
+where id = %s
+limit 1;
+"""
+
+UPSERT_SEED_FEATURES_SQL = """
+insert into verse_seed_asset_features (
+  asset_id, verse_type,
+  img_emb, txt_emb,
+  emb_model, emb_version, emb_updated_at,
+  top_aesthetic, top_aesthetics, top_aesthetic_sim,
+  updated_at
+) values (
+  %s, %s,
+  %s::vector(512), %s::vector(512),
+  %s, %s, now(),
+  %s, %s, %s,
+  now()
+)
+on conflict (asset_id)
+do update set
+  verse_type = excluded.verse_type,
+  img_emb = excluded.img_emb,
+  txt_emb = excluded.txt_emb,
+  emb_model = excluded.emb_model,
+  emb_version = excluded.emb_version,
+  emb_updated_at = excluded.emb_updated_at,
+  top_aesthetic = excluded.top_aesthetic,
+  top_aesthetics = excluded.top_aesthetics,
+  top_aesthetic_sim = excluded.top_aesthetic_sim,
+  updated_at = excluded.updated_at;
+"""
+
+UPDATE_SEED_ASSET_PROCESSING_SQL = """
+update verse_seed_assets
+set status = 'processing',
+    updated_at = now()
+where id = %s;
+"""
+
+MARK_SEED_ASSET_QUEUED_SQL = """
+update verse_seed_assets
+set status = 'queued',
+    updated_at = now()
+where id = %s;
+"""
+
+UPDATE_SEED_ASSET_MODERATION_SQL = """
+update verse_seed_assets
+set moderation_status = %s,
+    updated_at = now()
+where id = %s;
+"""
+
+MARK_SEED_ASSET_PROCESSED_SQL = """
+update verse_seed_assets
+set status = 'processed',
+    processed_at = now(),
+    published_at = case
+      when feed_eligible = true and moderation_status = 'approved' and published_at is null then now()
+      else published_at
+    end,
+    updated_at = now()
+where id = %s;
+"""
+
+MARK_SEED_ASSET_ERROR_SQL = """
+update verse_seed_assets
+set status = 'error',
+    updated_at = now()
+where id = %s;
+"""
+
 
 # ---------------- stale job reaper ----------------
 
@@ -832,6 +1019,19 @@ REAP_STALE_SQL = """
 update verse_embedding_jobs
 set status = 'pending',
     last_error = 'Reclaimed by reaper',
+    updated_at = now()
+where status = 'processing'
+  and updated_at < %s
+returning id;
+"""
+
+REAP_STALE_SEED_SQL = """
+update verse_seed_embedding_jobs
+set status = 'pending',
+    last_error = 'Reclaimed by reaper',
+    claimed_at = null,
+    claimed_by = null,
+    available_at = now(),
     updated_at = now()
 where status = 'processing'
   and updated_at < %s
@@ -896,6 +1096,167 @@ def reap_stale_jobs(threshold_minutes=10):
         logger.info("Stale jobs reaped", extra={"extra": {"count": reaped, "threshold_minutes": threshold_minutes}})
 
     return reaped
+
+
+def reap_stale_seed_jobs(threshold_minutes=10):
+    if not DATABASE_URL:
+        return 0
+
+    psycopg = _lazy_psycopg()
+    threshold = datetime.utcnow() - timedelta(minutes=threshold_minutes)
+
+    try:
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute(REAP_STALE_SEED_SQL, (threshold.isoformat(),))
+                rows = cur.fetchall() or []
+                reaped = len(rows)
+    except Exception as e:
+        logger.warning("Seed reaper query failed", extra={"extra": {"error": str(e)}})
+        return 0
+
+    if reaped > 0:
+        logger.info("Stale seed jobs reaped", extra={"extra": {"count": reaped, "threshold_minutes": threshold_minutes}})
+
+    return reaped
+
+
+def build_storage_public_url(object_key: Optional[str]) -> Optional[str]:
+    key = str(object_key or "").strip()
+    if not key or not SUPABASE_URL:
+        return None
+    base = SUPABASE_URL.rstrip("/")
+    return f"{base}/storage/v1/object/public/{quote(SUPABASE_MEDIA_BUCKET)}/{quote(key, safe='/')}"
+
+
+def fetch_seed_asset_context(cur, asset_id: str) -> Dict[str, Any]:
+    cur.execute(GET_SEED_ASSET_SQL, (str(asset_id),))
+    row = cur.fetchone()
+    if not row:
+        raise Exception(f"verse_seed_assets row not found for asset_id={asset_id}")
+    return {
+        "image_url": row[0],
+        "thumb_url": row[1],
+        "storage_object_key": row[2],
+        "caption_raw": row[3],
+        "feed_eligible": bool(row[4]),
+        "moderation_status": row[5] or "approved",
+    }
+
+
+def resolve_seed_asset_image_url(asset_row: Dict[str, Any]) -> Optional[str]:
+    storage_url = build_storage_public_url(asset_row.get("storage_object_key"))
+    if storage_url:
+        return storage_url
+    image_url = str(asset_row.get("image_url") or "").strip()
+    if image_url:
+        return image_url
+    thumb_url = str(asset_row.get("thumb_url") or "").strip()
+    return thumb_url or None
+
+
+def compute_seed_asset_embeddings(asset_row: Dict[str, Any]) -> Dict[str, Any]:
+    load_model()
+
+    torch, _ = _lazy_torch_openclip()
+    device = _get_device()
+
+    image_url = resolve_seed_asset_image_url(asset_row)
+    caption = str(asset_row.get("caption_raw") or "").strip()
+
+    img_emb = None
+    if image_url:
+        img = fetch_image(image_url)
+        if img is not None:
+            with torch.no_grad():
+                inp = _preprocess(img).unsqueeze(0).to(device)
+                img_emb = _l2_normalize(_model.encode_image(inp), torch)[0].detach().cpu()
+
+    txt_emb = None
+    if caption:
+        with torch.no_grad():
+            tokens = _tokenizer([caption]).to(device)
+            txt_emb = _l2_normalize(_model.encode_text(tokens), torch)[0].detach().cpu()
+
+    return {
+        "img_emb": _as_float_list(img_emb) if img_emb is not None else None,
+        "txt_emb": _as_float_list(txt_emb) if txt_emb is not None else None,
+        "emb_model": f"{EMBED_MODEL}/{EMBED_PRETRAINED}",
+        "emb_version": EMB_VERSION,
+        "image_url": image_url,
+    }
+
+
+def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload: Dict[str, Any], attempt_count: int):
+    psycopg = _lazy_psycopg()
+
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute(UPDATE_SEED_ASSET_PROCESSING_SQL, (str(asset_id),))
+            asset_row = fetch_seed_asset_context(cur, str(asset_id))
+
+            image_url = resolve_seed_asset_image_url(asset_row)
+
+            safety_action = "pass"
+            safety_reason_codes = set()
+            if GOOGLE_VISION_API_KEY and image_url:
+                annotation = check_image_safety(image_url, GOOGLE_VISION_API_KEY)
+                if annotation:
+                    safety_action, safety_codes = evaluate_safety(annotation)
+                    safety_reason_codes.update(safety_codes)
+
+            if safety_action == "remove":
+                cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, ("blocked", str(asset_id)))
+                cur.execute(MARK_SEED_ASSET_ERROR_SQL, (str(asset_id),))
+                cur.execute(DONE_SEED_WITH_NOTE_SQL, (f"Blocked by safety scanner: {', '.join(sorted(safety_reason_codes))}", str(job_id)))
+                logger.warning(
+                    "Seed asset blocked by safety scanner",
+                    extra={"extra": {"asset_id": asset_id, "job_id": job_id, "reason_codes": sorted(safety_reason_codes)}},
+                )
+                return
+
+            if safety_action == "review":
+                cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, ("review", str(asset_id)))
+
+            thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
+            topk = int(payload.get("topk") or AESTHETIC_TOPK)
+            feats = compute_seed_asset_embeddings(asset_row)
+
+            img_lit = vec_literal(feats.get("img_emb"))
+            txt_lit = vec_literal(feats.get("txt_emb"))
+            query_lit = img_lit or txt_lit
+
+            if not query_lit:
+                raise Exception("No usable image or text embeddings for seed asset")
+
+            top_aesthetic, top_sim, top_aesthetics = classify_aesthetic(
+                cur=cur,
+                verse_type=str(verse_type),
+                emb_lit=query_lit,
+                topk=max(1, topk),
+                thresh=float(thresh),
+            )
+
+            cur.execute(
+                UPSERT_SEED_FEATURES_SQL,
+                (
+                    str(asset_id),
+                    str(verse_type),
+                    img_lit,
+                    txt_lit,
+                    feats["emb_model"],
+                    int(feats["emb_version"]),
+                    top_aesthetic,
+                    top_aesthetics,
+                    top_sim,
+                ),
+            )
+            cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
+            cur.execute(DONE_SEED_SQL, (str(job_id),))
+            logger.info(
+                "Seed asset processed",
+                extra={"extra": {"asset_id": asset_id, "job_id": job_id, "attempt_count": attempt_count}},
+            )
 
 
 # ---------------- canonical matching helper ----------------

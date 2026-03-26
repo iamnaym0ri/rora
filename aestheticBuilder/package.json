@@ -9,6 +9,7 @@
     "pino-pretty": "^13.0.0"
   },
   "scripts": {
-    "start": "node discoverEmergentSeeds.js"
+    "start": "node discoverEmergentSeeds.js",
+    "check:syntax": "node --check discoverEmergentSeeds.js"
   }
 }

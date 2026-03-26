@@ -78,6 +78,8 @@ const NEIGHBORS_K = Number(args.neighborsK || process.env.NEIGHBORS_K || 30);
 const LINK_SIM_THRESH = Number(args.linkSimThresh || process.env.LINK_SIM_THRESH || 0.34);
 
 const MAX_CLUSTERS = Number(args.maxClusters || process.env.MAX_CLUSTERS || 25);
+const INCLUDE_SEED_ASSETS_RAW = String(args.includeSeedAssets ?? process.env.INCLUDE_SEED_ASSETS ?? "0").trim().toLowerCase();
+const INCLUDE_SEED_ASSETS = INCLUDE_SEED_ASSETS_RAW === "1" || INCLUDE_SEED_ASSETS_RAW === "true";
 
 // Promotion controls (emergent -> canonical)
 const PROMOTE_MIN_SIZE = Number(args.promoteMinSize || process.env.PROMOTE_MIN_SIZE || 30);
@@ -245,26 +247,36 @@ where verse_type = $1
 
 const SQL_CANDIDATES = `
 select
-  post_id,
-  img_emb::text as emb
-from public.verse_feed_post_features
+  entity_type,
+  entity_id,
+  img_emb::text as emb,
+  thumb_url,
+  caption_raw,
+  aesthetic_vec,
+  top_aesthetics,
+  source_platform,
+  source_page_url
+from public.verse_builder_feature_sources
 where verse_type = $1
   and top_aesthetic is null
   and img_emb is not null
   and emb_updated_at >= now() - ($2::text || ' hours')::interval
+  and ($4::boolean = true or entity_type = 'post')
 order by emb_updated_at desc
 limit $3;
 `;
 
 const SQL_NEIGHBORS = `
 select
-  post_id,
+  entity_type,
+  entity_id,
   (1 - (img_emb <=> $1::${VECTOR_CAST})) as sim
-from public.verse_feed_post_features
+from public.verse_builder_feature_sources
 where verse_type = $2
   and top_aesthetic is null
   and img_emb is not null
   and emb_updated_at >= now() - ($3::text || ' hours')::interval
+  and ($5::boolean = true or entity_type = 'post')
 order by img_emb <=> $1::${VECTOR_CAST}
 limit $4;
 `;
@@ -430,6 +442,26 @@ function extractMediaThumb(media) {
   return null;
 }
 
+function buildSourceKey(row) {
+  const entityType = String(row?.entity_type || "").trim();
+  const entityId = String(row?.entity_id || "").trim();
+  if (!entityType || !entityId) return null;
+  return `${entityType}:${entityId}`;
+}
+
+function uniqueCaptionSamples(rows, max = 10) {
+  const out = [];
+  const seen = new Set();
+  for (const row of rows || []) {
+    const caption = String(row?.caption_raw || "").trim();
+    if (!caption || seen.has(caption)) continue;
+    seen.add(caption);
+    out.push(caption);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 function buildStableSeedKey({ verseType, centroid }) {
   // Fingerprint based on centroid shape, not cluster size.
   // This keeps the seed_key stable across runs even if the cluster grows.
@@ -485,37 +517,42 @@ async function callNamingAPI({ verseType, seedKey, thumbUrl, captions, nearestCa
   }
 }
 
-// Part 4: Compute a keyword-space seed_vec from the cluster's member post aesthetics
-function computeClusterSeedVec(memberPostIds, client) {
-  // Returns a promise — called during cluster minting
-  return (async () => {
-    try {
-      const ids = memberPostIds.slice(0, 500);
-      const res = await client.query(
-        `SELECT post_id, top_aesthetics FROM public.verse_feed_post_features
-         WHERE post_id = ANY($1::int[]) AND top_aesthetics IS NOT NULL`,
-        [ids]
-      );
-      const vec = {};
-      for (const row of (res.rows || [])) {
-        const aesthetics = safeJsonParse(row.top_aesthetics);
-        if (!Array.isArray(aesthetics)) continue;
-        for (const entry of aesthetics) {
-          const key = entry?.aesthetic || entry?.key;
-          const sim = Number(entry?.sim || entry?.score || 1);
-          if (!key || !Number.isFinite(sim)) continue;
-          vec[key] = (vec[key] || 0) + sim;
-        }
+function computeClusterSeedVec(memberSources) {
+  const vec = {};
+
+  for (const row of memberSources || []) {
+    const fromAestheticVec = row?.aesthetic_vec && typeof row.aesthetic_vec === "object"
+      ? row.aesthetic_vec
+      : safeJsonParse(row?.aesthetic_vec);
+
+    if (fromAestheticVec && typeof fromAestheticVec === "object" && !Array.isArray(fromAestheticVec)) {
+      for (const [key, value] of Object.entries(fromAestheticVec)) {
+        const sim = Number(value);
+        if (!key || !Number.isFinite(sim) || sim <= 0) continue;
+        vec[key] = (vec[key] || 0) + sim;
       }
-      const total = Object.values(vec).reduce((a, b) => a + b, 0);
-      if (total === 0) return {};
-      return Object.fromEntries(
-        Object.entries(vec).map(([k, v]) => [k, Number((v / total).toFixed(6))])
-      );
-    } catch {
-      return {};
+      continue;
     }
-  })();
+
+    const topAesthetics = Array.isArray(row?.top_aesthetics)
+      ? row.top_aesthetics
+      : safeJsonParse(row?.top_aesthetics);
+
+    if (!Array.isArray(topAesthetics)) continue;
+    for (const entry of topAesthetics) {
+      const key = typeof entry === "string"
+        ? entry
+        : (entry?.aesthetic || entry?.key || entry?.id || entry?.label);
+      if (!key) continue;
+      vec[key] = (vec[key] || 0) + 1;
+    }
+  }
+
+  const total = Object.values(vec).reduce((a, b) => a + b, 0);
+  if (total === 0) return {};
+  return Object.fromEntries(
+    Object.entries(vec).map(([k, v]) => [k, Number((v / total).toFixed(6))])
+  );
 }
 
 // Part 8: Derive a human-readable name from the cluster's seed_vec keywords
@@ -530,11 +567,21 @@ function deriveEmergentName(seedVec) {
   return `${topKeys[0]} \u00d7 ${topKeys[1]}`;
 }
 
-// Part 5: Reclassify cluster member posts after promotion
-async function reclassifyClusterPosts(client, postIds, newCanonicalKey) {
-  if (!postIds || postIds.length === 0) return 0;
+// Part 5: Reclassify cluster member sources after promotion
+async function reclassifyClusterSources(client, sources, newCanonicalKey) {
+  if (!sources || sources.length === 0) return { posts: 0, assets: 0 };
   const BATCH = 200;
-  let total = 0;
+  let posts = 0;
+  let assets = 0;
+  const postIds = (sources || [])
+    .filter((row) => row?.entity_type === "post")
+    .map((row) => Number(row.entity_id))
+    .filter(Boolean);
+  const assetIds = (sources || [])
+    .filter((row) => row?.entity_type === "seed_asset")
+    .map((row) => String(row.entity_id || "").trim())
+    .filter(Boolean);
+
   for (let i = 0; i < postIds.length; i += BATCH) {
     const batch = postIds.slice(i, i + BATCH);
     try {
@@ -545,12 +592,29 @@ async function reclassifyClusterPosts(client, postIds, newCanonicalKey) {
            AND top_aesthetic IS NULL`,
         [newCanonicalKey, batch]
       );
-      total += res.rowCount || 0;
+      posts += res.rowCount || 0;
     } catch (err) {
       logger.error({ err, newCanonicalKey, batch_start: i }, "Reclassification batch failed");
     }
   }
-  return total;
+
+  for (let i = 0; i < assetIds.length; i += BATCH) {
+    const batch = assetIds.slice(i, i + BATCH);
+    try {
+      const res = await client.query(
+        `UPDATE public.verse_seed_asset_features
+         SET top_aesthetic = $1
+         WHERE asset_id = ANY($2::uuid[])
+           AND top_aesthetic IS NULL`,
+        [newCanonicalKey, batch]
+      );
+      assets += res.rowCount || 0;
+    } catch (err) {
+      logger.error({ err, newCanonicalKey, batch_start: i }, "Seed asset reclassification batch failed");
+    }
+  }
+
+  return { posts, assets };
 }
 
 // SQL: persist run summary
@@ -592,9 +656,17 @@ async function main() {
 
   try {
     // 1) Load candidate embeddings (NULL pool)
-    const candRes = await client.query(SQL_CANDIDATES, [VERSE_TYPE, String(WINDOW_HOURS), MAX_CANDIDATES]);
+    const candRes = await client.query(SQL_CANDIDATES, [
+      VERSE_TYPE,
+      String(WINDOW_HOURS),
+      MAX_CANDIDATES,
+      INCLUDE_SEED_ASSETS,
+    ]);
     const candidates = candRes.rows || [];
-    logger.info({ candidates_count: candidates.length }, "Loaded unclassified candidates");
+    logger.info({
+      candidates_count: candidates.length,
+      include_seed_assets: INCLUDE_SEED_ASSETS,
+    }, "Loaded unclassified candidates");
 
     if (candidates.length < MIN_CLUSTER_SIZE) {
       logger.info("Not enough candidates to cluster. Done.");
@@ -602,41 +674,47 @@ async function main() {
     }
 
     // 2) parse embeddings + index mapping
-    const postIds = [];
-    const embTextById = new Map();
+    const sourceRows = [];
+    const embTextByKey = new Map();
 
     for (const row of candidates) {
-      const postId = Number(row.post_id);
-      const embText = row.emb;
-      if (!postId || !embText) continue;
-      postIds.push(postId);
-      embTextById.set(postId, embText);
+      const sourceKey = buildSourceKey(row);
+      const embText = row?.emb;
+      if (!sourceKey || !embText) continue;
+      sourceRows.push({ ...row, source_key: sourceKey });
+      embTextByKey.set(sourceKey, embText);
     }
 
-    const idToIdx = new Map();
-    for (let i = 0; i < postIds.length; i++) idToIdx.set(postIds[i], i);
+    const keyToIdx = new Map();
+    for (let i = 0; i < sourceRows.length; i++) keyToIdx.set(sourceRows[i].source_key, i);
 
-    const uf = new UnionFind(postIds.length);
+    const uf = new UnionFind(sourceRows.length);
 
     // 3) Neighbor linking via pgvector KNN
-    for (let i = 0; i < postIds.length; i++) {
-      const pid = postIds[i];
-      const embLit = embTextById.get(pid);
+    for (let i = 0; i < sourceRows.length; i++) {
+      const source = sourceRows[i];
+      const embLit = embTextByKey.get(source.source_key);
       if (!embLit) continue;
 
-      const nRes = await client.query(SQL_NEIGHBORS, [embLit, VERSE_TYPE, String(WINDOW_HOURS), NEIGHBORS_K]);
+      const nRes = await client.query(SQL_NEIGHBORS, [
+        embLit,
+        VERSE_TYPE,
+        String(WINDOW_HOURS),
+        NEIGHBORS_K,
+        INCLUDE_SEED_ASSETS,
+      ]);
       for (const n of (nRes.rows || [])) {
-        const nid = Number(n.post_id);
+        const neighborKey = buildSourceKey(n);
         const sim = Number(n.sim);
-        if (!nid || !Number.isFinite(sim)) continue;
-        if (nid === pid) continue;
+        if (!neighborKey || !Number.isFinite(sim)) continue;
+        if (neighborKey === source.source_key) continue;
         if (sim < LINK_SIM_THRESH) continue;
-        const j = idToIdx.get(nid);
+        const j = keyToIdx.get(neighborKey);
         if (j === undefined) continue;
         uf.union(i, j);
       }
 
-      if ((i + 1) % 50 === 0) logger.debug({ progress: i + 1, total: postIds.length }, "KNN linking progress");
+      if ((i + 1) % 50 === 0) logger.debug({ progress: i + 1, total: sourceRows.length }, "KNN linking progress");
     }
 
     let groups = uf.groups();
@@ -659,16 +737,18 @@ async function main() {
     // 4) Mint emergents
     for (let c = 0; c < clustersToWrite.length; c++) {
       const g = clustersToWrite[c];
-      const memberIds = g.map((idx) => postIds[idx]);
+      const memberSources = g
+        .map((idx) => sourceRows[idx])
+        .filter(Boolean);
 
       // normalize member vectors
       const vecs = [];
-      for (const mid of memberIds) {
-        const t = embTextById.get(mid);
+      for (const source of memberSources) {
+        const t = embTextByKey.get(source.source_key);
         const raw = parseVectorLiteral(t);
         if (!raw || raw.length !== EMBED_DIM) continue;
         const v = l2Normalize(raw);
-        if (v) vecs.push({ postId: mid, v });
+        if (v) vecs.push({ source, v });
       }
 
       if (vecs.length < MIN_CLUSTER_SIZE) continue;
@@ -691,18 +771,20 @@ async function main() {
           ? Number(nearestCanon[0].sim)
           : null;
 
-      // representative post (max sim to centroid)
-      let rep = vecs[0].postId;
+      // representative source (max sim to centroid)
+      let repSource = vecs[0].source;
       let repSim = -Infinity;
       for (const it of vecs) {
         const s = dot(it.v, centroid);
         if (typeof s === "number" && s > repSim) {
           repSim = s;
-          rep = it.postId;
+          repSource = it.source;
         }
       }
 
-      const thumbUrl = await tryGetThumbUrl(client, rep);
+      const thumbUrl =
+        repSource?.thumb_url ||
+        (repSource?.entity_type === "post" ? await tryGetThumbUrl(client, repSource.entity_id) : null);
       const stats = simStats(vecs.map((x) => x.v), centroid);
 
       // --- NEW: emergent quality gates (cohesion + novelty) ---
@@ -746,7 +828,18 @@ async function main() {
       const firstSeenPrev = prevMeta.first_seen_at || null;
 
       // naming (optional)
-      const captions = await tryGetCaptions(client, memberIds, 10);
+      const captionSamples = uniqueCaptionSamples(memberSources, 10);
+      const captions =
+        captionSamples.length > 0
+          ? captionSamples
+          : await tryGetCaptions(
+              client,
+              memberSources
+                .filter((row) => row?.entity_type === "post")
+                .map((row) => Number(row.entity_id))
+                .filter(Boolean),
+              10,
+            );
       const name = await callNamingAPI({
         verseType: VERSE_TYPE,
         seedKey,
@@ -755,8 +848,8 @@ async function main() {
         nearestCanon,
       });
 
-      // Part 4: compute seed_vec from cluster member posts
-      const seedVecJson = await computeClusterSeedVec(memberIds, client);
+      // Part 4: compute seed_vec from cluster member sources
+      const seedVecJson = computeClusterSeedVec(memberSources);
 
       // Part 8: derive readable name from seed_vec keywords
       const derivedName = deriveEmergentName(seedVecJson);
@@ -792,10 +885,14 @@ async function main() {
         },
         member_count: vecs.length,
 
-        representative: {
-          post_id: rep,
+        representative_source: {
+          entity_type: repSource?.entity_type || null,
+          entity_id: repSource?.entity_id || null,
           sim_to_centroid: Number(repSim.toFixed(6)),
           thumb_url: thumbUrl,
+          caption_raw: String(repSource?.caption_raw || "").trim() || null,
+          source_platform: repSource?.source_platform || null,
+          source_page_url: repSource?.source_page_url || null,
         },
 
         stats: stats
@@ -811,7 +908,14 @@ async function main() {
 
         nearest_canonical: nearestCanon,
         best_canonical_sim: bestCanonSim,
-        sample_post_ids: memberIds.slice(0, 50),
+        sample_sources: memberSources.slice(0, 50).map((row) => ({
+          entity_type: row?.entity_type || null,
+          entity_id: row?.entity_id || null,
+          thumb_url: row?.thumb_url || null,
+          caption_raw: String(row?.caption_raw || "").trim() || null,
+          source_platform: row?.source_platform || null,
+          source_page_url: row?.source_page_url || null,
+        })),
         naming: {
           used_api: Boolean(name),
           captions_used: captions.slice(0, 10),
@@ -899,11 +1003,15 @@ async function main() {
       logger.info({ seed_key: seedKey, runs_seen: runs, cluster_size: size, p10 }, "Emergent promoted to canonical");
       await client.query(SQL_PROMOTE_TO_CANONICAL, [VERSE_TYPE, RUN_ID, seedKey]);
 
-      // Part 5: reclassify cluster member posts after promotion
-      const memberPostIds = safeJsonParse(meta.sample_post_ids) || [];
-      const reclassified = await reclassifyClusterPosts(client, memberPostIds, seedKey);
-      if (reclassified > 0) {
-        logger.info({ canonical: seedKey, posts_reclassified: reclassified }, "Post reclassification complete");
+      // Part 5: reclassify cluster member sources after promotion
+      const memberSources = safeJsonParse(meta.sample_sources) || [];
+      const reclassified = await reclassifyClusterSources(client, memberSources, seedKey);
+      if ((reclassified.posts || 0) > 0 || (reclassified.assets || 0) > 0) {
+        logger.info({
+          canonical: seedKey,
+          posts_reclassified: reclassified.posts || 0,
+          assets_reclassified: reclassified.assets || 0,
+        }, "Source reclassification complete");
       }
 
       promoted += 1;

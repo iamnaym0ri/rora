@@ -8,6 +8,7 @@ import { versePostCreateSchema } from "./schemas/versePostCreateSchema.js";
 import { verseDmSendSchema } from "./schemas/verseDmSendSchema.js";
 import { verseChatSendSchema } from "./schemas/verseChatSendSchema.js";
 import { feedEventSchema } from "./schemas/feedEventSchema.js";
+import { seedAssetEventSchema } from "./schemas/seedAssetEventSchema.js";
 import { verseSearchSubmitSchema } from "./schemas/verseSearchSubmitSchema.js";
 import { versePostUpdateSchema } from "./schemas/versePostUpdateSchema.js";
 import { toggleFollowSchema } from "./schemas/toggleFollowSchema.js";
@@ -124,9 +125,11 @@ router.get("/feed", requireAuth, verseService.getFeed);
 
 //GET individual feed item
 router.get("/feed/item", requireAuth, verseService.getFeedItem);
+router.get("/feed/seed-item", requireAuth, verseService.getSeedAssetItem);
 
 //POST feed event
 router.post("/feed/event", requireAuth, rateLimit("vevt", 60, 120), validate(feedEventSchema), verseService.logFeedEvent);
+router.post("/feed/seed-event", requireAuth, rateLimit("vsevt", 60, 120), validate(seedAssetEventSchema), verseService.logSeedAssetEvent);
 
 //GET Search history
 router.get("/search/history", requireAuth, verseService.getSearchHistory);

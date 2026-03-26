@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { supabase } from "../shared/db.js";
 import * as verseModel from "./verseModel.js";
+import * as seedAssetModel from "./seedAssetModel.js";
 import { subAccCreation } from "../roraArch/models/identityModel.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
@@ -65,6 +66,21 @@ const EXPLORE_PERSONALIZATION = {
     noveltyWeight: 0.08,
   },
 };
+const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
+const CURATED_SEED_BLOCK_SIZE = 5;
+const CURATED_SEED_MAX_SHARE = 0.2;
+const CURATED_SEED_PAGE_MULTIPLIER = 4;
+const ONE_WAY_SEED_ASSET_EVENTS = new Set(["like", "save", "hide", "dismiss"]);
+
+function isCuratedSeedFeedEnabled(verseType) {
+  if (String(verseType || "").trim().toLowerCase() !== AESTHETIC_VERSE_TYPE) return false;
+  const raw = String(
+    process.env.AESTHETIC_CURATED_SEEDS_ENABLED
+    || process.env.VERSE_SEED_FEED_BLEND_ENABLED
+    || ""
+  ).trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes" || raw === "on";
+}
 
 function sanitizePathChunk(input, fallback = "attachment") {
   const raw = String(input || "").trim();
@@ -3122,6 +3138,147 @@ function stableUnitFloatFromString(s) {
   }
   // unsigned -> [0,1)
   return (h >>> 0) / 4294967296;
+}
+
+function isUuidLike(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || "").trim());
+}
+
+function toEpochMs(value, fallback = Date.now()) {
+  const ms = new Date(value || 0).getTime();
+  return Number.isFinite(ms) ? ms : fallback;
+}
+
+function seedAssetOffsetFromCursor(cursor, total) {
+  if (!cursor || !total) return 0;
+  const n = Math.floor(stableUnitFloatFromString(String(cursor)) * total);
+  return Math.max(0, Math.min(n, total - 1));
+}
+
+function seedAssetAestheticVec(row) {
+  const direct = ensureNormalizedAestheticVec(row?.aesthetic_vec || emptyVec());
+  if (sumPosAesthetic(direct) > 0) return direct;
+
+  const fallback = emptyVec();
+  const seen = new Set();
+  const ordered = [];
+  const topAesthetic = String(row?.top_aesthetic || "").trim();
+  if (topAesthetic) ordered.push(topAesthetic);
+
+  const rawTop = Array.isArray(row?.top_aesthetics)
+    ? row.top_aesthetics
+    : safeJsonParse(row?.top_aesthetics, []);
+
+  if (Array.isArray(rawTop)) {
+    for (const entry of rawTop) {
+      const key = typeof entry === "string"
+        ? entry
+        : (entry?.aesthetic || entry?.key || entry?.id || entry?.label);
+      const normalized = String(key || "").trim();
+      if (normalized) ordered.push(normalized);
+    }
+  }
+
+  let total = 0;
+  for (let i = 0; i < ordered.length; i++) {
+    const key = ordered[i];
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const weight = Math.max(0.15, 1 - (i * 0.18));
+    fallback[key] = weight;
+    total += weight;
+  }
+
+  if (total <= 0) return emptyVec();
+  return ensureNormalizedAestheticVec(fallback);
+}
+
+function scoreSeedAssetCandidate({
+  row,
+  qEmb,
+  tasteVecNorm,
+  seedVecNorm,
+  aestheticId,
+  now,
+}) {
+  const vec = seedAssetAestheticVec(row);
+  const emb = getFeatEmbedding(row);
+  const useEmb = isSameDim(qEmb, emb);
+  const simEmb = useEmb ? dot(qEmb, emb) : 0;
+  const simTasteKW = dotAesthetic(vec, tasteVecNorm);
+  const simSeedKW = seedVecNorm ? dotAesthetic(vec, seedVecNorm) : 0;
+  const simKW = seedVecNorm ? ((0.72 * simSeedKW) + (0.28 * simTasteKW)) : simTasteKW;
+  const recencyHours = Math.max(0, (now - toEpochMs(row?.source_published_at || row?.source_created_at, now)) / 36e5);
+  const recency = Math.exp(-recencyHours / 120);
+  const wEmb = seedVecNorm ? 0.84 : 0.78;
+  const baseSim = useEmb ? ((wEmb * simEmb) + ((1 - wEmb) * simKW)) : simKW;
+  const aestheticBoost = aestheticId ? Math.min(0.05, Number(vec?.[aestheticId] || 0) * 0.05) : 0;
+
+  return {
+    ...row,
+    aesthetic_vec: vec,
+    score: (0.88 * baseSim) + (0.12 * recency) + aestheticBoost,
+  };
+}
+
+function toSeedAssetFeedItem(row, state = {}) {
+  const assetId = String(row?.asset_id || row?.assetId || "").trim();
+  const thumbUrl = row?.thumb_url || row?.thumbUrl || row?.image_url || row?.imageUrl || null;
+  const imageUrl = row?.image_url || row?.imageUrl || thumbUrl || null;
+  const caption = String(row?.caption_raw || row?.captionRaw || "").trim();
+
+  return {
+    id: `seed:${assetId}`,
+    contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
+    seedAssetId: assetId,
+    verseType: row?.verse_type || AESTHETIC_VERSE_TYPE,
+    curatedLabel: row?.curated_label || row?.curatedLabel || "Curated by Rora",
+    sourcePlatform: row?.source_platform || row?.sourcePlatform || null,
+    sourcePageUrl: row?.source_page_url || row?.sourcePageUrl || null,
+    sourceUrl: row?.source_url || row?.sourceUrl || imageUrl,
+    imageUrl,
+    thumbUrl,
+    coverUrl: thumbUrl || imageUrl,
+    creatorName: row?.creator_name || row?.creatorName || null,
+    creatorUrl: row?.creator_url || row?.creatorUrl || null,
+    licenseType: row?.license_type || row?.licenseType || null,
+    licenseUrl: row?.license_url || row?.licenseUrl || null,
+    attributionText: row?.attribution_text || row?.attributionText || null,
+    text: caption,
+    score: row?.score ?? null,
+    sensitive: false,
+    likedByMe: Boolean(state?.likedByMe),
+    savedByMe: Boolean(state?.savedByMe),
+    hiddenByMe: Boolean(state?.hiddenByMe),
+    dismissedByMe: Boolean(state?.dismissedByMe),
+  };
+}
+
+function blendCuratedSeedFeedItems(posts, assets, { pageSize, cursor }) {
+  const safePosts = Array.isArray(posts) ? posts : [];
+  const safeAssets = Array.isArray(assets) ? assets : [];
+  if (!safePosts.length || !safeAssets.length) return safePosts;
+
+  const maxByShare = Math.max(0, Math.floor(pageSize * CURATED_SEED_MAX_SHARE));
+  const maxByBlocks = Math.max(0, Math.floor(safePosts.length / CURATED_SEED_BLOCK_SIZE));
+  const slots = Math.max(0, Math.min(maxByShare, maxByBlocks, safeAssets.length));
+  if (slots <= 0) return safePosts;
+
+  const offset = seedAssetOffsetFromCursor(cursor, safeAssets.length);
+  const rotated = safeAssets.slice(offset).concat(safeAssets.slice(0, offset)).slice(0, slots);
+  const merged = [];
+  let assetIdx = 0;
+
+  for (let i = 0; i < safePosts.length; i++) {
+    merged.push(safePosts[i]);
+    const completedBlock = (i + 1) % CURATED_SEED_BLOCK_SIZE === 0;
+    if (completedBlock && assetIdx < rotated.length) {
+      merged.push(rotated[assetIdx]);
+      assetIdx += 1;
+    }
+  }
+
+  return merged;
 }
 
 //activity helpers
@@ -6507,8 +6664,66 @@ export async function getFeed(req, res) {
 
     const items = page.map(({ post, score, reasonTags }) => ({ ...post, score, reasonTags }));
 
+    let curatedBlendCount = 0;
+    let finalItems = items;
+
+    if (isCuratedSeedFeedEnabled(verseType)) {
+      try {
+        const assetRows = await seedAssetModel.listSeedAssetFeatureSources({
+          verseType,
+          limit: Math.max(16, pageSize * CURATED_SEED_PAGE_MULTIPLIER),
+          feedEligibleOnly: true,
+        });
+
+        const assetIds = assetRows
+          .map((row) => String(row?.asset_id || "").trim())
+          .filter(Boolean);
+        const viewerState = await seedAssetModel.getSeedAssetViewerState({
+          subAccId: subAcc.id,
+          assetIds,
+        });
+
+        const scoredAssets = assetRows
+          .filter((row) => {
+            const assetId = String(row?.asset_id || "").trim();
+            if (!isUuidLike(assetId)) return false;
+            const state = viewerState.get(assetId) || {};
+            if (state.hiddenByMe || state.dismissedByMe) return false;
+            if (aestheticId && Number(seedAssetAestheticVec(row)?.[aestheticId] || 0) <= 0.05) return false;
+            return true;
+          })
+          .map((row) => {
+            const state = viewerState.get(String(row.asset_id)) || {};
+            return {
+              row: scoreSeedAssetCandidate({
+                row,
+                qEmb,
+                tasteVecNorm,
+                seedVecNorm,
+                aestheticId,
+                now,
+              }),
+              state,
+            };
+          })
+          .sort((a, b) => {
+            if (b.row.score !== a.row.score) return b.row.score - a.row.score;
+            return toEpochMs(b.row.source_published_at || b.row.source_created_at, now)
+              - toEpochMs(a.row.source_published_at || a.row.source_created_at, now);
+          })
+          .map(({ row, state }) => toSeedAssetFeedItem(row, state));
+
+        if (scoredAssets.length) {
+          finalItems = blendCuratedSeedFeedItems(items, scoredAssets, { pageSize, cursor });
+          curatedBlendCount = finalItems.filter((item) => item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN).length;
+        }
+      } catch (seedErr) {
+        logger.warn({ err: seedErr, context: "getFeed.curatedSeedBlend" }, "Curated seed blend skipped");
+      }
+    }
+
     return res.json({
-      items,
+      items: finalItems,
       nextCursor,
       meta: {
         seedApplied: Boolean(seedVecNorm),
@@ -6518,6 +6733,8 @@ export async function getFeed(req, res) {
         clipUsedCount: usedEmbCount,
         clipCoverage: candidates.length ? usedEmbCount / candidates.length : 0,
         querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
+        curatedBlendEnabled: isCuratedSeedFeedEnabled(verseType),
+        curatedBlendCount,
       },
     });
   } catch (err) {
@@ -6770,6 +6987,161 @@ export async function logFeedEvent(req, res) {
   } catch (err) {
     logger.error({ err, context: "verseService.logFeedEvent", traceId }, "Failed to log feed event");
     return res.status(500).json({ error: "Failed to log event" });
+  }
+}
+
+function buildSeedAssetViewerPayload(asset, features, state = {}) {
+  return {
+    ...toSeedAssetFeedItem({
+      ...asset,
+      ...features,
+      asset_id: asset?.id,
+      verse_type: asset?.verse_type,
+      image_url: asset?.image_url,
+      thumb_url: asset?.thumb_url,
+      caption_raw: asset?.caption_raw,
+      source_platform: asset?.source_platform,
+      source_page_url: asset?.source_page_url,
+      source_url: asset?.source_url,
+      creator_name: asset?.creator_name,
+      creator_url: asset?.creator_url,
+      license_type: asset?.license_type,
+      license_url: asset?.license_url,
+      attribution_text: asset?.attribution_text,
+      curated_label: asset?.curated_label,
+    }, state),
+    processedAt: asset?.processed_at || null,
+    publishedAt: asset?.published_at || null,
+    width: asset?.width ?? null,
+    height: asset?.height ?? null,
+    moderationStatus: asset?.moderation_status || null,
+    feedEligible: Boolean(asset?.feed_eligible),
+  };
+}
+
+export async function getSeedAssetItem(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType, assetId } = req.query;
+
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!assetId || !isUuidLike(assetId)) return sendError(res, traceId, 400, "Invalid assetId");
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const asset = await seedAssetModel.getSeedAssetById(String(assetId));
+    if (!asset || String(asset.verse_type || "") !== String(verseType)) {
+      return sendError(res, traceId, 404, "Seed asset not found");
+    }
+    if (asset.status !== "processed" || asset.moderation_status !== "approved") {
+      return sendError(res, traceId, 404, "Seed asset not available");
+    }
+
+    const [features, stateMap] = await Promise.all([
+      seedAssetModel.getSeedAssetFeatures(String(assetId)),
+      seedAssetModel.getSeedAssetViewerState({
+        subAccId: subAcc.id,
+        assetIds: [String(assetId)],
+      }),
+    ]);
+
+    return res.json({
+      asset: buildSeedAssetViewerPayload(asset, features || {}, stateMap.get(String(assetId)) || {}),
+      traceId,
+    });
+  } catch (err) {
+    logger.error({ err, context: "getSeedAssetItem", traceId }, "Failed to fetch seed asset item");
+    return res.status(500).json({ error: "Failed to fetch seed asset item", traceId });
+  }
+}
+
+export async function logSeedAssetEvent(req, res) {
+  const traceId = getTraceId(req, res);
+
+  try {
+    const userId = req.user?.id;
+    const { verseType, assetId, eventType, eventValue, metadata } = req.body;
+
+    if (!userId) return res.status(401).json({ error: "Unauthorized", traceId });
+    if (!verseType) return res.status(400).json({ error: "Missing verseType", traceId });
+    if (!assetId || !isUuidLike(assetId)) return res.status(400).json({ error: "Invalid assetId", traceId });
+    if (!eventType) return res.status(400).json({ error: "Missing eventType", traceId });
+
+    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
+
+    const asset = await seedAssetModel.getSeedAssetById(String(assetId));
+    if (!asset || String(asset.verse_type || "") !== String(verseType)) {
+      return res.status(404).json({ error: "Seed asset not found", traceId });
+    }
+
+    if (ONE_WAY_SEED_ASSET_EVENTS.has(String(eventType))) {
+      const alreadyLogged = await seedAssetModel.hasSeedAssetEvent({
+        subAccId: subAcc.id,
+        assetId: String(assetId),
+        eventType: String(eventType),
+      });
+
+      if (alreadyLogged) {
+        const stateMap = await seedAssetModel.getSeedAssetViewerState({
+          subAccId: subAcc.id,
+          assetIds: [String(assetId)],
+        });
+        return res.json({
+          ok: true,
+          duplicate: true,
+          traceId,
+          state: stateMap.get(String(assetId)) || {
+            likedByMe: false,
+            savedByMe: false,
+            hiddenByMe: false,
+            dismissedByMe: false,
+          },
+        });
+      }
+    }
+
+    await seedAssetModel.insertSeedAssetEvent({
+      verseType,
+      assetId: String(assetId),
+      subAccId: subAcc.id,
+      eventType: String(eventType),
+      eventValue: eventValue ?? null,
+      metadata: metadata || {},
+    });
+
+    const stateMap = await seedAssetModel.getSeedAssetViewerState({
+      subAccId: subAcc.id,
+      assetIds: [String(assetId)],
+    });
+
+    seedAssetModel.logSeedAssetTasteBridge({
+      subAccId: subAcc.id,
+      verseType,
+      assetId: String(assetId),
+      eventType: String(eventType),
+      metadata: metadata || {},
+    }).catch((bridgeErr) => {
+      logger.warn({ err: bridgeErr, context: "logSeedAssetEvent.bridge", traceId, assetId, eventType }, "Seed asset taste bridge log failed");
+    });
+
+    return res.json({
+      ok: true,
+      traceId,
+      state: stateMap.get(String(assetId)) || {
+        likedByMe: false,
+        savedByMe: false,
+        hiddenByMe: false,
+        dismissedByMe: false,
+      },
+    });
+  } catch (err) {
+    logger.error({ err, context: "logSeedAssetEvent", traceId }, "Failed to log seed asset event");
+    return res.status(500).json({ error: "Failed to log seed asset event", traceId });
   }
 }
 
