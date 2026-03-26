@@ -6,8 +6,11 @@ import { fileURLToPath } from "url";
 import { logger } from "../shared/logger.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import {
+  countPendingSeedEmbeddingJobs,
   getSeedAssetBySource,
   insertSeedAsset,
+  normalizeSeedVerseType,
+  repairLegacySeedVerseTypes,
   updateSeedAsset,
   upsertSeedEmbeddingJob,
 } from "../verseArch/seedAssetModel.js";
@@ -48,6 +51,52 @@ function parseQuerySeeds(raw) {
     logger.warn({ err, context: "licensedAssetFetcher.parseQuerySeeds" }, "Failed to parse FETCH_QUERY_SEEDS_JSON");
   }
   return ["grunge", "goth", "soft girl", "y2k"];
+}
+
+async function triggerSeedEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 60 } = {}) {
+  const baseUrl = String(process.env.EMBED_WORKER_URL || process.env.RORA_EMBED_WORKER_URL || "").trim();
+  const authToken = String(process.env.EMBED_WORKER_TOKEN || "").trim();
+
+  if (!baseUrl) {
+    logger.warn({ context: "licensedAssetFetcher.workerWake" }, "EMBED_WORKER_URL missing, cannot wake worker");
+    return false;
+  }
+
+  const endpoint = `${baseUrl.replace(/\/+$/, "")}/process`;
+
+  try {
+    const response = await axios.post(endpoint, null, {
+      params: {
+        max_jobs: Math.max(1, Math.min(Number(maxJobs) || 3, 50)),
+        max_seconds: Math.max(1, Math.min(Number(maxSeconds) || 60, 120)),
+      },
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
+      timeout: 30000,
+      validateStatus: () => true,
+    });
+
+    const bodyPreview = typeof response.data === "string"
+      ? response.data.slice(0, 300)
+      : JSON.stringify(response.data || {}).slice(0, 300);
+
+    if (response.status < 200 || response.status >= 300) {
+      logger.warn({
+        context: "licensedAssetFetcher.workerWake",
+        status: response.status,
+        body: bodyPreview,
+      }, "Embed worker /process failed");
+      return false;
+    }
+
+    logger.info({
+      context: "licensedAssetFetcher.workerWake",
+      body: bodyPreview,
+    }, "Embed worker /process ok");
+    return true;
+  } catch (err) {
+    logger.warn({ err, context: "licensedAssetFetcher.workerWake" }, "Embed worker /process fetch error");
+    return false;
+  }
 }
 
 function sha1(value) {
@@ -204,8 +253,11 @@ async function main() {
 
   const enabled = envFlag("LICENSED_FETCH_ENABLED", false);
   const dryRun = String(args.dryRun || process.env.DRY_RUN || "0").trim() === "1";
-  const verseType = String(args.verseType || process.env.FETCH_VERSE_TYPE || "aesthetics").trim() || "aesthetics";
+  const inputVerseType = String(args.verseType || process.env.FETCH_VERSE_TYPE || "aesthetics").trim() || "aesthetics";
+  const verseType = normalizeSeedVerseType(inputVerseType);
   const maxPerRun = Math.max(1, Math.min(safeNumber(args.maxPerRun || process.env.FETCH_MAX_PER_RUN, 24), 200));
+  const wakeMaxJobs = Math.max(1, Math.min(safeNumber(args.wakeMaxJobs || process.env.FETCH_WAKE_MAX_JOBS, 25), 50));
+  const wakeMaxSeconds = Math.max(1, Math.min(safeNumber(args.wakeMaxSeconds || process.env.FETCH_WAKE_MAX_SECONDS, 60), 120));
   const querySeeds = parseQuerySeeds(process.env.FETCH_QUERY_SEEDS_JSON);
   const defaultFeedEligible = envFlag("FETCH_DEFAULT_FEED_ELIGIBLE", false);
   const mirrorEnabled = envFlag("FETCH_MIRROR_BINARIES_DEFAULT", false);
@@ -219,6 +271,7 @@ async function main() {
     context: "licensedAssetFetcher",
     enabled,
     dryRun,
+    inputVerseType,
     verseType,
     maxPerRun,
     querySeeds,
@@ -231,6 +284,25 @@ async function main() {
   if (!enabled) {
     logger.info({ context: "licensedAssetFetcher" }, "LICENSED_FETCH_ENABLED is false; exiting without work");
     return;
+  }
+
+  let repairedVerseTypeRows = 0;
+  if (!dryRun) {
+    const repairResults = await repairLegacySeedVerseTypes().catch((err) => {
+      logger.warn({ err, context: "licensedAssetFetcher.verseTypeRepair" }, "Legacy seed verse_type repair failed");
+      return [];
+    });
+
+    repairedVerseTypeRows = (repairResults || [])
+      .reduce((sum, row) => sum + Number(row?.updated || 0), 0);
+
+    if (repairedVerseTypeRows > 0) {
+      logger.info({
+        context: "licensedAssetFetcher.verseTypeRepair",
+        repairedVerseTypeRows,
+        repairResults,
+      }, "Legacy seed verse_type rows normalized");
+    }
   }
 
   const activeSources = [
@@ -267,6 +339,10 @@ async function main() {
     updated: 0,
     skipped: 0,
     failed: 0,
+    pendingJobs: 0,
+    workerWakeAttempted: false,
+    workerWakeOk: false,
+    repairedVerseTypeRows,
   };
 
   for (const adapter of adapters) {
@@ -310,6 +386,22 @@ async function main() {
           sourceAssetId: rawAsset?.sourceAssetId,
         }, "Failed to persist licensed asset");
       }
+    }
+  }
+
+  if (!dryRun) {
+    try {
+      stats.pendingJobs = await countPendingSeedEmbeddingJobs({ verseType });
+    } catch (err) {
+      logger.warn({ err, context: "licensedAssetFetcher.pendingJobs" }, "Failed to count pending seed jobs");
+    }
+
+    if (stats.pendingJobs > 0) {
+      stats.workerWakeAttempted = true;
+      stats.workerWakeOk = await triggerSeedEmbedWorkerProcess({
+        maxJobs: Math.min(wakeMaxJobs, stats.pendingJobs),
+        maxSeconds: wakeMaxSeconds,
+      });
     }
   }
 

@@ -1,359 +1,298 @@
-You now have enough information. Stop investigating and implement the imported licensed-image architecture for Rora/Aesthetic Verse.
-
-## Execution mode
-- Execute directly.
-- Do not ask for clarification unless a truly blocking contradiction appears.
-- Minimize disruption to existing post-only architecture.
-- Do not rewrite unrelated systems.
-- Preserve existing backend function signatures unless a change is truly necessary.
-- Use Supabase/Postgres conventions already present in the repo.
-- Match the existing Railway cron/service style already used in this codebase.
-- If you need a final quick sanity check, do a short live-schema confirmation first, then build immediately.
-
-## Product goal
-
-Build a new daily Railway service that:
-1. fetches licensed/open images from approved sources
-2. stores them as imported/editorial seed assets with provenance + license metadata
-3. enqueues them for embedding/classification
-4. lets the existing Python embedding worker process them through a parallel asset queue path
-5. stores asset vectors/classification in a parallel asset-features table
-6. lets the aesthetic builder consume those processed imported assets in addition to normal posts
-7. allows selected processed assets to be shown in Aesthetic Verse as curated/editorial content from Rora
-8. does all of the above without corrupting or overloading the existing normal-post architecture
-
-## Verified DB truths you must respect
-
-These were verified against the live DB and must guide the implementation:
-- `verse_embedding_jobs` is post-only
-- `verse_feed_post_features` is post-only
-- `top_aesthetics` is stored as `text[]`
-- there is no existing imported/editorial asset table
-- the clean path is a parallel imported-asset architecture, not jamming licensed assets into post-only tables
-
-Do not fight those constraints. Build around them.
-
-## Sources to implement now
-
-Implement source adapters for:
-- Openverse
-- Pexels
-
-Do NOT implement Unsplash in this pass.
-
-## Licensing/storage rule
-
-Do not blindly mirror third-party binaries into local storage by default.
-
-Implement source-aware storage behavior:
-- default: store metadata + source URLs + thumbnail URLs + attribution/license fields in DB
-- allow optional binary mirroring only when the adapter explicitly marks the source as permitted for storage
-- if not mirrored, the worker must still be able to fetch/process the image from the permitted remote URL
-- all imported assets must preserve source provenance and creator/license metadata
-
-## Architecture to build
-
-### 1. New DB tables / migrations
-
-Create a migration set for the following new tables.
-
-#### A. `verse_seed_assets`
-Purpose: canonical storage for imported/editorial/reference assets before any feed promotion.
-
-Include fields along these lines, matching repo style and existing DB conventions:
-- `id` uuid primary key
-- `verse_type` text not null default 'aesthetics'
-- `source_platform` text not null
-- `source_asset_id` text not null
-- `source_url` text
-- `source_page_url` text
-- `creator_name` text
-- `creator_url` text
-- `license_type` text
-- `license_url` text
-- `attribution_text` text
-- `can_store_binary` boolean not null default false
-- `hotlink_only` boolean not null default false
-- `storage_object_key` text null
-- `image_url` text not null
-- `thumb_url` text null
-- `width` integer null
-- `height` integer null
-- `caption_raw` text null
-- `tags_raw` text[] or jsonb depending repo conventions, but prefer a simple, queryable shape
-- `source_payload` jsonb null
-- `status` text not null default 'discovered'
-- `dedupe_hash` text null
-- `feed_eligible` boolean not null default false
-- `curated_label` text not null default 'Curated by Rora'
-- `moderation_status` text not null default 'approved'
-- `processed_at` timestamptz null
-- `published_at` timestamptz null
-- `created_at` timestamptz not null default now()
-- `updated_at` timestamptz not null default now()
-
-Add:
-- unique constraint on (`source_platform`, `source_asset_id`)
-- useful indexes on `verse_type`, `status`, `feed_eligible`, `created_at`
-- updated_at trigger if the repo already has a standard pattern for that
-
-#### B. `verse_seed_asset_features`
-Purpose: processed vectors/classification for imported assets.
-
-Schema should mirror the live shape of `verse_feed_post_features` where sensible, but remain asset-specific.
-
-Include:
-- `asset_id` uuid primary key references `verse_seed_assets(id)` on delete cascade
-- vector columns matching the same embedding dimensionality/model conventions used for posts
-- `emb_model` text
-- `emb_version` text
-- `img_emb` vector(...)
-- `txt_emb` vector(...) if used in current worker
-- `kw_vec` jsonb or the same type used by post features
-- `top_aesthetic` text null
-- `top_aesthetics` text[] null
-- `top_aesthetic_sim` double precision null
-- any additional classification/debug fields the current worker writes for posts if they are relevant
-- `created_at`, `updated_at`
-
-Add indexes useful for joins/classification lookups as appropriate.
-
-#### C. `verse_seed_embedding_jobs`
-Purpose: parallel job queue for imported assets so the existing post-only queue remains clean.
-
-Include fields mirroring live job patterns where sensible:
-- `id` uuid primary key
-- `asset_id` uuid not null references `verse_seed_assets(id)` on delete cascade
-- `status` text not null default 'pending'
-- `priority` integer not null default 100
-- `attempt_count` integer not null default 0
-- `last_error` text null
-- `claimed_by` text null
-- `claimed_at` timestamptz null
-- `available_at` timestamptz not null default now()
-- `created_at` timestamptz not null default now()
-- `updated_at` timestamptz not null default now()
-
-Add:
-- indexes to support claiming pending jobs efficiently
-- one active-job-per-asset guard if appropriate
-- the same stale-claim/retry semantics already used conceptually in the worker, but in this parallel table
-
-#### D. `verse_seed_asset_events`
-Purpose: collect user interactions on curated/editorial seed assets so they can contribute to taste learning.
-
-Keep this lean. Include:
-- `id` uuid primary key
-- `verse_type` text not null default 'aesthetics'
-- `asset_id` uuid not null references `verse_seed_assets(id)` on delete cascade
-- `subaccount_id` uuid or the same user/subaccount identifier pattern already used by verse interaction tables
-- `event_type` text not null
-- `event_value` double precision null
-- `metadata` jsonb null
-- `created_at` timestamptz not null default now()
-
-Support at least these event types:
-- view
-- open
-- like
-- save
-- hide
-- dismiss
-
-Index by `(asset_id)`, `(subaccount_id)`, `(event_type)`, `(created_at)` and whatever is consistent with the repo.
-
-### 2. New fetcher service
-
-Build a new daily Railway-friendly Node service/script in the same style as the repo’s existing cron/services.
-
-Suggested name:
-- `licensedAssetFetcher`
-or a similar repo-consistent name.
-
-Responsibilities:
-- fetch from Openverse and Pexels
-- normalize source payloads into a common internal asset shape
-- map source metadata into `verse_seed_assets`
-- compute/store a dedupe hash where practical
-- upsert or insert only new assets
-- enqueue rows in `verse_seed_embedding_jobs` for newly inserted assets
-- mark any source/adapter failures cleanly in logs without crashing the whole run
-- keep logs structured and consistent with repo logging style
-
-Use env-driven config, for example:
-- `LICENSED_FETCH_ENABLED`
-- `FETCH_VERSE_TYPE`
-- `FETCH_MAX_PER_RUN`
-- `FETCH_SOURCE_OPENVERSE_ENABLED`
-- `FETCH_SOURCE_PEXELS_ENABLED`
-- `PEXELS_API_KEY`
-- `OPENVERSE_BASE_URL`
-- `FETCH_QUERY_SEEDS_JSON` (array of aesthetic query seeds / keywords)
-- `FETCH_DEFAULT_FEED_ELIGIBLE`
-- `FETCH_MIRROR_BINARIES_DEFAULT` (default false)
-- `FETCH_LOG_LEVEL`
-
-Seed-query behavior:
-- drive imports from a configurable list of aesthetic-oriented query seeds
-- keep the source adapters isolated so adding more later is easy
-- do not hardcode junk everywhere
-
-### 3. Worker changes
-
-Update the existing Python embedding worker so it can process the new asset queue in addition to the existing post queue, but do so with minimal risk.
-
-Requirements:
-- do NOT break the current post queue path
-- add a parallel claim/process path for `verse_seed_embedding_jobs`
-- reuse current embedding + classification helpers as much as possible
-- fetch binary from:
-  - mirrored storage if `storage_object_key` exists
-  - otherwise the remote image URL permitted for that asset
-- write results into `verse_seed_asset_features`
-- update `verse_seed_assets.status`, `processed_at`
-- mark seed jobs done/failed/retryable consistently
-
-Important:
-- keep the post path intact
-- do not mutate `verse_embedding_jobs` schema
-- do not write imported assets into `verse_feed_post_features`
-- do not fake `post_id` values for imported assets
-
-### 4. Builder integration
-
-Extend the aesthetic builder so it can use processed imported assets as additional source material.
-
-Do this cleanly.
-
-Preferred approach:
-- create a normalized union/view or builder-source query layer that combines:
-  - normal post features
-  - seed asset features
-- builder should be able to include imported assets when configured
-- keep a flag/config so this can be turned on/off if needed
-- do not assume every builder source row is a user post
-
-Make sure:
-- canonical classification compatibility remains intact
-- emergent cluster discovery can use imported assets where helpful
-- current builder assumptions that depend on post ids are either normalized or isolated
-
-If the builder truly requires a normalized source abstraction, create one.
-
-### 5. Feed surfacing for curated assets
-
-Implement the first pass of curated/editorial asset surfacing in Aesthetic Verse.
-
-Important design rule:
-- do NOT convert imported assets into normal posts by default
-- do NOT force them through the normal post creation path
-
-Instead:
-- extend the backend feed assembly/service layer to optionally blend in `feed_eligible` seed assets for Aesthetic Verse
-- keep the existing post RPC/feed path as intact as possible
-- if the feed DB function is too post-only, fetch curated assets in parallel at the service layer and merge there
-- normalize curated assets into a feed item shape that the frontend can render
-
-Each curated item should include fields such as:
-- `contentOrigin: 'editorial_seed'`
-- `seedAssetId`
-- `curatedLabel`
-- source/attribution fields needed for display
-- enough media/card data for frontend rendering
-
-Do not attempt full social parity with comments/remix/share unless those are trivial.
-But do support:
-- display
-- open
-- like
-- save
-- hide/dismiss
-through the new `verse_seed_asset_events` path
-
-### 6. Frontend rendering changes
-
-Update the Aesthetic Verse feed/UI so curated items can render cleanly.
-
-Requirements:
-- support a distinct visual treatment/badge such as `Curated by Rora`
-- do not mislabel curated assets as if they were normal user-authored posts
-- preserve source attribution where needed
-- support basic interactions that map into the new seed-asset event path
-- avoid breaking existing normal post rendering
-
-Keep the UI changes minimal and consistent with the current style.
-No big redesign needed.
-
-### 7. Taste-learning integration
-
-Imported curated assets should contribute to user preference modeling.
-
-Implement a light integration path so seed asset events can later be consumed similarly to post/feed events.
-
-At minimum:
-- make the new event records queryable and structured
-- ensure they can be read by future or existing taste/profile logic
-- if there is already a good place to bridge these signals into the current taste-learning flow, do it carefully
-- if not, leave a clean adapter function or TODO hook in the correct place with comments explaining the intended path
-
-Do not recklessly jam seed-asset events into post-only event tables.
-
-### 8. Safety / provenance / trust rules
-
-Maintain these invariants:
-- imported assets retain source metadata
-- imported assets are clearly distinguishable from user-authored posts
-- imported assets are not silently inserted as fake native user content
-- imported assets can be promoted to feed eligibility only after processing
-- source adapter logic remains auditable
-
-### 9. Deliverables
-
-Implement all required code, migrations, and wiring for:
-- new DB tables
-- fetcher service
-- worker support
-- builder integration
-- backend feed blending for curated assets
-- frontend rendering support for curated items
-- new event path for curated-item interactions
-- env/config updates
-- concise inline comments where the architecture needs explanation
-
-Also provide:
-- a short implementation summary
-- exact files changed
-- any one-time migration/run order notes
-- any env vars that must be set
-- any caveats that remain
-
-### 10. Constraints / style
-
-- Keep changes as surgical as possible
-- Respect the existing architecture
-- Do not rewrite working systems for fun
-- Use existing logger/service patterns
-- If backend HTTP handlers are touched, match the existing `(req, res)` style
-- Prefer additive architecture over invasive mutation
-- Preserve existing post-only flows
-- Do not modify unrelated backend functions unless truly necessary
-
-## Build order
-
-Use this order:
-
-1. create migrations / tables
-2. implement fetcher service and source adapters
-3. implement seed queue support in worker
-4. implement seed feature writes
-5. integrate builder
-6. add backend feed blending for curated assets
-7. add frontend rendering and event hooks
-8. run a quick repo-level validation / smoke check
-9. summarize changes
-
-## Final instruction
-
-Execute the implementation now.
-Do not return another investigation report.
-Build the architecture.
+Yep. Here’s a **Codex investigation prompt** specifically for the **queued-but-worker-sleeping** problem.
+
+Paste this into Codex exactly:
+
+````text id="mi8wrt"
+You are investigating a specific failure in the newly built Rora licensed-asset pipeline.
+
+## Problem observed
+
+The licensed asset cron ran successfully.
+Rows were inserted.
+Assets show status like `queued`.
+But the Python embedding worker is still sleeping / not processing the queued asset jobs.
+
+So the current state is:
+
+- fetcher / ingestion appears to work
+- queueing appears to work
+- worker processing does NOT appear to start automatically
+
+Your job is to determine exactly why the automatic handoff is failing.
+
+Do NOT implement fixes yet.
+Do NOT patch code yet.
+Do NOT make assumptions.
+Investigate the real handoff path and identify the root cause precisely.
+
+---
+
+## What I want you to determine
+
+I need the exact answer to this question:
+
+### Why are seed assets being queued but not automatically processed by the worker?
+
+I want you to inspect both the code and the runtime assumptions and tell me which of these is true, or if something else is true:
+
+1. The fetcher never triggers the worker after queueing
+2. The fetcher does trigger the worker, but the URL/token/env is missing or wrong
+3. The worker is supposed to poll the DB, but poller mode is disabled
+4. The worker is serverless/asleep and therefore cannot poll automatically
+5. The worker was updated for seed jobs in code, but the claim query/status logic is wrong
+6. The queue statuses inserted by the fetcher do not match what the worker expects
+7. The worker is reading the wrong table / wrong status / wrong entity type
+8. The worker changes were not actually deployed or are not active
+9. The cron writes asset rows but not valid queue rows
+10. Something else is blocking the handoff
+
+---
+
+## Key suspicion areas to inspect
+
+### A. Fetcher code
+Inspect the licensed asset fetcher and determine:
+
+- Does it only insert into `verse_seed_assets` and `verse_seed_embedding_jobs`?
+- Does it attempt to wake or trigger the worker after queueing?
+- If yes, what exact code path does that?
+- What env vars does it require for worker triggering?
+- Does it call an HTTP endpoint like `/process`?
+- Is that call conditional?
+- Is it swallowed in a try/catch?
+- Could it silently fail without failing the cron?
+
+Search especially for:
+- `EMBED_WORKER_URL`
+- `EMBED_WORKER_TOKEN`
+- `/process`
+- `max_jobs`
+- `max_seconds`
+- any fetch/axios call to the worker
+- any post-enqueue hook
+
+### B. Worker code
+Inspect the Python embedding worker and determine:
+
+- Does it support `verse_seed_embedding_jobs` at all in the deployed code path?
+- Is it polling continuously, or only processing when hit via HTTP?
+- Is there a `RUN_POLLER` or equivalent flag?
+- What does it claim from the DB?
+- What statuses does it look for?
+- Does it expect `pending`, `queued`, or something else?
+- Does it update status in the same table that the fetcher writes to?
+- Does it process seed asset jobs and post jobs through separate claim paths?
+- Is there any status mismatch between what the fetcher inserts and what the worker claims?
+
+### C. Status mismatch investigation
+This is important.
+
+The observed asset rows show `queued`.
+
+You need to verify:
+- whether `queued` is in `verse_seed_assets.status`
+- whether `verse_seed_embedding_jobs.status` is also `queued`
+- what exact statuses the worker claim query uses
+- whether the worker is expecting `pending` but the fetcher is writing `queued`
+- whether the wrong table status is being inspected in logs/UI
+
+This could be the whole bug, so check it directly.
+
+### D. Deployment/runtime mode
+Determine how the worker is expected to run in production:
+
+- always-on poller?
+- HTTP-triggered process worker?
+- scheduled worker?
+- serverless sleep/wake?
+
+Then determine whether the intended runtime mode actually matches the code.
+
+For example:
+- if the worker is serverless and sleeps, poller mode is meaningless
+- if the worker is HTTP-triggered, fetcher must explicitly wake it
+- if the worker is supposed to be always-on, sleeping means misconfiguration
+
+### E. Live environment/config assumptions
+Inspect env variable usage in the code and tell me exactly what the automatic handoff requires.
+
+I want the precise list of env vars needed for:
+- fetcher to connect to Supabase
+- fetcher to wake worker (if applicable)
+- worker to connect to Supabase
+- worker to run in poller mode (if applicable)
+
+If the automatic chain depends on env vars that are likely missing from the cron service or worker service, call that out explicitly.
+
+### F. DB queue truth
+Inspect the code assumptions around the DB and tell me:
+
+- what table the worker actually claims from
+- what statuses it claims
+- what table the cron inserts into
+- whether those are truly aligned
+- whether the worker expects jobs in `verse_seed_embedding_jobs` or some other table shape
+
+---
+
+## Concrete things to inspect
+
+Search these files / areas specifically:
+- `backend-logic/scripts/licensedAssetFetcher.js`
+- `embed-worker/rora_embed_worker.py`
+- any shared env/config helpers
+- any worker wake helper functions
+- any existing process endpoint routes or handlers
+- any code that writes to `verse_seed_embedding_jobs`
+- any code that claims from `verse_seed_embedding_jobs`
+
+Also inspect any config or deployment docs/code that show:
+- how the worker is expected to be started
+- whether it is poll-based or HTTP-triggered
+- what its default runtime behavior is
+
+---
+
+## Use the current runtime evidence
+
+The current real-world symptom is:
+- cron succeeded
+- rows exist
+- assets show `queued`
+- worker remains asleep
+
+Use that as ground truth.
+Do not explain it away with architecture theory.
+
+---
+
+## If live DB/runtime inspection is available, verify these immediately
+
+If you can inspect the live DB or logs, verify:
+
+### 1. asset status counts
+```sql
+select status, count(*)
+from verse_seed_assets
+group by status
+order by status;
+````
+
+### 2. job status counts
+
+```sql
+select status, count(*)
+from verse_seed_embedding_jobs
+group by status
+order by status;
+```
+
+### 3. recent jobs
+
+```sql
+select *
+from verse_seed_embedding_jobs
+order by created_at desc
+limit 20;
+```
+
+### 4. recent feature rows
+
+```sql
+select *
+from verse_seed_asset_features
+order by updated_at desc
+limit 20;
+```
+
+### 5. latest assets
+
+```sql
+select id, source_platform, status, created_at, processed_at
+from verse_seed_assets
+order by created_at desc
+limit 20;
+```
+
+Use these only if runtime/DB inspection is available. If not, infer from the code carefully.
+
+---
+
+## Output format
+
+Return a report with these exact sections:
+
+# Seed asset worker handoff investigation
+
+## 1. What is currently working
+
+* what the cron successfully does
+* what tables/rows it writes
+
+## 2. What is failing
+
+* exact missing step in the handoff
+
+## 3. Fetcher findings
+
+* whether it tries to wake the worker
+* exact code path
+* required env vars
+* any silent failure risk
+
+## 4. Worker findings
+
+* runtime mode
+* whether it polls or requires explicit triggering
+* exact queue claim logic
+* exact status logic
+* whether it supports seed jobs properly
+
+## 5. Queue/status alignment findings
+
+* what statuses are inserted
+* what statuses are claimed
+* whether there is a mismatch
+* whether the wrong table/status is being observed
+
+## 6. Most likely root cause
+
+Pick the most likely cause and explain why it matches the real symptom.
+
+## 7. Secondary contributing issues
+
+List any other issues that would still need fixing even if the main issue is resolved.
+
+## 8. Exact fix recommendation
+
+Do not implement it yet.
+Just state the exact change needed:
+
+* fetcher-triggered wake call
+* worker poller config
+* status alignment fix
+* env var fix
+* deployment fix
+* whatever is actually correct
+
+## 9. Minimal verification plan
+
+After the fix, what exact observable evidence should confirm it worked?
+
+---
+
+## Final rule
+
+Do not return a vague summary.
+Trace the actual path and identify the exact missing link.
+
+```
+
+This should force Codex to stop philosophizing and actually figure out whether the issue is:
+- no worker wake call,
+- wrong envs,
+- wrong queue status,
+- or the worker living in a permanent nap state like a spoiled cat.
+
+When it comes back, paste the report and I’ll tell you the actual fix fast.
+```

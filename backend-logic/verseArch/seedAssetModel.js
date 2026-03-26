@@ -1,6 +1,13 @@
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 
+export function normalizeSeedVerseType(value, fallback = "aesthetics") {
+  const raw = String(value || fallback || "").trim().toLowerCase();
+  if (!raw) return String(fallback || "aesthetics").trim().toLowerCase();
+  if (raw === "aesthetic") return "aesthetics";
+  return raw;
+}
+
 function isUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || "").trim());
 }
@@ -22,9 +29,14 @@ export async function getSeedAssetBySource({ sourcePlatform, sourceAssetId }) {
 }
 
 export async function insertSeedAsset(row) {
+  const normalizedRow = {
+    ...(row || {}),
+    verse_type: normalizeSeedVerseType(row?.verse_type),
+  };
+
   const { data, error } = await supabase
     .from("verse_seed_assets")
-    .insert(row)
+    .insert(normalizedRow)
     .select("*")
     .single();
 
@@ -33,9 +45,13 @@ export async function insertSeedAsset(row) {
 }
 
 export async function updateSeedAsset(assetId, patch) {
+  const normalizedPatch = patch?.verse_type
+    ? { ...patch, verse_type: normalizeSeedVerseType(patch.verse_type) }
+    : patch;
+
   const { data, error } = await supabase
     .from("verse_seed_assets")
-    .update(patch)
+    .update(normalizedPatch)
     .eq("id", assetId)
     .select("*")
     .single();
@@ -77,7 +93,7 @@ export async function upsertSeedEmbeddingJob({
 }) {
   const row = {
     asset_id: assetId,
-    verse_type: verseType,
+    verse_type: normalizeSeedVerseType(verseType),
     payload,
     status,
     priority,
@@ -99,6 +115,59 @@ export async function upsertSeedEmbeddingJob({
   return data;
 }
 
+export async function countPendingSeedEmbeddingJobs({ verseType = null } = {}) {
+  let query = supabase
+    .from("verse_seed_embedding_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+
+  if (verseType) query = query.eq("verse_type", normalizeSeedVerseType(verseType));
+
+  const { count, error } = await query;
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function repairLegacySeedVerseTypes({ from = "aesthetic", to = "aesthetics" } = {}) {
+  const fromType = String(from || "").trim().toLowerCase();
+  const toType = normalizeSeedVerseType(to);
+  if (!fromType || fromType === toType) return [];
+
+  const tables = [
+    "verse_seed_assets",
+    "verse_seed_asset_features",
+    "verse_seed_embedding_jobs",
+    "verse_seed_asset_events",
+  ];
+
+  const results = [];
+
+  for (const table of tables) {
+    const { count, error: countError } = await supabase
+      .from(table)
+      .select("verse_type", { count: "exact", head: true })
+      .eq("verse_type", fromType);
+
+    if (countError) throw countError;
+
+    const affected = Number(count || 0);
+    if (!affected) {
+      results.push({ table, updated: 0 });
+      continue;
+    }
+
+    const { error: updateError } = await supabase
+      .from(table)
+      .update({ verse_type: toType })
+      .eq("verse_type", fromType);
+
+    if (updateError) throw updateError;
+    results.push({ table, updated: affected });
+  }
+
+  return results;
+}
+
 export async function listSeedAssetFeatureSources({
   verseType,
   limit = 120,
@@ -109,7 +178,7 @@ export async function listSeedAssetFeatureSources({
     .from("verse_builder_feature_sources")
     .select("*")
     .eq("entity_type", "seed_asset")
-    .eq("verse_type", verseType)
+    .eq("verse_type", normalizeSeedVerseType(verseType))
     .eq("moderation_status", "approved")
     .order("source_published_at", { ascending: false })
     .limit(safeLimit);
@@ -161,7 +230,7 @@ export async function listSuppressedSeedAssetIds({ subAccId, verseType }) {
     .from("verse_seed_asset_events")
     .select("asset_id")
     .eq("subaccount_id", subAccId)
-    .eq("verse_type", verseType)
+    .eq("verse_type", normalizeSeedVerseType(verseType))
     .in("event_type", ["hide", "dismiss"]);
 
   if (error) throw error;
@@ -192,7 +261,7 @@ export async function insertSeedAssetEvent({
   const { data, error } = await supabase
     .from("verse_seed_asset_events")
     .insert({
-      verse_type: verseType,
+      verse_type: normalizeSeedVerseType(verseType),
       asset_id: assetId,
       subaccount_id: subAccId,
       event_type: eventType,

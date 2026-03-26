@@ -17,7 +17,7 @@
     "fetch:licensedAssets": "node scripts/licensedAssetFetcher.js"
   },
   "keywords": [],
-  "author": "JoshaNy",
+  "author": "iamnaym0ri",
   "license": "ISC",
   "description": "",
   "dependencies": {
