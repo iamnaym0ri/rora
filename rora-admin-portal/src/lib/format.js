@@ -158,8 +158,8 @@ export function formatDurationMinutes(value) {
   return `${Math.round(minutes)}m`;
 }
 
-export function getAccountLabel(accountId, accountMap = new Map()) {
-  if (!accountId) return "Unknown";
+export function getAccountLabel(accountId, accountMap = new Map(), fallback = "Unknown") {
+  if (!accountId) return fallback;
   return accountMap.get(accountId) || shortId(accountId);
 }
 
@@ -193,4 +193,3 @@ export function normalizeAccountResetResult(result, { passwordProvided = false, 
     newTotpSecret: result?.newTotpSecret || null,
   };
 }
-

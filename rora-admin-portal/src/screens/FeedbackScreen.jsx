@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { FEEDBACK_CATEGORIES, FEEDBACK_STATUSES } from "../lib/constants.js";
@@ -7,11 +7,12 @@ import { formatDateTime, formatFeedbackCategory, formatStatusLabel, shortId } fr
 
 export default function FeedbackScreen() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const statusFilter = searchParams.get("status") || "active";
 
   useEffect(() => {
     let cancelled = false;
@@ -23,7 +24,7 @@ export default function FeedbackScreen() {
         const payload = await api.get("/feedback", {
           query: {
             category: categoryFilter || undefined,
-            status: statusFilter || undefined,
+            status: statusFilter === "all" ? undefined : statusFilter,
             limit: 50,
             offset: 0,
           },
@@ -70,8 +71,18 @@ export default function FeedbackScreen() {
 
         <label className="field">
           <span>Status</span>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-            <option value="">All statuses</option>
+          <select
+            value={statusFilter}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              const nextParams = new URLSearchParams(searchParams);
+              if (nextValue === "active") nextParams.delete("status");
+              else nextParams.set("status", nextValue);
+              setSearchParams(nextParams);
+            }}
+          >
+            <option value="active">Active only</option>
+            <option value="all">All statuses</option>
             {FEEDBACK_STATUSES.map((status) => (
               <option key={status} value={status}>{formatStatusLabel(status)}</option>
             ))}

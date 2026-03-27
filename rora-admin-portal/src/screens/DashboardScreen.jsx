@@ -63,8 +63,8 @@ export default function DashboardScreen() {
     { key: "openReports", label: "Open Reports", value: stats.openReports, to: "/reports" },
     { key: "openAppeals", label: "Open Appeals", value: stats.openAppeals, to: "/appeals" },
     { key: "assignedToMe", label: "Assigned To Me", value: stats.assignedToMe, to: `/queue?tab=pending&assignedTo=${account?.id || ""}` },
-    { key: "openBugReports", label: "Open Bug Reports", value: stats.openBugReports, to: "/bug-reports" },
-    { key: "openFeedback", label: "Open Feedback", value: stats.openFeedback, to: "/feedback" },
+    { key: "openBugReports", label: "Open Bug Reports", value: stats.openBugReports, to: "/bug-reports?status=active" },
+    { key: "openFeedback", label: "Open Feedback", value: stats.openFeedback, to: "/feedback?status=active" },
   ].filter((card) => card.value !== null);
 
   return (

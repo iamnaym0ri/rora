@@ -195,8 +195,8 @@ export default function FeedbackDetailScreen() {
               <button
                 type="button"
                 className="button button--ghost"
-                onClick={() => runAction("assign", () => api.post(`/feedback/${feedbackId}/assign`, { assigneeAccountId: assignmentDraft }))}
-                disabled={busy === "assign" || !assignmentDraft || assignmentDraft === String(feedback.assigned_to || "")}
+                onClick={() => runAction("assign", () => api.post(`/feedback/${feedbackId}/assign`, { assigneeAccountId: assignmentDraft || null }))}
+                disabled={busy === "assign" || assignmentDraft === String(feedback.assigned_to || "")}
               >
                 {busy === "assign" ? "Assigning…" : "Save assignment"}
               </button>

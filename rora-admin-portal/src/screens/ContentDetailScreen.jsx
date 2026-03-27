@@ -31,6 +31,21 @@ function resolveMediaUrl(entry) {
   return "";
 }
 
+function extractAuditNote(event) {
+  const candidates = [
+    event?.new_state?.note,
+    event?.previous_state?.note,
+    event?.notes,
+  ];
+
+  for (const candidate of candidates) {
+    const text = String(candidate || "").trim();
+    if (text) return text;
+  }
+
+  return "";
+}
+
 export default function ContentDetailScreen() {
   const { subjectType, subjectId } = useParams();
   const location = useLocation();
@@ -71,11 +86,12 @@ export default function ContentDetailScreen() {
     [payload?.auditTrail],
   );
 
-  async function handleAction(actionKey, { reasonCodes } = {}) {
+  async function handleAction(actionKey, { reasonCodes, note } = {}) {
     await api.post(ACTION_ENDPOINTS[actionKey], {
       subjectType,
       subjectId,
       reasonCodes,
+      note,
     });
     await loadItem();
   }
@@ -124,9 +140,12 @@ export default function ContentDetailScreen() {
 
   const modState = payload.modState;
   const rawContent = payload.rawContent;
+  const metadataSnapshot = rawContent?.metadata_snapshot || {};
+  const isSeedAsset = subjectType === "seed_asset";
   const topConfidence = getTopConfidence(modState?.confidence_scores);
   const highlightedReport = location.state?.report || null;
   const mediaEntries = Array.isArray(rawContent?.media_payload) ? rawContent.media_payload : [];
+  const latestModerationNote = [...auditTrail].reverse().map(extractAuditNote).find(Boolean) || "";
 
   return (
     <section className="screen-panel">
@@ -162,8 +181,8 @@ export default function ContentDetailScreen() {
                 <span>{formatDateTime(rawContent?.created_at || modState.created_at)}</span>
               </div>
               <div>
-                <span className="detail-meta-grid__label">Author User ID</span>
-                <span className="mono">{rawContent?.user_id ?? modState.owner_user_id}</span>
+                <span className="detail-meta-grid__label">{isSeedAsset ? "Owner" : "Author User ID"}</span>
+                <span className="mono">{isSeedAsset ? "System-owned" : (rawContent?.user_id ?? modState.owner_user_id ?? "Unknown")}</span>
               </div>
               <div>
                 <span className="detail-meta-grid__label">Confidence</span>
@@ -173,6 +192,20 @@ export default function ContentDetailScreen() {
                 <span className="detail-meta-grid__label">Top classifier</span>
                 <span>{topConfidence.code ? formatReasonCode(topConfidence.code) : "No score"}</span>
               </div>
+              {isSeedAsset ? (
+                <div>
+                  <span className="detail-meta-grid__label">Source platform</span>
+                  <span>{metadataSnapshot.source_platform || "—"}</span>
+                </div>
+              ) : null}
+              {isSeedAsset ? (
+                <div>
+                  <span className="detail-meta-grid__label">Asset state</span>
+                  <span className="mono">
+                    {metadataSnapshot.status || "unknown"} / {metadataSnapshot.moderation_status || "unknown"} / {metadataSnapshot.feed_eligible ? "feed eligible" : "not feed eligible"}
+                  </span>
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -204,6 +237,13 @@ export default function ContentDetailScreen() {
             </div>
           </div>
 
+          {latestModerationNote ? (
+            <div className="detail-panel__section">
+              <h2>Latest moderation note</h2>
+              <div className="content-preview">{latestModerationNote}</div>
+            </div>
+          ) : null}
+
           <div className="detail-panel__section">
             <h2>Metadata snapshot</h2>
             <JsonBlock value={rawContent?.metadata_snapshot} emptyLabel="No metadata snapshot." />
@@ -211,7 +251,7 @@ export default function ContentDetailScreen() {
 
           <ModerationActionBar item={modState} can={can} allowRestore fullWidth onAction={handleAction} />
 
-          {can("restore_content_any") ? (
+          {!isSeedAsset && can("restore_content_any") ? (
             <div className="detail-panel__section">
               <div className="panel-header panel-header--compact">
                 <div>
@@ -296,6 +336,7 @@ export default function ContentDetailScreen() {
                     <span className="mono">{formatDateTime(event.created_at)}</span>
                   </div>
                   <p className="muted">{event.actor_type}{event.actor_id ? ` / ${event.actor_id}` : ""}</p>
+                  {extractAuditNote(event) ? <p className="list-card__note">{extractAuditNote(event)}</p> : null}
                   <div className="tag-list">
                     {(event.reason_codes || []).map((reasonCode) => (
                       <StatusBadge key={reasonCode} tone="neutral">

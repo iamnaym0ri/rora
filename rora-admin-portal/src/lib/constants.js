@@ -1,6 +1,7 @@
 export const SUBJECT_TYPES = [
   "post",
   "comment",
+  "seed_asset",
   "main_dm_message",
   "verse_dm_message",
   "verse_chat_message",
@@ -112,4 +113,3 @@ export const BUG_TAB_CONFIG = {
 export const DEFAULT_TRANSPARENCY_RANGE_DAYS = 90;
 export const DEFAULT_PERFORMANCE_RANGE_DAYS = 30;
 export const DEFAULT_SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
-

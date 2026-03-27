@@ -117,7 +117,16 @@ export async function getBugReports({ severity, status, limit = 50, offset = 0 }
   }
 
   if (severity) query = query.eq("severity_level", severity);
-  if (status) query = query.eq("status", status);
+  if (status === "active") {
+    query = query.in("status", [
+      BUG_STATUSES.OPEN,
+      BUG_STATUSES.IN_PROGRESS,
+      BUG_STATUSES.NEEDS_INFO,
+      BUG_STATUSES.ESCALATED,
+    ]);
+  } else if (status) {
+    query = query.eq("status", status);
+  }
 
   const { data, error } = await query;
   if (error) throw error;

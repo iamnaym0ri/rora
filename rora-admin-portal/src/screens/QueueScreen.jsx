@@ -51,6 +51,7 @@ export default function QueueScreen() {
   const [busyAction, setBusyAction] = useState("");
   const [batchAction, setBatchAction] = useState("");
   const [batchReasonCodes, setBatchReasonCodes] = useState([]);
+  const [batchNote, setBatchNote] = useState("");
   const [batchResult, setBatchResult] = useState(null);
 
   const tab = searchParams.get("tab") === "flagged" ? "flagged" : "pending";
@@ -128,6 +129,18 @@ export default function QueueScreen() {
     () => visibleItems.filter((item) => selectedKeys.has(queueItemKey(item))),
     [selectedKeys, visibleItems],
   );
+  const selectionIncludesSeedAssets = useMemo(
+    () => selectedItems.some((item) => item.subject_type === "seed_asset"),
+    [selectedItems],
+  );
+
+  useEffect(() => {
+    if (selectionIncludesSeedAssets && batchAction === "soft-hide") {
+      setBatchAction("");
+      setBatchReasonCodes([]);
+      setBatchNote("");
+    }
+  }, [batchAction, selectionIncludesSeedAssets]);
 
   function updateSearch(next) {
     const params = new URLSearchParams(searchParams);
@@ -155,7 +168,7 @@ export default function QueueScreen() {
     });
   }
 
-  async function handleAction(item, actionKey, { reasonCodes } = {}) {
+  async function handleAction(item, actionKey, { reasonCodes, note } = {}) {
     setBusyAction(queueItemKey(item));
     setError("");
     setNotice("");
@@ -165,6 +178,7 @@ export default function QueueScreen() {
         subjectType: item.subject_type,
         subjectId: item.subject_id,
         reasonCodes,
+        note,
       });
       setNotice("Queue item updated.");
       await loadQueue();
@@ -211,6 +225,7 @@ export default function QueueScreen() {
       const payload = await api.post("/actions/batch", {
         action: batchAction,
         reasonCodes: batchReasonCodes,
+        note: batchNote.trim() || undefined,
         items: selectedItems.map((item) => ({
           subjectType: item.subject_type,
           subjectId: item.subject_id,
@@ -221,6 +236,7 @@ export default function QueueScreen() {
       setSelectedKeys(new Set());
       setBatchAction("");
       setBatchReasonCodes([]);
+      setBatchNote("");
       await loadQueue();
     } catch (actionError) {
       setError(actionError?.message || "Unable to run the batch action.");
@@ -291,6 +307,8 @@ export default function QueueScreen() {
               setSelectionMode((current) => !current);
               setSelectedKeys(new Set());
               setBatchAction("");
+              setBatchNote("");
+              setBatchReasonCodes([]);
               setBatchResult(null);
             }}
           >
@@ -437,14 +455,25 @@ export default function QueueScreen() {
 
           {!batchAction ? (
             <div className="inline-actions inline-actions--wrap">
-              {can("clear_content") ? <button type="button" className="button button--accent" onClick={() => setBatchAction("clear")}>Clear</button> : null}
-              {can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("soft-hide")}>Soft-hide</button> : null}
-              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("quarantine")}>Quarantine</button> : null}
-              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => setBatchAction("remove")}>Remove</button> : null}
+              {can("clear_content") ? <button type="button" className="button button--accent" onClick={() => { setBatchAction("clear"); setBatchNote(""); setBatchReasonCodes([]); }}>Clear</button> : null}
+              {!selectionIncludesSeedAssets && can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("soft-hide"); setBatchNote(""); setBatchReasonCodes([]); }}>Soft-hide</button> : null}
+              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("quarantine"); setBatchNote(""); setBatchReasonCodes([]); }}>Quarantine</button> : null}
+              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("remove"); setBatchNote(""); setBatchReasonCodes([]); }}>Remove</button> : null}
             </div>
           ) : (
             <div className="batch-bar__confirm">
               <p>This will {batchAction} {selectedItems.length} items platform-wide.</p>
+              <label className="field">
+                <span>Operator note</span>
+                <textarea
+                  rows={4}
+                  maxLength={1000}
+                  value={batchNote}
+                  onChange={(event) => setBatchNote(event.target.value)}
+                  placeholder="Optional. Applied to each moderation action in this batch."
+                />
+              </label>
+              <p className="screen-note">Optional. Stored in the moderation audit trail. {batchNote.length}/1000</p>
               {["quarantine", "remove"].includes(batchAction) ? (
                 <ReasonCodeField value={batchReasonCodes} onChange={setBatchReasonCodes} required />
               ) : null}
@@ -463,6 +492,7 @@ export default function QueueScreen() {
                   onClick={() => {
                     setBatchAction("");
                     setBatchReasonCodes([]);
+                    setBatchNote("");
                   }}
                   disabled={busyAction === "batch"}
                 >

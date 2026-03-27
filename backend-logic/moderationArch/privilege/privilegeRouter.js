@@ -25,6 +25,12 @@ import { invalidateEmergencyCache } from "../emergencyMiddleware.js";
 import * as bugReportService from "../bugReport/bugReportService.js";
 import * as feedbackService from "../feedback/feedbackService.js";
 import * as appealService from "../appeals/appealService.js";
+import {
+  applySeedAssetModerationAction,
+  buildSeedAssetAuditState,
+  isSeedAssetSubjectType,
+  restoreSeedAssetModerationAction,
+} from "./seedAssetModerationService.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import {
@@ -38,6 +44,7 @@ import {
   PRIVILEGE_TIERS,
   BUG_SEVERITY_LEVELS,
   NOTIFICATION_TYPES,
+  SUBJECT_TYPES,
   isTierAtLeast,
 } from "../shared/contracts.js";
 
@@ -222,6 +229,38 @@ async function restoreContentWithScope({ actor, subjectType, subjectId }) {
   });
 }
 
+function applyNoStoreHeaders(res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+}
+
+function buildModerationAuditState(modState, note = null) {
+  return {
+    visibility: modState?.visibility_state || null,
+    decision: modState?.decision_state || null,
+    note: note || null,
+  };
+}
+
+function buildPrivilegeContentPayload({
+  subjectType,
+  previousState,
+  newState,
+  reasonCodes = [],
+  note = null,
+  extra = {},
+}) {
+  return {
+    subjectType,
+    previousState,
+    newState,
+    reasonCodes,
+    note: note || null,
+    ...extra,
+  };
+}
+
 // ─── Verdict Chain Enrichment ────────────────────────────────────────
 
 const VERDICT_EVENT_TYPES = new Set([
@@ -266,6 +305,7 @@ function enrichVerdictChain(events) {
 
 router.get("/queue/pending", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_queue");
     const limit = parseInt(req.query.limit) || 50;
     const offset = parseInt(req.query.offset) || 0;
@@ -284,6 +324,7 @@ router.get("/queue/pending", async (req, res) => {
 
 router.get("/queue/flagged", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_queue");
     const limit = parseInt(req.query.limit) || 50;
     const offset = parseInt(req.query.offset) || 0;
@@ -298,6 +339,7 @@ router.get("/queue/flagged", async (req, res) => {
 
 router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_queue");
     const { subjectType, subjectId } = req.params;
 
@@ -323,23 +365,50 @@ router.get("/queue/item/:subjectType/:subjectId", async (req, res) => {
 
 router.post("/actions/clear", async (req, res) => {
   try {
-    const { subjectType, subjectId } = req.body;
+    const { subjectType, subjectId, note = "" } = req.body;
     assertCan(req.privilegedActor, "clear_content");
 
-    const prev = await repository.getSubjectState(subjectType, subjectId);
-    if (!prev) return res.status(404).json({ error: "Subject not found" });
+    let prev;
+    let updated;
+    let previousState;
+    let newState;
 
-    const updated = await repository.updateSubjectState(subjectType, subjectId, {
-      visibility_state: VISIBILITY_STATES.VISIBLE,
-      decision_state: DECISION_STATES.CLEAN,
-    });
+    if (isSeedAssetSubjectType(subjectType)) {
+      const seedResult = await applySeedAssetModerationAction({
+        actionKey: "clear",
+        subjectId,
+        actorId: req.privilegedActor.id,
+      });
+      prev = seedResult.prevModState;
+      updated = seedResult.updatedModState;
+      previousState = buildSeedAssetAuditState({
+        modState: seedResult.prevModState,
+        asset: seedResult.prevAsset,
+        note,
+      });
+      newState = buildSeedAssetAuditState({
+        modState: seedResult.updatedModState,
+        asset: seedResult.updatedAsset,
+        note,
+      });
+    } else {
+      prev = await repository.getSubjectState(subjectType, subjectId);
+      if (!prev) return res.status(404).json({ error: "Subject not found" });
+
+      updated = await repository.updateSubjectState(subjectType, subjectId, {
+        visibility_state: VISIBILITY_STATES.VISIBLE,
+        decision_state: DECISION_STATES.CLEAN,
+      });
+      previousState = buildModerationAuditState(prev, note);
+      newState = buildModerationAuditState(updated, note);
+    }
 
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.CLEARED,
       actor: req.privilegedActor,
-      previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-      newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
+      previousState,
+      newState,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -350,6 +419,12 @@ router.post("/actions/clear", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_CLEARED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
+      payload: buildPrivilegeContentPayload({
+        subjectType,
+        previousState,
+        newState,
+        note,
+      }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -362,8 +437,11 @@ router.post("/actions/clear", async (req, res) => {
 
 router.post("/actions/soft-hide", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [] } = req.body;
+    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
     assertCan(req.privilegedActor, "soft_hide_content");
+    if (isSeedAssetSubjectType(subjectType)) {
+      return res.status(400).json({ error: "Soft-hide is not supported for seed assets" });
+    }
 
     const prev = await repository.getSubjectState(subjectType, subjectId);
     if (!prev) return res.status(404).json({ error: "Subject not found" });
@@ -379,8 +457,8 @@ router.post("/actions/soft-hide", async (req, res) => {
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.SOFT_HIDDEN,
       actor: req.privilegedActor,
-      previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-      newState: { visibility: VISIBILITY_STATES.SOFT_HIDDEN, decision: DECISION_STATES.ACTIONED },
+      previousState: buildModerationAuditState(prev, note),
+      newState: buildModerationAuditState(updated, note),
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
@@ -392,7 +470,13 @@ router.post("/actions/soft-hide", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_SOFT_HIDDEN,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
-      payload: { reasonCodes },
+      payload: buildPrivilegeContentPayload({
+        subjectType,
+        previousState: buildModerationAuditState(prev, note),
+        newState: buildModerationAuditState(updated, note),
+        reasonCodes,
+        note,
+      }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -405,25 +489,53 @@ router.post("/actions/soft-hide", async (req, res) => {
 
 router.post("/actions/quarantine", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [] } = req.body;
+    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
     assertCan(req.privilegedActor, "quarantine_content");
 
-    const prev = await repository.getSubjectState(subjectType, subjectId);
-    if (!prev) return res.status(404).json({ error: "Subject not found" });
+    let prev;
+    let updated;
+    let previousState;
+    let newState;
 
-    const updated = await repository.updateSubjectState(subjectType, subjectId, {
-      visibility_state: VISIBILITY_STATES.QUARANTINED,
-      decision_state: DECISION_STATES.PENDING_REVIEW,
-      reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-      actioned_by: req.privilegedActor.id,
-    });
+    if (isSeedAssetSubjectType(subjectType)) {
+      const seedResult = await applySeedAssetModerationAction({
+        actionKey: "quarantine",
+        subjectId,
+        actorId: req.privilegedActor.id,
+        reasonCodes,
+      });
+      prev = seedResult.prevModState;
+      updated = seedResult.updatedModState;
+      previousState = buildSeedAssetAuditState({
+        modState: seedResult.prevModState,
+        asset: seedResult.prevAsset,
+        note,
+      });
+      newState = buildSeedAssetAuditState({
+        modState: seedResult.updatedModState,
+        asset: seedResult.updatedAsset,
+        note,
+      });
+    } else {
+      prev = await repository.getSubjectState(subjectType, subjectId);
+      if (!prev) return res.status(404).json({ error: "Subject not found" });
+
+      updated = await repository.updateSubjectState(subjectType, subjectId, {
+        visibility_state: VISIBILITY_STATES.QUARANTINED,
+        decision_state: DECISION_STATES.PENDING_REVIEW,
+        reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
+        actioned_by: req.privilegedActor.id,
+      });
+      previousState = buildModerationAuditState(prev, note);
+      newState = buildModerationAuditState(updated, note);
+    }
 
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.QUARANTINED,
       actor: req.privilegedActor,
-      previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-      newState: { visibility: VISIBILITY_STATES.QUARANTINED, decision: DECISION_STATES.PENDING_REVIEW },
+      previousState,
+      newState,
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
@@ -435,7 +547,13 @@ router.post("/actions/quarantine", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_QUARANTINED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
-      payload: { reasonCodes },
+      payload: buildPrivilegeContentPayload({
+        subjectType,
+        previousState,
+        newState,
+        reasonCodes,
+        note,
+      }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -448,25 +566,53 @@ router.post("/actions/quarantine", async (req, res) => {
 
 router.post("/actions/remove", async (req, res) => {
   try {
-    const { subjectType, subjectId, reasonCodes = [] } = req.body;
+    const { subjectType, subjectId, reasonCodes = [], note = "" } = req.body;
     assertCan(req.privilegedActor, "remove_content");
 
-    const prev = await repository.getSubjectState(subjectType, subjectId);
-    if (!prev) return res.status(404).json({ error: "Subject not found" });
+    let prev;
+    let updated;
+    let previousState;
+    let newState;
 
-    const updated = await repository.updateSubjectState(subjectType, subjectId, {
-      visibility_state: VISIBILITY_STATES.REMOVED,
-      decision_state: DECISION_STATES.ACTIONED,
-      reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-      actioned_by: req.privilegedActor.id,
-    });
+    if (isSeedAssetSubjectType(subjectType)) {
+      const seedResult = await applySeedAssetModerationAction({
+        actionKey: "remove",
+        subjectId,
+        actorId: req.privilegedActor.id,
+        reasonCodes,
+      });
+      prev = seedResult.prevModState;
+      updated = seedResult.updatedModState;
+      previousState = buildSeedAssetAuditState({
+        modState: seedResult.prevModState,
+        asset: seedResult.prevAsset,
+        note,
+      });
+      newState = buildSeedAssetAuditState({
+        modState: seedResult.updatedModState,
+        asset: seedResult.updatedAsset,
+        note,
+      });
+    } else {
+      prev = await repository.getSubjectState(subjectType, subjectId);
+      if (!prev) return res.status(404).json({ error: "Subject not found" });
+
+      updated = await repository.updateSubjectState(subjectType, subjectId, {
+        visibility_state: VISIBILITY_STATES.REMOVED,
+        decision_state: DECISION_STATES.ACTIONED,
+        reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
+        actioned_by: req.privilegedActor.id,
+      });
+      previousState = buildModerationAuditState(prev, note);
+      newState = buildModerationAuditState(updated, note);
+    }
 
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.REMOVED,
       actor: req.privilegedActor,
-      previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-      newState: { visibility: VISIBILITY_STATES.REMOVED, decision: DECISION_STATES.ACTIONED },
+      previousState,
+      newState,
       reasonCodes,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
@@ -478,7 +624,13 @@ router.post("/actions/remove", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_REMOVED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
-      payload: { reasonCodes },
+      payload: buildPrivilegeContentPayload({
+        subjectType,
+        previousState,
+        newState,
+        reasonCodes,
+        note,
+      }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -491,20 +643,48 @@ router.post("/actions/remove", async (req, res) => {
 
 router.post("/actions/restore", async (req, res) => {
   try {
-    const { subjectType, subjectId } = req.body;
+    const { subjectType, subjectId, note = "" } = req.body;
     const actor = req.privilegedActor;
-    const { prev, updated, restoredOwnDecision } = await restoreContentWithScope({
-      actor,
-      subjectType,
-      subjectId,
-    });
+    let prev;
+    let updated;
+    let restoredOwnDecision = false;
+    let previousState;
+    let newState;
+
+    if (isSeedAssetSubjectType(subjectType)) {
+      const seedResult = await restoreSeedAssetModerationAction({ subjectId, actor });
+      prev = seedResult.prevModState;
+      updated = seedResult.updatedModState;
+      restoredOwnDecision = seedResult.restoredOwnDecision;
+      previousState = buildSeedAssetAuditState({
+        modState: seedResult.prevModState,
+        asset: seedResult.prevAsset,
+        note,
+      });
+      newState = buildSeedAssetAuditState({
+        modState: seedResult.updatedModState,
+        asset: seedResult.updatedAsset,
+        note,
+      });
+    } else {
+      const restoreResult = await restoreContentWithScope({
+        actor,
+        subjectType,
+        subjectId,
+      });
+      prev = restoreResult.prev;
+      updated = restoreResult.updated;
+      restoredOwnDecision = restoreResult.restoredOwnDecision;
+      previousState = buildModerationAuditState(prev, note);
+      newState = buildModerationAuditState(updated, note);
+    }
 
     recordPrivilegedEvent({
       subjectType, subjectId,
       eventType: MOD_EVENT_TYPES.RESTORED,
       actor,
-      previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-      newState: { visibility: VISIBILITY_STATES.VISIBLE, decision: DECISION_STATES.CLEAN },
+      previousState,
+      newState,
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -515,7 +695,13 @@ router.post("/actions/restore", async (req, res) => {
       actionType: PRIV_AUDIT_ACTIONS.CONTENT_RESTORED,
       targetType: PRIV_AUDIT_TARGETS.CONTENT,
       targetId: `${subjectType}:${subjectId}`,
-      payload: { restoredOwnDecision },
+      payload: buildPrivilegeContentPayload({
+        subjectType,
+        previousState,
+        newState,
+        note,
+        extra: { restoredOwnDecision },
+      }),
       ipAddress: req.ip,
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
@@ -1142,6 +1328,7 @@ router.get("/audit", async (req, res) => {
 
 router.get("/stats", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "view_moderation_stats");
     const actor = req.privilegedActor;
     const isAdmin = isTierAtLeast(actor.tier, "admin");
@@ -1200,6 +1387,7 @@ async function countAssignedToMe(accountId) {
 
 router.get("/bug-reports", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_bug_reports");
     const { severity, status, limit, offset } = req.query;
     const reports = await bugReportService.getBugReports(
@@ -1214,6 +1402,7 @@ router.get("/bug-reports", async (req, res) => {
 
 router.get("/bug-reports/:reportId", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_bug_reports");
     const detail = await bugReportService.getBugReportDetail(req.params.reportId, req.privilegedActor.tier);
     return res.json(detail);
@@ -1342,6 +1531,7 @@ router.post("/bug-reports/:reportId/resolve", async (req, res) => {
 
 router.get("/feedback", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_feedback");
     const { category, status, limit, offset } = req.query;
     const items = await feedbackService.getFeedbackList({
@@ -1355,6 +1545,7 @@ router.get("/feedback", async (req, res) => {
 
 router.get("/feedback/:feedbackId", async (req, res) => {
   try {
+    applyNoStoreHeaders(res);
     assertCan(req.privilegedActor, "review_feedback");
     const detail = await feedbackService.getFeedbackDetail(req.params.feedbackId);
     return res.json(detail);
@@ -1616,7 +1807,7 @@ router.get("/users/:userId/detail", async (req, res) => {
 router.post("/actions/batch", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "batch_action");
-    const { action, items, reasonCodes = [] } = req.body;
+    const { action, items, reasonCodes = [], note = "" } = req.body;
     const actor = req.privilegedActor;
 
     if (!action || !items || !Array.isArray(items)) {
@@ -1647,22 +1838,54 @@ router.post("/actions/batch", async (req, res) => {
 
     for (const item of items) {
       try {
-        const prev = await repository.getSubjectState(item.subjectType, item.subjectId);
-        if (!prev) { results.push({ ...item, success: false, error: "Not found" }); failed++; continue; }
+        let prev;
+        let previousState;
+        let newState;
 
-        await repository.updateSubjectState(item.subjectType, item.subjectId, {
-          visibility_state: mapping.v,
-          decision_state: mapping.d,
-          reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
-          actioned_by: actor.id,
-        });
+        if (isSeedAssetSubjectType(item.subjectType)) {
+          if (action === "soft-hide") {
+            results.push({ ...item, success: false, error: "Soft-hide is not supported for seed assets" });
+            failed++;
+            continue;
+          }
+
+          const seedResult = await applySeedAssetModerationAction({
+            actionKey: action,
+            subjectId: item.subjectId,
+            actorId: actor.id,
+            reasonCodes,
+          });
+          prev = seedResult.prevModState;
+          previousState = buildSeedAssetAuditState({
+            modState: seedResult.prevModState,
+            asset: seedResult.prevAsset,
+            note,
+          });
+          newState = buildSeedAssetAuditState({
+            modState: seedResult.updatedModState,
+            asset: seedResult.updatedAsset,
+            note,
+          });
+        } else {
+          prev = await repository.getSubjectState(item.subjectType, item.subjectId);
+          if (!prev) { results.push({ ...item, success: false, error: "Not found" }); failed++; continue; }
+
+          const updated = await repository.updateSubjectState(item.subjectType, item.subjectId, {
+            visibility_state: mapping.v,
+            decision_state: mapping.d,
+            reason_codes: reasonCodes.length ? reasonCodes : prev.reason_codes,
+            actioned_by: actor.id,
+          });
+          previousState = buildModerationAuditState(prev, note);
+          newState = buildModerationAuditState(updated, note);
+        }
 
         // Individual audit entry per item (per brief requirement)
         recordPrivilegedEvent({
           subjectType: item.subjectType, subjectId: item.subjectId,
           eventType: mapping.e, actor,
-          previousState: { visibility: prev.visibility_state, decision: prev.decision_state },
-          newState: { visibility: mapping.v, decision: mapping.d },
+          previousState,
+          newState,
           reasonCodes, ipAddress: req.ip, sessionId: req.privilegedSession.id,
         }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
@@ -1670,7 +1893,14 @@ router.post("/actions/batch", async (req, res) => {
           actorAccountId: actor.id, actorTier: actor.tier,
           actionType: mapping.a, targetType: PRIV_AUDIT_TARGETS.CONTENT,
           targetId: `${item.subjectType}:${item.subjectId}`,
-          payload: { reasonCodes, batchAction: true },
+          payload: buildPrivilegeContentPayload({
+            subjectType: item.subjectType,
+            previousState,
+            newState,
+            reasonCodes,
+            note,
+            extra: { batchAction: true },
+          }),
           ipAddress: req.ip, sessionId: req.privilegedSession.id,
         }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
@@ -1911,6 +2141,9 @@ router.post("/actions/notify-owner", async (req, res) => {
 
     const modState = await repository.getSubjectState(subjectType, subjectId);
     if (!modState) return res.status(404).json({ error: "Subject not found" });
+    if (String(subjectType || "") === SUBJECT_TYPES.SEED_ASSET) {
+      return res.status(400).json({ error: "Seed assets are system-owned and do not support owner notifications" });
+    }
 
     await repository.updateSubjectState(subjectType, subjectId, {
       owner_notified_at: new Date().toISOString(),

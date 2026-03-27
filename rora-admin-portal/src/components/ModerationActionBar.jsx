@@ -6,12 +6,16 @@ const ACTIONS = {
     label: "Clear",
     permission: "clear_content",
     tone: "neutral",
+    requiresConfirm: true,
+    message: "This will clear the current moderation decision and restore normal visibility.",
   },
   softHide: {
     label: "Soft-hide",
     permission: "soft_hide_content",
     requestKey: "soft-hide",
     tone: "neutral",
+    requiresConfirm: true,
+    message: "This will soft-hide this content platform-wide.",
   },
   quarantine: {
     label: "Quarantine",
@@ -36,8 +40,18 @@ const ACTIONS = {
     permission: "restore_content",
     requestKey: "restore",
     tone: "accent",
+    requiresConfirm: true,
+    message: "This will overturn the current moderation state and restore the subject.",
   },
 };
+
+const MAX_NOTE_LENGTH = 1000;
+
+function normalizeNote(value) {
+  const text = String(value || "").replace(/\r\n/g, "\n");
+  const trimmed = text.trim();
+  return trimmed || undefined;
+}
 
 export default function ModerationActionBar({
   item,
@@ -48,18 +62,21 @@ export default function ModerationActionBar({
   fullWidth = false,
 }) {
   const [reasonCodes, setReasonCodes] = useState([]);
+  const [noteDraft, setNoteDraft] = useState("");
   const [confirmAction, setConfirmAction] = useState("");
   const [busyAction, setBusyAction] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     setReasonCodes([]);
+    setNoteDraft("");
     setConfirmAction("");
     setError("");
   }, [item?.id, item?.subject_id, item?.updated_at]);
 
   const visibleActions = useMemo(() => {
     const entries = [];
+    const isSeedAsset = item?.subject_type === "seed_asset";
 
     if (onViewDetail) {
       entries.push({
@@ -70,7 +87,7 @@ export default function ModerationActionBar({
     }
 
     if (can("clear_content")) entries.push({ key: "clear", ...ACTIONS.clear });
-    if (can("soft_hide_content")) entries.push({ key: "softHide", ...ACTIONS.softHide });
+    if (!isSeedAsset && can("soft_hide_content")) entries.push({ key: "softHide", ...ACTIONS.softHide });
     if (can("quarantine_content")) entries.push({ key: "quarantine", ...ACTIONS.quarantine });
     if (can("remove_content")) entries.push({ key: "remove", ...ACTIONS.remove });
     if (allowRestore && item?.visibility_state !== "visible" && can("restore_content")) {
@@ -90,7 +107,10 @@ export default function ModerationActionBar({
     try {
       await onAction(action.requestKey || actionKey, {
         reasonCodes: reasonCodes.length ? reasonCodes : undefined,
+        note: normalizeNote(noteDraft),
       });
+      setReasonCodes([]);
+      setNoteDraft("");
       setConfirmAction("");
     } catch (actionError) {
       setError(actionError?.message || "Action failed.");
@@ -110,6 +130,7 @@ export default function ModerationActionBar({
 
     if (action.requiresConfirm) {
       setReasonCodes([]);
+      setNoteDraft("");
       setConfirmAction(actionKey);
       setError("");
       return;
@@ -141,6 +162,19 @@ export default function ModerationActionBar({
       {confirmMeta ? (
         <div className="inline-confirm">
           <p>{confirmMeta.message}</p>
+          <label className="field">
+            <span>Operator note</span>
+            <textarea
+              rows={4}
+              maxLength={MAX_NOTE_LENGTH}
+              value={noteDraft}
+              onChange={(event) => setNoteDraft(event.target.value)}
+              placeholder="Optional. Stored in the moderation audit trail."
+            />
+          </label>
+          <p className="screen-note">
+            Optional. Supports approvals, overturns, blocks, and manual review context. {noteDraft.length}/{MAX_NOTE_LENGTH}
+          </p>
           {confirmMeta.requiresReasons ? (
             <ReasonCodeField value={reasonCodes} onChange={setReasonCodes} required />
           ) : null}
@@ -156,7 +190,11 @@ export default function ModerationActionBar({
             <button
               type="button"
               className="button button--ghost"
-              onClick={() => setConfirmAction("")}
+              onClick={() => {
+                setConfirmAction("");
+                setReasonCodes([]);
+                setNoteDraft("");
+              }}
               disabled={busyAction === confirmAction}
             >
               Cancel

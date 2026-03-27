@@ -5,6 +5,7 @@ import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxService.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { filterPosts, moderateMainPost } from "../../moderationArch/moderationHooks.js";
 
 function resolveAuthorId(post) {
   const candidates = [
@@ -92,6 +93,13 @@ export async function post(req, res) {
     );
 
     if (result) {
+      const modResult = await moderateMainPost(result);
+      if (modResult.blocked) {
+        logger.warn(
+          { context: "feedService.post", postId: result.id, visibility: modResult.decision?.visibility || null },
+          "Legacy feed upload was blocked by moderation"
+        );
+      }
       return res
         .status(200)
         .json({ message: "Post has been saved to the database", post: result });
@@ -132,16 +140,17 @@ export async function fetchPosts(req, res) {
     const rankedPayload = prioritizeFriends
       ? prioritizeFriendsFirst(posts || [], friendIds)
       : sortByRecencyDesc(posts || []);
-    const friendPostCount = countFriendPosts(rankedPayload, friendIds);
+    const visiblePayload = await filterPosts(rankedPayload, userId);
+    const friendPostCount = countFriendPosts(visiblePayload, friendIds);
 
     return res.status(200).json({
       message: "Post has been fetched",
-      payload: rankedPayload,
+      payload: visiblePayload,
       nextCursor,
       meta: {
         rankingMode: prioritizeFriends ? "friends_first" : "recent",
         friendPostCount,
-        totalPosts: rankedPayload.length,
+        totalPosts: visiblePayload.length,
       },
     });
   } catch (err) {

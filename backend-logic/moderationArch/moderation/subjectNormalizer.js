@@ -10,6 +10,11 @@
 
 import { SUBJECT_TYPES, ORIGIN_ARCH } from "../shared/contracts.js";
 import { supabase } from "../../shared/db.js";
+import {
+  getSeedAssetById,
+  getSeedAssetFeatures,
+  normalizeSeedVerseType,
+} from "../../verseArch/seedAssetModel.js";
 
 /**
  * Normalize a Main post (rora_posts, no verse_type) into moderation subject.
@@ -191,6 +196,60 @@ export function normalizeVerseProfile(row) {
   };
 }
 
+function buildSeedAssetMediaPayload(row) {
+  const primaryUrl = String(row?.image_url || row?.thumb_url || "").trim();
+  if (!primaryUrl) return null;
+  return [{ url: primaryUrl, type: "image" }];
+}
+
+export function normalizeSeedAsset(row, featureRow = null) {
+  return {
+    subject_type: SUBJECT_TYPES.SEED_ASSET,
+    subject_id: String(row.id),
+    origin_architecture: ORIGIN_ARCH.VERSE,
+    verse_type: normalizeSeedVerseType(row.verse_type || "aesthetics"),
+    user_id: null,
+    verse_subaccount_id: null,
+    content_kind: "seed_asset",
+    text_payload: row.caption_raw || null,
+    media_payload: buildSeedAssetMediaPayload(row),
+    metadata_snapshot: {
+      source_platform: row.source_platform || null,
+      source_asset_id: row.source_asset_id || null,
+      source_url: row.source_url || null,
+      source_page_url: row.source_page_url || null,
+      creator_name: row.creator_name || null,
+      creator_url: row.creator_url || null,
+      license_type: row.license_type || null,
+      license_url: row.license_url || null,
+      attribution_text: row.attribution_text || null,
+      storage_object_key: row.storage_object_key || null,
+      width: row.width ?? null,
+      height: row.height ?? null,
+      tags_raw: Array.isArray(row.tags_raw) ? row.tags_raw : [],
+      source_payload: row.source_payload || {},
+      hotlink_only: Boolean(row.hotlink_only),
+      can_store_binary: Boolean(row.can_store_binary),
+      feed_eligible: Boolean(row.feed_eligible),
+      moderation_status: row.moderation_status || null,
+      status: row.status || null,
+      processed_at: row.processed_at || null,
+      published_at: row.published_at || null,
+      curated_label: row.curated_label || null,
+      feature_snapshot: featureRow ? {
+        verse_type: featureRow.verse_type || null,
+        top_aesthetic: featureRow.top_aesthetic || null,
+        top_aesthetics: featureRow.top_aesthetics || [],
+        top_aesthetic_sim: featureRow.top_aesthetic_sim ?? null,
+        emb_model: featureRow.emb_model || null,
+        emb_version: featureRow.emb_version ?? null,
+        emb_updated_at: featureRow.emb_updated_at || null,
+      } : null,
+    },
+    created_at: row.created_at || new Date().toISOString(),
+  };
+}
+
 /**
  * Auto-detect and normalize from a raw content payload.
  * Used by write-time hooks when the source type is already known.
@@ -266,6 +325,13 @@ export async function fetchAndNormalize(subjectType, subjectId) {
     case SUBJECT_TYPES.VERSE_PROFILE: {
       const { data } = await supabase.from("verse_sub_accounts").select("*").eq("id", id).single();
       return data ? normalizeVerseProfile(data) : null;
+    }
+    case SUBJECT_TYPES.SEED_ASSET: {
+      const [asset, features] = await Promise.all([
+        getSeedAssetById(String(subjectId)),
+        getSeedAssetFeatures(String(subjectId)),
+      ]);
+      return asset ? normalizeSeedAsset(asset, features) : null;
     }
     default:
       return null;

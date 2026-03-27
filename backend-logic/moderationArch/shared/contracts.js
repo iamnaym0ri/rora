@@ -13,6 +13,7 @@
 export const SUBJECT_TYPES = {
   POST: "post",
   COMMENT: "comment",
+  SEED_ASSET: "seed_asset",
   MAIN_DM_MESSAGE: "main_dm_message",
   VERSE_DM_MESSAGE: "verse_dm_message",
   VERSE_CHAT_MESSAGE: "verse_chat_message",

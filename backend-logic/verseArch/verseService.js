@@ -6244,6 +6244,9 @@ export async function getActiveChatMembers(req, res) {
 
 export async function getFeed(req, res) {
   const traceId = (req.headers["x-request-id"] || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`).toString();
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
 
   try {
     await refreshAestheticsIfNeeded();
@@ -7022,6 +7025,10 @@ function buildSeedAssetViewerPayload(asset, features, state = {}) {
 export async function getSeedAssetItem(req, res) {
   const traceId = getTraceId(req, res);
 
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Vary", "Cookie");
+
   try {
     const userId = req.user?.id;
     const { verseType, assetId } = req.query;
@@ -7037,7 +7044,7 @@ export async function getSeedAssetItem(req, res) {
     if (!asset || String(asset.verse_type || "") !== String(verseType)) {
       return sendError(res, traceId, 404, "Seed asset not found");
     }
-    if (asset.status !== "processed" || asset.moderation_status !== "approved") {
+    if (asset.status !== "processed" || asset.moderation_status !== "approved" || !asset.feed_eligible) {
       return sendError(res, traceId, 404, "Seed asset not available");
     }
 

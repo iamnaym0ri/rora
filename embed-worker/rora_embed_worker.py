@@ -790,9 +790,9 @@ insert into moderation_subject_state (
   actioned_by,
   updated_at
 ) values (
-  'post',
   %s,
-  'verse',
+  %s,
+  %s,
   %s,
   %s,
   %s,
@@ -998,6 +998,7 @@ where id = %s;
 MARK_SEED_ASSET_QUEUED_SQL = """
 update verse_seed_assets
 set status = 'queued',
+    feed_eligible = false,
     updated_at = now()
 where id = %s;
 """
@@ -1012,9 +1013,13 @@ where id = %s;
 MARK_SEED_ASSET_PROCESSED_SQL = """
 update verse_seed_assets
 set status = 'processed',
+    feed_eligible = case
+      when moderation_status = 'approved' then true
+      else false
+    end,
     processed_at = now(),
     published_at = case
-      when feed_eligible = true and moderation_status = 'approved' and published_at is null then now()
+      when moderation_status = 'approved' and published_at is null then now()
       else published_at
     end,
     updated_at = now()
@@ -1066,26 +1071,42 @@ def fetch_post_owner_context(cur, post_id: int) -> Tuple[Optional[int], Optional
 def upsert_moderation_subject_state(
     cur,
     *,
-    post_id: int,
+    subject_type: str = "post",
+    subject_id: Optional[str] = None,
+    post_id: Optional[int] = None,
+    origin_architecture: str = "verse",
     verse_type: str,
     owner_user_id: Optional[int],
     owner_subaccount_id: Optional[int],
     visibility_state: str,
     decision_state: str,
     reason_codes: List[str],
-    confidence_score: float,
+    confidence_score: Optional[float] = None,
+    confidence_scores: Optional[Dict[str, Any]] = None,
 ):
+    resolved_subject_id = subject_id if subject_id is not None else post_id
+    if resolved_subject_id is None:
+        raise ValueError("subject_id or post_id is required")
+
+    resolved_confidence_scores = confidence_scores
+    if resolved_confidence_scores is None:
+        resolved_confidence_scores = {}
+        if confidence_score is not None:
+            resolved_confidence_scores["vision_api"] = float(confidence_score)
+
     cur.execute(
         UPSERT_MODERATION_SUBJECT_STATE_SQL,
         (
-            str(post_id),
+            str(subject_type),
+            str(resolved_subject_id),
+            str(origin_architecture),
             str(verse_type),
             int(owner_user_id) if owner_user_id is not None else None,
             int(owner_subaccount_id) if owner_subaccount_id is not None else None,
             visibility_state,
             decision_state,
             json.dumps(reason_codes),
-            json.dumps({"vision_api": float(confidence_score)}),
+            json.dumps(resolved_confidence_scores),
         ),
     )
 
@@ -1221,19 +1242,6 @@ def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload:
                     safety_action, safety_codes = evaluate_safety(annotation)
                     safety_reason_codes.update(safety_codes)
 
-            if safety_action == "remove":
-                cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, ("blocked", str(asset_id)))
-                cur.execute(MARK_SEED_ASSET_ERROR_SQL, (str(asset_id),))
-                cur.execute(DONE_SEED_WITH_NOTE_SQL, (f"Blocked by safety scanner: {', '.join(sorted(safety_reason_codes))}", str(job_id)))
-                logger.warning(
-                    "Seed asset blocked by safety scanner",
-                    extra={"extra": {"asset_id": asset_id, "job_id": job_id, "reason_codes": sorted(safety_reason_codes)}},
-                )
-                return
-
-            if safety_action == "review":
-                cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, ("review", str(asset_id)))
-
             thresh = float(payload.get("thresh") or AESTHETIC_MATCH_THRESH)
             topk = int(payload.get("topk") or AESTHETIC_TOPK)
             feats = compute_seed_asset_embeddings(asset_row)
@@ -1267,12 +1275,76 @@ def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload:
                     top_sim,
                 ),
             )
-            cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
-            cur.execute(DONE_SEED_SQL, (str(job_id),))
-            logger.info(
-                "Seed asset processed",
-                extra={"extra": {"asset_id": asset_id, "job_id": job_id, "attempt_count": attempt_count}},
+
+            moderation_status = "approved"
+            visibility_state = "visible"
+            decision_state = "clean"
+            note = None
+            confidence_scores: Dict[str, Any] = {}
+            sorted_reason_codes = sorted(safety_reason_codes)
+
+            if safety_action == "review":
+                moderation_status = "review"
+                visibility_state = "quarantined"
+                decision_state = "pending_review"
+                confidence_scores = {"vision_api": 0.7}
+                note = f"Flagged by safety scanner: {', '.join(sorted_reason_codes)}"
+            elif safety_action == "remove":
+                moderation_status = "blocked"
+                visibility_state = "removed"
+                decision_state = "pending_review"
+                confidence_scores = {"vision_api": 1.0}
+                note = f"Blocked by safety scanner: {', '.join(sorted_reason_codes)}"
+
+            cur.execute(UPDATE_SEED_ASSET_MODERATION_SQL, (moderation_status, str(asset_id)))
+            upsert_moderation_subject_state(
+                cur=cur,
+                subject_type="seed_asset",
+                subject_id=str(asset_id),
+                origin_architecture="verse",
+                verse_type=str(verse_type),
+                owner_user_id=None,
+                owner_subaccount_id=None,
+                visibility_state=visibility_state,
+                decision_state=decision_state,
+                reason_codes=sorted_reason_codes,
+                confidence_scores=confidence_scores,
             )
+            cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
+            if note:
+                cur.execute(DONE_SEED_WITH_NOTE_SQL, (note, str(job_id)))
+            else:
+                cur.execute(DONE_SEED_SQL, (str(job_id),))
+
+            if safety_action == "remove":
+                logger.warning(
+                    "Seed asset blocked by safety scanner",
+                    extra={
+                        "extra": {
+                            "asset_id": asset_id,
+                            "job_id": job_id,
+                            "reason_codes": sorted_reason_codes,
+                            "attempt_count": attempt_count,
+                        }
+                    },
+                )
+            elif safety_action == "review":
+                logger.info(
+                    "Seed asset flagged for human review",
+                    extra={
+                        "extra": {
+                            "asset_id": asset_id,
+                            "job_id": job_id,
+                            "reason_codes": sorted_reason_codes,
+                            "attempt_count": attempt_count,
+                        }
+                    },
+                )
+            else:
+                logger.info(
+                    "Seed asset processed",
+                    extra={"extra": {"asset_id": asset_id, "job_id": job_id, "attempt_count": attempt_count}},
+                )
 
 
 # ---------------- canonical matching helper ----------------

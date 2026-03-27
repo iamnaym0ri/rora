@@ -56,7 +56,11 @@ export async function getFeedbackList({ category, status, limit = 50, offset = 0
     .range(offset, offset + limit - 1);
 
   if (category) query = query.eq("category", category);
-  if (status) query = query.eq("status", status);
+  if (status === "active") {
+    query = query.in("status", [FEEDBACK_STATUSES.OPEN, FEEDBACK_STATUSES.UNDER_REVIEW]);
+  } else if (status) {
+    query = query.eq("status", status);
+  }
 
   const { data, error } = await query;
   if (error) throw error;
@@ -136,11 +140,27 @@ export async function closeFeedback(feedbackId, callerAccount) {
 // ─── Assign ─────────────────────────────────────────────────────────
 
 export async function assignFeedback(feedbackId, assigneeAccountId, callerAccount) {
+  const { data: current, error: currentError } = await supabase
+    .from("feedback_submissions")
+    .select("id, status")
+    .eq("id", feedbackId)
+    .maybeSingle();
+
+  if (currentError) throw currentError;
+  if (!current) throw Object.assign(new Error("Feedback not found"), { status: 404 });
+
+  const normalizedAssignee = assigneeAccountId || null;
+  const nextStatus = normalizedAssignee
+    ? FEEDBACK_STATUSES.UNDER_REVIEW
+    : [FEEDBACK_STATUSES.OPEN, FEEDBACK_STATUSES.UNDER_REVIEW].includes(current.status)
+      ? FEEDBACK_STATUSES.OPEN
+      : current.status;
+
   const { data: feedback, error } = await supabase
     .from("feedback_submissions")
     .update({
-      assigned_to: assigneeAccountId,
-      status: FEEDBACK_STATUSES.UNDER_REVIEW,
+      assigned_to: normalizedAssignee,
+      status: nextStatus,
       updated_at: new Date().toISOString(),
     })
     .eq("id", feedbackId)

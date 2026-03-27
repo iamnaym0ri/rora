@@ -342,7 +342,7 @@ async function triggerSeedEmbedWorkerProcess({ maxJobs = 3, maxSeconds = 60 } = 
   }
 }
 
-function assetRowFromNormalized(asset, { verseType, defaultFeedEligible }) {
+function assetRowFromNormalized(asset, { verseType }) {
   const dedupeHash = sha1(`${asset.sourcePlatform}:${asset.sourceAssetId}:${asset.imageUrl}`);
   return {
     verse_type: verseType,
@@ -367,7 +367,7 @@ function assetRowFromNormalized(asset, { verseType, defaultFeedEligible }) {
     source_payload: asset.sourcePayload || {},
     status: "queued",
     dedupe_hash: dedupeHash,
-    feed_eligible: Boolean(defaultFeedEligible),
+    feed_eligible: false,
     curated_label: "Curated by Rora",
     moderation_status: "approved",
     processed_at: null,
@@ -449,7 +449,7 @@ async function upsertNormalizedAsset(asset, options) {
 
   const updated = await updateSeedAsset(existing.id, {
     ...row,
-    feed_eligible: existing.feed_eligible,
+    feed_eligible: false,
     curated_label: existing.curated_label || row.curated_label,
     moderation_status: existing.moderation_status || row.moderation_status,
     status: "queued",
@@ -545,7 +545,6 @@ async function main() {
   const maxAttemptsPerRun = Math.max(1, Math.min(safeNumber(args.maxAttemptsPerRun || process.env.FETCH_MAX_ATTEMPTS_PER_RUN, 18), 100));
   const wakeMaxJobs = Math.max(1, Math.min(safeNumber(args.wakeMaxJobs || process.env.FETCH_WAKE_MAX_JOBS, 25), 50));
   const wakeMaxSeconds = Math.max(1, Math.min(safeNumber(args.wakeMaxSeconds || process.env.FETCH_WAKE_MAX_SECONDS, 60), 120));
-  const defaultFeedEligible = envFlag("FETCH_DEFAULT_FEED_ELIGIBLE", false);
   const mirrorEnabled = envFlag("FETCH_MIRROR_BINARIES_DEFAULT", false);
   const openverseRequested = envFlag("FETCH_SOURCE_OPENVERSE_ENABLED", false);
   const pexelsEnabled = envFlag("FETCH_SOURCE_PEXELS_ENABLED", true);
@@ -814,7 +813,6 @@ async function main() {
 
         const result = await upsertNormalizedAsset(normalized, {
           verseType,
-          defaultFeedEligible,
         });
 
         if (result.action === "inserted") {
