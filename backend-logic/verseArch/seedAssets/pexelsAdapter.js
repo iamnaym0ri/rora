@@ -55,7 +55,9 @@ function normalizePexelsPhoto(photo, querySeed) {
 }
 
 export async function fetchPexelsAssets({
+  query,
   querySeed,
+  page = 1,
   limit = 10,
   apiKey,
   baseUrl = "https://api.pexels.com/v1/search",
@@ -64,18 +66,31 @@ export async function fetchPexelsAssets({
     throw new Error("PEXELS_API_KEY is required to fetch from Pexels");
   }
 
+  const queryText = String(query || querySeed || "").trim();
+  if (!queryText) {
+    throw new Error("query or querySeed is required to fetch from Pexels");
+  }
+
   const endpoint = String(baseUrl || "").trim().replace(/\/+$/, "") || "https://api.pexels.com/v1/search";
   const response = await axios.get(endpoint, {
     headers: { Authorization: apiKey },
     params: {
-      query: querySeed,
+      query: queryText,
+      page: Math.max(1, Math.floor(Number(page) || 1)),
       per_page: Math.max(1, Math.min(Number(limit) || 10, 80)),
     },
     timeout: 30000,
   });
 
   const rows = Array.isArray(response?.data?.photos) ? response.data.photos : [];
-  return rows
-    .map((row) => normalizePexelsPhoto(row, querySeed))
-    .filter(Boolean);
+  return {
+    assets: rows
+      .map((row) => normalizePexelsPhoto(row, queryText))
+      .filter(Boolean),
+    page: Number(response?.data?.page || page || 1),
+    perPage: Number(response?.data?.per_page || limit || 10),
+    totalResults: Number(response?.data?.total_results || 0),
+    nextPageUrl: String(response?.data?.next_page || "").trim() || null,
+    query: queryText,
+  };
 }

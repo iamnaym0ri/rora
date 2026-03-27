@@ -138,6 +138,7 @@ export async function repairLegacySeedVerseTypes({ from = "aesthetic", to = "aes
     "verse_seed_asset_features",
     "verse_seed_embedding_jobs",
     "verse_seed_asset_events",
+    "verse_seed_fetch_state",
   ];
 
   const results = [];
