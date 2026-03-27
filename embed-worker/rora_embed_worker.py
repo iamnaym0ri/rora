@@ -14,7 +14,7 @@ import logging
 import uuid
 import traceback
 from typing import Any, Dict, List, Optional, Tuple
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
 from fastapi import FastAPI, Header, HTTPException
@@ -24,6 +24,22 @@ from pydantic import BaseModel
 # ---------------- structured JSON logging ----------------
 
 class JsonFormatter(logging.Formatter):
+    @staticmethod
+    def _normalize_log_value(value):
+        if isinstance(value, (str, int, float, bool)) or value is None:
+            return value
+        if isinstance(value, uuid.UUID):
+            return str(value)
+        if isinstance(value, (datetime, date)):
+            return value.isoformat()
+        if isinstance(value, dict):
+            return {str(key): JsonFormatter._normalize_log_value(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple, set)):
+            return [JsonFormatter._normalize_log_value(item) for item in value]
+        if isinstance(value, bytes):
+            return value.decode("utf-8", errors="replace")
+        return str(value)
+
     def format(self, record):
         log_obj = {
             "timestamp": self.formatTime(record, datefmt="%Y-%m-%dT%H:%M:%S"),
@@ -34,8 +50,8 @@ class JsonFormatter(logging.Formatter):
         if record.exc_info:
             log_obj["error"] = self.formatException(record.exc_info)
         if hasattr(record, 'extra'):
-            log_obj.update(record.extra)
-        return json.dumps(log_obj)
+            log_obj.update(self._normalize_log_value(record.extra))
+        return json.dumps(self._normalize_log_value(log_obj))
 
 handler = logging.StreamHandler(sys.stdout)
 handler.setFormatter(JsonFormatter())
