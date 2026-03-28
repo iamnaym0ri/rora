@@ -1,5 +1,6 @@
 import { logger } from "../../shared/logger.js";
 import { getSeedAssetById, updateSeedAsset } from "../../verseArch/seedAssetModel.js";
+import { ensureSeedAssetPromotionState } from "../../verseArch/seedAssetPromotionService.js";
 import * as repository from "../moderation/repository.js";
 import { DECISION_STATES, SUBJECT_TYPES, VISIBILITY_STATES } from "../shared/contracts.js";
 
@@ -70,6 +71,31 @@ async function rollbackSubjectState(subjectId, prevModState, options) {
   }
 }
 
+async function rollbackSeedAssetRecord(subjectId, prevAsset) {
+  if (!prevAsset) return;
+  try {
+    await updateSeedAsset(subjectId, {
+      moderation_status: prevAsset.moderation_status,
+      feed_eligible: Boolean(prevAsset.feed_eligible),
+      published_at: prevAsset.published_at || null,
+      promoted_post_id: prevAsset.promoted_post_id || null,
+    });
+  } catch (rollbackErr) {
+    logger.error(
+      { err: rollbackErr, context: "seedAssetModeration.rollbackSeedAssetRecord", subjectId },
+      "Failed to roll back seed asset record"
+    );
+  }
+}
+
+async function syncPromotedPostForSeedAsset({ asset, modState }) {
+  return ensureSeedAssetPromotionState({
+    assetRow: asset,
+    visibilityState: modState?.visibility_state || null,
+    decisionState: modState?.decision_state || null,
+  });
+}
+
 export function isSeedAssetSubjectType(subjectType) {
   return String(subjectType || "") === SUBJECT_TYPES.SEED_ASSET;
 }
@@ -82,6 +108,7 @@ export function buildSeedAssetAuditState({ modState, asset, note = null } = {}) 
     feed_eligible: Boolean(asset?.feed_eligible),
     asset_status: asset?.status || null,
     published_at: asset?.published_at || null,
+    promoted_post_id: asset?.promoted_post_id || null,
     note: note || null,
   };
 }
@@ -108,13 +135,19 @@ export async function applySeedAssetModerationAction({
   );
 
   try {
-    const updatedAsset = await updateSeedAsset(subjectId, buildSeedAssetPatch(actionKey, prevAsset));
+    let updatedAsset = await updateSeedAsset(subjectId, buildSeedAssetPatch(actionKey, prevAsset));
+    const promotionResult = await syncPromotedPostForSeedAsset({
+      asset: updatedAsset,
+      modState: updatedModState,
+    });
+    updatedAsset = promotionResult?.asset || updatedAsset;
     return { prevModState, prevAsset, updatedModState, updatedAsset };
   } catch (err) {
     await rollbackSubjectState(subjectId, prevModState, {
-      includeReasons: actionKey !== "clear",
-      includeActionedBy: actionKey !== "clear",
+      includeReasons: true,
+      includeActionedBy: true,
     });
+    await rollbackSeedAssetRecord(subjectId, prevAsset);
     throw err;
   }
 }
@@ -139,10 +172,19 @@ export async function restoreSeedAssetModerationAction({ subjectId, actor }) {
   );
 
   try {
-    const updatedAsset = await updateSeedAsset(subjectId, buildSeedAssetPatch("restore", prevAsset));
+    let updatedAsset = await updateSeedAsset(subjectId, buildSeedAssetPatch("restore", prevAsset));
+    const promotionResult = await syncPromotedPostForSeedAsset({
+      asset: updatedAsset,
+      modState: updatedModState,
+    });
+    updatedAsset = promotionResult?.asset || updatedAsset;
     return { prevModState, prevAsset, updatedModState, updatedAsset, restoredOwnDecision };
   } catch (err) {
-    await rollbackSubjectState(subjectId, prevModState, { includeActionedBy: true });
+    await rollbackSubjectState(subjectId, prevModState, {
+      includeReasons: true,
+      includeActionedBy: true,
+    });
+    await rollbackSeedAssetRecord(subjectId, prevAsset);
     throw err;
   }
 }

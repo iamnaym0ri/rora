@@ -72,6 +72,33 @@ export async function getSeedAssetById(assetId) {
   return data || null;
 }
 
+export async function listPromotableSeedAssets({
+  verseType,
+  limit = 100,
+  onlyMissingPromotedPost = true,
+} = {}) {
+  const safeLimit = Math.max(1, Math.min(Number(limit) || 100, 500));
+
+  let query = supabase
+    .from("verse_seed_assets")
+    .select("*")
+    .eq("verse_type", normalizeSeedVerseType(verseType))
+    .eq("status", "processed")
+    .eq("moderation_status", "approved")
+    .eq("feed_eligible", true)
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(safeLimit);
+
+  if (onlyMissingPromotedPost) {
+    query = query.is("promoted_post_id", null);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
 export async function getSeedAssetFeatures(assetId) {
   if (!isUuid(assetId)) return null;
   const { data, error } = await supabase
@@ -224,6 +251,41 @@ export async function getSeedAssetViewerState({ subAccId, assetIds = [] }) {
   }
 
   return map;
+}
+
+export async function getSeedAssetEventCounts({ assetId }) {
+  if (!isUuid(assetId)) {
+    return {
+      likes: 0,
+      saves: 0,
+      views: 0,
+      opens: 0,
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("verse_seed_asset_events")
+    .select("event_type")
+    .eq("asset_id", assetId)
+    .in("event_type", ["like", "save", "view", "open"]);
+
+  if (error) throw error;
+
+  const counts = {
+    likes: 0,
+    saves: 0,
+    views: 0,
+    opens: 0,
+  };
+
+  for (const row of data || []) {
+    if (row?.event_type === "like") counts.likes += 1;
+    else if (row?.event_type === "save") counts.saves += 1;
+    else if (row?.event_type === "view") counts.views += 1;
+    else if (row?.event_type === "open") counts.opens += 1;
+  }
+
+  return counts;
 }
 
 export async function listSuppressedSeedAssetIds({ subAccId, verseType }) {

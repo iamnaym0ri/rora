@@ -231,6 +231,7 @@ export function normalizeSeedAsset(row, featureRow = null) {
       hotlink_only: Boolean(row.hotlink_only),
       can_store_binary: Boolean(row.can_store_binary),
       feed_eligible: Boolean(row.feed_eligible),
+      promoted_post_id: row.promoted_post_id ?? null,
       moderation_status: row.moderation_status || null,
       status: row.status || null,
       processed_at: row.processed_at || null,

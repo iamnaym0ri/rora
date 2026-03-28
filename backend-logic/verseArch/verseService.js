@@ -5,6 +5,10 @@ import { fileURLToPath } from "url";
 import { supabase } from "../shared/db.js";
 import * as verseModel from "./verseModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
+import {
+  ensureSeedAssetPromotionState,
+  promoteEligibleSeedAssets,
+} from "./seedAssetPromotionService.js";
 import { subAccCreation } from "../roraArch/models/identityModel.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
@@ -28,6 +32,7 @@ import {
   filterSinglePost,
 } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
+import { appendCacheBuster, resolvePublicStorageUrl } from "../shared/storageUrl.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -71,6 +76,9 @@ const CURATED_SEED_BLOCK_SIZE = 5;
 const CURATED_SEED_MAX_SHARE = 0.2;
 const CURATED_SEED_PAGE_MULTIPLIER = 4;
 const ONE_WAY_SEED_ASSET_EVENTS = new Set(["like", "save", "hide", "dismiss"]);
+const RORA_EDITORIAL_NAME = "Rora";
+const RORA_EDITORIAL_USERNAME = "rora";
+const RORA_EDITORIAL_HANDLE = "@rora";
 
 function isCuratedSeedFeedEnabled(verseType) {
   if (String(verseType || "").trim().toLowerCase() !== AESTHETIC_VERSE_TYPE) return false;
@@ -3221,30 +3229,63 @@ function scoreSeedAssetCandidate({
   };
 }
 
+function buildSeedAssetPostId(assetId) {
+  const normalized = String(assetId || "").trim();
+  return normalized ? `seed:${normalized}` : null;
+}
+
+function extractSeedAssetIdFromPostId(postId) {
+  const raw = String(postId || "").trim();
+  if (!raw) return null;
+  const match = raw.match(/^seed:([0-9a-f-]{36})$/i);
+  if (!match) return null;
+  const assetId = String(match[1] || "").trim();
+  return isUuidLike(assetId) ? assetId : null;
+}
+
 function toSeedAssetFeedItem(row, state = {}) {
   const assetId = String(row?.asset_id || row?.assetId || "").trim();
-  const thumbUrl = row?.thumb_url || row?.thumbUrl || row?.image_url || row?.imageUrl || null;
-  const imageUrl = row?.image_url || row?.imageUrl || thumbUrl || null;
   const caption = String(row?.caption_raw || row?.captionRaw || "").trim();
+  const resolvedMedia = buildSeedAssetFeedMedia(row);
+  const primaryMedia = resolvedMedia[0] || null;
+  const imageUrl = primaryMedia?.url || null;
+  const thumbUrl = primaryMedia?.thumbUrl || imageUrl || null;
 
   return {
-    id: `seed:${assetId}`,
+    id: buildSeedAssetPostId(assetId),
     contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
     seedAssetId: assetId,
     verseType: row?.verse_type || AESTHETIC_VERSE_TYPE,
+    createdAt:
+      row?.published_at
+      || row?.publishedAt
+      || row?.processed_at
+      || row?.processedAt
+      || row?.updated_at
+      || row?.updatedAt
+      || null,
+    displayName: RORA_EDITORIAL_NAME,
+    displayHandle: RORA_EDITORIAL_HANDLE,
+    isSystem: true,
     curatedLabel: row?.curated_label || row?.curatedLabel || "Curated by Rora",
     sourcePlatform: row?.source_platform || row?.sourcePlatform || null,
     sourcePageUrl: row?.source_page_url || row?.sourcePageUrl || null,
     sourceUrl: row?.source_url || row?.sourceUrl || imageUrl,
     imageUrl,
     thumbUrl,
-    coverUrl: thumbUrl || imageUrl,
+    coverUrl: imageUrl || thumbUrl,
+    media: resolvedMedia,
+    author: buildSeedAssetFeedAuthor(),
     creatorName: row?.creator_name || row?.creatorName || null,
     creatorUrl: row?.creator_url || row?.creatorUrl || null,
     licenseType: row?.license_type || row?.licenseType || null,
     licenseUrl: row?.license_url || row?.licenseUrl || null,
     attributionText: row?.attribution_text || row?.attributionText || null,
     text: caption,
+    likeCount: Math.max(0, Number(row?.like_count ?? row?.likeCount ?? state?.likeCount ?? 0)),
+    commentCount: Math.max(0, Number(row?.comment_count ?? row?.commentCount ?? 0)),
+    saveCount: Math.max(0, Number(row?.save_count ?? row?.saveCount ?? state?.saveCount ?? 0)),
+    viewCount: Math.max(0, Number(row?.view_count ?? row?.viewCount ?? state?.viewCount ?? 0)),
     score: row?.score ?? null,
     sensitive: false,
     likedByMe: Boolean(state?.likedByMe),
@@ -3252,6 +3293,132 @@ function toSeedAssetFeedItem(row, state = {}) {
     hiddenByMe: Boolean(state?.hiddenByMe),
     dismissedByMe: Boolean(state?.dismissedByMe),
   };
+}
+
+function buildSeedAssetFeedAuthor() {
+  return {
+    id: "rora-editorial",
+    subAccId: null,
+    username: RORA_EDITORIAL_USERNAME,
+    handle: RORA_EDITORIAL_HANDLE,
+    name: RORA_EDITORIAL_NAME,
+    displayName: RORA_EDITORIAL_NAME,
+    pfp: null,
+    isSystem: true,
+  };
+}
+
+function normalizeRenderableSeedMediaUrl(value) {
+  const text = String(value || "").trim();
+  if (!text) return null;
+  if (text === "null" || text === "undefined") return null;
+  if (text.startsWith("{") || text.startsWith("[")) return null;
+  if (
+    /^https?:\/\//i.test(text)
+    || text.startsWith("/")
+    || text.startsWith("data:")
+    || text.startsWith("blob:")
+    || text.startsWith("./")
+    || text.startsWith("../")
+  ) {
+    return text;
+  }
+  return text.includes("/") || text.includes(".") ? text : null;
+}
+
+function resolveSeedAssetMediaUrls(row = {}) {
+  const cacheBuster =
+    row?.processed_at
+    || row?.processedAt
+    || row?.updated_at
+    || row?.updatedAt
+    || row?.published_at
+    || row?.publishedAt
+    || row?.asset_id
+    || row?.assetId
+    || row?.id
+    || null;
+
+  const storageUrl = appendCacheBuster(
+    resolvePublicStorageUrl(row?.storage_object_key || row?.storageObjectKey || null),
+    cacheBuster,
+  );
+  const sourcePayloadUrl = extractSeedAssetSourcePayloadUrl(row?.source_payload || row?.sourcePayload || null);
+
+  const imageUrl = [
+    storageUrl,
+    row?.image_url,
+    row?.imageUrl,
+    sourcePayloadUrl,
+    row?.thumb_url,
+    row?.thumbUrl,
+  ]
+    .map(normalizeRenderableSeedMediaUrl)
+    .find(Boolean)
+    || null;
+
+  const thumbUrl = [
+    storageUrl,
+    row?.thumb_url,
+    row?.thumbUrl,
+    row?.image_url,
+    row?.imageUrl,
+    sourcePayloadUrl,
+  ]
+    .map(normalizeRenderableSeedMediaUrl)
+    .find(Boolean)
+    || imageUrl
+    || null;
+
+  return { imageUrl, thumbUrl };
+}
+
+function extractSeedAssetSourcePayloadUrl(payload = null) {
+  const source = payload && typeof payload === "object" ? payload : {};
+  return [
+    source?.src?.original,
+    source?.src?.large2x,
+    source?.src?.large,
+    source?.src?.medium,
+    source?.imageUrl,
+    source?.image_url,
+    source?.image,
+    source?.coverUrl,
+    source?.cover_url,
+    source?.thumbUrl,
+    source?.thumb_url,
+    extractMediaValue(source?.media),
+    extractMediaValue(source?.images),
+  ]
+    .map(normalizeRenderableSeedMediaUrl)
+    .find(Boolean)
+    || null;
+}
+
+function buildSeedAssetAltText(row = {}) {
+  const caption = String(row?.caption_raw || row?.captionRaw || "").trim();
+  if (caption) return caption;
+  const attribution = String(row?.attribution_text || row?.attributionText || "").trim();
+  if (attribution) return attribution;
+  return "Curated by Rora";
+}
+
+function buildSeedAssetFeedMedia(row = {}) {
+  const { imageUrl, thumbUrl } = resolveSeedAssetMediaUrls(row);
+  const primaryUrl = imageUrl || thumbUrl;
+  if (!primaryUrl) return [];
+  return [{
+    url: primaryUrl,
+    type: "image",
+    thumbUrl: thumbUrl || primaryUrl,
+    altText: buildSeedAssetAltText(row),
+  }];
+}
+
+function isRenderableSeedAssetFeedItem(row = {}) {
+  const assetId = String(row?.asset_id || row?.assetId || row?.id || "").trim();
+  if (!isUuidLike(assetId)) return false;
+  return buildSeedAssetFeedMedia(row).length > 0;
 }
 
 function blendCuratedSeedFeedItems(posts, assets, { pageSize, cursor }) {
@@ -6272,6 +6439,21 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
+    const promotionBatchLimit = Math.max(12, Math.min(Number(limit) || 60, 120));
+    if (seedAssetModel.normalizeSeedVerseType(verseType) === AESTHETIC_VERSE_TYPE) {
+      try {
+        await promoteEligibleSeedAssets({
+          verseType,
+          limit: promotionBatchLimit,
+        });
+      } catch (promotionErr) {
+        logger.warn(
+          { err: promotionErr, context: "getFeed.promoteEligibleSeedAssets", traceId, verseType },
+          "Eligible seed asset promotion pass failed"
+        );
+      }
+    }
+
     // Part 10: fetch followed subaccount IDs in parallel with posts
     const [allPostsRaw, followedIds] = await Promise.all([
       verseModel.getVersePostsForSubaccount(userId, subAcc.id),
@@ -6667,66 +6849,8 @@ export async function getFeed(req, res) {
 
     const items = page.map(({ post, score, reasonTags }) => ({ ...post, score, reasonTags }));
 
-    let curatedBlendCount = 0;
-    let finalItems = items;
-
-    if (isCuratedSeedFeedEnabled(verseType)) {
-      try {
-        const assetRows = await seedAssetModel.listSeedAssetFeatureSources({
-          verseType,
-          limit: Math.max(16, pageSize * CURATED_SEED_PAGE_MULTIPLIER),
-          feedEligibleOnly: true,
-        });
-
-        const assetIds = assetRows
-          .map((row) => String(row?.asset_id || "").trim())
-          .filter(Boolean);
-        const viewerState = await seedAssetModel.getSeedAssetViewerState({
-          subAccId: subAcc.id,
-          assetIds,
-        });
-
-        const scoredAssets = assetRows
-          .filter((row) => {
-            const assetId = String(row?.asset_id || "").trim();
-            if (!isUuidLike(assetId)) return false;
-            const state = viewerState.get(assetId) || {};
-            if (state.hiddenByMe || state.dismissedByMe) return false;
-            if (aestheticId && Number(seedAssetAestheticVec(row)?.[aestheticId] || 0) <= 0.05) return false;
-            return true;
-          })
-          .map((row) => {
-            const state = viewerState.get(String(row.asset_id)) || {};
-            return {
-              row: scoreSeedAssetCandidate({
-                row,
-                qEmb,
-                tasteVecNorm,
-                seedVecNorm,
-                aestheticId,
-                now,
-              }),
-              state,
-            };
-          })
-          .sort((a, b) => {
-            if (b.row.score !== a.row.score) return b.row.score - a.row.score;
-            return toEpochMs(b.row.source_published_at || b.row.source_created_at, now)
-              - toEpochMs(a.row.source_published_at || a.row.source_created_at, now);
-          })
-          .map(({ row, state }) => toSeedAssetFeedItem(row, state));
-
-        if (scoredAssets.length) {
-          finalItems = blendCuratedSeedFeedItems(items, scoredAssets, { pageSize, cursor });
-          curatedBlendCount = finalItems.filter((item) => item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN).length;
-        }
-      } catch (seedErr) {
-        logger.warn({ err: seedErr, context: "getFeed.curatedSeedBlend" }, "Curated seed blend skipped");
-      }
-    }
-
     return res.json({
-      items: finalItems,
+      items,
       nextCursor,
       meta: {
         seedApplied: Boolean(seedVecNorm),
@@ -6736,8 +6860,8 @@ export async function getFeed(req, res) {
         clipUsedCount: usedEmbCount,
         clipCoverage: candidates.length ? usedEmbCount / candidates.length : 0,
         querySource: seedEmb ? (seedPostId ? "seedPost" : (discoveryMode ? "discoveryPrompt" : "seed")) : (tasteEmb ? "taste" : "none"),
-        curatedBlendEnabled: isCuratedSeedFeedEnabled(verseType),
-        curatedBlendCount,
+        curatedBlendEnabled: false,
+        curatedBlendCount: 0,
       },
     });
   } catch (err) {
@@ -6993,7 +7117,15 @@ export async function logFeedEvent(req, res) {
   }
 }
 
-function buildSeedAssetViewerPayload(asset, features, state = {}) {
+function buildSeedAssetViewerPayload(asset, features, state = {}, counts = {}) {
+  const likeCount = Math.max(0, Number(counts?.likes ?? 0));
+  const saveCount = Math.max(0, Number(counts?.saves ?? 0));
+  const viewCount = Math.max(
+    0,
+    Number(counts?.views ?? 0),
+    Number(counts?.opens ?? 0),
+  );
+
   return {
     ...toSeedAssetFeedItem({
       ...asset,
@@ -7012,6 +7144,9 @@ function buildSeedAssetViewerPayload(asset, features, state = {}) {
       license_url: asset?.license_url,
       attribution_text: asset?.attribution_text,
       curated_label: asset?.curated_label,
+      like_count: likeCount,
+      save_count: saveCount,
+      view_count: viewCount,
     }, state),
     processedAt: asset?.processed_at || null,
     publishedAt: asset?.published_at || null,
@@ -7048,16 +7183,22 @@ export async function getSeedAssetItem(req, res) {
       return sendError(res, traceId, 404, "Seed asset not available");
     }
 
-    const [features, stateMap] = await Promise.all([
+    const [features, stateMap, counts] = await Promise.all([
       seedAssetModel.getSeedAssetFeatures(String(assetId)),
       seedAssetModel.getSeedAssetViewerState({
         subAccId: subAcc.id,
         assetIds: [String(assetId)],
       }),
+      seedAssetModel.getSeedAssetEventCounts({ assetId: String(assetId) }),
     ]);
 
     return res.json({
-      asset: buildSeedAssetViewerPayload(asset, features || {}, stateMap.get(String(assetId)) || {}),
+      asset: buildSeedAssetViewerPayload(
+        asset,
+        features || {},
+        stateMap.get(String(assetId)) || {},
+        counts || {},
+      ),
       traceId,
     });
   } catch (err) {
@@ -7270,11 +7411,12 @@ export async function getFeedItem(req, res) {
   try {
     const userId = req.user?.id;
     const { verseType, postId, relatedLimit = 24 } = req.query;
+    const seedAssetId = extractSeedAssetIdFromPostId(postId);
+    let resolvedPostId = postId;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!postId) return sendError(res, traceId, 400, "Missing postId");
-    if (!/^\d+$/.test(String(postId))) return sendError(res, traceId, 400, "Invalid postId");
 
     const pickCoverUrl = (p) => {
       const m = p?.media;
@@ -7312,6 +7454,51 @@ export async function getFeedItem(req, res) {
     }
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
+    if (seedAssetId) {
+      let asset;
+      try {
+        asset = await seedAssetModel.getSeedAssetById(String(seedAssetId));
+      } catch (err) {
+        logError({
+          traceId,
+          where: "getFeedItem.getSeedAssetById",
+          req,
+          extra: { userId, verseType, postId, seedAssetId },
+          err,
+        });
+        return sendError(res, traceId, 500, "Failed to fetch curated item");
+      }
+
+      if (!asset || String(asset.verse_type || "") !== String(verseType)) {
+        return sendError(res, traceId, 404, "Curated item not found");
+      }
+
+      try {
+        const promotionResult = await ensureSeedAssetPromotionState({ assetRow: asset });
+        asset = promotionResult?.asset || asset;
+        resolvedPostId = String(
+          promotionResult?.postId
+          || asset?.promoted_post_id
+          || ""
+        ).trim();
+      } catch (err) {
+        logError({
+          traceId,
+          where: "getFeedItem.seedAssetPromotion",
+          req,
+          extra: { userId, verseType, postId, seedAssetId },
+          err,
+        });
+        return sendError(res, traceId, 500, "Failed to fetch promoted post");
+      }
+
+      if (!resolvedPostId || !/^\d+$/.test(String(resolvedPostId))) {
+        return sendError(res, traceId, 404, "Curated item not available");
+      }
+    }
+
+    if (!/^\d+$/.test(String(resolvedPostId))) return sendError(res, traceId, 400, "Invalid postId");
+
     // 2) posts
     let posts;
     try {
@@ -7330,11 +7517,12 @@ export async function getFeedItem(req, res) {
       return res.json({ post: null, breakdown: null, related: [], traceId });
     }
 
-    const postRaw2 = posts.find((p) => String(p.id) === String(postId));
+    const postRaw2 = posts.find((p) => String(p.id) === String(resolvedPostId));
     if (!postRaw2) return sendError(res, traceId, 404, "Post not found");
 
     const post = await filterSinglePost(postRaw2, userId);
     if (!post) return sendError(res, traceId, 404, "Post not found");
+    const canonicalPostId = Number(post?.id || resolvedPostId);
 
     // 3) likedByMe
     let likedByMe = false;
@@ -7647,7 +7835,7 @@ export async function getFeedItem(req, res) {
     });
 
     try {
-      const feats = await verseModel.getFeedPostFeatures([postId], verseType);
+      const feats = await verseModel.getFeedPostFeatures([canonicalPostId], verseType);
       targetFeat = feats?.[0] || null;
 
       vec = targetFeat?.aesthetic_vec ? targetFeat.aesthetic_vec : vec;
@@ -7661,7 +7849,7 @@ export async function getFeedItem(req, res) {
         boardMatches = await scoreBoardsForBreakdown({
           ownerSubAccId: subAcc?.id,
           verseTypeInput: verseType,
-          targetPostId: postId,
+          targetPostId: canonicalPostId,
           targetVecInput: normalizedVec,
           targetEmbInput: targetEmb,
           maxBoards: 4,
@@ -7671,7 +7859,7 @@ export async function getFeedItem(req, res) {
           traceId,
           where: "getFeedItem.breakdown.boardMatches",
           req,
-          extra: { userId, verseType, postId, ownerSubAccId: subAcc?.id ?? null },
+          extra: { userId, verseType, postId: canonicalPostId, ownerSubAccId: subAcc?.id ?? null },
           err: boardErr,
         });
         boardMatches = [];
@@ -7684,7 +7872,7 @@ export async function getFeedItem(req, res) {
         boardMatchesInput: boardMatches,
       });
     } catch (err) {
-      logError({ traceId, where: "getFeedItem.breakdown", req, extra: { userId, verseType, postId }, err });
+      logError({ traceId, where: "getFeedItem.breakdown", req, extra: { userId, verseType, postId: canonicalPostId }, err });
       // keep deterministic fallback breakdown even if feature fetch fails
     }
 
@@ -7695,7 +7883,7 @@ export async function getFeedItem(req, res) {
       const relatedPool = selectPostCandidatePool(posts, {
         limit: 1800,
         preferLatest: false,
-        pinnedPostIds: [postId],
+        pinnedPostIds: [canonicalPostId],
       });
       const ids = relatedPool.map((p) => p.id);
       const allFeats = await chunkedGetFeedPostFeatures(ids, verseType);
@@ -7774,7 +7962,7 @@ export async function getFeedItem(req, res) {
       let usedEmb = 0;
 
       related = relatedPool
-        .filter((p) => String(p.id) !== String(postId))
+        .filter((p) => String(p.id) !== String(canonicalPostId))
         .map((p) => {
           const f = featMap.get(String(p.id));
           const pv = ensureNormalizedAestheticVec(f?.aesthetic_vec || computeAestheticVec(p));
@@ -7805,7 +7993,7 @@ export async function getFeedItem(req, res) {
       logFeedDebug(traceId, {
         where: "getFeedItem.related",
         verseType,
-        postId: String(postId),
+        postId: String(canonicalPostId),
 
         top_aesthetic: topAestheticId,
         top_aesthetic_sim: hasTopSim ? Number(topSim.toFixed(4)) : null,
@@ -7824,7 +8012,7 @@ export async function getFeedItem(req, res) {
         usedEmbRate: (posts.length > 1) ? Number((usedEmb / (posts.length - 1)).toFixed(3)) : 0,
       });
     } catch (err) {
-      logError({ traceId, where: "getFeedItem.related", req, extra: { userId, verseType, postId, relatedLimit, postsCount: posts.length }, err });
+      logError({ traceId, where: "getFeedItem.related", req, extra: { userId, verseType, postId: canonicalPostId, relatedLimit, postsCount: posts.length }, err });
       related = [];
     }
 
