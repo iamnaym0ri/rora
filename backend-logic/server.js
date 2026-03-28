@@ -66,7 +66,16 @@ app.use((req, _res, next) => {
 
 app.set("trust proxy", 1);
 
-app.use(helmet({ hsts: false }));
+app.use(helmet({
+  hsts: false,
+  contentSecurityPolicy: {
+    useDefaults: true,
+    directives: {
+      "img-src": ["'self'", "data:", "blob:", "https:"],
+      "media-src": ["'self'", "data:", "blob:", "https:"],
+    },
+  },
+}));
 if (String(process.env.NODE_ENV || "").trim().toLowerCase() === "production") {
   app.use(helmet.hsts({
     maxAge: 15552000,
