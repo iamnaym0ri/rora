@@ -1,485 +1,413 @@
-# Batch Reclassification: Reclassify All Existing Posts Against 40 Canonicals
+# Post-Deployment Audit: Wave Logic Verification + Full Security Review
 
-**For:** Codex / Claude Code implementation
-**Date:** 2026-03-30
-**Scope:** One-time batch job to reclassify every existing post's `top_aesthetic` against the expanded canonical set
-**Why:** The system recently expanded from 6 canonical aesthetics to 40. All existing posts were classified against the old 6, so their `top_aesthetic` labels are stale. Posts that should be "fairycore" or "dark_academia" are currently labeled NULL or shoved into one of the original 6 buckets.
-
----
-
-## Before You Start: Understand the Architecture
-
-### What happened
-
-The Aesthetic Verse system uses CLIP ViT-B-32 image embeddings (512-dim vectors) to classify posts into aesthetic categories. Each canonical aesthetic has a `seed_emb` — a 512-dim vector representing that aesthetic's visual identity. When a post is processed, its image embedding (`img_emb`) is compared against all canonical `seed_emb` vectors via cosine similarity. The highest-scoring canonical above a threshold becomes that post's `top_aesthetic`.
-
-Previously, there were only 6 canonicals: goth, softgirl, scene, grunge, y2k, pink. Now there are 40. But only new posts coming through the embed worker get classified against all 40. Every post that was already processed still has its old label. This batch job fixes that.
-
-### What you need to find
-
-1. **The aesthetic registry table.** Run `\dt verse_aesthetic*` to see what exists. The canonical aesthetics with their `seed_emb` vectors are stored in one of these tables — likely `verse_aesthetics_seed` or `verse_aesthetics`. Look for rows where the aesthetic is active/canonical and has a non-null `seed_emb` (a 512-dim vector). There should be ~40 rows.
-
-2. **The post features table.** This is likely `verse_feed_post_features`. It stores per-post computed features including:
-   - `img_emb` — the post's CLIP image embedding (512-dim vector, stored via pgvector)
-   - `top_aesthetic` — the currently assigned aesthetic label (text/slug)
-   - `aesthetic_confidence` — the cosine similarity score of the top match (may or may not exist)
-   - `post_id` — foreign key to `rora_posts`
-
-3. **The classification threshold.** The system uses `AESTHETIC_MATCH_THRESH = 0.30`. If no canonical's cosine similarity with a post exceeds 0.30, the post gets `top_aesthetic = NULL` (meaning it's unclassified and available for the emergent builder to cluster).
-
-4. **Seed asset features table.** There may also be a `verse_seed_asset_features` table with similar structure for seed assets (imported content). These also need reclassification if they have `img_emb` vectors.
-
-### Inspect before writing code
-
-```sql
--- Find the registry table and its schema
-\dt verse_aesthetic*
--- Then inspect whichever table(s) exist:
-\d verse_aesthetics_seed
-\d verse_aesthetics
-
--- Find the post features table
-\d verse_feed_post_features
-
--- Count posts that have CLIP embeddings
-SELECT COUNT(*) FROM verse_feed_post_features WHERE img_emb IS NOT NULL;
-
--- See current classification distribution
-SELECT top_aesthetic, COUNT(*) 
-FROM verse_feed_post_features 
-WHERE img_emb IS NOT NULL 
-GROUP BY top_aesthetic 
-ORDER BY COUNT(*) DESC;
-
--- Check if seed asset features table exists and has embeddings
-\d verse_seed_asset_features
-SELECT COUNT(*) FROM verse_seed_asset_features WHERE img_emb IS NOT NULL;
-
--- Load canonical embeddings to verify they exist
-SELECT slug, seed_key, kind, 
-       CASE WHEN seed_emb IS NOT NULL THEN 'has_emb' ELSE 'no_emb' END as emb_status
-FROM verse_aesthetics_seed  -- or whatever the real table is
-WHERE is_active = true
-ORDER BY kind, slug;
-```
+**For:** Claude Code implementation
+**Date:** 2026-03-31
+**Scope:** Two-part audit — (1) verify the three-wave Aesthetic Verse changes for algorithmic logic bugs, (2) full security review of the Rora codebase
+**Output:** A detailed report with findings, severity ratings, and fix recommendations
 
 ---
 
-## What the Reclassification Job Does
+## PART 1: Wave Logic Verification
 
-For every post (and seed asset) that has a CLIP image embedding:
+### What was deployed
 
-1. Load all ~40 canonical `seed_emb` vectors from the registry
-2. Compute cosine similarity between the post's `img_emb` and every canonical's `seed_emb`
-3. Find the canonical with the highest similarity
-4. If highest similarity >= 0.30 → set `top_aesthetic` to that canonical's slug
-5. If highest similarity < 0.30 → set `top_aesthetic` to NULL (unclassified)
-6. Update the row in the post features table
+Three waves of changes were recently applied to the Aesthetic Verse system:
 
-### Cosine similarity with pgvector
+1. **Canonical expansion:** 40 aesthetic canonicals (up from 6) with CLIP text-encoded `seed_emb` vectors in the registry
+2. **Learning unification:** `taste_emb` (512-dim CLIP) is now the primary taste signal, core decay (75-day half-life), pure embedding feed scoring, embedding-based tracker identity
+3. **Feed intelligence:** impression tracking (`verse_feed_impressions`), impression-aware scoring penalties, explore slots (10% of feed), seed promotion moved to background job, builder `LINK_SIM_THRESH` raised to 0.38
 
-If the embeddings are stored as pgvector `vector(512)` columns, you can do this entirely in SQL using pgvector's cosine distance operator. This is much faster than pulling embeddings into Python and computing in-memory.
+Plus a batch reclassification of all existing posts and seed assets against the 40-canonical registry.
 
-pgvector uses `<=>` for cosine distance (which equals `1 - cosine_similarity`). So:
-- `cosine_similarity = 1 - (a <=> b)`
-- Higher similarity = better match
-- Threshold of 0.30 similarity = cosine distance of 0.70
+### What to inspect
+
+Go through every file that was modified in these deployments. The key files are likely:
+
+**Taste/learning layer:**
+- The taste update function (search for `blendTaste`, `applyTasteSignal`, `updateTaste`, or similar)
+- Look for where `taste_emb` is updated on feed events
+- Look for where `taste_vec` / `aesthetic_vec` is updated as secondary
+
+**Feed scoring:**
+- `getFeed` or equivalent in `verseService.js`
+- The similarity computation between `taste_emb` and post `img_emb`
+- The impression penalty logic
+- The explore slot selection and insertion
+
+**Tracker:**
+- `buildTrackerSnapshot` / `refreshAestheticTrackerSnapshot` or similar
+- `classifyEmbAgainstCanonicals` function
+- `computeLatelyTasteEmb` function
+- Core/lately relationship computation
+
+**Impression system:**
+- `batchInsertImpressions` 
+- `markImpressionEngaged`
+- `getUnengagedImpressionCounts`
+- Cleanup jobs
+
+**Background jobs:**
+- Seed promotion interval in `server.js`
+- Impression cleanup interval
+- Tripwire cleanup interval
+
+**Builder:**
+- `discoverEmergentSeeds.js` — specifically `LINK_SIM_THRESH` and any interaction with the expanded canonical set
+
+### Specific logic bugs to hunt for
+
+Check each of the following. These are the most likely failure modes based on what was changed:
+
+#### 1. Taste embedding normalization
+
+After blending a new signal into `taste_emb`, is the vector being L2-normalized?
+
+```
+taste_emb += alpha * post_emb
+taste_emb = taste_emb / ||taste_emb||  // THIS MUST HAPPEN
+```
+
+If normalization is missing, `taste_emb` will grow in magnitude over time, which breaks cosine similarity (it becomes dominated by the direction of accumulated signal rather than relative preference). Check:
+- Is normalization happening after EVERY blend, not just sometimes?
+- Is the norm check guarding against division by zero (empty/new profiles)?
+- Is normalization happening AFTER decay is applied, not before?
+
+#### 2. Decay applied in the right order
+
+The core decay should be: decay first, then blend new signal, then normalize.
+
+```
+CORRECT ORDER:
+1. taste_emb *= decay_factor        // shrink old signal
+2. taste_emb += alpha * post_emb    // add new signal
+3. taste_emb = normalize(taste_emb) // re-normalize
+
+WRONG ORDER (would cause issues):
+1. taste_emb = normalize(taste_emb) // normalizing before decay does nothing
+2. taste_emb *= decay_factor        // then shrinking
+3. taste_emb += alpha * post_emb    // then adding
+```
+
+Check the actual code order.
+
+#### 3. Decay time delta computation
+
+The decay uses `last_taste_update_at` to compute elapsed time. Check:
+- Is `last_taste_update_at` actually being WRITTEN on every update? If it's not updated after the blend, the next decay will use a stale timestamp and over-decay.
+- Is the time delta in the right units? The formula expects days: `exp(-dt_days * ln2 / 75)`. If `dt` is accidentally in milliseconds or seconds, decay will either be zero (too small) or catastrophic (too large).
+- What happens for a brand new user with no `last_taste_update_at`? Is there a null guard?
+
+#### 4. Negative event handling in embedding space
+
+Hide events have a negative alpha (-0.22). In embedding space:
+```
+taste_emb += (-0.22) * post_emb
+```
+This pushes the taste vector AWAY from the hidden post. Check:
+- Does this actually work correctly after normalization? Subtracting a vector and re-normalizing can produce unexpected directions if the taste vector is short.
+- Is the sign being preserved through the alpha computation? Some code paths might take `abs(alpha)` somewhere.
+
+#### 5. Impression penalty double-counting
+
+The impression system inserts a row every time a post is shown. The penalty is based on count of unengaged impressions. Check:
+- If a user loads the same feed page twice (refresh, back button, etc.), does that insert duplicate impression rows for the same posts? This would double the penalty unfairly.
+- Is there deduplication? Something like: only insert an impression if one doesn't already exist for this user+post within the last N minutes.
+- The cleanup job deletes impressions older than 30 days. Is the index on `shown_at` being used, or is it doing a full table scan on every cleanup?
+
+#### 6. Explore slot position collisions
+
+Explore slots are inserted at specific positions (e.g., positions 3 and 7 in a 20-item feed). Check:
+- What happens if the scored feed has fewer posts than the explore slot position? (e.g., only 5 scored posts but explore slot at position 7)
+- What happens if there are no posts from unfamiliar aesthetics to fill explore slots? Does the code gracefully fall back to regular scored posts, or does it leave a gap?
+- Are explore posts excluded from the regular scored list? If not, the same post could appear twice — once in its natural position and once in an explore slot.
+
+#### 7. Tracker embedding classification edge cases
+
+`classifyEmbAgainstCanonicals` compares `taste_emb` against all canonical `seed_emb` vectors. Check:
+- What happens when `taste_emb` is a zero vector (brand new user, no events)? Cosine similarity with a zero vector is undefined (0/0). Does the code handle this?
+- What happens when no canonical similarity exceeds some minimum threshold? Does the tracker assign "unknown" or does it force-assign the highest match even if it's 0.05?
+- Are the canonical embeddings being cached or loaded fresh every snapshot? If loaded fresh, is there a race condition where the registry changes mid-snapshot?
+
+#### 8. Lately computation using correct embeddings
+
+`computeLatelyTasteEmb` builds a short-term taste vector from recent events. Check:
+- Is it pulling the POST's `img_emb` (CLIP image embedding from `verse_feed_post_features`) or something else?
+- If a post's features have been deleted or the post was removed, does the computation handle null/missing embeddings gracefully?
+- Is the 10-day window computed correctly? Check whether the timestamp comparison is `>= NOW() - 10 days` or if there's an off-by-one.
+
+#### 9. Feed scoring null safety
+
+The feed scoring uses `taste_emb` for similarity. Check:
+- What happens when `taste_emb` is null (new user)? Does the scoring formula produce NaN, or does it gracefully fall back to recency+popularity only?
+- What happens when a post has no `img_emb`? The brief said keyword similarity is the fallback — is that actually implemented, or does the code return 0 / NaN / crash?
+- Are all the score components (`emb_sim`, `recency`, `pop`, `aestheticBoost`, `socialBoost`, `impressionPenalty`) guaranteed to be numbers? Or could any be undefined/null and produce NaN when summed?
+
+#### 10. Background job error isolation
+
+Three background jobs were added to `server.js`:
+- Seed promotion (every 5 min)
+- Impression cleanup (daily)
+- Tripwire cleanup (weekly)
+
+Check:
+- Is each job wrapped in try/catch? An unhandled exception in a setInterval callback can crash the entire Node process.
+- Are the jobs using the same database pool as request handlers? Under load, background jobs competing for connections could starve the feed endpoint.
+- Is there any guard against overlapping runs? If seed promotion takes longer than 5 minutes, could two runs overlap and create duplicate promoted posts?
+
+#### 11. Promoted post sync after reclassification
+
+The reclassification updated `verse_seed_asset_features` and synced to promoted post projections. Check:
+- Is the promotion service aware of the new classification? When new seed assets are promoted going forward, does the promotion copy the correct `top_aesthetic` from the updated seed asset features?
+- Could there be a window where a seed asset gets reclassified but its already-promoted post still has the old label? (The batch sync handled existing promotions, but what about promotions that happen during/after the batch?)
+
+#### 12. Threshold consistency
+
+The reclassification used 0.24 (matching the live worker) but the brief originally said 0.30. Check:
+- What threshold does the live `classify_aesthetic` function in the embed worker actually use?
+- What threshold does the `getFeed` aesthetic boost use (if any)?
+- What threshold does the builder use for novelty checking (`NOVELTY_SIM_CAP`)?
+- Are there any hardcoded 0.30 values from the wave deployments that should be 0.24?
+- Document every place a classification threshold appears and what value it has.
 
 ---
 
-## Implementation: Pure SQL Approach (Preferred)
+## PART 2: Full Security Review
 
-This approach does everything in the database — no Python, no CLIP model loading, no external scripts. It's faster and simpler because the embeddings already exist in the database.
+### Scope
 
-### Step 1: Create a temporary classification view
+Review the ENTIRE Rora codebase for security vulnerabilities. Not just the Aesthetic Verse — everything. The backend handles user authentication, file uploads, database queries, API endpoints, and external service integrations. All of it is in scope.
 
-```sql
--- For each post, compute similarity against ALL canonicals and pick the best
--- This uses a LATERAL join to find the top match per post
+### Critical vulnerability categories to check
 
--- First, verify the query works on a small sample:
-SELECT 
-  pf.post_id,
-  pf.top_aesthetic as old_aesthetic,
-  best.slug as new_aesthetic,
-  best.similarity as new_confidence
-FROM verse_feed_post_features pf
-CROSS JOIN LATERAL (
-  SELECT 
-    a.slug,
-    1 - (pf.img_emb <=> a.seed_emb) as similarity
-  FROM verse_aesthetics_seed a  -- CHANGE THIS to the real registry table name
-  WHERE a.is_active = true
-    AND a.seed_emb IS NOT NULL
-  ORDER BY pf.img_emb <=> a.seed_emb ASC  -- lowest distance = highest similarity
-  LIMIT 1
-) best
-WHERE pf.img_emb IS NOT NULL
-LIMIT 20;  -- test on 20 first
+#### A. SQL Injection
+
+Search the entire codebase for raw SQL queries. For every query, check:
+
+- Is user input EVER concatenated directly into a SQL string?
+- Are all parameters passed via parameterized queries ($1, $2, etc.) or a query builder?
+- Pay special attention to:
+  - Search endpoints (users often type arbitrary strings)
+  - Filter/sort parameters (column names, ORDER BY clauses — these can't always be parameterized)
+  - Pagination (LIMIT/OFFSET from user input)
+  - Any endpoint that accepts arrays, JSON, or complex objects
+
+```bash
+# Find potential SQL injection vectors
+grep -rn "query(" --include="*.js" | grep -v "node_modules" | grep -v "\$[0-9]"
+grep -rn '`SELECT\|`INSERT\|`UPDATE\|`DELETE' --include="*.js" | grep -v "node_modules"
+grep -rn "string concatenation in SQL" --include="*.js" | grep -v "node_modules"
 ```
 
-Review the output. You should see posts getting reclassified from old labels (or NULL) to new ones. Verify:
-- Do the new assignments look reasonable?
-- Are previously-NULL posts now getting assigned to new canonicals like dark_academia, cottagecore, etc.?
-- Are any posts switching from one old canonical to a different old canonical? (This is fine if the new 40-canonical landscape makes a different match stronger.)
+Look specifically for patterns like:
+```javascript
+// DANGEROUS — user input directly in query string
+query(`SELECT * FROM users WHERE username = '${username}'`)
+query("SELECT * FROM posts WHERE id = " + postId)
+query(`SELECT * FROM posts ORDER BY ${sortColumn}`)  // column name injection
 
-### Step 2: Run the batch update for posts
-
-```sql
--- Reclassify all posts with CLIP embeddings
--- Uses a CTE to compute the best canonical match per post
-
-WITH best_match AS (
-  SELECT 
-    pf.post_id,
-    best.slug as new_aesthetic,
-    best.similarity as new_confidence
-  FROM verse_feed_post_features pf
-  CROSS JOIN LATERAL (
-    SELECT 
-      a.slug,
-      1 - (pf.img_emb <=> a.seed_emb) as similarity
-    FROM verse_aesthetics_seed a  -- CHANGE THIS to the real registry table name
-    WHERE a.is_active = true
-      AND a.seed_emb IS NOT NULL
-    ORDER BY pf.img_emb <=> a.seed_emb ASC
-    LIMIT 1
-  ) best
-  WHERE pf.img_emb IS NOT NULL
-)
-UPDATE verse_feed_post_features pf
-SET 
-  top_aesthetic = CASE 
-    WHEN bm.new_confidence >= 0.30 THEN bm.new_aesthetic 
-    ELSE NULL 
-  END,
-  aesthetic_confidence = bm.new_confidence,
-  updated_at = NOW()
-FROM best_match bm
-WHERE pf.post_id = bm.post_id;
+// SAFE — parameterized
+query('SELECT * FROM users WHERE username = $1', [username])
 ```
 
-**Note on `aesthetic_confidence`:** This column may or may not exist. If it doesn't exist, remove that line from the SET clause. If you want to add it:
+#### B. Authentication & Authorization
 
-```sql
--- Add confidence column if it doesn't exist
-ALTER TABLE verse_feed_post_features 
-ADD COLUMN IF NOT EXISTS aesthetic_confidence REAL;
+Review the auth system:
+
+- How are sessions/tokens managed? JWT? Session cookies?
+- Is there proper token expiration and refresh?
+- Are auth tokens validated on EVERY protected endpoint, or are some endpoints accidentally unprotected?
+- Is there rate limiting on login/signup to prevent brute force?
+- Can a user access another user's data by changing an ID in the request? (IDOR — Insecure Direct Object Reference)
+  - Example: `GET /api/user/123/profile` — can user 456 access this?
+  - Example: `DELETE /api/posts/789` — does it verify the requester owns the post?
+- Are admin/moderator endpoints properly gated?
+
+```bash
+# Find all route definitions
+grep -rn "router\.\(get\|post\|put\|delete\|patch\)" --include="*.js" | grep -v "node_modules"
+# Find which ones have auth middleware
+grep -rn "requireAuth\|authenticate\|isAuthenticated\|verifyToken" --include="*.js" | grep -v "node_modules"
 ```
 
-### Step 3: Run the batch update for seed assets (if applicable)
+#### C. Input Validation
 
-```sql
--- Check if seed asset features table exists and has the same structure
--- If it does, run the same reclassification:
+For every API endpoint, check:
 
-WITH best_match AS (
-  SELECT 
-    sf.asset_id,  -- or whatever the primary key is
-    best.slug as new_aesthetic,
-    best.similarity as new_confidence
-  FROM verse_seed_asset_features sf
-  CROSS JOIN LATERAL (
-    SELECT 
-      a.slug,
-      1 - (sf.img_emb <=> a.seed_emb) as similarity
-    FROM verse_aesthetics_seed a  -- CHANGE THIS to the real registry table name
-    WHERE a.is_active = true
-      AND a.seed_emb IS NOT NULL
-    ORDER BY sf.img_emb <=> a.seed_emb ASC
-    LIMIT 1
-  ) best
-  WHERE sf.img_emb IS NOT NULL
-)
-UPDATE verse_seed_asset_features sf
-SET 
-  top_aesthetic = CASE 
-    WHEN bm.new_confidence >= 0.30 THEN bm.new_aesthetic 
-    ELSE NULL 
-  END,
-  updated_at = NOW()
-FROM best_match bm
-WHERE sf.asset_id = bm.asset_id;  -- match the actual primary key
+- Is request body validated with Zod, Joi, or similar before use?
+- Are path parameters validated (UUID format, string length limits)?
+- Are query parameters validated and sanitized?
+- Can oversized payloads crash the server? (request body size limits)
+- Are file uploads validated for type, size, and content?
+
+```bash
+# Find endpoints and their validation
+grep -rn "req\.body\|req\.params\|req\.query" --include="*.js" | grep -v "node_modules"
+# Find Zod validation
+grep -rn "z\.\|zod\|\.parse\|\.safeParse" --include="*.js" | grep -v "node_modules"
 ```
 
-**Adapt column names to the actual schema.** The seed asset features table may use different column names (`asset_id` vs `seed_asset_id`, etc.). Inspect the table first.
+#### D. Rate Limiting
 
-### Step 4: Also update the `rora_posts` table if it stores `top_aesthetic` directly
+- Is there rate limiting on authentication endpoints (login, signup, password reset)?
+- Is there rate limiting on expensive endpoints (feed generation, search, embed worker triggers)?
+- Is there rate limiting on write endpoints (post creation, comment creation)?
+- Can an attacker spam the impression tracking endpoint to bloat the database?
+- Can an attacker spam feed requests to overload the scoring computation?
 
-Some systems denormalize the `top_aesthetic` onto the posts table itself (not just the features table). Check:
+#### E. Cross-Site Scripting (XSS)
 
-```sql
--- Does rora_posts have a top_aesthetic column?
-SELECT column_name FROM information_schema.columns 
-WHERE table_name = 'rora_posts' AND column_name = 'top_aesthetic';
+If the backend returns user-generated content (captions, comments, usernames, aesthetic names):
 
--- If yes, sync it from the features table:
-UPDATE rora_posts p
-SET top_aesthetic = pf.top_aesthetic
-FROM verse_feed_post_features pf
-WHERE p.id = pf.post_id
-  AND p.top_aesthetic IS DISTINCT FROM pf.top_aesthetic;
+- Is HTML escaped before rendering?
+- Are user inputs stored raw but escaped on output?
+- Can a user inject `<script>` tags via post captions, comments, profile bios, or aesthetic tags?
+- Are Content-Security-Policy headers set?
+
+#### F. Cross-Site Request Forgery (CSRF)
+
+- If using cookies for auth, are CSRF tokens implemented?
+- Is SameSite cookie attribute set?
+- Are state-changing operations (POST/PUT/DELETE) protected against CSRF?
+
+#### G. API Key / Secret Exposure
+
+- Are API keys (Pexels, Google Vision, Supabase, etc.) hardcoded in source code?
+- Are they loaded from environment variables?
+- Is `.env` in `.gitignore`?
+- Are there any API keys accidentally committed in git history?
+- Are there any keys in frontend code that should be backend-only?
+
+```bash
+# Find potential hardcoded secrets
+grep -rn "apiKey\|api_key\|API_KEY\|secret\|SECRET\|password\|PASSWORD" --include="*.js" --include="*.ts" --include="*.env*" | grep -v "node_modules" | grep -v ".env.example"
+# Check gitignore
+cat .gitignore | grep -i "env"
 ```
 
-### Step 5: Also update `verse_seed_assets` if it stores `top_aesthetic` directly
+#### H. Database Security
 
-```sql
--- Same check for seed assets
-SELECT column_name FROM information_schema.columns 
-WHERE table_name = 'verse_seed_assets' AND column_name = 'top_aesthetic';
+- Is the database connection using SSL?
+- Are database credentials in environment variables (not hardcoded)?
+- Is the database user role limited to necessary permissions (not superuser)?
+- Are there any raw `DROP TABLE`, `TRUNCATE`, or `ALTER TABLE` commands accessible via API?
+- Could a malicious input trigger a denial-of-service via expensive queries? (e.g., searching with a regex that causes catastrophic backtracking)
 
--- If yes, sync:
-UPDATE verse_seed_assets sa
-SET top_aesthetic = sf.top_aesthetic
-FROM verse_seed_asset_features sf
-WHERE sa.id = sf.asset_id  -- match actual FK column
-  AND sa.top_aesthetic IS DISTINCT FROM sf.top_aesthetic;
+#### I. File Upload Security
+
+If users can upload images:
+
+- Is the file type validated (not just extension — check magic bytes)?
+- Is file size limited?
+- Are uploaded files stored in a safe location (not executable)?
+- Is the filename sanitized (path traversal prevention)?
+- Are image processing libraries up to date (ImageMagick/Sharp vulnerabilities)?
+
+#### J. Dependency Vulnerabilities
+
+```bash
+# Check for known vulnerabilities in npm packages
+npm audit
+# Check for outdated packages
+npm outdated
 ```
 
----
+#### K. Error Handling / Information Leakage
 
-## Implementation: Python Approach (If SQL approach has issues)
+- Do error responses expose stack traces in production?
+- Do error responses expose database schema or query details?
+- Is there a global error handler that sanitizes errors before sending to client?
+- Are 500 errors logged server-side but only a generic message sent to client?
 
-If the database doesn't support the LATERAL join approach (older pgvector, missing indexes, etc.), here's the Python fallback:
-
-```python
-import numpy as np
-import psycopg2  # or asyncpg, whatever the project uses
-
-AESTHETIC_MATCH_THRESH = 0.30
-
-def cosine_similarity(a, b):
-    """Cosine similarity between two vectors."""
-    dot = np.dot(a, b)
-    norm_a = np.linalg.norm(a)
-    norm_b = np.linalg.norm(b)
-    if norm_a == 0 or norm_b == 0:
-        return 0.0
-    return dot / (norm_a * norm_b)
-
-def reclassify_all_posts():
-    conn = psycopg2.connect(DATABASE_URL)  # use the project's connection string
-    cur = conn.cursor()
-
-    # Step 1: Load all canonical embeddings
-    cur.execute("""
-        SELECT slug, seed_emb
-        FROM verse_aesthetics_seed  -- CHANGE to real table
-        WHERE is_active = true AND seed_emb IS NOT NULL
-    """)
-    canonicals = []
-    for slug, emb in cur.fetchall():
-        # pgvector returns as string or list depending on driver
-        if isinstance(emb, str):
-            emb = np.array([float(x) for x in emb.strip('[]').split(',')])
-        else:
-            emb = np.array(emb)
-        canonicals.append((slug, emb))
-
-    print(f"Loaded {len(canonicals)} canonicals")
-
-    # Step 2: Load all posts with embeddings
-    cur.execute("""
-        SELECT post_id, img_emb, top_aesthetic
-        FROM verse_feed_post_features
-        WHERE img_emb IS NOT NULL
-    """)
-    posts = cur.fetchall()
-    print(f"Reclassifying {len(posts)} posts...")
-
-    # Step 3: Reclassify each post
-    updates = []
-    changes = {'null_to_new': 0, 'old_to_new': 0, 'unchanged': 0, 'to_null': 0}
-
-    for post_id, img_emb_raw, old_aesthetic in posts:
-        if isinstance(img_emb_raw, str):
-            img_emb = np.array([float(x) for x in img_emb_raw.strip('[]').split(',')])
-        else:
-            img_emb = np.array(img_emb_raw)
-
-        # Find best canonical match
-        best_slug = None
-        best_sim = -1
-        for slug, seed_emb in canonicals:
-            sim = cosine_similarity(img_emb, seed_emb)
-            if sim > best_sim:
-                best_sim = sim
-                best_slug = slug
-
-        # Apply threshold
-        new_aesthetic = best_slug if best_sim >= AESTHETIC_MATCH_THRESH else None
-
-        # Track changes
-        if old_aesthetic is None and new_aesthetic is not None:
-            changes['null_to_new'] += 1
-        elif old_aesthetic != new_aesthetic and new_aesthetic is not None:
-            changes['old_to_new'] += 1
-        elif new_aesthetic is None and old_aesthetic is not None:
-            changes['to_null'] += 1
-        else:
-            changes['unchanged'] += 1
-
-        updates.append((new_aesthetic, best_sim, post_id))
-
-    # Step 4: Batch update
-    BATCH_SIZE = 500
-    for i in range(0, len(updates), BATCH_SIZE):
-        batch = updates[i:i+BATCH_SIZE]
-        cur.executemany("""
-            UPDATE verse_feed_post_features
-            SET top_aesthetic = %s, aesthetic_confidence = %s, updated_at = NOW()
-            WHERE post_id = %s
-        """, batch)
-        conn.commit()
-        print(f"Updated {min(i + BATCH_SIZE, len(updates))}/{len(updates)} posts")
-
-    # Step 5: Print results
-    print(f"\nReclassification complete:")
-    print(f"  NULL → new canonical: {changes['null_to_new']}")
-    print(f"  Old canonical → different canonical: {changes['old_to_new']}")
-    print(f"  Was classified → now NULL: {changes['to_null']}")
-    print(f"  Unchanged: {changes['unchanged']}")
-
-    # Step 6: Print new distribution
-    cur.execute("""
-        SELECT top_aesthetic, COUNT(*)
-        FROM verse_feed_post_features
-        WHERE img_emb IS NOT NULL
-        GROUP BY top_aesthetic
-        ORDER BY COUNT(*) DESC
-    """)
-    print(f"\nNew classification distribution:")
-    for row in cur.fetchall():
-        print(f"  {row[0] or 'NULL':25s} {row[1]}")
-
-    conn.close()
-
-if __name__ == '__main__':
-    reclassify_all_posts()
+```bash
+# Find error handling patterns
+grep -rn "catch\|\.catch\|error" --include="*.js" | grep -v "node_modules" | grep "res\." | head -30
 ```
 
----
+#### L. Supabase-Specific Security
 
-## Performance Considerations
+If using Supabase:
 
-### For the SQL approach
+- Are Row Level Security (RLS) policies enabled on all tables?
+- Is the anon key used only for public operations?
+- Is the service role key ONLY used server-side, never exposed to frontend?
+- Are Supabase auth policies correctly restricting data access?
+- Can a user bypass RLS by calling the Supabase API directly with the anon key?
 
-The LATERAL join computes cosine distance for every (post × canonical) pair. With 40 canonicals and N posts:
-- 1,000 posts → 40,000 distance computations. Fast, under 5 seconds.
-- 10,000 posts → 400,000 computations. Should still be under a minute.
-- 100,000 posts → 4,000,000 computations. May take several minutes.
+#### M. External Service Security
 
-If performance is an issue, batch the update:
+- Pexels API: Is the API key rate-limited? Could an attacker trigger excessive Pexels API calls?
+- Google Vision: Same question. Is there cost protection?
+- CLIP embed worker: Can external requests trigger embed jobs? Is there authentication on the worker trigger?
 
-```sql
--- Process in chunks of 1000
-WITH batch AS (
-  SELECT post_id FROM verse_feed_post_features
-  WHERE img_emb IS NOT NULL
-  ORDER BY post_id
-  LIMIT 1000 OFFSET 0  -- increment OFFSET by 1000 each run
-),
-best_match AS (
-  SELECT 
-    pf.post_id,
-    best.slug as new_aesthetic,
-    best.similarity as new_confidence
-  FROM verse_feed_post_features pf
-  CROSS JOIN LATERAL (
-    SELECT 
-      a.slug,
-      1 - (pf.img_emb <=> a.seed_emb) as similarity
-    FROM verse_aesthetics_seed a
-    WHERE a.is_active = true AND a.seed_emb IS NOT NULL
-    ORDER BY pf.img_emb <=> a.seed_emb ASC
-    LIMIT 1
-  ) best
-  WHERE pf.post_id IN (SELECT post_id FROM batch)
-)
-UPDATE verse_feed_post_features pf
-SET 
-  top_aesthetic = CASE WHEN bm.new_confidence >= 0.30 THEN bm.new_aesthetic ELSE NULL END,
-  aesthetic_confidence = bm.new_confidence,
-  updated_at = NOW()
-FROM best_match bm
-WHERE pf.post_id = bm.post_id;
-```
+#### N. Headers and Transport Security
 
-### pgvector index
+- Is HTTPS enforced in production?
+- Are security headers set? Check for:
+  - `Strict-Transport-Security` (HSTS)
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY` or `SAMEORIGIN`
+  - `Content-Security-Policy`
+  - `X-XSS-Protection`
+- Are CORS settings restrictive (not `*` for all origins)?
 
-If there's already an IVFFlat or HNSW index on the `img_emb` column for nearest-neighbor search, the LATERAL join may use it. If not, the computation is brute-force but still fast for <100K rows.
-
----
-
-## Verification After Reclassification
-
-### Check 1: New distribution
-
-```sql
-SELECT top_aesthetic, COUNT(*) as post_count
-FROM verse_feed_post_features
-WHERE img_emb IS NOT NULL
-GROUP BY top_aesthetic
-ORDER BY post_count DESC;
-```
-
-You should see posts spread across many of the new 34 provisionals, not just the original 6. If all posts are still only in the original 6 + NULL, something went wrong — the query isn't reading the new canonical embeddings.
-
-### Check 2: NULL rate
-
-```sql
-SELECT 
-  COUNT(*) FILTER (WHERE top_aesthetic IS NULL) as null_count,
-  COUNT(*) as total,
-  ROUND(100.0 * COUNT(*) FILTER (WHERE top_aesthetic IS NULL) / COUNT(*), 1) as null_pct
-FROM verse_feed_post_features
-WHERE img_emb IS NOT NULL;
-```
-
-The NULL rate should decrease compared to before (when only 6 canonicals existed). More anchors = more posts find a match above 0.30.
-
-### Check 3: Log to classification tripwire
-
-If `verse_classification_tripwire` exists, insert a snapshot of the new distribution:
-
-```sql
-INSERT INTO verse_classification_tripwire (
-  batch_id, timestamp, total_processed, null_count, distribution, wave_version
-) VALUES (
-  'batch_reclassification',
-  NOW(),
-  (SELECT COUNT(*) FROM verse_feed_post_features WHERE img_emb IS NOT NULL),
-  (SELECT COUNT(*) FROM verse_feed_post_features WHERE img_emb IS NOT NULL AND top_aesthetic IS NULL),
-  (SELECT jsonb_object_agg(COALESCE(top_aesthetic, 'NULL'), cnt) 
-   FROM (SELECT top_aesthetic, COUNT(*) as cnt FROM verse_feed_post_features WHERE img_emb IS NOT NULL GROUP BY top_aesthetic) sub),
-  'reclassification'
-);
-```
-
-### Check 4: Verify denormalized tables are in sync
-
-If `rora_posts` also has a `top_aesthetic` column, verify it matches:
-
-```sql
-SELECT COUNT(*) 
-FROM rora_posts p
-JOIN verse_feed_post_features pf ON p.id = pf.post_id
-WHERE p.top_aesthetic IS DISTINCT FROM pf.top_aesthetic;
--- Should be 0 after syncing
+```bash
+# Find CORS configuration
+grep -rn "cors\|CORS\|Access-Control" --include="*.js" | grep -v "node_modules"
+# Find header settings
+grep -rn "setHeader\|helmet\|security" --include="*.js" | grep -v "node_modules"
 ```
 
 ---
 
-## When to Run This Again
+## Report Format
 
-This is a one-time job for the current expansion from 6 → 40 canonicals. You would need to run it again only if:
+Produce a single report with these sections:
 
-- New canonicals are added (e.g., emergent aesthetics get promoted by the builder)
-- Existing canonical `seed_emb` vectors are recomputed (e.g., refined from real image centroids after the provisional → canonical promotion)
-- The classification threshold changes
+### Section 1: Wave Logic Audit
 
-For ongoing classification of new content, the embed worker handles it automatically — it reads the current canonical set from the registry every time it processes a post.
+For each of the 12 logic checks above, report:
+- **Status:** PASS / FAIL / WARNING
+- **Finding:** What you found in the code
+- **Location:** File and line number
+- **Impact:** What would go wrong if this is a bug
+- **Fix:** Specific code change if needed
+
+### Section 2: Security Audit
+
+For each vulnerability category (A through N), report:
+- **Status:** SECURE / VULNERABLE / NEEDS REVIEW
+- **Findings:** Specific instances found (with file/line references)
+- **Severity:** CRITICAL / HIGH / MEDIUM / LOW
+- **Fix:** Specific remediation for each finding
+
+### Section 3: Critical Fixes (Do Immediately)
+
+List any finding with CRITICAL or HIGH severity that should be fixed before anything else. Include exact code changes.
+
+### Section 4: Recommended Fixes (Do Soon)
+
+List MEDIUM severity findings with recommended fixes.
+
+### Section 5: Hardening Suggestions (Do Eventually)
+
+List LOW severity findings and general hardening recommendations.
+
+### Section 6: Threshold Consistency Map
+
+List every place in the codebase where a classification/similarity threshold appears, what value it has, and whether they're consistent.
 
 ---
 
-*End of reclassification brief.*
+## How to Execute This Audit
+
+1. Read this entire brief first
+2. Systematically go through PART 1 (logic checks 1-12), inspecting the actual code for each
+3. Systematically go through PART 2 (security categories A-N), using the grep commands and manual inspection
+4. Write the report in the format specified above
+5. If you find a CRITICAL security vulnerability, flag it prominently at the top of the report
+
+Do NOT fix anything during this audit. This is an inspection-only pass. The report will be reviewed before any fixes are made.
+
+---
+
+*End of audit brief.*

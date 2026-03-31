@@ -3,6 +3,9 @@
     "portal:dev": "npm --prefix rora-admin-portal run dev",
     "portal:build": "npm --prefix rora-admin-portal run build",
     "portal:test:visual": "npm --prefix rora-admin-portal run test:visual",
+    "landing:dev": "npm --prefix rora-landing run dev",
+    "landing:build": "npm --prefix rora-landing run build",
+    "landing:test:visual": "npm --prefix rora-landing run test:visual",
     "waitlist:dev": "npm --prefix rora-waitlist run dev",
     "waitlist:build": "npm --prefix rora-waitlist run build",
     "waitlist:test:visual": "npm --prefix rora-waitlist run test:visual"
