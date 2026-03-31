@@ -974,18 +974,18 @@ export async function getFeedUserProfile(subAccId, verseType) {
   return data;
 }
 
-export async function upsertFeedUserProfile({ subAccId, verseType, tasteVec }) {
+export async function upsertFeedUserProfile({ subAccId, verseType, tasteVec, lastTasteUpdateAt = null }) {
+  const row = {
+    subaccount_id: subAccId,
+    verse_type: verseType,
+    taste_vec: tasteVec,
+    updated_at: new Date().toISOString(),
+  };
+  if (lastTasteUpdateAt) row.last_taste_update_at = lastTasteUpdateAt;
+
   const { data, error } = await supabase
     .from("verse_feed_user_profiles")
-    .upsert(
-      {
-        subaccount_id: subAccId,
-        verse_type: verseType,
-        taste_vec: tasteVec,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "subaccount_id,verse_type" }
-    )
+    .upsert(row, { onConflict: "subaccount_id,verse_type" })
     .select("*")
     .single();
 
@@ -1151,6 +1151,111 @@ export async function insertFeedEvent({ subAccId, verseType, postId, sessionId, 
 
   if (error) throw error;
   return data;
+}
+
+// Wave 2 tripwire inserts
+export async function insertTasteUpdateTripwire(row) {
+  const { error } = await supabase.from("verse_taste_update_tripwire").insert(row);
+  if (error) logger.warn({ err: error, context: "insertTasteUpdateTripwire" }, "Tripwire insert failed");
+}
+
+export async function insertFeedScoreTripwire(row) {
+  const { error } = await supabase.from("verse_feed_score_tripwire").insert(row);
+  if (error) logger.warn({ err: error, context: "insertFeedScoreTripwire" }, "Tripwire insert failed");
+}
+
+export async function insertTrackerTripwire(row) {
+  const { error } = await supabase.from("verse_tracker_tripwire").insert(row);
+  if (error) logger.warn({ err: error, context: "insertTrackerTripwire" }, "Tripwire insert failed");
+}
+
+// Wave 3: Explore engagement tripwire
+export async function insertExploreEngagementTripwire(row) {
+  const { error } = await supabase.from("verse_explore_engagement_tripwire").insert(row);
+  if (error) logger.warn({ err: error, context: "insertExploreEngagementTripwire" }, "Explore tripwire insert failed");
+}
+
+// ── Wave 3: Feed impression tracking ──────────────────────────────────
+
+export async function batchInsertImpressions(rows) {
+  if (!rows || rows.length === 0) return;
+  const { error } = await supabase.from("verse_feed_impressions").insert(rows);
+  if (error) throw error;
+}
+
+export async function getUnengagedImpressionCounts(userId, postIds) {
+  if (!postIds || postIds.length === 0) return new Map();
+  const { data, error } = await supabase.rpc("get_unengaged_impression_counts", {
+    p_user_id: userId,
+    p_post_ids: postIds,
+  });
+  // Fallback: if RPC doesn't exist yet, use direct query via raw SQL
+  if (error) {
+    // Use direct table query as fallback
+    const { data: rows, error: err2 } = await supabase
+      .from("verse_feed_impressions")
+      .select("post_id")
+      .eq("user_id", userId)
+      .eq("engaged", false)
+      .in("post_id", postIds)
+      .gte("shown_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    if (err2) throw err2;
+    const map = new Map();
+    for (const r of (rows || [])) {
+      map.set(String(r.post_id), (map.get(String(r.post_id)) || 0) + 1);
+    }
+    return map;
+  }
+  const map = new Map();
+  for (const r of (data || [])) {
+    map.set(String(r.post_id), Number(r.unengaged_count || 0));
+  }
+  return map;
+}
+
+export async function markImpressionEngaged(userId, postId) {
+  // Mark the most recent unengaged impression for this user+post
+  const { data, error } = await supabase
+    .from("verse_feed_impressions")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("post_id", postId)
+    .eq("engaged", false)
+    .order("shown_at", { ascending: false })
+    .limit(1);
+  if (error || !data || data.length === 0) return;
+  const { error: upErr } = await supabase
+    .from("verse_feed_impressions")
+    .update({ engaged: true })
+    .eq("id", data[0].id);
+  if (upErr) logger.warn({ err: upErr, context: "markImpressionEngaged" }, "Failed to mark impression engaged");
+}
+
+export async function cleanupOldImpressions() {
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { error } = await supabase
+    .from("verse_feed_impressions")
+    .delete()
+    .lt("shown_at", cutoff);
+  if (error) logger.warn({ err: error, context: "cleanupOldImpressions" }, "Impression cleanup failed");
+}
+
+export async function cleanupTripwireTables() {
+  const RETENTION_DAYS = 60;
+  const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const tables = [
+    "verse_classification_tripwire",
+    "verse_taste_update_tripwire",
+    "verse_feed_score_tripwire",
+    "verse_tracker_tripwire",
+    "verse_explore_engagement_tripwire",
+  ];
+  for (const table of tables) {
+    try {
+      const { error } = await supabase.from(table).delete().lt("timestamp", cutoff);
+      if (error) logger.warn({ err: error, table, context: "cleanupTripwireTables" }, "Tripwire cleanup failed for table");
+    } catch (_) {}
+  }
 }
 
 export async function listSearchHistory(subAccId, verseType, limit = 30) {
@@ -1347,6 +1452,24 @@ export async function getActiveCanonicalAesthetics(verseType) {
     return null;
   }
   return data;
+}
+
+// Fetch all canonical seed embeddings for classification (Wave 2)
+export async function getCanonicalSeedEmbeddings(verseType) {
+  const { data, error } = await supabase
+    .from("verse_aesthetics_seed")
+    .select("seed_key, title, seed_emb")
+    .eq("verse_type", verseType)
+    .eq("kind", "canonical")
+    .eq("is_active", true)
+    .not("seed_emb", "is", null)
+    .order("seed_key");
+
+  if (error) {
+    logger.error({ err: error, context: "getCanonicalSeedEmbeddings" }, "Failed to fetch canonical seed embeddings");
+    return [];
+  }
+  return data || [];
 }
 
 export async function getActiveEmergentAesthetics(verseType) {

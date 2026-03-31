@@ -75,10 +75,10 @@ const MIN_EMERGENT_MEAN = Number(args.minEmergentMean || process.env.MIN_EMERGEN
 const NOVELTY_MAX_CANON_SIM = Number(args.noveltyMaxCanonSim || process.env.NOVELTY_MAX_CANON_SIM || 0.45);
 
 const NEIGHBORS_K = Number(args.neighborsK || process.env.NEIGHBORS_K || 30);
-const LINK_SIM_THRESH = Number(args.linkSimThresh || process.env.LINK_SIM_THRESH || 0.34);
+const LINK_SIM_THRESH = Number(args.linkSimThresh || process.env.LINK_SIM_THRESH || 0.38);
 
 const MAX_CLUSTERS = Number(args.maxClusters || process.env.MAX_CLUSTERS || 25);
-const INCLUDE_SEED_ASSETS_RAW = String(args.includeSeedAssets ?? process.env.INCLUDE_SEED_ASSETS ?? "0").trim().toLowerCase();
+const INCLUDE_SEED_ASSETS_RAW = String(args.includeSeedAssets ?? process.env.INCLUDE_SEED_ASSETS ?? "1").trim().toLowerCase();
 const INCLUDE_SEED_ASSETS = INCLUDE_SEED_ASSETS_RAW === "1" || INCLUDE_SEED_ASSETS_RAW === "true";
 
 // Promotion controls (emergent -> canonical)
@@ -617,21 +617,117 @@ async function reclassifyClusterSources(client, sources, newCanonicalKey) {
   return { posts, assets };
 }
 
-// SQL: persist run summary
+// SQL: persist run summary (Wave 3: added config_snapshot)
 const SQL_INSERT_RUN_SUMMARY = `
 INSERT INTO public.verse_aesthetic_builder_runs (
   run_id, verse_type, window_hours,
   candidates_processed, clusters_formed,
   emergents_created, emergents_promoted, emergents_rotated,
-  duration_ms, status, error_message
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+  duration_ms, status, error_message, config_snapshot
+) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+ON CONFLICT (run_id)
+DO UPDATE SET
+  verse_type = excluded.verse_type,
+  window_hours = excluded.window_hours,
+  candidates_processed = excluded.candidates_processed,
+  clusters_formed = excluded.clusters_formed,
+  emergents_created = excluded.emergents_created,
+  emergents_promoted = excluded.emergents_promoted,
+  emergents_rotated = excluded.emergents_rotated,
+  duration_ms = excluded.duration_ms,
+  status = excluded.status,
+  error_message = excluded.error_message,
+  config_snapshot = excluded.config_snapshot;
 `;
+
+function buildRunSummary(runId) {
+  return {
+    runId,
+    verseType: VERSE_TYPE,
+    windowHours: WINDOW_HOURS,
+    candidatesProcessed: 0,
+    clustersFormed: 0,
+    emergentsCreated: 0,
+    emergentsPromoted: 0,
+    emergentsRotated: 0,
+    durationMs: 0,
+    status: "started",
+    errorMessage: null,
+  };
+}
+
+function summarizeError(err, maxLen = 1200) {
+  if (!err) return null;
+  const raw = String(err?.stack || err?.message || err).trim();
+  if (!raw) return null;
+  return raw.slice(0, maxLen);
+}
+
+function runSummaryParams(summary) {
+  return [
+    summary.runId,
+    summary.verseType,
+    summary.windowHours,
+    summary.candidatesProcessed,
+    summary.clustersFormed,
+    summary.emergentsCreated,
+    summary.emergentsPromoted,
+    summary.emergentsRotated,
+    summary.durationMs,
+    summary.status,
+    summary.errorMessage,
+    JSON.stringify({
+      link_sim_thresh: LINK_SIM_THRESH,
+      min_cluster_size: MIN_CLUSTER_SIZE,
+      min_emergent_p10: MIN_EMERGENT_P10,
+      novelty_max_canon_sim: NOVELTY_MAX_CANON_SIM,
+      include_seed_assets: INCLUDE_SEED_ASSETS,
+      wave_version: "feed_intelligence",
+    }),
+  ];
+}
+
+async function persistRunSummary(summary, connectedClient = null) {
+  const params = runSummaryParams(summary);
+
+  if (connectedClient) {
+    try {
+      await connectedClient.query(SQL_INSERT_RUN_SUMMARY, params);
+      return { usedFallbackClient: false };
+    } catch (err) {
+      logger.warn(
+        {
+          err,
+          run_id: summary.runId,
+          status: summary.status,
+        },
+        "Primary builder summary write failed; retrying with a fresh client"
+      );
+    }
+  }
+
+  const fallbackClient = new Client({
+    connectionString: DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+  });
+
+  await fallbackClient.connect();
+  try {
+    await fallbackClient.query(SQL_INSERT_RUN_SUMMARY, params);
+    return { usedFallbackClient: true };
+  } finally {
+    await fallbackClient.end();
+  }
+}
 
 // ---------------- main ----------------
 async function main() {
   const RUN_ID = `run_${new Date().toISOString().replace(/[:.]/g, "-")}_${sha1(Math.random()).slice(0, 6)}`;
-
   const startMs = Date.now();
+  const summary = buildRunSummary(RUN_ID);
+  let client = null;
+  let clientConnected = false;
+  let runError = null;
 
   logger.info({
     run_id: RUN_ID,
@@ -645,16 +741,18 @@ async function main() {
     novelty_max_canon_sim: NOVELTY_MAX_CANON_SIM,
     promote_min_size: PROMOTE_MIN_SIZE,
     promote_min_runs: PROMOTE_MIN_RUNS,
+    include_seed_assets: INCLUDE_SEED_ASSETS,
     name_api: NAME_API_URL ? "on" : "off",
   }, "Clustering run started");
 
-  const client = new Client({
-    connectionString: DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
-  });
-  await client.connect();
-
   try {
+    client = new Client({
+      connectionString: DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+    });
+    await client.connect();
+    clientConnected = true;
+
     // 1) Load candidate embeddings (NULL pool)
     const candRes = await client.query(SQL_CANDIDATES, [
       VERSE_TYPE,
@@ -663,13 +761,20 @@ async function main() {
       INCLUDE_SEED_ASSETS,
     ]);
     const candidates = candRes.rows || [];
+    summary.candidatesProcessed = candidates.length;
     logger.info({
+      run_id: RUN_ID,
       candidates_count: candidates.length,
       include_seed_assets: INCLUDE_SEED_ASSETS,
     }, "Loaded unclassified candidates");
 
     if (candidates.length < MIN_CLUSTER_SIZE) {
-      logger.info("Not enough candidates to cluster. Done.");
+      summary.status = "no_candidates";
+      logger.info({
+        run_id: RUN_ID,
+        candidates_count: candidates.length,
+        min_cluster_size: MIN_CLUSTER_SIZE,
+      }, "Not enough candidates to cluster; run summary will still be persisted");
       return;
     }
 
@@ -722,10 +827,15 @@ async function main() {
 
     // filter by size (base gate)
     groups = groups.filter((g) => g.length >= MIN_CLUSTER_SIZE);
+    summary.clustersFormed = groups.length;
     logger.info({ clusters_passing_size: groups.length, min_cluster_size: MIN_CLUSTER_SIZE }, "Size-filtered clusters");
 
     if (!groups.length) {
-      logger.info("No meaningful clusters. Done.");
+      summary.status = "no_clusters";
+      logger.info({
+        run_id: RUN_ID,
+        min_cluster_size: MIN_CLUSTER_SIZE,
+      }, "No meaningful clusters survived; run summary will still be persisted");
       return;
     }
 
@@ -953,6 +1063,7 @@ async function main() {
     // 5) Rotate out stale emergents (those NOT minted/refreshed in this run)
     const rot = await client.query(SQL_ROTATE_OUT_STALE_EMERGENTS, [VERSE_TYPE, RUN_ID]);
     const emergentsRotated = rot.rowCount || 0;
+    summary.emergentsRotated = emergentsRotated;
     logger.info({ rotated_count: emergentsRotated }, "Stale emergents deactivated");
 
     // 6) Promotion step: emergent -> canonical if stable + strong
@@ -1017,33 +1128,71 @@ async function main() {
       promoted += 1;
     }
 
-    const durationMs = Date.now() - startMs;
+    summary.emergentsCreated = emergentsCreated;
+    summary.emergentsPromoted = promoted;
+    summary.status = "completed";
+    summary.durationMs = Date.now() - startMs;
 
     logger.info({
       run_id: RUN_ID,
-      candidates_processed: candidates.length,
-      clusters_formed: groups.length,
-      emergents_created: emergentsCreated,
-      emergents_promoted: promoted,
-      emergents_rotated: emergentsRotated,
+      candidates_processed: summary.candidatesProcessed,
+      clusters_formed: summary.clustersFormed,
+      emergents_created: summary.emergentsCreated,
+      emergents_promoted: summary.emergentsPromoted,
+      emergents_rotated: summary.emergentsRotated,
       emergents_merged: merged,
-      duration_ms: durationMs,
+      duration_ms: summary.durationMs,
     }, "Clustering run complete");
-
-    // Part 6: persist run summary to database
-    try {
-      await client.query(SQL_INSERT_RUN_SUMMARY, [
-        RUN_ID, VERSE_TYPE, WINDOW_HOURS,
-        candidates.length, groups.length,
-        emergentsCreated, promoted, emergentsRotated,
-        durationMs, "completed", null,
-      ]);
-    } catch (err) {
-      logger.warn({ err }, "Failed to persist run summary (non-fatal)");
-    }
+  } catch (err) {
+    runError = err;
+    summary.status = "failed";
+    summary.errorMessage = summarizeError(err);
+    summary.durationMs = Date.now() - startMs;
+    logger.error({
+      err,
+      run_id: RUN_ID,
+      status: summary.status,
+    }, "Clustering run failed before normal completion");
   } finally {
-    await client.end();
+    if (!summary.durationMs) {
+      summary.durationMs = Date.now() - startMs;
+    }
+
+    logger.info({
+      run_id: summary.runId,
+      status: summary.status,
+      candidates_processed: summary.candidatesProcessed,
+      clusters_formed: summary.clustersFormed,
+      emergents_created: summary.emergentsCreated,
+      emergents_promoted: summary.emergentsPromoted,
+      emergents_rotated: summary.emergentsRotated,
+      duration_ms: summary.durationMs,
+    }, "Attempting builder run summary persistence");
+
+    try {
+      const { usedFallbackClient } = await persistRunSummary(
+        summary,
+        clientConnected ? client : null,
+      );
+      logger.info({
+        run_id: summary.runId,
+        status: summary.status,
+        used_fallback_client: usedFallbackClient,
+      }, "Builder run summary persisted");
+    } catch (summaryErr) {
+      logger.error({
+        err: summaryErr,
+        run_id: summary.runId,
+        status: summary.status,
+      }, "Failed to persist builder run summary");
+    }
+
+    if (clientConnected && client) {
+      await client.end();
+    }
   }
+
+  if (runError) throw runError;
 }
 
 main().catch((e) => {

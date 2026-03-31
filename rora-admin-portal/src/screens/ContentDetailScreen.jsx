@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -31,6 +31,16 @@ function resolveMediaUrl(entry) {
   return "";
 }
 
+function resolveMediaKind(entry, mediaUrl) {
+  const declared = String(entry?.type || entry?.mediaType || "").trim().toLowerCase();
+  if (declared.startsWith("video")) return "video";
+  if (declared.startsWith("image")) return "image";
+
+  const url = String(mediaUrl || "").trim().toLowerCase();
+  if (/\.(mp4|mov|webm|ogg)(\?|$)/.test(url)) return "video";
+  return "image";
+}
+
 function extractAuditNote(event) {
   const candidates = [
     event?.new_state?.note,
@@ -49,6 +59,7 @@ function extractAuditNote(event) {
 export default function ContentDetailScreen() {
   const { subjectType, subjectId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { can } = usePortal();
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -60,11 +71,13 @@ export default function ContentDetailScreen() {
     customMessage: "",
   });
   const [notifyBusy, setNotifyBusy] = useState(false);
+  const [activeMediaIndex, setActiveMediaIndex] = useState(-1);
 
   async function loadItem() {
     setLoading(true);
     setError("");
     setNotice("");
+    setActiveMediaIndex(-1);
 
     try {
       const nextPayload = await api.get(`/queue/item/${subjectType}/${subjectId}`);
@@ -81,10 +94,65 @@ export default function ContentDetailScreen() {
   }, [subjectId, subjectType]);
 
   const reports = payload?.reports || [];
+  const modState = payload?.modState || null;
+  const rawContent = payload?.rawContent || null;
+  const metadataSnapshot = rawContent?.metadata_snapshot || {};
+  const isSeedAsset = subjectType === "seed_asset";
+  const topConfidence = getTopConfidence(modState?.confidence_scores);
+  const highlightedReport = location.state?.report || null;
+  const mediaEntries = Array.isArray(rawContent?.media_payload) ? rawContent.media_payload : [];
+  const backTarget = location.state?.from || null;
+  const backLabel = String(location.state?.fromLabel || "").trim() || "Back";
   const auditTrail = useMemo(
     () => [...(payload?.auditTrail || [])].sort((left, right) => new Date(left.created_at) - new Date(right.created_at)),
     [payload?.auditTrail],
   );
+  const resolvedMediaEntries = useMemo(
+    () => mediaEntries
+      .map((entry, index) => {
+        const mediaUrl = resolveMediaUrl(entry);
+        if (!mediaUrl) return null;
+        return {
+          entry,
+          index,
+          mediaUrl,
+          kind: resolveMediaKind(entry, mediaUrl),
+        };
+      })
+      .filter(Boolean),
+    [mediaEntries],
+  );
+  const imageEntries = useMemo(
+    () => resolvedMediaEntries.filter((entry) => entry.kind === "image"),
+    [resolvedMediaEntries],
+  );
+  const latestModerationNote = useMemo(
+    () => [...auditTrail].reverse().map(extractAuditNote).find(Boolean) || "",
+    [auditTrail],
+  );
+  const activeMedia = activeMediaIndex >= 0 ? imageEntries[activeMediaIndex] || null : null;
+  const handleBack = useCallback(() => {
+    if (backTarget?.pathname) {
+      navigate(`${backTarget.pathname}${backTarget.search || ""}`);
+      return;
+    }
+
+    navigate("/queue");
+  }, [backTarget?.pathname, backTarget?.search, navigate]);
+  const showPreviousImage = useCallback(() => {
+    setActiveMediaIndex((current) => {
+      if (!imageEntries.length) return -1;
+      if (current <= 0) return imageEntries.length - 1;
+      return current - 1;
+    });
+  }, [imageEntries.length]);
+  const showNextImage = useCallback(() => {
+    setActiveMediaIndex((current) => {
+      if (!imageEntries.length) return -1;
+      if (current >= imageEntries.length - 1) return 0;
+      return current + 1;
+    });
+  }, [imageEntries.length]);
 
   async function handleAction(actionKey, { reasonCodes, note } = {}) {
     await api.post(ACTION_ENDPOINTS[actionKey], {
@@ -122,6 +190,27 @@ export default function ContentDetailScreen() {
     }
   }
 
+  useEffect(() => {
+    if (!activeMedia) return undefined;
+
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setActiveMediaIndex(-1);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        showPreviousImage();
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        showNextImage();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeMedia, showNextImage, showPreviousImage]);
+
   if (loading) {
     return (
       <section className="screen-panel">
@@ -138,21 +227,17 @@ export default function ContentDetailScreen() {
     );
   }
 
-  const modState = payload.modState;
-  const rawContent = payload.rawContent;
-  const metadataSnapshot = rawContent?.metadata_snapshot || {};
-  const isSeedAsset = subjectType === "seed_asset";
-  const topConfidence = getTopConfidence(modState?.confidence_scores);
-  const highlightedReport = location.state?.report || null;
-  const mediaEntries = Array.isArray(rawContent?.media_payload) ? rawContent.media_payload : [];
-  const latestModerationNote = [...auditTrail].reverse().map(extractAuditNote).find(Boolean) || "";
-
   return (
     <section className="screen-panel">
       <div className="panel-header">
         <div>
           <p className="eyebrow">Subject detail</p>
           <h1>{formatSubjectType(subjectType)}</h1>
+        </div>
+        <div className="inline-actions inline-actions--wrap">
+          <button type="button" className="button button--ghost" onClick={handleBack}>
+            {backLabel}
+          </button>
         </div>
       </div>
 
@@ -212,15 +297,36 @@ export default function ContentDetailScreen() {
           <div className="detail-panel__section">
             <h2>Raw content</h2>
             {rawContent?.text_payload ? <div className="content-preview">{rawContent.text_payload}</div> : <div className="empty-state empty-state--compact">No text payload.</div>}
-            {mediaEntries.length ? (
+            {resolvedMediaEntries.length ? (
               <div className="media-grid">
-                {mediaEntries.map((entry, index) => {
-                  const mediaUrl = resolveMediaUrl(entry);
+                {resolvedMediaEntries.map(({ entry, index, mediaUrl, kind }) => {
                   if (!mediaUrl) {
                     return <JsonBlock key={index} value={entry} emptyLabel="Unsupported media payload" />;
                   }
 
-                  return <img key={`${mediaUrl}-${index}`} src={mediaUrl} alt={`Subject media ${index + 1}`} className="media-grid__item" />;
+                  if (kind === "video") {
+                    return (
+                      <video
+                        key={`${mediaUrl}-${index}`}
+                        src={mediaUrl}
+                        controls
+                        className="media-grid__item media-grid__item--video"
+                      />
+                    );
+                  }
+
+                  const imageIndex = imageEntries.findIndex((candidate) => candidate.index === index);
+                  return (
+                    <button
+                      key={`${mediaUrl}-${index}`}
+                      type="button"
+                      className="media-grid__button"
+                      onClick={() => setActiveMediaIndex(imageIndex)}
+                    >
+                      <img src={mediaUrl} alt={`Subject media ${index + 1}`} className="media-grid__item" />
+                      <span className="media-grid__label">View image</span>
+                    </button>
+                  );
                 })}
               </div>
             ) : null}
@@ -350,6 +456,56 @@ export default function ContentDetailScreen() {
           </div>
         </div>
       </div>
+
+      {activeMedia ? (
+        <div
+          className="overlay-shell overlay-shell--media"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          onClick={() => setActiveMediaIndex(-1)}
+        >
+          <div className="overlay-panel overlay-panel--media" onClick={(event) => event.stopPropagation()}>
+            <div className="panel-header panel-header--compact">
+              <div>
+                <p className="eyebrow">Image preview</p>
+                <h2>{activeMediaIndex + 1} of {imageEntries.length}</h2>
+              </div>
+              <div className="inline-actions inline-actions--wrap">
+                {imageEntries.length > 1 ? (
+                  <>
+                    <button type="button" className="button button--ghost" onClick={showPreviousImage}>
+                      Previous
+                    </button>
+                    <button type="button" className="button button--ghost" onClick={showNextImage}>
+                      Next
+                    </button>
+                  </>
+                ) : null}
+                <a
+                  className="button button--ghost"
+                  href={activeMedia.mediaUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open source
+                </a>
+                <button type="button" className="button button--accent" onClick={() => setActiveMediaIndex(-1)}>
+                  Close
+                </button>
+              </div>
+            </div>
+
+            <div className="media-lightbox">
+              <img
+                src={activeMedia.mediaUrl}
+                alt={`Subject media ${activeMedia.index + 1}`}
+                className="media-lightbox__image"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

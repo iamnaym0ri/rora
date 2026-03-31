@@ -1463,6 +1463,7 @@ export default function VerseNav() {
                     ...((center.props && center.props.data) || {}),
                     postId,
                     verseType,
+                    post: null,
                   },
                 },
               };
@@ -1894,32 +1895,70 @@ export default function VerseNav() {
           if (!assetId) return logVerseDebugWarn("OPEN_SEED_ASSET_FOCUS missing assetId");
           if (isAestheticTablet) dispatchTabletUiClose();
 
-          setRouteState((s) => ({
-            ...s,
-            overlayOverride: {
-              type: "seedAssetFocus",
-              shell: {
-                variant: "modal",
-                width: "min(1080px, 96vw)",
-                maxWidth: "96vw",
-                height: "min(90vh, 980px)",
-                maxHeight: "90vh",
-              },
+          setRouteState((s) => {
+            const verseType =
+              payload?.verseType || s.activeVerseType || s.verseType || "aesthetics";
+            const postId = `seed:${assetId}`;
+            const ro = { ...(s.regionOverride || {}) };
+            const center = ro.center;
+            const isExploreCenter =
+              center?.type === "explore" || center?.type === "aestheticExplore";
+
+            if (center?.type === "postFocus") {
+              ro.center = {
+                ...center,
+                key: `pf-${postId}`,
+                props: {
+                  ...(center.props || {}),
+                  data: {
+                    ...((center.props && center.props.data) || {}),
+                    postId,
+                    verseType,
+                  },
+                },
+              };
+
+              return {
+                ...s,
+                overlayOverride: null,
+                postFocus: { ...(s.postFocus || {}), postId, verseType },
+                regionOverride: ro,
+              };
+            }
+
+            const prevCenter = isExploreCenter
+              ? (s?.prevCenterOverrideBeforeExplore || null)
+              : (center || null);
+
+            ro.center = {
+              type: "postFocus",
+              key: `pf-${postId}`,
+              shell: { title: "", chrome: "surface", pad: "none" },
               props: {
-                data: {
-                  assetId,
-                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
-                  seedAsset: payload?.seedAsset || null,
-                },
-                ui: { title: "Curated by Rora" },
+                data: { postId, verseType },
+                ui: { title: "Aesthetic Feed" },
                 behavior: {
-                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
-                  getItem: "/verses/feed/seed-item",
-                  eventEndpoint: "/verses/feed/seed-event",
+                  verseType,
+                  endpoints: {
+                    getPost: "/verses/feed/item",
+                    getRelated: null,
+                    toggleLike: "/verses/posts/:postId/like",
+                    getComments: "/verses/posts/:postId/comments",
+                    addComments: "/verses/posts/:postId/comments",
+                  },
                 },
               },
-            },
-          }));
+            };
+
+            return {
+              ...s,
+              overlayOverride: null,
+              postFocus: { postId, verseType, openedAt: Date.now() },
+              prevCenterOverrideBeforePostFocus: prevCenter,
+              prevCenterOverrideBeforeExplore: isExploreCenter ? null : s?.prevCenterOverrideBeforeExplore,
+              regionOverride: ro,
+            };
+          });
           break;
         }
 
@@ -1952,6 +1991,7 @@ export default function VerseNav() {
                     postId,
                     verseType,
                     initialLeftView,
+                    post: payload?.post || ((center.props && center.props.data && center.props.data.post) || null),
                   },
                 },
               };
@@ -1973,7 +2013,7 @@ export default function VerseNav() {
               key: `pf-${postId}`,
               shell: { title: "", chrome: "surface", pad: "none" },
               props: {
-                data: { postId, verseType, initialLeftView },
+                data: { postId, verseType, initialLeftView, post: payload?.post || null },
                 ui: { title: "Aesthetic Feed" },
                 behavior: {
                   verseType,
@@ -2059,6 +2099,7 @@ export default function VerseNav() {
                     ...((center.props && center.props.data) || {}),
                     postId,
                     verseType,
+                    post: payload?.post || ((center.props && center.props.data && center.props.data.post) || null),
                   },
                 },
               };

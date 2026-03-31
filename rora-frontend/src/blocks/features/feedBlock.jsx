@@ -15,6 +15,9 @@ import "../../verse.css";
 const FEED_EVENT_ENDPOINT = "/verses/feed/event";
 const FEED_SEED_EVENT_ENDPOINT = "/verses/feed/seed-event";
 const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
+const RORA_EDITORIAL_NAME = "Rora";
+const RORA_EDITORIAL_USERNAME = "rora";
+const RORA_EDITORIAL_HANDLE = "@rora";
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -27,13 +30,185 @@ function resolveMediaUrl(url, baseUrl = "") {
   return `${baseUrl}/${u}`;
 }
 
-function formatSeedLine(item) {
-  const creator = String(item?.creatorName || "").trim();
-  const license = String(item?.licenseType || "").trim();
-  if (creator && license) return `${creator} · ${license}`;
-  if (creator) return creator;
-  if (license) return license;
-  return String(item?.sourcePlatform || "").trim() || "Editorial seed";
+function normalizeDisplayHandle(handle, username = RORA_EDITORIAL_USERNAME) {
+  const cleanHandle = String(handle || "").trim();
+  if (cleanHandle) {
+    const normalized = cleanHandle.replace(/^@+/, "");
+    return normalized ? `@${normalized}` : RORA_EDITORIAL_HANDLE;
+  }
+
+  const normalizedUsername = String(username || RORA_EDITORIAL_USERNAME).trim().replace(/^@+/, "");
+  return normalizedUsername ? `@${normalizedUsername}` : RORA_EDITORIAL_HANDLE;
+}
+
+function isSeedAssetLikeItem(item) {
+  const entityType = String(item?.entity_type || item?.entityType || "").trim().toLowerCase();
+  const contentKind = String(item?.content_kind || item?.contentKind || "").trim().toLowerCase();
+  const contentOrigin = String(item?.contentOrigin || item?.content_origin || "").trim().toLowerCase();
+  const postType = String(item?.postType || item?.post_type || "").trim().toLowerCase();
+  const seedAssetId = String(
+    item?.seedAssetId ||
+    item?.seed_asset_id ||
+    item?.assetId ||
+    item?.asset_id ||
+    ""
+  ).trim();
+
+  return (
+    contentOrigin === SEED_ASSET_CONTENT_ORIGIN
+    || postType === "editorial_seed"
+    || entityType === "seed_asset"
+    || contentKind === "seed_asset"
+    || Boolean(seedAssetId)
+  );
+}
+
+function extractSeedMediaCandidate(value, depth = 0) {
+  if (depth > 4) return null;
+  if (!value) return null;
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed || trimmed === "null" || trimmed === "undefined") return null;
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        return extractSeedMediaCandidate(JSON.parse(trimmed), depth + 1);
+      } catch {
+        return null;
+      }
+    }
+    return trimmed;
+  }
+
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const next = extractSeedMediaCandidate(entry, depth + 1);
+      if (next) return next;
+    }
+    return null;
+  }
+
+  if (typeof value !== "object") return null;
+
+  for (const key of [
+    "url",
+    "src",
+    "image",
+    "imageUrl",
+    "image_url",
+    "coverUrl",
+    "cover_url",
+    "thumbUrl",
+    "thumb_url",
+    "publicUrl",
+    "public_url",
+    "mediaUrl",
+    "media_url",
+    "path",
+  ]) {
+    const next = extractSeedMediaCandidate(value?.[key], depth + 1);
+    if (next) return next;
+  }
+
+  for (const key of ["file", "asset", "media", "value", "data", "source_payload", "sourcePayload"]) {
+    const next = extractSeedMediaCandidate(value?.[key], depth + 1);
+    if (next) return next;
+  }
+
+  return null;
+}
+
+function normalizeSeedMedia(item) {
+  const mediaItems = [];
+  const pushMedia = (entry) => {
+    if (!entry) return;
+    if (typeof entry === "string") {
+      const url = extractSeedMediaCandidate(entry);
+      if (!url) return;
+      mediaItems.push({ url, type: "image", thumbUrl: url, altText: item?.text || "Curated by Rora" });
+      return;
+    }
+
+    const url = extractSeedMediaCandidate(
+      entry?.url ||
+      entry?.src ||
+      entry?.image ||
+      entry?.imageUrl ||
+      entry?.image_url ||
+      entry?.coverUrl ||
+      entry?.cover_url ||
+      entry?.thumbUrl ||
+      entry?.thumb_url
+    );
+    if (!url) return;
+
+    const thumbUrl = extractSeedMediaCandidate(entry?.thumbUrl || entry?.thumb_url) || url;
+    mediaItems.push({
+      url,
+      type: String(entry?.type || entry?.kind || "image"),
+      thumbUrl,
+      altText: String(entry?.altText || entry?.alt || item?.text || "Curated by Rora"),
+    });
+  };
+
+  if (Array.isArray(item?.media)) {
+    item.media.forEach(pushMedia);
+  } else if (item?.media) {
+    pushMedia(item.media);
+  }
+
+  if (!mediaItems.length) {
+    [
+      item?.coverUrl,
+      item?.cover_url,
+      item?.imageUrl,
+      item?.image_url,
+      item?.thumbUrl,
+      item?.thumb_url,
+      item?.sourceUrl,
+      item?.source_url,
+      item?.sourcePayload,
+      item?.source_payload,
+    ].forEach(pushMedia);
+  }
+
+  const deduped = [];
+  const seen = new Set();
+  for (const entry of mediaItems) {
+    const key = String(entry?.url || "").trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(entry);
+  }
+  return deduped;
+}
+
+function normalizeSeedAuthor(item) {
+  const rawAuthor = item?.author && typeof item.author === "object" ? item.author : {};
+  const username = String(
+    rawAuthor?.username ||
+    item?.displayUsername ||
+    item?.displayHandle ||
+    RORA_EDITORIAL_USERNAME
+  )
+    .trim()
+    .replace(/^@+/, "") || RORA_EDITORIAL_USERNAME;
+  const displayName = String(
+    rawAuthor?.displayName ||
+    rawAuthor?.name ||
+    item?.displayName ||
+    RORA_EDITORIAL_NAME
+  ).trim() || RORA_EDITORIAL_NAME;
+
+  return {
+    ...rawAuthor,
+    username,
+    handle: normalizeDisplayHandle(rawAuthor?.handle || item?.displayHandle, username),
+    name: displayName,
+    displayName,
+    isSystem: item?.isSystem !== false,
+    pfp: rawAuthor?.pfp || null,
+  };
 }
 
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction }) {
@@ -147,32 +322,73 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   }, []);
 
   const normalizeFeedItem = useCallback((item) => {
-    if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN || item?.seedAssetId) {
-      const seedAssetId = String(item?.seedAssetId || item?.assetId || "").trim();
-      const cover = item?.coverUrl || item?.thumbUrl || item?.imageUrl || null;
+    if (isSeedAssetLikeItem(item)) {
+      const seedAssetId = String(
+        item?.seedAssetId ||
+        item?.seed_asset_id ||
+        item?.assetId ||
+        item?.asset_id ||
+        item?.id ||
+        ""
+      ).trim();
+      const author = normalizeSeedAuthor(item);
+      const media = normalizeSeedMedia(item);
+      const primaryMedia = media[0] || null;
+      const cover =
+        primaryMedia?.url ||
+        item?.coverUrl ||
+        item?.cover_url ||
+        item?.imageUrl ||
+        item?.image_url ||
+        item?.thumbUrl ||
+        item?.thumb_url ||
+        null;
+      if (!cover) return null;
+
       return {
         id: item?.id || `seed:${seedAssetId}`,
         contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
         seedAssetId,
+        verseSubaccountId: null,
+        userId: null,
         postType: "editorial_seed",
-        text: item?.text || "",
+        text: item?.text || item?.caption_raw || item?.captionRaw || "",
+        hashtags: Array.isArray(item?.hashtags) ? item.hashtags : [],
+        createdAt:
+          item?.createdAt ||
+          item?.created_at ||
+          item?.publishedAt ||
+          item?.published_at ||
+          item?.processedAt ||
+          item?.processed_at ||
+          null,
         coverUrl: cover,
-        imageUrl: item?.imageUrl || cover,
-        thumbUrl: item?.thumbUrl || cover,
-        curatedLabel: item?.curatedLabel || "Curated by Rora",
-        sourcePlatform: item?.sourcePlatform || null,
-        sourcePageUrl: item?.sourcePageUrl || null,
-        sourceUrl: item?.sourceUrl || item?.imageUrl || cover || null,
-        creatorName: item?.creatorName || null,
-        creatorUrl: item?.creatorUrl || null,
-        licenseType: item?.licenseType || null,
-        licenseUrl: item?.licenseUrl || null,
-        attributionText: item?.attributionText || null,
+        imageUrl: item?.imageUrl || item?.image_url || primaryMedia?.url || cover,
+        thumbUrl: item?.thumbUrl || item?.thumb_url || primaryMedia?.thumbUrl || cover,
+        media,
+        likeCount: Number(item?.likeCount ?? item?.like_count ?? 0) || 0,
+        commentCount: Number(item?.commentCount ?? item?.comment_count ?? 0) || 0,
+        saveCount: Number(item?.saveCount ?? item?.save_count ?? 0) || 0,
+        viewCount: Number(item?.viewCount ?? item?.view_count ?? 0) || 0,
+        author,
+        displayName: item?.displayName || author.displayName || RORA_EDITORIAL_NAME,
+        displayHandle: normalizeDisplayHandle(item?.displayHandle || author.handle, author.username),
+        isSystem: item?.isSystem !== false,
+        curatedLabel: item?.curatedLabel || item?.curated_label || "Curated by Rora",
+        sourcePlatform: item?.sourcePlatform || item?.source_platform || null,
+        sourcePageUrl: item?.sourcePageUrl || item?.source_page_url || null,
+        sourceUrl: item?.sourceUrl || item?.source_url || item?.imageUrl || item?.image_url || cover || null,
+        creatorName: item?.creatorName || item?.creator_name || null,
+        creatorUrl: item?.creatorUrl || item?.creator_url || null,
+        licenseType: item?.licenseType || item?.license_type || null,
+        licenseUrl: item?.licenseUrl || item?.license_url || null,
+        attributionText: item?.attributionText || item?.attribution_text || null,
         likedByMe: Boolean(item?.likedByMe),
         savedByMe: Boolean(item?.savedByMe),
         hiddenByMe: Boolean(item?.hiddenByMe),
         dismissedByMe: Boolean(item?.dismissedByMe),
         score: item?.score ?? null,
+        reasons: item?.reasons ?? null,
         sensitive: false,
       };
     }
@@ -244,7 +460,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
         const rows = Array.isArray(res.data?.items) ? res.data.items : [];
         const nextCursor = res.data?.nextCursor ?? null;
-        const normalized = rows.map(normalizeFeedItem);
+        const normalized = rows.map(normalizeFeedItem).filter(Boolean);
 
         setItems((prev) => {
           if (reset) return normalized;
@@ -297,10 +513,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         // best-effort analytics only
       }
 
-      handleIntent("OPEN_SEED_ASSET_FOCUS", {
-        assetId: item.seedAssetId,
+      handleIntent("OPEN_POST_FOCUS", {
+        postId: item.id,
         verseType,
-        seedAsset: item,
+        post: item,
       });
       return;
     }
@@ -327,7 +543,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   useEffect(() => {
     if (!Array.isArray(data?.items)) return;
-    setItems(data.items.map(normalizeFeedItem));
+    setItems(data.items.map(normalizeFeedItem).filter(Boolean));
     cursorRef.current = null;
     setHasMore(false);
   }, [data?.items, normalizeFeedItem]);
@@ -498,7 +714,12 @@ function FeedCard({
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const longPressTimerRef = useRef(null);
   const longPressHandledRef = useRef(false);
-  const curatedLine = formatSeedLine(item);
+  const authorUsername = String(item?.author?.username || "anon").trim().replace(/^@+/, "") || "anon";
+  const authorDisplayName = String(item?.author?.displayName || item?.author?.name || "").trim();
+  const authorLabel =
+    authorDisplayName && authorDisplayName.toLowerCase() !== authorUsername.toLowerCase()
+      ? `${authorDisplayName} · @${authorUsername}`
+      : `@${authorUsername}`;
 
   const clearLongPress = () => {
     if (longPressTimerRef.current) {
@@ -543,7 +764,7 @@ function FeedCard({
 
   return (
     <article
-      className={`feed-card card-${card} type-${item.postType}${isSensitiveBlurred ? " is-sensitive" : ""}${isSeedAsset ? " origin-editorial_seed" : ""}`}
+      className={`feed-card card-${card} type-${item.postType}${isSensitiveBlurred ? " is-sensitive" : ""}`}
       data-feed-entity-id={entityId}
       data-feed-entity-kind={entityKind}
       onClick={onClick}
@@ -578,19 +799,9 @@ function FeedCard({
           )}
 
           <div className="fc-overlay">
-            {isSeedAsset ? (
-              <>
-                <div className="fc-meta fc-meta-curated">
-                  <div className="fc-badge">{item.curatedLabel || "Curated by Rora"}</div>
-                  <div className="fc-curatedLine">{curatedLine}</div>
-                </div>
-
-                {item.text ? <div className="fc-caption">{item.text}</div> : null}
-                {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
-              </>
-            ) : (
-              <>
-                <div className="fc-meta">
+            <>
+              <div className="fc-meta">
+                {onUser ? (
                   <button
                     type="button"
                     className="fc-user"
@@ -599,32 +810,28 @@ function FeedCard({
                       onUser?.();
                     }}
                   >
-                    @{item.author.username}
+                    {authorLabel}
                   </button>
+                ) : (
+                  <div className="fc-user">{authorLabel}</div>
+                )}
 
-                  <div className="fc-stats">
-                    <span><HeartI size={25} />{item.likeCount}</span>
-                    <span><CommentI size={25} /> {item.commentCount}</span>
-                  </div>
+                <div className="fc-stats">
+                  <span><HeartI size={25} />{item.likeCount}</span>
+                  <span><CommentI size={25} /> {item.commentCount}</span>
                 </div>
+              </div>
 
-                {item.text ? <div className="fc-caption">{item.text}</div> : null}
-                {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
-              </>
-            )}
+              {item.text ? <div className="fc-caption">{item.text}</div> : null}
+              {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
+            </>
           </div>
         </div>
       ) : (
         <div className="feed-card-body">
-          {isSeedAsset ? (
-            <>
-              <div className="fc-badge">{item.curatedLabel || "Curated by Rora"}</div>
-              <div className="feed-title">{item.text?.slice(0, 120) || "Curated seed"}</div>
-              <div className="fc-curatedLine">{curatedLine}</div>
-            </>
-          ) : (
-            <>
-              <div className="feed-card-top">
+          <>
+            <div className="feed-card-top">
+              {onUser ? (
                 <button
                   type="button"
                   className="feed-user"
@@ -633,12 +840,14 @@ function FeedCard({
                     onUser?.();
                   }}
                 >
-                  @{item.author.username}
+                  {authorLabel}
                 </button>
-              </div>
-              <h4 className="feed-title">{item.text?.slice(0, 80) || "Post"}</h4>
-            </>
-          )}
+              ) : (
+                <div className="feed-user">{authorLabel}</div>
+              )}
+            </div>
+            <h4 className="feed-title">{item.text?.slice(0, 80) || "Post"}</h4>
+          </>
         </div>
       )}
     </article>

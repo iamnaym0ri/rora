@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
@@ -8,6 +8,7 @@ import { usePortal } from "../portal/PortalContext.jsx";
 
 export default function ReportsScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { can } = usePortal();
   const [statusFilter, setStatusFilter] = useState("open");
   const [reasonFilter, setReasonFilter] = useState("");
@@ -137,7 +138,16 @@ export default function ReportsScreen() {
                 <tr
                   key={report.id}
                   className="data-table__interactive-row"
-                  onClick={() => navigate(`/queue/item/${report.subject_type}/${report.subject_id}`, { state: { report } })}
+                  onClick={() => navigate(`/queue/item/${report.subject_type}/${report.subject_id}`, {
+                    state: {
+                      report,
+                      from: {
+                        pathname: location.pathname,
+                        search: location.search,
+                      },
+                      fromLabel: "Back to reports",
+                    },
+                  })}
                 >
                   <td>
                     <StatusBadge tone="neutral">{formatReasonCode(report.reason_code)}</StatusBadge>

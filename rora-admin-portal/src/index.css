@@ -922,7 +922,9 @@ a {
 }
 
 .media-grid {
+  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.85rem;
 }
 
 .media-grid__item,
@@ -930,6 +932,41 @@ a {
   width: 100%;
   border: 1px solid var(--portal-line);
   background: rgba(0, 0, 0, 0.7);
+}
+
+.media-grid__item {
+  display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.media-grid__item--video {
+  aspect-ratio: auto;
+  min-height: 14rem;
+  object-fit: contain;
+}
+
+.media-grid__button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.media-grid__button:hover .media-grid__item,
+.media-grid__button:focus-visible .media-grid__item {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.media-grid__label {
+  color: var(--portal-text-dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .empty-state {
@@ -1081,9 +1118,17 @@ a {
   z-index: 1000;
 }
 
+.overlay-shell--media {
+  padding: 1.2rem;
+}
+
 .overlay-panel {
   width: min(34rem, 100%);
   padding: 1.2rem;
+}
+
+.overlay-panel--media {
+  width: min(72rem, 100%);
 }
 
 .overlay-panel__body {
@@ -1095,6 +1140,25 @@ a {
 .overlay-panel__meta {
   color: var(--portal-text-dim);
   font-size: 0.74rem;
+}
+
+.media-lightbox {
+  display: grid;
+  place-items: center;
+  min-height: min(70vh, 48rem);
+  padding: 0.75rem;
+  border: 1px solid var(--portal-line);
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.media-lightbox__image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(66vh, 44rem);
+  border: 1px solid var(--portal-line);
+  background: rgba(0, 0, 0, 0.9);
+  object-fit: contain;
 }
 
 .emergency-stack {
@@ -1197,6 +1261,18 @@ a {
   .field-grid--two,
   .stat-grid {
     grid-template-columns: 1fr;
+  }
+
+  .overlay-shell--media {
+    padding: 0.8rem;
+  }
+
+  .media-lightbox {
+    min-height: min(58vh, 32rem);
+  }
+
+  .media-lightbox__image {
+    max-height: min(54vh, 30rem);
   }
 
   .detail-panel--rail {

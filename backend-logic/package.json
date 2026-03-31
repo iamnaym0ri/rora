@@ -15,7 +15,8 @@
     "backfill:verseVisuals": "node scripts/backfillVerseVisuals.js",
     "bump:verseVisualCache": "node scripts/bumpVerseVisualCache.js",
     "fetch:licensedAssets": "node scripts/licensedAssetFetcher.js",
-    "backfill:seedAssetPromotions": "node scripts/backfillSeedAssetPromotions.js"
+    "backfill:seedAssetPromotions": "node scripts/backfillSeedAssetPromotions.js",
+    "reclassify:aesthetics": "node scripts/reclassifyExpandedCanonicals.js"
   },
   "keywords": [],
   "author": "iamnaym0ri",

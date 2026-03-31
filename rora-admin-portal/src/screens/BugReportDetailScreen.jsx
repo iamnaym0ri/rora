@@ -20,6 +20,8 @@ function severityTone(value) {
   return "neutral";
 }
 
+const TERMINAL_BUG_STATUSES = new Set(["resolved", "closed"]);
+
 export default function BugReportDetailScreen() {
   const { reportId } = useParams();
   const { account, can } = usePortal();
@@ -70,6 +72,7 @@ export default function BugReportDetailScreen() {
   const events = detail?.events || [];
   const comments = detail?.comments || [];
   const canOverrideSeverity = can("escalate_bug_to_root");
+  const canResolveReport = can("mark_bug_resolved") && report && !TERMINAL_BUG_STATUSES.has(report.status);
   const severityOptions = useMemo(() => {
     if (account?.tier === "root") {
       return BUG_SEVERITIES;
@@ -237,7 +240,7 @@ export default function BugReportDetailScreen() {
                 ) : null}
               </div>
 
-              {report.status === "in_progress" ? (
+              {canResolveReport ? (
                 <div className="inline-confirm">
                   {!resolveOpen ? (
                     <div className="inline-actions">
@@ -256,7 +259,7 @@ export default function BugReportDetailScreen() {
                           type="button"
                           className="button button--accent"
                           onClick={() => runAction("resolve", () => api.post(`/bug-reports/${reportId}/resolve`, { resolutionNotes }))}
-                          disabled={busy === "resolve" || !resolutionNotes.trim()}
+                          disabled={busy === "resolve"}
                         >
                           {busy === "resolve" ? "Resolving…" : "Confirm resolve"}
                         </button>

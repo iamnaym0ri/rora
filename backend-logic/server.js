@@ -290,6 +290,46 @@ process.on("uncaughtException", (err) => {
   }
 })();
 
+// ── Wave 3: Background jobs ──────────────────────────────────────────
+
+// Seed asset promotion — moved out of getFeed request path (runs every 5 minutes)
+const PROMOTION_INTERVAL_MS = 5 * 60 * 1000;
+setInterval(async () => {
+  try {
+    const { promoteEligibleSeedAssets } = await import("./verseArch/seedAssetPromotionService.js");
+    const result = await promoteEligibleSeedAssets({ verseType: "aesthetics", limit: 60 });
+    if (result?.promotedCount > 0) {
+      logger.info({ promotedCount: result.promotedCount }, "Background seed promotion completed");
+    }
+  } catch (err) {
+    logger.error({ err, context: "backgroundSeedPromotion" }, "Seed promotion background job failed");
+  }
+}, PROMOTION_INTERVAL_MS);
+
+// Impression cleanup — delete impressions older than 30 days (runs once per day)
+const IMPRESSION_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+setInterval(async () => {
+  try {
+    const verseModel = await import("./verseArch/verseModel.js");
+    await verseModel.cleanupOldImpressions();
+    logger.info("Impression cleanup completed");
+  } catch (err) {
+    logger.error({ err, context: "impressionCleanup" }, "Impression cleanup failed");
+  }
+}, IMPRESSION_CLEANUP_INTERVAL_MS);
+
+// Tripwire table cleanup — prune diagnostic data older than 60 days (runs weekly)
+const TRIPWIRE_CLEANUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+setInterval(async () => {
+  try {
+    const verseModel = await import("./verseArch/verseModel.js");
+    await verseModel.cleanupTripwireTables();
+    logger.info("Tripwire cleanup completed");
+  } catch (err) {
+    logger.error({ err, context: "tripwireCleanup" }, "Tripwire cleanup failed");
+  }
+}, TRIPWIRE_CLEANUP_INTERVAL_MS);
+
 app.listen(PORT, "0.0.0.0", () => {
   logger.info({ port: PORT }, "Server listening");
 });

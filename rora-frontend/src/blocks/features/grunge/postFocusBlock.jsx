@@ -17,6 +17,11 @@ import {
 import "../../../verse.css";
 import { HeartI, StarI, CommentI, EyeI, XI, Back, CrownI, PrivateI, LeftI, RightI } from "../../../assets/svg.jsx";
 
+const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
+const FEED_SEED_EVENT_ENDPOINT = "/verses/feed/seed-event";
+const RORA_EDITORIAL_NAME = "Rora";
+const RORA_EDITORIAL_USERNAME = "rora";
+
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
   const u = String(url);
@@ -28,6 +33,25 @@ function resolveMediaUrl(url, baseUrl = "") {
   if (!baseUrl) return u;
   if (u.startsWith("/")) return `${baseUrl}${u}`;
   return `${baseUrl}/${u}`;
+}
+
+function extractSeedAssetId(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  const prefixed = raw.match(/^seed:([0-9a-f-]{36})$/i);
+  if (prefixed?.[1]) return String(prefixed[1]).trim();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)
+    ? raw
+    : null;
+}
+
+function isSeedAssetLikePost(post) {
+  if (!post || typeof post !== "object") return false;
+  return (
+    String(post?.contentOrigin || post?.content_origin || "").trim().toLowerCase() === SEED_ASSET_CONTENT_ORIGIN
+    || String(post?.postType || post?.post_type || "").trim().toLowerCase() === "editorial_seed"
+    || Boolean(extractSeedAssetId(post?.seedAssetId || post?.seed_asset_id || post?.id))
+  );
 }
 
 function isBoardActive(board) {
@@ -351,6 +375,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   const fetchBoardsForPicker = useCallback(async (postId) => {
     if (!verseType) return;
+    if (extractSeedAssetId(postId)) return;
 
     try {
       setBoardsLoading(true);
@@ -431,6 +456,61 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const normalizePost = (p) => {
     if (!p) return null;
 
+    if (isSeedAssetLikePost(p)) {
+      const seedAssetId = extractSeedAssetId(p?.seedAssetId || p?.seed_asset_id || p?.id);
+      const createdAt =
+        p?.createdAt ||
+        p?.created_at ||
+        p?.publishedAt ||
+        p?.published_at ||
+        p?.processedAt ||
+        p?.processed_at ||
+        null;
+      const media =
+        p?.media ||
+        (p?.imageUrl || p?.image_url || p?.coverUrl || p?.cover_url || p?.thumbUrl || p?.thumb_url
+          ? [{
+              url: p?.imageUrl || p?.image_url || p?.coverUrl || p?.cover_url || p?.thumbUrl || p?.thumb_url,
+              thumbUrl: p?.thumbUrl || p?.thumb_url || p?.imageUrl || p?.image_url || p?.coverUrl || p?.cover_url || null,
+              type: "image",
+            }]
+          : []);
+
+      return {
+        id: String(p?.id || (seedAssetId ? `seed:${seedAssetId}` : "")).trim() || null,
+        seedAssetId,
+        contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
+        subAccId: null,
+        postType: "editorial_seed",
+        text: String(p?.text || p?.caption_raw || p?.captionRaw || "").trim(),
+        hashtags: Array.isArray(p?.hashtags) ? p.hashtags : [],
+        createdAt,
+        likeCount: Math.max(0, Number(p?.likeCount ?? p?.like_count ?? 0)),
+        commentCount: Math.max(0, Number(p?.commentCount ?? p?.comment_count ?? 0)),
+        saveCount: Math.max(0, Number(p?.saveCount ?? p?.save_count ?? 0)),
+        likedByMe: Boolean(p?.likedByMe ?? p?.liked_by_me),
+        viewCount: Math.max(0, Number(p?.viewCount ?? p?.view_count ?? 0)),
+        author: {
+          id: "rora-editorial",
+          subAccId: null,
+          username: String(p?.author?.username || RORA_EDITORIAL_USERNAME).replace(/^@+/, "") || RORA_EDITORIAL_USERNAME,
+          name: String(p?.author?.name || p?.displayName || RORA_EDITORIAL_NAME).trim() || RORA_EDITORIAL_NAME,
+          pfp: p?.author?.pfp || null,
+        },
+        media,
+        sourcePlatform: p?.sourcePlatform || p?.source_platform || null,
+        sourcePageUrl: p?.sourcePageUrl || p?.source_page_url || null,
+        sourceUrl: p?.sourceUrl || p?.source_url || null,
+        creatorName: p?.creatorName || p?.creator_name || null,
+        creatorUrl: p?.creatorUrl || p?.creator_url || null,
+        licenseType: p?.licenseType || p?.license_type || null,
+        licenseUrl: p?.licenseUrl || p?.license_url || null,
+        attributionText: p?.attributionText || p?.attribution_text || null,
+        feedEligible: Boolean(p?.feedEligible),
+        moderationStatus: p?.moderationStatus || p?.moderation_status || null,
+      };
+    }
+
     const profile = p.user_profile || p.userProfile || p.author || {};
     const media = p.media || null;
     const subAccId = getPacketSubaccountId(p, profile);
@@ -483,6 +563,32 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, []);
 
   const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media, extractMediaItems]);
+  const resolvedPostId = useMemo(() => {
+    const normalizedPostId = String(post?.id || "").trim();
+    if (/^\d+$/.test(normalizedPostId)) return normalizedPostId;
+    const fallbackId = String(activePostId || "").trim();
+    return fallbackId || null;
+  }, [post?.id, activePostId]);
+  const hasResolvedNumericPost = useMemo(
+    () => /^\d+$/.test(String(post?.id || "").trim()),
+    [post?.id]
+  );
+  const activeSeedAssetId = useMemo(
+    () =>
+      extractSeedAssetId(post?.seedAssetId || post?.seed_asset_id)
+      || (!hasResolvedNumericPost ? extractSeedAssetId(resolvedPostId) : null)
+      || extractSeedAssetId(initialPost?.seedAssetId || initialPost?.seed_asset_id || initialPost?.id),
+    [
+      hasResolvedNumericPost,
+      initialPost?.id,
+      initialPost?.seedAssetId,
+      initialPost?.seed_asset_id,
+      post?.seedAssetId,
+      post?.seed_asset_id,
+      resolvedPostId,
+    ]
+  );
+  const isSeedAssetPost = !hasResolvedNumericPost && (Boolean(activeSeedAssetId) || isSeedAssetLikePost(post));
   const breakdownData = useMemo(
     () => normalizeBreakdownPayload(breakdown, post),
     [breakdown, post]
@@ -587,17 +693,31 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const sourcePostId = data?.postId || initialPost?.id || null;
   useEffect(() => {
     setNavStack([]);
+    setPost(initialPost ? normalizePost(initialPost) : null);
+    setBreakdown(data?.breakdown || null);
     // Only reset activePostId to source if it has actually changed from the source
     setActivePostId(sourcePostId);
-  }, [sourcePostId]);
+  }, [data?.breakdown, initialPost, sourcePostId]);
+
+  useEffect(() => {
+    if (!data?.post) return;
+    setPost(normalizePost(data.post));
+  }, [data?.post]);
 
   useEffect(() => {
     const valid = ["stats", "comments", "saves"];
     const requested = data?.initialLeftView;
-    setLeftView(isAestheticTablet ? "stats" : valid.includes(requested) ? requested : "stats");
+    const seedLikeRoute = isSeedAssetPost;
+    setLeftView(
+      isAestheticTablet || seedLikeRoute
+        ? "stats"
+        : valid.includes(requested)
+        ? requested
+        : "stats"
+    );
     setRightView("breakdown");
     setBreakdown(data?.breakdown || null);
-  }, [activePostId, data?.initialLeftView, data?.breakdown, isAestheticTablet]);
+  }, [data?.initialLeftView, data?.breakdown, isAestheticTablet, isSeedAssetPost, resolvedPostId]);
 
   useEffect(() => {
     if (!isAestheticTablet) {
@@ -607,20 +727,27 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     }
 
     const requested = data?.initialLeftView;
+    if (isSeedAssetPost) {
+      setTabletCommentsOpen(false);
+      setTabletCommentsDragOffset(0);
+      return;
+    }
     setTabletCommentsOpen(requested === "comments");
     setTabletCommentsDragOffset(0);
-  }, [activePostId, data?.initialLeftView, isAestheticTablet]);
+  }, [data?.initialLeftView, isAestheticTablet, isSeedAssetPost, resolvedPostId]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
-    if (!activePostId) return;
-    fetchBoardsForPicker(activePostId);
-  }, [boardPickerOpen, fetchBoardsForPicker, activePostId]);
+    if (!resolvedPostId) return;
+    if (isSeedAssetPost) return;
+    fetchBoardsForPicker(resolvedPostId);
+  }, [boardPickerOpen, fetchBoardsForPicker, isSeedAssetPost, resolvedPostId]);
 
   useEffect(() => {
-    if (!activePostId) return;
-    fetchBoardsForPicker(activePostId);
-  }, [activePostId, fetchBoardsForPicker, routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
+    if (!resolvedPostId) return;
+    if (isSeedAssetPost) return;
+    fetchBoardsForPicker(resolvedPostId);
+  }, [fetchBoardsForPicker, isSeedAssetPost, resolvedPostId, routeState?.profileBoardsNonce, routeState?.boardMutationNonce]);
 
   useEffect(() => {
     if (!boardPickerOpen) return;
@@ -797,6 +924,40 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     const prevLiked = !!post.likedByMe;
     const prevCount = Number(post.likeCount || 0);
 
+    if (isSeedAssetPost) {
+      if (!post?.seedAssetId || prevLiked) return;
+
+      const optimisticCount = Math.max(1, prevCount + 1);
+      setPost((p) => (p ? { ...p, likedByMe: true, likeCount: optimisticCount } : p));
+      setLiking(true);
+
+      try {
+        const res = await axios.post(FEED_SEED_EVENT_ENDPOINT, {
+          verseType,
+          assetId: post.seedAssetId,
+          eventType: "like",
+          metadata: { surface: "post_focus" },
+        });
+
+        const state = res?.data?.state || {};
+        setPost((p) =>
+          p
+            ? {
+                ...p,
+                likedByMe: state?.likedByMe === true,
+                likeCount: state?.likedByMe === true ? Math.max(optimisticCount, 1) : prevCount,
+              }
+            : p
+        );
+      } catch (e) {
+        setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));
+        console.error("[PostFocus] seed like failed:", e);
+      } finally {
+        setLiking(false);
+      }
+      return;
+    }
+
     const optimisticLiked = !prevLiked;
     const optimisticCount = Math.max(0, prevCount + (optimisticLiked ? 1 : -1));
 
@@ -864,7 +1025,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const focusRelated = (id) => {
     if (!id) return;
     // Push current post to the back stack before navigating
-    if (activePostId) setNavStack((prev) => [...prev, activePostId]);
+    const currentFocusId = resolvedPostId || activePostId;
+    if (currentFocusId) setNavStack((prev) => [...prev, currentFocusId]);
     pendingRelatedScrollResetRef.current = true;
     setActivePostId(id);
   };
@@ -894,7 +1056,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const toggleBoardPicker = () => {
-    if (!post?.id) return;
+    if (!resolvedPostId || isSeedAssetPost) return;
 
     setBoardPickerOpen((prev) => !prev);
   };
@@ -1135,6 +1297,16 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const title = ui?.title || post?.author?.name || "Post";
+  const sourceHref =
+    post?.sourcePageUrl ||
+    post?.sourceUrl ||
+    mediaItems?.[0]?.url ||
+    null;
+
+  const openSource = useCallback(() => {
+    if (!sourceHref || typeof window === "undefined") return;
+    window.open(sourceHref, "_blank", "noopener,noreferrer");
+  }, [sourceHref]);
 
   const renderPostPresentation = (mode = "desktop") => {
     const isTabletLayout = mode === "tablet";
@@ -1150,24 +1322,45 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     return (
       <>
         <div className="v-postFocus-authorRow">
-          <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.subAccId || post.author?.id)}>
-            {post.author?.pfp ? (
-              <CardContain
-                dataType="image"
-                dimensions="3rem"
-                border="1px solid rgba(255,255,255,0.10)"
-                shape="circle"
-                upData={true}
-                content={post.author.pfp}
-              />
-            ) : (
-              <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
-            )}
-            <div className="v-postFocus-authorMeta">
-              <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
-              <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
+          {post.author?.subAccId || post.author?.id ? (
+            <button type="button" className="v-postFocus-author" onClick={() => openProfile(post.author?.subAccId || post.author?.id)}>
+              {post.author?.pfp ? (
+                <CardContain
+                  dataType="image"
+                  dimensions="3rem"
+                  border="1px solid rgba(255,255,255,0.10)"
+                  shape="circle"
+                  upData={true}
+                  content={post.author.pfp}
+                />
+              ) : (
+                <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
+              )}
+              <div className="v-postFocus-authorMeta">
+                <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
+                <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
+              </div>
+            </button>
+          ) : (
+            <div className="v-postFocus-author">
+              {post.author?.pfp ? (
+                <CardContain
+                  dataType="image"
+                  dimensions="3rem"
+                  border="1px solid rgba(255,255,255,0.10)"
+                  shape="circle"
+                  upData={true}
+                  content={post.author.pfp}
+                />
+              ) : (
+                <div className="v-postFocus-authorFallback">{(post.author?.name || "?")[0]}</div>
+              )}
+              <div className="v-postFocus-authorMeta">
+                <div className="v-postFocus-authorName">{post.author?.name || "User"}</div>
+                <div className="v-postFocus-authorHandle">{post.author?.username ? `@${post.author.username}` : ""}</div>
+              </div>
             </div>
-          </button>
+          )}
         </div>
 
         {mediaItems.length ? (
@@ -1208,22 +1401,27 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               type="button"
               className={`v-postFocus-tabletAction${post?.likedByMe ? " is-on" : ""}`}
               onClick={toggleLike}
+              disabled={liking || (isSeedAssetPost && post?.likedByMe)}
             >
               <span className="v-postFocus-tabletActionIcon"><HeartI filled={!!post?.likedByMe} /></span>
               <span className="v-postFocus-tabletActionValue">{post?.likeCount ?? 0}</span>
             </button>
-            <button
-              type="button"
-              className="v-postFocus-tabletAction"
-              onClick={openTabletComments}
-            >
-              <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
-              <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>
-            </button>
-            <span className="v-postFocus-tabletStat" aria-label="Board saves">
-              <span className="v-postFocus-tabletActionIcon"><StarI /></span>
-              <span className="v-postFocus-tabletActionValue">{post?.saveCount ?? 0}</span>
-            </span>
+            {!isSeedAssetPost ? (
+              <>
+                <button
+                  type="button"
+                  className="v-postFocus-tabletAction"
+                  onClick={openTabletComments}
+                >
+                  <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
+                  <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>
+                </button>
+                <span className="v-postFocus-tabletStat" aria-label="Board saves">
+                  <span className="v-postFocus-tabletActionIcon"><StarI /></span>
+                  <span className="v-postFocus-tabletActionValue">{post?.saveCount ?? 0}</span>
+                </span>
+              </>
+            ) : null}
             <span className="v-postFocus-tabletStat" aria-label="Views">
               <span className="v-postFocus-tabletActionIcon"><EyeI /></span>
               <span className="v-postFocus-tabletActionValue">{post?.viewCount ?? 0}</span>
@@ -1234,174 +1432,234 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     );
   };
 
-  const renderBreakdownPanel = () => (
-    <div className="v-postFocus-breakdown">
-      <section className="v-postFocus-breakCard v-postFocus-breakIntro">
-        <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
-        <p className="v-postFocus-breakText">{breakdownData.summary}</p>
-      </section>
+  const renderBreakdownPanel = () => {
+    if (isSeedAssetPost) {
+      const sourceRows = [
+        { label: "Source", value: post?.sourcePlatform || "Curated source" },
+        { label: "Creator", value: post?.creatorName || "Unknown creator" },
+        { label: "License", value: post?.licenseType || "Not provided" },
+      ].filter((row) => row.value);
 
-      <section className="v-postFocus-breakCard">
-        <div className="v-postFocus-breakStrong">Key motifs</div>
-        <ul className="v-postFocus-breakList">
-          {breakdownData.motifs.length ? (
-            breakdownData.motifs.map((motif, idx) => (
-              <li
-                key={`motif-${motif.id || idx}`}
-                className="v-postFocus-breakItem"
-              >
+      return (
+        <div className="v-postFocus-breakdown">
+          <section className="v-postFocus-breakCard v-postFocus-breakIntro">
+            <div className="v-postFocus-breakTitle">Curated by Rora</div>
+            <p className="v-postFocus-breakText">
+              {post?.text || post?.attributionText || "A curated visual from Aesthetic Verse."}
+            </p>
+          </section>
+
+          <section className="v-postFocus-breakCard">
+            <div className="v-postFocus-breakStrong">Source details</div>
+            <ul className="v-postFocus-breakList">
+              {sourceRows.map((row) => (
+                <li key={row.label} className="v-postFocus-breakItem">
+                  <span className="v-postFocus-dot" />
+                  <div className="v-postFocus-breakItemBody">
+                    <div className="v-postFocus-breakItemTop">
+                      <span className="v-postFocus-breakItemMain">{row.label}</span>
+                    </div>
+                    <span className="v-postFocus-breakReason">{row.value}</span>
+                  </div>
+                </li>
+              ))}
+              {post?.attributionText ? (
+                <li className="v-postFocus-breakItem">
+                  <span className="v-postFocus-dot" />
+                  <div className="v-postFocus-breakItemBody">
+                    <div className="v-postFocus-breakItemTop">
+                      <span className="v-postFocus-breakItemMain">Credit</span>
+                    </div>
+                    <span className="v-postFocus-breakReason">{post.attributionText}</span>
+                  </div>
+                </li>
+              ) : null}
+            </ul>
+            {sourceHref ? (
+              <div className="v-postFocus-saveFlow">
+                <button
+                  type="button"
+                  className="v-postFocus-primary"
+                  onClick={openSource}
+                >
+                  View original source
+                </button>
+              </div>
+            ) : null}
+          </section>
+        </div>
+      );
+    }
+
+    return (
+      <div className="v-postFocus-breakdown">
+        <section className="v-postFocus-breakCard v-postFocus-breakIntro">
+          <div className="v-postFocus-breakTitle">{breakdownData.title}</div>
+          <p className="v-postFocus-breakText">{breakdownData.summary}</p>
+        </section>
+
+        <section className="v-postFocus-breakCard">
+          <div className="v-postFocus-breakStrong">Key motifs</div>
+          <ul className="v-postFocus-breakList">
+            {breakdownData.motifs.length ? (
+              breakdownData.motifs.map((motif, idx) => (
+                <li
+                  key={`motif-${motif.id || idx}`}
+                  className="v-postFocus-breakItem"
+                >
+                  <span className="v-postFocus-dot" />
+                  <span className="v-postFocus-breakItemMain">{motif.label}</span>
+                </li>
+              ))
+            ) : (
+              <li className="v-postFocus-breakItem">
                 <span className="v-postFocus-dot" />
-                <span className="v-postFocus-breakItemMain">{motif.label}</span>
+                <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
               </li>
-            ))
-          ) : (
-            <li className="v-postFocus-breakItem">
-              <span className="v-postFocus-dot" />
-              <span className="v-postFocus-breakItemMain">Collecting motifs from this post.</span>
-            </li>
-          )}
-        </ul>
-      </section>
+            )}
+          </ul>
+        </section>
 
-      <section className="v-postFocus-breakCard">
-        <div className="v-postFocus-breakStrong">Board matches</div>
-        <ul className="v-postFocus-breakList">
-          {breakdownData.boardMatches.length ? (
-            breakdownData.boardMatches.map((match, idx) => (
-              <li
-                key={`match-${match.id || idx}`}
-                className="v-postFocus-breakItem"
-              >
-                <span className="v-postFocus-dot" />
-                <div className="v-postFocus-breakItemBody">
-                  <div className="v-postFocus-breakItemTop">
-                    <span className="v-postFocus-breakItemMain">{match.label}</span>
-                    {match.confidence != null ? (
-                      <span className="v-postFocus-breakConfidence">{match.confidence}%</span>
+        <section className="v-postFocus-breakCard">
+          <div className="v-postFocus-breakStrong">Board matches</div>
+          <ul className="v-postFocus-breakList">
+            {breakdownData.boardMatches.length ? (
+              breakdownData.boardMatches.map((match, idx) => (
+                <li
+                  key={`match-${match.id || idx}`}
+                  className="v-postFocus-breakItem"
+                >
+                  <span className="v-postFocus-dot" />
+                  <div className="v-postFocus-breakItemBody">
+                    <div className="v-postFocus-breakItemTop">
+                      <span className="v-postFocus-breakItemMain">{match.label}</span>
+                      {match.confidence != null ? (
+                        <span className="v-postFocus-breakConfidence">{match.confidence}%</span>
+                      ) : null}
+                    </div>
+                    {match.reason ? (
+                      <span className="v-postFocus-breakReason">{match.reason}</span>
                     ) : null}
                   </div>
-                  {match.reason ? (
-                    <span className="v-postFocus-breakReason">{match.reason}</span>
-                  ) : null}
-                </div>
+                </li>
+              ))
+            ) : (
+              <li className="v-postFocus-breakItem">
+                <span className="v-postFocus-dot" />
+                <span className="v-postFocus-breakItemMain">Save this post to build match history.</span>
               </li>
-            ))
-          ) : (
-            <li className="v-postFocus-breakItem">
-              <span className="v-postFocus-dot" />
-              <span className="v-postFocus-breakItemMain">Save this post to build match history.</span>
-            </li>
-          )}
-        </ul>
-      </section>
+            )}
+          </ul>
+        </section>
 
-      <section className="v-postFocus-breakCard">
-        <div className="v-postFocus-breakStrong">Suggestions</div>
-        <ul className="v-postFocus-breakList">
-          {breakdownData.suggestions.map((tip, idx) => (
-            <li
-              key={`tip-${idx}`}
-              className="v-postFocus-breakItem"
-            >
-              <span className="v-postFocus-dot" />
-              <span className="v-postFocus-breakItemMain">{tip}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="v-postFocus-breakHint">
-          {breakdownData.clipEnabled
-            ? "Visual style read is active for stronger matches."
-            : "Matches are based on your caption and hashtags for now."}
-        </div>
-      </section>
-
-      <div className="v-postFocus-saveFlow" ref={savePickerRef}>
-        <button
-          type="button"
-          className="v-postFocus-primary"
-          onClick={toggleBoardPicker}
-          disabled={!post?.id || !!savingBoardId}
-        >
-          Save to board
-        </button>
-
-        {boardPickerMounted ? (
-          <div
-            className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
-          >
-            {boardsLoading ? <LoadingState compact className="v-postFocus-saveHint" /> : null}
-
-            {!boardsLoading && orderedBoards.length > 0 ? (
-              <>
-                <div className="v-postFocus-saveBoardTitle">Pick a board</div>
-                <div className="v-postFocus-saveList">
-                  {orderedBoards.map((board, idx) => {
-                    const id = board?.id || `board-${idx}`;
-                    const count = getBoardItemCount(board);
-                    const alreadySaved = savedBoardIds.has(String(board?.id));
-                    const privateBoard = isBoardPrivate(board);
-                    const isSaving =
-                      savingBoardId != null &&
-                      String(savingBoardId) === String(board?.id);
-
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        className={`v-postFocus-saveOption${alreadySaved ? " is-saved" : " action"}`}
-                        onClick={() => savePostToBoard(board)}
-                        disabled={!board?.id || !!savingBoardId || alreadySaved}
-                      >
-                        <span className="v-postFocus-saveBoardStar">
-                          <StarI filled={alreadySaved} size={16} />
-                        </span>
-                        <span className="v-postFocus-saveBoardNameWrap">
-                          {privateBoard ? (
-                            <span
-                              className="v-postFocus-savePrivateBadge"
-                              title="Private board"
-                              aria-label="Private board"
-                            >
-                              <PrivateI size={14} />
-                            </span>
-                          ) : null}
-                          <span className="v-postFocus-saveBoardName">
-                            {board?.name || "Untitled board"}
-                          </span>
-                        </span>
-                        <span className="v-postFocus-saveBoardMeta">
-                          {isSaving
-                            ? "Saving..."
-                            : alreadySaved
-                            ? "Saved"
-                            : `${count} item${count === 1 ? "" : "s"}`}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : null}
-
-            {!boardsLoading && boardsLoaded && !boardsError && orderedBoards.length === 0 ? (
-              <button
-                type="button"
-                className="v-postFocus-saveCreate action"
-                onClick={openCreateBoard}
+        <section className="v-postFocus-breakCard">
+          <div className="v-postFocus-breakStrong">Suggestions</div>
+          <ul className="v-postFocus-breakList">
+            {breakdownData.suggestions.map((tip, idx) => (
+              <li
+                key={`tip-${idx}`}
+                className="v-postFocus-breakItem"
               >
-                Create a board
-              </button>
-            ) : null}
-
-            {boardsError ? (
-              <div className="v-postFocus-saveHint is-error">{boardsError}</div>
-            ) : null}
+                <span className="v-postFocus-dot" />
+                <span className="v-postFocus-breakItemMain">{tip}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="v-postFocus-breakHint">
+            {breakdownData.clipEnabled
+              ? "Visual style read is active for stronger matches."
+              : "Matches are based on your caption and hashtags for now."}
           </div>
-        ) : null}
+        </section>
 
+        <div className="v-postFocus-saveFlow" ref={savePickerRef}>
+          <button
+            type="button"
+            className="v-postFocus-primary"
+            onClick={toggleBoardPicker}
+            disabled={!post?.id || !!savingBoardId}
+          >
+            Save to board
+          </button>
+
+          {boardPickerMounted ? (
+            <div
+              className={`v-postFocus-saveDropdown ${boardPickerOpen && !boardPickerClosing ? "is-open" : "is-closing"}`}
+            >
+              {boardsLoading ? <LoadingState compact className="v-postFocus-saveHint" /> : null}
+
+              {!boardsLoading && orderedBoards.length > 0 ? (
+                <>
+                  <div className="v-postFocus-saveBoardTitle">Pick a board</div>
+                  <div className="v-postFocus-saveList">
+                    {orderedBoards.map((board, idx) => {
+                      const id = board?.id || `board-${idx}`;
+                      const count = getBoardItemCount(board);
+                      const alreadySaved = savedBoardIds.has(String(board?.id));
+                      const privateBoard = isBoardPrivate(board);
+                      const isSaving =
+                        savingBoardId != null &&
+                        String(savingBoardId) === String(board?.id);
+
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`v-postFocus-saveOption${alreadySaved ? " is-saved" : " action"}`}
+                          onClick={() => savePostToBoard(board)}
+                          disabled={!board?.id || !!savingBoardId || alreadySaved}
+                        >
+                          <span className="v-postFocus-saveBoardStar">
+                            <StarI filled={alreadySaved} size={16} />
+                          </span>
+                          <span className="v-postFocus-saveBoardNameWrap">
+                            {privateBoard ? (
+                              <span
+                                className="v-postFocus-savePrivateBadge"
+                                title="Private board"
+                                aria-label="Private board"
+                              >
+                                <PrivateI size={14} />
+                              </span>
+                            ) : null}
+                            <span className="v-postFocus-saveBoardName">
+                              {board?.name || "Untitled board"}
+                            </span>
+                          </span>
+                          <span className="v-postFocus-saveBoardMeta">
+                            {isSaving
+                              ? "Saving..."
+                              : alreadySaved
+                              ? "Saved"
+                              : `${count} item${count === 1 ? "" : "s"}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+
+              {!boardsLoading && boardsLoaded && !boardsError && orderedBoards.length === 0 ? (
+                <button
+                  type="button"
+                  className="v-postFocus-saveCreate action"
+                  onClick={openCreateBoard}
+                >
+                  Create a board
+                </button>
+              ) : null}
+
+              {boardsError ? (
+                <div className="v-postFocus-saveHint is-error">{boardsError}</div>
+              ) : null}
+            </div>
+          ) : null}
+
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="v-postFocus">
@@ -1486,21 +1744,32 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 {leftView === "stats" ? (
                   <div className="v-postFocus-stats">
                     <div className="v-postFocus-statRow-T">
-                      <div className="v-postFocus-statLabel-T action" onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
+                      <div className={`v-postFocus-statLabel-T${!liking && !(isSeedAssetPost && post?.likedByMe) ? " action" : ""}`} onClick={toggleLike}><HeartI filled={!!post?.likedByMe}  /> {post?.likeCount ?? 0}</div>
                       <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
                     </div>
-                    <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
-                      <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
-                      <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
-                    </div>
-                    <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
-                      <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
-                      <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
-                    </div>
+                    {!isSeedAssetPost ? (
+                      <>
+                        <div className="v-postFocus-statRow action" onClick={() => setLeftView("comments")}>
+                          <div className="v-postFocus-statLabel"><CommentI /><p>Comments</p></div>
+                          <div className="v-postFocus-statValue">{post?.commentCount ?? 0}</div>
+                        </div>
+                        <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
+                          <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
+                          <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
+                        </div>
+                      </>
+                    ) : (
+                      sourceHref ? (
+                        <div className="v-postFocus-statRow action" onClick={openSource}>
+                          <div className="v-postFocus-statLabel"><EyeI /><p>View Source</p></div>
+                          <div className="v-postFocus-statValue">Open</div>
+                        </div>
+                      ) : null
+                    )}
                   </div>
                 ) : null}
 
-                {leftView === "comments" ? (
+                {!isSeedAssetPost && leftView === "comments" ? (
                   <PostFocusCommentsPanel
                     postId={post?.id}
                     verseType={verseType}
@@ -1513,7 +1782,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   />
                 ) : null}
 
-                {leftView === "saves" ? (
+                {!isSeedAssetPost && leftView === "saves" ? (
                   <PostFocusSavesPanel
                     postId={post?.id}
                     verseType={verseType}
@@ -1589,7 +1858,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
       </div>
 
-      {isAestheticTablet && tabletCommentsOpen ? (
+      {isAestheticTablet && !isSeedAssetPost && tabletCommentsOpen ? (
         <div className={`v-postFocus-commentsSheetLayer${tabletCommentsClosing ? " is-closing" : ""}`}>
           <button
             type="button"

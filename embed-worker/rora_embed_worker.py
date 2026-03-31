@@ -415,6 +415,7 @@ def process_queue(
     safety_removed = 0
     safety_flagged = 0
     safety_errors = 0
+    classification_results = []  # tripwire: collect (top_aesthetic, top_sim) per job
 
     psycopg = _lazy_psycopg()
 
@@ -598,6 +599,7 @@ def process_queue(
 
                                 cur.execute(DONE_SQL, (int(job_id),))
 
+                                classification_results.append({"top_aesthetic": top_aesthetic, "top_sim": top_sim})
                                 done += 1
                                 continue  # next job
 
@@ -641,6 +643,7 @@ def process_queue(
                         )
                         cur.execute(DONE_SQL, (int(job_id),))
 
+                classification_results.append({"top_aesthetic": top_aesthetic, "top_sim": top_sim})
                 done += 1
 
             except Exception as e:
@@ -718,7 +721,47 @@ def process_queue(
             }
         },
     )
+
+    # Tripwire: log classification distribution for this batch
+    if classification_results:
+        _log_classification_tripwire(classification_results, WORKER_ID)
+
     return {"ok": True, "claimed": claimed, "done": done, "errors": errors, "worker_id": WORKER_ID}
+
+
+# ---------------- tripwire logger ----------------
+
+def _log_classification_tripwire(results: list, worker_id: str):
+    """Log classification distribution to verse_classification_tripwire (fire-and-forget)."""
+    if not DATABASE_URL:
+        return
+    try:
+        distribution = {}
+        null_count = 0
+        for r in results:
+            aes = r.get("top_aesthetic")
+            if aes:
+                distribution[aes] = distribution.get(aes, 0) + 1
+            else:
+                null_count += 1
+
+        psycopg = _lazy_psycopg()
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    INSERT INTO verse_classification_tripwire (
+                        batch_id, timestamp, total_processed, null_count,
+                        distribution, wave_version, notes
+                    ) VALUES (%s, NOW(), %s, %s, %s, 'wave1', %s)
+                """, (
+                    worker_id + "_" + str(int(__import__("time").time())),
+                    len(results),
+                    null_count,
+                    json.dumps(distribution),
+                    None,
+                ))
+    except Exception as e:
+        logger.warning("Tripwire log failed", extra={"extra": {"error": str(e)[:200]}})
 
 
 # ---------------- SQL ----------------
@@ -954,7 +997,8 @@ select
   storage_object_key,
   caption_raw,
   feed_eligible,
-  moderation_status
+  moderation_status,
+  promoted_post_id
 from verse_seed_assets
 where id = %s
 limit 1;
@@ -1178,6 +1222,7 @@ def fetch_seed_asset_context(cur, asset_id: str) -> Dict[str, Any]:
         "caption_raw": row[3],
         "feed_eligible": bool(row[4]),
         "moderation_status": row[5] or "approved",
+        "promoted_post_id": int(row[6]) if row[6] is not None else None,
     }
 
 
@@ -1310,7 +1355,50 @@ def process_seed_asset_job(job_id: str, asset_id: str, verse_type: str, payload:
                 reason_codes=sorted_reason_codes,
                 confidence_scores=confidence_scores,
             )
+            logger.info(
+                "Seed asset moderation state synced",
+                extra={
+                    "extra": {
+                        "asset_id": str(asset_id),
+                        "verse_type": str(verse_type),
+                        "moderation_status": moderation_status,
+                        "visibility_state": visibility_state,
+                        "decision_state": decision_state,
+                    }
+                },
+            )
             cur.execute(MARK_SEED_ASSET_PROCESSED_SQL, (str(asset_id),))
+
+            promoted_post_id = asset_row.get("promoted_post_id")
+            if promoted_post_id:
+                try:
+                    owner_user_id, owner_subaccount_id = fetch_post_owner_context(cur, int(promoted_post_id))
+                    upsert_moderation_subject_state(
+                        cur=cur,
+                        subject_type="post",
+                        subject_id=str(promoted_post_id),
+                        origin_architecture="verse",
+                        verse_type=str(verse_type),
+                        owner_user_id=owner_user_id,
+                        owner_subaccount_id=owner_subaccount_id,
+                        visibility_state=visibility_state,
+                        decision_state=decision_state,
+                        reason_codes=sorted_reason_codes,
+                        confidence_scores=confidence_scores,
+                    )
+                except Exception as sync_err:
+                    logger.warning(
+                        "Promoted post moderation sync failed",
+                        extra={
+                            "extra": {
+                                "asset_id": asset_id,
+                                "job_id": job_id,
+                                "promoted_post_id": promoted_post_id,
+                                "error": str(sync_err),
+                            }
+                        },
+                    )
+
             if note:
                 cur.execute(DONE_SEED_WITH_NOTE_SQL, (note, str(job_id)))
             else:

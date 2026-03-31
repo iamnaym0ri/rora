@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -33,6 +33,7 @@ function queueItemKey(item) {
 
 export default function QueueScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { account, can } = usePortal();
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
@@ -433,7 +434,15 @@ export default function QueueScreen() {
                         <ModerationActionBar
                           item={item}
                           can={can}
-                          onViewDetail={() => navigate(`/queue/item/${item.subject_type}/${item.subject_id}`)}
+                          onViewDetail={() => navigate(`/queue/item/${item.subject_type}/${item.subject_id}`, {
+                            state: {
+                              from: {
+                                pathname: location.pathname,
+                                search: location.search,
+                              },
+                              fromLabel: tab === "flagged" ? "Back to flagged queue" : "Back to pending queue",
+                            },
+                          })}
                           onAction={(actionKey, payload) => handleAction(item, actionKey, payload)}
                         />
                       </div>

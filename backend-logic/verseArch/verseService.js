@@ -231,6 +231,7 @@ async function refreshAestheticsIfNeeded() {
         subtitle: r.subtitle || "",
         image: r.image_url || null,
         meta: r.meta || {},
+        seed_emb: r.seed_emb || null,
       }));
       _aestheticIds = _aesthetics.map((a) => a.id);
       _aestheticKW = _buildAestheticKW(_aesthetics);
@@ -549,6 +550,126 @@ function blendEmb(oldEmb, targetEmb, alpha) {
   const out = new Array(t.length);
   for (let i = 0; i < t.length; i++) out[i] = (o[i] * keep) + (t[i] * a * sign);
   return l2Normalize(out);
+}
+
+// Wave 2: Core taste decay (75-day half-life)
+const CORE_HALF_LIFE_DAYS = 75;
+
+function applyTasteDecay(profile) {
+  const now = Date.now();
+  const lastUpdate = profile?.last_taste_update_at
+    ? new Date(profile.last_taste_update_at).getTime()
+    : null;
+
+  if (!lastUpdate || !Number.isFinite(lastUpdate)) return false;
+
+  const dtDays = (now - lastUpdate) / (1000 * 60 * 60 * 24);
+  if (dtDays < 0.01) return false; // skip if < ~15 min
+
+  const decayFactor = Math.exp(-dtDays * Math.LN2 / CORE_HALF_LIFE_DAYS);
+
+  // Decay taste_emb
+  const tasteEmb = parseVectorLiteral(profile.taste_emb);
+  if (Array.isArray(tasteEmb) && tasteEmb.length > 0) {
+    for (let i = 0; i < tasteEmb.length; i++) tasteEmb[i] *= decayFactor;
+    profile._decayedTasteEmb = tasteEmb;
+  }
+
+  // Decay taste_vec (keyword space)
+  const tv = profile.taste_vec;
+  if (tv && typeof tv === "object") {
+    for (const k of Object.keys(tv)) {
+      tv[k] = (Number(tv[k]) || 0) * decayFactor;
+    }
+  }
+
+  return true;
+}
+
+// Wave 2: Classify embedding against canonical seed_embs
+function classifyEmbAgainstCanonicals(emb, canonicals) {
+  if (!Array.isArray(emb) || emb.length === 0 || !Array.isArray(canonicals)) return null;
+
+  const normalized = l2Normalize(emb);
+  const similarities = [];
+
+  for (const c of canonicals) {
+    const seedEmb = parseVectorLiteral(c.seed_emb);
+    if (!Array.isArray(seedEmb) || seedEmb.length !== normalized.length) continue;
+    const seedNorm = l2Normalize(seedEmb);
+    const sim = dot(normalized, seedNorm);
+    similarities.push({ slug: c.id || c.seed_key, sim });
+  }
+
+  similarities.sort((a, b) => b.sim - a.sim);
+
+  return {
+    primary: similarities[0] || null,
+    top3: similarities.slice(0, 3),
+    all: similarities,
+  };
+}
+
+// Wave 2: Build a taste vector from embedding classification
+// This converts embedding-space classification into keyword-space format
+// so the existing identity derivation pipeline can consume it
+function embClassificationToTasteVec(classification) {
+  if (!classification?.all?.length) return {};
+  const vec = {};
+  for (const entry of classification.all) {
+    // Use max(0, sim) so negative similarities don't pollute
+    vec[entry.slug] = Math.max(0, entry.sim);
+  }
+  // Normalize
+  let sum = 0;
+  for (const v of Object.values(vec)) sum += v;
+  if (sum <= 0) return {};
+  for (const k of Object.keys(vec)) vec[k] /= sum;
+  return vec;
+}
+
+// Wave 2: Compute lately taste embedding from recent events
+function computeLatelyTasteEmb(recentEvents, featureByPostId, maxAgeDays = 10, halfLifeHours = 30) {
+  const eventsCfg = TRACKER_CONFIG?.v2?.events || {};
+  const defaultWeight = Number(eventsCfg.default ?? 0.08) || 0.08;
+  const now = Date.now();
+  const latelyEmb = new Float64Array(512).fill(0);
+  let totalWeight = 0;
+  let eventsUsed = 0;
+
+  for (const evt of recentEvents || []) {
+    const createdAt = evt?.created_at || evt?.createdAt;
+    const atMs = createdAt ? Date.parse(String(createdAt)) : now;
+    if (!Number.isFinite(atMs)) continue;
+
+    const ageHours = Math.max(0, (now - atMs) / 3600000);
+    const ageDays = ageHours / 24;
+    if (ageDays > maxAgeDays) continue;
+
+    const timeDecay = Math.exp(-ageHours * Math.LN2 / halfLifeHours);
+    const rawWeight = Number(eventsCfg[evt?.event_type] ?? defaultWeight);
+    const eventWeight = Number.isFinite(rawWeight) ? rawWeight : defaultWeight;
+    const weight = eventWeight * timeDecay;
+
+    const feat = featureByPostId?.get(String(evt?.post_id || ""));
+    const postEmb = parseVectorLiteral(feat?.img_emb) || parseVectorLiteral(feat?.txt_emb);
+    if (!Array.isArray(postEmb) || postEmb.length !== 512) continue;
+
+    const norm = l2Normalize(postEmb);
+    for (let i = 0; i < 512; i++) latelyEmb[i] += weight * norm[i];
+    totalWeight += Math.abs(weight);
+    eventsUsed += 1;
+  }
+
+  // L2 normalize result
+  let mag = 0;
+  for (let i = 0; i < 512; i++) mag += latelyEmb[i] * latelyEmb[i];
+  mag = Math.sqrt(mag);
+  if (mag > 0) {
+    for (let i = 0; i < 512; i++) latelyEmb[i] /= mag;
+  }
+
+  return { emb: Array.from(latelyEmb), totalWeight, eventsUsed };
 }
 
 //CLIP helpers
@@ -1706,6 +1827,34 @@ async function refreshAestheticTrackerSnapshot({
       nowIso,
     });
 
+    // Wave 2: Derive core + lately identity from embedding classification
+    const canonicals = _aesthetics || [];
+    const userTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
+
+    // Core: classify user's taste_emb against canonical seed_embs
+    const coreEmbClassification = userTasteEmb
+      ? classifyEmbAgainstCanonicals(userTasteEmb, canonicals)
+      : null;
+    const coreTasteVecFromEmb = coreEmbClassification
+      ? embClassificationToTasteVec(coreEmbClassification)
+      : null;
+
+    // Lately: compute short-term taste_emb, then classify
+    const shortWindowDays = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.time?.shortWindowDays, 10));
+    const shortHalfLife = Math.max(1, toFinite(TRACKER_CONFIG?.v2?.lately?.recencyHalfLifeHours, 30));
+    const latelyEmbResult = computeLatelyTasteEmb(recentEvents, featureByPostId, shortWindowDays, shortHalfLife);
+
+    const latelyEmbClassification = latelyEmbResult.eventsUsed > 0
+      ? classifyEmbAgainstCanonicals(latelyEmbResult.emb, canonicals)
+      : null;
+    const latelyTasteVecFromEmb = latelyEmbClassification
+      ? embClassificationToTasteVec(latelyEmbClassification)
+      : null;
+
+    // Use embedding-derived taste vectors when available, fall back to keyword-based
+    const effectiveCoreTasteVec = coreTasteVecFromEmb || profile?.taste_vec || {};
+    const effectiveLatelyTasteVec = latelyTasteVecFromEmb || latelyBundle?.tasteVec || {};
+
     trackerLog(traceId, "compute_inputs", {
       userId,
       subAccId: resolvedSubAcc.id,
@@ -1715,12 +1864,15 @@ async function refreshAestheticTrackerSnapshot({
       shortEvents: (recentEvents || []).length,
       shortEventsWithFeatures: latelyBundle?.stats?.eventsWithFeatureVec || 0,
       shortEventsWithMeta: latelyBundle?.stats?.eventsWithMetaVec || 0,
+      wave2_coreFromEmb: !!coreTasteVecFromEmb,
+      wave2_latelyFromEmb: !!latelyTasteVecFromEmb,
+      wave2_latelyEmbEvents: latelyEmbResult.eventsUsed,
     });
 
     const snapshot = buildTrackerSnapshot({
       verseType,
-      tasteVec: profile?.taste_vec || {},
-      latelyTasteVec: latelyBundle?.tasteVec || {},
+      tasteVec: effectiveCoreTasteVec,
+      latelyTasteVec: effectiveLatelyTasteVec,
       interactionCount,
       coreInteractionCount: interactionCount,
       latelyInteractionCount: latelyBundle?.interactionCount || 0,
@@ -1737,6 +1889,23 @@ async function refreshAestheticTrackerSnapshot({
     snapshot.theme = toTrackerTheme(snapshot, _aesthetics);
     snapshot.staleAfter = new Date(Date.parse(nowIso) + TRACKER_CONFIG.staleSoftMs).toISOString();
     snapshot.lastReason = String(reason || "unknown");
+
+    // Tripwire 9: Log tracker snapshot (fire-and-forget)
+    const coreLateSim = coreEmbClassification && latelyEmbClassification && userTasteEmb && latelyEmbResult.eventsUsed > 0
+      ? dot(l2Normalize(userTasteEmb), l2Normalize(latelyEmbResult.emb))
+      : (snapshot?.layers?.relationship?.alignment ?? null);
+    verseModel.insertTrackerTripwire({
+      user_id: userId,
+      core_primary: snapshot?.layers?.core?.identity?.primaryAestheticId || null,
+      core_top3: coreEmbClassification?.top3 || snapshot?.layers?.core?.identity?.blend?.slice(0, 3) || [],
+      core_confidence: snapshot?.layers?.core?.identity?.confidence ?? null,
+      lately_primary: snapshot?.layers?.lately?.identity?.primaryAestheticId || null,
+      lately_top3: latelyEmbClassification?.top3 || snapshot?.layers?.lately?.identity?.blend?.slice(0, 3) || [],
+      lately_confidence: snapshot?.layers?.lately?.identity?.confidence ?? null,
+      relationship: snapshot?.layers?.relationship?.state || null,
+      core_lately_sim: coreLateSim,
+      wave_version: "feed_intelligence",
+    }).catch(() => {});
 
     const nextAcc = {
       ...acc,
@@ -6409,6 +6578,85 @@ export async function getActiveChatMembers(req, res) {
   }
 }
 
+// ── Wave 3: Explore slot helpers ────────────────────────────────────────
+
+function getExplorePositions(pageSize) {
+  // 10% of positions; e.g. for 20 items → [3, 7]; for 30 → [4, 11, 18]
+  const count = Math.max(1, Math.floor(pageSize * 0.1));
+  const spacing = Math.floor(pageSize / (count + 1));
+  const positions = [];
+  for (let i = 1; i <= count; i++) {
+    positions.push(i * spacing);
+  }
+  return positions;
+}
+
+async function getExplorePosts(userId, verseType, subAcc, count, scoredCandidates, followedSubaccountIds) {
+  // 1. Get user's top engaged aesthetics (to AVOID them)
+  const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+  const tasteVec = profile?.taste_vec || {};
+  const topSlugs = Object.entries(tasteVec)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([slug]) => slug);
+  const avoidSet = new Set(topSlugs);
+
+  // 2. Find candidates NOT in the user's top aesthetics
+  const scoredPostIds = new Set(scoredCandidates.map(({ post }) => String(post.id)));
+  const exploreCandidates = scoredCandidates.filter(({ post, feat }) => {
+    const topAesthetic = feat?.top_aesthetics?.[0] || null;
+    // Must have an aesthetic that is NOT in the user's top engaged set
+    if (!topAesthetic || avoidSet.has(topAesthetic)) return false;
+    return true;
+  });
+
+  if (exploreCandidates.length === 0) return [];
+
+  // 3. Score explore candidates by quality + freshness (different from main scoring)
+  const now = Date.now();
+  const exploreScored = exploreCandidates.map(({ post, vec, feat }) => {
+    const likeCount = Number(post.like_count || post.likes_count || 0);
+    const commentCount = Number(post.comment_count || 0);
+    const quality = Math.log(1 + likeCount * 1.0 + commentCount * 0.8);
+    const createdAtMs = new Date(post.created_at || post.createdAt || 0).getTime();
+    const ageHrs = Math.max(0, (now - createdAtMs) / 36e5);
+    const freshness = Math.exp(-ageHrs / 48);
+    const exploreScore = quality * 0.4 + freshness * 0.6;
+    return { post, vec, feat, exploreScore, score: 0, reasonTags: feat?.top_aesthetics || [], createdAtMs };
+  });
+
+  // 4. Sort by explore score, then sample with randomness
+  exploreScored.sort((a, b) => b.exploreScore - a.exploreScore);
+  const topPool = exploreScored.slice(0, count * 5);
+  // Shuffle the top pool
+  for (let i = topPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [topPool[i], topPool[j]] = [topPool[j], topPool[i]];
+  }
+
+  return topPool.slice(0, count).map((item) => ({
+    ...item,
+    _is_explore: true,
+  }));
+}
+
+function assembleExploreSlotFeed(scoredPage, explorePosts, pageSize) {
+  const feed = [];
+  const explorePositions = getExplorePositions(pageSize);
+  let scoreIdx = 0;
+  let exploreIdx = 0;
+
+  for (let i = 0; i < pageSize && (scoreIdx < scoredPage.length || exploreIdx < explorePosts.length); i++) {
+    if (explorePositions.includes(i) && exploreIdx < explorePosts.length) {
+      feed.push(explorePosts[exploreIdx++]);
+    } else if (scoreIdx < scoredPage.length) {
+      feed.push(scoredPage[scoreIdx++]);
+    }
+  }
+
+  return feed;
+}
+
 export async function getFeed(req, res) {
   const traceId = (req.headers["x-request-id"] || `tr_${Date.now()}_${Math.random().toString(16).slice(2)}`).toString();
   res.setHeader("Cache-Control", "no-store");
@@ -6439,20 +6687,7 @@ export async function getFeed(req, res) {
     const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const promotionBatchLimit = Math.max(12, Math.min(Number(limit) || 60, 120));
-    if (seedAssetModel.normalizeSeedVerseType(verseType) === AESTHETIC_VERSE_TYPE) {
-      try {
-        await promoteEligibleSeedAssets({
-          verseType,
-          limit: promotionBatchLimit,
-        });
-      } catch (promotionErr) {
-        logger.warn(
-          { err: promotionErr, context: "getFeed.promoteEligibleSeedAssets", traceId, verseType },
-          "Eligible seed asset promotion pass failed"
-        );
-      }
-    }
+    // NOTE: promoteEligibleSeedAssets moved to background job (Wave 3) — no longer runs in feed path
 
     // Part 10: fetch followed subaccount IDs in parallel with posts
     const [allPostsRaw, followedIds] = await Promise.all([
@@ -6694,6 +6929,15 @@ export async function getFeed(req, res) {
       }
     }
 
+    // Wave 3: Batch-load unengaged impression counts for scoring penalty
+    let impressionMap = null;
+    try {
+      const candidatePostIds = candidates.map(({ post }) => String(post.id));
+      impressionMap = await verseModel.getUnengagedImpressionCounts(userId, candidatePostIds);
+    } catch (impErr) {
+      logger.warn({ err: impErr, context: "getFeed.impressionCounts" }, "Impression count load failed — scoring without penalty");
+    }
+
     // scoring
     let postsWithEmb = 0;
     let usedEmbCount = 0;
@@ -6710,14 +6954,7 @@ export async function getFeed(req, res) {
       const viewCount = Number(post.view_count || 0);
       const pop = Math.log(1 + (likeCount * 1.0) + (commentCount * 0.8) + (viewCount * 0.1)) / 5;
 
-      // keyword sim
-      const simTasteKW = dotAesthetic(vec, tasteVecNorm);
-      const simSeedKW = seedVecNorm ? dotAesthetic(vec, seedVecNorm) : 0;
-
-      // if seedVec exists, bias toward it; otherwise taste
-      const simKW = seedVecNorm ? (0.72 * simSeedKW + 0.28 * simTasteKW) : simTasteKW;
-
-      // embedding sim
+      // Wave 2: Pure embedding similarity (keyword blend removed from scoring)
       const pEmb = getFeatEmbedding(feat);
       if (pEmb) postsWithEmb += 1;
 
@@ -6726,25 +6963,32 @@ export async function getFeed(req, res) {
 
       if (useEmb) usedEmbCount += 1;
 
-      // CLIP-first weighting
-      // stronger when user is actively searching/discovering
-      const wEmb = seedEmb ? 0.86 : 0.78;
-      const sim = useEmb ? (wEmb * simEmb + (1 - wEmb) * simKW) : simKW;
+      // Keyword similarity kept only as fallback when no embedding available
+      const simKW = seedVecNorm
+        ? (0.72 * dotAesthetic(vec, seedVecNorm) + 0.28 * dotAesthetic(vec, tasteVecNorm))
+        : dotAesthetic(vec, tasteVecNorm);
+
+      // Wave 2: embedding-only when available, keyword fallback otherwise
+      const sim = useEmb ? simEmb : simKW;
 
       // tiny aesthetic boost (keywords as “cherry”)
       const aestheticBoost = aestheticId ? Math.min(0.06, Number(vec?.[aestheticId] || 0) * 0.06) : 0;
 
-      const exploreJitter = seedVecNorm ? 0 : (stableUnitFloatFromString(`${userId}:${post.id}`) * 0.03);
+      // Wave 3: exploreJitter removed — replaced by real explore slots
+
+      // Wave 3: impression-aware penalty (batch-loaded above scoring loop)
+      const unengagedCount = impressionMap ? (impressionMap.get(String(post.id)) || 0) : 0;
+      const impressionPenalty = -0.04 * Math.min(unengagedCount, 4);
 
       const socialBoost = followedSubaccountIds.has(post.verse_subaccount_id) ? 0.08 : 0;
-      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + exploreJitter + socialBoost;
+      const score = (0.60 * sim) + (0.24 * recency) + (0.12 * pop) + aestheticBoost + impressionPenalty + socialBoost;
 
       const reasonTags =
         seedVecNorm
           ? (seedTop || topAesthetics(seedVecNorm, 3))
           : (feat?.top_aesthetics || topAesthetics(vec, 3));
 
-      return { post, score, reasonTags, createdAtMs, _dbg: { useEmb, simEmb, simKW } };
+      return { post, score, reasonTags, createdAtMs, _dbg: { useEmb, simEmb, simKW, _emb_sim: simEmb, _recency: recency, _pop: pop, _aestheticBoost: aestheticBoost, _impressionPenalty: impressionPenalty, _socialBoost: socialBoost, _score: score } };
     });
 
     // sort=latest → pure chronological; otherwise score-based (trending / for_you)
@@ -6763,6 +7007,26 @@ export async function getFeed(req, res) {
         const ib = BigInt(String(b.post.id));
         return ib > ia ? 1 : ib < ia ? -1 : 0;
       });
+    }
+
+    // Tripwire 7+13: Feed score breakdown sampling (5% of requests) — Wave 3 updated
+    if (Math.random() < 0.05 && scored.length > 0) {
+      const breakdown = scored.slice(0, 5).map(p => ({
+        post_id: p.post.id,
+        emb_sim: p._dbg?._emb_sim ?? p._dbg?.simEmb ?? 0,
+        recency: p._dbg?._recency ?? 0,
+        pop: p._dbg?._pop ?? 0,
+        aesthetic_boost: p._dbg?._aestheticBoost ?? 0,
+        social_boost: p._dbg?._socialBoost ?? 0,
+        impression_penalty: p._dbg?._impressionPenalty ?? 0,
+        is_explore: p._is_explore || false,
+        final_score: p._dbg?._score ?? p.score,
+      }));
+      verseModel.insertFeedScoreTripwire({
+        user_id: userId,
+        top5_breakdown: breakdown,
+        wave_version: "feed_intelligence",
+      }).catch(() => {});
     }
 
     // cursor gating
@@ -6796,10 +7060,25 @@ export async function getFeed(req, res) {
     }
 
     const pageSize = Math.max(6, Math.min(96, Number(limit) || 60));
-    const page = gated.slice(0, pageSize);
+    let page = gated.slice(0, pageSize);
+
+    // ── Wave 3: Explore slots ─────────────────────────────────────────
+    // Reserve 10% of feed positions for explore posts (from outside user's top aesthetics)
+    // Only for taste-based feeds (not seed/discovery queries, not latest sort)
+    if (!seedVecNorm && sort !== "latest" && page.length >= 6) {
+      try {
+        const exploreCount = Math.max(1, Math.floor(pageSize * 0.1));
+        const explorePosts = await getExplorePosts(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds);
+        if (explorePosts.length > 0) {
+          page = assembleExploreSlotFeed(page, explorePosts, pageSize);
+        }
+      } catch (exploreErr) {
+        logger.warn({ err: exploreErr, context: "getFeed.exploreSlots" }, "Explore slot selection failed — serving without explore");
+      }
+    }
 
     let nextCursor = null;
-    if (page.length === pageSize && gated.length > pageSize) {
+    if (page.length >= pageSize && gated.length > pageSize) {
       const last = page[page.length - 1];
       nextCursor = b64urlEncode({
         s: Number(last.score || 0),
@@ -6847,7 +7126,28 @@ export async function getFeed(req, res) {
       top3: page.slice(0, 3).map((x) => ({ id: x.post.id, score: Number(x.score.toFixed(4)), useEmb: x._dbg?.useEmb, simEmb: Number((x._dbg?.simEmb || 0).toFixed(4)) })),
     });
 
-    const items = page.map(({ post, score, reasonTags }) => ({ ...post, score, reasonTags }));
+    const items = page.map(({ post, score, reasonTags, _is_explore }) => ({
+      ...post,
+      score,
+      reasonTags,
+      ...(_is_explore ? { _is_explore: true } : {}),
+    }));
+
+    // Wave 3: Batch-insert impressions asynchronously (non-blocking)
+    setImmediate(async () => {
+      try {
+        const impressionRows = items.map((item, index) => ({
+          user_id: userId,
+          post_id: String(item.id),
+          shown_at: new Date().toISOString(),
+          feed_position: index,
+          engaged: false,
+        }));
+        await verseModel.batchInsertImpressions(impressionRows);
+      } catch (impErr) {
+        logger.warn({ err: impErr, context: "getFeed.impressionWrite" }, "Failed to write feed impressions");
+      }
+    });
 
     return res.json({
       items,
@@ -6919,7 +7219,24 @@ export async function logFeedEvent(req, res) {
       logger.warn({ err: e, context: "verseService.logFeedEvent", traceId, verseType, eventType }, "Feed event insert failed");
     }
 
-    // taste update (keyword vec) 
+    // Wave 3: Mark impression as engaged (fire-and-forget)
+    if (postId) {
+      verseModel.markImpressionEngaged(userId, String(postId)).catch(() => {});
+    }
+
+    // Wave 3: Log explore slot engagement (fire-and-forget)
+    if (postId && meta?._is_explore) {
+      const postAesthetic = meta?.top_aesthetic || null;
+      verseModel.insertExploreEngagementTripwire({
+        user_id: userId,
+        post_id: String(postId),
+        post_aesthetic: postAesthetic,
+        event_type: eventType,
+        was_explore_slot: true,
+      }).catch(() => {});
+    }
+
+    // taste update (keyword vec)
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
     const oldTaste = profile?.taste_vec || emptyVec();
 
@@ -7311,7 +7628,6 @@ async function applyTasteSignalFromPostInteraction({
   if (!subAcc?.id) return { ok: false, reason: "subacc_missing" };
 
   const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
-  const oldTaste = profile?.taste_vec || emptyVec();
 
   let feat = null;
   try {
@@ -7339,16 +7655,48 @@ async function applyTasteSignalFromPostInteraction({
   if (!targetVec) return { ok: false, reason: "target_vec_missing" };
 
   const alpha = eventAlpha(eventType, weight);
+  const nowIso = new Date().toISOString();
+
+  // Wave 2: Apply exponential decay before blending
+  applyTasteDecay(profile);
+
+  // Wave 2: PRIMARY — update taste_emb (CLIP 512-dim space)
+  let tasteEmbUpdated = false;
+  let tasteEmbNorm = 0;
+  const targetEmb =
+    parseVectorLiteral(feat?.img_emb) ||
+    parseVectorLiteral(feat?.txt_emb) ||
+    null;
+
+  let nextTasteEmbArr = null;
+  if (targetEmb) {
+    const oldTasteEmb = profile?._decayedTasteEmb || parseVectorLiteral(profile?.taste_emb) || null;
+    nextTasteEmbArr = blendEmb(oldTasteEmb, targetEmb, alpha);
+    const tasteEmbText = toVectorLiteral(nextTasteEmbArr);
+
+    if (tasteEmbText) {
+      await verseModel.upsertFeedUserTasteEmb({
+        subAccId: subAcc.id,
+        verseType,
+        tasteEmbText,
+      });
+      tasteEmbUpdated = true;
+      tasteEmbNorm = Math.sqrt(nextTasteEmbArr.reduce((s, v) => s + v * v, 0));
+    }
+  }
+
+  // SECONDARY — update taste_vec (keyword space, for interpretability)
+  const oldTaste = profile?.taste_vec || emptyVec();
   const nextTaste = blendTaste(oldTaste, targetVec, alpha);
 
   await verseModel.upsertFeedUserProfile({
     subAccId: subAcc.id,
     verseType,
     tasteVec: nextTaste,
+    lastTasteUpdateAt: nowIso,
   });
 
-  // Part 1 fix: also write to verse_feed_events so the lately layer sees
-  // likes, saves, comments, and other high-weight interaction signals.
+  // Write feed event so the lately layer sees this interaction
   verseModel.insertFeedEvent({
     subAccId: subAcc.id,
     verseType,
@@ -7359,30 +7707,23 @@ async function applyTasteSignalFromPostInteraction({
     meta: { source: "post_interaction" },
   }).catch((err) => logger.error({ err, context: 'feedEventInsert' }, 'Failed to insert feed event from interaction'));
 
-  let tasteEmbUpdated = false;
+  // Tripwire 5: Log taste update (fire-and-forget)
   try {
-    const targetEmb =
-      parseVectorLiteral(feat?.img_emb) ||
-      parseVectorLiteral(feat?.txt_emb) ||
-      null;
-
-    if (targetEmb) {
-      const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
-      const nextTasteEmb = blendEmb(oldTasteEmb, targetEmb, alpha);
-      const tasteEmbText = toVectorLiteral(nextTasteEmb);
-
-      if (tasteEmbText) {
-        await verseModel.upsertFeedUserTasteEmb({
-          subAccId: subAcc.id,
-          verseType,
-          tasteEmbText,
-        });
-        tasteEmbUpdated = true;
-      }
-    }
-  } catch (e) {
-    logger.warn({ err: e, context: 'applyTasteSignalFromPostInteraction' }, 'Embedding update failed');
-  }
+    const postAesthetic = targetVec ? Object.entries(targetVec).sort((a, b) => b[1] - a[1])[0]?.[0] : null;
+    const top3Sims = tasteEmbUpdated && nextTasteEmbArr && _aesthetics?.length
+      ? classifyEmbAgainstCanonicals(nextTasteEmbArr, _aesthetics)?.top3 || []
+      : [];
+    verseModel.insertTasteUpdateTripwire({
+      user_id: userId,
+      event_type: eventType,
+      post_id: pid,
+      post_aesthetic: postAesthetic,
+      alpha_applied: alpha,
+      taste_emb_magnitude: tasteEmbNorm,
+      top3_aesthetic_sims: top3Sims,
+      wave_version: "feed_intelligence",
+    }).catch(() => {});
+  } catch (_) {}
 
   if (refreshTracker) {
     refreshAestheticTrackerSnapshot({
