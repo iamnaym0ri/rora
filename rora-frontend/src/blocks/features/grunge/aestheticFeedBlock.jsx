@@ -250,7 +250,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         key={`feed-${feedNonce}`}
         mode={behavior?.mode || "media"}
         data={data}
-        ui={{ title: "", dense: true, variant: "masonry", card: "media" }}
+        ui={{ title: "", dense: true, variant: "masonry", displayMode: "masonry", card: "media" }}
         behavior={{ ...behavior, filters }}
         interaction={{
           mode: hideMode ? "hide" : "open",

@@ -962,13 +962,27 @@ export default function AestheticProfileExpandedBlock({
   const [rightPane, setRightPane] = useState(buildInitialRightPane);
   useEffect(() => {
     if (rightPane?.type === "connections" || rightPane?.type === "connectionProfile") return;
+
+    const keepCurrentBoard =
+      rightPane?.type === "board"
+      && rightPane?.boardId != null
+      && boards.some((board) => String(board?.id) === String(rightPane.boardId));
+    const keepCurrentPost =
+      rightPane?.type === "post"
+      && rightPane?.postId != null
+      && (Boolean(findPostById(rightPane.postId)) || Boolean(rightPane?.seedItem));
+
+    if (keepCurrentBoard || keepCurrentPost || rightPane?.type === "editBoard") {
+      return;
+    }
+
     const initial = buildInitialRightPane();
     setRightPane(initial);
     // Eagerly fetch full board if the overlay opened focused on a board
     if (initial.type === "board" && initial.boardId) {
       fetchFullBoard(initial.boardId);
     }
-  }, [buildInitialRightPane, fetchFullBoard, rightPane?.type]);
+  }, [boards, buildInitialRightPane, fetchFullBoard, findPostById, rightPane]);
 
   useEffect(() => {
     setConnections({ followers: [], following: [] });

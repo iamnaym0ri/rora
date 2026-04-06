@@ -240,15 +240,22 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const defaultLane = verseSettings?.feed?.defaultLane || null;
 
   const uiCfg = useMemo(
-    () => ({
-      title: ui?.title ?? "",
-      dense: ui?.dense ?? false,
-      variant: ui?.variant || (mode === "media" ? "masonry" : "list"),
-      card: ui?.card || (mode === "media" ? "media" : "default"),
-      displayMode: ui?.displayMode || "grid",
-      cardWeight: ui?.cardWeight || "medium",
-      contentDensity: ui?.contentDensity || "normal",
-    }),
+    () => {
+      const resolvedVariant = ui?.variant || (mode === "media" ? "masonry" : "list");
+      const resolvedDisplayMode =
+        ui?.displayMode ||
+        (resolvedVariant === "masonry" ? "masonry" : "grid");
+
+      return {
+        title: ui?.title ?? "",
+        dense: ui?.dense ?? false,
+        variant: resolvedVariant,
+        card: ui?.card || (mode === "media" ? "media" : "default"),
+        displayMode: resolvedDisplayMode,
+        cardWeight: ui?.cardWeight || "medium",
+        contentDensity: ui?.contentDensity || "normal",
+      };
+    },
     [ui, mode]
   );
 
