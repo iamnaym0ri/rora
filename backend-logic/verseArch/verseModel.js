@@ -318,31 +318,89 @@ export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
 export async function fetchVersePayload(verseId) {
   const { data, error } = await supabase
     .from("verses")
-    .select("payload")
+    .select("compiled_payload")
     .eq("verse_id", verseId)
     .single();
 
   if (error) throw error;
-  return data.payload;
+  return data.compiled_payload;
 }
 
-export async function fetchSubAccountUser(userId, verseType) {
-  const { data, error } = await supabase
-    .from("verse_sub_accounts")
+/**
+ * Fetch a user's sub-account for a given verse type.
+ *
+ * Mode 1 (legacy — verseId absent): Query verse_sub_accounts by (user_id, versetype).
+ *   Returns the full row or null.
+ *
+ * Mode 2 (verseId present): Query verse_memberships first.
+ *   If active membership found with subaccount_id → load subaccount by id → return { ...subaccount, membership }.
+ *   If active membership found without subaccount_id → fallback to Mode 1 → return { ...subaccount, membership }.
+ *   If no active membership → return null.
+ *
+ * @param {number} userId - The user's ID
+ * @param {string} verseType - The verse type key (e.g. "aesthetics")
+ * @param {number} [verseId] - Optional verse instance ID for membership-aware lookup
+ * @returns {object|null} The full verse_sub_accounts row (optionally with .membership), or null
+ */
+export async function fetchSubAccountUser(userId, verseType, verseId) {
+  // Mode 1: legacy — no verseId
+  if (verseId == null) {
+    const { data, error } = await supabase
+      .from("verse_sub_accounts")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("versetype", verseType)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data; // null if none
+  }
+
+  // Mode 2: membership-aware lookup
+  const { data: membership, error: memErr } = await supabase
+    .from("verse_memberships")
     .select("*")
     .eq("user_id", userId)
-    .eq("versetype", verseType)
-    .maybeSingle(); // better than .single() if it might not exist yet
+    .eq("verse_id", verseId)
+    .eq("status", "active")
+    .maybeSingle();
 
-  if (error) throw error;
-  return data; // null if none
+  if (memErr) throw memErr;
+  if (!membership) return null;
+
+  // Load subaccount — prefer membership.subaccount_id, fallback to type lookup
+  let subAcc = null;
+  if (membership.subaccount_id) {
+    const { data, error } = await supabase
+      .from("verse_sub_accounts")
+      .select("*")
+      .eq("id", membership.subaccount_id)
+      .maybeSingle();
+    if (error) throw error;
+    subAcc = data;
+  }
+
+  if (!subAcc) {
+    const { data, error } = await supabase
+      .from("verse_sub_accounts")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("versetype", verseType)
+      .maybeSingle();
+    if (error) throw error;
+    subAcc = data;
+  }
+
+  if (!subAcc) return null;
+
+  return { ...subAcc, membership };
 }
 
 export async function resolveVerseIdByName(verseName) {
   const { data, error } = await supabase
     .from("verses")
     .select("verse_id")
-    .eq("payload->>id", verseName)
+    .eq("slug", verseName)
     .single();
 
   if (error) {
@@ -2672,3 +2730,195 @@ export async function getFollowedSubaccountIds(viewerUserId, verseType) {
   return subAccRows.map((r) => r.id);
 }
 
+// ── Phase 4 model functions ──────────────────────────────────
+
+export async function insertVerseInstance(row) {
+  const { data, error } = await supabase
+    .from("verses")
+    .insert(row)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchVerseById(verseId) {
+  const { data, error } = await supabase
+    .from("verses")
+    .select("*")
+    .eq("verse_id", verseId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchVerseBySlug(slug) {
+  const { data, error } = await supabase
+    .from("verses")
+    .select("verse_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchMyVerses(userId) {
+  const { data, error } = await supabase.rpc("get_my_verses", { p_user_id: userId });
+  if (error) throw error;
+  return data || { owned: [], joined: [], invited: [] };
+}
+
+export async function patchVerseAdminConfig(verseId, patch) {
+  const { data, error } = await supabase
+    .from("verses")
+    .update(patch)
+    .eq("verse_id", verseId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function insertVerseInvite(row) {
+  const { data, error } = await supabase
+    .from("verse_invites")
+    .insert(row)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function countRecentInvites(verseId) {
+  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const { count, error } = await supabase
+    .from("verse_invites")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .gte("created_at", oneHourAgo)
+    .is("revoked_at", null);
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function fetchInviteByToken(token) {
+  const { data, error } = await supabase
+    .from("verse_invites")
+    .select("*")
+    .eq("token", token)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchActiveMembership(verseId, userId) {
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .eq("verse_id", verseId)
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function countRecentMembershipJoins(userId) {
+  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+  const { count, error } = await supabase
+    .from("verse_memberships")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gt("joined_at", oneHourAgo);
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function incrementInviteUseCount(inviteId, maxUses) {
+  const maxAttempts = 8;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const { data: invite, error: fetchError } = await supabase
+      .from("verse_invites")
+      .select("use_count")
+      .eq("id", inviteId)
+      .single();
+    if (fetchError) throw fetchError;
+    if (maxUses != null && invite.use_count >= maxUses) return 0;
+
+    const { data: updated, error: updateError } = await supabase
+      .from("verse_invites")
+      .update({ use_count: invite.use_count + 1 })
+      .eq("id", inviteId)
+      .eq("use_count", invite.use_count)
+      .select("id");
+    if (updateError) throw updateError;
+    if ((updated?.length || 0) > 0) return updated.length;
+  }
+
+  const { data: finalInvite, error: finalFetchError } = await supabase
+    .from("verse_invites")
+    .select("use_count")
+    .eq("id", inviteId)
+    .single();
+  if (finalFetchError) throw finalFetchError;
+  if (maxUses != null && finalInvite.use_count >= maxUses) return 0;
+
+  const contentionError = new Error("Invite use counter contention exceeded retry budget");
+  contentionError.code = "INVITE_USE_COUNT_CONTENTION";
+  throw contentionError;
+}
+
+export async function upsertMembership(verseId, userId, role) {
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .upsert(
+      { verse_id: verseId, user_id: userId, role, status: "active" },
+      { onConflict: "verse_id,user_id" }
+    )
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function revokeInvite(inviteId) {
+  const { data, error } = await supabase
+    .from("verse_invites")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", inviteId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function countActiveMembers(verseId) {
+  const { count, error } = await supabase
+    .from("verse_memberships")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .eq("status", "active");
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function fetchOwnerDisplayName(ownerUserId) {
+  if (!ownerUserId) return null;
+  // Use verse_sub_accounts profiledata for display name
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .select("profiledata")
+    .eq("user_id", ownerUserId)
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) {
+    // Fallback to auth.users raw_user_meta_data
+    const { data: authUser, error: authErr } = await supabase.auth.admin.getUserById(ownerUserId);
+    if (authErr || !authUser?.user) return null;
+    const meta = authUser.user.user_metadata || authUser.user.raw_user_meta_data || {};
+    return meta.display_name || meta.full_name || meta.name || null;
+  }
+  const pd = data.profiledata || {};
+  return pd.displayName || pd.display_name || pd.username || null;
+}

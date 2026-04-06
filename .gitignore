@@ -46,6 +46,7 @@ lerna-debug.log*
 # Test output
 playwright-report/
 test-results/
+output/playwright/
 
 # OS and editor files
 .DS_Store

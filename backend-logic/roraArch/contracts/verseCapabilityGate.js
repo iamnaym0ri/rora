@@ -22,6 +22,10 @@ const DM_STANDARD_DEFAULTS = {
   "verse.thread.preview": "full",
 };
 
+// PHASE-2-NOTE: this map currently hardcodes capabilities for the four
+// founder verse types. Phase 2 will make this template-driven.
+// Until then, user-created verses will fall through to the
+// default/fallback capability tier (DM_STANDARD_DEFAULTS + "unavailable").
 const CAPABILITIES = {
   aesthetics: {
     "verse.feed.recent": "full",

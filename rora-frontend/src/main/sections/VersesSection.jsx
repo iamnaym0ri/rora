@@ -22,6 +22,7 @@ import {
   emitVerseImpressionOnce,
 } from "../verses/verseEvents.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
+import VerseCreatorFlow from "../../pages/VerseCreatorFlow.jsx";
 
 const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
@@ -172,6 +173,25 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [isTabletVersesLayout, setIsTabletVersesLayout] = useState(false);
   const [tabletRecommendationsOpen, setTabletRecommendationsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
+  const [creatorFlowOpen, setCreatorFlowOpen] = useState(false);
+
+  // ── My Verses tab ──
+  const [hubTab, setHubTab] = useState("discover"); // "myVerses" | "discover"
+  const [myVerses, setMyVerses] = useState({ owned: [], joined: [], invited: [] });
+  const [loadingMyVerses, setLoadingMyVerses] = useState(false);
+
+  const fetchMyVerses = useCallback(async () => {
+    setLoadingMyVerses(true);
+    try {
+      const res = await axios.get("/verses/mine");
+      setMyVerses(res.data || { owned: [], joined: [], invited: [] });
+    } catch { /* silent */ }
+    setLoadingMyVerses(false);
+  }, []);
+
+  useEffect(() => {
+    if (hubTab === "myVerses") fetchMyVerses();
+  }, [hubTab, fetchMyVerses]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -1134,24 +1154,121 @@ export default function VersesSection({ versePriorityContext = null }) {
       <div className="main-section-head main-verse-hub-head">
         <h2 className={`main-verse-hub-title${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
-          <p className="main-verse-hub-subtitle">{`${subtitleUsername}'s joined verses`}</p>
+          <div className="main-verse-hub-subrow">
+            <div className="main-verse-hub-tabs">
+              <button
+                type="button"
+                className={`main-verse-hub-tab${hubTab === "myVerses" ? " is-active" : ""}`}
+                onClick={() => setHubTab("myVerses")}
+              >
+                My Verses
+              </button>
+              <button
+                type="button"
+                className={`main-verse-hub-tab${hubTab === "discover" ? " is-active" : ""}`}
+                onClick={() => setHubTab("discover")}
+              >
+                Discover
+              </button>
+            </div>
+            <button
+              type="button"
+              className="main-verse-createBtn"
+              onClick={() => setCreatorFlowOpen(true)}
+            >
+              <SquarePen size={14} />
+              <span>Create a Verse</span>
+            </button>
+          </div>
         ) : null}
       </div>
 
-      {isTabletVersesLayout ? (
-        <div className={`main-verse-rec-tablet-fab-shell${tabletRecommendationsOpen ? " is-hidden" : ""}`}>
-          <button
-            type="button"
-            className="main-verse-rec-tablet-fab"
-            onClick={() => setTabletRecommendationsOpen(true)}
-            aria-label="Open recommendations panel"
-          >
-            <ChevronRight size={18} />
-          </button>
+      {hubTab === "myVerses" && !verseBrowseMode ? (
+        <div className="main-myverses-panel">
+          {loadingMyVerses ? (
+            <div className="main-inline-loader"><LoadingState compact /></div>
+          ) : (
+            <>
+              {/* Owned */}
+              <div className="main-myverses-group">
+                <h3 className="main-myverses-groupLabel">Your Verses</h3>
+                {(myVerses.owned || []).length === 0 ? (
+                  <p className="main-myverses-empty">You haven't created any verses yet.</p>
+                ) : (myVerses.owned || []).map(v => (
+                  <div key={v.verse_id} className="main-myverses-row">
+                    <div className="main-myverses-rowInfo">
+                      <span className="main-myverses-rowName">{v.name || v.slug}</span>
+                      <span className="main-myverses-rowMeta">{v.member_count ?? 0} members</span>
+                    </div>
+                    <div className="main-myverses-rowActions">
+                      <span className="main-myverses-ownerPill">Your Verse</span>
+                      <button
+                        className="main-myverses-enterBtn"
+                        onClick={() => navigate(`/verse/${v.slug}/feed`)}
+                      >
+                        Enter
+                      </button>
+                      <button
+                        className="main-myverses-manageBtn"
+                        onClick={() => navigate(`/verse/${v.slug}/feed`, { state: { freshCreation: true } })}
+                        title="Manage"
+                      >
+                        <Settings2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Joined */}
+              <div className="main-myverses-group">
+                <h3 className="main-myverses-groupLabel">Joined</h3>
+                {(myVerses.joined || []).length === 0 ? (
+                  <p className="main-myverses-empty">You haven't joined any verses yet.</p>
+                ) : (myVerses.joined || []).map(v => (
+                  <div key={v.verse_id} className="main-myverses-row">
+                    <div className="main-myverses-rowInfo">
+                      <span className="main-myverses-rowName">{v.name || v.slug}</span>
+                      <span className="main-myverses-rowMeta">Joined {v.joined_at ? new Date(v.joined_at).toLocaleDateString() : ""}</span>
+                    </div>
+                    <div className="main-myverses-rowActions">
+                      <button
+                        className="main-myverses-enterBtn"
+                        onClick={() => navigate(`/verse/${v.slug}/feed`)}
+                      >
+                        Enter
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Invited */}
+              <div className="main-myverses-group">
+                <h3 className="main-myverses-groupLabel">Invited</h3>
+                <p className="main-myverses-empty">No pending invites.</p>
+              </div>
+            </>
+          )}
         </div>
       ) : null}
 
-      <div className="main-verse-hub-grid">
+      {(hubTab === "discover" || verseBrowseMode) ? (
+        <>
+          {isTabletVersesLayout ? (
+            <div className={`main-verse-rec-tablet-fab-shell${tabletRecommendationsOpen ? " is-hidden" : ""}`}>
+              <button
+                type="button"
+                className="main-verse-rec-tablet-fab"
+                onClick={() => setTabletRecommendationsOpen(true)}
+                aria-label="Open recommendations panel"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          ) : null}
+
+          <div className="main-verse-hub-grid">
         <div className="main-verse-hero-column">
           {!activeVerse ? (
             <div className="main-empty-state">
@@ -1360,11 +1477,17 @@ export default function VersesSection({ versePriorityContext = null }) {
           </div>
         </>
       ) : null}
+        </>
+      ) : null}
 
       {verseBrowseMode && loadingBrowse ? (
         <div className="main-inline-loader">
           <LoadingState compact />
         </div>
+      ) : null}
+
+      {creatorFlowOpen ? (
+        <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} />
       ) : null}
     </section>
   );

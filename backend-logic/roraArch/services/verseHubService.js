@@ -10,6 +10,7 @@ import {
   invalidateSnapshotCache,
 } from "./recommendationService.js";
 import { recordEventSafe } from "./verseEventService.js";
+import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 
 function summarizeFriendVerseActivity(friendVerseParticipation = {}) {
@@ -214,8 +215,10 @@ export async function joinVerse(req, res) {
   if (!verseType) {
     return res.status(400).json({ message: "verseType is required" });
   }
+  const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
 
   try {
+    // PHASE-2: needs verseId awareness — existing check uses verseType as sole identity
     const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
     const existing = (joinedRows || []).find(
       (row) => normalizeVerseType(row.versetype) === verseType
@@ -237,6 +240,7 @@ export async function joinVerse(req, res) {
       });
     }
 
+    // PHASE-2: needs verseId awareness — deactivation check uses verseType as sole identity
     // Check for deactivated subaccount (rejoin within 30-day window)
     const deactivated = await verseHubModel.findSubaccount(userId, verseType);
     if (deactivated && deactivated.deactivated_at && !deactivated.purged_at) {
@@ -262,7 +266,7 @@ export async function joinVerse(req, res) {
 
     let created;
     try {
-      created = await identityModel.subAccCreation(user, verseType);
+      created = await identityModel.subAccCreation(user, verseType, verseId, "member");
     } catch (createError) {
       if (isDuplicateSubaccountError(createError)) {
         await recordVerseSignal(userId, { verseType, action: "join" });
@@ -571,12 +575,31 @@ export async function leaveVerse(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseKey || req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseKey is required" });
+  const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
 
   const reason = req.body?.reason ? String(req.body.reason).trim().slice(0, 500) : null;
 
   try {
-    // Find subaccount (including deactivated to give good error)
-    const subaccount = await verseHubModel.findSubaccount(userId, verseType);
+    if (verseId != null) {
+      const { data: verseRow, error: verseErr } = await supabase
+        .from("verses")
+        .select("owner_user_id")
+        .eq("verse_id", verseId)
+        .maybeSingle();
+      if (verseErr) throw verseErr;
+      if (verseRow?.owner_user_id != null && Number(verseRow.owner_user_id) === Number(userId)) {
+        return res.status(403).json({
+          message: "Verse owners cannot leave their own verse.",
+          code: "VERSE_OWNER_CANNOT_LEAVE",
+        });
+      }
+    }
+
+    // Prefer membership-aware lookup when verseId is supplied so user-created
+    // instances do not collapse onto template-level verseType identity.
+    const subaccount = verseId != null
+      ? await verseHubModel.findSubaccountByVerseId(userId, verseId)
+      : await verseHubModel.findSubaccount(userId, verseType);
     if (!subaccount) {
       return res.status(404).json({ message: "You are not a member of this verse" });
     }
@@ -588,6 +611,19 @@ export async function leaveVerse(req, res) {
     const result = await verseHubModel.deactivateSubaccount(subaccount.id, reason);
     if (!result) {
       return res.status(500).json({ message: "Failed to deactivate subaccount" });
+    }
+
+    // Deactivate membership if verseId is present
+    if (verseId != null) {
+      try {
+        await supabase
+          .from("verse_memberships")
+          .update({ status: "inactive" })
+          .eq("verse_id", verseId)
+          .eq("user_id", userId);
+      } catch (memErr) {
+        logger.error({ err: memErr, context: "leaveVerse.membershipDeactivate" }, "Failed to deactivate membership");
+      }
     }
 
     // Clean settings references

@@ -1,4 +1,11 @@
 import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+
+function isDuplicateSubaccountError(error) {
+  const code = String(error?.code || "").trim().toUpperCase();
+  const message = String(error?.message || "").toLowerCase();
+  return code === "23505" || message.includes("duplicate key") || message.includes("already exists");
+}
 
 export async function saveUser(username, password, name, email) {
   const { data, error } = await supabase.rpc("save_user", {
@@ -148,7 +155,17 @@ export async function findUserProfile(userId) {
   return data;
 }
 
-export async function subAccCreation(user, type) {
+/**
+ * Create a sub-account for a user in a given verse type.
+ * When verseId is provided, also upserts a verse_memberships row.
+ *
+ * @param {object} user - The user object (must have .id)
+ * @param {string} type - The verse type key (e.g. "aesthetics")
+ * @param {number} [verseId] - Optional verse instance ID for membership tracking
+ * @param {string} [role='member'] - Optional membership role
+ * @returns {object} The created subaccount row
+ */
+export async function subAccCreation(user, type, verseId, role = "member") {
   if (!user?.id) {
     throw new Error("subAccCreation requires a valid user.id");
   }
@@ -192,14 +209,66 @@ export async function subAccCreation(user, type) {
     p_acc_settings: defaultAccSettings,
   });
 
-  if (error) throw error;
+  let created = Array.isArray(data) ? data[0] : data;
+  if (error) {
+    if (!isDuplicateSubaccountError(error)) throw error;
 
-  const created = Array.isArray(data) ? data[0] : data;
+    const { data: existing, error: existingError } = await supabase
+      .from("verse_sub_accounts")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("versetype", verseType)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (!existing) throw error;
+
+    created = existing;
+    if (existing.deactivated_at && !existing.purged_at) {
+      const { data: reactivated, error: reactivateError } = await supabase
+        .from("verse_sub_accounts")
+        .update({
+          deactivated_at: null,
+          purge_after: null,
+          purged_at: null,
+          leave_reason: null,
+        })
+        .eq("id", existing.id)
+        .select()
+        .single();
+      if (reactivateError) throw reactivateError;
+      created = reactivated;
+    }
+  }
+
   if (!created) {
     const emptyResultError = new Error("create_sub_account returned no row");
     emptyResultError.code = "EMPTY_CREATE_SUB_ACCOUNT_RESULT";
     throw emptyResultError;
   }
+
+  // When verseId is provided, upsert a verse_memberships row
+  if (verseId != null) {
+    const safeRole = String(role || "member").trim().toLowerCase();
+    const { error: membershipError } = await supabase
+      .from("verse_memberships")
+      .upsert(
+        {
+          verse_id: verseId,
+          user_id: user.id,
+          role: safeRole,
+          subaccount_id: created.id,
+          status: "active",
+        },
+        { onConflict: "verse_id,user_id" }
+      );
+    if (membershipError) {
+      logger.error(
+        { err: membershipError, userId: user.id, verseId, verseType, subaccountId: created.id },
+        "subAccCreation membership upsert failed"
+      );
+    }
+  }
+
   return created;
 }
 

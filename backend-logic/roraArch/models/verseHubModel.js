@@ -436,6 +436,44 @@ export async function findSubaccount(userId, verseType) {
   return data || null;
 }
 
+export async function findSubaccountByVerseId(userId, verseId) {
+  const id = Number(verseId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select(`
+      id,
+      verse_id,
+      user_id,
+      role,
+      status,
+      subaccount_id,
+      joined_at,
+      subaccount:verse_sub_accounts (
+        id,
+        user_id,
+        versetype,
+        profiledata,
+        created_at,
+        acc_settings,
+        deactivated_at,
+        purge_after,
+        purged_at
+      )
+    `)
+    .eq("verse_id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    if (recoverableSchemaError(error)) return null;
+    throw error;
+  }
+
+  return data?.subaccount || null;
+}
+
 /**
  * Deactivate a subaccount (leave verse).
  */
@@ -521,11 +559,21 @@ export async function markPurged(subaccountId) {
 export async function purgeSubaccountDependents(subaccountId) {
   const counts = {};
 
+  const { data: subaccountRow, error: subaccountLookupError } = await supabase
+    .from("verse_sub_accounts")
+    .select("user_id, versetype")
+    .eq("id", subaccountId)
+    .maybeSingle();
+  if (subaccountLookupError) throw subaccountLookupError;
+  const userId = subaccountRow?.user_id ?? null;
+  const verseType = subaccountRow?.versetype ?? null;
+
   // Delete verse_user_settings
   const { error: e1, count: c1 } = await supabase
     .from("verse_user_settings")
     .delete({ count: "exact" })
-    .eq("subaccount_id", subaccountId);
+    .eq("user_id", userId)
+    .eq("verse_type", verseType);
   if (e1 && !relationMissing(e1)) {
     logger.warn({ err: e1, subaccountId, table: "verse_user_settings" }, "Subaccount purge dependent delete failed");
   }

@@ -82,7 +82,17 @@
       "Bash(pip install:*)",
       "Bash(python aestheticBuilder/expand_canonicals.py)",
       "Bash(python aestheticBuilder/hotfix_fairycore_ethereal.py)",
-      "Bash(echo \"EXIT: $?\")"
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(psql \"postgresql://postgres.tsghhaohnxlbdsrawsbc:JN0704631288KOji77%3F%21@aws-0-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require\" -c \"\\\\dt\")",
+      "Bash(mv:*)",
+      "Bash(mv index.js index.cjs)",
+      "Bash(mv compiler.js compiler.cjs)",
+      "Bash(mv validator.js validator.cjs)",
+      "Bash(mv templates/aesthetic_club.js templates/aesthetic_club.cjs)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(ls /home/iamnaym0ri/projects/rora/rora-frontend/src/pages/*.jsx)",
+      "Bash(npx -y acorn --ecma2022 --module --allow-import-export-everywhere rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx)",
+      "Bash(npx -y acorn-jsx --ecma2022 rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx)"
     ]
   }
 }

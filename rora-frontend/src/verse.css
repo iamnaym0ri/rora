@@ -14231,3 +14231,484 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     padding: 0 10px;
   }
 }
+
+/* ============================================================
+   PHASE 6 — FeedBlock displayMode / cardWeight / contentDensity
+   ============================================================ */
+
+/* --- displayMode: stack --- */
+.feed-block.display-stack .feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.feed-block.display-stack .feed-card {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* --- displayMode: grid (default — matches existing) --- */
+.feed-block.display-grid .feed-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+/* --- displayMode: masonry --- */
+.feed-block.display-masonry .feed-list {
+  columns: 3;
+  column-gap: 0.5rem;
+}
+.feed-block.display-masonry .feed-card {
+  break-inside: avoid;
+  margin-bottom: 0.5rem;
+}
+
+/* --- displayMode: editorial --- */
+.feed-block.display-editorial .feed-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.feed-block.display-editorial .feed-card:first-child {
+  grid-column: 1 / -1;
+}
+.feed-block.display-editorial .feed-card:first-child .fc-img {
+  max-height: 400px;
+  object-fit: cover;
+}
+
+/* --- cardWeight: light --- */
+.feed-block.weight-light .feed-card {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.feed-block.weight-light .feed-card .fc-meta,
+.feed-block.weight-light .feed-card .fc-caption {
+  font-weight: 300;
+}
+
+/* --- cardWeight: medium (default — no overrides needed) --- */
+
+/* --- cardWeight: heavy --- */
+.feed-block.weight-heavy .feed-card {
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.feed-block.weight-heavy .feed-card .fc-meta,
+.feed-block.weight-heavy .feed-card .fc-caption,
+.feed-block.weight-heavy .feed-card .feed-title {
+  font-weight: 600;
+}
+
+/* --- contentDensity: comfortable --- */
+.feed-block.density-comfortable .feed-list {
+  gap: 1.25rem;
+}
+.feed-block.density-comfortable .feed-card {
+  padding: 0.75rem;
+}
+
+/* --- contentDensity: normal (default — no overrides needed) --- */
+
+/* --- contentDensity: compact --- */
+.feed-block.density-compact .feed-list {
+  gap: 0.4rem;
+}
+.feed-block.density-compact .feed-card {
+  padding: 0.2rem;
+}
+
+/* --- contentDensity: dense --- */
+.feed-block.density-dense .feed-list {
+  gap: 0.2rem;
+}
+.feed-block.density-dense .feed-card {
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ============================================================
+   PHASE 6 — ChatBlock atmosphere modes
+   ============================================================ */
+
+/* --- atmosphere: intimate --- */
+.v-chat.atmosphere-intimate .v-chat-msg {
+  padding: 0.6rem 0.75rem;
+}
+.v-chat.atmosphere-intimate .v-chat-msg .v-chat-body {
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+}
+.v-chat.atmosphere-intimate .v-chat-compose {
+  opacity: 0.85;
+}
+.v-chat.atmosphere-intimate .v-chat-memberCount {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.45);
+  margin-top: 2px;
+}
+
+/* --- atmosphere: open (default — no overrides needed) --- */
+
+/* --- atmosphere: announcement --- */
+.v-chat.atmosphere-announcement .v-chat-msg {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.v-chat.atmosphere-announcement .v-chat-msg .v-chat-body {
+  background: none;
+}
+.v-chat.atmosphere-announcement .v-chat-msg .v-chat-text {
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.v-chat.atmosphere-announcement .v-chat-replyAction {
+  display: none;
+}
+.v-chat-announcementBar {
+  text-align: center;
+  padding: 0.75rem;
+  color: rgba(255,255,255,0.35);
+  font-size: 0.8rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ============================================================
+   PHASE 6 — VerseIdentityBlock
+   ============================================================ */
+.v-identity {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.v-identity-hero {
+  position: relative;
+  min-height: 160px;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.5rem;
+}
+
+.v-identity-heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.v-identity-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.v-identity-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.v-identity-tagline {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.4;
+}
+
+.v-identity-manage {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(0,0,0,0.4);
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s, color 0.15s;
+}
+
+.v-identity-manage:hover {
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+}
+
+/* ============================================================
+   PHASE 6 — Tone CSS custom properties
+   ============================================================ */
+.verse-surface[data-tone="intimate"] {
+  --tone-gap: 1.5rem;
+  --tone-radius: 14px;
+  --tone-font-weight: 400;
+}
+
+.verse-surface[data-tone="expressive"] {
+  --tone-gap: 1rem;
+  --tone-radius: 10px;
+  --tone-font-weight: 500;
+}
+
+.verse-surface[data-tone="archival"] {
+  --tone-gap: 0.75rem;
+  --tone-radius: 6px;
+  --tone-font-weight: 400;
+}
+
+.verse-surface[data-tone="electric"] {
+  --tone-gap: 0.5rem;
+  --tone-radius: 4px;
+  --tone-font-weight: 600;
+}
+
+.v-identity-members {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.35);
+  margin-top: 0.25rem;
+}
+
+/* ═══════════════════════════════════════
+   Verse Owner Panel
+   ═══════════════════════════════════════ */
+
+.vop-root {
+  background: #090909;
+  color: rgba(255,255,255,0.88);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  font-size: 0.88rem;
+  max-height: 90vh;
+}
+
+.vop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.vop-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(255,255,255,0.92);
+}
+
+.vop-closeBtn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.45);
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.vop-closeBtn:hover { color: rgba(255,255,255,0.8); }
+
+.vop-error {
+  margin: 0 22px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(220,80,80,0.08);
+  border: 1px solid rgba(220,80,80,0.18);
+  color: rgba(255,180,180,0.92);
+  font-size: 0.76rem;
+}
+
+.vop-section {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.vop-section:last-child { border-bottom: none; }
+
+.vop-sectionLabel {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+}
+
+.vop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  min-height: 30px;
+}
+
+.vop-rowLabel {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.5);
+  flex-shrink: 0;
+}
+
+.vop-rowValue {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.85);
+  text-align: right;
+}
+
+.vop-editable {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.85);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  text-align: right;
+  transition: background 0.15s;
+}
+.vop-editable:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.vop-inlineInput {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.9);
+  font-size: 0.82rem;
+  padding: 4px 8px;
+  outline: none;
+  width: 180px;
+  text-align: right;
+}
+.vop-inlineInput:focus {
+  border-color: rgba(255,255,255,0.25);
+}
+
+.vop-statusPill {
+  background: rgba(80,200,120,0.12);
+  color: rgba(80,200,120,0.85);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.02em;
+}
+
+/* Invite section */
+.vop-inviteRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+
+.vop-inviteUrl {
+  font-size: 0.76rem;
+  color: rgba(255,255,255,0.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.vop-copyBtn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.85);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.vop-copyBtn:hover { background: rgba(255,255,255,0.14); }
+
+.vop-muted {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+}
+
+.vop-inviteActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vop-actionBtn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.vop-actionBtn:hover { background: rgba(255,255,255,0.1); }
+.vop-actionBtn--danger { color: rgba(220,80,80,0.8); }
+.vop-actionBtn--danger:hover { background: rgba(220,80,80,0.08); }
+.vop-actionBtn--primary { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); }
+.vop-actionBtn--primary:hover { background: rgba(255,255,255,0.16); }
+
+/* Atmosphere section */
+.vop-atmoField {
+  margin-bottom: 12px;
+}
+
+.vop-atmoOptions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.vop-atmoChip {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  color: rgba(255,255,255,0.65);
+  font-size: 0.76rem;
+  padding: 4px 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.vop-atmoChip:hover { background: rgba(255,255,255,0.08); }
+.vop-atmoChip.is-active {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.95);
+}
+
+.vop-atmoActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

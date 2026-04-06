@@ -35,6 +35,15 @@ function rateLimit(prefix, windowSec, limit) {
 
 const router = express.Router();
 
+// Phase 4 endpoints
+router.post("/create", requireAuth, verseService.createVerseInstance);
+router.get("/mine", requireAuth, verseService.getMyVerses);
+router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
+router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
+router.get("/join/:token", verseService.resolveVerseInvite);
+router.post("/join/:token", requireAuth, verseService.acceptVerseInvite);
+router.delete("/:id/invites/:token", requireAuth, verseService.revokeVerseInvite);
+
 //POST verse
 router.post("/enter/:verseId", requireAuth, verseService.verse);
 

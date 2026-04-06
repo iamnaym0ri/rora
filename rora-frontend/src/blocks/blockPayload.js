@@ -10,6 +10,8 @@ import AestheticProfileCanvasBlock from "./features/aestheticProfileCanvas.jsx";
 import AestheticFeedBlock from "./features/grunge/aestheticFeedBlock.jsx";
 import AestheticGuidanceBlock from "./features/aestheticGuidanceBlock.jsx";
 import NavbarBlock from "./features/navBarBlock.jsx";
+import VerseIdentityBlock from "./features/verseIdentityBlock.jsx";
+import VerseOwnerPanelBlock from "./features/verseOwnerPanelBlock.jsx";
 import ChatLobbyBlock from "./features/chatLobby.jsx";
 import DiscoverRoomsBlock from "./features/discoverRooms.jsx";
 import DmThreadsBlock from "./features/dmThreadBlock.jsx";
@@ -62,6 +64,9 @@ const blockPayload = {
   chat: ChatBlock,
   news: NewsBlock,
   settings: VerseSettingsBlock,
+  verseSettings: VerseSettingsBlock,
+  verseIdentity: VerseIdentityBlock,
+  verseOwnerPanel: VerseOwnerPanelBlock,
   aestheticDiscovery: AestheticDiscoveryBlock,
   aestheticProfileCanvas: AestheticProfileCanvasBlock,
   aestheticGuidance: AestheticGuidanceBlock,

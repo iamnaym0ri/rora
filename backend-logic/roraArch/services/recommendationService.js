@@ -21,7 +21,6 @@ import {
   V1_WEIGHTS,
   V1_PENALTIES,
   SNAPSHOT_CACHE_TTL_MS,
-  VERSE_CATALOG,
   RECOMMENDATION_SIGNAL_WEIGHTS,
   RECOMMENDATION_PENALTIES,
 } from "./recommendationConfig.js";
@@ -161,8 +160,6 @@ async function loadUserSettings(userId) {
 }
 
 // ─── V0 recordVerseSignal (kept for backward compat) ─────────────────
-
-const VERSE_SET = new Set(VERSE_CATALOG.map(v => v.verseType));
 
 function normalizeAction(action) {
   const clean = String(action || "").trim().toLowerCase();

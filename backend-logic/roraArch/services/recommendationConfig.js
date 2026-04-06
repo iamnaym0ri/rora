@@ -7,42 +7,22 @@
  * and co-occurrence similarity replace them.
  */
 
-// ─── Legacy V0 (kept for backward compat during transition) ─────────
+// ─── Dynamic verse catalog (replaces legacy static VERSE_CATALOG) ────
 
-export const VERSE_CATALOG = [
-  {
-    verseType: "aesthetics",
-    title: "Aesthetics Verse",
-    description: "Style, moodboards, creators, and visual culture.",
-    status: "beta",
-    tags: ["visual", "style", "creator", "social"],
-    launchOrder: 1,
-  },
-  {
-    verseType: "tech",
-    title: "Tech Verse",
-    description: "Code, products, builders, and innovation discussions.",
-    status: "v0",
-    tags: ["builder", "knowledge", "innovation", "social"],
-    launchOrder: 2,
-  },
-  {
-    verseType: "anime",
-    title: "Anime Verse",
-    description: "Series, fan culture, discovery, and community threads.",
-    status: "v0",
-    tags: ["fandom", "visual", "community", "social"],
-    launchOrder: 3,
-  },
-  {
-    verseType: "car",
-    title: "Car Verse",
-    description: "Builds, performance, and enthusiast community.",
-    status: "v0",
-    tags: ["hobby", "builder", "community", "social"],
-    launchOrder: 4,
-  },
-];
+import { supabase } from "../../shared/db.js";
+
+/**
+ * Fetch enabled + public verse keys from the database.
+ * @returns {Promise<string[]>} Array of verse_key strings
+ */
+export async function getVerseCatalog() {
+  const { data } = await supabase
+    .from("verse_metadata")
+    .select("verse_key")
+    .eq("is_enabled", true)
+    .eq("is_public", true);
+  return data?.map((r) => r.verse_key) ?? [];
+}
 
 export const VERSE_RELATION_MATRIX = {
   aesthetics: { anime: 0.68, tech: 0.34, car: 0.21 },

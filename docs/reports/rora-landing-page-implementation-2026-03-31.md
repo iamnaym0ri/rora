@@ -123,9 +123,7 @@ Automated verification:
 Manual verification:
 
 - Browser automation pass against the live dev server using Playwright CLI
-- Captured screenshots for both mobile and desktop:
-  - `output/playwright/rora-landing-mobile.png`
-  - `output/playwright/rora-landing-desktop.png`
+- Captured screenshots for both mobile and desktop during verification. The generated files were later removed in repo cleanup because `output/playwright/` is not part of runtime source.
 
 Console cleanup:
 

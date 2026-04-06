@@ -999,3 +999,592 @@ button:focus-visible {
   border-radius: 2px;
 }
 
+
+/* ============================================================
+   Invite Accept Page
+   ============================================================ */
+.invite-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.invite-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+
+.invite-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 480px;
+}
+
+.invite-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.invite-verseName {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.invite-ownerLabel {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.45);
+}
+
+.invite-memberCount {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.3);
+}
+
+.invite-acceptBtn {
+  padding: 0.85rem 2.5rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  backdrop-filter: blur(8px);
+}
+.invite-acceptBtn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.2);
+  transform: scale(1.02);
+}
+.invite-acceptBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.invite-authHint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.35);
+}
+
+.invite-wordmark {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: lowercase;
+  color: rgba(255,255,255,0.15);
+  z-index: 1;
+}
+
+.invite-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.invite-pulse {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  animation: invitePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes invitePulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.15); opacity: 0.8; }
+}
+
+.invite-loadingText {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.4);
+}
+
+.invite-error {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+.invite-errorMsg {
+  margin: 0;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.6);
+}
+
+.invite-homeBtn {
+  padding: 0.6rem 1.5rem;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.invite-homeBtn:hover {
+  border-color: rgba(255,255,255,0.3);
+  color: #fff;
+}
+
+/* ============================================================
+   Verse Creator Flow
+   ============================================================ */
+.vc-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vc-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+}
+.vc-panel {
+  position: relative;
+  width: 92vw;
+  max-width: 900px;
+  height: 88vh;
+  max-height: 700px;
+  background: #0d0d0f;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.vc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.vc-headerStage {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.vc-closeBtn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+.vc-closeBtn:hover { color: #fff; }
+
+.vc-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+.vc-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+.vc-preview {
+  width: 280px;
+  flex-shrink: 0;
+  border-left: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 700px) {
+  .vc-preview { display: none; }
+}
+.vc-previewHero {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.25rem;
+}
+.vc-previewOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+  pointer-events: none;
+}
+.vc-previewContent {
+  position: relative;
+  z-index: 1;
+}
+.vc-previewName {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+}
+.vc-previewTagline {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.5);
+}
+.vc-previewTone {
+  margin: 0.5rem 0 0;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.25);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.vc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.vc-navBtn {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.vc-navBtn:hover { border-color: rgba(255,255,255,0.25); color: #fff; }
+.vc-navBtn--next {
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+.vc-navBtn--next:hover { background: rgba(255,255,255,0.15); }
+.vc-navBtn:disabled { opacity: 0.35; cursor: default; }
+
+/* Stages */
+.vc-stage { display: flex; flex-direction: column; gap: 1.25rem; }
+.vc-stageTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.vc-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.vc-label {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.02em;
+}
+.vc-optional {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.2);
+  margin-left: 0.25rem;
+}
+.vc-input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.vc-input:focus { border-color: rgba(255,255,255,0.2); }
+.vc-input--large { font-size: 1.25rem; font-weight: 600; padding: 0.75rem; }
+.vc-textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  color: #fff;
+  font-size: 0.85rem;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+}
+.vc-textarea:focus { border-color: rgba(255,255,255,0.2); }
+.vc-charCount {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.2);
+  text-align: right;
+}
+.vc-slugHint {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.3);
+}
+.vc-slugHint--ok { color: #4ec78a; }
+.vc-slugHint--err { color: #e06060; }
+
+/* Palette grid */
+.vc-toggleRow {
+  display: flex;
+  gap: 0.5rem;
+}
+.vc-toggleBtn {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.vc-toggleBtn.is-active {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-color: rgba(255,255,255,0.2);
+}
+.vc-paletteGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.vc-paletteSwatch {
+  aspect-ratio: 1.6;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.35rem 0.5rem;
+  transition: border-color 0.15s;
+}
+.vc-paletteSwatch.is-active { border-color: rgba(255,255,255,0.5); }
+.vc-paletteLabel {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+}
+
+/* Color picker */
+.vc-colorRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.vc-colorPicker {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+}
+.vc-colorValue {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.4);
+  font-family: monospace;
+}
+
+/* Tone cards */
+.vc-toneGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.vc-toneCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vc-toneCard.is-active {
+  border-color: rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.06);
+}
+.vc-toneCardLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vc-toneCardDesc {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+  white-space: pre-line;
+  line-height: 1.45;
+}
+.vc-toneCardDescLine {
+  display: block;
+}
+
+/* Structure toggles */
+.vc-toggleField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.vc-toggleFieldText { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
+.vc-toggleFieldQ {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.75);
+}
+.vc-toggleFieldSub {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.3);
+}
+.vc-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.vc-switch.is-on { background: rgba(255,255,255,0.25); }
+.vc-switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.vc-switch.is-on .vc-switchThumb { left: 23px; }
+
+/* Privacy cards */
+.vc-privacyGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.vc-privacyCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vc-privacyCard.is-active {
+  border-color: rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.06);
+}
+.vc-privacyCard.is-disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.vc-privacyLabel {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.vc-privacyBadge {
+  display: inline-block;
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.06);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  width: fit-content;
+}
+.vc-privacyDesc {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.35);
+  white-space: pre-line;
+  line-height: 1.4;
+}
+
+/* Confirmation */
+.vc-confirm { align-items: center; }
+.vc-confirmCard {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.vc-confirmRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.vc-confirmRow:last-child { border-bottom: none; }
+.vc-confirmKey {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.35);
+}
+.vc-confirmVal {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.8);
+  text-align: right;
+}
+.vc-error {
+  color: #e06060;
+  font-size: 0.82rem;
+  text-align: center;
+}
+.vc-createBtn {
+  padding: 0.85rem 2.5rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.vc-createBtn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.2);
+  transform: scale(1.02);
+}
+.vc-createBtn:disabled { opacity: 0.5; cursor: default; }

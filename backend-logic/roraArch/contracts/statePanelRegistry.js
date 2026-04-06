@@ -28,6 +28,56 @@
  * @property {string} [expandTarget]    - Navigation target when expanded
  */
 
+// PHASE-2-NOTE: this registry currently hardcodes panel definitions for
+// the four founder verse types. Phase 2 will make this instance-driven.
+// Until then, user-created verses will use the default panel set.
+
+// --- Default panel set for unknown/user-created verses ---
+const DEFAULT_PANELS = [
+  {
+    panelKey: "feed",
+    label: "Feed",
+    icon: "Image",
+    dataSourceKey: "verse.feed.recent",
+    render: {
+      layout: "grid",
+      supportsPreview: true,
+      supportsBadge: false,
+      supportsExpand: true,
+      expandTarget: "feed",
+    },
+    displayOrder: 1,
+  },
+  {
+    panelKey: "messages",
+    label: "Messages",
+    icon: "MessageCircle",
+    dataSourceKey: "verse.messaging.summary",
+    render: {
+      layout: "list",
+      supportsPreview: true,
+      supportsBadge: true,
+      supportsExpand: true,
+      expandTarget: "messaging",
+    },
+    displayOrder: 2,
+  },
+  {
+    panelKey: "activity",
+    label: "Activity",
+    icon: "Bell",
+    dataSourceKey: "verse.activity.recent",
+    render: {
+      layout: "timeline",
+      supportsPreview: true,
+      supportsBadge: true,
+      supportsExpand: true,
+      expandTarget: "activity",
+    },
+    displayOrder: 3,
+  },
+];
+
 // --- Panel Definitions by Verse ---
 
 const VERSE_PANELS = {
@@ -332,8 +382,7 @@ const VERSE_PANELS = {
  * @returns {StatePanelDefinition[]}
  */
 export function getPanelsForVerse(verseKey) {
-  const panels = VERSE_PANELS[verseKey];
-  if (!panels) return [];
+  const panels = VERSE_PANELS[verseKey] || DEFAULT_PANELS;
   return [...panels].sort((a, b) => a.displayOrder - b.displayOrder);
 }
 
@@ -344,8 +393,7 @@ export function getPanelsForVerse(verseKey) {
  * @returns {StatePanelDefinition|null}
  */
 export function getPanel(verseKey, panelKey) {
-  const panels = VERSE_PANELS[verseKey];
-  if (!panels) return null;
+  const panels = VERSE_PANELS[verseKey] || DEFAULT_PANELS;
   return panels.find((p) => p.panelKey === panelKey) || null;
 }
 

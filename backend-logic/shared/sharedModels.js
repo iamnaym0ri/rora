@@ -196,7 +196,12 @@ export async function createInteraction({ postId, userId, text, parent_comment_i
       user_id: userId,
       post_id: postId,
       text: text,
-    }, { originArch: verseType ? "verse" : "main" }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+      verse_id: verseId ?? row?.verse_id ?? null,
+    }, {
+      originArch: verseType ? "verse" : "main",
+      verseType,
+      verseId,
+    }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
   }
 
   const { user_profile, ...rest } = row;
@@ -301,9 +306,14 @@ export async function createVersePost({
         ...row,
         user_id: userId,
         verse_type: verseType,
+        verse_id: verseId,
         verse_subaccount_id: verseSubaccountId,
         text_content: caption,
         media,
+      }, {
+        originArch: "verse",
+        verseType,
+        verseId,
       }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
     }
   }
@@ -314,6 +324,8 @@ export async function createVersePost({
 export async function updateVersePost({
   userId,
   postId,
+  verseType,
+  verseId,
   caption,
   media,
   hashtags,
@@ -335,7 +347,15 @@ export async function updateVersePost({
   // Fire-and-forget write-time moderation
   const row = Array.isArray(data) ? data[0] : data;
   if (row?.id) {
-    moderateSharedContent("verse_post", row).catch((err) =>
+    moderateSharedContent("verse_post", {
+      ...row,
+      verse_type: verseType || row?.verse_type || null,
+      verse_id: verseId ?? row?.verse_id ?? null,
+    }, {
+      originArch: "verse",
+      verseType: verseType || row?.verse_type || null,
+      verseId: verseId ?? row?.verse_id ?? null,
+    }).catch((err) =>
       logger.error({ err, context: "moderationHook" }, "Moderation hook failed")
     );
   }

@@ -89,21 +89,25 @@ export async function login(req, res) {
   });
 }
 
-//creats a sub account for a verse
+//creates a sub account for a verse
 export async function createSubaccount(req, res) {
   const { user, verseType } = req.body;
 
   const type = verseType;
 
-  const create = await shellModel.subAccCreation(user, type);
+  try {
+    const create = await shellModel.subAccCreation(user, type);
 
-  if (!create) {
-    return res.status(401).json({ message: "Sub accont creation failed!" });
+    if (!create) {
+      return res.status(401).json({ message: "Sub account creation failed!" });
+    }
+
+    return res
+      .status(200)
+      .json({ message: "Sub account created!", succesful: true });
+  } catch (err) {
+    return res.status(500).json({ message: "Sub account creation failed unexpectedly." });
   }
-
-  return res
-    .status(200)
-    .json({ message: "Sub account created!", succesful: true });
 }
 
 //updates user profile and session

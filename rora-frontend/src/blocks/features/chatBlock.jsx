@@ -80,7 +80,11 @@ function safeLower(value) {
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName } = useVerse();
+  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName, currentUserRole } = useVerse();
+  const atmosphere = ui?.atmosphere || "open";
+  const isOwner = currentUserRole === "owner";
+  const isAnnouncementMode = atmosphere === "announcement";
+  const canPost = !isAnnouncementMode || isOwner;
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [threadMeta, setThreadMeta] = useState(data?.thread || null);
   const [text, setText] = useState("");
@@ -708,11 +712,14 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   }, [groupQuery, removableMembers]);
 
   return (
-    <div className="v-chat">
+    <div className={`v-chat atmosphere-${atmosphere}`}>
       <div className="v-chat-head">
         <div className="v-chat-headMain">
           <div className="v-chat-title">
             <div className="v-chat-name">{displayTitle}</div>
+            {atmosphere === "intimate" && currentMembers.length > 0 ? (
+              <div className="v-chat-memberCount">{currentMembers.length} here</div>
+            ) : null}
           </div>
         </div>
 
@@ -934,49 +941,53 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         </div>
       ) : null}
 
-      <div className="v-chat-compose">
-        <button
-          type="button"
-          className="v-chat-attach"
-          aria-label="add file"
-          title="Attach images or files"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          +
-        </button>
+      {canPost ? (
+        <div className="v-chat-compose">
+          <button
+            type="button"
+            className="v-chat-attach"
+            aria-label="add file"
+            title="Attach images or files"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            +
+          </button>
 
-        <input
-          ref={fileInputRef}
-          className="v-chat-attachInput"
-          type="file"
-          accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
-          onChange={onPickFiles}
-        />
+          <input
+            ref={fileInputRef}
+            className="v-chat-attachInput"
+            type="file"
+            accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
+            onChange={onPickFiles}
+          />
 
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={ui?.placeholder || "Start Yapping"}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              void send();
-            }
-          }}
-        />
+          <input
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={ui?.placeholder || "Start Yapping"}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void send();
+              }
+            }}
+          />
 
-        <button
-          className="v-chat-sendBtn"
-          type="button"
-          onClick={() => void send()}
-          aria-label="Send message"
-          title="Send"
-        >
-          <span className="v-chat-sendBtnIcon" aria-hidden="true">
-            <SendI size={18} />
-          </span>
-        </button>
-      </div>
+          <button
+            className="v-chat-sendBtn"
+            type="button"
+            onClick={() => void send()}
+            aria-label="Send message"
+            title="Send"
+          >
+            <span className="v-chat-sendBtnIcon" aria-hidden="true">
+              <SendI size={18} />
+            </span>
+          </button>
+        </div>
+      ) : (
+        <div className="v-chat-announcementBar">Announcements only</div>
+      )}
 
       {groupModalMode ? (
         <div className="v-chat-groupModalRoot" role="dialog" aria-modal="true">

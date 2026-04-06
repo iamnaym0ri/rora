@@ -23,7 +23,7 @@ export default function NavbarBlock({ ui = {} }) {
   );
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
   const tabletUnifiedSearch =
-    isAestheticTablet && String(verseName || "").trim().toLowerCase() === "aesthetics" && mode !== "vertical";
+    isAestheticTablet && !!verseType && mode !== "vertical";
   const isSettingsVerticalNav = mode === "vertical" && ui.activeFrom === "settings.section";
 
   const activeId =
@@ -35,7 +35,7 @@ export default function NavbarBlock({ ui = {} }) {
   const searchPlaceholder =
     searchCfg.placeholder || ui.searchPlaceholder || "Search users…";
   const resolvedSearchPlaceholder = tabletUnifiedSearch
-    ? "@users or aesthetics…"
+    ? (searchCfg.placeholder || `@users or ${verseType}…`)
     : searchPlaceholder;
   const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
   const debounceMs =
@@ -47,7 +47,7 @@ export default function NavbarBlock({ ui = {} }) {
     userSubAccount?.versetype ||
     verseName ||
     "aesthetics";
-  const tabletHistoryKey = `rora:aesthetic:tablet:user-history:${verseType}`;
+  const tabletHistoryKey = `rora:${verseType}:tablet:user-history`;
 
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);

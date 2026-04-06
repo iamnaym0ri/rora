@@ -7,6 +7,8 @@
 - Prefer small, reviewable diffs.
 - Reuse existing validation and rate-limit patterns already in the repo.
 - Preserve Supabase-based architecture and current service signatures.
+- For small and medium Supabase migrations, run SQL directly against the live production database using the backend `.env` credentials instead of creating new migration files.
+- Reserve new migration files for critical or otherwise high-impact database changes where keeping a durable repo migration record is necessary.
 - For security, moderation, audit, and auth logic: verify before editing.
 
 ## Verification

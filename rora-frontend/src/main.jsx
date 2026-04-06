@@ -16,6 +16,7 @@ import Settings from './pages/Settings.jsx';
 import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
 import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
+import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
 import ProfileSection from './main/sections/ProfileSection.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')).render(
             <Route path='/terms' element={<TermsOfService />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/appeal' element={<Appeal />} />
+            <Route path='/join/:token' element={<InviteAcceptPage />} />
             <Route path='/app' element={<Navigate to="/main/feed" replace />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />

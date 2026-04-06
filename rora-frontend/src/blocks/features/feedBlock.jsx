@@ -245,6 +245,9 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       dense: ui?.dense ?? false,
       variant: ui?.variant || (mode === "media" ? "masonry" : "list"),
       card: ui?.card || (mode === "media" ? "media" : "default"),
+      displayMode: ui?.displayMode || "grid",
+      cardWeight: ui?.cardWeight || "medium",
+      contentDensity: ui?.contentDensity || "normal",
     }),
     [ui, mode]
   );
@@ -633,7 +636,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   }, [visibleItems, verseType]);
 
   return (
-    <div className={`feed-block mode-${mode} ${items.length === 0 ? "feedBlock-empty" : ""} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""}`}>
+    <div className={`feed-block mode-${mode} ${items.length === 0 ? "feedBlock-empty" : ""} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""} display-${uiCfg.displayMode} weight-${uiCfg.cardWeight} density-${uiCfg.contentDensity}`}>
       {uiCfg.title ? (
         <div className="feed-header">
           <h3>{uiCfg.title}</h3>

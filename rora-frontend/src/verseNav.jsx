@@ -439,21 +439,42 @@ export default function VerseNav() {
     resolveVerse();
   }, [verseIdFromState, verseName, verseRouteUnauthorized]);
 
-  useEffect(() => {
-    if (verseRouteUnauthorized) return;
-    if (!resolvedVerseId) return;
-
-    const fetchVerse = async () => {
-      try {
-        const res = await axios.post(`/verses/enter/${resolvedVerseId}`, { verseName });
-        setRawPayload(res.data);
-      } catch (err) {
-        console.error("Failed to load shi:", err);
-      }
-    };
-
-    fetchVerse();
+  const refetchVerse = useCallback(async () => {
+    if (verseRouteUnauthorized || !resolvedVerseId) return null;
+    try {
+      const res = await axios.post(`/verses/enter/${resolvedVerseId}`, { verseName });
+      setRawPayload(res.data);
+      return res.data;
+    } catch (err) {
+      console.error("Failed to load shi:", err);
+      return null;
+    }
   }, [resolvedVerseId, verseName, verseRouteUnauthorized]);
+
+  const applyVerseUpdate = useCallback((updatedVerse) => {
+    if (!updatedVerse || typeof updatedVerse !== "object") return;
+    setRawPayload((prev) => {
+      if (!prev || typeof prev !== "object") return prev;
+      const nextVerse = {
+        ...(prev.verse || {}),
+        ...(updatedVerse.compiled_payload || {}),
+        ...(updatedVerse.routes ? { routes: updatedVerse.routes } : {}),
+        ...(updatedVerse.name ? { name: updatedVerse.name } : {}),
+        ...(updatedVerse.builder_config ? { builder_config: updatedVerse.builder_config } : {}),
+        ...(updatedVerse.governance ? { governance: updatedVerse.governance } : {}),
+        ...(updatedVerse.owner_user_id !== undefined ? { owner_user_id: updatedVerse.owner_user_id } : {}),
+        ...(updatedVerse.member_count !== undefined ? { member_count: updatedVerse.member_count } : {}),
+      };
+      return {
+        ...prev,
+        verse: nextVerse,
+      };
+    });
+  }, []);
+
+  useEffect(() => {
+    void refetchVerse();
+  }, [refetchVerse]);
 
   const { verse, subAcc } = rawPayload ?? {};
 
@@ -489,7 +510,28 @@ export default function VerseNav() {
     if (subAcc) setSubAccState(subAcc);
   }, [subAcc]);
 
+  // ── 5C: Auto-open owner panel on fresh creation ──
+  const freshCreationHandledRef = useRef(false);
+  useEffect(() => {
+    if (freshCreationHandledRef.current) return;
+    if (!rawPayload) return;
+    if (!location.state?.freshCreation) return;
+    freshCreationHandledRef.current = true;
+    // Open owner panel overlay
+    setRouteState(s => ({
+      ...s,
+      overlayOverride: {
+        type: "verseOwnerPanel",
+        shell: { variant: "modal", width: "480px", height: "fit-content", maxHeight: "90vh" },
+        props: { verseId: resolvedVerseId },
+      },
+    }));
+    // Clear the state flag so refresh doesn't re-trigger
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [rawPayload, location.state?.freshCreation, resolvedVerseId, navigate, location.pathname]);
+
   const subAccnt = subAccState;
+  const currentUserRole = subAccnt?.membership?.role ?? null;
   const patchUserSubAccount = useCallback((updater) => {
     setSubAccState((prev) => {
       if (!prev) return prev;
@@ -1623,6 +1665,21 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_VERSE_ADMIN": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the verse owner can manage this verse.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "verseOwnerPanel",
+              shell: { variant: "modal", width: "480px", height: "fit-content", maxHeight: "90vh" },
+              props: { verseId: payload?.verseId || resolvedVerseId },
+            },
+          });
+          break;
+        }
+
         case "ENTER_CHAT_ROOM": {
           const channelKey = payload.channelKey;
           const label = payload.label || channelKey;
@@ -2647,7 +2704,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;
@@ -2798,6 +2855,8 @@ export default function VerseNav() {
   }, [rawPayload, subAccnt?.id, surfaceFromQuery, verseName]);
 
   // Provide params + location state to blocks if needed later
+  const ownerUserId = verse?.owner_user_id ?? null;
+
   const ctxValue = useMemo(() => ({
     verseName,
     verseId: resolvedVerseId,
@@ -2812,7 +2871,13 @@ export default function VerseNav() {
     tabletSection,
     verseSettings,
     refetchVerseSettings: fetchVerseSettings,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings]);
+    refetchVerse,
+    applyVerseUpdate,
+    ownerUserId,
+    currentUserRole,
+    memberCount: verse?.member_count ?? null,
+    rawPayload,
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, ownerUserId, currentUserRole, verse?.member_count, rawPayload]);
 
   if (verseRouteUnauthorized) return null;
 

@@ -31,7 +31,8 @@ import {
  * @param {NormalizedSubject} subject - Output of subjectNormalizer.normalize()
  * @returns {Promise<ModerationDecision>}
  */
-export async function evaluate(subject) {
+export async function evaluate(subject, options = {}) {
+  const platformFloorOnly = options && options.platformFloorOnly === true;
   const policyVersionId = await policyService.getActivePolicyId();
   const result = {
     decision: DECISION_STATES.CLEAN,
@@ -53,7 +54,7 @@ export async function evaluate(subject) {
 
   // ── 2. Text pattern matching ───────────────────────────────────
   const textEnabled = await policyService.isClassifierEnabled("textPatternMatching");
-  if (textEnabled && subject.text_payload) {
+  if (!platformFloorOnly && textEnabled && subject.text_payload) {
     const textResult = await checkTextPatterns(subject.text_payload);
     if (textResult.flagged) {
       mergeInto(result, textResult);
@@ -153,13 +154,14 @@ export async function applyDecision(subject, decision) {
  *
  * Returns the decision so the caller knows whether to proceed or reject.
  */
-export async function moderateAtWriteTime(subject) {
-  const decision = await evaluate(subject);
+export async function moderateAtWriteTime(subject, options = {}) {
+  const decision = await evaluate(subject, options);
+  const skipCleanBaseline = options && options.skipCleanBaseline === true;
 
   // Only persist state if content needs tracking
   if (decision.decision !== DECISION_STATES.CLEAN) {
     await applyDecision(subject, decision);
-  } else {
+  } else if (!skipCleanBaseline) {
     // Still register clean content so read filter has a baseline
     await repository.upsertSubjectState({
       subjectType: subject.subject_type,

@@ -2,7 +2,11 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
+
+const require = createRequire(import.meta.url);
+const { compileVersePayload, validateCompiledPayload } = require("./templateCompiler/index.cjs");
 import * as verseModel from "./verseModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -23,9 +27,10 @@ import {
   toTrackerTheme,
 } from "./aestheticTrackerEngine.js";
 import {
-  moderateVersePost,
   moderateVerseDm,
   moderateVerseChatMessage,
+  moderateVerseIdentityField,
+  invalidateVerseInternalModerationCache,
   filterVerseDmMessages,
   filterVerseChatMessages,
   filterComments,
@@ -33,6 +38,10 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
 import { appendCacheBuster, resolvePublicStorageUrl } from "../shared/storageUrl.js";
+import {
+  mergeVerseGovernance,
+  normalizeVerseGovernance,
+} from "./verseGovernance.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -79,6 +88,29 @@ const ONE_WAY_SEED_ASSET_EVENTS = new Set(["like", "save", "hide", "dismiss"]);
 const RORA_EDITORIAL_NAME = "Rora";
 const RORA_EDITORIAL_USERNAME = "rora";
 const RORA_EDITORIAL_HANDLE = "@rora";
+
+/**
+ * Compile a builder config into a validated verse payload.
+ * Pure function — no DB calls, no side effects.
+ * Phase 4 will wire this into the creation endpoint.
+ */
+function compileAndValidate(templateKey, builderConfig) {
+  const compiled = compileVersePayload(templateKey, builderConfig);
+  if (!compiled.valid) {
+    const err = new Error("Template compilation failed");
+    err.code = "COMPILE_ERROR";
+    err.details = compiled.errors;
+    throw err;
+  }
+  const validated = validateCompiledPayload(templateKey, compiled.payload);
+  if (!validated.valid) {
+    const err = new Error("Payload validation failed");
+    err.code = "VALIDATION_ERROR";
+    err.details = validated.errors;
+    throw err;
+  }
+  return validated.payload;
+}
 
 function isCuratedSeedFeedEnabled(verseType) {
   if (String(verseType || "").trim().toLowerCase() !== AESTHETIC_VERSE_TYPE) return false;
@@ -3256,6 +3288,18 @@ function enforceSingleCover(media) {
   return media;
 }
 
+/**
+ * Scope a chat channel key by verseId for user-created verses.
+ * Predefined verses (no verseId or owner_user_id IS NULL) keep their existing key.
+ */
+function scopeChatChannelKey({ verseId, channelKey, isPredefined }) {
+  const isUserCreatedVerse = isPredefined === false;
+  if (isUserCreatedVerse && verseId != null) {
+    return `${verseId}:${channelKey}`;
+  }
+  return channelKey;
+}
+
 function getAuthIds(req) {
   // adjust to your auth shape
   const userId = req.user?.id || req.user?.user_id;
@@ -3693,6 +3737,98 @@ function sendError(res, traceId, status, publicMessage) {
     error: publicMessage,
     traceId,
   });
+}
+
+function sendModerationFailure(res, traceId, field) {
+  return res.status(400).json({
+    error: "Verse content did not pass our community guidelines.",
+    code: "CONTENT_MODERATION_FAILED",
+    field,
+    traceId,
+  });
+}
+
+function normalizeIncomingGovernancePatch(rawGovernance) {
+  if (rawGovernance === undefined) {
+    return { provided: false, governance: null, error: null };
+  }
+
+  if (!rawGovernance || typeof rawGovernance !== "object" || Array.isArray(rawGovernance)) {
+    return {
+      provided: true,
+      governance: null,
+      error: "governance must be an object",
+    };
+  }
+
+  if (
+    rawGovernance.moderation !== undefined
+    && (
+      !rawGovernance.moderation
+      || typeof rawGovernance.moderation !== "object"
+      || Array.isArray(rawGovernance.moderation)
+    )
+  ) {
+    return {
+      provided: true,
+      governance: null,
+      error: "governance.moderation must be an object",
+    };
+  }
+
+  const roraAssist = rawGovernance.moderation?.roraAssist;
+  if (roraAssist !== undefined) {
+    const normalized = String(roraAssist || "").trim().toLowerCase();
+    if (normalized !== "on" && normalized !== "off") {
+      return {
+        provided: true,
+        governance: null,
+        error: "governance.moderation.roraAssist must be 'on' or 'off'",
+      };
+    }
+  }
+
+  return { provided: true, governance: rawGovernance, error: null };
+}
+
+async function findFailingVerseIdentityField({
+  ownerUserId,
+  verseId = null,
+  verseType,
+  builderConfig,
+  fields = [],
+}) {
+  const config = builderConfig && typeof builderConfig === "object" ? builderConfig : {};
+  const traceKey = verseId != null
+    ? `verse:${verseId}`
+    : `${ownerUserId || "anon"}:${String(config.slug || config.name || "draft").trim().toLowerCase()}`;
+
+  for (const field of fields) {
+    const rawValue = config?.[field];
+    const text = String(rawValue || "").trim();
+    if (!text) continue;
+
+    const result = await moderateVerseIdentityField({
+      field,
+      value: text,
+      ownerUserId,
+      verseType,
+      verseId,
+      traceKey,
+      metadataSnapshot: {
+        slug: config.slug || null,
+        name: config.name || null,
+        tagline: config.tagline || null,
+        description: config.description || null,
+      },
+    });
+
+    if (result?.blocked) {
+      return field;
+    }
+  }
+
+  return null;
 }
 
 function logFeedDebug(traceId, payload) {
@@ -4599,92 +4735,150 @@ export async function verse(req, res) {
   try {
     const user = req.user;
     const { verseId } = req.params;
-    const { verseName } = req.body; // verseType
-    const verseType = verseName;
+    const { verseName } = req.body;
+    const userId = user?.id;
 
-    if (!user?.id) {
-      // requireAuth should prevent this; still guard in prod.
+    if (!userId) {
       return sendError(res, traceId, 401, "Unauthorized");
     }
 
-    if (!verseId || !verseType) {
+    if (!verseId || !verseName) {
       return res.status(400).json({
         error: "Missing verseId or verseName",
         traceId,
       });
     }
 
-    //  Check sub-account
+    // STEP 2: Validate verseId matches verseName (slug)
+    try {
+      const resolvedId = await verseModel.resolveVerseIdByName(verseName);
+      if (String(resolvedId) !== String(verseId)) {
+        return res.status(400).json({
+          error: "verseId does not match verseName",
+          traceId,
+        });
+      }
+    } catch (resolveErr) {
+      logError({ traceId, where: "verse.validateVerseIdName", req, extra: { verseId, verseName }, err: resolveErr });
+      return sendError(res, traceId, 400, "Invalid verse name");
+    }
+
+    // STEP 3: Load the full verse row by verseId
+    let verseRow;
+    try {
+      const { data, error } = await supabase
+        .from("verses")
+        .select("owner_user_id, visibility, template_key, slug, compiled_payload, status, is_predefined, governance")
+        .eq("verse_id", verseId)
+        .single();
+      if (error) throw error;
+      verseRow = data;
+    } catch (err) {
+      logError({ traceId, where: "verse.loadVerseRow", req, extra: { verseId }, err });
+      return sendError(res, traceId, 404, "Verse not found");
+    }
+
+    // STEP 4: Derive verseType from template_key (not from verseName)
+    const verseType = verseRow.template_key;
+    const isPredefinedVerse = verseRow.is_predefined === true || verseRow.owner_user_id === null;
+
+    if (String(verseRow.status || "").trim().toLowerCase() !== "active") {
+      return sendError(res, traceId, 404, "Verse not found");
+    }
+
+    // STEP 5: VISIBILITY GATE — runs BEFORE subaccount creation
+    if (verseRow.visibility === "invite_only") {
+      try {
+        const { data: membership, error: memErr } = await supabase
+          .from("verse_memberships")
+          .select("id")
+          .eq("verse_id", verseId)
+          .eq("user_id", userId)
+          .eq("status", "active")
+          .maybeSingle();
+        if (memErr) throw memErr;
+        if (!membership) {
+          return res.status(403).json({
+            error: "This verse is invite-only",
+            code: "VERSE_INVITE_ONLY",
+            traceId,
+          });
+        }
+      } catch (gateErr) {
+        logError({ traceId, where: "verse.visibilityGate", req, extra: { verseId, verseType }, err: gateErr });
+        return sendError(res, traceId, 500, "Failed to check verse membership");
+      }
+    }
+
+    // STEP 6: Fetch subaccount
     let subAcc;
     try {
-      subAcc = await verseModel.fetchSubAccountUser(user.id, verseType);
+      subAcc = isPredefinedVerse
+        ? await verseModel.fetchSubAccountUser(userId, verseType)
+        : await verseModel.fetchSubAccountUser(userId, verseType, Number(verseId));
     } catch (err) {
-      logError({
-        traceId,
-        where: "verse.fetchSubAccountUser",
-        req,
-        extra: { verseType, verseId },
-        err,
-      });
+      logError({ traceId, where: "verse.fetchSubAccountUser", req, extra: { verseType, verseId }, err });
       return sendError(res, traceId, 500, "Failed to load subaccount");
     }
 
+    // STEP 7: If no subaccount, create one
     if (!subAcc) {
       try {
-        await subAccCreation(user, verseType);
+        if (isPredefinedVerse) {
+          await subAccCreation(user, verseType);
+        } else {
+          await subAccCreation(user, verseType, Number(verseId), "member");
+        }
       } catch (err) {
-        logError({
-          traceId,
-          where: "verse.createSubaccount",
-          req,
-          extra: { verseType, verseId, userId: user.id },
-          err,
-        });
+        logError({ traceId, where: "verse.createSubaccount", req, extra: { verseType, verseId, userId }, err });
         return sendError(res, traceId, 500, "Subaccount creation failed");
       }
 
       try {
-        subAcc = await verseModel.fetchSubAccountUser(user.id, verseType);
+        subAcc = isPredefinedVerse
+          ? await verseModel.fetchSubAccountUser(userId, verseType)
+          : await verseModel.fetchSubAccountUser(userId, verseType, Number(verseId));
       } catch (err) {
-        logError({
-          traceId,
-          where: "verse.fetchSubAccountUser.afterCreate",
-          req,
-          extra: { verseType, verseId },
-          err,
-        });
+        logError({ traceId, where: "verse.fetchSubAccountUser.afterCreate", req, extra: { verseType, verseId }, err });
         return sendError(res, traceId, 500, "Failed to load subaccount after creation");
       }
 
       if (!subAcc) {
-        logger.error({ traceId, where: 'verse.subAccMissingAfterCreate', route: req.originalUrl, method: req.method, userId: user.id, verseType, verseId }, 'Subaccount created but not found');
+        logger.error({ traceId, where: "verse.subAccMissingAfterCreate", userId, verseType, verseId }, "Subaccount created but not found");
         return sendError(res, traceId, 500, "Subaccount created but not found");
       }
     }
 
-    if (verseType === AESTHETIC_VERSE_TYPE) {
-      subAcc = (await ensureAestheticTrackerInitialized(user.id, traceId, req)) || subAcc;
+    // STEP 8: Tracker init for predefined aesthetics verses
+    if (isPredefinedVerse && verseType === AESTHETIC_VERSE_TYPE) {
+      subAcc = (await ensureAestheticTrackerInitialized(userId, traceId, req)) || subAcc;
     }
 
-    // Fetch verse payload by ID (UNCHANGED)
-    let versePayload;
-    try {
-      versePayload = await verseModel.fetchVersePayload(verseId);
-    } catch (err) {
-      logError({
-        traceId,
-        where: "verse.fetchVersePayload",
-        req,
-        extra: { verseId, verseType },
-        err,
-      });
-      return sendError(res, traceId, 500, "Failed to load verse payload");
+    // STEP 8b: Member count for user-created verses
+    let memberCount = null;
+    if (!isPredefinedVerse) {
+      try {
+        const { count } = await supabase
+          .from("verse_memberships")
+          .select("id", { count: "exact", head: true })
+          .eq("verse_id", verseId)
+          .eq("status", "active");
+        memberCount = count ?? 0;
+      } catch {
+        // member count is best-effort
+      }
     }
 
+    // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
       subAcc,
-      verse: versePayload,
+      verse: {
+        ...verseRow.compiled_payload,
+        owner_user_id: verseRow.owner_user_id ?? null,
+        member_count: memberCount,
+        governance: isPredefinedVerse ? null : normalizeVerseGovernance(verseRow.governance),
+      },
       traceId,
     });
   } catch (err) {
@@ -6249,13 +6443,18 @@ export async function getChatMessages(req, res) {
   try {
     const traceId = getTraceId(req, res);
     const userId = req.user?.id;
-    const { verseType, channelKey, limit, before } = req.query;
+    const { verseType, channelKey, limit, before, verseId: rawVerseId } = req.query;
+    const chatVerseId = rawVerseId != null ? Number(rawVerseId) : null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = await verseModel.fetchSubAccountUser(
+      userId,
+      verseType,
+      chatVerseId != null ? chatVerseId : undefined
+    );
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
@@ -6265,13 +6464,28 @@ export async function getChatMessages(req, res) {
       if (ensured?.snapshot) snapshot = ensured.snapshot;
     }
 
+    // Resolve is_predefined for channel scoping
+    let isPredefined = true;
+    if (chatVerseId != null) {
+      const { data: vRow } = await supabase
+        .from("verses")
+        .select("is_predefined")
+        .eq("verse_id", chatVerseId)
+        .maybeSingle();
+      isPredefined = vRow?.is_predefined ?? true;
+    }
+
     const routing = resolveChatChannelForSnapshot({
       verseType,
       requestedChannelKey: channelKey,
       snapshot,
     });
 
-    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+    const resolvedChannelKey = scopeChatChannelKey({
+      verseId: chatVerseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined,
+    });
 
     trackerLog(traceId, "chat_routing", {
       endpoint: "getChatMessages",
@@ -6317,12 +6531,14 @@ export async function sendChatMessage(req, res) {
       replyToId: rawReplyToId,
       mediaUrl: rawMediaUrl,
       mediaType: rawMediaType,
+      verseId: rawSendVerseId,
     } = req.body || {};
     const verseType = String(rawVerseType || "").trim();
     const channelKey = String(rawChannelKey || "").trim();
     const replyToId = String(rawReplyToId || "").trim() || null;
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
     const mediaType = String(rawMediaType || "").trim() || null;
+    const sendVerseId = rawSendVerseId != null ? Number(rawSendVerseId) : null;
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -6349,7 +6565,23 @@ export async function sendChatMessage(req, res) {
     }
     const storedContent = text || (finalMediaUrl ? "[attachment]" : null);
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let sendIsPredefined = true;
+    let sendVerseRow = null;
+    if (sendVerseId != null) {
+      const { data: svRow } = await supabase
+        .from("verses")
+        .select("is_predefined, owner_user_id, compiled_payload")
+        .eq("verse_id", sendVerseId)
+        .maybeSingle();
+      sendVerseRow = svRow || null;
+      sendIsPredefined = svRow?.is_predefined ?? true;
+    }
+
+    let subAcc = await verseModel.fetchSubAccountUser(
+      userId,
+      verseType,
+      !sendIsPredefined && sendVerseId != null ? sendVerseId : undefined
+    );
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
@@ -6359,13 +6591,31 @@ export async function sendChatMessage(req, res) {
       if (ensured?.snapshot) snapshot = ensured.snapshot;
     }
 
+    if (sendVerseId != null) {
+      const announcementAtmosphere =
+        sendVerseRow?.compiled_payload?.routes?.messages?.features?.[0]?.props?.ui?.atmosphere || null;
+      const currentRole = String(subAcc?.membership?.role || "").trim().toLowerCase();
+      const isOwner = sendVerseRow?.owner_user_id != null && Number(sendVerseRow.owner_user_id) === Number(userId);
+      if (announcementAtmosphere === "announcement" && !sendIsPredefined && !isOwner && currentRole !== "owner") {
+        return res.status(403).json({
+          error: "Only the verse owner can post in announcement mode.",
+          code: "ANNOUNCEMENT_OWNER_ONLY",
+          traceId,
+        });
+      }
+    }
+
     const routing = resolveChatChannelForSnapshot({
       verseType,
       requestedChannelKey: channelKey,
       snapshot,
     });
 
-    const resolvedChannelKey = routing?.channelKey || String(channelKey);
+    const resolvedChannelKey = scopeChatChannelKey({
+      verseId: sendVerseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined: sendIsPredefined,
+    });
 
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
@@ -6387,14 +6637,17 @@ export async function sendChatMessage(req, res) {
       mediaType: finalMediaType,
     });
 
-    // ── Write-time moderation for verse chat message ──
+    // Write-time moderation for verse chat message
     moderateVerseChatMessage({
       ...msg,
       user_id: userId,
       subaccount_id: subAcc.id,
       content: storedContent,
       chat_id: resolvedChannelKey,
-    }, verseType).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
+    }, {
+      verseType,
+      verseId: sendVerseId,
+    }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     return res.json({
       message: msg,
@@ -8710,19 +8963,6 @@ export async function createAestheticPost(req, res) {
     } catch (err) {
       logger.warn({ err, context: 'createAestheticPost' }, 'Enqueue embeddings failed');
     }
-
-
-
-    // ── Write-time moderation for verse post ──
-    moderateVersePost({
-      ...post,
-      user_id: userId,
-      verse_type: verseType,
-      verse_subaccount_id: subAcc.id,
-      text_content: caption,
-      media,
-    }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
-
     res.json({ ok: true, postId: post.id, post });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
@@ -8754,6 +8994,8 @@ export async function updateAestheticPost(req, res) {
     const post = await verseModel.updateVersePost({
       userId,
       postId,
+      verseType,
+      verseId: meta.verseId || null,
       caption,
       media,
       hashtags,
@@ -8767,9 +9009,6 @@ export async function updateAestheticPost(req, res) {
         contentWarning: meta.contentWarning ?? false,
       },
     });
-
-    // Fire-and-forget write-time moderation
-    moderateVersePost(post).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
     return res.json({ ok: true, postId: post.id, post });
   } catch (e) {
@@ -9104,6 +9343,7 @@ export async function createVersePostComment(req, res) {
         parent_comment_id: parent_comment_id === null ? null : parent_comment_id,
         scope: "verse",
         verseType,
+        verseId: post?.verse_id ?? post?.verseId ?? null,
       });
       // after item is created successfully
       try {
@@ -10737,5 +10977,462 @@ export async function getSubAccountPosts(req, res) {
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getSubAccountPosts' }, 'Failed to get subaccount posts');
     return res.status(500).json({ error: err?.message || "Failed to get posts" });
+  }
+}
+
+// ── Phase 4 endpoints ────────────��───────────────────────────
+
+// 4A — POST /verses/create
+export async function createVerseInstance(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const user = req.user;
+    const userId = user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const { template_key, builder_config } = req.body || {};
+    const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
+    if (!template_key || typeof template_key !== "string") {
+      return res.status(400).json({ error: "template_key is required and must be a string", traceId });
+    }
+    if (!builder_config || typeof builder_config !== "object") {
+      return res.status(400).json({ error: "builder_config is required and must be an object", traceId });
+    }
+    if (governancePatchResult.error) {
+      return res.status(400).json({ error: governancePatchResult.error, traceId });
+    }
+
+    // Check slug uniqueness
+    const existing = await verseModel.fetchVerseBySlug(builder_config.slug);
+    if (existing) {
+      return res.status(409).json({ error: "This slug is already taken", code: "SLUG_TAKEN", traceId });
+    }
+
+    const failingField = await findFailingVerseIdentityField({
+      ownerUserId: userId,
+      verseType: template_key,
+      builderConfig: builder_config,
+      fields: ["name", "tagline", "description", "slug"],
+    });
+    if (failingField) {
+      return sendModerationFailure(res, traceId, failingField);
+    }
+
+    // Compile & validate
+    let compiled_payload;
+    try {
+      compiled_payload = compileAndValidate(template_key, builder_config);
+    } catch (compileErr) {
+      return res.status(400).json({
+        error: compileErr.message,
+        code: compileErr.code || "COMPILE_ERROR",
+        details: compileErr.details || [],
+        traceId,
+      });
+    }
+
+    // Insert verse row
+    const newVerse = await verseModel.insertVerseInstance({
+      owner_user_id: userId,
+      slug: builder_config.slug,
+      template_key,
+      visibility: builder_config.privacy || "invite_only",
+      status: "active",
+      builder_config,
+      compiled_payload,
+      payload_version: 1,
+      is_predefined: false,
+      governance: mergeVerseGovernance(null, governancePatchResult.governance),
+    });
+
+    // Create owner subaccount + membership
+    await subAccCreation(user, template_key, newVerse.verse_id, "owner");
+
+    // Load subaccount back
+    const subaccount = await verseModel.fetchSubAccountUser(userId, template_key, newVerse.verse_id);
+
+    return res.status(201).json({
+      message: "Verse created",
+      verse: {
+        verse_id: newVerse.verse_id,
+        slug: newVerse.slug,
+        name: compiled_payload.name,
+        template_key: newVerse.template_key,
+        visibility: newVerse.visibility,
+        owner_user_id: newVerse.owner_user_id,
+        routes: compiled_payload.routes,
+        governance: normalizeVerseGovernance(newVerse.governance),
+      },
+      subAcc: subaccount,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "createVerseInstance", req, err });
+    return sendError(res, traceId, 500, "Failed to create verse");
+  }
+}
+
+// 4B — GET /verses/mine
+export async function getMyVerses(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const result = await verseModel.fetchMyVerses(userId);
+
+    return res.json({
+      owned: result.owned,
+      joined: result.joined,
+      invited: [],
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getMyVerses", req, err });
+    return sendError(res, traceId, 500, "Failed to fetch verses");
+  }
+}
+
+// 4C — PATCH /verses/:id/admin/config
+export async function updateVerseAdminConfig(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (verse.owner_user_id !== userId) {
+      return res.status(403).json({
+        error: "Only the verse owner can update configuration",
+        code: "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
+    const incomingConfig = req.body.builder_config || {};
+    const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
+    if (governancePatchResult.error) {
+      return res.status(400).json({ error: governancePatchResult.error, traceId });
+    }
+
+    // If slug is changing, check uniqueness
+    if (incomingConfig.slug && incomingConfig.slug !== verse.builder_config?.slug) {
+      const slugCheck = await verseModel.fetchVerseBySlug(incomingConfig.slug);
+      if (slugCheck && slugCheck.verse_id !== verseId) {
+        return res.status(409).json({ error: "Slug already taken", code: "SLUG_TAKEN", traceId });
+      }
+    }
+
+    // Merge config
+    const mergedConfig = { ...verse.builder_config, ...incomingConfig };
+    const nextGovernance = governancePatchResult.provided
+      ? mergeVerseGovernance(verse.governance, governancePatchResult.governance)
+      : normalizeVerseGovernance(verse.governance);
+
+    const moderationFields = [];
+    for (const field of ["name", "tagline", "description", "slug"]) {
+      if (Object.prototype.hasOwnProperty.call(incomingConfig, field)) {
+        moderationFields.push(field);
+      }
+    }
+
+    if (moderationFields.length > 0) {
+      const failingField = await findFailingVerseIdentityField({
+        ownerUserId: userId,
+        verseId,
+        verseType: verse.template_key,
+        builderConfig: mergedConfig,
+        fields: moderationFields,
+      });
+      if (failingField) {
+        return sendModerationFailure(res, traceId, failingField);
+      }
+    }
+
+    // Compile & validate
+    let compiled_payload;
+    try {
+      compiled_payload = compileAndValidate(verse.template_key, mergedConfig);
+    } catch (compileErr) {
+      return res.status(400).json({
+        error: compileErr.message,
+        code: compileErr.code || "COMPILE_ERROR",
+        details: compileErr.details || [],
+        traceId,
+      });
+    }
+
+    // Patch
+    const updated = await verseModel.patchVerseAdminConfig(verseId, {
+      builder_config: mergedConfig,
+      compiled_payload,
+      slug: mergedConfig.slug,
+      visibility: mergedConfig.privacy || verse.visibility,
+      payload_version: (verse.payload_version || 1) + 1,
+      ...(governancePatchResult.provided ? { governance: nextGovernance } : {}),
+    });
+
+    if (governancePatchResult.provided) {
+      invalidateVerseInternalModerationCache(verseId);
+    }
+
+    return res.json({
+      message: "Verse updated",
+      verse: {
+        ...updated,
+        name: compiled_payload.name,
+        routes: compiled_payload.routes,
+        governance: normalizeVerseGovernance(updated.governance),
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "updateVerseAdminConfig", req, err });
+    return sendError(res, traceId, 500, "Failed to update verse config");
+  }
+}
+
+// 4D — POST /verses/:id/invites
+export async function createVerseInvite(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (verse.owner_user_id !== userId) {
+      return sendError(res, traceId, 403, "Only the verse owner can create invites");
+    }
+
+    // Rate limit
+    const recentCount = await verseModel.countRecentInvites(verseId);
+    if (recentCount >= 10) {
+      return res.status(429).json({
+        error: "Too many invites created recently. Try again later.",
+        code: "INVITE_RATE_LIMIT",
+        traceId,
+      });
+    }
+
+    // Generate token
+    const token = crypto.randomBytes(32).toString("base64url");
+
+    // Expiry
+    const days = Math.min(Math.max(req.body?.expires_in_days || 7, 1), 30);
+    const expires_at = new Date(Date.now() + days * 86400000).toISOString();
+
+    const invite = await verseModel.insertVerseInvite({
+      verse_id: verseId,
+      created_by: userId,
+      token,
+      expires_at,
+      max_uses: req.body?.max_uses || null,
+      use_count: 0,
+    });
+
+    const baseUrl = process.env.FRONTEND_URL || "";
+    const invite_url = `${baseUrl}/join/${token}`;
+
+    return res.status(201).json({
+      token,
+      invite_url,
+      expires_at,
+      max_uses: req.body?.max_uses || null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "createVerseInvite", req, err });
+    return sendError(res, traceId, 500, "Failed to create invite");
+  }
+}
+
+// 4E — GET /verses/join/:token (public preview)
+export async function resolveVerseInvite(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const token = req.params.token;
+    const invite = await verseModel.fetchInviteByToken(token);
+    if (!invite) {
+      return res.status(404).json({ error: "Invite not found", code: "INVITE_NOT_FOUND", traceId });
+    }
+
+    // Validate invite state
+    if (invite.revoked_at) {
+      return res.status(410).json({ error: "This invite has been revoked", code: "INVITE_REVOKED", traceId });
+    }
+    if (new Date(invite.expires_at) < new Date()) {
+      return res.status(410).json({ error: "This invite has expired", code: "INVITE_EXPIRED", traceId });
+    }
+    if (invite.max_uses != null && invite.use_count >= invite.max_uses) {
+      return res.status(410).json({ error: "This invite has reached its usage limit", code: "INVITE_EXHAUSTED", traceId });
+    }
+
+    // Load verse preview
+    const verse = await verseModel.fetchVerseById(invite.verse_id);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+
+    const memberCount = await verseModel.countActiveMembers(invite.verse_id);
+    const ownerDisplayName = await verseModel.fetchOwnerDisplayName(verse.owner_user_id);
+
+    const heroUi = verse.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || null;
+
+    return res.json({
+      verse: {
+        verse_id: verse.verse_id,
+        slug: verse.slug,
+        name: verse.compiled_payload?.name || null,
+        template_key: verse.template_key,
+        visibility: verse.visibility,
+        member_count: memberCount,
+        owner_display_name: ownerDisplayName,
+        hero_ui: heroUi,
+      },
+      invite: {
+        expires_at: invite.expires_at,
+        max_uses: invite.max_uses,
+        uses_remaining: invite.max_uses ? invite.max_uses - invite.use_count : null,
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "resolveVerseInvite", req, err });
+    return sendError(res, traceId, 500, "Failed to resolve invite");
+  }
+}
+
+// 4F — POST /verses/join/:token (accept invite)
+export async function acceptVerseInvite(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const user = req.user;
+    const userId = user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const token = req.params.token;
+    const invite = await verseModel.fetchInviteByToken(token);
+    if (!invite) {
+      return res.status(404).json({ error: "Invite not found", code: "INVITE_NOT_FOUND", traceId });
+    }
+
+    // Validate invite state (fresh check)
+    if (invite.revoked_at) {
+      return res.status(410).json({ error: "This invite has been revoked", code: "INVITE_REVOKED", traceId });
+    }
+    if (new Date(invite.expires_at) < new Date()) {
+      return res.status(410).json({ error: "This invite has expired", code: "INVITE_EXPIRED", traceId });
+    }
+    if (invite.max_uses != null && invite.use_count >= invite.max_uses) {
+      return res.status(410).json({ error: "This invite has reached its usage limit", code: "INVITE_EXHAUSTED", traceId });
+    }
+
+    // Load verse
+    const verse = await verseModel.fetchVerseById(invite.verse_id);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+
+    // Check existing membership (idempotent)
+    const existingMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
+    if (existingMembership) {
+      // Already a member — return success without incrementing invite
+      const subaccount = await verseModel.fetchSubAccountUser(userId, verse.template_key, verse.verse_id);
+      return res.json({
+        message: "Joined successfully",
+        verse: {
+          verse_id: verse.verse_id,
+          slug: verse.slug,
+          name: verse.compiled_payload?.name || null,
+          template_key: verse.template_key,
+          visibility: verse.visibility,
+          routes: verse.compiled_payload?.routes || {},
+        },
+        subAcc: subaccount,
+        membership: { role: "member", joined_at: new Date().toISOString() },
+        traceId,
+      });
+    }
+
+    const recentJoinCount = await verseModel.countRecentMembershipJoins(userId);
+    if (recentJoinCount >= 20) {
+      return res.status(429).json({
+        error: "Too many join attempts. Please try again later.",
+        code: "JOIN_RATE_LIMIT",
+        traceId,
+      });
+    }
+
+    // Atomic increment with guard
+    const rowsUpdated = await verseModel.incrementInviteUseCount(invite.id, invite.max_uses);
+    if (rowsUpdated === 0) {
+      return res.status(410).json({ error: "This invite has reached its usage limit", code: "INVITE_EXHAUSTED", traceId });
+    }
+
+    // Upsert membership
+    await verseModel.upsertMembership(invite.verse_id, userId, "member");
+
+    // Create subaccount + membership (upsert handles existing)
+    await subAccCreation(user, verse.template_key, verse.verse_id, "member");
+
+    // Load subaccount
+    const subaccount = await verseModel.fetchSubAccountUser(userId, verse.template_key, verse.verse_id);
+
+    return res.json({
+      message: "Joined successfully",
+      verse: {
+        verse_id: verse.verse_id,
+        slug: verse.slug,
+        name: verse.compiled_payload?.name || null,
+        template_key: verse.template_key,
+        visibility: verse.visibility,
+        routes: verse.compiled_payload?.routes || {},
+      },
+      subAcc: subaccount,
+      membership: { role: "member", joined_at: new Date().toISOString() },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "acceptVerseInvite", req, err });
+    return sendError(res, traceId, 500, "Failed to accept invite");
+  }
+}
+
+// 4G — DELETE /verses/:id/invites/:token
+export async function revokeVerseInvite(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (verse.owner_user_id !== userId) {
+      return sendError(res, traceId, 403, "Only the verse owner can revoke invites");
+    }
+
+    const token = req.params.token;
+    const invite = await verseModel.fetchInviteByToken(token);
+    if (!invite || invite.verse_id !== verseId) {
+      return sendError(res, traceId, 404, "Invite not found");
+    }
+
+    // Idempotent — already revoked
+    if (invite.revoked_at) {
+      return res.json({ message: "Invite already revoked", revoked: true, traceId });
+    }
+
+    await verseModel.revokeInvite(invite.id);
+
+    return res.json({
+      message: "Invite revoked",
+      revoked: true,
+      token,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "revokeVerseInvite", req, err });
+    return sendError(res, traceId, 500, "Failed to revoke invite");
   }
 }

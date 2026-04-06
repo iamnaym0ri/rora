@@ -87,7 +87,14 @@ export async function subAccCreation(user, type) {
   });
 
   if (error) throw error;
-  return data[0];
+
+  const created = Array.isArray(data) ? data[0] : data;
+  if (!created) {
+    const emptyResultError = new Error("create_sub_account returned no row");
+    emptyResultError.code = "EMPTY_CREATE_SUB_ACCOUNT_RESULT";
+    throw emptyResultError;
+  }
+  return created;
 }
 
 export async function editUserProfile(bio, pfp, banner, userId) {

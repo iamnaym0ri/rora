@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import { useVerse } from "./verseContext.js";
@@ -7,6 +8,13 @@ export default function Verse({ payload }) {
   const { routeState, emitIntent, verseSettings, isAestheticTablet } = useVerse();
 
   const { layout, features, regions } = payload;
+
+  const compiledTheme = useMemo(() => {
+    const identityFeature = (features || []).find(f => f.type === "verseIdentity");
+    const accentColor = identityFeature?.props?.ui?.accentColor || null;
+    const tone = payload.tone || null;
+    return { accentColor, tone };
+  }, [features, payload.tone]);
 
   // creates region buckets to hold blocks
   const regionBuckets = {};
@@ -259,6 +267,8 @@ export default function Verse({ payload }) {
        ].filter(Boolean).join(" ")}
        data-theme={verseSettings?.ui?.theme || "dark"}
        data-accent={verseSettings?.ui?.accent || "pink"}
+       data-tone={compiledTheme.tone || undefined}
+       style={compiledTheme.accentColor ? { "--verse-accent": compiledTheme.accentColor } : undefined}
      >
         {renderLayout()}
      </div>
