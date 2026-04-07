@@ -1,5 +1,58 @@
 'use strict';
 
+// ──────────────────────────────────────────────────────────────────────────
+// V2 typed enums
+// ──────────────────────────────────────────────────────────────────────────
+
+// Navbar V2 — typed slot item vocabulary
+const NAVBAR_ITEM_TYPES = [
+  'title',         // verse name/title text
+  'search',        // search input
+  'action',        // generic button with label + intent
+  'inbox',         // notification/inbox indicator
+  'settings',      // settings shortcut
+  'profile',       // user profile avatar/menu
+  'exit',          // exit the verse
+  'drawer_toggle', // toggle the optional drawer
+];
+
+// Default slot arrangement when builderConfig.navbar.slots is not set
+const NAVBAR_DEFAULT_SLOTS = {
+  left:   [{ type: 'title' }],
+  center: [{ type: 'search' }],
+  right:  [
+    { type: 'action', label: 'Rooms', intent: 'OPEN_ROOMS' },
+    { type: 'profile' },
+  ],
+};
+
+// Feed V2 — semantic content families and their layout/focus defaults
+const FEED_CONTENT_FAMILIES = [
+  'text_only',
+  'text_image',
+  'image_dominant',
+  'video_long',
+  'video_short',
+];
+const FEED_LAYOUT_FAMILIES = ['column', 'masonry', 'grid'];
+const FEED_FOCUS_MODES     = ['reader', 'contextual', 'gallery', 'watch', 'rail'];
+const FEED_COMPOSITION_MODES = ['text_first', 'image_first'];
+
+const FEED_FAMILY_DEFAULTS = {
+  text_only:      { layoutFamily: 'column',  focusMode: 'reader' },
+  text_image:     { layoutFamily: 'column',  focusMode: 'contextual' },
+  image_dominant: { layoutFamily: 'masonry', focusMode: 'gallery' },
+  video_long:     { layoutFamily: 'grid',    focusMode: 'watch' },
+  video_short:    { layoutFamily: 'masonry', focusMode: 'rail' },
+};
+
+// Layout presets
+const LAYOUT_PRESETS = ['one_region', 'three_region'];
+
+// ──────────────────────────────────────────────────────────────────────────
+// Builder config schema
+// ──────────────────────────────────────────────────────────────────────────
+
 const BUILDER_CONFIG_SCHEMA = {
   name:        { type: 'string', required: true,  maxLength: 40 },
   slug:        { type: 'string', required: true,  maxLength: 40,
@@ -31,8 +84,61 @@ const BUILDER_CONFIG_SCHEMA = {
       discovery_rail: { type: 'boolean', default: true },
       gathering:      { type: 'boolean', default: false }
     }
+  },
+
+  // V2 — Feed family selection
+  feedFamily: {
+    type: 'string', required: false,
+    enum: FEED_CONTENT_FAMILIES,
+    default: 'image_dominant'
+  },
+  // Only meaningful when feedFamily === 'text_image'
+  feedCompositionMode: {
+    type: 'string', required: false,
+    enum: FEED_COMPOSITION_MODES,
+    default: null
+  },
+
+  // V2 — Navbar slot configuration
+  // shape: { slots: { left: [...], center: [...], right: [...] } }
+  navbar: {
+    type: 'object', required: false,
+    shape: {
+      slots: { type: 'object' }
+    }
+  },
+
+  // V2 — Route/layout preset
+  layoutPreset: {
+    type: 'string', required: false,
+    enum: LAYOUT_PRESETS,
+    default: 'three_region'
+    // one_region   = center only, no left/right columns
+    // three_region = left + center + right (current default)
+  },
+
+  // V2 — Drawer option
+  useDrawer: {
+    type: 'boolean', required: false, default: false
+    // if true: adds drawer_toggle to navbar + verseDrawer feature in left region
+  },
+
+  // V2 — Chat rooms declaration
+  chatRooms: {
+    type: 'array', required: false,
+    items: {
+      shape: {
+        name:       { type: 'string', maxLength: 40 },
+        topic:      { type: 'string', maxLength: 100 },
+        is_private: { type: 'boolean' }
+      }
+    }
   }
 };
+
+// ──────────────────────────────────────────────────────────────────────────
+// Tone defaults (V1 — preserved)
+// ──────────────────────────────────────────────────────────────────────────
 
 const TONE_DEFAULTS = {
   intimate: {
@@ -61,14 +167,32 @@ const TONE_DEFAULTS = {
   }
 };
 
+// ──────────────────────────────────────────────────────────────────────────
+// Block allowlist (V2 — extended)
+// ──────────────────────────────────────────────────────────────────────────
+
 const BLOCK_ALLOWLIST = {
   navbar: {
-    configurable: ['ui.title', 'ui.subtitle'],
+    configurable: [
+      'ui.title',
+      'ui.subtitle',
+      'slots.left',
+      'slots.center',
+      'slots.right',
+    ],
     locked:       ['ui.verseType', 'ui.userSearch']
   },
   feed: {
-    configurable: ['ui.displayMode', 'ui.cardWeight',
-                   'ui.contentDensity', 'behavior.limit'],
+    configurable: [
+      'ui.displayMode',
+      'ui.cardWeight',
+      'ui.contentDensity',
+      'behavior.limit',
+      'behavior.contentFamily',
+      'behavior.defaultLayoutFamily',
+      'behavior.defaultFocusMode',
+      'behavior.compositionMode',
+    ],
     locked:       ['behavior.endpoint', 'behavior.verseType',
                    'data.verseType']
   },
@@ -96,7 +220,24 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title', 'ui.tagline', 'ui.heroType',
                    'ui.heroValue', 'ui.accentColor'],
     locked:       ['data.verseId', 'data.verseType']
+  },
+  // V2 — placeholder block; the actual frontend block ships in the FE pass
+  verseDrawer: {
+    configurable: ['ui.title', 'items'],
+    locked:       []
   }
 };
 
-module.exports = { BUILDER_CONFIG_SCHEMA, TONE_DEFAULTS, BLOCK_ALLOWLIST };
+module.exports = {
+  BUILDER_CONFIG_SCHEMA,
+  TONE_DEFAULTS,
+  BLOCK_ALLOWLIST,
+  NAVBAR_ITEM_TYPES,
+  NAVBAR_DEFAULT_SLOTS,
+  FEED_CONTENT_FAMILIES,
+  FEED_LAYOUT_FAMILIES,
+  FEED_FOCUS_MODES,
+  FEED_COMPOSITION_MODES,
+  FEED_FAMILY_DEFAULTS,
+  LAYOUT_PRESETS,
+};

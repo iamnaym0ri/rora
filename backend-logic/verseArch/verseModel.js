@@ -2768,6 +2768,61 @@ export async function fetchMyVerses(userId) {
   return data || { owned: [], joined: [], invited: [] };
 }
 
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Phase C6: Browse/Discover search contract
+// ──────────────────────────────────────────────────────────────────────────
+// Returns browsable user-created verses. Inclusion rule (kept narrow on
+// purpose): verse row is active AND visibility='public'. Supports an
+// optional ilike search on name/slug/tagline and an exact template_key
+// filter. Ranking is intentionally NOT implemented in this pass.
+export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }) {
+  let req = supabase
+    .from("verses")
+    .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined, created_at")
+    .eq("status", "active")
+    .eq("visibility", "public")
+    .eq("is_predefined", false)
+    .order("created_at", { ascending: false })
+    .limit(Math.max(1, Math.min(Number(limit) || 30, 60)));
+
+  if (templateKey && typeof templateKey === "string") {
+    req = req.eq("template_key", templateKey);
+  }
+
+  const { data, error } = await req;
+  if (error) throw error;
+
+  const rows = data || [];
+  const q = String(query || "").trim().toLowerCase();
+
+  const matches = q
+    ? rows.filter((row) => {
+        const name    = String(row.compiled_payload?.name || row.builder_config?.name || "").toLowerCase();
+        const slug    = String(row.slug || "").toLowerCase();
+        const tagline = String(row.builder_config?.tagline || "").toLowerCase();
+        return name.includes(q) || slug.includes(q) || tagline.includes(q);
+      })
+    : rows;
+
+  return matches.map((row) => {
+    const heroFeatureUi = row.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+    return {
+      verse_id:    Number(row.verse_id),
+      slug:        row.slug,
+      name:        row.compiled_payload?.name || row.builder_config?.name || row.slug,
+      template_key: row.template_key,
+      visibility:  row.visibility,
+      tagline:     row.builder_config?.tagline || null,
+      description: row.builder_config?.description || null,
+      accent_color: heroFeatureUi.accentColor || row.builder_config?.accent_color || null,
+      hero_type:   row.builder_config?.hero?.type || heroFeatureUi.heroType || null,
+      hero_value:  row.builder_config?.hero?.value || heroFeatureUi.heroValue || null,
+      is_predefined: false,
+      created_at:  row.created_at,
+    };
+  });
+}
+
 export async function patchVerseAdminConfig(verseId, patch) {
   const { data, error } = await supabase
     .from("verses")
@@ -2921,4 +2976,382 @@ export async function fetchOwnerDisplayName(ownerUserId) {
   }
   const pd = data.profiledata || {};
   return pd.displayName || pd.display_name || pd.username || null;
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Chat V2 room model
+// ──────────────────────────────────────────────────────────────────────────
+// All chat room CRUD goes through these helpers. They use the
+// service-role supabase client (RLS bypass) because the route handlers do
+// their own ownership/membership checks before calling them.
+
+export async function listVerseRooms({ verseId, userId }) {
+  // Public rooms: visible to all members of the verse.
+  // Private rooms: visible only to room members or the verse owner.
+
+  const [publicRes, ownerRes, memberRoomsRes] = await Promise.all([
+    supabase
+      .from("verse_chat_rooms")
+      .select("id, verse_id, name, topic, is_private, created_by, created_at, status, sort_index")
+      .eq("verse_id", verseId)
+      .eq("status", "active")
+      .eq("is_private", false)
+      .order("sort_index", { ascending: true })
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("verses")
+      .select("owner_user_id")
+      .eq("verse_id", verseId)
+      .maybeSingle(),
+    supabase
+      .from("verse_chat_room_members")
+      .select("room_id")
+      .eq("user_id", userId)
+      .eq("status", "active"),
+  ]);
+
+  if (publicRes.error)      throw publicRes.error;
+  if (ownerRes.error)       throw ownerRes.error;
+  if (memberRoomsRes.error) throw memberRoomsRes.error;
+
+  const isOwner = ownerRes.data?.owner_user_id != null
+    && Number(ownerRes.data.owner_user_id) === Number(userId);
+
+  const memberRoomIds = (memberRoomsRes.data || []).map((r) => r.room_id);
+
+  let privateRows = [];
+  if (isOwner) {
+    const { data, error } = await supabase
+      .from("verse_chat_rooms")
+      .select("id, verse_id, name, topic, is_private, created_by, created_at, status, sort_index")
+      .eq("verse_id", verseId)
+      .eq("status", "active")
+      .eq("is_private", true)
+      .order("sort_index", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    privateRows = data || [];
+  } else if (memberRoomIds.length > 0) {
+    const { data, error } = await supabase
+      .from("verse_chat_rooms")
+      .select("id, verse_id, name, topic, is_private, created_by, created_at, status, sort_index")
+      .eq("verse_id", verseId)
+      .eq("status", "active")
+      .eq("is_private", true)
+      .in("id", memberRoomIds)
+      .order("sort_index", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    privateRows = data || [];
+  }
+
+  return [...(publicRes.data || []), ...privateRows];
+}
+
+export async function getVerseRoomById({ roomId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_rooms")
+    .select("id, verse_id, name, topic, is_private, created_by, created_at, status, sort_index")
+    .eq("id", roomId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function getDefaultVerseRoom({ verseId }) {
+  // The "fall back to main" target for legacy callers that omit room_id.
+  const { data, error } = await supabase
+    .from("verse_chat_rooms")
+    .select("id, verse_id, name, is_private, status")
+    .eq("verse_id", verseId)
+    .eq("name", "main")
+    .eq("is_private", false)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function insertVerseRoom({ verseId, name, topic, isPrivate, createdBy, sortIndex = 0 }) {
+  const { data, error } = await supabase
+    .from("verse_chat_rooms")
+    .insert([{
+      verse_id:   verseId,
+      name,
+      topic:      topic || null,
+      is_private: !!isPrivate,
+      created_by: createdBy,
+      sort_index: sortIndex,
+    }])
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function patchVerseRoom({ roomId, name, topic, sortIndex }) {
+  const patch = {};
+  if (typeof name      === "string") patch.name       = name;
+  if (typeof topic     === "string") patch.topic      = topic;
+  if (Number.isFinite(sortIndex))    patch.sort_index = sortIndex;
+  if (Object.keys(patch).length === 0) {
+    return await getVerseRoomById({ roomId });
+  }
+  const { data, error } = await supabase
+    .from("verse_chat_rooms")
+    .update(patch)
+    .eq("id", roomId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function archiveVerseRoom({ roomId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_rooms")
+    .update({ status: "archived" })
+    .eq("id", roomId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function countActivePublicRooms({ verseId }) {
+  const { count, error } = await supabase
+    .from("verse_chat_rooms")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .eq("status", "active")
+    .eq("is_private", false);
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function countVerseRooms({ verseId }) {
+  const { count, error } = await supabase
+    .from("verse_chat_rooms")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .eq("status", "active");
+  if (error) throw error;
+  return Number(count || 0);
+}
+
+export async function addRoomMember({ roomId, userId, invitedBy }) {
+  const { data, error } = await supabase
+    .from("verse_chat_room_members")
+    .upsert(
+      [{ room_id: roomId, user_id: userId, invited_by: invitedBy, status: "active" }],
+      { onConflict: "room_id,user_id" }
+    )
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function isRoomMember({ roomId, userId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_room_members")
+    .select("id")
+    .eq("room_id", roomId)
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Phase C3: Private room member management
+// ──────────────────────────────────────────────────────────────────────────
+// These helpers back the three owner-facing endpoints introduced in the
+// completion pass:
+//   - GET  /verses/:id/rooms/:roomId/members
+//   - DELETE /verses/:id/rooms/:roomId/members/:userId
+//   - GET  /verses/:id/rooms/:roomId/eligible-members?q=...
+//
+// Ownership, room existence, and private/public checks are enforced by the
+// route handlers before these model functions are called.
+
+export async function listRoomMembersWithProfiles({ roomId }) {
+  // Active members of a room with a light profile join so the owner UI can
+  // show usernames/display names without another round trip. We join
+  // verse_sub_accounts per-user rather than per-row so we match the
+  // current subaccount identity of each member.
+  const { data: memberRows, error: memberErr } = await supabase
+    .from("verse_chat_room_members")
+    .select("id, room_id, user_id, invited_by, joined_at, status")
+    .eq("room_id", roomId)
+    .eq("status", "active")
+    .order("joined_at", { ascending: true });
+  if (memberErr) throw memberErr;
+
+  const rows = memberRows || [];
+  if (rows.length === 0) return [];
+
+  const userIds = [...new Set(rows.map((r) => Number(r.user_id)).filter(Number.isFinite))];
+  const { data: subRows, error: subErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, profiledata")
+    .in("user_id", userIds);
+  if (subErr) throw subErr;
+
+  // Pick the first subaccount row per user as a display proxy.
+  const profileByUser = new Map();
+  for (const s of subRows || []) {
+    if (!profileByUser.has(Number(s.user_id))) {
+      profileByUser.set(Number(s.user_id), s.profiledata || {});
+    }
+  }
+
+  return rows.map((r) => {
+    const pd = profileByUser.get(Number(r.user_id)) || {};
+    return {
+      id:             Number(r.id),
+      room_id:        Number(r.room_id),
+      user_id:        Number(r.user_id),
+      invited_by:     r.invited_by != null ? Number(r.invited_by) : null,
+      joined_at:      r.joined_at || null,
+      status:         r.status,
+      display_name:   pd.displayName || pd.display_name || pd.username || null,
+      username:       pd.username || null,
+      avatar_url:     pd.pfp || pd.avatar || pd.avatar_url || null,
+    };
+  });
+}
+
+export async function removeRoomMember({ roomId, userId }) {
+  // Soft-remove: flip to status='removed' so audit trails survive and any
+  // future "left/rejoined" flow can distinguish. Matches the soft-delete
+  // pattern used elsewhere in verse_memberships.
+  const { data, error } = await supabase
+    .from("verse_chat_room_members")
+    .update({ status: "removed" })
+    .eq("room_id", roomId)
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function fetchEligibleRoomMembers({ verseId, roomId, query, limit = 20 }) {
+  // Eligible = users who are active members of the verse AND have a
+  // subaccount for this verse's template, minus users who are already
+  // active members of the room. Search matches username / display name.
+  // Kept deliberately small (limit ≤ 20) to stay within "search-before-add".
+
+  const { data: memberRows, error: memErr } = await supabase
+    .from("verse_memberships")
+    .select("user_id, subaccount_id, role, status")
+    .eq("verse_id", verseId)
+    .eq("status", "active");
+  if (memErr) throw memErr;
+
+  const verseMemberIds = (memberRows || []).map((m) => Number(m.user_id)).filter(Number.isFinite);
+  if (verseMemberIds.length === 0) return [];
+
+  const { data: existingRows, error: exErr } = await supabase
+    .from("verse_chat_room_members")
+    .select("user_id")
+    .eq("room_id", roomId)
+    .eq("status", "active");
+  if (exErr) throw exErr;
+  const existingIds = new Set((existingRows || []).map((r) => Number(r.user_id)));
+
+  const candidateIds = verseMemberIds.filter((id) => !existingIds.has(id));
+  if (candidateIds.length === 0) return [];
+
+  // Pull subaccount identity for candidate members.
+  const { data: subRows, error: subErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, profiledata")
+    .in("user_id", candidateIds);
+  if (subErr) throw subErr;
+
+  const q = String(query || "").trim().toLowerCase();
+  const seen = new Set();
+  const out = [];
+  for (const s of subRows || []) {
+    const uid = Number(s.user_id);
+    if (seen.has(uid)) continue;
+    seen.add(uid);
+    const pd = s.profiledata || {};
+    const username    = String(pd.username || "").toLowerCase();
+    const displayName = String(pd.displayName || pd.display_name || "").toLowerCase();
+    if (q && !username.includes(q) && !displayName.includes(q)) continue;
+    out.push({
+      user_id:      uid,
+      subaccount_id: Number(s.id),
+      display_name:  pd.displayName || pd.display_name || pd.username || null,
+      username:      pd.username || null,
+      avatar_url:    pd.pfp || pd.avatar || pd.avatar_url || null,
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = null }) {
+  let q = supabase
+    .from("verse_chat_messages")
+    .select(`
+      id,
+      verse_type,
+      channel_key,
+      room_id,
+      sender_subaccount_id,
+      content,
+      reply_to_message_id,
+      media_url,
+      media_type,
+      created_at,
+      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (
+        id,
+        profiledata
+      )
+    `)
+    .eq("room_id", roomId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (before) q = q.lt("created_at", before);
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+export async function sendRoomMessageByRoomId({
+  roomId,
+  verseType,
+  channelKey,
+  senderSubAccId,
+  content,
+  replyToId = null,
+  mediaUrl = null,
+  mediaType = null,
+}) {
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .insert([{
+      verse_type: verseType,
+      channel_key: channelKey,
+      room_id: roomId,
+      sender_subaccount_id: senderSubAccId,
+      content,
+      reply_to_message_id: replyToId,
+      media_url: mediaUrl,
+      media_type: mediaType,
+    }])
+    .select(`
+      id, verse_type, channel_key, room_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
+      sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
+    `)
+    .single();
+  if (error) throw error;
+  return data;
 }

@@ -5,22 +5,39 @@ import axios from "../../axios.jsx";
 import * as Icons from "../../assets/svg.jsx";
 import "../../verse.css";
 
-export default function NavbarBlock({ ui = {} }) {
+export default function NavbarBlock({ ui = {}, slots = null }) {
   const { emitIntent, verseName, userSubAccount, routeState, isAestheticTablet } = useVerse();
 
   const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL;
+  const verseType =
+    ui.userSearch?.verseType ||
+    ui.verseType ||
+    userSubAccount?.versetype ||
+    verseName ||
+    "aesthetics";
 
   const title = ui.title ?? verseName ?? "Verse";
   const titlePlacement = ui.titlePlacement === "center" ? "center" : "left";
 
-  const leftItems = useMemo(
+  const legacyLeftItems = useMemo(
     () => (Array.isArray(ui.leftItems) ? ui.leftItems : []),
     [ui.leftItems]
   );
-  const rightItems = useMemo(
+  const legacyRightItems = useMemo(
     () => (Array.isArray(ui.rightItems) ? ui.rightItems : []),
     [ui.rightItems]
   );
+  const typedSlots = useMemo(() => {
+    const source = slots && typeof slots === "object" ? slots : ui.slots;
+    if (source && typeof source === "object") {
+      return {
+        left: Array.isArray(source.left) ? source.left : [],
+        center: Array.isArray(source.center) ? source.center : [],
+        right: Array.isArray(source.right) ? source.right : [],
+      };
+    }
+    return null;
+  }, [slots, ui.slots]);
   const mode = String(ui.mode || "horizontal").toLowerCase(); // "horizontal" | "vertical"
   const tabletUnifiedSearch =
     isAestheticTablet && !!verseType && mode !== "vertical";
@@ -40,13 +57,6 @@ export default function NavbarBlock({ ui = {} }) {
   const searchLimit = Number.isFinite(searchCfg.limit) ? searchCfg.limit : 8;
   const debounceMs =
     Number.isFinite(searchCfg.debounceMs) ? searchCfg.debounceMs : 200;
-
-  const verseType =
-    searchCfg.verseType ||
-    ui.verseType ||
-    userSubAccount?.versetype ||
-    verseName ||
-    "aesthetics";
   const tabletHistoryKey = `rora:${verseType}:tablet:user-history`;
 
   const [q, setQ] = useState("");
@@ -333,7 +343,7 @@ export default function NavbarBlock({ ui = {} }) {
   const verticalItems = useMemo(() => {
     const base = Array.isArray(ui.verticalItems)
       ? [...ui.verticalItems]
-      : [...leftItems, ...rightItems];
+      : [...legacyLeftItems, ...legacyRightItems];
 
     if (!isSettingsVerticalNav) return base;
 
@@ -387,14 +397,14 @@ export default function NavbarBlock({ ui = {} }) {
     next = ensureSectionItem(next, "profile", "Profile", "UserI", ["general"]);
     next = ensureSectionItem(next, "tracker", "Tracker", "SparklesI", ["discovery", "profile", "general"]);
     return next;
-  }, [isSettingsVerticalNav, leftItems, rightItems, ui.verticalItems]);
+  }, [isSettingsVerticalNav, legacyLeftItems, legacyRightItems, ui.verticalItems]);
 
   const filteredRightItems = useMemo(
     () =>
       tabletUnifiedSearch
-        ? rightItems.filter((item) => item?.icon !== "profile" && item?.id !== "profile")
-        : rightItems,
-    [rightItems, tabletUnifiedSearch]
+        ? legacyRightItems.filter((item) => item?.icon !== "profile" && item?.id !== "profile")
+        : legacyRightItems,
+    [legacyRightItems, tabletUnifiedSearch]
   );
 
   const filteredContentHistory = useMemo(() => {
@@ -548,6 +558,298 @@ export default function NavbarBlock({ ui = {} }) {
     </div>
   );
 
+  const SearchNode = searchEnabled ? (
+    <div className="v-nav-searchWrap" ref={wrapRef}>
+      <input
+        className="v-nav-search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={resolvedSearchPlaceholder}
+        onFocus={() => {
+          if (tabletUnifiedSearch) {
+            setOpen(true);
+            return;
+          }
+          if (results.length) setOpen(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+          if (tabletUnifiedSearch && searchMode === "content" && e.key === "Enter") {
+            e.preventDefault();
+            runTabletContentSearch(contentQuery);
+          }
+        }}
+      />
+
+      {open && (
+        <div className="v-nav-searchDrop">
+          {tabletUnifiedSearch ? (
+            <>
+              {searchMode === "user" ? (
+                <>
+                  {visibleUserHistory.map((u) => (
+                    <button
+                      key={`hist-${u.subAccId || u.id}`}
+                      type="button"
+                      className="v-nav-userRow"
+                      onClick={() =>
+                        pickUser({
+                          id: u.subAccId || u.id,
+                          profiledata: {
+                            username: u.username,
+                            name: u.displayName,
+                            pfp: u.pfp,
+                          },
+                        })
+                      }
+                    >
+                      <CardContain
+                        dataType="image"
+                        shape="circle"
+                        dimensions="3.4rem"
+                        border="1px solid rgba(255,255,255,.20)"
+                        upData={!!u.pfp}
+                        content={u.pfp || DEFAULT_PFP_URL}
+                      />
+                      <div className="v-nav-userMeta">
+                        <div className="v-nav-userName">{u.displayName || "User"}</div>
+                        <div className="v-nav-userHandle">@{u.username || "user"}</div>
+                      </div>
+                    </button>
+                  ))}
+
+                  {loading && <div className="v-nav-searchHint">Searching…</div>}
+
+                  {!loading &&
+                    results.map((u) => {
+                      const name =
+                        u.profiledata?.name ||
+                        u.profiledata?.username ||
+                        "User";
+
+                      const pfp = u.profiledata?.pfp;
+                      const handleTxt = u.profiledata?.username
+                        ? `@${u.profiledata.username}`
+                        : "";
+
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          className="v-nav-userRow"
+                          onClick={() => pickUser(u)}
+                        >
+                          <CardContain
+                            dataType="image"
+                            shape="circle"
+                            dimensions="3.4rem"
+                            border="1px solid rgba(255,255,255,.20)"
+                            upData={!!pfp}
+                            content={pfp || DEFAULT_PFP_URL}
+                          />
+                          <div className="v-nav-userMeta">
+                            <div className="v-nav-userName">{name}</div>
+                            <div className="v-nav-userHandle">{handleTxt}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+
+                  {!loading && results.length === 0 && visibleUserHistory.length === 0 ? (
+                    <div className="v-nav-searchHint">No users found.</div>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {!contentQuery && mixedRecentItems.length === 0 ? (
+                    <div className="v-nav-searchHint">No recent searches yet.</div>
+                  ) : null}
+
+                  {!contentQuery &&
+                    mixedRecentItems.map((item) =>
+                      item.kind === "user" ? (
+                        <button
+                          key={`recent-user-${item.subAccId || item.id}`}
+                          type="button"
+                          className="v-nav-userRow"
+                          onClick={() =>
+                            pickUser({
+                              id: item.subAccId || item.id,
+                              profiledata: {
+                                username: item.username,
+                                name: item.displayName,
+                                pfp: item.pfp,
+                              },
+                            })
+                          }
+                        >
+                          <CardContain
+                            dataType="image"
+                            shape="circle"
+                            dimensions="3.4rem"
+                            border="1px solid rgba(255,255,255,.20)"
+                            upData={!!item.pfp}
+                            content={item.pfp || DEFAULT_PFP_URL}
+                          />
+                          <div className="v-nav-userMeta">
+                            <div className="v-nav-userName">{item.displayName || "User"}</div>
+                            <div className="v-nav-userHandle">@{item.username || "user"}</div>
+                          </div>
+                        </button>
+                      ) : (
+                        <button
+                          key={`recent-content-${item.id}`}
+                          type="button"
+                          className="v-nav-searchRow"
+                          onClick={() => pickContentHistory(item)}
+                        >
+                          <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
+                          <span className="v-nav-searchRow__meta">Recent search</span>
+                        </button>
+                      )
+                    )}
+
+                  {contentQuery ? (
+                    <button
+                      type="button"
+                      className="v-nav-searchRow v-nav-searchRow--cta"
+                      onClick={() => runTabletContentSearch(contentQuery)}
+                    >
+                      <span className="v-nav-searchRow__title">Search for "{contentQuery}"</span>
+                      <span className="v-nav-searchRow__meta">Open in Feed</span>
+                    </button>
+                  ) : null}
+
+                  {contentQuery
+                    ? filteredContentHistory.slice(0, 5).map((item) => (
+                        <button
+                          key={`content-${item.id}`}
+                          type="button"
+                          className="v-nav-searchRow"
+                          onClick={() => pickContentHistory(item)}
+                        >
+                          <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
+                          <span className="v-nav-searchRow__meta">Recent search</span>
+                        </button>
+                      ))
+                    : null}
+
+                  {contentQuery && filteredContentHistory.length === 0 ? (
+                    <div className="v-nav-searchHint">Press Enter to search this feed seed.</div>
+                  ) : null}
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {loading && <div className="v-nav-searchHint">Searching…</div>}
+
+              {!loading && results.length === 0 && (
+                <div className="v-nav-searchHint">No users found.</div>
+              )}
+
+              {!loading &&
+                results.map((u) => {
+                  const name =
+                    u.profiledata?.name ||
+                    u.profiledata?.username ||
+                    "User";
+
+                  const pfp = u.profiledata?.pfp;
+                  const handleTxt = u.profiledata?.username
+                    ? `@${u.profiledata.username}`
+                    : "";
+
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      className="v-nav-userRow"
+                      onClick={() => pickUser(u)}
+                    >
+                      <CardContain
+                        dataType="image"
+                        shape="circle"
+                        dimensions="3.4rem"
+                        border="1px solid rgba(255,255,255,.20)"
+                        upData={!!pfp}
+                        content={pfp || DEFAULT_PFP_URL}
+                      />
+                      <div className="v-nav-userMeta">
+                        <div className="v-nav-userName">{name}</div>
+                        <div className="v-nav-userHandle">{handleTxt}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  ) : null;
+
+  const typedItemToButton = useCallback((item, index, side) => {
+    if (!item || typeof item !== "object" || !item.type) return null;
+    const id = `${side}-${item.type}-${index}`;
+    switch (item.type) {
+      case "action":
+        return {
+          id,
+          label: item.label || "Action",
+          intent: item.intent || "OPEN_HOME",
+        };
+      case "inbox":
+        return {
+          id,
+          label: item.label || "Inbox",
+          intent: item.intent || "OPEN_ACTIVITY_OVERLAY",
+        };
+      case "settings":
+        return {
+          id,
+          label: item.label || "Settings",
+          intent: item.intent || "OPEN_VERSE_SETTINGS",
+        };
+      case "profile":
+        return {
+          id,
+          icon: "profile",
+          intent: item.intent || "OPEN_PROFILE",
+        };
+      case "exit":
+        return {
+          id,
+          label: item.label || "Exit",
+          intent: item.intent || "EXIT_VERSE",
+        };
+      case "drawer_toggle":
+        return {
+          id,
+          label: item.label || "Menu",
+          intent: item.intent || "TOGGLE_VERSE_DRAWER",
+        };
+      default:
+        return null;
+    }
+  }, []);
+
+  const renderSlot = useCallback((item, index, side) => {
+    if (!item || typeof item !== "object") return null;
+    if (item.type === "title") {
+      return <div key={`${side}-title-${index}`} className="v-nav-slotTitle">{TitleNode}</div>;
+    }
+    if (item.type === "search") {
+      return <div key={`${side}-search-${index}`} className="v-nav-slotSearch">{SearchNode}</div>;
+    }
+    const buttonConfig = typedItemToButton(item, index, side);
+    return buttonConfig ? renderBtn(buttonConfig) : null;
+  }, [SearchNode, TitleNode, renderBtn, typedItemToButton]);
+
+  const slotLeft = typedSlots ? typedSlots.left.map((item, index) => renderSlot(item, index, "left")).filter(Boolean) : null;
+  const slotCenter = typedSlots ? typedSlots.center.map((item, index) => renderSlot(item, index, "center")).filter(Boolean) : null;
+  const slotRight = typedSlots ? typedSlots.right.map((item, index) => renderSlot(item, index, "right")).filter(Boolean) : null;
+
   // Vertical nav (used for Settings sidebar)
   if (mode === "vertical") {
     return (
@@ -613,251 +915,30 @@ export default function NavbarBlock({ ui = {} }) {
   return (
     <div className={`v-navbar title-${titlePlacement}`}>
       <div className="v-nav-left">
-        {titlePlacement === "left" && (
-          <div className="v-nav-titleWrap">{TitleNode}</div>
-        )}
-
-        {searchEnabled && (
-          <div className="v-nav-searchWrap" ref={wrapRef}>
-            <input
-              className="v-nav-search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={resolvedSearchPlaceholder}
-              onFocus={() => {
-                if (tabletUnifiedSearch) {
-                  setOpen(true);
-                  return;
-                }
-                if (results.length) setOpen(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setOpen(false);
-                if (tabletUnifiedSearch && searchMode === "content" && e.key === "Enter") {
-                  e.preventDefault();
-                  runTabletContentSearch(contentQuery);
-                }
-              }}
-            />
-
-            {open && (
-              <div className="v-nav-searchDrop">
-                {tabletUnifiedSearch ? (
-                  <>
-                    {searchMode === "user" ? (
-                      <>
-                        {visibleUserHistory.map((u) => (
-                          <button
-                            key={`hist-${u.subAccId || u.id}`}
-                            type="button"
-                            className="v-nav-userRow"
-                            onClick={() =>
-                              pickUser({
-                                id: u.subAccId || u.id,
-                                profiledata: {
-                                  username: u.username,
-                                  name: u.displayName,
-                                  pfp: u.pfp,
-                                },
-                              })
-                            }
-                          >
-                            <CardContain
-                              dataType="image"
-                              shape="circle"
-                              dimensions="3.4rem"
-                              border="1px solid rgba(255,255,255,.20)"
-                              upData={!!u.pfp}
-                              content={u.pfp || DEFAULT_PFP_URL}
-                            />
-                            <div className="v-nav-userMeta">
-                              <div className="v-nav-userName">{u.displayName || "User"}</div>
-                              <div className="v-nav-userHandle">@{u.username || "user"}</div>
-                            </div>
-                          </button>
-                        ))}
-
-                        {loading && <div className="v-nav-searchHint">Searching…</div>}
-
-                        {!loading &&
-                          results.map((u) => {
-                            const name =
-                              u.profiledata?.name ||
-                              u.profiledata?.username ||
-                              "User";
-
-                            const pfp = u.profiledata?.pfp;
-                            const handleTxt = u.profiledata?.username
-                              ? `@${u.profiledata.username}`
-                              : "";
-
-                            return (
-                              <button
-                                key={u.id}
-                                type="button"
-                                className="v-nav-userRow"
-                                onClick={() => pickUser(u)}
-                              >
-                                <CardContain
-                                  dataType="image"
-                                  shape="circle"
-                                  dimensions="3.4rem"
-                                  border="1px solid rgba(255,255,255,.20)"
-                                  upData={!!pfp}
-                                  content={pfp || DEFAULT_PFP_URL}
-                                />
-                                <div className="v-nav-userMeta">
-                                  <div className="v-nav-userName">{name}</div>
-                                  <div className="v-nav-userHandle">{handleTxt}</div>
-                                </div>
-                              </button>
-                            );
-                          })}
-
-                        {!loading && results.length === 0 && visibleUserHistory.length === 0 ? (
-                          <div className="v-nav-searchHint">No users found.</div>
-                        ) : null}
-                      </>
-                    ) : (
-                      <>
-                        {!contentQuery && mixedRecentItems.length === 0 ? (
-                          <div className="v-nav-searchHint">No recent searches yet.</div>
-                        ) : null}
-
-                        {!contentQuery &&
-                          mixedRecentItems.map((item) =>
-                            item.kind === "user" ? (
-                              <button
-                                key={`recent-user-${item.subAccId || item.id}`}
-                                type="button"
-                                className="v-nav-userRow"
-                                onClick={() =>
-                                  pickUser({
-                                    id: item.subAccId || item.id,
-                                    profiledata: {
-                                      username: item.username,
-                                      name: item.displayName,
-                                      pfp: item.pfp,
-                                    },
-                                  })
-                                }
-                              >
-                                <CardContain
-                                  dataType="image"
-                                  shape="circle"
-                                  dimensions="3.4rem"
-                                  border="1px solid rgba(255,255,255,.20)"
-                                  upData={!!item.pfp}
-                                  content={item.pfp || DEFAULT_PFP_URL}
-                                />
-                                <div className="v-nav-userMeta">
-                                  <div className="v-nav-userName">{item.displayName || "User"}</div>
-                                  <div className="v-nav-userHandle">@{item.username || "user"}</div>
-                                </div>
-                              </button>
-                            ) : (
-                              <button
-                                key={`recent-content-${item.id}`}
-                                type="button"
-                                className="v-nav-searchRow"
-                                onClick={() => pickContentHistory(item)}
-                              >
-                                <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
-                                <span className="v-nav-searchRow__meta">Recent search</span>
-                              </button>
-                            )
-                          )}
-
-                        {contentQuery ? (
-                          <button
-                            type="button"
-                            className="v-nav-searchRow v-nav-searchRow--cta"
-                            onClick={() => runTabletContentSearch(contentQuery)}
-                          >
-                            <span className="v-nav-searchRow__title">Search for "{contentQuery}"</span>
-                            <span className="v-nav-searchRow__meta">Open in Feed</span>
-                          </button>
-                        ) : null}
-
-                        {contentQuery
-                          ? filteredContentHistory.slice(0, 5).map((item) => (
-                              <button
-                                key={`content-${item.id}`}
-                                type="button"
-                                className="v-nav-searchRow"
-                                onClick={() => pickContentHistory(item)}
-                              >
-                                <span className="v-nav-searchRow__title">{item.query || item.queryText}</span>
-                                <span className="v-nav-searchRow__meta">Recent search</span>
-                              </button>
-                            ))
-                          : null}
-
-                        {contentQuery && filteredContentHistory.length === 0 ? (
-                          <div className="v-nav-searchHint">Press Enter to search this feed seed.</div>
-                        ) : null}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {loading && <div className="v-nav-searchHint">Searching…</div>}
-
-                    {!loading && results.length === 0 && (
-                      <div className="v-nav-searchHint">No users found.</div>
-                    )}
-
-                    {!loading &&
-                      results.map((u) => {
-                        const name =
-                          u.profiledata?.name ||
-                          u.profiledata?.username ||
-                          "User";
-
-                        const pfp = u.profiledata?.pfp;
-                        const handleTxt = u.profiledata?.username
-                          ? `@${u.profiledata.username}`
-                          : "";
-
-                        return (
-                          <button
-                            key={u.id}
-                            type="button"
-                            className="v-nav-userRow"
-                            onClick={() => pickUser(u)}
-                          >
-                            <CardContain
-                              dataType="image"
-                              shape="circle"
-                              dimensions="3.4rem"
-                              border="1px solid rgba(255,255,255,.20)"
-                              upData={!!pfp}
-                              content={pfp || DEFAULT_PFP_URL}
-                            />
-                            <div className="v-nav-userMeta">
-                              <div className="v-nav-userName">{name}</div>
-                              <div className="v-nav-userHandle">{handleTxt}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {leftItems.map(renderBtn)}
+        {typedSlots
+          ? slotLeft
+          : (
+            <>
+              {titlePlacement === "left" ? (
+                <div className="v-nav-titleWrap">{TitleNode}</div>
+              ) : null}
+              {SearchNode}
+              {legacyLeftItems.map(renderBtn)}
+            </>
+          )}
       </div>
 
       <div className="v-nav-center">
-        {titlePlacement === "center" && (
-          <div className="v-nav-titleWrap">{TitleNode}</div>
-        )}
+        {typedSlots
+          ? slotCenter
+          : titlePlacement === "center"
+            ? <div className="v-nav-titleWrap">{TitleNode}</div>
+            : null}
       </div>
 
-      <div className="v-nav-right">{filteredRightItems.map(renderBtn)}</div>
+      <div className="v-nav-right">
+        {typedSlots ? slotRight : filteredRightItems.map(renderBtn)}
+      </div>
     </div>
   );
 }

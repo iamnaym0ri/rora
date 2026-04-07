@@ -80,7 +80,7 @@ function safeLower(value) {
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName, currentUserRole } = useVerse();
+  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName, currentUserRole, verseRooms } = useVerse();
   const atmosphere = ui?.atmosphere || "open";
   const isOwner = currentUserRole === "owner";
   const isAnnouncementMode = atmosphere === "announcement";
@@ -108,9 +108,31 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
   const verseId = verseIdProp || verseIdCtx;
   const kind = behavior?.kind || data?.kind || "room";
-  const channelKey = data?.channelKey || behavior?.channelKey || "global";
   const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
   const threadId = behavior?.threadId || data?.threadId || null;
+  const requestedRoomId = Number(
+    behavior?.room_id ??
+    data?.room_id ??
+    behavior?.roomId ??
+    data?.roomId ??
+    data?.room?.id
+  );
+  const room = useMemo(() => {
+    if (data?.room && typeof data.room === "object") return data.room;
+    if (Number.isFinite(requestedRoomId)) {
+      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => Number(entry?.id) === requestedRoomId) || null;
+    }
+    const requestedKey = String(data?.channelKey || behavior?.channelKey || "").trim();
+    if (!requestedKey) return null;
+    return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => String(entry?.name || "").trim() === requestedKey) || null;
+  }, [behavior?.channelKey, data?.channelKey, data?.room, requestedRoomId, verseRooms]);
+  const roomId = Number.isFinite(requestedRoomId) ? requestedRoomId : Number(room?.id);
+  const channelKey = String(
+    data?.channelKey ||
+    behavior?.channelKey ||
+    room?.name ||
+    "global"
+  ).trim();
   const selfSubAccId = userSubAccount?.id || null;
   const autoFetch = behavior?.autoFetch ?? true;
   const pollMs = behavior?.pollMs ?? 2500;
@@ -304,16 +326,23 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       return;
     }
 
-    if (!channelKey || !verseType) return;
+    if (!channelKey && !Number.isFinite(roomId)) return;
+    if (!verseType) return;
     const res = await axios.get("/verses/chat/messages", {
-      params: { verseType, channelKey, limit: 50 },
+      params: {
+        verseType,
+        verseId,
+        channelKey: channelKey || undefined,
+        room_id: Number.isFinite(roomId) ? roomId : undefined,
+        limit: 50,
+      },
     });
     const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
     const normalized = rows.map(normalizeMessage);
     const withReplies = enrichReplies(normalized);
     if (!mountedRef.current) return;
     setMessages(withReplies);
-  }, [autoFetch, channelKey, enrichReplies, kind, normalizeMessage, threadId, verseType]);
+  }, [autoFetch, channelKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
 
   useEffect(() => {
     setFiles((prev) => {
@@ -331,7 +360,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setGroupResults([]);
     setGroupSelectedIds([]);
     setGroupError("");
-  }, [channelKey, data?.thread, kind, threadId, verseType]);
+  }, [channelKey, data?.thread, kind, roomId, threadId, verseType]);
 
   useEffect(() => {
     void loadMessages();
@@ -340,7 +369,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   useEffect(() => {
     const canPoll =
       autoFetch &&
-      ((kind === "dm" && threadId && verseType) || (kind === "room" && channelKey && verseType));
+      ((kind === "dm" && threadId && verseType) || (kind === "room" && (channelKey || Number.isFinite(roomId)) && verseType));
 
     if (!canPoll) return undefined;
 
@@ -354,7 +383,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     }, pollMs);
 
     return () => clearInterval(timer);
-  }, [autoFetch, channelKey, kind, loadMessages, pollMs, threadId, verseType]);
+  }, [autoFetch, channelKey, kind, loadMessages, pollMs, roomId, threadId, verseType]);
 
   useEffect(() => {
     if (kind !== "room" || !heartbeatMs || !channelKey || !verseType) return undefined;
@@ -466,6 +495,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
 
     handleIntent("SEND_CHAT_MESSAGE", {
       kind,
+      room_id: kind === "room" && Number.isFinite(roomId) ? roomId : undefined,
       channelKey: kind === "room" ? channelKey : undefined,
       threadId: kind === "dm" ? threadId : undefined,
       content,
@@ -497,7 +527,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         if (files.length > 0) {
           const form = new FormData();
           form.append("verseType", String(verseType || ""));
-          form.append("channelKey", String(channelKey || ""));
+          if (channelKey) form.append("channelKey", String(channelKey || ""));
+          if (Number.isFinite(roomId)) form.append("room_id", String(roomId));
+          if (verseId != null) form.append("verseId", String(verseId));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
           files.forEach((file) => form.append("attachments", file.file, file.name));
@@ -505,7 +537,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         } else {
           await axios.post("/verses/chat/send", {
             verseType,
+            verseId,
             channelKey,
+            room_id: Number.isFinite(roomId) ? roomId : undefined,
             content,
             replyToId: optimistic.replyToId,
           });
@@ -667,7 +701,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   }, [handleIntent, kind, ui?.backIntent]);
 
   const displayTitle = useMemo(() => {
-    if (kind === "room") return ui?.title || "Global chat";
+    if (kind === "room") return ui?.title || room?.name || "Room";
     const otherProfile =
       threadMeta?.other?.profiledata ||
       threadMeta?.others?.[0]?.profiledata ||
@@ -692,6 +726,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     threadMeta?.other?.profiledata,
     threadMeta?.others,
     threadMeta?.title,
+    room?.name,
     ui?.title,
   ]);
 

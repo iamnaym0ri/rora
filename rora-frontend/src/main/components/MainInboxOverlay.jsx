@@ -21,7 +21,7 @@ const EMPTY_COPY = {
   },
   requests: {
     title: "No pending requests.",
-    subtitle: "Friend requests and actionable invites appear here.",
+    subtitle: "Friend requests and verse invites appear here.",
   },
   social: {
     title: "No social updates.",

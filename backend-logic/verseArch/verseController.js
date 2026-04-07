@@ -38,11 +38,28 @@ const router = express.Router();
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);
 router.get("/mine", requireAuth, verseService.getMyVerses);
+// Verse System V2 — Phase C6: Browse/Discover search contract (user-created verses)
+router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
 router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
 router.get("/join/:token", verseService.resolveVerseInvite);
 router.post("/join/:token", requireAuth, verseService.acceptVerseInvite);
 router.delete("/:id/invites/:token", requireAuth, verseService.revokeVerseInvite);
+
+// Verse System V2 — Phase B4: Chat V2 room CRUD
+router.get   ("/:id/rooms",                    requireAuth, verseService.listVerseRoomsHandler);
+router.post  ("/:id/rooms",                    requireAuth, verseService.createVerseRoomHandler);
+router.patch ("/:id/rooms/:roomId",            requireAuth, verseService.patchVerseRoomHandler);
+router.delete("/:id/rooms/:roomId",            requireAuth, verseService.deleteVerseRoomHandler);
+
+// Verse System V2 — Phase C3: Private room member management (owner-only)
+// NOTE: /eligible-members must be declared BEFORE the :userId catch-all
+// DELETE below, otherwise Express will match "eligible-members" against
+// :userId on routes that share the /members prefix.
+router.get   ("/:id/rooms/:roomId/eligible-members", requireAuth, verseService.listEligibleRoomMembersHandler);
+router.get   ("/:id/rooms/:roomId/members",          requireAuth, verseService.listVerseRoomMembersHandler);
+router.post  ("/:id/rooms/:roomId/members",          requireAuth, verseService.addVerseRoomMemberHandler);
+router.delete("/:id/rooms/:roomId/members/:userId",  requireAuth, verseService.removeVerseRoomMemberHandler);
 
 //POST verse
 router.post("/enter/:verseId", requireAuth, verseService.verse);
@@ -166,6 +183,9 @@ router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20)
 
 //POST unique views
 router.post("/posts/:postId/view", requireAuth, verseService.viewVersePost);
+
+//GET watch-page data for video_long posts (Verse System V2 — B3)
+router.get("/posts/:postId/watch", requireAuth, verseService.getWatchPostItem);
 
 //GET explore
 router.get("/aesthetics/explore", requireAuth, verseService.getAestheticExplore);

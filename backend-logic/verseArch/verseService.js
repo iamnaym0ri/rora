@@ -3288,6 +3288,108 @@ function enforceSingleCover(media) {
   return media;
 }
 
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Feed V2 semantic-field validation
+// ──────────────────────────────────────────────────────────────────────────
+
+const FEED_V2_CONTENT_FAMILIES = new Set([
+  "text_only", "text_image", "image_dominant", "video_long", "video_short",
+]);
+const FEED_V2_LAYOUT_FAMILIES   = new Set(["column", "masonry", "grid"]);
+const FEED_V2_FOCUS_MODES       = new Set([
+  "reader", "contextual", "gallery", "watch", "rail",
+]);
+const FEED_V2_COMPOSITION_MODES = new Set(["text_first", "image_first"]);
+const FEED_V2_VIDEO_DURATIONS   = new Set(["short", "long"]);
+
+/**
+ * Extract a flat URL list from the JSONB `media` column. The column may hold
+ * a single string, an array of strings, an array of objects ({ url|src }),
+ * or a single object. Returns at most one URL per media entry, in order, so
+ * gallery viewers can scroll through every asset (not just a coverUrl).
+ */
+function extractMediaUrls(media) {
+  if (!media) return [];
+  const out = [];
+  const push = (v) => {
+    if (typeof v === "string" && v) out.push(v);
+  };
+  if (typeof media === "string") {
+    push(media);
+  } else if (Array.isArray(media)) {
+    for (const m of media) {
+      if (!m) continue;
+      if (typeof m === "string") push(m);
+      else if (typeof m === "object") {
+        push(m.url || m.src || m.uri || m.href || "");
+      }
+    }
+  } else if (typeof media === "object") {
+    push(media.url || media.src || media.uri || media.href || "");
+  }
+  return out;
+}
+
+/**
+ * Attach Feed V2 semantic fields under their camelCase contract names.
+ * The DB exposes them as snake_case columns (content_family, etc.); the
+ * Verse System V2 contract document the frontend will build against uses
+ * camelCase. This helper layers the camelCase names on top, leaving the
+ * snake_case fields in place so legacy callers keep working.
+ *
+ * Also derives `mediaUrls` (flat list of every asset URL) so the gallery /
+ * watch viewers can iterate through all media without re-parsing the JSONB
+ * `media` blob themselves.
+ */
+function withFeedV2Aliases(item) {
+  if (!item || typeof item !== "object") return item;
+  return {
+    ...item,
+    contentFamily:      item.contentFamily      ?? item.content_family       ?? null,
+    layoutFamily:       item.layoutFamily       ?? item.layout_family        ?? null,
+    focusMode:          item.focusMode          ?? item.focus_mode           ?? null,
+    compositionMode:    item.compositionMode    ?? item.composition_mode     ?? null,
+    videoDurationClass: item.videoDurationClass ?? item.video_duration_class ?? null,
+    mediaUrls:          Array.isArray(item.mediaUrls) ? item.mediaUrls : extractMediaUrls(item.media),
+  };
+}
+
+/**
+ * Pluck Feed V2 semantic fields from a request payload, validating each
+ * against its allowed value set. Unknown values throw a 400 — they should
+ * never silently degrade. Missing fields are returned as null so the DB
+ * layer can fall through to its existing defaults.
+ */
+function pickFeedV2Fields(src = {}) {
+  const out = {
+    contentFamily: null,
+    layoutFamily: null,
+    focusMode: null,
+    compositionMode: null,
+    videoDurationClass: null,
+  };
+
+  const checks = [
+    ["contentFamily",      "content_family",       FEED_V2_CONTENT_FAMILIES],
+    ["layoutFamily",       "layout_family",        FEED_V2_LAYOUT_FAMILIES],
+    ["focusMode",          "focus_mode",           FEED_V2_FOCUS_MODES],
+    ["compositionMode",    "composition_mode",     FEED_V2_COMPOSITION_MODES],
+    ["videoDurationClass", "video_duration_class", FEED_V2_VIDEO_DURATIONS],
+  ];
+  for (const [camel, snake, allowed] of checks) {
+    const raw = src[camel] ?? src[snake];
+    if (raw == null || raw === "") continue;
+    const v = String(raw);
+    if (!allowed.has(v)) {
+      const e = new Error(`Invalid ${camel}: ${v}`);
+      e.code = "INVALID_FEED_V2_FIELD";
+      throw e;
+    }
+    out[camel] = v;
+  }
+  return out;
+}
+
 /**
  * Scope a chat channel key by verseId for user-created verses.
  * Predefined verses (no verseId or owner_user_id IS NULL) keep their existing key.
@@ -4869,6 +4971,29 @@ export async function verse(req, res) {
       }
     }
 
+    // STEP 8c: Verse System V2 — accessible chat rooms for this user.
+    // Public rooms that the verse owns + private rooms the user is a member
+    // of (or all private rooms if the user is the verse owner). Best-effort:
+    // a failure here must not block verse entry.
+    let rooms = [];
+    try {
+      const roomRows = await verseModel.listVerseRooms({
+        verseId: Number(verseId),
+        userId,
+      });
+      rooms = (roomRows || []).map((r) => ({
+        id:         Number(r.id),
+        verse_id:   Number(r.verse_id),
+        name:       r.name,
+        topic:      r.topic || "",
+        is_private: !!r.is_private,
+        sort_index: Number(r.sort_index || 0),
+        status:     r.status || "active",
+      }));
+    } catch (roomErr) {
+      logger.warn({ err: roomErr, verseId, userId, context: "verse.entry.rooms" }, "Failed to load verse rooms");
+    }
+
     // STEP 9: Return response (same shape as before for frontend compat)
     return res.status(200).json({
       message: "Verse Payload Acquired!",
@@ -4878,6 +5003,7 @@ export async function verse(req, res) {
         owner_user_id: verseRow.owner_user_id ?? null,
         member_count: memberCount,
         governance: isPredefinedVerse ? null : normalizeVerseGovernance(verseRow.governance),
+        rooms,
       },
       traceId,
     });
@@ -6443,12 +6569,40 @@ export async function getChatMessages(req, res) {
   try {
     const traceId = getTraceId(req, res);
     const userId = req.user?.id;
-    const { verseType, channelKey, limit, before, verseId: rawVerseId } = req.query;
+    const {
+      verseType,
+      channelKey,
+      limit,
+      before,
+      verseId: rawVerseId,
+      // V2 — explicit room_id wins over the legacy (verseType, channelKey)
+      // routing whenever the caller provides it.
+      room_id: rawRoomId,
+    } = req.query;
     const chatVerseId = rawVerseId != null ? Number(rawVerseId) : null;
+    const requestedRoomId = rawRoomId != null && rawRoomId !== ""
+      ? Number(rawRoomId)
+      : null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+    if (!channelKey && !Number.isFinite(requestedRoomId)) {
+      return res.status(400).json({ error: "Missing channelKey or room_id" });
+    }
+
+    // V2 fast path: explicit room_id → fetch by room_id directly.
+    if (Number.isFinite(requestedRoomId)) {
+      const messages = await verseModel.getRoomMessagesByRoomId({
+        roomId: requestedRoomId,
+        limit:  Math.min(Number(limit || 50), 100),
+        before: before || null,
+      });
+      const filteredChat = await filterVerseChatMessages(messages.slice().reverse(), userId);
+      return res.json({
+        messages: filteredChat,
+        routing: { room_id: requestedRoomId, source: "room_id" },
+      });
+    }
 
     let subAcc = await verseModel.fetchSubAccountUser(
       userId,
@@ -6532,6 +6686,9 @@ export async function sendChatMessage(req, res) {
       mediaUrl: rawMediaUrl,
       mediaType: rawMediaType,
       verseId: rawSendVerseId,
+      // V2 — when room_id is supplied the message is keyed by that room
+      // and the legacy (verseType, channelKey) routing is bypassed.
+      room_id: rawRoomId,
     } = req.body || {};
     const verseType = String(rawVerseType || "").trim();
     const channelKey = String(rawChannelKey || "").trim();
@@ -6539,11 +6696,16 @@ export async function sendChatMessage(req, res) {
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
     const mediaType = String(rawMediaType || "").trim() || null;
     const sendVerseId = rawSendVerseId != null ? Number(rawSendVerseId) : null;
+    const requestedRoomId = rawRoomId != null && rawRoomId !== ""
+      ? Number(rawRoomId)
+      : null;
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
-    if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
+    if (!channelKey && !Number.isFinite(requestedRoomId)) {
+      return res.status(400).json({ error: "Missing channelKey or room_id" });
+    }
 
     const text = String(content || "").trim();
     let uploadedMediaUrl = null;
@@ -6605,6 +6767,10 @@ export async function sendChatMessage(req, res) {
       }
     }
 
+    // V2 — resolve target room. Explicit room_id wins; otherwise we try to
+    // look up the verse's default 'main' room when verseId is known; the
+    // legacy (verseType, channelKey) routing is always computed and used as
+    // the fallback so existing callers keep working unchanged.
     const routing = resolveChatChannelForSnapshot({
       verseType,
       requestedChannelKey: channelKey,
@@ -6617,25 +6783,47 @@ export async function sendChatMessage(req, res) {
       isPredefined: sendIsPredefined,
     });
 
+    let resolvedRoomId = Number.isFinite(requestedRoomId) ? requestedRoomId : null;
+    if (resolvedRoomId == null && sendVerseId != null) {
+      try {
+        const def = await verseModel.getDefaultVerseRoom({ verseId: sendVerseId });
+        if (def?.id) resolvedRoomId = Number(def.id);
+      } catch (lookupErr) {
+        logger.warn({ err: lookupErr, sendVerseId, context: "sendChatMessage.defaultRoomLookup" }, "Default room lookup failed");
+      }
+    }
+
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
       userId,
       verseType,
       requestedChannelKey: String(channelKey),
       resolvedChannelKey,
+      resolvedRoomId,
       source: routing?.source || "requested",
       reason: routing?.reason || null,
     });
 
-    const msg = await verseModel.sendRoomMessage({
-      verseType,
-      channelKey: resolvedChannelKey,
-      senderSubAccId: subAcc.id,
-      content: storedContent,
-      replyToId,
-      mediaUrl: finalMediaUrl,
-      mediaType: finalMediaType,
-    });
+    const msg = resolvedRoomId != null
+      ? await verseModel.sendRoomMessageByRoomId({
+          roomId:         resolvedRoomId,
+          verseType,
+          channelKey:     resolvedChannelKey,
+          senderSubAccId: subAcc.id,
+          content:        storedContent,
+          replyToId,
+          mediaUrl:       finalMediaUrl,
+          mediaType:      finalMediaType,
+        })
+      : await verseModel.sendRoomMessage({
+          verseType,
+          channelKey:     resolvedChannelKey,
+          senderSubAccId: subAcc.id,
+          content:        storedContent,
+          replyToId,
+          mediaUrl:       finalMediaUrl,
+          mediaType:      finalMediaType,
+        });
 
     // Write-time moderation for verse chat message
     moderateVerseChatMessage({
@@ -6654,6 +6842,7 @@ export async function sendChatMessage(req, res) {
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
+        room_id: resolvedRoomId,
         source: routing?.source || "requested",
         reason: routing?.reason || null,
       },
@@ -6932,7 +7121,14 @@ export async function getFeed(req, res) {
       seedKind,
       sort,
       lane,
+      contentFamily,
     } = req.query;
+
+    // V2 — explicit content_family filter (for video_short rail, text_only reader, etc.)
+    const requestedContentFamily =
+      typeof contentFamily === "string" && FEED_V2_CONTENT_FAMILIES.has(contentFamily)
+        ? contentFamily
+        : null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -7113,6 +7309,16 @@ export async function getFeed(req, res) {
           feat: feat ? { ...feat, aesthetic_vec: vec, top_aesthetics: tops } : { aesthetic_vec: vec, top_aesthetics: tops },
         };
       });
+
+    // V2 — contentFamily hard filter (e.g. video_short rail, text_only reader)
+    // Posts without an explicit content_family default to image_dominant per migration backfill,
+    // so the comparison stays correct against missing-column fallbacks.
+    if (requestedContentFamily) {
+      candidates = candidates.filter(({ post }) => {
+        const fam = post.content_family || post.contentFamily || "image_dominant";
+        return fam === requestedContentFamily;
+      });
+    }
 
     // lane-based filtering (feed.defaultLane): match against post hashtags/tags
     // Soft filter: if no posts match the lane tag, skip the filter entirely
@@ -7379,7 +7585,7 @@ export async function getFeed(req, res) {
       top3: page.slice(0, 3).map((x) => ({ id: x.post.id, score: Number(x.score.toFixed(4)), useEmb: x._dbg?.useEmb, simEmb: Number((x._dbg?.simEmb || 0).toFixed(4)) })),
     });
 
-    const items = page.map(({ post, score, reasonTags, _is_explore }) => ({
+    const items = page.map(({ post, score, reasonTags, _is_explore }) => withFeedV2Aliases({
       ...post,
       score,
       reasonTags,
@@ -8614,7 +8820,7 @@ export async function getFeedItem(req, res) {
 
     return res.json({
       traceId,
-      post: {
+      post: withFeedV2Aliases({
         id: post.id,
         post_type: post.post_type || "post",
         text_content: post.text_content ?? null,
@@ -8634,13 +8840,103 @@ export async function getFeedItem(req, res) {
         comment_count: Number(post.comment_count || 0),
         view_count: Number(post.view_count || 0),
         save_count: Number(post.save_count || 0),
-      },
+
+        content_family:       post.content_family       ?? null,
+        layout_family:        post.layout_family        ?? null,
+        focus_mode:           post.focus_mode           ?? null,
+        composition_mode:     post.composition_mode     ?? null,
+        video_duration_class: post.video_duration_class ?? null,
+      }),
       breakdown,
       related,
     });
   } catch (err) {
     logError({ traceId, where: "getFeedItem.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to fetch item");
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — GET /verses/posts/:postId/watch
+// Watch-page data contract for video_long content_family. Returns the full
+// post (no truncation), the flat mediaUrls array, stats, the first page of
+// comments, and the author profile so the frontend watch view has every
+// piece of data it needs in a single round trip.
+// ──────────────────────────────────────────────────────────────────────────
+export async function getWatchPostItem(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const { postId } = req.params;
+    const verseType = String(req.query?.verseType || "").trim();
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+    if (!/^\d+$/.test(String(postId))) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
+
+    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const post = Array.isArray(raw) ? raw[0] : raw;
+    if (!post) return sendError(res, traceId, 404, "Post not found");
+
+    const access = await resolvePostPrivateAccess({ post, viewerSubAcc, verseType });
+    if (!access.canView) {
+      return res.status(403).json({ error: "Account is private", traceId, privacy: access.access });
+    }
+
+    const [comments, likedByMe] = await Promise.all([
+      verseModel.getInteractionsForPost({
+        postId: Number(postId),
+        scope: "verse",
+        verseType,
+      }).catch(() => []),
+      verseModel.hasUserLikedPost({ userId, postId: Number(postId) }).catch(() => false),
+    ]);
+
+    const filteredComments = await filterComments(comments || [], userId);
+
+    const username = pickUserHandle(post);
+
+    return res.json({
+      traceId,
+      post: withFeedV2Aliases({
+        id: post.id,
+        post_type: post.post_type || "post",
+        text_content: post.text_content ?? null,
+        caption: pickCaption(post),
+        media: post.media ?? null,
+
+        user_id: post.user_id ?? null,
+        verse_subaccount_id: post.verse_subaccount_id ?? null,
+        user_profile:
+          post.user_profile ||
+          post.userProfile ||
+          { id: post.user_id ?? null, username, name: username, pfp: null },
+
+        created_at: post.created_at || null,
+
+        content_family:       post.content_family       ?? null,
+        layout_family:        post.layout_family        ?? null,
+        focus_mode:           post.focus_mode           ?? null,
+        composition_mode:     post.composition_mode     ?? null,
+        video_duration_class: post.video_duration_class ?? null,
+      }),
+      stats: {
+        likeCount:    Number(post.like_count    || 0),
+        commentCount: Number(post.comment_count || 0),
+        viewCount:    Number(post.view_count    || 0),
+        saveCount:    Number(post.save_count    || 0),
+        likedByMe:    !!likedByMe,
+      },
+      comments: filteredComments,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getWatchPostItem.unhandled", req, err });
+    return sendError(res, traceId, 500, "Failed to fetch watch item");
   }
 }
 
@@ -8925,9 +9221,14 @@ export async function createAestheticPost(req, res) {
       throw new Error("Post must include media or caption.");
     }
 
+    // Verse System V2 — Feed V2 semantic fields. All optional. The DB layer
+    // defaults to image_dominant/masonry/gallery (matching the live Aesthetics
+    // experience) so existing post-creation calls remain valid.
+    const v2 = pickFeedV2Fields(meta);
+
     const post = await verseModel.createVersePost({
       userId,
-      verseSubaccountId: subAcc.id, 
+      verseSubaccountId: subAcc.id,
       verseType,
       verseId: meta.verseId || "aesthetics",
       caption,
@@ -8943,6 +9244,7 @@ export async function createAestheticPost(req, res) {
         contentWarning: meta.contentWarning ?? false,
         seed: meta.seed || null,
       },
+      ...v2,
     });
     // Queue embeddings job + trigger worker (Option B: event-driven)
     try {
@@ -8991,6 +9293,8 @@ export async function updateAestheticPost(req, res) {
     const caption = String(meta.caption || "").trim();
     const hashtags = normalizeHashtags(meta.hashtags);
 
+    const v2Update = pickFeedV2Fields(meta);
+
     const post = await verseModel.updateVersePost({
       userId,
       postId,
@@ -9008,6 +9312,7 @@ export async function updateAestheticPost(req, res) {
         allowRemix: meta.allowRemix ?? true,
         contentWarning: meta.contentWarning ?? false,
       },
+      ...v2Update,
     });
 
     return res.json({ ok: true, postId: post.id, post });
@@ -11048,6 +11353,40 @@ export async function createVerseInstance(req, res) {
     // Create owner subaccount + membership
     await subAccCreation(user, template_key, newVerse.verse_id, "owner");
 
+    // Verse System V2 — provision declared chat rooms from compiled_payload.
+    // The compiler always emits at least [{name:'main',...}] (see
+    // templateCompiler/compiler.cjs::normalizeChatRooms), so this loop is
+    // guaranteed to create the default room. Failures here are logged but
+    // do not abort verse creation; the listVerseRooms fallback in the
+    // entry handler will simply return an empty rooms array.
+    try {
+      const declaredRooms = Array.isArray(compiled_payload?.chatRooms)
+        ? compiled_payload.chatRooms
+        : [{ name: "main", topic: "", is_private: false }];
+
+      for (let i = 0; i < declaredRooms.length; i += 1) {
+        const r = declaredRooms[i];
+        if (!r || typeof r !== "object" || typeof r.name !== "string" || !r.name.trim()) continue;
+        const room = await verseModel.insertVerseRoom({
+          verseId:   newVerse.verse_id,
+          name:      r.name.trim().slice(0, 40),
+          topic:     String(r.topic || "").slice(0, 200),
+          isPrivate: r.is_private === true,
+          createdBy: userId,
+          sortIndex: i,
+        });
+        if (room?.id && r.is_private === true) {
+          await verseModel.addRoomMember({
+            roomId: room.id,
+            userId,
+            invitedBy: userId,
+          });
+        }
+      }
+    } catch (roomErr) {
+      logger.warn({ err: roomErr, verseId: newVerse.verse_id, context: "createVerseInstance.rooms" }, "Failed to provision declared chat rooms");
+    }
+
     // Load subaccount back
     const subaccount = await verseModel.fetchSubAccountUser(userId, template_key, newVerse.verse_id);
 
@@ -11073,18 +11412,39 @@ export async function createVerseInstance(req, res) {
 }
 
 // 4B — GET /verses/mine
+// Verse System V2 — supports ?scope=owned for the owned-only My Verses IA.
+// Default (`scope=all`) keeps the broader response for backward compatibility
+// with any existing caller that still expects { owned, joined, invited }.
+// - scope=owned → { owned: [...], joined: [], invited: [], scope: "owned" }
+// - scope=all   → { owned, joined, invited: [], scope: "all" } (default)
+// Joined/invited are never removed from the backend model; the frontend asks
+// for the narrower projection when rendering the owned-only hub.
 export async function getMyVerses(req, res) {
   const traceId = getTraceId(req, res);
   try {
     const userId = req.user?.id;
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
+    const rawScope = String(req.query?.scope || "all").toLowerCase();
+    const scope = rawScope === "owned" ? "owned" : "all";
+
     const result = await verseModel.fetchMyVerses(userId);
 
+    if (scope === "owned") {
+      return res.json({
+        owned: result.owned || [],
+        joined: [],
+        invited: [],
+        scope,
+        traceId,
+      });
+    }
+
     return res.json({
-      owned: result.owned,
-      joined: result.joined,
+      owned: result.owned || [],
+      joined: result.joined || [],
       invited: [],
+      scope,
       traceId,
     });
   } catch (err) {
@@ -11094,6 +11454,24 @@ export async function getMyVerses(req, res) {
 }
 
 // 4C — PATCH /verses/:id/admin/config
+// Verse System V2 — recompile contract (verified in Phase C4):
+//   All V2 builder_config fields round-trip through compileVersePayload:
+//     - feedFamily            → routes.feed.features[feed].behavior.contentFamily
+//     - feedCompositionMode   → routes.feed.features[feed].behavior.compositionMode
+//     - layoutPreset          → routes.feed.layout + features[drawer/discovery/boards]
+//     - useDrawer             → verseDrawer feature + navbar drawer_toggle prepend
+//     - navbar.slots          → routes.feed.features[navbar].props.slots
+//     - chatRooms             → payload.chatRooms (declarative seed)
+//     - features.discovery_rail / features.boards / features.chat_room → feature set
+//   The owner edits these by sending a (possibly partial) builder_config;
+//   we shallow-merge into the stored builder_config and recompile the full
+//   payload. `compiled_payload` is replaced, never merged, so stale fields
+//   cannot survive a legitimate edit; `payload_version` is incremented so
+//   any client holding a cached payload can detect it is stale.
+//
+//   Room DB sync is intentionally NOT coupled to admin/config: declared
+//   payload.chatRooms is a seed for verse creation; live room CRUD flows
+//   through /verses/:id/rooms so the owner can evolve rooms independently.
 export async function updateVerseAdminConfig(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -11195,6 +11573,10 @@ export async function updateVerseAdminConfig(req, res) {
 }
 
 // 4D — POST /verses/:id/invites
+// Verse System V2 — accepts optional `recipient_user_id`. When provided, the
+// server emits a directed `verse_invite_received` inbox event to that user so
+// the invite is actionable from Inbox. Token-based sharing (the default) is
+// unchanged: a shareable canonical invite_url is always returned.
 export async function createVerseInvite(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -11225,6 +11607,11 @@ export async function createVerseInvite(req, res) {
     const days = Math.min(Math.max(req.body?.expires_in_days || 7, 1), 30);
     const expires_at = new Date(Date.now() + days * 86400000).toISOString();
 
+    const rawRecipient = req.body?.recipient_user_id;
+    const recipientUserId = rawRecipient != null && Number.isFinite(Number(rawRecipient))
+      ? Number(rawRecipient)
+      : null;
+
     const invite = await verseModel.insertVerseInvite({
       verse_id: verseId,
       created_by: userId,
@@ -11234,14 +11621,57 @@ export async function createVerseInvite(req, res) {
       use_count: 0,
     });
 
+    // CANONICAL_INVITE_URL: frontend must use this value directly.
+    // Do not reconstruct from window.location.origin.
     const baseUrl = process.env.FRONTEND_URL || "";
     const invite_url = `${baseUrl}/join/${token}`;
 
+    // Inbox-native directed invite (Phase C2). Only runs when the caller
+    // passed a specific recipient_user_id. Failures are logged but do not
+    // abort invite creation — the token is still valid as a shareable link.
+    let inboxEmitted = false;
+    if (recipientUserId && recipientUserId !== userId) {
+      try {
+        const existingMembership = await verseModel.fetchActiveMembership(verseId, recipientUserId);
+        if (!existingMembership) {
+          const inboxMod = await import("../roraArch/services/inboxService.js");
+          const inviter = req.user || {};
+          const verseName = verse.compiled_payload?.name || verse.slug || null;
+          const verseTagline = verse.builder_config?.tagline || null;
+          const emitted = await inboxMod.emitVerseInviteReceived({
+            inviterId: userId,
+            inviterUsername: inviter.username || null,
+            inviterPfp: inviter.pfp || null,
+            inviterDisplayName: inviter.display_name || inviter.username || null,
+            recipientId: recipientUserId,
+            verseId,
+            verseSlug: verse.slug,
+            verseName,
+            verseTagline,
+            verseTemplateKey: verse.template_key,
+            inviteToken: token,
+            inviteUrl: invite_url,
+            expiresAt: expires_at,
+          });
+          inboxEmitted = !!emitted;
+        }
+      } catch (inboxErr) {
+        logger.warn(
+          { err: inboxErr, verseId, recipientUserId, context: "createVerseInvite.inbox" },
+          "Failed to emit verse_invite_received inbox event"
+        );
+      }
+    }
+
     return res.status(201).json({
       token,
+      // CANONICAL_INVITE_URL: frontend must use this value directly.
+      // Do not reconstruct from window.location.origin.
       invite_url,
       expires_at,
       max_uses: req.body?.max_uses || null,
+      recipient_user_id: recipientUserId,
+      inbox_emitted: inboxEmitted,
       traceId,
     });
   } catch (err) {
@@ -11434,5 +11864,441 @@ export async function revokeVerseInvite(req, res) {
   } catch (err) {
     logError({ traceId, where: "revokeVerseInvite", req, err });
     return sendError(res, traceId, 500, "Failed to revoke invite");
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Phase C6: Browse/Discover search contract
+// ──────────────────────────────────────────────────────────────────────────
+// Minimal shelf-ready discover endpoint used by the new Browse remodel.
+// Inclusion rule: active, public, user-created verses (predefined verses
+// stay on their existing /verses/browse shelf endpoint for backward compat).
+// Supported query params:
+//   - q=            : ilike search across name/slug/tagline
+//   - template_key= : exact filter on template_key
+//   - limit=        : 1..60 (default 30)
+// Ranking, trending, categories are intentionally NOT part of this pass.
+export async function discoverVerses(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const query       = String(req.query?.q || "").trim().slice(0, 64);
+    const templateKey = typeof req.query?.template_key === "string"
+      ? req.query.template_key.trim().slice(0, 64)
+      : "";
+    const limit = Math.max(1, Math.min(Number(req.query?.limit || 30), 60));
+
+    const verses = await verseModel.fetchDiscoverUserVerses({
+      query,
+      templateKey: templateKey || null,
+      limit,
+    });
+
+    return res.json({
+      verses,
+      query,
+      template_key: templateKey || null,
+      inclusion_rule: "active + public + user_created",
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "discoverVerses", req, err });
+    return sendError(res, traceId, 500, "Failed to discover verses");
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Phase B4: Chat V2 room CRUD
+// ──────────────────────────────────────────────────────────────────────────
+// All handlers below operate on the public.verse_chat_rooms model and
+// scope by roomId rather than by the legacy (verse_type, channel_key)
+// pair. The legacy chat send/fetch endpoints (sendChatMessage,
+// getChatMessages, heartbeatChatPresence) keep working unchanged for
+// backwards-compat — see the room_id fall-through in the Phase B1-C
+// migration.
+
+function _serializeRoom(row) {
+  if (!row) return null;
+  return {
+    id:         Number(row.id),
+    verse_id:   Number(row.verse_id),
+    name:       row.name,
+    topic:      row.topic || "",
+    is_private: !!row.is_private,
+    sort_index: Number(row.sort_index || 0),
+    status:     row.status || "active",
+    created_by: row.created_by != null ? Number(row.created_by) : null,
+    created_at: row.created_at || null,
+  };
+}
+
+async function _requireVerseOwner({ res, traceId, verseId, userId }) {
+  const verse = await verseModel.fetchVerseById(verseId);
+  if (!verse) {
+    sendError(res, traceId, 404, "Verse not found");
+    return null;
+  }
+  if (Number(verse.owner_user_id) !== Number(userId)) {
+    sendError(res, traceId, 403, "Only the verse owner can manage rooms");
+    return null;
+  }
+  return verse;
+}
+
+async function _userCanReadVerse({ verseId, userId }) {
+  // Owner OR active member.
+  const verse = await verseModel.fetchVerseById(verseId);
+  if (!verse) return { ok: false, code: 404, error: "Verse not found" };
+  if (Number(verse.owner_user_id) === Number(userId)) {
+    return { ok: true, verse, isOwner: true };
+  }
+  const membership = await verseModel.fetchActiveMembership(verseId, userId);
+  if (!membership) {
+    return { ok: false, code: 403, error: "Not a member of this verse" };
+  }
+  return { ok: true, verse, isOwner: false };
+}
+
+// GET /verses/:id/rooms
+export async function listVerseRoomsHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
+
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+
+    const rooms = await verseModel.listVerseRooms({ verseId, userId });
+    return res.json({ rooms: rooms.map(_serializeRoom), traceId });
+  } catch (err) {
+    logError({ traceId, where: "listVerseRoomsHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to list rooms");
+  }
+}
+
+// POST /verses/:id/rooms
+export async function createVerseRoomHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const rawName = String(req.body?.name || "").trim().slice(0, 40);
+    const topic   = String(req.body?.topic || "").slice(0, 200);
+    const isPrivate = req.body?.is_private === true;
+
+    if (!rawName) return sendError(res, traceId, 400, "Missing room name");
+
+    const room = await verseModel.insertVerseRoom({
+      verseId,
+      name: rawName,
+      topic,
+      isPrivate,
+      createdBy: userId,
+      sortIndex: 0,
+    });
+
+    // Private rooms: owner is the first member.
+    if (isPrivate) {
+      await verseModel.addRoomMember({
+        roomId: room.id,
+        userId,
+        invitedBy: userId,
+      });
+    }
+
+    return res.status(201).json({ room: _serializeRoom(room), traceId });
+  } catch (err) {
+    if (err?.code === "23505") {
+      // Unique constraint: another room in this verse already uses this name.
+      return sendError(res, getTraceId(req, res), 409, "A room with that name already exists");
+    }
+    logError({ traceId, where: "createVerseRoomHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to create room");
+  }
+}
+
+// PATCH /verses/:id/rooms/:roomId
+export async function patchVerseRoomHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const roomId  = Number(req.params.roomId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const existing = await verseModel.getVerseRoomById({ roomId });
+    if (!existing || Number(existing.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+
+    const patch = {
+      roomId,
+      name:      typeof req.body?.name === "string"
+                   ? req.body.name.trim().slice(0, 40)
+                   : undefined,
+      topic:     typeof req.body?.topic === "string"
+                   ? req.body.topic.slice(0, 200)
+                   : undefined,
+      sortIndex: Number.isFinite(Number(req.body?.sort_index))
+                   ? Number(req.body.sort_index)
+                   : undefined,
+    };
+
+    const updated = await verseModel.patchVerseRoom(patch);
+    return res.json({ room: _serializeRoom(updated), traceId });
+  } catch (err) {
+    if (err?.code === "23505") {
+      return sendError(res, getTraceId(req, res), 409, "A room with that name already exists");
+    }
+    logError({ traceId, where: "patchVerseRoomHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to update room");
+  }
+}
+
+// DELETE /verses/:id/rooms/:roomId
+export async function deleteVerseRoomHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const roomId  = Number(req.params.roomId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const existing = await verseModel.getVerseRoomById({ roomId });
+    if (!existing || Number(existing.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+
+    // Cannot archive the last public room — every verse needs a default.
+    if (!existing.is_private) {
+      const publicCount = await verseModel.countActivePublicRooms({ verseId });
+      if (publicCount <= 1) {
+        return sendError(res, traceId, 409, "Cannot delete the last public room");
+      }
+    }
+
+    const archived = await verseModel.archiveVerseRoom({ roomId });
+    return res.json({ room: _serializeRoom(archived), traceId });
+  } catch (err) {
+    logError({ traceId, where: "deleteVerseRoomHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to delete room");
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Verse System V2 — Phase C3: Private room member management
+// ──────────────────────────────────────────────────────────────────────────
+// These handlers give the owner a real contract for managing private-room
+// membership without the frontend having to manufacture user IDs.
+//   - GET    /verses/:id/rooms/:roomId/members
+//   - DELETE /verses/:id/rooms/:roomId/members/:userId
+//   - GET    /verses/:id/rooms/:roomId/eligible-members?q=...
+// All three require the caller to be the verse owner. Removing the verse
+// owner from a private room is blocked — owners remain visible to their
+// own private rooms by design.
+
+// GET /verses/:id/rooms/:roomId/members
+export async function listVerseRoomMembersHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const roomId  = Number(req.params.roomId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const room = await verseModel.getVerseRoomById({ roomId });
+    if (!room || Number(room.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+
+    // Public rooms have no explicit membership — every verse member can read.
+    // Return an empty list rather than 400 so the UI can render "public" state.
+    if (!room.is_private) {
+      return res.json({ room_id: roomId, is_private: false, members: [], traceId });
+    }
+
+    const members = await verseModel.listRoomMembersWithProfiles({ roomId });
+    return res.json({
+      room_id: roomId,
+      is_private: true,
+      members,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "listVerseRoomMembersHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to list room members");
+  }
+}
+
+// DELETE /verses/:id/rooms/:roomId/members/:userId
+export async function removeVerseRoomMemberHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId      = Number(req.params.id);
+    const roomId       = Number(req.params.roomId);
+    const targetUserId = Number(req.params.userId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId) || !Number.isFinite(targetUserId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const room = await verseModel.getVerseRoomById({ roomId });
+    if (!room || Number(room.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+    if (!room.is_private) {
+      return sendError(res, traceId, 400, "Room is public — no membership to remove");
+    }
+
+    // Owners cannot remove themselves from their own private rooms.
+    if (Number(verse.owner_user_id) === targetUserId) {
+      return sendError(res, traceId, 400, "Cannot remove the verse owner from a private room");
+    }
+
+    const removed = await verseModel.removeRoomMember({ roomId, userId: targetUserId });
+    if (!removed) {
+      // Idempotent: if they were not an active member, treat as success.
+      return res.json({ removed: false, traceId });
+    }
+    return res.json({ removed: true, user_id: targetUserId, room_id: roomId, traceId });
+  } catch (err) {
+    logError({ traceId, where: "removeVerseRoomMemberHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to remove room member");
+  }
+}
+
+// GET /verses/:id/rooms/:roomId/eligible-members?q=...
+export async function listEligibleRoomMembersHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const roomId  = Number(req.params.roomId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const room = await verseModel.getVerseRoomById({ roomId });
+    if (!room || Number(room.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+    if (!room.is_private) {
+      return sendError(res, traceId, 400, "Room is public — eligible-members only applies to private rooms");
+    }
+
+    const query = String(req.query?.q || "").trim().slice(0, 64);
+    const limit = Math.max(1, Math.min(Number(req.query?.limit || 20), 20));
+
+    const eligible = await verseModel.fetchEligibleRoomMembers({
+      verseId,
+      roomId,
+      query,
+      limit,
+    });
+
+    return res.json({
+      room_id: roomId,
+      query,
+      eligible,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "listEligibleRoomMembersHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to list eligible members");
+  }
+}
+
+// POST /verses/:id/rooms/:roomId/members
+export async function addVerseRoomMemberHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    const roomId  = Number(req.params.roomId);
+    const targetUserId = Number(req.body?.user_id);
+
+    if (!Number.isFinite(verseId) || !Number.isFinite(roomId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    if (!Number.isFinite(targetUserId)) {
+      return sendError(res, traceId, 400, "Invalid user_id");
+    }
+
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const room = await verseModel.getVerseRoomById({ roomId });
+    if (!room || Number(room.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Room not found");
+    }
+    if (!room.is_private) {
+      return sendError(res, traceId, 400, "Room is public — no membership needed");
+    }
+
+    const member = await verseModel.addRoomMember({
+      roomId,
+      userId: targetUserId,
+      invitedBy: userId,
+    });
+    return res.status(201).json({
+      member: {
+        id:         Number(member.id),
+        room_id:    Number(member.room_id),
+        user_id:    Number(member.user_id),
+        invited_by: Number(member.invited_by),
+        joined_at:  member.joined_at,
+        status:     member.status,
+      },
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "addVerseRoomMemberHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to add room member");
   }
 }

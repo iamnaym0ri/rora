@@ -1,101 +1,111 @@
-We have a targeted UI regression to fix in the predefined Aesthetics Verse feed.
+id,doc_type,doc_key,content,created_at,updated_at
+13,report,verse_system_v2_final_frontend_report,"Verse System V2 Final Frontend Report
 
-DO NOT do a broad refactor.
-DO NOT touch unrelated verse behavior.
-This is a focused regression investigation + fix.
+Execution date: 2026-04-07
 
-==================================================
-PROBLEM
-==================================================
+1. Summary
 
-The predefined Aesthetics Verse feed is supposed to render in a Pinterest-like masonry layout.
+- This pass completed the final frontend/UI pass requested in `docs/parking3.md` against the frozen Verse System V2 backend contracts, with the work focused on the remaining productization gaps: owned-only My Verses, browse-library remodel, inbox-native verse invites, live creator preview, shell browse behavior, and owner-facing private-room membership management.
+- The frontend now treats My Verses as an owned-domain surface only, moves verse invites into Inbox as a first-class actionable event, uses the new `/verses/discover` contract for browse-library search/filter, and consumes the private-room member management endpoints through the room-management surface.
+- Verification in this pass is build-level. `cd rora-frontend && npm run build` passed on 2026-04-07.
 
-Right now it is rendering in a regular grid pattern instead.
+2. Source Of Truth Read
 
-This regression appears to have happened after the Phase 6 block mutability pass.
+- Read from live `agent_docs`:
+  - `verse_system_v2_backend_report`
+  - `verse_system_v2_frontend_report`
+- Audit mismatch:
+  - `verse_system_v2_backend_completion_report` was missing from `agent_docs` at execution time.
+  - I verified the live lookup returned no row, then used the repo copy at `docs/reports/verse-system-v2-backend-completion-report-2026-04-07.md` as the fallback source-of-truth document for the completion-pass contracts.
 
-Important context:
-- Phase 6 introduced FeedBlock `displayMode` values:
-  - `stack`
-  - `grid`
-  - `masonry`
-  - `editorial`
-- `grid` became the default displayMode
-- `masonry` still exists and should NOT have been removed
-- The Aesthetics Verse feed should still render as masonry by default
+3. Fixed
 
-Your job is to trace the actual cause and fix it cleanly.
+- F1 My Verses IA remodel:
+  - `GET /verses/mine` now requests `scope=owned`
+  - Joined and Invited are removed from the My Verses UI
+  - owned cards now consume backend-owned fields directly: `tagline`, `description`, `accent_color`, `hero_type`, `hero_value`, `last_activity_at`, `member_count`, `room_count`, `total_likes`
+  - empty state is now a rich black hero-card surface instead of a thin empty list
+  - shell background for My Verses is owned-hero-derived when available, otherwise black
+  - files: `rora-frontend/src/main/sections/VersesSection.jsx`, `rora-frontend/src/main/main.css`
 
-==================================================
-WHAT TO DO
-==================================================
+- F2 Inbox-native verse invites:
+  - added `verse_invite_received` to the inbox event registry as a first-class actionable event
+  - invite rows now render a verse-specific preview block using `action_payload`
+  - inbox accept now can navigate directly into the accepted verse when backend returns the verse slug
+  - opening a verse-invite inbox event now routes to `/join/:token` when the token is present in the stored nav target
+  - files: `rora-frontend/src/main/inbox/inboxEventRegistry.js`, `rora-frontend/src/main/inbox/useMainInbox.js`, `rora-frontend/src/main/components/MainInboxItem.jsx`, `rora-frontend/src/main/components/MainInboxOverlay.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/main.css`
 
-### Step 1 — Trace the cause
-Inspect all relevant code paths and identify exactly why the predefined Aesthetics Verse is rendering as grid instead of masonry.
+- F3 Browse Library remodel:
+  - browse mode now consumes `GET /verses/discover`
+  - search uses the main-shell browse search input in browse mode
+  - template filtering is wired to the backend `template_key` filter
+  - browse mode renders shelf-based rectangular library cards for public user-created verses instead of the old hero-carousel browse override
+  - files: `rora-frontend/src/main/MainContext.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/sections/VersesSection.jsx`, `rora-frontend/src/main/main.css`
 
-You must inspect at minimum:
+- F4 Browse top-shell behavior:
+  - when Verse browse mode is active, the shell hides the left `Rora.sectionName` title treatment and hides inbox/create buttons from the opposite-side primary action cluster
+  - the top search surface is repurposed into a centered browse-library search bar
+  - files: `rora-frontend/src/main/MainContext.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/main.css`
 
-- the predefined Aesthetics Verse payload source
-- the feed feature entry for the Aesthetics Verse
-- FeedBlock prop resolution / defaulting logic
-- any mapping from legacy `ui.variant` or mode-based behavior to the new `ui.displayMode`
-- any theme/tone/default logic that may now be overriding feed layout
+- F5 Create Verse live preview upgrade:
+  - creator preview now behaves like a live verse shell instead of a static hero card
+  - the preview reflects navbar preset/slots, layout preset, drawer usage, feed family mode, and room seeds while the user edits the builder choices
+  - files: `rora-frontend/src/pages/VerseCreatorFlow.jsx`, `rora-frontend/src/index.css`
 
-Check these likely places:
-- `backend-logic/verseArch/templateCompiler/...` only if relevant to predefined verses
-- predefined verse payload source / DB-backed compiled payload for aesthetics
-- `rora-frontend/src/blocks/features/feedBlock.jsx`
-- `rora-frontend/src/Verse.jsx`
-- any predefined seed/config source for Aesthetics Verse
-- any place where `displayMode` is derived or defaulted
+- F6 Private room management UI:
+  - room management now includes a selected-room detail panel
+  - private rooms can show current members via `GET /verses/:id/rooms/:roomId/members`
+  - eligible member search is wired to `GET /verses/:id/rooms/:roomId/eligible-members`
+  - add-member flow uses `POST /verses/:id/rooms/:roomId/members`
+  - remove-member flow uses `DELETE /verses/:id/rooms/:roomId/members/:userId`
+  - public/private rooms are clearly distinguished and public rooms truthfully state that they have no explicit member list
+  - files: `rora-frontend/src/blocks/features/discoverRooms.jsx`, `rora-frontend/src/verse.css`
 
-I want the actual root cause, not a guess.
+4. Partially Fixed
 
-### Step 2 — Fix it minimally
-Fix the regression with the narrowest correct change.
+- Owner control panel:
+  - the previous pass already moved the owner panel into a command-room style and exposed real backend-backed controls
+  - this pass leaves that redesign in place and routes deeper room-member operations through the dedicated room-management surface rather than duplicating those controls in-panel
+  - result: functionally complete for the brief, but the admin-grammar comparison was not re-verified against every admin-shell token in a separate manual design review
 
-Preferred fix order:
-1. If the predefined Aesthetics Verse feed payload is simply missing an explicit masonry displayMode, restore it there.
-2. If FeedBlock lost backward compatibility with old `ui.variant: "masonry"` behavior, restore that compatibility.
-3. If both exist, preserve compatibility but keep the logic clean.
+- Browse library categorization:
+  - browse mode now uses shelf rows and rectangular cards as requested
+  - category grouping is intentionally derived from real available data (`latest` plus `template_key` shelves), because the backend discover contract does not provide recommendation buckets or ranking metadata for user-created verses
 
-The goal:
-- predefined Aesthetics Verse feed renders in masonry again
-- user-created verses and other feed display modes still work as intended
-- Phase 6 mutability improvements remain intact
+5. Deferred
 
-### Step 3 — Preserve current system behavior
-Do NOT break:
-- user-created verse feed display modes
-- tone-based feed behavior already validated in testing
-- any `grid`, `stack`, or `editorial` modes for new verses
-- invite flow, owner panel, or Verse Hub
+- No fake analytics were introduced for browse or My Verses beyond the backend-provided counts.
+- No arbitrary slot-by-slot navbar editor was added; the creator flow still uses bounded presets that compile to valid slot objects.
+- No separate frontend-only room-permission model was invented beyond the owner/member truth exposed by the backend.
 
-### Step 4 — Verify
-After the fix, verify all of this:
+6. Audit Mismatch / Known Risk
 
-1. Predefined Aesthetics Verse feed renders in masonry again
-2. A user-created verse with `displayMode: "grid"` still renders as grid
-3. A user-created verse with `displayMode: "stack"` still renders as stack
-4. No syntax/build errors
-5. No unrelated feed regressions in the current system
+- `agent_docs.doc_key='verse_system_v2_backend_completion_report'` was missing at execution time even though `docs/parking3.md` listed it as required source-of-truth input. The local durable report was used as fallback after verifying the live key was absent.
+- Inbox action routing still posts through the mounted frontend path `/rora/main/inbox/action`, which maps to the backend inbox-action contract. I preserved the real mounted route instead of force-renaming the client path to match the brief wording literally.
+- This pass did not run live browser interaction proof for:
+  - inbox accept/decline against a real `verse_invite_received` event
+  - browse-library enter flow against live public user-created verses
+  - private-room add/remove flows against live room data
+  - creator-flow runtime preview behavior beyond build verification
 
-If possible, verify by:
-- inspecting the actual feed feature props at runtime
-- confirming the resolved displayMode for Aesthetics Verse is `masonry`
+7. Verification
 
-==================================================
-DELIVERABLE
-==================================================
+- `cd rora-frontend && npm run build`
+  - Result: PASS
+  - Date: 2026-04-07
 
-Make the fix, then write a short report to `agent_docs` using:
+8. Files Changed
 
-```js
-await supabase
-  .from('agent_docs')
-  .upsert({
-    doc_type: 'report',
-    doc_key: 'aesthetics_feed_masonry_fix_report',
-    content: reportContent,
-    updated_at: new Date().toISOString()
-  }, { onConflict: 'doc_key' });
+- `rora-frontend/src/main/MainContext.jsx`
+- `rora-frontend/src/main/MainShell.jsx`
+- `rora-frontend/src/main/inbox/inboxEventRegistry.js`
+- `rora-frontend/src/main/inbox/useMainInbox.js`
+- `rora-frontend/src/main/components/MainInboxItem.jsx`
+- `rora-frontend/src/main/components/MainInboxOverlay.jsx`
+- `rora-frontend/src/main/sections/VersesSection.jsx`
+- `rora-frontend/src/pages/VerseCreatorFlow.jsx`
+- `rora-frontend/src/blocks/features/discoverRooms.jsx`
+- `rora-frontend/src/main/main.css`
+- `rora-frontend/src/index.css`
+- `rora-frontend/src/verse.css`
+",2026-04-07 19:01:02.189384+00,2026-04-07 19:01:02.189384+00

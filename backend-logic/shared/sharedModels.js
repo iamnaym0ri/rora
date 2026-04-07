@@ -282,7 +282,14 @@ export async function createVersePost({
   media,
   hashtags,
   visibility,
-  metadata
+  metadata,
+  // Verse System V2 — Feed V2 semantic fields (all optional; the RPC defaults
+  // to image_dominant/masonry/gallery to match existing Aesthetics behavior).
+  contentFamily = null,
+  layoutFamily = null,
+  focusMode = null,
+  compositionMode = null,
+  videoDurationClass = null,
 }) {
   const { data, error } = await supabase.rpc("create_verse_post", {
     p_user_id: userId,
@@ -293,7 +300,12 @@ export async function createVersePost({
     p_media: media,
     p_hashtags: hashtags,
     p_visibility: visibility,
-    p_metadata: metadata
+    p_metadata: metadata,
+    p_content_family: contentFamily,
+    p_layout_family: layoutFamily,
+    p_focus_mode: focusMode,
+    p_composition_mode: compositionMode,
+    p_video_duration_class: videoDurationClass,
   });
 
   if (error) throw error;
@@ -330,7 +342,14 @@ export async function updateVersePost({
   media,
   hashtags,
   visibility,
-  metadata
+  metadata,
+  // Verse System V2 — Feed V2 semantic fields (optional; null leaves the
+  // existing column value untouched).
+  contentFamily = null,
+  layoutFamily = null,
+  focusMode = null,
+  compositionMode = null,
+  videoDurationClass = null,
 }) {
   const { data, error } = await supabase.rpc("update_verse_post", {
     p_user_id: userId,
@@ -339,7 +358,12 @@ export async function updateVersePost({
     p_media: media,
     p_hashtags: hashtags,
     p_visibility: visibility,
-    p_metadata: metadata
+    p_metadata: metadata,
+    p_content_family: contentFamily,
+    p_layout_family: layoutFamily,
+    p_focus_mode: focusMode,
+    p_composition_mode: compositionMode,
+    p_video_duration_class: videoDurationClass,
   });
 
   if (error) throw error;

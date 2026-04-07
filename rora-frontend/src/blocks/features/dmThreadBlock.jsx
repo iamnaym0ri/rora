@@ -31,11 +31,17 @@ function formatThreadPreview(text) {
 }
 
 export default function DmThreadsBlock({ data, ui }) {
-  const { emitIntent, routeState, userSubAccount, verseName, isAestheticTablet, tabletSection } = useVerse();
+  const { emitIntent, routeState, userSubAccount, verseName, isAestheticTablet, tabletSection, verseRooms } = useVerse();
 
   const verseType = data?.verseType || userSubAccount?.versetype || verseName;
   const isTabletMessages = isAestheticTablet && tabletSection === "messages";
-  const requestedGlobalKey = `${String(verseType || verseName || "aesthetics").trim().toLowerCase()}-global`;
+  const defaultPublicRoom = Array.isArray(verseRooms)
+    ? verseRooms.find((room) => room?.is_private !== true)
+    : null;
+  const requestedGlobalKey = String(
+    defaultPublicRoom?.name ||
+    `${String(verseType || verseName || "aesthetics").trim().toLowerCase()}-global`
+  ).trim();
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const resolveMediaUrl = (url) => {

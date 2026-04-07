@@ -1179,12 +1179,12 @@ button:focus-visible {
 .vc-panel {
   position: relative;
   width: 92vw;
-  max-width: 900px;
+  max-width: 1040px;
   height: 88vh;
   max-height: 700px;
-  background: #0d0d0f;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 16px;
+  background: #09090b;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1224,21 +1224,25 @@ button:focus-visible {
   padding: 1.5rem;
 }
 .vc-preview {
-  width: 280px;
+  width: 360px;
   flex-shrink: 0;
   border-left: 1px solid rgba(255,255,255,0.06);
   display: flex;
   flex-direction: column;
+  background: linear-gradient(180deg, rgba(8,8,10,0.98), rgba(3,3,5,0.98));
 }
 @media (max-width: 700px) {
   .vc-preview { display: none; }
 }
 .vc-previewHero {
-  flex: 1;
+  min-height: 220px;
   position: relative;
   display: flex;
   align-items: flex-end;
   padding: 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background-size: cover;
+  background-position: center;
 }
 .vc-previewOverlay {
   position: absolute;
@@ -1249,6 +1253,13 @@ button:focus-visible {
 .vc-previewContent {
   position: relative;
   z-index: 1;
+}
+.vc-previewEyebrow {
+  margin: 0 0 0.45rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
 }
 .vc-previewName {
   margin: 0;
@@ -1588,3 +1599,253 @@ button:focus-visible {
   transform: scale(1.02);
 }
 .vc-createBtn:disabled { opacity: 0.5; cursor: default; }
+
+.vc-choiceSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.vc-pillRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.vc-pill {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.74);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.vc-pill.is-active {
+  border-color: rgba(255,255,255,0.26);
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.96);
+}
+
+.vc-feedGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.vc-feedCard {
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.84);
+  border-radius: 16px;
+  padding: 0.9rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.vc-feedCard.is-active {
+  border-color: rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.1);
+}
+
+.vc-feedCardLabel {
+  font-weight: 600;
+}
+
+.vc-feedCardDesc {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(255,255,255,0.58);
+}
+
+.vc-previewMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.vc-previewMeta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(0,0,0,0.28);
+  color: rgba(255,255,255,0.78);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.vc-previewBuild {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.vc-previewNavShell {
+  padding: 0.9rem 1rem 0;
+}
+
+.vc-previewNavRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.4rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  padding: 0.55rem;
+}
+
+.vc-previewSlotGroup {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.vc-previewSlotGroup.is-center {
+  justify-content: center;
+}
+
+.vc-previewSlotGroup.is-right {
+  justify-content: flex-end;
+}
+
+.vc-previewSlot {
+  padding: 0.28rem 0.45rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.74);
+}
+
+.vc-previewSlot.is-search {
+  min-width: 96px;
+  justify-content: center;
+}
+
+.vc-previewSlot.is-muted {
+  color: rgba(255,255,255,0.34);
+}
+
+.vc-previewLayout {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.vc-previewLayout--three_region {
+  grid-template-columns: 0.9fr 1.4fr 0.9fr;
+}
+
+.vc-previewLayout--one_region {
+  grid-template-columns: 1fr;
+}
+
+.vc-previewSideRail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.7rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+}
+
+.vc-previewRailLabel {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.36);
+}
+
+.vc-previewRailChip {
+  padding: 0.42rem 0.5rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.62);
+}
+
+.vc-previewRailChip.is-live {
+  border-color: rgba(255,255,255,0.16);
+  color: rgba(255,255,255,0.88);
+}
+
+.vc-previewRailChip.is-private {
+  border-color: rgba(255,255,255,0.14);
+  color: rgba(255,255,255,0.78);
+}
+
+.vc-previewFeedShell {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.vc-previewFeedCard {
+  min-height: 90px;
+  padding: 0.75rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.vc-previewFeedCard strong {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.92);
+}
+
+.vc-previewFeedCard span {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: rgba(255,255,255,0.5);
+}
+
+.vc-previewFeedCard.is-image {
+  min-height: 108px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.18)),
+    linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+}
+
+.vc-previewFeedCard.is-watch,
+.vc-previewFeedCard.is-rail {
+  border-color: rgba(255,255,255,0.12);
+}
+
+.vc-previewFeedCard.is-reader {
+  min-height: 116px;
+}
+
+.vc-previewStatus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 1rem 1rem;
+}
+
+.vc-previewStatus span {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.52);
+}
+
+@media (max-width: 900px) {
+  .vc-feedGrid {
+    grid-template-columns: 1fr;
+  }
+}

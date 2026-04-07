@@ -18,6 +18,11 @@ const SEED_ASSET_CONTENT_ORIGIN = "editorial_seed";
 const RORA_EDITORIAL_NAME = "Rora";
 const RORA_EDITORIAL_USERNAME = "rora";
 const RORA_EDITORIAL_HANDLE = "@rora";
+const LAYOUT_TO_DISPLAY = {
+  column: "stack",
+  grid: "grid",
+  masonry: "masonry",
+};
 
 function resolveMediaUrl(url, baseUrl = "") {
   if (!url) return "";
@@ -211,6 +216,31 @@ function normalizeSeedAuthor(item) {
   };
 }
 
+function collectSemanticMediaUrls(item, fallbackCover = null) {
+  const urls = [];
+  if (Array.isArray(item?.mediaUrls)) {
+    for (const entry of item.mediaUrls) {
+      const value = String(entry || "").trim();
+      if (value) urls.push(value);
+    }
+  }
+  if (!urls.length && Array.isArray(item?.media)) {
+    for (const entry of item.media) {
+      const value = String(entry?.url || entry?.src || entry?.image || "").trim();
+      if (value) urls.push(value);
+    }
+  }
+  if (!urls.length && fallbackCover) {
+    urls.push(fallbackCover);
+  }
+  return [...new Set(urls)];
+}
+
+function pickSemanticField(primary, fallback) {
+  const value = String(primary || "").trim();
+  return value || fallback;
+}
+
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction }) {
   const {
     emitIntent,
@@ -241,9 +271,14 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const uiCfg = useMemo(
     () => {
-      const resolvedVariant = ui?.variant || (mode === "media" ? "masonry" : "list");
+      const layoutFallback =
+        behavior?.defaultLayoutFamily && LAYOUT_TO_DISPLAY[behavior.defaultLayoutFamily]
+          ? LAYOUT_TO_DISPLAY[behavior.defaultLayoutFamily]
+          : null;
+      const resolvedVariant = ui?.variant || (layoutFallback === "masonry" ? "masonry" : mode === "media" ? "masonry" : "list");
       const resolvedDisplayMode =
         ui?.displayMode ||
+        layoutFallback ||
         (resolvedVariant === "masonry" ? "masonry" : "grid");
 
       return {
@@ -295,7 +330,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       autoFetch: behavior?.autoFetch ?? true,
       endpoint: behavior?.endpoint || "/verses/feed",
       limit: behavior?.limit ?? 48,
-      filters: sort ? { ...baseFilters, sort } : baseFilters,
+      filters: {
+        ...(sort ? { ...baseFilters, sort } : baseFilters),
+        ...(behavior?.contentFamily ? { contentFamily: behavior.contentFamily } : {}),
+      },
     };
   }, [behavior, verseSettings?.feed?.defaultSort]);
 
@@ -358,6 +396,11 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       return {
         id: item?.id || `seed:${seedAssetId}`,
         contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
+        contentFamily: "image_dominant",
+        layoutFamily: "masonry",
+        focusMode: "gallery",
+        compositionMode: null,
+        videoDurationClass: null,
         seedAssetId,
         verseSubaccountId: null,
         userId: null,
@@ -375,6 +418,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         coverUrl: cover,
         imageUrl: item?.imageUrl || item?.image_url || primaryMedia?.url || cover,
         thumbUrl: item?.thumbUrl || item?.thumb_url || primaryMedia?.thumbUrl || cover,
+        mediaUrls: media.map((entry) => entry?.url).filter(Boolean),
         media,
         likeCount: Number(item?.likeCount ?? item?.like_count ?? 0) || 0,
         commentCount: Number(item?.commentCount ?? item?.comment_count ?? 0) || 0,
@@ -406,15 +450,25 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     const cover = pickCoverUrl(item);
     const counts = getPacketMetricCounts(item);
     const username = getPacketAuthorUsername(item);
+    const contentFamily = pickSemanticField(item?.contentFamily, behavior?.contentFamily || (cover ? "image_dominant" : "text_only"));
+    const layoutFamily = pickSemanticField(item?.layoutFamily, behavior?.defaultLayoutFamily || (contentFamily === "text_only" || contentFamily === "text_image" ? "column" : "grid"));
+    const focusMode = pickSemanticField(item?.focusMode, behavior?.defaultFocusMode || (contentFamily === "text_only" ? "reader" : contentFamily === "video_long" ? "watch" : contentFamily === "video_short" ? "rail" : contentFamily === "image_dominant" ? "gallery" : "contextual"));
+    const mediaUrls = collectSemanticMediaUrls(item, cover);
 
     return {
       id: item.id,
       contentOrigin: "post",
+      contentFamily,
+      layoutFamily,
+      focusMode,
+      compositionMode: item?.compositionMode || behavior?.compositionMode || null,
+      videoDurationClass: item?.videoDurationClass || null,
       verseSubaccountId: getPacketSubaccountId(item),
       userId: item.user_id ?? item.userId ?? null,
       postType: getPacketPostType(item),
       text: getPacketPostText(item),
-      coverUrl: cover,
+      coverUrl: mediaUrls[0] || cover,
+      mediaUrls,
       likeCount: counts.likes,
       commentCount: counts.comments,
       likedByMe: getPacketLikedByMe(item),
@@ -424,7 +478,13 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       reasons: item.reasons ?? null,
       sensitive: item.sensitive ?? item.is_sensitive ?? false,
     };
-  }, [pickCoverUrl]);
+  }, [
+    behavior?.compositionMode,
+    behavior?.contentFamily,
+    behavior?.defaultFocusMode,
+    behavior?.defaultLayoutFamily,
+    pickCoverUrl,
+  ]);
 
   const emitSeedEvent = useCallback(async (assetId, eventType, metadata = {}) => {
     if (!assetId) return null;
@@ -544,11 +604,35 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       }
     }
 
-    handleIntent("OPEN_POST_FOCUS", {
+    const payload = {
       postId: item.id,
       verseType,
       post: { ...item, viewCount: vc },
-    });
+    };
+
+    if (item?.focusMode === "reader" || item?.contentFamily === "text_only") {
+      handleIntent("OPEN_VERSE_READER", payload);
+      return;
+    }
+
+    if (item?.focusMode === "watch") {
+      handleIntent("OPEN_VERSE_WATCH", { ...payload, viewerMode: "watch" });
+      return;
+    }
+
+    if (item?.focusMode === "rail") {
+      const railSeedItems = visibleItems.filter((entry) => entry?.focusMode === "rail" || entry?.contentFamily === "video_short");
+      const initialIndex = Math.max(0, railSeedItems.findIndex((entry) => String(entry?.id) === String(item?.id)));
+      handleIntent("OPEN_VERSE_WATCH", {
+        ...payload,
+        viewerMode: "rail",
+        seedItems: railSeedItems,
+        initialIndex,
+      });
+      return;
+    }
+
+    handleIntent("OPEN_POST_FOCUS", payload);
   };
 
   useEffect(() => {
@@ -687,6 +771,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                         verseType,
                       })
                 }
+                defaultFocusMode={behavior?.defaultFocusMode}
               />
             ))}
           </div>
@@ -714,11 +799,20 @@ function FeedCard({
   card = "media",
   showSensitive = true,
   autoPlay = false,
+  defaultFocusMode = null,
 }) {
   const isMedia = card === "media";
   const isSeedAsset = item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN;
   const isSensitiveBlurred = item.sensitive && !showSensitive;
-  const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(item.coverUrl || "");
+  const contentFamily = item?.contentFamily || "image_dominant";
+  const layoutFamily = item?.layoutFamily || "grid";
+  const focusMode = item?.focusMode || defaultFocusMode || "contextual";
+  const compositionMode = item?.compositionMode || null;
+  const mediaUrls = Array.isArray(item?.mediaUrls) && item.mediaUrls.length
+    ? item.mediaUrls
+    : [item?.coverUrl].filter(Boolean);
+  const primaryMediaUrl = mediaUrls[0] || item?.coverUrl || "";
+  const isVideo = contentFamily === "video_long" || contentFamily === "video_short";
   const entityKind = isSeedAsset ? "seed_asset" : "post";
   const entityId = isSeedAsset ? item.seedAssetId : item.id;
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -774,7 +868,7 @@ function FeedCard({
 
   return (
     <article
-      className={`feed-card card-${card} type-${item.postType}${isSensitiveBlurred ? " is-sensitive" : ""}`}
+      className={`feed-card card-${card} type-${item.postType} family-${contentFamily} layout-${layoutFamily} focus-${focusMode}${compositionMode ? ` composition-${compositionMode}` : ""}${isSensitiveBlurred ? " is-sensitive" : ""}`}
       data-feed-entity-id={entityId}
       data-feed-entity-kind={entityKind}
       onClick={onClick}
@@ -792,20 +886,20 @@ function FeedCard({
         </div>
       )}
 
-      {isMedia && item.coverUrl ? (
+      {(contentFamily === "image_dominant" || contentFamily === "video_long" || contentFamily === "video_short") && isMedia && primaryMediaUrl ? (
         <div className="fc-media">
           {isVideo ? (
             <video
               className="fc-img"
-              src={resolveMediaUrl(item.coverUrl, BASE_URL)}
+              src={resolveMediaUrl(primaryMediaUrl, BASE_URL)}
               autoPlay={autoPlay}
               muted
               loop
               playsInline
-              loading="lazy"
+              preload="metadata"
             />
           ) : (
-            <img className="fc-img" src={resolveMediaUrl(item.coverUrl, BASE_URL)} alt={item.text || ""} loading="lazy" />
+            <img className="fc-img" src={resolveMediaUrl(primaryMediaUrl, BASE_URL)} alt={item.text || ""} loading="lazy" />
           )}
 
           <div className="fc-overlay">
@@ -833,9 +927,72 @@ function FeedCard({
               </div>
 
               {item.text ? <div className="fc-caption">{item.text}</div> : null}
+              {mediaUrls.length > 1 ? <div className="fc-badge">{mediaUrls.length} items</div> : null}
+              {contentFamily === "video_short" ? <div className="fc-badge is-video">Short</div> : null}
+              {contentFamily === "video_long" ? <div className="fc-badge is-video">Watch</div> : null}
               {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}
             </>
           </div>
+        </div>
+      ) : contentFamily === "text_image" ? (
+        <div className="feed-card-body feed-card-body--textImage">
+          <div className="feed-card-top">
+            {onUser ? (
+              <button
+                type="button"
+                className="feed-user"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUser?.();
+                }}
+              >
+                {authorLabel}
+              </button>
+            ) : (
+              <div className="feed-user">{authorLabel}</div>
+            )}
+          </div>
+          <div className={`fc-textImage fc-textImage-${compositionMode || "text_first"}`}>
+            {mediaUrls[0] ? (
+              <div className="fc-textImage-media">
+                <img className="fc-textImage-img" src={resolveMediaUrl(mediaUrls[0], BASE_URL)} alt={item.text || ""} loading="lazy" />
+              </div>
+            ) : null}
+            <div className="fc-textImage-copy">
+              <h4 className="feed-title">{item.text?.slice(0, 96) || "Post"}</h4>
+              <p className="fc-textBody">{item.text}</p>
+              <div className="fc-inlineStats">
+                <span><HeartI size={20} />{item.likeCount}</span>
+                <span><CommentI size={20} />{item.commentCount}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : contentFamily === "text_only" ? (
+        <div className="feed-card-body feed-card-body--reader">
+          <div className="feed-card-top">
+            {onUser ? (
+              <button
+                type="button"
+                className="feed-user"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUser?.();
+                }}
+              >
+                {authorLabel}
+              </button>
+            ) : (
+              <div className="feed-user">{authorLabel}</div>
+            )}
+          </div>
+          <h4 className="feed-title">{item.text?.slice(0, 96) || "Post"}</h4>
+          <p className="fc-textBody">{item.text}</p>
+          <div className="fc-inlineStats">
+            <span><HeartI size={20} />{item.likeCount}</span>
+            <span><CommentI size={20} />{item.commentCount}</span>
+          </div>
+          <div className="fc-readerHint">{focusMode === "reader" ? "Open in reader" : "Open post"}</div>
         </div>
       ) : (
         <div className="feed-card-body">

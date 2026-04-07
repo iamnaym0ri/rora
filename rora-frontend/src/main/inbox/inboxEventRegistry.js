@@ -4,6 +4,11 @@ const EVENT_REGISTRY = {
     icon: "UserRoundPlus",
     actionable: true,
   },
+  verse_invite_received: {
+    label: "Verse invite",
+    icon: "LibraryBig",
+    actionable: true,
+  },
   friend_request_accepted: {
     label: "Friend request",
     icon: "UserRoundCheck",
@@ -99,6 +104,22 @@ export function normalizeNavTarget(rawTarget) {
   if (typeof rawTarget === "object") return rawTarget;
   if (typeof rawTarget === "string") {
     const trimmed = rawTarget.trim();
+    if (!trimmed) return null;
+    try {
+      const parsed = JSON.parse(trimmed);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function normalizeInboxActionPayload(rawPayload) {
+  if (!rawPayload) return null;
+  if (typeof rawPayload === "object") return rawPayload;
+  if (typeof rawPayload === "string") {
+    const trimmed = rawPayload.trim();
     if (!trimmed) return null;
     try {
       const parsed = JSON.parse(trimmed);

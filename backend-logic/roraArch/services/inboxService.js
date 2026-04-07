@@ -43,6 +43,7 @@ const EVENT_TO_SETTING = {
   tweet_replied: "mentions",
   mention: "mentions",
   content_shared: "directMessages",
+  verse_invite_received: "friendRequests",
 };
 
 // ─── Event Emitters (called from other services) ────────────
@@ -372,6 +373,94 @@ export async function emitMentioned({
   });
 }
 
+// ─── Verse Invite Events ────────────────────────────────────
+// Verse System V2 — Phase C2: Inbox-native verse invites.
+// Token-based invites remain the underlying mechanism; this emitter simply
+// wraps a directed invite so a recipient can accept/decline from Inbox.
+// The inbox action handler (handleInboxAction) routes accept/decline calls
+// through the existing /verses/join/:token flow, it does NOT replace it.
+
+export async function emitVerseInviteReceived({
+  inviterId,
+  inviterUsername,
+  inviterPfp,
+  inviterDisplayName,
+  recipientId,
+  verseId,
+  verseSlug,
+  verseName,
+  verseTemplateKey,
+  inviteToken,
+  inviteUrl,
+  expiresAt,
+  verseTagline = null,
+}) {
+  if (!recipientId || !verseId || !inviteToken) return null;
+
+  // Gate: check recipient's notification settings. Verse invites piggyback
+  // on the friendRequests category since they are a directed social ask.
+  if (!(await isNotificationEnabled(recipientId, "friendRequests"))) {
+    logger.info(
+      { userId: recipientId, category: "friendRequests", eventType: "verse_invite_received" },
+      "Inbox event suppressed by notification settings"
+    );
+    return null;
+  }
+
+  // Gate: suppress if blocked
+  try {
+    if (await blockModel.isBlocked(inviterId, recipientId)) return null;
+  } catch (err) {
+    logger.warn(
+      { err, inviterId, recipientId, eventType: "verse_invite_received" },
+      "Inbox block check unavailable; suppressing event"
+    );
+    return null;
+  }
+
+  const verseLabel = verseName || verseSlug || "a verse";
+  const message = inviterUsername
+    ? `@${inviterUsername} invited you to join ${verseLabel}.`
+    : `You were invited to join ${verseLabel}.`;
+
+  // idempotencyKey scopes to (verse, recipient, token) so repeat emits for
+  // the same token are deduped; a fresh invite creates a new event.
+  const idempotencyKey = `verse_invite_${verseId}_${recipientId}_${inviteToken.slice(0, 16)}`;
+
+  return inboxModel.createInboxEvent({
+    userId: recipientId,
+    actorId: inviterId || null,
+    eventType: "verse_invite_received",
+    status: "actionable",
+    message,
+    targetType: "verse",
+    targetId: verseId != null ? String(verseId) : null,
+    navTarget: { route: "verse_invite", token: inviteToken, verseId },
+    actorUsername: inviterUsername || null,
+    actorPfp: inviterPfp || null,
+    actorDisplayName: inviterDisplayName || inviterUsername || null,
+    actionPayload: {
+      token: inviteToken,
+      verseId,
+      verseSlug,
+      verseName,
+      verseTemplateKey,
+      verseTagline,
+      inviteUrl: inviteUrl || null,
+      expiresAt: expiresAt || null,
+      actions: ["accept", "decline"],
+    },
+    idempotencyKey,
+    bodyPreview: verseTagline ? String(verseTagline).slice(0, 120) : null,
+    focusTarget: {
+      surface: "verse_invite",
+      entityType: "verse",
+      entityId: String(verseId),
+      token: inviteToken,
+    },
+  });
+}
+
 // ─── Moderation Notice ──────────────────────────────────────
 
 /**
@@ -607,6 +696,89 @@ export async function handleInboxAction(req, res) {
         });
 
         return res.status(200).json({ resolved: true, action: "reject" });
+      }
+    }
+
+    if (event.event_type === "verse_invite_received") {
+      // Verse System V2 — inbox-native verse invite accept/decline.
+      // Accept routes through the existing token-based accept flow; decline
+      // only dismisses the inbox event so other invite links still work.
+      const payload = event.action_payload || {};
+      const token = payload.token;
+
+      if (!token || typeof token !== "string") {
+        return res.status(400).json({ message: "Invite token missing from event payload." });
+      }
+
+      if (action === "accept") {
+        try {
+          const verseModel   = await import("../../verseArch/verseModel.js");
+          const identityMod  = await import("../models/identityModel.js");
+
+          const invite = await verseModel.fetchInviteByToken(token);
+          if (!invite) {
+            return res.status(404).json({ message: "Invite not found or no longer valid." });
+          }
+          if (invite.revoked_at) {
+            await inboxModel.dismissEvent(event.id, userId);
+            return res.status(410).json({ message: "This invite has been revoked.", code: "INVITE_REVOKED" });
+          }
+          if (new Date(invite.expires_at) < new Date()) {
+            await inboxModel.dismissEvent(event.id, userId);
+            return res.status(410).json({ message: "This invite has expired.", code: "INVITE_EXPIRED" });
+          }
+
+          const verse = await verseModel.fetchVerseById(invite.verse_id);
+          if (!verse) {
+            return res.status(404).json({ message: "Verse not found." });
+          }
+
+          // Idempotent join if already a member.
+          const existingMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
+          if (!existingMembership) {
+            if (invite.max_uses != null && invite.use_count >= invite.max_uses) {
+              await inboxModel.dismissEvent(event.id, userId);
+              return res.status(410).json({ message: "This invite has reached its usage limit.", code: "INVITE_EXHAUSTED" });
+            }
+            const rowsUpdated = await verseModel.incrementInviteUseCount(invite.id, invite.max_uses);
+            if (rowsUpdated === 0) {
+              await inboxModel.dismissEvent(event.id, userId);
+              return res.status(410).json({ message: "This invite has reached its usage limit.", code: "INVITE_EXHAUSTED" });
+            }
+            await verseModel.upsertMembership(invite.verse_id, userId, "member");
+            await identityMod.subAccCreation(user, verse.template_key, verse.verse_id, "member");
+          }
+
+          await inboxModel.resolveEvent(event.id, userId, {
+            resolvedMessage: `You accepted the invite to ${payload.verseName || verse.slug || "a verse"}.`,
+          });
+
+          return res.status(200).json({
+            resolved: true,
+            action: "accept",
+            verse: {
+              verse_id: verse.verse_id,
+              slug: verse.slug,
+              name: verse.compiled_payload?.name || payload.verseName || null,
+              template_key: verse.template_key,
+              visibility: verse.visibility,
+              routes: verse.compiled_payload?.routes || {},
+            },
+          });
+        } catch (err) {
+          logger.error(
+            { err, userId, eventId: event.id, action: "accept", event_type: "verse_invite_received" },
+            "Inbox action verse invite accept failed"
+          );
+          return res.status(500).json({ message: "Failed to accept verse invite." });
+        }
+      }
+
+      if (action === "decline") {
+        await inboxModel.resolveEvent(event.id, userId, {
+          resolvedMessage: `You declined the invite to ${payload.verseName || "this verse"}.`,
+        });
+        return res.status(200).json({ resolved: true, action: "decline" });
       }
     }
 

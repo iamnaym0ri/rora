@@ -18,6 +18,20 @@ function validateCompiledPayload(templateKey, payload) {
     return { valid: false, errors: ['payload.routes is empty'] };
   }
 
+  // V2 — chatRooms is optional but, if present, must be a well-formed array
+  if (payload.chatRooms !== undefined) {
+    if (!Array.isArray(payload.chatRooms)) {
+      errors.push('payload.chatRooms must be an array');
+    } else {
+      for (let i = 0; i < payload.chatRooms.length; i += 1) {
+        const r = payload.chatRooms[i];
+        if (!r || typeof r !== 'object' || typeof r.name !== 'string' || !r.name.trim()) {
+          errors.push(`payload.chatRooms[${i}] invalid`);
+        }
+      }
+    }
+  }
+
   const strippedRoutes = {};
 
   for (const [routeKey, route] of Object.entries(payload.routes)) {
@@ -27,7 +41,11 @@ function validateCompiledPayload(templateKey, payload) {
     if (!route.regions || typeof route.regions !== 'object') {
       errors.push(`${routeKey}.regions missing`);
     } else {
-      for (const regionKey of Object.keys(route.regions)) {
+      const regionKeys = Object.keys(route.regions);
+      if (regionKeys.length === 0) {
+        errors.push(`${routeKey}.regions is empty`);
+      }
+      for (const regionKey of regionKeys) {
         if (!VALID_REGIONS.includes(regionKey)) {
           errors.push(`${routeKey}.regions.${regionKey} invalid`);
         }
@@ -37,6 +55,8 @@ function validateCompiledPayload(templateKey, payload) {
       errors.push(`${routeKey}.features must be an array`);
       continue;
     }
+
+    const declaredRegions = route.regions ? Object.keys(route.regions) : [];
 
     const strippedFeatures = [];
     for (const feature of route.features) {
@@ -51,6 +71,10 @@ function validateCompiledPayload(templateKey, payload) {
       }
       if (!VALID_REGIONS.includes(feature.region)) {
         errors.push(`${routeKey}.${feature.type}: region invalid`);
+      } else if (declaredRegions.length && !declaredRegions.includes(feature.region)) {
+        // V2 — features must live in a declared region; this catches a feature that
+        // was emitted into 'left' under the one_region preset, etc.
+        errors.push(`${routeKey}.${feature.type}: region '${feature.region}' not declared in route.regions`);
       }
       if (!feature.props || typeof feature.props !== 'object') {
         errors.push(`${routeKey}.${feature.type}: props missing`);

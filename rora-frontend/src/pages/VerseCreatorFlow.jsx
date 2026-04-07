@@ -20,17 +20,51 @@ const PALETTE_ACCENT_DEFAULTS = {
 };
 
 const TONES = [
-  { key: "intimate",   label: "Intimate",   descLines: ["A close, personal space.", "Comfortable and warm.", "Built for depth, not scale."] },
-  { key: "expressive", label: "Expressive", descLines: ["A vibrant, open space.", "Built for sharing and discovery."] },
-  { key: "archival",   label: "Archival",   descLines: ["A dense, collected space.", "Built for curation and memory."] },
-  { key: "electric",   label: "Electric",   descLines: ["A fast, high-energy space.", "Built for movement and reaction."] },
+  { key: "intimate", label: "Intimate", descLines: ["A close, personal room.", "Reader-first and warm."] },
+  { key: "expressive", label: "Expressive", descLines: ["A public social surface.", "Discovery and movement stay visible."] },
+  { key: "archival", label: "Archival", descLines: ["A collected domain.", "Dense, curation-forward rhythm."] },
+  { key: "electric", label: "Electric", descLines: ["Fast and reactive.", "Built for velocity and response."] },
 ];
 
 const PRIVACY_OPTIONS = [
-  { key: "invite_only", label: "Invite Only", desc: "Only people with your invite link can join.\nYou control exactly who enters." },
-  { key: "unlisted",    label: "Unlisted",    desc: "Anyone with your link can join.\nNot publicly listed." },
-  { key: "public",      label: "Public",      desc: "Anyone can discover and join.\nPublicly listed in the Verse catalog.", disabled: true, badge: "Coming soon" },
+  { key: "invite_only", label: "Invite only", desc: "Only people with your invite link can join.\nYou keep the gate." },
+  { key: "unlisted", label: "Unlisted", desc: "Anyone with the link can join.\nNot surfaced publicly." },
 ];
+
+const FEED_FAMILIES = [
+  { key: "image_dominant", label: "Image dominant", desc: "Masonry/gallery surfaces for visual domains." },
+  { key: "text_only", label: "Text only", desc: "Longform reader-first posts." },
+  { key: "text_image", label: "Text + image", desc: "Mixed essays, notes, and image-led pieces." },
+  { key: "video_long", label: "Long video", desc: "Watch-page video programming." },
+  { key: "video_short", label: "Short video", desc: "Rail-style short clips and discovery." },
+];
+
+const NAVBAR_PRESETS = {
+  standard: {
+    label: "Standard",
+    slots: {
+      left: [{ type: "title" }],
+      center: [{ type: "search" }],
+      right: [{ type: "action", label: "Rooms", intent: "OPEN_ROOMS" }, { type: "profile" }],
+    },
+  },
+  control: {
+    label: "Control",
+    slots: {
+      left: [{ type: "title" }],
+      center: [],
+      right: [{ type: "inbox" }, { type: "settings" }, { type: "profile" }],
+    },
+  },
+  quiet: {
+    label: "Quiet",
+    slots: {
+      left: [{ type: "title" }],
+      center: [],
+      right: [{ type: "action", label: "Rooms", intent: "OPEN_ROOMS" }, { type: "exit" }],
+    },
+  },
+};
 
 function slugify(name) {
   return name
@@ -42,45 +76,67 @@ function slugify(name) {
     .slice(0, 40);
 }
 
+function parseChatRooms(text) {
+  const lines = String(text || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const rooms = [];
+  for (const line of lines) {
+    const [nameRaw, topicRaw = "", privacyRaw = ""] = line.split("|").map((part) => String(part || "").trim());
+    const name = nameRaw.slice(0, 40);
+    if (!name) continue;
+    rooms.push({
+      name,
+      topic: topicRaw.slice(0, 100),
+      is_private: /^private$/i.test(privacyRaw),
+    });
+  }
+  return rooms.length ? rooms : [{ name: "main", topic: "", is_private: false }];
+}
+
 export default function VerseCreatorFlow({ onClose }) {
   const navigate = useNavigate();
   const [stage, setStage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
-  // Stage 1 — Identity
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugManual, setSlugManual] = useState(false);
-  const [slugStatus, setSlugStatus] = useState(null); // null | "checking" | "available" | "taken"
+  const [slugStatus, setSlugStatus] = useState(null);
   const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
   const slugCheckRef = useRef(null);
 
-  // Stage 2 — Atmosphere
   const [heroMode, setHeroMode] = useState("palette");
   const [paletteKey, setPaletteKey] = useState("dusk");
   const [heroImageUrl, setHeroImageUrl] = useState("");
   const [accentColor, setAccentColor] = useState(PALETTE_ACCENT_DEFAULTS.dusk);
   const [tone, setTone] = useState("expressive");
 
-  // Stage 3 — Structure
-  const [chatRoom, setChatRoom] = useState(true);
   const [boards, setBoards] = useState(true);
   const [discoveryRail, setDiscoveryRail] = useState(true);
+  const [feedFamily, setFeedFamily] = useState("image_dominant");
+  const [feedCompositionMode, setFeedCompositionMode] = useState("text_first");
+  const [layoutPreset, setLayoutPreset] = useState("three_region");
+  const [useDrawer, setUseDrawer] = useState(false);
+  const [navbarPreset, setNavbarPreset] = useState("standard");
 
-  // Stage 4 — Access
+  const [roomsEnabled, setRoomsEnabled] = useState(true);
+  const [roomsText, setRoomsText] = useState("main | Main gathering room");
   const [privacy, setPrivacy] = useState("invite_only");
 
-  // Auto-generate slug from name
   useEffect(() => {
     if (!slugManual) setSlug(slugify(name));
   }, [name, slugManual]);
 
-  // Debounced slug uniqueness check
   useEffect(() => {
     if (slugCheckRef.current) clearTimeout(slugCheckRef.current);
-    if (!slug || slug.length < 2) { setSlugStatus(null); return; }
+    if (!slug || slug.length < 2) {
+      setSlugStatus(null);
+      return;
+    }
     setSlugStatus("checking");
     slugCheckRef.current = setTimeout(async () => {
       try {
@@ -90,20 +146,21 @@ export default function VerseCreatorFlow({ onClose }) {
         setSlugStatus("available");
       }
     }, 400);
-    return () => { if (slugCheckRef.current) clearTimeout(slugCheckRef.current); };
+    return () => {
+      if (slugCheckRef.current) clearTimeout(slugCheckRef.current);
+    };
   }, [slug]);
 
-  // Auto-update accent when palette changes
   useEffect(() => {
     if (heroMode === "palette") {
       setAccentColor(PALETTE_ACCENT_DEFAULTS[paletteKey] || "#888888");
     }
   }, [paletteKey, heroMode]);
 
-  const canAdvance = useMemo(() => {
-    if (stage === 1) return name.trim().length >= 2 && slug.length >= 2 && slugStatus !== "taken";
-    return true;
-  }, [stage, name, slug, slugStatus]);
+  const parsedChatRooms = useMemo(
+    () => (roomsEnabled ? parseChatRooms(roomsText) : []),
+    [roomsEnabled, roomsText]
+  );
 
   const builderConfig = useMemo(() => ({
     name: name.trim(),
@@ -114,8 +171,40 @@ export default function VerseCreatorFlow({ onClose }) {
     privacy,
     hero: { type: heroMode, value: heroMode === "palette" ? paletteKey : heroImageUrl },
     accent_color: accentColor || null,
-    features: { boards, chat_room: chatRoom, discovery_rail: discoveryRail },
-  }), [name, slug, tagline, description, tone, privacy, heroMode, paletteKey, heroImageUrl, accentColor, boards, chatRoom, discoveryRail]);
+    features: {
+      boards,
+      chat_room: roomsEnabled,
+      discovery_rail: discoveryRail,
+    },
+    feedFamily,
+    feedCompositionMode: feedFamily === "text_image" ? feedCompositionMode : null,
+    layoutPreset,
+    useDrawer,
+    navbar: {
+      slots: NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots,
+    },
+    chatRooms: parsedChatRooms,
+  }), [
+    accentColor,
+    boards,
+    description,
+    discoveryRail,
+    feedCompositionMode,
+    feedFamily,
+    heroImageUrl,
+    heroMode,
+    layoutPreset,
+    name,
+    navbarPreset,
+    paletteKey,
+    parsedChatRooms,
+    privacy,
+    roomsEnabled,
+    slug,
+    tagline,
+    tone,
+    useDrawer,
+  ]);
 
   const create = useCallback(async () => {
     setCreating(true);
@@ -142,9 +231,57 @@ export default function VerseCreatorFlow({ onClose }) {
     }
   }, [builderConfig, navigate, onClose]);
 
+  const canAdvance = useMemo(() => {
+    if (stage === 1) {
+      return name.trim().length >= 2 && slug.length >= 2 && slugStatus !== "taken";
+    }
+    return true;
+  }, [name, slug, slugStatus, stage]);
+
   const heroPreviewStyle = heroMode === "image" && heroImageUrl
     ? { backgroundImage: `url(${heroImageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
     : { background: PALETTES[paletteKey]?.gradient || PALETTES.dusk.gradient };
+
+  const reviewSummary = [
+    `${feedFamily.replace("_", " ")} feed`,
+    layoutPreset === "three_region" ? "three-region layout" : "one-region layout",
+    `${parsedChatRooms.length} room${parsedChatRooms.length === 1 ? "" : "s"}`,
+    useDrawer ? "drawer on" : "drawer off",
+  ].join(" · ");
+
+  const previewSlots = NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots;
+  const previewFeedBlueprint = useMemo(() => {
+    if (feedFamily === "text_only") {
+      return [
+        { title: "Reader note", desc: "Longform, essay, or field memo.", kind: "reader" },
+        { title: "Archive piece", desc: "Dense text stays at the center.", kind: "reader" },
+      ];
+    }
+    if (feedFamily === "text_image") {
+      return [
+        { title: feedCompositionMode === "image_first" ? "Image-first dispatch" : "Text-first dispatch", desc: "Mixed visual + text story block.", kind: "split" },
+        { title: "Companion note", desc: "Secondary card keeps the essay rhythm alive.", kind: "split" },
+      ];
+    }
+    if (feedFamily === "video_long") {
+      return [
+        { title: "Watch page", desc: "Longform video programming.", kind: "watch" },
+        { title: "Queue", desc: "Contextual next watches.", kind: "watch" },
+      ];
+    }
+    if (feedFamily === "video_short") {
+      return [
+        { title: "Rail feed", desc: "Short clips stack in sequence.", kind: "rail" },
+        { title: "Clip detail", desc: "Fast looping discovery.", kind: "rail" },
+      ];
+    }
+    return [
+      { title: "Hero post", desc: "Visual-first masonry surface.", kind: "image" },
+      { title: "Gallery card", desc: "Image-led discovery stays dominant.", kind: "image" },
+    ];
+  }, [feedCompositionMode, feedFamily]);
+
+  const previewHeroLabel = heroMode === "image" && heroImageUrl ? "Hero image live" : `${PALETTES[paletteKey]?.label || "Palette"} shell`;
 
   return (
     <div className="vc-root">
@@ -152,21 +289,22 @@ export default function VerseCreatorFlow({ onClose }) {
 
       <div className="vc-panel">
         <div className="vc-header">
-          <span className="vc-headerStage">Stage {stage} of 4</span>
+          <span className="vc-headerStage">Stage {stage} of 5</span>
           <button className="vc-closeBtn" onClick={onClose} aria-label="Close">×</button>
         </div>
 
         <div className="vc-body">
           <div className="vc-main">
-            {stage === 1 && (
+            {stage === 1 ? (
               <div className="vc-stage">
                 <h2 className="vc-stageTitle">What is this place?</h2>
+
                 <div className="vc-field">
                   <label className="vc-label">Verse name</label>
                   <input
                     className="vc-input vc-input--large"
                     value={name}
-                    onChange={e => setName(e.target.value.slice(0, 40))}
+                    onChange={(event) => setName(event.target.value.slice(0, 40))}
                     placeholder="Name your domain"
                     autoFocus
                   />
@@ -178,12 +316,15 @@ export default function VerseCreatorFlow({ onClose }) {
                   <input
                     className="vc-input"
                     value={slug}
-                    onChange={e => { setSlugManual(true); setSlug(e.target.value.replace(/[^a-z0-9-]/g, "").slice(0, 40)); }}
+                    onChange={(event) => {
+                      setSlugManual(true);
+                      setSlug(event.target.value.replace(/[^a-z0-9-]/g, "").slice(0, 40));
+                    }}
                     placeholder="your-slug"
                   />
-                  {slugStatus === "checking" && <span className="vc-slugHint">Checking…</span>}
-                  {slugStatus === "available" && <span className="vc-slugHint vc-slugHint--ok">Available</span>}
-                  {slugStatus === "taken" && <span className="vc-slugHint vc-slugHint--err">Already taken</span>}
+                  {slugStatus === "checking" ? <span className="vc-slugHint">Checking…</span> : null}
+                  {slugStatus === "available" ? <span className="vc-slugHint vc-slugHint--ok">Available</span> : null}
+                  {slugStatus === "taken" ? <span className="vc-slugHint vc-slugHint--err">Already taken</span> : null}
                 </div>
 
                 <div className="vc-field">
@@ -191,8 +332,8 @@ export default function VerseCreatorFlow({ onClose }) {
                   <input
                     className="vc-input"
                     value={tagline}
-                    onChange={e => setTagline(e.target.value.slice(0, 100))}
-                    placeholder="What is this place for? One sentence."
+                    onChange={(event) => setTagline(event.target.value.slice(0, 100))}
+                    placeholder="One line that tells people what this domain is."
                   />
                 </div>
 
@@ -201,18 +342,18 @@ export default function VerseCreatorFlow({ onClose }) {
                   <textarea
                     className="vc-textarea"
                     value={description}
-                    onChange={e => setDescription(e.target.value.slice(0, 300))}
-                    placeholder="Tell people what they'll find here."
-                    rows={3}
+                    onChange={(event) => setDescription(event.target.value.slice(0, 300))}
+                    placeholder="What kind of world are people stepping into?"
+                    rows={4}
                   />
                   <span className="vc-charCount">{description.length}/300</span>
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {stage === 2 && (
+            {stage === 2 ? (
               <div className="vc-stage">
-                <h2 className="vc-stageTitle">What does this place feel like?</h2>
+                <h2 className="vc-stageTitle">What does it feel like?</h2>
 
                 <div className="vc-field">
                   <label className="vc-label">Hero visual</label>
@@ -223,15 +364,15 @@ export default function VerseCreatorFlow({ onClose }) {
 
                   {heroMode === "palette" ? (
                     <div className="vc-paletteGrid">
-                      {Object.entries(PALETTES).map(([key, p]) => (
+                      {Object.entries(PALETTES).map(([key, palette]) => (
                         <button
                           key={key}
                           className={`vc-paletteSwatch ${paletteKey === key ? "is-active" : ""}`}
-                          style={{ background: p.gradient }}
+                          style={{ background: palette.gradient }}
                           onClick={() => setPaletteKey(key)}
-                          title={p.label}
+                          title={palette.label}
                         >
-                          <span className="vc-paletteLabel">{p.label}</span>
+                          <span className="vc-paletteLabel">{palette.label}</span>
                         </button>
                       ))}
                     </div>
@@ -239,7 +380,7 @@ export default function VerseCreatorFlow({ onClose }) {
                     <input
                       className="vc-input"
                       value={heroImageUrl}
-                      onChange={e => setHeroImageUrl(e.target.value)}
+                      onChange={(event) => setHeroImageUrl(event.target.value)}
                       placeholder="Paste image URL"
                     />
                   )}
@@ -248,12 +389,7 @@ export default function VerseCreatorFlow({ onClose }) {
                 <div className="vc-field">
                   <label className="vc-label">Accent color</label>
                   <div className="vc-colorRow">
-                    <input
-                      type="color"
-                      className="vc-colorPicker"
-                      value={accentColor}
-                      onChange={e => setAccentColor(e.target.value)}
-                    />
+                    <input type="color" className="vc-colorPicker" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
                     <span className="vc-colorValue">{accentColor}</span>
                   </div>
                 </div>
@@ -261,16 +397,12 @@ export default function VerseCreatorFlow({ onClose }) {
                 <div className="vc-field">
                   <label className="vc-label">Tone</label>
                   <div className="vc-toneGrid">
-                    {TONES.map(t => (
-                      <button
-                        key={t.key}
-                        className={`vc-toneCard ${tone === t.key ? "is-active" : ""}`}
-                        onClick={() => setTone(t.key)}
-                      >
-                        <span className="vc-toneCardLabel">{t.label}</span>
+                    {TONES.map((item) => (
+                      <button key={item.key} className={`vc-toneCard ${tone === item.key ? "is-active" : ""}`} onClick={() => setTone(item.key)}>
+                        <span className="vc-toneCardLabel">{item.label}</span>
                         <span className="vc-toneCardDesc">
-                          {t.descLines.map((line, index) => (
-                            <span key={`${t.key}-${index}`} className="vc-toneCardDescLine">{line}</span>
+                          {item.descLines.map((line, index) => (
+                            <span key={`${item.key}-${index}`} className="vc-toneCardDescLine">{line}</span>
                           ))}
                         </span>
                       </button>
@@ -278,111 +410,222 @@ export default function VerseCreatorFlow({ onClose }) {
                   </div>
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {stage === 3 && (
+            {stage === 3 ? (
               <div className="vc-stage">
-                <h2 className="vc-stageTitle">What will this space contain?</h2>
+                <h2 className="vc-stageTitle">What structure does the domain need?</h2>
 
-                <div className="vc-toggleField">
-                  <div className="vc-toggleFieldText">
-                    <span className="vc-toggleFieldQ">Will this space have a gathering room?</span>
-                    <span className="vc-toggleFieldSub">A live space where members can talk.</span>
+                <div className="vc-choiceSection">
+                  <span className="vc-label">Layout preset</span>
+                  <div className="vc-pillRow">
+                    <button className={`vc-pill ${layoutPreset === "three_region" ? "is-active" : ""}`} onClick={() => setLayoutPreset("three_region")}>Three region</button>
+                    <button className={`vc-pill ${layoutPreset === "one_region" ? "is-active" : ""}`} onClick={() => setLayoutPreset("one_region")}>One region</button>
                   </div>
-                  <button className={`vc-switch ${chatRoom ? "is-on" : ""}`} onClick={() => setChatRoom(v => !v)}>
-                    <span className="vc-switchThumb" />
-                  </button>
                 </div>
 
-                <div className="vc-toggleField">
+                <label className="vc-toggleField">
                   <div className="vc-toggleFieldText">
-                    <span className="vc-toggleFieldQ">Will this space collect and archive things?</span>
-                    <span className="vc-toggleFieldSub">Boards let members save and organize content.</span>
+                    <span className="vc-toggleFieldQ">Use a drawer for control links?</span>
+                    <span className="vc-toggleFieldSub">Keeps utility actions tucked behind a sharper owner-facing shell.</span>
                   </div>
-                  <button className={`vc-switch ${boards ? "is-on" : ""}`} onClick={() => setBoards(v => !v)}>
+                  <button className={`vc-switch ${useDrawer ? "is-on" : ""}`} onClick={() => setUseDrawer((value) => !value)}>
                     <span className="vc-switchThumb" />
                   </button>
+                </label>
+
+                <div className="vc-field">
+                  <label className="vc-label">Feed family</label>
+                  <div className="vc-feedGrid">
+                    {FEED_FAMILIES.map((family) => (
+                      <button key={family.key} className={`vc-feedCard ${feedFamily === family.key ? "is-active" : ""}`} onClick={() => setFeedFamily(family.key)}>
+                        <span className="vc-feedCardLabel">{family.label}</span>
+                        <span className="vc-feedCardDesc">{family.desc}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="vc-toggleField">
-                  <div className="vc-toggleFieldText">
-                    <span className="vc-toggleFieldQ">Will this space surface aesthetic discovery?</span>
-                    <span className="vc-toggleFieldSub">A discovery rail for finding taste and inspiration.</span>
+                {feedFamily === "text_image" ? (
+                  <div className="vc-choiceSection">
+                    <span className="vc-label">Composition</span>
+                    <div className="vc-pillRow">
+                      <button className={`vc-pill ${feedCompositionMode === "text_first" ? "is-active" : ""}`} onClick={() => setFeedCompositionMode("text_first")}>Text first</button>
+                      <button className={`vc-pill ${feedCompositionMode === "image_first" ? "is-active" : ""}`} onClick={() => setFeedCompositionMode("image_first")}>Image first</button>
+                    </div>
                   </div>
-                  <button className={`vc-switch ${discoveryRail ? "is-on" : ""}`} onClick={() => setDiscoveryRail(v => !v)}>
-                    <span className="vc-switchThumb" />
-                  </button>
+                ) : null}
+
+                <div className="vc-choiceSection">
+                  <span className="vc-label">Navbar posture</span>
+                  <div className="vc-pillRow">
+                    {Object.entries(NAVBAR_PRESETS).map(([key, preset]) => (
+                      <button key={key} className={`vc-pill ${navbarPreset === key ? "is-active" : ""}`} onClick={() => setNavbarPreset(key)}>
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {stage === 4 && (
+            {stage === 4 ? (
               <div className="vc-stage">
-                <h2 className="vc-stageTitle">Who can enter?</h2>
+                <h2 className="vc-stageTitle">Who can enter, and where do people gather?</h2>
 
                 <div className="vc-privacyGrid">
-                  {PRIVACY_OPTIONS.map(opt => (
-                    <button
-                      key={opt.key}
-                      className={`vc-privacyCard ${privacy === opt.key ? "is-active" : ""} ${opt.disabled ? "is-disabled" : ""}`}
-                      onClick={() => !opt.disabled && setPrivacy(opt.key)}
-                      disabled={opt.disabled}
-                    >
-                      <span className="vc-privacyLabel">{opt.label}</span>
-                      {opt.badge ? <span className="vc-privacyBadge">{opt.badge}</span> : null}
-                      <span className="vc-privacyDesc">{opt.desc}</span>
+                  {PRIVACY_OPTIONS.map((option) => (
+                    <button key={option.key} className={`vc-privacyCard ${privacy === option.key ? "is-active" : ""}`} onClick={() => setPrivacy(option.key)}>
+                      <span className="vc-privacyLabel">{option.label}</span>
+                      <span className="vc-privacyDesc">{option.desc}</span>
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
 
-            {stage === 5 && (
+                <label className="vc-toggleField">
+                  <div className="vc-toggleFieldText">
+                    <span className="vc-toggleFieldQ">Will this domain collect boards?</span>
+                    <span className="vc-toggleFieldSub">Boards keep curation, saves, and archives inside the place.</span>
+                  </div>
+                  <button className={`vc-switch ${boards ? "is-on" : ""}`} onClick={() => setBoards((value) => !value)}>
+                    <span className="vc-switchThumb" />
+                  </button>
+                </label>
+
+                <label className="vc-toggleField">
+                  <div className="vc-toggleFieldText">
+                    <span className="vc-toggleFieldQ">Keep a discovery rail alive?</span>
+                    <span className="vc-toggleFieldSub">Useful for aesthetic and interest-led verses.</span>
+                  </div>
+                  <button className={`vc-switch ${discoveryRail ? "is-on" : ""}`} onClick={() => setDiscoveryRail((value) => !value)}>
+                    <span className="vc-switchThumb" />
+                  </button>
+                </label>
+
+                <label className="vc-toggleField">
+                  <div className="vc-toggleFieldText">
+                    <span className="vc-toggleFieldQ">Seed chat rooms now?</span>
+                    <span className="vc-toggleFieldSub">One room per line: <code>name | topic | private</code>. Use <code>private</code> only for private rooms.</span>
+                  </div>
+                  <button className={`vc-switch ${roomsEnabled ? "is-on" : ""}`} onClick={() => setRoomsEnabled((value) => !value)}>
+                    <span className="vc-switchThumb" />
+                  </button>
+                </label>
+
+                {roomsEnabled ? (
+                  <div className="vc-field">
+                    <label className="vc-label">Chat rooms</label>
+                    <textarea
+                      className="vc-textarea"
+                      value={roomsText}
+                      onChange={(event) => setRoomsText(event.target.value)}
+                      rows={5}
+                      placeholder={"main | Main gathering room\nradio | Slow room for soundtrack drops\nbackroom | Owners only | private"}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {stage === 5 ? (
               <div className="vc-stage vc-confirm">
-                <h2 className="vc-stageTitle">Your Verse</h2>
+                <h2 className="vc-stageTitle">Review your domain</h2>
 
                 <div className="vc-confirmCard">
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Name</span><span className="vc-confirmVal">{name}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Slug</span><span className="vc-confirmVal">rora.app/verse/{slug}</span></div>
-                  {tagline && <div className="vc-confirmRow"><span className="vc-confirmKey">Tagline</span><span className="vc-confirmVal">{tagline}</span></div>}
+                  {tagline ? <div className="vc-confirmRow"><span className="vc-confirmKey">Tagline</span><span className="vc-confirmVal">{tagline}</span></div> : null}
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Tone</span><span className="vc-confirmVal">{tone}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Hero</span><span className="vc-confirmVal">{heroMode === "palette" ? paletteKey : "Image"}</span></div>
+                  <div className="vc-confirmRow"><span className="vc-confirmKey">Structure</span><span className="vc-confirmVal">{reviewSummary}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Privacy</span><span className="vc-confirmVal">{privacy.replace("_", " ")}</span></div>
-                  <div className="vc-confirmRow"><span className="vc-confirmKey">Features</span><span className="vc-confirmVal">{[chatRoom && "Chat", boards && "Boards", discoveryRail && "Discovery"].filter(Boolean).join(", ") || "Feed only"}</span></div>
                 </div>
 
-                {error && <div className="vc-error">{error}</div>}
+                {error ? <div className="vc-error">{error}</div> : null}
 
                 <button className="vc-createBtn" onClick={create} disabled={creating} style={accentColor ? { background: accentColor } : undefined}>
-                  {creating ? "Creating…" : "Create My Verse"}
+                  {creating ? "Creating…" : "Create my Verse"}
                 </button>
               </div>
-            )}
+            ) : null}
           </div>
 
           <div className="vc-preview">
             <div className="vc-previewHero" style={heroPreviewStyle}>
               <div className="vc-previewOverlay" />
               <div className="vc-previewContent">
-                <h3 className="vc-previewName" style={accentColor ? { color: accentColor } : undefined}>
-                  {name || "Your Verse"}
-                </h3>
-                {tagline && <p className="vc-previewTagline">{tagline}</p>}
+                <div className="vc-previewEyebrow">{previewHeroLabel}</div>
+                <h3 className="vc-previewName" style={accentColor ? { color: accentColor } : undefined}>{name || "Your Verse"}</h3>
+                {tagline ? <p className="vc-previewTagline">{tagline}</p> : null}
                 <p className="vc-previewTone">{tone}</p>
+                <div className="vc-previewMeta">
+                  <span>{feedFamily.replace("_", " ")}</span>
+                  <span>{layoutPreset === "three_region" ? "three region" : "one region"}</span>
+                  <span>{parsedChatRooms.length} rooms</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="vc-previewBuild">
+              <div className="vc-previewNavShell">
+                <div className="vc-previewNavRow">
+                  <div className="vc-previewSlotGroup">
+                    {previewSlots.left.map((item, index) => <span key={`left-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
+                  </div>
+                  <div className="vc-previewSlotGroup is-center">
+                    {previewSlots.center.length > 0 ? previewSlots.center.map((item, index) => (
+                      <span key={`center-${item.type}-${index}`} className={`vc-previewSlot${item.type === "search" ? " is-search" : ""}`}>{item.label || item.type}</span>
+                    )) : <span className="vc-previewSlot is-muted">No center slot</span>}
+                  </div>
+                  <div className="vc-previewSlotGroup is-right">
+                    {previewSlots.right.map((item, index) => <span key={`right-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
+                  </div>
+                </div>
+              </div>
+
+              <div className={`vc-previewLayout vc-previewLayout--${layoutPreset}`}>
+                {layoutPreset === "three_region" ? (
+                  <div className="vc-previewSideRail">
+                    <div className="vc-previewRailLabel">Left rail</div>
+                    <span className={`vc-previewRailChip${boards ? " is-live" : ""}`}>Boards</span>
+                    <span className={`vc-previewRailChip${discoveryRail ? " is-live" : ""}`}>Discovery</span>
+                    {useDrawer ? <span className="vc-previewRailChip is-live">Drawer</span> : null}
+                  </div>
+                ) : null}
+
+                <div className="vc-previewFeedShell">
+                  {previewFeedBlueprint.map((card) => (
+                    <div key={card.title} className={`vc-previewFeedCard is-${card.kind}`}>
+                      <strong>{card.title}</strong>
+                      <span>{card.desc}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {layoutPreset === "three_region" ? (
+                  <div className="vc-previewSideRail is-right">
+                    <div className="vc-previewRailLabel">Rooms</div>
+                    {parsedChatRooms.slice(0, 4).map((room) => (
+                      <span key={room.name} className={`vc-previewRailChip${room.is_private ? " is-private" : " is-live"}`}>
+                        {room.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="vc-previewStatus">
+                <span>Privacy: {privacy.replace("_", " ")}</span>
+                <span>{navbarPreset} navbar</span>
+                <span>{useDrawer ? "Drawer active" : "No drawer"}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="vc-footer">
-          {stage > 1 ? (
-            <button className="vc-navBtn" onClick={() => setStage(s => s - 1)}>Back</button>
-          ) : <span />}
-          {stage < 4 ? (
-            <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage(s => s + 1)} disabled={!canAdvance}>Next</button>
-          ) : stage === 4 ? (
-            <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage(5)}>Review</button>
-          ) : null}
+          {stage > 1 ? <button className="vc-navBtn" onClick={() => setStage((value) => value - 1)}>Back</button> : <span />}
+          {stage < 4 ? <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage((value) => value + 1)} disabled={!canAdvance}>Next</button> : null}
+          {stage === 4 ? <button className="vc-navBtn vc-navBtn--next" onClick={() => setStage(5)}>Review</button> : null}
         </div>
       </div>
     </div>

@@ -214,15 +214,15 @@ export default function useMainInbox({ open = false } = {}) {
     setUnreadCount((prev) => Math.max(0, prev - 1));
 
     try {
-      await axios.post("/rora/main/inbox/action", {
+      const response = await axios.post("/rora/main/inbox/action", {
         eventId: target.id,
         action,
       });
       await fetchUnreadCount();
-      return true;
+      return { ok: true, data: response?.data || null };
     } catch {
       await refreshInbox();
-      return false;
+      return { ok: false, data: null };
     } finally {
       setPending(eventId, false);
     }

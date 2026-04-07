@@ -455,6 +455,29 @@ body.main-shell-viewport-lock {
   flex: 0 0 auto;
 }
 
+.main-top-primary-actions.is-hidden {
+  display: none;
+}
+
+.main-top-chrome.is-verse-browse {
+  justify-content: center;
+}
+
+.main-top-left.is-verse-browse {
+  width: min(920px, 100%);
+  justify-content: center;
+  gap: 0;
+}
+
+.main-top-search-wrap.is-verse-browse {
+  max-width: 760px;
+}
+
+.main-top-chrome.is-verse-browse .main-top-search {
+  min-height: 52px;
+  border-radius: 999px;
+}
+
 .main-top-browse-toggle {
   min-height: 44px;
   display: inline-flex;
@@ -2623,6 +2646,28 @@ body.main-shell-viewport-lock {
   font-size: .72rem;
   color: var(--main-muted);
   line-height: 1.35;
+}
+
+.main-inbox-verseInvite {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 9px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.03);
+}
+
+.main-inbox-verseInvite strong {
+  font-size: .78rem;
+  color: rgba(255,255,255,.94);
+}
+
+.main-inbox-verseInvite span,
+.main-inbox-verseInvite em {
+  font-size: .7rem;
+  line-height: 1.45;
+  font-style: normal;
+  color: rgba(232,238,250,.62);
 }
 
 .main-inbox-row-preview {
@@ -6395,6 +6440,32 @@ body.main-shell-viewport-lock {
   color: rgba(255,255,255,0.3);
   margin: 0;
 }
+
+.main-myverses-emptyHero {
+  min-height: 320px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background:
+    linear-gradient(180deg, rgba(7,7,9,0.92), rgba(0,0,0,0.98)),
+    radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 34%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 28px;
+}
+
+.main-myverses-emptyHero strong {
+  font-size: clamp(1.18rem, 2vw, 1.45rem);
+  color: rgba(255,255,255,0.94);
+}
+
+.main-myverses-emptyHero span {
+  max-width: 460px;
+  color: rgba(255,255,255,0.52);
+  line-height: 1.6;
+}
 .main-myverses-row {
   display: flex;
   align-items: center;
@@ -6468,6 +6539,326 @@ body.main-shell-viewport-lock {
 .main-myverses-manageBtn:hover {
   background: rgba(255,255,255,0.06);
   color: rgba(255,255,255,0.75);
+}
+
+.main-myverses-cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.main-myverses-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  border-radius: 0;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-top: 1px solid var(--my-verse-accent, rgba(255,255,255,0.08));
+  background: rgba(5,6,9,0.82);
+  overflow: hidden;
+  box-shadow: 0 22px 42px rgba(0,0,0,0.22);
+}
+
+.main-myverses-cardHero {
+  min-height: 190px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  background:
+    radial-gradient(circle at top right, rgba(255,255,255,0.08), transparent 40%),
+    linear-gradient(180deg, rgba(12,16,24,0.66), rgba(2,4,8,0.92));
+  background-size: cover;
+  background-position: center;
+}
+
+.main-myverses-cardHero h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.94);
+}
+
+.main-myverses-cardHero p {
+  margin: 0;
+  color: rgba(255,255,255,0.68);
+  line-height: 1.48;
+  font-size: 0.86rem;
+}
+
+.main-myverses-cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.main-myverses-cardDescription {
+  padding: 14px 18px 0;
+  color: rgba(255,255,255,0.66);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.main-myverses-ownerPill.is-joined {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.68);
+}
+
+.main-myverses-cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px 0;
+}
+
+.main-myverses-cardMeta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.62);
+  font-size: 0.72rem;
+}
+
+.main-myverses-cardActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  margin-top: auto;
+}
+
+.main-myverses-manageWideBtn {
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.9);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.main-verse-hub-head.is-library-mode {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.main-verse-library-headcopy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.main-verse-library-headcopy p {
+  color: rgba(255,255,255,0.54);
+  line-height: 1.5;
+}
+
+.main-verse-library-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.main-verse-library-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.main-verse-library-filter span {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: rgba(255,255,255,.38);
+}
+
+.main-verse-library-filter select {
+  min-height: 40px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.88);
+  padding: 0 10px;
+}
+
+.main-verse-library-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 25px 25px;
+  overflow-y: auto;
+}
+
+.main-verse-library-empty {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(4,4,6,.88);
+  text-align: center;
+}
+
+.main-verse-library-empty strong {
+  color: rgba(255,255,255,.94);
+  font-size: 1.08rem;
+}
+
+.main-verse-library-empty span {
+  color: rgba(255,255,255,.48);
+}
+
+.main-verse-library-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.main-verse-library-shelfHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.main-verse-library-shelfHead h3 {
+  font-size: 1rem;
+  color: rgba(255,255,255,.92);
+}
+
+.main-verse-library-shelfHead span {
+  font-size: .72rem;
+  color: rgba(255,255,255,.42);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.main-verse-library-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.main-verse-library-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,.08);
+  border-top: 1px solid var(--verse-library-accent, rgba(255,255,255,.08));
+  background: rgba(5,6,9,.86);
+  overflow: hidden;
+}
+
+.main-verse-library-cardMedia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  background-size: cover;
+  background-position: center;
+}
+
+.main-verse-library-cardBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(0,0,0,.42);
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.82);
+}
+
+.main-verse-library-cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+
+.main-verse-library-cardCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.main-verse-library-cardCopy strong {
+  font-size: .95rem;
+  color: rgba(255,255,255,.95);
+}
+
+.main-verse-library-cardCopy span {
+  color: rgba(255,255,255,.58);
+  line-height: 1.55;
+  font-size: .78rem;
+}
+
+.main-verse-library-cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.main-verse-library-cardFooter small {
+  color: rgba(255,255,255,.36);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.main-verse-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 25px 25px;
+}
+
+.main-verse-shelf {
+  border: 1px solid var(--main-border-soft);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.03);
+  padding: 16px;
+}
+
+.main-verse-shelfHead h3 {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+.main-verse-shelfRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.main-verse-shelfCard {
+  min-height: 132px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background:
+    linear-gradient(180deg, rgba(12,16,24,0.58), rgba(2,4,8,0.92));
+  background-size: cover;
+  background-position: center;
+  color: rgba(255,255,255,0.94);
+  text-align: left;
+  padding: 14px;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+
+.main-verse-shelfCard span {
+  display: block;
+  text-shadow: 0 4px 18px rgba(0,0,0,0.48);
 }
 
 .main-verse-hub-grid {
@@ -16178,5 +16569,3 @@ body.main-shell-viewport-lock {
   opacity: .7;
 }
 .shared-post-join-dismiss:hover { opacity: 1; }
-
-

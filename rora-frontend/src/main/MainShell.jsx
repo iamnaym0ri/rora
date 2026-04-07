@@ -174,6 +174,8 @@ function MainShellInner() {
     setVerseSettingsOpen,
     verseShellBackground,
     verseBrowseMode,
+    verseBrowseSearch,
+    setVerseBrowseSearch,
     toggleVerseBrowseMode,
     pushInboxFocusIntent,
   } = useMain();
@@ -243,6 +245,11 @@ function MainShellInner() {
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
     [activeSection]
   );
+
+  const isVerseBrowseChrome = activeSection === "verses" && verseBrowseMode;
+  const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
+  const topChromeSetSearchValue = isVerseBrowseChrome ? setVerseBrowseSearch : setSearchQuery;
+  const topChromePlaceholder = isVerseBrowseChrome ? "Search the library" : shellMeta.placeholder;
 
   const sectionLabel = useMemo(
     () => NAV_ITEMS.find((item) => item.key === activeSection)?.label || "Feed",
@@ -387,6 +394,15 @@ function MainShellInner() {
       return true;
     }
 
+    if (route === "verse_invite" || surface === "verse_invite") {
+      const token = String(navTarget?.token || focusTarget?.token || event?.action_payload?.token || "").trim();
+      if (token) {
+        rememberFocus({ surface: "verse_invite", token });
+        navigate(`/join/${token}`);
+        return true;
+      }
+    }
+
     if (route === "profile" || surface === "profile" || entityType === "user") {
       const userId = parseNumericId(navTarget?.userId, navTarget?.user_id, event?.target_id, event?.actor_id);
       if (userId) {
@@ -502,10 +518,18 @@ function MainShellInner() {
     dismissInboxEvent(event.id);
   }, [dismissInboxEvent]);
 
-  const runInboxAction = useCallback((event, action) => {
+  const runInboxAction = useCallback(async (event, action) => {
     if (!event?.id || !action) return;
-    actOnInboxEvent(event.id, action);
-  }, [actOnInboxEvent]);
+    const result = await actOnInboxEvent(event.id, action);
+    if (!result?.ok) return;
+
+    const eventType = String(event?.event_type || "").trim().toLowerCase();
+    const verseSlug = String(result?.data?.verse?.slug || "").trim();
+    if (eventType === "verse_invite_received" && action === "accept" && verseSlug) {
+      closeInbox();
+      navigate(`/verse/${verseSlug}/feed`);
+    }
+  }, [actOnInboxEvent, closeInbox, navigate]);
 
   const runSearch = useCallback(async ({ modeOverride = null } = {}) => {
     const q = searchQuery.trim();
@@ -894,7 +918,7 @@ function MainShellInner() {
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
   const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
   const useTabletQuickAccess = isTabletChromeLayout && showPinnedWorkbench;
-  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses";
+  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && !isVerseBrowseChrome;
   const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile"
@@ -1028,18 +1052,20 @@ function MainShellInner() {
         </div>
       ) : null}
       <MainSupportProvider activeSection={activeSection}>
-      <header className="main-top-chrome" data-section={activeSection}>
-        <div className="main-top-left">
-          <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
+      <header className={`main-top-chrome${isVerseBrowseChrome ? " is-verse-browse" : ""}`} data-section={activeSection}>
+        <div className={`main-top-left${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
+          {!isVerseBrowseChrome ? (
+            <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
+          ) : null}
           <div
-            className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}`}
+            className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
             ref={searchSurfaceRef}
           >
             <TopChromeSearch
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              onSubmit={runSearch}
-              placeholder={shellMeta.placeholder}
+              searchQuery={topChromeSearchValue}
+              setSearchQuery={topChromeSetSearchValue}
+              onSubmit={isVerseBrowseChrome ? (() => {}) : runSearch}
+              placeholder={topChromePlaceholder}
             />
             {showVerseSearchDropdown ? (
               <div className="main-verse-search-dropdown" role="listbox" aria-label="Verse search results">
@@ -1091,7 +1117,7 @@ function MainShellInner() {
               </div>
             ) : null}
           </div>
-          <div className="main-top-primary-actions" aria-label="Primary top actions">
+          <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}`} aria-label="Primary top actions">
             <button
               ref={mailButtonRef}
               type="button"

@@ -2,6 +2,7 @@ import {
   Bell,
   Check,
   Heart,
+  LibraryBig,
   MessageCircle,
   UserRoundCheck,
   UserRoundPlus,
@@ -11,6 +12,7 @@ import {
 import {
   getInboxBodyPreview,
   getInboxBucketLabel,
+  normalizeInboxActionPayload,
   getInboxActorInitial,
   getInboxActorName,
   getInboxEventMeta,
@@ -23,6 +25,7 @@ const ICON_MAP = {
   Bell,
   Check,
   Heart,
+  LibraryBig,
   MessageCircle,
   UserRoundCheck,
   UserRoundPlus,
@@ -54,6 +57,11 @@ export default function MainInboxItem({
   const actorName = getInboxActorName(event);
   const actorInitial = getInboxActorInitial(event);
   const avatar = String(event?.actor_pfp || "").trim();
+  const actionPayload = normalizeInboxActionPayload(event?.action_payload) || {};
+  const isVerseInvite = String(event?.event_type || "").trim().toLowerCase() === "verse_invite_received";
+  const inviteVerseName = String(actionPayload?.verseName || actionPayload?.verse_name || "").trim();
+  const inviteTagline = String(actionPayload?.verseTagline || actionPayload?.verse_tagline || "").trim();
+  const inviteExpiresAt = String(actionPayload?.expiresAt || actionPayload?.expires_at || "").trim();
 
   const handleOpen = () => {
     if (pending) return;
@@ -102,6 +110,13 @@ export default function MainInboxItem({
         </div>
 
         {showResolved ? <p className="main-inbox-row-sub">{messageText}</p> : null}
+        {isVerseInvite ? (
+          <div className="main-inbox-verseInvite">
+            <strong>{inviteVerseName || "Verse invite"}</strong>
+            <span>{inviteTagline || "A domain invite is waiting for you in Rora."}</span>
+            {inviteExpiresAt ? <em>Expires {new Date(inviteExpiresAt).toLocaleDateString()}</em> : null}
+          </div>
+        ) : null}
         {bodyPreview ? <p className="main-inbox-row-preview">{bodyPreview}</p> : null}
 
         <div className="main-inbox-row-meta">

@@ -4,14 +4,20 @@ import { useVerse } from "../../../verseContext.js";
 import "../../../verse.css";
 
 export default function AestheticTabletMessagesBlock() {
-  const { routeState, userSubAccount, verseName } = useVerse();
+  const { routeState, userSubAccount, verseName, verseRooms } = useVerse();
 
   const verseType = userSubAccount?.versetype || verseName || "aesthetics";
   const activeDmThreadId = routeState?.activeDmThreadId || null;
   const activeTitle = routeState?.activeDmThreadLabel || null;
+  const activeRoomId = routeState?.activeRoomId || null;
   const activeRoomKey = routeState?.activeRoomKey || "__pm__";
   const activeRoomLabel = routeState?.activeRoomLabel || "Global chat";
-  const roomOpen = !!activeRoomKey && activeRoomKey !== "__pm__" && !activeDmThreadId;
+  const activeRoom =
+    routeState?.activeRoom ||
+    (Array.isArray(verseRooms)
+      ? verseRooms.find((room) => Number(room?.id) === Number(activeRoomId) || String(room?.name || "") === String(activeRoomKey || ""))
+      : null);
+  const roomOpen = (!!activeRoomId || (!!activeRoomKey && activeRoomKey !== "__pm__")) && !activeDmThreadId;
   const detailOpen = !!activeDmThreadId || roomOpen;
 
   return (
@@ -36,14 +42,15 @@ export default function AestheticTabletMessagesBlock() {
           />
         ) : roomOpen ? (
           <ChatBlock
-            data={{ kind: "room", channelKey: activeRoomKey, verseType }}
+            data={{ kind: "room", room: activeRoom, room_id: activeRoomId, channelKey: activeRoomKey, verseType }}
             ui={{
-              title: activeRoomLabel,
+              title: activeRoomLabel || activeRoom?.name || "Room",
               showBack: true,
               backIntent: "room",
             }}
             behavior={{
               kind: "room",
+              room_id: activeRoomId,
               channelKey: activeRoomKey,
               verseType,
               autoFetch: true,

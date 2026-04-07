@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
@@ -6,10 +6,27 @@ import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 export default function ChatRoomMembersBlock({ data, behavior, ui }) {
-  const { emitIntent, userSubAccount, verseName } = useVerse();
+  const { emitIntent, userSubAccount, verseName, verseRooms } = useVerse();
 
   const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
-  const channelKey = behavior?.channelKey || data?.channelKey;
+  const roomId = Number(behavior?.room_id ?? data?.room_id ?? data?.room?.id);
+  const channelKey = String(
+    behavior?.channelKey ||
+    data?.channelKey ||
+    data?.room?.name ||
+    ""
+  ).trim();
+  const room = useMemo(() => {
+    if (data?.room) return data.room;
+    if (Number.isFinite(roomId)) {
+      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => Number(entry?.id) === roomId) || null;
+    }
+    if (channelKey) {
+      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => String(entry?.name || "") === channelKey) || null;
+    }
+    return null;
+  }, [channelKey, data?.room, roomId, verseRooms]);
+  const presenceKey = channelKey || String(room?.name || "").trim();
   const pollMs = behavior?.pollMs ?? 3000;
   const heartbeatMs = behavior?.heartbeatMs ?? 20000;
   const windowSec = behavior?.windowSec ?? 60;
@@ -26,53 +43,44 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
     });
   };
 
-  const canRun = !!verseType && !!channelKey;
+  const canRun = !!verseType && !!presenceKey;
 
-  // Heartbeat
   useEffect(() => {
-    if (!canRun) return;
+    if (!canRun) return undefined;
 
     let alive = true;
 
     const beat = async () => {
       try {
-        if (!alive) return;
-        // avoid spamming when tab hidden
-        if (document.visibilityState !== "visible") return;
-
-        await axios.post("/verses/chat/presence/heartbeat", { verseType, channelKey });
+        if (!alive || document.visibilityState !== "visible") return;
+        await axios.post("/verses/chat/presence/heartbeat", { verseType, channelKey: presenceKey });
       } catch {
-        // keep quiet; presence is best-effort
+        // Presence is best-effort.
       }
     };
 
-    beat(); // immediate beat on enter
-    const t = setInterval(beat, heartbeatMs);
-
+    void beat();
+    const timer = setInterval(() => void beat(), heartbeatMs);
     return () => {
       alive = false;
-      clearInterval(t);
+      clearInterval(timer);
     };
-  }, [canRun, verseType, channelKey, heartbeatMs]);
+  }, [canRun, heartbeatMs, presenceKey, verseType]);
 
-  // Poll active users
   useEffect(() => {
-    if (!canRun) return;
+    if (!canRun) return undefined;
 
     let alive = true;
 
     const fetchActive = async () => {
       try {
-        if (!alive) return;
-        if (document.visibilityState !== "visible") return;
-
+        if (!alive || document.visibilityState !== "visible") return;
         setLoading(true);
         const res = await axios.get("/verses/chat/active", {
-          params: { verseType, channelKey, windowSec, limit },
+          params: { verseType, channelKey: presenceKey, windowSec, limit },
         });
-
-        const rows = Array.isArray(res.data?.users) ? res.data.users : [];
-        if (alive) setUsers(rows);
+        if (!alive) return;
+        setUsers(Array.isArray(res.data?.users) ? res.data.users : []);
       } catch {
         if (alive) setUsers([]);
       } finally {
@@ -80,17 +88,16 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       }
     };
 
-    fetchActive();
-    const t = setInterval(fetchActive, pollMs);
-
+    void fetchActive();
+    const timer = setInterval(() => void fetchActive(), pollMs);
     return () => {
       alive = false;
-      clearInterval(t);
+      clearInterval(timer);
     };
-  }, [canRun, verseType, channelKey, windowSec, limit, pollMs]);
+  }, [canRun, limit, pollMs, presenceKey, verseType, windowSec]);
 
   const title = ui?.title || "Active";
-  const subtitle = ui?.subtitle || `#${channelKey || "room"}`;
+  const subtitle = ui?.subtitle || `#${room?.name || presenceKey || "room"}`;
 
   return (
     <div className="v-roomMembers">
@@ -101,28 +108,24 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
 
       <div className="v-roomMembers-list">
         {loading && !users.length ? <LoadingState compact /> : null}
-        {!loading && !users.length ? <div className="v-roomMembers-hint">No one active.</div> : null}
+        {!loading && !users.length ? <div className="v-roomMembers-hint">No one active right now.</div> : null}
 
-        {users.map((u) => {
-          const pd = u.profiledata || {};
-          const username = pd.username || "user";
-          const name = pd.name || username;
-          const pfp = pd.pfp;
-
+        {users.map((user) => {
+          const profiledata = user.profiledata || {};
+          const username = profiledata.username || "user";
+          const name = profiledata.name || username;
           return (
             <button
-              key={u.id}
+              key={user.id}
               type="button"
               className="v-roomMembers-row"
-              onClick={() => openProfile(u.id)}
+              onClick={() => openProfile(user.id)}
             >
-              <CardContain dataType="image" dimensions="3.5rem" shape="circle" upData={true} content={pfp} />
-
+              <CardContain dataType="image" dimensions="3.5rem" shape="circle" upData={true} content={profiledata.pfp} />
               <div className="v-roomMembers-meta">
                 <div className="v-roomMembers-name">{name}</div>
                 <div className="v-roomMembers-handle">@{username}</div>
               </div>
-
               <div className="v-roomMembers-dot" title="Active" />
             </button>
           );

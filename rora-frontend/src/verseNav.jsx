@@ -451,6 +451,27 @@ export default function VerseNav() {
     }
   }, [resolvedVerseId, verseName, verseRouteUnauthorized]);
 
+  const refreshVerseRooms = useCallback(async () => {
+    if (verseRouteUnauthorized || !resolvedVerseId) return [];
+    try {
+      const res = await axios.get(`/verses/${resolvedVerseId}/rooms`);
+      const rooms = Array.isArray(res.data?.rooms) ? res.data.rooms : [];
+      setRawPayload((prev) => {
+        if (!prev || typeof prev !== "object") return prev;
+        return {
+          ...prev,
+          verse: {
+            ...(prev.verse || {}),
+            rooms,
+          },
+        };
+      });
+      return rooms;
+    } catch {
+      return Array.isArray(rawPayload?.verse?.rooms) ? rawPayload.verse.rooms : [];
+    }
+  }, [rawPayload?.verse?.rooms, resolvedVerseId, verseRouteUnauthorized]);
+
   const applyVerseUpdate = useCallback((updatedVerse) => {
     if (!updatedVerse || typeof updatedVerse !== "object") return;
     setRawPayload((prev) => {
@@ -464,6 +485,7 @@ export default function VerseNav() {
         ...(updatedVerse.governance ? { governance: updatedVerse.governance } : {}),
         ...(updatedVerse.owner_user_id !== undefined ? { owner_user_id: updatedVerse.owner_user_id } : {}),
         ...(updatedVerse.member_count !== undefined ? { member_count: updatedVerse.member_count } : {}),
+        ...(Array.isArray(updatedVerse.rooms) ? { rooms: updatedVerse.rooms } : {}),
       };
       return {
         ...prev,
@@ -522,7 +544,7 @@ export default function VerseNav() {
       ...s,
       overlayOverride: {
         type: "verseOwnerPanel",
-        shell: { variant: "modal", width: "480px", height: "fit-content", maxHeight: "90vh" },
+        shell: { variant: "modal", width: "min(1120px, 96vw)", maxWidth: "96vw", height: "min(90vh, 860px)", maxHeight: "90vh" },
         props: { verseId: resolvedVerseId },
       },
     }));
@@ -609,8 +631,10 @@ export default function VerseNav() {
 
     s.regionOverride = ro;
     s.chatMode = null;
+    s.activeRoomId = null;
     s.activeRoomKey = null;
     s.activeRoomLabel = null;
+    s.activeRoom = null;
     s.activeDmThreadId = null;
     s.activeDmThreadLabel = null;
     delete s.prevRegionOverrideBeforeDM;
@@ -618,6 +642,45 @@ export default function VerseNav() {
 
     return s;
   }, []);
+
+  const verseRooms = useMemo(() => {
+    const rows = Array.isArray(verse?.rooms) ? verse.rooms : [];
+    return rows
+      .filter((room) => room && room.status !== "archived")
+      .slice()
+      .sort((left, right) => Number(left?.sort_index || 0) - Number(right?.sort_index || 0));
+  }, [verse?.rooms]);
+
+  const resolveRoomPayload = useCallback((roomLike) => {
+    if (!roomLike || typeof roomLike !== "object") return null;
+    const roomId = Number(roomLike.id ?? roomLike.room_id ?? roomLike.roomId);
+    const roomKey = String(
+      roomLike.name ||
+      roomLike.channelKey ||
+      roomLike.key ||
+      ""
+    ).trim();
+    if (!Number.isFinite(roomId) && !roomKey) return null;
+
+    const matched = Number.isFinite(roomId)
+      ? verseRooms.find((room) => Number(room?.id) === roomId)
+      : verseRooms.find((room) => String(room?.name || "").trim().toLowerCase() === roomKey.toLowerCase());
+    const resolved = matched || roomLike;
+    const resolvedId = Number(resolved?.id ?? resolved?.room_id ?? resolved?.roomId);
+    const resolvedKey = String(
+      resolved?.name ||
+      resolved?.channelKey ||
+      resolved?.key ||
+      roomKey
+    ).trim();
+
+    return {
+      room: resolved,
+      roomId: Number.isFinite(resolvedId) ? resolvedId : null,
+      roomKey: resolvedKey || null,
+      roomLabel: String(resolved?.label || resolved?.title || resolved?.name || roomLike?.label || roomKey || "Room").trim(),
+    };
+  }, [verseRooms]);
 
   const buildSettingsRouteState = useCallback((state, { sectionId = null, backTo = null } = {}) => {
     const current = state && typeof state === "object" ? state : {};
@@ -736,7 +799,7 @@ export default function VerseNav() {
       if (section === "messages") {
         return {
           type: "aestheticTabletMessages",
-          key: `aesthetic-tablet-messages-${currentState?.activeDmThreadId || currentState?.activeRoomKey || "empty"}`,
+          key: `aesthetic-tablet-messages-${currentState?.activeDmThreadId || currentState?.activeRoomId || currentState?.activeRoomKey || "empty"}`,
           shell: { title: "", chrome: "surface", pad: "none" },
           props: {},
         };
@@ -1091,22 +1154,32 @@ export default function VerseNav() {
         }
 
         case "OPEN_CHAT_ROOM": {
-          const { channelKey, label } = payload;
-          if (!channelKey) return logVerseDebugWarn("OPEN_CHAT_ROOM missing channelKey");
+          const resolvedRoom = resolveRoomPayload(payload.room || payload);
+          if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) {
+            return logVerseDebugWarn("OPEN_CHAT_ROOM missing room identity");
+          }
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
               chatMode: null,
-              activeRoomKey: channelKey,
-              activeRoomLabel: label || "Global chat",
+              activeRoomId: resolvedRoom.roomId,
+              activeRoomKey: resolvedRoom.roomKey,
+              activeRoomLabel: resolvedRoom.roomLabel || "Room",
+              activeRoom: resolvedRoom.room || null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
               tabletViewer: null,
             });
             break;
           }
-          // route to messages, pass which room to open
-          nav("messages", { chatRoom: { channelKey, label } });
+          nav("messages", {
+            chatRoom: {
+              roomId: resolvedRoom.roomId,
+              channelKey: resolvedRoom.roomKey,
+              label: resolvedRoom.roomLabel,
+              room: resolvedRoom.room || null,
+            },
+          });
           break;
         }
 
@@ -1233,7 +1306,9 @@ export default function VerseNav() {
             dispatchTabletUiClose();
             navTabletSection("feed", {
               chatMode: null,
+              activeRoomId: null,
               activeRoomKey: null,
+              activeRoom: null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
               tabletBoardSelection: null,
@@ -1577,6 +1652,36 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_ROOMS": {
+          if (isAestheticTablet) {
+            dispatchTabletUiClose();
+            navTabletSection("messages", {
+              chatMode: routeState?.chatMode || "dm",
+              activeRoomId: routeState?.activeRoomId || null,
+              activeRoomKey: routeState?.activeRoomKey || "__pm__",
+              activeRoomLabel: routeState?.activeRoomLabel || null,
+              activeRoom: routeState?.activeRoom || null,
+              activeDmThreadId: routeState?.activeDmThreadId || null,
+              activeDmThreadLabel: routeState?.activeDmThreadLabel || null,
+              tabletViewer: null,
+            });
+            break;
+          }
+
+          setRouteState((s) => ({
+            ...s,
+            regionOverride: {
+              ...(s.regionOverride || {}),
+              right: {
+                type: "discoverRooms",
+                shell: { title: "Rooms", chrome: "surface", pad: "none" },
+                props: {},
+              },
+            },
+          }));
+          break;
+        }
+
         case "CLOSE_DISCOVER_ROOMS": {
           setRouteState((s) => {
             const next = { ...(s.regionOverride || {}) };
@@ -1647,7 +1752,7 @@ export default function VerseNav() {
 
         case "OPEN_ROOM_GATE": {
           const room = payload.room;
-          if (!room?.key) return;
+          if (!room?.key && !room?.name && room?.id == null) return;
 
           setRouteState((s) => ({
             ...s,
@@ -1657,6 +1762,30 @@ export default function VerseNav() {
               props: { room },
             },
           }));
+          break;
+        }
+
+        case "TOGGLE_VERSE_DRAWER": {
+          const isOpen = routeState?.overlayOverride?.type === "verseDrawer";
+          patchState({
+            overlayOverride: isOpen
+              ? null
+              : {
+                  type: "verseDrawer",
+                  shell: {
+                    variant: "modal",
+                    width: "min(420px, 92vw)",
+                    maxWidth: "92vw",
+                    height: "fit-content",
+                    maxHeight: "88vh",
+                    placeSelf: "start end",
+                    justifySelf: "end",
+                    alignSelf: "start",
+                    margin: "18px 18px 0 0",
+                  },
+                  props: {},
+                },
+          });
           break;
         }
 
@@ -1673,7 +1802,7 @@ export default function VerseNav() {
           patchState({
             overlayOverride: {
               type: "verseOwnerPanel",
-              shell: { variant: "modal", width: "480px", height: "fit-content", maxHeight: "90vh" },
+              shell: { variant: "modal", width: "min(1120px, 96vw)", maxWidth: "96vw", height: "min(90vh, 860px)", maxHeight: "90vh" },
               props: { verseId: payload?.verseId || resolvedVerseId },
             },
           });
@@ -1681,17 +1810,17 @@ export default function VerseNav() {
         }
 
         case "ENTER_CHAT_ROOM": {
-          const channelKey = payload.channelKey;
-          const label = payload.label || channelKey;
-
-          if (!channelKey) return;
+          const resolvedRoom = resolveRoomPayload(payload.room || payload);
+          if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) return;
 
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
               chatMode: null,
-              activeRoomKey: channelKey,
-              activeRoomLabel: label || "Global chat",
+              activeRoomId: resolvedRoom.roomId,
+              activeRoomKey: resolvedRoom.roomKey,
+              activeRoomLabel: resolvedRoom.roomLabel || "Room",
+              activeRoom: resolvedRoom.room || null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
               tabletViewer: null,
@@ -1708,7 +1837,10 @@ export default function VerseNav() {
               overlayOverride: null,
               chatMode: null,
               activeDmThreadId: null,
-              activeRoomKey: channelKey,
+              activeRoomId: resolvedRoom.roomId,
+              activeRoomKey: resolvedRoom.roomKey,
+              activeRoomLabel: resolvedRoom.roomLabel || "Room",
+              activeRoom: resolvedRoom.room || null,
               prevRegionOverrideBeforeDM: null,
               prevActiveRoomKey: null,
 
@@ -1723,19 +1855,19 @@ export default function VerseNav() {
                   type: "chatroomMembers",
                   shell: { title: "Members", chrome: "surface", pad: "none" },
                   props: {
-                    data: { channelKey, verseType },
-                    ui: { title: "Active", subtitle: `#${label}` },
-                    behavior: { channelKey, verseType, pollMs: 3000, heartbeatMs: 20000, windowSec: 60, limit: 80 },
+                    data: { room: resolvedRoom.room || null, room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType },
+                    ui: { title: "Active", subtitle: `#${resolvedRoom.roomLabel || resolvedRoom.roomKey}` },
+                    behavior: { room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, pollMs: 3000, heartbeatMs: 20000, windowSec: 60, limit: 80 },
                   },
                 },
 
                 center: {
                   type: "chat",
-                  shell: { title: label, chrome: "surface", pad: "none" },
+                  shell: { title: resolvedRoom.roomLabel || "Room", chrome: "surface", pad: "none" },
                   props: {
-                    data: { channelKey, verseType, kind: "room" },
-                    ui: { title: label, showLeave: true },
-                    behavior: { kind: "room", channelKey, verseType, autoFetch: true, pollMs: 2500 },
+                    data: { room: resolvedRoom.room || null, room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, kind: "room" },
+                    ui: { title: resolvedRoom.roomLabel || "Room", showLeave: true },
+                    behavior: { kind: "room", room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, autoFetch: true, pollMs: 2500 },
                   },
                 },
               },
@@ -1749,8 +1881,10 @@ export default function VerseNav() {
           if (isAestheticTablet) {
             patchState({
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
             });
@@ -1765,8 +1899,10 @@ export default function VerseNav() {
             dispatchTabletUiClose();
             navTabletSection("messages", {
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
               tabletViewer: null,
@@ -1782,8 +1918,10 @@ export default function VerseNav() {
               ...base,
               overlayOverride: null,
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: null,
 
               regionOverride: {
@@ -1813,8 +1951,10 @@ export default function VerseNav() {
             dispatchTabletUiClose();
             navTabletSection("feed", {
               chatMode: null,
+              activeRoomId: null,
               activeRoomKey: null,
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: null,
               activeDmThreadLabel: null,
             });
@@ -1833,8 +1973,10 @@ export default function VerseNav() {
             dispatchTabletUiClose();
             navTabletSection("messages", {
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: threadId,
               activeDmThreadLabel: label || null,
               tabletViewer: null,
@@ -1855,8 +1997,10 @@ export default function VerseNav() {
               ...s,
               overlayOverride: null,
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
               activeDmThreadId: threadId,
 
               regionOverride: {
@@ -1895,8 +2039,10 @@ export default function VerseNav() {
               activeDmThreadId: null,
               activeDmThreadLabel: null,
               chatMode: "dm",
+              activeRoomId: null,
               activeRoomKey: "__pm__",
               activeRoomLabel: null,
+              activeRoom: null,
             });
             break;
           }
@@ -2020,6 +2166,57 @@ export default function VerseNav() {
         }
 
         // POST FOCUS (center override only)
+
+        case "OPEN_VERSE_READER": {
+          const postId = payload?.postId || payload?.itemId;
+          if (!postId) return logVerseDebugWarn("OPEN_VERSE_READER missing postId");
+
+          patchState({
+            overlayOverride: {
+              type: "verseReader",
+              shell: {
+                variant: "modal",
+                width: "min(940px, 96vw)",
+                maxWidth: "96vw",
+                height: "min(92vh, 920px)",
+                maxHeight: "92vh",
+              },
+              props: {
+                postId,
+                verseType: payload?.verseType || subAccnt?.versetype || verseName,
+                initialPost: payload?.post || null,
+              },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_VERSE_WATCH": {
+          const postId = payload?.postId || payload?.itemId;
+          if (!postId) return logVerseDebugWarn("OPEN_VERSE_WATCH missing postId");
+
+          patchState({
+            overlayOverride: {
+              type: "verseWatch",
+              shell: {
+                variant: "modal",
+                width: "min(1240px, 98vw)",
+                maxWidth: "98vw",
+                height: "min(94vh, 980px)",
+                maxHeight: "94vh",
+              },
+              props: {
+                postId,
+                verseType: payload?.verseType || subAccnt?.versetype || verseName,
+                viewerMode: payload?.viewerMode || "watch",
+                seedItems: Array.isArray(payload?.seedItems) ? payload.seedItems : [],
+                initialIndex: Number.isFinite(Number(payload?.initialIndex)) ? Number(payload.initialIndex) : 0,
+                initialPost: payload?.post || null,
+              },
+            },
+          });
+          break;
+        }
 
         case "OPEN_POST_FOCUS":
         case "OPEN_POST": {
@@ -2873,11 +3070,13 @@ export default function VerseNav() {
     refetchVerseSettings: fetchVerseSettings,
     refetchVerse,
     applyVerseUpdate,
+    refreshVerseRooms,
     ownerUserId,
     currentUserRole,
     memberCount: verse?.member_count ?? null,
+    verseRooms,
     rawPayload,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, ownerUserId, currentUserRole, verse?.member_count, rawPayload]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload]);
 
   if (verseRouteUnauthorized) return null;
 
@@ -2905,6 +3104,7 @@ export default function VerseNav() {
     tabletSection === "messages" &&
     (
       !!routeState?.activeDmThreadId ||
+      !!routeState?.activeRoomId ||
       (!!routeState?.activeRoomKey && String(routeState.activeRoomKey) !== "__pm__")
     );
   const aestheticTabletBoardDetailOpen =

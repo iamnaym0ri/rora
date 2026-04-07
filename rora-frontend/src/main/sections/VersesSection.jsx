@@ -121,11 +121,55 @@ function mergeOrderedVerseKeys(primary = [], secondary = []) {
   return out;
 }
 
+function resolveTemplateLabel(templateKey = "") {
+  const cleaned = String(templateKey || "").trim().replace(/[_-]+/g, " ");
+  if (!cleaned) return "Template";
+  return cleaned.replace(/\b\w/g, (match) => match.toUpperCase());
+}
+
+function describeOwnedActivity(value) {
+  if (!value) return "No recent activity yet.";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recent activity unavailable.";
+  return `Active ${date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+}
+
+function buildDiscoverShelves(rows = [], query = "") {
+  const items = Array.isArray(rows) ? rows : [];
+  const trimmedQuery = String(query || "").trim();
+  if (items.length === 0) return [];
+  if (trimmedQuery) {
+    return [{ key: "results", label: "Search results", rows: items.slice(0, 24) }];
+  }
+
+  const shelves = [
+    { key: "latest", label: "Latest arrivals", rows: [...items].slice(0, 18) },
+  ];
+
+  const byTemplate = new Map();
+  for (const row of items) {
+    const key = String(row?.template_key || "unknown").trim().toLowerCase() || "unknown";
+    if (!byTemplate.has(key)) byTemplate.set(key, []);
+    byTemplate.get(key).push(row);
+  }
+
+  for (const [key, templateRows] of byTemplate.entries()) {
+    shelves.push({
+      key: `template-${key}`,
+      label: resolveTemplateLabel(key),
+      rows: templateRows.slice(0, 18),
+    });
+  }
+
+  return shelves.filter((section) => section.rows.length > 0);
+}
+
 export default function VersesSection({ versePriorityContext = null }) {
   const navigate = useNavigate();
   const {
     user,
     verseHubIntent,
+    verseBrowseSearch,
     clearVerseHubIntent,
     verseBrowseMode,
     setVerseShellBackground,
@@ -154,6 +198,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [browseStatsMap, setBrowseStatsMap] = useState({});
   const [browseIndex, setBrowseIndex] = useState(0);
   const [loadingBrowse, setLoadingBrowse] = useState(false);
+  const [browseTemplateFilter, setBrowseTemplateFilter] = useState("");
   const [browseModeTransitioning, setBrowseModeTransitioning] = useState(false);
   const [heroVisualState, setHeroVisualState] = useState({
     current: "",
@@ -177,14 +222,14 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   // ── My Verses tab ──
   const [hubTab, setHubTab] = useState("discover"); // "myVerses" | "discover"
-  const [myVerses, setMyVerses] = useState({ owned: [], joined: [], invited: [] });
+  const [myVerses, setMyVerses] = useState({ owned: [] });
   const [loadingMyVerses, setLoadingMyVerses] = useState(false);
 
   const fetchMyVerses = useCallback(async () => {
     setLoadingMyVerses(true);
     try {
-      const res = await axios.get("/verses/mine");
-      setMyVerses(res.data || { owned: [], joined: [], invited: [] });
+      const res = await axios.get("/verses/mine", { params: { scope: "owned" } });
+      setMyVerses({ owned: Array.isArray(res.data?.owned) ? res.data.owned : [] });
     } catch { /* silent */ }
     setLoadingMyVerses(false);
   }, []);
@@ -270,42 +315,30 @@ export default function VersesSection({ versePriorityContext = null }) {
   const loadBrowse = useCallback(async () => {
     setLoadingBrowse(true);
     try {
-      const [browseRes, statsRes] = await Promise.all([
-        axios.get("/rora/main/verses/browse"),
-        axios.get("/rora/main/verses/browse-stats"),
-      ]);
-
-      const rows = dedupeByVerse(browseRes.data?.verses || []);
-      const allKnownRows = dedupeByVerse([
-        ...rows,
-        ...(hub.directory || []),
-        ...(hub.joined || []),
-        ...Object.values(metaMap).map((row) => ({
-          ...row,
-          verseType: row.verseKey || row.verseType,
-          title: row.displayName || row.title,
-        })),
-      ]);
-      const stats = statsRes.data?.stats || [];
-      const statsMap = Object.fromEntries(stats.map((row) => [normalizeVerseKey(row.verseKey), row]));
-      const nextRows = allKnownRows.length > 0
-        ? allKnownRows
-        : dedupeByVerse(Object.values(metaMap).map((row) => ({ ...row, verseType: row.verseKey })));
-
+      const res = await axios.get("/verses/discover", {
+        params: {
+          q: verseBrowseSearch.trim() || undefined,
+          template_key: browseTemplateFilter.trim() || undefined,
+          limit: 60,
+        },
+      });
+      const rows = Array.isArray(res.data?.verses) ? res.data.verses : [];
+      const nextRows = [...rows].sort((left, right) => {
+        const leftTime = new Date(left?.created_at || 0).getTime();
+        const rightTime = new Date(right?.created_at || 0).getTime();
+        return rightTime - leftTime;
+      });
       setBrowseVerses(nextRows);
-      setBrowseStatsMap(statsMap);
-
-      const preferredKey = normalizeVerseKey(focusVerseKey);
-      const preferredIndex = nextRows.findIndex((row) => normalizeVerseKey(row.verseType) === preferredKey);
-      setBrowseIndex(preferredIndex >= 0 ? preferredIndex : 0);
+      setBrowseStatsMap({});
+      setBrowseIndex(0);
     } catch {
-      setBrowseVerses(dedupeByVerse(Object.values(metaMap).map((row) => ({ ...row, verseType: row.verseKey }))));
+      setBrowseVerses([]);
       setBrowseStatsMap({});
       setBrowseIndex(0);
     } finally {
       setLoadingBrowse(false);
     }
-  }, [focusVerseKey, hub.directory, hub.joined, metaMap]);
+  }, [browseTemplateFilter, verseBrowseSearch]);
 
   useEffect(() => {
     loadMetadata();
@@ -478,9 +511,18 @@ export default function VersesSection({ versePriorityContext = null }) {
   const activeIsAesthetic = isAestheticVerseKey(activeVerseKey);
   const aestheticNativeTitle = "✨ Aesthetics Verse ✨";
   const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
+  const ownedBackgroundHero = useMemo(() => {
+    const ownedRows = Array.isArray(myVerses?.owned) ? myVerses.owned : [];
+    const heroRow = ownedRows.find((row) => String(row?.hero_type || "").trim().toLowerCase() === "image" && row?.hero_value);
+    return heroRow?.hero_value || null;
+  }, [myVerses?.owned]);
 
-  const sectionBackground = (verseBrowseMode ? activeBrowseStats?.heroBackgroundUrl : null) || resolveHeroAsset(activeMeta);
-  const heroImage = (verseBrowseMode ? activeBrowseStats?.heroImageUrl : null) || activeMeta?.heroImageUrl || activeVerse?.image || null;
+  const sectionBackground = verseBrowseMode
+    ? null
+    : hubTab === "myVerses"
+      ? ownedBackgroundHero || null
+      : resolveHeroAsset(activeMeta);
+  const heroImage = verseBrowseMode ? null : (activeMeta?.heroImageUrl || activeVerse?.image || null);
 
   useEffect(() => {
     setVerseShellBackground(sectionBackground || null);
@@ -1128,6 +1170,40 @@ export default function VersesSection({ versePriorityContext = null }) {
     </>
   );
 
+  const shelfRows = useMemo(() => ([
+    { key: "likely", label: "Likely next", rows: hub.buckets?.likelyNext || [] },
+    { key: "friends", label: "Friend relevant", rows: hub.buckets?.friendRelevant || [] },
+    { key: "trending", label: "Trending now", rows: hub.buckets?.trending || [] },
+  ]).map((section) => ({
+    ...section,
+    rows: dedupeByVerse(section.rows).slice(0, 8),
+  })).filter((section) => section.rows.length > 0), [hub.buckets?.friendRelevant, hub.buckets?.likelyNext, hub.buckets?.trending]);
+
+  const resolveOwnedCardCopy = useCallback((verseRow) => {
+    return {
+      heroType: verseRow?.hero_type || null,
+      heroValue: verseRow?.hero_value || null,
+      tagline: verseRow?.tagline || "",
+      description: verseRow?.description || "",
+      accentColor: verseRow?.accent_color || null,
+    };
+  }, []);
+
+  const browseLibraryShelves = useMemo(
+    () => buildDiscoverShelves(browseVerses, verseBrowseSearch),
+    [browseVerses, verseBrowseSearch]
+  );
+
+  const browseTemplateOptions = useMemo(() => {
+    const values = new Set();
+    for (const row of browseVerses) {
+      const key = String(row?.template_key || "").trim();
+      if (key) values.add(key);
+    }
+    if (browseTemplateFilter) values.add(browseTemplateFilter);
+    return [...values].sort((left, right) => left.localeCompare(right));
+  }, [browseTemplateFilter, browseVerses]);
+
   if (loadingHub) {
     return (
       <section className="main-section main-verses-section">
@@ -1145,6 +1221,99 @@ export default function VersesSection({ versePriorityContext = null }) {
           <p>{hubError}</p>
           <button type="button" onClick={loadHub}>Retry</button>
         </div>
+      </section>
+    );
+  }
+
+  if (verseBrowseMode) {
+    return (
+      <section className={`main-section main-verses-section is-browse is-library-mode${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}`}>
+        <div className="main-section-head main-verse-hub-head is-library-mode">
+          <div className="main-verse-library-headcopy">
+            <h2 className="main-verse-hub-title">Browse Library</h2>
+            <p>Explore public user-created verses like a living media library.</p>
+          </div>
+          <div className="main-verse-library-controls">
+            <label className="main-verse-library-filter">
+              <span>Template</span>
+              <select
+                value={browseTemplateFilter}
+                onChange={(event) => setBrowseTemplateFilter(event.target.value)}
+              >
+                <option value="">All templates</option>
+                {browseTemplateOptions.map((option) => (
+                  <option key={option} value={option}>{resolveTemplateLabel(option)}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="main-verse-createBtn"
+              onClick={() => setCreatorFlowOpen(true)}
+            >
+              <SquarePen size={14} />
+              <span>Create a Verse</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="main-verse-library-shell">
+          {loadingBrowse ? (
+            <div className="main-inline-loader"><LoadingState compact /></div>
+          ) : browseLibraryShelves.length === 0 ? (
+            <div className="main-verse-library-empty">
+              <strong>No verses match this library view.</strong>
+              <span>Try a different search or clear the template filter.</span>
+            </div>
+          ) : (
+            browseLibraryShelves.map((shelf) => (
+              <section key={shelf.key} className="main-verse-library-shelf">
+                <div className="main-verse-library-shelfHead">
+                  <h3>{shelf.label}</h3>
+                  <span>{shelf.rows.length} domains</span>
+                </div>
+                <div className="main-verse-library-row">
+                  {shelf.rows.map((row) => {
+                    const heroStyle = String(row?.hero_type || "").trim().toLowerCase() === "image" && row?.hero_value
+                      ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.18), rgba(4,5,8,0.88)), url(${row.hero_value})` }
+                      : { background: "linear-gradient(180deg, rgba(7,7,9,0.96), rgba(0,0,0,0.98))" };
+                    return (
+                      <article
+                        key={`${shelf.key}-${row.verse_id}`}
+                        className="main-verse-library-card"
+                        style={row?.accent_color ? { "--verse-library-accent": row.accent_color } : undefined}
+                      >
+                        <button
+                          type="button"
+                          className="main-verse-library-cardMedia"
+                          style={heroStyle}
+                          onClick={() => navigate(`/verse/${row.slug}/feed`)}
+                          aria-label={`Open ${row.name || row.slug}`}
+                        >
+                          <span className="main-verse-library-cardBadge">{resolveTemplateLabel(row.template_key)}</span>
+                        </button>
+                        <div className="main-verse-library-cardBody">
+                          <div className="main-verse-library-cardCopy">
+                            <strong>{row.name || row.slug}</strong>
+                            <span>{row.tagline || row.description || "A public verse in the Rora library."}</span>
+                          </div>
+                          <div className="main-verse-library-cardFooter">
+                            <small>{row.visibility === "public" ? "Public domain" : "Verse"}</small>
+                            <button type="button" className="main-myverses-enterBtn" onClick={() => navigate(`/verse/${row.slug}/feed`)}>
+                              Open
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+          )}
+        </div>
+
+        {creatorFlowOpen ? <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
       </section>
     );
   }
@@ -1188,67 +1357,56 @@ export default function VersesSection({ versePriorityContext = null }) {
           {loadingMyVerses ? (
             <div className="main-inline-loader"><LoadingState compact /></div>
           ) : (
-            <>
-              {/* Owned */}
-              <div className="main-myverses-group">
-                <h3 className="main-myverses-groupLabel">Your Verses</h3>
-                {(myVerses.owned || []).length === 0 ? (
-                  <p className="main-myverses-empty">You haven't created any verses yet.</p>
-                ) : (myVerses.owned || []).map(v => (
-                  <div key={v.verse_id} className="main-myverses-row">
-                    <div className="main-myverses-rowInfo">
-                      <span className="main-myverses-rowName">{v.name || v.slug}</span>
-                      <span className="main-myverses-rowMeta">{v.member_count ?? 0} members</span>
-                    </div>
-                    <div className="main-myverses-rowActions">
-                      <span className="main-myverses-ownerPill">Your Verse</span>
-                      <button
-                        className="main-myverses-enterBtn"
-                        onClick={() => navigate(`/verse/${v.slug}/feed`)}
+            <div className="main-myverses-group">
+              <h3 className="main-myverses-groupLabel">Owned domains</h3>
+              {(myVerses.owned || []).length === 0 ? (
+                <div className="main-myverses-emptyHero">
+                  <div className="main-myverses-ownerPill">Owned domain</div>
+                  <strong>You don’t have any owned verses right now.</strong>
+                  <span>Create a verse to start building a place you control.</span>
+                  <button type="button" className="main-myverses-enterBtn" onClick={() => setCreatorFlowOpen(true)}>
+                    Create a Verse
+                  </button>
+                </div>
+              ) : (
+                <div className="main-myverses-cardGrid">
+                  {(myVerses.owned || []).map((row) => {
+                    const card = resolveOwnedCardCopy(row);
+                    const heroStyle = card.heroType === "image" && card.heroValue
+                      ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.12), rgba(4,5,8,0.88)), url(${card.heroValue})`, backgroundSize: "cover", backgroundPosition: "center" }
+                      : undefined;
+                    return (
+                      <article
+                        key={row.verse_id}
+                        className="main-myverses-card"
+                        style={card.accentColor ? { "--my-verse-accent": card.accentColor } : undefined}
                       >
-                        Enter
-                      </button>
-                      <button
-                        className="main-myverses-manageBtn"
-                        onClick={() => navigate(`/verse/${v.slug}/feed`, { state: { freshCreation: true } })}
-                        title="Manage"
-                      >
-                        <Settings2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Joined */}
-              <div className="main-myverses-group">
-                <h3 className="main-myverses-groupLabel">Joined</h3>
-                {(myVerses.joined || []).length === 0 ? (
-                  <p className="main-myverses-empty">You haven't joined any verses yet.</p>
-                ) : (myVerses.joined || []).map(v => (
-                  <div key={v.verse_id} className="main-myverses-row">
-                    <div className="main-myverses-rowInfo">
-                      <span className="main-myverses-rowName">{v.name || v.slug}</span>
-                      <span className="main-myverses-rowMeta">Joined {v.joined_at ? new Date(v.joined_at).toLocaleDateString() : ""}</span>
-                    </div>
-                    <div className="main-myverses-rowActions">
-                      <button
-                        className="main-myverses-enterBtn"
-                        onClick={() => navigate(`/verse/${v.slug}/feed`)}
-                      >
-                        Enter
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Invited */}
-              <div className="main-myverses-group">
-                <h3 className="main-myverses-groupLabel">Invited</h3>
-                <p className="main-myverses-empty">No pending invites.</p>
-              </div>
-            </>
+                        <div className="main-myverses-cardHero" style={heroStyle}>
+                          <div className="main-myverses-ownerPill">Owned domain</div>
+                          <h4>{row.name || row.slug}</h4>
+                          <p>{card.tagline || card.description || "A live verse under your stewardship."}</p>
+                        </div>
+                        <div className="main-myverses-cardBody">
+                          <p className="main-myverses-cardDescription">{card.description || "Shape the identity, rooms, and public surface of this place from your command room."}</p>
+                          <div className="main-myverses-cardMeta">
+                            <span>{formatCount(row.member_count)} members</span>
+                            <span>{formatCount(row.room_count)} rooms</span>
+                            <span>{formatCount(row.total_likes)} public likes</span>
+                            <span>{describeOwnedActivity(row.last_activity_at)}</span>
+                          </div>
+                          <div className="main-myverses-cardActions">
+                            <button className="main-myverses-enterBtn" onClick={() => navigate(`/verse/${row.slug}/feed`)}>Enter</button>
+                            <button className="main-myverses-manageWideBtn" onClick={() => navigate(`/verse/${row.slug}/feed`, { state: { freshCreation: true } })}>
+                              Manage domain
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </div>
       ) : null}
@@ -1476,6 +1634,36 @@ export default function VersesSection({ versePriorityContext = null }) {
             </button>
           </div>
         </>
+      ) : null}
+
+      {!verseBrowseMode && shelfRows.length ? (
+        <div className="main-verse-shelves">
+          {shelfRows.map((section) => (
+            <section key={section.key} className="main-verse-shelf">
+              <div className="main-verse-shelfHead">
+                <h3>{section.label}</h3>
+              </div>
+              <div className="main-verse-shelfRow">
+                {section.rows.map((row) => {
+                  const key = normalizeVerseKey(row?.verseType);
+                  const meta = getVerseMeta(key, metaMap);
+                  const art = resolveHeroAsset(meta) || row?.image || "";
+                  return (
+                    <button
+                      key={`${section.key}-${key}`}
+                      type="button"
+                      className="main-verse-shelfCard"
+                      onClick={() => setFocusVerseKey(key)}
+                      style={art ? { backgroundImage: `linear-gradient(180deg, rgba(6,8,13,0.18), rgba(6,8,13,0.86)), url(${art})` } : undefined}
+                    >
+                      <span>{row?.title || meta?.displayName || titleCaseVerse(key)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
       ) : null}
         </>
       ) : null}

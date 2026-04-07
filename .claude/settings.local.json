@@ -92,7 +92,12 @@
       "Bash(echo \"exit: $?\")",
       "Bash(ls /home/iamnaym0ri/projects/rora/rora-frontend/src/pages/*.jsx)",
       "Bash(npx -y acorn --ecma2022 --module --allow-import-export-everywhere rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx)",
-      "Bash(npx -y acorn-jsx --ecma2022 rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx)"
+      "Bash(npx -y acorn-jsx --ecma2022 rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx)",
+      "Bash(ls .env*)",
+      "Bash(ls backend-logic/.env*)",
+      "Bash(printenv)",
+      "Bash(apt list:*)",
+      "Bash(awk 'NR>=6913 && NR<=8001 && /res\\\\.json/' /home/iamnaym0ri/projects/rora/backend-logic/verseArch/verseService.js)"
     ]
   }
 }

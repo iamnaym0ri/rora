@@ -44,6 +44,7 @@ export default function MainProvider({ children }) {
   const [verseShellBackground, setVerseShellBackground] = useState(null);
   const [verseHubIntent, setVerseHubIntent] = useState(null);
   const [verseBrowseMode, setVerseBrowseMode] = useState(false);
+  const [verseBrowseSearch, setVerseBrowseSearch] = useState("");
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
@@ -202,7 +203,9 @@ export default function MainProvider({ children }) {
     setVerseShellBackground,
     verseHubIntent,
     verseBrowseMode,
+    verseBrowseSearch,
     setVerseBrowseMode,
+    setVerseBrowseSearch,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
@@ -227,7 +230,9 @@ export default function MainProvider({ children }) {
     setVerseShellBackground,
     verseHubIntent,
     verseBrowseMode,
+    verseBrowseSearch,
     setVerseBrowseMode,
+    setVerseBrowseSearch,
     toggleVerseBrowseMode,
     openVerseHubFor,
     clearVerseHubIntent,
