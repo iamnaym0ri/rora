@@ -86,6 +86,7 @@ if (String(process.env.NODE_ENV || "").trim().toLowerCase() === "production") {
 
 const allowedOrigins = [
   normalizeOrigin("http://localhost:5173"),
+  normalizeOrigin("http://100.70.158.44:5173"),
   normalizeOrigin(process.env.FRONTEND_URL),
   normalizeOrigin(process.env.FRONTEND_ORIGIN),
   ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),

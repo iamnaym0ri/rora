@@ -66,6 +66,8 @@ const NAVBAR_PRESETS = {
   },
 };
 
+const EMPTY_SHOWCASE_STATS = Array.from({ length: 4 }, () => ({ label: "", value: "" }));
+
 function slugify(name) {
   return name
     .toLowerCase()
@@ -107,6 +109,11 @@ export default function VerseCreatorFlow({ onClose }) {
   const [slugStatus, setSlugStatus] = useState(null);
   const [tagline, setTagline] = useState("");
   const [description, setDescription] = useState("");
+  const [showcaseTitle, setShowcaseTitle] = useState("");
+  const [showcaseDescription, setShowcaseDescription] = useState("");
+  const [showcaseHeroImageUrl, setShowcaseHeroImageUrl] = useState("");
+  const [showcaseBackgroundImageUrl, setShowcaseBackgroundImageUrl] = useState("");
+  const [showcaseStats, setShowcaseStats] = useState(() => EMPTY_SHOWCASE_STATS.map((row) => ({ ...row })));
   const slugCheckRef = useRef(null);
 
   const [heroMode, setHeroMode] = useState("palette");
@@ -162,11 +169,31 @@ export default function VerseCreatorFlow({ onClose }) {
     [roomsEnabled, roomsText]
   );
 
+  const normalizedShowcaseStats = useMemo(() => (
+    (showcaseStats || [])
+      .map((row) => ({
+        label: String(row?.label || "").trim().slice(0, 32),
+        value: String(row?.value || "").trim().slice(0, 48),
+      }))
+      .filter((row) => row.label && row.value)
+      .slice(0, 4)
+  ), [showcaseStats]);
+
   const builderConfig = useMemo(() => ({
     name: name.trim(),
     slug,
     tagline: tagline.trim(),
     description: description.trim(),
+    showcase: {
+      title: showcaseTitle.trim() || name.trim(),
+      description: showcaseDescription.trim() || description.trim(),
+      heroImageUrl: showcaseHeroImageUrl.trim() || (heroMode === "image" ? heroImageUrl.trim() : ""),
+      backgroundImageUrl:
+        showcaseBackgroundImageUrl.trim()
+        || showcaseHeroImageUrl.trim()
+        || (heroMode === "image" ? heroImageUrl.trim() : ""),
+      stats: normalizedShowcaseStats,
+    },
     tone,
     privacy,
     hero: { type: heroMode, value: heroMode === "palette" ? paletteKey : heroImageUrl },
@@ -196,10 +223,15 @@ export default function VerseCreatorFlow({ onClose }) {
     layoutPreset,
     name,
     navbarPreset,
+    normalizedShowcaseStats,
     paletteKey,
     parsedChatRooms,
     privacy,
     roomsEnabled,
+    showcaseBackgroundImageUrl,
+    showcaseDescription,
+    showcaseHeroImageUrl,
+    showcaseTitle,
     slug,
     tagline,
     tone,
@@ -242,6 +274,25 @@ export default function VerseCreatorFlow({ onClose }) {
     ? { backgroundImage: `url(${heroImageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
     : { background: PALETTES[paletteKey]?.gradient || PALETTES.dusk.gradient };
 
+  const showcasePreviewTitle = showcaseTitle.trim() || name.trim() || "Your Verse";
+  const showcasePreviewDescription = showcaseDescription.trim()
+    || description.trim()
+    || "Set the carousel copy here so My Verses uses your own title, description, and right-rail story.";
+  const showcasePreviewHeroImage = showcaseHeroImageUrl.trim() || (heroMode === "image" ? heroImageUrl.trim() : "");
+  const showcasePreviewBackgroundImage = showcaseBackgroundImageUrl.trim() || showcasePreviewHeroImage;
+  const showcasePreviewShellStyle = showcasePreviewBackgroundImage
+    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.54), rgba(0,0,0,0.82)), url(${showcasePreviewBackgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" }
+    : { background: PALETTES[paletteKey]?.gradient || PALETTES.dusk.gradient };
+  const showcasePreviewHeroStyle = showcasePreviewHeroImage
+    ? { backgroundImage: `linear-gradient(180deg, rgba(8,10,16,0.12), rgba(8,10,16,0.74)), url(${showcasePreviewHeroImage})`, backgroundSize: "cover", backgroundPosition: "center" }
+    : heroPreviewStyle;
+  const showcasePreviewStats = normalizedShowcaseStats.length > 0
+    ? normalizedShowcaseStats
+    : [
+        { label: "Stats", value: "Add 1-4 showcase metrics" },
+        { label: "Background", value: showcasePreviewBackgroundImage ? "Configured" : "Optional" },
+      ];
+
   const reviewSummary = [
     `${feedFamily.replace("_", " ")} feed`,
     layoutPreset === "three_region" ? "three-region layout" : "one-region layout",
@@ -282,6 +333,14 @@ export default function VerseCreatorFlow({ onClose }) {
   }, [feedCompositionMode, feedFamily]);
 
   const previewHeroLabel = heroMode === "image" && heroImageUrl ? "Hero image live" : `${PALETTES[paletteKey]?.label || "Palette"} shell`;
+
+  const updateShowcaseStat = useCallback((index, field, value) => {
+    setShowcaseStats((prev) => prev.map((row, rowIndex) => (
+      rowIndex === index
+        ? { ...row, [field]: String(value || "") }
+        : row
+    )));
+  }, []);
 
   return (
     <div className="vc-root">
@@ -407,6 +466,77 @@ export default function VerseCreatorFlow({ onClose }) {
                         </span>
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <div className="vc-choiceSection vc-showcaseSection">
+                  <div className="vc-showcaseSectionHead">
+                    <span className="vc-label">My Verse carousel setup</span>
+                    <p>These fields control the title above the hero, the hero image, the full-screen background, the right-side description, and the stats shown in My Verses.</p>
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Carousel title <span className="vc-optional">defaults to verse name</span></label>
+                    <input
+                      className="vc-input"
+                      value={showcaseTitle}
+                      onChange={(event) => setShowcaseTitle(event.target.value.slice(0, 80))}
+                      placeholder="Title shown above the hero image"
+                    />
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Carousel description <span className="vc-optional">defaults to description</span></label>
+                    <textarea
+                      className="vc-textarea"
+                      value={showcaseDescription}
+                      onChange={(event) => setShowcaseDescription(event.target.value.slice(0, 360))}
+                      placeholder="Copy shown in the right-side description panel"
+                      rows={4}
+                    />
+                    <span className="vc-charCount">{showcaseDescription.length}/360</span>
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Carousel hero image URL <span className="vc-optional">defaults to the verse hero image if present</span></label>
+                    <input
+                      className="vc-input"
+                      value={showcaseHeroImageUrl}
+                      onChange={(event) => setShowcaseHeroImageUrl(event.target.value)}
+                      placeholder="Image shown inside the hero rectangle"
+                    />
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Carousel background image URL <span className="vc-optional">defaults to the carousel hero image</span></label>
+                    <input
+                      className="vc-input"
+                      value={showcaseBackgroundImageUrl}
+                      onChange={(event) => setShowcaseBackgroundImageUrl(event.target.value)}
+                      placeholder="Image shown behind the entire My Verses screen"
+                    />
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Carousel stats <span className="vc-optional">up to 4 rows</span></label>
+                    <div className="vc-showcaseStatsGrid">
+                      {showcaseStats.map((row, index) => (
+                        <div key={`showcase-stat-${index}`} className="vc-showcaseStatRow">
+                          <input
+                            className="vc-input"
+                            value={row.label}
+                            onChange={(event) => updateShowcaseStat(index, "label", event.target.value.slice(0, 32))}
+                            placeholder={`Label ${index + 1}`}
+                          />
+                          <input
+                            className="vc-input"
+                            value={row.value}
+                            onChange={(event) => updateShowcaseStat(index, "value", event.target.value.slice(0, 48))}
+                            placeholder="Value"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -549,23 +679,50 @@ export default function VerseCreatorFlow({ onClose }) {
             ) : null}
           </div>
 
-          <div className="vc-preview">
-            <div className="vc-previewHero" style={heroPreviewStyle}>
-              <div className="vc-previewOverlay" />
-              <div className="vc-previewContent">
-                <div className="vc-previewEyebrow">{previewHeroLabel}</div>
-                <h3 className="vc-previewName" style={accentColor ? { color: accentColor } : undefined}>{name || "Your Verse"}</h3>
-                {tagline ? <p className="vc-previewTagline">{tagline}</p> : null}
-                <p className="vc-previewTone">{tone}</p>
-                <div className="vc-previewMeta">
-                  <span>{feedFamily.replace("_", " ")}</span>
-                  <span>{layoutPreset === "three_region" ? "three region" : "one region"}</span>
-                  <span>{parsedChatRooms.length} rooms</span>
+          <div className="vc-preview" style={showcasePreviewShellStyle}>
+            <div className="vc-previewBackdrop" />
+            <div className="vc-previewInner">
+              <div className="vc-previewShowcase">
+                <div className="vc-previewShowcaseHead">
+                  <div className="vc-previewEyebrow">My Verse carousel</div>
+                  <h3 className="vc-previewShowcaseTitle">{showcasePreviewTitle}</h3>
+                </div>
+
+                <div className="vc-previewShowcaseHero" style={showcasePreviewHeroStyle} />
+
+                <div className="vc-previewShowcaseRail">
+                  <div className="vc-previewShowcaseCard">
+                    <h4>{showcasePreviewTitle}</h4>
+                    <p>{showcasePreviewDescription}</p>
+                  </div>
+
+                  <div className="vc-previewShowcaseCard vc-previewShowcaseCard--stats">
+                    {showcasePreviewStats.map((row, index) => (
+                      <div key={`preview-stat-${index}`} className="vc-previewShowcaseStat">
+                        <span>{row.label}</span>
+                        <strong>{row.value}</strong>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="vc-previewBuild">
+              <div className="vc-previewHero" style={heroPreviewStyle}>
+                <div className="vc-previewOverlay" />
+                <div className="vc-previewContent">
+                  <div className="vc-previewEyebrow">{previewHeroLabel}</div>
+                  <h3 className="vc-previewName" style={accentColor ? { color: accentColor } : undefined}>{name || "Your Verse"}</h3>
+                  {tagline ? <p className="vc-previewTagline">{tagline}</p> : null}
+                  <p className="vc-previewTone">{tone}</p>
+                  <div className="vc-previewMeta">
+                    <span>{feedFamily.replace("_", " ")}</span>
+                    <span>{layoutPreset === "three_region" ? "three region" : "one region"}</span>
+                    <span>{parsedChatRooms.length} rooms</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="vc-previewBuild">
               <div className="vc-previewNavShell">
                 <div className="vc-previewNavRow">
                   <div className="vc-previewSlotGroup">
@@ -617,6 +774,7 @@ export default function VerseCreatorFlow({ onClose }) {
                 <span>Privacy: {privacy.replace("_", " ")}</span>
                 <span>{navbarPreset} navbar</span>
                 <span>{useDrawer ? "Drawer active" : "No drawer"}</span>
+              </div>
               </div>
             </div>
           </div>

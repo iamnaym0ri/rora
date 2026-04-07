@@ -3905,8 +3905,18 @@ async function findFailingVerseIdentityField({
     ? `verse:${verseId}`
     : `${ownerUserId || "anon"}:${String(config.slug || config.name || "draft").trim().toLowerCase()}`;
 
+  const resolveFieldValue = (fieldPath) => {
+    const parts = String(fieldPath || "").split(".").filter(Boolean);
+    let current = config;
+    for (const part of parts) {
+      if (!current || typeof current !== "object") return undefined;
+      current = current?.[part];
+    }
+    return current;
+  };
+
   for (const field of fields) {
-    const rawValue = config?.[field];
+    const rawValue = resolveFieldValue(field);
     const text = String(rawValue || "").trim();
     if (!text) continue;
 
@@ -3922,6 +3932,8 @@ async function findFailingVerseIdentityField({
         name: config.name || null,
         tagline: config.tagline || null,
         description: config.description || null,
+        showcaseTitle: config.showcase?.title || null,
+        showcaseDescription: config.showcase?.description || null,
       },
     });
 
@@ -11317,7 +11329,7 @@ export async function createVerseInstance(req, res) {
       ownerUserId: userId,
       verseType: template_key,
       builderConfig: builder_config,
-      fields: ["name", "tagline", "description", "slug"],
+      fields: ["name", "tagline", "description", "slug", "showcase.title", "showcase.description"],
     });
     if (failingField) {
       return sendModerationFailure(res, traceId, failingField);
@@ -11481,7 +11493,7 @@ export async function updateVerseAdminConfig(req, res) {
     const verseId = Number(req.params.id);
     const verse = await verseModel.fetchVerseById(verseId);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
-    if (verse.owner_user_id !== userId) {
+    if (Number(verse.owner_user_id) !== Number(userId)) {
       return res.status(403).json({
         error: "Only the verse owner can update configuration",
         code: "NOT_VERSE_OWNER",
@@ -11513,6 +11525,13 @@ export async function updateVerseAdminConfig(req, res) {
     for (const field of ["name", "tagline", "description", "slug"]) {
       if (Object.prototype.hasOwnProperty.call(incomingConfig, field)) {
         moderationFields.push(field);
+      }
+    }
+    if (incomingConfig.showcase && typeof incomingConfig.showcase === "object") {
+      for (const field of ["title", "description"]) {
+        if (Object.prototype.hasOwnProperty.call(incomingConfig.showcase, field)) {
+          moderationFields.push(`showcase.${field}`);
+        }
       }
     }
 
@@ -11586,7 +11605,7 @@ export async function createVerseInvite(req, res) {
     const verseId = Number(req.params.id);
     const verse = await verseModel.fetchVerseById(verseId);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
-    if (verse.owner_user_id !== userId) {
+    if (Number(verse.owner_user_id) !== Number(userId)) {
       return sendError(res, traceId, 403, "Only the verse owner can create invites");
     }
 
@@ -11838,7 +11857,7 @@ export async function revokeVerseInvite(req, res) {
     const verseId = Number(req.params.id);
     const verse = await verseModel.fetchVerseById(verseId);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
-    if (verse.owner_user_id !== userId) {
+    if (Number(verse.owner_user_id) !== Number(userId)) {
       return sendError(res, traceId, 403, "Only the verse owner can revoke invites");
     }
 
@@ -11871,8 +11890,9 @@ export async function revokeVerseInvite(req, res) {
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
 // Minimal shelf-ready discover endpoint used by the new Browse remodel.
-// Inclusion rule: active, public, user-created verses (predefined verses
-// stay on their existing /verses/browse shelf endpoint for backward compat).
+// Inclusion rule: all non-private library verses, including predefined
+// verses, public user-created verses, and invite-only user-created verses.
+// Terminal/archived rows are excluded in the model query.
 // Supported query params:
 //   - q=            : ilike search across name/slug/tagline
 //   - template_key= : exact filter on template_key
@@ -11900,7 +11920,7 @@ export async function discoverVerses(req, res) {
       verses,
       query,
       template_key: templateKey || null,
-      inclusion_rule: "active + public + user_created",
+      inclusion_rule: "non_private + non_terminal + predefined_and_user_created",
       traceId,
     });
   } catch (err) {

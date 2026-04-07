@@ -59,6 +59,16 @@ const BUILDER_CONFIG_SCHEMA = {
                  pattern: /^[a-z0-9-]+$/ },
   tagline:     { type: 'string', required: false, maxLength: 100 },
   description: { type: 'string', required: false, maxLength: 300 },
+  showcase: {
+    type: 'object', required: false,
+    shape: {
+      title:              { type: 'string', required: false, maxLength: 80 },
+      description:        { type: 'string', required: false, maxLength: 360 },
+      heroImageUrl:       { type: 'string', required: false, maxLength: 2000 },
+      backgroundImageUrl: { type: 'string', required: false, maxLength: 2000 },
+      stats:              { type: 'array', required: false },
+    }
+  },
   hero: {
     type: 'object', required: true,
     shape: {

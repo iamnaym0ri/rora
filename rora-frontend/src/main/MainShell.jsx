@@ -1143,7 +1143,7 @@ function MainShellInner() {
           </div>
         </div>
 
-        <div className="main-top-right">
+        <div className={`main-top-right${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
           {viewingOtherProfile ? (
             <button
               type="button"

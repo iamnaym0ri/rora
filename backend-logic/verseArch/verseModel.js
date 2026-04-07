@@ -2771,18 +2771,19 @@ export async function fetchMyVerses(userId) {
 // ──────────────────────────────────────────────────────────────────────────
 // Verse System V2 — Phase C6: Browse/Discover search contract
 // ──────────────────────────────────────────────────────────────────────────
-// Returns browsable user-created verses. Inclusion rule (kept narrow on
-// purpose): verse row is active AND visibility='public'. Supports an
-// optional ilike search on name/slug/tagline and an exact template_key
-// filter. Ranking is intentionally NOT implemented in this pass.
+// Returns browsable library verses. Inclusion rule:
+//   - exclude visibility='private'
+//   - exclude terminal statuses when they exist (archived/deleted/removed)
+//   - include predefined verses and user-created verses
+// Supports an optional ilike search on name/slug/tagline and an exact
+// template_key filter. Ranking is intentionally not implemented here.
 export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }) {
   let req = supabase
     .from("verses")
-    .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined, created_at")
-    .eq("status", "active")
-    .eq("visibility", "public")
-    .eq("is_predefined", false)
-    .order("created_at", { ascending: false })
+    .select("verse_id, slug, template_key, visibility, status, builder_config, compiled_payload, is_predefined")
+    .not("visibility", "eq", "private")
+    .not("status", "in", '("archived","deleted","removed")')
+    .order("verse_id", { ascending: false })
     .limit(Math.max(1, Math.min(Number(limit) || 30, 60)));
 
   if (templateKey && typeof templateKey === "string") {
@@ -2814,11 +2815,12 @@ export async function fetchDiscoverUserVerses({ query, templateKey, limit = 30 }
       visibility:  row.visibility,
       tagline:     row.builder_config?.tagline || null,
       description: row.builder_config?.description || null,
+      showcase:    row.builder_config?.showcase || null,
       accent_color: heroFeatureUi.accentColor || row.builder_config?.accent_color || null,
       hero_type:   row.builder_config?.hero?.type || heroFeatureUi.heroType || null,
       hero_value:  row.builder_config?.hero?.value || heroFeatureUi.heroValue || null,
-      is_predefined: false,
-      created_at:  row.created_at,
+      is_predefined: !!row.is_predefined,
+      status: row.status || null,
     };
   });
 }
