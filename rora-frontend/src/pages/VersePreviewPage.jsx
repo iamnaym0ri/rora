@@ -136,6 +136,14 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
   const content = (
     <section className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}`}>
+      {backgroundImageUrl ? (
+        <div
+          className="main-verse-preview-viewportBg"
+          aria-hidden="true"
+          style={{ backgroundImage: `url(${backgroundImageUrl})` }}
+        />
+      ) : null}
+
       <div className="main-section-head main-verse-hub-head is-preview-mode">
         <h2 className="main-verse-hub-title is-preview-title">{previewTitle}</h2>
       </div>
@@ -150,10 +158,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
           <button type="button" onClick={() => void loadPreview()}>Retry</button>
         </div>
       ) : (
-        <div
-          className="main-verse-preview-showcaseWrap"
-          style={backgroundImageUrl ? { "--preview-shell-background": `url(${backgroundImageUrl})` } : undefined}
-        >
+        <div className="main-verse-preview-showcaseWrap">
           <div className="main-myverses-panel main-verse-preview-panel">
             <div className="main-myverses-group main-verse-preview-group">
               <div className="main-myverses-showcaseGrid is-preview-page">

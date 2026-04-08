@@ -7,8 +7,8 @@
  */
 
 export const SHARE_TYPES = {
-  POST: "post",                // Main / tweet-like content (rora_posts where scope != 'verse')
-  VERSE_POST: "verse-post",    // Aesthetic Verse posts (rora_posts where scope = 'verse')
+  POST: "post",                // Main / tweet-like content (rora_posts where verse_type IS NULL)
+  VERSE_POST: "verse-post",    // Aesthetic Verse posts (rora_posts where verse_type IS NOT NULL)
   BOARD: "board",              // Aesthetic Verse boards (verse_boards)
   PROFILE: "profile",          // Rora Main profile pages (user_profiles + rora)
 };

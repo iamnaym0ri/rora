@@ -14,13 +14,15 @@ import { supabase } from "../shared/db.js";
 // Posts (rora_posts) — both Main posts and Verse aesthetic posts
 // ──────────────────────────────────────────────────────────────────────
 
+// Note: rora_posts does NOT have `scope` or `verse_id` columns. Verse-vs-Main
+// is determined entirely by `verse_type` (NULL for Main, set for Verse posts)
+// and `verse_subaccount_id`. Selecting non-existent columns makes Postgres
+// reject the whole row, which is what previously broke every share resolve.
 const POST_PUBLIC_COLUMNS = [
   "id",
   "user_id",
   "verse_subaccount_id",
-  "scope",
   "verse_type",
-  "verse_id",
   "post_type",
   "text_content",
   "media",
@@ -41,7 +43,7 @@ const POST_PUBLIC_COLUMNS = [
 ].join(", ");
 
 /**
- * Fetch a Main post (scope != 'verse') by id. Returns null if not found.
+ * Fetch a Main post (verse_type IS NULL) by id. Returns null if not found.
  */
 export async function getMainPostForShare(postId) {
   const numericId = Number(postId);
@@ -59,7 +61,7 @@ export async function getMainPostForShare(postId) {
 }
 
 /**
- * Fetch a Verse post (scope = 'verse', verse_type set) by id. Returns null if not found.
+ * Fetch a Verse post (verse_type set) by id. Returns null if not found.
  */
 export async function getVersePostForShare(postId) {
   const numericId = Number(postId);

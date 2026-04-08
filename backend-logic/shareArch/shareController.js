@@ -60,10 +60,18 @@ function buildHumanRedirect(type, id, slug) {
 }
 
 function sendShareError(res, err, format = "json") {
-  const status = err instanceof ApiError ? err.status || 500 : 500;
-  const code = err instanceof ApiError ? err.code : "share_resolve_failed";
-  const message =
-    err instanceof ApiError ? err.message : "Unable to resolve share link.";
+  const isApi = err instanceof ApiError;
+  const status = isApi ? err.status || 500 : 500;
+  const code = isApi ? err.code : "share_resolve_failed";
+  const message = isApi ? err.message : "Unable to resolve share link.";
+
+  // For non-ApiError failures (e.g. Postgres column errors), surface the
+  // underlying message in the JSON body when not in production so backend
+  // bugs in the share pipeline don't masquerade as a generic frontend error.
+  const debugDetail =
+    !isApi && process.env.NODE_ENV !== "production" && err && err.message
+      ? String(err.message)
+      : null;
 
   if (format === "html") {
     res.status(status).type("html").send(`<!DOCTYPE html>
@@ -72,7 +80,7 @@ function sendShareError(res, err, format = "json") {
     return;
   }
 
-  res.status(status).json({ code, message });
+  res.status(status).json(debugDetail ? { code, message, detail: debugDetail } : { code, message });
 }
 
 // ──────────────────────────────────────────────────────────────────────
