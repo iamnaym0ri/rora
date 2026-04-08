@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from 'react-hot-toast';
 import {BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import './index.css'
 import App from './App.jsx'
 import Protect from './pages/Components/protect.jsx';
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
        <AuthProvider>
           <Toaster />
+          <Analytics />
           <Routes>
             <Route path='/' element={<Login />} />
             <Route path='/login' element={<Login />} />
