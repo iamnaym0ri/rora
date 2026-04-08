@@ -8,7 +8,14 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
+
+// Strict cursor format. The cursor is `${created_at}|${id}` and gets
+// embedded into a PostgREST `.or()` filter, so the parts must not contain
+// `,`, `(`, or `)`. These regexes reject any such chars, which makes the
+// values safe to interpolate raw — the previous `sanitizePostgrestValue`
+// call mangled the `:` and `.` out of ISO timestamps and broke pagination.
+const CURSOR_TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?$/;
+const CURSOR_ID_RE = /^\d+$/;
 
 // ─── Create ─────────────────────────────────────────────────────
 
@@ -374,8 +381,8 @@ function parseCursorRaw(cursor) {
   if (!cursor || typeof cursor !== "string") return null;
   const sep = cursor.lastIndexOf("|");
   if (sep < 0) return null;
-  const createdAt = sanitizePostgrestValue(cursor.slice(0, sep));
-  const id = sanitizePostgrestValue(cursor.slice(sep + 1));
-  if (!createdAt || !id) return null;
+  const createdAt = cursor.slice(0, sep);
+  const id = cursor.slice(sep + 1);
+  if (!CURSOR_TS_RE.test(createdAt) || !CURSOR_ID_RE.test(id)) return null;
   return { createdAt, id };
 }

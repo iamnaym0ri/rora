@@ -20,6 +20,7 @@ import axios from "../../axios.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
+import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
@@ -31,7 +32,7 @@ import { emitVerseEnter } from "../verses/verseEvents.js";
 
 const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
-const TRAPDOOR_CLOSE_MS = 280;
+const TRAPDOOR_CLOSE_MS = 340;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
 const TABLET_FEED_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_FEED_END_THRESHOLD = 280;
@@ -1024,7 +1025,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [friendPostsState, setFriendPostsState] = useState({});
   const friendPostsStateRef = useRef({});
 
-  const [shareModalState, setShareModalState] = useState({ open: false, packet: null });
+  const [shareModalState, setShareModalState] = useState({ open: false, packet: null, target: null });
   const [shareTargets, setShareTargets] = useState([]);
   const [shareTargetsLoading, setShareTargetsLoading] = useState(false);
   const [shareTargetsError, setShareTargetsError] = useState("");
@@ -1152,7 +1153,11 @@ export default function FeedSection({ versePriorityContext = null }) {
       setHasMorePackets(!!res.data?.hasMore && !!next);
     } catch (error) {
       const message = error?.response?.data?.error || "Failed to load joined-verse feed.";
-      setFeedError(message);
+      if (append) {
+        toast.error(message);
+      } else {
+        setFeedError(message);
+      }
     } finally {
       if (append) setLoadingMore(false);
       else setLoadingFeed(false);
@@ -1309,12 +1314,7 @@ export default function FeedSection({ versePriorityContext = null }) {
     markFriendSeen(friend, state?.rows || []);
   }, [expandedFriendId, loadFriendPosts, markFriendSeen, startClosingAnimation]);
 
-  const orderedFriends = useMemo(() => {
-    if (!expandedFriendId) return friends;
-    const expanded = friends.find((row) => Number(row.userId) === Number(expandedFriendId));
-    if (!expanded) return friends;
-    return [expanded, ...friends.filter((row) => Number(row.userId) !== Number(expandedFriendId))];
-  }, [friends, expandedFriendId]);
+  const orderedFriends = useMemo(() => friends, [friends]);
 
   const canOpenCommentProfile = useCallback((actorUserId) => {
     const actorId = Number(actorUserId);
@@ -1442,14 +1442,77 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, [friends, shareTargets.length, shareTargetsLoading]);
 
+  const buildFeedShareTarget = useCallback((packet) => {
+    const contentId = String(packet?.content?.contentId || "").trim();
+    if (!contentId) return null;
+
+    const authorUsername = String(packet?.content?.authorUsername || "").replace(/^@/, "").trim();
+    const authorDisplayName = String(
+      packet?.content?.authorDisplayName
+        || packet?.content?.authorName
+        || packet?.content?.authorUsername
+        || "Rora user"
+    ).trim();
+    const text = String(packet?.payload?.text || "").trim();
+    const mediaItems = Array.isArray(packet?.payload?.mediaPresentation?.mediaItems)
+      ? packet.payload.mediaPresentation.mediaItems.map((item, index) => normalizeMediaItem(item, index))
+      : [];
+    const thumbnailUrl = mediaItems.find((item) => !!item?.url)?.url || "";
+    const packetId = String(packet?.packetId || contentId);
+    const contentType = String(packet?.content?.contentType || "post").trim() || "post";
+    const previewKind = contentType.toLowerCase().includes("tweet") ? "tweet" : "post";
+
+    return {
+      type: "post",
+      id: contentId,
+      slugSource: text || authorUsername || `post-${contentId}`,
+      title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",
+      subtitle: packet?.verse?.verseName || "Rora Main",
+      description: text || "Shared from Rora Main.",
+      thumbnailUrl,
+      preview: {
+        kind: previewKind,
+        text,
+        mediaUrls: mediaItems.map((item) => item?.url).filter(Boolean),
+        actor: {
+          username: authorUsername,
+          displayName: authorDisplayName,
+          profilePicture: String(packet?.content?.authorPfp || packet?.content?.authorProfilePicture || "").trim(),
+        },
+        counts: {
+          likeCount: Number(packet?.payload?.stats?.likeCount || 0) || 0,
+          commentCount: Number(packet?.payload?.stats?.commentCount || 0) || 0,
+          shareCount: Number(packet?.payload?.stats?.shareCount || 0) || 0,
+        },
+        createdAt: packet?.meta?.createdAt || packet?.content?.createdAt || null,
+      },
+      internalShare: {
+        contentId,
+        contentType,
+        contentPreview: text.slice(0, 100) || null,
+        navTarget: packet?.nav || null,
+      },
+      onInternalShareSuccess: () => {
+        setShareIncrementsByPacketId((prev) => ({
+          ...prev,
+          [packetId]: Number(prev[packetId] || 0) + 1,
+        }));
+      },
+    };
+  }, []);
+
   const openShareModal = useCallback((packet) => {
     if (!packet) return;
-    setShareModalState({ open: true, packet });
-    loadShareTargets({ force: false });
-  }, [loadShareTargets]);
+    const target = buildFeedShareTarget(packet);
+    if (!target) {
+      toast.error("Missing packet details for share.");
+      return;
+    }
+    setShareModalState({ open: true, packet, target });
+  }, [buildFeedShareTarget]);
 
   const closeShareModal = useCallback(() => {
-    setShareModalState({ open: false, packet: null });
+    setShareModalState({ open: false, packet: null, target: null });
     setSharingFriendId(null);
   }, []);
 
@@ -2115,15 +2178,10 @@ export default function FeedSection({ versePriorityContext = null }) {
         </div>
       ) : null}
 
-      <FeedShareModal
+      <ShareSheetModal
         open={shareModalState.open}
-        packet={shareModalState.packet}
-        friends={shareTargets}
-        loading={shareTargetsLoading}
-        error={shareTargetsError}
-        sharingFriendId={sharingFriendId}
+        target={shareModalState.target}
         onClose={closeShareModal}
-        onShare={sharePacketToFriend}
       />
       {postOverlayState ? (
         <div

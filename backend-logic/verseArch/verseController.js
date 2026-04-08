@@ -1,6 +1,7 @@
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
+import optionalAuth from "../middlewares/optionalAuth.js";
 import { upload, uploadChat } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
@@ -38,6 +39,7 @@ const router = express.Router();
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);
 router.get("/mine", requireAuth, verseService.getMyVerses);
+router.get("/preview/:slug", optionalAuth, verseService.getVersePreview);
 // Verse System V2 — Phase C6: Browse/Discover search contract (user-created verses)
 router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);

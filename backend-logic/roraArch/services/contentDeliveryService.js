@@ -9,13 +9,32 @@
  */
 
 import { supabase } from "../../shared/db.js";
-import { sanitizePostgrestValue } from "../../shared/sanitizePostgrest.js";
 import { buildContentPacket, PACKET_TYPES, RENDER_VARIANTS } from "../contracts/contentPacket.js";
 import { getVerseMetadataBatch } from "../contracts/verseMetadataRegistry.js";
 import { resolveRenderer } from "../contracts/rendererRegistry.js";
 import { checkSavedBatch } from "./savedContentService.js";
 import { annotatePacketsForFeed } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+
+// Strict cursor validation. The cursor is `${created_at}|${id}` and gets
+// embedded into a PostgREST `.or()` filter string, so the parts must not
+// contain `,`, `(`, or `)` (which would break out of the value position).
+// Both regexes are anchored and reject anything with those chars, which
+// makes the values safe to interpolate raw — no character stripping
+// needed (the previous `sanitizePostgrestValue` call mangled the `:`
+// and `.` out of ISO timestamps and broke the query entirely).
+const FEED_CURSOR_TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?$/;
+const FEED_CURSOR_ID_RE = /^\d+$/;
+
+function parseFeedCursor(raw) {
+  if (typeof raw !== "string" || !raw) return null;
+  const sep = raw.indexOf("|");
+  if (sep <= 0) return null;
+  const ts = raw.slice(0, sep);
+  const id = raw.slice(sep + 1);
+  if (!FEED_CURSOR_TS_RE.test(ts) || !FEED_CURSOR_ID_RE.test(id)) return null;
+  return { ts, id };
+}
 
 /**
  * GET /rora/main/feed/joined-verses
@@ -65,16 +84,17 @@ export async function getJoinedVerseFeed(req, res) {
         .limit(batchSize + 1);
 
       if (currentCursor) {
-        const pipeIdx = currentCursor.indexOf("|");
-        if (pipeIdx > 0) {
-          const cursorTs = sanitizePostgrestValue(currentCursor.slice(0, pipeIdx));
-          const cursorId = sanitizePostgrestValue(currentCursor.slice(pipeIdx + 1));
+        const parsed = parseFeedCursor(currentCursor);
+        if (parsed) {
           query = query.or(
-            `created_at.lt.${cursorTs},and(created_at.eq.${cursorTs},id.lt.${cursorId})`
+            `created_at.lt.${parsed.ts},and(created_at.eq.${parsed.ts},id.lt.${parsed.id})`
           );
-        } else {
-          query = query.lt("created_at", sanitizePostgrestValue(currentCursor));
+        } else if (FEED_CURSOR_TS_RE.test(currentCursor)) {
+          // Legacy timestamp-only cursor (no `|id` component).
+          query = query.lt("created_at", currentCursor);
         }
+        // If neither matches, the cursor is malformed — silently ignore it
+        // and start from the newest items rather than 500ing the request.
       }
 
       const { data: posts, error: postErr } = await query;
@@ -110,18 +130,26 @@ export async function getJoinedVerseFeed(req, res) {
     const friendIds = new Set((friends || []).map((f) => f.friend_id));
 
     // 5. Get post author info
-    const authorUserIds = [...new Set(trimmed.map((p) => p.user_id))];
-    const { data: users } = await supabase
-      .from("rora")
-      .select("id, username")
-      .in("id", authorUserIds);
+    const authorUserIds = [...new Set(trimmed.map((p) => p.user_id).filter((value) => value != null))];
+    let users = [];
+    if (authorUserIds.length > 0) {
+      const { data } = await supabase
+        .from("rora")
+        .select("id, username")
+        .in("id", authorUserIds);
+      users = data || [];
+    }
     const userMap = {};
     for (const u of users || []) userMap[u.id] = u;
 
-    const { data: profiles } = await supabase
-      .from("user_profiles")
-      .select("user_id, profile_picture")
-      .in("user_id", authorUserIds);
+    let profiles = [];
+    if (authorUserIds.length > 0) {
+      const { data } = await supabase
+        .from("user_profiles")
+        .select("user_id, profile_picture")
+        .in("user_id", authorUserIds);
+      profiles = data || [];
+    }
     const pfpMap = {};
     for (const p of profiles || []) pfpMap[p.user_id] = p.profile_picture;
 
@@ -130,15 +158,21 @@ export async function getJoinedVerseFeed(req, res) {
       contentId: String(p.id),
       contentType: p.post_type === "verse_post" ? `${p.verse_type}_post` : p.post_type,
     }));
-    const savedSet = await checkSavedBatch(userId, saveCheckItems);
+    const savedSet = saveCheckItems.length > 0
+      ? await checkSavedBatch(userId, saveCheckItems)
+      : new Set();
 
     // 6b. Check viewer's like status for all posts in batch
-    const postIds = trimmed.map((p) => p.id);
-    const { data: likedRows } = await supabase
-      .from("rora_post_likes")
-      .select("post_id")
-      .eq("user_id", userId)
-      .in("post_id", postIds);
+    const postIds = trimmed.map((p) => p.id).filter((value) => value != null);
+    let likedRows = [];
+    if (postIds.length > 0) {
+      const { data } = await supabase
+        .from("rora_post_likes")
+        .select("post_id")
+        .eq("user_id", userId)
+        .in("post_id", postIds);
+      likedRows = data || [];
+    }
     const likedSet = new Set((likedRows || []).map((r) => r.post_id));
 
     // 7. Transform into content packets

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
@@ -10,6 +10,7 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
+import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
@@ -788,6 +789,7 @@ function isLongPressInteractiveTarget(target) {
 
 export default function ProfileSection() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { username: routeUsernameParam = "" } = useParams();
   const { refreshUser } = useAuth();
   const {
@@ -840,6 +842,7 @@ export default function ProfileSection() {
   const [friendRequestState, setFriendRequestState] = useState("idle");
   const [friendActionBusy, setFriendActionBusy] = useState(false);
   const [friendActionError, setFriendActionError] = useState("");
+  const [shareModalState, setShareModalState] = useState({ open: false, target: null });
   const [friendMenuOpen, setFriendMenuOpen] = useState(false);
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
   const [deleteSelectionMode, setDeleteSelectionMode] = useState(false);
@@ -2176,6 +2179,22 @@ export default function ProfileSection() {
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
     [savedTimelineItems]
   );
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || "");
+    const focusPostId = String(params.get("post") || "").trim();
+    if (!focusPostId) return;
+
+    const contentMatch = contentPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
+    const savedMatch = savedPosts.find((post) => String(post?.rawPostId || post?.id || "") === focusPostId);
+    const targetPost = contentMatch || savedMatch;
+    if (!targetPost) return;
+
+    setFriendsCollapsedBeforePosts(true);
+    setFriendsCollapsed(false);
+    setFriendsPanelMode("posts");
+    setFocusedPostId(targetPost.rawPostId || targetPost.id);
+    setFocusedPostSource(savedMatch ? "saved" : "content");
+  }, [contentPosts, location.search, savedPosts]);
   const contentTweets = useMemo(
     () => contentTimelineItems
       .filter((item) => item.kind === "tweet")
@@ -2690,33 +2709,105 @@ export default function ProfileSection() {
     }
   }, [deleteBusy, exitDeleteSelectionMode, pruneDeletedProfileState, reloadProfileSurface, selectedDeleteIdSet]);
 
-  const shareProfilePost = useCallback(async (post) => {
+  const closeShareModal = useCallback(() => {
+    setShareModalState({ open: false, target: null });
+  }, []);
+
+  const openShareModal = useCallback((target) => {
+    if (!target) return;
+    setShareModalState({ open: true, target });
+  }, []);
+
+  const buildProfilePostShareTarget = useCallback((post) => {
     const postId = String(post?.rawPostId || post?.id || "").trim();
-    if (!postId) {
+    if (!postId) return null;
+
+    const authorUsername = String(post?.username || profile?.core?.username || "").replace(/^@/, "").trim();
+    const authorDisplayName = String(post?.displayName || profile?.core?.name || authorUsername || "Rora user").trim();
+    const text = String(post?.text || "").trim();
+    const mediaUrls = Array.isArray(post?.mediaUrls) && post.mediaUrls.length > 0
+      ? post.mediaUrls.filter(Boolean)
+      : resolveMediaUrls(post?.media);
+    const sharePreviewImage = mediaUrls[0] || post?.mediaUrl || "";
+    const postKind = String(post?.kind || post?.postType || "").toLowerCase().includes("tweet") ? "tweet" : "post";
+
+    return {
+      type: "post",
+      id: postId,
+      slugSource: text || authorUsername || `post-${postId}`,
+      title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",
+      subtitle: "Rora Main profile",
+      description: text || "Shared from Rora Main.",
+      thumbnailUrl: sharePreviewImage,
+      preview: {
+        kind: postKind,
+        text,
+        mediaUrls: mediaUrls.length > 0 ? mediaUrls : (post?.mediaUrl ? [post.mediaUrl] : []),
+        actor: {
+          username: authorUsername,
+          displayName: authorDisplayName,
+          profilePicture: normalizeAvatarSource(post?.profilePicture || profile?.core?.profilePicture || ""),
+        },
+        counts: {
+          likeCount: Number(post?.likeCount || 0) || 0,
+          commentCount: Number(post?.commentCount || 0) || 0,
+          shareCount: Number(post?.shareCount || 0) || 0,
+        },
+        createdAt: post?.createdAt || null,
+      },
+      internalShare: {
+        contentId: postId,
+        contentType: "post",
+        contentPreview: text.slice(0, 100) || null,
+        navTarget: {
+          surface: "profile",
+          profileUserId: targetUserId,
+          postId,
+        },
+      },
+    };
+  }, [profile?.core?.name, profile?.core?.profilePicture, profile?.core?.username, targetUserId]);
+
+  const buildProfilePageShareTarget = useCallback(() => {
+    const username = String(profile?.core?.username || "").trim();
+    if (!username) return null;
+    const nextProfileDisplayName = String(profile?.core?.name || username || "User");
+    const nextProfileBio = normalizeBioText(profile?.core?.bio);
+    const bannerUrl = normalizeImageSource(profile?.banner?.bannerPicture || "");
+    const avatarUrl = normalizeImageSource(profile?.core?.profilePicture || "");
+    return {
+      type: "profile",
+      id: String(profile?.core?.userId || profile?.core?.id || targetUserId || username).trim(),
+      slugSource: username || nextProfileDisplayName || "profile",
+      title: nextProfileDisplayName ? `${nextProfileDisplayName} on Rora` : `@${username} on Rora`,
+      shareHeading: isSelf ? "Share your Rora profile" : "Share this Rora profile",
+      displayName: nextProfileDisplayName,
+      username,
+      avatarUrl,
+      backgroundUrl: bannerUrl,
+      subtitle: username ? `@${username}` : "Rora profile",
+      description: nextProfileBio || "Public Rora profile",
+      thumbnailUrl: bannerUrl || avatarUrl,
+    };
+  }, [isSelf, profile?.banner?.bannerPicture, profile?.core?.bio, profile?.core?.id, profile?.core?.name, profile?.core?.profilePicture, profile?.core?.userId, profile?.core?.username, targetUserId]);
+
+  const shareProfilePost = useCallback((post) => {
+    const target = buildProfilePostShareTarget(post);
+    if (!target) {
       toast.error("Unable to share this post.");
       return;
     }
+    openShareModal(target);
+  }, [buildProfilePostShareTarget, openShareModal]);
 
-    const shareUrl = `${window.location.origin}/app#post-${postId}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "Rora Post",
-          url: shareUrl,
-        });
-        return;
-      }
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        toast.success("Post link copied.");
-        return;
-      }
-      toast.error("Share is unavailable on this device.");
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      toast.error("Failed to share post.");
+  const shareProfilePage = useCallback(() => {
+    const target = buildProfilePageShareTarget();
+    if (!target) {
+      toast.error("Unable to share this profile yet.");
+      return;
     }
-  }, []);
+    openShareModal(target);
+  }, [buildProfilePageShareTarget, openShareModal]);
 
   const enterVerseFromProfilePost = useCallback((post) => {
     const verseKey = normalizeVerseKey(post?.sourceVerseKey || "");
@@ -3095,6 +3186,16 @@ export default function ProfileSection() {
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
   const profileBio = normalizeBioText(profile?.core?.bio);
   const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
+  const profileShareCornerButton = (
+    <button
+      type="button"
+      className="main-profile-corner-share"
+      onClick={shareProfilePage}
+    >
+      <span>Share</span>
+      <Send size={12} />
+    </button>
+  );
   const profileFriends = profile?.friends?.friends || [];
   const isLimitedPrivateProfile = routeProfileState.status === "private" && !isSelf && !isFriend;
   const friendsPanelClassName = [
@@ -3347,6 +3448,17 @@ export default function ProfileSection() {
                       disabled={postPolicyUi.commentDisabled}
                     >
                       <MessageCircle size={27} />
+                    </button>
+                    <button
+                      type="button"
+                      className="main-profile-focused-icon-btn is-share"
+                      onClick={() => {
+                        shareProfilePost(post);
+                      }}
+                      aria-label="Share post"
+                      title="Share post"
+                    >
+                      <Send size={24} />
                     </button>
                   </div>
                 ) : null}
@@ -3823,6 +3935,7 @@ export default function ProfileSection() {
                   Delete posts
                 </button>
               ) : null}
+              {profileShareCornerButton}
               <button
                 type="button"
                 className="main-profile-owner-menu-btn"
@@ -3845,6 +3958,7 @@ export default function ProfileSection() {
               >
                 {friendActionBusy ? "Unfriending..." : "Unfriend"}
               </button>
+              {profileShareCornerButton}
               <button
                 type="button"
                 className="main-profile-owner-menu-btn"
@@ -3854,6 +3968,12 @@ export default function ProfileSection() {
               >
                 <EllipsisVertical size={16} />
               </button>
+            </div>
+          ) : null}
+
+          {!isSelf && !isFriend ? (
+            <div className="main-profile-corner-actions main-profile-share-corner">
+              {profileShareCornerButton}
             </div>
           ) : null}
 
@@ -3882,81 +4002,79 @@ export default function ProfileSection() {
             <div className="main-profile-heading">
               <div className="main-profile-heading-top">
                 <h2 className="main-profile-display-name">{profileDisplayName}</h2>
-                <div className="main-profile-heading-actions">
-                  {!isSelf && !isFriend ? (
-                    friendRequestState === "sent" ? (
-                      <div className="main-profile-friend-request-stack">
-                        <button
-                          type="button"
-                          className="main-profile-friend-request-btn is-sent"
-                          disabled
-                        >
-                          <Check size={14} />
-                          <span>Friend request sent</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="main-profile-friend-unsend-btn"
-                          onClick={unsendFriendRequest}
-                          disabled={friendActionBusy}
-                        >
-                          {friendActionBusy ? "Unsending..." : "Unsend"}
-                        </button>
-                      </div>
-                    ) : friendRequestState === "incoming" ? (
-                      <div className="main-profile-friend-request-stack is-incoming">
-                        <button
-                          type="button"
-                          className="main-profile-friend-request-btn is-incoming"
-                          onClick={acceptIncomingFriendRequest}
-                          disabled={friendActionBusy}
-                        >
-                          <Check size={14} />
-                          <span>{friendActionBusy ? "Accepting..." : "Accept friend request"}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="main-profile-friend-reject-btn"
-                          onClick={rejectIncomingFriendRequest}
-                          disabled={friendActionBusy}
-                        >
-                          {friendActionBusy ? "..." : "Reject"}
-                        </button>
-                      </div>
-                    ) : (
+                {!isSelf && !isFriend ? (
+                  friendRequestState === "sent" ? (
+                    <div className="main-profile-friend-request-stack">
                       <button
                         type="button"
-                        className={`main-profile-friend-request-btn is-${friendRequestState}`}
-                        onClick={sendFriendRequest}
+                        className="main-profile-friend-request-btn is-sent"
+                        disabled
+                      >
+                        <Check size={14} />
+                        <span>Friend request sent</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="main-profile-friend-unsend-btn"
+                        onClick={unsendFriendRequest}
                         disabled={friendActionBusy}
                       >
-                        <SendHorizontal size={14} />
-                        <span>Send friend request</span>
+                        {friendActionBusy ? "Unsending..." : "Unsend"}
                       </button>
-                    )
-                  ) : null}
-
-                  {!isSelf && isFriend ? (
-                    <>
-                      <span className="main-profile-friends-badge">Friends!</span>
+                    </div>
+                  ) : friendRequestState === "incoming" ? (
+                    <div className="main-profile-friend-request-stack is-incoming">
                       <button
                         type="button"
-                        className="main-profile-message-btn"
-                        onClick={openDmWithProfileUser}
-                        disabled={dmActionBusy}
+                        className="main-profile-friend-request-btn is-incoming"
+                        onClick={acceptIncomingFriendRequest}
+                        disabled={friendActionBusy}
                       >
-                        <MessageCircle size={14} />
-                        <span>
-                          {dmActionBusy
-                            ? "Opening chat..."
-                            : dmThreadState.hasThread
-                              ? `Message ${profileDisplayName}`
-                              : `Talk To ${profileDisplayName}`}
-                        </span>
+                        <Check size={14} />
+                        <span>{friendActionBusy ? "Accepting..." : "Accept friend request"}</span>
                       </button>
-                    </>
-                  ) : null}
-                </div>
+                      <button
+                        type="button"
+                        className="main-profile-friend-reject-btn"
+                        onClick={rejectIncomingFriendRequest}
+                        disabled={friendActionBusy}
+                      >
+                        {friendActionBusy ? "..." : "Reject"}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`main-profile-friend-request-btn is-${friendRequestState}`}
+                      onClick={sendFriendRequest}
+                      disabled={friendActionBusy}
+                    >
+                      <SendHorizontal size={14} />
+                      <span>Send friend request</span>
+                    </button>
+                  )
+                ) : null}
+
+                {!isSelf && isFriend ? (
+                  <>
+                    <span className="main-profile-friends-badge">Friends!</span>
+                    <button
+                      type="button"
+                      className="main-profile-message-btn"
+                      onClick={openDmWithProfileUser}
+                      disabled={dmActionBusy}
+                    >
+                      <MessageCircle size={14} />
+                      <span>
+                        {dmActionBusy
+                          ? "Opening chat..."
+                          : dmThreadState.hasThread
+                            ? `Message ${profileDisplayName}`
+                            : `Talk To ${profileDisplayName}`}
+                      </span>
+                    </button>
+                  </>
+                ) : null}
               </div>
               <h3 className="main-profile-username">@{profile.core?.username}</h3>
               {profileBio ? <p>{profileBio}</p> : null}
@@ -4110,7 +4228,18 @@ export default function ProfileSection() {
                                         <span className={`main-profile-delete-check${isSelectedForDelete ? " is-selected" : ""}`}>
                                           <Check size={14} />
                                         </span>
-                                      ) : null}
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          className="main-profile-media-share-btn"
+                                          onClick={(event) => {
+                                            event.stopPropagation();
+                                            shareProfilePost(item);
+                                          }}
+                                        >
+                                          Share
+                                        </button>
+                                      )}
                                       <div className="main-profile-media-overlay">
                                         <p>
                                           <MentionRichText
@@ -4281,7 +4410,18 @@ export default function ProfileSection() {
                                 ) : (
                                   <span>Saved item</span>
                                 )}
-                                <span>{likeCount} likes</span>
+                                <div className="main-profile-tweet-foot-right">
+                                  <span>{likeCount} likes</span>
+                                  <button
+                                    type="button"
+                                    className="main-profile-replies-toggle is-clickable"
+                                    onClick={() => {
+                                      shareProfilePost(item);
+                                    }}
+                                  >
+                                    Share
+                                  </button>
+                                </div>
                               </div>
                               {item.enableReplies ? (
                                 <div className={`main-profile-replies-panel main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
@@ -4358,6 +4498,16 @@ export default function ProfileSection() {
                                       <div className="main-profile-media-fallback">Saved preview</div>
                                     )}
                                     {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
+                                    <button
+                                      type="button"
+                                      className="main-profile-media-share-btn"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        shareProfilePost(item);
+                                      }}
+                                    >
+                                      Share
+                                    </button>
                                     <div className="main-profile-media-overlay">
                                       <p>
                                         <MentionRichText
@@ -4503,7 +4653,18 @@ export default function ProfileSection() {
                               ) : (
                                 <span>Saved item</span>
                               )}
-                              <span>{likeCount} likes</span>
+                              <div className="main-profile-tweet-foot-right">
+                                <span>{likeCount} likes</span>
+                                <button
+                                  type="button"
+                                  className="main-profile-replies-toggle is-clickable"
+                                  onClick={() => {
+                                    shareProfilePost(item);
+                                  }}
+                                >
+                                  Share
+                                </button>
+                              </div>
                             </div>
                             {item.enableReplies ? (
                               <div className={`main-profile-replies-panel main-profile-collapse${repliesOpen ? " is-open" : ""}`}>
@@ -4708,6 +4869,17 @@ export default function ProfileSection() {
                               disabled={postPolicyUi.commentDisabled}
                             >
                               <MessageCircle size={27} />
+                            </button>
+                            <button
+                              type="button"
+                              className="main-profile-focused-icon-btn is-share"
+                              onClick={() => {
+                                shareProfilePost(post);
+                              }}
+                              aria-label="Share post"
+                              title="Share post"
+                            >
+                              <Send size={24} />
                             </button>
                           </div>
                         ) : null}
@@ -5126,6 +5298,12 @@ export default function ProfileSection() {
           </div>
         </>
       ) : null}
+
+      <ShareSheetModal
+        open={shareModalState.open}
+        target={shareModalState.target}
+        onClose={closeShareModal}
+      />
 
       {isSelf && profileEditOpen ? (
         <div

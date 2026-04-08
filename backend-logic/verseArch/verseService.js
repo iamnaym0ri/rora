@@ -42,6 +42,7 @@ import {
   mergeVerseGovernance,
   normalizeVerseGovernance,
 } from "./verseGovernance.js";
+import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -137,6 +138,173 @@ function safeFolderPath(input, fallback = "chat") {
     .filter(Boolean)
     .join("/");
   return cleaned || fallback;
+}
+
+function cleanPreviewUrl(value) {
+  return String(value || "").trim();
+}
+
+function formatPreviewCount(value) {
+  const next = Number(value || 0);
+  if (!Number.isFinite(next) || next <= 0) return "0";
+  return String(next);
+}
+
+function buildPreviewActivityLabel(value) {
+  if (!value) return "No recent activity yet.";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recent activity unavailable.";
+  return date.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function normalizePreviewStatRows(rows = []) {
+  return (Array.isArray(rows) ? rows : [])
+    .map((row, index) => {
+      if (!row || typeof row !== "object") return null;
+      const label = String(row.label || row.name || row.key || "").trim();
+      const value = row.value == null ? "" : String(row.value).trim();
+      if (!label || !value) return null;
+      return {
+        id: `${label}-${index}`,
+        label,
+        value,
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 4);
+}
+
+async function buildVersePreviewPayload({ verse, userId = null }) {
+  const isPredefinedVerse = verse?.is_predefined === true || verse?.owner_user_id == null;
+  const [
+    verseMeta,
+    memberCount,
+    roomCount,
+    likeCount,
+    lastActivityAt,
+  ] = await Promise.all([
+    getVerseMetadata(verse?.template_key).catch(() => null),
+    verseModel.countActiveMembers(verse.verse_id),
+    verseModel.countActiveRooms(verse.verse_id),
+    verseModel.sumVersePostLikes(verse.verse_id),
+    verseModel.fetchVerseLastActivityAt(verse.verse_id),
+  ]);
+
+  const showcase = verse?.builder_config?.showcase && typeof verse.builder_config.showcase === "object"
+    ? verse.builder_config.showcase
+    : {};
+  const heroUi = verse?.compiled_payload?.routes?.feed?.features?.[0]?.props?.ui || {};
+  const heroType = String(verse?.builder_config?.hero?.type || heroUi?.heroType || "").trim().toLowerCase();
+  const heroValue = cleanPreviewUrl(verse?.builder_config?.hero?.value || heroUi?.heroValue);
+
+  const showcaseTitle = String(
+    showcase.title
+    || verse?.compiled_payload?.name
+    || verse?.builder_config?.name
+    || verseMeta?.displayName
+    || verse?.slug
+    || "Verse"
+  ).trim();
+  const showcaseTagline = String(
+    verse?.builder_config?.tagline
+    || verseMeta?.browseMetadata?.tagline
+    || ""
+  ).trim();
+  const showcaseDescription = String(
+    showcase.description
+    || verse?.builder_config?.description
+    || verseMeta?.description
+    || ""
+  ).trim();
+  const heroImageUrl = cleanPreviewUrl(
+    showcase.heroImageUrl
+    || (heroType === "image" ? heroValue : "")
+    || verseMeta?.heroImageUrl
+    || verseMeta?.fallbackConfig?.hero_image
+  ) || null;
+  const backgroundImageUrl = cleanPreviewUrl(
+    showcase.backgroundImageUrl
+    || verseMeta?.heroBackgroundUrl
+    || verseMeta?.fallbackConfig?.hero_background
+    || heroImageUrl
+  ) || null;
+  const browseAnimationUrl = cleanPreviewUrl(
+    showcase.browseAnimationUrl
+    || showcase.animationUrl
+    || showcase.previewGifUrl
+    || showcase.previewAnimationUrl
+    || showcase.gifUrl
+  ) || null;
+
+  const fallbackStats = [
+    { id: "members", label: "Members", value: formatPreviewCount(memberCount) },
+    { id: "rooms", label: "Rooms", value: formatPreviewCount(roomCount) },
+    { id: "likes", label: "Public likes", value: formatPreviewCount(likeCount) },
+    { id: "activity", label: "Activity", value: buildPreviewActivityLabel(lastActivityAt) },
+  ];
+  const showcaseStats = normalizePreviewStatRows(showcase.stats);
+
+  let isOwner = false;
+  let isMember = false;
+  if (userId) {
+    isOwner = Number(verse?.owner_user_id) === Number(userId);
+    if (isOwner) {
+      isMember = true;
+    } else if (isPredefinedVerse) {
+      isMember = !!(await verseModel.fetchSubAccountUser(userId, verse.template_key));
+    } else {
+      isMember = !!(await verseModel.fetchActiveMembership(verse.verse_id, userId));
+    }
+  }
+
+  let cta = "enter";
+  if (!userId) {
+    cta = "enter";
+  } else if (isOwner || isMember) {
+    cta = "enter";
+  } else if (verse.visibility === "invite_only") {
+    cta = "invite_required";
+  } else {
+    cta = "join";
+  }
+
+  return {
+    verse: {
+      verse_id: Number(verse.verse_id),
+      slug: verse.slug,
+      name: String(verse?.compiled_payload?.name || showcaseTitle).trim(),
+      template_key: verse.template_key,
+      visibility: verse.visibility,
+      status: verse.status || null,
+      is_predefined: !!verse.is_predefined,
+    },
+    showcase: {
+      title: showcaseTitle,
+      tagline: showcaseTagline,
+      description: showcaseDescription,
+      heroImageUrl,
+      backgroundImageUrl,
+      browseAnimationUrl,
+      stats: showcaseStats.length > 0 ? showcaseStats : fallbackStats,
+    },
+    stats: {
+      memberCount,
+      roomCount,
+      likeCount,
+      lastActivityAt,
+    },
+    viewer: {
+      authenticated: !!userId,
+      isOwner,
+      isMember,
+      cta,
+    },
+  };
 }
 
 function extFromMime(mime) {
@@ -11462,6 +11630,42 @@ export async function getMyVerses(req, res) {
   } catch (err) {
     logError({ traceId, where: "getMyVerses", req, err });
     return sendError(res, traceId, 500, "Failed to fetch verses");
+  }
+}
+
+export async function getVersePreview(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const slug = String(req.params?.slug || "").trim();
+    if (!slug) {
+      return sendError(res, traceId, 400, "Missing verse slug");
+    }
+
+    const resolved = await verseModel.fetchVerseBySlug(slug);
+    if (!resolved?.verse_id) {
+      return sendError(res, traceId, 404, "Verse not found");
+    }
+
+    const verse = await verseModel.fetchVerseById(resolved.verse_id);
+    if (!verse || String(verse.status || "").trim().toLowerCase() !== "active") {
+      return sendError(res, traceId, 404, "Verse not found");
+    }
+    if (String(verse.visibility || "").trim().toLowerCase() === "private") {
+      return sendError(res, traceId, 404, "Verse not found");
+    }
+
+    const preview = await buildVersePreviewPayload({
+      verse,
+      userId: req.user?.id || null,
+    });
+
+    return res.json({
+      ...preview,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "getVersePreview", req, err });
+    return sendError(res, traceId, 500, "Failed to load verse preview");
   }
 }
 

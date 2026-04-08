@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { VerseContext } from "./verseContext.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
+import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
 import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
@@ -69,6 +70,36 @@ function resolveDockAssetUrl(url) {
   const base = import.meta.env.VITE_API_BASE_URL || "";
   if (!base) return value;
   return value.startsWith("/") ? `${base}${value}` : `${base}/${value}`;
+}
+
+function resolveSharePreviewImage(input) {
+  if (!input) return "";
+  if (typeof input === "string") return String(input).trim();
+  if (Array.isArray(input)) {
+    for (const entry of input) {
+      const candidate = resolveSharePreviewImage(entry);
+      if (candidate) return candidate;
+    }
+    return "";
+  }
+  if (typeof input === "object") {
+    const direct = String(
+      input.url
+      || input.src
+      || input.previewImage
+      || input.preview
+      || input.thumbnailUrl
+      || input.thumbnail
+      || input.coverUrl
+      || input.cover_image_url
+      || input.mediaUrl
+      || input.media
+      || ""
+    ).trim();
+    if (direct) return direct;
+    return resolveSharePreviewImage(input.media || input.items || input.post || null);
+  }
+  return "";
 }
 
 function readCachedAestheticTrackerTheme(userSubAccount) {
@@ -369,6 +400,7 @@ export default function VerseNav() {
 
   const navigate = useNavigate();
   const [isTabletViewport, setIsTabletViewport] = useState(false);
+  const [shareSheetTarget, setShareSheetTarget] = useState(null);
 
   useEffect(() => {
     const mql = window.matchMedia(AESTHETIC_TABLET_MQ);
@@ -403,11 +435,13 @@ export default function VerseNav() {
     const query = new URLSearchParams(location.search || "");
     return {
       focusPostId: String(query.get("focusPostId") || "").trim(),
+      boardId: String(query.get("board") || query.get("boardId") || "").trim(),
       surface: String(query.get("surface") || "").trim().toLowerCase(),
       threadId: String(query.get("threadId") || "").trim(),
     };
   }, [location.search]);
   const focusPostIdFromQuery = queryFromUrl.focusPostId;
+  const boardIdFromQuery = queryFromUrl.boardId;
   const surfaceFromQuery = queryFromUrl.surface;
   const threadIdFromQuery = queryFromUrl.threadId;
   const allowedTosOrigins = useMemo(
@@ -567,6 +601,73 @@ export default function VerseNav() {
       return prev;
     });
   }, []);
+  const closeShareSheet = useCallback(() => {
+    setShareSheetTarget(null);
+  }, []);
+
+  const buildVersePostShareTarget = useCallback((payload = {}) => {
+    const postId = String(payload?.postId || payload?.post?.id || payload?.id || "").trim();
+    if (!postId) return null;
+
+    const post = payload?.post && typeof payload.post === "object" ? payload.post : null;
+    const verseType = String(payload?.verseType || post?.verseType || subAccnt?.versetype || verseName || "aesthetics").trim().toLowerCase();
+    const text = String(payload?.text || post?.text || post?.caption || "").trim();
+    const thumbnailUrl = resolveSharePreviewImage(
+      payload?.thumbnailUrl
+      || post?.previewImage
+      || post?.media
+      || payload?.media
+      || null
+    );
+
+    return {
+      type: "verse-post",
+      id: postId,
+      slugSource: text || verseType || `verse-post-${postId}`,
+      title: payload?.title || (subAccnt?.profiledata?.displayName ? `${subAccnt.profiledata.displayName} · ${verseType}` : `Rora ${verseType}`),
+      subtitle: verseType,
+      description: text || "Shared from a Rora verse.",
+      thumbnailUrl,
+      internalShare: {
+        contentId: postId,
+        contentType: "post",
+        contentPreview: text.slice(0, 100) || null,
+        navTarget: {
+          verseType,
+          postId,
+        },
+      },
+    };
+  }, [subAccnt?.profiledata?.displayName, subAccnt?.versetype, verseName]);
+
+  const buildBoardShareTarget = useCallback((payload = {}) => {
+    const board = payload?.board && typeof payload.board === "object" ? payload.board : null;
+    const boardId = String(payload?.boardId || board?.id || "").trim();
+    if (!boardId) return null;
+
+    const verseType = String(payload?.verseType || board?.verse_type || subAccnt?.versetype || verseName || "aesthetics").trim().toLowerCase();
+    const name = String(payload?.boardTitle || board?.name || board?.title || "Board").trim();
+    const description = String(payload?.description || board?.description || "").trim();
+
+    return {
+      type: "board",
+      id: boardId,
+      slugSource: name || `board-${boardId}`,
+      title: name || "Board",
+      subtitle: verseType,
+      description: description || "Shared board from Rora.",
+      thumbnailUrl: resolveSharePreviewImage(
+        payload?.thumbnailUrl
+        || board?.cover_image_url
+        || board?.coverUrl
+        || board?.displayImageUrl
+        || board?.items
+        || null
+      ),
+      shareableHint: board?.is_private === true ? false : undefined,
+      shareBlockedMessage: board?.is_private === true ? "Private boards can't be shared outside Rora." : "",
+    };
+  }, [subAccnt?.versetype, verseName]);
 
   //helper functions
   const withVerseId = useCallback(
@@ -1184,16 +1285,16 @@ export default function VerseNav() {
         }
 
         case "SHARE_POST": {
-          const postId = payload.postId;
-          if (!postId) return logVerseDebugWarn("SHARE_POST missing postId");
+          const target = buildVersePostShareTarget(payload);
+          if (!target) return logVerseDebugWarn("SHARE_POST missing postId");
+          setShareSheetTarget(target);
+          break;
+        }
 
-          const shareUrl = `${window.location.origin}/verse/${verseName}/feed#post-${postId}`;
-
-          if (navigator.share) {
-            await navigator.share({ title: "Rora", text: "Check this out", url: shareUrl });
-          } else if (navigator.clipboard) {
-            await navigator.clipboard.writeText(shareUrl);
-          }
+        case "SHARE_BOARD": {
+          const target = buildBoardShareTarget(payload);
+          if (!target) return logVerseDebugWarn("SHARE_BOARD missing boardId");
+          setShareSheetTarget(target);
           break;
         }
 
@@ -2901,7 +3002,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;
@@ -3200,6 +3301,12 @@ export default function VerseNav() {
           ) : null}
         </>
       ) : null}
+
+      <ShareSheetModal
+        open={!!shareSheetTarget}
+        target={shareSheetTarget}
+        onClose={closeShareSheet}
+      />
     </VerseContext.Provider>
   );
 }

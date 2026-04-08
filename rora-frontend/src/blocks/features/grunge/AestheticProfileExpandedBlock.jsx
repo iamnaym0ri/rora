@@ -1624,6 +1624,16 @@ export default function AestheticProfileExpandedBlock({
               <SharedBoardFocusPane
                 apiBase={API_BASE}
                 board={activeBoard}
+                onShare={(board) => emitIntent({
+                  type: "SHARE_BOARD",
+                  from: "AestheticProfileExpandedBlock",
+                  payload: {
+                    boardId: board?.id,
+                    boardTitle: board?.name || board?.title || "Board",
+                    board,
+                    verseType,
+                  },
+                })}
                 removeMode={removeModeForBoard === String(activeBoard?.id)}
                 removingIds={removingIds}
                 onEnterRemoveMode={() => enterRemoveMode(activeBoard?.id)}
@@ -1647,6 +1657,15 @@ export default function AestheticProfileExpandedBlock({
                 item={activePost}
                 identity={identity}
                 verseType="aesthetics"
+                onShare={(post) => emitIntent({
+                  type: "SHARE_POST",
+                  from: "AestheticProfileExpandedBlock",
+                  payload: {
+                    postId: post?.id,
+                    post,
+                    verseType,
+                  },
+                })}
                 showCaptionOverlay={showCaptionOverlay}
                 onToggleCaption={() => setShowCaptionOverlay((v) => !v)}
                 showBack={!!canBackToBoard}

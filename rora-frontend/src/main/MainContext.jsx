@@ -26,13 +26,15 @@ function resolveSectionFromPath(pathname = "") {
   return MAIN_SECTION_KEYS.has(section) ? section : "feed";
 }
 
-export default function MainProvider({ children }) {
+export default function MainProvider({ children, forcedActiveSection = "" }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const derivedSection = useMemo(() => resolveSectionFromPath(location.pathname), [location.pathname]);
+  const resolvedForcedSection = String(forcedActiveSection || "").trim().toLowerCase();
+  const effectiveSection = resolvedForcedSection || derivedSection;
 
-  const [activeSection, setActiveSectionRaw] = useState(() => derivedSection);
+  const [activeSection, setActiveSectionRaw] = useState(() => effectiveSection);
   const setActiveSection = useCallback((section) => {
     setActiveSectionRaw(String(section || "").trim().toLowerCase() || "feed");
   }, []);
@@ -48,8 +50,15 @@ export default function MainProvider({ children }) {
   const [inboxFocusIntent, setInboxFocusIntent] = useState(null);
 
   useEffect(() => {
-    setActiveSectionRaw((prev) => (prev === derivedSection ? prev : derivedSection));
-  }, [derivedSection]);
+    setActiveSectionRaw((prev) => (prev === effectiveSection ? prev : effectiveSection));
+  }, [effectiveSection]);
+
+  useEffect(() => {
+    if (effectiveSection !== "verses") return;
+    if (location.state?.openVerseLibrary === true) {
+      setVerseBrowseMode(true);
+    }
+  }, [effectiveSection, location.state?.openVerseLibrary]);
 
   useEffect(() => {
     if (user?.id && !Number.isFinite(Number(profileTargetUserId))) {
@@ -58,13 +67,13 @@ export default function MainProvider({ children }) {
   }, [user?.id, profileTargetUserId]);
 
   const rememberProfileReturn = useCallback(() => {
-    if (derivedSection === "profile") return;
+    if (effectiveSection === "profile") return;
     setProfileReturn({
-      section: derivedSection,
+      section: effectiveSection,
       path: location.pathname,
       at: Date.now(),
     });
-  }, [derivedSection, location.pathname]);
+  }, [effectiveSection, location.pathname]);
 
   const openProfileByUsername = useCallback((rawUsername) => {
     const username = normalizeUsername(rawUsername);
@@ -89,7 +98,7 @@ export default function MainProvider({ children }) {
     }
 
     logMainContextInfo("[MainContext] openProfileForUser", {
-      fromSection: derivedSection,
+      fromSection: effectiveSection,
       nextUserId,
     });
 
@@ -112,7 +121,7 @@ export default function MainProvider({ children }) {
       toast.error("Could not open this profile.");
       return false;
     }
-  }, [derivedSection, navigate, rememberProfileReturn]);
+  }, [effectiveSection, navigate, rememberProfileReturn]);
 
   const openOwnProfile = useCallback(async () => {
     if (Number.isFinite(Number(user?.id))) {

@@ -5,6 +5,7 @@ import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
 import { validateUsername } from "../main/utils/usernamePolicy.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
 const LEGAL_REQUIRED_MESSAGE = "You must agree to the Terms of Service and Privacy Policy to create an account.";
@@ -89,17 +90,21 @@ export default function RegisterComplete() {
     const search = new URLSearchParams(location.search);
     const tokenFromSearch = String(search.get("token") || "").trim();
     const viaFromSearch = String(search.get("via") || "").trim().toLowerCase();
+    const nextFromSearch = normalizeNextPath(search.get("next"), "");
     const fallbackToken = String(draft?.token || "").trim();
     const fallbackVia = String(draft?.via || "").trim().toLowerCase();
+    const fallbackNext = normalizeNextPath(draft?.next, "");
 
     return {
       token: tokenFromSearch || fallbackToken,
       via: viaFromSearch || fallbackVia,
+      next: nextFromSearch || fallbackNext,
     };
   });
 
   const token = signupParams.token;
   const via = signupParams.via;
+  const nextPath = signupParams.next;
   const hasToken = !!token;
   const hiddenProviderFlow = via === "google" && !AUTH_PROVIDER_FLAGS.google;
 
@@ -145,12 +150,13 @@ export default function RegisterComplete() {
     writeRegisterCompleteDraft({
       token,
       via,
+      next: nextPath,
       username,
       displayName,
       legalAccepted,
       updatedAt: Date.now(),
     });
-  }, [token, via, username, displayName, legalAccepted]);
+  }, [token, via, nextPath, username, displayName, legalAccepted]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -179,6 +185,7 @@ export default function RegisterComplete() {
           name: String(displayName || "").trim() || null,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
+          next: nextPath || null,
         },
         { withCredentials: true }
       );
@@ -189,7 +196,8 @@ export default function RegisterComplete() {
       }
       await refreshUser({ clearOnError: false, source: "oauth" });
       clearRegisterCompleteDraft();
-      navigate("/app", { replace: true });
+      const returnedNext = normalizeNextPath(response?.data?.next, nextPath || "/app");
+      navigate(returnedNext || "/app", { replace: true });
     } catch (error) {
       const code = String(error?.response?.data?.code || "").trim();
       const message = String(error?.response?.data?.message || "Unable to finish account setup.");
@@ -220,7 +228,7 @@ export default function RegisterComplete() {
             <p>This setup token is missing or expired.</p>
           </div>
           <p className="auth-entry-alert is-error">Start over from Register to request a new OAuth signup session.</p>
-          <button type="button" className="auth-entry-submit" onClick={() => navigate("/register", { replace: true })}>
+          <button type="button" className="auth-entry-submit" onClick={() => navigate(withNextQuery("/register", nextPath), { replace: true })}>
             Back to Register
           </button>
         </div>
@@ -240,7 +248,7 @@ export default function RegisterComplete() {
           <p className="auth-entry-alert is-neutral">
             Please continue with email signup or Discord signup.
           </p>
-          <button type="button" className="auth-entry-submit" onClick={() => navigate("/register", { replace: true })}>
+          <button type="button" className="auth-entry-submit" onClick={() => navigate(withNextQuery("/register", nextPath), { replace: true })}>
             Back to Register
           </button>
         </div>
@@ -336,7 +344,7 @@ export default function RegisterComplete() {
         </form>
 
         <p className="auth-entry-footer-copy">
-          Changed your mind? <Link to="/login">Log in</Link>
+          Changed your mind? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>
         </p>
       </div>
     </AuthShell>

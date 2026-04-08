@@ -7,6 +7,7 @@ import verseController from "./verseArch/verseController.js";
 import moderationController from "./moderationArch/moderationController.js";
 import privilegeRouter from "./moderationArch/privilege/privilegeRouter.js";
 import waitlistRoute from "./waitlistRoute.js";
+import { publicEntryRouter as shareEntryRouter, apiRouter as shareApiRouter } from "./shareArch/shareController.js";
 import { fileURLToPath } from "url";
 import { logger } from "./shared/logger.js";
 
@@ -62,6 +63,12 @@ export default function attachRoutes(app) {
 
   // Public waitlist signup — no auth required
   app.use("/waitlist", waitlistRoute);
+
+  // Public share entry — desktop-first external share landing.
+  // /s/:type/:id/:slug? serves crawler-aware OG metadata or redirects humans
+  // to the SPA's public landing page. /api/share/* exposes the JSON contract.
+  app.use("/s", shareEntryRouter);
+  app.use("/api/share", shareApiRouter);
 
   // Hidden privilege portal — path loaded from environment, not hardcoded.
   // Any request to /p/:token where token doesn't match returns 404.

@@ -76,7 +76,7 @@ export default function PostsBlock({
             canInteract={canInteract}
             onOpenProfile={(userId) => handleIntent("OPEN_PROFILE", { userId })}
             onOpenComments={(postId) => handleIntent("OPEN_COMMENTS", { postId })}
-            onShare={(postId) => handleIntent("SHARE_POST", { postId })}
+            onShare={(postData) => handleIntent("SHARE_POST", { postId: postData?.id, post: postData })}
           />
         ))}
       </div>
@@ -191,7 +191,7 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
           <button
             type="button"
             className="v-post-action"
-            onClick={() => onShare?.(data.id)}
+            onClick={() => onShare?.(data)}
             disabled={!canInteract}
             title="Share"
           >

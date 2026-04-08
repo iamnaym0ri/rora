@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVerse } from "../../verseContext.js";
 import axios from "../../axios.jsx";
 import "../../verse.css";
@@ -112,6 +112,8 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
   const [inviteLoading, setInviteLoading] = useState(false);
   const [inviteFeedback, setInviteFeedback] = useState("");
   const [inviteError, setInviteError] = useState("");
+  const [activeSection, setActiveSection] = useState("identity");
+  const sectionRefs = useRef({});
 
   useEffect(() => {
     setDomainDraft({
@@ -242,10 +244,6 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
     PRIVACY_OPTIONS.find((option) => option.key === configDraft.privacy)?.label || configDraft.privacy
   ), [configDraft.privacy]);
 
-  const toneLabel = useMemo(() => (
-    TONES.find((tone) => tone.key === configDraft.tone)?.label || configDraft.tone
-  ), [configDraft.tone]);
-
   const feedFamilyLabel = useMemo(() => (
     FEED_FAMILIES.find((family) => family.key === configDraft.feedFamily)?.label || configDraft.feedFamily
   ), [configDraft.feedFamily]);
@@ -272,6 +270,49 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
     }
     return { label: "Live", tone: "accent" };
   }, [expiresLabel, inviteLoading, inviteUrl]);
+
+  const identityDirty = useMemo(() => {
+    const nextName = domainDraft.name.trim();
+    const nextTagline = domainDraft.tagline.trim();
+    const nextDescription = domainDraft.description.trim();
+    return (
+      nextName !== String(builderConfig.name || "").trim()
+      || nextTagline !== String(builderConfig.tagline || "").trim()
+      || nextDescription !== String(builderConfig.description || "").trim()
+    );
+  }, [builderConfig.description, builderConfig.name, builderConfig.tagline, domainDraft.description, domainDraft.name, domainDraft.tagline]);
+
+  const structureDirty = useMemo(() => (
+    configDraft.tone !== (builderConfig.tone || "expressive")
+    || configDraft.privacy !== (builderConfig.privacy || "invite_only")
+    || configDraft.feedFamily !== (builderConfig.feedFamily || "image_dominant")
+    || (configDraft.feedFamily === "text_image" ? configDraft.feedCompositionMode : null) !== (builderConfig.feedCompositionMode || null)
+    || configDraft.layoutPreset !== (builderConfig.layoutPreset || "three_region")
+    || configDraft.useDrawer !== (builderConfig.useDrawer === true)
+    || configDraft.navbarPreset !== detectNavbarPreset(builderConfig.navbar)
+  ), [
+    builderConfig.feedCompositionMode,
+    builderConfig.feedFamily,
+    builderConfig.layoutPreset,
+    builderConfig.navbar,
+    builderConfig.privacy,
+    builderConfig.tone,
+    builderConfig.useDrawer,
+    configDraft.feedCompositionMode,
+    configDraft.feedFamily,
+    configDraft.layoutPreset,
+    configDraft.navbarPreset,
+    configDraft.privacy,
+    configDraft.tone,
+    configDraft.useDrawer,
+  ]);
+
+  const moderationDirty = useMemo(() => moderationAssist !== governance, [governance, moderationAssist]);
+
+  const pendingSectionCount = [identityDirty, structureDirty, moderationDirty].filter(Boolean).length;
+  const syncSummary = pendingSectionCount
+    ? `${pendingSectionCount} section${pendingSectionCount === 1 ? "" : "s"} need review`
+    : "All editable sections are synced";
 
   const saveIdentity = () => savePatch({
     saveKey: "identity",
@@ -305,6 +346,66 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
     },
   });
 
+  const openRoomsManager = useCallback(() => {
+    emitIntent?.({ type: "OPEN_ROOMS", from: "VerseOwnerPanel" });
+  }, [emitIntent]);
+
+  const setSectionNode = useCallback((key, node) => {
+    if (!key) return;
+    if (node) {
+      sectionRefs.current[key] = node;
+      return;
+    }
+    delete sectionRefs.current[key];
+  }, []);
+
+  const jumpToSection = useCallback((key) => {
+    if (!key) return;
+    setActiveSection(key);
+    const node = sectionRefs.current[key];
+    if (node) {
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
+  const sidebarSections = useMemo(() => ([
+    {
+      key: "identity",
+      label: "Identity",
+      copy: "Name, tagline, and descriptive copy for the verse shell.",
+      status: identityDirty ? "Unsaved" : "Synced",
+      tone: identityDirty ? "accent" : "neutral",
+    },
+    {
+      key: "invite",
+      label: "Invite access",
+      copy: "Canonical invite link, expiry, delivery, and rotation controls.",
+      status: inviteState.label,
+      tone: inviteState.tone,
+    },
+    {
+      key: "experience",
+      label: "Experience",
+      copy: "Privacy, tone, layout, drawer posture, feed family, and navbar.",
+      status: structureDirty ? "Unsaved" : "Synced",
+      tone: structureDirty ? "accent" : "neutral",
+    },
+    {
+      key: "rooms",
+      label: "Rooms",
+      copy: "Live registry for public and private room inventory.",
+      status: `${rooms.length} live`,
+      tone: rooms.length > 0 ? "neutral" : "warning",
+    },
+    {
+      key: "moderation",
+      label: "Moderation",
+      copy: "Platform floor versus Rora assist within owner governance.",
+      status: moderationDirty ? "Unsaved" : moderationAssist === "on" ? "Assist on" : "Platform floor",
+      tone: moderationDirty ? "accent" : moderationAssist === "on" ? "accent" : "neutral",
+    },
+  ]), [identityDirty, inviteState.label, inviteState.tone, moderationAssist, moderationDirty, rooms.length, structureDirty]);
+
   if (!isOwner) {
     return (
       <div className="vop-root">
@@ -328,12 +429,12 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
   return (
     <div className="vop-root">
       <div className="vop-shell">
-        <div className="vop-panelHeader">
-          <div>
+        <div className="vop-panelHeader vop-panelHeader--hero">
+          <div className="vop-heroCopy">
             <p className="vop-eyebrow">Verse admin portal</p>
             <h2 className="vop-title">{builderConfig.name || "Untitled verse"} control plane</h2>
             <p className="vop-screenNote">
-              Identity, invite access, structure, rooms, and moderation in the same operational surface.
+              Cleaner owner workspace for identity, invite access, experience, rooms, and moderation.
             </p>
           </div>
           <div className="vop-topActions">
@@ -347,9 +448,9 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
         {inviteError ? <div className="vop-inlineError">{inviteError}</div> : null}
         {inviteFeedback ? <div className="vop-inlineSuccess">{inviteFeedback}</div> : null}
 
-        <div className="vop-detailLayout">
-          <aside className="vop-detailPanel vop-detailPanel--rail">
-            <section className="vop-detailSection vop-detailSection--highlight">
+        <div className="vop-workspace">
+          <aside className="vop-sidebar">
+            <section className="vop-sidebarCard vop-sidebarCard--overview">
               <div className="vop-panelHeader vop-panelHeader--compact">
                 <div>
                   <p className="vop-eyebrow">Overview</p>
@@ -360,7 +461,7 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                 </span>
               </div>
               <p className="vop-screenNote">
-                {builderConfig.tagline || builderConfig.description || "Shape the public face, structure, and room system of this verse from here."}
+                {builderConfig.tagline || builderConfig.description || "Shape the verse shell, member access, and moderation stance from a single owner surface."}
               </p>
               <div className="vop-panelSummary">
                 <div className="vop-panelSummaryItem">
@@ -372,11 +473,15 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                   <strong>{rooms.length}</strong>
                 </div>
                 <div className="vop-panelSummaryItem">
-                  <span>Status</span>
-                  <strong>Active</strong>
+                  <span>Feed</span>
+                  <strong>{feedFamilyLabel}</strong>
+                </div>
+                <div className="vop-panelSummaryItem">
+                  <span>Sync</span>
+                  <strong>{pendingSectionCount ? `${pendingSectionCount} pending` : "Clean"}</strong>
                 </div>
               </div>
-              <div className="vop-detailMetaGrid">
+              <div className="vop-sidebarMetaGrid">
                 <div>
                   <span className="vop-detailMetaLabel">Verse ID</span>
                   <strong className="vop-mono">{verseId || "—"}</strong>
@@ -390,92 +495,269 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                   <strong>{verse?.template_key || "user"}</strong>
                 </div>
                 <div>
-                  <span className="vop-detailMetaLabel">Tone</span>
-                  <strong>{toneLabel}</strong>
-                </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Feed</span>
-                  <strong>{feedFamilyLabel}</strong>
-                </div>
-                <div>
                   <span className="vop-detailMetaLabel">Navbar</span>
                   <strong>{navbarLabel}</strong>
                 </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Drawer</span>
-                  <strong>{configDraft.useDrawer ? "Enabled" : "Off"}</strong>
-                </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Moderation</span>
-                  <strong>{moderationAssist === "on" ? "Rora assist on" : "Platform floor only"}</strong>
-                </div>
               </div>
+              <p className="vop-note">{syncSummary}</p>
             </section>
 
-            <section className="vop-detailSection">
-              <div className="vop-panelHeader vop-panelHeader--compact">
+            <nav className="vop-sidebarCard vop-sidebarNav" aria-label="Verse control sections">
+              <p className="vop-eyebrow">Sections</p>
+              <div className="vop-sidebarNavList">
+                {sidebarSections.map((section) => (
+                  <button
+                    key={section.key}
+                    type="button"
+                    className={`vop-sidebarNavItem ${activeSection === section.key ? "is-active" : ""}`}
+                    onClick={() => jumpToSection(section.key)}
+                  >
+                    <span className="vop-sidebarNavTop">
+                      <strong>{section.label}</strong>
+                      <em className={`vop-statusBadge vop-statusBadge--${section.tone}`}>{section.status}</em>
+                    </span>
+                    <span className="vop-sidebarNavCopy">{section.copy}</span>
+                  </button>
+                ))}
+              </div>
+            </nav>
+
+            <section className="vop-sidebarCard">
+              <p className="vop-eyebrow">Quick actions</p>
+              <div className="vop-sidebarActions">
+                <button className="vop-button vop-button--secondary" type="button" onClick={() => jumpToSection("invite")}>
+                  Jump to invite
+                </button>
+                <button className="vop-button vop-button--secondary" type="button" onClick={openRoomsManager}>
+                  Manage rooms
+                </button>
+                <button className="vop-button vop-button--accent" type="button" onClick={generateInvite} disabled={inviteLoading}>
+                  {inviteLoading ? "Generating…" : "Refresh invite"}
+                </button>
+              </div>
+              <p className="vop-note">
+                Invite actions always use the backend-returned canonical <code>invite_url</code> instead of rebuilding links in the browser.
+              </p>
+            </section>
+          </aside>
+
+          <div className="vop-mainPanel">
+            <section ref={(node) => setSectionNode("identity", node)} className="vop-detailSection vop-detailSection--main">
+              <div className="vop-sectionHeaderSplit">
                 <div>
-                  <p className="vop-eyebrow">Invite control</p>
+                  <p className="vop-eyebrow">Identity</p>
+                  <h3 className="vop-sectionTitle">Domain identity</h3>
+                  <p className="vop-sectionCopy">Define the public-facing name, signal, and descriptive copy for the verse shell.</p>
+                </div>
+                <button className="vop-button vop-button--accent" type="button" onClick={saveIdentity} disabled={saving === "identity"}>
+                  {saving === "identity" ? "Saving…" : identityDirty ? "Save changes" : "Save"}
+                </button>
+              </div>
+
+              <div className="vop-formGrid vop-formGrid--two">
+                <label className="vop-field">
+                  <span>Name</span>
+                  <input value={domainDraft.name} onChange={(event) => setDomainDraft((prev) => ({ ...prev, name: event.target.value.slice(0, 40) }))} />
+                </label>
+                <label className="vop-field">
+                  <span>Tagline</span>
+                  <input value={domainDraft.tagline} onChange={(event) => setDomainDraft((prev) => ({ ...prev, tagline: event.target.value.slice(0, 100) }))} />
+                </label>
+              </div>
+              <label className="vop-field">
+                <span>Description</span>
+                <textarea rows={4} value={domainDraft.description} onChange={(event) => setDomainDraft((prev) => ({ ...prev, description: event.target.value.slice(0, 300) }))} />
+              </label>
+            </section>
+
+            <section ref={(node) => setSectionNode("invite", node)} className="vop-detailSection vop-detailSection--main">
+              <div className="vop-sectionHeaderSplit">
+                <div>
+                  <p className="vop-eyebrow">Invite access</p>
                   <h3 className="vop-sectionTitle">Canonical invite URL</h3>
+                  <p className="vop-sectionCopy">Rotate, copy, share, or revoke the live invite without reconstructing client-side links.</p>
                 </div>
                 <span className={`vop-statusBadge vop-statusBadge--${inviteState.tone}`}>
                   {inviteState.label}
                 </span>
               </div>
-              <div className="vop-codeBlock">
-                <code>{inviteLoading ? "Generating…" : inviteUrl || "No active invite yet."}</code>
+
+              <div className="vop-sectionGrid">
+                <div className="vop-sectionCard">
+                  <div className="vop-codeBlock">
+                    <code>{inviteLoading ? "Generating…" : inviteUrl || "No active invite yet."}</code>
+                  </div>
+                  <div className="vop-inlineActions">
+                    <button className="vop-button vop-button--secondary" type="button" onClick={copyInvite} disabled={!inviteUrl}>
+                      Copy link
+                    </button>
+                    <button className="vop-button vop-button--secondary" type="button" onClick={shareInvite} disabled={!inviteUrl}>
+                      Share
+                    </button>
+                    <button className="vop-button vop-button--accent" type="button" onClick={generateInvite} disabled={inviteLoading}>
+                      {inviteLoading ? "Generating…" : "New link"}
+                    </button>
+                    <button className="vop-button vop-button--danger" type="button" onClick={revokeInvite} disabled={!invite?.token}>
+                      Revoke
+                    </button>
+                  </div>
+                </div>
+
+                <div className="vop-sectionCard">
+                  <div className="vop-detailMetaGrid">
+                    <div>
+                      <span className="vop-detailMetaLabel">Expiry</span>
+                      <strong>{expiresLabel || "Not generated"}</strong>
+                    </div>
+                    <div>
+                      <span className="vop-detailMetaLabel">Expires at</span>
+                      <strong>{inviteAbsoluteExpiry}</strong>
+                    </div>
+                    <div>
+                      <span className="vop-detailMetaLabel">Max uses</span>
+                      <strong>{invite?.max_uses != null ? invite.max_uses : "Unlimited"}</strong>
+                    </div>
+                    <div>
+                      <span className="vop-detailMetaLabel">Delivery</span>
+                      <strong>{invite?.inbox_emitted ? "Inbox + link" : "Link only"}</strong>
+                    </div>
+                  </div>
+                  <p className="vop-note">
+                    Current verse privacy is <strong>{privacyLabel}</strong>. The invite gives you a fast handoff surface while the broader experience posture stays in the section below.
+                  </p>
+                </div>
               </div>
-              <div className="vop-detailMetaGrid">
-                <div>
-                  <span className="vop-detailMetaLabel">Expiry</span>
-                  <strong>{expiresLabel || "Not generated"}</strong>
-                </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Expires at</span>
-                  <strong>{inviteAbsoluteExpiry}</strong>
-                </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Max uses</span>
-                  <strong>{invite?.max_uses != null ? invite.max_uses : "Unlimited"}</strong>
-                </div>
-                <div>
-                  <span className="vop-detailMetaLabel">Delivery</span>
-                  <strong>{invite?.inbox_emitted ? "Inbox + link" : "Link only"}</strong>
-                </div>
-              </div>
-              <div className="vop-inlineActions">
-                <button className="vop-button vop-button--secondary" type="button" onClick={copyInvite} disabled={!inviteUrl}>
-                  Copy link
-                </button>
-                <button className="vop-button vop-button--secondary" type="button" onClick={shareInvite} disabled={!inviteUrl}>
-                  Share
-                </button>
-                <button className="vop-button vop-button--accent" type="button" onClick={generateInvite} disabled={inviteLoading}>
-                  {inviteLoading ? "Generating…" : "New link"}
-                </button>
-                <button className="vop-button vop-button--danger" type="button" onClick={revokeInvite} disabled={!invite?.token}>
-                  Revoke
-                </button>
-              </div>
-              <p className="vop-sectionCopy">
-                This panel uses the backend-returned canonical `invite_url` directly instead of reconstructing links in the browser.
-              </p>
             </section>
 
-            <section className="vop-detailSection">
-              <div className="vop-panelHeader vop-panelHeader--compact">
+            <section ref={(node) => setSectionNode("experience", node)} className="vop-detailSection vop-detailSection--main">
+              <div className="vop-sectionHeaderSplit">
+                <div>
+                  <p className="vop-eyebrow">Experience</p>
+                  <h3 className="vop-sectionTitle">Access and route posture</h3>
+                  <p className="vop-sectionCopy">Set privacy, tone, layout, drawer behavior, feed family, and navbar posture without leaving the control plane.</p>
+                </div>
+                <button className="vop-button vop-button--accent" type="button" onClick={saveStructure} disabled={saving === "structure"}>
+                  {saving === "structure" ? "Saving…" : structureDirty ? "Save changes" : "Save"}
+                </button>
+              </div>
+
+              <div className="vop-sectionGrid">
+                <div className="vop-sectionCard">
+                  <div className="vop-choiceGroup">
+                    <span>Privacy</span>
+                    <div className="vop-chipRow">
+                      {PRIVACY_OPTIONS.map((option) => (
+                        <button
+                          key={option.key}
+                          type="button"
+                          className={`vop-chip ${configDraft.privacy === option.key ? "is-active" : ""}`}
+                          onClick={() => setConfigDraft((prev) => ({ ...prev, privacy: option.key }))}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="vop-choiceGroup">
+                    <span>Tone</span>
+                    <div className="vop-chipRow">
+                      {TONES.map((tone) => (
+                        <button
+                          key={tone.key}
+                          type="button"
+                          className={`vop-chip ${configDraft.tone === tone.key ? "is-active" : ""}`}
+                          onClick={() => setConfigDraft((prev) => ({ ...prev, tone: tone.key }))}
+                        >
+                          {tone.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="vop-sectionCard">
+                  <div className="vop-choiceGroup">
+                    <span>Layout preset</span>
+                    <div className="vop-chipRow">
+                      <button type="button" className={`vop-chip ${configDraft.layoutPreset === "three_region" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, layoutPreset: "three_region" }))}>Three region</button>
+                      <button type="button" className={`vop-chip ${configDraft.layoutPreset === "one_region" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, layoutPreset: "one_region" }))}>One region</button>
+                    </div>
+                  </div>
+
+                  <label className="vop-toggle">
+                    <span>Use drawer</span>
+                    <input
+                      type="checkbox"
+                      checked={configDraft.useDrawer}
+                      onChange={(event) => setConfigDraft((prev) => ({ ...prev, useDrawer: event.target.checked }))}
+                    />
+                  </label>
+
+                  <div className="vop-choiceGroup">
+                    <span>Navbar preset</span>
+                    <div className="vop-chipRow">
+                      {Object.entries(NAVBAR_PRESETS).map(([key, preset]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`vop-chip ${configDraft.navbarPreset === key ? "is-active" : ""}`}
+                          onClick={() => setConfigDraft((prev) => ({ ...prev, navbarPreset: key }))}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="vop-sectionCard">
+                <div className="vop-choiceGroup">
+                  <span>Feed family</span>
+                  <div className="vop-feedModes">
+                    {FEED_FAMILIES.map((family) => (
+                      <button
+                        key={family.key}
+                        type="button"
+                        className={`vop-feedMode ${configDraft.feedFamily === family.key ? "is-active" : ""}`}
+                        onClick={() => setConfigDraft((prev) => ({
+                          ...prev,
+                          feedFamily: family.key,
+                          feedCompositionMode: family.key === "text_image" ? (prev.feedCompositionMode || "text_first") : null,
+                        }))}
+                      >
+                        <strong>{family.label}</strong>
+                        <span>{family.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {configDraft.feedFamily === "text_image" ? (
+                  <div className="vop-choiceGroup">
+                    <span>Composition</span>
+                    <div className="vop-chipRow">
+                      <button type="button" className={`vop-chip ${configDraft.feedCompositionMode === "text_first" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, feedCompositionMode: "text_first" }))}>Text first</button>
+                      <button type="button" className={`vop-chip ${configDraft.feedCompositionMode === "image_first" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, feedCompositionMode: "image_first" }))}>Image first</button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            <section ref={(node) => setSectionNode("rooms", node)} className="vop-detailSection vop-detailSection--main">
+              <div className="vop-sectionHeaderSplit">
                 <div>
                   <p className="vop-eyebrow">Rooms</p>
                   <h3 className="vop-sectionTitle">Live room registry</h3>
+                  <p className="vop-sectionCopy">Monitor the room mix here, then jump into the room manager when you need to edit structure or access.</p>
                 </div>
-                <button
-                  className="vop-button vop-button--secondary"
-                  type="button"
-                  onClick={() => emitIntent?.({ type: "OPEN_ROOMS", from: "VerseOwnerPanel" })}
-                >
+                <button className="vop-button vop-button--secondary" type="button" onClick={openRoomsManager}>
                   Manage rooms
                 </button>
               </div>
+
               <div className="vop-detailMetaGrid">
                 <div>
                   <span className="vop-detailMetaLabel">Private</span>
@@ -485,7 +767,16 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                   <span className="vop-detailMetaLabel">Public</span>
                   <strong>{publicRoomCount}</strong>
                 </div>
+                <div>
+                  <span className="vop-detailMetaLabel">Total live</span>
+                  <strong>{rooms.length}</strong>
+                </div>
+                <div>
+                  <span className="vop-detailMetaLabel">Member count</span>
+                  <strong>{Number(memberCount || 0).toLocaleString()}</strong>
+                </div>
               </div>
+
               <div className="vop-roomList">
                 {rooms.map((room) => (
                   <div key={room.id || room.name} className="vop-roomRow">
@@ -501,159 +792,27 @@ export default function VerseOwnerPanelBlock({ verseId: verseIdProp }) {
                 {rooms.length === 0 ? <div className="vop-emptyState">No rooms are active yet.</div> : null}
               </div>
             </section>
-          </aside>
 
-          <div className="vop-detailPanel">
-            <section className="vop-detailSection">
-              <div className="vop-panelHeader vop-panelHeader--compact">
-                <div>
-                  <p className="vop-eyebrow">Identity</p>
-                  <h3 className="vop-sectionTitle">Domain identity</h3>
-                  <p className="vop-sectionCopy">Name, signal, and descriptive copy for the verse shell.</p>
-                </div>
-                <button className="vop-button vop-button--accent" type="button" onClick={saveIdentity} disabled={saving === "identity"}>
-                  {saving === "identity" ? "Saving…" : "Save"}
-                </button>
-              </div>
-
-              <label className="vop-field">
-                <span>Name</span>
-                <input value={domainDraft.name} onChange={(event) => setDomainDraft((prev) => ({ ...prev, name: event.target.value.slice(0, 40) }))} />
-              </label>
-              <label className="vop-field">
-                <span>Tagline</span>
-                <input value={domainDraft.tagline} onChange={(event) => setDomainDraft((prev) => ({ ...prev, tagline: event.target.value.slice(0, 100) }))} />
-              </label>
-              <label className="vop-field">
-                <span>Description</span>
-                <textarea rows={4} value={domainDraft.description} onChange={(event) => setDomainDraft((prev) => ({ ...prev, description: event.target.value.slice(0, 300) }))} />
-              </label>
-            </section>
-
-            <section className="vop-detailSection">
-              <div className="vop-panelHeader vop-panelHeader--compact">
-                <div>
-                  <p className="vop-eyebrow">Structure</p>
-                  <h3 className="vop-sectionTitle">Access and route posture</h3>
-                  <p className="vop-sectionCopy">Privacy, tone, feed family, layout, drawer behavior, and navbar posture.</p>
-                </div>
-                <button className="vop-button vop-button--accent" type="button" onClick={saveStructure} disabled={saving === "structure"}>
-                  {saving === "structure" ? "Saving…" : "Save"}
-                </button>
-              </div>
-
-              <div className="vop-choiceGroup">
-                <span>Privacy</span>
-                <div className="vop-chipRow">
-                  {PRIVACY_OPTIONS.map((option) => (
-                    <button
-                      key={option.key}
-                      type="button"
-                      className={`vop-chip ${configDraft.privacy === option.key ? "is-active" : ""}`}
-                      onClick={() => setConfigDraft((prev) => ({ ...prev, privacy: option.key }))}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="vop-choiceGroup">
-                <span>Tone</span>
-                <div className="vop-chipRow">
-                  {TONES.map((tone) => (
-                    <button
-                      key={tone.key}
-                      type="button"
-                      className={`vop-chip ${configDraft.tone === tone.key ? "is-active" : ""}`}
-                      onClick={() => setConfigDraft((prev) => ({ ...prev, tone: tone.key }))}
-                    >
-                      {tone.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="vop-choiceGroup">
-                <span>Layout preset</span>
-                <div className="vop-chipRow">
-                  <button type="button" className={`vop-chip ${configDraft.layoutPreset === "three_region" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, layoutPreset: "three_region" }))}>Three region</button>
-                  <button type="button" className={`vop-chip ${configDraft.layoutPreset === "one_region" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, layoutPreset: "one_region" }))}>One region</button>
-                </div>
-              </div>
-
-              <label className="vop-toggle">
-                <span>Use drawer</span>
-                <input
-                  type="checkbox"
-                  checked={configDraft.useDrawer}
-                  onChange={(event) => setConfigDraft((prev) => ({ ...prev, useDrawer: event.target.checked }))}
-                />
-              </label>
-
-              <div className="vop-choiceGroup">
-                <span>Feed family</span>
-                <div className="vop-feedModes">
-                  {FEED_FAMILIES.map((family) => (
-                    <button
-                      key={family.key}
-                      type="button"
-                      className={`vop-feedMode ${configDraft.feedFamily === family.key ? "is-active" : ""}`}
-                      onClick={() => setConfigDraft((prev) => ({
-                        ...prev,
-                        feedFamily: family.key,
-                        feedCompositionMode: family.key === "text_image" ? (prev.feedCompositionMode || "text_first") : null,
-                      }))}
-                    >
-                      <strong>{family.label}</strong>
-                      <span>{family.desc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {configDraft.feedFamily === "text_image" ? (
-                <div className="vop-choiceGroup">
-                  <span>Composition</span>
-                  <div className="vop-chipRow">
-                    <button type="button" className={`vop-chip ${configDraft.feedCompositionMode === "text_first" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, feedCompositionMode: "text_first" }))}>Text first</button>
-                    <button type="button" className={`vop-chip ${configDraft.feedCompositionMode === "image_first" ? "is-active" : ""}`} onClick={() => setConfigDraft((prev) => ({ ...prev, feedCompositionMode: "image_first" }))}>Image first</button>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="vop-choiceGroup">
-                <span>Navbar preset</span>
-                <div className="vop-chipRow">
-                  {Object.entries(NAVBAR_PRESETS).map(([key, preset]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`vop-chip ${configDraft.navbarPreset === key ? "is-active" : ""}`}
-                      onClick={() => setConfigDraft((prev) => ({ ...prev, navbarPreset: key }))}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            <section className="vop-detailSection">
-              <div className="vop-panelHeader vop-panelHeader--compact">
+            <section ref={(node) => setSectionNode("moderation", node)} className="vop-detailSection vop-detailSection--main">
+              <div className="vop-sectionHeaderSplit">
                 <div>
                   <p className="vop-eyebrow">Moderation</p>
                   <h3 className="vop-sectionTitle">Governance floor</h3>
                   <p className="vop-sectionCopy">Set the platform assist floor without weakening owner sovereignty.</p>
                 </div>
                 <button className="vop-button vop-button--accent" type="button" onClick={saveModeration} disabled={saving === "moderation"}>
-                  {saving === "moderation" ? "Saving…" : "Save"}
+                  {saving === "moderation" ? "Saving…" : moderationDirty ? "Save changes" : "Save"}
                 </button>
               </div>
 
-              <div className="vop-chipRow">
-                <button type="button" className={`vop-chip ${moderationAssist === "off" ? "is-active" : ""}`} onClick={() => setModerationAssist("off")}>Platform floor only</button>
-                <button type="button" className={`vop-chip ${moderationAssist === "on" ? "is-active" : ""}`} onClick={() => setModerationAssist("on")}>Rora assist on</button>
+              <div className="vop-sectionCard">
+                <div className="vop-chipRow">
+                  <button type="button" className={`vop-chip ${moderationAssist === "off" ? "is-active" : ""}`} onClick={() => setModerationAssist("off")}>Platform floor only</button>
+                  <button type="button" className={`vop-chip ${moderationAssist === "on" ? "is-active" : ""}`} onClick={() => setModerationAssist("on")}>Rora assist on</button>
+                </div>
+                <p className="vop-note">
+                  Current state: <strong>{moderationAssist === "on" ? "Rora assist on" : "Platform floor only"}</strong>.
+                </p>
               </div>
             </section>
           </div>

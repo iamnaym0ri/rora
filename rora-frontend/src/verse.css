@@ -15,6 +15,63 @@
   min-width: 0;
 }
 
+.verse-nav-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #000;
+  color: rgba(244, 248, 255, 0.92);
+  text-align: center;
+}
+
+.verse-nav-loading-screen::before {
+  content: "";
+  position: absolute;
+  inset: 24px;
+  border: 1px solid rgba(255,255,255,0.05);
+  pointer-events: none;
+}
+
+.verse-nav-loading-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid rgba(255,255,255,0.16);
+  border-top-color: rgba(255,255,255,0.92);
+  animation: verse-nav-loading-spin .9s linear infinite;
+}
+
+.verse-nav-loading-copy {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.28em;
+  padding: 0 18px;
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(225, 233, 245, 0.76);
+}
+
+.verse-nav-loading-native {
+  color: rgba(255,255,255,0.96);
+}
+
+@keyframes verse-nav-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .verse-surface .layout-grid,
 .verse-surface .layout-panel,
 .verse-surface .layout-masonry,
@@ -15240,6 +15297,129 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   gap: 1rem;
 }
 
+.vop-panelHeader--hero {
+  align-items: flex-end;
+}
+
+.vop-heroCopy {
+  max-width: 42rem;
+}
+
+.vop-workspace,
+.vop-sidebarMetaGrid,
+.vop-sectionGrid,
+.vop-formGrid {
+  display: grid;
+  gap: 1rem;
+}
+
+.vop-workspace {
+  grid-template-columns: minmax(16rem, 18rem) minmax(0, 1fr);
+  align-items: start;
+}
+
+.vop-sidebar {
+  position: sticky;
+  top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vop-sidebarCard,
+.vop-sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--vop-line);
+  background: rgba(255,255,255,0.02);
+}
+
+.vop-sidebarCard--overview {
+  border-color: var(--vop-line-strong);
+}
+
+.vop-sidebarMetaGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vop-sidebarNavList,
+.vop-sidebarActions,
+.vop-mainPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vop-sidebarActions {
+  gap: 0.55rem;
+}
+
+.vop-sidebarActions .vop-button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.vop-sidebarNavItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem;
+  border: 1px solid var(--vop-line);
+  background: transparent;
+  color: rgba(255,255,255,0.94);
+  text-align: left;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+}
+
+.vop-sidebarNavItem:hover {
+  background: var(--vop-hover);
+  border-color: var(--vop-line-strong);
+  transform: translateX(2px);
+}
+
+.vop-sidebarNavItem.is-active {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.24);
+}
+
+.vop-sidebarNavTop,
+.vop-sectionHeaderSplit {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vop-sidebarNavTop strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.vop-sidebarNavCopy {
+  color: var(--vop-text-muted);
+  line-height: 1.55;
+  font-size: 0.82rem;
+}
+
+.vop-mainPanel {
+  min-width: 0;
+}
+
+.vop-detailSection--main {
+  gap: 1.15rem;
+  scroll-margin-top: 1rem;
+}
+
+.vop-sectionGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vop-formGrid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .vop-panelHeader {
   display: flex;
   align-items: flex-start;
@@ -15652,9 +15832,13 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   .fc-textImage,
   .v-watch-grid,
   .v-roomDiscovery-shell,
+  .vop-workspace,
   .vop-detailLayout,
+  .vop-sectionGrid,
+  .vop-sidebarMetaGrid,
   .vop-feedModes,
-  .vop-detailMetaGrid {
+  .vop-detailMetaGrid,
+  .vop-formGrid--two {
     grid-template-columns: 1fr;
   }
 
@@ -15676,8 +15860,19 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     justify-content: stretch;
   }
 
+  .vop-panelHeader--hero,
+  .vop-sectionHeaderSplit,
+  .vop-sidebarNavTop {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .vop-topActions .vop-button {
     width: 100%;
+  }
+
+  .vop-sidebar {
+    position: static;
   }
 
   .vop-detailPanel--rail {

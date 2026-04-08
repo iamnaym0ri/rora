@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
+import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
 
@@ -155,6 +156,10 @@ export default function Login() {
   const passwordRef = useRef(null);
 
   const sessionNotice = useMemo(() => sessionQueryNotice(location.search), [location.search]);
+  const nextPath = useMemo(() => {
+    const params = new URLSearchParams(location.search || "");
+    return normalizeNextPath(params.get("next"), "");
+  }, [location.search]);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
@@ -253,10 +258,17 @@ export default function Login() {
     if (!cleanProvider) return;
 
     setOauthBusy(cleanProvider);
-    const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: cleanIntent || "login" });
+    const pending = setPendingOAuthIntent({
+      provider: cleanProvider,
+      intent: cleanIntent || "login",
+      next: nextPath,
+    });
     const query = new URLSearchParams({ intent: cleanIntent || "login" });
     if (pending?.trace) {
       query.set("trace", pending.trace);
+    }
+    if (nextPath) {
+      query.set("next", nextPath);
     }
     if (ENABLE_OAUTH_TRIPWIRE) {
       query.set("oauth_debug", "1");
@@ -281,7 +293,7 @@ export default function Login() {
         setAuthedUser(result.user, "login");
       }
       await refreshUser({ clearOnError: false, source: "login" });
-      navigate("/app", { replace: true });
+      navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);
       const code = String(error?.response?.data?.code || "");
@@ -377,7 +389,7 @@ export default function Login() {
               <button
                 type="button"
                 className="auth-entry-secondary-btn"
-                onClick={() => navigate(`/register/complete?token=${encodeURIComponent(oauthNotice.token)}&via=${encodeURIComponent(oauthNotice.via)}`)}
+                onClick={() => navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(oauthNotice.token)}&via=${encodeURIComponent(oauthNotice.via)}`, nextPath))}
               >
                 Continue signup
               </button>
@@ -457,7 +469,7 @@ export default function Login() {
         ) : null}
 
         <p className="auth-entry-footer-copy">
-          New to Rora? <Link to="/register">Create account</Link>
+          New to Rora? <Link to={withNextQuery("/register", nextPath)}>Create account</Link>
         </p>
       </div>
     </AuthShell>

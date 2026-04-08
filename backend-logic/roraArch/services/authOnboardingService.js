@@ -56,15 +56,30 @@ function getClientIp(req) {
     .trim() || "unknown";
 }
 
+function normalizeNextPath(value) {
+  // Only allow same-origin frontend paths. The path is later resolved
+  // through resolveFrontendRedirectTarget, which validates absolute URLs
+  // against the configured frontend origin and rejects everything else.
+  // Here we accept absolute and relative inputs and reject obvious junk.
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (raw.length > 512) return "";
+  if (/^\s*javascript:/i.test(raw)) return "";
+  if (/^\s*data:/i.test(raw)) return "";
+  return raw;
+}
+
 function consumeOAuthIntent(req, provider) {
   const queryIntent = normalizeOAuthIntent(req?.query?.intent);
   const queryTrace = String(req?.query?.trace || "").trim();
   const queryDebug = normalizeFlag(req?.query?.oauth_debug, false);
+  const queryNext = normalizeNextPath(req?.query?.next);
   if (queryIntent) {
     return {
       intent: queryIntent,
       trace: queryTrace,
       debugRequested: queryDebug,
+      next: queryNext,
     };
   }
 
@@ -77,6 +92,7 @@ function consumeOAuthIntent(req, provider) {
       intent: "",
       trace: queryTrace,
       debugRequested: queryDebug,
+      next: queryNext,
     };
   }
 
@@ -87,6 +103,7 @@ function consumeOAuthIntent(req, provider) {
       intent: "",
       trace: String(snapshot.trace || queryTrace || "").trim(),
       debugRequested: snapshot.debugRequested === true || queryDebug,
+      next: queryNext,
     };
   }
 
@@ -98,6 +115,7 @@ function consumeOAuthIntent(req, provider) {
         intent: "",
         trace: String(snapshot.trace || queryTrace || "").trim(),
         debugRequested: snapshot.debugRequested === true || queryDebug,
+        next: queryNext,
       };
     }
   }
@@ -106,6 +124,7 @@ function consumeOAuthIntent(req, provider) {
     intent: normalizeOAuthIntent(snapshot.intent),
     trace: String(snapshot.trace || queryTrace || "").trim(),
     debugRequested: snapshot.debugRequested === true || queryDebug,
+    next: normalizeNextPath(snapshot.next) || queryNext,
   };
 }
 
@@ -555,10 +574,20 @@ export async function handleOAuthCallback(req, res, profile) {
   const intent = oauthContext.intent;
   const trace = String(oauthContext.trace || "").trim() || "missing";
 
-  const successUrl = resolveFrontendRedirectTarget(
-    process.env.OAUTH_REDIRECT_SUCCESS_URL,
-    "/app"
-  );
+  // If the OAuth flow was started from a public share landing page, the
+  // intent snapshot carries a `next` path. We resolve it through the same
+  // frontend-origin guard the default success URL uses, so untrusted hosts
+  // cannot ride post-auth redirects. The `next` value reaches the SPA two
+  // ways: (1) the existing-identity-login branch redirects directly to it,
+  // and (2) the new-signup branch carries it forward as a query param so
+  // the OAuth complete-profile screen can finish the redirect after the
+  // user picks a username.
+  const nextSafeUrl = oauthContext.next
+    ? resolveFrontendRedirectTarget(oauthContext.next, "/app")
+    : "";
+
+  const successUrl = nextSafeUrl
+    || resolveFrontendRedirectTarget(process.env.OAUTH_REDIRECT_SUCCESS_URL, "/app");
   const completeUrl = resolveFrontendRedirectTarget(
     process.env.OAUTH_REDIRECT_COMPLETE_URL,
     "/register/complete"
@@ -665,6 +694,10 @@ export async function handleOAuthCallback(req, res, profile) {
     return res.redirect(appendQueryParams(completeUrl, {
       token: pending.token,
       via: provider,
+      // Carry the share-driven post-auth target through username setup, so
+      // the OAuth complete-profile screen can finish the redirect once the
+      // new account is created.
+      ...(oauthContext.next ? { next: oauthContext.next } : {}),
       ...makeOAuthDebugParams(oauthContext, "pending_signup_created"),
     }));
   } catch (err) {
@@ -689,7 +722,7 @@ export async function handleOAuthCallback(req, res, profile) {
  * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
  */
 export async function oauthCompleteProfile(req, res) {
-  const { signupToken, username, name, acceptedTerms, acceptedPrivacy } = req.body;
+  const { signupToken, username, name, acceptedTerms, acceptedPrivacy, next } = req.body;
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
@@ -753,9 +786,16 @@ export async function oauthCompleteProfile(req, res) {
     // Clean up
     await authModel.deletePendingSignup(signupToken);
 
+    // Surface a validated post-auth next path so the SPA can finish the
+    // public-share entry redirect after the user picks a username.
+    const safeNext = normalizeNextPath(next)
+      ? resolveFrontendRedirectTarget(normalizeNextPath(next), "/app")
+      : null;
+
     return res.status(201).json({
       message: "Account created",
       user: sessionUser,
+      ...(safeNext ? { next: safeNext } : {}),
     });
   } catch (err) {
     const errMsg = String(err?.message || "").toLowerCase();

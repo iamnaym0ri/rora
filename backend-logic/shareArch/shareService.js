@@ -1,0 +1,501 @@
+/**
+ * Share Service — Phase S1 + S2 + S3 + S6
+ *
+ *  S1  Shareability rules per object type, with explicit clean failure.
+ *  S2  Canonical /s/:type/:id/:slug route resolver.
+ *  S3  Public landing payload contracts (one builder per object type).
+ *  S6  Optional lightweight attribution on share-link open.
+ *
+ * The service has zero dependence on session state or auth context. Every
+ * function here is safe to call for a logged-out visitor or a crawler.
+ */
+
+import { ApiError } from "../shared/apiError.js";
+import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import * as shareModel from "./shareModel.js";
+import { SHARE_TYPES, isValidShareType, buildSlug } from "./shareTypes.js";
+
+// ──────────────────────────────────────────────────────────────────────
+// Helpers
+// ──────────────────────────────────────────────────────────────────────
+
+function parseMediaField(media) {
+  if (!media) return [];
+  if (Array.isArray(media)) return media;
+  if (typeof media === "string") {
+    try {
+      const parsed = JSON.parse(media);
+      return Array.isArray(parsed) ? parsed : [parsed];
+    } catch {
+      return [media];
+    }
+  }
+  if (typeof media === "object") return [media];
+  return [];
+}
+
+function pickPreviewImage(mediaArray) {
+  for (const item of mediaArray || []) {
+    if (!item) continue;
+    if (typeof item === "string") {
+      if (/^https?:\/\//i.test(item)) return item;
+      continue;
+    }
+    if (typeof item === "object") {
+      const candidate =
+        item.url || item.src || item.preview || item.thumbnailUrl || item.thumbnail || null;
+      if (candidate && /^https?:\/\//i.test(String(candidate))) return String(candidate);
+    }
+  }
+  return null;
+}
+
+function truncate(text, max = 200) {
+  const clean = String(text || "").trim();
+  if (!clean) return null;
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+function publicSiteOrigin() {
+  const raw = String(
+    process.env.PUBLIC_SHARE_BASE_URL ||
+      process.env.PUBLIC_SITE_URL ||
+      process.env.FRONTEND_ORIGIN ||
+      process.env.FRONTEND_URL ||
+      ""
+  ).trim();
+  if (!raw) return "";
+  return raw.replace(/\/+$/, "");
+}
+
+/**
+ * Build the absolute canonical URL for a shareable object. The slug is
+ * always present in the URL but only for SEO/cosmetics — resolution is by
+ * id.
+ */
+export function buildCanonicalUrl({ type, id, slug }) {
+  const origin = publicSiteOrigin();
+  const safeSlug = buildSlug(slug || "");
+  const path = `/s/${encodeURIComponent(type)}/${encodeURIComponent(String(id))}/${safeSlug}`;
+  return origin ? `${origin}${path}` : path;
+}
+
+/**
+ * Map a share descriptor to its canonical in-app destination. The frontend
+ * uses both the structured `destination` object and the `inAppPath` string.
+ *
+ * Per-type destination logic (Phase S4):
+ *   - post        → /main/feed?post=<id>      (Main feed surfaces single posts)
+ *   - verse-post  → /verse/<verseType>?post=<id>
+ *   - board       → /verse/<verseType>?board=<id>
+ *   - profile     → /profile/<username>
+ *
+ * The structured destination carries the raw fields the SPA needs to open
+ * the object inside Rora — the SPA may interpret them however its current
+ * navigation contract requires.
+ */
+export function buildInAppDestination({ type, descriptor }) {
+  switch (type) {
+    case SHARE_TYPES.POST:
+      return {
+        type,
+        id: descriptor.id,
+        inAppPath: `/main/feed?post=${encodeURIComponent(descriptor.id)}`,
+      };
+    case SHARE_TYPES.VERSE_POST: {
+      const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+      return {
+        type,
+        id: descriptor.id,
+        verseType,
+        inAppPath: `/verse/${encodeURIComponent(verseType)}?post=${encodeURIComponent(descriptor.id)}`,
+      };
+    }
+    case SHARE_TYPES.BOARD: {
+      const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+      return {
+        type,
+        id: descriptor.id,
+        verseType,
+        inAppPath: `/verse/${encodeURIComponent(verseType)}?board=${encodeURIComponent(descriptor.id)}`,
+      };
+    }
+    case SHARE_TYPES.PROFILE: {
+      const username = String(descriptor.username || "").trim();
+      return {
+        type,
+        username,
+        userId: descriptor.userId || null,
+        inAppPath: username ? `/profile/${encodeURIComponent(username)}` : "/main/feed",
+      };
+    }
+    default:
+      return { type, inAppPath: "/main/feed" };
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Phase S1 — Shareability rules
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Each rule returns { shareable: true } on success or
+ * { shareable: false, code, message } on a clean explicit failure.
+ *
+ * The codes are stable and machine-readable so the future share sheet UI
+ * can display the right "this can't be shared because…" copy.
+ */
+
+export function isMainPostShareable(row) {
+  if (!row) return { shareable: false, code: "post_not_found", message: "Post not found." };
+  const visibility = String(row.visibility || "public").toLowerCase();
+  if (visibility !== "public") {
+    return {
+      shareable: false,
+      code: "post_not_public",
+      message: "This post isn't public, so it can't be shared outside Rora.",
+    };
+  }
+  return { shareable: true };
+}
+
+export function isVersePostShareable(row) {
+  if (!row) return { shareable: false, code: "verse_post_not_found", message: "Post not found." };
+  const visibility = String(row.visibility || "public").toLowerCase();
+  if (visibility !== "public") {
+    return {
+      shareable: false,
+      code: "verse_post_not_public",
+      message: "This post isn't public, so it can't be shared outside Rora.",
+    };
+  }
+  return { shareable: true };
+}
+
+export function isBoardShareable(row) {
+  if (!row) return { shareable: false, code: "board_not_found", message: "Board not found." };
+  if (row.is_private === true) {
+    return {
+      shareable: false,
+      code: "board_private",
+      message: "Private boards can't be shared outside Rora.",
+    };
+  }
+  return { shareable: true };
+}
+
+export function isProfileShareable({ user, profile }) {
+  if (!user) return { shareable: false, code: "profile_not_found", message: "Profile not found." };
+  // Reuse the existing profile_visibility truth on user_profiles. Only
+  // strictly public profiles are shareable outside Rora — friends/private
+  // are blocked at the public landing layer to prevent inflow leaks.
+  const visibility = String(profile?.profile_visibility || "public").toLowerCase();
+  if (visibility !== "public") {
+    return {
+      shareable: false,
+      code: "profile_not_public",
+      message: "This profile isn't public, so it can't be shared outside Rora.",
+    };
+  }
+  return { shareable: true };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Phase S3 — Public landing payload builders
+// ──────────────────────────────────────────────────────────────────────
+
+async function buildMainPostPayload(row) {
+  const media = parseMediaField(row.media);
+  const previewImage = pickPreviewImage(media);
+  const author = await shareModel.getProfileForShare(row.user_id);
+  const username = author?.user?.username || null;
+  const displayName = author?.user?.name || username || "Rora user";
+  const slug = buildSlug(row.text_content || username || `post-${row.id}`);
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.POST, id: row.id, slug });
+  const destination = buildInAppDestination({
+    type: SHARE_TYPES.POST,
+    descriptor: { id: row.id },
+  });
+
+  const text = String(row.text_content || "").trim() || null;
+  const title = displayName ? `${displayName} on Rora` : "Rora";
+  const description = truncate(text, 200) || (previewImage ? "Shared from Rora" : "Open this post on Rora");
+
+  return {
+    type: SHARE_TYPES.POST,
+    id: row.id,
+    canonicalUrl,
+    slug,
+    creator: {
+      userId: row.user_id,
+      username,
+      displayName,
+      profilePicture: resolveProfilePicture(author?.profile?.profile_picture),
+    },
+    title,
+    description,
+    text,
+    previewImage,
+    media,
+    postType: row.post_type || "post",
+    counts: {
+      likeCount: Number(row.like_count || 0),
+      commentCount: Number(row.comment_count || 0),
+      shareCount: Number(row.share_count || 0),
+      viewCount: Number(row.view_count || 0),
+    },
+    createdAt: row.created_at || null,
+    destination,
+  };
+}
+
+async function buildVersePostPayload(row) {
+  const media = parseMediaField(row.media);
+  const previewImage = pickPreviewImage(media);
+  const creator = await shareModel.getCreatorForSubaccount(row.verse_subaccount_id);
+  const verseType = String(row.verse_type || "aesthetics").toLowerCase();
+
+  const slug = buildSlug(
+    row.text_content || creator?.displayName || creator?.username || `${verseType}-post-${row.id}`
+  );
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
+  const destination = buildInAppDestination({
+    type: SHARE_TYPES.VERSE_POST,
+    descriptor: { id: row.id, verseType },
+  });
+
+  const displayName = creator?.displayName || creator?.username || "A Rora aesthetic";
+  const text = String(row.text_content || "").trim() || null;
+  const title = `${displayName} · Rora ${verseType}`;
+  const description = truncate(text, 200) || `Aesthetic post on Rora`;
+
+  return {
+    type: SHARE_TYPES.VERSE_POST,
+    id: row.id,
+    canonicalUrl,
+    slug,
+    verseType,
+    creator: creator
+      ? {
+          userId: creator.userId,
+          username: creator.username,
+          displayName,
+          profilePicture: resolveProfilePicture(creator.profilePicture),
+        }
+      : null,
+    title,
+    description,
+    text,
+    previewImage,
+    media,
+    contentFamily: row.content_family || null,
+    layoutFamily: row.layout_family || null,
+    counts: {
+      likeCount: Number(row.like_count || 0),
+      commentCount: Number(row.comment_count || 0),
+      saveCount: Number(row.save_count || 0),
+      shareCount: Number(row.share_count || 0),
+    },
+    createdAt: row.created_at || null,
+    destination,
+  };
+}
+
+async function buildBoardPayload(row) {
+  const verseType = String(row.verse_type || "aesthetics").toLowerCase();
+  const creator = await shareModel.getCreatorForSubaccount(row.subaccount_id);
+
+  const [previewItems, itemCount] = await Promise.all([
+    shareModel.getBoardPreviewItems(row.id, 6),
+    shareModel.getBoardItemCount(row.id),
+  ]);
+
+  const previewPosts = previewItems.length
+    ? await shareModel.getPostsByIds(previewItems.map((p) => p.post_id))
+    : [];
+  const previewById = new Map(previewPosts.map((p) => [String(p.id), p]));
+
+  const previewImages = previewItems
+    .map((item) => {
+      const post = previewById.get(String(item.post_id));
+      if (!post) return null;
+      // Skip non-public posts inside the public preview window — even on a
+      // public board we don't want to leak a non-public post's media.
+      if (String(post.visibility || "public").toLowerCase() !== "public") return null;
+      return pickPreviewImage(parseMediaField(post.media));
+    })
+    .filter(Boolean);
+
+  const displayImage = row.cover_image_url || previewImages[0] || null;
+  const slug = buildSlug(row.name || `board-${row.id}`);
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.BOARD, id: row.id, slug });
+  const destination = buildInAppDestination({
+    type: SHARE_TYPES.BOARD,
+    descriptor: { id: row.id, verseType },
+  });
+
+  const ownerName = creator?.displayName || creator?.username || "A Rora collector";
+  const title = row.name ? `${row.name} · Board on Rora` : "A Rora board";
+  const description =
+    truncate(row.description, 200) || `${itemCount} item${itemCount === 1 ? "" : "s"} curated by ${ownerName}`;
+
+  return {
+    type: SHARE_TYPES.BOARD,
+    id: row.id,
+    canonicalUrl,
+    slug,
+    verseType,
+    name: row.name || "Untitled board",
+    boardDescription: row.description || null,
+    title,
+    description,
+    previewImage: displayImage,
+    previewImages,
+    itemCount,
+    owner: creator
+      ? {
+          userId: creator.userId,
+          username: creator.username,
+          displayName: ownerName,
+          profilePicture: resolveProfilePicture(creator.profilePicture),
+        }
+      : null,
+    createdAt: row.created_at || null,
+    updatedAt: row.updated_at || null,
+    destination,
+  };
+}
+
+async function buildProfilePayload({ user, profile }) {
+  const counts = await shareModel.getProfilePublicCounts(user.id);
+  const slug = buildSlug(user.username || `user-${user.id}`);
+  const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.PROFILE, id: user.username || user.id, slug });
+  const destination = buildInAppDestination({
+    type: SHARE_TYPES.PROFILE,
+    descriptor: { username: user.username, userId: user.id },
+  });
+
+  const displayName = user.name || user.username || "A Rora profile";
+  const bio = truncate(profile?.bio, 200);
+  const title = user.username ? `@${user.username} · Rora` : `${displayName} · Rora`;
+  const description = bio || `${displayName} on Rora`;
+
+  return {
+    type: SHARE_TYPES.PROFILE,
+    id: user.id,
+    canonicalUrl,
+    slug,
+    title,
+    description,
+    user: {
+      userId: user.id,
+      username: user.username,
+      displayName,
+      bio: profile?.bio || null,
+      profilePicture: resolveProfilePicture(profile?.profile_picture),
+      bannerPicture: profile?.banner_picture || null,
+    },
+    previewImage: profile?.banner_picture || resolveProfilePicture(profile?.profile_picture),
+    counts: {
+      contentCount: counts.contentCount,
+    },
+    createdAt: user.created_at || null,
+    destination,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Phase S2 — Canonical resolver
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve a /s/:type/:id share descriptor into the public payload.
+ * Throws ApiError on:
+ *   - 400 invalid_share_type — type isn't one of the four known kinds
+ *   - 400 invalid_share_id   — id isn't a usable identifier
+ *   - 404 share_not_found    — object doesn't exist
+ *   - 403 share_blocked      — object exists but isn't shareable (with detail code)
+ *
+ * Returns the public payload object (Phase S3 contract).
+ */
+export async function resolveShare({ type, id }) {
+  const normalizedType = String(type || "").trim().toLowerCase();
+  if (!isValidShareType(normalizedType)) {
+    throw new ApiError("invalid_share_type", "Unknown share type.", 400);
+  }
+
+  const rawId = String(id || "").trim();
+  if (!rawId) {
+    throw new ApiError("invalid_share_id", "Missing share id.", 400);
+  }
+
+  switch (normalizedType) {
+    case SHARE_TYPES.POST: {
+      const row = await shareModel.getMainPostForShare(rawId);
+      const rule = isMainPostShareable(row);
+      if (!rule.shareable) {
+        const status = rule.code === "post_not_found" ? 404 : 403;
+        throw new ApiError(rule.code, rule.message, status);
+      }
+      return await buildMainPostPayload(row);
+    }
+    case SHARE_TYPES.VERSE_POST: {
+      const row = await shareModel.getVersePostForShare(rawId);
+      const rule = isVersePostShareable(row);
+      if (!rule.shareable) {
+        const status = rule.code === "verse_post_not_found" ? 404 : 403;
+        throw new ApiError(rule.code, rule.message, status);
+      }
+      return await buildVersePostPayload(row);
+    }
+    case SHARE_TYPES.BOARD: {
+      const row = await shareModel.getBoardForShare(rawId);
+      const rule = isBoardShareable(row);
+      if (!rule.shareable) {
+        const status = rule.code === "board_not_found" ? 404 : 403;
+        throw new ApiError(rule.code, rule.message, status);
+      }
+      return await buildBoardPayload(row);
+    }
+    case SHARE_TYPES.PROFILE: {
+      const found = await shareModel.getProfileForShare(rawId);
+      const rule = isProfileShareable(found || {});
+      if (!rule.shareable) {
+        const status = rule.code === "profile_not_found" ? 404 : 403;
+        throw new ApiError(rule.code, rule.message, status);
+      }
+      return await buildProfilePayload(found);
+    }
+    default:
+      throw new ApiError("invalid_share_type", "Unknown share type.", 400);
+  }
+}
+
+/**
+ * Convenience: produce a canonical URL for a known shareable object without
+ * also enforcing shareability. Useful for places that already have the row
+ * (e.g. when generating "Copy link" affordances on items the user owns).
+ *
+ * Callers must guarantee the object is actually shareable — this is just a
+ * URL helper, not a permission check.
+ */
+export function buildCanonicalUrlFor({ type, id, slugSource }) {
+  return buildCanonicalUrl({ type, id, slug: slugSource });
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Phase S6 — Lightweight attribution
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Best-effort: bump the share-open counter for posts. Non-load-bearing —
+ * if it fails, the share contract still succeeds.
+ */
+export async function recordShareOpen({ type, id }) {
+  if (type === SHARE_TYPES.POST || type === SHARE_TYPES.VERSE_POST) {
+    await shareModel.incrementPostShareOpen(id);
+  }
+  // Boards and profiles intentionally have no attribution counter — adding
+  // one here would mean a new column / table, which the brief explicitly
+  // calls out as out of scope unless cheap.
+}

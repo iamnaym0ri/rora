@@ -207,6 +207,22 @@ export default function AestheticTabletBoardBlock() {
               <button
                 type="button"
                 className="aest-boardDetail__action"
+                onClick={() => emitIntent({
+                  type: "SHARE_BOARD",
+                  from: "AestheticTabletBoardBlock",
+                  payload: {
+                    boardId: boardDetail?.id || selectedBoardId,
+                    boardTitle: boardDetail?.name || boardDetail?.title || selection?.boardTitle || "Board",
+                    board: boardDetail || selection || null,
+                    verseType,
+                  },
+                })}
+              >
+                Share
+              </button>
+              <button
+                type="button"
+                className="aest-boardDetail__action"
                 onClick={exitBoardToList}
                 aria-label="Back to boards"
                 title="Back to boards"

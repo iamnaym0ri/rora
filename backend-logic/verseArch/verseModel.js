@@ -2762,6 +2762,86 @@ export async function fetchVerseBySlug(slug) {
   return data;
 }
 
+export async function countActiveRooms(verseId) {
+  const { count, error } = await supabase
+    .from("verse_chat_rooms")
+    .select("id", { count: "exact", head: true })
+    .eq("verse_id", verseId)
+    .eq("status", "active");
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function sumVersePostLikes(verseId) {
+  const { data: membershipRows, error: membershipError } = await supabase
+    .from("verse_memberships")
+    .select("subaccount_id")
+    .eq("verse_id", verseId)
+    .not("subaccount_id", "is", null);
+  if (membershipError) throw membershipError;
+
+  const subaccountIds = (membershipRows || []).map((row) => row.subaccount_id).filter(Boolean);
+  if (subaccountIds.length === 0) return 0;
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("like_count")
+    .in("verse_subaccount_id", subaccountIds);
+  if (error) throw error;
+  return (data || []).reduce((sum, row) => sum + Math.max(0, Number(row?.like_count || 0)), 0);
+}
+
+export async function fetchVerseLastActivityAt(verseId) {
+  const [roomsRes, membershipsRes] = await Promise.all([
+    supabase
+      .from("verse_chat_rooms")
+      .select("id")
+      .eq("verse_id", verseId)
+      .eq("status", "active"),
+    supabase
+      .from("verse_memberships")
+      .select("subaccount_id")
+      .eq("verse_id", verseId)
+      .not("subaccount_id", "is", null),
+  ]);
+  if (roomsRes.error) throw roomsRes.error;
+  if (membershipsRes.error) throw membershipsRes.error;
+
+  const roomIds = (roomsRes.data || []).map((row) => row.id).filter(Boolean);
+  const subaccountIds = (membershipsRes.data || []).map((row) => row.subaccount_id).filter(Boolean);
+
+  const [chatRes, postsRes] = await Promise.all([
+    roomIds.length
+      ? supabase
+          .from("verse_chat_messages")
+          .select("created_at")
+          .in("room_id", roomIds)
+          .order("created_at", { ascending: false })
+          .limit(1)
+      : Promise.resolve({ data: [], error: null }),
+    subaccountIds.length
+      ? supabase
+          .from("rora_posts")
+          .select("created_at")
+          .in("verse_subaccount_id", subaccountIds)
+          .order("created_at", { ascending: false })
+          .limit(1)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (chatRes.error) throw chatRes.error;
+  if (postsRes.error) throw postsRes.error;
+
+  const timestamps = [
+    chatRes.data?.[0]?.created_at || null,
+    postsRes.data?.[0]?.created_at || null,
+  ]
+    .map((value) => (value ? new Date(value).getTime() : Number.NaN))
+    .filter((value) => Number.isFinite(value));
+
+  if (timestamps.length === 0) return null;
+  return new Date(Math.max(...timestamps)).toISOString();
+}
+
 export async function fetchMyVerses(userId) {
   const { data, error } = await supabase.rpc("get_my_verses", { p_user_id: userId });
   if (error) throw error;

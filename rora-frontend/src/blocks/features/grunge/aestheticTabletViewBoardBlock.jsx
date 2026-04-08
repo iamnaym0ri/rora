@@ -64,6 +64,22 @@ export default function AestheticTabletViewBoardBlock() {
           <Back size={20} />
         </button>
         <span className="aest-tablet-viewProfile-title">{boardTitle}</span>
+        <button
+          type="button"
+          className="aest-tablet-viewProfile-back"
+          onClick={() => emitIntent({
+            type: "SHARE_BOARD",
+            from: "AestheticTabletViewBoardBlock",
+            payload: {
+              boardId,
+              boardTitle,
+              board: boardDetail,
+            },
+          })}
+          aria-label="Share board"
+        >
+          Share
+        </button>
       </header>
 
       <div className="aest-tablet-viewBoard-body">

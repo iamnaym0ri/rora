@@ -113,6 +113,7 @@ export default function VerseCreatorFlow({ onClose }) {
   const [showcaseDescription, setShowcaseDescription] = useState("");
   const [showcaseHeroImageUrl, setShowcaseHeroImageUrl] = useState("");
   const [showcaseBackgroundImageUrl, setShowcaseBackgroundImageUrl] = useState("");
+  const [showcaseBrowseAnimationUrl, setShowcaseBrowseAnimationUrl] = useState("");
   const [showcaseStats, setShowcaseStats] = useState(() => EMPTY_SHOWCASE_STATS.map((row) => ({ ...row })));
   const slugCheckRef = useRef(null);
 
@@ -192,6 +193,7 @@ export default function VerseCreatorFlow({ onClose }) {
         showcaseBackgroundImageUrl.trim()
         || showcaseHeroImageUrl.trim()
         || (heroMode === "image" ? heroImageUrl.trim() : ""),
+      browseAnimationUrl: showcaseBrowseAnimationUrl.trim(),
       stats: normalizedShowcaseStats,
     },
     tone,
@@ -229,6 +231,7 @@ export default function VerseCreatorFlow({ onClose }) {
     privacy,
     roomsEnabled,
     showcaseBackgroundImageUrl,
+    showcaseBrowseAnimationUrl,
     showcaseDescription,
     showcaseHeroImageUrl,
     showcaseTitle,
@@ -472,7 +475,7 @@ export default function VerseCreatorFlow({ onClose }) {
                 <div className="vc-choiceSection vc-showcaseSection">
                   <div className="vc-showcaseSectionHead">
                     <span className="vc-label">My Verse carousel setup</span>
-                    <p>These fields control the title above the hero, the hero image, the full-screen background, the right-side description, and the stats shown in My Verses.</p>
+                    <p>These fields control the title above the hero, the hero image, the full-screen background, the library/search animation, the right-side description, and the stats shown in My Verses.</p>
                   </div>
 
                   <div className="vc-field">
@@ -514,6 +517,16 @@ export default function VerseCreatorFlow({ onClose }) {
                       value={showcaseBackgroundImageUrl}
                       onChange={(event) => setShowcaseBackgroundImageUrl(event.target.value)}
                       placeholder="Image shown behind the entire My Verses screen"
+                    />
+                  </div>
+
+                  <div className="vc-field">
+                    <label className="vc-label">Verse library animation URL <span className="vc-optional">used in search + library cards, falls back to the hero image</span></label>
+                    <input
+                      className="vc-input"
+                      value={showcaseBrowseAnimationUrl}
+                      onChange={(event) => setShowcaseBrowseAnimationUrl(event.target.value)}
+                      placeholder="Paste a GIF or animated image URL for library/search previews"
                     />
                   </div>
 

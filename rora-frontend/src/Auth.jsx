@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "./axios.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "./authContext.js";
+import { getCurrentClientPath, withNextQuery } from "./main/utils/authNext.js";
 import { clearPendingOAuthIntent, getPendingOAuthIntent } from "./main/utils/oauthIntent.js";
 import LegalConsentOverlay from "./components/LegalConsentOverlay.jsx";
 
@@ -61,7 +62,8 @@ export default function AuthProvider({ children }) {
     useEffect(() => {
         window.onSessionTimeout = () =>{
             setUser(null);
-            navigate("/login?session=expired", { replace: true });
+            const nextPath = getCurrentClientPath();
+            navigate(withNextQuery("/login?session=expired", nextPath), { replace: true });
         };
     }, [navigate]);
 
@@ -69,9 +71,11 @@ export default function AuthProvider({ children }) {
     useEffect(() => {
       const checkSession = async () => {
         const pendingOAuth = getPendingOAuthIntent();
-        const onAppRoute = typeof window !== "undefined"
-          && String(window.location?.pathname || "").startsWith("/app");
-        const shouldRetryOAuthSession = !!pendingOAuth && onAppRoute;
+        const pathname = typeof window !== "undefined"
+          ? String(window.location?.pathname || "")
+          : "";
+        const onAuthRoute = /^\/(?:login|register)(?:\/|$)/i.test(pathname);
+        const shouldRetryOAuthSession = !!pendingOAuth && !onAuthRoute;
         const attemptDelays = shouldRetryOAuthSession ? [0, 250, 750] : [0];
         const trace = String(pendingOAuth?.trace || "").trim();
 
@@ -118,7 +122,8 @@ export default function AuthProvider({ children }) {
           const params = new URLSearchParams({ error: "session_missing" });
           if (trace) params.set("oauth_trace", trace);
           params.set("oauth_bucket", "session_recovery_failed");
-          navigate(`/login?${params.toString()}`, { replace: true });
+          const nextPath = pendingOAuth?.next || getCurrentClientPath();
+          navigate(withNextQuery(`/login?${params.toString()}`, nextPath), { replace: true });
         }
         setLoading(false);
       };
@@ -258,4 +263,3 @@ export default function AuthProvider({ children }) {
         </AuthContext.Provider>
     );
 }
-

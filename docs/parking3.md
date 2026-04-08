@@ -1,111 +1,455 @@
-id,doc_type,doc_key,content,created_at,updated_at
-13,report,verse_system_v2_final_frontend_report,"Verse System V2 Final Frontend Report
+You are implementing the FRONTEND / UX side of Rora’s desktop-first external share system.
 
-Execution date: 2026-04-07
+The backend/public-contract pass is already complete.
+You must build against the contracts that actually landed.
+Do NOT invent backend semantics.
+Do NOT widen scope into mobile-native sharing.
+Do NOT redesign Rora’s style.
 
-1. Summary
+==================================================
+0. SOURCE OF TRUTH
+==================================================
 
-- This pass completed the final frontend/UI pass requested in `docs/parking3.md` against the frozen Verse System V2 backend contracts, with the work focused on the remaining productization gaps: owned-only My Verses, browse-library remodel, inbox-native verse invites, live creator preview, shell browse behavior, and owner-facing private-room membership management.
-- The frontend now treats My Verses as an owned-domain surface only, moves verse invites into Inbox as a first-class actionable event, uses the new `/verses/discover` contract for browse-library search/filter, and consumes the private-room member management endpoints through the room-management surface.
-- Verification in this pass is build-level. `cd rora-frontend && npm run build` passed on 2026-04-07.
+Read and follow these first:
 
-2. Source Of Truth Read
+1. `agent_docs.doc_key = 'rora_share_backend_report'`
+2. Existing Rora Main and Verse UI codebase
+3. Existing validated Verse System V2 frontend patterns
 
-- Read from live `agent_docs`:
-  - `verse_system_v2_backend_report`
-  - `verse_system_v2_frontend_report`
-- Audit mismatch:
-  - `verse_system_v2_backend_completion_report` was missing from `agent_docs` at execution time.
-  - I verified the live lookup returned no row, then used the repo copy at `docs/reports/verse-system-v2-backend-completion-report-2026-04-07.md` as the fallback source-of-truth document for the completion-pass contracts.
+If anything in older notes conflicts with the backend report, follow the backend report.
 
-3. Fixed
+==================================================
+1. WHAT YOU ARE BUILDING
+==================================================
 
-- F1 My Verses IA remodel:
-  - `GET /verses/mine` now requests `scope=owned`
-  - Joined and Invited are removed from the My Verses UI
-  - owned cards now consume backend-owned fields directly: `tagline`, `description`, `accent_color`, `hero_type`, `hero_value`, `last_activity_at`, `member_count`, `room_count`, `total_likes`
-  - empty state is now a rich black hero-card surface instead of a thin empty list
-  - shell background for My Verses is owned-hero-derived when available, otherwise black
-  - files: `rora-frontend/src/main/sections/VersesSection.jsx`, `rora-frontend/src/main/main.css`
+This is a desktop-first external share system for public Rora content.
 
-- F2 Inbox-native verse invites:
-  - added `verse_invite_received` to the inbox event registry as a first-class actionable event
-  - invite rows now render a verse-specific preview block using `action_payload`
-  - inbox accept now can navigate directly into the accepted verse when backend returns the verse slug
-  - opening a verse-invite inbox event now routes to `/join/:token` when the token is present in the stored nav target
-  - files: `rora-frontend/src/main/inbox/inboxEventRegistry.js`, `rora-frontend/src/main/inbox/useMainInbox.js`, `rora-frontend/src/main/components/MainInboxItem.jsx`, `rora-frontend/src/main/components/MainInboxOverlay.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/main.css`
+Shareable object types in scope:
+- Main post / tweet-like content
+- Aesthetic Verse post
+- Aesthetic board
+- Rora Main profile page
 
-- F3 Browse Library remodel:
-  - browse mode now consumes `GET /verses/discover`
-  - search uses the main-shell browse search input in browse mode
-  - template filtering is wired to the backend `template_key` filter
-  - browse mode renders shelf-based rectangular library cards for public user-created verses instead of the old hero-carousel browse override
-  - files: `rora-frontend/src/main/MainContext.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/sections/VersesSection.jsx`, `rora-frontend/src/main/main.css`
+Desktop-first share targets in scope:
+- Copy Link
+- Email
+- Reddit
+- X
+- Discord-friendly share behavior
+- existing internal "Send in Rora" should remain as a separate section
 
-- F4 Browse top-shell behavior:
-  - when Verse browse mode is active, the shell hides the left `Rora.sectionName` title treatment and hides inbox/create buttons from the opposite-side primary action cluster
-  - the top search surface is repurposed into a centered browse-library search bar
-  - files: `rora-frontend/src/main/MainContext.jsx`, `rora-frontend/src/main/MainShell.jsx`, `rora-frontend/src/main/main.css`
+This pass must make the system feel polished and professional, like a real major-platform share flow, while still matching Rora’s existing style and architecture.
 
-- F5 Create Verse live preview upgrade:
-  - creator preview now behaves like a live verse shell instead of a static hero card
-  - the preview reflects navbar preset/slots, layout preset, drawer usage, feed family mode, and room seeds while the user edits the builder choices
-  - files: `rora-frontend/src/pages/VerseCreatorFlow.jsx`, `rora-frontend/src/index.css`
+==================================================
+2. BACKEND CONTRACTS YOU MUST CONSUME
+==================================================
 
-- F6 Private room management UI:
-  - room management now includes a selected-room detail panel
-  - private rooms can show current members via `GET /verses/:id/rooms/:roomId/members`
-  - eligible member search is wired to `GET /verses/:id/rooms/:roomId/eligible-members`
-  - add-member flow uses `POST /verses/:id/rooms/:roomId/members`
-  - remove-member flow uses `DELETE /verses/:id/rooms/:roomId/members/:userId`
-  - public/private rooms are clearly distinguished and public rooms truthfully state that they have no explicit member list
-  - files: `rora-frontend/src/blocks/features/discoverRooms.jsx`, `rora-frontend/src/verse.css`
+You must build against the backend report exactly.
 
-4. Partially Fixed
+### Canonical public route
+Public share route:
+- `/s/:type/:id/:slug?`
 
-- Owner control panel:
-  - the previous pass already moved the owner panel into a command-room style and exposed real backend-backed controls
-  - this pass leaves that redesign in place and routes deeper room-member operations through the dedicated room-management surface rather than duplicating those controls in-panel
-  - result: functionally complete for the brief, but the admin-grammar comparison was not re-verified against every admin-shell token in a separate manual design review
+Types:
+- `post`
+- `verse-post`
+- `board`
+- `profile`
 
-- Browse library categorization:
-  - browse mode now uses shelf rows and rectangular cards as requested
-  - category grouping is intentionally derived from real available data (`latest` plus `template_key` shelves), because the backend discover contract does not provide recommendation buckets or ranking metadata for user-created verses
+### Public landing payload API
+Use:
+- `GET /api/share/resolve/:type/:id`
 
-5. Deferred
+This returns the public-safe payload for the landing page.
 
-- No fake analytics were introduced for browse or My Verses beyond the backend-provided counts.
-- No arbitrary slot-by-slot navbar editor was added; the creator flow still uses bounded presets that compile to valid slot objects.
-- No separate frontend-only room-permission model was invented beyond the owner/member truth exposed by the backend.
+### Canonical URL builder
+Use:
+- `POST /api/share/canonical`
 
-6. Audit Mismatch / Known Risk
+This is for in-app share button/link generation.
+Do NOT rebuild canonical URLs manually from random window location state if the backend already gives you the right value.
 
-- `agent_docs.doc_key='verse_system_v2_backend_completion_report'` was missing at execution time even though `docs/parking3.md` listed it as required source-of-truth input. The local durable report was used as fallback after verifying the live key was absent.
-- Inbox action routing still posts through the mounted frontend path `/rora/main/inbox/action`, which maps to the backend inbox-action contract. I preserved the real mounted route instead of force-renaming the client path to match the brief wording literally.
-- This pass did not run live browser interaction proof for:
-  - inbox accept/decline against a real `verse_invite_received` event
-  - browse-library enter flow against live public user-created verses
-  - private-room add/remove flows against live room data
-  - creator-flow runtime preview behavior beyond build verification
+### Auth redirect contract
+The backend supports `next`-driven redirect flow.
 
-7. Verification
+Frontend responsibilities later in this brief:
+- public share landing page should pass `next=<share-path>` into login / OAuth flows
+- login page must respect `next`
+- register-complete page must pass `next` through and honor the validated return value from backend
 
-- `cd rora-frontend && npm run build`
-  - Result: PASS
-  - Date: 2026-04-07
+### Shareability truth
+Only public/shareable objects should render working external share flows.
+If the backend says an object is not shareable, frontend must fail gracefully.
 
-8. Files Changed
+### Unfurl architecture
+The backend already handles:
+- bot/crawler requests at `/s/...`
+- OG/Twitter metadata
+- human redirect to the SPA mirror route
 
-- `rora-frontend/src/main/MainContext.jsx`
-- `rora-frontend/src/main/MainShell.jsx`
-- `rora-frontend/src/main/inbox/inboxEventRegistry.js`
-- `rora-frontend/src/main/inbox/useMainInbox.js`
-- `rora-frontend/src/main/components/MainInboxItem.jsx`
-- `rora-frontend/src/main/components/MainInboxOverlay.jsx`
-- `rora-frontend/src/main/sections/VersesSection.jsx`
-- `rora-frontend/src/pages/VerseCreatorFlow.jsx`
-- `rora-frontend/src/blocks/features/discoverRooms.jsx`
-- `rora-frontend/src/main/main.css`
-- `rora-frontend/src/index.css`
-- `rora-frontend/src/verse.css`
-",2026-04-07 19:01:02.189384+00,2026-04-07 19:01:02.189384+00
+Frontend does NOT need to solve unfurls.
+Frontend needs to solve:
+- the SPA route at `/s/:type/:id/:slug?`
+- rendering the share landing page for humans
+
+==================================================
+3. PRODUCT / UX DOCTRINE
+==================================================
+
+The current "Share To Friend" modal is too internal, too narrow, and too weak for this feature.
+
+The new share system should feel like:
+- a serious external share surface
+- easy to understand
+- polished
+- desktop-friendly
+- aligned with the rest of polished Rora Main
+
+It should not feel like:
+- an internal-only forwarding popover
+- a cheap utility modal
+- a random generic share plugin
+- a mobile-first social SDK hack
+
+The system should clearly separate:
+
+### A. Share outside Rora
+- Copy Link
+- Email
+- Reddit
+- X
+- Discord-friendly action
+
+### B. Share inside Rora
+- Send in Rora / share to friend
+
+Do not merge those into one messy undifferentiated list.
+
+==================================================
+4. STRICT STYLE / THEME RULES
+==================================================
+
+Do NOT change Rora’s style/theme.
+
+Absolutely do NOT:
+- add new bright accent colors not already justified by the surface
+- add rainbow gradients
+- add generic SaaS dashboard styling
+- make the share flow look like a third-party widget
+- use off-brand cards/buttons/fonts
+
+Everything must match polished Rora Main.
+
+Use the existing codebase as reference for:
+- panel styling
+- button hierarchy
+- spacing rhythm
+- blurred/dark shell language
+- typography hierarchy
+- subtle contrast and line weight
+
+The share system should feel like it was always part of Rora.
+
+==================================================
+5. IMPLEMENTATION GOALS
+==================================================
+
+This pass must deliver all of the following:
+
+A. redesigned share sheet
+B. public landing pages in the SPA
+C. guest-view but interaction-gated behavior
+D. login + OAuth `next` handling on frontend
+E. register-complete `next` handling
+F. share entry points on all in-scope object types
+G. professional desktop share actions
+H. polished UX and route flow
+
+==================================================
+6. IMPLEMENTATION ORDER
+==================================================
+
+Work in this exact order.
+
+--------------------------------------------------
+F1 — BUILD THE NEW SHARE SHEET
+--------------------------------------------------
+
+Replace / upgrade the current share modal/popover behavior.
+
+### Target behavior
+The share sheet must be broader and more capable than the current “Share To Friend” modal.
+
+Structure it into two clear sections:
+
+#### Section 1 — Share outside Rora
+Include:
+- Copy Link
+- Email
+- Reddit
+- X
+- Discord-friendly action
+
+#### Section 2 — Send in Rora
+Retain internal user-to-user share behavior as a distinct secondary section.
+
+### Object types that must expose share entry
+Add the share entry point for:
+- Main posts / tweets
+- Aesthetic Verse posts
+- Aesthetic boards
+- Rora Main profile page
+
+### Rules
+- use backend canonical builder contract where appropriate
+- do not fabricate URLs
+- if object is not shareable, surface graceful disabled/error behavior
+- keep the sheet polished and desktop-first
+- do not let internal-share UI dominate the surface anymore
+
+### Discord-friendly behavior
+For desktop v1, do not pretend you have a deep Discord-native integration.
+The practical flow should be link-first.
+A good implementation is:
+- Copy Link as the primary reliable action
+- optionally a "Copy for Discord" or "Copy link" action styled/referenced appropriately
+- do not build fragile fake deep integration
+
+### Email / Reddit / X
+Implement proper desktop share intent behavior for these.
+Do it cleanly and consistently.
+
+--------------------------------------------------
+F2 — SPA PUBLIC SHARE ROUTE
+--------------------------------------------------
+
+Implement the SPA route:
+- `/s/:type/:id/:slug?`
+
+This is the human-facing route the backend already redirects to.
+
+This route must:
+- call `GET /api/share/resolve/:type/:id`
+- render the correct public landing page
+- work for logged-out users
+- degrade gracefully on 403/404/not-shareable states
+
+Do NOT create four entirely separate unconnected pages if a unified shell with per-type rendering is cleaner.
+A shared “ShareLandingPage” with typed renderer branches is acceptable and preferred if it stays clean.
+
+--------------------------------------------------
+F3 — PUBLIC LANDING PAGE RENDERING
+--------------------------------------------------
+
+Build the logged-out / public landing experience for each object type.
+
+### Shared UX truth
+A visitor from outside Rora should be able to:
+- view the shared object
+- understand what it is
+- understand who posted/shared it
+- feel invited into Rora
+
+But they should NOT be able to fully interact until logged in.
+
+### Interaction gating
+Logged-out users may:
+- read/view the public object
+- scroll and inspect the public presentation
+
+Logged-out users may NOT:
+- like
+- reply
+- save
+- board-add
+- follow where blocked
+- perform deep app-native actions
+
+If they attempt interaction:
+- show a clean prompt to sign in / create account
+- preserve `next` so they return to this exact shared object after auth
+
+### Per-type rendering requirements
+
+#### post
+Render:
+- creator identity
+- public text/body
+- media if present
+- counts if backend payload includes them
+- clean CTA to sign in for interaction
+
+#### verse-post
+Render:
+- creator identity
+- verse context label
+- text/media
+- content-family appropriate display if backend exposes enough
+- clean CTA to sign in for interaction
+
+#### board
+Render:
+- board title
+- board description
+- owner identity
+- preview/collage images
+- item count if present
+- sign-in CTA
+
+#### profile
+Render:
+- profile identity
+- bio/tagline
+- avatar / banner
+- safe public counts if present
+- maybe recent public content preview if returned
+- CTA to sign in / join Rora
+
+The landing pages should feel premium, not like a stripped raw JSON card.
+
+--------------------------------------------------
+F4 — LOGIN PAGE `next` HANDLING
+--------------------------------------------------
+
+The backend report explicitly says password login stayed SPA-owned.
+
+You must implement frontend login handling so that:
+
+- if user is on `/login?next=/s/...`
+- and they successfully log in
+- frontend navigates to that `next` path
+
+Also:
+- when the share landing page offers Google/Discord OAuth sign-in
+- pass `next=<current share path>` through to the OAuth start URL exactly as the backend expects
+
+Do not invent a new auth flow.
+Use the backend contract exactly.
+
+--------------------------------------------------
+F5 — REGISTER COMPLETE `next` HANDLING
+--------------------------------------------------
+
+The backend report says:
+- the OAuth new-signup flow forwards `next`
+- `oauthCompleteProfile` accepts `next`
+- it returns a validated `next` in the response
+
+Frontend must now implement the missing half:
+
+- RegisterComplete page reads `next` from query
+- sends it in the `oauthCompleteProfile` request body
+- on success, navigates to the returned validated `next`
+
+This is required for the share feature to feel complete.
+Do not leave signup users stranded on a generic post-auth page.
+
+--------------------------------------------------
+F6 — OBJECT-SPECIFIC SHARE ENTRY POINTS
+--------------------------------------------------
+
+Add or upgrade share buttons/entry points in all in-scope surfaces:
+
+### Main posts / tweets
+- share button opens the new share sheet
+
+### Aesthetic Verse posts
+- share button opens the new share sheet
+- preserve current Verse styling and interaction conventions
+
+### Boards
+- add a proper external share entry point if missing
+- use board canonical share contract
+
+### Rora Main profile page
+- add external share entry point
+- it should feel natural in the profile shell, not bolted on
+- do not disturb the rest of the profile page layout
+
+Make sure the object passed into the share sheet carries:
+- correct `type`
+- canonical id
+- slug or slug-safe label if needed
+- enough context to request the canonical share URL cleanly
+
+--------------------------------------------------
+F7 — UX / COPY / FEEDBACK POLISH
+--------------------------------------------------
+
+Polish all user-facing feedback states.
+
+Required:
+- success feedback on copy link
+- error feedback if share link resolution fails
+- disabled/unavailable state if object is not publicly shareable
+- clean loading state in public landing pages
+- graceful 403 / 404 / non-shareable public page states
+- clear sign-in CTA copy that explains "view is public, interaction requires account"
+
+The result should feel professional and intentional.
+
+--------------------------------------------------
+F8 — REGRESSION / FLOW ALIGNMENT
+--------------------------------------------------
+
+Do a final sanity pass so this new share feature does not regress:
+- existing internal “Send in Rora” share
+- main post UI
+- aesthetic post UI
+- board surfaces
+- profile page layout
+- login flow
+- OAuth flow
+- register-complete flow
+
+Do not break current polished Rora Main just to cram the share feature in.
+
+==================================================
+7. IMPLEMENTATION RULES
+==================================================
+
+- Do not invent backend contracts.
+- Do not build mobile-native sharing.
+- Do not flatten external and internal sharing into one messy interaction.
+- Do not restyle Rora.
+- Do not use fake URLs when backend provides canonical ones.
+- Do not leave the public landing page looking raw or unfinished.
+- Do not break existing login / OAuth / register-complete flows.
+- Prefer one strong shared landing architecture with typed renderers over many scattered one-off pages.
+
+==================================================
+8. VERIFICATION
+==================================================
+
+After implementation, verify at minimum:
+
+1. Main post share entry opens the new share sheet
+2. Aesthetic verse post share entry opens the new share sheet
+3. Board share entry opens the new share sheet
+4. Profile page share entry opens the new share sheet
+5. Copy Link uses the canonical backend-generated URL
+6. `/s/:type/:id/:slug?` route renders a public landing page in the SPA
+7. Logged-out users can view but not deeply interact
+8. Login page honors `next`
+9. OAuth start URLs preserve `next`
+10. RegisterComplete honors returned validated `next`
+11. Public 403/404/shareability failures render cleanly
+12. Build passes
+
+If any backend contract is missing in practice despite the report, document it precisely rather than faking around it.
+
+==================================================
+9. REPORTING
+==================================================
+
+Write a report to `agent_docs`:
+
+```js
+await supabase
+  .from('agent_docs')
+  .upsert({
+    doc_type: 'report',
+    doc_key: 'rora_share_frontend_report',
+    content: reportContent,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'doc_key' });

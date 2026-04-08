@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
@@ -1416,6 +1417,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
                   <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>
                 </button>
+                <button
+                  type="button"
+                  className="v-postFocus-tabletAction"
+                  onClick={() => handleIntent("SHARE_POST", { postId: post?.id, post, verseType })}
+                >
+                  <span className="v-postFocus-tabletActionIcon"><Share2 size={16} /></span>
+                  <span className="v-postFocus-tabletActionValue">Share</span>
+                </button>
                 <span className="v-postFocus-tabletStat" aria-label="Board saves">
                   <span className="v-postFocus-tabletActionIcon"><StarI /></span>
                   <span className="v-postFocus-tabletActionValue">{post?.saveCount ?? 0}</span>
@@ -1756,6 +1765,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         <div className="v-postFocus-statRow action" onClick={() => setLeftView("saves")}>
                           <div className="v-postFocus-statLabel"><StarI /><p>Board Saves</p></div>
                           <div className="v-postFocus-statValue">{post?.saveCount ?? 0}</div>
+                        </div>
+                        <div className="v-postFocus-statRow action" onClick={() => handleIntent("SHARE_POST", { postId: post?.id, post, verseType })}>
+                          <div className="v-postFocus-statLabel"><Share2 size={16} /><p>Share</p></div>
+                          <div className="v-postFocus-statValue">Open</div>
                         </div>
                       </>
                     ) : (

@@ -1,3 +1,5 @@
+import { normalizeNextPath } from "./authNext.js";
+
 const OAUTH_PENDING_KEY = "rora.oauth.pending";
 const OAUTH_PENDING_TTL_MS = 15 * 60 * 1000;
 const OAUTH_TRACE_KEY = "rora.oauth.trace";
@@ -19,24 +21,27 @@ function parsePending(raw) {
     const intent = String(parsed.intent || "").trim().toLowerCase();
     const createdAt = Number(parsed.createdAt || 0);
     const trace = String(parsed.trace || "").trim();
+    const next = String(parsed.next || "").trim();
     if (!provider || !intent || !Number.isFinite(createdAt) || createdAt <= 0) return null;
 
     if (Date.now() - createdAt > OAUTH_PENDING_TTL_MS) return null;
-    return { provider, intent, createdAt, trace };
+    return { provider, intent, createdAt, trace, next };
   } catch {
     return null;
   }
 }
 
-export function setPendingOAuthIntent({ provider, intent }) {
+export function setPendingOAuthIntent({ provider, intent, next = "" }) {
   if (typeof window === "undefined") return;
   try {
     const trace = createTraceId();
+    const safeNext = normalizeNextPath(next, "");
     const payload = {
       provider: String(provider || "").trim().toLowerCase(),
       intent: String(intent || "").trim().toLowerCase(),
       createdAt: Date.now(),
       trace,
+      ...(safeNext ? { next: safeNext } : {}),
     };
     if (!payload.provider || !payload.intent) return;
     window.sessionStorage.setItem(OAUTH_PENDING_KEY, JSON.stringify(payload));

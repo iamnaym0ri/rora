@@ -20,20 +20,21 @@ import {
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
-import animeVerseGif from "../assets/anime2.gif";
-import aestheticVerseGif from "../assets/grunge2.gif";
-import carVerseGif from "../assets/car.gif";
-import techVerseGif from "../assets/tech.gif";
 import starIcon from "../assets/star.png";
 import MainProvider from "./MainContext.jsx";
 import MainContent from "./MainContent.jsx";
 import MainInboxOverlay from "./components/MainInboxOverlay.jsx";
 import { normalizeFocusTarget, normalizeNavTarget } from "./inbox/inboxEventRegistry.js";
 import useMainInbox from "./inbox/useMainInbox.js";
-import { mergeVerseMetadata } from "./utils/verseVisuals.js";
+import {
+  getVerseMeta,
+  mergeVerseMetadata,
+  resolveBrowsePreviewAsset,
+} from "./utils/verseVisuals.js";
 import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
+import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
@@ -59,13 +60,6 @@ const SECTION_SHELL_META = {
 
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
 const TABLET_MAIN_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
-const VERSE_SEARCH_GIF_MAP = {
-  aesthetics: aestheticVerseGif,
-  aesthetic: aestheticVerseGif,
-  anime: animeVerseGif,
-  car: carVerseGif,
-  tech: techVerseGif,
-};
 
 function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
   return (
@@ -130,11 +124,6 @@ function resolveVerseSearchTagline(meta = {}) {
   ).trim();
 }
 
-function resolveVerseSearchGif(verseKey) {
-  const key = normalizeVerseKey(verseKey);
-  return VERSE_SEARCH_GIF_MAP[key] || null;
-}
-
 function scoreVerseMatch(query, key, title, tagline) {
   const q = normalizeSearchText(query);
   if (!q) return Number.POSITIVE_INFINITY;
@@ -156,7 +145,7 @@ function normalizeRequestState(value) {
   return "none";
 }
 
-function MainShellInner() {
+function MainShellInner({ customStageContent = null }) {
   const navigate = useNavigate();
   const location = useLocation();
   const {
@@ -222,6 +211,13 @@ function MainShellInner() {
     setSearchResults({ users: [], verses: [], errors: [] });
   }, []);
 
+  const returnToVerseLibrary = useCallback(() => {
+    clearSearchUi();
+    setQuickAccessDropdownOpen(false);
+    setVerseSettingsOpen(false);
+    navigate("/main/verses", { state: { openVerseLibrary: true } });
+  }, [clearSearchUi, navigate, setVerseSettingsOpen]);
+
   const {
     events: inboxEvents,
     filter: inboxFilter,
@@ -247,9 +243,12 @@ function MainShellInner() {
   );
 
   const isVerseBrowseChrome = activeSection === "verses" && verseBrowseMode;
+  const isVersePreviewChrome = activeSection === "verses"
+    && /^\/main\/[^/?#]+\/preview\/?$/i.test(String(location.pathname || ""));
   const topChromeSearchValue = isVerseBrowseChrome ? verseBrowseSearch : searchQuery;
   const topChromeSetSearchValue = isVerseBrowseChrome ? setVerseBrowseSearch : setSearchQuery;
   const topChromePlaceholder = isVerseBrowseChrome ? "Search the library" : shellMeta.placeholder;
+  const topChromeTrimmedSearch = String(topChromeSearchValue || "").trim();
 
   const sectionLabel = useMemo(
     () => NAV_ITEMS.find((item) => item.key === activeSection)?.label || "Feed",
@@ -531,9 +530,13 @@ function MainShellInner() {
     }
   }, [actOnInboxEvent, closeInbox, navigate]);
 
-  const runSearch = useCallback(async ({ modeOverride = null } = {}) => {
-    const q = searchQuery.trim();
+  const runSearch = useCallback(async ({ modeOverride = null, queryOverride = null } = {}) => {
     const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase();
+    const q = String(
+      queryOverride != null
+        ? queryOverride
+        : (mode === "verses" ? topChromeTrimmedSearch : searchQuery.trim())
+    ).trim();
 
     if (!q) {
       clearSearchUi();
@@ -545,34 +548,82 @@ function MainShellInner() {
     setSearchOpen(true);
 
     if (mode === "verses") {
+      setSearching(true);
       const query = normalizeSearchText(q);
-      const verseRows = Object.values(verseSearchMetadata || {})
-        .map((meta) => {
-          const verseKey = normalizeVerseKey(meta?.verseKey || meta?.verseType || "");
-          if (!verseKey) return null;
-          const displayName = String(meta?.displayName || titleCaseVerse(verseKey)).trim();
-          const tagline = resolveVerseSearchTagline(meta);
-          const score = scoreVerseMatch(query, verseKey, displayName, tagline);
-          if (!Number.isFinite(score)) return null;
-          return {
-            verseKey,
-            verseType: verseKey,
-            title: displayName,
-            tagline,
-            gifUrl: resolveVerseSearchGif(verseKey),
-            score,
-          };
-        })
-        .filter(Boolean)
-        .sort((left, right) => {
-          if (left.score !== right.score) return left.score - right.score;
-          return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
+      try {
+        const res = await axios.get("/verses/discover", {
+          params: {
+            q,
+            limit: 24,
+          },
         });
+        const verseRows = (Array.isArray(res.data?.verses) ? res.data.verses : [])
+          .map((row) => {
+            const verseKey = normalizeVerseKey(row?.slug || row?.verseType || row?.verseKey || "");
+            if (!verseKey) return null;
+            const meta = getVerseMeta(verseKey, verseSearchMetadata);
+            const displayName = String(row?.name || meta?.displayName || titleCaseVerse(verseKey)).trim();
+            const tagline = String(
+              row?.tagline
+              || row?.description
+              || resolveVerseSearchTagline(meta)
+            ).trim();
+            const score = scoreVerseMatch(query, verseKey, displayName, tagline);
+            if (!Number.isFinite(score)) return null;
+            return {
+              verseKey,
+              verseType: verseKey,
+              slug: String(row?.slug || verseKey).trim(),
+              title: displayName,
+              tagline,
+              previewUrl: resolveBrowsePreviewAsset(row, meta),
+              score,
+            };
+          })
+          .filter(Boolean)
+          .sort((left, right) => {
+            if (left.score !== right.score) return left.score - right.score;
+            if (!!left.previewUrl !== !!right.previewUrl) return Number(!!right.previewUrl) - Number(!!left.previewUrl);
+            return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
+          });
 
-      if (searchRunIdRef.current !== runId) return;
-      setSearching(false);
-      setSearchResults({ users: [], verses: verseRows, errors: [] });
-      return;
+        if (searchRunIdRef.current !== runId) return;
+        setSearchResults({ users: [], verses: verseRows, errors: [] });
+        return;
+      } catch {
+        const fallbackRows = Object.values(verseSearchMetadata || {})
+          .map((meta) => {
+            const verseKey = normalizeVerseKey(meta?.verseKey || meta?.verseType || "");
+            if (!verseKey) return null;
+            const displayName = String(meta?.displayName || titleCaseVerse(verseKey)).trim();
+            const tagline = resolveVerseSearchTagline(meta);
+            const score = scoreVerseMatch(query, verseKey, displayName, tagline);
+            if (!Number.isFinite(score)) return null;
+            return {
+              verseKey,
+              verseType: verseKey,
+              slug: verseKey,
+              title: displayName,
+              tagline,
+              previewUrl: resolveBrowsePreviewAsset(null, meta),
+              score,
+            };
+          })
+          .filter(Boolean)
+          .sort((left, right) => {
+            if (left.score !== right.score) return left.score - right.score;
+            if (!!left.previewUrl !== !!right.previewUrl) return Number(!!right.previewUrl) - Number(!!left.previewUrl);
+            return String(left.title || left.verseType).localeCompare(String(right.title || right.verseType));
+          });
+
+        if (searchRunIdRef.current !== runId) return;
+        setSearchResults({ users: [], verses: fallbackRows, errors: [] });
+        return;
+      } finally {
+        if (searchRunIdRef.current === runId) {
+          setSearching(false);
+        }
+      }
     }
 
     setSearching(true);
@@ -597,15 +648,15 @@ function MainShellInner() {
         setSearching(false);
       }
     }
-  }, [clearSearchUi, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
+  }, [clearSearchUi, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
 
   useEffect(() => {
     if (shellMeta.searchMode !== "verses") return;
     const timer = setTimeout(() => {
-      void runSearch({ modeOverride: "verses" });
+      void runSearch({ modeOverride: "verses", queryOverride: topChromeTrimmedSearch });
     }, 110);
     return () => clearTimeout(timer);
-  }, [runSearch, searchQuery, shellMeta.searchMode, verseSearchMetadata]);
+  }, [runSearch, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
 
   const openVerseFromMain = useCallback((rawVerseKey, { unauthorizedMessage = "Cant enter, in development" } = {}) => {
     const verseKey = normalizeVerseKey(rawVerseKey);
@@ -615,6 +666,13 @@ function MainShellInner() {
       return false;
     }
     navigate(`/verse/${encodeURIComponent(verseKey)}`);
+    return true;
+  }, [navigate]);
+
+  const openVersePreviewFromMain = useCallback((rawSlug) => {
+    const slug = String(rawSlug || "").trim();
+    if (!slug) return false;
+    navigate(buildVersePreviewPath(slug));
     return true;
   }, [navigate]);
 
@@ -918,7 +976,7 @@ function MainShellInner() {
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
   const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
   const useTabletQuickAccess = isTabletChromeLayout && showPinnedWorkbench;
-  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && !isVerseBrowseChrome;
+  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
   const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile"
@@ -1056,7 +1114,9 @@ function MainShellInner() {
         <div className={`main-top-left${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
           {!isVerseBrowseChrome ? (
             <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
-          ) : null}
+          ) : (
+            <p className="main-browse-library-navTitle">Verse Liblary</p>
+          )}
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
             ref={searchSurfaceRef}
@@ -1075,28 +1135,30 @@ function MainShellInner() {
                     {searchResults.verses.map((row, index) => (
                       (() => {
                         const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                        const verseRouteKey = String(row.slug || verseKey).trim();
                         const comingSoon = isComingSoonVerse(verseKey);
                         return (
                           <button
                             key={`verse-inline-${row.verseType || row.verseKey || index}`}
                             type="button"
                             className="main-search-verse-card"
-                            style={row.gifUrl ? {
-                              backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                            style={row.previewUrl ? {
+                              backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
                             } : undefined}
                             onClick={() => {
-                              if (verseKey) {
+                              if (verseKey && verseRouteKey) {
                                 void emitVerseClick({
                                   verseKey,
                                   surface: "search",
                                   context: {
                                     source: "search",
-                                    query: searchQuery.trim(),
+                                    query: topChromeTrimmedSearch,
                                     rank: index + 1,
                                     ui: "card",
                                   },
                                 });
-                                openVerseFromMain(verseKey);
+                                if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
+                                else openVerseFromMain(verseRouteKey);
                               }
                               clearSearchUi();
                             }}
@@ -1143,7 +1205,7 @@ function MainShellInner() {
           </div>
         </div>
 
-        <div className={`main-top-right${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
+        <div className={`main-top-right${isVerseBrowseChrome ? " is-verse-browse" : ""}${isVersePreviewChrome ? " is-preview-route" : ""}`}>
           {viewingOtherProfile ? (
             <button
               type="button"
@@ -1155,7 +1217,7 @@ function MainShellInner() {
               <ChevronLeft size={18} />
             </button>
           ) : null}
-          {activeSection === "verses" ? (
+          {activeSection === "verses" && !isVersePreviewChrome ? (
             <button
               type="button"
               className="main-top-browse-toggle"
@@ -1167,7 +1229,18 @@ function MainShellInner() {
               <span>{verseBrowseMode ? "Exit Browse" : "Browse Library"}</span>
             </button>
           ) : null}
-          {showPinnedWorkbench ? (
+          {isVersePreviewChrome ? (
+            <button
+              type="button"
+              className="main-top-browse-toggle main-top-preview-back-btn"
+              onClick={returnToVerseLibrary}
+              aria-label="Back to Verse Liblary"
+              title="Back to Verse Liblary"
+            >
+              <ChevronLeft size={15} />
+              <span>Back to Verse Liblary</span>
+            </button>
+          ) : showPinnedWorkbench ? (
             useTabletQuickAccess ? (
               <div
                 ref={quickAccessRef}
@@ -1311,22 +1384,26 @@ function MainShellInner() {
             </div>
             )
           ) : null}
-          <button
-            type="button"
-            className="main-circle-btn main-top-verse-settings-btn"
-            onClick={() => setVerseSettingsOpen((v) => !v)}
-            aria-label="Verse settings"
-          >
-            <Settings2 size={18} />
-          </button>
-          <button
-            type="button"
-            className="main-circle-btn main-top-main-settings-btn"
-            onClick={() => navigate("/settings")}
-            aria-label="Main settings"
-          >
-            <Settings size={18} />
-          </button>
+          {!isVersePreviewChrome ? (
+            <>
+              <button
+                type="button"
+                className="main-circle-btn main-top-verse-settings-btn"
+                onClick={() => setVerseSettingsOpen((v) => !v)}
+                aria-label="Verse settings"
+              >
+                <Settings2 size={18} />
+              </button>
+              <button
+                type="button"
+                className="main-circle-btn main-top-main-settings-btn"
+                onClick={() => navigate("/settings")}
+                aria-label="Main settings"
+              >
+                <Settings size={18} />
+              </button>
+            </>
+          ) : null}
         </div>
       </header>
 
@@ -1431,28 +1508,30 @@ function MainShellInner() {
                   {searchResults.verses.map((row, index) => (
                     (() => {
                       const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                      const verseRouteKey = String(row.slug || verseKey).trim();
                       const comingSoon = isComingSoonVerse(verseKey);
                       return (
                         <button
                           key={`verse-${row.verseType || row.verseKey || index}`}
                           type="button"
                           className="main-search-verse-card"
-                          style={row.gifUrl ? {
-                            backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.gifUrl})`,
+                          style={row.previewUrl ? {
+                            backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.64), rgba(4,7,10,.82)), url(${row.previewUrl})`,
                           } : undefined}
                           onClick={() => {
-                            if (verseKey) {
+                            if (verseKey && verseRouteKey) {
                               void emitVerseClick({
                                 verseKey,
                                 surface: "search",
                                 context: {
                                   source: "search",
-                                  query: searchQuery.trim(),
+                                  query: topChromeTrimmedSearch,
                                   rank: index + 1,
                                   ui: "card",
                                 },
                               });
-                              openVerseFromMain(verseKey);
+                              if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
+                              else openVerseFromMain(verseRouteKey);
                             }
                             clearSearchUi();
                           }}
@@ -1690,10 +1769,12 @@ function MainShellInner() {
       />
 
       <main className={`main-shell-stage section-${activeSection}`}>
-        <MainContent
-          versePriorityContext={versePriorityContext}
-          refreshVersePriorityContext={refreshVersePriorityContext}
-        />
+        {customStageContent || (
+          <MainContent
+            versePriorityContext={versePriorityContext}
+            refreshVersePriorityContext={refreshVersePriorityContext}
+          />
+        )}
       </main>
 
       <nav className="main-bottom-dock" data-section={activeSection}>
@@ -1736,10 +1817,10 @@ function MainShellInner() {
   );
 }
 
-export default function MainShell() {
+export default function MainShell({ forcedActiveSection = "", customStageContent = null }) {
   return (
-    <MainProvider>
-      <MainShellInner />
+    <MainProvider forcedActiveSection={forcedActiveSection}>
+      <MainShellInner customStageContent={customStageContent} />
     </MainProvider>
   );
 }

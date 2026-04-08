@@ -1,0 +1,749 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  Copy,
+  ExternalLink,
+  Heart,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Send,
+  Share2,
+  X,
+} from "lucide-react";
+import toast from "react-hot-toast";
+import axios from "../../axios.jsx";
+import LoadingState from "../../components/LoadingState.jsx";
+
+function normalizeFriendRow(row = {}) {
+  const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);
+  if (!Number.isFinite(userId) || userId <= 0) return null;
+
+  const username = String(row?.username || row?.handle || "").replace(/^@/, "").trim();
+  const displayName = String(
+    row?.displayName
+      || row?.name
+      || row?.display_name
+      || username
+      || `User ${userId}`
+  ).trim();
+
+  return {
+    userId,
+    username,
+    displayName,
+    profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),
+  };
+}
+
+function dedupeUsersById(rows = []) {
+  const seen = new Set();
+  const result = [];
+  for (const row of rows) {
+    const id = Number(row?.userId);
+    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) continue;
+    seen.add(id);
+    result.push(row);
+  }
+  return result;
+}
+
+async function loadShareTargets() {
+  let candidates = [];
+
+  try {
+    const cornerResponse = await axios.get("/rora/main/friends-corner");
+    const cornerRows = Array.isArray(cornerResponse?.data?.friends) ? cornerResponse.data.friends : [];
+    candidates = dedupeUsersById(cornerRows.map((row) => normalizeFriendRow(row)).filter(Boolean));
+  } catch {
+    candidates = [];
+  }
+
+  if (candidates.length > 0) return candidates;
+
+  const friendsResponse = await axios.get("/rora/main/friends");
+  const rawRows = Array.isArray(friendsResponse?.data?.friends) ? friendsResponse.data.friends : [];
+  return dedupeUsersById(rawRows.map((row) => normalizeFriendRow(row)).filter(Boolean));
+}
+
+function shareTypeLabel(type) {
+  switch (String(type || "").trim().toLowerCase()) {
+    case "post":
+      return "Main post";
+    case "verse-post":
+      return "Verse post";
+    case "board":
+      return "Board";
+    case "profile":
+      return "Profile";
+    default:
+      return "Share";
+  }
+}
+
+function buildEmailHref(title, description, canonicalUrl) {
+  const subject = title || "Shared from Rora";
+  const body = [description, canonicalUrl].filter(Boolean).join("\n\n");
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function buildXHref(title, canonicalUrl) {
+  const text = title || "Shared from Rora";
+  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(canonicalUrl)}`;
+}
+
+function buildRedditHref(title, canonicalUrl) {
+  return `https://www.reddit.com/submit?title=${encodeURIComponent(title || "Shared from Rora")}&url=${encodeURIComponent(canonicalUrl)}`;
+}
+
+function buildDiscordCopy(title, canonicalUrl) {
+  return [title, canonicalUrl].filter(Boolean).join("\n");
+}
+
+function normalizeShareError(error, fallback = "This item can't be shared outside Rora right now.") {
+  const message = String(error?.response?.data?.message || error?.response?.data?.error || "").trim();
+  if (message) return message;
+  return fallback;
+}
+
+function openDesktopIntent(href) {
+  if (typeof window === "undefined" || !href) return;
+  window.open(href, "_blank", "noopener,noreferrer");
+}
+
+function resolvePreviewImage(target, share) {
+  return String(
+    target?.thumbnailUrl
+      || share?.previewImage
+      || share?.user?.bannerPicture
+      || share?.user?.profilePicture
+      || share?.creator?.profilePicture
+      || share?.owner?.profilePicture
+      || ""
+  ).trim();
+}
+
+function normalizeMediaUrls(source) {
+  if (!source) return [];
+  if (typeof source === "string") {
+    const trimmed = source.trim();
+    return trimmed ? [trimmed] : [];
+  }
+  if (Array.isArray(source)) {
+    return [...new Set(source.flatMap((entry) => normalizeMediaUrls(entry)).filter(Boolean))];
+  }
+  if (typeof source !== "object") return [];
+
+  const directCandidates = [
+    source.url,
+    source.src,
+    source.previewUrl,
+    source.previewImage,
+    source.poster,
+    source.thumbnail,
+    source.cover_image_url,
+    source.coverUrl,
+    source.displayImageUrl,
+  ]
+    .map((entry) => String(entry || "").trim())
+    .filter(Boolean);
+
+  const nestedCandidates = [
+    ...normalizeMediaUrls(source.media),
+    ...normalizeMediaUrls(source.visualMedia),
+    ...normalizeMediaUrls(source.previewImages),
+    ...normalizeMediaUrls(source.items),
+  ];
+
+  return [...new Set([...directCandidates, ...nestedCandidates])];
+}
+
+function isLikelyVideoUrl(url = "") {
+  return /(\.mp4|\.webm|\.ogg|\.mov|\.m4v)(\?|#|$)/i.test(String(url || "").trim().toLowerCase());
+}
+
+function formatSharePreviewDate(value) {
+  const timestamp = new Date(value || "");
+  if (!Number.isFinite(timestamp.getTime())) return "";
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: timestamp.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined,
+  }).format(timestamp);
+}
+
+function resolveSharePreview(target, share) {
+  const localPreview = target?.preview && typeof target.preview === "object" ? target.preview : {};
+  const localActor = localPreview?.actor && typeof localPreview.actor === "object" ? localPreview.actor : {};
+  const fallbackActor = share?.creator || share?.owner || share?.user || {};
+  const kind = String(
+    localPreview?.kind
+      || share?.postType
+      || share?.type
+      || target?.type
+      || "post"
+  ).trim().toLowerCase();
+
+  const mediaUrls = [...new Set([
+    ...normalizeMediaUrls(localPreview?.mediaUrls),
+    ...normalizeMediaUrls(localPreview?.media),
+    ...normalizeMediaUrls(share?.media),
+    ...normalizeMediaUrls(share?.previewImages),
+    ...normalizeMediaUrls(share?.previewImage),
+    ...normalizeMediaUrls(target?.thumbnailUrl),
+  ])];
+
+  return {
+    kind,
+    title: String(
+      localPreview?.title
+        || share?.name
+        || share?.title
+        || target?.title
+        || "Shared from Rora"
+    ).trim(),
+    text: String(
+      localPreview?.text
+        || share?.text
+        || share?.boardDescription
+        || ""
+    ).trim(),
+    actorDisplayName: String(
+      localActor?.displayName
+        || fallbackActor?.displayName
+        || target?.displayName
+        || ""
+    ).trim(),
+    actorUsername: String(
+      localActor?.username
+        || fallbackActor?.username
+        || target?.username
+        || ""
+    ).replace(/^@/, "").trim(),
+    actorAvatar: String(
+      localActor?.profilePicture
+        || fallbackActor?.profilePicture
+        || target?.avatarUrl
+        || ""
+    ).trim(),
+    mediaUrls,
+    counts: {
+      likeCount: Number(localPreview?.counts?.likeCount ?? share?.counts?.likeCount ?? 0) || 0,
+      commentCount: Number(localPreview?.counts?.commentCount ?? share?.counts?.commentCount ?? 0) || 0,
+      shareCount: Number(localPreview?.counts?.shareCount ?? share?.counts?.shareCount ?? 0) || 0,
+      itemCount: Number(localPreview?.counts?.itemCount ?? share?.itemCount ?? 0) || 0,
+    },
+    createdAt: localPreview?.createdAt || share?.createdAt || share?.updatedAt || null,
+  };
+}
+
+export default function ShareSheetModal({
+  open,
+  target,
+  onClose,
+}) {
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareError, setShareError] = useState("");
+  const [resolvedShare, setResolvedShare] = useState(null);
+  const [canonicalUrl, setCanonicalUrl] = useState("");
+
+  const [friendsLoading, setFriendsLoading] = useState(false);
+  const [friendsError, setFriendsError] = useState("");
+  const [friends, setFriends] = useState([]);
+  const [sharingFriendId, setSharingFriendId] = useState(null);
+
+  const shareTitle = String(
+    resolvedShare?.title || target?.title || `${shareTypeLabel(target?.type)} on Rora`
+  ).trim();
+  const shareDescription = String(
+    target?.description || resolvedShare?.description || "Share outside Rora or send it directly inside Rora."
+  ).trim();
+  const previewImage = resolvePreviewImage(target, resolvedShare);
+  const sharePreview = useMemo(() => resolveSharePreview(target, resolvedShare), [target, resolvedShare]);
+  const internalShare = target?.internalShare || null;
+  const isProfileShare = String(target?.type || "").trim().toLowerCase() === "profile";
+  const isBoardShare = String(target?.type || "").trim().toLowerCase() === "board";
+  const isTweetShare = String(sharePreview.kind || "").includes("tweet");
+  const previewMediaUrl = sharePreview.mediaUrls[0] || String(
+    resolvedShare?.previewImage || target?.thumbnailUrl || ""
+  ).trim();
+  const previewDateLabel = formatSharePreviewDate(sharePreview.createdAt);
+  const genericHeading = String(
+    target?.shareHeading
+      || (isBoardShare
+        ? "Share this board"
+        : String(target?.type || "").trim().toLowerCase() === "verse-post"
+          ? "Share this verse post"
+          : "Share this post")
+  ).trim();
+
+  useEffect(() => {
+    if (!open || !target) return undefined;
+
+    let cancelled = false;
+
+    const loadShareState = async () => {
+      setResolvedShare(null);
+      setCanonicalUrl("");
+      setShareError("");
+      setShareLoading(true);
+
+      if (target.shareableHint === false) {
+        setShareError(String(target.shareBlockedMessage || "This item can't be shared outside Rora."));
+        setShareLoading(false);
+        return;
+      }
+
+      try {
+        const [resolveResult, canonicalResult] = await Promise.allSettled([
+          axios.get(`/api/share/resolve/${encodeURIComponent(String(target.type || ""))}/${encodeURIComponent(String(target.id || ""))}`),
+          axios.post("/api/share/canonical", {
+            type: target.type,
+            id: target.id,
+            slugSource: target.slugSource || "",
+          }),
+        ]);
+
+        if (cancelled) return;
+
+        if (resolveResult.status === "fulfilled") {
+          setResolvedShare(resolveResult.value?.data?.share || null);
+        } else {
+          setShareError(normalizeShareError(resolveResult.reason));
+        }
+
+        if (canonicalResult.status === "fulfilled") {
+          setCanonicalUrl(String(canonicalResult.value?.data?.canonicalUrl || "").trim());
+        } else if (resolveResult.status === "fulfilled") {
+          setCanonicalUrl(String(resolveResult.value?.data?.share?.canonicalUrl || "").trim());
+        }
+      } catch (error) {
+        if (cancelled) return;
+        setShareError(normalizeShareError(error));
+      } finally {
+        if (!cancelled) setShareLoading(false);
+      }
+    };
+
+    const loadFriendsState = async () => {
+      if (!internalShare) {
+        setFriends([]);
+        setFriendsError("");
+        setFriendsLoading(false);
+        return;
+      }
+
+      setFriends([]);
+      setFriendsError("");
+      setFriendsLoading(true);
+      try {
+        const nextFriends = await loadShareTargets();
+        if (cancelled) return;
+        setFriends(nextFriends);
+        if (nextFriends.length === 0) {
+          setFriendsError("No friends available to share with.");
+        }
+      } catch (error) {
+        if (cancelled) return;
+        setFriendsError(String(error?.response?.data?.error || "Failed to load friends for sharing."));
+      } finally {
+        if (!cancelled) setFriendsLoading(false);
+      }
+    };
+
+    void Promise.all([loadShareState(), loadFriendsState()]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [internalShare, open, target]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose, open]);
+
+  const externalReady = !shareLoading && !shareError && !!canonicalUrl;
+  const hasInternalShare = Boolean(internalShare);
+
+  const externalActions = useMemo(() => {
+    if (!externalReady) return [];
+    return [
+      {
+        key: "email",
+        label: "Email",
+        icon: Mail,
+        onClick: () => openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl)),
+      },
+      {
+        key: "x",
+        label: "X",
+        icon: Share2,
+        onClick: () => openDesktopIntent(buildXHref(shareTitle, canonicalUrl)),
+      },
+      {
+        key: "reddit",
+        label: "Reddit",
+        icon: ExternalLink,
+        onClick: () => openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl)),
+      },
+      {
+        key: "discord",
+        label: "Copy for Discord",
+        icon: MessageCircle,
+        onClick: async () => {
+          if (!navigator?.clipboard?.writeText) {
+            toast.error("Clipboard access is unavailable on this device.");
+            return;
+          }
+          await navigator.clipboard.writeText(buildDiscordCopy(shareTitle, canonicalUrl));
+          toast.success("Discord-ready share copied.");
+        },
+      },
+    ];
+  }, [canonicalUrl, externalReady, shareDescription, shareTitle]);
+
+  const handleCopyLink = async () => {
+    if (!externalReady) return;
+    if (!navigator?.clipboard?.writeText) {
+      toast.error("Clipboard access is unavailable on this device.");
+      return;
+    }
+    await navigator.clipboard.writeText(canonicalUrl);
+    toast.success("Public link copied.");
+  };
+
+  const handleShareToFriend = async (friendId) => {
+    if (!internalShare || !friendId || sharingFriendId) return;
+
+    setSharingFriendId(friendId);
+    try {
+      await axios.post("/rora/main/feed/share", {
+        friendId,
+        contentId: internalShare.contentId,
+        contentType: internalShare.contentType || target?.type || "post",
+        contentPreview: internalShare.contentPreview || null,
+        navTarget: internalShare.navTarget || null,
+      });
+      target?.onInternalShareSuccess?.({ friendId });
+      toast.success("Sent in Rora.");
+      onClose?.();
+    } catch (error) {
+      toast.error(String(error?.response?.data?.error || "Failed to share inside Rora."));
+    } finally {
+      setSharingFriendId(null);
+    }
+  };
+
+  const profileUser = resolvedShare?.user || null;
+  const profileDisplayName = String(
+    profileUser?.displayName
+      || target?.displayName
+      || shareTitle.replace(/\s+on Rora$/i, "").replace(/\s*[·-]\s*Rora$/i, "")
+      || "Rora profile"
+  ).trim();
+  const profileHandle = String(
+    target?.username
+      || profileUser?.username
+      || target?.subtitle
+      || ""
+  ).replace(/^@/, "").trim();
+  const profileAvatar = String(
+    profileUser?.profilePicture
+      || target?.avatarUrl
+      || ""
+  ).trim() || previewImage;
+  const profileBackdrop = String(
+    target?.backgroundUrl
+      || profileUser?.bannerPicture
+      || previewImage
+      || profileAvatar
+      || ""
+  ).trim();
+  const profileHeading = String(target?.shareHeading || "Share your Rora profile").trim();
+  const profilePanelStyle = profileBackdrop
+    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.68), rgba(0,0,0,0.9)), url(${profileBackdrop})` }
+    : undefined;
+
+  const externalSectionContent = shareLoading ? (
+    <div className="main-share-sheet-state">
+      <LoadingState compact />
+    </div>
+  ) : shareError ? (
+    <div className="main-share-sheet-state is-error">
+      <p>{shareError}</p>
+    </div>
+  ) : (
+    <>
+      <button
+        type="button"
+        className="main-share-sheet-copy-btn"
+        onClick={handleCopyLink}
+        disabled={!externalReady}
+      >
+        <Copy size={16} />
+        <span>Copy Link</span>
+      </button>
+
+      <div className="main-share-sheet-action-grid">
+        {externalActions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <button
+              key={action.key}
+              type="button"
+              className="main-share-sheet-action-btn"
+              onClick={() => void action.onClick()}
+              disabled={!externalReady}
+            >
+              <Icon size={16} />
+              <span>{action.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  const internalSectionContent = !hasInternalShare ? (
+    <div className="main-share-sheet-state">
+      <p>Direct sends are available for post surfaces inside Rora.</p>
+    </div>
+  ) : friendsLoading ? (
+    <div className="main-share-sheet-state">
+      <LoadingState compact />
+    </div>
+  ) : friendsError ? (
+    <div className={`main-share-sheet-state${friends.length === 0 ? " is-error" : ""}`}>
+      <p>{friendsError}</p>
+    </div>
+  ) : (
+    <div className="main-share-sheet-friends">
+      {friends.map((friend) => (
+        <button
+          key={`share-friend-${friend.userId}`}
+          type="button"
+          className="main-share-sheet-friend"
+          onClick={() => void handleShareToFriend(friend.userId)}
+          disabled={sharingFriendId === friend.userId}
+        >
+          <span className="main-share-sheet-friend-main">
+            {friend.profilePicture ? (
+              <img src={friend.profilePicture} alt={friend.username || "friend"} />
+            ) : (
+              <span className="main-share-sheet-avatar-fallback">
+                {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+              </span>
+            )}
+            <span>
+              <strong>{friend.displayName || friend.username || "Friend"}</strong>
+              <small>@{friend.username || "user"}</small>
+            </span>
+          </span>
+          {sharingFriendId === friend.userId ? (
+            <Loader2 size={14} className="spin" />
+          ) : (
+            <Send size={14} />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (!open || !target) return null;
+
+  return (
+    <div
+      className="main-share-sheet-overlay"
+      role="dialog"
+      aria-modal="true"
+      onMouseDown={() => onClose?.()}
+    >
+      <div
+        className={`main-share-sheet-card${isProfileShare ? " is-profile-sheet" : ""}`}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header className={`main-share-sheet-head${isProfileShare ? " is-profile-head" : ""}`}>
+          <div className={`main-share-sheet-head-copy${isProfileShare ? " is-profile-head-copy" : ""}`}>
+            {isProfileShare ? (
+              <h3>{profileHeading}</h3>
+            ) : (
+              <h3>{genericHeading}</h3>
+            )}
+          </div>
+          <button
+            type="button"
+            className="main-share-sheet-close"
+            onClick={() => onClose?.()}
+            aria-label="Close share sheet"
+          >
+            <X size={16} />
+          </button>
+        </header>
+
+        {isProfileShare ? (
+          <div className="main-share-sheet-profile-panel" style={profilePanelStyle}>
+            <div className="main-share-sheet-profile-hero">
+              {profileAvatar ? (
+                <img
+                  src={profileAvatar}
+                  alt={profileDisplayName}
+                  className="main-share-sheet-profile-avatar"
+                />
+              ) : (
+                <div className="main-share-sheet-profile-avatar is-fallback" aria-hidden="true">
+                  {String(profileDisplayName || "R").charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="main-share-sheet-profile-copy">
+                <h4 className="main-share-sheet-profile-name">{profileDisplayName}</h4>
+                {profileHandle ? (
+                  <span className="main-share-sheet-profile-handle">@{profileHandle}</span>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="main-share-sheet-profile-body">
+              <section className="main-share-sheet-profile-section">
+                <div className="main-share-sheet-profile-section-head">
+                  <h4>Share outside Rora</h4>
+                  <p>Built from the canonical public link for desktop-friendly sharing.</p>
+                </div>
+                {externalSectionContent}
+              </section>
+
+              <section className="main-share-sheet-profile-section">
+                <div className="main-share-sheet-profile-section-head">
+                  <h4>Send in Rora</h4>
+                  <p>Keep direct sends separate from the public link flow.</p>
+                </div>
+                {internalSectionContent}
+              </section>
+            </div>
+          </div>
+        ) : (
+          <div className="main-share-sheet-generic-panel">
+            <div className="main-share-sheet-generic-preview">
+              {isBoardShare ? (
+                <article className="main-share-sheet-board-preview">
+                  {previewMediaUrl ? (
+                    <div
+                      className="main-share-sheet-board-preview-media"
+                      style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.55)), url(${previewMediaUrl})` }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <div className="main-share-sheet-board-preview-media is-fallback" aria-hidden="true">
+                      <Share2 size={22} />
+                    </div>
+                  )}
+                  <div className="main-share-sheet-board-preview-copy">
+                    <div className="main-share-sheet-board-preview-head">
+                      <div>
+                        <strong>{sharePreview.title || shareTitle}</strong>
+                        {sharePreview.actorUsername ? <span>@{sharePreview.actorUsername}</span> : null}
+                      </div>
+                      {previewDateLabel ? <time dateTime={sharePreview.createdAt || undefined}>{previewDateLabel}</time> : null}
+                    </div>
+                    {sharePreview.text ? <p>{sharePreview.text}</p> : null}
+                    <div className="main-share-sheet-preview-stats">
+                      <span>{sharePreview.counts.itemCount || 0} item{sharePreview.counts.itemCount === 1 ? "" : "s"}</span>
+                    </div>
+                  </div>
+                </article>
+              ) : (
+                <article className={`main-share-sheet-post-preview${isTweetShare ? " is-tweet" : ""}`}>
+                  <header className="main-share-sheet-post-preview-head">
+                    <div className="main-share-sheet-post-preview-user">
+                      {sharePreview.actorAvatar ? (
+                        <img
+                          src={sharePreview.actorAvatar}
+                          alt={sharePreview.actorDisplayName || sharePreview.actorUsername || "Rora user"}
+                          className="main-share-sheet-post-preview-avatar"
+                        />
+                      ) : (
+                        <div className="main-share-sheet-post-preview-avatar is-fallback" aria-hidden="true">
+                          {String(sharePreview.actorDisplayName || sharePreview.actorUsername || "R").charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="main-share-sheet-post-preview-copy">
+                        <strong>{sharePreview.actorDisplayName || sharePreview.title || shareTitle}</strong>
+                        {sharePreview.actorUsername ? <span>@{sharePreview.actorUsername}</span> : null}
+                      </div>
+                    </div>
+                    {previewDateLabel ? <time dateTime={sharePreview.createdAt || undefined}>{previewDateLabel}</time> : null}
+                  </header>
+
+                  {sharePreview.text ? (
+                    <div className="main-share-sheet-post-preview-body">
+                      <p>{sharePreview.text}</p>
+                    </div>
+                  ) : null}
+
+                  {previewMediaUrl ? (
+                    <div className="main-share-sheet-post-preview-media-shell">
+                      {isLikelyVideoUrl(previewMediaUrl) ? (
+                        <video
+                          src={previewMediaUrl}
+                          className="main-share-sheet-post-preview-media"
+                          controls
+                          preload="metadata"
+                        />
+                      ) : (
+                        <img
+                          src={previewMediaUrl}
+                          alt={sharePreview.text || shareTitle || "Shared preview"}
+                          className="main-share-sheet-post-preview-media"
+                        />
+                      )}
+                    </div>
+                  ) : null}
+
+                  <footer className="main-share-sheet-post-preview-foot">
+                    <span>
+                      <Heart size={14} />
+                      {sharePreview.counts.likeCount} likes
+                    </span>
+                    <span>
+                      <MessageCircle size={14} />
+                      {sharePreview.counts.commentCount} comments
+                    </span>
+                    <span>
+                      <Send size={14} />
+                      {sharePreview.counts.shareCount} shares
+                    </span>
+                  </footer>
+                </article>
+              )}
+            </div>
+
+            <div className="main-share-sheet-generic-body">
+              <section className="main-share-sheet-generic-lane">
+                <div className="main-share-sheet-generic-lane-head">
+                  <h4>Share outside Rora</h4>
+                  <p>Use the public link or desktop actions without leaving the clean share flow.</p>
+                </div>
+                {externalSectionContent}
+              </section>
+
+              <section className="main-share-sheet-generic-lane">
+                <div className="main-share-sheet-generic-lane-head">
+                  <h4>Send in Rora</h4>
+                  <p>Keep direct sends inside Rora and separate from the public link flow.</p>
+                </div>
+                {internalSectionContent}
+              </section>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

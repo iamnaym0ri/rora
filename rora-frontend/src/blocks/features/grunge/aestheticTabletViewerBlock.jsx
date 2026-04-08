@@ -93,6 +93,15 @@ export default function AestheticTabletViewerBlock() {
             identity={identity}
             apiBase={apiBase}
             verseType={verseType}
+            onShare={(post) => emitIntent({
+              type: "SHARE_POST",
+              from: "AestheticTabletViewerBlock",
+              payload: {
+                postId: post?.id,
+                post,
+                verseType,
+              },
+            })}
             showCaptionOverlay={!isCaptionHidden(activeBoardPost?.id)}
             onToggleCaption={() => toggleCaption(activeBoardPost?.id)}
             showBack={!!viewer?.fromBoardId}
@@ -118,6 +127,15 @@ export default function AestheticTabletViewerBlock() {
                 identity={identity}
                 apiBase={apiBase}
                 verseType={verseType}
+                onShare={(post) => emitIntent({
+                  type: "SHARE_POST",
+                  from: "AestheticTabletViewerBlock",
+                  payload: {
+                    postId: post?.id,
+                    post,
+                    verseType,
+                  },
+                })}
                 showCaptionOverlay={!isCaptionHidden(item?.id)}
                 onToggleCaption={() => toggleCaption(item?.id)}
                 showBack={false}

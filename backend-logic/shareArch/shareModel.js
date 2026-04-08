@@ -1,0 +1,289 @@
+/**
+ * Share Resolver Model — Public, auth-free reads of shareable objects.
+ *
+ * Each function returns the raw row + the minimum joined fields needed by
+ * the public payload contracts. Returns null if the object doesn't exist.
+ * Does NOT enforce shareability — the service layer applies those rules so
+ * that "exists but not public" can return a clean explicit failure
+ * separate from "doesn't exist".
+ */
+
+import { supabase } from "../shared/db.js";
+
+// ──────────────────────────────────────────────────────────────────────
+// Posts (rora_posts) — both Main posts and Verse aesthetic posts
+// ──────────────────────────────────────────────────────────────────────
+
+const POST_PUBLIC_COLUMNS = [
+  "id",
+  "user_id",
+  "verse_subaccount_id",
+  "scope",
+  "verse_type",
+  "verse_id",
+  "post_type",
+  "text_content",
+  "media",
+  "hashtags",
+  "metadata",
+  "visibility",
+  "content_family",
+  "layout_family",
+  "focus_mode",
+  "composition_mode",
+  "video_duration_class",
+  "created_at",
+  "like_count",
+  "comment_count",
+  "share_count",
+  "view_count",
+  "save_count",
+].join(", ");
+
+/**
+ * Fetch a Main post (scope != 'verse') by id. Returns null if not found.
+ */
+export async function getMainPostForShare(postId) {
+  const numericId = Number(postId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select(POST_PUBLIC_COLUMNS)
+    .eq("id", numericId)
+    .is("verse_type", null)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Fetch a Verse post (scope = 'verse', verse_type set) by id. Returns null if not found.
+ */
+export async function getVersePostForShare(postId) {
+  const numericId = Number(postId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select(POST_PUBLIC_COLUMNS)
+    .eq("id", numericId)
+    .not("verse_type", "is", null)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Boards (verse_boards)
+// ──────────────────────────────────────────────────────────────────────
+
+const BOARD_PUBLIC_COLUMNS =
+  "id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at";
+
+export async function getBoardForShare(boardId) {
+  const numericId = Number(boardId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  const { data, error } = await supabase
+    .from("verse_boards")
+    .select(BOARD_PUBLIC_COLUMNS)
+    .eq("id", numericId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Fetch a small preview window of board items (post ids only) so the public
+ * payload can show a collage. Capped intentionally low.
+ */
+export async function getBoardPreviewItems(boardId, limit = 6) {
+  const numericId = Number(boardId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return [];
+
+  const cap = Math.max(1, Math.min(Number(limit) || 6, 12));
+
+  const { data, error } = await supabase
+    .from("verse_board_items")
+    .select("post_id, sort_index, added_at")
+    .eq("board_id", numericId)
+    .order("sort_index", { ascending: true })
+    .order("added_at", { ascending: false })
+    .limit(cap);
+
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Total item count for a board (cheap aggregate).
+ */
+export async function getBoardItemCount(boardId) {
+  const numericId = Number(boardId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return 0;
+
+  const { count, error } = await supabase
+    .from("verse_board_items")
+    .select("post_id", { count: "exact", head: true })
+    .eq("board_id", numericId);
+
+  if (error) throw error;
+  return count || 0;
+}
+
+/**
+ * Lookup posts by id (used for board preview thumbnails). Public-safe columns only.
+ */
+export async function getPostsByIds(postIds) {
+  const ids = Array.from(
+    new Set((postIds || []).map((id) => Number(id)).filter((n) => Number.isFinite(n) && n > 0))
+  );
+  if (!ids.length) return [];
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id, media, text_content, created_at, visibility")
+    .in("id", ids);
+
+  if (error) throw error;
+  return data || [];
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Profiles (rora + user_profiles)
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve a profile by either numeric user id OR username slug.
+ * Returns { user, profile } or null. The id parameter accepts both numeric
+ * ids ("123") and usernames ("alice"); the resolver tries numeric first.
+ */
+export async function getProfileForShare(idOrUsername) {
+  const raw = String(idOrUsername || "").trim();
+  if (!raw) return null;
+
+  let user = null;
+
+  const numericId = Number(raw);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("id, username, name, created_at")
+      .eq("id", numericId)
+      .maybeSingle();
+    if (error) throw error;
+    user = data || null;
+  }
+
+  if (!user) {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("id, username, name, created_at")
+      .ilike("username", raw)
+      .maybeSingle();
+    if (error) throw error;
+    user = data || null;
+  }
+
+  if (!user) return null;
+
+  const { data: profile, error: profErr } = await supabase
+    .from("user_profiles")
+    .select("user_id, bio, profile_picture, banner_picture, profile_visibility")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (profErr) throw profErr;
+
+  return { user, profile: profile || null };
+}
+
+/**
+ * Cheap public counts for a profile preview. Uses head:true so no rows are
+ * pulled — only the count. Failures degrade silently to 0 because counts
+ * are nice-to-have, not load-bearing for the share contract.
+ */
+export async function getProfilePublicCounts(userId) {
+  const numericId = Number(userId);
+  if (!Number.isFinite(numericId) || numericId <= 0) {
+    return { contentCount: 0, friendCount: 0 };
+  }
+
+  const counts = { contentCount: 0, friendCount: 0 };
+
+  try {
+    const { count } = await supabase
+      .from("rora_posts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", numericId)
+      .is("verse_type", null);
+    counts.contentCount = count || 0;
+  } catch {
+    /* non-fatal */
+  }
+
+  return counts;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Subaccount → user lookup (for verse posts and boards)
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve { userId, username } from a verse subaccount id. Used to attach
+ * a public-safe creator identity to verse posts and boards.
+ */
+export async function getCreatorForSubaccount(subaccountId) {
+  const numericId = Number(subaccountId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  const { data: subAcc, error: subErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, versetype, profiledata")
+    .eq("id", numericId)
+    .maybeSingle();
+  if (subErr) throw subErr;
+  if (!subAcc) return null;
+
+  let user = null;
+  if (subAcc.user_id) {
+    const { data, error } = await supabase
+      .from("rora")
+      .select("id, username, name")
+      .eq("id", subAcc.user_id)
+      .maybeSingle();
+    if (error) throw error;
+    user = data || null;
+  }
+
+  return {
+    subaccountId: subAcc.id,
+    verseType: subAcc.versetype,
+    userId: user?.id || subAcc.user_id || null,
+    username: user?.username || subAcc.profiledata?.username || null,
+    displayName: user?.name || subAcc.profiledata?.name || null,
+    profilePicture: subAcc.profiledata?.pfp || null,
+  };
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Lightweight attribution (Phase S6)
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Best-effort: increment share_count on a post when its public share link
+ * is opened. Uses the existing increment_share_count RPC. Swallows errors —
+ * attribution must never break the share contract.
+ */
+export async function incrementPostShareOpen(postId) {
+  const numericId = Number(postId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return;
+  try {
+    await supabase.rpc("increment_share_count", { p_post_id: numericId });
+  } catch {
+    /* attribution is non-load-bearing */
+  }
+}

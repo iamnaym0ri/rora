@@ -138,6 +138,45 @@ export function resolveCardAsset(meta) {
   return meta?.heroImageUrl || meta?.fallbackConfig?.hero_image || null;
 }
 
+function cleanAssetUrl(value) {
+  return String(value || "").trim();
+}
+
+export function resolveBrowseAnimationAsset(meta = null, showcase = null) {
+  const browseShowcase = showcase && typeof showcase === "object" ? showcase : {};
+  return (
+    cleanAssetUrl(
+      browseShowcase.browseAnimationUrl
+      || browseShowcase.animationUrl
+      || browseShowcase.previewGifUrl
+      || browseShowcase.previewAnimationUrl
+      || browseShowcase.gifUrl
+    )
+    || null
+  );
+}
+
+export function resolveBrowseHeroAsset(meta = null, row = null) {
+  const browseShowcase = row?.showcase && typeof row.showcase === "object" ? row.showcase : {};
+  const heroType = cleanAssetUrl(row?.hero_type).toLowerCase();
+  const heroValue = cleanAssetUrl(row?.hero_value);
+  return (
+    cleanAssetUrl(browseShowcase.heroImageUrl)
+    || (heroType === "image" && heroValue ? heroValue : "")
+    || cleanAssetUrl(meta?.heroImageUrl || meta?.fallbackConfig?.hero_image)
+    || null
+  );
+}
+
+export function resolveBrowsePreviewAsset(row = null, meta = null) {
+  const showcase = row?.showcase && typeof row.showcase === "object" ? row.showcase : {};
+  return (
+    resolveBrowseAnimationAsset(meta, showcase)
+    || resolveBrowseHeroAsset(meta, row)
+    || null
+  );
+}
+
 export function formatShortDate(value) {
   if (!value) return "";
   const date = new Date(value);

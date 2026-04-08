@@ -66,6 +66,7 @@ const BUILDER_CONFIG_SCHEMA = {
       description:        { type: 'string', required: false, maxLength: 360 },
       heroImageUrl:       { type: 'string', required: false, maxLength: 2000 },
       backgroundImageUrl: { type: 'string', required: false, maxLength: 2000 },
+      browseAnimationUrl: { type: 'string', required: false, maxLength: 2000 },
       stats:              { type: 'array', required: false },
     }
   },

@@ -226,6 +226,7 @@ export function BoardFocusPane({
   board,
   apiBase,
   onOpenBoardItem,
+  onShare,
   removeMode = false,
   removingIds,
   onEnterRemoveMode,
@@ -252,6 +253,13 @@ export function BoardFocusPane({
         </div>
         <div className="aprofX2__paneMeta">
           <span>{items.length} items</span>
+          <button
+            type="button"
+            className="aprofX2__removeModeBtn"
+            onClick={() => onShare?.(board)}
+          >
+            Share board
+          </button>
           {!readOnly && items.length > 0 ? (
             !removeMode ? (
               <button
@@ -325,6 +333,7 @@ export function PostViewerPane({
   identity,
   apiBase,
   verseType = "aesthetics",
+  onShare,
   showCaptionOverlay,
   onToggleCaption,
   showBack,
@@ -580,6 +589,11 @@ export function PostViewerPane({
         </div>
 
         <div className="aprofX2__paneActions">
+          {item?.id ? (
+            <button type="button" className="aprofX2__actionBtn" onClick={() => onShare?.(displayItem)}>
+              Share
+            </button>
+          ) : null}
           {showBack ? (
             <button type="button" className="aprofX2__actionBtn" onClick={onBack}>
               Back to post

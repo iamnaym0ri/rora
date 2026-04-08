@@ -17,6 +17,8 @@ import VerseSettings from './pages/VerseSettings.jsx';
 import VerseNav from './verseNav.jsx';
 import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
 import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
+import ShareLandingPage from './pages/ShareLandingPage.jsx';
+import VersePreviewRoute from './pages/VersePreviewRoute.jsx';
 import ProfileSection from './main/sections/ProfileSection.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
@@ -35,6 +37,8 @@ createRoot(document.getElementById('root')).render(
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/appeal' element={<Appeal />} />
             <Route path='/join/:token' element={<InviteAcceptPage />} />
+            <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />
+            <Route path='/main/:verseName/preview' element={<VersePreviewRoute />} />
             <Route path='/app' element={<Navigate to="/main/feed" replace />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />

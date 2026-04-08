@@ -168,11 +168,24 @@ function createOAuthTraceId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function normalizeOAuthNextPath(value) {
+  // Mirrors the validator in authOnboardingService.normalizeNextPath. The
+  // value is later resolved against the frontend origin allowlist before
+  // any redirect happens.
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (raw.length > 512) return "";
+  if (/^\s*javascript:/i.test(raw)) return "";
+  if (/^\s*data:/i.test(raw)) return "";
+  return raw;
+}
+
 function stashOAuthIntent(req, provider) {
   const intent = normalizeOAuthIntent(req.query?.intent);
   const providerKey = String(provider || "").trim().toLowerCase();
   const debugRequested = normalizeFlag(req.query?.oauth_debug, false);
   const trace = String(req.query?.trace || "").trim() || createOAuthTraceId();
+  const next = normalizeOAuthNextPath(req.query?.next);
   if (!req?.session || !intent) return Promise.resolve();
 
   req.session.oauthIntent = {
@@ -182,6 +195,7 @@ function stashOAuthIntent(req, provider) {
     maxAgeMs: OAUTH_INTENT_MAX_AGE_MS,
     trace,
     debugRequested,
+    next,
   };
 
   logger.info(
