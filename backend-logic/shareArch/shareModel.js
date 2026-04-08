@@ -201,7 +201,7 @@ export async function getProfileForShare(idOrUsername) {
   // is what previously broke every profile-driven share resolve.
   const { data: profile, error: profErr } = await supabase
     .from("user_profiles")
-    .select("user_id, bio, profile_picture, banner_picture, privacy_settings")
+    .select("user_id, bio, profile_picture, banner_picture, background_image, privacy_settings")
     .eq("user_id", user.id)
     .maybeSingle();
   if (profErr) throw profErr;
@@ -217,23 +217,65 @@ export async function getProfileForShare(idOrUsername) {
 export async function getProfilePublicCounts(userId) {
   const numericId = Number(userId);
   if (!Number.isFinite(numericId) || numericId <= 0) {
-    return { contentCount: 0, friendCount: 0 };
+    return { contentCount: 0, friendCount: 0, joinedVerseCount: 0, subaccountCount: 0 };
   }
 
-  const counts = { contentCount: 0, friendCount: 0 };
+  const counts = { contentCount: 0, friendCount: 0, joinedVerseCount: 0, subaccountCount: 0 };
 
   try {
     const { count } = await supabase
       .from("rora_posts")
       .select("id", { count: "exact", head: true })
       .eq("user_id", numericId)
-      .is("verse_type", null);
+      .is("verse_type", null)
+      .or("visibility.eq.public,visibility.is.null");
     counts.contentCount = count || 0;
   } catch {
     /* non-fatal */
   }
 
+  try {
+    const { count } = await supabase
+      .from("friends")
+      .select("friend_id", { count: "exact", head: true })
+      .eq("user_id", numericId);
+    counts.friendCount = count || 0;
+  } catch {
+    /* non-fatal */
+  }
+
+  try {
+    const { count } = await supabase
+      .from("verse_sub_accounts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", numericId)
+      .is("deactivated_at", null);
+    counts.joinedVerseCount = count || 0;
+    counts.subaccountCount = count || 0;
+  } catch {
+    /* non-fatal */
+  }
+
   return counts;
+}
+
+export async function getProfilePublicContent(userId, limit = 18) {
+  const numericId = Number(userId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return [];
+
+  const cap = Math.max(1, Math.min(Number(limit) || 18, 24));
+
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("id, post_type, text_content, media, created_at, like_count, comment_count, share_count, visibility")
+    .eq("user_id", numericId)
+    .is("verse_type", null)
+    .or("visibility.eq.public,visibility.is.null")
+    .order("created_at", { ascending: false })
+    .limit(cap);
+
+  if (error) throw error;
+  return data || [];
 }
 
 // ──────────────────────────────────────────────────────────────────────

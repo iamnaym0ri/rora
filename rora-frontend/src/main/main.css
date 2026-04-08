@@ -18118,6 +18118,175 @@ body.main-shell-viewport-lock {
   text-align: left;
 }
 
+.main-share-redirect-card {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.main-share-redirect-card h1 {
+  color: rgba(248, 250, 255, .98);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.main-share-redirect-card p {
+  max-width: 36ch;
+}
+
+.main-share-profile-shell {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.main-share-profile-shell .main-share-public-backdrop {
+  position: fixed;
+}
+
+.main-share-profile-topbar {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, calc(100% - 48px));
+  margin: 22px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.main-share-profile-brand-island,
+.main-share-profile-auth-island {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(8, 11, 16, .46);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .22);
+}
+
+.main-share-profile-brand-island {
+  padding: 0 22px;
+  color: rgba(247, 249, 255, .96);
+  font-family: "Pacifico", "Edu AU VIC WA NT Pre", cursive;
+  font-size: clamp(1.3rem, 2.1vw, 1.95rem);
+  line-height: 1;
+}
+
+.main-share-profile-auth-island {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.main-share-profile-island-link {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  color: rgba(235, 240, 249, .9);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+.main-share-profile-island-link:hover {
+  border-color: rgba(255,255,255,.26);
+  background: rgba(255,255,255,.08);
+}
+
+.main-share-profile-island-link.is-primary {
+  background: rgba(255,255,255,.1);
+  color: rgba(250, 252, 255, .98);
+}
+
+.main-share-profile-stage {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, calc(100% - 48px));
+  margin: 18px auto 54px;
+}
+
+.main-share-profile-grid {
+  display: block;
+}
+
+.main-share-profile-panel {
+  width: min(1120px, 100%);
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  justify-self: stretch;
+  align-self: flex-start;
+  padding: 18px 20px 24px;
+}
+
+.main-share-profile-panel .main-profile-header {
+  align-items: flex-start;
+}
+
+.main-share-profile-panel .main-profile-heading-top {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.main-share-profile-panel .main-profile-heading-actions {
+  margin-left: auto;
+}
+
+.main-share-profile-panel .main-profile-tabs button.is-static {
+  cursor: default;
+}
+
+.main-share-profile-stream .main-profile-media-card,
+.main-share-profile-stream .main-profile-tweet-row {
+  cursor: pointer;
+}
+
+.main-share-profile-lock-surface:focus-visible {
+  outline: 2px solid rgba(255,255,255,.34);
+  outline-offset: 1px;
+}
+
+.main-share-profile-auth-overlay {
+  background: rgba(1, 3, 6, .8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.main-share-profile-auth-card {
+  width: min(460px, 100%);
+}
+
+.main-share-profile-auth-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.main-share-profile-auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.04);
+  color: rgba(225, 233, 244, .84);
+  font-size: .8rem;
+}
+
 @media (max-width: 880px) {
   .main-share-sheet-profile-body,
   .main-share-sheet-generic-body,
@@ -18214,5 +18383,41 @@ body.main-shell-viewport-lock {
     width: 82px;
     height: 82px;
     border-radius: 24px;
+  }
+
+  .main-share-profile-topbar,
+  .main-share-profile-stage {
+    width: min(100%, calc(100% - 24px));
+  }
+
+  .main-share-profile-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main-share-profile-brand-island,
+  .main-share-profile-auth-island {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .main-share-profile-panel {
+    padding: 16px;
+  }
+
+  .main-share-profile-panel .main-profile-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .main-share-profile-panel .main-profile-heading-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .main-share-profile-panel .main-profile-heading-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-start;
   }
 }

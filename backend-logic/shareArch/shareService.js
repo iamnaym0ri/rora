@@ -368,7 +368,10 @@ async function buildBoardPayload(row) {
 }
 
 async function buildProfilePayload({ user, profile }) {
-  const counts = await shareModel.getProfilePublicCounts(user.id);
+  const [counts, publicContentRows] = await Promise.all([
+    shareModel.getProfilePublicCounts(user.id),
+    shareModel.getProfilePublicContent(user.id, 18),
+  ]);
   const slug = buildSlug(user.username || `user-${user.id}`);
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.PROFILE, id: user.username || user.id, slug });
   const destination = buildInAppDestination({
@@ -380,6 +383,23 @@ async function buildProfilePayload({ user, profile }) {
   const bio = truncate(profile?.bio, 200);
   const title = user.username ? `@${user.username} · Rora` : `${displayName} · Rora`;
   const description = bio || `${displayName} on Rora`;
+  const publicContent = (publicContentRows || []).map((row) => {
+    const media = parseMediaField(row?.media);
+    const previewImage = pickPreviewImage(media);
+    const postType = String(row?.post_type || "post").trim().toLowerCase();
+
+    return {
+      id: row?.id ?? null,
+      postType,
+      text: String(row?.text_content || "").trim() || null,
+      media,
+      previewImage,
+      createdAt: row?.created_at || null,
+      likeCount: Number(row?.like_count || 0),
+      commentCount: Number(row?.comment_count || 0),
+      shareCount: Number(row?.share_count || 0),
+    };
+  });
 
   return {
     type: SHARE_TYPES.PROFILE,
@@ -395,10 +415,20 @@ async function buildProfilePayload({ user, profile }) {
       bio: profile?.bio || null,
       profilePicture: resolveProfilePicture(profile?.profile_picture),
       bannerPicture: profile?.banner_picture || null,
+      backgroundImage: profile?.background_image || null,
     },
-    previewImage: profile?.banner_picture || resolveProfilePicture(profile?.profile_picture),
+    previewImage:
+      profile?.background_image
+      || profile?.banner_picture
+      || resolveProfilePicture(profile?.profile_picture),
     counts: {
       contentCount: counts.contentCount,
+      friendCount: counts.friendCount,
+      joinedVerseCount: counts.joinedVerseCount,
+      subaccountCount: counts.subaccountCount,
+    },
+    publicContent: {
+      items: publicContent,
     },
     createdAt: user.created_at || null,
     destination,
