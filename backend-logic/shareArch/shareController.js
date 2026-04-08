@@ -4,7 +4,7 @@
  * Two surfaces are exposed by this module:
  *
  *   1. Public share entry route (mounted at root)
- *      GET /s/:type/:id/:slug?
+ *      GET /s/:type/:id{/:slug}   (slug segment is optional)
  *        - Bot/crawler UA  → serve OG metadata HTML (Phase S5).
  *        - Human UA        → 302 to the SPA frontend public landing page.
  *      Both branches first resolve the share so we never advertise links
@@ -81,7 +81,9 @@ function sendShareError(res, err, format = "json") {
 
 export const publicEntryRouter = express.Router();
 
-publicEntryRouter.get("/:type/:id/:slug?", async (req, res) => {
+// Express 5 / path-to-regexp v8 syntax: optional segments wrap in `{...}`,
+// not the legacy `:slug?` form (which throws "Unexpected ? at 16" on boot).
+publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
   const { type, id, slug } = req.params;
 
   // Fast UA detection — even before we hit the DB, we know which branch we're
