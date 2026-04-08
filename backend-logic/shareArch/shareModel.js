@@ -193,9 +193,15 @@ export async function getProfileForShare(idOrUsername) {
 
   if (!user) return null;
 
+  // Real user_profiles columns (per migration 001): id, user_id,
+  // profile_picture, banner_picture, bio, background_image, privacy_settings.
+  // There is NO profile_visibility column — visibility lives inside the
+  // privacy_settings JSONB as `privacy_settings.profileVisibility`. Selecting
+  // a non-existent column makes Postgres reject the whole row (500), which
+  // is what previously broke every profile-driven share resolve.
   const { data: profile, error: profErr } = await supabase
     .from("user_profiles")
-    .select("user_id, bio, profile_picture, banner_picture, profile_visibility")
+    .select("user_id, bio, profile_picture, banner_picture, privacy_settings")
     .eq("user_id", user.id)
     .maybeSingle();
   if (profErr) throw profErr;

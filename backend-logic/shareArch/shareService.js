@@ -186,10 +186,11 @@ export function isBoardShareable(row) {
 
 export function isProfileShareable({ user, profile }) {
   if (!user) return { shareable: false, code: "profile_not_found", message: "Profile not found." };
-  // Reuse the existing profile_visibility truth on user_profiles. Only
-  // strictly public profiles are shareable outside Rora — friends/private
-  // are blocked at the public landing layer to prevent inflow leaks.
-  const visibility = String(profile?.profile_visibility || "public").toLowerCase();
+  // Profile visibility lives inside the privacy_settings JSONB on user_profiles
+  // (key: profileVisibility), not as its own column. Only strictly public
+  // profiles are shareable outside Rora — friends/private are blocked at the
+  // public landing layer to prevent inflow leaks.
+  const visibility = String(profile?.privacy_settings?.profileVisibility || "public").toLowerCase();
   if (visibility !== "public") {
     return {
       shareable: false,

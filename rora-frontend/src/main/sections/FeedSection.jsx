@@ -1462,8 +1462,16 @@ export default function FeedSection({ versePriorityContext = null }) {
     const contentType = String(packet?.content?.contentType || "post").trim() || "post";
     const previewKind = contentType.toLowerCase().includes("tweet") ? "tweet" : "post";
 
+    // Joined-verse feed packets carry a verseKey/verse_type — those rows live in
+    // rora_posts with verse_type SET, so they must resolve via the verse-post
+    // share path (getVersePostForShare). Sending type:"post" for them hits the
+    // Main resolver which filters verse_type IS NULL and 404s.
+    const packetVerseKey = resolvePacketVerseKey(packet);
+    const isVersePacket = !!packetVerseKey;
+    const shareType = isVersePacket ? "verse-post" : "post";
+
     return {
-      type: "post",
+      type: shareType,
       id: contentId,
       slugSource: text || authorUsername || `post-${contentId}`,
       title: authorUsername ? `@${authorUsername} on Rora` : "Rora post",

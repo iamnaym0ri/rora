@@ -70,9 +70,13 @@ async function getEligibleViewers(actorUserId) {
  */
 async function fetchActorIdentity(actorUserId) {
   try {
+    // user_profiles has no `profile_visibility` column — visibility lives in
+    // privacy_settings.profileVisibility (see migration 001). The previous
+    // select hit a Postgres error and silently fell through to the catch
+    // fallback, so every actor identity was the "Unknown" placeholder.
     const [{ data: user }, { data: profile }] = await Promise.all([
       supabase.from("rora").select("id, username, name").eq("id", actorUserId).maybeSingle(),
-      supabase.from("user_profiles").select("profile_picture, profile_visibility").eq("user_id", actorUserId).maybeSingle(),
+      supabase.from("user_profiles").select("profile_picture, privacy_settings").eq("user_id", actorUserId).maybeSingle(),
     ]);
 
     return {
@@ -80,7 +84,7 @@ async function fetchActorIdentity(actorUserId) {
       username: user?.username || "Unknown",
       displayName: user?.name || user?.username || "Unknown",
       pfp: profile?.profile_picture || null,
-      profileVisibility: profile?.profile_visibility || "public",
+      profileVisibility: profile?.privacy_settings?.profileVisibility || "public",
     };
   } catch {
     return {

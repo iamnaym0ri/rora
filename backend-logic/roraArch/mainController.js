@@ -993,7 +993,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
                 userId: profileUserId,
                 username: canonicalUsername,
                 profilePicture: resolveProfilePicture((profile || {}).profile_picture),
-                profileVisibility: (profile || {}).profile_visibility || "private",
+                profileVisibility: (profile || {}).privacy_settings?.profileVisibility || "private",
               },
             },
             verses: [],

@@ -583,7 +583,9 @@ export async function getFullUserByIdentifier(identifier) {
   } catch (error) {
     if (!isMissingProfileRowError(error)) throw error;
   }
-  const profileVisibility = String(profile?.profile_visibility || "public").toLowerCase();
+  // Visibility lives in privacy_settings.profileVisibility on user_profiles —
+  // there is no top-level profile_visibility column (see migration 001).
+  const profileVisibility = String(profile?.privacy_settings?.profileVisibility || "public").toLowerCase();
 
   return {
     id: user.id,

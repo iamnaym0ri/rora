@@ -118,7 +118,14 @@ publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
     // render the actual landing UI (built later in the frontend pass).
     res.redirect(302, humanRedirect);
   } catch (err) {
-    if (!(err instanceof ApiError)) {
+    if (err instanceof ApiError) {
+      // Surface 4xx share failures at warn level so misconfigured share
+      // types / dead ids still leave a breadcrumb to trace.
+      logger.warn(
+        { code: err.code, status: err.status, context: "shareController.publicEntry", type, id },
+        "Public share entry rejected"
+      );
+    } else {
       logger.error(
         { err, context: "shareController.publicEntry", type, id },
         "Public share entry failed"
@@ -140,7 +147,12 @@ apiRouter.get("/resolve/:type/:id", async (req, res) => {
     const payload = await resolveShare({ type, id });
     res.status(200).json({ ok: true, share: payload });
   } catch (err) {
-    if (!(err instanceof ApiError)) {
+    if (err instanceof ApiError) {
+      logger.warn(
+        { code: err.code, status: err.status, context: "shareController.apiResolve", type, id },
+        "Share API resolve rejected"
+      );
+    } else {
       logger.error(
         { err, context: "shareController.apiResolve", type, id },
         "Share API resolve failed"

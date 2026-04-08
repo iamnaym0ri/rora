@@ -192,7 +192,7 @@ export function buildAggregatedProfile({
       name: user.name || null,
       bio: profile.bio || null,
       profilePicture: resolveProfilePicture(profile.profile_picture),
-      profileVisibility: profile.profile_visibility || "public",
+      profileVisibility: privacy?.profileVisibility || "public",
     },
   };
 

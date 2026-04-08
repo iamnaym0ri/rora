@@ -20,7 +20,12 @@ const DEFAULT_BACKGROUND = null;
 
 /**
  * Build canonical profile defaults for a new user.
- * Note: bio column defaults to 'Add Bio' in DB; no counter columns exist on user_profiles.
+ * Note: bio column defaults to 'Add Bio' in DB; no counter columns exist on
+ * user_profiles. There is also no top-level `profile_visibility` column —
+ * visibility lives inside privacy_settings.profileVisibility (already covered
+ * by DEFAULT_PRIVACY). Including a non-existent column here used to make the
+ * INSERT in ensureProfileDefaults throw, which was caught and silently logged
+ * — so new accounts ended up without a profile row at all.
  */
 export function buildProfileDefaults() {
   return {
@@ -28,7 +33,6 @@ export function buildProfileDefaults() {
     banner_picture: DEFAULT_BANNER,
     background_image: DEFAULT_BACKGROUND,
     bio: "",
-    profile_visibility: "public",
     privacy_settings: { ...DEFAULT_PRIVACY },
   };
 }
