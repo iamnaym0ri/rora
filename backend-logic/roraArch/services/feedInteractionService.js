@@ -482,3 +482,63 @@ export async function shareContent(req, res) {
     }
   }
 }
+
+/**
+ * POST /rora/main/feed/share/external
+ *
+ * Increment the persisted share counter when a user performs a real outbound
+ * share action (copy link, X, Reddit, email, Discord copy) from the share
+ * sheet. This does not run when the sheet merely opens.
+ *
+ * Body: { contentId, contentType, channel? }
+ * Response: { tracked: true }
+ */
+export async function trackExternalShare(req, res) {
+  try {
+    const userId = Number(req.session?.user?.id || 0);
+    const numericContentId = Number(req.body?.contentId);
+    const contentType = String(req.body?.contentType || "").trim().toLowerCase();
+    const channel = String(req.body?.channel || "").trim().toLowerCase() || null;
+
+    if (!Number.isFinite(userId) || userId <= 0) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!Number.isFinite(numericContentId) || numericContentId <= 0) {
+      return res.status(400).json({ error: "Invalid contentId" });
+    }
+    if (contentType !== "post" && contentType !== "verse-post") {
+      return res.status(400).json({ error: "Unsupported contentType" });
+    }
+
+    let postQuery = supabase
+      .from("rora_posts")
+      .select("id")
+      .eq("id", numericContentId)
+      .limit(1)
+      .maybeSingle();
+
+    if (contentType === "post") {
+      postQuery = postQuery.is("verse_type", null);
+    } else {
+      postQuery = postQuery.not("verse_type", "is", null);
+    }
+
+    const { data: postRow, error: postErr } = await postQuery;
+    if (postErr) {
+      logger.error({ err: postErr, context: "trackExternalShare.lookup", contentId: numericContentId, contentType, channel }, "External share lookup failed");
+      return res.status(500).json({ error: "Failed to record external share" });
+    }
+    if (!postRow?.id) {
+      return res.status(404).json({ error: "Content not found" });
+    }
+
+    await supabase.rpc("increment_share_count", {
+      p_post_id: numericContentId,
+    });
+
+    return res.json({ tracked: true });
+  } catch (err) {
+    logger.error({ err, context: "trackExternalShare" }, "Failed to record external share");
+    return res.status(500).json({ error: "Failed to record external share" });
+  }
+}

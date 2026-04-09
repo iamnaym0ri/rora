@@ -37,6 +37,7 @@ import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
+import { withNextQuery } from "./utils/authNext.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainSupportProvider } from "./support/MainSupportContext.jsx";
@@ -172,6 +173,25 @@ function MainShellInner({ customStageContent = null }) {
     const match = String(location.pathname || "").match(/^\/profile\/([^/?#]+)/i);
     return String(match?.[1] || "").trim().replace(/^@/, "");
   }, [location.pathname]);
+  const isGuestProfileShareRoute = useMemo(() => {
+    if (user?.id) return false;
+    if (activeSection !== "profile") return false;
+    if (!/^\/profile\/[^/?#]+/i.test(String(location.pathname || ""))) return false;
+    const params = new URLSearchParams(location.search || "");
+    return params.get("share") === "1";
+  }, [activeSection, location.pathname, location.search, user?.id]);
+  const guestProfileNextPath = useMemo(
+    () => `${location.pathname || "/"}${location.search || ""}${location.hash || ""}`,
+    [location.hash, location.pathname, location.search]
+  );
+  const guestProfileLoginHref = useMemo(
+    () => withNextQuery("/login", guestProfileNextPath),
+    [guestProfileNextPath]
+  );
+  const guestProfileRegisterHref = useMemo(
+    () => withNextQuery("/register", guestProfileNextPath),
+    [guestProfileNextPath]
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -256,18 +276,20 @@ function MainShellInner({ customStageContent = null }) {
   );
 
   const heartbeat = useCallback(async () => {
+    if (!user?.id) return;
     try {
       await axios.post("/rora/main/presence/heartbeat");
     } catch {
       // keep silent
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
+    if (!user?.id) return undefined;
     heartbeat();
     const timer = setInterval(() => heartbeat(), 60000);
     return () => clearInterval(timer);
-  }, [heartbeat]);
+  }, [heartbeat, user?.id]);
 
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -342,18 +364,22 @@ function MainShellInner({ customStageContent = null }) {
   }, [clearSearchUi, searchOpen, searchQuery]);
 
   const loadVerseSearchMetadata = useCallback(async () => {
+    if (!user?.id) {
+      setVerseSearchMetadata(mergeVerseMetadata());
+      return;
+    }
     try {
       const res = await axios.get("/rora/main/verses/metadata");
       setVerseSearchMetadata(mergeVerseMetadata(res.data?.metadata || {}));
     } catch {
       setVerseSearchMetadata(mergeVerseMetadata());
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
-    if (shellMeta.searchMode !== "verses") return;
+    if (shellMeta.searchMode !== "verses" || !user?.id) return;
     loadVerseSearchMetadata();
-  }, [loadVerseSearchMetadata, shellMeta.searchMode]);
+  }, [loadVerseSearchMetadata, shellMeta.searchMode, user?.id]);
 
   const closeInbox = useCallback(() => {
     setInboxOpen(false);
@@ -531,6 +557,10 @@ function MainShellInner({ customStageContent = null }) {
   }, [actOnInboxEvent, closeInbox, navigate]);
 
   const runSearch = useCallback(async ({ modeOverride = null, queryOverride = null } = {}) => {
+    if (isGuestProfileShareRoute) {
+      navigate(guestProfileLoginHref);
+      return;
+    }
     const mode = String(modeOverride || shellMeta.searchMode || "users").toLowerCase();
     const q = String(
       queryOverride != null
@@ -648,7 +678,7 @@ function MainShellInner({ customStageContent = null }) {
         setSearching(false);
       }
     }
-  }, [clearSearchUi, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
+  }, [clearSearchUi, guestProfileLoginHref, isGuestProfileShareRoute, navigate, searchQuery, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
 
   useEffect(() => {
     if (shellMeta.searchMode !== "verses") return;
@@ -747,6 +777,15 @@ function MainShellInner({ customStageContent = null }) {
   }, [clearSearchUi, user?.id, user?.pfp, user?.username]);
 
   const loadVerseSettings = useCallback(async ({ silent = false } = {}) => {
+    if (!user?.id) {
+      setVerseSettingsState({
+        loading: false,
+        joined: [],
+        error: "",
+        context: { defaultVerse: "", pinned: [], favourites: [] },
+      });
+      return;
+    }
     setVerseSettingsState((prev) => ({
       ...prev,
       loading: silent ? prev.loading : true,
@@ -863,16 +902,17 @@ function MainShellInner({ customStageContent = null }) {
     } catch (hubError) {
       applyFailureState(hubError?.response?.data?.message || "Failed to load verse settings context.");
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
+    if (!user?.id) return;
     void loadVerseSettings({ silent: true });
-  }, [loadVerseSettings]);
+  }, [loadVerseSettings, user?.id]);
 
   useEffect(() => {
-    if (!verseSettingsOpen) return;
+    if (!verseSettingsOpen || !user?.id) return;
     void loadVerseSettings();
-  }, [loadVerseSettings, verseSettingsOpen]);
+  }, [loadVerseSettings, user?.id, verseSettingsOpen]);
 
   const setDefaultVerse = useCallback(async (verseType) => {
     const key = normalizeVerseKey(verseType);
@@ -973,11 +1013,11 @@ function MainShellInner({ customStageContent = null }) {
     await loadVerseSettings({ silent: true });
   }, [loadVerseSettings]);
 
-  const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection);
+  const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection) && !isGuestProfileShareRoute;
   const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
   const useTabletQuickAccess = isTabletChromeLayout && showPinnedWorkbench;
   const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
-  const showUserSearchOverlay = searchOpen && shellMeta.searchMode !== "verses";
+  const showUserSearchOverlay = !isGuestProfileShareRoute && searchOpen && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile"
     ? profileShellBackground
@@ -986,6 +1026,7 @@ function MainShellInner({ customStageContent = null }) {
       : null;
   const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
   const viewingOtherProfile = activeSection === "profile"
+    && !isGuestProfileShareRoute
     && (
       (
         Number.isFinite(Number(profileTargetUserId))
@@ -1179,7 +1220,7 @@ function MainShellInner({ customStageContent = null }) {
               </div>
             ) : null}
           </div>
-          <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}`} aria-label="Primary top actions">
+          <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}${isGuestProfileShareRoute ? " is-hidden" : ""}`} aria-label="Primary top actions">
             <button
               ref={mailButtonRef}
               type="button"
@@ -1206,6 +1247,24 @@ function MainShellInner({ customStageContent = null }) {
         </div>
 
         <div className={`main-top-right${isVerseBrowseChrome ? " is-verse-browse" : ""}${isVersePreviewChrome ? " is-preview-route" : ""}`}>
+          {isGuestProfileShareRoute ? (
+            <div className="main-share-profile-auth-island">
+              <button
+                type="button"
+                className="main-share-profile-island-link is-primary"
+                onClick={() => navigate(guestProfileRegisterHref)}
+              >
+                <span>Sign Up</span>
+              </button>
+              <button
+                type="button"
+                className="main-share-profile-island-link"
+                onClick={() => navigate(guestProfileLoginHref)}
+              >
+                <span>Log In</span>
+              </button>
+            </div>
+          ) : null}
           {viewingOtherProfile ? (
             <button
               type="button"
@@ -1217,7 +1276,7 @@ function MainShellInner({ customStageContent = null }) {
               <ChevronLeft size={18} />
             </button>
           ) : null}
-          {activeSection === "verses" && !isVersePreviewChrome ? (
+          {!isGuestProfileShareRoute && activeSection === "verses" && !isVersePreviewChrome ? (
             <button
               type="button"
               className="main-top-browse-toggle"
@@ -1384,7 +1443,7 @@ function MainShellInner({ customStageContent = null }) {
             </div>
             )
           ) : null}
-          {!isVersePreviewChrome ? (
+          {!isGuestProfileShareRoute && !isVersePreviewChrome ? (
             <>
               <button
                 type="button"

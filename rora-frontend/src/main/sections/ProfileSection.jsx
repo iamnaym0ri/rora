@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
@@ -10,8 +10,10 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
+import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
+import { withNextQuery } from "../utils/authNext.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
@@ -907,6 +909,23 @@ export default function ProfileSection() {
     [routeUsernameParam]
   );
   const isRouteDrivenProfile = !!routeUsername;
+  const isGuestProfileShareMode = useMemo(() => {
+    if (!isRouteDrivenProfile || user?.id) return false;
+    const params = new URLSearchParams(location.search || "");
+    return params.get("share") === "1";
+  }, [isRouteDrivenProfile, location.search, user?.id]);
+  const guestProfileNextPath = useMemo(
+    () => `${location.pathname || "/"}${location.search || ""}${location.hash || ""}`,
+    [location.hash, location.pathname, location.search]
+  );
+  const guestProfileLoginHref = useMemo(
+    () => withNextQuery("/login", guestProfileNextPath),
+    [guestProfileNextPath]
+  );
+  const guestProfileRegisterHref = useMemo(
+    () => withNextQuery("/register", guestProfileNextPath),
+    [guestProfileNextPath]
+  );
   const targetUserId = useMemo(() => {
     if (isRouteDrivenProfile) {
       const resolvedRouteUserId = Number(routeProfileState.userId);
@@ -933,6 +952,7 @@ export default function ProfileSection() {
     [deleteSelectedIds]
   );
   const isDesktopDeleteSelectionMode = deleteSelectionMode && !isTabletProfileLayout;
+  const [guestAuthPromptOpen, setGuestAuthPromptOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -979,6 +999,12 @@ export default function ProfileSection() {
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [tabletActionsOpen]);
+
+  useEffect(() => {
+    if (!guestAuthPromptOpen) return;
+    if (isGuestProfileShareMode) return;
+    setGuestAuthPromptOpen(false);
+  }, [guestAuthPromptOpen, isGuestProfileShareMode]);
 
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
@@ -1135,6 +1161,16 @@ export default function ProfileSection() {
     }
   }, []);
 
+  const promptGuestProfileAuth = useCallback(() => {
+    setGuestAuthPromptOpen(true);
+  }, []);
+
+  const guardGuestProfileInteraction = useCallback(() => {
+    if (!isGuestProfileShareMode) return false;
+    setGuestAuthPromptOpen(true);
+    return true;
+  }, [isGuestProfileShareMode]);
+
   const resolveRouteProfile = useCallback(async () => {
     if (!isRouteDrivenProfile) {
       const idleState = buildRouteProfileState();
@@ -1154,7 +1190,10 @@ export default function ProfileSection() {
     setError("");
 
     try {
-      const res = await axios.get(`/rora/main/profile/resolve/${encodeURIComponent(routeUsername)}`);
+      const endpoint = isGuestProfileShareMode
+        ? `/rora/main/profile/public/resolve/${encodeURIComponent(routeUsername)}`
+        : `/rora/main/profile/resolve/${encodeURIComponent(routeUsername)}`;
+      const res = await axios.get(endpoint);
       if (resolveGenerationRef.current !== generation) return buildRouteProfileState();
 
       const payload = res?.data || {};
@@ -1237,7 +1276,7 @@ export default function ProfileSection() {
         canonicalUsername: routeUsername,
       });
     }
-  }, [isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id]);
+  }, [isGuestProfileShareMode, isRouteDrivenProfile, navigate, routeUsername, setProfileTargetUserId, user?.id]);
 
   const loadProfile = useCallback(async ({
     contentBefore = null,
@@ -1259,7 +1298,10 @@ export default function ProfileSection() {
     }
 
     try {
-      const res = await axios.get(`/rora/main/profile/${effectiveTargetUserId}`, {
+      const endpoint = isGuestProfileShareMode
+        ? `/rora/main/profile/public/${effectiveTargetUserId}`
+        : `/rora/main/profile/${effectiveTargetUserId}`;
+      const res = await axios.get(endpoint, {
         params: {
           contentLimit: 24,
           savedLimit: 24,
@@ -1296,7 +1338,7 @@ export default function ProfileSection() {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [targetUserId]);
+  }, [isGuestProfileShareMode, targetUserId]);
 
   const reloadProfileSurface = useCallback(async () => {
     if (isRouteDrivenProfile) {
@@ -1523,6 +1565,7 @@ export default function ProfileSection() {
   }, [isFriend, isSelf, profile?.core?.username, targetUserId, user?.id]);
 
   const sendFriendRequest = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     const receiverUsername = String(profile?.core?.username || "").trim();
     if (!receiverUsername || !user?.id || friendActionBusy) return;
     setFriendActionBusy(true);
@@ -1545,9 +1588,10 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, profile?.core?.username, user?.id, user?.pfp, user?.username]);
+  }, [friendActionBusy, guardGuestProfileInteraction, profile?.core?.username, user?.id, user?.pfp, user?.username]);
 
   const unsendFriendRequest = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     const receiverUsername = String(profile?.core?.username || "").trim();
     if (!receiverUsername || !user?.id || friendActionBusy) return;
     setFriendActionBusy(true);
@@ -1563,9 +1607,10 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, profile?.core?.username, user?.id]);
+  }, [friendActionBusy, guardGuestProfileInteraction, profile?.core?.username, user?.id]);
 
   const acceptIncomingFriendRequest = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     if (!user?.id || !Number.isFinite(targetUserId) || friendActionBusy) return;
     setFriendActionBusy(true);
     setFriendActionError("");
@@ -1596,9 +1641,10 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadViewerFriendIds, reloadProfileSurface, targetUserId, user?.id]);
+  }, [friendActionBusy, guardGuestProfileInteraction, loadViewerFriendIds, reloadProfileSurface, targetUserId, user?.id]);
 
   const rejectIncomingFriendRequest = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     if (!user?.id || !Number.isFinite(targetUserId) || friendActionBusy) return;
     setFriendActionBusy(true);
     setFriendActionError("");
@@ -1628,9 +1674,10 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, reloadProfileSurface, targetUserId, user?.id]);
+  }, [friendActionBusy, guardGuestProfileInteraction, reloadProfileSurface, targetUserId, user?.id]);
 
   const unfriendProfileUser = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     if (friendActionBusy || !profile?.core?.username || !user?.id) return;
     const confirmed = window.confirm(`Unfriend ${profile.core.name || profile.core.username}?`);
     if (!confirmed) return;
@@ -1653,9 +1700,10 @@ export default function ProfileSection() {
     } finally {
       setFriendActionBusy(false);
     }
-  }, [friendActionBusy, loadViewerFriendIds, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, reloadProfileSurface, user?.id]);
+  }, [friendActionBusy, guardGuestProfileInteraction, loadViewerFriendIds, openOwnProfile, profile?.core?.name, profile?.core?.profileVisibility, profile?.core?.username, reloadProfileSurface, user?.id]);
 
   const openDmWithProfileUser = useCallback(async () => {
+    if (guardGuestProfileInteraction()) return;
     if (!isFriend || !Number.isFinite(targetUserId) || dmActionBusy) return;
     setDmActionBusy(true);
     try {
@@ -1683,7 +1731,7 @@ export default function ProfileSection() {
     } finally {
       setDmActionBusy(false);
     }
-  }, [dmActionBusy, dmThreadState.threadId, isFriend, navigate, targetUserId]);
+  }, [dmActionBusy, dmThreadState.threadId, guardGuestProfileInteraction, isFriend, navigate, targetUserId]);
 
   useEffect(() => {
     loadMetadata();
@@ -1842,6 +1890,7 @@ export default function ProfileSection() {
     likeCountHint = 0,
     forceLikeActorFetch = false,
   } = {}) => {
+    if (isGuestProfileShareMode) return;
     const key = String(rawPostId || "");
     if (!key) return;
     if (!force && fetchedPostInteractionsRef.current.has(key)) return;
@@ -1899,7 +1948,7 @@ export default function ProfileSection() {
     } finally {
       setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
     }
-  }, [setPersistedLike, user?.id, user?.username]);
+  }, [isGuestProfileShareMode, setPersistedLike, user?.id, user?.username]);
 
   // Scroll / highlight / pagination for deep-link focus.
   // Panel state is already set by the reset effect above — this effect only
@@ -2469,12 +2518,13 @@ export default function ProfileSection() {
   }, [loadProfile, mode, profile?.content?.nextCursor, profile?.savedContent?.nextCursor]);
 
   const toggleReplies = useCallback((replyKey, postKey = null) => {
+    if (guardGuestProfileInteraction()) return;
     setExpandedReplies((prev) => ({ ...prev, [replyKey]: !prev[replyKey] }));
     if (postKey) {
       loadPostInteractions(postKey);
       void fetchContentPolicy(postKey);
     }
-  }, [fetchContentPolicy, loadPostInteractions]);
+  }, [fetchContentPolicy, guardGuestProfileInteraction, loadPostInteractions]);
 
   useEffect(() => {
     const timer = setInterval(() => setOverlayCycleTick((prev) => prev + 1), 5000);
@@ -2540,6 +2590,7 @@ export default function ProfileSection() {
   }, []);
 
   const openPostViewer = useCallback((postItem) => {
+    if (guardGuestProfileInteraction()) return;
     if (!postItem || postItem.kind !== "post") return;
     setFriendsCollapsedBeforePosts(friendsCollapsed);
     setFriendsCollapsed(false);
@@ -2553,7 +2604,7 @@ export default function ProfileSection() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => scrollFriendsPanelTop("smooth"));
     });
-  }, [friendsCollapsed, loadPostInteractions, scrollFriendsPanelTop]);
+  }, [friendsCollapsed, guardGuestProfileInteraction, loadPostInteractions, scrollFriendsPanelTop]);
 
   const backToFriendsList = useCallback(() => {
     setFriendsPanelMode("friends");
@@ -2792,22 +2843,24 @@ export default function ProfileSection() {
   }, [isSelf, profile?.banner?.bannerPicture, profile?.core?.bio, profile?.core?.id, profile?.core?.name, profile?.core?.profilePicture, profile?.core?.userId, profile?.core?.username, targetUserId]);
 
   const shareProfilePost = useCallback((post) => {
+    if (guardGuestProfileInteraction()) return;
     const target = buildProfilePostShareTarget(post);
     if (!target) {
       toast.error("Unable to share this post.");
       return;
     }
     openShareModal(target);
-  }, [buildProfilePostShareTarget, openShareModal]);
+  }, [buildProfilePostShareTarget, guardGuestProfileInteraction, openShareModal]);
 
   const shareProfilePage = useCallback(() => {
+    if (guardGuestProfileInteraction()) return;
     const target = buildProfilePageShareTarget();
     if (!target) {
       toast.error("Unable to share this profile yet.");
       return;
     }
     openShareModal(target);
-  }, [buildProfilePageShareTarget, openShareModal]);
+  }, [buildProfilePageShareTarget, guardGuestProfileInteraction, openShareModal]);
 
   const enterVerseFromProfilePost = useCallback((post) => {
     const verseKey = normalizeVerseKey(post?.sourceVerseKey || "");
@@ -2900,6 +2953,7 @@ export default function ProfileSection() {
   }, []);
 
   const togglePostLike = useCallback(async (postKey) => {
+    if (guardGuestProfileInteraction()) return;
     const key = String(postKey || "");
     if (!key) return;
 
@@ -2932,7 +2986,7 @@ export default function ProfileSection() {
       }
       toast.error(message);
     }
-  }, [applyPolicyHintFromError, fetchContentPolicy, loadPostInteractions, setPersistedLike]);
+  }, [applyPolicyHintFromError, fetchContentPolicy, guardGuestProfileInteraction, loadPostInteractions, setPersistedLike]);
 
   const triggerFocusedPostDoubleLike = useCallback((postKey, {
     liked = false,
@@ -3186,7 +3240,7 @@ export default function ProfileSection() {
   const profileDisplayName = String(profile?.core?.name || profile?.core?.username || "User");
   const profileBio = normalizeBioText(profile?.core?.bio);
   const profileAvatar = normalizeAvatarSource(profile?.core?.profilePicture);
-  const profileShareCornerButton = (
+  const profileShareCornerButton = isGuestProfileShareMode ? null : (
     <button
       type="button"
       className="main-profile-corner-share"
@@ -4103,7 +4157,14 @@ export default function ProfileSection() {
                 <button type="button" className={mode === "content" ? "is-active" : ""} onClick={() => setMode("content")}>
                   {profile.core?.username} content
                 </button>
-                <button type="button" className={mode === "saved" ? "is-active" : ""} onClick={() => setMode("saved")}>
+                <button
+                  type="button"
+                  className={mode === "saved" ? "is-active" : ""}
+                  onClick={() => {
+                    if (guardGuestProfileInteraction()) return;
+                    setMode("saved");
+                  }}
+                >
                   Saved
                 </button>
               </div>
@@ -5304,6 +5365,30 @@ export default function ProfileSection() {
         target={shareModalState.target}
         onClose={closeShareModal}
       />
+
+      <MainSurfaceModal
+        open={guestAuthPromptOpen}
+        onClose={() => setGuestAuthPromptOpen(false)}
+        title="Log in to interact on Rora"
+        subtitle="This shared profile is viewable, but following, messaging, saved content, and post interactions require a Rora account."
+        cardClassName="main-profile-guest-auth-modal"
+        bodyClassName="main-profile-guest-auth-modal-body"
+      >
+        <div className="main-profile-guest-auth-copy">
+          <span className="main-share-profile-auth-chip">Follow</span>
+          <span className="main-share-profile-auth-chip">Message</span>
+          <span className="main-share-profile-auth-chip">Open posts</span>
+          <span className="main-share-profile-auth-chip">Saved</span>
+        </div>
+        <div className="main-share-public-cta-row">
+          <Link to={guestProfileRegisterHref} className="main-share-public-primary">
+            Sign Up
+          </Link>
+          <Link to={guestProfileLoginHref} className="main-share-public-secondary">
+            Log In
+          </Link>
+        </div>
+      </MainSurfaceModal>
 
       {isSelf && profileEditOpen ? (
         <div

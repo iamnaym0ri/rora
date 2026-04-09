@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Copy,
   ExternalLink,
@@ -372,6 +372,22 @@ export default function ShareSheetModal({
 
   const externalReady = !shareLoading && !shareError && !!canonicalUrl;
   const hasInternalShare = Boolean(internalShare);
+  const externalShareContentType = String(internalShare?.contentType || target?.type || "").trim().toLowerCase();
+  const externalShareContentId = String(internalShare?.contentId || target?.id || "").trim();
+  const canTrackExternalShare = (externalShareContentType === "post" || externalShareContentType === "verse-post") && !!externalShareContentId;
+
+  const trackExternalShareAction = useCallback(async (channel) => {
+    if (!canTrackExternalShare) return;
+    try {
+      await axios.post("/rora/main/feed/share/external", {
+        contentId: externalShareContentId,
+        contentType: externalShareContentType,
+        channel: String(channel || "").trim() || null,
+      });
+    } catch {
+      // External attribution is non-blocking for UX.
+    }
+  }, [canTrackExternalShare, externalShareContentId, externalShareContentType]);
 
   const externalActions = useMemo(() => {
     if (!externalReady) return [];
@@ -380,19 +396,28 @@ export default function ShareSheetModal({
         key: "email",
         label: "Email",
         icon: Mail,
-        onClick: () => openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl)),
+        onClick: () => {
+          openDesktopIntent(buildEmailHref(shareTitle, shareDescription, canonicalUrl));
+          void trackExternalShareAction("email");
+        },
       },
       {
         key: "x",
         label: "X",
         icon: Share2,
-        onClick: () => openDesktopIntent(buildXHref(shareTitle, canonicalUrl)),
+        onClick: () => {
+          openDesktopIntent(buildXHref(shareTitle, canonicalUrl));
+          void trackExternalShareAction("x");
+        },
       },
       {
         key: "reddit",
         label: "Reddit",
         icon: ExternalLink,
-        onClick: () => openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl)),
+        onClick: () => {
+          openDesktopIntent(buildRedditHref(shareTitle, canonicalUrl));
+          void trackExternalShareAction("reddit");
+        },
       },
       {
         key: "discord",
@@ -404,11 +429,12 @@ export default function ShareSheetModal({
             return;
           }
           await navigator.clipboard.writeText(buildDiscordCopy(shareTitle, canonicalUrl));
+          await trackExternalShareAction("discord");
           toast.success("Discord-ready share copied.");
         },
       },
     ];
-  }, [canonicalUrl, externalReady, shareDescription, shareTitle]);
+  }, [canonicalUrl, externalReady, shareDescription, shareTitle, trackExternalShareAction]);
 
   const handleCopyLink = async () => {
     if (!externalReady) return;
@@ -417,6 +443,7 @@ export default function ShareSheetModal({
       return;
     }
     await navigator.clipboard.writeText(canonicalUrl);
+    await trackExternalShareAction("copy_link");
     toast.success("Public link copied.");
   };
 

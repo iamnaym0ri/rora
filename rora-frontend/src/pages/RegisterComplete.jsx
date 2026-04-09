@@ -83,7 +83,7 @@ function providerLabel(via) {
 export default function RegisterComplete() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setAuthedUser, refreshUser } = useAuth();
+  const { setAuthedUser } = useAuth();
 
   const [signupParams] = useState(() => {
     const draft = readRegisterCompleteDraft();
@@ -194,7 +194,6 @@ export default function RegisterComplete() {
       if (nextUser && typeof nextUser === "object") {
         setAuthedUser(nextUser, "oauth");
       }
-      await refreshUser({ clearOnError: false, source: "oauth" });
       clearRegisterCompleteDraft();
       const returnedNext = normalizeNextPath(response?.data?.next, nextPath || "/app");
       navigate(returnedNext || "/app", { replace: true });

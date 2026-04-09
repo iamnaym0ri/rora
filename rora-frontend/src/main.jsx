@@ -19,7 +19,7 @@ import SpotifyConnectorCallback from './pages/SpotifyConnectorCallback.jsx';
 import InviteAcceptPage from './pages/InviteAcceptPage.jsx';
 import ShareLandingPage from './pages/ShareLandingPage.jsx';
 import VersePreviewRoute from './pages/VersePreviewRoute.jsx';
-import ProfileSection from './main/sections/ProfileSection.jsx';
+import ProfileRouteEntry from './pages/ProfileRouteEntry.jsx';
 import OwnProfileRedirect from './main/components/OwnProfileRedirect.jsx';
 import { MainFeedRoute, MainMessagesRoute, MainOverviewRoute, MainVersesRoute } from './main/MainContent.jsx';
 
@@ -39,6 +39,7 @@ createRoot(document.getElementById('root')).render(
             <Route path='/join/:token' element={<InviteAcceptPage />} />
             <Route path='/s/:type/:id/:slug?' element={<ShareLandingPage />} />
             <Route path='/main/:verseName/preview' element={<VersePreviewRoute />} />
+            <Route path="/profile/:username" element={<ProfileRouteEntry />} />
             <Route path='/app' element={<Navigate to="/main/feed" replace />} />
             <Route path='/settings' element={<Protect><Settings /></Protect>} />
             <Route path='/verse-settings' element={<Protect><VerseSettings /></Protect>} />
@@ -48,11 +49,10 @@ createRoot(document.getElementById('root')).render(
               <Route path="/main">
                 <Route index element={<Navigate to="feed" replace />} />
                 <Route path="feed" element={<MainFeedRoute />} />
-                <Route path="messages" element={<MainMessagesRoute />} />
-                <Route path="verses" element={<MainVersesRoute />} />
-                <Route path="overview" element={<MainOverviewRoute />} />
-              </Route>
-              <Route path="/profile/:username" element={<ProfileSection />} />
+              <Route path="messages" element={<MainMessagesRoute />} />
+              <Route path="verses" element={<MainVersesRoute />} />
+              <Route path="overview" element={<MainOverviewRoute />} />
+            </Route>
               <Route path="/profile" element={<OwnProfileRedirect />} />
             </Route>
             <Route path="*" element={<Navigate to="/main/feed" replace />} />

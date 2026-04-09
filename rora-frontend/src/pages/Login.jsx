@@ -138,7 +138,7 @@ function mapOauthNotice(payload, fallbackProvider = "") {
 export default function Login() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login, setAuthedUser, refreshUser } = useAuth();
+  const { login } = useAuth();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -288,11 +288,7 @@ export default function Login() {
     setErrors({ identifier: "", password: "", form: "" });
 
     try {
-      const result = await login(String(identifier || "").trim(), password, "login");
-      if (result?.user && typeof result.user === "object") {
-        setAuthedUser(result.user, "login");
-      }
-      await refreshUser({ clearOnError: false, source: "login" });
+      await login(String(identifier || "").trim(), password, "login");
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);

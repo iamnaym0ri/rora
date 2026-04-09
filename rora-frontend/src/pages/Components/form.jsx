@@ -32,7 +32,7 @@ export default function Form({route, setError, ...props }){
         confirm: "",
     });
 
-    const { login, user, setAuthedUser, refreshUser } = useAuth(); 
+    const { login, user, setAuthedUser } = useAuth(); 
 
     const navigate = useNavigate();
 
@@ -140,7 +140,6 @@ export default function Form({route, setError, ...props }){
             if (nextUser && typeof nextUser === "object") {
                 setAuthedUser(nextUser, "register");
             }
-            await refreshUser({ clearOnError: false, source: "register" });
             navigate("/app", { replace: true });
         } catch (error) {
             const code = error.response?.data?.code;

@@ -24,6 +24,22 @@ function isMissingProfileRowError(error) {
   return code === "PGRST116" || message.includes("0 rows");
 }
 
+function persistSession(req) {
+  if (!req?.session || typeof req.session.save !== "function") {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+    req.session.save((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
 /**
  * Legacy register — kept as dev shortcut (bypasses email verification).
  * In production (NODE_ENV=production), returns 410 — use /auth/signup/* instead.
@@ -223,6 +239,7 @@ export async function login(req, res) {
     });
     req.session.user = sessionUser;
     req.session.lastActivity = Date.now();
+    await persistSession(req);
 
     return res.status(200).json({
       message: "Login Successful",

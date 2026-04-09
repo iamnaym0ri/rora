@@ -250,6 +250,7 @@ async function createUserAndSetSession(req, {
   });
   req.session.user = sessionUser;
   req.session.lastActivity = Date.now();
+  await persistSession(req);
 
   return sessionUser;
 }

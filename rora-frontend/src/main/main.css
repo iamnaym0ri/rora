@@ -12402,6 +12402,21 @@ body.main-shell-viewport-lock {
   padding: 18px;
 }
 
+.main-profile-guest-auth-modal {
+  width: min(460px, 100%);
+}
+
+.main-profile-guest-auth-modal-body {
+  display: grid;
+  gap: 18px;
+}
+
+.main-profile-guest-auth-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .main-surface-modal-close {
   width: fit-content !important;
   height: fit-content !important;
@@ -18184,12 +18199,14 @@ body.main-shell-viewport-lock {
 }
 
 .main-share-profile-island-link {
+  appearance: none;
   min-height: 40px;
   padding: 0 16px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.12);
   background: rgba(255,255,255,.04);
   color: rgba(235, 240, 249, .9);
+  cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;

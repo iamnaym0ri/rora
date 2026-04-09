@@ -58,6 +58,7 @@ import { createInteractionSchema } from "./schemas/createInteractionSchema.js";
 import { createInteractionV2Schema } from "./schemas/createInteractionV2Schema.js";
 import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js";
 import { shareContentSchema } from "./schemas/shareContentSchema.js";
+import { externalShareSchema } from "./schemas/externalShareSchema.js";
 import { createThreadSchema } from "./schemas/createThreadSchema.js";
 import { sendLookIntoMessageSchema } from "./schemas/sendLookIntoMessageSchema.js";
 import { replyVerseDmSchema } from "./schemas/replyVerseDmSchema.js";
@@ -284,6 +285,136 @@ function truncate(text, max = 90) {
   const clean = String(text || "").trim();
   if (!clean) return null;
   return clean.length > max ? `${clean.slice(0, max)}...` : clean;
+}
+
+async function buildPublicProfilePayload(profileUserId, {
+  contentLimit = 24,
+  contentBefore = null,
+} = {}) {
+  const numericProfileUserId = Number(profileUserId);
+  if (!Number.isFinite(numericProfileUserId) || numericProfileUserId <= 0) {
+    return { ok: false, status: 400, error: "Invalid profile user." };
+  }
+
+  const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
+    supabase
+      .from("rora")
+      .select("id, username, name")
+      .eq("id", numericProfileUserId)
+      .maybeSingle(),
+    supabase
+      .from("user_profiles")
+      .select("*")
+      .eq("user_id", numericProfileUserId)
+      .maybeSingle(),
+    supabase
+      .from("friends")
+      .select("friend_id")
+      .eq("user_id", numericProfileUserId),
+  ]);
+
+  if (userErr || !user) {
+    return { ok: false, status: 404, error: "Profile not found" };
+  }
+
+  const visibilityResult = await canViewUserProfile(null, numericProfileUserId);
+  if (!visibilityResult?.allowed) {
+    return { ok: false, status: 403, error: "Profile unavailable", canonicalUsername: user.username };
+  }
+
+  const privacy = profile?.privacy_settings || {};
+  const friendIds = (friendRows || [])
+    .map((row) => Number(row.friend_id))
+    .filter((id) => Number.isFinite(id) && id > 0);
+  const viewerRelation = getViewerRelation(null, numericProfileUserId, friendIds);
+
+  const [
+    { count: verseCount },
+    { count: contentCount },
+  ] = await Promise.all([
+    supabase
+      .from("verse_sub_accounts")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", numericProfileUserId)
+      .is("deactivated_at", null),
+    supabase
+      .from("rora_posts")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", numericProfileUserId)
+      .is("verse_type", null)
+      .or("visibility.eq.public,visibility.is.null"),
+  ]);
+
+  let friendsForAggregation = [];
+  if (String(privacy.friend_list_visibility || "").trim().toLowerCase() === "public" && friendIds.length > 0) {
+    const [{ data: friendUsers }, { data: friendProfiles }] = await Promise.all([
+      supabase
+        .from("rora")
+        .select("id, username, name")
+        .in("id", friendIds),
+      supabase
+        .from("user_profiles")
+        .select("user_id, profile_picture")
+        .in("user_id", friendIds),
+    ]);
+
+    const friendUserMap = Object.fromEntries((friendUsers || []).map((row) => [Number(row.id), row]));
+    const friendPfpMap = Object.fromEntries((friendProfiles || []).map((row) => [Number(row.user_id), row.profile_picture || null]));
+    friendsForAggregation = friendIds.map((id) => ({
+      friend_id: id,
+      username: friendUserMap[id]?.username || "Unknown",
+      display_name: friendUserMap[id]?.name || friendUserMap[id]?.username || "Unknown",
+      profile_picture: friendPfpMap[id] || null,
+    }));
+  }
+
+  let contentQuery = supabase
+    .from("rora_posts")
+    .select("id, post_type, text_content, media, created_at, like_count, comment_count")
+    .eq("user_id", numericProfileUserId)
+    .is("verse_type", null)
+    .or("visibility.eq.public,visibility.is.null")
+    .order("created_at", { ascending: false })
+    .limit(contentLimit + 1);
+  if (contentBefore) {
+    contentQuery = contentQuery.lt("created_at", contentBefore);
+  }
+
+  const { data: contentRows, error: contentErr } = await contentQuery;
+  if (contentErr) throw contentErr;
+
+  const contentHasMore = (contentRows || []).length > contentLimit;
+  const contentItems = (contentRows || []).slice(0, contentLimit).map(toProfileContentItem);
+  const contentNextCursor = contentHasMore
+    ? contentItems[contentItems.length - 1]?.createdAt || null
+    : null;
+
+  const aggregated = buildAggregatedProfile({
+    user,
+    profile: profile || {},
+    viewerRelation,
+    counts: {
+      verseCount: verseCount || 0,
+      subaccountCount: verseCount || 0,
+      contentCount: contentCount || 0,
+    },
+    friends: friendsForAggregation,
+  });
+
+  aggregated.viewerRelation = viewerRelation;
+  aggregated.content = {
+    mode: "content",
+    items: contentItems,
+    hasMore: contentHasMore,
+    nextCursor: contentNextCursor,
+  };
+
+  return {
+    ok: true,
+    userId: numericProfileUserId,
+    canonicalUsername: user.username,
+    aggregated,
+  };
 }
 
 // ─── Identity ────────────────────────────────────────────────────────
@@ -548,6 +679,7 @@ router.post("/feed/posts/:postId/like", requireAuth, feedInteraction.toggleLikeV
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
 router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
 router.post("/feed/share", requireAuth, validate(shareContentSchema), feedInteraction.shareContent);
+router.post("/feed/share/external", requireAuth, validate(externalShareSchema), feedInteraction.trackExternalShare);
 
 // ─── Messaging (Foundation) ──────────────────────────────────────────
 
@@ -933,6 +1065,56 @@ router.get("/connectors/spotify/callback", requireAuth, spotifyConnector.handleS
 router.post("/connectors/spotify/disconnect", requireAuth, spotifyConnector.disconnectSpotify);
 
 // ─── Profile Resolver (username-first, canonical URL support) ────────
+
+router.get("/profile/public/resolve/:username", async (req, res) => {
+  try {
+    const rawUsername = String(req.params.username || "").trim();
+    if (!rawUsername) {
+      return res.status(400).json({ error: "Username is required" });
+    }
+
+    const resolved = await identityModel.resolveCanonicalUsername(rawUsername);
+    if (!resolved) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+
+    const payload = await buildPublicProfilePayload(resolved.userId, { contentLimit: 1 });
+    if (!payload?.ok) {
+      return res.status(Number(payload?.status || 500)).json({ error: payload?.error || "Failed to resolve profile" });
+    }
+
+    return res.status(200).json({
+      userId: payload.userId,
+      username: rawUsername,
+      canonicalUsername: payload.canonicalUsername,
+      isPrivate: false,
+      profile: payload.aggregated,
+      verses: [],
+      isOwnProfile: false,
+    });
+  } catch (err) {
+    logger.error({ err, context: "profile.publicResolve" }, "Failed to resolve public profile by username");
+    return res.status(500).json({ error: "Failed to resolve profile" });
+  }
+});
+
+router.get("/profile/public/:userId", async (req, res) => {
+  try {
+    const payload = await buildPublicProfilePayload(req.params.userId, {
+      contentLimit: Math.max(10, Math.min(parseInt(req.query.contentLimit) || 24, 80)),
+      contentBefore: req.query.contentBefore || null,
+    });
+
+    if (!payload?.ok) {
+      return res.status(Number(payload?.status || 500)).json({ error: payload?.error || "Failed to build profile" });
+    }
+
+    return res.json(payload.aggregated);
+  } catch (err) {
+    logger.error({ err, context: "profile.publicAggregate" }, "Failed to build public aggregated profile");
+    return res.status(500).json({ error: "Failed to build profile" });
+  }
+});
 
 router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 10), async (req, res) => {
   try {

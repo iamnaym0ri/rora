@@ -142,7 +142,7 @@ function clearRegisterDraft() {
 export default function Register() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { setAuthedUser, refreshUser } = useAuth();
+  const { setAuthedUser } = useAuth();
   const nextPath = useMemo(() => {
     const params = new URLSearchParams(location.search || "");
     return normalizeNextPath(params.get("next"), "");
@@ -604,7 +604,6 @@ export default function Register() {
         if (nextUser && typeof nextUser === "object") {
           setAuthedUser(nextUser, "signup");
         }
-        await refreshUser({ clearOnError: false, source: "signup" });
         clearRegisterDraft();
         navigate(nextPath || "/app", { replace: true });
       } catch (error) {
