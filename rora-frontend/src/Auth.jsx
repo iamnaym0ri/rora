@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "./axios.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "./authContext.js";
@@ -49,6 +49,15 @@ export default function AuthProvider({ children }) {
     const navigate = useNavigate();
     const location = useLocation();
 
+    // Stash navigate in a ref so effects that should run only once don't have
+    // to depend on it. In react-router v6/v7, useNavigate() returns a NEW
+    // function reference whenever the location changes, which would otherwise
+    // re-fire any effect that lists `navigate` as a dependency.
+    const navigateRef = useRef(navigate);
+    useEffect(() => {
+        navigateRef.current = navigate;
+    }, [navigate]);
+
     const setAuthedUser = (nextUser, source = "manual") => {
         if (!nextUser || typeof nextUser !== "object") {
             setUser(null);
@@ -63,12 +72,17 @@ export default function AuthProvider({ children }) {
         window.onSessionTimeout = () =>{
             setUser(null);
             const nextPath = getCurrentClientPath();
-            navigate(withNextQuery("/login?session=expired", nextPath), { replace: true });
+            navigateRef.current(withNextQuery("/login?session=expired", nextPath), { replace: true });
         };
-    }, [navigate]);
+    }, []);
 
-    //checks login
+    //checks login — runs ONCE on mount. Do NOT depend on `navigate`: in
+    //react-router v7 useNavigate() is rebuilt on every location change, so a
+    //`[navigate]` dep would re-fire this effect after every navigation and
+    //race against login() (clobbering the freshly-set user via setUser(null)).
     useEffect(() => {
+      let cancelled = false;
+
       const checkSession = async () => {
         const pendingOAuth = getPendingOAuthIntent();
         const pathname = typeof window !== "undefined"
@@ -85,12 +99,15 @@ export default function AuthProvider({ children }) {
           if (delay > 0) {
             await wait(delay);
           }
+          if (cancelled) return;
 
           try {
             const res = await axios.get("/rora/main/me", { withCredentials: true });
+            if (cancelled) return;
             authed = res?.data?.user || null;
             if (authed) break;
           } catch (error) {
+            if (cancelled) return;
             if (shouldRetryOAuthSession && import.meta.env.DEV) {
               console.warn("[oauth-session-retry] /me attempt failed", {
                 attempt: `${index + 1}/${attemptDelays.length}`,
@@ -102,6 +119,8 @@ export default function AuthProvider({ children }) {
             }
           }
         }
+
+        if (cancelled) return;
 
         if (authed) {
           setAuthedUser(authed, shouldRetryOAuthSession ? "oauth-session" : "session");
@@ -123,13 +142,17 @@ export default function AuthProvider({ children }) {
           if (trace) params.set("oauth_trace", trace);
           params.set("oauth_bucket", "session_recovery_failed");
           const nextPath = pendingOAuth?.next || getCurrentClientPath();
-          navigate(withNextQuery(`/login?${params.toString()}`, nextPath), { replace: true });
+          navigateRef.current(withNextQuery(`/login?${params.toString()}`, nextPath), { replace: true });
         }
         setLoading(false);
       };
 
       checkSession();
-    }, [navigate]);
+
+      return () => {
+        cancelled = true;
+      };
+    }, []);
 
     //login
     const login = async (identifier, password, source = "manual") => {

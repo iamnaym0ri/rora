@@ -1220,15 +1220,21 @@ function MainShellInner({ customStageContent = null }) {
               </div>
             ) : null}
           </div>
-          <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}${isGuestProfileShareRoute ? " is-hidden" : ""}`} aria-label="Primary top actions">
+          <div className={`main-top-primary-actions${isVerseBrowseChrome ? " is-hidden" : ""}`} aria-label="Primary top actions">
             <button
               ref={mailButtonRef}
               type="button"
               className={`main-mail-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
-              onClick={() => setInboxOpen((prev) => !prev)}
+              onClick={() => {
+                if (isGuestProfileShareRoute) {
+                  navigate(guestProfileLoginHref);
+                  return;
+                }
+                setInboxOpen((prev) => !prev);
+              }}
               aria-label="Open inbox"
-              aria-expanded={inboxOpen}
-              aria-controls="main-inbox-overlay"
+              aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
+              aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
             >
               <Mail size={18} />
               <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
@@ -1236,7 +1242,13 @@ function MainShellInner({ customStageContent = null }) {
             <button
               type="button"
               className="main-top-create-btn"
-              onClick={() => setComposerOpen(true)}
+              onClick={() => {
+                if (isGuestProfileShareRoute) {
+                  navigate(guestProfileLoginHref);
+                  return;
+                }
+                setComposerOpen(true);
+              }}
               aria-label="Create on Main"
               title="Create on Main"
             >
@@ -1248,21 +1260,32 @@ function MainShellInner({ customStageContent = null }) {
 
         <div className={`main-top-right${isVerseBrowseChrome ? " is-verse-browse" : ""}${isVersePreviewChrome ? " is-preview-route" : ""}`}>
           {isGuestProfileShareRoute ? (
-            <div className="main-share-profile-auth-island">
+            <div className="main-share-profile-auth-cluster">
               <button
                 type="button"
-                className="main-share-profile-island-link is-primary"
-                onClick={() => navigate(guestProfileRegisterHref)}
-              >
-                <span>Sign Up</span>
-              </button>
-              <button
-                type="button"
-                className="main-share-profile-island-link"
+                className="main-circle-btn main-top-main-settings-btn"
                 onClick={() => navigate(guestProfileLoginHref)}
+                aria-label="Main settings"
+                title="Main settings"
               >
-                <span>Log In</span>
+                <Settings size={18} />
               </button>
+              <div className="main-share-profile-auth-island">
+                <button
+                  type="button"
+                  className="main-share-profile-island-link is-primary"
+                  onClick={() => navigate(guestProfileRegisterHref)}
+                >
+                  <span>Sign Up</span>
+                </button>
+                <button
+                  type="button"
+                  className="main-share-profile-island-link"
+                  onClick={() => navigate(guestProfileLoginHref)}
+                >
+                  <span>Log In</span>
+                </button>
+              </div>
             </div>
           ) : null}
           {viewingOtherProfile ? (

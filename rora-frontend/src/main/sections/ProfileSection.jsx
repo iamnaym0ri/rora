@@ -10,7 +10,6 @@ import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } 
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
-import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 import { withNextQuery } from "../utils/authNext.js";
@@ -5366,29 +5365,54 @@ export default function ProfileSection() {
         onClose={closeShareModal}
       />
 
-      <MainSurfaceModal
-        open={guestAuthPromptOpen}
-        onClose={() => setGuestAuthPromptOpen(false)}
-        title="Log in to interact on Rora"
-        subtitle="This shared profile is viewable, but following, messaging, saved content, and post interactions require a Rora account."
-        cardClassName="main-profile-guest-auth-modal"
-        bodyClassName="main-profile-guest-auth-modal-body"
-      >
-        <div className="main-profile-guest-auth-copy">
-          <span className="main-share-profile-auth-chip">Follow</span>
-          <span className="main-share-profile-auth-chip">Message</span>
-          <span className="main-share-profile-auth-chip">Open posts</span>
-          <span className="main-share-profile-auth-chip">Saved</span>
+      {guestAuthPromptOpen ? (
+        <div
+          className="main-surface-modal-overlay main-profile-guest-auth-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Log in to interact on Rora"
+          onMouseDown={() => setGuestAuthPromptOpen(false)}
+        >
+          <div
+            className="auth-card main-profile-guest-auth-modal"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="main-surface-modal-close main-profile-guest-auth-close"
+              onClick={() => setGuestAuthPromptOpen(false)}
+              aria-label="Close modal"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="auth-entry-card main-profile-guest-auth-modal-body">
+              <div className="auth-entry-header">
+                <p className="auth-entry-kicker">Rora Main</p>
+                <h1>Log in</h1>
+                <p>Use your account to continue to this profile.</p>
+              </div>
+
+              <p className="auth-entry-session-note">
+                This shared profile is viewable, but following, messaging, saved content, and post interactions require a Rora account.
+              </p>
+
+              <p className="auth-entry-alert is-neutral">
+                Follow, message, saved content, and post interactions unlock as soon as you sign in.
+              </p>
+
+              <div className="main-profile-guest-auth-actions">
+                <Link to={guestProfileLoginHref} className="auth-entry-submit">
+                  Log in
+                </Link>
+                <Link to={guestProfileRegisterHref} className="auth-entry-secondary-btn">
+                  Create account
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="main-share-public-cta-row">
-          <Link to={guestProfileRegisterHref} className="main-share-public-primary">
-            Sign Up
-          </Link>
-          <Link to={guestProfileLoginHref} className="main-share-public-secondary">
-            Log In
-          </Link>
-        </div>
-      </MainSurfaceModal>
+      ) : null}
 
       {isSelf && profileEditOpen ? (
         <div
