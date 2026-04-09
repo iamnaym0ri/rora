@@ -12404,13 +12404,13 @@ body.main-shell-viewport-lock {
 
 .main-profile-guest-auth-modal {
   position: relative;
-  width: min(480px, calc(100% - 28px));
-  padding: 22px 20px 18px;
+  width: min(420px, calc(100% - 28px));
+  padding: 20px 18px 16px;
 }
 
 .main-profile-guest-auth-modal-body {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .main-profile-guest-auth-overlay {
@@ -12429,18 +12429,62 @@ body.main-shell-viewport-lock {
 }
 
 .main-profile-guest-auth-modal .auth-entry-header h1 {
-  font-size: clamp(1.8rem, 3.8vw, 2.2rem);
+  font-size: clamp(1.55rem, 3.2vw, 1.9rem);
+  line-height: 1.02;
+}
+
+.main-profile-guest-auth-modal .auth-entry-header p {
+  max-width: 32ch;
 }
 
 .main-profile-guest-auth-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+  margin-top: 2px;
 }
 
 .main-profile-guest-auth-actions .auth-entry-submit,
 .main-profile-guest-auth-actions .auth-entry-secondary-btn {
   width: 100%;
   text-decoration: none;
+  color: rgba(243,247,253,.95);
+}
+
+.main-profile-guest-auth-actions .auth-entry-submit {
+  background: rgba(255,255,255,.04);
+  color: rgba(243,247,253,.95);
+}
+
+.main-profile-guest-auth-actions .auth-entry-submit:hover,
+.main-profile-guest-auth-actions .auth-entry-secondary-btn:hover {
+  border-color: rgba(255, 78, 190, .55);
+}
+
+.main-profile-guest-auth-actions .auth-entry-submit:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.main-profile-guest-auth-actions .auth-entry-submit:hover,
+.main-profile-guest-auth-actions .auth-entry-submit:focus-visible,
+.main-profile-guest-auth-actions .auth-entry-submit:active,
+.main-profile-guest-auth-actions .auth-entry-submit:visited,
+.main-profile-guest-auth-actions .auth-entry-secondary-btn:hover,
+.main-profile-guest-auth-actions .auth-entry-secondary-btn:focus-visible,
+.main-profile-guest-auth-actions .auth-entry-secondary-btn:active,
+.main-profile-guest-auth-actions .auth-entry-secondary-btn:visited {
+  color: rgba(243,247,253,.95);
+}
+
+.main-profile-guest-auth-footer {
+  margin-top: 2px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .main-profile-guest-auth-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .main-surface-modal-close {

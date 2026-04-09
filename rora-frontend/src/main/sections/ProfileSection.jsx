@@ -5389,17 +5389,9 @@ export default function ProfileSection() {
             <div className="auth-entry-card main-profile-guest-auth-modal-body">
               <div className="auth-entry-header">
                 <p className="auth-entry-kicker">Rora Main</p>
-                <h1>Log in</h1>
-                <p>Use your account to continue to this profile.</p>
+                <h1>Log in or Sign Up</h1>
+                <p>Please log in or sign up to interact with the profile.</p>
               </div>
-
-              <p className="auth-entry-session-note">
-                This shared profile is viewable, but following, messaging, saved content, and post interactions require a Rora account.
-              </p>
-
-              <p className="auth-entry-alert is-neutral">
-                Follow, message, saved content, and post interactions unlock as soon as you sign in.
-              </p>
 
               <div className="main-profile-guest-auth-actions">
                 <Link to={guestProfileLoginHref} className="auth-entry-submit">
@@ -5409,6 +5401,10 @@ export default function ProfileSection() {
                   Create account
                 </Link>
               </div>
+
+              <p className="auth-entry-footer-copy main-profile-guest-auth-footer">
+                You’ll return to this same profile after auth.
+              </p>
             </div>
           </div>
         </div>
