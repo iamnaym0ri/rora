@@ -927,7 +927,6 @@ function FeedCard({
               </div>
 
               {item.text ? <div className="fc-caption">{item.text}</div> : null}
-              {mediaUrls.length > 1 ? <div className="fc-badge">{mediaUrls.length} items</div> : null}
               {contentFamily === "video_short" ? <div className="fc-badge is-video">Short</div> : null}
               {contentFamily === "video_long" ? <div className="fc-badge is-video">Watch</div> : null}
               {actionMode === "hide" ? <div className="fc-hideBadge">Hide</div> : null}

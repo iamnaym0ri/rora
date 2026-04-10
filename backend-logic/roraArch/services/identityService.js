@@ -6,6 +6,7 @@ import { buildSessionUser } from "../contracts/sessionUser.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
+import { validateKickstarterBackerKey } from "../contracts/backerBadge.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
@@ -52,7 +53,7 @@ export async function register(req, res) {
     });
   }
 
-  const { username, password, email, name } = req.body;
+  const { username, password, email, name, backerKey } = req.body;
 
   if (!email || !password || !username) {
     return res.status(400).json({ message: "Missing required fields." });
@@ -93,9 +94,22 @@ export async function register(req, res) {
     });
   }
 
+  const backerClaim = validateKickstarterBackerKey(backerKey);
+  if (!backerClaim.ok) {
+    return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+      message: backerClaim.message,
+      code: backerClaim.code,
+    });
+  }
+
   try {
     const hash = await bcrypt.hash(password, 10);
     const result = await identityModel.saveUser(username, hash, name, normalizedEmail);
+
+    let userRow = result;
+    if (backerClaim.grantValues) {
+      userRow = await authModel.grantBackerBadge(result.id, backerClaim.grantValues);
+    }
 
     // ── Ensure profile defaults ──
     try {
@@ -108,19 +122,19 @@ export async function register(req, res) {
     // ── Persist settings row with defaults ──
     try {
       const settingsDefaults = buildNewAccountSettings({
-        username: result.username,
-        email: result.email,
-        name: result.name || name || null,
+        username: userRow.username,
+        email: userRow.email,
+        name: userRow.name || name || null,
       });
-      await settingsModel.upsertSettingsRow(result.id, settingsDefaults);
+      await settingsModel.upsertSettingsRow(userRow.id, settingsDefaults);
     } catch (settingsErr) {
       logger.error({ err: settingsErr, context: 'register' }, 'Settings bootstrap failed');
       // Non-fatal — settings will be created on first read
     }
 
     // ── Build full session (identical to login) ──
-    const profile = await identityModel.findUserProfile(result.id);
-    const sessionUser = buildSessionUser({ userRow: result, profileRow: profile || {} });
+    const profile = await identityModel.findUserProfile(userRow.id);
+    const sessionUser = buildSessionUser({ userRow, profileRow: profile || {} });
 
     req.session.user = sessionUser;
     req.session.lastActivity = Date.now();

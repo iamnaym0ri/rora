@@ -15,6 +15,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { validateKickstarterBackerKey } from "../contracts/backerBadge.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
@@ -191,14 +192,13 @@ async function createUserAndSetSession(req, {
   email,
   emailVerified,
   createdVia,
+  backerBadgeGrant = null,
 }) {
-  // Try save_user RPC first (matches existing register flow), fall back to direct insert
+  // Use direct insert when we need to atomically persist backer entitlement.
+  const shouldUseDirectInsert = backerBadgeGrant?.is_backer === true;
   let userRow;
-  try {
-    userRow = await identityModel.saveUser(username, passwordHash, name || null, email);
-  } catch (rpcErr) {
-    // If RPC doesn't support the new columns, use direct insert
-    logger.warn({ err: rpcErr, context: "authOnboarding.createUserAndSetSession" }, "save_user RPC failed, using direct insert");
+
+  if (shouldUseDirectInsert) {
     userRow = await authModel.insertUser({
       username,
       passwordHash,
@@ -206,7 +206,24 @@ async function createUserAndSetSession(req, {
       email,
       emailVerified,
       createdVia,
+      backerBadgeGrant,
     });
+  } else {
+    // Try save_user RPC first (matches existing register flow), fall back to direct insert
+    try {
+      userRow = await identityModel.saveUser(username, passwordHash, name || null, email);
+    } catch (rpcErr) {
+      // If RPC doesn't support the new columns, use direct insert
+      logger.warn({ err: rpcErr, context: "authOnboarding.createUserAndSetSession" }, "save_user RPC failed, using direct insert");
+      userRow = await authModel.insertUser({
+        username,
+        passwordHash,
+        name,
+        email,
+        emailVerified,
+        createdVia,
+      });
+    }
   }
 
   // Set auth fields if save_user RPC was used (doesn't set these)
@@ -217,6 +234,13 @@ async function createUserAndSetSession(req, {
     ]);
   } catch {
     // Non-fatal — fields may already be set by direct insert
+  }
+
+  if (backerBadgeGrant?.is_backer === true) {
+    userRow = {
+      ...userRow,
+      ...backerBadgeGrant,
+    };
   }
 
   // Ensure profile defaults
@@ -476,7 +500,7 @@ export async function signupVerifyEmail(req, res) {
  * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
  */
 export async function signupCompleteProfile(req, res) {
-  const { signupToken, username, name, acceptedTerms, acceptedPrivacy } = req.body;
+  const { signupToken, username, name, backerKey, acceptedTerms, acceptedPrivacy } = req.body;
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
@@ -515,6 +539,14 @@ export async function signupCompleteProfile(req, res) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
 
+    const backerClaim = validateKickstarterBackerKey(backerKey);
+    if (!backerClaim.ok) {
+      return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+        message: backerClaim.message,
+        code: backerClaim.code,
+      });
+    }
+
     // Create user
     const sessionUser = await createUserAndSetSession(req, {
       username,
@@ -523,6 +555,7 @@ export async function signupCompleteProfile(req, res) {
       email: pending.email,
       emailVerified: true,
       createdVia: "password",
+      backerBadgeGrant: backerClaim.grantValues,
     });
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
@@ -723,7 +756,7 @@ export async function handleOAuthCallback(req, res, profile) {
  * Body: { signupToken, username, name?, acceptedTerms, acceptedPrivacy }
  */
 export async function oauthCompleteProfile(req, res) {
-  const { signupToken, username, name, acceptedTerms, acceptedPrivacy, next } = req.body;
+  const { signupToken, username, name, backerKey, acceptedTerms, acceptedPrivacy, next } = req.body;
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
@@ -756,6 +789,14 @@ export async function oauthCompleteProfile(req, res) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
 
+    const backerClaim = validateKickstarterBackerKey(backerKey);
+    if (!backerClaim.ok) {
+      return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+        message: backerClaim.message,
+        code: backerClaim.code,
+      });
+    }
+
     // Generate random high-entropy password hash (OAuth users don't use password login)
     const randomPassword = crypto.randomBytes(32).toString("hex");
     const passwordHash = await bcrypt.hash(randomPassword, 10);
@@ -768,6 +809,7 @@ export async function oauthCompleteProfile(req, res) {
       email: pending.email,
       emailVerified: pending.email_verified || pending.provider_email_verified,
       createdVia: pending.provider,
+      backerBadgeGrant: backerClaim.grantValues,
     });
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);

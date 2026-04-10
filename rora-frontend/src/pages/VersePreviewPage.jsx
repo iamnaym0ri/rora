@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
+import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
 import "../main/main.css";
 
@@ -39,6 +40,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const navigate = useNavigate();
   const { verseName } = useParams();
   const { user } = useAuth();
+  const mainContext = useContext(MainContext);
+  const setVerseShellBackground = mainContext?.setVerseShellBackground;
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState("");
@@ -80,6 +83,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   ).trim();
   const heroImageUrl = String(preview?.showcase?.heroImageUrl || "").trim();
   const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
+  const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
   const ctaKind = !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
   const ctaLabel = !isAuthedViewer
@@ -134,9 +138,17 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     navigate(`/verse/${encodeURIComponent(preview.verse.slug)}/feed`);
   }, [ctaKind, loadPreview, navigate, preview, previewTitle, user]);
 
+  useEffect(() => {
+    if (!usesShellBackground) return undefined;
+    setVerseShellBackground(backgroundImageUrl || null);
+    return () => {
+      setVerseShellBackground(null);
+    };
+  }, [backgroundImageUrl, setVerseShellBackground, usesShellBackground]);
+
   const content = (
     <section className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}`}>
-      {backgroundImageUrl ? (
+      {!usesShellBackground && backgroundImageUrl ? (
         <div
           className="main-verse-preview-viewportBg"
           aria-hidden="true"

@@ -238,17 +238,30 @@ export async function updateLastLogin(userId) {
  * Direct insert into rora table (for OAuth users who don't go through save_user RPC).
  * Returns the created user row.
  */
-export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia }) {
+export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, backerBadgeGrant = null }) {
   const { data, error } = await supabase
     .from("rora")
     .insert({
       username,
       password: passwordHash,
-      name: name || null,
+      name: name || username,
       email: email.trim().toLowerCase(),
       email_verified: emailVerified || false,
       created_via: createdVia || null,
+      ...(backerBadgeGrant || {}),
     })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function grantBackerBadge(userId, grantValues) {
+  const { data, error } = await supabase
+    .from("rora")
+    .update(grantValues)
+    .eq("id", userId)
     .select()
     .single();
 

@@ -16,7 +16,8 @@
     "bump:verseVisualCache": "node scripts/bumpVerseVisualCache.js",
     "fetch:licensedAssets": "node scripts/licensedAssetFetcher.js",
     "backfill:seedAssetPromotions": "node scripts/backfillSeedAssetPromotions.js",
-    "reclassify:aesthetics": "node scripts/reclassifyExpandedCanonicals.js"
+    "reclassify:aesthetics": "node scripts/reclassifyExpandedCanonicals.js",
+    "grant:backer-badge": "node scripts/grantBackerBadge.js"
   },
   "keywords": [],
   "author": "iamnaym0ri",

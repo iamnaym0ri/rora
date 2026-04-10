@@ -2510,9 +2510,12 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
   const viewportRef = useRef(null);
   const rafRef = useRef(null);
+  const settleTimerRef = useRef(null);
+  const stableFrameRatioRef = useRef(null);
   const [idx, setIdx] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [mediaRatios, setMediaRatios] = useState({});
+  const [stableFrameRatio, setStableFrameRatio] = useState(null);
 
   const count = items.length;
 
@@ -2535,6 +2538,12 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
     vp.scrollTo({ left: 0, behavior: "auto" });
     setIdx(0);
     setMediaRatios({});
+    stableFrameRatioRef.current = null;
+    setStableFrameRatio(null);
+    if (settleTimerRef.current) {
+      window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
   }, [postId]);
 
   useEffect(() => {
@@ -2558,6 +2567,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
     };
   }, []);
 
@@ -2595,24 +2605,44 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
     });
   }, []);
 
-  const maxHeightRatio = useMemo(() => {
+  useEffect(() => {
+    if (Number.isFinite(stableFrameRatioRef.current) && stableFrameRatioRef.current > 0) return undefined;
+
     const vals = Object.values(mediaRatios).filter((v) => Number.isFinite(v) && v > 0);
-    if (!vals.length) return null;
-    return Math.max(...vals);
+    if (!vals.length) return undefined;
+
+    if (settleTimerRef.current) {
+      window.clearTimeout(settleTimerRef.current);
+    }
+
+    settleTimerRef.current = window.setTimeout(() => {
+      const latest = Object.values(mediaRatios).filter((v) => Number.isFinite(v) && v > 0);
+      const rawRatio = latest.length ? Math.max(...latest) : POST_FOCUS_FALLBACK_RATIO;
+      const nextRatio = Math.min(
+        POST_FOCUS_MAX_FRAME_RATIO,
+        Math.max(POST_FOCUS_MIN_FRAME_RATIO, rawRatio)
+      );
+      stableFrameRatioRef.current = nextRatio;
+      setStableFrameRatio(nextRatio);
+      settleTimerRef.current = null;
+    }, 120);
+
+    return () => {
+      if (settleTimerRef.current) {
+        window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    };
   }, [mediaRatios]);
 
   const normalizedFrameHeight = useMemo(() => {
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return null;
-    const rawRatio =
-      Number.isFinite(maxHeightRatio) && maxHeightRatio > 0
-        ? maxHeightRatio
+    const ratio =
+      Number.isFinite(stableFrameRatio) && stableFrameRatio > 0
+        ? stableFrameRatio
         : POST_FOCUS_FALLBACK_RATIO;
-    const clampedRatio = Math.min(
-      POST_FOCUS_MAX_FRAME_RATIO,
-      Math.max(POST_FOCUS_MIN_FRAME_RATIO, rawRatio)
-    );
-    return Math.max(1, Math.round(viewportWidth * clampedRatio));
-  }, [viewportWidth, maxHeightRatio]);
+    return Math.max(1, Math.round(viewportWidth * ratio));
+  }, [stableFrameRatio, viewportWidth]);
 
   const canNav = count > 1;
 
@@ -2647,7 +2677,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
                 style={
                   normalizedFrameHeight
                     ? { height: `${normalizedFrameHeight}px`, aspectRatio: "auto" }
-                    : undefined
+                    : { aspectRatio: `1 / ${POST_FOCUS_FALLBACK_RATIO}` }
                 }
               >
                 {isVideo ? (

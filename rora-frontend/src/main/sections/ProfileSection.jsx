@@ -11,8 +11,11 @@ import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
 import ProfileActivityBar from "../profileActivity/ProfileActivityBar.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
+import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
+import { buildBackendUrl } from "../utils/backendUrl.js";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 import { withNextQuery } from "../utils/authNext.js";
+import { setPendingOAuthIntent } from "../utils/oauthIntent.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
@@ -952,6 +955,7 @@ export default function ProfileSection() {
   );
   const isDesktopDeleteSelectionMode = deleteSelectionMode && !isTabletProfileLayout;
   const [guestAuthPromptOpen, setGuestAuthPromptOpen] = useState(false);
+  const [guestAuthOauthBusy, setGuestAuthOauthBusy] = useState("");
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -1163,6 +1167,23 @@ export default function ProfileSection() {
   const promptGuestProfileAuth = useCallback(() => {
     setGuestAuthPromptOpen(true);
   }, []);
+  const startGuestProfileOAuth = useCallback((provider) => {
+    const cleanProvider = String(provider || "").trim().toLowerCase();
+    if (!cleanProvider) return;
+
+    setGuestAuthOauthBusy(cleanProvider);
+    const pending = setPendingOAuthIntent({
+      provider: cleanProvider,
+      intent: "login",
+      next: guestProfileNextPath,
+    });
+
+    const query = new URLSearchParams({ intent: "login", next: guestProfileNextPath });
+    if (pending?.trace) {
+      query.set("trace", pending.trace);
+    }
+    window.location.href = buildBackendUrl(`/rora/main/auth/${cleanProvider}/start?${query.toString()}`);
+  }, [guestProfileNextPath]);
 
   const guardGuestProfileInteraction = useCallback(() => {
     if (!isGuestProfileShareMode) return false;
@@ -1857,10 +1878,6 @@ export default function ProfileSection() {
     if (!inboxFocusIntent) return;
     if (String(inboxFocusIntent?.surface || "").toLowerCase() !== "profile") return;
     if (Number(inboxFocusIntent?.profileUserId) !== Number(targetUserId)) return;
-
-    const token = String(inboxFocusIntent?.token || "");
-    if (token && handledInboxFocusTokensRef.current.has(token)) return;
-    if (token) handledInboxFocusTokensRef.current.add(token);
 
     const focusTarget = inboxFocusIntent?.focusTarget || {};
     const navTarget = inboxFocusIntent?.navTarget || {};
@@ -5401,6 +5418,27 @@ export default function ProfileSection() {
                   Create account
                 </Link>
               </div>
+
+              {AUTH_PROVIDER_FLAGS.discord ? (
+                <>
+                  <div className="auth-entry-separator" role="separator" aria-label="Or continue with" />
+                  <div className="auth-entry-oauth-grid">
+                    <button
+                      type="button"
+                      className="auth-entry-oauth-btn"
+                      onClick={() => startGuestProfileOAuth("discord")}
+                      disabled={guestAuthOauthBusy === "discord"}
+                    >
+                      {guestAuthOauthBusy === "discord" ? (
+                        <>
+                          <span className="auth-entry-inline-spinner" aria-hidden="true" />
+                          Redirecting...
+                        </>
+                      ) : "Continue with Discord"}
+                    </button>
+                  </div>
+                </>
+              ) : null}
 
               <p className="auth-entry-footer-copy main-profile-guest-auth-footer">
                 You’ll return to this same profile after auth.

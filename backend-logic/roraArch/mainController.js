@@ -70,6 +70,7 @@ import { cockpitPinSchema } from "./schemas/cockpitPinSchema.js";
 import { cockpitDeactivateSchema } from "./schemas/cockpitDeactivateSchema.js";
 import { cockpitReactivateSchema } from "./schemas/cockpitReactivateSchema.js";
 import { cockpitSlotsSchema } from "./schemas/cockpitSlotsSchema.js";
+import { cockpitBackerBadgeSchema } from "./schemas/cockpitBackerBadgeSchema.js";
 import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
 import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
 import { createCallSchema } from "./schemas/createCallSchema.js";
@@ -959,6 +960,25 @@ router.post("/cockpit/slots", requireAuth, rateLimit("cockpit", 60, 30), validat
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ error: "Failed to update slot order" });
+  }
+});
+
+router.post("/cockpit/backer-badge", requireAuth, rateLimit("cockpit", 60, 30), validate(cockpitBackerBadgeSchema), async (req, res) => {
+  try {
+    const result = await cockpit.setBackerBadgeVisibility(
+      req.session.user.id,
+      req.body.subaccountId,
+      req.body.showBackerBadge
+    );
+    return res.json({ success: true, ...result });
+  } catch (err) {
+    if (Number(err?.status) === 400) {
+      return res.status(400).json({
+        error: err?.message || "Backer badge is not available for this account",
+        code: err?.code || "backer_badge_unavailable",
+      });
+    }
+    return res.status(500).json({ error: "Failed to update backer badge visibility" });
   }
 });
 

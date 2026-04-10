@@ -1,329 +1,249 @@
-You are making a targeted correction pass to Rora’s frontend share flow and auth flow.
+Implement a new permanent “Backer Badge” feature in Rora.
 
-This is NOT a broad redesign of the share system.
-The backend share architecture already exists and works.
-The previous frontend pass solved some things, but it made one important wrong choice:
-it built a separate “profile-like” public share page instead of using the actual profile page.
+High-level product context:
+This feature is meant to recognize a special class of users: early Kickstarter supporters who helped fund Rora while it was still growing. This is not a generic verification badge and not an identity/authenticity badge. It is a commemorative supporter badge for early backers who materially supported the platform’s development.
 
-Your job is to correct that and fix two related issues:
-- external share actions should increment the share count for content shares
-- login flow must be checked and fixed because it currently sometimes requires multiple clicks/attempts before the user actually enters
+The point of the feature is:
+- to visibly honor early supporters
+- to let them carry that recognition across the platform
+- to make the recognition account-level, not verse-specific
+- to let them optionally hide it on specific subaccounts if they don’t want it shown somewhere
 
-==================================================
-0. SOURCE OF TRUTH
-==================================================
+Conceptually:
+A user earns the badge once on their main Rora account.
+After that, the badge can appear appended after the username on all of their subaccount profiles across all verses by default.
+They should be able to turn off its display for a specific subaccount/profile, but they should never lose the entitlement itself unless manually changed by the platform owner/admin.
 
-Read and follow these first:
+Important semantic rule:
+This is a “special early supporter / backer” badge, not a trust-and-safety verified identity badge.
+Please preserve that meaning in implementation and naming.
+It should feel premium, commemorative, and native to Rora.
 
-1. `agent_docs.doc_key = 'rora_share_backend_report'`
-2. `agent_docs.doc_key = 'Share System Flow Correction — 2026-04-08'` / the latest share flow correction report
-3. Existing Rora profile page implementation
-4. Existing login/auth flow implementation
-5. Existing share sheet / share entry implementation
-
-Important current truths from the reports:
-- content shares were changed to auth-gate first and then deep-link to the real destination
-- profile shares were implemented as a separate “profile-like” public surface
-- external share attribution currently increments on share-open for posts/verse-posts, not necessarily on outbound share action from the share sheet
-- the real profile page already exists and is tuned, and the founder wants to use THAT instead of a rebuilt imitation
-
-Do not fight these constraints.
-Fix the wrong parts.
+Implementation constraints:
+- Use the current Supabase-based backend/data flow
+- Match the project’s existing service/controller style
+- Keep the work tightly scoped to this feature
+- Do not refactor unrelated systems
+- Do not rebuild profile systems that already exist if the badge can be integrated into current profile rendering cleanly
+- Build the badge display as a reusable shared UI component, not duplicated markup everywhere
 
 ==================================================
-1. PRIMARY PRODUCT DECISION
+1) DATA MODEL / OWNERSHIP MODEL
 ==================================================
 
-For shared profile links:
+This feature must be split into two layers:
 
-DO NOT render a separate custom public profile share page anymore.
+A. Permanent account-level entitlement
+The main Rora account should permanently store whether the user has earned the backer badge.
 
-Instead:
-- resolve the shared profile
-- route into the actual real profile page
-- use that real page in a guest/share mode
-- allow scroll/view
-- block all interaction behind auth gating
-- show Sign Up / Log In affordances in the top-right island
-- preserve Rora styling exactly
+B. Per-subaccount display toggle
+Each subaccount/profile should control whether that already-earned badge is displayed there.
 
-This is the key correction.
+This separation is important:
+- Earning the badge is account-level and permanent
+- Showing the badge is subaccount-level and configurable
 
-==================================================
-2. IMAGE REFERENCE ORDER
-==================================================
+Required database changes:
 
-Use the founder’s images in this exact meaning:
+Main `rora` users table:
+- `is_backer boolean not null default false`
+- `backer_badge_tier text null`
+- `backer_badge_granted_at timestamptz null`
+- `backer_badge_source text null`
 
-Image 1:
-- the BAD result from the previous pass
-- fake rebuilt “profile-like” public share page
-- do NOT preserve this architecture
+`verse_sub_accounts` table:
+- `show_backer_badge boolean not null default true`
 
-Image 2:
-- the real actual Rora profile page
-- this is what the shared profile experience should use
-
-The goal is:
-- stop imitating image 2
-- actually use image 2’s page/system/layout itself, with share-mode restrictions layered on top
+Notes:
+- `is_backer` means the user permanently owns the entitlement
+- `show_backer_badge` means whether a specific subaccount/profile displays it
+- Do not store the raw backer key anywhere in the database
 
 ==================================================
-3. PART A — SHARED PROFILE LINKS MUST USE THE REAL PROFILE PAGE
+2) BACKER KEY REGISTRATION FLOW
 ==================================================
 
-Current wrong behavior:
-- shared profile links go to a separate custom public share page
-- that page tries to imitate the real profile page
-- visually and structurally it diverges
-- this is not acceptable
+Add support for an optional backer key during account creation/signup.
 
-Required new behavior:
-- shared profile links must resolve into the real `/profile/:username` page
-- not a separate microsite
-- not a custom public profile-share layout
-- the same real profile page component/layout/system
+Backend env var:
+- `KICKSTARTER_BACKER_KEY`
 
-Implementation direction:
-- remove or bypass the fake profile-share rendering path inside `ShareLandingPage` for `profile`
-- use the `/s/profile/...` route only as a resolver/entry point if needed
-- then transition into the real `/profile/:username` route with a guest/share mode marker
+Signup behavior:
+- If `backerKey` is missing or blank: normal signup continues
+- If `backerKey` is provided and matches the backend env var: user gets the badge permanently
+- If `backerKey` is provided but does not match: return a clear validation error and do not finalize signup until fixed or cleared
 
-Acceptable mode marker patterns:
-- query param such as `?share=1`
-- route state
-- another existing frontend-safe mode signal
+When valid, write:
+- `is_backer = true`
+- `backer_badge_tier = 'kickstarter_gradient'`
+- `backer_badge_granted_at = now()`
+- `backer_badge_source = 'kickstarter_key_v1'`
 
-Choose the smallest clean option that fits the current router/app structure.
+Do not store the raw submitted key.
+
+This feature is intended for special Kickstarter supporters who received the key as part of their backer reward.
 
 ==================================================
-4. PART B — REAL PROFILE PAGE MUST SUPPORT GUEST/SHARE MODE
+3) FRONTEND SIGNUP CHANGES
 ==================================================
 
-The actual real profile page must support a guest/share mode.
+Add an optional field to signup before account finalization.
 
-In that mode:
+Label:
+- `Backer?`
 
-### Allowed
-- view the profile
-- scroll the page
-- view public content on the page
+Behavior:
+- optional input
+- if left blank, no issue
+- if filled and invalid, show clear inline error
+- if valid, it should grant the permanent badge at account creation
 
-### Not allowed
-- follow
-- message
-- click content into deeper interactive experience
-- interact with feed actions
-- switch into protected interactions
-- use Saved
-- anything else interactive
+The helper text should make the purpose clear, something like:
+- “If you’re an early backer, enter your backer key to claim your supporter badge.”
 
-Any attempted interaction must:
-- open the auth prompt/modal
-- preserve the user’s destination
-- allow continuation after login/signup
+Do not present it as identity verification.
+Present it as a special supporter/backer claim.
 
-Also in guest/share mode:
-- top-right island must show Sign Up and Log In affordances in Rora style
-- page must otherwise remain the actual profile page, not a custom variation
+==================================================
+4) PROFILE / SUBACCOUNT DISPLAY LOGIC
+==================================================
+
+Badge display rules:
+The badge should appear appended after the username on a user’s subaccount profile only when:
+- the main account has `is_backer = true`
+- that subaccount has `show_backer_badge = true`
+
+This should apply across verses and subaccounts by default.
 
 Important:
-- do NOT duplicate the profile page
-- do NOT create a second profile layout
-- do NOT fork the profile feature into public vs private page implementations
-- adapt the existing page with a mode flag and interaction gate
+The badge belongs to the main account, but its visibility is controlled per subaccount/profile.
+
+Please ensure new subaccounts default to showing the badge if the user has one.
 
 ==================================================
-5. PART C — SHARED CONTENT LINKS KEEP AUTH-FIRST BEHAVIOR
+5) SETTINGS / TOGGLE
 ==================================================
 
-Do NOT undo the content-share correction.
+Add a per-subaccount/profile setting:
+- `Show Backer Badge`
 
-For shared:
-- Main posts
-- Verse posts
+Behavior:
+- Only relevant/visible for users whose main account has backer entitlement
+- Toggling it off on one subaccount should only hide it there
+- It should not remove the permanent badge from the main account
+- Toggling it back on should restore display on that subaccount
 
-the current intended behavior remains:
-
-- unauthenticated visitor → login/signup first
-- authenticated visitor → deep-link to actual content destination
-- after auth → continue directly into actual content
-
-However, double-check the destination targets and auth handoff while you are in the flow.
-
-Specifically verify:
-- main post target
-- verse post target
-- OAuth continuation target
-- register-complete continuation target
-- that no content share still routes back to `/s/...` incorrectly
-
-If any lingering mismatch exists, fix it.
+Use the existing settings/update flow where possible instead of inventing a brand new settings architecture.
 
 ==================================================
-6. PART D — EXTERNAL SHARE ACTIONS MUST INCREMENT SHARE COUNT
+6) UI COMPONENT REQUIREMENT
 ==================================================
 
-Current problem:
-- external share counts are not behaving the way the founder wants
-- a user performing an external share action should increment the share count
-- especially Copy Link
-- same for the other external share buttons
+Create a reusable shared UI component for badge rendering.
 
-Required product behavior:
-For content shares with an existing share counter:
-- Copy Link increments share count
-- Reddit share action increments share count
-- X share action increments share count
-- Email share action increments share count
-- Discord-friendly external share action increments share count
+Suggested component names:
+- `BackerBadge`
+- `UsernameWithBadge`
 
-Important distinction:
-- do NOT increment on merely opening the share sheet
-- increment when the user actually performs an outbound share action
-
-Scope:
-- apply this to content objects that already support share counts:
-  - Main posts
-  - Verse posts
-
-Do NOT invent new counters for:
-- profiles
-- boards
-unless an existing backend-safe path already supports it
-
-Implementation rule:
-- reuse existing share-count infrastructure if possible
-- if current frontend is only triggering URL generation and no count mutation,
-  add the smallest truthful call path needed
-- if a tiny backend hook is required, keep it minimal and document it
-- do NOT build a new analytics system
-- do NOT fake the UI count locally without persistence
-
-Also:
-- do not remove the existing share-open attribution path unless it is clearly wrong
-- this pass is about adding count increment on outbound share action itself
+Do not hardcode separate badge markup in multiple screens.
+Use a shared component so the visual stays consistent everywhere the username+badge pairing is rendered.
 
 ==================================================
-7. PART E — DOUBLE-CHECK / FIX LOGIN FLOW
+7) BADGE DESIGN DIRECTION
 ==================================================
 
-There is a bad auth/login issue:
-- sometimes logging in does not actually complete entry
-- the founder has to press the button multiple times before getting in
+Visual reference:
+The attached image shows the intended shape/style reference:
+- a compact verification-style badge
+- rounded scalloped/circular blob-like outer silhouette
+- white checkmark in the middle
 
-You must investigate and fix the root cause.
+Use that as the shape model.
 
-Do NOT band-aid it with random extra redirects.
-Do NOT just add retries.
-Find the real issue.
+However, instead of the standard flat blue color from the reference image, the badge must use Rora’s brand gradient.
 
-Check at minimum:
-- login form submit handler
-- auth session hydration timing
-- redirect timing after 200 response
-- `next` handling interaction with share flow
-- any duplicate state guards or stale state preventing navigation
-- OAuth vs password-login consistency
-- whether auth success is racing with page state or route guards
+Rora color direction:
+Use the Rora gradient colors from the other attached reference image. The badge should visually feel like a Rora-native version of that verification badge, not an Instagram copy pasted into the app.
 
-Success condition:
-- one successful login attempt should actually log the user in and move them forward
-- not require 2-3 presses
-- share-driven login flow must still preserve `next`
+Design requirements:
+- Outer badge shape should resemble the attached verification-style icon
+- Center checkmark should stay white or very light for contrast
+- The outer badge fill should use the Rora brand gradient
+- The gradient should feel premium and readable at small size
+- The badge must remain legible beside usernames
+- It must work on dark and light surfaces
+- It should feel like a subtle premium supporter marker, not a loud sticker
 
-==================================================
-8. IMPLEMENTATION ORDER
-==================================================
+Suggested color direction based on the provided branding reference:
+- hot pink / magenta / purple Rora gradient
+- examples similar to: `#e11364`, `#9e309f`, and nearby tones from the provided Rora gradient art
 
-Do this in order:
-
-### Step 1
-Inspect current share/profile/auth implementation and identify:
-- where `profile` share is still rendering a custom share page
-- where the real profile page can be put into guest/share mode
-- where outbound share actions currently do or do not increment counts
-- where login flow is dropping or delaying success
-
-### Step 2
-Remove/bypass the fake profile-share presentation path.
-
-### Step 3
-Implement guest/share mode on the real profile page.
-
-### Step 4
-Wire shared profile entry so it lands on the real profile page in guest/share mode.
-
-### Step 5
-Add/share-count increment on real outbound external share actions for content shares.
-
-### Step 6
-Fix the login flow bug and verify it still works with `next`.
-
-### Step 7
-Run a regression pass on:
-- content share auth-first behavior
-- profile share guest mode
-- share count increment behavior
-- login/signup continuation
+Implementation note:
+Prefer SVG or a small clean component-based icon approach so the gradient renders sharply and consistently. Avoid blurry raster handling if possible.
 
 ==================================================
-9. THINGS NOT TO DO
+8) DATA EXPOSURE TO FRONTEND
 ==================================================
 
-Do NOT:
-- rebuild a second profile page
-- keep the fake profile-share page if the real page can be used
-- weaken auth/privacy boundaries
-- change Rora’s theme/style
-- count opening the share sheet as a share
-- invent new counters for profiles/boards unless already supported
-- hack around the login bug without finding the cause
+Ensure relevant payloads expose enough information for rendering and settings logic.
+
+Main account/auth payload should expose:
+- `isBacker`
+- `backerBadgeTier`
+
+Subaccount/profile payload should expose either:
+- `showBackerBadge`
+and/or a derived render-safe boolean like:
+- `shouldShowBackerBadge = user.is_backer && verse_sub_accounts.show_backer_badge`
+
+Keep the frontend logic simple and explicit.
 
 ==================================================
-10. VERIFICATION
+9) MANUAL GRANT SUPPORT FOR EXISTING USERS
 ==================================================
 
-Verify at minimum:
+Some supporters may already have accounts before this feature ships.
 
-### Profile share
-1. Clicking a shared profile link lands on the actual `/profile/:username` page
-2. The page is the real profile page, not a separate lookalike
-3. Guest/share mode allows view + scroll
-4. Any interaction triggers auth prompt
-5. Sign Up / Log In appears in the top-right island
-6. After login/signup, the user can continue correctly
+Add a minimal way to grant the badge to existing users after launch.
+This does not need a full admin dashboard.
+One of these is sufficient:
+- SQL snippet
+- small internal script
+- minimal internal/admin-only grant route
 
-### Content share
-7. Shared content still auth-gates first
-8. After auth, deep-link lands on real content destination
-9. No share route still incorrectly loops back to `/s/...`
-
-### Share count
-10. Copy Link increments share count for content shares
-11. Other external share actions increment share count for content shares
-12. Opening the share sheet alone does not increment count
-
-### Auth flow
-13. Login no longer requires multiple presses
-14. `next` still works for share-driven auth flow
-
-### General
-15. Build passes
-16. No major regressions in profile page, share flow, or login flow
+The important thing is that already-existing supporters can still be marked as backers permanently.
 
 ==================================================
-11. REPORTING
+10) EDGE CASES / EXPECTED BEHAVIOR
 ==================================================
 
-Write a report to `agent_docs`:
+Please verify all of the following:
 
-```js
-await supabase
-  .from('agent_docs')
-  .upsert({
-    doc_type: 'report',
-    doc_key: 'rora_share_profile_gating_and_auth_fix_report',
-    content: reportContent,
-    updated_at: new Date().toISOString()
-  }, { onConflict: 'doc_key' });
+- normal signup without a key still works
+- signup with valid backer key grants badge entitlement
+- signup with invalid key fails clearly
+- raw key is never stored in DB
+- badge entitlement persists permanently on the main account
+- badge appears by default on all subaccount profiles when applicable
+- hiding it on one subaccount does not affect other subaccounts
+- new subaccounts default to showing it
+- users without the entitlement never show the badge
+- users without the entitlement should not meaningfully interact with the display toggle
+- existing profile pages should be extended cleanly rather than duplicated/rebuilt
+
+==================================================
+11) DELIVERABLES
+==================================================
+
+Please implement:
+- migration SQL
+- backend registration updates
+- backend payload updates
+- settings toggle support
+- reusable badge UI component
+- profile username rendering update
+- minimal manual-grant support for existing users
+- brief summary of what files were changed and why
+
+Keep the implementation clean, minimal, and integrated into the existing architecture.
+This feature should feel like a native permanent supporter recognition system for Rora’s earliest backers.

@@ -130,10 +130,12 @@ export default function RegisterComplete() {
 
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [backerKey, setBackerKey] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({
     username: "",
+    backerKey: "",
     form: "",
   });
 
@@ -142,6 +144,7 @@ export default function RegisterComplete() {
     if (!draft) return;
     if (typeof draft.username === "string") setUsername(draft.username);
     if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
+    if (typeof draft.backerKey === "string") setBackerKey(draft.backerKey);
     if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
   }, []);
 
@@ -153,10 +156,11 @@ export default function RegisterComplete() {
       next: nextPath,
       username,
       displayName,
+      backerKey,
       legalAccepted,
       updatedAt: Date.now(),
     });
-  }, [token, via, nextPath, username, displayName, legalAccepted]);
+  }, [token, via, nextPath, username, displayName, backerKey, legalAccepted]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -164,17 +168,17 @@ export default function RegisterComplete() {
 
     const usernameCheck = validateUsername(String(username || ""));
     if (!usernameCheck.ok) {
-      setErrors({ username: usernameCheck.message, form: "" });
+      setErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
     }
     if (!legalAccepted) {
-      setErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      setErrors({ username: "", backerKey: "", form: LEGAL_REQUIRED_MESSAGE });
       toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required-oauth" });
       return;
     }
 
     setSubmitting(true);
-    setErrors({ username: "", form: "" });
+    setErrors({ username: "", backerKey: "", form: "" });
 
     try {
       const response = await axios.post(
@@ -183,6 +187,7 @@ export default function RegisterComplete() {
           signupToken: token,
           username: String(username || "").trim(),
           name: String(displayName || "").trim() || null,
+          backerKey: String(backerKey || "").trim() || null,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
           next: nextPath || null,
@@ -202,15 +207,19 @@ export default function RegisterComplete() {
       const message = String(error?.response?.data?.message || "Unable to finish account setup.");
 
       if (code === "username_taken" || code.startsWith("invalid_username_")) {
-        setErrors({ username: message, form: "" });
+        setErrors({ username: message, backerKey: "", form: "" });
+        return;
+      }
+      if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
+        setErrors({ username: "", backerKey: message, form: "" });
         return;
       }
       if (code === "token_expired" || code === "token_not_found") {
-        setErrors({ username: "", form: "This setup link expired. Start again from Register." });
+        setErrors({ username: "", backerKey: "", form: "This setup link expired. Start again from Register." });
         return;
       }
 
-      setErrors({ username: "", form: message });
+      setErrors({ username: "", backerKey: "", form: message });
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -297,6 +306,27 @@ export default function RegisterComplete() {
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
             />
+          </div>
+
+          <div className="auth-entry-field">
+            <label htmlFor="oauth-complete-backer-key">Backer?</label>
+            <input
+              id="oauth-complete-backer-key"
+              type="text"
+              className={errors.backerKey ? "is-error" : ""}
+              value={backerKey}
+              onChange={(event) => {
+                setBackerKey(event.target.value);
+                setErrors((prev) => ({ ...prev, backerKey: "" }));
+              }}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <p className="auth-entry-helper-copy">
+              If you&apos;re an early backer, enter your backer key to claim your supporter badge.
+            </p>
+            {errors.backerKey ? <p className="auth-entry-field-error">{errors.backerKey}</p> : null}
           </div>
 
           <div className={`auth-entry-legal-check${!legalAccepted && errors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>

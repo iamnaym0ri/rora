@@ -4,6 +4,7 @@ import { useVerse } from "../../../verseContext.js";
 import { XI, SendI, FollowI, UnfollowI } from "../../../assets/svg.jsx";
 import AestheticProfileExpandedBlock from "../grunge/AestheticProfileExpandedBlock.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import { resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -302,6 +303,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
       followingCount:
         (typeof acc.following_count === "number" ? acc.following_count : null) ??
         (Array.isArray(acc.following) ? acc.following.length : 0),
+      ...resolveBackerBadgeState(profilePayload),
     };
   }, [API_BASE, profilePayload, targetSubAccId]);
 

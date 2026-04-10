@@ -43,6 +43,7 @@ import {
   normalizeVerseGovernance,
 } from "./verseGovernance.js";
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
+import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
@@ -6219,12 +6220,29 @@ export async function getVerseUserProfile(req, res) {
       targetSubAccId: target.id,
     });
 
+    const { data: accountRow, error: accountErr } = await supabase
+      .from("rora")
+      .select("is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source")
+      .eq("id", target.user_id)
+      .maybeSingle();
+
+    if (accountErr) throw accountErr;
+
+    const badgeState = deriveBackerBadgeDisplayState({
+      entitlement: normalizeBackerBadgeEntitlement(accountRow || {}),
+      showBackerBadge: target.show_backer_badge !== false,
+    });
+
     return res.json({
       me: { id: me.id },
       user: {
         id: target.id,
         versetype: target.versetype,
         profiledata: safeProfiledata,
+        isBacker: badgeState.isBacker,
+        backerBadgeTier: badgeState.backerBadgeTier,
+        showBackerBadge: badgeState.showBackerBadge,
+        shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
         acc_settings: {
           followers_count: target.acc_settings?.followers_count ?? 0,
           following_count: target.acc_settings?.following_count ?? 0,

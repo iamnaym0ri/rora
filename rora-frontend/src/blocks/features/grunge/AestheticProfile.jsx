@@ -3,6 +3,7 @@ import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../a
 import { useVerse } from "../../../verseContext.js";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
+import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import { pickBanner, pickPfp } from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
@@ -156,6 +157,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     const followingCount =
       (typeof acc.following_count === "number" ? acc.following_count : null) ??
       (Array.isArray(acc.following) ? acc.following.length : 0);
+    const badgeState = resolveBackerBadgeState(userSubAccount);
 
     return {
       subAccId: userSubAccount?.id ?? "me",
@@ -168,6 +170,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       pfpStyle,
       followersCount,
       followingCount,
+      ...badgeState,
     };
   }, [
     API_BASE,
@@ -241,6 +244,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           },
           followersCount: Number(acc?.followers_count ?? 0),
           followingCount: Number(acc?.following_count ?? 0),
+          ...resolveBackerBadgeState(res?.data),
         });
         setRemotePrivacy({
           accountPrivate: !!serverPrivacy?.accountPrivate,
@@ -660,7 +664,9 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
         <div className="aprof__meta">
           <div className="aprof__names">
             <div className="aprof__display">{identity.displayName}</div>
-            <div className="aprof__user">@{identity.username}</div>
+            <div className="aprof__user">
+              <UsernameWithBadge username={identity.username} badgeState={identity} />
+            </div>
           </div>
 
           {identity.bio ? <div className="aprof__bio">{identity.bio}</div> : null}
@@ -892,7 +898,9 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
           <img className="aprof__mediaImg" src={media} alt="" loading="lazy" draggable={false} />
           <div className="aprof__mediaShade" />
           <div className="aprof__mediaOverlay">
-            <div className="aprof__mediaUser">@{identity.username}</div>
+            <div className="aprof__mediaUser">
+              <UsernameWithBadge username={identity.username} badgeState={identity} />
+            </div>
             {caption ? <div className="aprof__mediaCaption">{caption}</div> : null}
           </div>
           {tabletSection ? (
@@ -924,7 +932,9 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
   return (
     <button type="button" className="aprof__tweet" onClick={onOpen}>
       <div className="aprof__tweetTop">
-        <span className="aprof__tweetUser">@{identity.username}</span>
+        <span className="aprof__tweetUser">
+          <UsernameWithBadge username={identity.username} badgeState={identity} />
+        </span>
         <span className="aprof__tweetKind">{item?.kind === "tweet" ? "tweet" : "post"}</span>
       </div>
       <div className="aprof__tweetText">{caption || "…"}</div>

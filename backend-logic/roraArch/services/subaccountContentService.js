@@ -13,6 +13,7 @@ import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { getCapability } from "../contracts/verseCapabilityGate.js";
 import { filterPosts } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
+import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../contracts/backerBadge.js";
 import {
   listSubAccountPosts,
   listActivities,
@@ -140,7 +141,7 @@ export async function getSubaccountProfile(req, res) {
     // Validate ownership
     const { data: sa, error: saErr } = await supabase
       .from("verse_sub_accounts")
-      .select("id, user_id, versetype, profiledata, acc_settings, created_at, last_active_at")
+      .select("id, user_id, versetype, profiledata, acc_settings, created_at, last_active_at, show_backer_badge")
       .eq("id", subaccountId)
       .eq("user_id", userId)
       .maybeSingle();
@@ -152,6 +153,18 @@ export async function getSubaccountProfile(req, res) {
 
     const verseMeta = await getVerseMetadata(sa.versetype);
     const socialCounts = extractSocialCounts(sa.acc_settings);
+    const { data: accountRow, error: accountErr } = await supabase
+      .from("rora")
+      .select("is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (accountErr) throw accountErr;
+
+    const badgeState = deriveBackerBadgeDisplayState({
+      entitlement: normalizeBackerBadgeEntitlement(accountRow || {}),
+      showBackerBadge: sa.show_backer_badge !== false,
+    });
 
     return res.json({
       subaccountId: sa.id,
@@ -164,6 +177,10 @@ export async function getSubaccountProfile(req, res) {
       socialCounts,
       createdAt: sa.created_at || null,
       lastActiveAt: sa.last_active_at || null,
+      isBacker: badgeState.isBacker,
+      backerBadgeTier: badgeState.backerBadgeTier,
+      showBackerBadge: badgeState.showBackerBadge,
+      shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
     });
   } catch (err) {
     logger.error({ err, context: "subaccountContent.getProfile" }, "Failed to fetch subaccount profile");

@@ -1476,6 +1476,7 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
 .verse-surface .block-aestheticFeed .feed-card.card-media {
   break-inside: avoid;
   margin: 0 0 12px;
+  padding: 0 !important;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.10);
@@ -1497,6 +1498,9 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
 
 .verse-surface .block-aestheticFeed .fc-media {
   position: relative;
+  margin: 0;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .verse-surface .block-aestheticFeed .fc-img {
@@ -4076,7 +4080,7 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
 
 /* nicer scrollbars */
 .pc-body { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.18) rgba(0,0,0,0.15); }
-.pc-body::-webkit-scrollbar { width: 10px; height: 10px; }
+.pc-body::-webkit-scrollbar { width: 4px; height: 4px; }
 .pc-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
 .pc-body::-webkit-scrollbar-track { background: rgba(0,0,0,0.18); border-radius: 999px; }
 
@@ -4277,7 +4281,7 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
   scrollbar-color: rgba(255,255,255,0.18) rgba(0,0,0,0.10);
 }
 
-.pc-thumbs::-webkit-scrollbar { height: 10px; }
+.pc-thumbs::-webkit-scrollbar { height: 4px; }
 .pc-thumbs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
 .pc-thumbs::-webkit-scrollbar-track { background: rgba(0,0,0,0.12); border-radius: 999px; }
 
@@ -5592,7 +5596,7 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 }
 
 .v-postFocus-carouselFrame{
-  transition: height 160ms ease;
+  transition: none;
 }
 
 .v-carouselMedia{
@@ -8440,12 +8444,22 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
   min-height: 0;
 }
 
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post {
+  min-height: 0;
+  height: 100%;
+}
+
 .aprofX2__pane--post .aprofX2__viewer {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   overflow: visible;
+}
+
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post .aprofX2__viewer {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .aprofX2__paneHead {
@@ -8931,6 +8945,28 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post .aprofX2__viewerMediaWrap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open {
+  min-height: 100%;
+  height: auto;
+}
+
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2__viewer {
+  flex: 0 0 auto;
+  min-height: 100%;
+}
+
+body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post.is-comments-open .aprofX2__viewerMediaWrap {
+  flex: 0 0 auto;
+  height: clamp(320px, 54vh, 620px);
+  min-height: clamp(320px, 54vh, 620px);
 }
 
 .aprofX2__viewerMediaWrap .v-carousel {
@@ -10319,6 +10355,129 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
 
 .atrkOverlay__postThumb.is-empty {
   background: rgba(255,255,255,0.04);
+}
+
+.verse-surface .block-aestheticFeed,
+.verse-surface .block-aestheticFeed *,
+.verse-surface .region-left:has(> .block-aestheticDiscovery),
+.verse-surface .block-aestheticDiscovery .aest-disc__history,
+.verse-surface .block-aestheticDiscovery .aest-disc__list,
+.verse-surface .region-center:has(> .block-postFocus),
+.verse-surface .block-postFocus .v-postFocus-scroll,
+.verse-surface .block-postFocus .v-postFocus-panelScroll,
+.verse-surface .block-postFocus .v-postFocus-rightScroll,
+.aprofX2,
+.aprofX2 *,
+.atrkOverlay,
+.atrkOverlay *,
+.af-explore,
+.af-explore *,
+.af-carousel,
+.verse-surface .region-right:has(> .block-chatLobby),
+.v-chat-list,
+.v-chat-files,
+.v-chat-groupModalList,
+.v-lobby-list,
+.v-dmThreads-list,
+.v-postComments-list,
+.v-postSaves-list,
+.v-postFocus-saveList,
+.v-postFocus-commentsSheetBody,
+.activity-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
+}
+
+.verse-surface .block-aestheticFeed::-webkit-scrollbar,
+.verse-surface .block-aestheticFeed *::-webkit-scrollbar,
+.verse-surface .region-left:has(> .block-aestheticDiscovery)::-webkit-scrollbar,
+.verse-surface .block-aestheticDiscovery .aest-disc__history::-webkit-scrollbar,
+.verse-surface .block-aestheticDiscovery .aest-disc__list::-webkit-scrollbar,
+.verse-surface .region-center:has(> .block-postFocus)::-webkit-scrollbar,
+.verse-surface .block-postFocus .v-postFocus-scroll::-webkit-scrollbar,
+.verse-surface .block-postFocus .v-postFocus-panelScroll::-webkit-scrollbar,
+.verse-surface .block-postFocus .v-postFocus-rightScroll::-webkit-scrollbar,
+.aprofX2::-webkit-scrollbar,
+.aprofX2 *::-webkit-scrollbar,
+.atrkOverlay::-webkit-scrollbar,
+.atrkOverlay *::-webkit-scrollbar,
+.af-explore::-webkit-scrollbar,
+.af-explore *::-webkit-scrollbar,
+.af-carousel::-webkit-scrollbar,
+.verse-surface .region-right:has(> .block-chatLobby)::-webkit-scrollbar,
+.v-chat-list::-webkit-scrollbar,
+.v-chat-files::-webkit-scrollbar,
+.v-chat-groupModalList::-webkit-scrollbar,
+.v-lobby-list::-webkit-scrollbar,
+.v-dmThreads-list::-webkit-scrollbar,
+.v-postComments-list::-webkit-scrollbar,
+.v-postSaves-list::-webkit-scrollbar,
+.v-postFocus-saveList::-webkit-scrollbar,
+.v-postFocus-commentsSheetBody::-webkit-scrollbar,
+.activity-list::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.verse-surface .block-aestheticFeed::-webkit-scrollbar-thumb,
+.verse-surface .block-aestheticFeed *::-webkit-scrollbar-thumb,
+.verse-surface .region-left:has(> .block-aestheticDiscovery)::-webkit-scrollbar-thumb,
+.verse-surface .block-aestheticDiscovery .aest-disc__history::-webkit-scrollbar-thumb,
+.verse-surface .block-aestheticDiscovery .aest-disc__list::-webkit-scrollbar-thumb,
+.verse-surface .region-center:has(> .block-postFocus)::-webkit-scrollbar-thumb,
+.verse-surface .block-postFocus .v-postFocus-scroll::-webkit-scrollbar-thumb,
+.verse-surface .block-postFocus .v-postFocus-panelScroll::-webkit-scrollbar-thumb,
+.verse-surface .block-postFocus .v-postFocus-rightScroll::-webkit-scrollbar-thumb,
+.aprofX2::-webkit-scrollbar-thumb,
+.aprofX2 *::-webkit-scrollbar-thumb,
+.atrkOverlay::-webkit-scrollbar-thumb,
+.atrkOverlay *::-webkit-scrollbar-thumb,
+.af-explore::-webkit-scrollbar-thumb,
+.af-explore *::-webkit-scrollbar-thumb,
+.af-carousel::-webkit-scrollbar-thumb,
+.verse-surface .region-right:has(> .block-chatLobby)::-webkit-scrollbar-thumb,
+.v-chat-list::-webkit-scrollbar-thumb,
+.v-chat-files::-webkit-scrollbar-thumb,
+.v-chat-groupModalList::-webkit-scrollbar-thumb,
+.v-lobby-list::-webkit-scrollbar-thumb,
+.v-dmThreads-list::-webkit-scrollbar-thumb,
+.v-postComments-list::-webkit-scrollbar-thumb,
+.v-postSaves-list::-webkit-scrollbar-thumb,
+.v-postFocus-saveList::-webkit-scrollbar-thumb,
+.v-postFocus-commentsSheetBody::-webkit-scrollbar-thumb,
+.activity-list::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+  border-radius: 999px;
+}
+
+.verse-surface .block-aestheticFeed::-webkit-scrollbar-track,
+.verse-surface .block-aestheticFeed *::-webkit-scrollbar-track,
+.verse-surface .region-left:has(> .block-aestheticDiscovery)::-webkit-scrollbar-track,
+.verse-surface .block-aestheticDiscovery .aest-disc__history::-webkit-scrollbar-track,
+.verse-surface .block-aestheticDiscovery .aest-disc__list::-webkit-scrollbar-track,
+.verse-surface .region-center:has(> .block-postFocus)::-webkit-scrollbar-track,
+.verse-surface .block-postFocus .v-postFocus-scroll::-webkit-scrollbar-track,
+.verse-surface .block-postFocus .v-postFocus-panelScroll::-webkit-scrollbar-track,
+.verse-surface .block-postFocus .v-postFocus-rightScroll::-webkit-scrollbar-track,
+.aprofX2::-webkit-scrollbar-track,
+.aprofX2 *::-webkit-scrollbar-track,
+.atrkOverlay::-webkit-scrollbar-track,
+.atrkOverlay *::-webkit-scrollbar-track,
+.af-explore::-webkit-scrollbar-track,
+.af-explore *::-webkit-scrollbar-track,
+.af-carousel::-webkit-scrollbar-track,
+.verse-surface .region-right:has(> .block-chatLobby)::-webkit-scrollbar-track,
+.v-chat-list::-webkit-scrollbar-track,
+.v-chat-files::-webkit-scrollbar-track,
+.v-chat-groupModalList::-webkit-scrollbar-track,
+.v-lobby-list::-webkit-scrollbar-track,
+.v-dmThreads-list::-webkit-scrollbar-track,
+.v-postComments-list::-webkit-scrollbar-track,
+.v-postSaves-list::-webkit-scrollbar-track,
+.v-postFocus-saveList::-webkit-scrollbar-track,
+.v-postFocus-commentsSheetBody::-webkit-scrollbar-track,
+.activity-list::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .atrkOverlay__postMeta {

@@ -19,4 +19,9 @@ export const registerSchema = z.object({
     .min(1, "Name is required")
     .max(50, "Name must be at most 50 characters")
     .optional(),
+  backerKey: z
+    .string()
+    .trim()
+    .max(256, "Backer key must be at most 256 characters")
+    .optional(),
 });

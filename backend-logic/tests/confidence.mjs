@@ -225,6 +225,32 @@ await asyncCheck("Main content delete flow is wired through controller, service,
   assert(profileSection.includes("Delete this"), "ProfileSection should expose tablet delete prompt");
 });
 
+await asyncCheck("Backer badge feature is wired through auth, cockpit, and shared UI", async () => {
+  const backerContract = await readRepoFile("backend-logic", "roraArch", "contracts", "backerBadge.js");
+  const sessionContract = await readRepoFile("backend-logic", "roraArch", "contracts", "sessionUser.js");
+  const signupSchema = await readRepoFile("backend-logic", "roraArch", "schemas", "signupCompleteProfileSchema.js");
+  const registerSchema = await readRepoFile("backend-logic", "roraArch", "schemas", "registerSchema.js");
+  const mainController = await readRepoFile("backend-logic", "roraArch", "mainController.js");
+  const cockpitContract = await readRepoFile("backend-logic", "roraArch", "contracts", "subaccountCockpit.js");
+  const registerPage = await readRepoFile("rora-frontend", "src", "pages", "Register.jsx");
+  const registerCompletePage = await readRepoFile("rora-frontend", "src", "pages", "RegisterComplete.jsx");
+  const badgeComponent = await readRepoFile("rora-frontend", "src", "components", "BackerBadge.jsx");
+  const overviewSection = await readRepoFile("rora-frontend", "src", "main", "sections", "OverviewSection.jsx");
+
+  assert(backerContract.includes('KICKSTARTER_BACKER_BADGE_TIER = "kickstarter_gradient"'), "backerBadge contract should define the Kickstarter tier");
+  assert(backerContract.includes("validateKickstarterBackerKey"), "backerBadge contract should validate backer keys");
+  assert(sessionContract.includes("isBacker"), "sessionUser contract should expose isBacker");
+  assert(sessionContract.includes("backerBadgeTier"), "sessionUser contract should expose backerBadgeTier");
+  assert(signupSchema.includes("backerKey"), "signupCompleteProfileSchema should accept backerKey");
+  assert(registerSchema.includes("backerKey"), "registerSchema should accept backerKey");
+  assert(mainController.includes('router.post("/cockpit/backer-badge"'), "mainController should expose the cockpit backer badge route");
+  assert(cockpitContract.includes("setBackerBadgeVisibility"), "subaccountCockpit should update per-subaccount badge visibility");
+  assert(registerPage.includes("Backer?"), "Register page should render the backer field");
+  assert(registerCompletePage.includes("Backer?"), "RegisterComplete page should render the backer field");
+  assert(badgeComponent.includes("UsernameWithBadge"), "BackerBadge component should export UsernameWithBadge");
+  assert(overviewSection.includes("Show Backer Badge"), "OverviewSection should render the badge visibility toggle");
+});
+
 console.log("\n=== Final Security Hardening Confidence Checks ===\n");
 for (const result of results) {
   const icon = result.status === "PASS" ? "+" : "X";

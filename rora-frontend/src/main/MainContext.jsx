@@ -90,7 +90,7 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
     return true;
   }, [navigate, rememberProfileReturn, user?.id, user?.username]);
 
-  const openProfileForUser = useCallback(async (userId) => {
+  const openProfileForUser = useCallback(async (userId, options = {}) => {
     const nextUserId = Number(userId);
     if (!Number.isFinite(nextUserId) || nextUserId <= 0) {
       console.error("[MainContext] openProfileForUser received invalid userId", { userId, nextUserId });
@@ -115,7 +115,11 @@ export default function MainProvider({ children, forcedActiveSection = "" }) {
 
       rememberProfileReturn();
       setProfileTargetUserId(nextUserId);
-      navigate(`/profile/${encodeURIComponent(username)}`);
+      const nextSearch = typeof options?.search === "string" ? options.search.trim() : "";
+      const normalizedSearch = nextSearch
+        ? (nextSearch.startsWith("?") ? nextSearch : `?${nextSearch}`)
+        : "";
+      navigate(`/profile/${encodeURIComponent(username)}${normalizedSearch}`);
       return true;
     } catch {
       toast.error("Could not open this profile.");

@@ -5,6 +5,7 @@ import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
+import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import {
   BoardFocusPane as SharedBoardFocusPane,
   PostViewerPane as SharedPostViewerPane,
@@ -338,6 +339,7 @@ export default function AestheticProfileExpandedBlock({
       followingCount:
         (typeof acc.following_count === "number" ? acc.following_count : null) ??
         (Array.isArray(acc.following) ? acc.following.length : 0),
+      ...resolveBackerBadgeState(userSubAccount),
     };
   }, [
     API_BASE,
@@ -417,6 +419,7 @@ export default function AestheticProfileExpandedBlock({
           },
           followersCount: Number(acc?.followers_count ?? 0),
           followingCount: Number(acc?.following_count ?? 0),
+          ...resolveBackerBadgeState(res?.data),
         };
 
         if (alive) setRemoteIdentity(nextIdentity);
@@ -1605,6 +1608,7 @@ export default function AestheticProfileExpandedBlock({
                     apiBase={API_BASE}
                     items={leftList}
                     username={identity?.username}
+                    badgeState={identity}
                     onOpenItem={(item) =>
                       openPostOnRight(item?.id, { source: "profile", seedItem: item, items: leftList })
                     }
@@ -1811,7 +1815,9 @@ function ProfileHeaderCard({
 
       <div className="aprofX2__meta">
         <div className="aprofX2__display">{identity?.displayName || "Unnamed"}</div>
-        <div className="aprofX2__user">@{identity?.username || "user"}</div>
+        <div className="aprofX2__user">
+          <UsernameWithBadge username={identity?.username} badgeState={identity} />
+        </div>
         {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
 
         <div className="aprofX2__stats">
@@ -2220,7 +2226,7 @@ function BoardsCarouselCard({
   );
 }
 
-function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
+function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onOpenItem }) {
   if (!items.length) {
     return <div className="aprofX2__hint">Nothing here yet.</div>;
   }
@@ -2242,7 +2248,9 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
             >
               <img className="aprofX2__compactImg" src={media} alt="" loading="lazy" draggable={false} />
               <div className="aprofX2__compactShade" />
-              <div className="aprofX2__compactTop">@{username}</div>
+              <div className="aprofX2__compactTop">
+                <UsernameWithBadge username={username} badgeState={badgeState} />
+              </div>
               <div className="aprofX2__compactBottom">
                 {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
                 <div className="aprofX2__compactStats">♡ {counts.likes} • 💬 {counts.comments} • ★ {counts.saves}</div>
@@ -2259,7 +2267,7 @@ function CompactFeedGrid({ items = [], apiBase, username, onOpenItem }) {
             onClick={() => onOpenItem?.(it)}
           >
             <div className="aprofX2__compactTextTop">
-              <span>@{username}</span>
+              <UsernameWithBadge username={username} badgeState={badgeState} />
               <span>{it?.kind || "post"}</span>
             </div>
             <div className="aprofX2__compactTextBody">{cap || "…"}</div>
@@ -2580,7 +2588,7 @@ function PostViewerPane({
   };
 
   return (
-    <section className="aprofX2__pane aprofX2__pane--post">
+    <section className={`aprofX2__pane aprofX2__pane--post${commentsOpen ? " is-comments-open" : ""}`}>
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
@@ -2592,7 +2600,9 @@ function PostViewerPane({
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
-            <div className="aprofX2__postAuthorUser">@{identity?.username || "user"}</div>
+            <div className="aprofX2__postAuthorUser">
+              <UsernameWithBadge username={identity?.username} badgeState={identity} />
+            </div>
           </div>
         </div>
 

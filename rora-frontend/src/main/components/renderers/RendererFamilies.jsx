@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
 import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
+import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 
 function firstMedia(packet) {
   const media = packet?.payload?.media;
@@ -307,7 +308,9 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
       >
         <div className="vf-cockpit-minimal-body">
           <div className="vf-cockpit-minimal-avatar">{String(slot?.verseName || "S").charAt(0).toUpperCase()}</div>
-          <p>@{minimalUsername}</p>
+          <p>
+            <UsernameWithBadge username={minimalUsername} badgeState={slot} />
+          </p>
         </div>
       </button>
     );
@@ -339,7 +342,9 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         )}
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
-          <span>@{username || slot?.verseKey || "subaccount"}</span>
+          <span>
+            <UsernameWithBadge username={username || slot?.verseKey || "subaccount"} badgeState={slot} />
+          </span>
         </div>
       </div>
     </button>
@@ -403,7 +408,9 @@ export function AestheticCockpitSlotWidget(props) {
         )}
         <div className="vf-cockpit-copy">
           <strong>{displayName}</strong>
-          <span>@{username}</span>
+          <span>
+            <UsernameWithBadge username={username} badgeState={slot} />
+          </span>
           {followers != null || following != null ? (
             <small className="vf-cockpit-aesthetic-counts">
               {followers != null ? <span>{compactCount(followers)} Followers</span> : null}

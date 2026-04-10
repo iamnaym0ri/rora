@@ -3,6 +3,7 @@ import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI } from "../../../assets/svg.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
+import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 import "../../../verse.css";
 
 export function safeUrl(apiBase, u) {
@@ -572,7 +573,7 @@ export function PostViewerPane({
   const caption = itemCaption(displayItem);
 
   return (
-    <section className="aprofX2__pane aprofX2__pane--post">
+    <section className={`aprofX2__pane aprofX2__pane--post${commentsOpen ? " is-comments-open" : ""}`}>
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
@@ -584,7 +585,9 @@ export function PostViewerPane({
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
-            <div className="aprofX2__postAuthorUser">@{identity?.username || "user"}</div>
+            <div className="aprofX2__postAuthorUser">
+              <UsernameWithBadge username={identity?.username} badgeState={identity} />
+            </div>
           </div>
         </div>
 

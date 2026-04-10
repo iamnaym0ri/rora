@@ -10,6 +10,7 @@
 import { supabase } from "../../shared/db.js";
 import { getPanelsForVerse } from "./statePanelRegistry.js";
 import { getVerseMetadata } from "./verseMetadataRegistry.js";
+import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "./backerBadge.js";
 import { logger } from "../../shared/logger.js";
 
 // --- Subaccount States ---
@@ -58,6 +59,8 @@ export const COCKPIT_CONFIG = {
  * @returns {Promise<{visible: SubaccountSnapshot[], overflow: SubaccountSnapshot[], deactivated: SubaccountSnapshot[]}>}
  */
 export async function buildCockpitData(userId) {
+  const entitlement = await getBackerBadgeEntitlement(userId);
+
   // Fetch subaccounts
   const { data: subaccounts, error } = await supabase
     .from("verse_sub_accounts")
@@ -89,6 +92,10 @@ export async function buildCockpitData(userId) {
         ? sa.acc_settings.deactivation || null
         : null;
     const socialCounts = extractSocialCounts(sa?.acc_settings);
+    const badgeState = deriveBackerBadgeDisplayState({
+      entitlement,
+      showBackerBadge: sa?.show_backer_badge !== false,
+    });
 
     snapshots.push({
       id: sa.id,
@@ -109,6 +116,10 @@ export async function buildCockpitData(userId) {
       panels,
       deactivationMeta,
       socialCounts,
+      isBacker: badgeState.isBacker,
+      backerBadgeTier: badgeState.backerBadgeTier,
+      showBackerBadge: badgeState.showBackerBadge,
+      shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
     });
   }
 
@@ -284,6 +295,34 @@ export async function updateSlotOrder(userId, slotMap) {
   }
 }
 
+export async function setBackerBadgeVisibility(userId, subaccountId, showBackerBadge) {
+  const entitlement = await getBackerBadgeEntitlement(userId);
+  if (!entitlement.isBacker) {
+    const error = new Error("Backer badge entitlement not found");
+    error.status = 400;
+    error.code = "backer_badge_unavailable";
+    throw error;
+  }
+
+  const { data, error } = await supabase
+    .from("verse_sub_accounts")
+    .update({ show_backer_badge: showBackerBadge !== false })
+    .eq("id", subaccountId)
+    .eq("user_id", userId)
+    .select("id, user_id, show_backer_badge")
+    .single();
+
+  if (error) throw error;
+
+  return {
+    subaccountId: data.id,
+    ...deriveBackerBadgeDisplayState({
+      entitlement,
+      showBackerBadge: data.show_backer_badge !== false,
+    }),
+  };
+}
+
 /**
  * Touch last_active_at for a subaccount.
  */
@@ -336,4 +375,15 @@ function extractSocialCounts(rawSettings) {
     : 0;
 
   return { followers, following };
+}
+
+async function getBackerBadgeEntitlement(userId) {
+  const { data, error } = await supabase
+    .from("rora")
+    .select("is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return normalizeBackerBadgeEntitlement(data || {});
 }

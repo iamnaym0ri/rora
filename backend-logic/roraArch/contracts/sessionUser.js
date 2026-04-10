@@ -12,8 +12,10 @@
  * @returns {{ id, username, email, role, pfp, banner, bio, name }}
  */
 import { resolveProfilePicture } from "./profileDefaults.js";
+import { normalizeBackerBadgeEntitlement } from "./backerBadge.js";
 
 export function buildSessionUser({ userRow, profileRow }) {
+  const badge = normalizeBackerBadgeEntitlement(userRow || {});
   return {
     id: userRow.id,
     username: userRow.username,
@@ -23,5 +25,7 @@ export function buildSessionUser({ userRow, profileRow }) {
     banner: profileRow?.banner_picture || null,
     bio: profileRow?.bio || "",
     name: userRow.name || null,
+    isBacker: badge.isBacker,
+    backerBadgeTier: badge.backerBadgeTier,
   };
 }

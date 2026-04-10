@@ -1305,7 +1305,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section">
         <div className="main-inline-loader is-verse-center">
-          <LoadingState label="Loading verse hub" />
+          <LoadingState label="Loading verse library" />
         </div>
       </section>
     );

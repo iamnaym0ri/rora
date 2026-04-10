@@ -1805,8 +1805,16 @@ export default function FeedSection({ versePriorityContext = null }) {
 
     pushInboxFocusIntent(intentPayload);
 
-    logFriendsCornerDebug("info", "[FriendsCornerDeepLink] Opening profile for user", parsedFriendId);
-    openProfileForUser(parsedFriendId);
+    const profileSearch = entityType === "post"
+      ? `?post=${encodeURIComponent(postKey)}`
+      : "";
+
+    logFriendsCornerDebug("info", "[FriendsCornerDeepLink] Opening profile for user", {
+      userId: parsedFriendId,
+      entityType,
+      profileSearch,
+    });
+    openProfileForUser(parsedFriendId, profileSearch ? { search: profileSearch } : undefined);
   }, [openProfileForUser, pushInboxFocusIntent]);
 
   const renderPacketCard = useCallback((packet) => {

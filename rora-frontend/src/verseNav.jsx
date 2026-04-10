@@ -1287,6 +1287,11 @@ export default function VerseNav() {
         case "SHARE_POST": {
           const target = buildVersePostShareTarget(payload);
           if (!target) return logVerseDebugWarn("SHARE_POST missing postId");
+          setRouteState((s) => {
+            const overlayType = String(s?.overlayOverride?.type || "");
+            if (!overlayType.startsWith("aestheticProfile")) return s;
+            return { ...s, overlayOverride: null };
+          });
           setShareSheetTarget(target);
           break;
         }
@@ -1294,6 +1299,11 @@ export default function VerseNav() {
         case "SHARE_BOARD": {
           const target = buildBoardShareTarget(payload);
           if (!target) return logVerseDebugWarn("SHARE_BOARD missing boardId");
+          setRouteState((s) => {
+            const overlayType = String(s?.overlayOverride?.type || "");
+            if (!overlayType.startsWith("aestheticProfile")) return s;
+            return { ...s, overlayOverride: null };
+          });
           setShareSheetTarget(target);
           break;
         }

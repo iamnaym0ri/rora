@@ -156,6 +156,7 @@ export default function Register() {
   const [verificationCode, setVerificationCode] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [backerKey, setBackerKey] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [tokenExpired, setTokenExpired] = useState(false);
   const [statusText, setStatusText] = useState("");
@@ -182,6 +183,7 @@ export default function Register() {
   });
   const [stepThreeErrors, setStepThreeErrors] = useState({
     username: "",
+    backerKey: "",
     form: "",
   });
   const oauthDiagnostics = useMemo(() => ({
@@ -198,7 +200,7 @@ export default function Register() {
   const resetErrors = () => {
     setStepOneErrors({ email: "", password: "", confirm: "", form: "" });
     setStepTwoErrors({ code: "", form: "" });
-    setStepThreeErrors({ username: "", form: "" });
+    setStepThreeErrors({ username: "", backerKey: "", form: "" });
   };
 
   const startOver = ({ clearCredentials = false } = {}) => {
@@ -207,6 +209,7 @@ export default function Register() {
     setVerificationCode("");
     setUsername("");
     setDisplayName("");
+    setBackerKey("");
     setLegalAccepted(false);
     setTokenExpired(false);
     setStatusText("");
@@ -233,6 +236,7 @@ export default function Register() {
     if (typeof draft.verificationCode === "string") setVerificationCode(draft.verificationCode);
     if (typeof draft.username === "string") setUsername(draft.username);
     if (typeof draft.displayName === "string") setDisplayName(draft.displayName);
+    if (typeof draft.backerKey === "string") setBackerKey(draft.backerKey);
     if (typeof draft.legalAccepted === "boolean") setLegalAccepted(draft.legalAccepted);
     if (typeof draft.tokenExpired === "boolean") setTokenExpired(draft.tokenExpired);
     if (typeof draft.statusText === "string") setStatusText(draft.statusText);
@@ -247,6 +251,7 @@ export default function Register() {
       verificationCode,
       username,
       displayName,
+      backerKey,
       legalAccepted,
       tokenExpired,
       statusText,
@@ -260,6 +265,7 @@ export default function Register() {
     verificationCode,
     username,
     displayName,
+    backerKey,
     legalAccepted,
     tokenExpired,
     statusText,
@@ -567,23 +573,23 @@ export default function Register() {
 
     const usernameCheck = validateUsername(String(username || ""));
     if (!usernameCheck.ok) {
-      setStepThreeErrors({ username: usernameCheck.message, form: "" });
+      setStepThreeErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
     }
 
     if (!signupToken) {
       setSkipStepNotice("Please verify your email code before profile setup.");
-      setStepThreeErrors({ username: "", form: "Signup session missing. Start over." });
+      setStepThreeErrors({ username: "", backerKey: "", form: "Signup session missing. Start over." });
       return;
     }
     if (!legalAccepted) {
-      setStepThreeErrors({ username: "", form: LEGAL_REQUIRED_MESSAGE });
+      setStepThreeErrors({ username: "", backerKey: "", form: LEGAL_REQUIRED_MESSAGE });
       toast.error(LEGAL_REQUIRED_MESSAGE, { id: "signup-legal-required" });
       return;
     }
 
     await withBusy("complete", async () => {
-      setStepThreeErrors({ username: "", form: "" });
+      setStepThreeErrors({ username: "", backerKey: "", form: "" });
       setStatusText("");
       setSkipStepNotice("");
 
@@ -594,6 +600,7 @@ export default function Register() {
             signupToken,
             username: String(username || "").trim(),
             name: String(displayName || "").trim() || null,
+            backerKey: String(backerKey || "").trim() || null,
             acceptedTerms: legalAccepted,
             acceptedPrivacy: legalAccepted,
           },
@@ -611,20 +618,24 @@ export default function Register() {
         const message = String(error?.response?.data?.message || "Unable to complete signup.");
 
         if (code === "username_taken" || code.startsWith("invalid_username_")) {
-          setStepThreeErrors({ username: message, form: "" });
+          setStepThreeErrors({ username: message, backerKey: "", form: "" });
+          return;
+        }
+        if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
+          setStepThreeErrors({ username: "", backerKey: message, form: "" });
           return;
         }
         if (code === "token_expired" || code === "token_not_found") {
           setTokenExpired(true);
-          setStepThreeErrors({ username: "", form: "Signup session expired. Please start over." });
+          setStepThreeErrors({ username: "", backerKey: "", form: "Signup session expired. Please start over." });
           return;
         }
         if (code === "email_taken") {
-          setStepThreeErrors({ username: "", form: "That email is already in use. Start over and log in instead." });
+          setStepThreeErrors({ username: "", backerKey: "", form: "That email is already in use. Start over and log in instead." });
           return;
         }
 
-        setStepThreeErrors({ username: "", form: message });
+        setStepThreeErrors({ username: "", backerKey: "", form: message });
         toast.error(message);
       }
     });
@@ -851,6 +862,27 @@ export default function Register() {
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                 />
+              </div>
+
+              <div className="auth-entry-field">
+                <label htmlFor="signup-backer-key">Backer?</label>
+                <input
+                  id="signup-backer-key"
+                  type="text"
+                  className={stepThreeErrors.backerKey ? "is-error" : ""}
+                  value={backerKey}
+                  onChange={(event) => {
+                    setBackerKey(event.target.value);
+                    setStepThreeErrors((prev) => ({ ...prev, backerKey: "" }));
+                  }}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                />
+                <p className="auth-entry-helper-copy">
+                  If you&apos;re an early backer, enter your backer key to claim your supporter badge.
+                </p>
+                {stepThreeErrors.backerKey ? <p className="auth-entry-field-error">{stepThreeErrors.backerKey}</p> : null}
               </div>
 
               <div className={`auth-entry-legal-check${!legalAccepted && stepThreeErrors.form === LEGAL_REQUIRED_MESSAGE ? " has-error" : ""}`}>
