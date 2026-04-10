@@ -309,7 +309,7 @@ export default function RegisterComplete() {
           </div>
 
           <div className="auth-entry-field">
-            <label htmlFor="oauth-complete-backer-key">Backer?</label>
+            <label htmlFor="oauth-complete-backer-key">Backer key</label>
             <input
               id="oauth-complete-backer-key"
               type="text"
@@ -322,6 +322,7 @@ export default function RegisterComplete() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
+              placeholder="Thank you for your support :)"
             />
             <p className="auth-entry-helper-copy">
               If you&apos;re an early backer, enter your backer key to claim your supporter badge.

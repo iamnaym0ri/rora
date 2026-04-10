@@ -6695,11 +6695,19 @@ body.main-shell-viewport-lock {
 }
 
 .main-myverses-showcaseRail {
+  position: relative;
   min-height: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: 0;
+  border: 1px solid var(--main-border-soft);
+  border-radius: 18px;
+  background: rgba(0,0,0,.22);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .main-myverses-showcaseRail.is-preview-page,
@@ -6784,12 +6792,14 @@ body.main-shell-viewport-lock {
 }
 
 .main-myverses-showcaseInfoCard {
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 18px;
-  background: rgba(0,0,0,.35);
+  border: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(10,11,15,.54), rgba(2,3,5,.72)),
+    radial-gradient(circle at top left, rgba(255,255,255,.08), transparent 42%);
   backdrop-filter: blur(var(--main-verse-panel-blur));
   -webkit-backdrop-filter: blur(var(--main-verse-panel-blur));
-  box-shadow: 0 18px 42px rgba(0,0,0,.22);
+  box-shadow: none;
   flex: 1 1 auto;
   min-height: 100%;
   height: 100%;
@@ -13469,6 +13479,71 @@ body.main-shell-viewport-lock {
   font-size: .74rem;
 }
 
+.main-verse-settings-backer-manager {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015)),
+    rgba(6, 7, 11, .82);
+}
+
+.main-verse-settings-backer-copy p,
+.main-verse-settings-backer-preview-copy p {
+  margin: 0;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.main-verse-settings-backer-copy span {
+  display: block;
+  margin-top: 4px;
+  color: var(--main-muted);
+  font-size: .73rem;
+  line-height: 1.45;
+}
+
+.main-verse-settings-backer-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.main-verse-settings-backer-select-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.main-verse-settings-backer-select-wrap label {
+  font-size: .73rem;
+  color: var(--main-muted);
+}
+
+.main-verse-settings-backer-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: rgba(4, 5, 8, .72);
+}
+
+.main-verse-settings-backer-preview-copy small {
+  display: block;
+  margin-top: 5px;
+  color: var(--main-text);
+  font-size: .74rem;
+}
+
+.main-backer-badge-setting--verse {
+  margin-top: 0;
+}
+
 .main-verse-settings-joined-table {
   display: grid;
   gap: 8px;
@@ -17399,8 +17474,8 @@ body.main-shell-viewport-lock {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(18px, 4vw, 42px);
-  background: rgba(0, 0, 0, 0.82);
+  padding: clamp(14px, 3vw, 30px);
+  background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -17411,7 +17486,7 @@ body.main-shell-viewport-lock {
   overflow: auto;
   border-radius: 30px;
   border: 1px solid rgba(255,255,255,.12);
-  background: rgba(4, 5, 7, 0.985);
+  background: #000;
   box-shadow:
     0 28px 80px rgba(0,0,0,.5),
     inset 0 1px 0 rgba(255,255,255,.05);
@@ -17419,8 +17494,8 @@ body.main-shell-viewport-lock {
 
 .main-share-sheet-card.is-profile-sheet {
   background:
-    radial-gradient(circle at top right, rgba(255,255,255,0.04), transparent 28%),
-    linear-gradient(180deg, rgba(5, 6, 8, 0.995), rgba(0, 0, 0, 0.99));
+    radial-gradient(circle at top right, rgba(255,255,255,0.035), transparent 26%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.995), rgba(0, 0, 0, 0.995));
   border-color: rgba(255,255,255,.1);
 }
 
@@ -17428,7 +17503,7 @@ body.main-shell-viewport-lock {
   display: flex;
   justify-content: space-between;
   gap: 18px;
-  padding: 26px 28px 18px;
+  padding: 20px 22px 14px;
 }
 
 .main-share-sheet-head.is-profile-head {
@@ -17493,14 +17568,30 @@ body.main-shell-viewport-lock {
   border-radius: 999px;
   background: rgba(255,255,255,.04);
   color: rgba(255,255,255,.84);
+  transition:
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    box-shadow .18s ease,
+    transform .18s ease;
+}
+
+.main-share-sheet-close:hover,
+.main-share-sheet-close:focus-visible {
+  background: rgba(120, 10, 24, 0.42);
+  border-color: rgba(255, 92, 118, 0.58);
+  color: rgba(255, 214, 222, 0.98);
+  box-shadow: 0 0 0 1px rgba(255, 92, 118, 0.18);
+  outline: none;
+  transform: translateY(-1px);
 }
 
 .main-share-sheet-profile-panel {
-  margin: 0 28px 28px;
-  padding: 26px;
+  margin: 0 22px 22px;
+  padding: 20px;
   border-radius: 28px;
   border: 1px solid rgba(255,255,255,.08);
-  background-color: #050608;
+  background-color: #000;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -17607,17 +17698,17 @@ body.main-shell-viewport-lock {
 }
 
 .main-share-sheet-generic-panel {
-  margin: 0 28px 28px;
+  margin: 0 22px 22px;
   border-radius: 28px;
   border: 1px solid rgba(255,255,255,.08);
-  background: rgba(0,0,0,.42);
+  background: rgba(0,0,0,.9);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.03),
     0 20px 48px rgba(0,0,0,.3);
 }
 
 .main-share-sheet-generic-preview {
-  padding: 22px;
+  padding: 18px;
 }
 
 .main-share-sheet-post-preview,
@@ -17631,7 +17722,7 @@ body.main-shell-viewport-lock {
 .main-share-sheet-post-preview {
   display: grid;
   gap: 16px;
-  padding: 18px;
+  padding: 16px;
 }
 
 .main-share-sheet-post-preview.is-tweet {
@@ -17767,7 +17858,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-share-sheet-board-preview-copy {
-  padding: 22px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -17783,7 +17874,7 @@ body.main-shell-viewport-lock {
 
 .main-share-sheet-generic-lane {
   min-width: 0;
-  padding: 22px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -17816,8 +17907,8 @@ body.main-shell-viewport-lock {
   display: grid;
   grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   gap: 18px;
-  margin: 0 28px;
-  padding: 18px;
+  margin: 0 22px;
+  padding: 16px;
   border-radius: 24px;
   border: 1px solid rgba(255,255,255,.08);
   background: rgba(255,255,255,.03);
@@ -17879,12 +17970,12 @@ body.main-shell-viewport-lock {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-  padding: 20px 28px 28px;
+  padding: 16px 22px 22px;
 }
 
 .main-share-sheet-section {
   min-width: 0;
-  padding: 20px;
+  padding: 18px;
   border-radius: 24px;
   border: 1px solid rgba(255,255,255,.08);
   background: rgba(255,255,255,.03);

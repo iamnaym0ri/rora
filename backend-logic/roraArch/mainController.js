@@ -289,6 +289,8 @@ function truncate(text, max = 90) {
   return clean.length > max ? `${clean.slice(0, max)}...` : clean;
 }
 
+const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source";
+
 async function buildPublicProfilePayload(profileUserId, {
   contentLimit = 24,
   contentBefore = null,
@@ -301,7 +303,7 @@ async function buildPublicProfilePayload(profileUserId, {
   const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
     supabase
       .from("rora")
-      .select("id, username, name")
+      .select(PROFILE_USER_SELECT)
       .eq("id", numericProfileUserId)
       .maybeSingle(),
     supabase
@@ -1174,7 +1176,7 @@ router.get("/profile/resolve/:username", requireAuth, rateLimit("profile", 60, 1
 
     // Fetch core user + profile + friends
     const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
-      supabase.from("rora").select("id, username, name").eq("id", profileUserId).maybeSingle(),
+      supabase.from("rora").select(PROFILE_USER_SELECT).eq("id", profileUserId).maybeSingle(),
       supabase.from("user_profiles").select("*").eq("user_id", profileUserId).maybeSingle(),
       supabase.from("friends").select("friend_id").eq("user_id", profileUserId),
     ]);
@@ -1315,7 +1317,7 @@ router.get("/profile/:userId", requireAuth, rateLimit("profile", 60, 10), async 
     const [{ data: user, error: userErr }, { data: profile }, { data: friendRows }] = await Promise.all([
       supabase
         .from("rora")
-        .select("id, username, name")
+        .select(PROFILE_USER_SELECT)
         .eq("id", profileUserId)
         .maybeSingle(),
       supabase

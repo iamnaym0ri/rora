@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../useAuth.js";
 import { buildBackendUrl, getBackendBaseUrl } from "../main/utils/backendUrl.js";
@@ -77,6 +78,25 @@ function sessionQueryNotice(search) {
   return "";
 }
 
+function isAuthRoutePath(pathname = "") {
+  const normalized = String(pathname || "").trim().toLowerCase();
+  if (!normalized) return false;
+  if (normalized === "/") return true;
+  return /^\/(?:login|register(?:\/complete)?|appeal)(?:[/?#]|$)/i.test(normalized);
+}
+
+function resolvePostAuthPath(rawValue) {
+  const normalized = normalizeNextPath(rawValue, "");
+  if (!normalized) return "";
+  return isAuthRoutePath(normalized) ? "" : normalized;
+}
+
+function describeIdentifierKind(value) {
+  const input = String(value || "").trim();
+  if (!input) return "account";
+  return input.includes("@") ? "email" : "username";
+}
+
 function mapOauthNotice(payload, fallbackProvider = "") {
   const provider = inferOauthProvider(payload, fallbackProvider);
   const providerName = providerLabel(provider);
@@ -146,6 +166,7 @@ export default function Login() {
   const [oauthBusy, setOauthBusy] = useState("");
   const [oauthNotice, setOauthNotice] = useState(null);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [errors, setErrors] = useState({
     identifier: "",
     password: "",
@@ -156,10 +177,11 @@ export default function Login() {
   const passwordRef = useRef(null);
 
   const sessionNotice = useMemo(() => sessionQueryNotice(location.search), [location.search]);
-  const nextPath = useMemo(() => {
+  const requestedNextPath = useMemo(() => {
     const params = new URLSearchParams(location.search || "");
     return normalizeNextPath(params.get("next"), "");
   }, [location.search]);
+  const nextPath = useMemo(() => resolvePostAuthPath(requestedNextPath), [requestedNextPath]);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
@@ -218,6 +240,20 @@ export default function Login() {
       );
     }
   }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin, sessionNotice]);
+
+  useEffect(() => {
+    if (!requestedNextPath || nextPath) return;
+
+    const params = new URLSearchParams(location.search || "");
+    if (!params.has("next")) return;
+    params.delete("next");
+    const search = params.toString();
+
+    navigate(
+      { pathname: location.pathname, search: search ? `?${search}` : "" },
+      { replace: true }
+    );
+  }, [location.pathname, location.search, navigate, nextPath, requestedNextPath]);
 
   useEffect(() => {
     if (!oauthNotice?.message) return;
@@ -288,12 +324,15 @@ export default function Login() {
     setErrors({ identifier: "", password: "", form: "" });
 
     try {
-      await login(String(identifier || "").trim(), password, "login");
+      const submittedIdentifier = String(identifier || "").trim();
+      await login(submittedIdentifier, password, "login");
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
       const status = Number(error?.response?.status || 0);
       const code = String(error?.response?.data?.code || "");
       const message = String(error?.response?.data?.message || "Unable to log in right now.");
+      const submittedIdentifier = String(identifier || "").trim();
+      const identifierKind = describeIdentifierKind(submittedIdentifier);
 
       if (code === "account_banned") {
         setErrors((prev) => ({ ...prev, form: "Your account has been permanently banned." }));
@@ -305,8 +344,10 @@ export default function Login() {
           form: `Your account has been suspended until ${formattedDate}. You may submit an appeal.`,
           _suspended: true,
         }));
-      } else if (status === 404) {
-        setErrors((prev) => ({ ...prev, identifier: "No account found with that email or username." }));
+      } else if (status === 404 || code === "account_not_found") {
+        setErrors((prev) => ({ ...prev, identifier: `No account with this ${identifierKind} exists.` }));
+      } else if (code === "password_login_unavailable") {
+        setErrors((prev) => ({ ...prev, form: message }));
       } else if (status === 401) {
         setErrors((prev) => ({ ...prev, password: "Incorrect password. Please try again." }));
       } else {
@@ -414,19 +455,31 @@ export default function Login() {
 
           <div className="auth-entry-field">
             <label htmlFor="login-password">Password</label>
-            <input
-              ref={passwordRef}
-              id="login-password"
-              type="password"
-              className={errors.password ? "is-error" : ""}
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                clearFieldError("password");
-              }}
-              autoComplete="current-password"
-              required
-            />
+            <div className="auth-entry-password-shell">
+              <input
+                ref={passwordRef}
+                id="login-password"
+                type={passwordVisible ? "text" : "password"}
+                className={errors.password ? "is-error" : ""}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  clearFieldError("password");
+                }}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="auth-entry-password-toggle"
+                onClick={() => setPasswordVisible((prev) => !prev)}
+                aria-label={passwordVisible ? "Hide password" : "Show password"}
+                aria-pressed={passwordVisible}
+                title={passwordVisible ? "Hide password" : "Show password"}
+              >
+                {passwordVisible ? <EyeOff size={15} strokeWidth={2} /> : <Eye size={15} strokeWidth={2} />}
+              </button>
+            </div>
             {errors.password ? <p className="auth-entry-field-error">{errors.password}</p> : null}
           </div>
 
@@ -465,7 +518,8 @@ export default function Login() {
         ) : null}
 
         <p className="auth-entry-footer-copy">
-          New to Rora? <Link to={withNextQuery("/register", nextPath)}>Create account</Link>
+          New to Rora?{" "}
+          <Link to={withNextQuery("/register", nextPath)}>Create an account</Link>
         </p>
       </div>
     </AuthShell>

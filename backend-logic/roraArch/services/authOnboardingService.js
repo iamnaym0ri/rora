@@ -19,6 +19,7 @@ import { validateKickstarterBackerKey } from "../contracts/backerBadge.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
+import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 import { persistLegalAcceptanceForUser } from "./legalConsentService.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
@@ -261,6 +262,8 @@ async function createUserAndSetSession(req, {
   } catch (err) {
     logger.error({ err, context: "authOnboarding.createUserAndSetSession" }, "Settings bootstrap failed");
   }
+
+  await ensureStarterVerseMemberships(userRow);
 
   // Build session (with rotation to prevent fixation)
   const profile = await identityModel.findUserProfile(userRow.id).catch(() => ({}));

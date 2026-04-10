@@ -6,6 +6,7 @@ import axios from "../../axios.jsx";
 import { useMain } from "../useMain.js";
 import { useAuth } from "../../useAuth.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import { UsernameWithBadge } from "../../components/BackerBadge.jsx";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { CrownI } from "../../assets/svg.jsx";
 import MentionRichText from "../components/MentionRichText.jsx";
@@ -795,7 +796,7 @@ export default function ProfileSection() {
   const navigate = useNavigate();
   const location = useLocation();
   const { username: routeUsernameParam = "" } = useParams();
-  const { refreshUser } = useAuth();
+  const { user: authUser, refreshUser } = useAuth();
   const {
     user,
     profileTargetUserId,
@@ -940,6 +941,21 @@ export default function ProfileSection() {
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
   const isFriend = viewerRelation === "friend";
+  const profileHeaderBadgeState = useMemo(() => {
+    const core = profile?.core && typeof profile.core === "object" ? profile.core : null;
+    if (!isSelf) return core;
+
+    const sessionSource = authUser && typeof authUser === "object" ? authUser : null;
+    if (!core && !sessionSource) return null;
+
+    // The live profile API can lag behind the current session contract, so
+    // self-profile headers merge both sources and let session badge fields fill
+    // any missing entitlement state.
+    return {
+      ...(core || {}),
+      ...(sessionSource || {}),
+    };
+  }, [authUser, isSelf, profile?.core]);
   const likesStorageKey = useMemo(() => `rora.main.profile.likes.${Number(user?.id || 0)}`, [user?.id]);
   const viewerFriendIdSet = useMemo(
     () => new Set(
@@ -4146,7 +4162,9 @@ export default function ProfileSection() {
                   </>
                 ) : null}
               </div>
-              <h3 className="main-profile-username">@{profile.core?.username}</h3>
+              <h3 className="main-profile-username">
+                <UsernameWithBadge username={profile.core?.username} badgeState={profileHeaderBadgeState} />
+              </h3>
               {profileBio ? <p>{profileBio}</p> : null}
               {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}
             </div>

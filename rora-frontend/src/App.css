@@ -541,6 +541,49 @@ p {
   box-shadow: 0 0 0 1px rgba(255, 120, 120, .22);
 }
 
+.auth-entry-password-shell {
+  position: relative;
+}
+
+.auth-entry-password-shell input {
+  padding-right: 44px;
+}
+
+.auth-entry-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: rgba(128, 128, 136, .78);
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.auth-entry-password-toggle:focus,
+.auth-entry-password-toggle:hover,
+.auth-entry-password-toggle:focus-visible {
+  box-shadow: none;
+  color: rgba(255, 255, 255, .96);
+  outline: none;
+}
+
+.auth-entry-password-toggle::-moz-focus-inner {
+  border: 0;
+}
+
 .auth-entry-field-error {
   margin: 0;
   color: rgba(255, 151, 151, .95);
@@ -979,11 +1022,7 @@ p {
   width: min(520px, calc(100vw - 24px));
   border-radius: 24px;
   border: 1px solid rgba(255,255,255,.12);
-  background:
-    radial-gradient(circle at top left, rgba(255, 74, 158, .22), transparent 42%),
-    radial-gradient(circle at top right, rgba(255, 255, 255, .08), transparent 34%),
-    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)),
-    #030303;
+  background: black;
   box-shadow:
     0 32px 96px rgba(0,0,0,.72),
     inset 0 1px 0 rgba(255,255,255,.04);
@@ -998,14 +1037,13 @@ p {
   inset: 0 auto auto 0;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, rgba(255, 74, 158, 0), rgba(255, 74, 158, .95), rgba(255,255,255,.2), rgba(255, 74, 158, 0));
   opacity: .9;
   pointer-events: none;
 }
 
 .legal-gate-kicker {
   margin: 0;
-  color: rgba(255, 179, 219, .94);
+  color: white;
   letter-spacing: .18em;
   text-transform: uppercase;
   font-size: .67rem;
@@ -1057,8 +1095,8 @@ p {
 .legal-gate-link-btn:hover {
   border-color: rgba(255, 124, 192, .42);
   background: rgba(255, 74, 158, .11);
-  box-shadow: 0 10px 24px rgba(255, 74, 158, .12);
   transform: translateY(-1px);
+  color: white;
 }
 
 .legal-gate-note {

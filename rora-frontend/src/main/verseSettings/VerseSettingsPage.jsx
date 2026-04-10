@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import axios from "../../axios.jsx";
+import { resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
 import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx";
 import SettingsFooterBar from "../settings/components/SettingsFooterBar.jsx";
 import BlocksSection from "./components/BlocksSection.jsx";
@@ -39,6 +41,62 @@ function formatTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Never";
   return date.toLocaleString();
+}
+
+function normalizeVerseKey(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function titleCaseVerse(value) {
+  const key = normalizeVerseKey(value);
+  if (!key) return "Verse";
+  return key
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
+    .join(" ");
+}
+
+function resolveSubaccountUsername(row) {
+  const profileData = row?.profileData && typeof row.profileData === "object" ? row.profileData : {};
+  const raw =
+    profileData.username
+    || profileData.handle
+    || profileData.userName
+    || row?.username
+    || "";
+  return String(raw || "").replace(/^@/, "").trim();
+}
+
+function normalizeBackerBadgeRows(payload) {
+  const seen = new Set();
+  const activeRows = [
+    ...(Array.isArray(payload?.visible) ? payload.visible : []),
+    ...(Array.isArray(payload?.overflow) ? payload.overflow : []),
+  ];
+
+  return activeRows
+    .map((row) => {
+      const subaccountId = Number(row?.id);
+      const verseKey = normalizeVerseKey(row?.verseKey || row?.verseName || row?.verse_type);
+      if (!Number.isFinite(subaccountId) || subaccountId <= 0 || !verseKey) return null;
+      if (seen.has(subaccountId)) return null;
+      seen.add(subaccountId);
+
+      const badgeState = resolveBackerBadgeState(row);
+      return {
+        ...row,
+        id: subaccountId,
+        verseKey,
+        label: String(row?.verseName || "").trim() || titleCaseVerse(verseKey),
+        username: resolveSubaccountUsername(row),
+        isBacker: badgeState.isBacker,
+        backerBadgeTier: badgeState.backerBadgeTier,
+        showBackerBadge: badgeState.showBackerBadge,
+        shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
+      };
+    })
+    .filter(Boolean);
 }
 
 export default function VerseSettingsPage() {
@@ -100,6 +158,11 @@ export default function VerseSettingsPage() {
   const sectionRefs = useRef(new Map());
   const [leaveTarget, setLeaveTarget] = useState(null);
   const [leavingBusy, setLeavingBusy] = useState(false);
+  const [backerBadgeLoading, setBackerBadgeLoading] = useState(false);
+  const [backerBadgeError, setBackerBadgeError] = useState("");
+  const [backerBadgeRows, setBackerBadgeRows] = useState([]);
+  const [selectedBackerSubaccountId, setSelectedBackerSubaccountId] = useState("");
+  const [savingBackerBadge, setSavingBackerBadge] = useState(false);
 
   const dirtyCount = dirtyVerseSystemGroups.length + Object.keys(dirtyOverridePatch || {}).length;
 
@@ -161,6 +224,41 @@ export default function VerseSettingsPage() {
     }
   }, [setVerseSystemField]);
 
+  const loadBackerBadgeRows = useCallback(async () => {
+    setBackerBadgeLoading(true);
+    setBackerBadgeError("");
+
+    try {
+      const response = await axios.get("/rora/main/cockpit");
+      const nextRows = normalizeBackerBadgeRows(response?.data || {});
+      setBackerBadgeRows(nextRows);
+      setSelectedBackerSubaccountId((current) => {
+        if (nextRows.some((row) => String(row.id) === String(current))) return String(current);
+        return String(nextRows[0]?.id || "");
+      });
+    } catch (error) {
+      setBackerBadgeRows([]);
+      setSelectedBackerSubaccountId("");
+      setBackerBadgeError(error?.response?.data?.error || "Failed to load backer badge settings.");
+    } finally {
+      setBackerBadgeLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBackerBadgeRows();
+  }, [loadBackerBadgeRows]);
+
+  const selectedBackerRow = useMemo(() => (
+    backerBadgeRows.find((row) => String(row.id) === String(selectedBackerSubaccountId))
+    || backerBadgeRows[0]
+    || null
+  ), [backerBadgeRows, selectedBackerSubaccountId]);
+  const showBackerBadgeManager = useMemo(
+    () => backerBadgeLoading || !!backerBadgeError || backerBadgeRows.some((row) => row.isBacker),
+    [backerBadgeError, backerBadgeLoading, backerBadgeRows]
+  );
+
   const handleLeaveConfirm = useCallback(async (verseKey) => {
     setLeavingBusy(true);
     try {
@@ -168,13 +266,13 @@ export default function VerseSettingsPage() {
       if (!ok) return;
       toast.success("Verse left successfully");
       setLeaveTarget(null);
-      await Promise.all([reload(), reloadJoined()]);
+      await Promise.all([reload(), reloadJoined(), loadBackerBadgeRows()]);
     } catch (error) {
       toastApiError(error, "Failed to leave verse.");
     } finally {
       setLeavingBusy(false);
     }
-  }, [leaveVerse, reload, reloadJoined]);
+  }, [leaveVerse, loadBackerBadgeRows, reload, reloadJoined]);
 
   const handleAddBlock = useCallback(async (targetUserId) => {
     try {
@@ -197,6 +295,35 @@ export default function VerseSettingsPage() {
       return false;
     }
   }, [removeBlock]);
+
+  const handleToggleBackerBadge = useCallback(async () => {
+    if (!selectedBackerRow?.id || savingBackerBadge) return;
+
+    setSavingBackerBadge(true);
+    try {
+      const response = await axios.post("/rora/main/cockpit/backer-badge", {
+        subaccountId: selectedBackerRow.id,
+        showBackerBadge: !(selectedBackerRow.showBackerBadge !== false),
+      });
+      const badgeState = resolveBackerBadgeState(response?.data);
+      setBackerBadgeRows((prev) => prev.map((row) => (
+        String(row.id) === String(selectedBackerRow.id)
+          ? {
+              ...row,
+              isBacker: badgeState.isBacker,
+              backerBadgeTier: badgeState.backerBadgeTier,
+              showBackerBadge: badgeState.showBackerBadge,
+              shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
+            }
+          : row
+      )));
+      toast.success(badgeState.showBackerBadge ? "Backer badge shown on this verse profile." : "Backer badge hidden on this verse profile.");
+    } catch (error) {
+      toastApiError(error, "Failed to update backer badge visibility.");
+    } finally {
+      setSavingBackerBadge(false);
+    }
+  }, [savingBackerBadge, selectedBackerRow]);
 
   const header = (
     <div className="main-verse-root-head">
@@ -292,6 +419,16 @@ export default function VerseSettingsPage() {
           leavingKey={leavingKey}
           onRetry={reloadJoined}
           onLeave={(row) => setLeaveTarget(row)}
+          showBackerBadgeManager={showBackerBadgeManager}
+          backerBadgeLoading={backerBadgeLoading}
+          backerBadgeError={backerBadgeError}
+          backerBadgeRows={backerBadgeRows}
+          selectedBackerRow={selectedBackerRow}
+          savingBackerBadge={savingBackerBadge}
+          onSelectBackerRow={(nextId) => setSelectedBackerSubaccountId(String(nextId || ""))}
+          onToggleBackerBadge={() => {
+            void handleToggleBackerBadge();
+          }}
         />
 
         <BlocksSection

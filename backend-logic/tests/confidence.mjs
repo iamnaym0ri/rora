@@ -236,6 +236,16 @@ await asyncCheck("Backer badge feature is wired through auth, cockpit, and share
   const registerCompletePage = await readRepoFile("rora-frontend", "src", "pages", "RegisterComplete.jsx");
   const badgeComponent = await readRepoFile("rora-frontend", "src", "components", "BackerBadge.jsx");
   const overviewSection = await readRepoFile("rora-frontend", "src", "main", "sections", "OverviewSection.jsx");
+  const profileSection = await readRepoFile("rora-frontend", "src", "main", "sections", "ProfileSection.jsx");
+  const verseSettingsPage = await readRepoFile("rora-frontend", "src", "main", "verseSettings", "VerseSettingsPage.jsx");
+  const verseJoinedManager = await readRepoFile("rora-frontend", "src", "main", "verseSettings", "components", "VerseJoinedManager.jsx");
+  const rendererFamilies = await readRepoFile("rora-frontend", "src", "main", "components", "renderers", "RendererFamilies.jsx");
+  const aestheticProfile = await readRepoFile("rora-frontend", "src", "blocks", "features", "grunge", "AestheticProfile.jsx");
+  const aestheticProfileExpanded = await readRepoFile("rora-frontend", "src", "blocks", "features", "grunge", "AestheticProfileExpandedBlock.jsx");
+  const profilePrivacy = await readRepoFile("backend-logic", "roraArch", "contracts", "profilePrivacy.js");
+  const authOnboardingService = await readRepoFile("backend-logic", "roraArch", "services", "authOnboardingService.js");
+  const identityService = await readRepoFile("backend-logic", "roraArch", "services", "identityService.js");
+  const starterVerseService = await readRepoFile("backend-logic", "roraArch", "services", "starterVerseService.js");
 
   assert(backerContract.includes('KICKSTARTER_BACKER_BADGE_TIER = "kickstarter_gradient"'), "backerBadge contract should define the Kickstarter tier");
   assert(backerContract.includes("validateKickstarterBackerKey"), "backerBadge contract should validate backer keys");
@@ -243,12 +253,38 @@ await asyncCheck("Backer badge feature is wired through auth, cockpit, and share
   assert(sessionContract.includes("backerBadgeTier"), "sessionUser contract should expose backerBadgeTier");
   assert(signupSchema.includes("backerKey"), "signupCompleteProfileSchema should accept backerKey");
   assert(registerSchema.includes("backerKey"), "registerSchema should accept backerKey");
+  assert(mainController.includes('const PROFILE_USER_SELECT = "id, username, name, is_backer, backer_badge_tier, backer_badge_granted_at, backer_badge_source"'), "mainController should fetch main-profile badge columns");
   assert(mainController.includes('router.post("/cockpit/backer-badge"'), "mainController should expose the cockpit backer badge route");
   assert(cockpitContract.includes("setBackerBadgeVisibility"), "subaccountCockpit should update per-subaccount badge visibility");
-  assert(registerPage.includes("Backer?"), "Register page should render the backer field");
-  assert(registerCompletePage.includes("Backer?"), "RegisterComplete page should render the backer field");
+  assert(registerPage.includes("Backer key"), "Register page should render the renamed backer field");
+  assert(registerPage.includes("Thank you for your support :)"), "Register page should use the backer key placeholder");
+  assert(registerCompletePage.includes("Backer key"), "RegisterComplete page should render the renamed backer field");
+  assert(registerCompletePage.includes("Thank you for your support :)"), "RegisterComplete page should use the backer key placeholder");
   assert(badgeComponent.includes("UsernameWithBadge"), "BackerBadge component should export UsernameWithBadge");
   assert(overviewSection.includes("Show Backer Badge"), "OverviewSection should render the badge visibility toggle");
+  assert(profileSection.includes("<UsernameWithBadge"), "ProfileSection should render the badge in the main profile header");
+  assert(profileSection.includes("profileHeaderBadgeState"), "ProfileSection should merge self-profile badge state from the current session");
+  assert(verseSettingsPage.includes('axios.get("/rora/main/cockpit")'), "VerseSettingsPage should load joined subaccounts for backer badge controls");
+  assert(verseJoinedManager.includes("Backer badge visibility"), "VerseJoinedManager should render the verse badge manager");
+  assert(verseJoinedManager.includes("UsernameWithBadge"), "VerseJoinedManager should preview the badge next to the verse username");
+  assert(rendererFamilies.includes("<UsernameWithBadge"), "RendererFamilies should show the badge on subaccount identity cards");
+  assert(aestheticProfile.includes("<UsernameWithBadge"), "AestheticProfile should show the badge on verse profiles");
+  assert(aestheticProfileExpanded.includes("<UsernameWithBadge"), "AestheticProfileExpandedBlock should show the badge on expanded verse profiles");
+  assert(profilePrivacy.includes("shouldShowBackerBadge"), "Profile aggregation should expose badge visibility state");
+  assert(authOnboardingService.includes("ensureStarterVerseMemberships"), "Auth onboarding should bootstrap starter verse memberships");
+  assert(identityService.includes("ensureStarterVerseMemberships"), "Legacy register flow should bootstrap starter verse memberships");
+  assert(starterVerseService.includes('.eq("is_predefined", true)'), "Starter verse service should source predefined verses");
+});
+
+await asyncCheck("Login UX hardening distinguishes missing accounts and avoids auth-route next loops", async () => {
+  const identityService = await readRepoFile("backend-logic", "roraArch", "services", "identityService.js");
+  const loginPage = await readRepoFile("rora-frontend", "src", "pages", "Login.jsx");
+  const appCss = await readRepoFile("rora-frontend", "src", "App.css");
+
+  assert(identityService.includes('code: "account_not_found"'), "identityService login should return account_not_found for missing users");
+  assert(loginPage.includes("resolvePostAuthPath"), "Login page should sanitize post-auth next targets");
+  assert(loginPage.includes("auth-entry-password-toggle"), "Login page should render a password visibility toggle");
+  assert(appCss.includes(".auth-entry-password-toggle"), "Auth CSS should style the password visibility toggle");
 });
 
 console.log("\n=== Final Security Hardening Confidence Checks ===\n");

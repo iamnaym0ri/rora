@@ -6,6 +6,7 @@
  * can see on a user profile.
  */
 import { resolveProfilePicture } from "./profileDefaults.js";
+import { deriveBackerBadgeDisplayState } from "./backerBadge.js";
 
 // --- Visibility Levels ---
 
@@ -184,6 +185,10 @@ export function buildAggregatedProfile({
 }) {
   const privacy = profile.privacy_settings || DEFAULT_PRIVACY;
   const visible = (key) => isFieldVisible(key, viewerRelation, privacy);
+  const backerBadge = deriveBackerBadgeDisplayState({
+    userRow: user,
+    showBackerBadge: true,
+  });
 
   const result = {
     core: {
@@ -193,6 +198,12 @@ export function buildAggregatedProfile({
       bio: profile.bio || null,
       profilePicture: resolveProfilePicture(profile.profile_picture),
       profileVisibility: privacy?.profileVisibility || "public",
+      isBacker: backerBadge.isBacker,
+      backerBadgeTier: backerBadge.backerBadgeTier,
+      backerBadgeGrantedAt: backerBadge.backerBadgeGrantedAt,
+      backerBadgeSource: backerBadge.backerBadgeSource,
+      showBackerBadge: backerBadge.showBackerBadge,
+      shouldShowBackerBadge: backerBadge.shouldShowBackerBadge,
     },
   };
 

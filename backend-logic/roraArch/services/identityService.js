@@ -18,6 +18,7 @@ import { supabase } from "../../shared/db.js";
 import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
+import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 
 function isMissingProfileRowError(error) {
   const code = String(error?.code || "").trim().toUpperCase();
@@ -132,6 +133,8 @@ export async function register(req, res) {
       // Non-fatal — settings will be created on first read
     }
 
+    await ensureStarterVerseMemberships(userRow);
+
     // ── Build full session (identical to login) ──
     const profile = await identityModel.findUserProfile(userRow.id);
     const sessionUser = buildSessionUser({ userRow, profileRow: profile || {} });
@@ -190,8 +193,18 @@ export async function login(req, res) {
 
   try {
     const foundUser = await identityModel.findUserByIdentifier(identifierInput);
-    if (!foundUser || !foundUser.password) {
-      return res.status(401).json({ message: "Invalid credentials.", code: "invalid_credentials" });
+    if (!foundUser) {
+      return res.status(404).json({
+        message: "This account does not exist.",
+        code: "account_not_found",
+      });
+    }
+
+    if (!foundUser.password) {
+      return res.status(400).json({
+        message: "This account does not have password login enabled. Use the sign-in method you registered with.",
+        code: "password_login_unavailable",
+      });
     }
 
     const match = await bcrypt.compare(passwordInput, foundUser.password);

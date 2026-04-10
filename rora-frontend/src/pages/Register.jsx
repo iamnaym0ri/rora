@@ -865,7 +865,7 @@ export default function Register() {
               </div>
 
               <div className="auth-entry-field">
-                <label htmlFor="signup-backer-key">Backer?</label>
+                <label htmlFor="signup-backer-key">Backer key</label>
                 <input
                   id="signup-backer-key"
                   type="text"
@@ -878,6 +878,7 @@ export default function Register() {
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
+                  placeholder="Thank you for your support :)"
                 />
                 <p className="auth-entry-helper-copy">
                   If you&apos;re an early backer, enter your backer key to claim your supporter badge.

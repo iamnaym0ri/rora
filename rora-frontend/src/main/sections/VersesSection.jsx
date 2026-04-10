@@ -1276,15 +1276,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     </>
   );
 
-  const shelfRows = useMemo(() => ([
-    { key: "likely", label: "Likely next", rows: hub.buckets?.likelyNext || [] },
-    { key: "friends", label: "Friend relevant", rows: hub.buckets?.friendRelevant || [] },
-    { key: "trending", label: "Trending now", rows: hub.buckets?.trending || [] },
-  ]).map((section) => ({
-    ...section,
-    rows: dedupeByVerse(section.rows).slice(0, 8),
-  })).filter((section) => section.rows.length > 0), [hub.buckets?.friendRelevant, hub.buckets?.likelyNext, hub.buckets?.trending]);
-
   const browseLibraryShelves = useMemo(
     () => buildDiscoverShelves(browseVerses, verseBrowseSearch),
     [browseVerses, verseBrowseSearch]
@@ -1833,35 +1824,6 @@ export default function VersesSection({ versePriorityContext = null }) {
         </>
       ) : null}
 
-      {!verseBrowseMode && shelfRows.length ? (
-        <div className="main-verse-shelves">
-          {shelfRows.map((section) => (
-            <section key={section.key} className="main-verse-shelf">
-              <div className="main-verse-shelfHead">
-                <h3>{section.label}</h3>
-              </div>
-              <div className="main-verse-shelfRow">
-                {section.rows.map((row) => {
-                  const key = normalizeVerseKey(row?.verseType);
-                  const meta = getVerseMeta(key, metaMap);
-                  const art = resolveHeroAsset(meta) || row?.image || "";
-                  return (
-                    <button
-                      key={`${section.key}-${key}`}
-                      type="button"
-                      className="main-verse-shelfCard"
-                      onClick={() => setFocusVerseKey(key)}
-                      style={art ? { backgroundImage: `linear-gradient(180deg, rgba(6,8,13,0.18), rgba(6,8,13,0.86)), url(${art})` } : undefined}
-                    >
-                      <span>{row?.title || meta?.displayName || titleCaseVerse(key)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : null}
         </>
       ) : null}
 
