@@ -39,6 +39,18 @@ function normalizeLegalStatusPayload(payload) {
   };
 }
 
+function shouldInvalidateAuthedSession(error) {
+  const status = Number(error?.response?.status || 0);
+  const code = String(error?.response?.data?.code || "").trim().toLowerCase();
+  return (
+    status === 401
+    || status === 440
+    || code === "session_user_missing"
+    || code === "not_authenticated"
+    || code === "unauthorized"
+  );
+}
+
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -60,6 +72,10 @@ export default function AuthProvider({ children }) {
 
     const setAuthedUser = (nextUser, source = "manual") => {
         if (!nextUser || typeof nextUser !== "object") {
+            setLegalStatus(null);
+            setLegalLoading(false);
+            setLegalError("");
+            setLegalAccepting(false);
             setUser(null);
             return;
         }
@@ -70,7 +86,7 @@ export default function AuthProvider({ children }) {
     //timeout useEffect
     useEffect(() => {
         window.onSessionTimeout = () =>{
-            setUser(null);
+            setAuthedUser(null);
             const nextPath = getCurrentClientPath();
             navigateRef.current(withNextQuery("/login?session=expired", nextPath), { replace: true });
         };
@@ -128,7 +144,7 @@ export default function AuthProvider({ children }) {
           return;
         }
 
-        setUser(null);
+        setAuthedUser(null);
         if (shouldRetryOAuthSession) {
           if (import.meta.env.DEV) {
             console.error("[oauth-session-retry] exhausted retries; redirecting to login", {
@@ -170,7 +186,7 @@ export default function AuthProvider({ children }) {
     //logout
     const logout = async () => {
         const result = await axios.post("/rora/main/logout", {}, { withCredentials: true });
-        setUser(null);
+        setAuthedUser(null);
         clearPendingOAuthIntent();
         return result;
     };
@@ -182,9 +198,13 @@ export default function AuthProvider({ children }) {
             setAuthedUser(res.data.user, source);
             return res.data.user;
         } catch (err) {
+            if (shouldInvalidateAuthedSession(err)) {
+                setAuthedUser(null);
+                return null;
+            }
             console.error("Failed to refresh user:", err);
             if (clearOnError) {
-                setUser(null);
+                setAuthedUser(null);
             }
             return null;
         }
@@ -206,6 +226,10 @@ export default function AuthProvider({ children }) {
             setLegalStatus(normalized);
             return normalized;
         } catch (err) {
+            if (shouldInvalidateAuthedSession(err)) {
+                setAuthedUser(null);
+                return null;
+            }
             const message = String(err?.response?.data?.message || "Unable to verify policy acceptance status.");
             setLegalStatus(null);
             setLegalError(message);
@@ -225,9 +249,13 @@ export default function AuthProvider({ children }) {
             setLegalStatus(normalized);
             return normalized;
         } catch (err) {
+            if (shouldInvalidateAuthedSession(err)) {
+                setAuthedUser(null);
+                return null;
+            }
             const message = String(err?.response?.data?.message || "Unable to record legal acceptance.");
             setLegalError(message);
-            throw err;
+            return null;
         } finally {
             setLegalAccepting(false);
         }

@@ -4,6 +4,7 @@ import {
   buildLegalAcceptancePatch,
   buildLegalStatusFromSettings,
 } from "../contracts/legalPolicy.js";
+import { validateSessionUser } from "../contracts/sessionGuard.js";
 import { logger } from "../../shared/logger.js";
 
 function clone(value) {
@@ -72,8 +73,23 @@ export async function persistLegalAcceptanceForUser(userId, user = null) {
 }
 
 export async function getConsentStatus(req, res) {
-  const userId = Number(req.user?.id || req.session?.user?.id || 0);
-  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  const auth = await validateSessionUser(req, res, { useCache: false, allowOnLookupFailure: false });
+  if (!auth.ok) {
+    if (auth.reason === "lookup_failed") {
+      return res.status(503).json({
+        message: "Unable to verify your account right now. Please try again.",
+        code: "session_validation_failed",
+      });
+    }
+
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "unauthorized";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Unauthorized";
+    return res.status(401).json({ message, code });
+  }
+
+  const userId = Number(auth.user?.id || 0);
 
   try {
     const { merged } = await loadResolvedSettings(userId, req.user || req.session?.user || null);
@@ -85,8 +101,23 @@ export async function getConsentStatus(req, res) {
 }
 
 export async function acceptLegalDocuments(req, res) {
-  const userId = Number(req.user?.id || req.session?.user?.id || 0);
-  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  const auth = await validateSessionUser(req, res, { useCache: false, allowOnLookupFailure: false });
+  if (!auth.ok) {
+    if (auth.reason === "lookup_failed") {
+      return res.status(503).json({
+        message: "Unable to verify your account right now. Please try again.",
+        code: "session_validation_failed",
+      });
+    }
+
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "unauthorized";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Unauthorized";
+    return res.status(401).json({ message, code });
+  }
+
+  const userId = Number(auth.user?.id || 0);
 
   try {
     const nextSettings = await persistLegalAcceptanceForUser(userId, req.user || req.session?.user || null);

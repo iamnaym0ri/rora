@@ -963,9 +963,9 @@ p {
   position: fixed;
   inset: 0;
   z-index: 2147483200;
-  background: rgba(0, 0, 0, 0.84);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: #000000;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -973,34 +973,60 @@ p {
 }
 
 .legal-gate-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   width: min(520px, calc(100vw - 24px));
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,.16);
-  background: #07090c;
-  box-shadow: 0 24px 60px rgba(0,0,0,.55);
-  padding: 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.12);
+  background:
+    radial-gradient(circle at top left, rgba(255, 74, 158, .22), transparent 42%),
+    radial-gradient(circle at top right, rgba(255, 255, 255, .08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)),
+    #030303;
+  box-shadow:
+    0 32px 96px rgba(0,0,0,.72),
+    inset 0 1px 0 rgba(255,255,255,.04);
+  padding: 22px;
   display: grid;
-  gap: 11px;
+  gap: 13px;
+}
+
+.legal-gate-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 74, 158, 0), rgba(255, 74, 158, .95), rgba(255,255,255,.2), rgba(255, 74, 158, 0));
+  opacity: .9;
+  pointer-events: none;
 }
 
 .legal-gate-kicker {
   margin: 0;
-  color: rgba(238, 245, 255, .82);
-  letter-spacing: .11em;
+  color: rgba(255, 179, 219, .94);
+  letter-spacing: .18em;
   text-transform: uppercase;
-  font-size: .68rem;
+  font-size: .67rem;
+  font-weight: 700;
 }
 
 .legal-gate-card h2 {
   margin: 0;
-  font-size: 1.34rem;
+  color: rgba(255,255,255,.98);
+  font-size: clamp(1.5rem, 2vw, 1.9rem);
+  line-height: 1.02;
+  letter-spacing: -.03em;
+  text-wrap: balance;
 }
 
 .legal-gate-copy {
   margin: 0;
-  color: rgba(232, 239, 251, .84);
-  font-size: .84rem;
-  line-height: 1.55;
+  color: rgba(244, 241, 247, .82);
+  font-size: .9rem;
+  line-height: 1.65;
+  max-width: 44ch;
 }
 
 .legal-gate-links {
@@ -1010,34 +1036,45 @@ p {
 }
 
 .legal-gate-link-btn {
-  border-radius: 9px;
-  border: 1px solid rgba(255,255,255,.25);
-  background: rgba(255,255,255,.07);
-  color: rgba(246, 248, 255, .95);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.05);
+  color: rgba(252, 247, 252, .97);
   text-decoration: none;
-  padding: 8px 10px;
-  font-size: .76rem;
+  padding: 10px 14px;
+  font-size: .79rem;
+  font-weight: 600;
+  transition:
+    border-color .18s ease,
+    background-color .18s ease,
+    transform .18s ease,
+    box-shadow .18s ease;
 }
 
 .legal-gate-link-btn:hover {
-  border-color: rgba(255,255,255,.36);
-  background: rgba(255,255,255,.13);
+  border-color: rgba(255, 124, 192, .42);
+  background: rgba(255, 74, 158, .11);
+  box-shadow: 0 10px 24px rgba(255, 74, 158, .12);
+  transform: translateY(-1px);
 }
 
 .legal-gate-note {
   margin: 0;
-  color: rgba(231, 238, 250, .78);
-  font-size: .75rem;
+  color: rgba(233, 236, 245, .7);
+  font-size: .76rem;
 }
 
 .legal-gate-error {
   margin: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 126, 126, .55);
-  background: rgba(85, 19, 24, .34);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 111, 130, .38);
+  background: rgba(95, 16, 29, .28);
   color: rgba(255, 212, 212, .97);
-  padding: 8px 10px;
-  font-size: .74rem;
+  padding: 10px 12px;
+  font-size: .76rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1045,51 +1082,68 @@ p {
 }
 
 .legal-gate-inline-btn {
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,.22);
-  background: rgba(255,255,255,.09);
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08);
   color: #fff;
-  padding: 5px 9px;
-  font-size: .71rem;
+  padding: 6px 10px;
+  font-size: .72rem;
+  font-weight: 600;
 }
 
 .legal-gate-check {
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.18);
-  background: rgba(255,255,255,.03);
-  padding: 9px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.035);
+  padding: 12px 13px;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: .76rem;
-  line-height: 1.45;
-  color: rgba(236, 242, 252, .9);
+  gap: 10px;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: rgba(245, 242, 247, .9);
 }
 
 .legal-gate-check input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin-top: 1px;
-  accent-color: rgba(255, 86, 195, .95);
+  flex: 0 0 auto;
+  accent-color: rgba(255, 74, 158, .98);
 }
 
 .legal-gate-accept-btn {
-  border-radius: 10px;
-  border: 1px solid rgba(255, 86, 195, .52);
-  background: rgba(255, 86, 195, .22);
-  color: rgba(255, 237, 249, .98);
-  padding: 9px 12px;
-  font-size: .82rem;
+  justify-self: start;
+  min-width: 188px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 112, 182, .42);
+  background: linear-gradient(135deg, rgba(255, 55, 149, .95), rgba(255, 110, 176, .88));
+  color: rgba(255, 248, 252, .99);
+  padding: 11px 16px;
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow: 0 18px 36px rgba(255, 55, 149, .22);
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    filter .18s ease;
 }
 
 .legal-gate-accept-btn:hover {
-  border-color: rgba(255, 126, 212, .75);
-  background: rgba(255, 86, 195, .31);
+  transform: translateY(-1px);
+  filter: saturate(1.04);
+  box-shadow: 0 20px 40px rgba(255, 55, 149, .28);
 }
 
 .legal-gate-accept-btn:disabled {
-  opacity: .58;
+  border-color: rgba(255,255,255,.12);
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.5);
+  box-shadow: none;
+  opacity: 1;
   cursor: not-allowed;
+  transform: none;
 }
 
 @keyframes auth-entry-spin {
@@ -1099,6 +1153,22 @@ p {
 }
 
 @media (max-width: 640px) {
+  .legal-gate-card {
+    border-radius: 20px;
+    padding: 18px;
+  }
+
+  .legal-gate-copy {
+    font-size: .86rem;
+  }
+
+  .legal-gate-link-btn,
+  .legal-gate-accept-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
   .auth-shell {
     padding: 12px;
   }

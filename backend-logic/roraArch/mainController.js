@@ -117,6 +117,7 @@ import { resolveVerseVisuals } from "../shared/storageUrl.js";
 import { getPanelsForVerse, getRegisteredVerseKeys } from "./contracts/statePanelRegistry.js";
 import { buildAggregatedProfile, getViewerRelation } from "./contracts/profilePrivacy.js";
 import { resolveProfilePicture } from "./contracts/profileDefaults.js";
+import { validateSessionUser } from "./contracts/sessionGuard.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
 import * as blockService from "./services/blockService.js";
 import * as blockModel from "./models/blockModel.js";
@@ -441,7 +442,7 @@ router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldo
 router.post("/account/change-email", requireAuth, validate(requestEmailChangeSchema), identity.requestEmailChange);
 router.post("/account/confirm-email", requireAuth, validate(confirmEmailChangeSchema), identity.confirmEmailChange);
 
-router.get("/me", (req, res) => {
+router.get("/me", async (req, res) => {
   const oauthDebug = normalizeFlag(process.env.OAUTH_DEBUG, false)
     || normalizeFlag(process.env.OAUTH_TRIPWIRE_ENABLED, false);
 
@@ -459,8 +460,13 @@ router.get("/me", (req, res) => {
     );
   }
 
-  if (!req.session?.user) {
-    return res.status(401).json({ message: "Not authenticated" });
+  const auth = await validateSessionUser(req, res, { useCache: false });
+  if (!auth.ok) {
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "not_authenticated";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Not authenticated";
+    return res.status(401).json({ message, code });
   }
   res.status(200).json({ user: req.session.user });
 });

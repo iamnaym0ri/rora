@@ -30,6 +30,20 @@ export async function findUser(email) {
   return data;
 }
 
+export async function findUserById(userId) {
+  const numericId = Number(userId);
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+
+  const { data, error } = await supabase
+    .from("rora")
+    .select("*")
+    .eq("id", numericId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
 /**
  * Find user by email (case-insensitive).
  */

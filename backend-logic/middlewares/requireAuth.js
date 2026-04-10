@@ -1,13 +1,16 @@
 // middlewares/requireAuth.js
 import { supabase } from "../shared/db.js";
+import { validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
 
-export default function requireAuth(req, res, next) {
-  if (!req.session || !req.session.user) {
-    return res.status(401).json({ message: "Unauthorized" });
+export default async function requireAuth(req, res, next) {
+  const auth = await validateSessionUser(req, res, { useCache: true });
+  if (!auth.ok) {
+    const code = auth.reason === "missing_account" ? "session_user_missing" : "unauthorized";
+    const message = auth.reason === "missing_account"
+      ? "Your account no longer exists. Please sign in again."
+      : "Unauthorized";
+    return res.status(401).json({ message, code });
   }
-
-  // normalize access
-  req.user = req.session.user;
 
   // Async ban check — runs per request but doesn't block with await on the hot path.
   // Uses a lightweight cache on the session to avoid hitting DB every single request.
