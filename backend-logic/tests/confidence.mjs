@@ -261,11 +261,12 @@ await asyncCheck("Backer badge feature is wired through auth, cockpit, and share
   assert(registerCompletePage.includes("Backer key"), "RegisterComplete page should render the renamed backer field");
   assert(registerCompletePage.includes("Thank you for your support :)"), "RegisterComplete page should use the backer key placeholder");
   assert(badgeComponent.includes("UsernameWithBadge"), "BackerBadge component should export UsernameWithBadge");
-  assert(overviewSection.includes("Show Backer Badge"), "OverviewSection should render the badge visibility toggle");
+  assert(!overviewSection.includes("Show Backer Badge"), "OverviewSection should no longer render the badge visibility toggle");
   assert(profileSection.includes("<UsernameWithBadge"), "ProfileSection should render the badge in the main profile header");
   assert(profileSection.includes("profileHeaderBadgeState"), "ProfileSection should merge self-profile badge state from the current session");
   assert(verseSettingsPage.includes('axios.get("/rora/main/cockpit")'), "VerseSettingsPage should load joined subaccounts for backer badge controls");
   assert(verseJoinedManager.includes("Backer badge visibility"), "VerseJoinedManager should render the verse badge manager");
+  assert(verseJoinedManager.includes("Verse subaccount"), "VerseJoinedManager should render the backer badge verse selector");
   assert(verseJoinedManager.includes("UsernameWithBadge"), "VerseJoinedManager should preview the badge next to the verse username");
   assert(rendererFamilies.includes("<UsernameWithBadge"), "RendererFamilies should show the badge on subaccount identity cards");
   assert(aestheticProfile.includes("<UsernameWithBadge"), "AestheticProfile should show the badge on verse profiles");

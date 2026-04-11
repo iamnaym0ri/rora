@@ -1,16 +1,25 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useVerse } from "../../../verseContext.js";
+import { useAuth } from "../../../useAuth.js";
 import { XI, Back, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
 import BoardCreationBlock from "../overlays/boardCreation.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
+import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
 import {
   BoardFocusPane as SharedBoardFocusPane,
   PostViewerPane as SharedPostViewerPane,
+  buildAestheticSelfIdentity,
+  resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
+
+const AESTHETIC_EXPANDED_BADGE_PROPS = {
+  badgeSize: 22,
+  badgeYOffsetEm: 0.02,
+};
 
 function safeUrl(apiBase, u) {
   if (typeof u !== "string") return null;
@@ -241,6 +250,7 @@ function normalizeConnectionUser(raw = {}) {
     followingCount: Number(raw?.following_count ?? raw?.followingCount ?? 0),
     isFollowing: !!raw?.isFollowing,
     requestPending: !!raw?.requestPending,
+    ...resolveBackerBadgeState(raw),
   };
 }
 
@@ -264,22 +274,14 @@ export default function AestheticProfileExpandedBlock({
   tabletRouteSection = "",
 }) {
   const { emitIntent, userSubAccount, routeState, verseSettings, patchUserSubAccount } = useVerse();
+  const { user: authUser } = useAuth();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const verseType = userSubAccount?.versetype || "aesthetics";
   const selfSubAccId = userSubAccount?.id || null;
-  const profileDisplayNameSetting = verseSettings?.profile?.displayName;
-  const profileBioSetting = verseSettings?.profile?.bio;
-  const profileBannerSetting = verseSettings?.profile?.banner;
-  const profilePfpSetting = verseSettings?.profile?.pfp;
-  const profileBannerPosX = verseSettings?.profile?.bannerPosX;
-  const profileBannerPosY = verseSettings?.profile?.bannerPosY;
-  const profileBannerZoom = verseSettings?.profile?.bannerZoom;
-  const profilePfpPosX = verseSettings?.profile?.pfpPosX;
-  const profilePfpPosY = verseSettings?.profile?.pfpPosY;
-  const profilePfpZoom = verseSettings?.profile?.pfpZoom;
   const [profileOverrideSubAccId, setProfileOverrideSubAccId] = useState(null);
   const [connectionReturnStack, setConnectionReturnStack] = useState([]);
   const [identityCountersBySubAccId, setIdentityCountersBySubAccId] = useState({});
+  const [selfBadgeState, setSelfBadgeState] = useState(null);
   const effectiveSubAccInput = profileOverrideSubAccId ?? subAccId;
   const normalizedEffectiveSubAccId =
     effectiveSubAccInput != null &&
@@ -291,73 +293,47 @@ export default function AestheticProfileExpandedBlock({
   const useProvidedProfilePayload = profileOverrideSubAccId == null;
 
   const ownIdentity = useMemo(() => {
-    const pd =
-      userSubAccount?.profiledata ||
-      userSubAccount?.profileData ||
-      userSubAccount?.profile ||
-      {};
-
-    const acc = userSubAccount?.acc_settings || {};
-    const settingsDisplayName =
-      typeof profileDisplayNameSetting === "string"
-        ? profileDisplayNameSetting.trim()
-        : "";
-    const settingsBio =
-      typeof profileBioSetting === "string" ? profileBioSetting.trim() : "";
-
-    const bannerUrl =
-      safeUrl(API_BASE, profileBannerSetting) ||
-      safeUrl(API_BASE, pickBanner(pd, userSubAccount || {}));
-    const pfpUrl =
-      safeUrl(API_BASE, profilePfpSetting) ||
-      safeUrl(API_BASE, pickPfp(pd, userSubAccount || {}));
-    const bannerStyle = bannerUrl
-      ? {
-          backgroundImage: `url(${bannerUrl})`,
-          backgroundPosition: `${clampNum(profileBannerPosX, 0, 100, 50)}% ${clampNum(profileBannerPosY, 0, 100, 50)}%`,
-          backgroundSize: `${Math.max(100, clampNum(profileBannerZoom, 1, 3, 1) * 100)}%`,
-        }
-      : undefined;
-    const pfpStyle = {
-      objectPosition: `${clampNum(profilePfpPosX, 0, 100, 50)}% ${clampNum(profilePfpPosY, 0, 100, 50)}%`,
-      transform: `scale(${clampNum(profilePfpZoom, 1, 3, 1)})`,
-      transformOrigin: "center center",
-    };
-
-    return {
+    return buildAestheticSelfIdentity({
+      authUser,
+      userSubAccount,
+      verseSettings,
+      apiBase: API_BASE,
+      badgeState: selfBadgeState,
       subAccId: normalizedEffectiveSubAccId || userSubAccount?.id || null,
-      username: pd?.username ?? "user",
-      displayName: settingsDisplayName || pd?.displayName || pd?.name || "Unnamed",
-      bio: settingsBio || pd?.bio || "",
-      bannerUrl,
-      bannerStyle,
-      pfpUrl,
-      pfpStyle,
-      followersCount:
-        (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
-        (Array.isArray(acc.followers) ? acc.followers.length : 0),
-      followingCount:
-        (typeof acc.following_count === "number" ? acc.following_count : null) ??
-        (Array.isArray(acc.following) ? acc.following.length : 0),
-      ...resolveBackerBadgeState(userSubAccount),
-    };
+    });
   }, [
     API_BASE,
-    profileBannerSetting,
-    profileBannerPosX,
-    profileBannerPosY,
-    profileBannerZoom,
-    profileBioSetting,
-    profileDisplayNameSetting,
-    profilePfpPosX,
-    profilePfpPosY,
-    profilePfpZoom,
-    profilePfpSetting,
+    authUser,
     normalizedEffectiveSubAccId,
+    selfBadgeState,
     userSubAccount,
+    verseSettings,
   ]);
   const [remoteIdentity, setRemoteIdentity] = useState(null);
   const [remotePrivacy, setRemotePrivacy] = useState(null);
+
+  useEffect(() => {
+    if (selfSubAccId == null) {
+      setSelfBadgeState(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await axios.get("/rora/main/cockpit");
+        if (cancelled) return;
+        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubAccId));
+      } catch {
+        if (!cancelled) setSelfBadgeState(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selfSubAccId]);
 
   useEffect(() => {
     setProfileOverrideSubAccId(null);
@@ -465,12 +441,20 @@ export default function AestheticProfileExpandedBlock({
 
   const identityBase = useMemo(() => {
     const providedIdentity = useProvidedProfilePayload ? identityProp : null;
+    const providedSubAccId =
+      providedIdentity?.subAccId ??
+      normalizedEffectiveSubAccId ??
+      userSubAccount?.id ??
+      null;
+    const providedIsSelf =
+      providedSubAccId != null &&
+      selfSubAccId != null &&
+      String(providedSubAccId) === String(selfSubAccId);
+
+    if (providedIdentity && providedIsSelf) {
+      return ownIdentity;
+    }
     if (providedIdentity) {
-      const providedSubAccId =
-        providedIdentity?.subAccId ??
-        normalizedEffectiveSubAccId ??
-        userSubAccount?.id ??
-        null;
       return providedSubAccId != null
         ? { ...providedIdentity, subAccId: providedSubAccId }
         : providedIdentity;
@@ -485,6 +469,7 @@ export default function AestheticProfileExpandedBlock({
     ownIdentity,
     profileOverrideSubAccId,
     remoteIdentity,
+    selfSubAccId,
     userSubAccount?.id,
     useProvidedProfilePayload,
   ]);
@@ -1804,11 +1789,11 @@ function ProfileHeaderCard({
         <div className="aprofX2__bannerShade" />
         <div className="aprofX2__pfpRing">
           <div className="aprofX2__pfp">
-            {identity?.pfpUrl ? (
-              <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} />
-            ) : (
-              <span>{String(identity?.displayName || identity?.username || "?").slice(0, 1).toUpperCase()}</span>
-            )}
+            <img
+              src={normalizeAvatarSource(identity?.pfpUrl || "")}
+              alt=""
+              style={identity?.pfpUrl ? identity?.pfpStyle : undefined}
+            />
           </div>
         </div>
       </div>
@@ -1816,7 +1801,11 @@ function ProfileHeaderCard({
       <div className="aprofX2__meta">
         <div className="aprofX2__display">{identity?.displayName || "Unnamed"}</div>
         <div className="aprofX2__user">
-          <UsernameWithBadge username={identity?.username} badgeState={identity} />
+          <UsernameWithBadge
+            username={identity?.username}
+            badgeState={identity}
+            {...AESTHETIC_EXPANDED_BADGE_PROPS}
+          />
         </div>
         {identity?.bio ? <div className="aprofX2__bio">{identity.bio}</div> : null}
 
@@ -1952,7 +1941,13 @@ function ConnectionsPane({
               <div className="aprofX2__connectionMeta">
                 <div className="aprofX2__connectionIdentityLine">
                   <span className="aprofX2__connectionDisplay">{entry?.displayName || "Unnamed"}</span>
-                  <span className="aprofX2__connectionUser">@{entry?.username || "user"}</span>
+                  <span className="aprofX2__connectionUser">
+                    <UsernameWithBadge
+                      username={entry?.username || "user"}
+                      badgeState={entry}
+                      {...AESTHETIC_EXPANDED_BADGE_PROPS}
+                    />
+                  </span>
                 </div>
                 <div className="aprofX2__connectionStatsLine">
                   <span>{formatCount(entry?.followersCount)} followers</span>
@@ -2043,13 +2038,19 @@ function ConnectionProfilePane({
         >
           <div className="aprofX2__connectionProfileShade" />
           <div className="aprofX2__connectionProfilePfp">
-            {pfp ? <img src={pfp} alt="" /> : <span>{(user?.displayName || "?")[0]}</span>}
+            <img src={normalizeAvatarSource(pfp || "")} alt="" />
           </div>
         </div>
 
         <div className="aprofX2__connectionProfileBody">
           <div className="aprofX2__connectionProfileDisplay">{user?.displayName || "Unnamed"}</div>
-          <div className="aprofX2__connectionProfileUser">@{user?.username || "user"}</div>
+          <div className="aprofX2__connectionProfileUser">
+            <UsernameWithBadge
+              username={user?.username || "user"}
+              badgeState={user}
+              {...AESTHETIC_EXPANDED_BADGE_PROPS}
+            />
+          </div>
           {user?.bio ? <div className="aprofX2__connectionProfileBio">{user.bio}</div> : null}
 
           <div className="aprofX2__connectionProfileStats">
@@ -2249,7 +2250,11 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
               <img className="aprofX2__compactImg" src={media} alt="" loading="lazy" draggable={false} />
               <div className="aprofX2__compactShade" />
               <div className="aprofX2__compactTop">
-                <UsernameWithBadge username={username} badgeState={badgeState} />
+                <UsernameWithBadge
+                  username={username}
+                  badgeState={badgeState}
+                  {...AESTHETIC_EXPANDED_BADGE_PROPS}
+                />
               </div>
               <div className="aprofX2__compactBottom">
                 {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
@@ -2267,7 +2272,11 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
             onClick={() => onOpenItem?.(it)}
           >
             <div className="aprofX2__compactTextTop">
-              <UsernameWithBadge username={username} badgeState={badgeState} />
+              <UsernameWithBadge
+                username={username}
+                badgeState={badgeState}
+                {...AESTHETIC_EXPANDED_BADGE_PROPS}
+              />
               <span>{it?.kind || "post"}</span>
             </div>
             <div className="aprofX2__compactTextBody">{cap || "…"}</div>
@@ -2592,16 +2601,20 @@ function PostViewerPane({
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
-            {identity?.pfpUrl ? (
-              <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} />
-            ) : (
-              <span>{String(identity?.displayName || identity?.username || "?").slice(0, 1).toUpperCase()}</span>
-            )}
+            <img
+              src={normalizeAvatarSource(identity?.pfpUrl || "")}
+              alt=""
+              style={identity?.pfpUrl ? identity?.pfpStyle : undefined}
+            />
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>
             <div className="aprofX2__postAuthorUser">
-              <UsernameWithBadge username={identity?.username} badgeState={identity} />
+              <UsernameWithBadge
+                username={identity?.username}
+                badgeState={identity}
+                {...AESTHETIC_EXPANDED_BADGE_PROPS}
+              />
             </div>
           </div>
         </div>

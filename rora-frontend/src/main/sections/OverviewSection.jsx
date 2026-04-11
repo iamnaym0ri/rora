@@ -264,17 +264,19 @@ function avatarFromProfile(profile = {}, meta = null, user = null) {
   ));
 }
 
-function bannerFromProfile(profile = {}, meta = null, user = null) {
+function bannerFromProfile(profile = {}, meta = null, user = null, options = {}) {
+  const allowMetaFallback = options?.allowMetaFallback !== false;
   return normalizeImageSource(resolveAssetUrl(
     profile.banner ||
     profile.bannerUrl ||
     profile.cover ||
     profile.coverImage ||
+    profile.banner_picture ||
     user?.banner ||
     user?.banner_picture ||
     user?.bannerPicture ||
-    meta?.heroImageUrl ||
-    meta?.fallbackConfig?.hero_image ||
+    (allowMetaFallback ? meta?.heroImageUrl : "") ||
+    (allowMetaFallback ? meta?.fallbackConfig?.hero_image : "") ||
     ""
   ));
 }
@@ -303,31 +305,6 @@ function profileUsername(profile = {}, slot = null, user = null) {
     user?.username ||
     "";
   return String(raw || "").replace(/^@/, "");
-}
-
-function applyBackerBadgeStateToRow(row, badgeState) {
-  if (!row || typeof row !== "object") return row;
-  return {
-    ...row,
-    isBacker: badgeState.isBacker,
-    backerBadgeTier: badgeState.backerBadgeTier,
-    showBackerBadge: badgeState.showBackerBadge,
-    shouldShowBackerBadge: badgeState.shouldShowBackerBadge,
-  };
-}
-
-function patchCockpitBackerBadgeState(cockpit, subaccountId, badgeState) {
-  const patchRows = (rows = []) => rows.map((row) => (
-    String(row?.id) === String(subaccountId)
-      ? applyBackerBadgeStateToRow(row, badgeState)
-      : row
-  ));
-
-  return {
-    visible: patchRows(cockpit?.visible),
-    overflow: patchRows(cockpit?.overflow),
-    deactivated: patchRows(cockpit?.deactivated),
-  };
 }
 
 function countFromSources(sources = [], keys = []) {
@@ -742,6 +719,7 @@ function AestheticNativeProfileSurface({
   bio,
   avatar,
   banner,
+  badgeState,
   followersCount,
   followingCount,
   boards,
@@ -785,10 +763,12 @@ function AestheticNativeProfileSurface({
         </div>
 
         <div className="aprof__meta">
-          <div className="aprof__names">
-            <div className="aprof__display">{displayName || "Unnamed"}</div>
-            <div className="aprof__user">@{username || "subaccount"}</div>
-          </div>
+            <div className="aprof__names">
+              <div className="aprof__display">{displayName || "Unnamed"}</div>
+              <div className="aprof__user">
+                <UsernameWithBadge username={username || "subaccount"} badgeState={badgeState} badgeSize={22} />
+              </div>
+            </div>
           {normalizedBio ? <div className="aprof__bio">{normalizedBio}</div> : null}
           <div className="aprof__stats">
             <button type="button" className="aprof__stat">
@@ -1405,7 +1385,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [savingSlots, setSavingSlots] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [savingBackerBadge, setSavingBackerBadge] = useState(false);
   const [deactivatePrompt, setDeactivatePrompt] = useState(false);
   const [deactivateReason, setDeactivateReason] = useState("");
   const [deactivateDuration, setDeactivateDuration] = useState("7 days");
@@ -2110,33 +2089,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     }
   }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseKey]);
 
-  const toggleBackerBadgeVisibility = useCallback(async () => {
-    if (!selectedSubaccount?.id || savingBackerBadge) return;
-
-    const currentBadgeState = resolveBackerBadgeState(profilePayload, selectedSubaccount);
-    if (!currentBadgeState.isBacker) return;
-
-    setSavingBackerBadge(true);
-    try {
-      const response = await axios.post("/rora/main/cockpit/backer-badge", {
-        subaccountId: selectedSubaccount.id,
-        showBackerBadge: !currentBadgeState.showBackerBadge,
-      });
-      const nextBadgeState = resolveBackerBadgeState(response?.data);
-      setCockpit((prev) => patchCockpitBackerBadgeState(prev, selectedSubaccount.id, nextBadgeState));
-      setProfilePayload((prev) => (
-        prev && String(prev.subaccountId) === String(selectedSubaccount.id)
-          ? applyBackerBadgeStateToRow(prev, nextBadgeState)
-          : prev
-      ));
-      toast.success(nextBadgeState.showBackerBadge ? "Backer badge shown on this profile." : "Backer badge hidden on this profile.");
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Failed to update the backer badge setting.");
-    } finally {
-      setSavingBackerBadge(false);
-    }
-  }, [profilePayload, savingBackerBadge, selectedSubaccount]);
-
   const deactivateSubaccount = useCallback(async () => {
     if (!selectedSubaccount?.id) return;
     try {
@@ -2223,7 +2175,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     ["following", "followingCount", "following_count"]
   );
   const profileAvatar = avatarFromProfile(selectedProfileData, selectedMeta, user);
-  const profileBanner = bannerFromProfile(selectedProfileData, selectedMeta, user);
+  const profileBanner = bannerFromProfile(
+    selectedProfileData,
+    selectedMeta,
+    user,
+    { allowMetaFallback: !isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) }
+  );
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
   const selectedBackerBadge = useMemo(
@@ -2372,18 +2329,15 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               <span className="main-overview-default-chip">Default</span>
             ) : null}
           </div>
-          <p>
-            {selectedSubaccount ? (
-              <>
-                <UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} />
-                {" · "}
-                {selectedDisplayName}
-              </>
-            ) : "Choose a slot or overflow row"}
-          </p>
         </div>
         <div className="main-cockpit-detail-head-actions">
-          <button type="button" className="main-icon-btn" onClick={() => setMenuOpen((v) => !v)} aria-label="Subaccount actions">
+          <button
+            type="button"
+            className={`main-icon-btn main-cockpit-menu-trigger${menuOpen ? " is-open" : ""}`}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Subaccount actions"
+            aria-expanded={menuOpen}
+          >
             <MoreHorizontal size={16} />
           </button>
           {isModal ? (
@@ -2403,8 +2357,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         </div>
       </div>
 
-      {menuOpen && selectedSubaccount ? (
-        <div className="main-cockpit-menu">
+      {selectedSubaccount ? (
+        <div className={`main-cockpit-menu${menuOpen ? " is-open" : ""}`} aria-hidden={!menuOpen}>
           <button type="button" onClick={setDefault}>Set Default</button>
           <button type="button" onClick={togglePin}>{selectedSubaccount.isPinned ? "Unpin" : "Pin"}</button>
           <button type="button" className="danger" onClick={() => setDeactivatePrompt(true)}>Deactivate</button>
@@ -2425,7 +2379,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   className={`main-overflow-row${String(selectedSubId) === String(row.id) ? " is-selected" : ""}`}
                   onClick={() => setSelectedSubId(row.id)}
                 >
-                  <SlotRenderer slot={row} meta={meta} selected={String(selectedSubId) === String(row.id)} onClick={() => setSelectedSubId(row.id)} />
+                  <SlotRenderer
+                    slot={row}
+                    meta={meta}
+                    user={user}
+                    inheritedAvatar={mainAccountAvatar}
+                    selected={String(selectedSubId) === String(row.id)}
+                    onClick={() => setSelectedSubId(row.id)}
+                  />
                 </button>
               );
             })}
@@ -2460,7 +2421,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   <div>
                     <p>{selectedDisplayName}</p>
                     <span>
-                      <UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} />
+                      <UsernameWithBadge
+                        username={selectedUsername || "subaccount"}
+                        badgeState={selectedBackerBadge}
+                        badgeSize={22}
+                      />
                     </span>
                   </div>
                 </div>
@@ -2469,27 +2434,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     {selectedBio || "No bio set for this subaccount."}
                   </p>
                 </div>
-              </div>
-            ) : null}
-
-            {selectedBackerBadge.isBacker ? (
-              <div className="main-backer-badge-setting">
-                <div className="main-backer-badge-setting__copy">
-                  <p>Show Backer Badge</p>
-                  <span>Display your early supporter badge on this subaccount profile.</span>
-                </div>
-                <button
-                  type="button"
-                  className={`main-backer-badge-setting__toggle${selectedBackerBadge.showBackerBadge ? " is-on" : ""}`}
-                  onClick={toggleBackerBadgeVisibility}
-                  disabled={savingBackerBadge}
-                  aria-pressed={selectedBackerBadge.showBackerBadge}
-                >
-                  <span className="main-backer-badge-setting__track" aria-hidden="true">
-                    <span className="main-backer-badge-setting__thumb" />
-                  </span>
-                  <span>{savingBackerBadge ? "Saving..." : selectedBackerBadge.showBackerBadge ? "On" : "Off"}</span>
-                </button>
               </div>
             ) : null}
 
@@ -2515,6 +2459,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     bio={selectedBio}
                     avatar={profileAvatar}
                     banner={profileBanner}
+                    badgeState={selectedBackerBadge}
                     followersCount={resolvedFollowersCount}
                     followingCount={resolvedFollowingCount}
                     boards={aestheticBoards}
@@ -2760,6 +2705,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 <SlotRenderer
                   slot={slot}
                   meta={meta}
+                  user={user}
+                  inheritedAvatar={mainAccountAvatar}
                   selected={String(selectedSubId) === String(slot?.id)}
                   empty={!slot}
                   onClick={() => slot && setSelectedSubId(slot.id)}
@@ -2767,14 +2714,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}
                 <span className="main-orbit-label">
                   {slot ? (
-                    <>
-                      {formatVerseLabel(slot.verseKey, slot.verseName || meta?.displayName, { full: true })}
-                      {" · "}
-                      <UsernameWithBadge
-                        username={profileUsername(slot?.profileData || {}, slot) || "subaccount"}
-                        badgeState={slot}
-                      />
-                    </>
+                    formatVerseLabel(slot.verseKey, slot.verseName || meta?.displayName, { full: true })
                   ) : "Empty Slot"}
                 </span>
               </div>
@@ -2818,11 +2758,6 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                           <span className="main-overview-default-chip">Default</span>
                         ) : null}
                       </div>
-                      <p>
-                        <UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} />
-                        {" · "}
-                        {selectedDisplayName}
-                      </p>
                     </div>
                     <button
                       type="button"

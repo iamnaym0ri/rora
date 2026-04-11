@@ -611,7 +611,7 @@ export default function ShareSheetModal({
             onClick={() => onClose?.()}
             aria-label="Close share sheet"
           >
-            <X size={18} strokeWidth={2.1} aria-hidden="true" />
+            <X className="main-share-sheet-closeIcon" size={18} strokeWidth={2.1} aria-hidden="true" />
           </button>
         </header>
 

@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../assets/svg.jsx";
+import { useAuth } from "../../../useAuth.js";
 import { useVerse } from "../../../verseContext.js";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
-import { pickBanner, pickPfp } from "./aestheticProfileSharedView.jsx";
+import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
+import {
+  buildAestheticSelfIdentity,
+  pickBanner,
+  pickPfp,
+  resolveCockpitBackerBadgeState,
+} from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
@@ -66,6 +73,7 @@ function sortBoardsPrivateFirst(list = []) {
  */
 export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
+  const { user: authUser } = useAuth();
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -91,106 +99,55 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       ? String(userSubAccount.id).trim()
       : null;
   const isViewingSelf = !requestedSubAccId || (selfSubAccId != null && requestedSubAccId === selfSubAccId);
+  const [selfBadgeState, setSelfBadgeState] = useState(null);
 
-  // ---- identity (prefer props > subaccount profiledata) ----
-  const profileDisplayNameSetting = verseSettings?.profile?.displayName;
-  const profileBioSetting = verseSettings?.profile?.bio;
-  const profileBannerSetting = verseSettings?.profile?.banner;
-  const profilePfpSetting = verseSettings?.profile?.pfp;
-  const profileBannerPosX = verseSettings?.profile?.bannerPosX;
-  const profileBannerPosY = verseSettings?.profile?.bannerPosY;
-  const profileBannerZoom = verseSettings?.profile?.bannerZoom;
-  const profilePfpPosX = verseSettings?.profile?.pfpPosX;
-  const profilePfpPosY = verseSettings?.profile?.pfpPosY;
-  const profilePfpZoom = verseSettings?.profile?.pfpZoom;
-
+  // ---- identity (prefer main-account defaults, then explicit verse overrides) ----
   const ownIdentity = useMemo(() => {
-    const pd =
-      userSubAccount?.profiledata ||
-      userSubAccount?.profileData ||
-      userSubAccount?.profile ||
-      {};
-    const acc = userSubAccount?.acc_settings || {};
-
-    const username = data?.username ?? pd?.username ?? "user";
-    const settingsDisplayName =
-      typeof profileDisplayNameSetting === "string"
-        ? profileDisplayNameSetting.trim()
-        : "";
-    const displayName =
-      data?.displayName ??
-      (settingsDisplayName || pd?.displayName || pd?.name || "Unnamed");
-    const settingsBio =
-      typeof profileBioSetting === "string" ? profileBioSetting.trim() : "";
-    const bio = data?.bio ?? (settingsBio || pd?.bio || "");
-
-    const bannerUrl =
-      data?.bannerUrl ??
-      safeUrl(API_BASE, profileBannerSetting) ??
-      safeUrl(API_BASE, pd?.banner) ??
-      null;
-
-    const pfpUrl =
-      data?.pfpUrl ??
-      safeUrl(API_BASE, profilePfpSetting) ??
-      safeUrl(API_BASE, pd?.pfp) ??
-      null;
-
-    const bannerStyle = bannerUrl
-      ? {
-          backgroundImage: `url(${bannerUrl})`,
-          backgroundPosition: `${clampNum(profileBannerPosX, 0, 100, 50)}% ${clampNum(profileBannerPosY, 0, 100, 50)}%`,
-          backgroundSize: `${Math.max(100, clampNum(profileBannerZoom, 1, 3, 1) * 100)}%`,
-        }
-      : undefined;
-
-    const pfpStyle = {
-      objectPosition: `${clampNum(profilePfpPosX, 0, 100, 50)}% ${clampNum(profilePfpPosY, 0, 100, 50)}%`,
-      transform: `scale(${clampNum(profilePfpZoom, 1, 3, 1)})`,
-      transformOrigin: "center center",
-    };
-
-    const followersCount =
-      (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
-      (Array.isArray(acc.followers) ? acc.followers.length : 0);
-
-    const followingCount =
-      (typeof acc.following_count === "number" ? acc.following_count : null) ??
-      (Array.isArray(acc.following) ? acc.following.length : 0);
-    const badgeState = resolveBackerBadgeState(userSubAccount);
-
-    return {
+    return buildAestheticSelfIdentity({
+      authUser,
+      userSubAccount,
+      verseSettings,
+      apiBase: API_BASE,
+      data,
+      badgeState: selfBadgeState,
       subAccId: userSubAccount?.id ?? "me",
-      username,
-      displayName,
-      bio,
-      bannerUrl,
-      bannerStyle,
-      pfpUrl,
-      pfpStyle,
-      followersCount,
-      followingCount,
-      ...badgeState,
-    };
+    });
   }, [
     API_BASE,
+    authUser,
     data,
-    profileBannerSetting,
-    profileBannerPosX,
-    profileBannerPosY,
-    profileBannerZoom,
-    profileBioSetting,
-    profileDisplayNameSetting,
-    profilePfpPosX,
-    profilePfpPosY,
-    profilePfpZoom,
-    profilePfpSetting,
+    selfBadgeState,
     userSubAccount,
+    verseSettings,
   ]);
   const [remoteIdentity, setRemoteIdentity] = useState(null);
   const [remotePrivacy, setRemotePrivacy] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    const selfSubaccountId = userSubAccount?.id;
+    if (!isViewingSelf || selfSubaccountId == null) {
+      setSelfBadgeState(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await axios.get("/rora/main/cockpit");
+        if (cancelled) return;
+        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
+      } catch {
+        if (!cancelled) setSelfBadgeState(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isViewingSelf, userSubAccount?.id]);
 
   useEffect(() => {
     if (isViewingSelf || !requestedSubAccId) {
@@ -655,7 +612,11 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           {/* pfp overlaps banner like twitter/discord */}
           <div className="aprof__pfpRing">
             <div className="aprof__pfp">
-              {identity.pfpUrl ? <img src={identity.pfpUrl} alt="" style={identity.pfpStyle} /> : <span />}
+              <img
+                src={normalizeAvatarSource(identity.pfpUrl || "")}
+                alt={identity.displayName || identity.username || "Profile"}
+                style={identity.pfpUrl ? identity.pfpStyle : undefined}
+              />
             </div>
           </div>
         </div>
@@ -665,7 +626,12 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
           <div className="aprof__names">
             <div className="aprof__display">{identity.displayName}</div>
             <div className="aprof__user">
-              <UsernameWithBadge username={identity.username} badgeState={identity} />
+              <UsernameWithBadge
+                username={identity.username}
+                badgeState={identity}
+                badgeSize={22}
+                badgeYOffsetEm={0.02}
+              />
             </div>
           </div>
 

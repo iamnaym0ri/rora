@@ -3,7 +3,8 @@ import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { XI, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI } from "../../../assets/svg.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
-import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
+import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
+import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
 import "../../../verse.css";
 
 export function safeUrl(apiBase, u) {
@@ -116,6 +117,117 @@ export function clampNum(v, min, max, fallback) {
   return Math.max(min, Math.min(max, n));
 }
 
+function trimString(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function readSubaccountProfile(userSubAccount) {
+  return (
+    userSubAccount?.profiledata ||
+    userSubAccount?.profileData ||
+    userSubAccount?.profile ||
+    {}
+  );
+}
+
+export function buildAestheticSelfIdentity({
+  authUser,
+  userSubAccount,
+  verseSettings = null,
+  apiBase,
+  data = null,
+  badgeState = null,
+  subAccId = null,
+}) {
+  const pd = readSubaccountProfile(userSubAccount);
+  const acc = userSubAccount?.acc_settings || {};
+  const profileSettings =
+    verseSettings?.profile && typeof verseSettings.profile === "object"
+      ? verseSettings.profile
+      : {};
+
+  const mainUsername = trimString(authUser?.username).replace(/^@/, "");
+  const fallbackUsername = trimString(pd?.username).replace(/^@/, "");
+  const mainDisplayName =
+    trimString(authUser?.displayName)
+    || trimString(authUser?.name)
+    || mainUsername;
+  const fallbackDisplayName =
+    trimString(pd?.displayName)
+    || trimString(pd?.name)
+    || fallbackUsername;
+  const settingsDisplayName = trimString(profileSettings?.displayName);
+  const settingsBio = trimString(profileSettings?.bio);
+
+  const username =
+    trimString(data?.username).replace(/^@/, "")
+    || mainUsername
+    || fallbackUsername
+    || "user";
+  const displayName =
+    trimString(data?.displayName)
+    || settingsDisplayName
+    || mainDisplayName
+    || fallbackDisplayName
+    || "Unnamed";
+  const bio =
+    trimString(data?.bio)
+    || settingsBio
+    || trimString(authUser?.bio)
+    || trimString(pd?.bio)
+    || "";
+
+  const bannerUrl =
+    safeUrl(apiBase, data?.bannerUrl) ||
+    safeUrl(apiBase, profileSettings?.banner) ||
+    safeUrl(apiBase, authUser?.banner) ||
+    safeUrl(apiBase, pickBanner(pd, userSubAccount || {})) ||
+    null;
+
+  const pfpUrl =
+    safeUrl(apiBase, data?.pfpUrl) ||
+    safeUrl(apiBase, profileSettings?.pfp) ||
+    safeUrl(apiBase, authUser?.pfp) ||
+    safeUrl(apiBase, pickPfp(pd, userSubAccount || {})) ||
+    null;
+
+  const bannerStyle = bannerUrl
+    ? {
+        backgroundImage: `url(${bannerUrl})`,
+        backgroundPosition: `${clampNum(profileSettings?.bannerPosX, 0, 100, 50)}% ${clampNum(profileSettings?.bannerPosY, 0, 100, 50)}%`,
+        backgroundSize: `${Math.max(100, clampNum(profileSettings?.bannerZoom, 1, 3, 1) * 100)}%`,
+      }
+    : undefined;
+
+  const pfpStyle = {
+    objectPosition: `${clampNum(profileSettings?.pfpPosX, 0, 100, 50)}% ${clampNum(profileSettings?.pfpPosY, 0, 100, 50)}%`,
+    transform: `scale(${clampNum(profileSettings?.pfpZoom, 1, 3, 1)})`,
+    transformOrigin: "center center",
+  };
+
+  const followersCount =
+    (typeof acc.followers_count === "number" ? acc.followers_count : null) ??
+    (Array.isArray(acc.followers) ? acc.followers.length : 0);
+
+  const followingCount =
+    (typeof acc.following_count === "number" ? acc.following_count : null) ??
+    (Array.isArray(acc.following) ? acc.following.length : 0);
+
+  return {
+    subAccId: subAccId ?? userSubAccount?.id ?? null,
+    username,
+    displayName,
+    bio,
+    bannerUrl,
+    bannerStyle,
+    pfpUrl,
+    pfpStyle,
+    followersCount,
+    followingCount,
+    ...resolveBackerBadgeState(authUser, userSubAccount, badgeState),
+  };
+}
+
 function inferMediaType(url, explicitType) {
   if (explicitType) return String(explicitType);
   const u = String(url || "").toLowerCase();
@@ -221,6 +333,20 @@ export function sortBoardsPrivateFirst(list = []) {
       return a.index - b.index;
     })
     .map(({ board }) => board);
+}
+
+export function resolveCockpitBackerBadgeState(payload, subaccountId) {
+  const targetId = String(subaccountId || "").trim();
+  if (!targetId) return null;
+
+  const rows = [
+    ...(Array.isArray(payload?.visible) ? payload.visible : []),
+    ...(Array.isArray(payload?.overflow) ? payload.overflow : []),
+  ];
+  const match = rows.find((row) => String(row?.id || "").trim() === targetId);
+  if (!match) return null;
+
+  return resolveBackerBadgeState(match);
 }
 
 export function BoardFocusPane({
@@ -577,11 +703,11 @@ export function PostViewerPane({
       <div className="aprofX2__paneHead">
         <div className="aprofX2__postAuthor">
           <div className="aprofX2__postAuthorPfp">
-            {identity?.pfpUrl ? (
-              <img src={identity.pfpUrl} alt="" style={identity?.pfpStyle} />
-            ) : (
-              <span>{String(identity?.displayName || identity?.username || "?").slice(0, 1).toUpperCase()}</span>
-            )}
+            <img
+              src={normalizeAvatarSource(identity?.pfpUrl || "")}
+              alt=""
+              style={identity?.pfpUrl ? identity?.pfpStyle : undefined}
+            />
           </div>
           <div className="aprofX2__postAuthorMeta">
             <div className="aprofX2__postAuthorName">{identity?.displayName || "User"}</div>

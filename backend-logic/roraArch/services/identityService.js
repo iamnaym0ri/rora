@@ -3,6 +3,7 @@ import * as blockModel from "../models/blockModel.js";
 import * as socialModel from "../models/socialModel.js";
 import { canViewUserProfile } from "../contracts/profileVisibility.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
+import { buildDefaults } from "../contracts/mainSettingsSchema.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
@@ -40,6 +41,57 @@ function persistSession(req) {
       resolve();
     });
   });
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function deepMerge(base, patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return base;
+  const out = { ...(base || {}) };
+  for (const [key, value] of Object.entries(patch)) {
+    if (
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      out[key] &&
+      typeof out[key] === "object" &&
+      !Array.isArray(out[key])
+    ) {
+      out[key] = deepMerge(out[key], value);
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+async function syncMainSettingsAccountSnapshot(userId, sessionUser) {
+  if (!Number.isFinite(Number(userId)) || Number(userId) <= 0) return;
+
+  try {
+    const defaults = buildDefaults(sessionUser);
+    const row = await settingsModel.getSettingsRow(userId);
+    const existing = deepMerge(defaults, clone(row?.settings || {}));
+    const nextSettings = {
+      ...existing,
+      account: {
+        ...(existing.account || {}),
+        username: sessionUser?.username || null,
+        email: sessionUser?.email || null,
+        name: sessionUser?.name || null,
+      },
+      settings_version: defaults.settings_version,
+    };
+
+    await settingsModel.upsertSettingsRow(userId, nextSettings);
+  } catch (error) {
+    logger.error(
+      { err: error, userId, context: "syncMainSettingsAccountSnapshot" },
+      "Failed to sync main settings account snapshot"
+    );
+  }
 }
 
 /**
@@ -464,6 +516,8 @@ export async function changeUsername(req, res) {
 
   const updated = await identityModel.updateUsername(userId, newUsername);
   req.session.user = { ...req.session.user, username: updated.username };
+  await syncMainSettingsAccountSnapshot(userId, req.session.user);
+  await persistSession(req);
 
   return res.json({
     message: "Username updated successfully.",
@@ -613,6 +667,8 @@ export async function confirmEmailChange(req, res) {
   }
 
   req.session.user = { ...req.session.user, email: newEmail };
+  await syncMainSettingsAccountSnapshot(userId, req.session.user);
+  await persistSession(req);
 
   return res.json({ message: "Email updated successfully.", email: newEmail });
 }

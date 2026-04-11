@@ -44,8 +44,10 @@ import {
 } from "./verseGovernance.js";
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
+import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
 
 const AESTHETIC_VERSE_TYPE = "aesthetics";
+const USERNAME_COOLDOWN_DAYS = 7;
 const GLOBAL_ROOM_KEYS = new Set(TRACKER_CONFIG.chatRouting.globalAliases || ["aesthetic-global", "aesthetics-global"]);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -4488,6 +4490,7 @@ function getVerseSettingsDefaults(verseType) {
 
   // Profile defaults are dynamic (not stored in model) — merge them in
   const profileDefaults = {
+    username: "",
     displayName: "",
     bio: "",
     banner: "",
@@ -4517,6 +4520,38 @@ function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj || {}, key);
 }
 
+function createVerseSettingsProfileError(status, message, extra = {}) {
+  const error = new Error(message);
+  error.status = status;
+  Object.assign(error, extra);
+  return error;
+}
+
+function normalizeProfileTimestamp(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
+function sendVerseSettingsProfileError(res, traceId, error) {
+  const status = Number(error?.status || 0);
+  if (![400, 409, 429].includes(status)) return false;
+
+  const payload = {
+    error: String(error?.message || "Failed to update verse profile."),
+    traceId,
+  };
+
+  if (error?.code) payload.code = error.code;
+  if (error?.cooldownEndsAt) payload.cooldownEndsAt = error.cooldownEndsAt;
+  if (Number.isFinite(Number(error?.daysLeft))) payload.daysLeft = Number(error.daysLeft);
+
+  res.status(status).json(payload);
+  return true;
+}
+
 function normalizeProfileSettingsPatch(profileSettings = {}, fallbackProfile = {}) {
   if (!isPlainObj(profileSettings)) return {};
 
@@ -4529,6 +4564,13 @@ function normalizeProfileSettingsPatch(profileSettings = {}, fallbackProfile = {
     if (displayName) {
       out.displayName = displayName.slice(0, 80);
       out.name = displayName.slice(0, 80);
+    }
+  }
+
+  if (hasOwn(src, "username")) {
+    const username = typeof src.username === "string" ? src.username.trim() : "";
+    if (username) {
+      out.username = username;
     }
   }
 
@@ -4583,6 +4625,57 @@ async function syncProfileSettingsToSubAccount({
   const profilePatch = normalizeProfileSettingsPatch(profileSettings, currentProfile);
   if (!Object.keys(profilePatch).length) return subAcc;
 
+  if (hasOwn(profilePatch, "username")) {
+    const nextUsername = String(profilePatch.username || "").trim();
+    const currentUsername = String(currentProfile.username || "").trim();
+
+    if (!nextUsername) {
+      delete profilePatch.username;
+    } else if (currentUsername && currentUsername.toLowerCase() === nextUsername.toLowerCase()) {
+      delete profilePatch.username;
+    } else {
+      const validation = validateUsername(nextUsername);
+      if (!validation.valid) {
+        throw createVerseSettingsProfileError(400, validation.message, { code: validation.code });
+      }
+
+      const lastChanged =
+        normalizeProfileTimestamp(currentProfile.usernameChangedAt)
+        || normalizeProfileTimestamp(currentProfile.username_changed_at);
+      if (lastChanged) {
+        const cooldownEnd = new Date(lastChanged.getTime() + USERNAME_COOLDOWN_DAYS * 24 * 60 * 60 * 1000);
+        const now = new Date();
+        if (now < cooldownEnd) {
+          const daysLeft = Math.ceil((cooldownEnd - now) / (24 * 60 * 60 * 1000));
+          throw createVerseSettingsProfileError(
+            429,
+            `You can change your username again in ${daysLeft} day${daysLeft === 1 ? "" : "s"}.`,
+            {
+              code: "username_cooldown",
+              cooldownEndsAt: cooldownEnd.toISOString(),
+              daysLeft,
+            }
+          );
+        }
+      }
+
+      const taken = await verseModel.isUsernameTakenInVerseSubaccounts({
+        verseType: subAcc.versetype,
+        username: nextUsername,
+        excludeSubAccId: subAcc.id,
+      });
+      if (taken) {
+        throw createVerseSettingsProfileError(409, "That username is already taken in this verse.", {
+          code: "username_taken",
+        });
+      }
+
+      profilePatch.usernameChangedAt = new Date().toISOString();
+    }
+  }
+
+  if (!Object.keys(profilePatch).length) return subAcc;
+
   try {
     return await verseModel.updateProfileDataForSubAccId(subAcc.id, profilePatch);
   } catch (err) {
@@ -4593,7 +4686,7 @@ async function syncProfileSettingsToSubAccount({
       extra: { subAccId: subAcc.id },
       err,
     });
-    return subAcc;
+    throw err;
   }
 }
 
@@ -10652,10 +10745,12 @@ export async function patchVerseSettings(req, res) {
       ok: true,
       verseType,
       settings: row?.settings ?? deepMerge(getVerseSettingsDefaults(verseType), cleanPatch),
+      subAccount: subAcc ?? null,
       updatedAt: row?.updated_at ?? null,
       traceId,
     });
   } catch (err) {
+    if (sendVerseSettingsProfileError(res, traceId, err)) return;
     logError({ traceId, where: "patchVerseSettings.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to patch settings");
   }
@@ -10701,10 +10796,12 @@ export async function replaceVerseSettings(req, res) {
       ok: true,
       verseType,
       settings: row?.settings ?? clean,
+      subAccount: subAcc ?? null,
       updatedAt: row?.updated_at ?? null,
       traceId,
     });
   } catch (err) {
+    if (sendVerseSettingsProfileError(res, traceId, err)) return;
     logError({ traceId, where: "replaceVerseSettings.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to replace settings");
   }
@@ -10749,10 +10846,12 @@ export async function resetVerseSettings(req, res) {
       ok: true,
       verseType,
       settings: row?.settings ?? defaults,
+      subAccount: subAcc ?? null,
       updatedAt: row?.updated_at ?? null,
       traceId,
     });
   } catch (err) {
+    if (sendVerseSettingsProfileError(res, traceId, err)) return;
     logError({ traceId, where: "resetVerseSettings.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to reset settings");
   }
@@ -10810,10 +10909,12 @@ export async function setVerseSettingPath(req, res) {
       ok: true,
       verseType,
       settings: row?.settings ?? null,
+      subAccount: subAcc ?? null,
       updatedAt: row?.updated_at ?? null,
       traceId,
     });
   } catch (err) {
+    if (sendVerseSettingsProfileError(res, traceId, err)) return;
     logError({ traceId, where: "setVerseSettingPath.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to set setting");
   }
@@ -10861,10 +10962,12 @@ export async function deleteVerseSettingPath(req, res) {
       ok: true,
       verseType,
       settings: row?.settings ?? null,
+      subAccount: subAcc ?? null,
       updatedAt: row?.updated_at ?? null,
       traceId,
     });
   } catch (err) {
+    if (sendVerseSettingsProfileError(res, traceId, err)) return;
     logError({ traceId, where: "deleteVerseSettingPath.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to delete setting");
   }

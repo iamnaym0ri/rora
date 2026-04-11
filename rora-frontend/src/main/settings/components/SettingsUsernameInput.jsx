@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 
-export default function SettingsUsernameInput({ value, disabled = false }) {
+export default function SettingsUsernameInput({ value, disabled = false, onUpdated = null }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value ?? "");
   const [saving, setSaving] = useState(false);
@@ -45,6 +45,9 @@ export default function SettingsUsernameInput({ value, disabled = false }) {
       setEditing(false);
       setDraft(res.data.username);
       await loadCooldown();
+      if (typeof onUpdated === "function") {
+        await onUpdated({ username: res.data.username });
+      }
     } catch (err) {
       const msg = err?.response?.data?.message || "Failed to change username.";
       setError(msg);
@@ -52,7 +55,7 @@ export default function SettingsUsernameInput({ value, disabled = false }) {
     } finally {
       setSaving(false);
     }
-  }, [draft, value, loadCooldown]);
+  }, [draft, value, loadCooldown, onUpdated]);
 
   const handleCancel = useCallback(() => {
     setEditing(false);

@@ -65,6 +65,7 @@ function clampNum(v, min, max, fallback) {
 function normalizeProfileDraft(value) {
   const raw = isObj(value) ? value : {};
   return {
+    username: typeof raw.username === "string" ? raw.username : "",
     displayName: typeof raw.displayName === "string" ? raw.displayName : "",
     bio: typeof raw.bio === "string" ? raw.bio : "",
     banner: typeof raw.banner === "string" ? raw.banner : "",
@@ -168,6 +169,7 @@ function defaultSectionsFor(verseType) {
                 label: "Aesthetic profile",
                 desc: "Upload images, frame your crop, and preview before saving.",
                 defaultValue: {
+                  username: "",
                   displayName: "",
                   bio: "",
                   banner: "",
@@ -478,7 +480,7 @@ function ProfileEditorField({
 
   const displayNameFallback = pd?.displayName || pd?.name || "Unnamed";
   const displayName = profileValue.displayName.trim() || displayNameFallback;
-  const username = String(pd?.username || "user");
+  const username = String(profileValue.username.trim() || pd?.username || "user");
   const bio = String(profileValue.bio || pd?.bio || "");
 
   const bannerUrl =
@@ -576,6 +578,16 @@ function ProfileEditorField({
       <div className="vs-profEdit-grid">
         <div className="vs-profEdit-form-container">
           <div className="vs-profEdit-form">
+        <label className="vs-profEdit-control">
+          <span className="vs-profEdit-controlLabel">Username</span>
+          <input
+            className="vs-input"
+            type="text"
+            value={profileValue.username || username}
+            onChange={(e) => setProfile({ username: e.target.value })}
+          />
+        </label>
+
         <label className="vs-profEdit-control">
           <span className="vs-profEdit-controlLabel">Display name</span>
           <input
@@ -846,6 +858,7 @@ export default function VerseSettingsBlock(props) {
     routeState,
     verseName,
     userSubAccount,
+    patchUserSubAccount,
     refetchVerseSettings,
     emitIntent,
     isAestheticTablet,
@@ -986,6 +999,17 @@ export default function VerseSettingsBlock(props) {
       setServerSettings(nextSettings);
       setDraft(deepClone(nextSettings));
       dirtyRef.current = new Set();
+      if (r?.data?.subAccount) {
+        patchUserSubAccount?.((prev) => (
+          prev
+            ? {
+                ...prev,
+                ...r.data.subAccount,
+                membership: r.data.subAccount.membership ?? prev.membership,
+              }
+            : r.data.subAccount
+        ));
+      }
       refetchVerseSettings?.();
     } catch (e) {
       setErr(e?.response?.data?.error || e?.message || "Failed to save settings");
@@ -1003,6 +1027,17 @@ export default function VerseSettingsBlock(props) {
       setServerSettings(nextSettings);
       setDraft(deepClone(nextSettings));
       dirtyRef.current = new Set();
+      if (r?.data?.subAccount) {
+        patchUserSubAccount?.((prev) => (
+          prev
+            ? {
+                ...prev,
+                ...r.data.subAccount,
+                membership: r.data.subAccount.membership ?? prev.membership,
+              }
+            : r.data.subAccount
+        ));
+      }
       refetchVerseSettings?.();
     } catch (e) {
       setErr(e?.response?.data?.error || e?.message || "Failed to reset settings");

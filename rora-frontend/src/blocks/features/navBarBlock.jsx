@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import CardContain from "../../MainComponents/CardContain.jsx";
+import { useAuth } from "../../useAuth.js";
 import { useVerse } from "../../verseContext.js";
 import axios from "../../axios.jsx";
 import * as Icons from "../../assets/svg.jsx";
+import { normalizeAvatarSource } from "../../main/utils/profileDefaults.js";
 import "../../verse.css";
 
 export default function NavbarBlock({ ui = {}, slots = null }) {
-  const { emitIntent, verseName, userSubAccount, routeState, isAestheticTablet } = useVerse();
-
-  const DEFAULT_PFP_URL = import.meta.env.VITE_DEFAULT_PFP_URL;
+  const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet } = useVerse();
+  const { user: authUser } = useAuth();
   const verseType =
     ui.userSearch?.verseType ||
     ui.verseType ||
@@ -46,6 +47,23 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
   const activeId =
     ui.activeId ??
     (ui.activeFrom === "settings.section" ? routeState?.settings?.section : null);
+
+  const navbarTriggerPfp = useMemo(() => {
+    const raw =
+      verseSettings?.profile?.pfp ||
+      authUser?.pfp ||
+      userSubAccount?.profiledata?.pfp ||
+      userSubAccount?.profileData?.pfp ||
+      userSubAccount?.profile?.pfp ||
+      "";
+    return normalizeAvatarSource(raw);
+  }, [
+    authUser?.pfp,
+    userSubAccount?.profile?.pfp,
+    userSubAccount?.profileData?.pfp,
+    userSubAccount?.profiledata?.pfp,
+    verseSettings?.profile?.pfp,
+  ]);
 
   const searchCfg = ui.userSearch || {};
   const searchEnabled = searchCfg.enabled ?? true;
@@ -460,7 +478,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
           task={() => handle(it.intent, {}, { itemId: it.id })}
           margin="0 10px 0 0"
           upData={true}
-          content={userSubAccount?.profiledata?.pfp}
+          content={navbarTriggerPfp}
         />
       ) : null;
 
@@ -608,8 +626,8 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                         shape="circle"
                         dimensions="3.4rem"
                         border="1px solid rgba(255,255,255,.20)"
-                        upData={!!u.pfp}
-                        content={u.pfp || DEFAULT_PFP_URL}
+                        upData={true}
+                        content={u.pfp || navbarTriggerPfp}
                       />
                       <div className="v-nav-userMeta">
                         <div className="v-nav-userName">{u.displayName || "User"}</div>
@@ -644,8 +662,8 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                             shape="circle"
                             dimensions="3.4rem"
                             border="1px solid rgba(255,255,255,.20)"
-                            upData={!!pfp}
-                            content={pfp || DEFAULT_PFP_URL}
+                            upData={true}
+                            content={pfp || navbarTriggerPfp}
                           />
                           <div className="v-nav-userMeta">
                             <div className="v-nav-userName">{name}</div>
@@ -688,8 +706,8 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                             shape="circle"
                             dimensions="3.4rem"
                             border="1px solid rgba(255,255,255,.20)"
-                            upData={!!item.pfp}
-                            content={item.pfp || DEFAULT_PFP_URL}
+                            upData={true}
+                            content={item.pfp || navbarTriggerPfp}
                           />
                           <div className="v-nav-userMeta">
                             <div className="v-nav-userName">{item.displayName || "User"}</div>
@@ -772,8 +790,8 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
                         shape="circle"
                         dimensions="3.4rem"
                         border="1px solid rgba(255,255,255,.20)"
-                        upData={!!pfp}
-                        content={pfp || DEFAULT_PFP_URL}
+                        upData={true}
+                        content={pfp || navbarTriggerPfp}
                       />
                       <div className="v-nav-userMeta">
                         <div className="v-nav-userName">{name}</div>

@@ -2957,9 +2957,18 @@ body.is-aesthetic-tablet-ui .aest-tablet-drawer-left .aest-disc__drawerHeaderCop
 
 .aprof__user{
   text-align: center;
-  opacity: 0.72;
+  color: rgba(255,255,255,0.72);
   font-weight: 500;
   font-size: small;
+  line-height: 1.12;
+  padding-inline: 3px;
+}
+
+.aprof__user .rora-username-with-badge,
+.aprof__user .rora-username-with-badge > span{
+  color: inherit;
+  line-height: 1.12;
+  overflow: visible;
 }
 
 .aprof__bio{
@@ -3381,10 +3390,10 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
   align-items:center;
   justify-content:space-between;
   margin-bottom: 8px;
-  opacity: 0.88;
+  color: rgba(255,255,255,0.88);
 }
 
-.aprof__tweetUser{ font-weight: 900; }
+.aprof__tweetUser{ font-weight: 900; color: inherit; }
 .aprof__tweetKind{ opacity: 0.6; font-weight: 800; }
 .aprof__tweetText{ opacity: 0.92; line-height: 1.25; }
 .aprof__tweetRow{
@@ -3530,7 +3539,7 @@ body.is-aesthetic-tablet-ui .aprof__feed .aprof__mediaStats{
 }
 
 .aprofX__display{ font-weight: 900; }
-.aprofX__user{ opacity: 0.72; font-weight: 800; }
+.aprofX__user{ color: rgba(255,255,255,0.72); font-weight: 800; }
 .aprofX__bio{ margin-top: 10px; opacity: 0.86; line-height: 1.25; }
 
 .aprofX__tabs{
@@ -8064,6 +8073,10 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
   margin-top: 2px;
   font-size: 0.9rem;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 .aprofX2__bio {
   margin-top: 10px;
@@ -8415,8 +8428,9 @@ body.is-aesthetic-tablet-ui .region-center > .block-settings.chrome-surface {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.72rem;
-  opacity: 0.75;
+  color: rgba(255,255,255,0.75);
 }
+.aprofX2__compactTextTop > span:last-child { opacity: 0.75; }
 .aprofX2__compactTextBody {
   margin-top: 8px;
   font-size: 0.83rem;
@@ -8633,6 +8647,9 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post .aprofX2__viewer {
   font-size: 0.92rem;
   color: rgba(255,255,255,0.72);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .aprofX2__connectionStatsLine{
@@ -8738,6 +8755,9 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post .aprofX2__viewer {
 .aprofX2__connectionProfileUser{
   font-size: 0.9rem;
   color: rgba(255,255,255,0.72);
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .aprofX2__connectionProfileBio{
@@ -8928,7 +8948,10 @@ body:not(.is-aesthetic-tablet-ui) .aprofX2__pane--post .aprofX2__viewer {
 }
 .aprofX2__postAuthorUser {
   font-size: 0.82rem;
-  opacity: 0.72;
+  color: rgba(255,255,255,0.72);
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .aprofX2__viewer {

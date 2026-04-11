@@ -10,7 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { formatShortDate, resolveCardAsset } from "../../utils/verseVisuals.js";
-import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
+import { DEFAULT_PFP_URL, normalizeAvatarSource } from "../../utils/profileDefaults.js";
 import { UsernameWithBadge } from "../../../components/BackerBadge.jsx";
 
 function firstMedia(packet) {
@@ -272,7 +272,7 @@ export function TechHeroCard(props) {
   return <VerseHeroCard {...props} />;
 }
 
-export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false }) {
+export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false }) {
   if (empty) {
     return (
       <button type="button" className="vf-cockpit-slot is-empty" onClick={onClick}>
@@ -286,7 +286,18 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
   const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
   const username = String(profile?.username || profile?.handle || "").replace(/^@/, "");
   const displayName = profile?.displayName || profile?.display_name || profile?.name || "";
-  const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
+  const avatar = normalizeAvatarSource(
+    profile?.profile_picture ||
+    profile?.profilePicture ||
+    profile?.pfp ||
+    profile?.avatar ||
+    inheritedAvatar ||
+    user?.pfp ||
+    user?.profile_picture ||
+    user?.profilePicture ||
+    user?.avatar ||
+    ""
+  );
   const banner = profile?.banner || profile?.bannerUrl || profile?.cover || profile?.coverImage || meta?.heroImageUrl || "";
   const hasIdentity = !!(username || displayName || avatar);
   const minimalUsername = String(
@@ -309,7 +320,12 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         <div className="vf-cockpit-minimal-body">
           <div className="vf-cockpit-minimal-avatar">{String(slot?.verseName || "S").charAt(0).toUpperCase()}</div>
           <p>
-            <UsernameWithBadge username={minimalUsername} badgeState={slot} />
+            <UsernameWithBadge
+              username={minimalUsername}
+              badgeState={slot}
+              badgeSize={19}
+              badgeBodyScale={1.08}
+            />
           </p>
         </div>
       </button>
@@ -335,15 +351,16 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
         </div>
       </div>
       <div className="vf-cockpit-body">
-        {avatar ? (
-          <img src={avatar} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
-        ) : (
-          <img src={DEFAULT_PFP_URL} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
-        )}
+        <img src={avatar || DEFAULT_PFP_URL} alt={displayName || username || "subaccount"} className="vf-cockpit-avatar" />
         <div className="vf-cockpit-copy">
           <strong>{displayName || slot?.verseName || "Subaccount"}</strong>
           <span>
-            <UsernameWithBadge username={username || slot?.verseKey || "subaccount"} badgeState={slot} />
+            <UsernameWithBadge
+              username={username || slot?.verseKey || "subaccount"}
+              badgeState={slot}
+              badgeSize={19}
+              badgeBodyScale={1.08}
+            />
           </span>
         </div>
       </div>
@@ -352,13 +369,24 @@ export function CockpitSlotWidget({ slot, meta, selected, onClick, empty = false
 }
 
 export function AestheticCockpitSlotWidget(props) {
-  const { slot, meta, selected, onClick, empty = false } = props;
+  const { slot, meta, user, inheritedAvatar = "", selected, onClick, empty = false } = props;
   if (empty) return <CockpitSlotWidget {...props} />;
 
   const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
   const username = String(profile?.username || profile?.handle || slot?.username || slot?.handle || "subaccount").replace(/^@/, "");
   const displayName = profile?.displayName || profile?.display_name || profile?.name || slot?.verseName || "Subaccount";
-  const avatar = profile?.profile_picture || profile?.profilePicture || profile?.pfp || profile?.avatar || meta?.iconUrl || "";
+  const avatar = normalizeAvatarSource(
+    profile?.profile_picture ||
+    profile?.profilePicture ||
+    profile?.pfp ||
+    profile?.avatar ||
+    inheritedAvatar ||
+    user?.pfp ||
+    user?.profile_picture ||
+    user?.profilePicture ||
+    user?.avatar ||
+    ""
+  );
   const banner =
     profile?.banner ||
     profile?.bannerUrl ||
@@ -401,15 +429,16 @@ export function AestheticCockpitSlotWidget(props) {
         </div>
       </div>
       <div className="vf-cockpit-body">
-        {avatar ? (
-          <img src={avatar} alt={displayName} className="vf-cockpit-avatar" />
-        ) : (
-          <img src={DEFAULT_PFP_URL} alt={displayName || "subaccount"} className="vf-cockpit-avatar" />
-        )}
+        <img src={avatar || DEFAULT_PFP_URL} alt={displayName || "subaccount"} className="vf-cockpit-avatar" />
         <div className="vf-cockpit-copy">
           <strong>{displayName}</strong>
           <span>
-            <UsernameWithBadge username={username} badgeState={slot} />
+            <UsernameWithBadge
+              username={username}
+              badgeState={slot}
+              badgeSize={19}
+              badgeBodyScale={1.08}
+            />
           </span>
           {followers != null || following != null ? (
             <small className="vf-cockpit-aesthetic-counts">

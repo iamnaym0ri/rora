@@ -4163,7 +4163,13 @@ export default function ProfileSection() {
                 ) : null}
               </div>
               <h3 className="main-profile-username">
-                <UsernameWithBadge username={profile.core?.username} badgeState={profileHeaderBadgeState} />
+                <UsernameWithBadge
+                  username={profile.core?.username}
+                  badgeState={profileHeaderBadgeState}
+                  badgeSize={26}
+                  badgeBodyScale={1.08}
+                  badgeYOffsetEm={0.02}
+                />
               </h3>
               {profileBio ? <p>{profileBio}</p> : null}
               {friendActionError ? <p className="main-profile-action-error">{friendActionError}</p> : null}

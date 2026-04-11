@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 
-export default function SettingsEmailInput({ value, disabled = false }) {
+export default function SettingsEmailInput({ value, disabled = false, onUpdated = null }) {
   const [step, setStep] = useState("idle"); // idle | editing | verifying
   const [draft, setDraft] = useState("");
   const [code, setCode] = useState("");
@@ -62,6 +62,9 @@ export default function SettingsEmailInput({ value, disabled = false }) {
       setStep("idle");
       setDraft("");
       setCode("");
+      if (typeof onUpdated === "function") {
+        await onUpdated({ email: trimmed });
+      }
     } catch (err) {
       const msg = err?.response?.data?.message || "Verification failed.";
       setError(msg);
@@ -69,7 +72,7 @@ export default function SettingsEmailInput({ value, disabled = false }) {
     } finally {
       setBusy(false);
     }
-  }, [draft, code]);
+  }, [draft, code, onUpdated]);
 
   if (step === "idle") {
     return (

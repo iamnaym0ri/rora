@@ -1,7 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Back } from "../../../assets/svg.jsx";
+import { useAuth } from "../../../useAuth.js";
 import { useVerse } from "../../../verseContext.js";
-import { PostViewerPane, getBoardItemPostId } from "./aestheticProfileSharedView.jsx";
+import axios from "../../../axios.jsx";
+import {
+  PostViewerPane,
+  buildAestheticSelfIdentity,
+  getBoardItemPostId,
+  resolveCockpitBackerBadgeState,
+} from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
 function resolveViewerItem(items = [], startPostId) {
@@ -13,35 +20,46 @@ function resolveViewerItem(items = [], startPostId) {
   }) || null;
 }
 
-function defaultIdentity(userSubAccount) {
-  const pd =
-    userSubAccount?.profiledata ||
-    userSubAccount?.profileData ||
-    userSubAccount?.profile ||
-    {};
-  return {
-    subAccId: userSubAccount?.id || null,
-    username: pd?.username || "user",
-    displayName: pd?.displayName || pd?.name || pd?.username || "User",
-    bio: pd?.bio || "",
-    bannerUrl: null,
-    bannerStyle: undefined,
-    pfpUrl: pd?.pfp || null,
-    pfpStyle: undefined,
-    followersCount: 0,
-    followingCount: 0,
-  };
-}
-
 export default function AestheticTabletViewerBlock() {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
+  const { user: authUser } = useAuth();
   const viewer = routeState?.tabletViewer || null;
   const verseType = userSubAccount?.versetype || verseName || "aesthetics";
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const [captionHiddenIds, setCaptionHiddenIds] = useState(() => new Set());
+  const [selfBadgeState, setSelfBadgeState] = useState(null);
+
+  useEffect(() => {
+    const selfSubaccountId = userSubAccount?.id;
+    if (selfSubaccountId == null) {
+      setSelfBadgeState(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await axios.get("/rora/main/cockpit");
+        if (cancelled) return;
+        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
+      } catch {
+        if (!cancelled) setSelfBadgeState(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userSubAccount?.id]);
 
   const items = Array.isArray(viewer?.items) ? viewer.items : [];
-  const identity = viewer?.identity || defaultIdentity(userSubAccount);
+  const identity = viewer?.identity || buildAestheticSelfIdentity({
+    authUser,
+    userSubAccount,
+    apiBase,
+    badgeState: selfBadgeState,
+  });
   const title =
     viewer?.source === "board"
       ? `${identity?.displayName || "Profile"}'s Board Posts`

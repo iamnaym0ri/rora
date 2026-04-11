@@ -1296,7 +1296,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section">
         <div className="main-inline-loader is-verse-center">
-          <LoadingState label="Loading verse library" />
+          <LoadingState label={verseBrowseMode ? "loading verse liblary" : "loading verse hub"} />
         </div>
       </section>
     );
@@ -1343,7 +1343,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
         <div className="main-verse-library-shell">
           {loadingBrowse ? (
-            <div className="main-inline-loader is-verse-center"><LoadingState compact label="Loading library" /></div>
+            <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse liblary" /></div>
           ) : browseLibraryShelves.length === 0 ? (
             <div className="main-verse-library-empty">
               <strong>No verses match this library view.</strong>
@@ -1495,11 +1495,6 @@ export default function VersesSection({ versePriorityContext = null }) {
                         <p><span>Public likes</span><strong>0</strong></p>
                         <p><span>Activity</span><strong>None yet</strong></p>
                       </div>
-                      </div>
-                      <div className="main-myverses-showcaseCardActionRow">
-                        <button type="button" className="main-myverses-enterBtn" onClick={() => setCreatorFlowOpen(true)}>
-                          Create a Verse
-                        </button>
                       </div>
                     </article>
                   </aside>

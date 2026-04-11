@@ -1,24 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { Back, PrivateI, XI } from "../../../assets/svg.jsx";
+import { useAuth } from "../../../useAuth.js";
 import { useVerse } from "../../../verseContext.js";
 import LoadingState from "../../../components/LoadingState.jsx";
-import { firstMediaUrl, getBoardItemPostId, isBoardPrivate, safeUrl } from "./aestheticProfileSharedView.jsx";
+import {
+  buildAestheticSelfIdentity,
+  firstMediaUrl,
+  getBoardItemPostId,
+  isBoardPrivate,
+  resolveCockpitBackerBadgeState,
+  safeUrl,
+} from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
-
-function resolveDisplayName(userSubAccount) {
-  const profile =
-    userSubAccount?.profiledata ||
-    userSubAccount?.profileData ||
-    userSubAccount?.profile ||
-    {};
-  return (
-    profile?.displayName ||
-    profile?.name ||
-    profile?.username ||
-    "Your"
-  );
-}
 
 function resolveBoardCover(board, apiBase) {
   const direct =
@@ -50,11 +44,11 @@ function getBoardItemCount(board) {
 
 export default function AestheticTabletBoardBlock() {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
+  const { user: authUser } = useAuth();
   const verseType = userSubAccount?.versetype || verseName || "aesthetics";
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const selection = routeState?.tabletBoardSelection || null;
   const selectedBoardId = selection?.boardId || selection?.id || null;
-  const displayName = useMemo(() => resolveDisplayName(userSubAccount), [userSubAccount]);
 
   const [boards, setBoards] = useState([]);
   const [boardsLoading, setBoardsLoading] = useState(false);
@@ -62,6 +56,7 @@ export default function AestheticTabletBoardBlock() {
   const [boardDetail, setBoardDetail] = useState(selection);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [selfBadgeState, setSelfBadgeState] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,6 +94,30 @@ export default function AestheticTabletBoardBlock() {
   }, [selection]);
 
   useEffect(() => {
+    const selfSubaccountId = userSubAccount?.id;
+    if (selfSubaccountId == null) {
+      setSelfBadgeState(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await axios.get("/rora/main/cockpit");
+        if (cancelled) return;
+        setSelfBadgeState(resolveCockpitBackerBadgeState(response?.data, selfSubaccountId));
+      } catch {
+        if (!cancelled) setSelfBadgeState(null);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userSubAccount?.id]);
+
+  useEffect(() => {
     if (!selectedBoardId) {
       setDetailLoading(false);
       setDetailError("");
@@ -130,24 +149,13 @@ export default function AestheticTabletBoardBlock() {
   }, [routeState?.boardMutationNonce, selectedBoardId, selection, verseType]);
 
   const currentIdentity = useMemo(() => {
-    const profile =
-      userSubAccount?.profiledata ||
-      userSubAccount?.profileData ||
-      userSubAccount?.profile ||
-      {};
-    return {
-      subAccId: userSubAccount?.id || null,
-      username: profile?.username || "user",
-      displayName,
-      bio: profile?.bio || "",
-      bannerUrl: null,
-      bannerStyle: undefined,
-      pfpUrl: profile?.pfp || null,
-      pfpStyle: undefined,
-      followersCount: Number(userSubAccount?.acc_settings?.followers_count ?? 0),
-      followingCount: Number(userSubAccount?.acc_settings?.following_count ?? 0),
-    };
-  }, [displayName, userSubAccount]);
+    return buildAestheticSelfIdentity({
+      authUser,
+      userSubAccount,
+      apiBase,
+      badgeState: selfBadgeState,
+    });
+  }, [apiBase, authUser, selfBadgeState, userSubAccount]);
 
   const openBoard = useCallback((board) => {
     if (!board?.id) return;

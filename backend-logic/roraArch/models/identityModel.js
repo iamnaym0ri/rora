@@ -363,3 +363,16 @@ export async function updateEmail(userId, newEmail) {
     .single();
   return { data, error };
 }
+
+export async function updateDisplayName(userId, nextName) {
+  const normalizedName = typeof nextName === "string" ? nextName.trim() : "";
+  const { data, error } = await supabase
+    .from("rora")
+    .update({ name: normalizedName || null })
+    .eq("id", userId)
+    .select("id, name")
+    .single();
+
+  if (error) throw error;
+  return data;
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
 import { resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
 import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx";
@@ -100,6 +100,7 @@ function normalizeBackerBadgeRows(payload) {
 }
 
 export default function VerseSettingsPage() {
+  const location = useLocation();
   const navigate = useNavigate();
   const {
     loading,
@@ -325,6 +326,21 @@ export default function VerseSettingsPage() {
     }
   }, [savingBackerBadge, selectedBackerRow]);
 
+  const handleBackToPrevious = useCallback(() => {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    const fallbackPath = String(location.state?.settingsReturnTo || "").trim();
+    if (fallbackPath) {
+      navigate(fallbackPath, { replace: true });
+      return;
+    }
+
+    navigate("/app", { replace: true });
+  }, [location.state?.settingsReturnTo, navigate]);
+
   const header = (
     <div className="main-verse-root-head">
       <div className="main-verse-root-head-left">
@@ -332,7 +348,7 @@ export default function VerseSettingsPage() {
           type="button"
           className="main-circle-btn main-settings-back-btn"
           aria-label="Back to Main"
-          onClick={() => navigate("/app")}
+          onClick={handleBackToPrevious}
         >
           <ArrowLeft size={18} />
         </button>

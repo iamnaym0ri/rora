@@ -74,7 +74,7 @@ export default function VerseJoinedManager({
                       <UsernameWithBadge
                         username={selectedBackerRow.username || "subaccount"}
                         badgeState={selectedBackerRow}
-                        badgeSize={15}
+                        badgeSize={16}
                       />
                     </small>
                   </div>

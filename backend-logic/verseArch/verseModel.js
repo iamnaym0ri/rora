@@ -517,6 +517,27 @@ export async function updateProfileDataForSubAccId(subAccId, profileDataPatch = 
   return data;
 }
 
+export async function isUsernameTakenInVerseSubaccounts({
+  verseType,
+  username,
+  excludeSubAccId = null,
+}) {
+  let query = supabase
+    .from("verse_sub_accounts")
+    .select("id")
+    .eq("versetype", verseType)
+    .filter("profiledata->>username", "ilike", username)
+    .limit(1);
+
+  if (excludeSubAccId != null) {
+    query = query.neq("id", excludeSubAccId);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
 
 export async function createDmThreadRow({ verseType, isGroup, title, createdBySubAccId }) {
   const { data, error } = await supabase

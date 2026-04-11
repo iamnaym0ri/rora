@@ -1,5 +1,6 @@
 import * as settingsModel from "../models/settingsModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
+import * as identityModel from "../models/identityModel.js";
 import {
   MAIN_SETTINGS_VERSION,
   buildDefaults,
@@ -33,6 +34,11 @@ function deepMerge(base, patch) {
     }
   }
   return out;
+}
+
+function normalizeAccountName(value) {
+  const next = String(value ?? "").trim();
+  return next || null;
 }
 
 // Keys that affect recommendation snapshot and should trigger cache invalidation
@@ -300,6 +306,26 @@ export async function updateSettings(req, res) {
     const fullPatch = sectionKey ? { [sectionKey]: patch } : patch;
     const merged = deepMerge(existing, fullPatch);
     merged.settings_version = MAIN_SETTINGS_VERSION;
+    merged.account = {
+      ...(merged.account || {}),
+      username: req.session?.user?.username || req.user?.username || null,
+      email: req.session?.user?.email || req.user?.email || null,
+    };
+
+    const nextAccountName = normalizeAccountName(merged.account?.name);
+    const currentAccountName = normalizeAccountName(req.session?.user?.name ?? req.user?.name);
+    if (nextAccountName !== currentAccountName) {
+      const updatedUser = await identityModel.updateDisplayName(userId, nextAccountName);
+      merged.account.name = normalizeAccountName(updatedUser?.name);
+      if (req.session?.user) {
+        req.session.user = { ...req.session.user, name: merged.account.name };
+      }
+      if (req.user && typeof req.user === "object") {
+        req.user = { ...req.user, name: merged.account.name };
+      }
+    } else {
+      merged.account.name = currentAccountName;
+    }
 
     const saved = await settingsModel.upsertSettingsRow(userId, merged);
 

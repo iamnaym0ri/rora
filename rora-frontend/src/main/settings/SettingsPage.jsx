@@ -319,6 +319,20 @@ export default function SettingsPage() {
     }
   }, [logout, navigate]);
 
+  const handleAccountSnapshotRefresh = useCallback(async () => {
+    if (typeof refreshUser === "function") {
+      await refreshUser({ clearOnError: false, source: "settings" });
+    }
+    await reload();
+  }, [refreshUser, reload]);
+
+  const handleSaveChanges = useCallback(async () => {
+    const accountWasDirty = dirtySections.has("account");
+    const saved = await saveChanges();
+    if (!saved || !accountWasDirty) return;
+    await handleAccountSnapshotRefresh();
+  }, [dirtySections, saveChanges, handleAccountSnapshotRefresh]);
+
   const renderFieldControl = useCallback((section, field, value) => {
     const disabled = saving;
 
@@ -371,6 +385,7 @@ export default function SettingsPage() {
         <SettingsUsernameInput
           value={value ?? ""}
           disabled={disabled}
+          onUpdated={handleAccountSnapshotRefresh}
         />
       );
     }
@@ -380,6 +395,7 @@ export default function SettingsPage() {
         <SettingsEmailInput
           value={value ?? ""}
           disabled={disabled}
+          onUpdated={handleAccountSnapshotRefresh}
         />
       );
     }
@@ -403,7 +419,22 @@ export default function SettingsPage() {
         onChange={(next) => setFieldValue(section.key, field.key, next)}
       />
     );
-  }, [saving, setFieldValue, verseOptions]);
+  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh]);
+
+  const handleBackToPrevious = useCallback(() => {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    const fallbackPath = String(location.state?.settingsReturnTo || "").trim();
+    if (fallbackPath) {
+      navigate(fallbackPath, { replace: true });
+      return;
+    }
+
+    navigate("/app", { replace: true });
+  }, [location.state?.settingsReturnTo, navigate]);
 
   const header = (
     <div className="main-settings-head">
@@ -412,7 +443,7 @@ export default function SettingsPage() {
           type="button"
           className="main-circle-btn main-settings-back-btn"
           aria-label="Back to Main"
-          onClick={() => navigate("/app")}
+          onClick={handleBackToPrevious}
         >
           <ArrowLeft size={18} />
         </button>
@@ -674,7 +705,7 @@ export default function SettingsPage() {
           dirtyCount={dirtySections.size}
           onDiscard={discardChanges}
           onSave={() => {
-            void saveChanges();
+            void handleSaveChanges();
           }}
         />
       )}
