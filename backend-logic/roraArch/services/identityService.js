@@ -7,7 +7,7 @@ import { buildDefaults } from "../contracts/mainSettingsSchema.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
-import { validateKickstarterBackerKey } from "../contracts/backerBadge.js";
+import { validateBackerClaim } from "../contracts/backerClaimCode.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
@@ -147,9 +147,10 @@ export async function register(req, res) {
     });
   }
 
-  const backerClaim = validateKickstarterBackerKey(backerKey);
+  const backerClaim = await validateBackerClaim(backerKey);
   if (!backerClaim.ok) {
-    return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+    const isServiceError = backerClaim.code === "backer_key_unavailable" || backerClaim.code === "claim_code_unavailable";
+    return res.status(isServiceError ? 503 : 400).json({
       message: backerClaim.message,
       code: backerClaim.code,
     });
@@ -162,6 +163,11 @@ export async function register(req, res) {
     let userRow = result;
     if (backerClaim.grantValues) {
       userRow = await authModel.grantBackerBadge(result.id, backerClaim.grantValues);
+      // Mark claim code as redeemed if this was a code-based claim
+      if (backerClaim.claimRow) {
+        const { finalizeDirectRedeem } = await import("../contracts/backerClaimCode.js");
+        await finalizeDirectRedeem(backerClaim.claimRow.id, result.id);
+      }
     }
 
     // ── Ensure profile defaults ──

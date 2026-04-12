@@ -12844,7 +12844,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 /* FAB triggers — hidden on desktop */
 .aest-tablet-fab { display: none; }
 
-@media (min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none) {
+@media (min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none), (min-width: 600px) and (max-width: 1399px) and (any-pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (any-hover: none) {
   @keyframes aest-tablet-fab-drift {
     0% { transform: translate3d(0, 0, 0); }
     50% { transform: translate3d(2px, -6px, 0); }

@@ -71,6 +71,8 @@ import { cockpitDeactivateSchema } from "./schemas/cockpitDeactivateSchema.js";
 import { cockpitReactivateSchema } from "./schemas/cockpitReactivateSchema.js";
 import { cockpitSlotsSchema } from "./schemas/cockpitSlotsSchema.js";
 import { cockpitBackerBadgeSchema } from "./schemas/cockpitBackerBadgeSchema.js";
+import { backerRedeemSchema } from "./schemas/backerRedeemSchema.js";
+import { redeemClaimCode } from "./contracts/backerClaimCode.js";
 import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
 import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
 import { createCallSchema } from "./schemas/createCallSchema.js";
@@ -987,6 +989,36 @@ router.post("/cockpit/backer-badge", requireAuth, rateLimit("cockpit", 60, 30), 
       });
     }
     return res.status(500).json({ error: "Failed to update backer badge visibility" });
+  }
+});
+
+router.post("/cockpit/backer-badge/redeem", requireAuth, rateLimit("backer_redeem", 15 * 60, 10), validate(backerRedeemSchema), async (req, res) => {
+  try {
+    const result = await redeemClaimCode(req.body.backerCode, req.session.user.id);
+    if (!result.ok) {
+      const status = result.code === "already_backer" ? 409 : 400;
+      return res.status(status).json({ error: result.message, code: result.code });
+    }
+
+    // Update session with new backer state
+    req.session.user = {
+      ...req.session.user,
+      isBacker: true,
+      backerBadgeTier: result.grantValues?.backer_badge_tier || "kickstarter_gradient",
+    };
+
+    // Persist session so backer state survives across requests
+    if (typeof req.session.save === "function") {
+      await new Promise((resolve) => req.session.save(() => resolve()));
+    }
+
+    return res.json({
+      success: true,
+      isBacker: true,
+      backerBadgeTier: result.grantValues?.backer_badge_tier || "kickstarter_gradient",
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Failed to redeem backer code" });
   }
 });
 

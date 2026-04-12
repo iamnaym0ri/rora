@@ -1,4 +1,4 @@
-export default function SettingsLayout({ header, rail, status, children, footer }) {
+export default function SettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null }) {
   return (
     <div className="main-settings-shell">
       <header className="main-settings-top">{header}</header>
@@ -6,7 +6,11 @@ export default function SettingsLayout({ header, rail, status, children, footer 
       <div className="main-settings-body">
         <aside className="main-settings-rail-wrap">{rail}</aside>
 
-        <main className="main-settings-content">{children}</main>
+        <main className="main-settings-content-shell">
+          <div ref={contentScrollerRef} className="main-settings-content-scroller">
+            <div className="main-settings-content">{children}</div>
+          </div>
+        </main>
 
         {status ? <aside className="main-settings-status-wrap">{status}</aside> : null}
       </div>

@@ -38,6 +38,7 @@ import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import SharedPostCard from "./components/SharedPostCard.jsx";
 import SharedPostOverlay from "./components/SharedPostOverlay.jsx";
+import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -45,7 +46,6 @@ const ACTIVE_POLL_MS = 4500;
 const LIST_POLL_MS = 15000;
 const BG_POLL_MS = 60000;
 const EMOJI_SET = ["😀", "😂", "🔥", "❤️", "😭", "🙏", "👀", "✨", "👍", "👏", "🎧", "🎯"];
-const TABLET_MESSAGES_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function isGifAttachment(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -277,12 +277,18 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_MESSAGES_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => setIsTabletMessagesLayout(mediaQueryList.matches);
 
     syncLayout();
-    mediaQueryList.addEventListener("change", syncLayout);
-    return () => mediaQueryList.removeEventListener("change", syncLayout);
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
   }, []);
 
   useEffect(() => {

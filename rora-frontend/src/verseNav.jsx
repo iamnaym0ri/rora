@@ -9,10 +9,9 @@ import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
 import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
 import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
+import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 import "./verseNav.css";
 
-const AESTHETIC_TABLET_MQ =
-  "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
 const AESTHETIC_TABLET_SECTIONS = new Set(["feed", "explore", "messages", "board", "profile", "viewProfile", "viewBoard"]);
 const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
@@ -403,11 +402,17 @@ export default function VerseNav() {
   const [shareSheetTarget, setShareSheetTarget] = useState(null);
 
   useEffect(() => {
-    const mql = window.matchMedia(AESTHETIC_TABLET_MQ);
+    const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const sync = () => setIsTabletViewport(mql.matches);
     sync();
-    mql.addEventListener("change", sync);
-    return () => mql.removeEventListener("change", sync);
+
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", sync);
+      return () => mql.removeEventListener("change", sync);
+    }
+
+    mql.addListener(sync);
+    return () => mql.removeListener(sync);
   }, []);
 
   const isAestheticTablet = normalizedVerseName === "aesthetics" && isTabletViewport;

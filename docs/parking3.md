@@ -1,249 +1,496 @@
-Implement a new permanent “Backer Badge” feature in Rora.
+You are implementing a system-level transition for Rora’s Backer Badge feature.
 
-High-level product context:
-This feature is meant to recognize a special class of users: early Kickstarter supporters who helped fund Rora while it was still growing. This is not a generic verification badge and not an identity/authenticity badge. It is a commemorative supporter badge for early backers who materially supported the platform’s development.
+Read the existing backer badge system report and treat it as current source-of-truth context for how the feature works today.
 
-The point of the feature is:
-- to visibly honor early supporters
-- to let them carry that recognition across the platform
-- to make the recognition account-level, not verse-specific
-- to let them optionally hide it on specific subaccounts if they don’t want it shown somewhere
+This is NOT a badge redesign task.
+This is NOT a profile UI redesign task.
+This is NOT a “clean up whatever you want” task.
 
-Conceptually:
-A user earns the badge once on their main Rora account.
-After that, the badge can appear appended after the username on all of their subaccount profiles across all verses by default.
-They should be able to turn off its display for a specific subaccount/profile, but they should never lose the entitlement itself unless manually changed by the platform owner/admin.
+This is a logic and system change only:
+we are transitioning the grant path from a single shared env-based backer key to unique one-time claim codes.
 
-Important semantic rule:
-This is a “special early supporter / backer” badge, not a trust-and-safety verified identity badge.
-Please preserve that meaning in implementation and naming.
-It should feel premium, commemorative, and native to Rora.
+The current badge visuals and shared badge rendering are OFF LIMITS.
+Do not redesign, restyle, replace, or “improve” the badge UI.
+Do not touch the SVG design, badge appearance, gradients, sizing, or visual treatment.
+Do not alter the semantic meaning of the badge.
+Only modify UI where necessary to support code redemption inputs and error/success handling.
 
-Implementation constraints:
-- Use the current Supabase-based backend/data flow
-- Match the project’s existing service/controller style
-- Keep the work tightly scoped to this feature
-- Do not refactor unrelated systems
-- Do not rebuild profile systems that already exist if the badge can be integrated into current profile rendering cleanly
-- Build the badge display as a reusable shared UI component, not duplicated markup everywhere
+Hard constraint:
+- `rora-frontend/src/components/BackerBadge.jsx` is visually off-limits
+- `rora-frontend/src/components/BackerBadge.css` is visually off-limits
+- existing username rendering surfaces should remain intact unless a contract-preserving code change is absolutely necessary
+- preserve the current shared rendering primitive approach (`UsernameWithBadge`)
 
 ==================================================
-1) DATA MODEL / OWNERSHIP MODEL
+GOAL
 ==================================================
 
-This feature must be split into two layers:
+Replace the current shared `KICKSTARTER_BACKER_KEY` claim model with a secure unique-code claim system while preserving the existing entitlement/display architecture.
 
-A. Permanent account-level entitlement
-The main Rora account should permanently store whether the user has earned the backer badge.
+The current system already works and has the correct meaning:
+- the badge is a permanent account-level entitlement
+- display visibility is controlled per subaccount
+- the badge appears across subaccount/profile surfaces
+- non-backers cannot meaningfully use the visibility toggle
+- signup currently accepts optional `backerKey`
+- existing users can currently only be granted via internal script
 
-B. Per-subaccount display toggle
-Each subaccount/profile should control whether that already-earned badge is displayed there.
+All of that must remain conceptually correct after the transition.
 
-This separation is important:
-- Earning the badge is account-level and permanent
-- Showing the badge is subaccount-level and configurable
-
-Required database changes:
-
-Main `rora` users table:
-- `is_backer boolean not null default false`
-- `backer_badge_tier text null`
-- `backer_badge_granted_at timestamptz null`
-- `backer_badge_source text null`
-
-`verse_sub_accounts` table:
-- `show_backer_badge boolean not null default true`
-
-Notes:
-- `is_backer` means the user permanently owns the entitlement
-- `show_backer_badge` means whether a specific subaccount/profile displays it
-- Do not store the raw backer key anywhere in the database
+The thing that must change is HOW entitlement is granted.
 
 ==================================================
-2) BACKER KEY REGISTRATION FLOW
+CURRENT INVARIANTS TO PRESERVE
 ==================================================
 
-Add support for an optional backer key during account creation/signup.
+Preserve all of the following exactly:
 
-Backend env var:
-- `KICKSTARTER_BACKER_KEY`
+1. Entitlement model
+- `rora.is_backer` remains the canonical ownership check
+- `rora.backer_badge_tier` remains part of the entitlement contract
+- `rora.backer_badge_granted_at` remains the canonical grant timestamp
+- `rora.backer_badge_source` remains the canonical grant source
+- a valid grant must survive across sessions and profiles
 
-Signup behavior:
-- If `backerKey` is missing or blank: normal signup continues
-- If `backerKey` is provided and matches the backend env var: user gets the badge permanently
-- If `backerKey` is provided but does not match: return a clear validation error and do not finalize signup until fixed or cleared
+2. Visibility model
+- `verse_sub_accounts.show_backer_badge` remains subaccount-specific
+- hiding the badge on a subaccount must not revoke main-account entitlement
+- new subaccounts must still default to `show_backer_badge = true`
+- main account profile should remain permanently badged for entitled users
 
-When valid, write:
-- `is_backer = true`
-- `backer_badge_tier = 'kickstarter_gradient'`
-- `backer_badge_granted_at = now()`
-- `backer_badge_source = 'kickstarter_key_v1'`
+3. Permission model
+- future privilege checks must use `is_backer` and optionally `backer_badge_tier`
+- NEVER use `show_backer_badge` or `shouldShowBackerBadge` as a privilege gate
 
-Do not store the raw submitted key.
+4. API contract behavior
+- main profile payload must still expose backer entitlement fields
+- subaccount and verse payloads must still expose display-safe derived fields
+- `/rora/main/cockpit` row shape must stay compatible
+- `/rora/main/cockpit/backer-badge` must remain owner-scoped and entitlement-gated
 
-This feature is intended for special Kickstarter supporters who received the key as part of their backer reward.
+5. Frontend behavior
+- signup flows must continue accepting optional `backerKey`
+- `UsernameWithBadge` remains the shared rendering primitive
+- existing badge appearance must remain untouched
+- non-backers should still not meaningfully interact with the per-subaccount toggle
 
-==================================================
-3) FRONTEND SIGNUP CHANGES
-==================================================
-
-Add an optional field to signup before account finalization.
-
-Label:
-- `Backer?`
-
-Behavior:
-- optional input
-- if left blank, no issue
-- if filled and invalid, show clear inline error
-- if valid, it should grant the permanent badge at account creation
-
-The helper text should make the purpose clear, something like:
-- “If you’re an early backer, enter your backer key to claim your supporter badge.”
-
-Do not present it as identity verification.
-Present it as a special supporter/backer claim.
+6. Security rule
+- raw codes must never be stored in the database
+- avoid introducing code enumeration leaks where possible
 
 ==================================================
-4) PROFILE / SUBACCOUNT DISPLAY LOGIC
+NEW TARGET MODEL
 ==================================================
 
-Badge display rules:
-The badge should appear appended after the username on a user’s subaccount profile only when:
-- the main account has `is_backer = true`
-- that subaccount has `show_backer_badge = true`
+Replace the shared env-key validation path with unique one-time claim codes.
 
-This should apply across verses and subaccounts by default.
+New model:
+- each eligible Kickstarter backer gets a unique code
+- a code may be redeemed once
+- when redeemed successfully, it grants permanent main-account badge entitlement
+- code redemption must support:
+  A) new users during signup
+  B) existing logged-in users from settings/account area
+- existing already-granted backers must remain valid and untouched
+
+We are not deleting the entitlement model.
+We are replacing the claim mechanism.
+
+==================================================
+RECOMMENDED IMPLEMENTATION STRATEGY
+==================================================
+
+Implement this in a careful staged way.
+
+----------------------------------
+A. Add claim-code persistence
+----------------------------------
+
+Create a new table for unique badge claim codes, something like:
+
+`backer_claim_codes`
+
+Recommended fields:
+- `id bigserial primary key`
+- `code_hash text not null unique`
+- `code_prefix text null`
+- `code_last4 text null`
+- `badge_tier text not null default 'kickstarter_gradient'`
+- `grant_source text not null default 'kickstarter_code_v1'`
+- `status text not null default 'active'`
+- `claimed_by_user_id bigint null`
+- `claimed_at timestamptz null`
+- `reserved_for_signup_token text null`
+- `reserved_at timestamptz null`
+- `reservation_expires_at timestamptz null`
+- `issued_to_email text null`
+- `issued_to_kickstarter_backer_id text null`
+- `metadata jsonb not null default '{}'::jsonb`
+- `revoked_at timestamptz null`
+- `revoke_reason text null`
+- `created_at timestamptz not null default now()`
+- `updated_at timestamptz not null default now()`
+
+Use a CHECK constraint or controlled contract logic for valid statuses:
+- `active`
+- `reserved`
+- `redeemed`
+- `revoked`
+- optional `expired` if you want explicit expiration handling
+
+Store only the hash.
+Do not store the raw code.
+
+Add indexes that make sense for:
+- code lookup by hash
+- status lookups
+- claimed_by_user_id
+- reservation cleanup
+
+Also add migration SQL in the repo properly.
+Do not rely only on live DB edits.
+
+----------------------------------
+B. Add claim-code contract helpers
+----------------------------------
+
+Extend or add source-of-truth helpers near the current backer badge contract surface.
+
+The current safe contract center is:
+- `backend-logic/roraArch/contracts/backerBadge.js`
+
+Build claim-code utilities there or in a closely-related contract module.
+
+Suggested helper responsibilities:
+- normalize incoming claim code input
+  - trim
+  - uppercase/lowercase canonicalization as appropriate
+  - optionally strip spaces/hyphens for user-friendly paste behavior
+- hash claim code securely
+- build new grant values
+  - still writes:
+    - `is_backer: true`
+    - `backer_badge_tier`
+    - `backer_badge_granted_at`
+    - `backer_badge_source`
+- validate claim code state
+- reserve a claim code for signup
+- finalize a reserved claim code into a redeemed grant
+- redeem a claim code directly for an existing authenticated user
+
+Preserve the existing entitlement normalization and display derivation helpers.
+Do not destabilize the read/display contracts.
+
+----------------------------------
+C. Signup transition model
+----------------------------------
+
+The current signup flows accept optional `backerKey`.
+Keep that field name for compatibility.
+Treat it as the claim code input now.
+
+Critical requirement:
+preserve atomic badge entitlement persistence on account creation.
+
+The current report explicitly notes that signup storage behavior is structurally coupled to badge grant behavior.
+Do not replace this with a sloppy non-atomic sequence.
+
+Implement a reservation/finalization pattern for signup flows:
+
+For email/password signup completion and OAuth signup completion:
+1. if `backerKey` is blank:
+   - proceed normally, unchanged
+2. if `backerKey` is present:
+   - normalize it
+   - atomically reserve the claim code against the pending signup token (or equivalent onboarding token)
+   - if reservation fails, return a clear invalid/unavailable/already-used error
+3. create the user
+4. finalize the reservation:
+   - mark claim code redeemed
+   - set `claimed_by_user_id`
+   - set `claimed_at`
+   - produce `backerBadgeGrant`
+5. persist badge grant on the created user as part of the signup completion path
+6. if signup creation fails after reservation, release or expire the reservation safely
 
 Important:
-The badge belongs to the main account, but its visibility is controlled per subaccount/profile.
+- invalid code should still block only when the field is filled
+- blank field should still allow normal signup
+- preserve the existing “optional field” semantics
 
-Please ensure new subaccounts default to showing the badge if the user has one.
+If the current implementation path requires direct insert for atomic badge persistence, preserve that logic.
+Do not accidentally regress into a race-prone split flow.
 
-==================================================
-5) SETTINGS / TOGGLE
-==================================================
+----------------------------------
+D. Existing-user self-serve redeem path
+----------------------------------
 
-Add a per-subaccount/profile setting:
-- `Show Backer Badge`
+Add a proper self-serve redeem path for users who already have Rora accounts.
 
-Behavior:
-- Only relevant/visible for users whose main account has backer entitlement
-- Toggling it off on one subaccount should only hide it there
-- It should not remove the permanent badge from the main account
-- Toggling it back on should restore display on that subaccount
+Current state:
+existing-user remediation is script-based only.
+We now want a real account-level claim route.
 
-Use the existing settings/update flow where possible instead of inventing a brand new settings architecture.
+Implement:
+- authenticated backend route for logged-in user backer code redemption
+- account/settings surface to submit the code
 
-==================================================
-6) UI COMPONENT REQUIREMENT
-==================================================
+Rules:
+- if user already has `is_backer = true`, reject with a clear already-entitled response
+- if code is invalid, used, revoked, or unavailable, return a clear stable error
+- if valid, atomically:
+  - redeem the code
+  - grant the entitlement on `rora`
+  - keep the current badge display/toggle system unchanged
 
-Create a reusable shared UI component for badge rendering.
+This redeem path should be account-level, not verse-specific.
+Do not bury it inside verse-only logic.
+Use the Rora main/account/settings area.
 
-Suggested component names:
-- `BackerBadge`
-- `UsernameWithBadge`
+You may add minimal UI for this claim form.
+But this is a logic task, not a visual redesign task.
+Keep the UI small and consistent with existing settings patterns.
 
-Do not hardcode separate badge markup in multiple screens.
-Use a shared component so the visual stays consistent everywhere the username+badge pairing is rendered.
+----------------------------------
+E. Existing already-granted backers
+----------------------------------
 
-==================================================
-7) BADGE DESIGN DIRECTION
-==================================================
+Do not disturb users already marked as backers.
 
-Visual reference:
-The attached image shows the intended shape/style reference:
-- a compact verification-style badge
-- rounded scalloped/circular blob-like outer silhouette
-- white checkmark in the middle
+Anyone already granted under the shared-key model must remain valid.
+Preserve their existing `backer_badge_source`, likely `kickstarter_key_v1`.
 
-Use that as the shape model.
+New code-based claims should use a new source value such as:
+- `kickstarter_code_v1`
 
-However, instead of the standard flat blue color from the reference image, the badge must use Rora’s brand gradient.
+Do not backfill or rewrite existing users unless absolutely necessary.
+This is a forward transition, not a destructive migration.
 
-Rora color direction:
-Use the Rora gradient colors from the other attached reference image. The badge should visually feel like a Rora-native version of that verification badge, not an Instagram copy pasted into the app.
+----------------------------------
+F. Transitional compatibility / rollout safety
+----------------------------------
 
-Design requirements:
-- Outer badge shape should resemble the attached verification-style icon
-- Center checkmark should stay white or very light for contrast
-- The outer badge fill should use the Rora brand gradient
-- The gradient should feel premium and readable at small size
-- The badge must remain legible beside usernames
-- It must work on dark and light surfaces
-- It should feel like a subtle premium supporter marker, not a loud sticker
+Implement a temporary rollout mode switch if useful and not overly invasive.
 
-Suggested color direction based on the provided branding reference:
-- hot pink / magenta / purple Rora gradient
-- examples similar to: `#e11364`, `#9e309f`, and nearby tones from the provided Rora gradient art
+Example:
+- `BACKER_CLAIM_MODE=shared_key|codes_only|hybrid`
 
-Implementation note:
-Prefer SVG or a small clean component-based icon approach so the gradient renders sharply and consistently. Avoid blurry raster handling if possible.
+Preferred rollout behavior:
+- default to `codes_only` once complete
+- allow `hybrid` temporarily if needed for safe rollout/testing
 
-==================================================
-8) DATA EXPOSURE TO FRONTEND
-==================================================
+In hybrid mode:
+- unique codes are preferred
+- optionally allow legacy shared-key validation only if explicitly enabled
 
-Ensure relevant payloads expose enough information for rendering and settings logic.
+Important:
+design this so the shared key path can be retired cleanly after rollout.
+Do not leave a messy double-system without a clear off switch.
 
-Main account/auth payload should expose:
+If hybrid mode adds too much complexity relative to the repo’s patterns, implement `codes_only` cleanly and leave the legacy path removed or isolated.
+Use judgment, but optimize for maintainability.
+
+----------------------------------
+G. Admin / ops tooling
+----------------------------------
+
+Add or update internal tooling for operational use.
+
+Needed tools:
+1. batch code generation script
+   - generate N unique raw codes
+   - store only hashes in DB
+   - export raw codes to CSV/JSON for Kickstarter fulfillment
+   - support specifying badge tier/source/metadata if helpful
+
+2. code import script
+   - allow importing pre-generated codes if needed
+
+3. revoke / inspect / reissue support
+   - at minimum, a script or clear path to inspect code state and revoke if needed
+
+4. preserve the existing manual badge grant tooling where useful
+   - `grantBackerBadge.js` can still exist as a separate ops override
+   - do not remove useful operator tooling without reason
+
+Keep operator tooling internal.
+No need to build a whole admin dashboard.
+
+----------------------------------
+H. API and payload preservation
+----------------------------------
+
+Preserve current read contracts.
+Do not casually reshape payloads.
+
+The following backend surfaces currently expose badge state and must remain compatible:
+- session/auth payloads
+- main profile payload
+- `/rora/main/cockpit`
+- owned subaccount profile/content payloads
+- verse/native profile payloads
+
+Maintain derived display fields:
 - `isBacker`
 - `backerBadgeTier`
-
-Subaccount/profile payload should expose either:
 - `showBackerBadge`
-and/or a derived render-safe boolean like:
-- `shouldShowBackerBadge = user.is_backer && verse_sub_accounts.show_backer_badge`
+- `shouldShowBackerBadge`
 
-Keep the frontend logic simple and explicit.
+The frontend’s tolerance for both snake_case and camelCase is not permission to create drift.
+Keep contracts clean.
+
+----------------------------------
+I. Frontend scope
+----------------------------------
+
+Allowed frontend changes:
+- keep signup `backerKey` input working against the new code system
+- add minimal existing-user redeem UI in account/settings
+- surface backend claim errors/success states cleanly
+
+Not allowed:
+- changing badge appearance
+- changing badge component styling
+- redesigning profile username rendering
+- touching badge gradients, shape, SVG, or CSS visuals
+- broad UI cleanup unrelated to code redemption
+
+Treat badge visuals as frozen.
+
+----------------------------------
+J. Error contract guidance
+----------------------------------
+
+Add stable backend error codes for:
+- invalid claim code
+- claim code unavailable
+- claim code already redeemed
+- claim code revoked
+- user already has entitlement
+- reservation expired / reservation invalid
+- claim mode unavailable if applicable
+
+Map them cleanly in frontend claim/signup UI.
+
+Be careful about not leaking unnecessary detail that enables enumeration.
+But still provide enough clarity for real users/support workflows.
+
+----------------------------------
+K. Verification requirements
+----------------------------------
+
+You must verify carefully because this change touches auth/onboarding/state ownership.
+
+At minimum verify:
+
+1. Signup flows
+- signup without `backerKey` still works
+- signup with valid unique code grants badge
+- signup with invalid code fails clearly
+- signup with already-used code fails clearly
+- OAuth completion path works with valid code
+- OAuth completion path works without code
+- reservation cleanup works if signup fails mid-flow
+
+2. Existing-user redeem
+- logged-in non-backer can redeem a valid code
+- already-badged user cannot redeem again
+- invalid/used/revoked code is rejected
+- successful redeem updates session/account state correctly
+
+3. Existing badge invariants
+- `is_backer` remains canonical ownership
+- `show_backer_badge` toggle still works
+- hiding the badge on one subaccount does not affect entitlement
+- new subaccounts still default to showing badge
+- main account profile remains permanently badged
+
+4. Payload compatibility
+- cockpit rows remain usable by overview, verse settings, and self-profile readers
+- verse-native payloads still expose badge state correctly
+- session contract still exposes `isBacker` and `backerBadgeTier`
+
+5. Tooling
+- code generation script works
+- export output is usable for Kickstarter fulfillment
+- raw codes are not stored in DB
+- hashes are stored correctly
+
+6. Builds/checks
+- run syntax checks
+- run backend tests relevant to the feature
+- run frontend build
+- note any unrelated pre-existing repo/test noise separately without conflating it with this feature
 
 ==================================================
-9) MANUAL GRANT SUPPORT FOR EXISTING USERS
+SUGGESTED FILES / SURFACES TO START FROM
 ==================================================
 
-Some supporters may already have accounts before this feature ships.
+Backend safe starting points:
+- `backend-logic/roraArch/contracts/backerBadge.js`
+- `backend-logic/roraArch/services/authOnboardingService.js`
+- `backend-logic/roraArch/models/authOnboardingModel.js`
+- `backend-logic/roraArch/contracts/subaccountCockpit.js`
+- `backend-logic/roraArch/services/subaccountContentService.js`
+- `backend-logic/verseArch/verseService.js`
+- `backend-logic/roraArch/mainController.js`
+- `backend-logic/roraArch/schemas/registerSchema.js`
+- `backend-logic/roraArch/schemas/signupCompleteProfileSchema.js`
+- existing internal scripts around backer badge grant
 
-Add a minimal way to grant the badge to existing users after launch.
-This does not need a full admin dashboard.
-One of these is sufficient:
-- SQL snippet
-- small internal script
-- minimal internal/admin-only grant route
-
-The important thing is that already-existing supporters can still be marked as backers permanently.
-
-==================================================
-10) EDGE CASES / EXPECTED BEHAVIOR
-==================================================
-
-Please verify all of the following:
-
-- normal signup without a key still works
-- signup with valid backer key grants badge entitlement
-- signup with invalid key fails clearly
-- raw key is never stored in DB
-- badge entitlement persists permanently on the main account
-- badge appears by default on all subaccount profiles when applicable
-- hiding it on one subaccount does not affect other subaccounts
-- new subaccounts default to showing it
-- users without the entitlement never show the badge
-- users without the entitlement should not meaningfully interact with the display toggle
-- existing profile pages should be extended cleanly rather than duplicated/rebuilt
+Frontend safe surfaces:
+- signup pages already using `backerKey`
+- account/settings surface for adding minimal claim form
+- do NOT alter badge visuals
 
 ==================================================
-11) DELIVERABLES
+IMPORTANT NON-GOALS
 ==================================================
 
-Please implement:
-- migration SQL
-- backend registration updates
-- backend payload updates
-- settings toggle support
-- reusable badge UI component
-- profile username rendering update
-- minimal manual-grant support for existing users
-- brief summary of what files were changed and why
+Do NOT:
+- redesign the badge
+- change badge SVG/CSS
+- rename the feature semantically into a verification badge
+- collapse entitlement into verse/subaccount visibility
+- gate privileges using display booleans
+- rewrite unrelated auth architecture
+- refactor large swaths of frontend just because you are there
+- casually change cockpit payload shapes
+- remove useful existing operator tooling without replacement
 
-Keep the implementation clean, minimal, and integrated into the existing architecture.
-This feature should feel like a native permanent supporter recognition system for Rora’s earliest backers.
+==================================================
+DELIVERABLES
+==================================================
+
+Please implement the transition fully and provide:
+
+1. Migration SQL / migration files
+2. New claim-code schema + model/contract logic
+3. Updated signup flow using unique code reservation/finalization
+4. Existing-user redeem route + minimal UI surface
+5. Internal batch code generation/export tooling
+6. Any additional revoke/inspect tooling you add
+7. Clear summary of:
+   - files changed
+   - why each was changed
+   - how the old shared-key path was transitioned
+   - what invariants were preserved
+   - what validation/build/test commands were run
+   - any unrelated pre-existing failures/noise
+
+==================================================
+IMPLEMENTATION QUALITY BAR
+==================================================
+
+This is not a brute-force patch task.
+This is a careful system transition.
+
+Think in terms of:
+- preserving invariants
+- minimizing contract drift
+- preventing race conditions
+- keeping the current badge meaning intact
+- keeping the current badge visuals untouched
+- supporting long-term ops and fulfillment sanity
+
+When in doubt, preserve the existing architecture and swap the claim mechanism cleanly rather than inventing a second badge system.

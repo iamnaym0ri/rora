@@ -49,6 +49,7 @@ import {
   resolveCockpitDetailRenderer,
   resolveCockpitSlotRenderer,
 } from "../contracts/rendererRegistry.js";
+import { MAIN_TABLET_MEDIA_QUERY, buildTabletLikeMediaQuery } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata, normalizeVerseKey } from "../utils/verseVisuals.js";
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { emitVerseEnter } from "../verses/verseEvents.js";
@@ -102,7 +103,6 @@ const ORBIT_CONNECTOR_LINES = [
   "92,80 65,62",   // bottom-right slot → core
 ];
 
-const TABLET_OVERVIEW_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_ORBIT_POSITIONS = [
   { className: "bottom-left" },
   { className: "top-left" },
@@ -1525,7 +1525,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_OVERVIEW_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => setIsTabletOverviewLayout(mediaQueryList.matches);
 
     syncLayout();
@@ -1543,9 +1543,24 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
 
     const ranges = [
-      { range: 3, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1000px) and (max-height: 1079px)") },
-      { range: 4, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1080px) and (max-height: 1199px)") },
-      { range: 5, mq: window.matchMedia("(min-width: 810px) and (max-width: 1032px) and (min-height: 1200px) and (max-height: 1400px)") },
+      {
+        range: 3,
+        mq: window.matchMedia(
+          buildTabletLikeMediaQuery("(min-width: 810px) and (max-width: 1032px) and (min-height: 1000px) and (max-height: 1079px)")
+        ),
+      },
+      {
+        range: 4,
+        mq: window.matchMedia(
+          buildTabletLikeMediaQuery("(min-width: 810px) and (max-width: 1032px) and (min-height: 1080px) and (max-height: 1199px)")
+        ),
+      },
+      {
+        range: 5,
+        mq: window.matchMedia(
+          buildTabletLikeMediaQuery("(min-width: 810px) and (max-width: 1032px) and (min-height: 1200px) and (max-height: 1400px)")
+        ),
+      },
     ];
 
     const sync = () => {

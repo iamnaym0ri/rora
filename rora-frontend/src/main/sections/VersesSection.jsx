@@ -25,6 +25,7 @@ import {
 } from "../verses/verseEvents.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import VerseCreatorFlow from "../../pages/VerseCreatorFlow.jsx";
+import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 
 const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
@@ -32,8 +33,6 @@ const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   anime: "A fandom-forward lane for anime highlights, scenes, character arcs, and watchlist chatter. Follow weekly momentum, discuss episode drops, and keep franchise conversations organized across genres and eras.",
   car: "An automotive lane for builds, meets, tuning culture, and design-first storytelling. Compare platform trends, follow community favorites, and collect references for performance, fitment, and visual execution.",
 };
-
-const TABLET_VERSE_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function dedupeByVerse(rows = []) {
   const map = new Map();
@@ -156,13 +155,9 @@ function isBrowseLibraryComingSoon(row) {
   return isComingSoonVerse(resolveBrowseLibraryVerseKey(row));
 }
 
-function buildDiscoverShelves(rows = [], query = "") {
+function buildDiscoverShelves(rows = []) {
   const items = Array.isArray(rows) ? rows : [];
-  const trimmedQuery = String(query || "").trim();
   if (items.length === 0) return [];
-  if (trimmedQuery) {
-    return [{ key: "results", label: "Search results", rows: items.slice(0, 24) }];
-  }
 
   const availableNowRows = items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility !== "invite_only");
   const inviteOnlyRows = items.filter((row) => !isBrowseLibraryComingSoon(row) && row?.visibility === "invite_only");
@@ -262,6 +257,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [loadingBrowse, setLoadingBrowse] = useState(false);
   const [browseTemplateFilter, setBrowseTemplateFilter] = useState("");
   const [browseModeTransitioning, setBrowseModeTransitioning] = useState(false);
+  const [tabTransitioning, setTabTransitioning] = useState(false);
   const [heroVisualState, setHeroVisualState] = useState({
     current: "",
     previous: "",
@@ -380,7 +376,6 @@ export default function VersesSection({ versePriorityContext = null }) {
     try {
       const res = await axios.get("/verses/discover", {
         params: {
-          q: verseBrowseSearch.trim() || undefined,
           template_key: browseTemplateFilter.trim() || undefined,
           limit: 60,
         },
@@ -408,7 +403,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     } finally {
       setLoadingBrowse(false);
     }
-  }, [browseTemplateFilter, metaMap, verseBrowseSearch]);
+  }, [browseTemplateFilter, metaMap]);
 
   useEffect(() => {
     loadMetadata();
@@ -423,13 +418,19 @@ export default function VersesSection({ versePriorityContext = null }) {
 
   useEffect(() => {
     setBrowseModeTransitioning(true);
-    const timer = setTimeout(() => setBrowseModeTransitioning(false), 340);
+    const timer = setTimeout(() => setBrowseModeTransitioning(false), 320);
     return () => clearTimeout(timer);
-  }, [hubTab, verseBrowseMode]);
+  }, [verseBrowseMode]);
+
+  useEffect(() => {
+    setTabTransitioning(true);
+    const timer = setTimeout(() => setTabTransitioning(false), 240);
+    return () => clearTimeout(timer);
+  }, [hubTab]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_VERSE_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => setIsTabletVersesLayout(mediaQueryList.matches);
 
     syncLayout();
@@ -594,6 +595,11 @@ export default function VersesSection({ versePriorityContext = null }) {
     () => ownedCarousel[ownedIndex] || ownedCarousel[0] || null,
     [ownedCarousel, ownedIndex]
   );
+  const ownedVerseKey = normalizeVerseKey(activeOwnedVerse?.template_key || activeOwnedVerse?.slug);
+  const ownedVerseMeta = getVerseMeta(ownedVerseKey, metaMap);
+  const ownedIsAesthetic = ownedVerseKey === "aesthetic" || ownedVerseKey === "aesthetics";
+  const ownedNativeTitle = ownedIsAesthetic ? `✨ ${activeOwnedVerse?.showcaseTitle || "Aesthetics Verse"} ✨` : (activeOwnedVerse?.showcaseTitle || "");
+  const ownedNativeTitleClass = `${ownedVerseMeta?.fontClass || ""}${ownedIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
 
   useEffect(() => {
     setOwnedIndex((prev) => {
@@ -1277,8 +1283,8 @@ export default function VersesSection({ versePriorityContext = null }) {
   );
 
   const browseLibraryShelves = useMemo(
-    () => buildDiscoverShelves(browseVerses, verseBrowseSearch),
-    [browseVerses, verseBrowseSearch]
+    () => buildDiscoverShelves(browseVerses),
+    [browseVerses]
   );
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 
@@ -1296,7 +1302,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     return (
       <section className="main-section main-verses-section">
         <div className="main-inline-loader is-verse-center">
-          <LoadingState label={verseBrowseMode ? "loading verse liblary" : "loading verse hub"} />
+          <LoadingState label={verseBrowseMode ? "loading verse library" : "loading verse hub"} />
         </div>
       </section>
     );
@@ -1343,7 +1349,7 @@ export default function VersesSection({ versePriorityContext = null }) {
 
         <div className="main-verse-library-shell">
           {loadingBrowse ? (
-            <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse liblary" /></div>
+            <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse library" /></div>
           ) : browseLibraryShelves.length === 0 ? (
             <div className="main-verse-library-empty">
               <strong>No verses match this library view.</strong>
@@ -1360,6 +1366,9 @@ export default function VersesSection({ versePriorityContext = null }) {
                   {shelf.rows.map((row) => {
                     const browseVerseKey = resolveBrowseLibraryVerseKey(row);
                     const rowMeta = getVerseMeta(browseVerseKey, metaMap);
+                    const rowIsAesthetic = browseVerseKey === "aesthetic" || browseVerseKey === "aesthetics";
+                    const rowNativeTitle = rowIsAesthetic ? `✨ ${row.name || row.slug} ✨` : (row.name || row.slug);
+                    const rowNativeTitleClass = `${rowMeta?.fontClass || ""}${rowIsAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
                     const comingSoon = isBrowseLibraryComingSoon(row);
                     const statusLabel = comingSoon
                       ? "Coming soon"
@@ -1395,7 +1404,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                         </button>
                         <div className="main-verse-library-cardBody">
                           <div className="main-verse-library-cardCopy">
-                            <strong>{row.name || row.slug}</strong>
+                            <strong className={rowNativeTitleClass}>{rowNativeTitle}</strong>
                             <span>{row.tagline || row.description || "A public verse in the Rora library."}</span>
                           </div>
                           <div className="main-verse-library-cardFooter">
@@ -1428,7 +1437,7 @@ export default function VersesSection({ versePriorityContext = null }) {
   }
 
   return (
-    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}${emptyOwnedShowcase ? " is-empty-owned-showcase" : ""}`}>
+    <section className={`main-section main-verses-section${verseBrowseMode ? " is-browse" : ""}${browseModeTransitioning ? " is-browse-transitioning" : ""}${tabTransitioning ? " is-tab-transitioning" : ""}${isTabletVersesLayout ? " is-tablet-layout" : ""}${emptyOwnedShowcase ? " is-empty-owned-showcase" : ""}`}>
       <div className="main-section-head main-verse-hub-head">
         <h2 className={`main-verse-hub-title${isOwnedVersesTab ? " is-personalized" : ""}${activeIsAesthetic && verseBrowseMode ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`}>{headerTitle}</h2>
         {!verseBrowseMode ? (
@@ -1540,18 +1549,50 @@ export default function VersesSection({ versePriorityContext = null }) {
                             ) : null}
                             <span className="main-myverses-showcaseHeroShade" />
                             <div className="main-myverses-showcaseHeroOverlay">
-                              <div className="main-myverses-showcaseHeroTitleWrap">
-                                <h3>{activeOwnedVerse.showcaseTitle}</h3>
-                              </div>
-                              <div className="main-myverses-showcaseHeroActionRow">
-                                <button
-                                  type="button"
-                                  className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                  onClick={() => navigate(`/verse/${activeOwnedVerse.slug}/feed`)}
-                                >
-                                  Enter verse
-                                </button>
-                              </div>
+                              {isTabletVersesLayout ? (
+                                <>
+                                  <div className="main-hero-title-overlay main-myverses-tabletTitleOverlay">
+                                    <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
+                                    <button
+                                      type="button"
+                                      className="main-enter-verse-btn main-myverses-overlayEnterBtn"
+                                      onClick={() => navigate(`/verse/${activeOwnedVerse.slug}/feed`)}
+                                    >
+                                      Enter verse
+                                    </button>
+                                  </div>
+
+                                  <aside className="main-hero-description-overlay main-myverses-tabletStatsOverlay">
+                                    {activeOwnedVerse.showcaseTagline ? (
+                                      <p className="main-myverses-tabletTagline">{activeOwnedVerse.showcaseTagline}</p>
+                                    ) : null}
+                                    <p className="main-myverses-tabletDescription">{activeOwnedVerse.showcaseDescription}</p>
+                                    <div className="main-hero-description-stats main-myverses-tabletStatsList">
+                                      {activeOwnedVerse.showcaseStats.map((row) => (
+                                        <p key={`${activeOwnedVerse.verse_id}-${row.id}`}>
+                                          <span>{row.label}</span>
+                                          <strong>{row.value}</strong>
+                                        </p>
+                                      ))}
+                                    </div>
+                                  </aside>
+                                </>
+                              ) : (
+                                <>
+                                  <div className="main-myverses-showcaseHeroTitleWrap">
+                                    <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
+                                  </div>
+                                  <div className="main-myverses-showcaseHeroActionRow">
+                                    <button
+                                      type="button"
+                                      className="main-enter-verse-btn main-myverses-overlayEnterBtn"
+                                      onClick={() => navigate(`/verse/${activeOwnedVerse.slug}/feed`)}
+                                    >
+                                      Enter verse
+                                    </button>
+                                  </div>
+                                </>
+                              )}
                             </div>
                           </article>
 
@@ -1562,12 +1603,12 @@ export default function VersesSection({ versePriorityContext = null }) {
                     )}
                   </div>
 
-                  {activeOwnedVerse ? (
+                  {activeOwnedVerse && !isTabletVersesLayout ? (
                     <aside className="main-myverses-showcaseRail" key={`owned-rail-${activeOwnedVerse.verse_id}`}>
                       <article className="main-myverses-showcaseInfoCard">
                         <span className="main-myverses-showcaseLabel">Verse details</span>
                         <div className="main-myverses-showcaseInfoHead">
-                          <h3>{activeOwnedVerse.showcaseTitle}</h3>
+                          <h3 className={ownedNativeTitleClass}>{ownedNativeTitle}</h3>
                           {activeOwnedVerse.showcaseTagline ? (
                             <p>{activeOwnedVerse.showcaseTagline}</p>
                           ) : null}
@@ -1592,6 +1633,35 @@ export default function VersesSection({ versePriorityContext = null }) {
             </div>
           )}
         </div>
+      ) : null}
+
+      {isTabletVersesLayout && hubTab === "myVerses" && !verseBrowseMode ? (
+        <>
+          <div className={`main-verse-rec-tablet-fab-shell${tabletRecommendationsOpen ? " is-hidden" : ""}`}>
+            <button
+              type="button"
+              className="main-verse-rec-tablet-fab"
+              onClick={() => setTabletRecommendationsOpen(true)}
+              aria-label="Open recommendations panel"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <aside
+            ref={tabletVerseDrawerRef}
+            className={`main-verse-recommendation-column is-tablet-drawer${tabletRecommendationsOpen ? " is-tablet-open" : ""}`}
+          >
+            {recommendationPanelContent}
+            <button
+              type="button"
+              className="main-verse-rec-tablet-close"
+              onClick={() => setTabletRecommendationsOpen(false)}
+              aria-label="Close recommendations panel"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </aside>
+        </>
       ) : null}
 
       {(hubTab === "discover" || verseBrowseMode) ? (

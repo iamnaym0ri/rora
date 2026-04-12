@@ -15,7 +15,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
-import { validateKickstarterBackerKey } from "../contracts/backerBadge.js";
+import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
@@ -542,24 +542,40 @@ export async function signupCompleteProfile(req, res) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
 
-    const backerClaim = validateKickstarterBackerKey(backerKey);
+    const backerClaim = await reserveBackerClaim(backerKey, signupToken);
     if (!backerClaim.ok) {
-      return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+      const isServiceError = backerClaim.code === "backer_key_unavailable" || backerClaim.code === "claim_code_unavailable";
+      return res.status(isServiceError ? 503 : 400).json({
         message: backerClaim.message,
         code: backerClaim.code,
       });
     }
 
     // Create user
-    const sessionUser = await createUserAndSetSession(req, {
-      username,
-      passwordHash: pending.password_hash,
-      name: name || pending.name || null,
-      email: pending.email,
-      emailVerified: true,
-      createdVia: "password",
-      backerBadgeGrant: backerClaim.grantValues,
-    });
+    let sessionUser;
+    try {
+      sessionUser = await createUserAndSetSession(req, {
+        username,
+        passwordHash: pending.password_hash,
+        name: name || pending.name || null,
+        email: pending.email,
+        emailVerified: true,
+        createdVia: "password",
+        backerBadgeGrant: backerClaim.grantValues,
+      });
+    } catch (createErr) {
+      // Release reservation if user creation fails
+      if (backerClaim.provided) {
+        await releaseReservation(signupToken);
+      }
+      throw createErr;
+    }
+
+    // Finalize claim code reservation after successful user creation
+    if (backerClaim.provided && backerClaim.claimRow) {
+      await finalizeReservation(signupToken, sessionUser.id);
+    }
+
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
     } catch (err) {
@@ -792,9 +808,10 @@ export async function oauthCompleteProfile(req, res) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
 
-    const backerClaim = validateKickstarterBackerKey(backerKey);
+    const backerClaim = await reserveBackerClaim(backerKey, signupToken);
     if (!backerClaim.ok) {
-      return res.status(backerClaim.code === "backer_key_unavailable" ? 503 : 400).json({
+      const isServiceError = backerClaim.code === "backer_key_unavailable" || backerClaim.code === "claim_code_unavailable";
+      return res.status(isServiceError ? 503 : 400).json({
         message: backerClaim.message,
         code: backerClaim.code,
       });
@@ -805,15 +822,29 @@ export async function oauthCompleteProfile(req, res) {
     const passwordHash = await bcrypt.hash(randomPassword, 10);
 
     // Create user
-    const sessionUser = await createUserAndSetSession(req, {
-      username,
-      passwordHash,
-      name: name || pending.name || null,
-      email: pending.email,
-      emailVerified: pending.email_verified || pending.provider_email_verified,
-      createdVia: pending.provider,
-      backerBadgeGrant: backerClaim.grantValues,
-    });
+    let sessionUser;
+    try {
+      sessionUser = await createUserAndSetSession(req, {
+        username,
+        passwordHash,
+        name: name || pending.name || null,
+        email: pending.email,
+        emailVerified: pending.email_verified || pending.provider_email_verified,
+        createdVia: pending.provider,
+        backerBadgeGrant: backerClaim.grantValues,
+      });
+    } catch (createErr) {
+      if (backerClaim.provided) {
+        await releaseReservation(signupToken);
+      }
+      throw createErr;
+    }
+
+    // Finalize claim code reservation after successful user creation
+    if (backerClaim.provided && backerClaim.claimRow) {
+      await finalizeReservation(signupToken, sessionUser.id);
+    }
+
     try {
       await persistLegalAcceptanceForUser(sessionUser.id, sessionUser);
     } catch (err) {
@@ -821,7 +852,6 @@ export async function oauthCompleteProfile(req, res) {
     }
 
     // Link OAuth identity
-    // We need the user id from session
     await authModel.createOAuthIdentity({
       userId: sessionUser.id,
       provider: pending.provider,

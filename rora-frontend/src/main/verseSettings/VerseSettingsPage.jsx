@@ -164,6 +164,7 @@ export default function VerseSettingsPage() {
   const [backerBadgeRows, setBackerBadgeRows] = useState([]);
   const [selectedBackerSubaccountId, setSelectedBackerSubaccountId] = useState("");
   const [savingBackerBadge, setSavingBackerBadge] = useState(false);
+  const contentScrollerRef = useRef(null);
 
   const dirtyCount = dirtyVerseSystemGroups.length + Object.keys(dirtyOverridePatch || {}).length;
 
@@ -206,6 +207,7 @@ export default function VerseSettingsPage() {
         if (sectionKey) setActiveSection(sectionKey);
       },
       {
+        root: contentScrollerRef.current || null,
         rootMargin: "-18% 0px -65% 0px",
         threshold: [0.12, 0.3, 0.55],
       }
@@ -360,10 +362,6 @@ export default function VerseSettingsPage() {
         </div>
       </div>
       <div className="main-settings-head-status">
-        <p className={`main-settings-save-state${hasDirty ? " is-dirty" : ""}`}>
-          {hasDirty ? "Unsaved changes" : "Saved"}
-        </p>
-        <p>Schema: {meta.version || "n/a"}</p>
         <p>Last update: {formatTime(meta.updatedAt)}</p>
       </div>
     </div>
@@ -471,6 +469,7 @@ export default function VerseSettingsPage() {
   return (
     <>
       <VerseSettingsLayout
+        contentScrollerRef={contentScrollerRef}
         header={header}
         rail={(
           <VerseSettingsRail

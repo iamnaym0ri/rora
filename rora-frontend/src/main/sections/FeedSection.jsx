@@ -24,6 +24,7 @@ import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
+import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
 import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";
 import { useDoubleTapAction } from "../../utils/useDoubleTapAction.js";
@@ -34,7 +35,6 @@ const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 340;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
-const TABLET_FEED_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 const TABLET_FEED_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
 
@@ -1095,7 +1095,7 @@ export default function FeedSection({ versePriorityContext = null }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_FEED_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => {
       setIsTabletFeedLayout(mediaQueryList.matches);
     };

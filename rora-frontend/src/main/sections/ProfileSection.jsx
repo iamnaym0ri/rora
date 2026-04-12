@@ -18,6 +18,7 @@ import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from ".
 import { withNextQuery } from "../utils/authNext.js";
 import { setPendingOAuthIntent } from "../utils/oauthIntent.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
+import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -755,7 +756,6 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
   });
 }
 
-const TABLET_PROFILE_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function omitObjectKeys(map = {}, keys = []) {
   if (!map || typeof map !== "object") return map;
@@ -975,7 +975,7 @@ export default function ProfileSection() {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_PROFILE_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => setIsTabletProfileLayout(mediaQueryList.matches);
 
     syncLayout();

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ChevronLeft,
   Compass,
   GalleryVertical,
@@ -35,6 +36,7 @@ import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
+import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
 import { withNextQuery } from "./utils/authNext.js";
@@ -60,12 +62,11 @@ const SECTION_SHELL_META = {
 };
 
 const PIN_WORKBENCH_SECTIONS = new Set(["feed", "messages", "verses", "overview", "profile"]);
-const TABLET_MAIN_MEDIA_QUERY = "(min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none)";
 
 function TopChromeSearch({ searchQuery, setSearchQuery, onSubmit, placeholder }) {
   return (
     <form
-      className="main-top-search"
+      className={`main-top-search${placeholder === "Search the library" ? " is-centered-placeholder" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -311,12 +312,18 @@ function MainShellInner({ customStageContent = null }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(TABLET_MAIN_MEDIA_QUERY);
+    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
     const syncLayout = () => setIsTabletChromeLayout(mediaQueryList.matches);
 
     syncLayout();
-    mediaQueryList.addEventListener("change", syncLayout);
-    return () => mediaQueryList.removeEventListener("change", syncLayout);
+
+    if (typeof mediaQueryList.addEventListener === "function") {
+      mediaQueryList.addEventListener("change", syncLayout);
+      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    }
+
+    mediaQueryList.addListener(syncLayout);
+    return () => mediaQueryList.removeListener(syncLayout);
   }, []);
 
   useEffect(() => {
@@ -1014,8 +1021,9 @@ function MainShellInner({ customStageContent = null }) {
   }, [loadVerseSettings]);
 
   const showPinnedWorkbench = PIN_WORKBENCH_SECTIONS.has(activeSection) && !isGuestProfileShareRoute;
-  const showCompactQuickAccess = showPinnedWorkbench && activeSection === "verses";
-  const useTabletQuickAccess = isTabletChromeLayout && showPinnedWorkbench;
+  const showQuickAccess = showPinnedWorkbench && !isVerseBrowseChrome;
+  const showCompactQuickAccess = showQuickAccess && activeSection === "verses";
+  const useTabletQuickAccess = isTabletChromeLayout && showQuickAccess;
   const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
   const showUserSearchOverlay = !isGuestProfileShareRoute && searchOpen && shellMeta.searchMode !== "verses";
 
@@ -1156,7 +1164,7 @@ function MainShellInner({ customStageContent = null }) {
           {!isVerseBrowseChrome ? (
             <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
           ) : (
-            <p className="main-browse-library-navTitle">Verse Liblary</p>
+            <p className="main-browse-library-navTitle">Verse Library</p>
           )}
           <div
             className={`main-top-search-wrap${useTabletQuickAccess && quickAccessDropdownOpen ? " is-tablet-compressed" : ""}${isVerseBrowseChrome ? " is-verse-browse" : ""}`}
@@ -1300,29 +1308,31 @@ function MainShellInner({ customStageContent = null }) {
             </button>
           ) : null}
           {!isGuestProfileShareRoute && activeSection === "verses" && !isVersePreviewChrome ? (
-            <button
-              type="button"
-              className="main-top-browse-toggle"
-              onClick={toggleVerseBrowseMode}
-              aria-label={verseBrowseMode ? "Exit browse mode" : "Browse Library"}
-              title={verseBrowseMode ? "Exit Browse Mode" : "Browse Library"}
-            >
-              <LibraryBig size={15} />
-              <span>{verseBrowseMode ? "Exit Browse" : "Browse Library"}</span>
-            </button>
+            verseBrowseMode ? (
+              <button
+                type="button"
+                className="main-top-browse-toggle main-top-browse-exit-btn"
+                onClick={toggleVerseBrowseMode}
+                aria-label="Exit Verse Library"
+                title="Exit Verse Library"
+              >
+                <LibraryBig size={14} />
+                <span>Exit</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="main-top-browse-toggle"
+                onClick={toggleVerseBrowseMode}
+                aria-label="Browse Library"
+                title="Browse Library"
+              >
+                <LibraryBig size={15} />
+                <span>Browse Library</span>
+              </button>
+            )
           ) : null}
-          {isVersePreviewChrome ? (
-            <button
-              type="button"
-              className="main-top-browse-toggle main-top-preview-back-btn"
-              onClick={returnToVerseLibrary}
-              aria-label="Back to Verse Liblary"
-              title="Back to Verse Liblary"
-            >
-              <ChevronLeft size={15} />
-              <span>Back to Verse Liblary</span>
-            </button>
-          ) : showPinnedWorkbench ? (
+          {isVersePreviewChrome ? null : showQuickAccess ? (
             useTabletQuickAccess ? (
               <div
                 ref={quickAccessRef}
@@ -1340,7 +1350,7 @@ function MainShellInner({ customStageContent = null }) {
                   <ChevronLeft size={18} />
                 </button>
                 <div className="main-top-quick-access-tablet-content">
-                  <span className="main-top-quick-access-title">Quick Access</span>
+                  <span className="main-top-quick-access-title">QA</span>
                   <div className="main-top-quick-access-tablet-viewport">
                     <div className="main-top-quick-access-tablet-track">
                       {pinnedWorkbenchRows.length > 0 ? pinnedWorkbenchRows.map((row) => {
@@ -1485,6 +1495,17 @@ function MainShellInner({ customStageContent = null }) {
                 <Settings size={18} />
               </button>
             </>
+          ) : null}
+          {isVersePreviewChrome ? (
+            <button
+              type="button"
+              className="main-circle-btn main-top-preview-back-circle"
+              onClick={returnToVerseLibrary}
+              aria-label="Back to Verse Library"
+              title="Back to Verse Library"
+            >
+              <ArrowLeft size={18} />
+            </button>
           ) : null}
         </div>
       </header>
@@ -1638,7 +1659,189 @@ function MainShellInner({ customStageContent = null }) {
         </div>
       ) : null}
 
-      {verseSettingsOpen ? (
+      {verseSettingsOpen && isTabletChromeLayout ? (
+        <div className="main-verse-settings-overlay-backdrop" onClick={() => setVerseSettingsOpen(false)}>
+          <div className="main-verse-settings-overlay-center" onClick={(e) => e.stopPropagation()}>
+            <div className="main-verse-settings-drawer is-tablet-overlay">
+          <div className="main-verse-settings-head">
+            <h3>Verse Settings</h3>
+            <button type="button" onClick={() => setVerseSettingsOpen(false)}>Close</button>
+          </div>
+          {verseSettingsState.loading ? (
+            <LoadingState compact />
+          ) : verseSettingsState.error ? (
+            <div className="main-verse-settings-empty is-error">
+              <p>{verseSettingsState.error}</p>
+              <div className="main-verse-settings-footer-actions">
+                <button
+                  type="button"
+                  className="main-verse-settings-cta"
+                  onClick={() => {
+                    void loadVerseSettings();
+                  }}
+                >
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  className="main-verse-settings-cta"
+                  onClick={() => {
+                    setVerseSettingsOpen(false);
+                    navigate("/verse-settings");
+                  }}
+                >
+                  Open Verse Settings
+                </button>
+              </div>
+            </div>
+          ) : verseSettingsState.joined.length === 0 ? (
+            <div className="main-verse-settings-empty">
+              <p>No verses joined yet. Join one from Verse Hub.</p>
+              <div className="main-verse-settings-footer-actions">
+                <button
+                  type="button"
+                  className="main-verse-settings-cta"
+                  onClick={() => {
+                    setVerseSettingsOpen(false);
+                    navigate("/main/verses");
+                  }}
+                >
+                  Open Verse Hub
+                </button>
+                <button
+                  type="button"
+                  className="main-verse-settings-cta"
+                  onClick={() => {
+                    setVerseSettingsOpen(false);
+                    navigate("/verse-settings");
+                  }}
+                >
+                  Open Verse Settings
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="main-verse-settings-list">
+              <div className="main-verse-settings-default-row">
+                <p>Default verse</p>
+                <select
+                  className="main-verse-settings-select"
+                  value={verseSettingsState.joined.find((verse) => verse.isDefault)?.verseType || ""}
+                  onChange={(event) => {
+                    const value = normalizeVerseKey(event.target.value);
+                    if (!value) return;
+                    void setDefaultVerse(value);
+                  }}
+                  disabled={updatingVerseSetting.startsWith("default:")}
+                >
+                  <option value="" disabled>Choose a joined verse</option>
+                  {verseSettingsState.joined.map((verse) => (
+                    <option key={`default-opt-${verse.verseType}`} value={verse.verseType}>
+                      {verse.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="main-verse-settings-pinned-row">
+                <p>Quick pinned</p>
+                <div className="main-verse-settings-pill-row">
+                  {verseSettingsState.joined.filter((verse) => verse.isPinned).length > 0 ? (
+                    verseSettingsState.joined
+                      .filter((verse) => verse.isPinned)
+                      .map((verse) => (
+                        <span key={`pin-pill-${verse.verseType}`} className="main-verse-settings-pill">
+                          {verse.title}
+                        </span>
+                      ))
+                  ) : (
+                    <span className="main-verse-settings-pill is-empty">No pinned verses yet</span>
+                  )}
+                </div>
+              </div>
+
+              {verseSettingsState.joined.map((verse) => {
+                const verseKey = normalizeVerseKey(verse.verseType);
+                const comingSoon = isComingSoonVerse(verseKey);
+                return (
+                  <div key={`vs-${verseKey}`} className="main-verse-settings-row">
+                    <div>
+                      <p>{verse.title || verseKey}</p>
+                      <small>
+                        {verse.isDefault
+                          ? "Default"
+                          : verse.isPinned
+                            ? "Pinned"
+                            : verse.isFavourite
+                              ? "Favourite"
+                              : "Joined"}
+                      </small>
+                    </div>
+                    <div className="main-verse-settings-actions">
+                      <button
+                        type="button"
+                        className="main-verse-settings-action-btn"
+                        onClick={() => setDefaultVerse(verseKey)}
+                        disabled={updatingVerseSetting === `default:${verseKey}` || verse.isDefault}
+                      >
+                        {verse.isDefault ? "Default" : "Set default"}
+                      </button>
+                      <button
+                        type="button"
+                        className="main-verse-settings-action-btn"
+                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned)}
+                        disabled={updatingVerseSetting === `pin:${verseKey}`}
+                      >
+                        {verse.isPinned ? "Unpin" : "Pin"}
+                      </button>
+                      <button
+                        type="button"
+                        className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
+                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite)}
+                        disabled={updatingVerseSetting === `fav:${verseKey}`}
+                        aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
+                      >
+                        <Star
+                          size={13}
+                          className={`main-verse-settings-fav-star${verse.isFavourite ? " is-on" : ""}`}
+                          fill={verse.isFavourite ? "currentColor" : "none"}
+                        />
+                        <span>{verse.isFavourite ? "Favourited" : "Favourite"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="main-verse-settings-action-btn"
+                        onClick={() => {
+                          setVerseSettingsOpen(false);
+                          openVerseFromMain(verseKey);
+                        }}
+                      >
+                        {comingSoon ? "Coming soon" : "Enter Verse"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="main-verse-settings-footer-actions">
+                <button
+                  type="button"
+                  className="main-verse-settings-cta"
+                  onClick={() => {
+                    setVerseSettingsOpen(false);
+                    navigate("/verse-settings");
+                  }}
+                >
+                  Open Verse Settings
+                </button>
+              </div>
+            </div>
+          )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {verseSettingsOpen && !isTabletChromeLayout ? (
         <div className="main-verse-settings-drawer">
           <div className="main-verse-settings-head">
             <h3>Verse Settings</h3>
