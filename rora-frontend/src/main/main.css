@@ -3755,7 +3755,7 @@ body.main-shell-viewport-lock {
 .main-media-comment-reply {
   border: none;
   background: transparent;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   padding: 0;
   font-size: .68rem;
   width: fit-content;
@@ -11252,7 +11252,7 @@ body.main-shell-viewport-lock {
 .main-profile-replies-toggle {
   border: none;
   background: transparent;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   font-size: .78rem;
   padding: 0;
   text-decoration: none;
@@ -11826,7 +11826,7 @@ body.main-shell-viewport-lock {
   background: transparent;
   padding: 0;
   font-size: .8rem;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   text-align: left;
   cursor: pointer;
   transition: color .15s;
@@ -11836,10 +11836,10 @@ body.main-shell-viewport-lock {
 }
 .main-profile-focused-post-comments-toggle.is-empty {
   cursor: default;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
 }
 .main-profile-focused-post-comments-toggle.is-empty:hover {
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
 }
 .main-profile-collapse {
   display: grid;
@@ -11886,7 +11886,7 @@ body.main-shell-viewport-lock {
   width: fit-content;
   border: none;
   background: transparent;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   padding: 0;
   font-size: .78rem;
   text-decoration: none;
@@ -12030,7 +12030,7 @@ body.main-shell-viewport-lock {
   width: fit-content;
   border: none;
   background: transparent;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   padding: 0;
   font-size: .74rem;
   text-decoration: none;
@@ -12079,7 +12079,7 @@ body.main-shell-viewport-lock {
 .main-profile-replies-toggle {
   border: none;
   background: transparent;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
   font-size: .78rem;
   padding: 0;
   text-decoration: none;
@@ -12093,7 +12093,7 @@ body.main-shell-viewport-lock {
   opacity: .8;
   cursor: default;
   text-decoration: none;
-  color: var(--main-muted);
+  color: rgba(232, 238, 250, 0.62);
 }
 
 /* Main Settings */
@@ -16574,6 +16574,20 @@ body.main-shell-viewport-lock {
     max-height: 70vh;
   }
 
+  /* Reduced hero height for short-portrait viewports (iPad 9th gen with browser chrome) */
+  @media (max-height: 999px) {
+    .main-verses-section.is-tablet-layout .main-verse-hero-column {
+      height: 60vh;
+      min-height: 60vh;
+      max-height: 60vh;
+    }
+    .main-verses-section.is-tablet-layout .main-verse-hero-column.is-owned-showcase {
+      height: 60vh;
+      min-height: 60vh;
+      max-height: 60vh;
+    }
+  }
+
   .main-verses-section.is-tablet-layout .main-hero-shell {
     flex: 1 1 auto;
     height: 100%;
@@ -17491,6 +17505,39 @@ body.main-shell-viewport-lock {
   .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack {
     padding-bottom: 0;
     margin-bottom: 0;
+  }
+
+  /* ─── Range 3a: 890–999px (short-portrait) ─────────────── */
+  /* iPad 9th gen portrait with browser chrome, real viewport ~950px */
+  @media (min-height: 890px) and (max-height: 999px) {
+    .main-overview-section.is-tablet-layout .main-cockpit-layout {
+      gap: clamp(.4rem, 2vw, .8rem);
+      padding: 10px 12px clamp(72px, 10.5vh, 100px);
+    }
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
+      --_orbit-slot-w: clamp(148px, 28%, 230px);
+      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
+      min-height: clamp(350px, 60vh, 430px);
+    }
+    .main-overview-section.is-tablet-layout .main-account-core {
+      width: clamp(105px, 13vw, 175px);
+      height: clamp(105px, 13vw, 175px);
+      top: 58%;
+    }
+    /* Slot positions — tighter vertical to prevent bottom overflow */
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 12%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 34%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 34%; left: 84%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 80%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 80%; left: 84%; }
+
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
+      width: min(240px, 100%);
+      min-height: clamp(105px, 16vw, 180px);
+    }
+    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 190px; }
   }
 
   /* ─── Range 3b: 1000–1079px (medium-tall) ────────────── */
