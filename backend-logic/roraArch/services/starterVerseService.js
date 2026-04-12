@@ -25,6 +25,8 @@ function normalizeStarterVerseRows(rows = []) {
   return normalized;
 }
 
+const STARTER_VERSE_KEYS = new Set(["aesthetics", "aesthetic"]);
+
 export async function listActiveStarterVerses() {
   const { data, error } = await supabase
     .from("verses")
@@ -34,7 +36,8 @@ export async function listActiveStarterVerses() {
     .order("verse_id", { ascending: true });
 
   if (error) throw error;
-  return normalizeStarterVerseRows(data || []);
+  const all = normalizeStarterVerseRows(data || []);
+  return all.filter((row) => STARTER_VERSE_KEYS.has(row.templateKey));
 }
 
 export async function ensureStarterVerseMemberships(user) {

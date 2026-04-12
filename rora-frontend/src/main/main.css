@@ -79,6 +79,14 @@ body.main-shell-viewport-lock {
   box-sizing: border-box;
 }
 
+/* Remove sticky focus outlines on mouse/touch clicks — keep for keyboard nav */
+.main-shell-root button:focus:not(:focus-visible),
+.main-shell-root [role="button"]:focus:not(:focus-visible),
+.main-shell-root a:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
 .main-shell-root::before {
   content: "";
   position: fixed;
@@ -599,6 +607,13 @@ body.main-shell-viewport-lock {
   border: 1px solid var(--main-border);
   background: rgba(255,255,255,.02);
   white-space: nowrap;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+
+.main-top-browse-toggle:hover {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.06);
+  transform: translateY(-1px);
 }
 
 .main-top-browse-toggle span {
@@ -608,6 +623,12 @@ body.main-shell-viewport-lock {
 
 .main-top-preview-back-btn {
   background: rgba(255,255,255,.04);
+}
+
+.main-top-preview-back-btn:hover {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.08);
+  transform: translateY(-1px);
 }
 
 .main-top-preview-back-circle {
@@ -624,6 +645,11 @@ body.main-shell-viewport-lock {
   flex-shrink: 0;
   margin-left: 8px;
 }
+.main-top-preview-back-circle:hover {
+  border-color: rgba(255,255,255,.34);
+  transform: translateY(-1px);
+}
+
 .main-top-browse-close-btn {
   border-color: rgba(255,255,255,.16);
   background: transparent;
@@ -636,6 +662,7 @@ body.main-shell-viewport-lock {
   gap: 8px;
   line-height: 1;
   padding: 0 15px;
+  transition: border-color .15s, background .15s, transform .15s;
 }
 
 .main-top-browse-exit-btn svg {
@@ -652,6 +679,13 @@ body.main-shell-viewport-lock {
   margin: 0;
 }
 
+.main-top-browse-exit-btn:hover,
+.main-top-preview-exit-btn:hover {
+  border-color: rgba(255,255,255,.34);
+  background: rgba(255,255,255,.06);
+  transform: translateY(-1px);
+}
+
 .main-top-preview-exit-btn {
   display: inline-flex;
   align-items: center;
@@ -659,6 +693,7 @@ body.main-shell-viewport-lock {
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
+  transition: border-color .15s, background .15s, transform .15s;
 }
 
 .main-top-preview-exit-btn svg {
@@ -731,6 +766,7 @@ body.main-shell-viewport-lock {
   border-radius: 50%;
   border: 1px solid var(--main-border);
   background: rgba(255,255,255,.02);
+  transition: border-color .15s, background .15s, transform .15s;
 }
 .main-top-profile-back-btn {
   border-color: rgba(255,255,255,.2);
@@ -3542,6 +3578,7 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  transition: border-color .15s, background .15s, color .15s, transform .15s;
 }
 
 .main-media-tile-action.is-on {
@@ -3549,11 +3586,11 @@ body.main-shell-viewport-lock {
   background: rgba(255,255,255,.09);
 }
 
-.main-media-tile-action:hover:not(:disabled),
-.main-media-tile-action:focus-visible:not(:disabled) {
+.main-media-tile-action:hover:not(:disabled) {
   border-color: rgba(255,255,255,.4);
   background: rgba(255,255,255,.14);
   color: rgba(248,251,255,.98);
+  transform: translateY(-1px);
 }
 
 .main-media-tile-action:disabled {
@@ -3573,17 +3610,17 @@ body.main-shell-viewport-lock {
   background: rgba(255,255,255,.12);
 }
 
-.main-media-tile-action.is-liked:hover:not(:disabled),
-.main-media-tile-action.is-liked:focus-visible:not(:disabled) {
+.main-media-tile-action.is-liked:hover:not(:disabled) {
   border-color: rgba(255,96,132,.98);
   background: rgba(255,45,88,.46);
   color: #ff9fba;
+  transform: translateY(-1px);
 }
 
-.main-media-tile-action.is-saved:hover:not(:disabled),
-.main-media-tile-action.is-saved:focus-visible:not(:disabled) {
+.main-media-tile-action.is-saved:hover:not(:disabled) {
   border-color: rgba(255,255,255,.56);
   background: rgba(255,255,255,.2);
+  transform: translateY(-1px);
 }
 
 .main-media-tile-comments {
@@ -3718,16 +3755,16 @@ body.main-shell-viewport-lock {
 .main-media-comment-reply {
   border: none;
   background: transparent;
-  color: rgba(214,225,240,.92);
+  color: var(--main-muted);
   padding: 0;
   font-size: .68rem;
   width: fit-content;
+  cursor: pointer;
+  transition: color .15s;
 }
 
-.main-media-comment-reply:hover,
-.main-media-comment-reply:focus-visible {
-  color: rgba(246,250,255,.98);
-  text-decoration: underline;
+.main-media-comment-reply:hover {
+  color: rgba(247,250,255,.98);
 }
 
 .main-media-comment-replies {
@@ -11215,10 +11252,12 @@ body.main-shell-viewport-lock {
 .main-profile-replies-toggle {
   border: none;
   background: transparent;
-  color: rgba(236,242,252,.85);
+  color: var(--main-muted);
   font-size: .78rem;
   padding: 0;
   text-decoration: none;
+  cursor: pointer;
+  transition: color .15s;
 }
 .main-profile-replies-toggle:disabled {
   opacity: .45;
@@ -11787,15 +11826,20 @@ body.main-shell-viewport-lock {
   background: transparent;
   padding: 0;
   font-size: .8rem;
-  color: rgba(215,225,240,.9);
+  color: var(--main-muted);
   text-align: left;
   cursor: pointer;
+  transition: color .15s;
 }
 .main-profile-focused-post-comments-toggle:hover {
-  color: rgba(245,250,255,.98);
+  color: rgba(247,250,255,.98);
 }
 .main-profile-focused-post-comments-toggle.is-empty {
   cursor: default;
+  color: var(--main-muted);
+}
+.main-profile-focused-post-comments-toggle.is-empty:hover {
+  color: var(--main-muted);
 }
 .main-profile-collapse {
   display: grid;
@@ -11842,13 +11886,15 @@ body.main-shell-viewport-lock {
   width: fit-content;
   border: none;
   background: transparent;
-  color: rgba(214,225,240,.9);
+  color: var(--main-muted);
   padding: 0;
   font-size: .78rem;
   text-decoration: none;
+  cursor: pointer;
+  transition: color .15s;
 }
 .main-profile-thread-compose-trigger:hover {
-  color: rgba(246,250,255,.98);
+  color: rgba(247,250,255,.98);
 }
 .main-profile-thread-compose-trigger:disabled {
   opacity: .52;
@@ -11984,13 +12030,15 @@ body.main-shell-viewport-lock {
   width: fit-content;
   border: none;
   background: transparent;
-  color: rgba(214,225,240,.9);
+  color: var(--main-muted);
   padding: 0;
   font-size: .74rem;
   text-decoration: none;
+  cursor: pointer;
+  transition: color .15s;
 }
 .main-profile-thread-reply-btn:hover {
-  color: rgba(246,250,255,.98);
+  color: rgba(247,250,255,.98);
 }
 .main-profile-thread-reply-btn:disabled {
   opacity: .52;
@@ -12031,10 +12079,12 @@ body.main-shell-viewport-lock {
 .main-profile-replies-toggle {
   border: none;
   background: transparent;
-  color: rgba(236,242,252,.85);
+  color: var(--main-muted);
   font-size: .78rem;
   padding: 0;
   text-decoration: none;
+  cursor: pointer;
+  transition: color .15s;
 }
 .main-profile-replies-toggle.is-clickable:hover {
   color: rgba(247,250,255,.98);
@@ -12043,6 +12093,7 @@ body.main-shell-viewport-lock {
   opacity: .8;
   cursor: default;
   text-decoration: none;
+  color: var(--main-muted);
 }
 
 /* Main Settings */
@@ -12588,6 +12639,33 @@ body.main-shell-viewport-lock {
   min-width: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.main-settings-text-input {
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.06);
+  color: var(--main-text);
+  padding: 7px 11px;
+  font-size: .76rem;
+  font-family: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-settings-text-input::placeholder {
+  color: var(--main-muted);
+}
+
+.main-settings-text-input:focus {
+  outline: none;
+  border-color: rgba(255,255,255,.36);
+  background: rgba(255,255,255,.09);
+}
+
+.main-settings-text-input:disabled {
+  opacity: .62;
+  cursor: not-allowed;
 }
 
 .main-settings-connected-status {

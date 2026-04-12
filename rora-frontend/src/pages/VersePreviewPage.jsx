@@ -8,6 +8,7 @@ import { MainContext } from "../main/MainContext.jsx";
 import { useAuth } from "../useAuth.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
 import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
+import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
 import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
 import "../main/main.css";
 
@@ -112,17 +113,21 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const nativeTitleClassName = `${verseMeta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
   const usesShellBackground = embeddedShell && typeof setVerseShellBackground === "function";
   const isAuthedViewer = !!(user && preview?.viewer?.authenticated);
-  const ctaKind = !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
-  const ctaLabel = !isAuthedViewer
-    ? "Enter"
-    : ctaKind === "join"
-      ? "Join Verse"
-      : ctaKind === "invite_required"
-        ? "Invite required"
-        : "Enter Verse";
+  const comingSoon = isComingSoonVerse(verseKey);
+  const ctaKind = comingSoon ? "coming_soon" : !isAuthedViewer ? "enter" : String(preview?.viewer?.cta || "enter").trim().toLowerCase();
+  const ctaLabel = comingSoon
+    ? "Coming soon"
+    : !isAuthedViewer
+      ? "Enter"
+      : ctaKind === "join"
+        ? "Join Verse"
+        : ctaKind === "invite_required"
+          ? "Invite required"
+          : "Enter Verse";
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;
+    if (comingSoon) return;
 
     if (!user) {
       navigate("/login");
@@ -163,7 +168,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
     }
 
     navigate(`/verse/${encodeURIComponent(preview.verse.slug)}/feed`);
-  }, [ctaKind, loadPreview, navigate, preview, previewTitle, user]);
+  }, [comingSoon, ctaKind, loadPreview, navigate, preview, previewTitle, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -220,7 +225,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                                 type="button"
                                 className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                                 onClick={() => void handlePrimaryAction()}
-                                disabled={joining || ctaKind === "invite_required"}
+                                disabled={joining || comingSoon || ctaKind === "invite_required"}
                               >
                                 {joining ? "Joining..." : ctaLabel}
                               </button>
@@ -244,7 +249,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                               type="button"
                               className="main-enter-verse-btn main-myverses-overlayEnterBtn"
                               onClick={() => void handlePrimaryAction()}
-                              disabled={joining || ctaKind === "invite_required"}
+                              disabled={joining || comingSoon || ctaKind === "invite_required"}
                             >
                               {joining ? "Joining..." : ctaLabel}
                             </button>

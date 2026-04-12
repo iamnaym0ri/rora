@@ -1169,8 +1169,6 @@ export default function VersesSection({ versePriorityContext = null }) {
                 <div
                   key={`rec-${key}`}
                   className="main-rec-entry"
-                  onMouseEnter={() => setFocusVerseKey(key)}
-                  onFocus={() => setFocusVerseKey(key)}
                   onClick={() => setFocusVerseKey(key)}
                   onKeyDown={(event) => {
                     if (event.currentTarget !== event.target) return;
