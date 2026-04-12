@@ -16552,14 +16552,14 @@ body.main-shell-viewport-lock {
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hub-grid {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 14px;
     padding-top: 10px;
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    align-items: start;
-    justify-items: center;
+    align-items: center;
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hero-column {
@@ -16567,24 +16567,28 @@ body.main-shell-viewport-lock {
     max-width: 100%;
     margin: 0 auto;
     padding: 20px 20px 24px;
-    align-self: start;
-    flex: 0 0 auto;
-    height: 70vh;
-    min-height: 70vh;
-    max-height: 70vh;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 64vh;
   }
 
-  /* Reduced hero height for short-portrait viewports (iPad 9th gen with browser chrome) */
-  @media (max-height: 999px) {
-    .main-verses-section.is-tablet-layout .main-verse-hero-column {
-      height: 60vh;
-      min-height: 60vh;
-      max-height: 60vh;
+  /* ─── Linked hero card height (preview page only) ───────────────────
+     Verse hub + My Verses hero cards now use flex: 1 to fill remaining
+     space — they automatically produce the same bottom gap regardless
+     of header content differences.  Preview page still needs a fixed
+     height since its container layout differs.
+     ──────────────────────────────────────────────────────────────────── */
+  .main-verses-section.is-tablet-layout {
+    --_hero-h: 70vh;
+  }
+  @media (max-height: 969px) {
+    .main-verses-section.is-tablet-layout {
+      --_hero-h: 60vh;
     }
-    .main-verses-section.is-tablet-layout .main-verse-hero-column.is-owned-showcase {
-      height: 60vh;
-      min-height: 60vh;
-      max-height: 60vh;
+  }
+  @media (min-height: 970px) and (max-height: 999px) {
+    .main-verses-section.is-tablet-layout {
+      --_hero-h: calc(640px + (100vh - 970px) * 2.0);
     }
   }
 
@@ -16603,8 +16607,11 @@ body.main-shell-viewport-lock {
   .main-verses-section.is-tablet-layout .main-myverses-showcaseGrid {
     width: min(100%, 45.5rem);
     margin: 0 auto;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 14px;
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hero-column.is-owned-showcase,
@@ -16615,21 +16622,44 @@ body.main-shell-viewport-lock {
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hero-column.is-owned-showcase {
-    height: 70vh;
-    min-height: 70vh;
-    max-height: 70vh;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 64vh;
   }
 
+  /* Preview page — ensure parent chain passes height to hero card */
+  .main-verses-section.is-tablet-layout .main-verse-preview-showcaseWrap {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-verses-section.is-tablet-layout .main-verse-preview-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main-verses-section.is-tablet-layout .main-verse-preview-group {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
   .main-verses-section.is-tablet-layout .main-myverses-showcaseGrid.is-preview-page {
     min-height: 0;
     width: min(100%, 48rem);
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
   }
 
   .main-verses-section.is-tablet-layout .main-myverses-showcaseGrid.is-preview-page .main-verse-hero-column.is-owned-showcase {
     width: min(100%, 48rem);
-    height: clamp(800px, 79vh, 750px);
-    min-height: clamp(420px, 56vh, 640px);
-    max-height: clamp(900px, 90vh, 900px);
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 72vh;
   }
 
   .main-verses-section.is-tablet-layout .main-myverses-showcaseHeroOverlay {
@@ -16802,6 +16832,26 @@ body.main-shell-viewport-lock {
   .main-top-chrome.is-verse-browse .main-top-browse-exit-btn span {
     font-size: .98rem;
     line-height: 1;
+  }
+
+  .main-verses-section.is-tablet-layout .main-verse-hub-head.is-library-mode {
+    padding-left: 25px;
+    padding-right: 25px;
+    width: 100%;
+  }
+  .main-verses-section.is-tablet-layout .main-verse-library-controls {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .main-verses-section.is-tablet-layout .main-verse-library-filter {
+    min-width: 180px;
+    max-width: 200px;
+    flex: 0 0 auto;
+  }
+  .main-verses-section.is-tablet-layout .main-verse-library-filter select {
+    min-height: 44px;
+    font-size: .85rem;
+    padding: 0 12px;
   }
 
   .main-verses-section.is-tablet-layout.is-browse .main-verse-library-row > * {
@@ -17538,6 +17588,47 @@ body.main-shell-viewport-lock {
       min-height: clamp(105px, 16vw, 180px);
     }
     .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 190px; }
+  }
+
+  /* ─── Smooth scaling 970–999px ──────────────────────────────────────
+     Formula: value = base_970 + (target_1000 − base_970) × (100vh − 970px) / 30
+     Simplified: calc(base + (100vh − 970px) × rate)
+     At 970px → base values.  At 999px → ~R3b values.  Pixel-perfect linear ramp.
+     ──────────────────────────────────────────────────────────────────── */
+  @media (min-height: 970px) and (max-height: 999px) {
+    .main-overview-section.is-tablet-layout .main-cockpit-layout {
+      gap: clamp(.48rem, 2.3vw, 1rem);
+      /* bottom-pad: 100px→112px  rate 0.4/px */
+      padding: 15px 12px calc(100px + (100vh - 970px) * 0.4);
+    }
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
+      --_orbit-slot-w: clamp(155px, 29%, 240px);
+      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
+      /* min-h: 430px→475px  rate 1.5/px */
+      min-height: calc(430px + (100vh - 970px) * 1.5);
+    }
+    .main-overview-section.is-tablet-layout .main-account-core {
+      width: clamp(115px, 13.5vw, 190px);
+      height: clamp(115px, 13.5vw, 190px);
+      top: 58.5%;
+    }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 13%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 35%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 35%; left: 84%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 81%; left: 15%; }
+    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 81%; left: 84%; }
+
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
+    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
+      width: min(250px, 100%);
+      /* min-h: 125px→140px  rate 0.5/px */
+      min-height: calc(125px + (100vh - 970px) * 0.5);
+    }
+    /* widget min-h: 190px→210px  rate 0.667/px */
+    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body {
+      min-height: calc(190px + (100vh - 970px) * 0.667);
+    }
   }
 
   /* ─── Range 3b: 1000–1079px (medium-tall) ────────────── */
