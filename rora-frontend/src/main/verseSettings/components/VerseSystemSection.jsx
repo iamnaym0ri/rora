@@ -56,16 +56,18 @@ export default function VerseSystemSection({
                     <span className="main-verse-root-row-error">{errorByKeyPath.get(keyPath)}</span>
                   ) : null}
                 </div>
-                <SettingsToggle
-                  checked={value}
-                  disabled={saving || disabledByParent}
-                  ariaLabel={field.label}
-                  onChange={(next) => {
-                    if (typeof onFieldChange === "function") {
-                      onFieldChange(group.key, field.key, next);
-                    }
-                  }}
-                />
+                <div className="main-settings-row-control">
+                  <SettingsToggle
+                    checked={value}
+                    disabled={saving || disabledByParent}
+                    ariaLabel={field.label}
+                    onChange={(next) => {
+                      if (typeof onFieldChange === "function") {
+                        onFieldChange(group.key, field.key, next);
+                      }
+                    }}
+                  />
+                </div>
               </div>
             );
           })}

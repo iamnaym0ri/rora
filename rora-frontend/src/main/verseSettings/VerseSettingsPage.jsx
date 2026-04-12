@@ -18,7 +18,11 @@ import useBlocks from "./hooks/useBlocks.js";
 import useJoinedVerseList from "./hooks/useJoinedVerseList.js";
 import useVerseRootSettings from "./hooks/useVerseRootSettings.js";
 import LoadingState from "../../components/LoadingState.jsx";
-import { buildVerseSystemDefaults, VERSE_SYSTEM_GROUPS } from "./lib/verseSettingsRegistry.js";
+import {
+  buildVerseSystemDefaults,
+  OVERRIDE_FIELD_DEFINITIONS,
+  VERSE_SYSTEM_GROUPS,
+} from "./lib/verseSettingsRegistry.js";
 import "../main.css";
 
 const OVERRIDES_SECTION = {
@@ -167,6 +171,10 @@ export default function VerseSettingsPage() {
   const contentScrollerRef = useRef(null);
 
   const dirtyCount = dirtyVerseSystemGroups.length + Object.keys(dirtyOverridePatch || {}).length;
+  const verseSystemFieldCount = useMemo(
+    () => VERSE_SYSTEM_GROUPS.reduce((total, group) => total + (Array.isArray(group.fields) ? group.fields.length : 0), 0),
+    []
+  );
 
   const errorByKeyPath = useMemo(() => {
     const map = new Map();
@@ -367,6 +375,33 @@ export default function VerseSettingsPage() {
     </div>
   );
 
+  const statusCard = (
+    <div className="main-settings-status-card">
+      <h3>Status</h3>
+      <p>
+        <span>Schema version</span>
+        <strong>{meta.version || 1}</strong>
+      </p>
+      <p>
+        <span>System controls</span>
+        <strong>{verseSystemFieldCount}</strong>
+      </p>
+      <p>
+        <span>Override fields</span>
+        <strong>{OVERRIDE_FIELD_DEFINITIONS.length}</strong>
+      </p>
+      <p>
+        <span>Joined verses</span>
+        <strong>{joinedRows.length}</strong>
+      </p>
+      <p>
+        <span>Blocked users</span>
+        <strong>{blocks.length}</strong>
+      </p>
+      <small>Verse settings stays visually aligned with main settings while keeping verse-specific controls separate.</small>
+    </div>
+  );
+
   let content = null;
 
   if (loading) {
@@ -478,6 +513,7 @@ export default function VerseSettingsPage() {
             onSelect={scrollToSection}
           />
         )}
+        status={statusCard}
         footer={(
           <SettingsFooterBar
             visible={hasDirty}

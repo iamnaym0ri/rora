@@ -1,4 +1,4 @@
-export default function VerseSettingsLayout({ header, rail, children, footer, contentScrollerRef = null }) {
+export default function VerseSettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null }) {
   return (
     <div className="main-verse-root-shell">
       <header className="main-verse-root-top">{header}</header>
@@ -9,6 +9,7 @@ export default function VerseSettingsLayout({ header, rail, children, footer, co
             <div className="main-verse-root-content">{children}</div>
           </div>
         </main>
+        {status ? <aside className="main-settings-status-wrap">{status}</aside> : null}
       </div>
       {footer}
     </div>
