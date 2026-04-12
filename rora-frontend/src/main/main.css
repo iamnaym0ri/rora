@@ -17181,27 +17181,34 @@ body.main-shell-viewport-lock {
     overflow: hidden;
   }
 
+  /* ─── Overview base: 1000px reference look, dvh-scaled ──────────────
+     All height-dependent values use dvh so they track the real visible
+     viewport on iOS Safari. The orbit uses flex:1 to fill available
+     space. Slot positions use % of orbit height — they scale naturally.
+     Reference: 1000px dev-tools layout.
+     ──────────────────────────────────────────────────────────────────── */
   .main-overview-section.is-tablet-layout .main-cockpit-layout {
     display: flex;
     flex-direction: column;
-    gap: clamp(.5rem, 2.5vw, .7rem);
-    padding: 15px 12px clamp(80px, 12vh, 120px);
+    gap: clamp(.48rem, 1.5dvh, 1rem);
+    padding: 15px 12px clamp(80px, 11.5dvh, 112px);
     height: 100%;
     min-height: 0;
     overflow: hidden;
   }
 
   .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-    --_orbit-slot-w: clamp(160px, 35%, 320px);
+    --_orbit-slot-w: clamp(160px, 30%, 250px);
     --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-    min-height: clamp(560px, 72vh, 720px);
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .main-overview-section.is-tablet-layout .main-account-core {
     left: 50%;
-    top: 60%;
-    width: clamp(160px, 18vw, 215px);
-    height: clamp(160px, 18vw, 215px);
+    top: 59%;
+    width: clamp(110px, 13dvh, 170px);
+    height: clamp(110px, 13dvh, 170px);
   }
 
   .main-overview-section.is-tablet-layout .main-orbit-slot {
@@ -17210,25 +17217,36 @@ body.main-shell-viewport-lock {
     overflow: visible;
   }
 
+  /* Left slots: left edge aligned with widget/stats bar */
+  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left,
   .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left {
-    left: max(var(--_orbit-slot-half), 18%);
-    top: 85%;
+    transform: translate(0, -50%);
+    left: 0;
   }
   .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left {
-    left: max(var(--_orbit-slot-half), 18%);
-    top: 35%;
+    top: 36%;
   }
-  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center {
-    left: 50%;
-    top: 10%;
+  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left {
+    top: 82%;
+  }
+
+  /* Right slots: right edge aligned with widget/stats bar */
+  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right,
+  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right {
+    transform: translate(-100%, -50%);
+    left: 100%;
   }
   .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right {
-    left: min(calc(100% - var(--_orbit-slot-half)), 82%);
-    top: 35%;
+    top: 36%;
   }
   .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right {
-    left: min(calc(100% - var(--_orbit-slot-half)), 82%);
-    top: 85%;
+    top: 82%;
+  }
+
+  /* Top-center slot: centered */
+  .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center {
+    left: 50%;
+    top: 14%;
   }
 
   .main-overview-section.is-tablet-layout .main-orbit-label {
@@ -17240,8 +17258,8 @@ body.main-shell-viewport-lock {
   .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
   .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
   .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-    width: min(300px, 100%);
-    min-height: clamp(130px, 19vw, 225px);
+    width: min(clamp(200px, 26dvh, 260px), 100%);
+    min-height: clamp(100px, 13dvh, 175px);
     min-width: 140px;
   }
 
@@ -17543,252 +17561,22 @@ body.main-shell-viewport-lock {
     padding: .3rem;
   }
 
-  /* ─── Tablet Overview height sub-ranges ──────────────────────────────
-     5 viewport-height breakpoints that layer on top of .is-tablet-layout.
-     Each range overrides: orbit sizing, slot positions (top %), core
-     avatar position, slot card sizing, widget clearance, and bottom
-     padding to clear the section nav. Slot top% values correspond
-     exactly to the SVG connector start-y in OverviewSection.jsx.
-     ─────────────────────────────────────────────────────────────────── */
-
-  /* Base widget-stack clearance — let parent cockpit-layout padding handle nav gap */
+  /* Widget-stack clearance — flex: none so orbit takes remaining space */
   .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack {
     padding-bottom: 0;
     margin-bottom: 0;
+    flex: 0 0 auto;
+    width: 100%;
   }
 
-  /* ─── Range 3a: 890–999px (short-portrait) ─────────────── */
-  /* iPad 9th gen portrait with browser chrome, real viewport ~950px */
-  @media (min-height: 890px) and (max-height: 999px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.4rem, 2vw, .8rem);
-      padding: 10px 12px clamp(72px, 10.5vh, 100px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(148px, 28%, 230px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(350px, 60vh, 430px);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(105px, 13vw, 175px);
-      height: clamp(105px, 13vw, 175px);
-      top: 58%;
-    }
-    /* Slot positions — tighter vertical to prevent bottom overflow */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 12%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 34%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 34%; left: 84%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 80%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 80%; left: 84%; }
+} /* end 600–1399px width gate */
 
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(240px, 100%);
-      min-height: clamp(105px, 16vw, 180px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 190px; }
-  }
+/* ─── No more height sub-ranges needed ───────────────────────────────
+   The base uses dvh + flex:1 so the overview adapts to any viewport
+   height automatically. Same 1000px-reference look at every size.
+   ──────────────────────────────────────────────────────────────────── */
 
-  /* ─── Smooth scaling 970–999px ──────────────────────────────────────
-     Formula: value = base_970 + (target_1000 − base_970) × (100vh − 970px) / 30
-     Simplified: calc(base + (100vh − 970px) × rate)
-     At 970px → base values.  At 999px → ~R3b values.  Pixel-perfect linear ramp.
-     ──────────────────────────────────────────────────────────────────── */
-  @media (min-height: 970px) and (max-height: 999px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.48rem, 2.3vw, 1rem);
-      /* bottom-pad: 100px→112px  rate 0.4/px */
-      padding: 15px 12px calc(100px + (100vh - 970px) * 0.4);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(155px, 29%, 240px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      /* min-h: 430px→475px  rate 1.5/px */
-      min-height: calc(430px + (100vh - 970px) * 1.5);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(115px, 13.5vw, 190px);
-      height: clamp(115px, 13.5vw, 190px);
-      top: 58.5%;
-    }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 13%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 35%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 35%; left: 84%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 81%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 81%; left: 84%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(250px, 100%);
-      /* min-h: 125px→140px  rate 0.5/px */
-      min-height: calc(125px + (100vh - 970px) * 0.5);
-    }
-    /* widget min-h: 190px→210px  rate 0.667/px */
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body {
-      min-height: calc(190px + (100vh - 970px) * 0.667);
-    }
-  }
-
-  /* ─── Range 3b: 1000–1079px (medium-tall) ────────────── */
-  /* iPad Air landscape stretched, transitional portrait heights */
-  @media (min-height: 1000px) and (max-height: 1079px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.48rem, 2.3vw, 1rem);
-      padding: 15px 12px clamp(80px, 11.5vh, 112px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(160px, 30%, 250px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(400px, 66vh, 475px);
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(120px, 14vw, 195px);
-      height: clamp(120px, 14vw, 195px);
-      top: 59%;
-    }
-    /* Slot positions — vertical + horizontal, interpolated between R3 and R4 */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 14%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 36%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 36%; left: 84%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 82%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 82%; left: 84%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(260px, 100%);
-      min-height: clamp(120px, 18vw, 200px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 210px; }
-  }
-
-  /* Stepped orbit→widget-stack gap scaling within R3b (1000–1079px) */
-  /* 1000px = base gap ~.48rem, 2 checkpoints across 80px range */
-  @media (min-height: 1026px) and (max-height: 1079px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout { gap: clamp(1.6rem, 6.5vw, 2.3rem); }
-  }
-  @media (min-height: 1053px) and (max-height: 1079px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout { gap: clamp(3.1rem, 8.5vw, 3.5rem); }
-  }
-
-} /* end 600–1399px width gate for R1–R3b */
-
-@media (min-width: 810px) and (max-width: 1032px) and (pointer: coarse), (min-width: 810px) and (max-width: 1032px) and (hover: none), (min-width: 810px) and (max-width: 1032px) and (any-pointer: coarse), (min-width: 810px) and (max-width: 1032px) and (any-hover: none) {
-
-  /* ─── Range 4: 1080–1199px (baseline — current working) ── */
-  /* iPad 10th gen portrait, iPad Air 4/5 portrait, iPad Pro 11" portrait */
-  @media (min-height: 1080px) and (max-height: 1199px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.5rem, 2.5vw, .7rem);
-      padding: 15px 12px clamp(84px, 12vh, 124px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(160px, 30%, 250px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(500px, 70vh, 530px);
-      width: 100%;
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(125px, 15vw, 215px);
-      height: clamp(125px, 15vw, 215px);
-      top: 60%;
-    }
-    /* Slot positions — existing working values, pinned explicitly */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 13%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 38%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 38%; left: 84%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 83%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 83%; left: 84%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(300px, 100%);
-      min-height: clamp(130px, 19vw, 225px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 232px; }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack {
-      width: 100%;
-    }
-
-  }
-
-  /* Stepped orbit→widget-stack gap scaling within R4 (1080–1199px) */
-  /* 1080px = 0 (finetuned base) */
-  @media (min-height: 1112px) and (max-height: 1199px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 20px; }
-  }
-  @media (min-height: 1133px) and (max-height: 1199px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 40px; }
-  }
-  @media (min-height: 1180px) and (max-height: 1199px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 60px; }
-  }
-  @media (min-height: 1194px) and (max-height: 1199px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 72px; }
-  }
-
-  /* ─── Range 5: 1200–1400px (tall portrait) ─────────── */
-  /* iPad Pro 12.9" portrait, iPad Pro 13" M4 portrait, Tab S9 Ultra portrait */
-  @media (min-height: 1200px) and (max-height: 1400px) {
-    .main-overview-section.is-tablet-layout .main-cockpit-layout {
-      gap: clamp(.55rem, 2.8vw, .8rem);
-      padding: 18px 12px clamp(90px, 13vh, 130px);
-    }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit {
-      --_orbit-slot-w: clamp(160px, 30%, 250px);
-      --_orbit-slot-half: calc(var(--_orbit-slot-w) / 2);
-      min-height: clamp(500px, 72vh, 615px);
-      width: 100%;
-    }
-    .main-overview-section.is-tablet-layout .main-account-core {
-      width: clamp(140px, 15vw, 230px);
-      height: clamp(140px, 15vw, 230px);
-      top: 60%;
-    }
-    /* Slot positions — same as R4, spacious screen has room */
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-center    { top: 12%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-left      { top: 36%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-top-right     { top: 36%; left: 85%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-left   { top: 83%; left: 15%; }
-    .main-overview-section.is-tablet-layout .main-orbit-slot.slot-bottom-right  { top: 83%; left: 85%; }
-
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-minimal,
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit .vf-cockpit-slot.is-empty {
-      width: min(300px, 100%);
-      min-height: clamp(140px, 20vw, 240px);
-    }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-body  { min-height: 260px; }
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack {
-      width: 100%;
-    }
-  }
-
-  /* Stepped orbit→widget-stack gap scaling within R5 (1200–1400px) */
-  /* 1200px = 0 (finetuned base) */
-  @media (min-height: 1246px) and (max-height: 1400px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 20px; }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit { min-height: clamp(505px, 74vh, 635px); }
-  }
-  @media (min-height: 1312px) and (max-height: 1400px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 40px; }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit { min-height: clamp(510px, 76vh, 655px); }
-  }
-  @media (min-height: 1366px) and (max-height: 1400px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 60px; }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit { min-height: clamp(515px, 78vh, 675px); }
-  }
-  @media (min-height: 1388px) and (max-height: 1400px) {
-    .main-overview-section.is-tablet-layout .main-overview-tablet-widget-stack { margin-top: 72px; }
-    .main-overview-section.is-tablet-layout .main-cockpit-orbit { min-height: clamp(520px, 80vh, 695px); }
-  }
-
-  /* ─── End tablet Overview height sub-ranges ──────────────────────── */
-
-} /* end 810–1032px width gate for R4–R5 */
+/* ─── 810–1032px gate removed: unified dvh base handles all sizes ─── */
 
 @media (min-width: 600px) and (max-width: 1399px) and (pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (hover: none), (min-width: 600px) and (max-width: 1399px) and (any-pointer: coarse), (min-width: 600px) and (max-width: 1399px) and (any-hover: none) {
 
