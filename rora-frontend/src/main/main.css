@@ -498,7 +498,7 @@ body.main-shell-viewport-lock {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 760px) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
 }
 
 .main-top-left.is-verse-browse {
@@ -648,6 +648,28 @@ body.main-shell-viewport-lock {
   align-items: center;
   justify-content: center;
   font-size: .78rem;
+  line-height: 1;
+  margin: 0;
+}
+
+.main-top-preview-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.main-top-preview-exit-btn svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.main-top-preview-exit-btn span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   margin: 0;
 }
@@ -6743,7 +6765,7 @@ body.main-shell-viewport-lock {
 }
 
 .main-myverses-showcaseGrid.is-preview-page {
-  min-height: clamp(480px, 62vh, 720px);
+  min-height: clamp(540px, 74vh, 820px);
 }
 
 .main-myverses-showcaseGrid.is-empty,
@@ -6897,6 +6919,32 @@ body.main-shell-viewport-lock {
 .main-verse-preview-page.is-shell-embedded .main-myverses-showcaseRail.is-preview-page {
   animation: none;
   transform: none;
+}
+
+@media (min-width: 1181px) {
+  .main-top-chrome.is-desktop-verse-browse {
+    grid-template-columns: auto minmax(0, min(66vw, 820px)) auto;
+    gap: clamp(18px, 3vw, 30px);
+  }
+
+  .main-top-chrome.is-desktop-verse-browse .main-top-search-wrap.is-verse-browse {
+    width: min(100%, 820px);
+    max-width: min(66vw, 820px);
+  }
+
+  .main-top-chrome.is-desktop-verse-browse .main-top-browse-exit-btn {
+    min-width: 196px;
+    padding: 0 18px;
+  }
+
+  .main-top-chrome.is-desktop-verse-browse .main-top-browse-exit-btn span,
+  .main-top-preview-exit-btn span {
+    font-size: .88rem;
+  }
+
+  .main-verse-preview-page:not(.is-tablet-layout) .main-myverses-showcaseGrid.is-preview-page {
+    min-height: clamp(540px, 70vh, 780px);
+  }
 }
 
 .main-verse-preview-viewportBg {
@@ -7426,6 +7474,14 @@ body.main-shell-viewport-lock {
 .main-verse-library-row > * {
   flex: 0 0 clamp(252px, 27vw, 320px);
   scroll-snap-align: start;
+}
+
+.main-verses-section:not(.is-tablet-layout) .main-verse-library-row.is-active-row > * {
+  flex: 0 0 clamp(378px, 40.5vw, 480px);
+}
+
+.main-verses-section:not(.is-tablet-layout) .main-verse-library-row.is-active-row .main-verse-library-cardMedia {
+  aspect-ratio: 2 / 1;
 }
 
 .main-verse-library-card {

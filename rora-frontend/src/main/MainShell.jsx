@@ -211,6 +211,7 @@ function MainShellInner({ customStageContent = null }) {
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
   const [isTabletChromeLayout, setIsTabletChromeLayout] = useState(false);
+  const [isDesktopChromeLayout, setIsDesktopChromeLayout] = useState(false);
   const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
   const [shellBackgroundLayers, setShellBackgroundLayers] = useState({
     base: "",
@@ -312,18 +313,34 @@ function MainShellInner({ customStageContent = null }) {
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const mediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
-    const syncLayout = () => setIsTabletChromeLayout(mediaQueryList.matches);
+    const tabletMediaQueryList = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
+    const desktopMediaQueryList = window.matchMedia("(min-width: 1181px)");
+    const syncLayout = () => {
+      const nextIsTablet = tabletMediaQueryList.matches;
+      setIsTabletChromeLayout(nextIsTablet);
+      setIsDesktopChromeLayout(desktopMediaQueryList.matches && !nextIsTablet);
+    };
 
     syncLayout();
 
-    if (typeof mediaQueryList.addEventListener === "function") {
-      mediaQueryList.addEventListener("change", syncLayout);
-      return () => mediaQueryList.removeEventListener("change", syncLayout);
+    if (
+      typeof tabletMediaQueryList.addEventListener === "function"
+      && typeof desktopMediaQueryList.addEventListener === "function"
+    ) {
+      tabletMediaQueryList.addEventListener("change", syncLayout);
+      desktopMediaQueryList.addEventListener("change", syncLayout);
+      return () => {
+        tabletMediaQueryList.removeEventListener("change", syncLayout);
+        desktopMediaQueryList.removeEventListener("change", syncLayout);
+      };
     }
 
-    mediaQueryList.addListener(syncLayout);
-    return () => mediaQueryList.removeListener(syncLayout);
+    tabletMediaQueryList.addListener(syncLayout);
+    desktopMediaQueryList.addListener(syncLayout);
+    return () => {
+      tabletMediaQueryList.removeListener(syncLayout);
+      desktopMediaQueryList.removeListener(syncLayout);
+    };
   }, []);
 
   useEffect(() => {
@@ -1159,7 +1176,10 @@ function MainShellInner({ customStageContent = null }) {
         </div>
       ) : null}
       <MainSupportProvider activeSection={activeSection}>
-      <header className={`main-top-chrome${isVerseBrowseChrome ? " is-verse-browse" : ""}`} data-section={activeSection}>
+      <header
+        className={`main-top-chrome${isVerseBrowseChrome ? " is-verse-browse" : ""}${isVerseBrowseChrome && isDesktopChromeLayout ? " is-desktop-verse-browse" : ""}`}
+        data-section={activeSection}
+      >
         <div className={`main-top-left${isVerseBrowseChrome ? " is-verse-browse" : ""}`}>
           {!isVerseBrowseChrome ? (
             <p className="main-brand-title">Rora.{shellMeta.titleSuffix}</p>
@@ -1317,7 +1337,7 @@ function MainShellInner({ customStageContent = null }) {
                 title="Exit Verse Library"
               >
                 <LibraryBig size={14} />
-                <span>Exit</span>
+                <span>{isDesktopChromeLayout ? "Exit Verse Library" : "Exit"}</span>
               </button>
             ) : (
               <button
@@ -1497,15 +1517,28 @@ function MainShellInner({ customStageContent = null }) {
             </>
           ) : null}
           {isVersePreviewChrome ? (
-            <button
-              type="button"
-              className="main-circle-btn main-top-preview-back-circle"
-              onClick={returnToVerseLibrary}
-              aria-label="Back to Verse Library"
-              title="Back to Verse Library"
-            >
-              <ArrowLeft size={18} />
-            </button>
+            isDesktopChromeLayout ? (
+              <button
+                type="button"
+                className="main-top-browse-toggle main-top-preview-exit-btn"
+                onClick={returnToVerseLibrary}
+                aria-label="Exit Preview"
+                title="Exit Preview"
+              >
+                <ArrowLeft size={16} />
+                <span>Exit Preview</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="main-circle-btn main-top-preview-back-circle"
+                onClick={returnToVerseLibrary}
+                aria-label="Back to Verse Library"
+                title="Back to Verse Library"
+              >
+                <ArrowLeft size={18} />
+              </button>
+            )
           ) : null}
         </div>
       </header>

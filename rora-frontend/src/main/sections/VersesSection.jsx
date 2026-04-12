@@ -1357,12 +1357,12 @@ export default function VersesSection({ versePriorityContext = null }) {
             </div>
           ) : (
             browseLibraryShelves.map((shelf) => (
-              <section key={shelf.key} className="main-verse-library-shelf">
+              <section key={shelf.key} className={`main-verse-library-shelf${shelf.key === "available-now" ? " is-active-shelf" : ""}`}>
                 <div className="main-verse-library-shelfHead">
                   <h3>{shelf.label}</h3>
                   <span>{shelf.rows.length} domains</span>
                 </div>
-                <div className="main-verse-library-row">
+                <div className={`main-verse-library-row${shelf.key === "available-now" ? " is-active-row" : ""}`}>
                   {shelf.rows.map((row) => {
                     const browseVerseKey = resolveBrowseLibraryVerseKey(row);
                     const rowMeta = getVerseMeta(browseVerseKey, metaMap);
