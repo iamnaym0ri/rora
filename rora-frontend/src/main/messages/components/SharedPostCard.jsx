@@ -1,11 +1,18 @@
 import { useState, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, Share2 } from "lucide-react";
 import { normalizeMedia } from "../lib/messageNormalize.js";
-import { formatShortDate } from "../../utils/verseVisuals.js";
+import { formatShortDate, getVerseMeta } from "../../utils/verseVisuals.js";
 
-function titleCaseVerse(key) {
-  if (!key) return "Verse";
-  return key.charAt(0).toUpperCase() + key.slice(1);
+function resolveVerseFontClass(verseType) {
+  if (!verseType) return "verse-font-default";
+  const meta = getVerseMeta(verseType);
+  return meta?.fontClass || "verse-font-default";
+}
+
+function resolveVerseDisplayName(verseType) {
+  if (!verseType) return "Verse";
+  const meta = getVerseMeta(verseType);
+  return meta?.displayName || `${verseType.charAt(0).toUpperCase()}${verseType.slice(1)} Verse`;
 }
 
 function formatCount(n) {
@@ -65,16 +72,18 @@ export default function SharedPostCard({ sharedContent, messageBody, createdAt, 
     if (onOpenOverlay) onOpenOverlay(safeIndex);
   }, [onOpenOverlay, safeIndex]);
 
-  const verseLabel = sharedContent?.verseType ? titleCaseVerse(sharedContent.verseType) : null;
+  const verseType = sharedContent?.verseType || null;
+  const verseFontClass = verseType ? resolveVerseFontClass(verseType) : "";
+  const verseDisplayName = verseType ? resolveVerseDisplayName(verseType) : null;
   const captionText = sharedContent?.text || "";
   const likeCount = Number(sharedContent?.likeCount || 0);
   const commentCount = Number(sharedContent?.commentCount || 0);
 
   return (
     <div className="shared-post-card" onClick={handleClick} role="button" tabIndex={0}>
-      {verseLabel ? (
-        <div className="shared-post-card-verse">
-          <span>{verseLabel} Verse</span>
+      {verseDisplayName ? (
+        <div className={`shared-post-card-verse ${verseFontClass}`}>
+          <span>{verseDisplayName}</span>
         </div>
       ) : null}
 

@@ -810,6 +810,7 @@ export default function ProfileSection() {
     setComposerOpen,
     setVerseSettingsOpen,
     inboxFocusIntent,
+    pushInboxFocusIntent,
     clearInboxFocusIntent,
   } = useMain();
 
@@ -1562,6 +1563,38 @@ export default function ProfileSection() {
     if (!Number.isFinite(actorId) || actorId <= 0) return;
     openProfileForUser(actorId);
   }, [canOpenCommentActorProfile, openProfileByUsername, openProfileForUser]);
+
+  const openFriendPost = useCallback((friendId, postId, postType) => {
+    const parsedFriendId = Number(friendId);
+    const postKey = String(postId || "").trim();
+    if (!Number.isFinite(parsedFriendId) || parsedFriendId <= 0 || !postKey) return;
+
+    const hasMedia = postType !== "tweet";
+    const entityType = String(postType || "").toLowerCase() === "tweet" ? "tweet" : "post";
+
+    pushInboxFocusIntent({
+      surface: "profile",
+      profileUserId: parsedFriendId,
+      mode: "content",
+      navTarget: {
+        route: "profile",
+        userId: parsedFriendId,
+        postId: postKey,
+        postType: entityType,
+        view: "content",
+      },
+      focusTarget: {
+        surface: "profile",
+        entityType,
+        entityId: postKey,
+        action: "highlight",
+        view: "content",
+      },
+    });
+
+    const profileSearch = entityType === "post" ? `?post=${encodeURIComponent(postKey)}` : "";
+    openProfileForUser(parsedFriendId, profileSearch ? { search: profileSearch } : undefined);
+  }, [openProfileForUser, pushInboxFocusIntent]);
 
   const loadFriendRequestState = useCallback(async () => {
     if (!user?.id || isSelf || isFriend) return;
@@ -4191,6 +4224,7 @@ export default function ProfileSection() {
                 metaMap={metaMap}
                 onProfileRetry={() => void reloadProfileSurface()}
                 connectionsBackground={connectionsBackground}
+                onPostNavigate={openFriendPost}
               />
 
               <div className="main-profile-tabs">

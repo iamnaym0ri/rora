@@ -22,6 +22,7 @@ export default function ProfileActivityBar({
   metaMap,
   onProfileRetry,
   connectionsBackground,
+  onPostNavigate,
 }) {
   const navigate = useNavigate();
   const isSelf = String(viewerRelation || "").toLowerCase() === "self";
@@ -133,6 +134,7 @@ export default function ProfileActivityBar({
             hasFriends={hasFriends}
             onRetry={onProfileRetry}
             onVerseNavigate={navigateToVerse}
+            onPostNavigate={onPostNavigate}
           />
         ) : null}
       </div>

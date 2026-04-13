@@ -2661,7 +2661,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
 
       <div
         ref={viewportRef}
-        className="v-carouselViewport"
+        className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}
         onScroll={onScroll}
         {...(interactionHandlers || {})}
       >

@@ -988,7 +988,7 @@ function AprofX2MediaCarousel({
 
   return (
     <div className={["v-carousel", className].filter(Boolean).join(" ")}>
-      <div ref={viewportRef} className="v-carouselViewport">
+      <div ref={viewportRef} className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}>
         {items.map((media, i) => {
           const mediaUrl = safeUrl(apiBase, media?.url || media?.src || null);
           const type = String(media?.type || "image").toLowerCase();

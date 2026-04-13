@@ -31,6 +31,19 @@ function ActivitySkeletonRows() {
   );
 }
 
+function resolvePostId(row = {}) {
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  const eventType = String(row.eventType || "").trim().toLowerCase();
+  if (eventType !== "friend_posted_main_content") return null;
+  const postId = String(payload.postId || payload.post_id || "").trim();
+  return postId || null;
+}
+
+function resolvePostType(row = {}) {
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  return String(payload.postType || payload.post_type || "post").trim().toLowerCase();
+}
+
 export default function FriendsActivityCard({
   rows = [],
   loading = false,
@@ -38,6 +51,7 @@ export default function FriendsActivityCard({
   hasFriends = true,
   onRetry,
   onVerseNavigate,
+  onPostNavigate,
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -96,16 +110,30 @@ export default function FriendsActivityCard({
             ).trim();
             const resolvedAvatar = avatar || DEFAULT_PFP_URL;
             const verseKey = resolveVerseKey(row);
+            const postId = resolvePostId(row);
+            const postType = resolvePostType(row);
+            const canDeepLink = !!postId && !!row?.actorUserId && typeof onPostNavigate === "function";
+
+            const handleRowClick = canDeepLink
+              ? () => onPostNavigate(row.actorUserId, postId, postType)
+              : undefined;
 
             return (
-              <div key={`friend-activity-${row?.id || index}`} className="profile-friends-activity-row">
+              <div
+                key={`friend-activity-${row?.id || index}`}
+                className={`profile-friends-activity-row${canDeepLink ? " is-linked" : ""}`}
+                onClick={handleRowClick}
+                role={canDeepLink ? "button" : undefined}
+                tabIndex={canDeepLink ? 0 : undefined}
+                onKeyDown={canDeepLink ? (e) => { if (e.key === "Enter") handleRowClick(); } : undefined}
+              >
                 <div className="profile-friends-avatar-shell">
                   <img src={resolvedAvatar} alt={displayName} className="profile-friends-avatar" />
                 </div>
 
                 <div className="profile-friends-activity-copy">
                   <div className="profile-friends-activity-head">
-                    <strong>@{username || "unknown"}</strong>
+                    <strong className="profile-friends-mention">@{username || "unknown"}</strong>
                     <span>{displayName}</span>
                     <small>{formatRelativeTimeShort(row?.occurredAt)}</small>
                   </div>
@@ -116,7 +144,7 @@ export default function FriendsActivityCard({
                     <button
                       type="button"
                       className="profile-activity-verse-chip"
-                      onClick={() => onVerseNavigate?.(verseKey)}
+                      onClick={(e) => { e.stopPropagation(); onVerseNavigate?.(verseKey); }}
                     >
                       {formatVerseLabel(verseKey)}
                     </button>

@@ -38,6 +38,8 @@ import LoadingState from "../../components/LoadingState.jsx";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import SharedPostCard from "./components/SharedPostCard.jsx";
 import SharedPostOverlay from "./components/SharedPostOverlay.jsx";
+import SharedBoardCard from "./components/SharedBoardCard.jsx";
+import JoinVerseModal from "./components/JoinVerseModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 
 const COMPOSER_MIN_HEIGHT = 40;
@@ -250,6 +252,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
   const [sharedPostOverlay, setSharedPostOverlay] = useState(null);
   const [sharedLikeCache, setSharedLikeCache] = useState({});
+  const [joinVerseModal, setJoinVerseModal] = useState(null);
 
   const [groupDraftOpen, setGroupDraftOpen] = useState(false);
   const [groupTitle, setGroupTitle] = useState("");
@@ -986,6 +989,38 @@ export default function MessagesSection({ versePriorityContext = null }) {
       toast.error(err?.response?.data?.message || "Failed to join verse.");
     }
   }, []);
+
+  const deepLinkToBoard = useCallback((verseType, boardId) => {
+    if (!verseType || !boardId) return;
+    const path = `/verse/${encodeURIComponent(verseType)}?surface=boards&boardId=${encodeURIComponent(boardId)}`;
+    window.open(path, "_blank");
+  }, []);
+
+  const handleBoardCardClick = useCallback((sharedContent, inVerse) => {
+    const navTarget = sharedContent?.navTarget || {};
+    const verseType = String(navTarget.verseType || sharedContent?.verseType || "").toLowerCase();
+    const boardId = String(navTarget.boardId || sharedContent?.contentId || "");
+    if (!verseType || !boardId) return;
+
+    if (inVerse) {
+      deepLinkToBoard(verseType, boardId);
+    } else {
+      setJoinVerseModal({ verseType, boardId });
+    }
+  }, [deepLinkToBoard]);
+
+  const handleJoinVerseFromBoard = useCallback(async () => {
+    if (!joinVerseModal) return;
+    const { verseType, boardId } = joinVerseModal;
+    try {
+      await axios.post("/rora/main/verses/join", { verseType: verseType.toLowerCase() });
+      toast.success(`Joined ${verseType.charAt(0).toUpperCase() + verseType.slice(1)} Verse`);
+      setJoinVerseModal(null);
+      deepLinkToBoard(verseType, boardId);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to join verse.");
+    }
+  }, [joinVerseModal, deepLinkToBoard]);
 
   const openSharedPostOverlay = useCallback(async (sharedContent, initialSlide = 0) => {
     const cid = String(sharedContent?.contentId || "");
@@ -2470,13 +2505,25 @@ export default function MessagesSection({ versePriorityContext = null }) {
                                   </div>
                                 ) : null}
                                 {messageMeta.type === "shared_content" && messageMeta.sharedContent ? (
-                                  <SharedPostCard
-                                    sharedContent={messageMeta.sharedContent}
-                                    messageBody={message.body}
-                                    createdAt={message.createdAt}
-                                    pending={message.pending}
-                                    onOpenOverlay={(slideIdx) => openSharedPostOverlay(messageMeta.sharedContent, slideIdx)}
-                                  />
+                                  String(messageMeta.sharedContent.contentType || "").toLowerCase() === "board" ? (
+                                    <SharedBoardCard
+                                      sharedContent={messageMeta.sharedContent}
+                                      senderDisplayName={mine ? "your" : selectedMainThreadName}
+                                      isInVerse={isUserInVerse(
+                                        messageMeta.sharedContent?.navTarget?.verseType || messageMeta.sharedContent?.verseType
+                                      )}
+                                      onRequestJoinVerse={() => handleBoardCardClick(messageMeta.sharedContent, false)}
+                                      onDeepLinkToBoard={() => handleBoardCardClick(messageMeta.sharedContent, true)}
+                                    />
+                                  ) : (
+                                    <SharedPostCard
+                                      sharedContent={messageMeta.sharedContent}
+                                      messageBody={message.body}
+                                      createdAt={message.createdAt}
+                                      pending={message.pending}
+                                      onOpenOverlay={(slideIdx) => openSharedPostOverlay(messageMeta.sharedContent, slideIdx)}
+                                    />
+                                  )
                                 ) : (
                                   <>
                                     {media.length > 0 ? (
@@ -2844,6 +2891,13 @@ export default function MessagesSection({ versePriorityContext = null }) {
           />
         );
       })() : null}
+
+      <JoinVerseModal
+        open={!!joinVerseModal}
+        verseType={joinVerseModal?.verseType || ""}
+        onJoin={handleJoinVerseFromBoard}
+        onClose={() => setJoinVerseModal(null)}
+      />
     </section>
   );
 }

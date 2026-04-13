@@ -407,9 +407,28 @@ export async function shareContent(req, res) {
       return res.status(403).json({ error: "Not friends with recipient" });
     }
 
-    // Load post data for DM embed (contentId may be non-numeric for future content types)
+    // Load content data for DM embed
     let postData = null;
-    if (Number.isFinite(numericContentId) && numericContentId > 0) {
+    let boardData = null;
+    const normalizedContentType = String(contentType || "").trim().toLowerCase();
+
+    if (normalizedContentType === "board") {
+      // Board share — load board details from verse_boards
+      if (Number.isFinite(numericContentId) && numericContentId > 0) {
+        const { data, error: boardErr } = await supabase
+          .from("verse_boards")
+          .select("id, name, description, display_image_url, cover_image_url, verse_type, is_private, item_count")
+          .eq("id", numericContentId)
+          .maybeSingle();
+
+        if (boardErr) {
+          logger.warn({ err: boardErr, context: 'shareContent.boardLookup' }, 'Board lookup failed, continuing without embed');
+        } else {
+          boardData = data;
+        }
+      }
+    } else if (Number.isFinite(numericContentId) && numericContentId > 0) {
+      // Post share — load post data from rora_posts
       const { data, error: postErr } = await supabase
         .from("rora_posts")
         .select("id, text_content, media, post_type, verse_type, like_count, comment_count")
@@ -425,13 +444,20 @@ export async function shareContent(req, res) {
 
     // Deliver via DM (find or create thread, then send message with shared content meta)
     const thread = await findOrCreateDirectThread(userId, numericFriendId);
-    await addMessage({
-      threadId: thread.id,
-      senderUserId: userId,
-      body: contentPreview || postData?.text_content || "Shared a post with you.",
-      meta: {
-        type: "shared_content",
-        sharedContent: {
+
+    const sharedContentMeta = normalizedContentType === "board"
+      ? {
+          contentId: String(contentId),
+          contentType: "board",
+          verseType: boardData?.verse_type || navTarget?.verseType || null,
+          boardName: boardData?.name || contentPreview || "Board",
+          boardDescription: boardData?.description || null,
+          displayImageUrl: boardData?.display_image_url || boardData?.cover_image_url || null,
+          isPrivate: boardData?.is_private === true,
+          itemCount: boardData?.item_count || 0,
+          navTarget: navTarget || null,
+        }
+      : {
           contentId: String(contentId),
           contentType,
           postType: postData?.post_type || null,
@@ -441,7 +467,19 @@ export async function shareContent(req, res) {
           likeCount: postData?.like_count || 0,
           commentCount: postData?.comment_count || 0,
           navTarget: navTarget || null,
-        },
+        };
+
+    const messageBody = normalizedContentType === "board"
+      ? contentPreview || boardData?.name || "Shared a board with you."
+      : contentPreview || postData?.text_content || "Shared a post with you.";
+
+    await addMessage({
+      threadId: thread.id,
+      senderUserId: userId,
+      body: messageBody,
+      meta: {
+        type: "shared_content",
+        sharedContent: sharedContentMeta,
       },
     });
 

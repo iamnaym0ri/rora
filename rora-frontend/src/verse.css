@@ -5585,6 +5585,8 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
   border-radius: 16px;
   scrollbar-width: none; /* Firefox */
 }
@@ -5614,6 +5616,12 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   object-fit: cover;
   display: block;
   user-select: none;
+}
+
+.v-carouselViewport.is-single{
+  overflow-x: hidden;
+  scroll-snap-type: none;
+  touch-action: pan-y pinch-zoom;
 }
 
 /* Nav buttons */
