@@ -307,14 +307,18 @@ export default function ShareSheetModal({
 
         if (resolveResult.status === "fulfilled") {
           setResolvedShare(resolveResult.value?.data?.share || null);
-        } else {
-          setShareError(normalizeShareError(resolveResult.reason));
         }
 
         if (canonicalResult.status === "fulfilled") {
           setCanonicalUrl(String(canonicalResult.value?.data?.canonicalUrl || "").trim());
         } else if (resolveResult.status === "fulfilled") {
           setCanonicalUrl(String(resolveResult.value?.data?.share?.canonicalUrl || "").trim());
+        }
+
+        // Only show an error if we have no canonical URL at all — a failed
+        // resolve shouldn't block sharing when the link is still available.
+        if (resolveResult.status !== "fulfilled" && !canonicalResult?.value?.data?.canonicalUrl) {
+          setShareError(normalizeShareError(resolveResult.reason));
         }
       } catch (error) {
         if (cancelled) return;

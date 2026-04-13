@@ -8466,28 +8466,26 @@ body.main-shell-viewport-lock {
 }
 
 .main-cockpit-menu {
-  margin-top: 0;
+  margin-top: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 6px 4px;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
-  transform: translateY(-8px);
-  transform-origin: top right;
+  flex-shrink: 0;
+  will-change: max-height, opacity;
   transition:
-    max-height .24s ease,
-    opacity .2s ease,
-    transform .24s ease;
+    max-height .36s cubic-bezier(.4,0,.2,1),
+    opacity .3s cubic-bezier(.4,0,.2,1);
 }
 
 .main-cockpit-menu.is-open {
-  margin-top: 8px;
-  max-height: 96px;
+  max-height: 200px;
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
 }
 
 .main-cockpit-menu .danger,.main-modal-actions .danger { border-color: rgba(255,138,138,.56); color: #ffc7c7; }
@@ -9026,13 +9024,14 @@ body.main-shell-viewport-lock {
   top: 50%;
   z-index: 3;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
+  width: fit-content;
+  height: fit-content;
+  border-radius: 50%;
+  padding: 9px;
   border: none;
   background: rgba(0,0,0,.55);
   color: #fff;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -9112,19 +9111,12 @@ body.main-shell-viewport-lock {
 
 .main-aesthetic-focus-comment-toggle {
   margin: 10px 12px 0;
-  border: 1px solid var(--main-border-soft);
-  border-radius: 999px;
-  background: #000;
+  background: none;
   color: var(--main-text);
   font-size: .74rem;
   padding: 7px 10px;
   width: fit-content;
   transition: border-color .18s, background-color .18s;
-}
-
-.main-aesthetic-focus-comment-toggle:hover {
-  border-color: rgba(255,255,255,.34);
-  background: rgba(0,0,0,.92);
 }
 
 .main-aesthetic-focus-comment-toggle.is-open {
@@ -17441,16 +17433,18 @@ body.main-shell-viewport-lock {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 92px 20px 126px;
+    padding: 20px;
     background: rgba(0,0,0,.52);
   }
 
   .main-cockpit-detail.is-tablet-modal {
-    width: min(720px, calc(100vw - 76px));
-    max-width: calc(100vw - 76px);
+    width: min(720px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
     min-height: min(88vh, 940px);
     max-height: min(88vh, 940px);
-    margin: 0;
+    margin: 0 auto;
+    justify-self: center;
+    align-self: center;
     box-shadow: 0 22px 48px rgba(0,0,0,.36);
   }
 

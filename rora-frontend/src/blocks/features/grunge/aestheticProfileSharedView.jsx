@@ -876,12 +876,29 @@ function AprofX2MediaCarousel({
   const count = items.length;
   const clamp = useCallback((n) => Math.max(0, Math.min(count - 1, n)), [count]);
 
+  const scrollAnimRef = useRef(null);
   const scrollToIndex = useCallback((next) => {
     const vp = viewportRef.current;
     if (!vp) return;
+    if (scrollAnimRef.current) cancelAnimationFrame(scrollAnimRef.current);
     const target = clamp(next);
     const width = vp.clientWidth || viewportWidth || 0;
-    vp.scrollTo({ left: target * width, behavior: "smooth" });
+    const dest = target * width;
+    const start = vp.scrollLeft;
+    const delta = dest - start;
+    if (Math.abs(delta) < 1) return;
+    const duration = 420;
+    let t0 = null;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const step = (ts) => {
+      if (!t0) t0 = ts;
+      const elapsed = ts - t0;
+      const progress = Math.min(elapsed / duration, 1);
+      vp.scrollLeft = start + delta * ease(progress);
+      if (progress < 1) scrollAnimRef.current = requestAnimationFrame(step);
+      else scrollAnimRef.current = null;
+    };
+    scrollAnimRef.current = requestAnimationFrame(step);
   }, [clamp, viewportWidth]);
 
   useEffect(() => {
@@ -931,6 +948,7 @@ function AprofX2MediaCarousel({
     return () => {
       vp.removeEventListener("scroll", onScroll);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (scrollAnimRef.current) cancelAnimationFrame(scrollAnimRef.current);
     };
   }, [clamp]);
 

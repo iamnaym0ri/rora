@@ -86,13 +86,14 @@ const BOARD_PUBLIC_COLUMNS =
   "id, verse_type, subaccount_id, name, description, is_private, cover_image_url, created_at, updated_at";
 
 export async function getBoardForShare(boardId) {
-  const numericId = Number(boardId);
-  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+  const sanitized = String(boardId || "").trim();
+  if (!sanitized) return null;
 
+  // Accept both numeric and non-numeric IDs — let Supabase handle coercion.
   const { data, error } = await supabase
     .from("verse_boards")
     .select(BOARD_PUBLIC_COLUMNS)
-    .eq("id", numericId)
+    .eq("id", sanitized)
     .maybeSingle();
 
   if (error) throw error;
@@ -104,15 +105,15 @@ export async function getBoardForShare(boardId) {
  * payload can show a collage. Capped intentionally low.
  */
 export async function getBoardPreviewItems(boardId, limit = 6) {
-  const numericId = Number(boardId);
-  if (!Number.isFinite(numericId) || numericId <= 0) return [];
+  const sanitized = String(boardId || "").trim();
+  if (!sanitized) return [];
 
   const cap = Math.max(1, Math.min(Number(limit) || 6, 12));
 
   const { data, error } = await supabase
     .from("verse_board_items")
     .select("post_id, sort_index, added_at")
-    .eq("board_id", numericId)
+    .eq("board_id", sanitized)
     .order("sort_index", { ascending: true })
     .order("added_at", { ascending: false })
     .limit(cap);
@@ -125,13 +126,13 @@ export async function getBoardPreviewItems(boardId, limit = 6) {
  * Total item count for a board (cheap aggregate).
  */
 export async function getBoardItemCount(boardId) {
-  const numericId = Number(boardId);
-  if (!Number.isFinite(numericId) || numericId <= 0) return 0;
+  const sanitized = String(boardId || "").trim();
+  if (!sanitized) return 0;
 
   const { count, error } = await supabase
     .from("verse_board_items")
     .select("post_id", { count: "exact", head: true })
-    .eq("board_id", numericId);
+    .eq("board_id", sanitized);
 
   if (error) throw error;
   return count || 0;

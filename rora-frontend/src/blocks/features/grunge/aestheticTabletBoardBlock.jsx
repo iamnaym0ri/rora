@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
-import { Back, PrivateI, XI } from "../../../assets/svg.jsx";
+import { Back, PrivateI, SendI, XI } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
 import { useVerse } from "../../../verseContext.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -225,8 +225,10 @@ export default function AestheticTabletBoardBlock() {
                     verseType,
                   },
                 })}
+                aria-label="Share board"
+                title="Share board"
               >
-                Share
+                <SendI size={16} />
               </button>
               <button
                 type="button"
@@ -303,7 +305,7 @@ export default function AestheticTabletBoardBlock() {
     <section className="aest-tablet-section aest-tablet-section--board">
       <div className="aest-boardShelf">
         <div className="aest-boardShelf__head">
-          <div className="aest-boardShelf__title">{displayName} Boards</div>
+          <div className="aest-boardShelf__title">{currentIdentity.displayName} Boards</div>
         </div>
 
         {!boardsLoading && boardsError ? <div className="aest-boardShelf__status">{boardsError}</div> : null}

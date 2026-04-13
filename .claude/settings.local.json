@@ -99,7 +99,8 @@
       "Bash(apt list:*)",
       "Bash(awk 'NR>=6913 && NR<=8001 && /res\\\\.json/' /home/iamnaym0ri/projects/rora/backend-logic/verseArch/verseService.js)",
       "Bash(ls /home/iamnaym0ri/projects/rora/backend-logic/migrations/*.sql)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(wc:*)"
     ]
   }
 }

@@ -669,6 +669,15 @@ export default function VerseNav() {
         || board?.items
         || null
       ),
+      internalShare: {
+        contentId: boardId,
+        contentType: "board",
+        contentPreview: name || "Board",
+        navTarget: {
+          verseType,
+          boardId,
+        },
+      },
       shareableHint: board?.is_private === true ? false : undefined,
       shareBlockedMessage: board?.is_private === true ? "Private boards can't be shared outside Rora." : "",
     };

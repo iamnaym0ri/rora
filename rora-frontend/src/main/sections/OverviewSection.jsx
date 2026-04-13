@@ -1427,7 +1427,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
   const pollingRef = useRef({ timer: null });
+  const selectedSubIdRef = useRef(selectedSubId);
+  const selectedPanelKeyRef = useRef(selectedPanelKey);
   const overviewTabletActionsRef = useRef(null);
+
+  useEffect(() => { selectedSubIdRef.current = selectedSubId; }, [selectedSubId]);
+  useEffect(() => { selectedPanelKeyRef.current = selectedPanelKey; }, [selectedPanelKey]);
 
   const loadMetadata = useCallback(async () => {
     try {
@@ -1482,8 +1487,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const syncPoll = useCallback(async ({ initial = false } = {}) => {
     try {
       const params = {};
-      if (selectedSubId) params.selectedSubId = selectedSubId;
-      if (selectedPanelKey) params.selectedPanelKey = selectedPanelKey;
+      if (selectedSubIdRef.current) params.selectedSubId = selectedSubIdRef.current;
+      if (selectedPanelKeyRef.current) params.selectedPanelKey = selectedPanelKeyRef.current;
 
       const res = await axios.get("/rora/main/overview/poll", { params });
       const pollPayload = res.data || {};
@@ -1510,7 +1515,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         setLoading(false);
       }
     }
-  }, [applySelectionFromCockpit, selectedPanelKey, selectedSubId]);
+  }, [applySelectionFromCockpit]);
 
   const loadCockpit = useCallback(async () => {
     setLoading(true);

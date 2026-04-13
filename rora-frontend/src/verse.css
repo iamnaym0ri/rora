@@ -5583,8 +5583,8 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom;
   border-radius: 16px;
   scrollbar-width: none; /* Firefox */
 }
@@ -5592,7 +5592,7 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 
 .v-carouselSlide{
   flex: 0 0 100%;
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   padding: 0;
 }
 
@@ -13227,6 +13227,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pinch-zoom;
     scrollbar-width: none;
   }
   body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-viewport::-webkit-scrollbar {
@@ -13255,9 +13256,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: fit-content;
-    height: fit-content;
-    min-height: 38px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: 1px solid rgba(255,255,255,.18);
     background: rgba(0,0,0,.48);
@@ -13267,7 +13267,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    padding: 0;
   }
   body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-nav.is-left { left: 12px; }
   body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-nav.is-right { right: 12px; }
