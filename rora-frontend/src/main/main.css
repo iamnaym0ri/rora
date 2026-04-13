@@ -4814,11 +4814,9 @@ body.main-shell-viewport-lock {
 }
 
 .main-thread-avatar {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid rgba(255,255,255,.24);
 }
 
 .main-thread-avatar.is-fallback {
@@ -5804,6 +5802,8 @@ body.main-shell-viewport-lock {
   width: 50px;
   height: 50px;
   margin-right: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.18);
 }
 
 .main-chat-head-right {
@@ -10750,9 +10750,9 @@ body.main-shell-viewport-lock {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x:hidden;
   padding-right: 2px;
   height: auto;
-  align-content: start;
 }
 .profile-friends-activity-row {
   border: 1px solid rgba(255,255,255,.14);
@@ -10806,6 +10806,8 @@ body.main-shell-viewport-lock {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  overflow-x: scroll;
+  scrollbar-width: none;
 }
 .profile-friends-activity-head strong {
   font-size: .76rem;
@@ -10818,6 +10820,7 @@ body.main-shell-viewport-lock {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-top: 0;
 }
 .profile-friends-activity-head small {
   margin-left: auto;
@@ -11204,13 +11207,12 @@ body.main-shell-viewport-lock {
   padding: 0;
   font: inherit;
   line-height: inherit;
-  color: #4da1ff;
+  color: #79b9ff !important;
   cursor: pointer;
 }
 
 .main-mention-inline-btn:hover {
-  color: #79b9ff;
-  text-decoration: underline;
+  transform: translateY(-1px);
 }
 
 .main-profile-tweet-media-row {
@@ -16295,11 +16297,12 @@ body.main-shell-viewport-lock {
   }
 
   .main-messages-tablet-avatar-btn {
-    width: 58px;
+    width: 58px !important;
     height: 58px;
     padding: 0;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.18);
     background: rgba(0,0,0,.28);
     backdrop-filter: blur(11px);
     -webkit-backdrop-filter: blur(11px);
@@ -16311,10 +16314,11 @@ body.main-shell-viewport-lock {
   .main-messages-tablet-avatar-btn .main-thread-avatar {
     width: 100%;
     height: 100%;
+    overflow:hidden
   }
 
   .main-messages-tablet-avatar-btn.is-selected {
-    border-color: rgba(255,255,255,.38);
+    border-color: rgba(255,255,255,.4);
   }
 
   .main-messages-tablet-empty {
