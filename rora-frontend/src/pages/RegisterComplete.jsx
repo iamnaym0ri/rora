@@ -186,8 +186,8 @@ export default function RegisterComplete() {
         {
           signupToken: token,
           username: String(username || "").trim(),
-          name: String(displayName || "").trim() || null,
-          backerKey: String(backerKey || "").trim() || null,
+          name: String(displayName || "").trim() || undefined,
+          backerKey: String(backerKey || "").trim() || undefined,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
           next: nextPath || null,
@@ -309,7 +309,7 @@ export default function RegisterComplete() {
           </div>
 
           <div className="auth-entry-field">
-            <label htmlFor="oauth-complete-backer-key">Backer key</label>
+            <label htmlFor="oauth-complete-backer-key">Backer key (optional)</label>
             <input
               id="oauth-complete-backer-key"
               type="text"

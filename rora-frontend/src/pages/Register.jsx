@@ -599,8 +599,8 @@ export default function Register() {
           {
             signupToken,
             username: String(username || "").trim(),
-            name: String(displayName || "").trim() || null,
-            backerKey: String(backerKey || "").trim() || null,
+            name: String(displayName || "").trim() || undefined,
+            backerKey: String(backerKey || "").trim() || undefined,
             acceptedTerms: legalAccepted,
             acceptedPrivacy: legalAccepted,
           },
@@ -865,7 +865,7 @@ export default function Register() {
               </div>
 
               <div className="auth-entry-field">
-                <label htmlFor="signup-backer-key">Backer key</label>
+                <label htmlFor="signup-backer-key">Backer key (optional)</label>
                 <input
                   id="signup-backer-key"
                   type="text"
