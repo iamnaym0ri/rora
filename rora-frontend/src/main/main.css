@@ -9871,6 +9871,9 @@ body.main-shell-viewport-lock {
   color: rgba(182, 190, 205, .9);
   padding-bottom: 4px;
 }
+.rora-username-with-badge > span {
+  padding: 3px 0px;
+}
 .main-profile-heading{height: fit-content;}
 .main-profile-heading p { margin-top: 7px; color: var(--main-muted); line-height: 1.45; max-width: 75ch; }
 .main-profile-friend-request-btn {
@@ -16328,10 +16331,19 @@ body.main-shell-viewport-lock {
   }
 
   .main-messages-tablet-empty {
-    font-size: .68rem;
-    color: var(--main-muted);
+    width: 100%;
+    min-height: 420px;
+    height: 100%;
+    margin: 0;
+    display: grid;
+    place-items: center;
     text-align: center;
-    padding: 0 4px;
+    color: rgba(194,205,222,.84);
+    font-size: .86rem;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    white-space: nowrap;
+    letter-spacing: 1.2em;
   }
 
   .main-messages-tablet-rail-toggle {
