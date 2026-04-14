@@ -993,8 +993,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const deepLinkToBoard = useCallback((verseType, boardId) => {
     if (!verseType || !boardId) return;
     const path = `/verse/${encodeURIComponent(verseType)}?surface=boards&boardId=${encodeURIComponent(boardId)}`;
-    window.open(path, "_blank");
-  }, []);
+    navigate(path);
+  }, [navigate]);
 
   const handleBoardCardClick = useCallback((sharedContent, inVerse) => {
     const navTarget = sharedContent?.navTarget || {};

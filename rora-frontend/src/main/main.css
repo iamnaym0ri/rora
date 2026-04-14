@@ -14875,6 +14875,8 @@ body.main-shell-viewport-lock {
     min-height: 0;
     overflow: hidden;
     margin: 0 10px 10px;
+    width: auto;
+    max-width: calc(100% - 20px);
   }
   .main-settings-rail-wrap,
   .main-verse-root-rail-wrap {
@@ -15285,6 +15287,10 @@ body.main-shell-viewport-lock {
 
   .main-shell-stage {
     padding: 118px 12px 0px;
+  }
+
+  .main-shell-stage.section-feed {
+    padding-top: 99px;
   }
 
   .main-section {
@@ -17744,6 +17750,11 @@ body.main-shell-viewport-lock {
 
   .main-profile-focused-post-media-viewport {
     touch-action: pan-x pinch-zoom;
+  }
+
+  .main-profile-content-panel img {
+    -webkit-user-drag: none;
+    touch-action: pan-y;
   }
 
   .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list {
