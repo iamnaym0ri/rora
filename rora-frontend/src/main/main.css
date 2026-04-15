@@ -4814,9 +4814,12 @@ body.main-shell-viewport-lock {
 }
 
 .main-thread-avatar {
-  width: 100%;
-  height: 100%;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   object-fit: cover;
+  border: 1px solid rgba(255,255,255,.15);
+
 }
 
 .main-thread-avatar.is-fallback {
