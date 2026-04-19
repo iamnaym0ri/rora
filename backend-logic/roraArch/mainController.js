@@ -22,6 +22,7 @@ import * as feed from "./services/feedService.js";
 import * as messaging from "./services/messagingService.js";
 import * as settings from "./services/settingsService.js";
 import * as legalConsent from "./services/legalConsentService.js";
+import * as backerAds from "./services/backerAdsService.js";
 import * as verseHub from "./services/verseHubService.js";
 import * as inbox from "./services/inboxService.js";
 
@@ -72,7 +73,8 @@ import { cockpitReactivateSchema } from "./schemas/cockpitReactivateSchema.js";
 import { cockpitSlotsSchema } from "./schemas/cockpitSlotsSchema.js";
 import { cockpitBackerBadgeSchema } from "./schemas/cockpitBackerBadgeSchema.js";
 import { backerRedeemSchema } from "./schemas/backerRedeemSchema.js";
-import { redeemClaimCode } from "./contracts/backerClaimCode.js";
+import { redeemClaimCode, redeemBackerClaim } from "./contracts/backerClaimCode.js";
+import { resolveSignupMode, resolveWaitlistUrl } from "./contracts/systemSettings.js";
 import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
 import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
 import { createCallSchema } from "./schemas/createCallSchema.js";
@@ -564,6 +566,16 @@ router.post("/appeal/submit", async (req, res) => {
 
 // ─── Auth Onboarding (OAuth + Email Verification) ───────────────────
 
+// Public config — lets the frontend decide whether to show the waitlist modal
+// before any signup form is rendered. Unauthenticated; returns only safe values.
+router.get("/auth/signup/mode", async (_req, res) => {
+  const [mode, waitlistUrl] = await Promise.all([
+    resolveSignupMode(),
+    resolveWaitlistUrl(),
+  ]);
+  return res.status(200).json({ mode, waitlistUrl });
+});
+
 // Email/password 3-step signup
 router.post("/auth/signup/start", validate(signupStartSchema), authOnboarding.signupStart);
 router.post("/auth/signup/verify-email", validate(signupVerifyEmailSchema), authOnboarding.signupVerifyEmail);
@@ -709,6 +721,10 @@ router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
+
+// Backer ads preference (Kickstarter backer privilege)
+router.get("/ads/preference", requireAuth, backerAds.getAdsPreference);
+router.post("/ads/preference", requireAuth, backerAds.setAdsPreference);
 
 // ─── Block List (Safety) ─────────────────────────────────────────────
 
@@ -994,7 +1010,7 @@ router.post("/cockpit/backer-badge", requireAuth, rateLimit("cockpit", 60, 30), 
 
 router.post("/cockpit/backer-badge/redeem", requireAuth, rateLimit("backer_redeem", 15 * 60, 10), validate(backerRedeemSchema), async (req, res) => {
   try {
-    const result = await redeemClaimCode(req.body.backerCode, req.session.user.id);
+    const result = await redeemBackerClaim(req.body.backerCode, req.session.user.id);
     if (!result.ok) {
       const status = result.code === "already_backer" ? 409 : 400;
       return res.status(status).json({ error: result.message, code: result.code });

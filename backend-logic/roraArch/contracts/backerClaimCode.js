@@ -13,6 +13,7 @@ import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import { buildKickstarterBackerBadgeGrantValues } from "./backerBadge.js";
 import { logger } from "../../shared/logger.js";
+import { resolveBackerClaimMode } from "./systemSettings.js";
 
 export const CLAIM_CODE_SOURCE = "kickstarter_code_v1";
 const RESERVATION_TTL_MS = 15 * 60 * 1000; // 15 minutes
@@ -395,7 +396,7 @@ export async function finalizeDirectRedeem(claimCodeId, userId) {
  * @returns {{ ok: boolean, provided: boolean, code?: string, message?: string, grantValues?: object, claimRow?: object }}
  */
 export async function validateBackerClaim(rawBackerKey) {
-  const mode = String(process.env.BACKER_CLAIM_MODE || "codes_only").trim().toLowerCase();
+  const mode = await resolveBackerClaimMode();
   const normalized = normalizeClaimCode(rawBackerKey);
 
   if (!normalized) {
@@ -434,7 +435,7 @@ export async function validateBackerClaim(rawBackerKey) {
  * @param {string} signupToken
  */
 export async function reserveBackerClaim(rawBackerKey, signupToken) {
-  const mode = String(process.env.BACKER_CLAIM_MODE || "codes_only").trim().toLowerCase();
+  const mode = await resolveBackerClaimMode();
   const normalized = normalizeClaimCode(rawBackerKey);
 
   if (!normalized) {
@@ -458,4 +459,105 @@ export async function reserveBackerClaim(rawBackerKey, signupToken) {
 
   // codes_only (default)
   return reserveClaimCode(rawBackerKey, signupToken);
+}
+
+// ─── Unified redemption for existing users ──────────────────────────
+
+/**
+ * Grant the kickstarter backer entitlement on an existing user row using
+ * the shared-key path. Mirrors the post-validation half of
+ * `redeemClaimCode()` so settings-time shared-key redemption ends up with
+ * the same `rora` row mutation as signup-time shared-key redemption.
+ */
+async function grantSharedKeyEntitlement(userId, grantValues) {
+  const { error } = await supabase
+    .from("rora")
+    .update(grantValues)
+    .eq("id", userId);
+
+  if (error) {
+    logger.error({ err: error, context: "backerClaimCode.grantSharedKeyEntitlement" }, "Failed to grant shared-key backer entitlement");
+    return {
+      ok: false,
+      code: CLAIM_ERROR.UNAVAILABLE,
+      message: "Failed to apply the backer badge. Try again.",
+    };
+  }
+
+  return { ok: true, grantValues };
+}
+
+/**
+ * Redeem a backer claim on an already-authenticated account, honoring
+ * `BACKER_CLAIM_MODE`.
+ *
+ * Keeps settings-time redemption in lockstep with signup-time redemption:
+ *   - codes_only  → consume a unique claim code (via redeemClaimCode)
+ *   - shared_key  → validate legacy key, then grant entitlement directly
+ *   - hybrid      → try a claim code first, fall back to shared-key
+ *
+ * Returns the same shape as `redeemClaimCode()` so callers can treat the
+ * response uniformly.
+ */
+export async function redeemBackerClaim(rawBackerKey, userId) {
+  const mode = await resolveBackerClaimMode();
+  const normalized = normalizeClaimCode(rawBackerKey);
+
+  if (!normalized) {
+    return {
+      ok: false,
+      code: CLAIM_ERROR.INVALID,
+      message: "Please enter a backer code.",
+    };
+  }
+
+  // Short-circuit if the account already has the entitlement, regardless of
+  // mode. Mirrors the already_backer guard inside redeemClaimCode().
+  const { data: userRow, error: userError } = await supabase
+    .from("rora")
+    .select("is_backer")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (userError) {
+    logger.error({ err: userError, context: "backerClaimCode.redeemBackerClaim" }, "Failed to check user backer status");
+    return {
+      ok: false,
+      code: CLAIM_ERROR.UNAVAILABLE,
+      message: "Unable to verify your account status. Try again later.",
+    };
+  }
+
+  if (userRow?.is_backer === true) {
+    return {
+      ok: false,
+      code: CLAIM_ERROR.ALREADY_BACKER,
+      message: "Your account already has the backer badge.",
+    };
+  }
+
+  if (mode === "shared_key") {
+    const { validateKickstarterBackerKey } = await import("./backerBadge.js");
+    const keyResult = validateKickstarterBackerKey(rawBackerKey);
+    if (!keyResult.ok) return keyResult;
+    return grantSharedKeyEntitlement(userId, keyResult.grantValues);
+  }
+
+  if (mode === "hybrid") {
+    // Try claim-code redemption first. Only fall back on the specific
+    // "not a valid code" result — any other code-path failure (already
+    // redeemed, revoked, expired, DB error) should surface to the user
+    // rather than silently attempting the shared key.
+    const codeResult = await redeemClaimCode(rawBackerKey, userId);
+    if (codeResult.ok) return codeResult;
+    if (codeResult.code !== CLAIM_ERROR.INVALID) return codeResult;
+
+    const { validateKickstarterBackerKey } = await import("./backerBadge.js");
+    const keyResult = validateKickstarterBackerKey(rawBackerKey);
+    if (!keyResult.ok) return keyResult;
+    return grantSharedKeyEntitlement(userId, keyResult.grantValues);
+  }
+
+  // codes_only (default)
+  return redeemClaimCode(rawBackerKey, userId);
 }

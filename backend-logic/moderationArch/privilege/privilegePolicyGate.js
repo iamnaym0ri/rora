@@ -97,12 +97,34 @@ const ACTION_TIERS = {
   // Platform controls
   platform_kill_switch: "root",
   configure_portal_path: "root",
+  configure_signup_mode: "root",
+  configure_waitlist_url: "root",
+  configure_backer_claim_mode: "root",
+  configure_email_sender_mode: "root",
+  send_test_email: "root",
   set_ip_allowlist: "root",
   mass_session_revoke: "root",
   force_account_suspend: "admin",
   revoke_sessions: "admin",
   export_audit: "root",
   backfill_moderation: "root",
+
+  // Root-only fulfillment blasts / generation
+  execute_username_confirmation_blast: "root",
+  execute_username_reopen_blast: "root",
+  generate_backer_code_batch: "root",
+
+  // Admin + root fulfillment / support ops
+  execute_username_import: "admin",
+  execute_username_processing: "admin",
+  view_username_reservations: "admin",
+  reissue_username_claim_code: "admin",
+  execute_username_release_sweep: "admin",
+  view_backer_fulfillment: "admin",
+  revoke_backer_code: "admin",
+  cleanup_backer_code_reservations: "admin",
+  grant_backer_badge_manual: "admin",
+  view_platform_health: "admin",
 
   // View endpoints
   view_moderation_stats: "mod",

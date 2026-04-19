@@ -193,6 +193,21 @@ export const PRIV_AUDIT_ACTIONS = {
   QUEUE_ITEM_ASSIGNED: "queue_item_assigned",
   OWNER_NOTIFIED: "owner_notified",
   TRANSPARENCY_REPORT_GENERATED: "transparency_report_generated",
+  SIGNUP_MODE_CHANGED: "signup_mode_changed",
+  WAITLIST_URL_CHANGED: "waitlist_url_changed",
+  BACKER_CLAIM_MODE_CHANGED: "backer_claim_mode_changed",
+  EMAIL_SENDER_MODE_CHANGED: "email_sender_mode_changed",
+  TEST_EMAIL_SENT: "test_email_sent",
+  USERNAME_IMPORT_EXECUTED: "username_import_executed",
+  USERNAME_PROCESSING_EXECUTED: "username_processing_executed",
+  USERNAME_CONFIRMATION_BLAST_EXECUTED: "username_confirmation_blast_executed",
+  USERNAME_REOPEN_BLAST_EXECUTED: "username_reopen_blast_executed",
+  USERNAME_RELEASE_SWEEP_EXECUTED: "username_release_sweep_executed",
+  USERNAME_CLAIM_CODE_REISSUED: "username_claim_code_reissued",
+  BACKER_CODE_BATCH_GENERATED: "backer_code_batch_generated",
+  BACKER_CODE_REVOKED: "backer_code_revoked",
+  BACKER_CODE_RESERVATIONS_CLEANED: "backer_code_reservations_cleaned",
+  BACKER_BADGE_GRANTED_MANUAL: "backer_badge_granted_manual",
 };
 
 // ─── Privilege Audit Target Types ───────────────────────────────────

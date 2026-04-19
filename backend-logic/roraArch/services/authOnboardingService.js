@@ -16,6 +16,14 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { reserveBackerClaim, finalizeReservation, releaseReservation } from "../contracts/backerClaimCode.js";
+import {
+  isWaitlistOnly,
+  parseSignupUsernameInput,
+  validateReservationClaim,
+  markReservationClaimed,
+  isUsernameActivelyReserved,
+  RESERVATION_ERROR,
+} from "../contracts/usernameReservation.js";
 import { validateUsername, validateEmail, validatePassword } from "../contracts/usernamePolicy.js";
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { appendQueryParams, resolveFrontendRedirectTarget } from "../contracts/oauthRedirects.js";
@@ -332,6 +340,13 @@ export async function signupStart(req, res) {
     return res.status(400).json({ message: "Email and password are required.", code: "missing_fields" });
   }
 
+  if (await isWaitlistOnly()) {
+    return res.status(403).json({
+      message: "New signups are paused. Join the waitlist to be notified when Rora reopens.",
+      code: "signup_waitlist_only",
+    });
+  }
+
   const emailCheck = validateEmail(email);
   if (!emailCheck.valid) {
     return res.status(400).json({ message: emailCheck.message, code: emailCheck.code });
@@ -515,6 +530,13 @@ export async function signupCompleteProfile(req, res) {
     });
   }
 
+  if (await isWaitlistOnly()) {
+    return res.status(403).json({
+      message: "New signups are paused. Join the waitlist to be notified when Rora reopens.",
+      code: "signup_waitlist_only",
+    });
+  }
+
   try {
     // Load pending signup
     const pending = await authModel.getPendingSignup(signupToken);
@@ -530,14 +552,49 @@ export async function signupCompleteProfile(req, res) {
       return res.status(400).json({ message: "Email has not been verified.", code: "email_not_verified" });
     }
 
-    // Validate username
-    const usernameCheck = validateUsername(username);
-    if (!usernameCheck.valid) {
-      return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+    // Parse `username` for optional `username/CLAIMCODE` reservation attempt.
+    // We split on the LAST slash so usernames themselves never carry a slash
+    // into validateUsername.
+    const parsed = parseSignupUsernameInput(username);
+    let finalUsername = parsed.username;
+    let reservationRow = null;
+
+    if (parsed.hasClaim) {
+      const claimResult = await validateReservationClaim({
+        username: parsed.username,
+        claimCode: parsed.claimCode,
+      });
+      if (!claimResult.ok) {
+        const status = claimResult.code === RESERVATION_ERROR.LOOKUP_FAILED ? 503 : 400;
+        return res.status(status).json({ message: claimResult.message, code: claimResult.code });
+      }
+      finalUsername = claimResult.canonicalUsername;
+      reservationRow = claimResult.reservation;
+    } else {
+      // Validate the literal username the user submitted
+      const usernameCheck = validateUsername(parsed.username);
+      if (!usernameCheck.valid) {
+        return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+      }
+
+      // Block reserved usernames from being grabbed without the claim code
+      const reservationCheck = await isUsernameActivelyReserved(parsed.username);
+      if (!reservationCheck.ok) {
+        return res.status(503).json({
+          message: "Username availability check is temporarily unavailable. Please try again.",
+          code: RESERVATION_ERROR.LOOKUP_FAILED,
+        });
+      }
+      if (reservationCheck.reserved) {
+        return res.status(409).json({
+          message: "This username is reserved. If you have a claim code, enter it as `username/CLAIMCODE`.",
+          code: RESERVATION_ERROR.UNAVAILABLE,
+        });
+      }
     }
 
-    // Check username availability
-    const existingUser = await identityModel.findUserByUsername(username);
+    // Check username availability against real accounts
+    const existingUser = await identityModel.findUserByUsername(finalUsername);
     if (existingUser) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
@@ -555,7 +612,7 @@ export async function signupCompleteProfile(req, res) {
     let sessionUser;
     try {
       sessionUser = await createUserAndSetSession(req, {
-        username,
+        username: finalUsername,
         passwordHash: pending.password_hash,
         name: name || pending.name || null,
         email: pending.email,
@@ -574,6 +631,19 @@ export async function signupCompleteProfile(req, res) {
     // Finalize claim code reservation after successful user creation
     if (backerClaim.provided && backerClaim.claimRow) {
       await finalizeReservation(signupToken, sessionUser.id);
+    }
+
+    // Mark username reservation claimed after successful user creation.
+    // Non-fatal: the user exists either way; cleanup can re-sync later.
+    if (reservationRow) {
+      try {
+        await markReservationClaimed(reservationRow.id, sessionUser.id);
+      } catch (err) {
+        logger.error(
+          { err, reservationId: reservationRow.id, userId: sessionUser.id, context: "authOnboarding.signupCompleteProfile.markClaimed" },
+          "Failed to mark reservation claimed after signup",
+        );
+      }
     }
 
     try {
@@ -724,7 +794,25 @@ export async function handleOAuthCallback(req, res, profile) {
       }), "login_intent_not_linked");
     }
 
-    // 3. New user -> create pending signup, redirect to username setup
+    // 3. New user -> create pending signup, redirect to username setup.
+    // In waitlist_only mode, bounce them to the login screen with a dedicated
+    // error code instead of spinning up a pending OAuth signup they can't
+    // complete.
+    if (await isWaitlistOnly()) {
+      setOAuthTripwireSnapshot(req, {
+        trace,
+        provider,
+        intent,
+        bucket: "waitlist_only_blocked",
+        matchedBy: "none",
+      });
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, {
+        error: "signup_waitlist_only",
+        provider,
+        ...makeOAuthDebugParams(oauthContext, "waitlist_only_blocked"),
+      }), "waitlist_only_blocked");
+    }
+
     const pending = await authModel.createPendingSignup({
       flow: "oauth",
       email: email || `${providerUserId}@${provider}.oauth`,
@@ -787,6 +875,13 @@ export async function oauthCompleteProfile(req, res) {
     });
   }
 
+  if (await isWaitlistOnly()) {
+    return res.status(403).json({
+      message: "New signups are paused. Join the waitlist to be notified when Rora reopens.",
+      code: "signup_waitlist_only",
+    });
+  }
+
   try {
     const pending = await authModel.getPendingSignup(signupToken);
     if (!pending || pending.flow !== "oauth") {
@@ -797,13 +892,44 @@ export async function oauthCompleteProfile(req, res) {
       return res.status(410).json({ message: "Signup session has expired.", code: "token_expired" });
     }
 
-    // Validate username
-    const usernameCheck = validateUsername(username);
-    if (!usernameCheck.valid) {
-      return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+    // Parse `username/CLAIMCODE` reservation attempt (same rules as password signup).
+    const parsed = parseSignupUsernameInput(username);
+    let finalUsername = parsed.username;
+    let reservationRow = null;
+
+    if (parsed.hasClaim) {
+      const claimResult = await validateReservationClaim({
+        username: parsed.username,
+        claimCode: parsed.claimCode,
+      });
+      if (!claimResult.ok) {
+        const status = claimResult.code === RESERVATION_ERROR.LOOKUP_FAILED ? 503 : 400;
+        return res.status(status).json({ message: claimResult.message, code: claimResult.code });
+      }
+      finalUsername = claimResult.canonicalUsername;
+      reservationRow = claimResult.reservation;
+    } else {
+      const usernameCheck = validateUsername(parsed.username);
+      if (!usernameCheck.valid) {
+        return res.status(400).json({ message: usernameCheck.message, code: usernameCheck.code });
+      }
+
+      const reservationCheck = await isUsernameActivelyReserved(parsed.username);
+      if (!reservationCheck.ok) {
+        return res.status(503).json({
+          message: "Username availability check is temporarily unavailable. Please try again.",
+          code: RESERVATION_ERROR.LOOKUP_FAILED,
+        });
+      }
+      if (reservationCheck.reserved) {
+        return res.status(409).json({
+          message: "This username is reserved. If you have a claim code, enter it as `username/CLAIMCODE`.",
+          code: RESERVATION_ERROR.UNAVAILABLE,
+        });
+      }
     }
 
-    const existingUser = await identityModel.findUserByUsername(username);
+    const existingUser = await identityModel.findUserByUsername(finalUsername);
     if (existingUser) {
       return res.status(409).json({ message: "This username is already taken.", code: "username_taken" });
     }
@@ -825,7 +951,7 @@ export async function oauthCompleteProfile(req, res) {
     let sessionUser;
     try {
       sessionUser = await createUserAndSetSession(req, {
-        username,
+        username: finalUsername,
         passwordHash,
         name: name || pending.name || null,
         email: pending.email,
@@ -843,6 +969,17 @@ export async function oauthCompleteProfile(req, res) {
     // Finalize claim code reservation after successful user creation
     if (backerClaim.provided && backerClaim.claimRow) {
       await finalizeReservation(signupToken, sessionUser.id);
+    }
+
+    if (reservationRow) {
+      try {
+        await markReservationClaimed(reservationRow.id, sessionUser.id);
+      } catch (err) {
+        logger.error(
+          { err, reservationId: reservationRow.id, userId: sessionUser.id, context: "authOnboarding.oauthCompleteProfile.markClaimed" },
+          "Failed to mark reservation claimed after OAuth signup",
+        );
+      }
     }
 
     try {

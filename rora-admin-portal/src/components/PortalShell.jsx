@@ -21,9 +21,15 @@ const NAV_GROUPS = [
     { label: "Audit Log", to: "/audit", actions: ["view_own_audit", "view_mod_audit", "view_full_audit"] },
   ],
   [
+    { label: "Reservations", to: "/reservations", actions: ["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"] },
+    { label: "Backer Codes", to: "/backer-codes", actions: ["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"] },
+    { label: "Platform Readiness", to: "/readiness", actions: ["view_platform_health"] },
+  ],
+  [
     { label: "Accounts", to: "/accounts", actions: ["manage_mods", "manage_admins"] },
     { label: "Platform Policy", to: "/policy", actions: ["adjust_policy_thresholds", "create_policy_version", "activate_policy"] },
     { label: "Emergency Controls", to: "/emergency", actions: ["platform_kill_switch"], marker: "danger" },
+    { label: "System Controls", to: "/system", actions: ["configure_signup_mode", "configure_waitlist_url", "configure_backer_claim_mode", "configure_email_sender_mode"] },
     { label: "Settings", to: "/settings", actions: [] },
   ],
 ];

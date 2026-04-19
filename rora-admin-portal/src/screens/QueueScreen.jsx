@@ -169,6 +169,24 @@ export default function QueueScreen() {
     });
   }
 
+  function toggleSelectAllVisible() {
+    setSelectedKeys((current) => {
+      const visibleKeys = visibleItems.map(queueItemKey);
+      const allSelected = visibleKeys.length > 0 && visibleKeys.every((key) => current.has(key));
+      if (allSelected) {
+        const next = new Set(current);
+        for (const key of visibleKeys) next.delete(key);
+        return next;
+      }
+      const next = new Set(current);
+      for (const key of visibleKeys) next.add(key);
+      return next;
+    });
+  }
+
+  const allVisibleSelected = visibleItems.length > 0 && visibleItems.every((item) => selectedKeys.has(queueItemKey(item)));
+  const someVisibleSelected = !allVisibleSelected && visibleItems.some((item) => selectedKeys.has(queueItemKey(item)));
+
   async function handleAction(item, actionKey, { reasonCodes, note } = {}) {
     setBusyAction(queueItemKey(item));
     setError("");
@@ -325,6 +343,12 @@ export default function QueueScreen() {
         </div>
       </div>
 
+      {tab === "flagged" && !selectionMode && can("clear_content") ? (
+        <div className="inline-hint">
+          Use <strong>Select</strong> to multi-pick flagged items and bulk-clear false positives from the batch bar below.
+        </div>
+      ) : null}
+
       {notice ? <div className="inline-success">{notice}</div> : null}
       {error ? <div className="inline-error">{error}</div> : null}
 
@@ -345,7 +369,20 @@ export default function QueueScreen() {
           <table className="data-table">
             <thead>
               <tr>
-                {selectionMode ? <th>Select</th> : null}
+                {selectionMode ? (
+                  <th>
+                    <input
+                      type="checkbox"
+                      aria-label={allVisibleSelected ? "Deselect all visible" : "Select all visible"}
+                      checked={allVisibleSelected}
+                      ref={(node) => {
+                        if (node) node.indeterminate = someVisibleSelected;
+                      }}
+                      onChange={toggleSelectAllVisible}
+                      disabled={!visibleItems.length}
+                    />
+                  </th>
+                ) : null}
                 <th>Type</th>
                 <th>Origin</th>
                 <th>Assigned</th>

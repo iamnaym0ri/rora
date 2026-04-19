@@ -1,496 +1,593 @@
-You are implementing a system-level transition for Rora’s Backer Badge feature.
+Implement the Rora Kickstarter username reservation system, public-signup shutdown + waitlist redirect, reservation processing scripts, reservation claim flow inside normal public signup, and the permanent ad-toggle privilege for verified backers.
 
-Read the existing backer badge system report and treat it as current source-of-truth context for how the feature works today.
-
-This is NOT a badge redesign task.
-This is NOT a profile UI redesign task.
-This is NOT a “clean up whatever you want” task.
-
-This is a logic and system change only:
-we are transitioning the grant path from a single shared env-based backer key to unique one-time claim codes.
-
-The current badge visuals and shared badge rendering are OFF LIMITS.
-Do not redesign, restyle, replace, or “improve” the badge UI.
-Do not touch the SVG design, badge appearance, gradients, sizing, or visual treatment.
-Do not alter the semantic meaning of the badge.
-Only modify UI where necessary to support code redemption inputs and error/success handling.
-
-Hard constraint:
-- `rora-frontend/src/components/BackerBadge.jsx` is visually off-limits
-- `rora-frontend/src/components/BackerBadge.css` is visually off-limits
-- existing username rendering surfaces should remain intact unless a contract-preserving code change is absolutely necessary
-- preserve the current shared rendering primitive approach (`UsernameWithBadge`)
+This is a backend/system/auth/data-flow change with minimal UI changes.
+Do not redesign unrelated screens.
+Do not redesign badge visuals.
+Do not refactor unrelated architecture.
+Keep this tightly scoped and integrated into the existing Supabase-based codebase and current service/controller style.
 
 ==================================================
-GOAL
+HIGH-LEVEL PRODUCT CONTEXT
 ==================================================
 
-Replace the current shared `KICKSTARTER_BACKER_KEY` claim model with a secure unique-code claim system while preserving the existing entitlement/display architecture.
+Rora is being temporarily closed to new public signups while the product is refined further, especially around the self-Verse system, the Aesthetics Verse, and general platform quality.
 
-The current system already works and has the correct meaning:
-- the badge is a permanent account-level entitlement
-- display visibility is controlled per subaccount
-- the badge appears across subaccount/profile surfaces
-- non-backers cannot meaningfully use the visibility toggle
-- signup currently accepts optional `backerKey`
-- existing users can currently only be granted via internal script
+Important product behavior:
 
-All of that must remain conceptually correct after the transition.
+- Existing users should still be able to log in normally as if nothing happened.
+- Only NEW account creation is being paused for now.
+- When someone clicks “Create account” during this paused phase, they should see a central overlay/modal telling them signups are paused for upgrades and that they should join the existing waitlist to be notified when Rora reopens.
+- Clicking through should use the existing waitlist flow already present in the repo.
+- Do NOT build a new waitlist system.
 
-The thing that must change is HOW entitlement is granted.
+Kickstarter backers are not getting a separate private app mode.
+There is NO separate early-access-only signup mode.
 
-==================================================
-CURRENT INVARIANTS TO PRESERVE
-==================================================
+Instead:
 
-Preserve all of the following exactly:
+- Public signup is closed for now.
+- After the campaign and after platform improvements are in place, Rora will reopen to normal public signup for everyone at once.
+- Kickstarter backers who bought username reservation rewards will already have reserved usernames before public reopening.
+- When public signup reopens, those backers can claim their reserved usernames during the same public signup period as everyone else.
+- Their reservation is protected for 30 days after reopening.
+- If they do not claim within 30 days, the reserved username is released and becomes fair game for everyone.
 
-1. Entitlement model
-- `rora.is_backer` remains the canonical ownership check
-- `rora.backer_badge_tier` remains part of the entitlement contract
-- `rora.backer_badge_granted_at` remains the canonical grant timestamp
-- `rora.backer_badge_source` remains the canonical grant source
-- a valid grant must survive across sessions and profiles
-
-2. Visibility model
-- `verse_sub_accounts.show_backer_badge` remains subaccount-specific
-- hiding the badge on a subaccount must not revoke main-account entitlement
-- new subaccounts must still default to `show_backer_badge = true`
-- main account profile should remain permanently badged for entitled users
-
-3. Permission model
-- future privilege checks must use `is_backer` and optionally `backer_badge_tier`
-- NEVER use `show_backer_badge` or `shouldShowBackerBadge` as a privilege gate
-
-4. API contract behavior
-- main profile payload must still expose backer entitlement fields
-- subaccount and verse payloads must still expose display-safe derived fields
-- `/rora/main/cockpit` row shape must stay compatible
-- `/rora/main/cockpit/backer-badge` must remain owner-scoped and entitlement-gated
-
-5. Frontend behavior
-- signup flows must continue accepting optional `backerKey`
-- `UsernameWithBadge` remains the shared rendering primitive
-- existing badge appearance must remain untouched
-- non-backers should still not meaningfully interact with the per-subaccount toggle
-
-6. Security rule
-- raw codes must never be stored in the database
-- avoid introducing code enumeration leaks where possible
+That is the real end goal.
 
 ==================================================
-NEW TARGET MODEL
+REWARD / FULFILLMENT CONTEXT
 ==================================================
 
-Replace the shared env-key validation path with unique one-time claim codes.
+There are 3 relevant reward behaviors here:
 
-New model:
-- each eligible Kickstarter backer gets a unique code
-- a code may be redeemed once
-- when redeemed successfully, it grants permanent main-account badge entitlement
-- code redemption must support:
-  A) new users during signup
-  B) existing logged-in users from settings/account area
-- existing already-granted backers must remain valid and untouched
+1. Username reservation rewards
+- one lower username tier
+- one higher-priority username tier
+- after campaign completion, Kickstarter post-campaign data is collected
+- username choices are imported into Supabase
+- usernames are processed by:
+  - tier priority first
+  - then ascending Kickstarter backer number within the tier
+- successful reservations are stored in the database
+- each successful reservation gets a unique one-time claim code
+- a confirmation email is sent through Resend
 
-We are not deleting the entitlement model.
-We are replacing the claim mechanism.
+2. Badge reward
+- the badge system already exists
+- keep it intact
+- implement permanent ad-toggle privilege for verified backers
+- if helpful, support sending their badge claim codes by script as part of fulfillment, but do not redesign the existing badge-code system
+
+3. Waitlist/public reopening
+- public signup is paused now
+- later Rora reopens normally to everyone
+- one script will email reserved-username users that Rora is open and that they have 30 days to claim
+- a separate waitlist script will email waitlist users when Rora reopens
+- reminder scripts for 15 days left / 7 days left / 1 day left do NOT need to be implemented in this pass
 
 ==================================================
-RECOMMENDED IMPLEMENTATION STRATEGY
+CRITICAL PRODUCT RULES
 ==================================================
 
-Implement this in a careful staged way.
+1. Existing users can still log in normally right now.
+Only NEW signup is blocked.
+
+2. There is NO dedicated early-access-only signup mode.
+When Rora reopens, signup is public again for everyone.
+
+3. Reserved usernames are claimed INSIDE normal public signup.
+The reserved backer enters:
+`theirusername/CLAIMCODE`
+in the username field.
+
+- actual stored username = the part before the slash
+- claim code = the part after the slash
+- if invalid, treat the username as unavailable / invalid claim
+- if valid and within the reservation window, they can claim it
+
+4. If a normal public user tries to sign up using a username that is actively reserved and not yet expired/released:
+- reject it as unavailable
+
+5. Reserved usernames are protected for 30 days after public reopening.
+After that:
+- if still unclaimed, they are released back into the pool
+
+6. Username processing order:
+- higher username tier first
+- lower username tier second
+- within each tier: Kickstarter backer number ASCENDING
+- lower backer number = earlier pledge = earlier priority within the tier
+
+7. Username reservations are for ONE final reserved username only.
+Backups are fallback inputs.
+Backers do NOT get multiple usernames.
+
+8. Permanent ad-toggle privilege should be granted only to verified backers based on the existing badge ownership logic.
+Do not create a second backer system.
+
+==================================================
+IMPLEMENTATION SHAPE
+==================================================
+
+Implement this as:
+
+A) signup gating system for waitlist-only vs public
+B) username reservation data model
+C) reservation import + processing + confirmation scripts
+D) public-signup claim flow using reserved usernames + codes
+E) reservation release support
+F) permanent ad-toggle privilege for verified backers
+G) minimal frontend changes only where needed
+
+==================================================
+A. SIGNUP GATING SYSTEM
+==================================================
+
+Implement a simple signup-mode flag instead of a hardcoded one-off shutdown.
+
+Recommended env:
+- `RORA_SIGNUP_MODE=waitlist_only|public`
+
+Behavior:
+- `waitlist_only`
+  - existing user login still works normally
+  - public create-account flow is blocked
+  - backend rejects new signup attempts with a stable error code like `signup_waitlist_only`
+  - frontend create-account click should show a centered overlay/modal explaining:
+    - signups are paused while Rora is being upgraded
+    - users should join the waitlist to be notified when Rora reopens
+  - clicking through should use the existing waitlist implementation already in the repo
+
+- `public`
+  - normal public signup works again
+  - reserved username claim logic is active inside the normal signup flow
+  - plain public signup is allowed for non-reserved usernames
+
+Do NOT create an `early_access` mode.
+That is explicitly not the desired product behavior anymore.
+
+==================================================
+B. USERNAME RESERVATION DATA MODEL
+==================================================
+
+Implement the database/migration layer for Kickstarter username reservations.
+
+Recommended schema: use TWO tables.
 
 ----------------------------------
-A. Add claim-code persistence
+1) `username_reservation_requests`
 ----------------------------------
+Purpose:
+- imported Kickstarter fulfillment data
+- tracks original requested username choices and processing status
 
-Create a new table for unique badge claim codes, something like:
-
-`backer_claim_codes`
-
-Recommended fields:
+Suggested columns:
 - `id bigserial primary key`
-- `code_hash text not null unique`
-- `code_prefix text null`
-- `code_last4 text null`
-- `badge_tier text not null default 'kickstarter_gradient'`
-- `grant_source text not null default 'kickstarter_code_v1'`
-- `status text not null default 'active'`
-- `claimed_by_user_id bigint null`
-- `claimed_at timestamptz null`
-- `reserved_for_signup_token text null`
-- `reserved_at timestamptz null`
-- `reservation_expires_at timestamptz null`
-- `issued_to_email text null`
-- `issued_to_kickstarter_backer_id text null`
+- `source text not null default 'kickstarter'`
+- `reward_tier text not null`
+  - expected values like `username_standard`, `username_priority`
+- `kickstarter_backer_number integer not null`
+- `kickstarter_backer_name text null`
+- `kickstarter_email text not null`
+- `preferred_username text not null`
+- `backup_usernames jsonb not null default '[]'::jsonb`
+- `status text not null default 'pending'`
+  - `pending`, `reserved`, `needs_followup`, `claimed`, `released`, `failed`
+- `reserved_username text null`
+- `reserved_username_normalized text null`
+- `reservation_id bigint null`
+- `processed_at timestamptz null`
+- `notes text null`
 - `metadata jsonb not null default '{}'::jsonb`
-- `revoked_at timestamptz null`
-- `revoke_reason text null`
 - `created_at timestamptz not null default now()`
 - `updated_at timestamptz not null default now()`
 
-Use a CHECK constraint or controlled contract logic for valid statuses:
-- `active`
-- `reserved`
-- `redeemed`
-- `revoked`
-- optional `expired` if you want explicit expiration handling
-
-Store only the hash.
-Do not store the raw code.
-
-Add indexes that make sense for:
-- code lookup by hash
-- status lookups
-- claimed_by_user_id
-- reservation cleanup
-
-Also add migration SQL in the repo properly.
-Do not rely only on live DB edits.
+Recommended indexes:
+- `(reward_tier, kickstarter_backer_number)`
+- `kickstarter_email`
+- `status`
 
 ----------------------------------
-B. Add claim-code contract helpers
+2) `username_reservations`
 ----------------------------------
+Purpose:
+- actual reserved usernames
+- stores claim-code-backed reservations that can later be claimed during public signup
 
-Extend or add source-of-truth helpers near the current backer badge contract surface.
+Suggested columns:
+- `id bigserial primary key`
+- `source text not null default 'kickstarter'`
+- `reservation_type text not null default 'kickstarter_username'`
+- `reward_tier text not null`
+- `kickstarter_backer_number integer not null`
+- `reserved_for_email text not null`
+- `reserved_for_name text null`
+- `username text not null`
+- `username_normalized text not null unique`
+- `claim_code_hash text not null unique`
+- `claim_code_prefix text null`
+- `claim_code_last4 text null`
+- `status text not null default 'reserved'`
+  - `reserved`, `claimed`, `released`, `expired`, `cancelled`
+- `reserved_at timestamptz not null default now()`
+- `confirmation_sent_at timestamptz null`
+- `opening_invite_sent_at timestamptz null`
+- `claim_window_started_at timestamptz null`
+- `claim_deadline_at timestamptz null`
+- `claimed_by_user_id bigint null`
+- `claimed_at timestamptz null`
+- `released_at timestamptz null`
+- `release_reason text null`
+- `metadata jsonb not null default '{}'::jsonb`
+- `created_at timestamptz not null default now()`
+- `updated_at timestamptz not null default now()`
 
-The current safe contract center is:
-- `backend-logic/roraArch/contracts/backerBadge.js`
+Important constraints:
+- `username_normalized` must be globally unique among active reservations
+- use the platform’s actual username normalization and validation rules
+- raw claim codes must never be stored
+- only store hash + minimal debug fields like prefix/last4
 
-Build claim-code utilities there or in a closely-related contract module.
+If helpful, use a partial unique index or logic that ensures released/expired reservations do not keep blocking reuse forever.
+Implement whatever is most durable within the existing stack.
 
-Suggested helper responsibilities:
-- normalize incoming claim code input
-  - trim
-  - uppercase/lowercase canonicalization as appropriate
-  - optionally strip spaces/hyphens for user-friendly paste behavior
-- hash claim code securely
-- build new grant values
-  - still writes:
-    - `is_backer: true`
-    - `backer_badge_tier`
-    - `backer_badge_granted_at`
-    - `backer_badge_source`
-- validate claim code state
-- reserve a claim code for signup
-- finalize a reserved claim code into a redeemed grant
-- redeem a claim code directly for an existing authenticated user
+==================================================
+C. KICKSTARTER IMPORT + RESERVATION PROCESSING SCRIPTS
+==================================================
 
-Preserve the existing entitlement normalization and display derivation helpers.
-Do not destabilize the read/display contracts.
+Use scripts under the backend logic scripts area.
+Use existing DB/env patterns.
+Email should use Resend since that is already used in the project.
 
 ----------------------------------
-C. Signup transition model
+1) `importUsernameReservationRequests`
 ----------------------------------
+Purpose:
+- import a normalized CSV prepared from Kickstarter backer report + survey/pledge-manager output
 
-The current signup flows accept optional `backerKey`.
-Keep that field name for compatibility.
-Treat it as the claim code input now.
+Expected CSV shape should be clearly documented.
+Recommended input columns:
+- `backer_number`
+- `backer_name`
+- `email`
+- `reward_tier`
+- `preferred_username`
+- `backup_1`
+- `backup_2`
+- `backup_3`
+- `backup_4`
+- `backup_5`
 
-Critical requirement:
-preserve atomic badge entitlement persistence on account creation.
+Behavior:
+- normalize values
+- upsert request rows by `(source, kickstarter_backer_number, reward_tier)`
+- preserve metadata where useful
+- do not reserve usernames yet
 
-The current report explicitly notes that signup storage behavior is structurally coupled to badge grant behavior.
-Do not replace this with a sloppy non-atomic sequence.
+It is fine if this expects a cleaned/normalized CSV rather than raw Kickstarter exports directly.
+Document the expected shape clearly.
 
-Implement a reservation/finalization pattern for signup flows:
+----------------------------------
+2) `processUsernameReservations`
+----------------------------------
+Purpose:
+- convert pending requests into actual reserved usernames
 
-For email/password signup completion and OAuth signup completion:
-1. if `backerKey` is blank:
-   - proceed normally, unchanged
-2. if `backerKey` is present:
-   - normalize it
-   - atomically reserve the claim code against the pending signup token (or equivalent onboarding token)
-   - if reservation fails, return a clear invalid/unavailable/already-used error
-3. create the user
-4. finalize the reservation:
-   - mark claim code redeemed
-   - set `claimed_by_user_id`
-   - set `claimed_at`
-   - produce `backerBadgeGrant`
-5. persist badge grant on the created user as part of the signup completion path
-6. if signup creation fails after reservation, release or expire the reservation safely
+Behavior:
+- process `username_priority` tier first
+- then `username_standard`
+- within each tier sort by `kickstarter_backer_number ASC`
+- for each request:
+  - validate preferred username using actual platform rules
+  - reject if already used by a real account
+  - reject if already actively reserved
+  - if preferred is valid and available, reserve it
+  - otherwise test backup usernames in order
+  - reserve the first valid available one
+  - generate a unique one-time claim code
+  - hash/store the code
+  - create a row in `username_reservations`
+  - update the request row status + linked reservation id
+- if no submitted username is valid/available:
+  - mark request `needs_followup`
+  - do not silently fail
+  - preserve notes so support/followup can happen later
 
 Important:
-- invalid code should still block only when the field is filled
-- blank field should still allow normal signup
-- preserve the existing “optional field” semantics
-
-If the current implementation path requires direct insert for atomic badge persistence, preserve that logic.
-Do not accidentally regress into a race-prone split flow.
+- reservation availability checks must consider both real usernames and active reservations
+- use the same normalization logic as real signup
 
 ----------------------------------
-D. Existing-user self-serve redeem path
+3) `sendUsernameReservationConfirmations`
 ----------------------------------
+Purpose:
+- send confirmation emails after successful reservation
 
-Add a proper self-serve redeem path for users who already have Rora accounts.
+Behavior:
+- for each reservation with `confirmation_sent_at is null`
+- send email through Resend telling the user:
+  - which username has been successfully reserved
+  - that Rora is not open yet
+  - that they will receive another email when Rora reopens
+  - that they will then have 30 days to claim it
+- mark `confirmation_sent_at` on success
 
-Current state:
-existing-user remediation is script-based only.
-We now want a real account-level claim route.
-
-Implement:
-- authenticated backend route for logged-in user backer code redemption
-- account/settings surface to submit the code
-
-Rules:
-- if user already has `is_backer = true`, reject with a clear already-entitled response
-- if code is invalid, used, revoked, or unavailable, return a clear stable error
-- if valid, atomically:
-  - redeem the code
-  - grant the entitlement on `rora`
-  - keep the current badge display/toggle system unchanged
-
-This redeem path should be account-level, not verse-specific.
-Do not bury it inside verse-only logic.
-Use the Rora main/account/settings area.
-
-You may add minimal UI for this claim form.
-But this is a logic task, not a visual redesign task.
-Keep the UI small and consistent with existing settings patterns.
+Keep this clean and operator-friendly.
 
 ----------------------------------
-E. Existing already-granted backers
+4) `sendUsernameReopenInvites`
 ----------------------------------
+Purpose:
+- later, when Rora reopens publicly, email reserved users
 
-Do not disturb users already marked as backers.
+Behavior:
+- for each reservation with status `reserved`
+- set:
+  - `opening_invite_sent_at = now()`
+  - `claim_window_started_at = now()`
+  - `claim_deadline_at = now() + 30 days`
+- send email through Resend telling the user:
+  - Rora is now open
+  - their reserved username
+  - they must claim within 30 days
+  - how to claim using `username/CLAIMCODE`
+- mark timestamps only after successful send
 
-Anyone already granted under the shared-key model must remain valid.
-Preserve their existing `backer_badge_source`, likely `kickstarter_key_v1`.
-
-New code-based claims should use a new source value such as:
-- `kickstarter_code_v1`
-
-Do not backfill or rewrite existing users unless absolutely necessary.
-This is a forward transition, not a destructive migration.
+Do NOT implement later reminder scripts in this pass.
+Only the first reopen invitation script is needed right now.
 
 ----------------------------------
-F. Transitional compatibility / rollout safety
+5) `releaseExpiredUsernameReservations`
 ----------------------------------
+Purpose:
+- release unclaimed usernames after the 30-day claim window
 
-Implement a temporary rollout mode switch if useful and not overly invasive.
+Behavior:
+- find reservations with:
+  - status `reserved`
+  - `claim_deadline_at < now()`
+- set them to `released` or `expired`
+- record `released_at` + `release_reason`
+- update linked request row status if useful
+- once released, those usernames can be used by the public again
 
-Example:
-- `BACKER_CLAIM_MODE=shared_key|codes_only|hybrid`
+==================================================
+D. PUBLIC SIGNUP CLAIM FLOW
+==================================================
 
-Preferred rollout behavior:
-- default to `codes_only` once complete
-- allow `hybrid` temporarily if needed for safe rollout/testing
-
-In hybrid mode:
-- unique codes are preferred
-- optionally allow legacy shared-key validation only if explicitly enabled
+Implement reserved-username claiming INSIDE the normal public signup flow.
 
 Important:
-design this so the shared key path can be retired cleanly after rollout.
-Do not leave a messy double-system without a clear off switch.
+This is NOT a special signup mode.
+This is just a claim path inside normal public signup after reopening.
 
-If hybrid mode adds too much complexity relative to the repo’s patterns, implement `codes_only` cleanly and leave the legacy path removed or isolated.
-Use judgment, but optimize for maintainability.
+Desired product behavior:
+The user enters:
+`theirusername/CLAIMCODE`
+in the username field.
 
-----------------------------------
-G. Admin / ops tooling
-----------------------------------
+Implement this exactly.
 
-Add or update internal tooling for operational use.
+Behavior:
+- parse the raw username input before normal validation strips the slash
+- split on the last slash
+- left side = desired actual username
+- right side = claim code
+- if signup mode is `public`:
+  - if input contains slash + code:
+    - treat as reservation claim attempt
+    - validate reservation:
+      - reservation exists
+      - status is `reserved`
+      - not expired/released
+      - username matches normalized reserved username
+      - code hash matches
+    - if valid:
+      - create account with the username portion only
+      - mark reservation `claimed`
+      - set `claimed_by_user_id`
+      - set `claimed_at`
+    - if invalid:
+      - reject with stable error code such as:
+        - `invalid_username_claim`
+        - `username_unavailable`
+  - if input does NOT contain slash:
+    - normal public signup should proceed
+    - BUT if the chosen username is currently actively reserved:
+      - reject as unavailable
+    - if username is not reserved and otherwise valid:
+      - proceed normally
 
-Needed tools:
-1. batch code generation script
-   - generate N unique raw codes
-   - store only hashes in DB
-   - export raw codes to CSV/JSON for Kickstarter fulfillment
-   - support specifying badge tier/source/metadata if helpful
+- if signup mode is `waitlist_only`:
+  - all new signup attempts are still blocked regardless of claim format
 
-2. code import script
-   - allow importing pre-generated codes if needed
+Important:
+- do not store `username/code` as the username
+- actual stored username must only be the username portion
+- keep real username uniqueness rules intact
+- reserved usernames should remain blocked from the public until claimed or released
 
-3. revoke / inspect / reissue support
-   - at minimum, a script or clear path to inspect code state and revoke if needed
+==================================================
+E. PERMANENT AD TOGGLE FOR VERIFIED BACKERS
+==================================================
 
-4. preserve the existing manual badge grant tooling where useful
-   - `grantBackerBadge.js` can still exist as a separate ops override
-   - do not remove useful operator tooling without reason
+Implement the permanent ad-toggle privilege for verified backers.
 
-Keep operator tooling internal.
-No need to build a whole admin dashboard.
+Context:
+- backer badge ownership logic already exists
+- use the existing canonical backer entitlement
+- do not build a second backer system
 
-----------------------------------
-H. API and payload preservation
-----------------------------------
+Required behavior:
+- only verified backers should be able to access the ad toggle
+- store the preference persistently on the main account/settings side
+- expose the setting in the right payload(s)
+- add minimal settings UI only
+- if ads themselves are not fully implemented yet, do NOT invent a fake ad engine
+- just implement:
+  - permission check
+  - persistent preference storage
+  - backend/frontend plumbing
+  - helper(s) future ad surfaces can use to decide whether ads should render for that user
 
-Preserve current read contracts.
-Do not casually reshape payloads.
+Important:
+- base this on actual verified backer entitlement
+- do NOT gate it off badge visibility/display booleans
 
-The following backend surfaces currently expose badge state and must remain compatible:
-- session/auth payloads
-- main profile payload
-- `/rora/main/cockpit`
-- owned subaccount profile/content payloads
-- verse/native profile payloads
+==================================================
+F. FRONTEND CHANGES
+==================================================
 
-Maintain derived display fields:
-- `isBacker`
-- `backerBadgeTier`
-- `showBackerBadge`
-- `shouldShowBackerBadge`
-
-The frontend’s tolerance for both snake_case and camelCase is not permission to create drift.
-Keep contracts clean.
-
-----------------------------------
-I. Frontend scope
-----------------------------------
-
-Allowed frontend changes:
-- keep signup `backerKey` input working against the new code system
-- add minimal existing-user redeem UI in account/settings
-- surface backend claim errors/success states cleanly
-
-Not allowed:
-- changing badge appearance
-- changing badge component styling
-- redesigning profile username rendering
-- touching badge gradients, shape, SVG, or CSS visuals
-- broad UI cleanup unrelated to code redemption
-
-Treat badge visuals as frozen.
-
-----------------------------------
-J. Error contract guidance
-----------------------------------
-
-Add stable backend error codes for:
-- invalid claim code
-- claim code unavailable
-- claim code already redeemed
-- claim code revoked
-- user already has entitlement
-- reservation expired / reservation invalid
-- claim mode unavailable if applicable
-
-Map them cleanly in frontend claim/signup UI.
-
-Be careful about not leaking unnecessary detail that enables enumeration.
-But still provide enough clarity for real users/support workflows.
+Keep frontend changes minimal and focused.
 
 ----------------------------------
-K. Verification requirements
+1) Waitlist-only create-account overlay
 ----------------------------------
+When `RORA_SIGNUP_MODE=waitlist_only`:
+- existing login flow should still work normally
+- clicking “Create account” should show a centered modal/overlay
+- message should explain:
+  - signups are paused while Rora is being upgraded
+  - users should join the waitlist to be notified when Rora reopens
+- when the user proceeds, route them into the existing waitlist flow in the repo
+- do not redesign the auth UI broadly
 
-You must verify carefully because this change touches auth/onboarding/state ownership.
+----------------------------------
+2) Public signup reserved-username support
+----------------------------------
+When `RORA_SIGNUP_MODE=public`:
+- signup should accept raw username input that may contain `/CLAIMCODE`
+- if useful, add a very small helper note for reserved users
+- keep it clean and not overexplained
+
+----------------------------------
+3) Backer ad-toggle settings
+----------------------------------
+Add a minimal settings toggle visible only to verified backers.
+Do not redesign settings broadly.
+
+==================================================
+G. OPTIONAL BADGE-CODE EMAIL SUPPORT
+==================================================
+
+The badge code system already exists.
+Do not redesign it.
+
+If straightforward, you may add a small operator script that emails existing backer badge claim codes to eligible badge-tier backers via Resend.
+This is optional in this pass if it is low-risk and clean.
+Do not destabilize the existing badge logic.
+
+==================================================
+H. VERIFICATION / TESTING
+==================================================
+
+Verify carefully.
 
 At minimum verify:
 
-1. Signup flows
-- signup without `backerKey` still works
-- signup with valid unique code grants badge
-- signup with invalid code fails clearly
-- signup with already-used code fails clearly
-- OAuth completion path works with valid code
-- OAuth completion path works without code
-- reservation cleanup works if signup fails mid-flow
+1. Signup modes
+- `waitlist_only` blocks new account creation
+- login still works
+- create-account click shows the waitlist modal
+- backend also rejects direct signup attempts in waitlist-only mode
+- `public` restores normal signup
 
-2. Existing-user redeem
-- logged-in non-backer can redeem a valid code
-- already-badged user cannot redeem again
-- invalid/used/revoked code is rejected
-- successful redeem updates session/account state correctly
+2. Reservation import + processing
+- import script reads normalized CSV correctly
+- processing script respects:
+  - tier priority
+  - backer number ascending within tier
+- preferred username checked first
+- backups checked in order
+- conflicts with real usernames blocked
+- conflicts with active reservations blocked
+- successful reservations create hashed claim codes
+- unresolved requests become `needs_followup`
 
-3. Existing badge invariants
-- `is_backer` remains canonical ownership
-- `show_backer_badge` toggle still works
-- hiding the badge on one subaccount does not affect entitlement
-- new subaccounts still default to showing badge
-- main account profile remains permanently badged
+3. Confirmation + reopen-invite flow
+- confirmation email script marks sent timestamps correctly
+- reopen invite script sets 30-day claim windows correctly
 
-4. Payload compatibility
-- cockpit rows remain usable by overview, verse settings, and self-profile readers
-- verse-native payloads still expose badge state correctly
-- session contract still exposes `isBacker` and `backerBadgeTier`
+4. Claim flow inside normal public signup
+- `username/CLAIMCODE` works when valid
+- stored username excludes slash/code
+- invalid code rejected
+- wrong username + valid code rejected
+- expired/released reservation rejected
+- plain public signup cannot take an actively reserved username
+- normal public signup still works for non-reserved usernames
 
-5. Tooling
-- code generation script works
-- export output is usable for Kickstarter fulfillment
-- raw codes are not stored in DB
-- hashes are stored correctly
+5. Release flow
+- expired reservations are released correctly
+- released usernames become usable again
 
-6. Builds/checks
+6. Backer ad-toggle
+- only verified backers can access it
+- preference persists correctly
+- payload exposure is clean
+
+7. Builds / checks
 - run syntax checks
-- run backend tests relevant to the feature
+- run relevant backend tests
 - run frontend build
-- note any unrelated pre-existing repo/test noise separately without conflating it with this feature
+- note unrelated existing repo/test noise separately
 
 ==================================================
-SUGGESTED FILES / SURFACES TO START FROM
+I. IMPLEMENTATION CONSTRAINTS
 ==================================================
 
-Backend safe starting points:
-- `backend-logic/roraArch/contracts/backerBadge.js`
-- `backend-logic/roraArch/services/authOnboardingService.js`
-- `backend-logic/roraArch/models/authOnboardingModel.js`
-- `backend-logic/roraArch/contracts/subaccountCockpit.js`
-- `backend-logic/roraArch/services/subaccountContentService.js`
-- `backend-logic/verseArch/verseService.js`
-- `backend-logic/roraArch/mainController.js`
-- `backend-logic/roraArch/schemas/registerSchema.js`
-- `backend-logic/roraArch/schemas/signupCompleteProfileSchema.js`
-- existing internal scripts around backer badge grant
-
-Frontend safe surfaces:
-- signup pages already using `backerKey`
-- account/settings surface for adding minimal claim form
-- do NOT alter badge visuals
-
-==================================================
-IMPORTANT NON-GOALS
-==================================================
-
-Do NOT:
-- redesign the badge
-- change badge SVG/CSS
-- rename the feature semantically into a verification badge
-- collapse entitlement into verse/subaccount visibility
-- gate privileges using display booleans
-- rewrite unrelated auth architecture
-- refactor large swaths of frontend just because you are there
-- casually change cockpit payload shapes
-- remove useful existing operator tooling without replacement
+- use the existing Supabase-based architecture
+- match current service/controller style
+- do not refactor unrelated auth/profile systems
+- do not redesign badge visuals
+- do not build a giant admin dashboard
+- use Resend for reservation/fulfillment emails if email sending is implemented in this pass
+- keep scripts practical and operator-friendly
+- preserve existing backer badge ownership semantics
+- reuse the waitlist already present in the repo
+- make durable implementation choices that fit the codebase, even if the exact internal structure differs from these suggestions
 
 ==================================================
 DELIVERABLES
 ==================================================
 
-Please implement the transition fully and provide:
+Please implement and provide:
 
 1. Migration SQL / migration files
-2. New claim-code schema + model/contract logic
-3. Updated signup flow using unique code reservation/finalization
-4. Existing-user redeem route + minimal UI surface
-5. Internal batch code generation/export tooling
-6. Any additional revoke/inspect tooling you add
-7. Clear summary of:
+2. Username reservation tables and helper logic
+3. Signup gating for `waitlist_only|public`
+4. Reservation import script
+5. Reservation processing script
+6. Reservation confirmation email script
+7. Reopen invitation email script
+8. Expired reservation release script
+9. Public-signup claim flow using `username/CLAIMCODE`
+10. Permanent ad-toggle privilege for verified backers
+11. Minimal frontend changes for:
+   - waitlist modal on create-account
+   - reserved-username signup support
+   - backer ad-toggle
+12. Optional badge-code email support only if straightforward
+13. Final summary of:
    - files changed
-   - why each was changed
-   - how the old shared-key path was transitioned
-   - what invariants were preserved
-   - what validation/build/test commands were run
-   - any unrelated pre-existing failures/noise
+   - why they changed
+   - exact CSV shape expected by import scripts
+   - env vars added
+   - commands run
+   - any unrelated pre-existing failures
 
 ==================================================
 IMPLEMENTATION QUALITY BAR
 ==================================================
 
-This is not a brute-force patch task.
-This is a careful system transition.
+This is not a hacky one-off.
 
-Think in terms of:
-- preserving invariants
-- minimizing contract drift
-- preventing race conditions
-- keeping the current badge meaning intact
-- keeping the current badge visuals untouched
-- supporting long-term ops and fulfillment sanity
+The goal is a clean and durable system where:
+- public signup can be paused cleanly
+- login remains unaffected
+- Kickstarter usernames can be reserved and later claimed during normal public signup
+- reservations expire correctly if unused
+- verified backers gain a permanent ad-toggle privilege
+- the waitlist becomes the bridge between the closed-signup phase and the public reopening
 
-When in doubt, preserve the existing architecture and swap the claim mechanism cleanly rather than inventing a second badge system.
+Make the best implementation choices for this codebase as long as they clearly achieve that end goal.

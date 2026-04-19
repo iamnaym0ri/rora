@@ -13,6 +13,7 @@
  */
 import { resolveProfilePicture } from "./profileDefaults.js";
 import { normalizeBackerBadgeEntitlement } from "./backerBadge.js";
+import { readBackerAdsDisabled } from "./backerAdsPreference.js";
 
 export function buildSessionUser({ userRow, profileRow }) {
   const badge = normalizeBackerBadgeEntitlement(userRow || {});
@@ -27,5 +28,6 @@ export function buildSessionUser({ userRow, profileRow }) {
     name: userRow.name || null,
     isBacker: badge.isBacker,
     backerBadgeTier: badge.backerBadgeTier,
+    backerAdsDisabled: readBackerAdsDisabled(userRow || {}),
   };
 }

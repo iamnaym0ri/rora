@@ -7,6 +7,7 @@ import AccountsScreen from "./screens/AccountsScreen.jsx";
 import AppealDetailScreen from "./screens/AppealDetailScreen.jsx";
 import AppealsScreen from "./screens/AppealsScreen.jsx";
 import AuditScreen from "./screens/AuditScreen.jsx";
+import BackerCodesScreen from "./screens/BackerCodesScreen.jsx";
 import BugReportDetailScreen from "./screens/BugReportDetailScreen.jsx";
 import BugReportsScreen from "./screens/BugReportsScreen.jsx";
 import ContentDetailScreen from "./screens/ContentDetailScreen.jsx";
@@ -18,8 +19,11 @@ import GateScreen from "./screens/GateScreen.jsx";
 import PerformanceScreen from "./screens/PerformanceScreen.jsx";
 import PolicyScreen from "./screens/PolicyScreen.jsx";
 import QueueScreen from "./screens/QueueScreen.jsx";
+import ReadinessScreen from "./screens/ReadinessScreen.jsx";
 import ReportsScreen from "./screens/ReportsScreen.jsx";
+import ReservationsScreen from "./screens/ReservationsScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
+import SystemScreen from "./screens/SystemScreen.jsx";
 import TransparencyScreen from "./screens/TransparencyScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
 import UsersScreen from "./screens/UsersScreen.jsx";
@@ -73,6 +77,10 @@ export default function App() {
         <Route path="/accounts" element={<AccessGate anyOf={["manage_mods", "manage_admins"]}><AccountsScreen /></AccessGate>} />
         <Route path="/policy" element={<AccessGate anyOf={["adjust_policy_thresholds", "create_policy_version", "activate_policy"]}><PolicyScreen /></AccessGate>} />
         <Route path="/emergency" element={<AccessGate anyOf={["platform_kill_switch"]}><EmergencyScreen /></AccessGate>} />
+        <Route path="/system" element={<AccessGate anyOf={["configure_signup_mode", "configure_waitlist_url", "configure_backer_claim_mode", "configure_email_sender_mode"]}><SystemScreen /></AccessGate>} />
+        <Route path="/reservations" element={<AccessGate anyOf={["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"]}><ReservationsScreen /></AccessGate>} />
+        <Route path="/backer-codes" element={<AccessGate anyOf={["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"]}><BackerCodesScreen /></AccessGate>} />
+        <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
         <Route path="/settings" element={<SettingsScreen />} />
       </Route>
       <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />} />

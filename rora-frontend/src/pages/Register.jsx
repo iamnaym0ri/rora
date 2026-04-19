@@ -139,6 +139,26 @@ function clearRegisterDraft() {
   removeStorageKey(window.localStorage, REGISTER_DRAFT_LOCAL_STORAGE_KEY);
 }
 
+// Split on the LAST slash so a future policy allowing slashes in the left side
+// still misassigns nothing.
+function parseUsernameInput(rawInput) {
+  const raw = String(rawInput ?? "").trim();
+  if (!raw) return { username: "", claimCode: "", hasClaim: false };
+  const slashIdx = raw.lastIndexOf("/");
+  if (slashIdx <= 0 || slashIdx >= raw.length - 1) {
+    return { username: raw, claimCode: "", hasClaim: false };
+  }
+  const usernamePart = raw.slice(0, slashIdx).trim();
+  const codePart = raw.slice(slashIdx + 1).trim();
+  if (!usernamePart || !codePart) {
+    return { username: raw, claimCode: "", hasClaim: false };
+  }
+  return { username: usernamePart, claimCode: codePart, hasClaim: true };
+}
+
+const WAITLIST_URL_FALLBACK =
+  String(import.meta.env.VITE_WAITLIST_URL || "").trim() || "https://join.rorasocial.com";
+
 export default function Register() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -186,6 +206,8 @@ export default function Register() {
     backerKey: "",
     form: "",
   });
+  const [signupMode, setSignupMode] = useState(null); // null = loading
+  const [waitlistUrl, setWaitlistUrl] = useState(WAITLIST_URL_FALLBACK);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
@@ -241,6 +263,34 @@ export default function Register() {
     if (typeof draft.tokenExpired === "boolean") setTokenExpired(draft.tokenExpired);
     if (typeof draft.statusText === "string") setStatusText(draft.statusText);
     if (typeof draft.skipStepNotice === "string") setSkipStepNotice(draft.skipStepNotice);
+  }, []);
+
+  // Ask the backend whether signups are currently paused. While the request is
+  // in flight we render an empty shell — not the form — so users don't see the
+  // signup UI briefly before the waitlist overlay replaces it.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await axios.get("/rora/main/auth/signup/mode", {
+          withCredentials: false,
+        });
+        if (cancelled) return;
+        const mode = response?.data?.mode === "waitlist_only" ? "waitlist_only" : "public";
+        const url = String(response?.data?.waitlistUrl || "").trim() || WAITLIST_URL_FALLBACK;
+        setSignupMode(mode);
+        setWaitlistUrl(url);
+      } catch {
+        if (cancelled) return;
+        // If the config endpoint fails we fall back to public — login still
+        // works, and the backend will still reject signup attempts with
+        // `signup_waitlist_only` if the server really is in waitlist mode.
+        setSignupMode("public");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -466,6 +516,10 @@ export default function Register() {
           setStepOneErrors((prev) => ({ ...prev, form: "Signup is temporarily unavailable. Please try again later." }));
           return;
         }
+        if (code === "signup_waitlist_only") {
+          setSignupMode("waitlist_only");
+          return;
+        }
 
         setStepOneErrors((prev) => ({ ...prev, form: message }));
         toast.error(message);
@@ -571,7 +625,11 @@ export default function Register() {
     event.preventDefault();
     if (busy.complete) return;
 
-    const usernameCheck = validateUsername(String(username || ""));
+    // Parse an optional `username/CLAIMCODE` reservation attempt. The frontend
+    // username policy does not allow slashes, so we validate only the username
+    // half locally; the backend does the full claim validation.
+    const parsedUsername = parseUsernameInput(username);
+    const usernameCheck = validateUsername(String(parsedUsername.username || ""));
     if (!usernameCheck.ok) {
       setStepThreeErrors({ username: usernameCheck.message, backerKey: "", form: "" });
       return;
@@ -617,8 +675,19 @@ export default function Register() {
         const code = String(error?.response?.data?.code || "").trim();
         const message = String(error?.response?.data?.message || "Unable to complete signup.");
 
-        if (code === "username_taken" || code.startsWith("invalid_username_")) {
+        if (
+          code === "username_taken" ||
+          code.startsWith("invalid_username_") ||
+          code === "username_unavailable" ||
+          code === "username_claim_expired" ||
+          code === "username_reservation_unavailable"
+        ) {
           setStepThreeErrors({ username: message, backerKey: "", form: "" });
+          return;
+        }
+        if (code === "signup_waitlist_only") {
+          // Server flipped into waitlist mode between page load and submit.
+          setSignupMode("waitlist_only");
           return;
         }
         if (code === "invalid_backer_key" || code === "backer_key_unavailable") {
@@ -640,6 +709,57 @@ export default function Register() {
       }
     });
   };
+
+  if (signupMode === "waitlist_only") {
+    return (
+      <AuthShell>
+        <div
+          className="auth-entry-card auth-entry-card--paused"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signup-paused-title"
+        >
+          <div className="signup-paused-panel">
+            <span className="signup-paused-status" aria-hidden="true">
+              <span className="signup-paused-status__dot" />
+              Signups closed
+            </span>
+
+            <div className="signup-paused-heading">
+              <p className="auth-entry-kicker">Rora Main</p>
+              <h1 id="signup-paused-title">New signups are temporarily closed</h1>
+            </div>
+
+            <div className="signup-paused-body">
+              <p>
+                We're finishing the next batch of improvements before opening
+                the doors again. Existing accounts can still log in and use
+                Rora normally.
+              </p>
+              <p className="signup-paused-body__muted">
+                Join the waitlist and we'll email you the moment new signups
+                reopen — no action needed from you in the meantime.
+              </p>
+            </div>
+
+            <div className="signup-paused-actions">
+              <a
+                className="auth-entry-submit signup-paused-primary"
+                href={waitlistUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join the waitlist
+              </a>
+              <Link to="/login" className="auth-entry-secondary-btn signup-paused-secondary">
+                I already have an account
+              </Link>
+            </div>
+          </div>
+        </div>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell>
@@ -850,6 +970,10 @@ export default function Register() {
                 />
                 <p className="auth-entry-helper-copy">
                   3-30 chars. Letters, numbers, underscores, periods. Cannot start or end with a period.
+                </p>
+                <p className="auth-entry-helper-copy">
+                  Kickstarter backer with a reserved username? Enter it as
+                  {" "}<code>yourusername/YOURCLAIMCODE</code>.
                 </p>
                 {stepThreeErrors.username ? <p className="auth-entry-field-error">{stepThreeErrors.username}</p> : null}
               </div>

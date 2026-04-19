@@ -9,8 +9,7 @@
  */
 
 import { logger } from "../../shared/logger.js";
-
-const MODE = process.env.EMAIL_SENDER_MODE || "log";
+import { resolveEmailSenderMode } from "../contracts/systemSettings.js";
 
 /**
  * Send a verification email with a 6-digit code.
@@ -19,13 +18,15 @@ const MODE = process.env.EMAIL_SENDER_MODE || "log";
  * @returns {Promise<{ sent: boolean }>}
  */
 export async function sendVerificationEmail({ to, code, purpose }) {
-  if (MODE === "log") {
+  const mode = await resolveEmailSenderMode();
+
+  if (mode === "log") {
     const domain = String(to || "").split("@")[1] || "unknown-domain";
     logger.info({ purpose, domain }, "Verification email prepared in log mode");
     return { sent: true };
   }
 
-  if (MODE === "resend") {
+  if (mode === "resend") {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
       throw Object.assign(
@@ -106,7 +107,117 @@ export async function sendVerificationEmail({ to, code, purpose }) {
   }
 
   throw Object.assign(
-    new Error(`Unknown EMAIL_SENDER_MODE: ${MODE}`),
+    new Error(`Unknown EMAIL_SENDER_MODE: ${mode}`),
+    { code: "email_sender_not_configured" }
+  );
+}
+
+/**
+ * Send a transactional email with explicit subject + text/html bodies.
+ * Used by fulfillment scripts (reservations, reopen invites, etc.).
+ *
+ * Follows the same MODE rules as sendVerificationEmail: "log" is a dev no-op.
+ *
+ * @param {{ to: string, subject: string, text: string, html?: string, purpose: string }} params
+ * @returns {Promise<{ sent: boolean }>}
+ */
+export async function sendTransactionalEmail({ to, subject, text, html, purpose }) {
+  if (!to || !subject || !text) {
+    throw Object.assign(
+      new Error("sendTransactionalEmail requires to/subject/text"),
+      { code: "email_sender_invalid_args" }
+    );
+  }
+
+  const mode = await resolveEmailSenderMode();
+
+  if (mode === "log") {
+    const domain = String(to || "").split("@")[1] || "unknown-domain";
+    logger.info({ purpose: purpose || "transactional", domain, subject }, "Transactional email prepared in log mode");
+    return { sent: true };
+  }
+
+  if (mode === "resend") {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      throw Object.assign(
+        new Error("Email sender not configured — missing RESEND_API_KEY"),
+        { code: "email_sender_not_configured" }
+      );
+    }
+
+    const { default: axios } = await import("axios");
+    const fromAddress = String(process.env.EMAIL_FROM_ADDRESS || "").trim();
+    if (!fromAddress) {
+      throw Object.assign(
+        new Error("Email sender not configured — missing EMAIL_FROM_ADDRESS"),
+        { code: "email_sender_not_configured" }
+      );
+    }
+
+    try {
+      const response = await axios.post(
+        "https://api.resend.com/emails",
+        {
+          from: fromAddress,
+          to: [to],
+          subject,
+          text,
+          ...(html ? { html } : {}),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.status >= 200 && response.status < 300) {
+        return { sent: true };
+      }
+
+      throw Object.assign(
+        new Error(`Email provider rejected request (${response.status}).`),
+        { code: "email_sender_failed", status: response.status }
+      );
+    } catch (err) {
+      const status = Number(err?.response?.status || err?.status || 0);
+      const data = err?.response?.data;
+      const providerMessage = typeof data === "string"
+        ? data
+        : String(data?.message || data?.error || err?.message || "Email provider request failed.");
+
+      if (status === 401 || status === 403) {
+        throw Object.assign(
+          new Error(`Email provider forbidden (${status}): ${providerMessage}`),
+          { code: "email_sender_forbidden", status, providerMessage }
+        );
+      }
+
+      if (status === 429) {
+        throw Object.assign(
+          new Error(`Email provider rate-limited (${status}): ${providerMessage}`),
+          { code: "email_sender_rate_limited", status, providerMessage }
+        );
+      }
+
+      if (status > 0) {
+        throw Object.assign(
+          new Error(`Email provider error (${status}): ${providerMessage}`),
+          { code: "email_sender_failed", status, providerMessage }
+        );
+      }
+
+      throw Object.assign(
+        new Error(`Email send request failed: ${providerMessage}`),
+        { code: "email_sender_failed", providerMessage }
+      );
+    }
+  }
+
+  throw Object.assign(
+    new Error(`Unknown EMAIL_SENDER_MODE: ${mode}`),
     { code: "email_sender_not_configured" }
   );
 }

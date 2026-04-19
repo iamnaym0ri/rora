@@ -33,6 +33,22 @@ import {
 } from "./seedAssetModerationService.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { rateLimitKeyed } from "../../shared/rateLimit.js";
+import {
+  resolveSignupMode,
+  getSignupModeOverride,
+  setSignupMode,
+  resolveWaitlistUrl,
+  getWaitlistUrlOverride,
+  setWaitlistUrl,
+  resolveBackerClaimMode,
+  getBackerClaimModeOverride,
+  setBackerClaimMode,
+  resolveEmailSenderMode,
+  getEmailSenderModeOverride,
+  setEmailSenderMode,
+} from "../../roraArch/contracts/systemSettings.js";
+import * as adminOpsService from "../../roraArch/services/adminOpsService.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -49,6 +65,48 @@ import {
 } from "../shared/contracts.js";
 
 const router = Router();
+
+// ─── Fulfillment bulk-action rate limits ────────────────────────────
+//
+// Blast and batch endpoints trigger outbound emails or DB bulk inserts. A
+// misclick, a refresh-loop, or a compromised session should not be able to
+// replay them without a per-actor throttle. The rate limit is scoped to the
+// privileged actor id so separate operators aren't starved by each other, and
+// to the specific bucket so the three buckets don't contend for the same slot.
+function makeBulkRateLimitMiddleware({ bucket, windowSec, limit }) {
+  return async function bulkRateLimit(req, res, next) {
+    try {
+      const actorId = req.privilegedActor?.id;
+      if (!actorId) {
+        return res.status(401).json({ error: "No privileged actor on request" });
+      }
+      const decision = await rateLimitKeyed({
+        key: `priv:bulk:${bucket}:actor:${actorId}`,
+        windowSec,
+        limit,
+      });
+      if (!decision.allowed) {
+        const retrySec = Math.max(1, Math.ceil((decision.resetAt - Date.now()) / 1000));
+        res.setHeader("Retry-After", String(retrySec));
+        return res.status(429).json({
+          code: "rate_limited",
+          error: `Too many ${bucket} requests — retry in ${retrySec}s`,
+        });
+      }
+      return next();
+    } catch (err) {
+      logger.error({ err, context: "privilegeRouter.rateLimit" }, "Bulk rate-limit check failed");
+      // Fail-closed: if the limiter blows up, we'd rather block the action
+      // than let a bulk email blast through unthrottled.
+      return res.status(503).json({ error: "Rate limit unavailable" });
+    }
+  };
+}
+
+// Bucket budgets: conservative on purpose. Each bucket hits exactly one route.
+const confirmationBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "confirmation_blast", windowSec: 60, limit: 2 });
+const reopenBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "reopen_blast", windowSec: 60, limit: 2 });
+const backerCodeGenerateLimiter = makeBulkRateLimitMiddleware({ bucket: "backer_code_generate", windowSec: 60, limit: 3 });
 
 // ─── CSRF for the portal ────────────────────────────────────────────
 
@@ -2176,6 +2234,635 @@ router.post("/actions/notify-owner", async (req, res) => {
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
     return res.json({ notified: true });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// System Settings — Root-only runtime platform controls
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/system-settings/signup-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_signup_mode");
+    const [effective, override] = await Promise.all([
+      resolveSignupMode(),
+      getSignupModeOverride(),
+    ]);
+    const envFallback = String(process.env.RORA_SIGNUP_MODE || "").trim().toLowerCase() || null;
+    return res.json({
+      mode: effective,
+      override,
+      envFallback: envFallback === "waitlist_only" || envFallback === "public" ? envFallback : null,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/system-settings/signup-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_signup_mode");
+    const { mode } = req.body || {};
+    if (mode !== "waitlist_only" && mode !== "public") {
+      return res.status(400).json({ error: "Mode must be waitlist_only or public", code: "invalid_signup_mode" });
+    }
+
+    const previous = await resolveSignupMode();
+    await setSignupMode(mode, { updatedBy: req.privilegedActor.id });
+    const override = await getSignupModeOverride();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.SIGNUP_MODE_CHANGED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "signup_mode",
+      payload: { previous, next: mode },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ mode, override });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ─── Waitlist URL ───────────────────────────────────────────────────
+
+router.get("/system-settings/waitlist-url", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_waitlist_url");
+    const [effective, override] = await Promise.all([
+      resolveWaitlistUrl(),
+      getWaitlistUrlOverride(),
+    ]);
+    const envFallback = String(process.env.RORA_WAITLIST_URL || "").trim() || null;
+    return res.json({ url: effective, override, envFallback });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/system-settings/waitlist-url", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_waitlist_url");
+    const { url } = req.body || {};
+    const previous = await resolveWaitlistUrl();
+    await setWaitlistUrl(url, { updatedBy: req.privilegedActor.id });
+    const effective = await resolveWaitlistUrl();
+    const override = await getWaitlistUrlOverride();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.WAITLIST_URL_CHANGED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "waitlist_url",
+      payload: { previous, next: effective },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ url: effective, override });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── Backer claim mode ──────────────────────────────────────────────
+
+router.get("/system-settings/backer-claim-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_backer_claim_mode");
+    const [effective, override] = await Promise.all([
+      resolveBackerClaimMode(),
+      getBackerClaimModeOverride(),
+    ]);
+    const envFallback = String(process.env.BACKER_CLAIM_MODE || "").trim().toLowerCase() || null;
+    return res.json({ mode: effective, override, envFallback, allowedModes: ["codes_only", "hybrid", "shared_key"] });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/system-settings/backer-claim-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_backer_claim_mode");
+    const { mode } = req.body || {};
+    const previous = await resolveBackerClaimMode();
+    await setBackerClaimMode(mode, { updatedBy: req.privilegedActor.id });
+    const effective = await resolveBackerClaimMode();
+    const override = await getBackerClaimModeOverride();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BACKER_CLAIM_MODE_CHANGED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "backer_claim_mode",
+      payload: { previous, next: effective },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ mode: effective, override });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── Email sender mode ──────────────────────────────────────────────
+
+router.get("/system-settings/email-sender-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_email_sender_mode");
+    const [effective, override] = await Promise.all([
+      resolveEmailSenderMode(),
+      getEmailSenderModeOverride(),
+    ]);
+    const envFallback = String(process.env.EMAIL_SENDER_MODE || "").trim().toLowerCase() || null;
+    const fromEnv = String(process.env.EMAIL_FROM_ADDRESS || "").trim() || null;
+    return res.json({
+      mode: effective,
+      override,
+      envFallback,
+      allowedModes: ["log", "resend"],
+      mailHealth: {
+        hasResendKey: Boolean(process.env.RESEND_API_KEY),
+        hasFromAddress: Boolean(fromEnv),
+        fromAddress: fromEnv,
+      },
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/system-settings/email-sender-mode", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_email_sender_mode");
+    const { mode } = req.body || {};
+    const previous = await resolveEmailSenderMode();
+    await setEmailSenderMode(mode, { updatedBy: req.privilegedActor.id });
+    const effective = await resolveEmailSenderMode();
+    const override = await getEmailSenderModeOverride();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.EMAIL_SENDER_MODE_CHANGED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "email_sender_mode",
+      payload: { previous, next: effective },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ mode: effective, override });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── Mail health + test send ────────────────────────────────────────
+
+router.get("/mail/health", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "configure_email_sender_mode");
+    const mode = await resolveEmailSenderMode();
+    return res.json({
+      mode,
+      hasResendKey: Boolean(process.env.RESEND_API_KEY),
+      hasFromAddress: Boolean(String(process.env.EMAIL_FROM_ADDRESS || "").trim()),
+      fromAddress: String(process.env.EMAIL_FROM_ADDRESS || "").trim() || null,
+    });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/mail/test-send", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "send_test_email");
+    const { to, subject } = req.body || {};
+    const result = await adminOpsService.sendTestEmail({ to, subject });
+    const mode = await resolveEmailSenderMode();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.TEST_EMAIL_SENT,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "mail",
+      payload: { to, subject: subject || null, mode },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// Fulfillment — Username reservations
+// ═══════════════════════════════════════════════════════════════════
+
+router.post("/fulfillment/reservations/import", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_import");
+    const { csvText, source, commit } = req.body || {};
+    const result = await adminOpsService.importReservationRequestsFromCsv({
+      csvText,
+      source,
+      commit: commit === true,
+    });
+
+    if (commit === true) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_IMPORT_EXECUTED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "username_reservation_requests",
+        payload: {
+          source: source || "kickstarter",
+          total: result.total,
+          accepted: result.accepted,
+          inserted: result.inserted,
+          errors: (result.errors || []).length,
+        },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.post("/fulfillment/reservations/process", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_processing");
+    const { dryRun, limit, tier } = req.body || {};
+    const result = await adminOpsService.processReservationRequests({
+      dryRun: dryRun !== false,
+      limit: limit ? Number.parseInt(limit, 10) : 0,
+      tier: tier || null,
+    });
+
+    if (result.dryRun === false) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_PROCESSING_EXECUTED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "username_reservation_requests",
+        payload: { tiers: result.tiers, stats: result.stats, limit: limit || null },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.get("/fulfillment/reservations", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_username_reservations");
+    const { email, username, status, source, tier, sort, limit, offset } = req.query || {};
+    const result = await adminOpsService.searchReservations({
+      email: email || null,
+      username: username || null,
+      status: status || null,
+      source: source || null,
+      tier: tier || null,
+      sort: sort || "id_desc",
+      limit: limit ? Number.parseInt(limit, 10) : 50,
+      offset: offset ? Number.parseInt(offset, 10) : 0,
+    });
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/fulfillment/reservations/:id", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_username_reservations");
+    const detail = await adminOpsService.getReservationDetail(req.params.id);
+    return res.json(detail);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/reservations/:id/reissue-claim-code", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "reissue_username_claim_code");
+    const { reason, dryRun, noEmail } = req.body || {};
+    const result = await adminOpsService.reissueReservationClaimCode({
+      reservationId: req.params.id,
+      reason: reason || "manual_reissue",
+      reissuedBy: req.privilegedActor.id,
+      dryRun: dryRun === true,
+      noEmail: noEmail === true,
+    });
+
+    if (!result.dryRun) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_CLAIM_CODE_REISSUED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: `reservation:${result.reservationId}`,
+        payload: {
+          username: result.username,
+          reissueCount: result.reissueCount,
+          reason: reason || "manual_reissue",
+          codePrefix: result.claimCodePrefix,
+          codeLast4: result.claimCodeLast4,
+          emailSent: result.email?.sent === true,
+          noEmail: noEmail === true,
+        },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.post("/fulfillment/reservations/release-expired", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_release_sweep");
+    const { dryRun, reason } = req.body || {};
+    const result = await adminOpsService.releaseExpiredReservations({
+      dryRun: dryRun !== false,
+      reason: reason || "claim_window_expired",
+    });
+
+    if (result.dryRun === false) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_RELEASE_SWEEP_EXECUTED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "username_reservations",
+        payload: { found: result.found, released: result.released, failed: result.failed, reason: reason || "claim_window_expired" },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.post("/fulfillment/reservations/confirmation-blast/preview", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_confirmation_blast");
+    const { limit } = req.body || {};
+    const preview = await adminOpsService.previewReservationConfirmationBlast({
+      limit: limit ? Number.parseInt(limit, 10) : 500,
+    });
+    return res.json(preview);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/reservations/confirmation-blast/execute", confirmationBlastLimiter, async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_confirmation_blast");
+    const { limit, dryRun } = req.body || {};
+    const result = await adminOpsService.executeReservationConfirmationBlast({
+      limit: limit ? Number.parseInt(limit, 10) : 500,
+      dryRun: dryRun === true,
+    });
+
+    if (!result.dryRun) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_CONFIRMATION_BLAST_EXECUTED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "username_reservations",
+        payload: { stats: result.stats, limit: result.limit },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/reservations/reopen-blast/preview", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_reopen_blast");
+    const { limit } = req.body || {};
+    const preview = await adminOpsService.previewReservationReopenBlast({
+      limit: limit ? Number.parseInt(limit, 10) : 500,
+    });
+    return res.json(preview);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/reservations/reopen-blast/execute", reopenBlastLimiter, async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "execute_username_reopen_blast");
+    const { limit, days, dryRun } = req.body || {};
+    const result = await adminOpsService.executeReservationReopenBlast({
+      limit: limit ? Number.parseInt(limit, 10) : 500,
+      days: days ? Number.parseInt(days, 10) : 30,
+      dryRun: dryRun === true,
+    });
+
+    if (!result.dryRun) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USERNAME_REOPEN_BLAST_EXECUTED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "username_reservations",
+        payload: { stats: result.stats, limit: result.limit, days: result.days },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// Fulfillment — Backer codes
+// ═══════════════════════════════════════════════════════════════════
+
+router.post("/fulfillment/backer-codes/generate", backerCodeGenerateLimiter, async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "generate_backer_code_batch");
+    const { count, tier, source, dryRun } = req.body || {};
+    const result = await adminOpsService.generateBackerCodeBatch({
+      count: Number.parseInt(count, 10),
+      tier: tier || "kickstarter_gradient",
+      source: source || "kickstarter_code_v1",
+      dryRun: dryRun === true,
+    });
+
+    if (!result.dryRun) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.BACKER_CODE_BATCH_GENERATED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "backer_claim_codes",
+        payload: { inserted: result.inserted, tier: result.tier, source: result.source },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.get("/fulfillment/backer-codes/stats", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_backer_fulfillment");
+    const counts = await adminOpsService.getBackerCodeStats();
+    return res.json(counts);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/backer-codes/inspect", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_backer_fulfillment");
+    const { rawCode, codeId } = req.body || {};
+    const detail = await adminOpsService.inspectBackerCode({
+      rawCode: rawCode || null,
+      codeId: codeId || null,
+    });
+    return res.json({ code: detail });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/backer-codes/:id/revoke", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "revoke_backer_code");
+    const { reason } = req.body || {};
+    const result = await adminOpsService.revokeBackerCode({
+      codeId: req.params.id,
+      reason: reason || null,
+    });
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BACKER_CODE_REVOKED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: `backer_code:${result.id}`,
+      payload: { prefix: result.code_prefix, last4: result.code_last4, reason: reason || null },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json({ code: result });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/backer-codes/cleanup-reservations", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "cleanup_backer_code_reservations");
+    const result = await adminOpsService.cleanupExpiredBackerReservations();
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: PRIV_AUDIT_ACTIONS.BACKER_CODE_RESERVATIONS_CLEANED,
+      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+      targetId: "backer_claim_codes",
+      payload: { cleaned: result.cleaned },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/fulfillment/backer-badge/grant", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "grant_backer_badge_manual");
+    const { identifier, dryRun } = req.body || {};
+    const result = await adminOpsService.grantBackerBadgeManually({
+      identifier,
+      dryRun: dryRun === true,
+    });
+
+    if (!result.dryRun) {
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.BACKER_BADGE_GRANTED_MANUAL,
+        targetType: PRIV_AUDIT_TARGETS.USER,
+        targetId: String(result.userId),
+        payload: {
+          identifier,
+          username: result.username,
+          backerBadgeTier: result.backerBadgeTier,
+        },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+    }
+
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// Platform readiness snapshot (admin)
+// ═══════════════════════════════════════════════════════════════════
+
+router.get("/platform/readiness", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_platform_health");
+    const snapshot = await adminOpsService.getPlatformReadinessSnapshot();
+    return res.json(snapshot);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }

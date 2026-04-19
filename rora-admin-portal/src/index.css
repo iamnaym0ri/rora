@@ -672,10 +672,17 @@ a {
 }
 
 .inline-error,
-.inline-success {
+.inline-success,
+.inline-hint {
   padding: 0.8rem 0.95rem;
   font-size: 0.84rem;
   border: 1px solid var(--portal-line);
+}
+
+.inline-hint {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .inline-error {

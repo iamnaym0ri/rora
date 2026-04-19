@@ -47,6 +47,11 @@ const BACKER_BADGE_SECTION = {
   label: "Backer Badge",
 };
 
+const BACKER_PRIVILEGES_SECTION = {
+  key: "backerPrivileges",
+  label: "Backer Privileges",
+};
+
 const LEGAL_SECTION = {
   key: "legal",
   label: "Legal",
@@ -117,17 +122,20 @@ export default function SettingsPage() {
     () => [
       ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
       BACKER_BADGE_SECTION,
+      ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
       SUPPORT_SECTION,
       LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
       SESSION_SECTION,
     ],
-    [renderableSections]
+    [renderableSections, user?.isBacker]
   );
   const [activeSection, setActiveSection] = useState(railSections[0]?.key || "account");
   const [backerCode, setBackerCode] = useState("");
   const [backerRedeemStatus, setBackerRedeemStatus] = useState(""); // "", "loading", "success", "error"
   const [backerRedeemMessage, setBackerRedeemMessage] = useState("");
+  const [backerAdsSaving, setBackerAdsSaving] = useState(false);
+  const [backerAdsDisabled, setBackerAdsDisabled] = useState(Boolean(user?.backerAdsDisabled));
   const [connectingProvider, setConnectingProvider] = useState("");
   const [linkedAccounts, setLinkedAccounts] = useState(() => ({
     google: { connected: false, connectedAt: null, email: null },
@@ -432,6 +440,30 @@ export default function SettingsPage() {
     );
   }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh]);
 
+  useEffect(() => {
+    setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
+  }, [user?.backerAdsDisabled]);
+
+  const handleToggleBackerAds = useCallback(async (nextValue) => {
+    if (backerAdsSaving) return;
+    const next = Boolean(nextValue);
+    setBackerAdsSaving(true);
+    setBackerAdsDisabled(next);
+    try {
+      await axios.post("/rora/main/ads/preference", { backerAdsDisabled: next });
+      if (typeof refreshUser === "function") {
+        await refreshUser({ clearOnError: false, source: "settings-ads" });
+      }
+      toast.success(next ? "Ads hidden for your account." : "Ads re-enabled.");
+    } catch (err) {
+      setBackerAdsDisabled(!next);
+      const msg = err?.response?.data?.message || "Failed to update ad preference.";
+      toast.error(msg);
+    } finally {
+      setBackerAdsSaving(false);
+    }
+  }, [backerAdsSaving, refreshUser]);
+
   const handleRedeemBackerCode = useCallback(async () => {
     const code = backerCode.trim();
     if (!code) return;
@@ -631,6 +663,34 @@ export default function SettingsPage() {
               </SettingsRow>
             )}
           </SettingsSectionCard>
+
+          {user?.isBacker ? (
+            <SettingsSectionCard
+              id="settings-backer-privileges"
+              sectionKey={BACKER_PRIVILEGES_SECTION.key}
+              title="Backer Privileges"
+              description="Perks reserved for early Kickstarter backers. These privileges stay with your account permanently."
+              eyebrow="Founding Backer"
+              variant="premium"
+              innerRef={(node) => registerSectionRef(BACKER_PRIVILEGES_SECTION.key, node)}
+            >
+              <SettingsRow
+                label="Hide ads"
+                description="Turn off all ad surfaces across Rora. Available only to verified Kickstarter backers."
+                helper={backerAdsDisabled ? "Ad surfaces are suppressed account-wide." : "Ad surfaces render normally."}
+              >
+                <label className="main-settings-connected-control">
+                  <input
+                    type="checkbox"
+                    checked={backerAdsDisabled}
+                    disabled={backerAdsSaving}
+                    onChange={(event) => handleToggleBackerAds(event.target.checked)}
+                  />
+                  <span>{backerAdsDisabled ? "Ads hidden" : "Ads enabled"}</span>
+                </label>
+              </SettingsRow>
+            </SettingsSectionCard>
+          ) : null}
 
           <SettingsSupportSection
             innerRef={(node) => registerSectionRef(SUPPORT_SECTION.key, node)}

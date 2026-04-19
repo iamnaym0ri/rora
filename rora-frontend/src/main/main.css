@@ -816,7 +816,7 @@ body.main-shell-viewport-lock {
 .main-bottom-dock {
   position: fixed;
   left: 50%;
-  bottom: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   width: 40%;
   z-index: 120;
@@ -12361,6 +12361,36 @@ body.main-shell-viewport-lock {
   min-width: 0;
 }
 
+.main-settings-card--premium {
+  position: relative;
+  border-color: rgba(99, 184, 255, 0.28);
+  background:
+    linear-gradient(135deg, rgba(99, 184, 255, 0.05), rgba(6, 6, 8, 0) 55%),
+    rgba(6, 6, 8, 0.96);
+  box-shadow: 0 0 0 1px rgba(99, 184, 255, 0.06) inset;
+}
+
+.main-settings-card--premium .main-settings-card-head {
+  border-bottom-color: rgba(99, 184, 255, 0.18);
+}
+
+.main-settings-card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(99, 184, 255, 0.32);
+  background: rgba(99, 184, 255, 0.1);
+  color: var(--main-accent);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  width: max-content;
+  margin-bottom: 6px;
+}
+
 .main-settings-row {
   border: 1px solid rgba(255,255,255,.08);
   border-radius: 12px;
@@ -15127,7 +15157,7 @@ body.main-shell-viewport-lock {
   .main-shell-stage { padding: 108px 8px 112px; }
   .main-shell-stage:has(.main-verses-section.is-library-mode) { padding-bottom: 0; }
   .main-section { width: calc(100vw - 16px); border-radius: 18px; }
-  .main-bottom-dock { bottom: 10px; }
+  .main-bottom-dock { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   .main-bottom-dock-inner { padding: 6px; gap: 6px; border-radius: 999px; }
   .main-composer-type-grid,
   .main-composer-review-grid,
@@ -15501,13 +15531,13 @@ body.main-shell-viewport-lock {
   }
 
   .main-bottom-dock {
-    bottom: 15px;
+    bottom: calc(15px + env(safe-area-inset-bottom, 0px));
     width: min(520px, calc(100vw - 24px));
     z-index: 124;
   }
 
   .main-bottom-dock[data-section="messages"] {
-    bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .main-top-chrome[data-section="feed"] .main-top-create-btn,
@@ -16655,7 +16685,7 @@ body.main-shell-viewport-lock {
   .main-verses-section.is-tablet-layout .main-verse-hero-column.is-owned-showcase {
     flex: 1 1 0;
     min-height: 0;
-    max-height: 64vh;
+    max-height: 64dvh;
   }
 
   /* Preview page — ensure parent chain passes height to hero card */
@@ -16690,7 +16720,7 @@ body.main-shell-viewport-lock {
     width: min(100%, 48rem);
     flex: 1 1 0;
     min-height: 0;
-    max-height: 72vh;
+    max-height: 72dvh;
   }
 
   .main-verses-section.is-tablet-layout .main-myverses-showcaseHeroOverlay {
@@ -17764,7 +17794,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-profile-focused-post-media-viewport {
-    touch-action: pan-x pinch-zoom;
+    touch-action: pan-y pinch-zoom;
   }
 
   .main-profile-content-panel img {

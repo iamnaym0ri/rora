@@ -102,7 +102,16 @@
       "Bash(npx eslint:*)",
       "Bash(wc:*)",
       "Bash(ls /home/iamnaym0ri/projects/rora/rora-frontend/src/assets/*.png)",
-      "Bash(awk '/^@media/{m=NR\" \"$0} /main-settings/{print m\" | \"NR\": \"$0}' /home/iamnaym0ri/projects/rora/rora-frontend/src/main/main.css)"
+      "Bash(awk '/^@media/{m=NR\" \"$0} /main-settings/{print m\" | \"NR\": \"$0}' /home/iamnaym0ri/projects/rora/rora-frontend/src/main/main.css)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('scripts',{}\\), indent=2\\)\\)\")",
+      "Bash(npx --no-install eslint src/pages/Register.jsx src/main/settings/SettingsPage.jsx)",
+      "Bash(npx --no-install vite build)",
+      "Bash(awk NR==4755 || NR==7727 || NR==8982 || NR==8992 || NR==13415 || NR==16306 || NR==16445 || NR==17763 || NR==17767 || NR==17772 || NR==17953 || NR==18110 {print NR\": \"$0} *)",
+      "Bash(awk '/MAIN_TABLET_MEDIA_QUERY|MAIN_MOBILE_MEDIA|\\\\/\\\\* ── / {print NR\": \"$0}' /home/iamnaym0ri/projects/rora/rora-frontend/src/main/main.css)",
+      "Bash(psql --version)",
+      "Bash(command -v psql)",
+      "Bash(command -v npx)",
+      "Bash(command -v node)"
     ]
   }
 }

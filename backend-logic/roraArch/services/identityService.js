@@ -8,6 +8,7 @@ import { validateUsername, validateEmail, validatePassword } from "../contracts/
 import { buildNewAccountSettings, getProfileEnsureFields } from "../contracts/newAccountDefaults.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import { validateBackerClaim } from "../contracts/backerClaimCode.js";
+import { isWaitlistOnly } from "../contracts/usernameReservation.js";
 import * as settingsModel from "../models/settingsModel.js";
 import bcrypt from "bcrypt";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
@@ -103,6 +104,13 @@ export async function register(req, res) {
     return res.status(410).json({
       message: "Direct registration is disabled. Use /auth/signup/start for email verification flow.",
       code: "register_disabled",
+    });
+  }
+
+  if (await isWaitlistOnly()) {
+    return res.status(403).json({
+      message: "New signups are paused. Join the waitlist to be notified when Rora reopens.",
+      code: "signup_waitlist_only",
     });
   }
 
