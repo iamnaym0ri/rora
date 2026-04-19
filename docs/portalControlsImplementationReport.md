@@ -91,7 +91,7 @@ Already delivered by the existing `/actions/batch` endpoint + `QueueScreen.jsx` 
 5. **Env secrets are never read.** Mail health reports `hasResendKey: Boolean(process.env.RESEND_API_KEY)` — the value itself is not returned. `EMAIL_FROM_ADDRESS` is returned because it isn't a secret.
 6. **No SQL console, no migration runner, no env editor.** The portal cannot execute ad-hoc SQL or change env vars; runtime-tunable settings live in `system_settings` and are the only operator-mutable platform state.
 7. **URL allow-list.** `routes.js`'s `PRIV_PORTAL_API_PATH` regex was extended and explicitly unit-tested against all 20 new paths (see §6). Requests outside that allow-list fall through to the static bundle / 404.
-8. **Destructive actions gated.** Blasts require arm-before-execute UX, all of reissue/generate/revoke support `dryRun`, and limits are capped server-side (`≤1,000` per blast, `≤2,000` per code batch).
+8. **Destructive actions gated.** Blasts require arm-before-execute UX, all of reissue/generate/revoke support `dryRun`, and limits are capped server-side (`≤1,000` per blast, permanent lifetime hard cap of `1,000` total backer codes / backer badge accounts).
 9. **Tier isolation preserved.** Root actions (`configure_*`, `*_blast`, `generate_backer_code_batch`) are not accessible to admins. Admin actions (reservation ops, backer code revoke, badge grant) are not accessible to mods. `privilegePolicyGate.js` is the sole source of truth; the router only reads from it.
 
 ---

@@ -34,10 +34,14 @@ function StatsPanel({ version, onRefresh }) {
     return () => { cancelled = true; };
   }, [version]);
 
+  function formatLabel(value) {
+    return String(value || "").replace(/_/g, " ");
+  }
+
   return (
     <div className="emergency-panel">
       <div className="emergency-panel__header">
-        <div><h2>Backer code inventory</h2><p className="screen-note">Counts by status.</p></div>
+        <div><h2>Backer code inventory</h2><p className="screen-note">Counts by status plus the permanent 1000-code lifetime cap.</p></div>
         <button type="button" className="button button--ghost" onClick={onRefresh} disabled={loading}>Refresh</button>
       </div>
       {error ? <div className="inline-error">{error}</div> : null}
@@ -45,7 +49,7 @@ function StatsPanel({ version, onRefresh }) {
         <div className="detail-meta-grid">
           {Object.entries(stats).map(([status, count]) => (
             <div key={status}>
-              <span className="detail-meta-grid__label">{status}</span>
+              <span className="detail-meta-grid__label">{formatLabel(status)}</span>
               <span>{count}</span>
             </div>
           ))}
@@ -103,11 +107,11 @@ function GeneratePanel({ onGenerated }) {
   return (
     <div className="emergency-panel">
       <h2>Generate backer code batch (root)</h2>
-      <p className="screen-note">Generates RORA-XXXX-XXXX-XXXX codes. Raw codes are shown ONCE — export the CSV immediately.</p>
+      <p className="screen-note">Generates RORA-XXXX-XXXX-XXXX codes. Raw codes are shown ONCE — export the CSV immediately. Rora has a permanent lifetime hard cap of 1000 total backer codes.</p>
       {error ? <div className="inline-error">{error}</div> : null}
 
       <div className="inline-actions inline-actions--wrap">
-        <label className="stacked-cell"><span>Count (1–2000)</span><input type="number" value={count} onChange={(e) => setCount(e.target.value)} min={1} max={2000} disabled={busy} /></label>
+        <label className="stacked-cell"><span>Count (1–1000)</span><input type="number" value={count} onChange={(e) => setCount(e.target.value)} min={1} max={1000} disabled={busy} /></label>
         <label className="stacked-cell"><span>Badge tier</span><input value={tier} onChange={(e) => setTier(e.target.value)} disabled={busy} /></label>
         <label className="stacked-cell"><span>Grant source</span><input value={source} onChange={(e) => setSource(e.target.value)} disabled={busy} /></label>
       </div>

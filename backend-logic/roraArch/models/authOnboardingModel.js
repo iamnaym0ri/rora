@@ -4,6 +4,10 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import {
+  assertBackerBadgeGrantAllowed,
+  normalizeBackerBadgeCapError,
+} from "../contracts/backerBadgeCap.js";
 
 // ─── Pending Signups ─────────────────────────────────────────────────
 
@@ -239,6 +243,10 @@ export async function updateLastLogin(userId) {
  * Returns the created user row.
  */
 export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, backerBadgeGrant = null }) {
+  if (backerBadgeGrant?.is_backer === true) {
+    await assertBackerBadgeGrantAllowed();
+  }
+
   const { data, error } = await supabase
     .from("rora")
     .insert({
@@ -253,11 +261,15 @@ export async function insertUser({ username, passwordHash, name, email, emailVer
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) throw normalizeBackerBadgeCapError(error);
   return data;
 }
 
 export async function grantBackerBadge(userId, grantValues) {
+  if (grantValues?.is_backer === true) {
+    await assertBackerBadgeGrantAllowed({ userId });
+  }
+
   const { data, error } = await supabase
     .from("rora")
     .update(grantValues)
@@ -265,6 +277,6 @@ export async function grantBackerBadge(userId, grantValues) {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) throw normalizeBackerBadgeCapError(error);
   return data;
 }

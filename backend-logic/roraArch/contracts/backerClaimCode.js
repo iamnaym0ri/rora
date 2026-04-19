@@ -14,6 +14,8 @@ import { supabase } from "../../shared/db.js";
 import { buildKickstarterBackerBadgeGrantValues } from "./backerBadge.js";
 import { logger } from "../../shared/logger.js";
 import { resolveBackerClaimMode } from "./systemSettings.js";
+import { grantBackerBadge as grantBackerBadgeRow } from "../models/authOnboardingModel.js";
+import { isBackerBadgeCapError } from "./backerBadgeCap.js";
 
 export const CLAIM_CODE_SOURCE = "kickstarter_code_v1";
 const RESERVATION_TTL_MS = 15 * 60 * 1000; // 15 minutes
@@ -77,6 +79,7 @@ export const CLAIM_ERROR = {
   EXPIRED: "claim_code_expired",
   UNAVAILABLE: "claim_code_unavailable",
   ALREADY_BACKER: "already_backer",
+  BADGE_CAP_REACHED: "backer_badge_cap_reached",
   RESERVATION_INVALID: "reservation_invalid",
   RESERVATION_EXPIRED: "reservation_expired",
 };
@@ -335,18 +338,23 @@ export async function redeemClaimCode(rawCode, userId) {
   }
 
   // Grant entitlement on main account
-  const { error: grantError } = await supabase
-    .from("rora")
-    .update(grantValues)
-    .eq("id", userId);
-
-  if (grantError) {
+  try {
+    await grantBackerBadgeRow(userId, grantValues);
+  } catch (grantError) {
     logger.error({ err: grantError, context: "backerClaimCode.redeemClaimCode" }, "Failed to grant backer entitlement after code redemption");
     // Attempt to roll back the code redemption
     await supabase
       .from("backer_claim_codes")
       .update({ status: "active", claimed_by_user_id: null, claimed_at: null })
       .eq("id", redeemed.id);
+
+    if (isBackerBadgeCapError(grantError)) {
+      return {
+        ok: false,
+        code: CLAIM_ERROR.BADGE_CAP_REACHED,
+        message: grantError.message,
+      };
+    }
 
     return {
       ok: false,
@@ -470,13 +478,17 @@ export async function reserveBackerClaim(rawBackerKey, signupToken) {
  * the same `rora` row mutation as signup-time shared-key redemption.
  */
 async function grantSharedKeyEntitlement(userId, grantValues) {
-  const { error } = await supabase
-    .from("rora")
-    .update(grantValues)
-    .eq("id", userId);
-
-  if (error) {
+  try {
+    await grantBackerBadgeRow(userId, grantValues);
+  } catch (error) {
     logger.error({ err: error, context: "backerClaimCode.grantSharedKeyEntitlement" }, "Failed to grant shared-key backer entitlement");
+    if (isBackerBadgeCapError(error)) {
+      return {
+        ok: false,
+        code: CLAIM_ERROR.BADGE_CAP_REACHED,
+        message: error.message,
+      };
+    }
     return {
       ok: false,
       code: CLAIM_ERROR.UNAVAILABLE,

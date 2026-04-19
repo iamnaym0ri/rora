@@ -1012,7 +1012,7 @@ router.post("/cockpit/backer-badge/redeem", requireAuth, rateLimit("backer_redee
   try {
     const result = await redeemBackerClaim(req.body.backerCode, req.session.user.id);
     if (!result.ok) {
-      const status = result.code === "already_backer" ? 409 : 400;
+      const status = result.code === "already_backer" || result.code === "backer_badge_cap_reached" ? 409 : 400;
       return res.status(status).json({ error: result.message, code: result.code });
     }
 

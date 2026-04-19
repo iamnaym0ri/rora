@@ -674,6 +674,10 @@ export async function signupCompleteProfile(req, res) {
       return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
     }
 
+    if (Number(err?.status) === 409 && String(err?.code || "") === "backer_badge_cap_reached") {
+      return res.status(409).json({ message: err.message, code: err.code });
+    }
+
     logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Signup profile completion failed");
     return res.status(500).json({ message: "Internal server error." });
   }
@@ -1021,6 +1025,10 @@ export async function oauthCompleteProfile(req, res) {
       if (errMsg.includes("email")) {
         return res.status(409).json({ message: "An account already exists with this email.", code: "email_taken" });
       }
+    }
+
+    if (Number(err?.status) === 409 && String(err?.code || "") === "backer_badge_cap_reached") {
+      return res.status(409).json({ message: err.message, code: err.code });
     }
 
     logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "OAuth profile completion failed");

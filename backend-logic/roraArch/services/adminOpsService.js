@@ -25,6 +25,12 @@ import {
   KICKSTARTER_BACKER_BADGE_SOURCE,
   KICKSTARTER_BACKER_BADGE_TIER,
 } from "../contracts/backerBadge.js";
+import {
+  assertBackerCodeGenerationAllowed,
+  BACKER_BADGE_HARD_CAP,
+  getBackerCapacitySnapshot,
+  normalizeBackerCodeCapError,
+} from "../contracts/backerBadgeCap.js";
 import { findUserByIdentifier } from "../models/identityModel.js";
 import { grantBackerBadge as grantBackerBadgeRow } from "../models/authOnboardingModel.js";
 
@@ -971,12 +977,14 @@ export async function generateBackerCodeBatch({
   dryRun = false,
 }) {
   const countNum = Number.parseInt(count, 10);
-  if (!Number.isFinite(countNum) || countNum < 1 || countNum > 2000) {
-    const err = new Error("count must be between 1 and 2000");
+  if (!Number.isFinite(countNum) || countNum < 1 || countNum > BACKER_BADGE_HARD_CAP) {
+    const err = new Error(`count must be between 1 and ${BACKER_BADGE_HARD_CAP}`);
     err.status = 400;
     err.code = "invalid_count";
     throw err;
   }
+
+  await assertBackerCodeGenerationAllowed(countNum);
 
   const codes = [];
   const seen = new Set();
@@ -1014,10 +1022,10 @@ export async function generateBackerCodeBatch({
   }));
 
   // Single insert — avoids the "half inserted, half lost forever" window that
-  // a chunked loop creates. Supabase/PostgREST streams the payload fine for
-  // batches up to the 2000 cap enforced above.
+  // a chunked loop creates. The DB also enforces the lifetime hard cap so this
+  // remains safe under concurrent admin operations.
   const { error: insertError } = await supabase.from("backer_claim_codes").insert(rows);
-  if (insertError) throw insertError;
+  if (insertError) throw normalizeBackerCodeCapError(insertError, { requestedCount: countNum });
   const inserted = rows.length;
 
   // Raw codes are returned ONE TIME for fulfillment. The caller must deliver
@@ -1042,7 +1050,15 @@ export async function getBackerCodeStats() {
     if (error) throw error;
     counts[status] = count || 0;
   }
-  return counts;
+  const snapshot = await getBackerCapacitySnapshot();
+  return {
+    ...counts,
+    hard_cap: snapshot.hardCap,
+    issued_total: snapshot.issuedTotal,
+    codes_remaining: snapshot.codesRemaining,
+    granted_total: snapshot.grantedTotal,
+    badge_slots_remaining: snapshot.badgeSlotsRemaining,
+  };
 }
 
 const BACKER_CODE_SELECT =

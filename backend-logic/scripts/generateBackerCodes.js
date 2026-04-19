@@ -26,6 +26,11 @@ import crypto from "crypto";
 import fs from "fs";
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
+import {
+  assertBackerCodeGenerationAllowed,
+  BACKER_BADGE_HARD_CAP,
+  normalizeBackerCodeCapError,
+} from "../roraArch/contracts/backerBadgeCap.js";
 
 function readFlag(name) {
   const prefix = `--${name}=`;
@@ -72,10 +77,12 @@ async function main() {
   const outputPath = readFlag("output") || "";
   const dryRun = hasFlag("dry-run");
 
-  if (!count || count < 1 || count > 10000) {
-    logger.error({ context: "generateBackerCodes" }, "Missing or invalid --count (1-10000).");
+  if (!count || count < 1 || count > BACKER_BADGE_HARD_CAP) {
+    logger.error({ context: "generateBackerCodes" }, `Missing or invalid --count (1-${BACKER_BADGE_HARD_CAP}).`);
     process.exit(1);
   }
+
+  await assertBackerCodeGenerationAllowed(count);
 
   logger.info({ context: "generateBackerCodes", count, tier, source, format, dryRun }, "Generating backer codes...");
 
@@ -104,30 +111,24 @@ async function main() {
   if (dryRun) {
     logger.info({ context: "generateBackerCodes", count: codes.length }, "Dry run — codes generated but not inserted.");
   } else {
-    // Insert hashes into DB in batches of 100
-    const batchSize = 100;
-    let inserted = 0;
-    for (let i = 0; i < codes.length; i += batchSize) {
-      const batch = codes.slice(i, i + batchSize).map((c) => ({
-        code_hash: c.hash,
-        code_prefix: c.prefix,
-        code_last4: c.last4,
-        badge_tier: tier,
-        grant_source: source,
-        status: "active",
-      }));
+    const rows = codes.map((c) => ({
+      code_hash: c.hash,
+      code_prefix: c.prefix,
+      code_last4: c.last4,
+      badge_tier: tier,
+      grant_source: source,
+      status: "active",
+    }));
 
-      const { error } = await supabase
-        .from("backer_claim_codes")
-        .insert(batch);
+    const { error } = await supabase
+      .from("backer_claim_codes")
+      .insert(rows);
 
-      if (error) {
-        logger.error({ err: error, context: "generateBackerCodes", batchStart: i }, "Failed to insert code batch");
-        process.exit(1);
-      }
-      inserted += batch.length;
+    if (error) {
+      throw normalizeBackerCodeCapError(error, { requestedCount: rows.length });
     }
-    logger.info({ context: "generateBackerCodes", inserted }, "Codes inserted into database.");
+
+    logger.info({ context: "generateBackerCodes", inserted: rows.length }, "Codes inserted into database.");
   }
 
   // Build output (raw codes for fulfillment — NEVER store these in DB)

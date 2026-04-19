@@ -227,6 +227,10 @@ export async function register(req, res) {
       return res.status(409).json({ message: "Account already exists.", code: "duplicate" });
     }
 
+    if (Number(err?.status) === 409 && String(err?.code || "") === "backer_badge_cap_reached") {
+      return res.status(409).json({ message: err.message, code: err.code });
+    }
+
     logger.error({ err, details: err.details, hint: err.hint, context: 'register' }, 'Registration failed');
     return res.status(500).json({ message: "Internal server error." });
   }
