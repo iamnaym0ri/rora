@@ -524,7 +524,7 @@ p {
   width: 100%;
   border-radius: 10px;
   border: 1px solid rgba(255,255,255,.22);
-  background: rgba(0,0,0,.36);
+  background: transparent;
   color: #ffffff;
   padding: 9px 10px;
   font-size: .85rem;
@@ -534,11 +534,16 @@ p {
   outline: none;
   border-color: rgba(255, 78, 190, .62);
   box-shadow: 0 0 0 1px rgba(255, 78, 190, .25);
+  background: transparent;
 }
 
 .auth-entry-field input.is-error {
   border-color: rgba(255, 120, 120, .72);
   box-shadow: 0 0 0 1px rgba(255, 120, 120, .22);
+}
+
+.auth-entry-field input::placeholder {
+  color: rgba(232, 239, 250, .42);
 }
 
 .auth-entry-password-shell {
@@ -547,6 +552,18 @@ p {
 
 .auth-entry-password-shell input {
   padding-right: 44px;
+}
+
+.auth-entry-field input:-webkit-autofill,
+.auth-entry-field input:-webkit-autofill:hover,
+.auth-entry-field input:-webkit-autofill:focus,
+.auth-entry-field input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  border-color: rgba(255,255,255,.22);
+  -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.001) inset !important;
+  box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.001) inset !important;
+  transition: background-color 99999s ease-out 0s;
 }
 
 .auth-entry-password-toggle {
@@ -685,124 +702,131 @@ p {
   min-width: 120px;
 }
 
-.auth-entry-card--paused {
-  gap: 0;
-}
-
-.signup-paused-panel {
-  position: relative;
+.signup-closed-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.signup-closed-overlay__card {
+  width: min(520px, calc(100vw - 28px));
+  display: grid;
+  gap: 16px;
   padding: 22px 20px 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,255,255,.08);
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.04), transparent 60%),
-    #050507;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(0, 0, 0, 0.94);
   box-shadow:
-    0 1px 0 rgba(255,255,255,.04) inset,
-    0 24px 60px -28px rgba(0,0,0,.9);
-  overflow: hidden;
+    0 28px 80px rgba(0,0,0,.62),
+    inset 0 1px 0 rgba(255,255,255,.05);
 }
 
-.signup-paused-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
-}
-
-.signup-paused-status {
+.signup-closed-overlay__status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   width: max-content;
-  padding: 4px 10px 4px 9px;
+  padding: 5px 11px 5px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 180, 120, .28);
-  background: rgba(255, 180, 120, .06);
-  color: rgba(255, 214, 176, .92);
+  border: 1px solid rgba(255, 183, 124, .26);
+  background: rgba(255, 183, 124, .06);
+  color: rgba(255, 223, 192, .94);
   font-size: .64rem;
   font-weight: 600;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
 
-.signup-paused-status__dot {
+.signup-closed-overlay__status-dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 190, 130, .95);
-  box-shadow: 0 0 10px rgba(255, 180, 120, .65);
+  background: rgba(255, 190, 130, .96);
+  box-shadow: 0 0 10px rgba(255, 180, 120, .55);
 }
 
-.signup-paused-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.signup-closed-overlay__header {
+  display: grid;
+  gap: 6px;
 }
 
-.signup-paused-heading h1 {
+.signup-closed-overlay__header .auth-entry-kicker {
   margin: 0;
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.22;
-  color: rgba(246, 249, 253, .98);
-  letter-spacing: .005em;
+  color: rgba(220, 228, 244, .72);
 }
 
-.signup-paused-heading .auth-entry-kicker {
+.signup-closed-overlay__header h2 {
   margin: 0;
-  color: rgba(220, 228, 244, .7);
+  font-size: clamp(1.55rem, 2.3vw, 2.1rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  color: rgba(248, 250, 255, .98);
+  text-wrap: balance;
 }
 
-.signup-paused-body {
-  display: flex;
-  flex-direction: column;
+.signup-closed-overlay__body {
+  display: grid;
   gap: 10px;
-  padding: 12px 13px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.06);
-  background: rgba(255,255,255,.015);
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.02);
 }
 
-.signup-paused-body p {
+.signup-closed-overlay__body p {
   margin: 0;
-  color: rgba(231, 238, 250, .86);
-  font-size: .82rem;
-  line-height: 1.5;
+  color: rgba(233, 239, 249, .88);
+  font-size: .86rem;
+  line-height: 1.58;
 }
 
-.signup-paused-body__muted {
-  color: rgba(215, 223, 240, .62) !important;
-  font-size: .76rem !important;
+.signup-closed-overlay__body-muted {
+  color: rgba(218, 225, 241, .7) !important;
 }
 
-.signup-paused-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-top: 2px;
+.signup-closed-overlay__actions {
+  display: grid;
+  gap: 10px;
 }
 
-.signup-paused-primary {
-  flex: 1 1 auto;
-  min-width: 160px;
-  border-color: rgba(255,255,255,.42);
-  background: rgba(255,255,255,.07);
-  color: rgba(250, 252, 255, .98);
-  font-weight: 500;
+.signup-closed-overlay__action,
+.signup-closed-overlay__action:visited {
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(0, 0, 0, 0.92);
+  color: rgba(248, 250, 255, .96);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  transition:
+    border-color .18s ease,
+    color .18s ease,
+    background-color .18s ease,
+    transform .18s ease,
+    box-shadow .18s ease;
 }
 
-.signup-paused-primary:hover {
-  border-color: rgba(255,255,255,.62);
-  background: rgba(255,255,255,.12);
-}
-
-.signup-paused-secondary {
-  flex: 0 1 auto;
+.signup-closed-overlay__action:hover,
+.signup-closed-overlay__action:focus-visible {
+  border-color: rgba(255, 78, 190, .82);
+  color: rgba(255, 128, 208, .98);
+  background: rgba(255, 78, 190, .08);
+  box-shadow: 0 0 0 1px rgba(255, 78, 190, .16);
+  outline: none;
 }
 
 .auth-entry-separator {

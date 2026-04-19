@@ -60,6 +60,8 @@ export default function QueueScreen() {
   const assignedToFilter = searchParams.get("assignedTo") || "";
   const assignedToMe = assignedToFilter === String(account?.id || "");
   const hasNextPage = items.length === PAGE_SIZE;
+  const canBatchActions = can("batch_action");
+  const canBatchClear = canBatchActions && can("clear_content");
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
@@ -142,6 +144,36 @@ export default function QueueScreen() {
       setBatchNote("");
     }
   }, [batchAction, selectionIncludesSeedAssets]);
+
+  function resetBatchState() {
+    setBatchAction("");
+    setBatchReasonCodes([]);
+    setBatchNote("");
+    setBatchResult(null);
+  }
+
+  function enableSelectionMode() {
+    setSelectionMode(true);
+    setSelectedKeys(new Set());
+    setAssigningKey("");
+    setAssignDraft("");
+    resetBatchState();
+  }
+
+  function disableSelectionMode() {
+    setSelectionMode(false);
+    setSelectedKeys(new Set());
+    setAssigningKey("");
+    setAssignDraft("");
+    resetBatchState();
+  }
+
+  function beginBatchAction(actionKey) {
+    setBatchAction(actionKey);
+    setBatchNote("");
+    setBatchReasonCodes([]);
+    setBatchResult(null);
+  }
 
   function updateSearch(next) {
     const params = new URLSearchParams(searchParams);
@@ -319,20 +351,21 @@ export default function QueueScreen() {
 
       <div className="toolbar toolbar--compact">
         <div className="inline-actions">
-          <button
-            type="button"
-            className={`button ${selectionMode ? "button--accent" : "button--ghost"}`}
-            onClick={() => {
-              setSelectionMode((current) => !current);
-              setSelectedKeys(new Set());
-              setBatchAction("");
-              setBatchNote("");
-              setBatchReasonCodes([]);
-              setBatchResult(null);
-            }}
-          >
-            {selectionMode ? "Exit select" : "Select"}
-          </button>
+          {canBatchActions ? (
+            <button
+              type="button"
+              className={`button ${selectionMode ? "button--accent" : "button--ghost"}`}
+              onClick={() => {
+                if (selectionMode) {
+                  disableSelectionMode();
+                } else {
+                  enableSelectionMode();
+                }
+              }}
+            >
+              {selectionMode ? "Exit select" : "Select"}
+            </button>
+          ) : null}
           <button
             type="button"
             className={`button ${assignedToMe ? "button--accent" : "button--ghost"}`}
@@ -343,10 +376,23 @@ export default function QueueScreen() {
         </div>
       </div>
 
-      {tab === "flagged" && !selectionMode && can("clear_content") ? (
-        <div className="inline-hint">
-          Use <strong>Select</strong> to multi-pick flagged items and bulk-clear false positives from the batch bar below.
-        </div>
+      {tab === "flagged" && canBatchClear ? (
+        !selectionMode ? (
+          <div className="inline-hint inline-hint--action">
+            <span>False positives can be cleared in bulk from the flagged queue.</span>
+            <button type="button" className="button button--secondary" onClick={enableSelectionMode}>
+              Bulk clear flagged
+            </button>
+          </div>
+        ) : selectedItems.length ? (
+          <div className="inline-hint">
+            Use <strong>Clear</strong> in the batch bar to clear the selected flagged items together.
+          </div>
+        ) : (
+          <div className="inline-hint">
+            Select one or more flagged items to enable bulk clear.
+          </div>
+        )
       ) : null}
 
       {notice ? <div className="inline-success">{notice}</div> : null}
@@ -492,7 +538,7 @@ export default function QueueScreen() {
         </div>
       </div>
 
-      {selectionMode && selectedItems.length ? (
+      {canBatchActions && selectionMode && selectedItems.length ? (
         <div className="batch-bar">
           <div className="batch-bar__summary">
             <strong>{selectedItems.length} selected</strong>
@@ -501,14 +547,14 @@ export default function QueueScreen() {
 
           {!batchAction ? (
             <div className="inline-actions inline-actions--wrap">
-              {can("clear_content") ? <button type="button" className="button button--accent" onClick={() => { setBatchAction("clear"); setBatchNote(""); setBatchReasonCodes([]); }}>Clear</button> : null}
-              {!selectionIncludesSeedAssets && can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("soft-hide"); setBatchNote(""); setBatchReasonCodes([]); }}>Soft-hide</button> : null}
-              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("quarantine"); setBatchNote(""); setBatchReasonCodes([]); }}>Quarantine</button> : null}
-              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => { setBatchAction("remove"); setBatchNote(""); setBatchReasonCodes([]); }}>Remove</button> : null}
+              {canBatchClear ? <button type="button" className="button button--accent" onClick={() => beginBatchAction("clear")}>Clear</button> : null}
+              {!selectionIncludesSeedAssets && can("soft_hide_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("soft-hide")}>Soft-hide</button> : null}
+              {can("quarantine_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("quarantine")}>Quarantine</button> : null}
+              {can("remove_content") ? <button type="button" className="button button--ghost" onClick={() => beginBatchAction("remove")}>Remove</button> : null}
             </div>
           ) : (
             <div className="batch-bar__confirm">
-              <p>This will {batchAction} {selectedItems.length} items platform-wide.</p>
+              <p>This will {batchAction} {selectedItems.length} {selectedItems.length === 1 ? "item" : "items"} platform-wide.</p>
               <label className="field">
                 <span>Operator note</span>
                 <textarea
@@ -535,11 +581,7 @@ export default function QueueScreen() {
                 <button
                   type="button"
                   className="button button--ghost"
-                  onClick={() => {
-                    setBatchAction("");
-                    setBatchReasonCodes([]);
-                    setBatchNote("");
-                  }}
+                  onClick={resetBatchState}
                   disabled={busyAction === "batch"}
                 >
                   Cancel

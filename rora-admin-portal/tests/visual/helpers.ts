@@ -68,9 +68,9 @@ export function buildSession(tier: "mod" | "admin" | "root", actions: string[], 
 }
 
 export const ACTIONS = {
-  mod: ["review_queue", "clear_content", "soft_hide_content", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_moderation_stats"],
-  admin: ["review_queue", "clear_content", "soft_hide_content", "quarantine_content", "remove_content", "restore_content", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_mod_audit", "view_moderation_stats", "adjust_policy_thresholds", "manage_mods"],
-  root: ["review_queue", "clear_content", "soft_hide_content", "quarantine_content", "remove_content", "restore_content", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_mod_audit", "view_full_audit", "view_moderation_stats", "adjust_policy_thresholds", "create_policy_version", "activate_policy", "manage_mods", "manage_admins", "platform_kill_switch"],
+  mod: ["review_queue", "clear_content", "soft_hide_content", "batch_action", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_moderation_stats"],
+  admin: ["review_queue", "clear_content", "soft_hide_content", "batch_action", "quarantine_content", "remove_content", "restore_content", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_mod_audit", "view_moderation_stats", "adjust_policy_thresholds", "manage_mods"],
+  root: ["review_queue", "clear_content", "soft_hide_content", "batch_action", "quarantine_content", "remove_content", "restore_content", "handle_reports", "resolve_report", "escalate_report", "view_own_audit", "view_mod_audit", "view_full_audit", "view_moderation_stats", "adjust_policy_thresholds", "create_policy_version", "activate_policy", "manage_mods", "manage_admins", "platform_kill_switch"],
 };
 
 export const defaultQueueItem = {
@@ -296,6 +296,28 @@ export async function installPortalMock(page: Page, options: MockOptions = {}) {
     if (path.startsWith("/queue/item/") && request.method() === "GET") {
       const key = path.replace("/queue/item/", "").split("/").join(":");
       return json(route, 200, state.detailByKey[key] || structuredClone(defaultDetail));
+    }
+
+    if (path === "/actions/batch" && request.method() === "POST") {
+      const body = readJsonBody(route);
+      const itemKeys = new Set(
+        Array.isArray(body.items)
+          ? body.items.map((entry: Record<string, any>) => `${entry.subjectType}:${entry.subjectId}`)
+          : [],
+      );
+
+      state.queuePending = state.queuePending.filter(
+        (entry: Record<string, any>) => !itemKeys.has(`${entry.subject_type}:${entry.subject_id}`),
+      );
+      state.queueFlagged = state.queueFlagged.filter(
+        (entry: Record<string, any>) => !itemKeys.has(`${entry.subject_type}:${entry.subject_id}`),
+      );
+
+      return json(route, 200, {
+        processed: itemKeys.size,
+        failed: 0,
+        action: body.action,
+      });
     }
 
     if (path.startsWith("/actions/") && request.method() === "POST") {

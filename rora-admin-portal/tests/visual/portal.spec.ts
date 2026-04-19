@@ -95,6 +95,28 @@ test("queue quarantine and remove confirmations require a reason code", async ({
   await expect(page.getByRole("button", { name: "Confirm" })).toBeEnabled();
 });
 
+test("flagged queue exposes bulk clear for false positives", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("mod", ACTIONS.mod),
+    queuePending: [],
+    queueFlagged: [structuredClone({ ...defaultQueueItem, decision_state: "flagged" })],
+  });
+  await gotoPortal(page, "/queue?tab=flagged");
+
+  await expect(page.getByRole("button", { name: "Bulk clear flagged" })).toBeVisible();
+  await page.getByRole("button", { name: "Bulk clear flagged" }).click();
+
+  await expect(page.getByText("Select one or more flagged items to enable bulk clear.")).toBeVisible();
+  await page.getByLabel("Select post:post-1").check();
+  await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("This will clear 1 item platform-wide.")).toBeVisible();
+  await page.getByRole("button", { name: "Confirm" }).click();
+
+  await expect(page.getByText("Batch action complete. 1 processed, 0 failed.")).toBeVisible();
+});
+
 test("reports row opens content detail with linked report context", async ({ page }) => {
   await installPortalMock(page, {
     session: buildSession("mod", ACTIONS.mod),

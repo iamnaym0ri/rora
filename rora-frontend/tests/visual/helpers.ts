@@ -820,6 +820,14 @@ const DEFAULT_LOOK_INTO_THREADS: Record<string, Record<string, unknown>> = {
 };
 
 export async function mockUnauthenticatedApi(page: Page) {
+  await page.route("**/rora/main/auth/signup/mode", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ mode: "public", waitlistUrl: "https://join.rorasocial.com" }),
+    });
+  });
+
   await page.route("**/rora/main/me", async (route) => {
     await route.fulfill({
       status: 401,

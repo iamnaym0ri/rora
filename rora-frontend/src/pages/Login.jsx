@@ -8,6 +8,8 @@ import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
+import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
+import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -167,6 +169,9 @@ export default function Login() {
   const [oauthNotice, setOauthNotice] = useState(null);
   const [lastOauthDebug, setLastOauthDebug] = useState(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [signupAvailability, setSignupAvailability] = useState(() => getCachedSignupAvailability());
+  const [signupGateOpen, setSignupGateOpen] = useState(false);
+  const [signupGateChecking, setSignupGateChecking] = useState(false);
   const [errors, setErrors] = useState({
     identifier: "",
     password: "",
@@ -191,6 +196,19 @@ export default function Login() {
     if (AUTH_PROVIDER_FLAGS.discord) providers.push("discord");
     if (AUTH_PROVIDER_FLAGS.google) providers.push("google");
     return providers;
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadSignupAvailability().then((payload) => {
+      if (cancelled) return;
+      setSignupAvailability(payload);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -284,8 +302,37 @@ export default function Login() {
   };
 
   const focusPasswordLogin = () => {
+    setSignupGateOpen(false);
     identifierRef.current?.focus();
     passwordRef.current?.focus();
+  };
+
+  const resolveSignupAvailability = async () => {
+    const payload = signupAvailability || await loadSignupAvailability();
+    setSignupAvailability(payload);
+    return payload;
+  };
+
+  const beginSignupFlow = async ({ provider = "" } = {}) => {
+    if (signupGateChecking) return;
+
+    setSignupGateChecking(true);
+    try {
+      const availability = await resolveSignupAvailability();
+      if (availability.mode === "waitlist_only") {
+        setSignupGateOpen(true);
+        return;
+      }
+
+      if (provider) {
+        startOAuth(provider, "signup");
+        return;
+      }
+
+      navigate(withNextQuery("/register", nextPath));
+    } finally {
+      setSignupGateChecking(false);
+    }
   };
 
   const startOAuth = (provider, intent = "login") => {
@@ -408,8 +455,12 @@ export default function Login() {
               </button>
             ) : null}
             {oauthNotice.code === "oauth_not_linked" ? (
-              <button type="button" className="auth-entry-secondary-btn" onClick={() => startOAuth(oauthNoticeProvider, "signup")}>
-                {`Create account with ${oauthNoticeProviderLabel}`}
+              <button
+                type="button"
+                className="auth-entry-secondary-btn"
+                onClick={() => beginSignupFlow({ provider: oauthNoticeProvider })}
+              >
+                {signupGateChecking ? "Checking signup..." : `Create account with ${oauthNoticeProviderLabel}`}
               </button>
             ) : null}
             {oauthNotice.code === "session_missing" ? (
@@ -519,9 +570,24 @@ export default function Login() {
 
         <p className="auth-entry-footer-copy">
           New to Rora?{" "}
-          <Link to={withNextQuery("/register", nextPath)}>Create an account</Link>
+          <Link
+            to={withNextQuery("/register", nextPath)}
+            onClick={async (event) => {
+              event.preventDefault();
+              await beginSignupFlow();
+            }}
+          >
+            {signupGateChecking ? "Checking signup..." : "Create an account"}
+          </Link>
         </p>
       </div>
+
+      {signupGateOpen ? (
+        <SignupClosedOverlay
+          waitlistUrl={signupAvailability?.waitlistUrl}
+          onSecondaryClick={focusPasswordLogin}
+        />
+      ) : null}
     </AuthShell>
   );
 }

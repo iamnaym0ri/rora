@@ -9,6 +9,12 @@ import { AUTH_PROVIDER_FLAGS } from "../main/utils/authProviders.js";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { getPendingOAuthIntent, setPendingOAuthIntent, clearPendingOAuthIntent } from "../main/utils/oauthIntent.js";
 import AuthShell from "./auth/AuthShell.jsx";
+import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
+import {
+  WAITLIST_URL_FALLBACK,
+  getCachedSignupAvailability,
+  loadSignupAvailability,
+} from "./auth/signupAvailability.js";
 
 /**
  * OAuth verification checklist:
@@ -156,9 +162,6 @@ function parseUsernameInput(rawInput) {
   return { username: usernamePart, claimCode: codePart, hasClaim: true };
 }
 
-const WAITLIST_URL_FALLBACK =
-  String(import.meta.env.VITE_WAITLIST_URL || "").trim() || "https://join.rorasocial.com";
-
 export default function Register() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -206,8 +209,9 @@ export default function Register() {
     backerKey: "",
     form: "",
   });
-  const [signupMode, setSignupMode] = useState(null); // null = loading
-  const [waitlistUrl, setWaitlistUrl] = useState(WAITLIST_URL_FALLBACK);
+  const cachedSignupAvailability = getCachedSignupAvailability();
+  const [signupMode, setSignupMode] = useState(cachedSignupAvailability?.mode || null);
+  const [waitlistUrl, setWaitlistUrl] = useState(cachedSignupAvailability?.waitlistUrl || WAITLIST_URL_FALLBACK);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
@@ -265,29 +269,16 @@ export default function Register() {
     if (typeof draft.skipStepNotice === "string") setSkipStepNotice(draft.skipStepNotice);
   }, []);
 
-  // Ask the backend whether signups are currently paused. While the request is
-  // in flight we render an empty shell — not the form — so users don't see the
-  // signup UI briefly before the waitlist overlay replaces it.
+  // Ask the backend whether signups are currently paused so the register flow
+  // can raise the centered signup-closed overlay without relying on submit
+  // errors alone.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const response = await axios.get("/rora/main/auth/signup/mode", {
-          withCredentials: false,
-        });
-        if (cancelled) return;
-        const mode = response?.data?.mode === "waitlist_only" ? "waitlist_only" : "public";
-        const url = String(response?.data?.waitlistUrl || "").trim() || WAITLIST_URL_FALLBACK;
-        setSignupMode(mode);
-        setWaitlistUrl(url);
-      } catch {
-        if (cancelled) return;
-        // If the config endpoint fails we fall back to public — login still
-        // works, and the backend will still reject signup attempts with
-        // `signup_waitlist_only` if the server really is in waitlist mode.
-        setSignupMode("public");
-      }
-    })();
+    loadSignupAvailability().then((payload) => {
+      if (cancelled) return;
+      setSignupMode(payload.mode);
+      setWaitlistUrl(payload.waitlistUrl);
+    });
     return () => {
       cancelled = true;
     };
@@ -399,7 +390,7 @@ export default function Register() {
         { replace: true }
       );
     }
-  }, [location.pathname, location.search, navigate, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
+  }, [location.pathname, location.search, navigate, nextPath, oauthDiagnostics.backendOrigin, oauthDiagnostics.frontendOrigin]);
 
   useEffect(() => {
     if (!oauthNotice?.message) return;
@@ -430,9 +421,17 @@ export default function Register() {
     }
   };
 
-  const startOAuth = (provider) => {
+  const startOAuth = async (provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
     if (!cleanProvider) return;
+
+    const availability = await loadSignupAvailability();
+    setSignupMode(availability.mode);
+    setWaitlistUrl(availability.waitlistUrl);
+    if (availability.mode === "waitlist_only") {
+      return;
+    }
+
     setBusy((prev) => ({ ...prev, oauth: cleanProvider }));
     const pending = setPendingOAuthIntent({ provider: cleanProvider, intent: "signup", next: nextPath });
     const query = new URLSearchParams({ intent: "signup" });
@@ -709,57 +708,6 @@ export default function Register() {
       }
     });
   };
-
-  if (signupMode === "waitlist_only") {
-    return (
-      <AuthShell>
-        <div
-          className="auth-entry-card auth-entry-card--paused"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signup-paused-title"
-        >
-          <div className="signup-paused-panel">
-            <span className="signup-paused-status" aria-hidden="true">
-              <span className="signup-paused-status__dot" />
-              Signups closed
-            </span>
-
-            <div className="signup-paused-heading">
-              <p className="auth-entry-kicker">Rora Main</p>
-              <h1 id="signup-paused-title">New signups are temporarily closed</h1>
-            </div>
-
-            <div className="signup-paused-body">
-              <p>
-                We're finishing the next batch of improvements before opening
-                the doors again. Existing accounts can still log in and use
-                Rora normally.
-              </p>
-              <p className="signup-paused-body__muted">
-                Join the waitlist and we'll email you the moment new signups
-                reopen — no action needed from you in the meantime.
-              </p>
-            </div>
-
-            <div className="signup-paused-actions">
-              <a
-                className="auth-entry-submit signup-paused-primary"
-                href={waitlistUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Join the waitlist
-              </a>
-              <Link to="/login" className="auth-entry-secondary-btn signup-paused-secondary">
-                I already have an account
-              </Link>
-            </div>
-          </div>
-        </div>
-      </AuthShell>
-    );
-  }
 
   return (
     <AuthShell>
@@ -1077,6 +1025,13 @@ export default function Register() {
           Already have an account? <Link to={withNextQuery("/login", nextPath)}>Log in</Link>
         </p>
       </div>
+
+      {signupMode === "waitlist_only" ? (
+        <SignupClosedOverlay
+          waitlistUrl={waitlistUrl}
+          secondaryTo={withNextQuery("/login", nextPath)}
+        />
+      ) : null}
     </AuthShell>
   );
 }

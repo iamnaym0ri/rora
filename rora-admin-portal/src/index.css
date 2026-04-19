@@ -190,11 +190,13 @@ a {
   color: var(--portal-text-dim);
 }
 
-.field input,
-.field select,
-.field textarea,
+.screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+.form-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+.secret-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+.step-up-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+.overlay-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+.emergency-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
 .inline-select {
-  width: 100%;
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 0;
@@ -204,11 +206,37 @@ a {
   outline: none;
 }
 
+.field input,
+.field select,
+.field textarea,
+.stacked-cell > input,
+.stacked-cell > select,
+.stacked-cell > textarea,
+.inline-select {
+  width: 100%;
+}
+
+.screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
+.form-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
+.secret-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
+.step-up-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
+.overlay-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
+.emergency-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea):focus,
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
 .inline-select:focus {
   border-bottom-color: rgba(255, 255, 255, 0.82);
+}
+
+.screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
+.form-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
+.secret-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
+.step-up-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
+.overlay-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
+.emergency-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder {
+  color: var(--portal-text-dim);
+  opacity: 1;
 }
 
 .field textarea {
@@ -683,6 +711,14 @@ a {
   border-color: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.72);
   background: rgba(255, 255, 255, 0.02);
+}
+
+.inline-hint--action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
 }
 
 .inline-error {
