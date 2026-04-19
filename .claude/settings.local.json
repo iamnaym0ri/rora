@@ -111,7 +111,8 @@
       "Bash(psql --version)",
       "Bash(command -v psql)",
       "Bash(command -v npx)",
-      "Bash(command -v node)"
+      "Bash(command -v node)",
+      "Bash(awk *)"
     ]
   }
 }

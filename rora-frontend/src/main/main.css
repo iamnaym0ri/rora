@@ -17794,12 +17794,11 @@ body.main-shell-viewport-lock {
   }
 
   .main-profile-focused-post-media-viewport {
-    touch-action: pan-y pinch-zoom;
+    touch-action: pan-x pan-y pinch-zoom;
   }
 
   .main-profile-content-panel img {
     -webkit-user-drag: none;
-    touch-action: pan-y;
   }
 
   .main-profile-stream-shell.is-focused-posts .main-profile-post-focus-list {
