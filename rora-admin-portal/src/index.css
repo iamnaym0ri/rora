@@ -29,11 +29,13 @@ body,
 #root {
   min-height: 100vh;
   margin: 0;
+  max-width: 100%;
 }
 
 body {
   background: #000;
   color: rgba(255, 255, 255, 0.94);
+  overflow-x: hidden;
 }
 
 button,
@@ -328,23 +330,23 @@ a {
 .gate-screen__form .field input {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 0;
-  background: rgba(0, 0, 0, 0.78);
+  background: transparent;
   padding: 0.78rem 0.85rem;
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 
 .gate-screen__form .field input:focus {
-  border-color: rgba(255, 142, 170, 0.34);
-  box-shadow: 0 0 0 1px rgba(255, 142, 170, 0.12);
-  background: rgba(0, 0, 0, 0.88);
+  border-color: #ffffff;
+  box-shadow: none;
+  background: transparent;
 }
 
 .gate-screen__form .field input[data-filled="true"] {
-  background: rgba(255, 112, 144, 0.06);
+  background: transparent;
 }
 
 .gate-screen__form .field input[data-filled="true"]:focus {
-  background: rgba(255, 112, 144, 0.08);
+  background: transparent;
 }
 
 .gate-screen__form .field input:-webkit-autofill,
@@ -352,11 +354,16 @@ a {
 .gate-screen__form .field input:-webkit-autofill:focus,
 .gate-screen__form .field input:-webkit-autofill:active {
   -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
-  box-shadow:
-    0 0 0 1000px rgba(255, 112, 144, 0.08) inset,
-    0 0 0 1px rgba(255, 142, 170, 0.16);
-  border: 1px solid rgba(255, 142, 170, 0.22);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-color 5000s ease-in-out 0s;
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   caret-color: rgba(255, 255, 255, 0.96);
+}
+
+.gate-screen__form .field input:-webkit-autofill:focus {
+  border: 1px solid #ffffff;
 }
 
 .gate-screen__form .field input::selection {
@@ -588,6 +595,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 .screen-panel,
@@ -599,6 +607,7 @@ a {
 .maintenance-banner {
   border: 1px solid var(--portal-line);
   background: var(--portal-panel);
+  min-width: 0;
 }
 
 .screen-panel,
@@ -663,6 +672,30 @@ a {
 .emergency-panel__header h2,
 .step-up-panel__header h3 {
   margin: 0;
+}
+
+.panel-header > div:first-child,
+.overlay-panel__header > div:first-child,
+.emergency-panel__header > div:first-child,
+.step-up-panel__header > div:first-child {
+  min-width: 0;
+}
+
+.panel-header h1,
+.panel-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.panel-header .eyebrow + :is(h1, h2),
+.overlay-panel__header .eyebrow + :is(h1, h2) {
+  margin-top: 0.35rem;
+}
+
+.screen-panel :is(h1, h2, h3) + :is(p, .screen-note, .muted),
+.form-panel :is(h1, h2, h3) + :is(p, .screen-note, .muted),
+.detail-panel__section :is(h1, h2, h3) + :is(p, .screen-note, .muted),
+.emergency-panel :is(h1, h2, h3) + :is(p, .screen-note, .muted) {
+  margin-top: 0.35rem;
 }
 
 .panel-header--compact {
@@ -968,6 +1001,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 .detail-panel--rail {
@@ -981,6 +1015,7 @@ a {
   padding: 1rem;
   border: 1px solid var(--portal-line);
   background: rgba(0, 0, 0, 0.58);
+  min-width: 0;
 }
 
 .detail-panel__section--highlight {
@@ -1005,11 +1040,14 @@ a {
   padding: 1rem;
   border: 1px solid var(--portal-line);
   background: rgba(0, 0, 0, 0.72);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .content-preview {
   white-space: pre-wrap;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .json-block {
@@ -1020,8 +1058,10 @@ a {
 
 .media-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .media-grid__item,
@@ -1052,6 +1092,7 @@ a {
   background: transparent;
   cursor: zoom-in;
   text-align: left;
+  min-width: 0;
 }
 
 .media-grid__button:hover .media-grid__item,
@@ -1213,6 +1254,8 @@ a {
   padding: 2rem;
   background: rgba(0, 0, 0, 0.88);
   z-index: 1000;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .overlay-shell--media {
@@ -1222,6 +1265,7 @@ a {
 .overlay-panel {
   width: min(34rem, 100%);
   padding: 1.2rem;
+  max-width: 100%;
 }
 
 .overlay-panel--media {
@@ -1246,6 +1290,9 @@ a {
   padding: 0.75rem;
   border: 1px solid var(--portal-line);
   background: rgba(0, 0, 0, 0.82);
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
 }
 
 .media-lightbox__image {

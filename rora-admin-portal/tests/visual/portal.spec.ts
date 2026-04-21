@@ -16,6 +16,16 @@ async function fillGate(page) {
   await page.getByLabel("TOTP Code").fill("123456");
 }
 
+async function expectNoDocumentHorizontalOverflow(page) {
+  const overflow = await page.evaluate(() => ({
+    documentScrollWidth: document.documentElement.scrollWidth,
+    bodyScrollWidth: document.body.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+  expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.viewportWidth + 1);
+  expect(overflow.bodyScrollWidth).toBeLessThanOrEqual(overflow.viewportWidth + 1);
+}
+
 test("gate locks after five failed login attempts", async ({ page }) => {
   await installPortalMock(page, { loginSucceeds: false });
   await gotoPortal(page, "/");
@@ -191,6 +201,78 @@ test("reports row opens content detail with linked report context", async ({ pag
   await expect(page).toHaveURL(new RegExp(`/p/${TEST_PORTAL_TOKEN}/queue/item/post/post-1`));
   await expect(page.getByText("Linked report context")).toBeVisible();
   await expect(page.getByText(defaultReport.details)).toBeVisible();
+});
+
+test("review queue image preview stays contained without page-level x overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const wideImage = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="900"><rect width="2400" height="900" fill="black"/><rect x="48" y="48" width="2304" height="804" fill="white" opacity="0.12"/></svg>',
+  )}`;
+  const longToken = "image-preview-overflow-check-".repeat(32);
+  const detail = structuredClone(defaultDetail);
+  detail.rawContent.text_payload = `Media review ${longToken}`;
+  detail.rawContent.media_payload = [{ type: "image/svg+xml", url: wideImage }];
+  detail.rawContent.metadata_snapshot = {
+    ...detail.rawContent.metadata_snapshot,
+    source_url: `https://media.example.test/${longToken}`,
+  };
+
+  await installPortalMock(page, {
+    session: buildSession("mod", ACTIONS.mod),
+    detailByKey: {
+      "post:post-1": detail,
+    },
+  });
+  await gotoPortal(page, "/queue/item/post/post-1");
+
+  await expect(page.getByRole("heading", { name: "Raw content" })).toBeVisible();
+  await expectNoDocumentHorizontalOverflow(page);
+
+  await page.locator(".media-grid__button").first().click();
+  await expect(page.getByRole("dialog", { name: "Image preview" })).toBeVisible();
+  await expect(page.locator(".media-lightbox__image")).toBeVisible();
+  await expectNoDocumentHorizontalOverflow(page);
+
+  const lightbox = await page.locator(".media-lightbox").evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(lightbox.scrollWidth).toBeLessThanOrEqual(lightbox.clientWidth + 1);
+});
+
+test("admin panel headers keep readable eyebrow and subtitle spacing", async ({ page }) => {
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  const gaps = await page.locator(".panel-header").evaluateAll((headers) =>
+    headers
+      .map((header) => {
+        const eyebrow = header.querySelector(".eyebrow");
+        const title = header.querySelector("h1, h2");
+        if (!eyebrow || !title) return null;
+        const eyebrowBox = eyebrow.getBoundingClientRect();
+        const titleBox = title.getBoundingClientRect();
+        return Math.round(titleBox.top - eyebrowBox.bottom);
+      })
+      .filter((gap): gap is number => gap !== null),
+  );
+
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) {
+    expect(gap).toBeGreaterThanOrEqual(4);
+  }
+
+  await gotoPortal(page, "/system");
+  const subtitleGap = await page.locator(".emergency-panel__header h2 + p").first().evaluate((paragraph) => {
+    const title = paragraph.previousElementSibling;
+    if (!title) return -1;
+    const titleBox = title.getBoundingClientRect();
+    const paragraphBox = paragraph.getBoundingClientRect();
+    return Math.round(paragraphBox.top - titleBox.bottom);
+  });
+  expect(subtitleGap).toBeGreaterThanOrEqual(4);
 });
 
 test("policy activation surfaces step_up_required and succeeds on retry", async ({ page }) => {

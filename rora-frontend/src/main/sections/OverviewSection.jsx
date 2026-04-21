@@ -879,6 +879,7 @@ function AestheticNativeProfileSurface({
 function MediaCarousel({ media, postId, altText }) {
   const [current, setCurrent] = useState(0);
   const viewportRef = useRef(null);
+  const touchStateRef = useRef(null);
   const total = media.length;
 
   const scrollToIndex = useCallback((next, behavior = "smooth") => {
@@ -886,7 +887,7 @@ function MediaCarousel({ media, postId, altText }) {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
-    const bounded = ((Number(next) % total) + total) % total;
+    const bounded = Math.max(0, Math.min(total - 1, Number(next)));
     const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
     viewport.scrollTo({ left: bounded * width, behavior });
     setCurrent((prev) => (prev === bounded ? prev : bounded));
@@ -894,12 +895,12 @@ function MediaCarousel({ media, postId, altText }) {
 
   const goPrev = useCallback(() => {
     if (total <= 1) return;
-    scrollToIndex(current - 1);
+    scrollToIndex(Math.max(0, current - 1));
   }, [current, scrollToIndex, total]);
 
   const goNext = useCallback(() => {
     if (total <= 1) return;
-    scrollToIndex(current + 1);
+    scrollToIndex(Math.min(total - 1, current + 1));
   }, [current, scrollToIndex, total]);
 
   const onCarouselScroll = useCallback((event) => {
@@ -910,6 +911,48 @@ function MediaCarousel({ media, postId, altText }) {
     const next = Math.max(0, Math.min(maxIndex, Math.round(viewport.scrollLeft / width)));
     setCurrent((prev) => (prev === next ? prev : next));
   }, [total]);
+
+  const onTouchStart = useCallback((event) => {
+    if (total <= 1) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    touchStateRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      lastX: touch.clientX,
+      axis: null,
+    };
+  }, [total]);
+
+  const onTouchMove = useCallback((event) => {
+    const state = touchStateRef.current;
+    if (!state) return;
+    const touch = event.touches?.[0];
+    if (!touch) return;
+    state.lastX = touch.clientX;
+    if (state.axis === null) {
+      const dx = Math.abs(touch.clientX - state.startX);
+      const dy = Math.abs(touch.clientY - state.startY);
+      if (dx > 8 || dy > 8) {
+        state.axis = dx > dy ? "x" : "y";
+      }
+    }
+  }, []);
+
+  const onTouchEnd = useCallback(() => {
+    const state = touchStateRef.current;
+    touchStateRef.current = null;
+    if (!state || state.axis !== "x") return;
+    const delta = state.lastX - state.startX;
+    const threshold = 40;
+    if (delta <= -threshold) {
+      goNext();
+    } else if (delta >= threshold) {
+      goPrev();
+    } else {
+      scrollToIndex(current);
+    }
+  }, [current, goNext, goPrev, scrollToIndex]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -936,7 +979,15 @@ function MediaCarousel({ media, postId, altText }) {
   return (
     <div className="main-aesthetic-focus-media main-carousel">
       <div className="main-carousel-counter">{current + 1} / {total}</div>
-      <div ref={viewportRef} className="main-carousel-viewport" onScroll={onCarouselScroll}>
+      <div
+        ref={viewportRef}
+        className="main-carousel-viewport"
+        onScroll={onCarouselScroll}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+      >
         <div className="main-carousel-track">
           {media.map((entry, i) => (
             <div key={`carousel-${postId}-${i}`} className="main-aesthetic-focus-media-frame">
