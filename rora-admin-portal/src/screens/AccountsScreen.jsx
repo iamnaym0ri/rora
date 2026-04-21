@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 import QrSecretPanel from "../components/QrSecretPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
@@ -355,8 +356,8 @@ export default function AccountsScreen() {
 
             <label className="field">
               <span>Password</span>
-              <input
-                type="password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={createForm.password}
                 onChange={(event) => setCreateForm((current) => ({ ...current, password: event.target.value }))}
                 required
@@ -643,8 +644,8 @@ export default function AccountsScreen() {
                               <div className="field-grid field-grid--two">
                                 <label className="field">
                                   <span>New password</span>
-                                  <input
-                                    type="password"
+                                  <PasswordInput
+                                    autoComplete="new-password"
                                     value={resetDraft.newPassword}
                                     onChange={(event) =>
                                       setResetDraft((current) => ({ ...current, newPassword: event.target.value }))

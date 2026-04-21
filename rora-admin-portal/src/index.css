@@ -414,6 +414,52 @@ a {
   text-transform: uppercase;
 }
 
+.portal-password-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.portal-password-shell input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.portal-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: rgba(128, 128, 136, 0.78);
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portal-password-toggle:focus,
+.portal-password-toggle:hover,
+.portal-password-toggle:focus-visible {
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.96);
+  outline: none;
+}
+
+.portal-password-toggle::-moz-focus-inner {
+  border: 0;
+}
+
 .portal-shell {
   position: relative;
   min-height: 100vh;

@@ -1970,6 +1970,7 @@ router.get("/emergency/state", async (req, res) => {
 router.post("/emergency/writes-disabled", async (req, res) => {
   try {
     const action = "platform_kill_switch";
+    assertCan(req.privilegedActor, action);
     const approval = requireStrongApproval(req, res, {
       typedAck: "DISABLE WRITES",
       reasonRequired: true,
@@ -2017,6 +2018,7 @@ router.post("/emergency/writes-disabled", async (req, res) => {
 router.post("/emergency/full-lockdown", async (req, res) => {
   try {
     const action = "platform_kill_switch";
+    assertCan(req.privilegedActor, action);
     const approval = requireStrongApproval(req, res, {
       typedAck: "FULL LOCKDOWN",
       reasonRequired: true,
@@ -2064,6 +2066,7 @@ router.post("/emergency/full-lockdown", async (req, res) => {
 router.post("/emergency/deactivate", async (req, res) => {
   try {
     const action = "platform_kill_switch";
+    assertCan(req.privilegedActor, action);
     const approval = requireStrongApproval(req, res, {
       typedAck: "DEACTIVATE EMERGENCY",
       reasonRequired: true,
@@ -3235,12 +3238,22 @@ router.post("/system-settings/waitlist-url", async (req, res) => {
     const action = "configure_waitlist_url";
     assertCan(req.privilegedActor, action);
     const { url } = req.body || {};
+    const trimmedUrl = String(url || "").trim();
+    let parsedProtocol = "";
+    try {
+      parsedProtocol = trimmedUrl ? new URL(trimmedUrl).protocol : "";
+    } catch {
+      parsedProtocol = "";
+    }
+    if (!trimmedUrl || (parsedProtocol !== "http:" && parsedProtocol !== "https:")) {
+      return res.status(400).json({ error: "URL must be http(s)", code: "invalid_waitlist_url" });
+    }
     const approval = requireStrongApproval(req, res, {
       typedAck: "SET WAITLIST URL",
       reasonRequired: true,
     });
     if (!approval) return;
-    const scope = { setting: "waitlist_url", url: String(url || "").trim(), approval };
+    const scope = { setting: "waitlist_url", url: trimmedUrl, approval };
     const gate = await requireExecutionIntentOrStepUp(req, res, {
       action,
       targetType: "platform_setting",
@@ -3307,6 +3320,9 @@ router.post("/system-settings/backer-claim-mode", async (req, res) => {
     const action = "configure_backer_claim_mode";
     assertCan(req.privilegedActor, action);
     const { mode } = req.body || {};
+    if (mode !== "codes_only" && mode !== "hybrid" && mode !== "shared_key") {
+      return res.status(400).json({ error: "Mode must be codes_only, hybrid, or shared_key", code: "invalid_backer_claim_mode" });
+    }
     const approval = requireStrongApproval(req, res, {
       typedAck: "SET BACKER CLAIM MODE",
       reasonRequired: true,
@@ -3390,6 +3406,9 @@ router.post("/system-settings/email-sender-mode", async (req, res) => {
     const action = "configure_email_sender_mode";
     assertCan(req.privilegedActor, action);
     const { mode } = req.body || {};
+    if (mode !== "log" && mode !== "resend") {
+      return res.status(400).json({ error: "Mode must be log or resend", code: "invalid_email_sender_mode" });
+    }
     const approval = requireStrongApproval(req, res, {
       typedAck: "SET EMAIL SENDER MODE",
       reasonRequired: true,

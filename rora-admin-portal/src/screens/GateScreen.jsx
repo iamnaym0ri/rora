@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePortal } from "../portal/PortalContext.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 export default function GateScreen() {
   const navigate = useNavigate();
@@ -68,13 +69,12 @@ export default function GateScreen() {
 
         <label className="field">
           <span>Password</span>
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
-            data-filled={form.password ? "true" : "false"}
             value={form.password}
             onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
             required
+            inputProps={{ "data-filled": form.password ? "true" : "false" }}
           />
         </label>
 

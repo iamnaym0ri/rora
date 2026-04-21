@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PasswordInput from "./PasswordInput.jsx";
 
 export default function InlineStepUpPanel({
   title,
@@ -102,8 +103,7 @@ export default function InlineStepUpPanel({
       <div className="field-grid field-grid--two">
         <label className="field">
           <span>Password</span>
-          <input
-            type="password"
+          <PasswordInput
             value={form.password}
             onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
             required
