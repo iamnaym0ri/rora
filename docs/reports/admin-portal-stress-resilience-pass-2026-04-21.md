@@ -289,7 +289,24 @@ Added:
 - `backend-logic/package.json`
   - `test:privilege:stress` script
 
-No backend production-code patch was required by the stress scenarios.
+Continuation cracks patched after the initial stress report:
+
+- Live database schema:
+  - `public.system_settings.updated_by` was still `bigint` in the live database.
+  - All four admin System Controls write `req.privilegedActor.id` as a UUID through `setSetting(...)`, so signup mode, waitlist URL, backer claim mode, and email sender mode were vulnerable to the same `invalid input syntax for type bigint` failure.
+  - Applied the small schema fix directly to live DB: converted `system_settings.updated_by` to `uuid` and added `system_settings_updated_by_fkey` to `privileged_accounts(id) ON DELETE SET NULL`.
+  - No manual migration file was created for this live fix.
+- `rora-admin-portal/src/index.css`
+  - forced the gate credential inputs back to transparent backgrounds, removed browser autofill color bleed with the existing black portal surface, and kept focus indication to a plain bright-white border.
+  - changed the credential text selection tint from the old pink accent to neutral white translucency.
+- `rora-frontend/src/main/sections/OverviewSection.jsx`
+  - added pointer-based swipe handling for the main overview aesthetic post carousel, with the existing touch handler kept as fallback for browsers without pointer events.
+- `rora-frontend/src/main/main.css`
+  - changed the aesthetic carousel touch policy to `pan-y pinch-zoom` so iPad horizontal swipes are handled by the carousel while vertical page scroll remains native.
+- `rora-admin-portal/tests/visual/portal.spec.ts`
+  - fixed a stale/ambiguous Playwright password locator by matching the exact `Password` input label; the show-password icon button remains unchanged.
+
+No backend production-code patch was required by the initial controlled stress scenarios themselves. The later execution-control audit did find and patch backend routing/preflight cracks; see section 9.3.
 
 ## 7. Re-run results
 
@@ -312,6 +329,9 @@ Stabilized:
 - ledger success/failure lifecycle
 - approval enforcement
 - targeted invalidation
+- live System Controls schema compatibility for all four `/system-settings/*` controls
+- admin gate credential-input styling and browser autofill neutralization
+- iPad swipe handling for the main overview aesthetic carousel
 
 Partially unresolved:
 
@@ -334,6 +354,24 @@ Commands run:
   - 27 passed, 0 failed
 - `npm run test:privilege:stress -- --reporter=verbose`
   - 5 passed, 0 failed
+- live DB schema check for System Controls
+  - before fix: `system_settings.updated_by` was `bigint`; `moderation_policy_versions.created_by` was already `uuid`
+  - after fix: `system_settings.updated_by` is `uuid` with FK `system_settings_updated_by_fkey`
+- rollback-only live DB verification for all System Controls
+  - `system_settings.signup_mode`: UUID write passed
+  - `system_settings.waitlist_url`: UUID write passed
+  - `system_settings.backer_claim_mode`: UUID write passed
+  - `system_settings.email_sender_mode`: UUID write passed
+  - `privileged_ops_runs.actor_account_id`: UUID write passed
+  - `privilege_audit_log.actor_account_id`: UUID write passed
+  - `privileged_execution_intents.actor_and_session`: UUID write passed
+- `npm run build` in `rora-frontend`
+  - passed
+- `npm run lint` in `rora-frontend`
+  - failed on pre-existing unrelated lint debt outside the touched carousel files:
+    `SharedPostCard.jsx`, `SharedPostOverlay.jsx`, `FeedSection.jsx`, `ProfileSection.jsx`, `VersesSection.jsx`, `verseVisuals.js`, and `verseNav.jsx`
+- `npx eslint src/main/sections/OverviewSection.jsx` in `rora-frontend`
+  - passed for the touched carousel file
 - `npm run check:syntax`
   - passed
 - `npm run build` in `rora-admin-portal`
@@ -348,6 +386,24 @@ Commands run:
 - `npm test`
   - final rerun: 9 passed, 0 failed
   - fixed by adding exact Supabase mirror files for backend RLS migrations `016` through `037`
+- continuation reruns:
+  - `npm run test:visual` in `rora-admin-portal`: initial continuation run failed 12/15 because `getByLabel("Password")` matched both the input and show-password button; after the test locator patch, rerun passed 15/15
+  - `npm run test:privilege:routes`: 27 passed, 0 failed
+  - `npm run test:privilege:stress`: 5 passed, 0 failed
+  - `node --check moderationArch/privilege/privilegeRouter.js`: passed
+  - `git diff --check`: passed
+- execution-control continuation reruns:
+  - `npm run test:privilege:routes`: 88 passed, 0 failed
+  - `npm run test:privilege:stress`: 5 passed, 0 failed
+  - `npm run test:privilege`: 28 passed, 0 failed
+  - `npm test`: 9 passed, 0 failed
+  - `npm run check:syntax`: passed
+  - `node --check routes.js`: passed
+  - `node --check moderationArch/privilege/privilegeRouter.js`: passed
+  - `node --check moderationArch/privilege/privPortalRouteAllowlist.js`: passed
+  - `npm run build` in `rora-admin-portal`: passed and rebuilt `backend-logic/priv-portal-dist/`
+  - `npm run test:visual` in `rora-admin-portal`: 15 passed, 0 failed
+  - `git diff --check`: passed
 
 ## 9. UI/CSS conformity audit
 
@@ -366,6 +422,7 @@ Production UI/CSS conformance follow-up:
 Test-only UI verification change:
 
 - scoped a Playwright locator to the existing `.batch-bar` structure
+- scoped password-field Playwright locators to the exact `Password` input label so the existing show-password icon button is not mistaken for the field
 
 No new visual system, gradients, fancy colors, or decorative CSS remain in the new admin portal diff. Existing portal primitives are reused: `button` variants, `field`/underline inputs, `inline-actions`, `table-meta`, `portal-line`, `portal-hover`, black panels, and the existing muted text tokens.
 
@@ -389,6 +446,117 @@ Testing/dead-weight cleanup:
 - removed an unused `delete()` branch from the route-contract Supabase mock
 - kept active visual mock data because the current Playwright suite still uses it for queue, report, policy, emergency, account, and stats coverage
 - added exact Supabase mirror files for backend RLS migrations `016` through `037`, resolving the previous `npm test` migration-inventory failure
+
+## 9.2 System Controls and iPad UI continuation follow-up
+
+System Controls code path traced:
+
+- Admin portal `SystemScreen.jsx` exposes four controls:
+  - `/system-settings/signup-mode`
+  - `/system-settings/waitlist-url`
+  - `/system-settings/backer-claim-mode`
+  - `/system-settings/email-sender-mode`
+- Backend routes require the correct capability, strong typed acknowledgement, reason, execution intent or step-up, then start an ops run ledger row.
+- Each route writes through `setSignupMode`, `setWaitlistUrl`, `setBackerClaimMode`, or `setEmailSenderMode`.
+- All four helpers call shared `setSetting(key, value, { updatedBy })`, which upserts `system_settings.updated_by = req.privilegedActor.id`.
+
+Crack found and patched:
+
+- Live DB had `system_settings.updated_by` as `bigint`.
+- The application passes UUID privileged account IDs.
+- That mismatch explains the signup-mode `invalid input syntax for type bigint` error.
+- Because the same shared writer backs the other three System Controls, the same live bug could have hit them too.
+- The live column is now UUID and FK-backed.
+
+Similar type-error audit:
+
+- `moderation_policy_versions.created_by`: already UUID in live DB.
+- `privileged_ops_runs.actor_account_id`: UUID and rollback insert passed.
+- `privileged_ops_runs.session_id`: UUID.
+- `privilege_audit_log.actor_account_id`: UUID and rollback insert passed.
+- `privilege_audit_log.session_id`: UUID.
+- `privileged_execution_intents.issued_by_account_id`: UUID and rollback insert passed.
+- `privileged_execution_intents.issued_by_session_id`: UUID and rollback insert passed.
+
+Admin portal UI continuation:
+
+- Credential fields remain native to the black portal style.
+- Default, filled, focused, and WebKit autofill states now avoid blue/colored field backgrounds.
+- Focus is a plain bright-white border, matching the existing control-panel style.
+- No gradients, new palette, rounded card system, or decorative CSS were introduced.
+
+iPad main overview continuation:
+
+- The aesthetic post carousel now supports horizontal pointer swipes on iPad/touch devices.
+- The change is scoped to the main overview carousel component and its existing CSS.
+- Desktop arrow-button behavior and scroll-state tracking are preserved.
+- `touch-action: pan-y pinch-zoom` keeps vertical page scrolling native while giving horizontal carousel swipes to the component.
+
+## 9.3 Execution Controls continuation follow-up
+
+Execution controls audited from the admin portal UI:
+
+- Policy management:
+  - `/policy/create`
+  - `/policy/:policyId/activate`
+- Emergency controls:
+  - `/emergency/writes-disabled`
+  - `/emergency/full-lockdown`
+  - `/emergency/deactivate`
+  - `/emergency/mass-revoke-sessions`
+- System controls:
+  - `/system-settings/signup-mode`
+  - `/system-settings/waitlist-url`
+  - `/system-settings/backer-claim-mode`
+  - `/system-settings/email-sender-mode`
+  - `/mail/test-send`
+- Account/session execution controls:
+  - `/accounts/:accountId/reset-credentials`
+  - `/accounts/:accountId/ip-allowlist`
+  - `/sessions/:sessionId/revoke`
+  - `/users/:userId/erase`
+  - `/users/:userId/purge-records`
+- Fulfillment controls:
+  - `/fulfillment/reservations/confirmation-blast/execute`
+  - `/fulfillment/reservations/reopen-blast/execute`
+  - `/fulfillment/backer-codes/generate`
+- Curated ops controls:
+  - `/ops/reap-embed-jobs`
+  - `/ops/cleanup-auth-onboarding`
+
+Crack found and patched:
+
+- `backend-logic/routes.js` had an inline privilege-portal API allowlist for mounted `/p/:portalToken/...` requests.
+- Some inner `privilegeRouter` execution routes existed and had tests, but the outer portal wrapper did not admit every UI route through to the router.
+- Affected mounted portal paths included targeted session revoke, account IP allowlist/session inventory, erase/purge, case notes, and curated ops commands.
+- Patch:
+  - moved the portal API allowlist into `backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js`
+  - added the missing execution/control paths
+  - updated `routes.js` to call `isPrivPortalApiPath(req.path)`
+  - added `backend-logic/tests/privilegePortalRouteAllowlist.test.mjs`
+  - wired that test into `npm run test:privilege:routes`
+
+Preflight consistency crack found and patched:
+
+- `/emergency/mass-revoke-sessions` relied on the service layer for final capability enforcement but did not run the route-level `assertCan(req.privilegedActor, "mass_session_revoke")` preflight before approval/gate/run setup.
+- Patch:
+  - added the route-level assertion before strong approval and execution gating.
+- This keeps the emergency route aligned with the other root-only emergency controls and avoids spending approval/gate/run work before a permission denial.
+
+Execution-control verification added:
+
+- `backend-logic/tests/privilegeRouteContracts.test.mjs`
+  - expanded high-risk execution coverage to policy create/activate, all four emergency controls, all four system controls, privileged credential reset, blasts/batches, targeted session revoke, IP allowlist edit, user erase, and moderation-record purge.
+  - each high-risk route now rejects without intent/step-up and accepts a valid step-up fallback with a successful run ledger row.
+  - curated ops commands execute through their service and run ledger.
+  - mail test send executes through `adminOpsService.sendTestEmail`.
+- `backend-logic/tests/privilegePortalRouteAllowlist.test.mjs`
+  - proves the mounted portal wrapper admits every known admin portal API/control path and rejects static/document/unknown paths.
+
+Live destructive controls:
+
+- Not fired.
+- Verification used route-contract tests, mocked service execution, live rollback-only schema probes from the prior System Controls fix, and visual/admin portal tests.
 
 ## 10. Risks / remaining gaps
 

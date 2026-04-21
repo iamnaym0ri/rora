@@ -10,11 +10,11 @@ import waitlistRoute from "./waitlistRoute.js";
 import { publicEntryRouter as shareEntryRouter, apiRouter as shareApiRouter } from "./shareArch/shareController.js";
 import { fileURLToPath } from "url";
 import { logger } from "./shared/logger.js";
+import { isPrivPortalApiPath } from "./moderationArch/privilege/privPortalRouteAllowlist.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PRIV_PORTAL_DIST_DIR = path.join(__dirname, "priv-portal-dist");
-const PRIV_PORTAL_API_PATH = /^\/(csrf|auth(?:\/.*)?|stats|queue\/(?:pending|flagged|assign|item\/[^/]+\/[^/]+)|actions(?:\/.*)?|reports(?:\/(?:transparency|\d+|(?:\d+\/(?:resolve|escalate)))?)?|audit|users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban))|accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials)))?|policy\/(?:active|versions|create|[^/]+\/activate)|emergency\/(?:state|writes-disabled|full-lockdown|deactivate|mass-revoke-sessions)|bug-reports(?:\/(?:[^/]+(?:\/(?:status|override-severity|assign|comment|resolve))?))?|feedback(?:\/(?:[^/]+(?:\/(?:respond|close|assign))?))?|appeals(?:\/(?:[^/]+(?:\/(?:uphold|overturn|escalate))?))?|system-settings\/[^/]+|mail\/(?:health|test-send)|fulfillment\/(?:reservations(?:\/(?:import|process|release-expired|confirmation-blast\/(?:preview|execute)|reopen-blast\/(?:preview|execute)|[^/]+(?:\/reissue-claim-code)?))?|backer-codes(?:\/(?:generate|stats|inspect|cleanup-reservations|[^/]+\/revoke))?|backer-badge\/grant)|platform\/readiness)/;
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -78,7 +78,7 @@ export default function attachRoutes(app) {
     const portalFallbackPattern = new RegExp(`^${escapeRegex(portalBasePath)}(?:/.*)?$`);
 
     app.use(portalBasePath, (req, res, next) => {
-      if (isPortalDocumentRequest(req) || path.extname(req.path) || !PRIV_PORTAL_API_PATH.test(req.path)) {
+      if (isPortalDocumentRequest(req) || path.extname(req.path) || !isPrivPortalApiPath(req.path)) {
         return next();
       }
 

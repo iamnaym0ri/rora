@@ -879,6 +879,7 @@ function AestheticNativeProfileSurface({
 function MediaCarousel({ media, postId, altText }) {
   const [current, setCurrent] = useState(0);
   const viewportRef = useRef(null);
+  const pointerStateRef = useRef(null);
   const touchStateRef = useRef(null);
   const total = media.length;
 
@@ -912,7 +913,59 @@ function MediaCarousel({ media, postId, altText }) {
     setCurrent((prev) => (prev === next ? prev : next));
   }, [total]);
 
+  const finishSwipe = useCallback((state) => {
+    if (!state || state.axis !== "x") return;
+    const delta = state.lastX - state.startX;
+    const threshold = 40;
+    if (delta <= -threshold) {
+      goNext();
+    } else if (delta >= threshold) {
+      goPrev();
+    } else {
+      scrollToIndex(current);
+    }
+  }, [current, goNext, goPrev, scrollToIndex]);
+
+  const onPointerDown = useCallback((event) => {
+    if (total <= 1 || event.pointerType === "mouse" || event.button !== 0) return;
+    pointerStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      axis: null,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }, [total]);
+
+  const onPointerMove = useCallback((event) => {
+    const state = pointerStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    state.lastX = event.clientX;
+    if (state.axis === null) {
+      const dx = Math.abs(event.clientX - state.startX);
+      const dy = Math.abs(event.clientY - state.startY);
+      if (dx > 8 || dy > 8) {
+        state.axis = dx > dy ? "x" : "y";
+      }
+    }
+    if (state.axis === "x") {
+      event.preventDefault();
+    }
+  }, []);
+
+  const onPointerEnd = useCallback((event) => {
+    const state = pointerStateRef.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    pointerStateRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    finishSwipe(state);
+  }, [finishSwipe]);
+
   const onTouchStart = useCallback((event) => {
+    if (typeof window !== "undefined" && "PointerEvent" in window) return;
     if (total <= 1) return;
     const touch = event.touches?.[0];
     if (!touch) return;
@@ -925,6 +978,7 @@ function MediaCarousel({ media, postId, altText }) {
   }, [total]);
 
   const onTouchMove = useCallback((event) => {
+    if (typeof window !== "undefined" && "PointerEvent" in window) return;
     const state = touchStateRef.current;
     if (!state) return;
     const touch = event.touches?.[0];
@@ -937,22 +991,17 @@ function MediaCarousel({ media, postId, altText }) {
         state.axis = dx > dy ? "x" : "y";
       }
     }
+    if (state.axis === "x") {
+      event.preventDefault();
+    }
   }, []);
 
   const onTouchEnd = useCallback(() => {
+    if (typeof window !== "undefined" && "PointerEvent" in window) return;
     const state = touchStateRef.current;
     touchStateRef.current = null;
-    if (!state || state.axis !== "x") return;
-    const delta = state.lastX - state.startX;
-    const threshold = 40;
-    if (delta <= -threshold) {
-      goNext();
-    } else if (delta >= threshold) {
-      goPrev();
-    } else {
-      scrollToIndex(current);
-    }
-  }, [current, goNext, goPrev, scrollToIndex]);
+    finishSwipe(state);
+  }, [finishSwipe]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -983,6 +1032,10 @@ function MediaCarousel({ media, postId, altText }) {
         ref={viewportRef}
         className="main-carousel-viewport"
         onScroll={onCarouselScroll}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}

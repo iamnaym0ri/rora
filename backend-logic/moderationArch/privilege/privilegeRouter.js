@@ -2106,6 +2106,7 @@ router.post("/emergency/deactivate", async (req, res) => {
 router.post("/emergency/mass-revoke-sessions", async (req, res) => {
   try {
     const action = "mass_session_revoke";
+    assertCan(req.privilegedActor, action);
     const approval = requireStrongApproval(req, res, {
       typedAck: "REVOKE SESSIONS",
       reasonRequired: true,

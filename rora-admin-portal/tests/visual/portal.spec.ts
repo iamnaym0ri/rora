@@ -12,7 +12,7 @@ import {
 
 async function fillGate(page) {
   await page.getByLabel("Username").fill("mod_operator");
-  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("Password", { exact: true }).fill("Password123!Password");
   await page.getByLabel("TOTP Code").fill("123456");
 }
 
@@ -297,7 +297,7 @@ test("policy activation surfaces step_up_required and succeeds on retry", async 
   await page.getByRole("button", { name: "Activate" }).click();
   await page.getByLabel("Reason").fill("visual policy activation");
   await page.getByLabel("Type ACTIVATE POLICY").fill("ACTIVATE POLICY");
-  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("Password", { exact: true }).fill("Password123!Password");
   await page.getByLabel("TOTP Code").fill("123456");
   await page.getByRole("button", { name: "Verify and activate" }).click();
 
@@ -305,7 +305,7 @@ test("policy activation surfaces step_up_required and succeeds on retry", async 
 
   await page.getByLabel("Reason").fill("visual policy activation");
   await page.getByLabel("Type ACTIVATE POLICY").fill("ACTIVATE POLICY");
-  await page.getByLabel("Password").fill("Password123!Password");
+  await page.getByLabel("Password", { exact: true }).fill("Password123!Password");
   await page.getByLabel("TOTP Code").fill("123456");
   await page.getByRole("button", { name: "Verify and activate" }).click();
 
@@ -329,7 +329,7 @@ test("emergency overlay locks after three failed step-up attempts", async ({ pag
   for (let attempt = 0; attempt < 3; attempt += 1) {
     await page.getByLabel("Reason *").fill("visual session revocation");
     await page.getByLabel("Typed acknowledgement").fill("REVOKE SESSIONS");
-    await page.getByLabel("Password").fill("Password123!Password");
+    await page.getByLabel("Password", { exact: true }).fill("Password123!Password");
     await page.getByLabel("TOTP Code").fill("123456");
     await page.getByLabel("I understand this will revoke all privileged sessions except my own.").check();
     await page.getByRole("button", { name: "Confirm and execute" }).click();

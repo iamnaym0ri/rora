@@ -24,6 +24,12 @@ const mocks = vi.hoisted(() => {
     runs: [],
     nextIntentId: 1,
     nextRunId: 1,
+    settings: {
+      signupMode: "waitlist_only",
+      waitlistUrl: "https://join.rorasocial.com",
+      backerClaimMode: "codes_only",
+      emailSenderMode: "log",
+    },
   };
 
   function matches(row, filters) {
@@ -208,6 +214,53 @@ const mocks = vi.hoisted(() => {
       })),
       resetCredentials: vi.fn(async () => ({ reset: true, newTotpSecret: null })),
     },
+    emergencyService: {
+      getEmergencyState: vi.fn(async () => ({ state: "normal", message: "" })),
+      activateWritesDisabled: vi.fn(async () => ({ state: "writes_disabled", message: "incident containment" })),
+      activateFullLockdown: vi.fn(async () => ({ state: "full_lockdown", message: "critical incident" })),
+      deactivateKillSwitch: vi.fn(async () => ({ state: "normal", message: "" })),
+      massSessionRevoke: vi.fn(async () => ({ revoked: 3 })),
+    },
+    repository: {
+      listPolicyVersions: vi.fn(async () => []),
+      createPolicyVersion: vi.fn(async ({ version, policyConfig, createdBy }) => ({
+        id: 42,
+        version,
+        policy_config: policyConfig,
+        created_by: createdBy,
+      })),
+      activatePolicyVersion: vi.fn(async (policyId) => ({ id: policyId, active: true })),
+    },
+    policyService: {
+      getActivePolicy: vi.fn(async () => ({ id: 1, version: "active", policy_config: {} })),
+      invalidatePolicyCache: vi.fn(() => {}),
+    },
+    systemSettings: {
+      resolveSignupMode: vi.fn(async () => state.settings.signupMode),
+      getSignupModeOverride: vi.fn(async () => state.settings.signupMode),
+      setSignupMode: vi.fn(async (mode) => {
+        state.settings.signupMode = mode;
+      }),
+      resolveWaitlistUrl: vi.fn(async () => state.settings.waitlistUrl),
+      getWaitlistUrlOverride: vi.fn(async () => state.settings.waitlistUrl),
+      setWaitlistUrl: vi.fn(async (url) => {
+        state.settings.waitlistUrl = url;
+      }),
+      resolveBackerClaimMode: vi.fn(async () => state.settings.backerClaimMode),
+      getBackerClaimModeOverride: vi.fn(async () => state.settings.backerClaimMode),
+      setBackerClaimMode: vi.fn(async (mode) => {
+        state.settings.backerClaimMode = mode;
+      }),
+      resolveEmailSenderMode: vi.fn(async () => state.settings.emailSenderMode),
+      getEmailSenderModeOverride: vi.fn(async () => state.settings.emailSenderMode),
+      setEmailSenderMode: vi.fn(async (mode) => {
+        state.settings.emailSenderMode = mode;
+      }),
+    },
+    portalOpsService: {
+      reapStaleEmbedJobs: vi.fn(async ({ dryRun }) => ({ dryRun, reaped: dryRun ? 0 : 2 })),
+      cleanupAuthOnboarding: vi.fn(async ({ dryRun }) => ({ dryRun, deleted: dryRun ? 0 : 4 })),
+    },
     adminOpsService: {
       executeReservationConfirmationBlast: vi.fn(async ({ limit, dryRun }) => ({
         dryRun,
@@ -227,6 +280,7 @@ const mocks = vi.hoisted(() => {
         source,
         codes: [],
       })),
+      sendTestEmail: vi.fn(async ({ to }) => ({ ok: true, to })),
     },
   };
 });
@@ -240,6 +294,11 @@ vi.mock("../shared/rateLimit.js", () => ({
 vi.mock("../moderationArch/privilege/privilegeAuthService.js", () => mocks.authService);
 vi.mock("../moderationArch/privilege/privilegeAccountModel.js", () => mocks.accountModel);
 vi.mock("../moderationArch/privilege/privilegeManagementService.js", () => mocks.managementService);
+vi.mock("../moderationArch/privilege/emergencyService.js", () => mocks.emergencyService);
+vi.mock("../moderationArch/moderation/repository.js", () => mocks.repository);
+vi.mock("../moderationArch/moderation/policyService.js", () => mocks.policyService);
+vi.mock("../roraArch/contracts/systemSettings.js", () => mocks.systemSettings);
+vi.mock("../roraArch/services/portalOpsService.js", () => mocks.portalOpsService);
 vi.mock("../roraArch/services/adminOpsService.js", () => mocks.adminOpsService);
 vi.mock("../moderationArch/privilege/privilegeAuditService.js", () => ({
   recordAuditEvent: vi.fn(async () => {}),
@@ -290,13 +349,85 @@ function resetState() {
   mocks.state.nextRunId = 1;
   mocks.state.actor = { ...mocks.state.defaultActor };
   mocks.state.session = { ...mocks.state.defaultSession };
+  mocks.state.settings = {
+    signupMode: "waitlist_only",
+    waitlistUrl: "https://join.rorasocial.com",
+    backerClaimMode: "codes_only",
+    emailSenderMode: "log",
+  };
   vi.clearAllMocks();
 }
 
 describe("privileged execution route contracts", () => {
   beforeEach(resetState);
 
-  test.each([
+  const highRiskExecutionRoutes = [
+    {
+      name: "policy create",
+      path: "/policy/create",
+      body: {
+        version: "contract-test",
+        policyConfig: { autoFlagThresholds: { harassment: 0.7 } },
+        typedAck: "CREATE POLICY",
+        reason: "operator reviewed policy config",
+      },
+      expectedStatus: 201,
+    },
+    {
+      name: "policy activate",
+      path: "/policy/42/activate",
+      body: { typedAck: "ACTIVATE POLICY", reason: "operator reviewed active policy" },
+    },
+    {
+      name: "writes-disabled emergency control",
+      path: "/emergency/writes-disabled",
+      body: { message: "incident containment", typedAck: "DISABLE WRITES", reason: "active incident containment" },
+    },
+    {
+      name: "full-lockdown emergency control",
+      path: "/emergency/full-lockdown",
+      body: { message: "critical incident", typedAck: "FULL LOCKDOWN", reason: "critical incident containment" },
+    },
+    {
+      name: "emergency deactivate control",
+      path: "/emergency/deactivate",
+      body: { typedAck: "DEACTIVATE EMERGENCY", reason: "incident resolved" },
+    },
+    {
+      name: "mass privileged session revoke",
+      path: "/emergency/mass-revoke-sessions",
+      body: { typedAck: "REVOKE SESSIONS", reason: "privileged session hygiene reset" },
+    },
+    {
+      name: "signup mode switch",
+      path: "/system-settings/signup-mode",
+      body: { mode: "public", typedAck: "SET SIGNUP MODE", reason: "private beta capacity update" },
+    },
+    {
+      name: "waitlist URL update",
+      path: "/system-settings/waitlist-url",
+      body: { url: "https://join.rorasocial.com/waitlist", typedAck: "SET WAITLIST URL", reason: "campaign URL update" },
+    },
+    {
+      name: "backer claim mode switch",
+      path: "/system-settings/backer-claim-mode",
+      body: { mode: "hybrid", typedAck: "SET BACKER CLAIM MODE", reason: "Kickstarter rollout update" },
+    },
+    {
+      name: "email sender mode switch",
+      path: "/system-settings/email-sender-mode",
+      body: { mode: "resend", typedAck: "SET EMAIL SENDER MODE", reason: "transactional delivery cutover" },
+    },
+    {
+      name: "privileged credential reset",
+      path: "/accounts/33333333-3333-4333-8333-333333333333/reset-credentials",
+      body: {
+        newPassword: "AnotherValidPassword123!",
+        resetTotp: true,
+        typedAck: "RESET CREDENTIALS",
+        reason: "approved credential rotation",
+      },
+    },
     {
       name: "confirmation blast",
       path: "/fulfillment/reservations/confirmation-blast/execute",
@@ -338,6 +469,10 @@ describe("privileged execution route contracts", () => {
       path: "/users/123/purge-records",
       body: { typedAck: "PURGE USER RECORDS", reason: "approved cleanup request" },
     },
+  ];
+
+  test.each([
+    ...highRiskExecutionRoutes,
   ])("$name rejects without intent and without step-up", async ({ path, body }) => {
     const response = await post(buildApp(), path, body);
     expect(response.status).toBe(403);
@@ -345,54 +480,51 @@ describe("privileged execution route contracts", () => {
   });
 
   test.each([
-    {
-      name: "confirmation blast",
-      path: "/fulfillment/reservations/confirmation-blast/execute",
-      body: { limit: 2, typedAck: "SEND CONFIRMATION BLAST", reason: "operator verified recipients" },
-    },
-    {
-      name: "reopen blast",
-      path: "/fulfillment/reservations/reopen-blast/execute",
-      body: { limit: 2, days: 30, typedAck: "SEND REOPEN BLAST", reason: "operator verified reopen window" },
-    },
-    {
-      name: "backer code batch",
-      path: "/fulfillment/backer-codes/generate",
-      body: {
-        count: 2,
-        tier: "kickstarter_gradient",
-        source: "contract_test",
-        typedAck: "GENERATE BACKER CODES",
-        reason: "operator verified code count",
-      },
-    },
-    {
-      name: "session revoke",
-      path: "/sessions/44444444-4444-4444-8444-444444444444/revoke",
-      body: {},
-    },
-    {
-      name: "IP allowlist edit",
-      path: "/accounts/33333333-3333-4333-8333-333333333333/ip-allowlist",
-      body: { ipAllowlist: ["203.0.113.10"] },
-    },
-    {
-      name: "user erase",
-      path: "/users/123/erase",
-      body: { typedAck: "ERASE USER", reason: "approved erasure request" },
-    },
-    {
-      name: "user moderation-record purge",
-      path: "/users/123/purge-records",
-      body: { typedAck: "PURGE USER RECORDS", reason: "approved cleanup request" },
-    },
-  ])("$name accepts valid step-up fallback and completes a run", async ({ path, body }) => {
+    ...highRiskExecutionRoutes,
+  ])("$name accepts valid step-up fallback and completes a run", async ({ path, body, expectedStatus = 200 }) => {
     const response = await post(buildApp(), path, { ...body, stepUpToken: "valid-step-up" });
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(expectedStatus);
     expect(response.body.runId).toBeTruthy();
     const run = mocks.state.runs.find((entry) => entry.id === response.body.runId);
     expect(run?.status).toBe("success");
     expect(run?.completed_at).toBeTruthy();
+  });
+
+  test.each([
+    {
+      name: "reap stale embed jobs",
+      path: "/ops/reap-embed-jobs",
+      body: { staleMinutes: 30, dryRun: false },
+      service: () => mocks.portalOpsService.reapStaleEmbedJobs,
+      commandKey: "run_ops_reap_embed_jobs",
+    },
+    {
+      name: "cleanup auth onboarding",
+      path: "/ops/cleanup-auth-onboarding",
+      body: { daysCodes: 14, dryRun: false },
+      service: () => mocks.portalOpsService.cleanupAuthOnboarding,
+      commandKey: "run_ops_cleanup_auth_onboarding",
+    },
+  ])("$name executes through the curated ops run ledger", async ({ path, body, service, commandKey }) => {
+    const response = await post(buildApp(), path, body);
+    expect(response.status).toBe(200);
+    expect(response.body.runId).toBeTruthy();
+    expect(service()).toHaveBeenCalledWith(expect.objectContaining({ dryRun: false }));
+    const run = mocks.state.runs.find((entry) => entry.id === response.body.runId);
+    expect(run?.command_key).toBe(commandKey);
+    expect(run?.status).toBe("success");
+  });
+
+  test("mail test send executes through the configured admin ops service", async () => {
+    const response = await post(buildApp(), "/mail/test-send", {
+      to: "operator@example.com",
+      subject: "Portal test",
+    });
+    expect(response.status).toBe(200);
+    expect(mocks.adminOpsService.sendTestEmail).toHaveBeenCalledWith({
+      to: "operator@example.com",
+      subject: "Portal test",
+    });
   });
 
   test("backer code batch accepts a valid execution intent", async () => {

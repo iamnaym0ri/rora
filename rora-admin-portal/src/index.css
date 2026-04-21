@@ -228,7 +228,7 @@ a {
 .field select:focus,
 .field textarea:focus,
 .inline-select:focus {
-  border-bottom-color: rgba(255, 255, 255, 0.82);
+  border-bottom-color: #fff;
 }
 
 .screen-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder,
@@ -328,9 +328,12 @@ a {
 }
 
 .gate-screen__form .field input {
+  appearance: none;
+  -webkit-appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 0;
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
   padding: 0.78rem 0.85rem;
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
@@ -338,15 +341,18 @@ a {
 .gate-screen__form .field input:focus {
   border-color: #ffffff;
   box-shadow: none;
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .gate-screen__form .field input[data-filled="true"] {
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .gate-screen__form .field input[data-filled="true"]:focus {
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .gate-screen__form .field input:-webkit-autofill,
@@ -356,18 +362,21 @@ a {
   -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
   -webkit-background-clip: text;
   background-clip: text;
+  background: transparent !important;
+  background-color: transparent !important;
   transition: background-color 5000s ease-in-out 0s;
-  box-shadow: none;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-box-shadow: 0 0 0 1000px var(--portal-bg) inset;
+  box-shadow: 0 0 0 1000px var(--portal-bg) inset;
+  border-color: rgba(255, 255, 255, 0.16);
   caret-color: rgba(255, 255, 255, 0.96);
 }
 
 .gate-screen__form .field input:-webkit-autofill:focus {
-  border: 1px solid #ffffff;
+  border-color: #ffffff;
 }
 
 .gate-screen__form .field input::selection {
-  background: rgba(255, 142, 170, 0.22);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .gate-screen__line {

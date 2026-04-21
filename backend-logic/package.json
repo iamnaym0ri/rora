@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node tests/confidence.mjs",
     "test:privilege": "node tests/privilegeContract.mjs",
-    "test:privilege:routes": "vitest run tests/privilegeRouteContracts.test.mjs",
+    "test:privilege:routes": "vitest run tests/privilegeRouteContracts.test.mjs tests/privilegePortalRouteAllowlist.test.mjs",
     "test:privilege:stress": "vitest run tests/privilegeStress.test.mjs",
     "dev": "nodemon server.js",
     "start": "node server.js",
