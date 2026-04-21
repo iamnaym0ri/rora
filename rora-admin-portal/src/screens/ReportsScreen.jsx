@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { REPORT_STATUSES, SUBJECT_TYPES } from "../lib/constants.js";
@@ -17,6 +18,7 @@ export default function ReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyReportId, setBusyReportId] = useState(0);
+  const [page, setPage] = useState({ offset: 0, limit: 50 });
 
   async function loadReports() {
     setLoading(true);
@@ -26,8 +28,8 @@ export default function ReportsScreen() {
       const payload = await api.get("/reports", {
         query: {
           status: statusFilter,
-          limit: 50,
-          offset: 0,
+          limit: page.limit,
+          offset: page.offset,
         },
       });
       setReports(Array.isArray(payload?.reports) ? payload.reports : []);
@@ -40,6 +42,10 @@ export default function ReportsScreen() {
 
   useEffect(() => {
     loadReports();
+  }, [statusFilter, page.offset, page.limit]);
+
+  useEffect(() => {
+    setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
   }, [statusFilter]);
 
   const visibleReports = useMemo(
@@ -112,6 +118,11 @@ export default function ReportsScreen() {
       <div className="table-shell">
         <div className="table-meta">
           <span>{loading ? "Loading reports…" : `${visibleReports.length} reports loaded`}</span>
+          <div className="table-meta__actions">
+            <button type="button" className="button button--ghost" onClick={loadReports} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </div>
 
         <div className="table-scroll">
@@ -213,6 +224,14 @@ export default function ReportsScreen() {
             </tbody>
           </table>
         </div>
+        <Paginator
+          offset={page.offset}
+          limit={page.limit}
+          loadedCount={reports.length}
+          disabled={loading}
+          label="reports"
+          onChange={setPage}
+        />
       </div>
     </section>
   );

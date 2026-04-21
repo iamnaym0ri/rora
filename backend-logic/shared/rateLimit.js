@@ -102,6 +102,28 @@ function logRedisFallbackThrottled(key, reason, errMsg) {
 
 // ─── Main Export ─────────────────────────────────────────────────────
 
+export async function getRateLimitHealth() {
+  const configured = Boolean(process.env.REDIS_URL);
+  if (!configured) {
+    return { backend: "memory", configured: false, ready: false, latencyMs: null };
+  }
+  if (!redisReady && !redisInitPromise) {
+    await getRedis();
+  } else if (redisInitPromise) {
+    await redisInitPromise;
+  }
+  if (!redisReady || !redisClient) {
+    return { backend: "memory_fallback", configured: true, ready: false, latencyMs: null };
+  }
+  const started = Date.now();
+  try {
+    await redisClient.ping();
+    return { backend: "redis", configured: true, ready: true, latencyMs: Date.now() - started };
+  } catch (err) {
+    return { backend: "memory_fallback", configured: true, ready: false, latencyMs: null, error: err?.message || "ping failed" };
+  }
+}
+
 export async function rateLimitKeyed({ key, windowSec, limit }) {
   const redisUrl = process.env.REDIS_URL;
 
@@ -133,4 +155,30 @@ export async function rateLimitKeyed({ key, windowSec, limit }) {
 
   // No Redis configured — use in-memory store (startup warning already logged)
   return memoryRateLimit(key, windowSec, limit);
+}
+
+/**
+ * Reset a rate-limit counter. Used on successful auth so legitimate logins
+ * don't consume the failure budget. Safe no-op if the key doesn't exist.
+ *
+ * @param {{ key: string }} opts
+ * @returns {Promise<void>}
+ */
+export async function resetRateLimitKey({ key }) {
+  const redisUrl = process.env.REDIS_URL;
+
+  if (redisUrl) {
+    if (!redisReady && !redisInitPromise) await getRedis();
+    if (redisReady && redisClient) {
+      try {
+        await redisClient.del(`rl:${key}`);
+        return;
+      } catch (err) {
+        // Fall through to memory cleanup so we don't leave divergent state.
+        logRedisFallbackThrottled(key, 'reset_failed', err.message);
+      }
+    }
+  }
+
+  memStore.delete(key);
 }

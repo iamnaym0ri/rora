@@ -46,12 +46,19 @@ const ACTION_TIERS = {
   // User detail
   view_user_history: "mod",
 
+  // User case notes (operator-only continuity notes)
+  view_user_case_notes: "mod",
+  add_user_case_note: "mod",
+  pin_user_case_note: "mod",
+  delete_user_case_note: "admin",
+
   // Queue management
   assign_queue_items: "admin",
   batch_action: "mod",
 
-  // Appeals
+  // Appeals — mods can action appeals on their own decisions; admins can action any
   review_appeals: "mod",
+  action_appeal_own: "mod",
   action_appeal: "admin",
 
   // Bug reports
@@ -82,6 +89,7 @@ const ACTION_TIERS = {
   revoke_admin: "root",
   manage_mods: "admin",
   manage_admins: "root",
+  reset_privileged_credentials: "admin",
 
   // Audit access
   view_own_audit: "mod",
@@ -102,7 +110,7 @@ const ACTION_TIERS = {
   configure_backer_claim_mode: "root",
   configure_email_sender_mode: "root",
   send_test_email: "root",
-  set_ip_allowlist: "root",
+  set_ip_allowlist: "admin",
   mass_session_revoke: "root",
   force_account_suspend: "admin",
   revoke_sessions: "admin",
@@ -126,6 +134,10 @@ const ACTION_TIERS = {
   grant_backer_badge_manual: "admin",
   view_platform_health: "admin",
 
+  // Curated ops commands
+  run_ops_reap_embed_jobs: "admin",
+  run_ops_cleanup_auth_onboarding: "admin",
+
   // View endpoints
   view_moderation_stats: "mod",
   view_user_mod_record: "admin",
@@ -137,6 +149,7 @@ const ACTION_TIERS = {
 const STEP_UP_REQUIRED = new Set([
   "platform_kill_switch",
   "activate_policy",
+  "create_policy_version",
   "promote_admin",
   "revoke_admin",
   "configure_portal_path",
@@ -144,6 +157,16 @@ const STEP_UP_REQUIRED = new Set([
   "mass_session_revoke",
   "export_audit",
   "erase_user",
+  // Platform-wide runtime mode switches — global blast radius.
+  "configure_signup_mode",
+  "configure_waitlist_url",
+  "configure_backer_claim_mode",
+  "configure_email_sender_mode",
+  // Bulk external-impact execution paths — emails / generated codes.
+  "execute_username_confirmation_blast",
+  "execute_username_reopen_blast",
+  "generate_backer_code_batch",
+  "reset_privileged_credentials",
 ]);
 
 /**

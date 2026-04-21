@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { FEEDBACK_CATEGORIES, FEEDBACK_STATUSES } from "../lib/constants.js";
@@ -13,6 +14,14 @@ export default function FeedbackScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const statusFilter = searchParams.get("status") || "active";
+  const [page, setPage] = useState({ offset: 0, limit: 50 });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  useEffect(() => {
+    setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
+  }, [categoryFilter, statusFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,8 +34,8 @@ export default function FeedbackScreen() {
           query: {
             category: categoryFilter || undefined,
             status: statusFilter === "all" ? undefined : statusFilter,
-            limit: 50,
-            offset: 0,
+            limit: page.limit,
+            offset: page.offset,
           },
         });
         if (!cancelled) {
@@ -47,7 +56,7 @@ export default function FeedbackScreen() {
     return () => {
       cancelled = true;
     };
-  }, [categoryFilter, statusFilter]);
+  }, [categoryFilter, statusFilter, page.offset, page.limit, reloadKey]);
 
   return (
     <section className="screen-panel">
@@ -95,6 +104,11 @@ export default function FeedbackScreen() {
       <div className="table-shell">
         <div className="table-meta">
           <span>{loading ? "Loading feedback…" : `${items.length} items loaded`}</span>
+          <div className="table-meta__actions">
+            <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </div>
 
         <div className="table-scroll">
@@ -132,6 +146,14 @@ export default function FeedbackScreen() {
             </tbody>
           </table>
         </div>
+        <Paginator
+          offset={page.offset}
+          limit={page.limit}
+          loadedCount={items.length}
+          disabled={loading}
+          label="feedback items"
+          onChange={setPage}
+        />
       </div>
     </section>
   );

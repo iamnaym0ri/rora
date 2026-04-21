@@ -402,6 +402,9 @@ export default function QueueScreen() {
         <div className="table-meta">
           <span>{loading ? "Loading queue…" : `${visibleItems.length} items loaded`}</span>
           <div className="inline-actions">
+            <button type="button" className="button button--ghost" onClick={loadQueue} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
             <button type="button" className="button button--ghost" onClick={() => setOffset((current) => Math.max(0, current - PAGE_SIZE))} disabled={offset === 0 || loading}>
               Previous
             </button>

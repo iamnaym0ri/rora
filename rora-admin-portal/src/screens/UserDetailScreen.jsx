@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import ReasonCodeField from "../components/ReasonCodeField.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatCount, formatDateTime, formatReasonCode, formatStatusLabel, formatSubjectType } from "../lib/format.js";
+import { obtainStepUpToken } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
-const USER_TABS = ["moderation", "restrictions", "bans", "appeals"];
+const USER_TABS = ["moderation", "restrictions", "bans", "appeals", "notes"];
 const ERASE_CONFIRM_TEXT = "ERASE ACCOUNT";
 const PURGE_CONFIRM_TEXT = "PURGE RECORDS";
 
@@ -29,9 +31,11 @@ export default function UserDetailScreen() {
   const [banOpen, setBanOpen] = useState(false);
   const [eraseOpen, setEraseOpen] = useState(false);
   const [eraseConfirm, setEraseConfirm] = useState("");
+  const [eraseStepUpOpen, setEraseStepUpOpen] = useState(false);
   const [accountErased, setAccountErased] = useState(false);
   const [purgeOpen, setPurgeOpen] = useState(false);
   const [purgeConfirm, setPurgeConfirm] = useState("");
+  const [purgeStepUpOpen, setPurgeStepUpOpen] = useState(false);
   const [restrictionHours, setRestrictionHours] = useState("24");
   const [restrictionReasons, setRestrictionReasons] = useState([]);
   const [banReason, setBanReason] = useState([]);
@@ -82,12 +86,51 @@ export default function UserDetailScreen() {
       setBanOpen(false);
       setEraseOpen(false);
       setEraseConfirm("");
+      setEraseStepUpOpen(false);
+      setPurgeStepUpOpen(false);
       setRestrictionReasons([]);
       setSuspendReason([]);
       setBanReason([]);
       setNotice("User action applied.");
     } catch (actionError) {
       setError(actionError?.message || "Unable to update the user.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function eraseAccount({ password, totpCode, reason, typedAck }) {
+    setBusy("erase");
+    setError("");
+    setNotice("");
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      await api.post(`/users/${userId}/erase`, { stepUpToken, reason, typedAck });
+      setNotice("Account permanently erased. Moderation records preserved.");
+      setEraseOpen(false);
+      setEraseConfirm("");
+      setEraseStepUpOpen(false);
+      setAccountErased(true);
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to erase account.");
+      throw actionError;
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function purgeRecords({ password, totpCode, reason, typedAck }) {
+    setBusy("purge");
+    setError("");
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      await api.post(`/users/${userId}/purge-records`, { stepUpToken, reason, typedAck });
+      setNotice("Moderation records purged.");
+      setPurgeStepUpOpen(false);
+      setTimeout(() => navigate("/users"), 1500);
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to purge records.");
+      throw actionError;
     } finally {
       setBusy("");
     }
@@ -179,7 +222,7 @@ export default function UserDetailScreen() {
                   <button
                     type="button"
                     className="button button--danger"
-                    onClick={() => { setEraseOpen((current) => !current); setEraseConfirm(""); }}
+                    onClick={() => { setEraseOpen((current) => !current); setEraseConfirm(""); setEraseStepUpOpen(false); }}
                   >
                     Erase account
                   </button>
@@ -291,31 +334,29 @@ export default function UserDetailScreen() {
                     <button
                       type="button"
                       className="button button--danger"
-                      onClick={() => {
-                        setBusy("erase");
-                        setError("");
-                        setNotice("");
-                        api.post(`/users/${userId}/erase`, {})
-                          .then(() => {
-                            setNotice("Account permanently erased. Moderation records preserved.");
-                            setEraseOpen(false);
-                            setEraseConfirm("");
-                            setAccountErased(true);
-                            setBusy("");
-                          })
-                          .catch((actionError) => {
-                            setError(actionError?.message || "Unable to erase account.");
-                            setBusy("");
-                          });
-                      }}
+                      onClick={() => setEraseStepUpOpen(true)}
                       disabled={busy === "erase" || eraseConfirm !== ERASE_CONFIRM_TEXT}
                     >
-                      {busy === "erase" ? "Erasing…" : "Permanently erase account"}
+                      Continue to step-up
                     </button>
-                    <button type="button" className="button button--ghost" onClick={() => { setEraseOpen(false); setEraseConfirm(""); }} disabled={busy === "erase"}>
+                    <button type="button" className="button button--ghost" onClick={() => { setEraseOpen(false); setEraseConfirm(""); setEraseStepUpOpen(false); }} disabled={busy === "erase"}>
                       Cancel
                     </button>
                   </div>
+                  {eraseStepUpOpen ? (
+                    <InlineStepUpPanel
+                      title={`Erase @${user.username}`}
+                      description="This permanently deletes account data and records the operator reason."
+                      confirmLabel={busy === "erase" ? "Erasing…" : "Verify and erase"}
+                      reasonLabel="Reason"
+                      reasonPlaceholder="e.g. legal erasure request"
+                      reasonRequired
+                      typedAckLabel="Type ERASE USER"
+                      typedAckExpected="ERASE USER"
+                      onSubmit={eraseAccount}
+                      onCancel={() => setEraseStepUpOpen(false)}
+                    />
+                  ) : null}
                 </div>
               ) : null}
 
@@ -326,7 +367,7 @@ export default function UserDetailScreen() {
                   </p>
                   {!purgeOpen ? (
                     <div className="inline-actions">
-                      <button type="button" className="button button--danger" onClick={() => setPurgeOpen(true)}>
+                      <button type="button" className="button button--danger" onClick={() => { setPurgeOpen(true); setPurgeStepUpOpen(false); }}>
                         Purge moderation records
                       </button>
                       <button type="button" className="button button--ghost" onClick={() => navigate("/users")}>
@@ -353,28 +394,29 @@ export default function UserDetailScreen() {
                         <button
                           type="button"
                           className="button button--danger"
-                          onClick={() => {
-                            setBusy("purge");
-                            setError("");
-                            api.post(`/users/${userId}/purge-records`, {})
-                              .then(() => {
-                                setNotice("Moderation records purged.");
-                                setBusy("");
-                                setTimeout(() => navigate("/users"), 1500);
-                              })
-                              .catch((actionError) => {
-                                setError(actionError?.message || "Unable to purge records.");
-                                setBusy("");
-                              });
-                          }}
+                          onClick={() => setPurgeStepUpOpen(true)}
                           disabled={busy === "purge" || purgeConfirm !== PURGE_CONFIRM_TEXT}
                         >
-                          {busy === "purge" ? "Purging…" : "Confirm purge"}
+                          Continue to step-up
                         </button>
-                        <button type="button" className="button button--ghost" onClick={() => { setPurgeOpen(false); setPurgeConfirm(""); }} disabled={busy === "purge"}>
+                        <button type="button" className="button button--ghost" onClick={() => { setPurgeOpen(false); setPurgeConfirm(""); setPurgeStepUpOpen(false); }} disabled={busy === "purge"}>
                           Cancel
                         </button>
                       </div>
+                      {purgeStepUpOpen ? (
+                        <InlineStepUpPanel
+                          title={`Purge moderation records for @${user.username}`}
+                          description="This removes moderation records for the erased account and records the operator reason."
+                          confirmLabel={busy === "purge" ? "Purging…" : "Verify and purge"}
+                          reasonLabel="Reason"
+                          reasonPlaceholder="e.g. approved data cleanup request"
+                          reasonRequired
+                          typedAckLabel="Type PURGE USER RECORDS"
+                          typedAckExpected="PURGE USER RECORDS"
+                          onSubmit={purgeRecords}
+                          onCancel={() => setPurgeStepUpOpen(false)}
+                        />
+                      ) : null}
                     </>
                   )}
                 </div>
@@ -482,9 +524,141 @@ export default function UserDetailScreen() {
               </div>
             </div>
           ) : null}
+
+          {activeTab === "notes" ? <CaseNotes userId={userId} /> : null}
         </div>
       </div>
     </section>
+  );
+}
+
+function CaseNotes({ userId }) {
+  const { can } = usePortal();
+  const canAdd = can("add_user_case_note");
+  const canPin = can("pin_user_case_note");
+  const canDelete = can("delete_user_case_note");
+
+  const [notes, setNotes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState("");
+  const [pinned, setPinned] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    setError("");
+    try {
+      const payload = await api.get(`/users/${userId}/case-notes`);
+      setNotes(payload?.notes || []);
+    } catch (err) {
+      setError(err?.message || "Notes load failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { load(); }, [userId]);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.post(`/users/${userId}/case-notes`, { body: draft.trim(), pinned });
+      setDraft("");
+      setPinned(false);
+      await load();
+    } catch (err) {
+      setError(err?.message || "Add note failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function togglePin(note) {
+    setBusy(true);
+    try {
+      await api.post(`/users/${userId}/case-notes/${note.id}/pin`, { pinned: !note.pinned });
+      await load();
+    } catch (err) {
+      setError(err?.message || "Pin update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteNote(note) {
+    if (!window.confirm("Delete this case note? This cannot be undone.")) return;
+    setBusy(true);
+    try {
+      await api.delete(`/users/${userId}/case-notes/${note.id}`);
+      await load();
+    } catch (err) {
+      setError(err?.message || "Delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="detail-panel__section">
+      <h2>Case notes</h2>
+      <p className="screen-note">Operator-only continuity notes. Never shown to end users. Pinned notes appear at the top.</p>
+      {error ? <div className="inline-error">{error}</div> : null}
+
+      {canAdd ? (
+        <form className="form-panel form-panel--compact" onSubmit={submit}>
+          <label className="field">
+            <span>New note (max 4000 chars)</span>
+            <textarea rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} disabled={busy} />
+          </label>
+          <label className="checkbox-field checkbox-field--inline">
+            <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} disabled={busy} />
+            <span>Pin this note</span>
+          </label>
+          <div className="inline-actions">
+            <button type="submit" className="button button--accent" disabled={busy || !draft.trim()}>
+              {busy ? "Saving…" : "Add note"}
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {loading ? <div className="empty-state empty-state--compact">Loading notes…</div> : null}
+      {!loading && !notes.length ? <div className="empty-state empty-state--compact">No notes yet.</div> : null}
+
+      <div className="list-column">
+        {notes.map((note) => (
+          <div key={note.id} className="list-card">
+            <div className="list-card__header">
+              <div className="stacked-cell">
+                <strong>@{note.author_username}</strong>
+                <span className="mono">{note.author_tier}</span>
+              </div>
+              <div className="tag-list">
+                {note.pinned ? <StatusBadge tone="accent">Pinned</StatusBadge> : null}
+                <span className="mono">{formatDateTime(note.created_at)}</span>
+              </div>
+            </div>
+            <p style={{ whiteSpace: "pre-wrap" }}>{note.body}</p>
+            <div className="inline-actions inline-actions--wrap">
+              {canPin ? (
+                <button type="button" className="button button--ghost" onClick={() => togglePin(note)} disabled={busy}>
+                  {note.pinned ? "Unpin" : "Pin"}
+                </button>
+              ) : null}
+              {canDelete ? (
+                <button type="button" className="button button--danger" onClick={() => deleteNote(note)} disabled={busy}>
+                  Delete
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

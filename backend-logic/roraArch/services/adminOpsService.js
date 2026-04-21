@@ -14,6 +14,8 @@
 import crypto from "crypto";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { getRateLimitHealth } from "../../shared/rateLimit.js";
+import { getIpAllowlistCapability } from "../../moderationArch/privilege/privilegeAuthService.js";
 import { sendTransactionalEmail } from "./emailSender.js";
 import {
   allocateReservationClaimCode,
@@ -1199,7 +1201,26 @@ export async function sendTestEmail({ to, subject = "Rora portal test email" }) 
 // ─── Platform readiness snapshot ────────────────────────────────────
 
 export async function getPlatformReadinessSnapshot() {
-  const [reservationCounts, backerCounts, reopenPending, confirmPending, hasSystemSettings] = await Promise.all([
+  const sinceHourIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const sinceDayIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const [
+    reservationCounts,
+    backerCounts,
+    reopenPending,
+    confirmPending,
+    hasSystemSettings,
+    redisHealth,
+    supabaseHealth,
+    activeSessions,
+    activeSessionsByTier,
+    permissionDeniedHour,
+    loginFailedDay,
+    loginSuccessDay,
+    pendingReports,
+    pendingAppeals,
+    pendingBugs,
+  ] = await Promise.all([
     safeCountByStatus("username_reservations"),
     getBackerCodeStats().catch(() => null),
     countRowsSafe("username_reservations", (q) =>
@@ -1209,9 +1230,45 @@ export async function getPlatformReadinessSnapshot() {
       q.eq("status", "reserved").is("confirmation_sent_at", null),
     ),
     tableExists("system_settings"),
+    getRateLimitHealth().catch(() => ({ backend: "memory", configured: false, ready: false, latencyMs: null })),
+    supabasePing(),
+    countRowsSafe("privileged_sessions", (q) =>
+      q.is("invalidated_at", null).gt("expires_at", new Date().toISOString()),
+    ),
+    sessionsCountByTier(),
+    countRowsSafe("privilege_audit_log", (q) =>
+      q.eq("action_type", "permission_denied").gte("created_at", sinceHourIso),
+    ),
+    countRowsSafe("privilege_audit_log", (q) =>
+      q.eq("action_type", "login_failed").gte("created_at", sinceDayIso),
+    ),
+    countRowsSafe("privilege_audit_log", (q) =>
+      q.eq("action_type", "login_success").gte("created_at", sinceDayIso),
+    ),
+    countRowsSafe("reports", (q) => q.eq("status", "open")),
+    countRowsSafe("appeals", (q) => q.eq("status", "open")),
+    countRowsSafe("bug_reports", (q) => q.eq("status", "open")),
   ]);
 
+  const [intentsTable, runsTable, caseNotesTable, stepUpColumns] = await Promise.all([
+    tableExists("privileged_execution_intents"),
+    tableExists("privileged_ops_runs"),
+    tableExists("user_case_notes"),
+    tableHasColumns("privileged_sessions", ["step_up_token_hash", "step_up_expires_at"]),
+  ]);
+
+  const protections = summarizeProtectionState({
+    redisHealth,
+    supabaseHealth,
+    intentsTable,
+    runsTable,
+    stepUpColumns,
+    sessionStore: getSessionStoreState(),
+    ipAllowlistCapability: getIpAllowlistCapability(),
+  });
+
   return {
+    generatedAt: new Date().toISOString(),
     system_settings: hasSystemSettings,
     reservations: reservationCounts,
     reservationReadiness: {
@@ -1223,7 +1280,161 @@ export async function getPlatformReadinessSnapshot() {
       hasResendKey: Boolean(process.env.RESEND_API_KEY),
       hasFromAddress: Boolean(String(process.env.EMAIL_FROM_ADDRESS || "").trim()),
     },
+    dependencies: {
+      redis: redisHealth,
+      supabase: supabaseHealth,
+    },
+    runtime: {
+      sessionStore: getSessionStoreState(),
+      ipAllowlistCapability: getIpAllowlistCapability(),
+    },
+    sessions: {
+      active: activeSessions,
+      byTier: activeSessionsByTier,
+    },
+    auth: {
+      permissionDeniedLastHour: permissionDeniedHour,
+      loginFailedLast24h: loginFailedDay,
+      loginSuccessLast24h: loginSuccessDay,
+    },
+    workQueues: {
+      reportsOpen: pendingReports,
+      appealsOpen: pendingAppeals,
+      bugReportsOpen: pendingBugs,
+    },
+    schema: {
+      privilegedExecutionIntents: intentsTable,
+      privilegedOpsRuns: runsTable,
+      userCaseNotes: caseNotesTable,
+      privilegedSessionStepUpColumns: stepUpColumns,
+    },
+    protections,
   };
+}
+
+// ─── Protection mode synthesis ───────────────────────────────────────
+//
+// Readiness must tell the truth about degraded protections, not just dependency
+// presence. This helper rolls the known protection inputs up into one of three
+// operator-facing modes and names every reason a protection is less than
+// intended. An operator looking at the portal should be able to answer "is the
+// cluster running in full intended protection, degraded, or unsafe?" from this
+// block alone without cross-referencing a dozen fields.
+
+export function summarizeProtectionState({
+  redisHealth,
+  supabaseHealth,
+  intentsTable,
+  runsTable,
+  stepUpColumns = true,
+  sessionStore = { backend: "unknown", shared: false },
+  ipAllowlistCapability = null,
+}) {
+  const degradedReasons = [];
+
+  // Throttling — Redis-backed is the intended mode in any multi-instance deploy.
+  // Memory fallback means per-process counters, which silently weakens the
+  // brute-force ceiling behind a load balancer.
+  let throttling;
+  if (redisHealth?.backend === "redis" && redisHealth?.ready) {
+    throttling = "shared_redis";
+  } else if (redisHealth?.backend === "memory_fallback" || (redisHealth?.configured && !redisHealth?.ready)) {
+    throttling = "degraded_memory_fallback";
+    degradedReasons.push("rate_limit_memory_fallback");
+  } else {
+    throttling = "memory_only";
+    if (!redisHealth?.configured) degradedReasons.push("redis_unconfigured");
+  }
+
+  // Step-up storage — DB-backed on privileged_sessions is the intended mode.
+  // We can only confirm the Supabase reachability here; the column presence is
+  // enforced by migration 055.
+  let stepUpStore = "unknown";
+  if (supabaseHealth?.ready && stepUpColumns) {
+    stepUpStore = "shared_db";
+  } else if (supabaseHealth?.ready && !stepUpColumns) {
+    stepUpStore = "missing_columns";
+    degradedReasons.push("step_up_columns_missing");
+  } else {
+    degradedReasons.push("supabase_unreachable");
+  }
+
+  const sessionStoreState = sessionStore?.shared ? "shared" : "memory_or_unknown";
+  if (!sessionStore?.shared) degradedReasons.push("session_store_not_confirmed_shared");
+
+  // Execution intents and ops ledger are the shared-state foundation for
+  // action-bound authorization and durable run history. Missing tables means
+  // the code will throw on any high-blast execute path.
+  const executionIntents = intentsTable ? "shared_db" : "missing";
+  if (!intentsTable) degradedReasons.push("execution_intents_table_missing");
+  const opsLedger = runsTable ? "shared_db" : "missing";
+  if (!runsTable) degradedReasons.push("ops_runs_table_missing");
+  const ipAllowlistParsing = ipAllowlistCapability?.ipv6 ? "full" : "limited_ipv4";
+  if (!ipAllowlistCapability?.ipv6) degradedReasons.push("ip_allowlist_ipv6_unsupported");
+
+  // Overall protection mode:
+  //   - "full" — everything in shared state, no degraded inputs
+  //   - "degraded" — running but with one or more weaker guarantees
+  //   - "unsafe" — a load-bearing dependency (Supabase or intents/ledger
+  //     tables) is missing, so the action-bound authorization contract cannot
+  //     be enforced reliably
+  let mode;
+  if (!supabaseHealth?.ready || !stepUpColumns || !intentsTable || !runsTable) {
+    mode = "unsafe";
+  } else if (degradedReasons.length === 0) {
+    mode = "full";
+  } else {
+    mode = "degraded";
+  }
+
+  return {
+    mode,
+    throttling,
+    stepUpStore,
+    sessionStore: sessionStoreState,
+    executionIntents,
+    opsLedger,
+    ipAllowlistParsing,
+    degradedReasons,
+  };
+}
+
+function getSessionStoreState() {
+  if (process.env.DATABASE_URL) {
+    return { backend: "postgres", shared: true, configured: true };
+  }
+  return { backend: "memory", shared: false, configured: false };
+}
+
+async function supabasePing() {
+  const started = Date.now();
+  try {
+    const { error } = await supabase.from("privileged_accounts").select("id", { count: "exact", head: true }).limit(1);
+    if (error) throw error;
+    return { ready: true, latencyMs: Date.now() - started };
+  } catch (err) {
+    return { ready: false, latencyMs: null, error: err?.message || "ping failed" };
+  }
+}
+
+async function sessionsCountByTier() {
+  try {
+    const tiers = ["mod", "admin", "root"];
+    const result = {};
+    for (const tier of tiers) {
+      const { count, error } = await supabase
+        .from("privileged_sessions")
+        .select("id", { count: "exact", head: true })
+        .is("invalidated_at", null)
+        .gt("expires_at", new Date().toISOString())
+        .eq("tier_at_creation", tier);
+      if (error) throw error;
+      result[tier] = count || 0;
+    }
+    return result;
+  } catch {
+    return null;
+  }
 }
 
 async function safeCountByStatus(table) {
@@ -1259,6 +1470,18 @@ async function countRowsSafe(table, builder) {
 async function tableExists(table) {
   try {
     const { error } = await supabase.from(table).select("*", { count: "exact", head: true }).limit(1);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+async function tableHasColumns(table, columns) {
+  try {
+    const { error } = await supabase
+      .from(table)
+      .select(columns.join(","), { count: "exact", head: true })
+      .limit(1);
     return !error;
   } catch {
     return false;

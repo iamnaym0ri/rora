@@ -72,6 +72,65 @@ test("root navigation includes emergency controls", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toBeVisible();
 });
 
+test("desktop layout keeps the permanent sidebar and hides the drawer toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+  });
+  await gotoPortal(page, "/dashboard");
+
+  await expect(page.getByRole("button", { name: "Open navigation drawer" })).toBeHidden();
+  const sidebarBox = await page.locator(".portal-sidebar").boundingBox();
+  const mainBox = await page.locator(".portal-main").boundingBox();
+  expect(sidebarBox?.x).toBeLessThan(4);
+  expect(sidebarBox?.width).toBeGreaterThan(200);
+  expect(mainBox?.x).toBeGreaterThan(200);
+});
+
+test.describe("iPad layout", () => {
+  test.use({
+    viewport: { width: 820, height: 1180 },
+    hasTouch: true,
+    isMobile: false,
+  });
+
+  test("uses an icon drawer without desktop sidebar interference", async ({ page }) => {
+    await installPortalMock(page, {
+      session: buildSession("root", ACTIONS.root),
+    });
+    await gotoPortal(page, "/dashboard");
+
+    const drawerToggle = page.getByRole("button", { name: "Open navigation drawer" });
+    await expect(drawerToggle).toBeVisible();
+    await expect(drawerToggle.locator("svg")).toHaveCount(1);
+
+    let sidebarBox = await page.locator(".portal-sidebar").boundingBox();
+    let mainBox = await page.locator(".portal-main").boundingBox();
+    expect(sidebarBox?.x).toBeLessThan(-250);
+    expect(mainBox?.x).toBeLessThan(4);
+
+    await drawerToggle.click();
+    await expect(page.getByRole("button", { name: "Close navigation drawer" })).toBeVisible();
+    await expect(page.locator(".portal-shell")).toHaveClass(/is-drawer-open/);
+    await expect.poll(async () => {
+      const box = await page.locator(".portal-sidebar").boundingBox();
+      return Math.round(box?.x ?? -999);
+    }).toBeGreaterThanOrEqual(0);
+    sidebarBox = await page.locator(".portal-sidebar").boundingBox();
+    expect(sidebarBox?.x).toBeGreaterThanOrEqual(0);
+    expect(sidebarBox?.x).toBeLessThan(4);
+    expect(sidebarBox?.width).toBeLessThanOrEqual(300);
+
+    await page.getByRole("link", { name: "Emergency Controls" }).click();
+    await expect(page.locator(".portal-shell")).not.toHaveClass(/is-drawer-open/);
+    await expect(page.getByRole("heading", { name: "Emergency Controls" })).toBeVisible();
+
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(viewportWidth + 1);
+  });
+});
+
 test("queue quarantine and remove confirmations require a reason code", async ({ page }) => {
   await installPortalMock(page, {
     session: buildSession("admin", ACTIONS.admin),
@@ -108,9 +167,10 @@ test("flagged queue exposes bulk clear for false positives", async ({ page }) =>
 
   await expect(page.getByText("Select one or more flagged items to enable bulk clear.")).toBeVisible();
   await page.getByLabel("Select post:post-1").check();
-  await expect(page.getByRole("button", { name: "Clear" })).toBeVisible();
+  const batchBar = page.locator(".batch-bar");
+  await expect(batchBar.getByRole("button", { name: "Clear" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Clear" }).click();
+  await batchBar.getByRole("button", { name: "Clear" }).click();
   await expect(page.getByText("This will clear 1 item platform-wide.")).toBeVisible();
   await page.getByRole("button", { name: "Confirm" }).click();
 
@@ -153,12 +213,16 @@ test("policy activation surfaces step_up_required and succeeds on retry", async 
   await gotoPortal(page, "/policy");
 
   await page.getByRole("button", { name: "Activate" }).click();
+  await page.getByLabel("Reason").fill("visual policy activation");
+  await page.getByLabel("Type ACTIVATE POLICY").fill("ACTIVATE POLICY");
   await page.getByLabel("Password").fill("Password123!Password");
   await page.getByLabel("TOTP Code").fill("123456");
   await page.getByRole("button", { name: "Verify and activate" }).click();
 
   await expect(page.getByText("Step-up required")).toBeVisible();
 
+  await page.getByLabel("Reason").fill("visual policy activation");
+  await page.getByLabel("Type ACTIVATE POLICY").fill("ACTIVATE POLICY");
   await page.getByLabel("Password").fill("Password123!Password");
   await page.getByLabel("TOTP Code").fill("123456");
   await page.getByRole("button", { name: "Verify and activate" }).click();
@@ -181,6 +245,8 @@ test("emergency overlay locks after three failed step-up attempts", async ({ pag
   await expect(page.getByRole("dialog")).toBeVisible();
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.getByLabel("Reason *").fill("visual session revocation");
+    await page.getByLabel("Typed acknowledgement").fill("REVOKE SESSIONS");
     await page.getByLabel("Password").fill("Password123!Password");
     await page.getByLabel("TOTP Code").fill("123456");
     await page.getByLabel("I understand this will revoke all privileged sessions except my own.").check();

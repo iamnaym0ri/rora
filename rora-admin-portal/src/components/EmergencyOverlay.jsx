@@ -14,6 +14,8 @@ export default function EmergencyOverlay({
     password: "",
     totpCode: "",
     message: "",
+    reason: "",
+    typedAck: "",
   });
 
   useEffect(() => {
@@ -22,6 +24,8 @@ export default function EmergencyOverlay({
       password: "",
       totpCode: "",
       message: action?.message || "",
+      reason: "",
+      typedAck: "",
     });
   }, [action]);
 
@@ -30,6 +34,8 @@ export default function EmergencyOverlay({
   async function handleSubmit(event) {
     event.preventDefault();
     if (locked) return;
+    if (!form.reason.trim()) return;
+    if (action.typedAckExpected && form.typedAck.trim().toUpperCase() !== action.typedAckExpected.toUpperCase()) return;
     await onExecute(form);
   }
 
@@ -67,6 +73,29 @@ export default function EmergencyOverlay({
 
           <div className="field-grid field-grid--two">
             <label className="field">
+              <span>Reason *</span>
+              <input
+                type="text"
+                value={form.reason}
+                onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))}
+                placeholder={action.reasonPlaceholder || "Operational reason"}
+                required
+              />
+            </label>
+            <label className="field">
+              <span>Typed acknowledgement</span>
+              <input
+                type="text"
+                value={form.typedAck}
+                onChange={(event) => setForm((current) => ({ ...current, typedAck: event.target.value }))}
+                placeholder={action.typedAckExpected}
+                required
+              />
+            </label>
+          </div>
+
+          <div className="field-grid field-grid--two">
+            <label className="field">
               <span>Password</span>
               <input
                 type="password"
@@ -99,7 +128,17 @@ export default function EmergencyOverlay({
           </div>
 
           <div className="inline-actions">
-            <button type="submit" className="button button--danger" disabled={submitting || locked || !form.acknowledge}>
+            <button
+              type="submit"
+              className="button button--danger"
+              disabled={
+                submitting ||
+                locked ||
+                !form.acknowledge ||
+                !form.reason.trim() ||
+                (action.typedAckExpected && form.typedAck.trim().toUpperCase() !== action.typedAckExpected.toUpperCase())
+              }
+            >
               {submitting ? "Executing…" : action.confirmLabel}
             </button>
             <button type="button" className="button button--ghost" onClick={onCancel} disabled={submitting}>

@@ -5,7 +5,6 @@ import optionalAuth from "../middlewares/optionalAuth.js";
 import { upload, uploadChat } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
-import { versePostCreateSchema } from "./schemas/versePostCreateSchema.js";
 import { verseDmSendSchema } from "./schemas/verseDmSendSchema.js";
 import { verseChatSendSchema } from "./schemas/verseChatSendSchema.js";
 import { feedEventSchema } from "./schemas/feedEventSchema.js";
@@ -169,7 +168,7 @@ router.post("/search/submit", requireAuth, validate(verseSearchSubmitSchema), ve
 router.delete("/search/history/:id", requireAuth, verseService.deleteSearchHistory);
 
 //POST create
-router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), upload.array("media", 10), validate(versePostCreateSchema), verseService.createAestheticPost);
+router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), upload.array("media", 10), verseService.createAestheticPost);
 
 //POST update
 router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), validate(versePostUpdateSchema), verseService.updateAestheticPost);

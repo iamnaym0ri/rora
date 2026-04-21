@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
+import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import { obtainStepUpToken } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const STATUS_TONE = {
@@ -68,7 +71,7 @@ function GeneratePanel({ onGenerated }) {
   const [error, setError] = useState("");
   const [armed, setArmed] = useState(false);
 
-  async function run(dryRun) {
+  async function runDry() {
     setBusy(true);
     setError("");
     setResult(null);
@@ -77,13 +80,38 @@ function GeneratePanel({ onGenerated }) {
         count: Number(count),
         tier: tier.trim(),
         source: source.trim(),
-        dryRun,
+        dryRun: true,
       });
       setResult(payload);
       setArmed(false);
-      if (!dryRun) onGenerated();
     } catch (err) {
       setError(err?.message || "Generation failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runLive({ password, totpCode, reason, typedAck }) {
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const payload = await api.post("/fulfillment/backer-codes/generate", {
+        count: Number(count),
+        tier: tier.trim(),
+        source: source.trim(),
+        dryRun: false,
+        stepUpToken,
+        reason,
+        typedAck,
+      });
+      setResult(payload);
+      setArmed(false);
+      onGenerated();
+    } catch (err) {
+      setError(err?.message || "Generation failed.");
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -118,17 +146,22 @@ function GeneratePanel({ onGenerated }) {
 
       {!armed ? (
         <div className="inline-actions inline-actions--wrap">
-          <button type="button" className="button button--ghost" onClick={() => run(true)} disabled={busy}>Dry run</button>
+          <button type="button" className="button button--ghost" onClick={runDry} disabled={busy}>Dry run</button>
           <button type="button" className="button button--danger" onClick={() => setArmed(true)} disabled={busy}>Arm generate</button>
         </div>
       ) : (
-        <div className="batch-bar__confirm">
-          <p>Generate and store <strong>{count}</strong> live codes? Raw codes will be returned ONCE.</p>
-          <div className="inline-actions inline-actions--wrap">
-            <button type="button" className="button button--danger" onClick={() => run(false)} disabled={busy}>Generate now</button>
-            <button type="button" className="button button--ghost" onClick={() => setArmed(false)} disabled={busy}>Cancel</button>
-          </div>
-        </div>
+        <InlineStepUpPanel
+          title={`Generate and store ${count} live codes`}
+          description="Raw codes will be returned ONCE and count against the 1000 lifetime cap. Re-enter credentials to confirm."
+          confirmLabel={busy ? "Generating…" : "Generate now"}
+          reasonLabel="Reason"
+          reasonPlaceholder="e.g. Kickstarter fulfillment batch"
+          reasonRequired
+          typedAckLabel="Type GENERATE BACKER CODES"
+          typedAckExpected="GENERATE BACKER CODES"
+          onSubmit={runLive}
+          onCancel={() => setArmed(false)}
+        />
       )}
 
       {result ? (
@@ -157,6 +190,7 @@ function InspectPanel() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [revokeArmed, setRevokeArmed] = useState(false);
 
   async function inspect() {
     setBusy(true);
@@ -167,6 +201,7 @@ function InspectPanel() {
         codeId: codeId.trim() || null,
       });
       setResult(payload);
+      setRevokeArmed(false);
     } catch (err) {
       setError(err?.message || "Inspect failed.");
     } finally {
@@ -174,14 +209,14 @@ function InspectPanel() {
     }
   }
 
-  async function revoke() {
+  async function revoke(reason) {
     if (!result?.code?.id) return;
-    const reason = window.prompt("Reason for revoking this code (optional):", "");
     setBusy(true);
     setError("");
     try {
-      const payload = await api.post(`/fulfillment/backer-codes/${result.code.id}/revoke`, { reason });
+      const payload = await api.post(`/fulfillment/backer-codes/${result.code.id}/revoke`, { reason: reason || null });
       setResult({ code: payload.code });
+      setRevokeArmed(false);
     } catch (err) {
       setError(err?.message || "Revoke failed.");
     } finally {
@@ -218,9 +253,25 @@ function InspectPanel() {
             <div><span className="detail-meta-grid__label">Revoked</span><span>{code.revoked_at ? `${code.revoked_at} (${code.revoke_reason || "—"})` : "—"}</span></div>
           </div>
           {code.status !== "revoked" && code.status !== "redeemed" ? (
-            <div className="inline-actions inline-actions--wrap">
-              <button type="button" className="button button--danger" onClick={revoke} disabled={busy}>Revoke code</button>
-            </div>
+            <>
+              {!revokeArmed ? (
+                <div className="inline-actions inline-actions--wrap">
+                  <button type="button" className="button button--danger" onClick={() => setRevokeArmed(true)} disabled={busy}>Revoke code</button>
+                </div>
+              ) : (
+                <InlineConfirmPanel
+                  title={`Revoke code ${code.code_prefix}…${code.code_last4}?`}
+                  description="The code will be permanently revoked and can no longer be redeemed."
+                  confirmLabel="Revoke code"
+                  tone="danger"
+                  reasonLabel="Reason (optional)"
+                  reasonPlaceholder="e.g. fraud, duplicate, refunded"
+                  busy={busy}
+                  onSubmit={(reason) => revoke(reason)}
+                  onCancel={() => setRevokeArmed(false)}
+                />
+              )}
+            </>
           ) : null}
         </div>
       ) : null}

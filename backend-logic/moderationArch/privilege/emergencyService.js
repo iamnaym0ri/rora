@@ -16,6 +16,11 @@ import * as authService from "./privilegeAuthService.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
+import {
+  assertNoSelfTarget,
+  assertTargetTierAsymmetry,
+  invalidatePrivilegedSessionsFor,
+} from "./privilegeSafetyGuard.js";
 import { logger } from "../../shared/logger.js";
 import {
   EMERGENCY_STATES,
@@ -193,12 +198,17 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
     sessionId: reqContext.sessionId,
   });
 
-  if (actor.id === targetAccountId) {
-    throw Object.assign(new Error("Cannot suspend your own account"), { status: 400 });
-  }
+  assertNoSelfTarget({ actor, targetAccountId, action: "force_account_suspend" });
+  assertTargetTierAsymmetry({ actor, target, action: "force_account_suspend" });
 
   await accountModel.suspendAccount(targetAccountId);
-  await authService.invalidateAllSessions(targetAccountId);
+  await invalidatePrivilegedSessionsFor({
+    targetAccountId,
+    reason: "emergency_privileged_account_suspended",
+    actor,
+    session: { id: reqContext.sessionId },
+    ipAddress: reqContext.ipAddress,
+  });
 
   auditService.recordAuditEvent({
     actorAccountId: actor.id,

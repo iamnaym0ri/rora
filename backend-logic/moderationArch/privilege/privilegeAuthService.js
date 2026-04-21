@@ -14,6 +14,7 @@ import { supabase } from "../../shared/db.js";
 import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
 import { logger } from "../../shared/logger.js";
+import { rateLimitKeyed, resetRateLimitKey } from "../../shared/rateLimit.js";
 import {
   SESSION_LIMITS,
   AUTH_RATE_LIMIT,
@@ -23,35 +24,24 @@ import {
   PRIVILEGE_TIERS,
 } from "../shared/contracts.js";
 
-// ─── In-Memory Rate Limiting ────────────────────────────────────────
+// ─── Shared-state Rate Limiting ─────────────────────────────────────
+//
+// Keyed on IP and username. Redis-backed when REDIS_URL is set; falls back
+// to a process-local store via shared/rateLimit.js. Successful logins reset
+// both counters so a legitimate session doesn't burn through the failure
+// budget. Account lockout (suspension) triggers when the username counter
+// is exhausted — mirroring the old "Nth failure suspends" behavior, now
+// cluster-safe.
 
-const _rateLimitByIp = new Map();    // ip -> { count, firstAttemptAt }
-const _rateLimitByUser = new Map();  // username -> { count, firstAttemptAt }
+const AUTH_WINDOW_SEC = Math.max(1, Math.floor(AUTH_RATE_LIMIT.windowMs / 1000));
+const AUTH_LIMIT = AUTH_RATE_LIMIT.maxAttempts;
 
-function checkRateLimit(key, store) {
-  const entry = store.get(key);
-  if (!entry) return false;
-
-  const elapsed = Date.now() - entry.firstAttemptAt;
-  if (elapsed > AUTH_RATE_LIMIT.windowMs) {
-    store.delete(key);
-    return false;
-  }
-
-  return entry.count >= AUTH_RATE_LIMIT.maxAttempts;
+function ipRateKey(ip) {
+  return `priv:auth:ip:${ip || "unknown"}`;
 }
 
-function recordAttempt(key, store) {
-  const entry = store.get(key);
-  if (!entry || Date.now() - entry.firstAttemptAt > AUTH_RATE_LIMIT.windowMs) {
-    store.set(key, { count: 1, firstAttemptAt: Date.now() });
-  } else {
-    entry.count++;
-  }
-}
-
-function clearRateLimit(key, store) {
-  store.delete(key);
+function userRateKey(username) {
+  return `priv:auth:user:${String(username || "").toLowerCase()}`;
 }
 
 // ─── Session Token Management ───────────────────────────────────────
@@ -89,68 +79,72 @@ export async function authenticate({ username, password, totpCode, ipAddress, us
     }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
   };
 
-  // ── Rate limit check ──
-  if (checkRateLimit(ipAddress, _rateLimitByIp)) {
+  // ── IP rate limit (INCR + check). Rejects enumeration / brute force. ──
+  const ipDecision = await rateLimitKeyed({
+    key: ipRateKey(ipAddress),
+    windowSec: AUTH_WINDOW_SEC,
+    limit: AUTH_LIMIT,
+  });
+  if (!ipDecision.allowed) {
     logLoginFailed("rate_limit_ip");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
-  if (checkRateLimit(username, _rateLimitByUser)) {
-    logLoginFailed("rate_limit_username");
+
+  // ── Username rate limit (INCR + check). Threshold triggers account lockout. ──
+  const userDecision = await rateLimitKeyed({
+    key: userRateKey(username),
+    windowSec: AUTH_WINDOW_SEC,
+    limit: AUTH_LIMIT,
+  });
+
+  // Look up the account regardless of rate-limit verdict so a lockout-at-threshold
+  // still has a target to suspend. Never reveal whether the username exists.
+  const account = await accountModel.getAccountByUsername(username);
+
+  if (!userDecision.allowed) {
+    logLoginFailed("rate_limit_username", account?.id || null);
+    if (account && account.status === PRIV_ACCOUNT_STATUSES.ACTIVE) {
+      await lockoutAccount(account, userDecision);
+    }
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
-  // ── Look up account (never reveal whether username exists) ──
-  const account = await accountModel.getAccountByUsername(username);
-
   if (!account) {
-    recordAttempt(ipAddress, _rateLimitByIp);
-    recordAttempt(username, _rateLimitByUser);
     logLoginFailed("account_not_found");
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
-  // ── Check account status ──
   if (account.status !== PRIV_ACCOUNT_STATUSES.ACTIVE) {
-    recordAttempt(ipAddress, _rateLimitByIp);
-    recordAttempt(username, _rateLimitByUser);
     logLoginFailed("account_inactive", account.id);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
-  // ── Verify password ──
   const passwordValid = await accountModel.verifyPassword(password, account.password_hash);
   if (!passwordValid) {
-    recordAttempt(ipAddress, _rateLimitByIp);
-    recordAttempt(username, _rateLimitByUser);
     logLoginFailed("bad_password", account.id);
-    await checkAccountLockout(username, account);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
-  // ── Verify TOTP ──
   const totpSecret = accountModel.getDecryptedTotpSecret(account);
   const totpValid = accountModel.verifyTotp(totpSecret, totpCode);
   if (!totpValid) {
-    recordAttempt(ipAddress, _rateLimitByIp);
-    recordAttempt(username, _rateLimitByUser);
     logLoginFailed("bad_totp", account.id);
-    await checkAccountLockout(username, account);
     throw Object.assign(new Error("Invalid credentials"), { status: 401 });
   }
 
-  // ── IP allowlist check (Root and Admin only) ──
   if (account.tier === PRIVILEGE_TIERS.ROOT || account.tier === PRIVILEGE_TIERS.ADMIN) {
     const allowlist = account.ip_allowlist || [];
     if (allowlist.length > 0 && !isIpAllowed(ipAddress, allowlist)) {
-      recordAttempt(ipAddress, _rateLimitByIp);
       logLoginFailed("ip_not_allowed", account.id);
       throw Object.assign(new Error("Invalid credentials"), { status: 401 });
     }
   }
 
-  // ── Success: create session ──
-  clearRateLimit(ipAddress, _rateLimitByIp);
-  clearRateLimit(username, _rateLimitByUser);
+  // Success: clear the failure budget so legit logins don't accumulate toward lockout.
+  await Promise.all([
+    resetRateLimitKey({ key: ipRateKey(ipAddress) }),
+    resetRateLimitKey({ key: userRateKey(username) }),
+  ]);
 
   const sessionToken = generateSessionToken();
   const sessionTokenHash = hashSessionToken(sessionToken);
@@ -297,6 +291,114 @@ export async function verifyStepUp({ accountId, password, totpCode, ipAddress, s
   return true;
 }
 
+// ─── Step-Up Token Storage ──────────────────────────────────────────
+//
+// Step-up tokens live on the session row so verification is cluster-safe.
+// The plaintext token is returned once to the client; only its sha256 hash
+// is persisted. Consumption is one-time: a successful verify clears the
+// columns. Expiry is strict — a past `step_up_expires_at` is treated as no
+// token, regardless of whether the hash column is populated.
+
+const STEP_UP_TTL_MS = 5 * 60 * 1000;
+
+function hashStepUpToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+/**
+ * Issue a new step-up token for the given session. Returns the plaintext
+ * token (for the client) and the expiry timestamp (ms since epoch).
+ * Overwrites any prior step-up token on the session.
+ */
+export async function issueStepUpToken(sessionId) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + STEP_UP_TTL_MS);
+
+  const { error } = await supabase
+    .from("privileged_sessions")
+    .update({
+      step_up_token_hash: hashStepUpToken(token),
+      step_up_expires_at: expiresAt.toISOString(),
+    })
+    .eq("id", sessionId);
+
+  if (error) throw error;
+
+  return { token, expiresAt: expiresAt.getTime() };
+}
+
+/**
+ * Verify a step-up token for the given session. Returns true on success,
+ * false otherwise. Always clears the token on a successful match (one-time
+ * use) and on any detected expiry.
+ */
+export async function consumeStepUpToken(sessionId, plaintextToken) {
+  if (!plaintextToken) return false;
+
+  const { data: row, error } = await supabase
+    .from("privileged_sessions")
+    .select("step_up_token_hash, step_up_expires_at")
+    .eq("id", sessionId)
+    .maybeSingle();
+
+  if (error || !row || !row.step_up_token_hash || !row.step_up_expires_at) return false;
+
+  // Expiry wins over a present hash.
+  if (new Date(row.step_up_expires_at).getTime() <= Date.now()) {
+    await clearStepUpToken(sessionId);
+    return false;
+  }
+
+  const candidate = Buffer.from(hashStepUpToken(plaintextToken));
+  const stored = Buffer.from(row.step_up_token_hash);
+  if (candidate.length !== stored.length) return false;
+  if (!crypto.timingSafeEqual(candidate, stored)) return false;
+
+  await clearStepUpToken(sessionId);
+  return true;
+}
+
+async function clearStepUpToken(sessionId) {
+  await supabase
+    .from("privileged_sessions")
+    .update({ step_up_token_hash: null, step_up_expires_at: null })
+    .eq("id", sessionId);
+}
+
+/**
+ * List active sessions, optionally filtered by accountId.
+ * Returns metadata only — never the raw token.
+ */
+export async function listActiveSessions({ accountId = null } = {}) {
+  let query = supabase
+    .from("privileged_sessions")
+    .select("id, account_id, ip_address, user_agent, tier_at_creation, expires_at, last_activity_at, created_at")
+    .is("invalidated_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .order("last_activity_at", { ascending: false, nullsFirst: false });
+
+  if (accountId) {
+    query = query.eq("account_id", accountId);
+  }
+
+  const { data, error } = await query.limit(500);
+  if (error) throw error;
+  return data || [];
+}
+
+/**
+ * Look up a single session row.
+ */
+export async function getSessionMetaById(sessionId) {
+  const { data, error } = await supabase
+    .from("privileged_sessions")
+    .select("id, account_id, invalidated_at, expires_at")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 /**
  * Invalidate a session (logout or force revocation).
  */
@@ -357,19 +459,29 @@ function isIpAllowed(ip, allowlist) {
   return false;
 }
 
-async function checkAccountLockout(username, account) {
-  const entry = _rateLimitByUser.get(username);
-  if (entry && entry.count >= AUTH_RATE_LIMIT.maxAttempts) {
-    // Temporarily suspend the account and log
-    await accountModel.suspendAccount(account.id);
+export function getIpAllowlistCapability() {
+  return {
+    parser: "basic_ipv4_exact_24_32",
+    exactMatch: true,
+    cidrBlocks: [24, 32],
+    ipv6: false,
+  };
+}
 
-    auditService.recordAuditEvent({
-      actorAccountId: account.id,
-      actorTier: account.tier,
-      actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
-      targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
-      targetId: account.id,
-      payload: { reason: "rate_limit_lockout", attempts: entry.count },
-    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
-  }
+async function lockoutAccount(account, decision) {
+  await accountModel.suspendAccount(account.id);
+
+  auditService.recordAuditEvent({
+    actorAccountId: account.id,
+    actorTier: account.tier,
+    actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: account.id,
+    payload: {
+      reason: "rate_limit_lockout",
+      limit: AUTH_LIMIT,
+      windowSec: AUTH_WINDOW_SEC,
+      resetAt: decision?.resetAt || null,
+    },
+  }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
 }

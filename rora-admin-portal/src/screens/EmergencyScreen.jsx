@@ -15,6 +15,8 @@ function buildOverlayAction(kind, state) {
       effect: "This will disable all write operations platform-wide while keeping reads available.",
       confirmLabel: "Confirm and execute",
       ackLabel: "I understand this will disable all platform writes.",
+      typedAckExpected: "DISABLE WRITES",
+      reasonPlaceholder: "e.g. active incident containment",
       allowMessage: true,
       message: state?.message || "",
     };
@@ -28,6 +30,8 @@ function buildOverlayAction(kind, state) {
       effect: "This will disable both reads and writes for all non-Root sessions.",
       confirmLabel: "Confirm and execute",
       ackLabel: "I understand this will make the platform inaccessible to users.",
+      typedAckExpected: "FULL LOCKDOWN",
+      reasonPlaceholder: "e.g. severe platform integrity incident",
       allowMessage: true,
       message: state?.message || "",
     };
@@ -41,6 +45,8 @@ function buildOverlayAction(kind, state) {
       effect: "This will return the platform to normal operating mode.",
       confirmLabel: "Confirm and execute",
       ackLabel: "I understand this will restore normal platform access.",
+      typedAckExpected: "DEACTIVATE EMERGENCY",
+      reasonPlaceholder: "e.g. incident resolved",
       allowMessage: false,
       message: "",
     };
@@ -54,6 +60,8 @@ function buildOverlayAction(kind, state) {
       effect: "This will immediately invalidate all active privileged sessions except your current session.",
       confirmLabel: "Confirm and execute",
       ackLabel: "I understand this will revoke all privileged sessions except my own.",
+      typedAckExpected: "REVOKE SESSIONS",
+      reasonPlaceholder: "e.g. privileged session hygiene reset",
       allowMessage: false,
       message: "",
     };
@@ -115,6 +123,8 @@ export default function EmergencyScreen() {
       const response = await api.post(overlayAction.endpoint, {
         stepUpToken: stepUp.stepUpToken,
         message: overlayAction.allowMessage ? form.message : undefined,
+        reason: form.reason,
+        typedAck: form.typedAck,
       });
 
       if (overlayAction.key === "mass-revoke-sessions") {

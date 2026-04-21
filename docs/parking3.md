@@ -1,593 +1,471 @@
-Implement the Rora Kickstarter username reservation system, public-signup shutdown + waitlist redirect, reservation processing scripts, reservation claim flow inside normal public signup, and the permanent ad-toggle privilege for verified backers.
+You are working inside the Rora monorepo on the admin portal / privileged control-plane STRESS / RESILIENCE pass.
 
-This is a backend/system/auth/data-flow change with minimal UI changes.
-Do not redesign unrelated screens.
-Do not redesign badge visuals.
-Do not refactor unrelated architecture.
-Keep this tightly scoped and integrated into the existing Supabase-based codebase and current service/controller style.
+This prompt is SELF-CONTAINED.
+Do not rely on prior chat context.
+Do not reinterpret the architecture from scratch.
+Do not begin by blindly load-testing the system.
+This pass begins by proving the remaining prerequisites are truly in place, then runs a controlled stress / crack-finding / patch / rerun cycle.
 
 ==================================================
-HIGH-LEVEL PRODUCT CONTEXT
+BIGGER PICTURE — READ THIS FIRST
 ==================================================
 
-Rora is being temporarily closed to new public signups while the product is refined further, especially around the self-Verse system, the Aesthetics Verse, and general platform quality.
+Rora’s admin portal has already gone through several hardening stages:
 
-Important product behavior:
+1. EXPANSION PASS
+This widened the portal’s operator capability and moved it away from obviously unsafe patterns.
 
-- Existing users should still be able to log in normally as if nothing happened.
-- Only NEW account creation is being paused for now.
-- When someone clicks “Create account” during this paused phase, they should see a central overlay/modal telling them signups are paused for upgrades and that they should join the existing waitlist to be notified when Rora reopens.
-- Clicking through should use the existing waitlist flow already present in the repo.
-- Do NOT build a new waitlist system.
+2. FOUNDATION PASS
+This added the architectural core:
+- action-bound execution intents
+- privileged ops run ledger
+- privilege safety/preflight layer
+- readiness protection-truth rollup
+- first contract tests
+- representative route conversions
 
-Kickstarter backers are not getting a separate private app mode.
-There is NO separate early-access-only signup mode.
+3. SCHEMA-ALIGNMENT PASS
+This corrected live-schema mismatches so privileged account/session IDs and related foreign keys match the real UUID-backed database.
 
+4. HARDENING / FAN-OUT / CLEANUP PASSES
+These extended the established architecture across the major privileged routes, tightened approval semantics, improved readiness truth, fixed live DB issues, added route-level tests, and cleaned up implementation mistakes.
+
+At this point, the portal is materially more trustworthy than before.
+This pass is NOT about redesigning the system.
+This pass is about:
+- verifying final prerequisites
+- stress-testing the hardened system in a controlled way
+- finding cracks
+- patching them
+- re-running until the behavior becomes boring and reliable
+
+==================================================
+WHAT THIS PASS IS FOR
+==================================================
+
+This pass has 5 goals:
+
+1. FINAL PREREQUISITE VERIFICATION
+Before stress testing, prove that browser verification and Redis-backed readiness are actually working.
+
+2. CONTROLLED STRESS HARNESS
+Build or refine a repeatable stress/regression harness around the admin portal backend and critical operator flows.
+
+3. CRACK-FINDING
+Run controlled stress scenarios against high-value flows and identify race conditions, state inconsistencies, readiness lies, ledger issues, invalidation issues, fallback inconsistencies, and degraded error handling.
+
+4. PATCH / RE-RUN
+Fix real problems found during the campaign, then rerun the relevant scenarios.
+
+5. FINAL REPORTING
+Document exactly what was stressed, what broke, what was fixed, what still remains risky, and whether the portal appears trustworthy under realistic operator pressure.
+
+==================================================
+WHAT THIS PASS IS NOT FOR
+==================================================
+
+Do NOT do the following unless absolutely required to complete the stress/resilience mission safely:
+
+- do not redesign the admin portal architecture
+- do not replace execution intents with a new model
+- do not do giant router decomposition
+- do not do giant service decomposition
+- do not do broad repo cleanup unrelated to stress findings
+- do not invent a new visual design
+- do not add unrelated features
+- do not run destructive stress traffic against real production data unless the scenario is explicitly guarded, dry-run safe, or aimed at test-only accounts/data
+- do not fake verification
+- do not hand-wave failed prerequisites and continue anyway
+
+==================================================
+ENVIRONMENT SAFETY RULE
+==================================================
+
+Before any stress activity, determine whether the target environment is:
+- staging / prod-like safe
+- or actual production
+
+If it is actual production:
+- avoid destructive stress scenarios on real operator data
+- use only guarded, reversible, dry-run-safe, or test-account-scoped scenarios
+- be extremely explicit in the report about what was and was not safe to exercise
+
+If a staging/prod-like environment exists, prefer that for heavy stress scenarios.
+
+==================================================
+HARD SAFETY RULE — NO LIVE DESTRUCTIVE TRIGGERS
+==================================================
+
+This pass must NOT fire destructive root/operator actions against live Rora state.
+
+For any route/control that can:
+- revoke broadly
+- lock down the platform
+- mass-revoke sessions
+- erase users/data
+- purge records
+- change real production platform mode
+- send real external blast traffic
+- mutate real privileged account state in a disruptive way
+- trigger any irreversible or operator-visible destructive side effect
+
+you must treat it as NON-FIRABLE in live production unless one of the following is true:
+1. the route has a true dry-run path that exercises the control safely, or
+2. the route is pointed exclusively at test-only accounts/data, or
+3. the environment is staging/prod-like and isolated from live Rora impact.
+
+If the target environment is actual live production, your job is to verify these destructive controls WITHOUT pulling the trigger.
+
+Allowed verification methods include:
+- verifying route contract / auth / approval enforcement without final execute
+- issuing execution intents and validating scope binding without consuming them into live destructive execution
+- exercising preview/dry-run paths
+- verifying UI flows, validation, typed acknowledgement, and required reason enforcement
+- verifying that the backend would accept/reject correctly under safe non-executing conditions
+- using test-only targets that cannot affect real users or real live state
+
+Disallowed in live production:
+- real destructive execute calls against live user/platform data
+- “just once” trigger tests
+- broad revoke/lockdown/erase/purge runs against real state
+- any stress scenario that could degrade, alter, or interrupt real Rora operations
+
+If a destructive control cannot be safely verified without firing live side effects, do NOT execute it.
 Instead:
+- mark it as production-unsafe-to-fire in this pass
+- verify every safe pre-execution invariant you can
+- document exactly what remains unproven pending staging or guarded dry-run coverage
 
-- Public signup is closed for now.
-- After the campaign and after platform improvements are in place, Rora will reopen to normal public signup for everyone at once.
-- Kickstarter backers who bought username reservation rewards will already have reserved usernames before public reopening.
-- When public signup reopens, those backers can claim their reserved usernames during the same public signup period as everyone else.
-- Their reservation is protected for 30 days after reopening.
-- If they do not claim within 30 days, the reserved username is released and becomes fair game for everyone.
-
-That is the real end goal.
+This is a hard rule.
+Do not trade safety for coverage.
 
 ==================================================
-REWARD / FULFILLMENT CONTEXT
+PHASE 0 — CATCH-UP / SOURCE OF TRUTH
 ==================================================
 
-There are 3 relevant reward behaviors here:
+Before doing anything else, re-read the current repo artifacts and inspect the current code so this pass aligns with repo truth.
 
-1. Username reservation rewards
-- one lower username tier
-- one higher-priority username tier
-- after campaign completion, Kickstarter post-campaign data is collected
-- username choices are imported into Supabase
-- usernames are processed by:
-  - tier priority first
-  - then ascending Kickstarter backer number within the tier
-- successful reservations are stored in the database
-- each successful reservation gets a unique one-time claim code
-- a confirmation email is sent through Resend
+Read these documents:
+- `docs/reports/admin-portal-control-layer-expansion-2026-04-20.md`
+- `docs/reports/admin-portal-expansion-execution-report-2026-04-20.md`
+- `docs/reports/admin-portal-foundation-layer-2026-04-20.md`
+- `docs/reports/admin-portal-schema-alignment-2026-04-21.md`
+- `docs/reports/admin-portal-hardening-wave-final-2026-04-21.md`
+- `docs/reports/admin-portal-verification-cleanup-pass-2026-04-21.md`
+- any directly adjacent stress/readiness/ops reports if present
 
-2. Badge reward
-- the badge system already exists
-- keep it intact
-- implement permanent ad-toggle privilege for verified backers
-- if helpful, support sending their badge claim codes by script as part of fulfillment, but do not redesign the existing badge-code system
+Inspect at least:
+- `backend-logic/moderationArch/privilege/privilegeRouter.js`
+- `backend-logic/moderationArch/privilege/executionIntentService.js`
+- `backend-logic/moderationArch/privilege/opsRunLedgerService.js`
+- `backend-logic/moderationArch/privilege/privilegeSafetyGuard.js`
+- `backend-logic/moderationArch/privilege/privilegeAuthService.js`
+- `backend-logic/moderationArch/privilege/privilegeManagementService.js`
+- `backend-logic/moderationArch/privilege/emergencyService.js`
+- `backend-logic/roraArch/services/adminOpsService.js`
+- current backend tests under `backend-logic/tests/`
+- current Playwright / visual test setup
+- any existing stress/load scripts or test utilities if present
 
-3. Waitlist/public reopening
-- public signup is paused now
-- later Rora reopens normally to everyone
-- one script will email reserved-username users that Rora is open and that they have 30 days to claim
-- a separate waitlist script will email waitlist users when Rora reopens
-- reminder scripts for 15 days left / 7 days left / 1 day left do NOT need to be implemented in this pass
-
-==================================================
-CRITICAL PRODUCT RULES
-==================================================
-
-1. Existing users can still log in normally right now.
-Only NEW signup is blocked.
-
-2. There is NO dedicated early-access-only signup mode.
-When Rora reopens, signup is public again for everyone.
-
-3. Reserved usernames are claimed INSIDE normal public signup.
-The reserved backer enters:
-`theirusername/CLAIMCODE`
-in the username field.
-
-- actual stored username = the part before the slash
-- claim code = the part after the slash
-- if invalid, treat the username as unavailable / invalid claim
-- if valid and within the reservation window, they can claim it
-
-4. If a normal public user tries to sign up using a username that is actively reserved and not yet expired/released:
-- reject it as unavailable
-
-5. Reserved usernames are protected for 30 days after public reopening.
-After that:
-- if still unclaimed, they are released back into the pool
-
-6. Username processing order:
-- higher username tier first
-- lower username tier second
-- within each tier: Kickstarter backer number ASCENDING
-- lower backer number = earlier pledge = earlier priority within the tier
-
-7. Username reservations are for ONE final reserved username only.
-Backups are fallback inputs.
-Backers do NOT get multiple usernames.
-
-8. Permanent ad-toggle privilege should be granted only to verified backers based on the existing badge ownership logic.
-Do not create a second backer system.
-
-==================================================
-IMPLEMENTATION SHAPE
-==================================================
-
-Implement this as:
-
-A) signup gating system for waitlist-only vs public
-B) username reservation data model
-C) reservation import + processing + confirmation scripts
-D) public-signup claim flow using reserved usernames + codes
-E) reservation release support
-F) permanent ad-toggle privilege for verified backers
-G) minimal frontend changes only where needed
-
-==================================================
-A. SIGNUP GATING SYSTEM
-==================================================
-
-Implement a simple signup-mode flag instead of a hardcoded one-off shutdown.
-
-Recommended env:
-- `RORA_SIGNUP_MODE=waitlist_only|public`
-
-Behavior:
-- `waitlist_only`
-  - existing user login still works normally
-  - public create-account flow is blocked
-  - backend rejects new signup attempts with a stable error code like `signup_waitlist_only`
-  - frontend create-account click should show a centered overlay/modal explaining:
-    - signups are paused while Rora is being upgraded
-    - users should join the waitlist to be notified when Rora reopens
-  - clicking through should use the existing waitlist implementation already in the repo
-
-- `public`
-  - normal public signup works again
-  - reserved username claim logic is active inside the normal signup flow
-  - plain public signup is allowed for non-reserved usernames
-
-Do NOT create an `early_access` mode.
-That is explicitly not the desired product behavior anymore.
-
-==================================================
-B. USERNAME RESERVATION DATA MODEL
-==================================================
-
-Implement the database/migration layer for Kickstarter username reservations.
-
-Recommended schema: use TWO tables.
-
-----------------------------------
-1) `username_reservation_requests`
-----------------------------------
 Purpose:
-- imported Kickstarter fulfillment data
-- tracks original requested username choices and processing status
-
-Suggested columns:
-- `id bigserial primary key`
-- `source text not null default 'kickstarter'`
-- `reward_tier text not null`
-  - expected values like `username_standard`, `username_priority`
-- `kickstarter_backer_number integer not null`
-- `kickstarter_backer_name text null`
-- `kickstarter_email text not null`
-- `preferred_username text not null`
-- `backup_usernames jsonb not null default '[]'::jsonb`
-- `status text not null default 'pending'`
-  - `pending`, `reserved`, `needs_followup`, `claimed`, `released`, `failed`
-- `reserved_username text null`
-- `reserved_username_normalized text null`
-- `reservation_id bigint null`
-- `processed_at timestamptz null`
-- `notes text null`
-- `metadata jsonb not null default '{}'::jsonb`
-- `created_at timestamptz not null default now()`
-- `updated_at timestamptz not null default now()`
-
-Recommended indexes:
-- `(reward_tier, kickstarter_backer_number)`
-- `kickstarter_email`
-- `status`
-
-----------------------------------
-2) `username_reservations`
-----------------------------------
-Purpose:
-- actual reserved usernames
-- stores claim-code-backed reservations that can later be claimed during public signup
-
-Suggested columns:
-- `id bigserial primary key`
-- `source text not null default 'kickstarter'`
-- `reservation_type text not null default 'kickstarter_username'`
-- `reward_tier text not null`
-- `kickstarter_backer_number integer not null`
-- `reserved_for_email text not null`
-- `reserved_for_name text null`
-- `username text not null`
-- `username_normalized text not null unique`
-- `claim_code_hash text not null unique`
-- `claim_code_prefix text null`
-- `claim_code_last4 text null`
-- `status text not null default 'reserved'`
-  - `reserved`, `claimed`, `released`, `expired`, `cancelled`
-- `reserved_at timestamptz not null default now()`
-- `confirmation_sent_at timestamptz null`
-- `opening_invite_sent_at timestamptz null`
-- `claim_window_started_at timestamptz null`
-- `claim_deadline_at timestamptz null`
-- `claimed_by_user_id bigint null`
-- `claimed_at timestamptz null`
-- `released_at timestamptz null`
-- `release_reason text null`
-- `metadata jsonb not null default '{}'::jsonb`
-- `created_at timestamptz not null default now()`
-- `updated_at timestamptz not null default now()`
-
-Important constraints:
-- `username_normalized` must be globally unique among active reservations
-- use the platform’s actual username normalization and validation rules
-- raw claim codes must never be stored
-- only store hash + minimal debug fields like prefix/last4
-
-If helpful, use a partial unique index or logic that ensures released/expired reservations do not keep blocking reuse forever.
-Implement whatever is most durable within the existing stack.
+not to rethink strategy,
+but to continue the already-established hardening plan accurately.
 
 ==================================================
-C. KICKSTARTER IMPORT + RESERVATION PROCESSING SCRIPTS
+PHASE 1 — FINAL PREREQUISITE VERIFICATION
 ==================================================
 
-Use scripts under the backend logic scripts area.
-Use existing DB/env patterns.
-Email should use Resend since that is already used in the project.
+This phase must complete before stress testing begins.
 
-----------------------------------
-1) `importUsernameReservationRequests`
-----------------------------------
-Purpose:
-- import a normalized CSV prepared from Kickstarter backer report + survey/pledge-manager output
+------------------------------------------
+1A. Playwright / browser verification
+------------------------------------------
 
-Expected CSV shape should be clearly documented.
-Recommended input columns:
-- `backer_number`
-- `backer_name`
-- `email`
-- `reward_tier`
-- `preferred_username`
-- `backup_1`
-- `backup_2`
-- `backup_3`
-- `backup_4`
-- `backup_5`
+Goal:
+Confirm browser-based verification now actually runs.
 
-Behavior:
-- normalize values
-- upsert request rows by `(source, kickstarter_backer_number, reward_tier)`
-- preserve metadata where useful
-- do not reserve usernames yet
+Tasks:
+- inspect the current Playwright/browser test setup
+- verify the previously missing Linux browser libraries are now present
+- run the admin portal visual/browser test command
+- if tests fail:
+  - determine whether they fail due to environment/browser boot problems
+  - or due to actual app/test issues
+- if the browser now launches, fix any real test failures that are clearly caused by the app or stale fixtures
+- if a host-level dependency is still missing, stop and report precisely; do not proceed into stress testing pretending visual verification is done
 
-It is fine if this expects a cleaned/normalized CSV rather than raw Kickstarter exports directly.
-Document the expected shape clearly.
+The point of this step is to ensure browser-level admin portal verification is no longer blocked.
 
-----------------------------------
-2) `processUsernameReservations`
-----------------------------------
-Purpose:
-- convert pending requests into actual reserved usernames
+------------------------------------------
+1B. Redis / readiness truth verification
+------------------------------------------
 
-Behavior:
-- process `username_priority` tier first
-- then `username_standard`
-- within each tier sort by `kickstarter_backer_number ASC`
-- for each request:
-  - validate preferred username using actual platform rules
-  - reject if already used by a real account
-  - reject if already actively reserved
-  - if preferred is valid and available, reserve it
-  - otherwise test backup usernames in order
-  - reserve the first valid available one
-  - generate a unique one-time claim code
-  - hash/store the code
-  - create a row in `username_reservations`
-  - update the request row status + linked reservation id
-- if no submitted username is valid/available:
-  - mark request `needs_followup`
-  - do not silently fail
-  - preserve notes so support/followup can happen later
+Goal:
+Confirm Redis-backed readiness/protection truth is actually being reflected now that `REDIS_URL` has been added.
+
+Tasks:
+- inspect how Redis readiness/protection mode is derived in the backend
+- verify that the accessible environment truly exposes `REDIS_URL` to the backend runtime, not just in some file that may or may not be loaded
+- run or inspect the readiness/protection endpoint/output
+- confirm whether the system now truthfully reports:
+  - Redis-backed throttling active
+  - degraded reasons reduced appropriately
+  - full vs degraded mode correctly
+- if Redis is configured but readiness still reports degraded, determine whether:
+  - the env is not actually loaded
+  - Redis cannot be reached
+  - readiness logic is wrong
+- fix readiness truth or env wiring issues narrowly if needed
+
+Do not start stress testing until Redis/protection truth is as verified as the accessible environment allows.
+
+==================================================
+PHASE 2 — STRESS PLAN / HARNESS SETUP
+==================================================
+
+Goal:
+Create or refine a controlled, repeatable stress/regression harness.
 
 Important:
-- reservation availability checks must consider both real usernames and active reservations
-- use the same normalization logic as real signup
+This is not random “send lots of requests and pray” nonsense.
+This must be intentional and scenario-based.
 
-----------------------------------
-3) `sendUsernameReservationConfirmations`
-----------------------------------
-Purpose:
-- send confirmation emails after successful reservation
+Tasks:
+- identify the highest-value routes/flows to stress
+- create or refine scripts/utilities to run repeatable scenarios
+- define concurrency levels and scenario shapes
+- make the harness able to capture:
+  - status codes
+  - latency
+  - failure rates
+  - duplicate execution behavior
+  - replay handling
+  - ledger consistency
+  - invalidation effects
+  - readiness truth under dependency state
+  - fallback behavior under pressure
+- keep the harness reusable for future reruns
 
-Behavior:
-- for each reservation with `confirmation_sent_at is null`
-- send email through Resend telling the user:
-  - which username has been successfully reserved
-  - that Rora is not open yet
-  - that they will receive another email when Rora reopens
-  - that they will then have 30 days to claim it
-- mark `confirmation_sent_at` on success
-
-Keep this clean and operator-friendly.
-
-----------------------------------
-4) `sendUsernameReopenInvites`
-----------------------------------
-Purpose:
-- later, when Rora reopens publicly, email reserved users
-
-Behavior:
-- for each reservation with status `reserved`
-- set:
-  - `opening_invite_sent_at = now()`
-  - `claim_window_started_at = now()`
-  - `claim_deadline_at = now() + 30 days`
-- send email through Resend telling the user:
-  - Rora is now open
-  - their reserved username
-  - they must claim within 30 days
-  - how to claim using `username/CLAIMCODE`
-- mark timestamps only after successful send
-
-Do NOT implement later reminder scripts in this pass.
-Only the first reopen invitation script is needed right now.
-
-----------------------------------
-5) `releaseExpiredUsernameReservations`
-----------------------------------
-Purpose:
-- release unclaimed usernames after the 30-day claim window
-
-Behavior:
-- find reservations with:
-  - status `reserved`
-  - `claim_deadline_at < now()`
-- set them to `released` or `expired`
-- record `released_at` + `release_reason`
-- update linked request row status if useful
-- once released, those usernames can be used by the public again
+Prefer scenarios that target system invariants, not just throughput.
 
 ==================================================
-D. PUBLIC SIGNUP CLAIM FLOW
+PHASE 3 — CONTROLLED STRESS SCENARIOS
 ==================================================
 
-Implement reserved-username claiming INSIDE the normal public signup flow.
+Goal:
+Run meaningful stress scenarios against the hardened control plane.
 
-Important:
-This is NOT a special signup mode.
-This is just a claim path inside normal public signup after reopening.
+You should include controlled scenarios around areas like:
 
-Desired product behavior:
-The user enters:
-`theirusername/CLAIMCODE`
-in the username field.
+1. EXECUTION INTENT RACES
+- concurrent issuance/consume patterns
+- replay attempts
+- scope mismatch attempts under load
+- target mismatch attempts
+- session mismatch attempts
+- duplicate submits against the same flow
 
-Implement this exactly.
+2. RUN LEDGER CONSISTENCY
+- verify successful flows write clean ledger state
+- verify failed flows do not leave misleading state
+- verify concurrent runs do not corrupt correlation or summary behavior
+- verify preview/execute linkage behavior remains coherent
 
-Behavior:
-- parse the raw username input before normal validation strips the slash
-- split on the last slash
-- left side = desired actual username
-- right side = claim code
-- if signup mode is `public`:
-  - if input contains slash + code:
-    - treat as reservation claim attempt
-    - validate reservation:
-      - reservation exists
-      - status is `reserved`
-      - not expired/released
-      - username matches normalized reserved username
-      - code hash matches
-    - if valid:
-      - create account with the username portion only
-      - mark reservation `claimed`
-      - set `claimed_by_user_id`
-      - set `claimed_at`
-    - if invalid:
-      - reject with stable error code such as:
-        - `invalid_username_claim`
-        - `username_unavailable`
-  - if input does NOT contain slash:
-    - normal public signup should proceed
-    - BUT if the chosen username is currently actively reserved:
-      - reject as unavailable
-    - if username is not reserved and otherwise valid:
-      - proceed normally
+3. PRIVILEGED INVALIDATION
+- rapid privileged session/account mutations
+- revoke and reset paths in close succession
+- verify the correct sessions are invalidated
+- verify the wrong sessions are not invalidated
 
-- if signup mode is `waitlist_only`:
-  - all new signup attempts are still blocked regardless of claim format
+4. HIGH-BLAST FLOW PRESSURE
+- approval-gated high-blast routes under repeated operator interaction
+- ensure typed acknowledgement/reason enforcement remains intact
+- ensure fallback behavior does not bypass required semantics
 
-Important:
-- do not store `username/code` as the username
-- actual stored username must only be the username portion
-- keep real username uniqueness rules intact
-- reserved usernames should remain blocked from the public until claimed or released
+5. READINESS / PROTECTION STATE UNDER STRAIN
+- confirm readiness still tells the truth during adverse conditions where feasible
+- if you can safely simulate degraded dependency state in a non-production environment, do so
+- verify mode/reason behavior matches reality
+
+6. ADMIN PORTAL UI RESILIENCE
+- where possible through browser tests or controlled interaction tests, observe portal behavior under slow/erroring backend responses
+- look for stuck loading states, bad inline errors, broken success states, or UI inconsistency on sensitive flows
+
+Environment constraint:
+If you are on actual production, avoid destructive scenarios on real data.
+Use safe accounts, reversible flows, dry-run-capable paths, or staging where available.
 
 ==================================================
-E. PERMANENT AD TOGGLE FOR VERIFIED BACKERS
+PHASE 4 — CRACK ANALYSIS AND PATCHING
 ==================================================
 
-Implement the permanent ad-toggle privilege for verified backers.
+Goal:
+For every meaningful failure found, determine whether it is:
+- a real bug
+- a flaky/bad test
+- an environment artifact
+- a limitation of safe-production testing
 
-Context:
-- backer badge ownership logic already exists
-- use the existing canonical backer entitlement
-- do not build a second backer system
+Tasks:
+- analyze failures carefully
+- patch real system issues narrowly
+- preserve the established architecture
+- do not spiral into unrelated refactors
+- rerun the relevant scenario after each meaningful patch
 
-Required behavior:
-- only verified backers should be able to access the ad toggle
-- store the preference persistently on the main account/settings side
-- expose the setting in the right payload(s)
-- add minimal settings UI only
-- if ads themselves are not fully implemented yet, do NOT invent a fake ad engine
-- just implement:
-  - permission check
-  - persistent preference storage
-  - backend/frontend plumbing
-  - helper(s) future ad surfaces can use to decide whether ads should render for that user
-
-Important:
-- base this on actual verified backer entitlement
-- do NOT gate it off badge visibility/display booleans
-
-==================================================
-F. FRONTEND CHANGES
-==================================================
-
-Keep frontend changes minimal and focused.
-
-----------------------------------
-1) Waitlist-only create-account overlay
-----------------------------------
-When `RORA_SIGNUP_MODE=waitlist_only`:
-- existing login flow should still work normally
-- clicking “Create account” should show a centered modal/overlay
-- message should explain:
-  - signups are paused while Rora is being upgraded
-  - users should join the waitlist to be notified when Rora reopens
-- when the user proceeds, route them into the existing waitlist flow in the repo
-- do not redesign the auth UI broadly
-
-----------------------------------
-2) Public signup reserved-username support
-----------------------------------
-When `RORA_SIGNUP_MODE=public`:
-- signup should accept raw username input that may contain `/CLAIMCODE`
-- if useful, add a very small helper note for reserved users
-- keep it clean and not overexplained
-
-----------------------------------
-3) Backer ad-toggle settings
-----------------------------------
-Add a minimal settings toggle visible only to verified backers.
-Do not redesign settings broadly.
+Typical issue categories to watch for:
+- double-consume bugs
+- replay leakage
+- ledger stuck/running lifecycle issues
+- invalidation overreach or underreach
+- fallback path inconsistency
+- approval field enforcement drift
+- readiness truth mismatch
+- browser/UI stale state bugs
+- error handling collapse under repeated interaction
 
 ==================================================
-G. OPTIONAL BADGE-CODE EMAIL SUPPORT
+PHASE 5 — RE-RUN / CONFIDENCE LOOP
 ==================================================
 
-The badge code system already exists.
-Do not redesign it.
+Goal:
+Repeat the relevant scenario subsets after fixes until behavior stabilizes.
 
-If straightforward, you may add a small operator script that emails existing backer badge claim codes to eligible badge-tier backers via Resend.
-This is optional in this pass if it is low-risk and clean.
-Do not destabilize the existing badge logic.
+Tasks:
+- rerun the scenarios that previously exposed cracks
+- confirm fixes actually hold
+- distinguish between:
+  - fully resolved
+  - partially mitigated
+  - environment-blocked
+  - intentionally deferred
 
-==================================================
-H. VERIFICATION / TESTING
-==================================================
-
-Verify carefully.
-
-At minimum verify:
-
-1. Signup modes
-- `waitlist_only` blocks new account creation
-- login still works
-- create-account click shows the waitlist modal
-- backend also rejects direct signup attempts in waitlist-only mode
-- `public` restores normal signup
-
-2. Reservation import + processing
-- import script reads normalized CSV correctly
-- processing script respects:
-  - tier priority
-  - backer number ascending within tier
-- preferred username checked first
-- backups checked in order
-- conflicts with real usernames blocked
-- conflicts with active reservations blocked
-- successful reservations create hashed claim codes
-- unresolved requests become `needs_followup`
-
-3. Confirmation + reopen-invite flow
-- confirmation email script marks sent timestamps correctly
-- reopen invite script sets 30-day claim windows correctly
-
-4. Claim flow inside normal public signup
-- `username/CLAIMCODE` works when valid
-- stored username excludes slash/code
-- invalid code rejected
-- wrong username + valid code rejected
-- expired/released reservation rejected
-- plain public signup cannot take an actively reserved username
-- normal public signup still works for non-reserved usernames
-
-5. Release flow
-- expired reservations are released correctly
-- released usernames become usable again
-
-6. Backer ad-toggle
-- only verified backers can access it
-- preference persists correctly
-- payload exposure is clean
-
-7. Builds / checks
-- run syntax checks
-- run relevant backend tests
-- run frontend build
-- note unrelated existing repo/test noise separately
+Do not stop after a patch without rerunning the scenario that found the issue.
 
 ==================================================
-I. IMPLEMENTATION CONSTRAINTS
+PHASE 6 — FINAL REGRESSION SWEEP
 ==================================================
 
-- use the existing Supabase-based architecture
-- match current service/controller style
-- do not refactor unrelated auth/profile systems
-- do not redesign badge visuals
-- do not build a giant admin dashboard
-- use Resend for reservation/fulfillment emails if email sending is implemented in this pass
-- keep scripts practical and operator-friendly
-- preserve existing backer badge ownership semantics
-- reuse the waitlist already present in the repo
-- make durable implementation choices that fit the codebase, even if the exact internal structure differs from these suggestions
+After stress/patch work, run a final verification sweep:
+
+- backend tests
+- syntax checks
+- admin portal build
+- visual/admin tests if runnable
+- any stress harness smoke reruns needed for confidence
+- manual inspection of touched UI for style drift or operator-UX regression
 
 ==================================================
-DELIVERABLES
+UI / CSS DISCIPLINE REQUIREMENT
 ==================================================
 
-Please implement and provide:
+Any admin portal UI changes must remain native to the existing portal.
 
-1. Migration SQL / migration files
-2. Username reservation tables and helper logic
-3. Signup gating for `waitlist_only|public`
-4. Reservation import script
-5. Reservation processing script
-6. Reservation confirmation email script
-7. Reopen invitation email script
-8. Expired reservation release script
-9. Public-signup claim flow using `username/CLAIMCODE`
-10. Permanent ad-toggle privilege for verified backers
-11. Minimal frontend changes for:
-   - waitlist modal on create-account
-   - reserved-username signup support
-   - backer ad-toggle
-12. Optional badge-code email support only if straightforward
-13. Final summary of:
-   - files changed
-   - why they changed
-   - exact CSV shape expected by import scripts
-   - env vars added
-   - commands run
-   - any unrelated pre-existing failures
+Rules:
+- do not introduce a new visual system
+- do not invent new colors unless already present
+- do not add consumer-app styling where the portal uses sharper control-panel styling
+- reuse existing portal panels, controls, inline warnings, spacing, borders, tone patterns, and field layouts
+- if new CSS is needed, keep it minimal and make it feel native
+- actively audit touched UI for style drift before finishing
 
 ==================================================
-IMPLEMENTATION QUALITY BAR
+NON-GOALS
 ==================================================
 
-This is not a hacky one-off.
+Do NOT:
+- reinterpret the architecture from scratch
+- redesign the portal
+- fake browser verification
+- fake Redis/protection readiness
+- run reckless destructive load against live real data
+- do giant unrelated refactors
+- leave the system unverified after making stress-found patches
 
-The goal is a clean and durable system where:
-- public signup can be paused cleanly
-- login remains unaffected
-- Kickstarter usernames can be reserved and later claimed during normal public signup
-- reservations expire correctly if unused
-- verified backers gain a permanent ad-toggle privilege
-- the waitlist becomes the bridge between the closed-signup phase and the public reopening
+==================================================
+SUCCESS CRITERIA
+==================================================
 
-Make the best implementation choices for this codebase as long as they clearly achieve that end goal.
+This pass is successful when:
+- Playwright/browser verification is truly unblocked and run, or is blocked for a precisely proven reason
+- Redis/protection readiness is actually verified and truthful
+- a controlled stress harness exists and was used meaningfully
+- important race/consistency/error-handling cracks were found and patched where possible
+- relevant scenarios were rerun after fixes
+- backend tests, syntax checks, and portal build still pass
+- touched UI remains visually native to the portal
+- the final report clearly distinguishes proven resilience from remaining unknowns
+- no destructive live production triggers were fired during this pass unless they were explicitly dry-run-safe or scoped to test-only data
+
+==================================================
+REQUIRED FINAL REPORT
+==================================================
+
+When done, produce a thorough report with these sections:
+
+1. Bigger-picture alignment
+- explain that this was the stress/resilience pass on top of the already-hardened architecture
+- explain what prerequisites had to be proven before stress began
+
+2. Catch-up summary
+- docs read
+- code inspected
+- environment constraints discovered
+
+3. Prerequisite verification
+- Playwright/browser verification status
+- exact dependency/env issues found or resolved
+- Redis/protection readiness status
+- what is now proven vs still environment-dependent
+
+4. Stress harness
+- what scripts/utilities/scenarios were created or used
+- what target routes/flows were selected
+- what metrics/signals were observed
+
+5. Stress findings
+- scenario-by-scenario summary
+- what broke
+- what was only environment-limited
+- what was just a bad test/harness issue
+
+6. Patches applied
+- exact bugs fixed
+- why the fix was correct
+- what scenario proved the fix afterward
+
+7. Re-run results
+- what was rerun
+- what stabilized
+- what remained partially unresolved
+
+8. Verification results
+- exact commands run
+- pass/fail results
+- visual/admin verification results
+- build/syntax/test results
+
+9. UI/CSS conformity audit
+- what portal screens/components changed
+- how visual consistency was preserved
+- any new CSS and why it was necessary
+
+10. Risks / remaining gaps
+- what still blocks calling the portal trustworthy under heavy real-world pressure
+- what should happen next
+
+11. Honest limits
+- what this pass did not prove
+- what remains for future resilience/hardening work
+
+==================================================
+QUALITY BAR
+==================================================
+
+This is privileged control-plane code and operator UI.
+
+Do not begin stress work until browser verification and Redis/protection readiness are actually checked.
+Then stress the system in a controlled, intelligent way.
+Patch real cracks.
+Rerun.
+Report honestly.

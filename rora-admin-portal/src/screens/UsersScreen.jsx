@@ -49,12 +49,12 @@ export default function UsersScreen() {
 
       <form className="toolbar toolbar--search" onSubmit={handleSearch}>
         <label className="field">
-          <span>Username or user ID</span>
+          <span>Username, user ID, or email</span>
           <input
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search privileged user history"
+            placeholder="Username, numeric id, or any string containing @"
           />
         </label>
         <div className="toolbar__action">
@@ -82,6 +82,7 @@ export default function UsersScreen() {
               <div className="stacked-cell">
                 <strong>@{user.username}</strong>
                 <span className="mono">{user.user_id}</span>
+                {user.email ? <span className="mono">{user.email}</span> : null}
               </div>
               <div className="tag-list">
                 <StatusBadge tone={user.is_banned ? "danger" : "accent"}>{user.is_banned ? "Banned" : "Active"}</StatusBadge>

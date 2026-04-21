@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { loadAccountDirectory } from "../lib/accountDirectory.js";
 import { api } from "../lib/api.js";
@@ -19,6 +20,7 @@ export default function FeedbackDetailScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
+  const [closeConfirm, setCloseConfirm] = useState(false);
 
   async function loadDetail() {
     setLoading(true);
@@ -211,15 +213,26 @@ export default function FeedbackDetailScreen() {
                 <button
                   type="button"
                   className="button button--ghost"
-                  onClick={() => {
-                    if (!window.confirm("Close this feedback thread?")) return;
-                    runAction("close", () => api.post(`/feedback/${feedbackId}/close`, {}));
-                  }}
-                  disabled={busy === "close" || feedback.status === "closed"}
+                  onClick={() => setCloseConfirm(true)}
+                  disabled={busy === "close" || feedback.status === "closed" || closeConfirm}
                 >
                   {busy === "close" ? "Closing…" : "Close feedback"}
                 </button>
               </div>
+              {closeConfirm ? (
+                <InlineConfirmPanel
+                  title="Close this feedback thread?"
+                  description="This stops active review. The author will no longer see it as open."
+                  confirmLabel="Close feedback"
+                  tone="warning"
+                  busy={busy === "close"}
+                  onSubmit={async () => {
+                    await runAction("close", () => api.post(`/feedback/${feedbackId}/close`, {}));
+                    setCloseConfirm(false);
+                  }}
+                  onCancel={() => setCloseConfirm(false)}
+                />
+              ) : null}
             </div>
           ) : null}
         </div>

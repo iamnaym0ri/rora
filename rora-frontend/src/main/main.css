@@ -8979,7 +8979,7 @@ body.main-shell-viewport-lock {
 .main-aesthetic-focus-media.main-carousel {
   position: relative;
   overflow: hidden;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 .main-carousel-viewport {
@@ -8989,7 +8989,7 @@ body.main-shell-viewport-lock {
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y pinch-zoom;
   scrollbar-width: none;
 }
 

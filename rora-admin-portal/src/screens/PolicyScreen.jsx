@@ -61,6 +61,8 @@ export default function PolicyScreen() {
     await api.post("/policy/create", {
       ...stepUpRequest.payload,
       stepUpToken: stepUp.stepUpToken,
+      reason: credentials.reason,
+      typedAck: credentials.typedAck,
     });
     setNotice(`Policy version ${stepUpRequest.payload.version} created.`);
     setStepUpRequest(null);
@@ -73,6 +75,8 @@ export default function PolicyScreen() {
     const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
     await api.post(`/policy/${stepUpRequest.policyId}/activate`, {
       stepUpToken: stepUp.stepUpToken,
+      reason: credentials.reason,
+      typedAck: credentials.typedAck,
     });
     setNotice(`Policy version ${stepUpRequest.version} activated.`);
     setStepUpRequest(null);
@@ -190,6 +194,11 @@ export default function PolicyScreen() {
                   title="Confirm policy version creation"
                   description="Creating a policy version requires step-up authentication."
                   confirmLabel="Verify and create"
+                  reasonLabel="Reason"
+                  reasonPlaceholder="e.g. moderation threshold update"
+                  reasonRequired
+                  typedAckLabel="Type CREATE POLICY"
+                  typedAckExpected="CREATE POLICY"
                   onCancel={() => setStepUpRequest(null)}
                   onSubmit={handleCreateStepUp}
                 />
@@ -250,6 +259,11 @@ export default function PolicyScreen() {
                         title={`Activate ${version.version}`}
                         description="Activating a policy version requires step-up authentication."
                         confirmLabel="Verify and activate"
+                        reasonLabel="Reason"
+                        reasonPlaceholder="e.g. approved policy rollout"
+                        reasonRequired
+                        typedAckLabel="Type ACTIVATE POLICY"
+                        typedAckExpected="ACTIVATE POLICY"
                         onCancel={() => setStepUpRequest(null)}
                         onSubmit={handleActivateStepUp}
                       />

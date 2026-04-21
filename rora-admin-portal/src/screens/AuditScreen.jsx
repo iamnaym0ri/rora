@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import JsonBlock from "../components/JsonBlock.jsx";
+import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime, formatTierLabel, getAccountLabel } from "../lib/format.js";
@@ -18,6 +19,14 @@ export default function AuditScreen() {
   const [targetTypeFilter, setTargetTypeFilter] = useState("");
   const [actorTierFilter, setActorTierFilter] = useState("all");
   const [since, setSince] = useState("");
+  const [page, setPage] = useState({ offset: 0, limit: 100 });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  useEffect(() => {
+    setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
+  }, [since]);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,8 +69,8 @@ export default function AuditScreen() {
       try {
         const payload = await api.get("/audit", {
           query: {
-            limit: 100,
-            offset: 0,
+            limit: page.limit,
+            offset: page.offset,
             since: since || undefined,
           },
         });
@@ -86,7 +95,7 @@ export default function AuditScreen() {
     return () => {
       cancelled = true;
     };
-  }, [can, since]);
+  }, [can, since, page.offset, page.limit, reloadKey]);
 
   const visibleEvents = useMemo(
     () =>
@@ -167,7 +176,12 @@ export default function AuditScreen() {
       <div className="table-shell">
         <div className="table-meta">
           <span>{loading ? "Loading audit log…" : `${visibleEvents.length} events`}</span>
-          <span className="muted">Viewer: {account?.username || "Unknown"}</span>
+          <div className="table-meta__actions">
+            <span className="muted">Viewer: {account?.username || "Unknown"}</span>
+            <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </div>
 
         <div className="table-scroll">
@@ -229,6 +243,14 @@ export default function AuditScreen() {
             </tbody>
           </table>
         </div>
+        <Paginator
+          offset={page.offset}
+          limit={page.limit}
+          loadedCount={events.length}
+          disabled={loading}
+          label="events"
+          onChange={setPage}
+        />
       </div>
     </section>
   );

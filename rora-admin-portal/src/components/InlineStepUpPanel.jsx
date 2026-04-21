@@ -4,12 +4,19 @@ export default function InlineStepUpPanel({
   title,
   description,
   confirmLabel = "Confirm",
+  reasonLabel = "",
+  reasonPlaceholder = "",
+  reasonRequired = false,
+  typedAckLabel = "",
+  typedAckExpected = "",
   onSubmit,
   onCancel,
 }) {
   const [form, setForm] = useState({
     password: "",
     totpCode: "",
+    reason: "",
+    typedAck: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -19,11 +26,28 @@ export default function InlineStepUpPanel({
     setSubmitting(true);
     setError("");
 
+    if (reasonRequired && !form.reason.trim()) {
+      setError("Reason is required.");
+      setSubmitting(false);
+      return;
+    }
+    if (typedAckExpected && form.typedAck.trim().toUpperCase() !== typedAckExpected.toUpperCase()) {
+      setError(`Type ${typedAckExpected} to confirm.`);
+      setSubmitting(false);
+      return;
+    }
+
     try {
-      await onSubmit(form);
+      await onSubmit({
+        ...form,
+        reason: form.reason.trim(),
+        typedAck: form.typedAck.trim(),
+      });
       setForm({
         password: "",
         totpCode: "",
+        reason: "",
+        typedAck: "",
       });
     } catch (submitError) {
       setError(submitError?.message || "Step-up verification failed");
@@ -45,6 +69,35 @@ export default function InlineStepUpPanel({
           </button>
         ) : null}
       </div>
+
+      {reasonLabel || typedAckExpected ? (
+        <div className="field-grid field-grid--two">
+          {reasonLabel ? (
+            <label className="field">
+              <span>{reasonLabel}{reasonRequired ? " *" : ""}</span>
+              <input
+                type="text"
+                value={form.reason}
+                onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))}
+                placeholder={reasonPlaceholder}
+                required={reasonRequired}
+              />
+            </label>
+          ) : null}
+          {typedAckExpected ? (
+            <label className="field">
+              <span>{typedAckLabel || "Typed acknowledgement"}</span>
+              <input
+                type="text"
+                value={form.typedAck}
+                onChange={(event) => setForm((current) => ({ ...current, typedAck: event.target.value }))}
+                placeholder={typedAckExpected}
+                required
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="field-grid field-grid--two">
         <label className="field">

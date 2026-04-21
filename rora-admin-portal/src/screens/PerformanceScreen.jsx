@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api.js";
 import { DEFAULT_PERFORMANCE_RANGE_DAYS } from "../lib/constants.js";
-import { formatDateInput, formatDurationMinutes, formatPercentage } from "../lib/format.js";
+import { formatDateInput, formatPercentage } from "../lib/format.js";
 
 function defaultDateRange() {
   const now = new Date();
@@ -84,13 +84,12 @@ export default function PerformanceScreen() {
                 <th>Reports resolved</th>
                 <th>Escalation rate</th>
                 <th>Reversal rate</th>
-                <th>Avg time to decision</th>
               </tr>
             </thead>
             <tbody>
               {!loading && !mods.length ? (
                 <tr>
-                  <td colSpan={10}><div className="empty-state">No mod metrics are available for this range.</div></td>
+                  <td colSpan={9}><div className="empty-state">No mod metrics are available for this range.</div></td>
                 </tr>
               ) : null}
 
@@ -105,7 +104,6 @@ export default function PerformanceScreen() {
                   <td>{mod.reports_resolved}</td>
                   <td className={Number(mod.escalation_rate || 0) > 0.4 ? "metric-amber mono" : "mono"}>{formatPercentage(mod.escalation_rate)}</td>
                   <td className={Number(mod.reversal_rate || 0) > 0.2 ? "metric-amber mono" : "mono"}>{formatPercentage(mod.reversal_rate)}</td>
-                  <td className="mono">{formatDurationMinutes(null)}</td>
                 </tr>
               ))}
             </tbody>

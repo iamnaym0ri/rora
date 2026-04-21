@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { formatTierLabel } from "../lib/format.js";
@@ -18,6 +18,10 @@ export default function DashboardScreen() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshedAt, setRefreshedAt] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +42,7 @@ export default function DashboardScreen() {
             openFeedback: payload?.openFeedback == null ? null : Number(payload.openFeedback || 0),
             assignedToMe: Number(payload?.assignedToMe || 0),
           });
+          setRefreshedAt(new Date());
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -55,7 +60,7 @@ export default function DashboardScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const cards = [
     { key: "pendingReview", label: "Pending Review", value: stats.pendingReview, to: "/queue?tab=pending" },
@@ -74,7 +79,18 @@ export default function DashboardScreen() {
           <p className="eyebrow">Overview</p>
           <h1>Dashboard</h1>
         </div>
+        <div className="inline-actions">
+          <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
       </div>
+
+      {refreshedAt ? (
+        <div className="screen-note" style={{ marginTop: "-0.25rem" }}>
+          Last refreshed {refreshedAt.toLocaleTimeString()}
+        </div>
+      ) : null}
 
       {error ? <div className="inline-error">{error}</div> : null}
 

@@ -1,6 +1,6 @@
-import { LogOut, PencilLine, Plus } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { LogOut, Menu, PencilLine, Plus, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import StatusBadge from "./StatusBadge.jsx";
 import { formatCountdown, formatDateTime, formatTierLabel } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
@@ -47,7 +47,9 @@ export default function PortalShell() {
   } = usePortal();
   const [now, setNow] = useState(Date.now());
   const [uploadError, setUploadError] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const pfpInputRef = useRef(null);
+  const location = useLocation();
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -56,6 +58,19 @@ export default function PortalShell() {
 
     return () => window.clearInterval(timer);
   }, []);
+
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setDrawerOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
 
   const visibleGroups = useMemo(
     () => NAV_GROUPS.map((group) => group.filter((item) => !item.actions?.length || hasAnyAction(item.actions))).filter((group) => group.length),
@@ -78,7 +93,7 @@ export default function PortalShell() {
   }
 
   return (
-    <div className="portal-shell">
+    <div className={`portal-shell${drawerOpen ? " is-drawer-open" : ""}`}>
       {appearance.backgroundImage ? (
         <>
           <div className="portal-shell__backdrop" style={{ backgroundImage: `url(${appearance.backgroundImage})` }} />
@@ -86,7 +101,24 @@ export default function PortalShell() {
         </>
       ) : null}
 
-      <aside className="portal-sidebar">
+      <button
+        type="button"
+        className="portal-drawer-toggle"
+        onClick={() => setDrawerOpen((prev) => !prev)}
+        aria-label={drawerOpen ? "Close navigation drawer" : "Open navigation drawer"}
+        aria-expanded={drawerOpen}
+        aria-controls="portal-sidebar"
+      >
+        {drawerOpen ? <X size={18} /> : <Menu size={18} />}
+      </button>
+
+      <div
+        className="portal-drawer-scrim"
+        onClick={closeDrawer}
+        aria-hidden="true"
+      />
+
+      <aside id="portal-sidebar" className="portal-sidebar">
         <div className="portal-sidebar__head">
           <p className="eyebrow">Privileged portal</p>
           <h1>Rora</h1>

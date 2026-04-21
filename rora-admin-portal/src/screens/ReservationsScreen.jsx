@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
+import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
+import { obtainStepUpToken } from "../lib/stepUp.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 const STATUS_TONE = {
@@ -372,16 +374,39 @@ function ConfirmationBlastPanel() {
     }
   }
 
-  async function execute(dryRun) {
+  async function executeDry() {
     setBusy(true);
     setError("");
     setResult(null);
     try {
-      const payload = await api.post("/fulfillment/reservations/confirmation-blast/execute", { limit: Number(limit) || 500, dryRun });
+      const payload = await api.post("/fulfillment/reservations/confirmation-blast/execute", { limit: Number(limit) || 500, dryRun: true });
       setResult(payload);
       setArmed(false);
     } catch (err) {
       setError(err?.message || "Blast failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function executeLive({ password, totpCode, reason, typedAck }) {
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const payload = await api.post("/fulfillment/reservations/confirmation-blast/execute", {
+        limit: Number(limit) || 500,
+        dryRun: false,
+        stepUpToken,
+        reason,
+        typedAck,
+      });
+      setResult(payload);
+      setArmed(false);
+    } catch (err) {
+      setError(err?.message || "Blast failed.");
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -404,17 +429,22 @@ function ConfirmationBlastPanel() {
 
       {!armed ? (
         <div className="inline-actions inline-actions--wrap">
-          <button type="button" className="button button--ghost" onClick={() => execute(true)} disabled={busy}>Dry run</button>
+          <button type="button" className="button button--ghost" onClick={executeDry} disabled={busy}>Dry run</button>
           <button type="button" className="button button--danger" onClick={() => setArmed(true)} disabled={busy || !preview || !preview.pending}>Arm execute</button>
         </div>
       ) : (
-        <div className="batch-bar__confirm">
-          <p>Send up to <strong>{limit}</strong> confirmation emails now?</p>
-          <div className="inline-actions inline-actions--wrap">
-            <button type="button" className="button button--danger" onClick={() => execute(false)} disabled={busy}>Send now</button>
-            <button type="button" className="button button--ghost" onClick={() => setArmed(false)} disabled={busy}>Cancel</button>
-          </div>
-        </div>
+        <InlineStepUpPanel
+          title={`Send up to ${limit} confirmation emails`}
+          description="This triggers outbound mail to backers. Re-enter credentials to confirm."
+          confirmLabel={busy ? "Sending…" : "Send now"}
+          reasonLabel="Reason"
+          reasonPlaceholder="e.g. reserved-email catch-up batch"
+          reasonRequired
+          typedAckLabel="Type SEND CONFIRMATION BLAST"
+          typedAckExpected="SEND CONFIRMATION BLAST"
+          onSubmit={executeLive}
+          onCancel={() => setArmed(false)}
+        />
       )}
 
       {result ? (
@@ -448,7 +478,7 @@ function ReopenBlastPanel() {
     }
   }
 
-  async function execute(dryRun) {
+  async function executeDry() {
     setBusy(true);
     setError("");
     setResult(null);
@@ -456,12 +486,36 @@ function ReopenBlastPanel() {
       const payload = await api.post("/fulfillment/reservations/reopen-blast/execute", {
         limit: Number(limit) || 500,
         days: Number(days) || 30,
-        dryRun,
+        dryRun: true,
       });
       setResult(payload);
       setArmed(false);
     } catch (err) {
       setError(err?.message || "Blast failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function executeLive({ password, totpCode, reason, typedAck }) {
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const payload = await api.post("/fulfillment/reservations/reopen-blast/execute", {
+        limit: Number(limit) || 500,
+        days: Number(days) || 30,
+        dryRun: false,
+        stepUpToken,
+        reason,
+        typedAck,
+      });
+      setResult(payload);
+      setArmed(false);
+    } catch (err) {
+      setError(err?.message || "Blast failed.");
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -485,17 +539,22 @@ function ReopenBlastPanel() {
 
       {!armed ? (
         <div className="inline-actions inline-actions--wrap">
-          <button type="button" className="button button--ghost" onClick={() => execute(true)} disabled={busy}>Dry run</button>
+          <button type="button" className="button button--ghost" onClick={executeDry} disabled={busy}>Dry run</button>
           <button type="button" className="button button--danger" onClick={() => setArmed(true)} disabled={busy || !preview || !preview.pending}>Arm execute</button>
         </div>
       ) : (
-        <div className="batch-bar__confirm">
-          <p>Send up to <strong>{limit}</strong> reopen invites now with a <strong>{days}-day</strong> claim window?</p>
-          <div className="inline-actions inline-actions--wrap">
-            <button type="button" className="button button--danger" onClick={() => execute(false)} disabled={busy}>Send now</button>
-            <button type="button" className="button button--ghost" onClick={() => setArmed(false)} disabled={busy}>Cancel</button>
-          </div>
-        </div>
+        <InlineStepUpPanel
+          title={`Send up to ${limit} reopen invites (${days}-day claim window)`}
+          description="Issues fresh claim codes and emails the reopen invite. Re-enter credentials to confirm."
+          confirmLabel={busy ? "Sending…" : "Send now"}
+          reasonLabel="Reason"
+          reasonPlaceholder="e.g. public reopen campaign"
+          reasonRequired
+          typedAckLabel="Type SEND REOPEN BLAST"
+          typedAckExpected="SEND REOPEN BLAST"
+          onSubmit={executeLive}
+          onCancel={() => setArmed(false)}
+        />
       )}
 
       {result ? (

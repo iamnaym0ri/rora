@@ -11,9 +11,13 @@
  */
 
 import * as accountModel from "./privilegeAccountModel.js";
-import * as authService from "./privilegeAuthService.js";
 import * as auditService from "./privilegeAuditService.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
+import {
+  assertNoSelfTarget,
+  assertTargetTierAsymmetry,
+  invalidatePrivilegedSessionsFor,
+} from "./privilegeSafetyGuard.js";
 import { logger } from "../../shared/logger.js";
 import {
   PRIVILEGE_TIERS,
@@ -33,6 +37,12 @@ import {
  */
 export async function createAccount(actor, params, reqContext = {}) {
   const { username, password, tier, linkedUserId = null, ipAllowlist = [] } = params;
+  if (tier !== PRIVILEGE_TIERS.MOD && tier !== PRIVILEGE_TIERS.ADMIN) {
+    throw Object.assign(new Error("Unsupported privileged account tier"), {
+      status: 400,
+      code: "invalid_privileged_tier",
+    });
+  }
 
   // ── Permission check ──
   const action = tier === PRIVILEGE_TIERS.ADMIN ? "promote_admin" : "promote_mod";
@@ -99,13 +109,16 @@ export async function suspendAccount(actor, targetAccountId, reqContext = {}) {
     sessionId: reqContext.sessionId,
   });
 
-  // Cannot suspend self
-  if (actor.id === targetAccountId) {
-    throw Object.assign(new Error("Cannot suspend your own account"), { status: 400 });
-  }
+  assertNoSelfTarget({ actor, targetAccountId, action: "force_account_suspend" });
 
   await accountModel.suspendAccount(targetAccountId);
-  await authService.invalidateAllSessions(targetAccountId);
+  await invalidatePrivilegedSessionsFor({
+    targetAccountId,
+    reason: "privileged_account_suspended",
+    actor,
+    session: { id: reqContext.sessionId },
+    ipAddress: reqContext.ipAddress,
+  });
 
   auditService.recordAuditEvent({
     actorAccountId: actor.id,
@@ -138,12 +151,16 @@ export async function revokeAccount(actor, targetAccountId, reqContext = {}) {
     throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
   }
 
-  if (actor.id === targetAccountId) {
-    throw Object.assign(new Error("Cannot revoke your own account"), { status: 400 });
-  }
+  assertNoSelfTarget({ actor, targetAccountId, action });
 
   await accountModel.revokeAccount(targetAccountId, actor.id);
-  await authService.invalidateAllSessions(targetAccountId);
+  await invalidatePrivilegedSessionsFor({
+    targetAccountId,
+    reason: "privileged_account_revoked",
+    actor,
+    session: { id: reqContext.sessionId },
+    ipAddress: reqContext.ipAddress,
+  });
 
   auditService.recordAuditEvent({
     actorAccountId: actor.id,
@@ -209,10 +226,17 @@ export async function demoteAccount(actor, targetAccountId, newTier, reqContext 
   if (requiresStepUp(action) && !reqContext.stepUpVerified) {
     throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
   }
+  assertNoSelfTarget({ actor, targetAccountId, action });
+  assertTargetTierAsymmetry({ actor, target, action });
 
   await accountModel.updateAccount(targetAccountId, { tier: newTier });
-  // Invalidate sessions so they re-authenticate at new tier
-  await authService.invalidateAllSessions(targetAccountId);
+  await invalidatePrivilegedSessionsFor({
+    targetAccountId,
+    reason: "privileged_account_demoted",
+    actor,
+    session: { id: reqContext.sessionId },
+    ipAddress: reqContext.ipAddress,
+  });
 
   auditService.recordAuditEvent({
     actorAccountId: actor.id,
@@ -267,6 +291,8 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
     ipAddress: reqContext.ipAddress,
     sessionId: reqContext.sessionId,
   });
+  assertNoSelfTarget({ actor, targetAccountId, action: "reset_privileged_credentials" });
+  assertTargetTierAsymmetry({ actor, target, action: "reset_privileged_credentials" });
 
   let newTotpSecret = null;
 
@@ -282,8 +308,13 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
     newTotpSecret = await accountModel.resetTotpSecret(targetAccountId);
   }
 
-  // Invalidate sessions after credential reset
-  await authService.invalidateAllSessions(targetAccountId);
+  await invalidatePrivilegedSessionsFor({
+    targetAccountId,
+    reason: "privileged_credentials_reset",
+    actor,
+    session: { id: reqContext.sessionId },
+    ipAddress: reqContext.ipAddress,
+  });
 
   auditService.recordAuditEvent({
     actorAccountId: actor.id,
@@ -301,4 +332,44 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
   }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
 
   return { reset: true, newTotpSecret };
+}
+
+/**
+ * Update the IP allowlist on a privileged account.
+ * Admin can edit Mod allowlists; Root can edit any.
+ */
+export async function updateIpAllowlist(actor, targetAccountId, ipAllowlist, reqContext = {}) {
+  const target = await accountModel.getAccountById(targetAccountId);
+  if (!target) throw Object.assign(new Error("Account not found"), { status: 404 });
+
+  const action = target.tier === PRIVILEGE_TIERS.ADMIN || target.tier === PRIVILEGE_TIERS.ROOT
+    ? "manage_admins"
+    : "manage_mods";
+  assertCan(actor, action, {
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  });
+
+  const cleaned = Array.isArray(ipAllowlist)
+    ? ipAllowlist.map((entry) => String(entry || "").trim()).filter(Boolean)
+    : [];
+
+  const updated = await accountModel.updateAccount(targetAccountId, { ip_allowlist: cleaned });
+
+  auditService.recordAuditEvent({
+    actorAccountId: actor.id,
+    actorTier: actor.tier,
+    actionType: "ip_allowlist_updated",
+    targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
+    targetId: targetAccountId,
+    payload: {
+      targetUsername: target.username,
+      previous: target.ip_allowlist || [],
+      next: cleaned,
+    },
+    ipAddress: reqContext.ipAddress,
+    sessionId: reqContext.sessionId,
+  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
+
+  return { account: updated };
 }

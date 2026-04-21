@@ -13,9 +13,10 @@ import crypto from "crypto";
 import privilegeSessionMiddleware, { cookieOptions, getCookieName } from "./privilegeSessionMiddleware.js";
 import * as authService from "./privilegeAuthService.js";
 import * as managementService from "./privilegeManagementService.js";
+import * as accountModel from "./privilegeAccountModel.js";
 import * as auditService from "./privilegeAuditService.js";
 import * as emergencyService from "./emergencyService.js";
-import { assertCan, requiresStepUp, getAvailableActions, canDo } from "./privilegePolicyGate.js";
+import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
 import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
@@ -49,6 +50,10 @@ import {
   setEmailSenderMode,
 } from "../../roraArch/contracts/systemSettings.js";
 import * as adminOpsService from "../../roraArch/services/adminOpsService.js";
+import * as executionIntentService from "./executionIntentService.js";
+import * as opsRunLedger from "./opsRunLedgerService.js";
+import * as privilegeSafety from "./privilegeSafetyGuard.js";
+import opsRouter from "./router/opsRouter.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -233,47 +238,206 @@ router.post("/auth/step-up", async (req, res) => {
       return res.status(401).json({ error: "Step-up verification failed" });
     }
 
-    // Issue a short-lived step-up token (5 minutes)
-    const stepUpToken = crypto.randomBytes(32).toString("base64url");
-    const expiry = Date.now() + 5 * 60 * 1000;
-
-    // Store in-memory (keyed to session)
-    _stepUpTokens.set(req.privilegedSession.id, { token: stepUpToken, expiry });
-
-    return res.json({ stepUpToken, expiresIn: 300 });
+    const { token, expiresAt } = await authService.issueStepUpToken(req.privilegedSession.id);
+    const expiresIn = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+    return res.json({ stepUpToken: token, expiresIn });
   } catch (err) {
     return res.status(500).json({ error: "Step-up verification failed" });
   }
 });
 
-// Step-up token store (in-memory, per-session)
-const _stepUpTokens = new Map();
-
-// Helper: verify step-up token for the current request
-function verifyStepUpToken(req) {
+// Consume the step-up token attached to this request (if any). The client
+// only sends the token on a request that needs step-up, so consuming here
+// matches intent: token present → consume. One-time use is enforced by the
+// auth service when the hash matches.
+async function reqContext(req) {
   const token = req.body?.stepUpToken || req.get("x-step-up-token") || "";
-  if (!token) return false;
-
-  const entry = _stepUpTokens.get(req.privilegedSession.id);
-  if (!entry) return false;
-  if (Date.now() > entry.expiry) {
-    _stepUpTokens.delete(req.privilegedSession.id);
-    return false;
-  }
-
-  const valid = crypto.timingSafeEqual(Buffer.from(token), Buffer.from(entry.token));
-  if (valid) {
-    _stepUpTokens.delete(req.privilegedSession.id); // one-time use
-  }
-  return valid;
-}
-
-function reqContext(req) {
+  const stepUpVerified = token
+    ? await authService.consumeStepUpToken(req.privilegedSession.id, token)
+    : false;
   return {
     ipAddress: req.ip,
     sessionId: req.privilegedSession.id,
-    stepUpVerified: verifyStepUpToken(req),
+    stepUpVerified,
   };
+}
+
+// ─── Action-bound execution authorization ──────────────────────────
+//
+// For action-bound flows the client does:
+//   1. step-up → stepUpToken
+//   2. POST /auth/execution-intent/issue with stepUpToken + action + scope
+//   3. POST .../execute with intentToken + the same scope
+//
+// During this rollout batch, the execute routes ALSO accept a bare
+// stepUpToken (the pre-intent behavior). When that fallback is taken, the
+// router emits a `execution_intent_fallback` audit event so Codex can track
+// remaining un-migrated callers. Once frontends are migrated, the fallback
+// can be removed and the action becomes strictly intent-bound.
+
+router.post("/auth/execution-intent/issue", async (req, res) => {
+  try {
+    const ctx = await reqContext(req);
+    if (!ctx.stepUpVerified) {
+      return res.status(403).json({
+        code: "step_up_required",
+        error: "Step-up authentication required before issuing an execution intent",
+      });
+    }
+
+    const { action, targetType = null, targetId = null, scope = {}, previewPayload } =
+      req.body || {};
+    if (!action || typeof action !== "string") {
+      return res.status(400).json({ code: "intent_action_required", error: "action required" });
+    }
+    if (!privilegeSafety.requiresExecutionIntent(action)) {
+      return res.status(400).json({
+        code: "intent_not_applicable",
+        error: "This action does not support execution intents",
+      });
+    }
+    assertCan(req.privilegedActor, action, {
+      ipAddress: ctx.ipAddress,
+      sessionId: ctx.sessionId,
+    });
+
+    const { token, intentId, expiresAt } = await executionIntentService.issueIntent({
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      action,
+      targetType,
+      targetId,
+      scope,
+      previewPayload,
+      ipAddress: ctx.ipAddress,
+    });
+    const expiresIn = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+    return res.json({ intentToken: token, intentId, expiresIn });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// Consume an execution intent for an action, or fall back to step-up.
+//
+// On success returns `{ ctx, intentId }` where `intentId` is set only when
+// the intent path was taken.
+// On failure responds to `res` and returns null — callers must early-return.
+async function requireExecutionIntentOrStepUp(req, res, { action, targetType = null, targetId = null, scope = {}, previewPayload }) {
+  const ctx = {
+    ipAddress: req.ip,
+    sessionId: req.privilegedSession.id,
+    stepUpVerified: false,
+  };
+  const intentToken = req.body?.intentToken || req.get("x-execution-intent") || "";
+  if (intentToken) {
+    try {
+      const consumed = await executionIntentService.consumeIntent({
+        plaintextToken: intentToken,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        action,
+        targetType,
+        targetId,
+        scope,
+        previewPayload,
+        ipAddress: ctx.ipAddress,
+      });
+      ctx.stepUpVerified = true; // intent implies a prior step-up
+      return { ctx, intentId: consumed.intentId };
+    } catch (err) {
+      res.status(err.status || 403).json({
+        error: err.message,
+        code: err.code || "intent_denied",
+        details: err.details || null,
+      });
+      return null;
+    }
+  }
+
+  // Transitional fallback: accept a bare stepUpToken for callers not yet
+  // migrated. Emit an audit event so Codex can track remaining callers.
+  const stepUpToken = req.body?.stepUpToken || req.get("x-step-up-token") || "";
+  if (!stepUpToken) {
+    res.status(403).json({ code: "intent_or_step_up_required", error: "Execution intent or step-up token required" });
+    return null;
+  }
+  const verified = await authService.consumeStepUpToken(req.privilegedSession.id, stepUpToken);
+  if (!verified) {
+    res.status(403).json({ code: "step_up_required", error: "Step-up authentication required" });
+    return null;
+  }
+  let scopeHash = null;
+  let previewFingerprint = null;
+  try {
+    scopeHash = executionIntentService.hashScope(scope);
+    previewFingerprint = executionIntentService.hashPreviewFingerprint(previewPayload);
+  } catch {
+    // The run ledger will reject invalid scope before mutation; keep fallback
+    // audit best-effort so audit logging never changes authorization outcome.
+  }
+  auditService.recordAuditEvent({
+    actorAccountId: req.privilegedActor.id,
+    actorTier: req.privilegedActor.tier,
+    actionType: "execution_intent_fallback",
+    targetType: targetType || null,
+    targetId: targetId != null ? String(targetId) : null,
+    payload: {
+      action,
+      targetType: targetType || null,
+      targetId: targetId != null ? String(targetId) : null,
+      scopeHash,
+      previewFingerprint,
+      note: "legacy stepUpToken accepted; migrate caller to execution intents",
+    },
+    ipAddress: ctx.ipAddress,
+    sessionId: ctx.sessionId,
+  }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+  ctx.stepUpVerified = true;
+  return { ctx, intentId: null };
+}
+
+function readStrongApproval(req) {
+  return {
+    typedAck: String(req.body?.typedAck || req.body?.acknowledgement || "").trim(),
+    reason: String(req.body?.reason || "").trim(),
+  };
+}
+
+function requireStrongApproval(req, res, { typedAck, reasonRequired = true }) {
+  const approval = readStrongApproval(req);
+  if (typedAck && approval.typedAck.toUpperCase() !== String(typedAck).toUpperCase()) {
+    res.status(400).json({
+      code: "typed_ack_required",
+      error: `Type ${typedAck} to confirm this privileged action`,
+    });
+    return null;
+  }
+  if (reasonRequired && !approval.reason) {
+    res.status(400).json({ code: "reason_required", error: "Reason is required" });
+    return null;
+  }
+  return approval;
+}
+
+// Authorize an appeal action.
+// Admins/Roots with `action_appeal` can action any appeal.
+// Mods with `action_appeal_own` can action only appeals on decisions they made.
+async function assertAppealActionAuthority(actor, appealId) {
+  if (canDo(actor, "action_appeal")) return;
+  if (!canDo(actor, "action_appeal_own")) {
+    throw Object.assign(new Error("Forbidden"), { status: 403 });
+  }
+  const { data: appeal, error } = await supabase
+    .from("appeal_submissions")
+    .select("subject_type, subject_id")
+    .eq("id", appealId)
+    .maybeSingle();
+  if (error || !appeal) throw Object.assign(new Error("Appeal not found"), { status: 404 });
+  const state = await repository.getSubjectState(appeal.subject_type, appeal.subject_id);
+  if (!state || state.actioned_by !== actor.id) {
+    throw Object.assign(new Error("Forbidden — appeal is not on a decision you authored"), { status: 403 });
+  }
 }
 
 async function restoreContentWithScope({ actor, subjectType, subjectId }) {
@@ -1039,43 +1203,81 @@ router.post("/users/:userId/erase", async (req, res) => {
     const userId = parseInt(req.params.userId);
     if (!userId || isNaN(userId)) return res.status(400).json({ error: "Invalid user ID" });
 
-    // Root-only, requires step-up
     assertCan(actor, "erase_user");
-    if (requiresStepUp("erase_user") && !req.stepUpVerified) {
-      return res.status(403).json({ code: "step_up_required", error: "Step-up authentication required for account erasure" });
-    }
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "ERASE USER",
+      reasonRequired: true,
+    });
+    if (!approval) return;
 
-    // Atomic cascade — single DB transaction, all-or-nothing
-    const { data: result, error: rpcErr } = await supabase.rpc("erase_user_cascade", {
-      p_user_id: userId,
+    const action = "erase_user";
+    const scope = { userId, mode: "erase", approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "user",
+      targetId: String(userId),
+      scope,
+    });
+    if (!gate) return;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor,
+      session: req.privilegedSession,
+      scope,
+      dryRun: false,
+      intentId: gate.intentId,
+      ipAddress: req.ip,
     });
 
-    if (rpcErr) {
-      // RPC raised an exception — nothing was deleted
-      logger.error({ err: rpcErr, userId, context: "eraseUser" }, "Atomic erase failed — rolled back");
-      const status = rpcErr.message?.includes("not found") ? 404 : 500;
-      return res.status(status).json({ error: rpcErr.message });
-    }
+    try {
+      // Atomic cascade — single DB transaction, all-or-nothing
+      const { data: result, error: rpcErr } = await supabase.rpc("erase_user_cascade", {
+        p_user_id: userId,
+      });
 
-    // ── Audit log (fire-and-forget, after successful erase) ──
-    auditService.recordAuditEvent({
-      actorAccountId: actor.id,
-      actorTier: actor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.USER_ERASED,
-      targetType: PRIV_AUDIT_TARGETS.USER,
-      targetId: String(userId),
-      payload: {
-        username: result?.username,
+      if (rpcErr) {
+        // RPC raised an exception — nothing was deleted
+        logger.error({ err: rpcErr, userId, context: "eraseUser" }, "Atomic erase failed — rolled back");
+        const status = rpcErr.message?.includes("not found") ? 404 : 500;
+        const rpcError = new Error(rpcErr.message);
+        rpcError.status = status;
+        throw rpcError;
+      }
+
+      await opsRunLedger.completeRun(run.id, {
+        username: result?.username || null,
         subAccountsErased: result?.sub_accounts_erased || 0,
         postsErased: result?.posts_erased || 0,
         boardsErased: result?.boards_erased || 0,
-      },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-      stepUpVerified: true,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      });
 
-    return res.json({ erased: true, ...result });
+      // ── Audit log (fire-and-forget, after successful erase) ──
+      auditService.recordAuditEvent({
+        actorAccountId: actor.id,
+        actorTier: actor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.USER_ERASED,
+        targetType: PRIV_AUDIT_TARGETS.USER,
+        targetId: String(userId),
+        payload: {
+          username: result?.username,
+          subAccountsErased: result?.sub_accounts_erased || 0,
+          postsErased: result?.posts_erased || 0,
+          boardsErased: result?.boards_erased || 0,
+          reason: approval.reason,
+          runId: run.id,
+          intentId: gate.intentId,
+        },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+        stepUpVerified: gate.ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      return res.json({ erased: true, ...result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1090,33 +1292,64 @@ router.post("/users/:userId/purge-records", async (req, res) => {
     if (!userId || isNaN(userId)) return res.status(400).json({ error: "Invalid user ID" });
 
     assertCan(actor, "erase_user");
-    if (requiresStepUp("erase_user") && !req.stepUpVerified) {
-      return res.status(403).json({ code: "step_up_required", error: "Step-up authentication required for record purge" });
-    }
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "PURGE USER RECORDS",
+      reasonRequired: true,
+    });
+    if (!approval) return;
 
-    const { data: result, error: rpcErr } = await supabase.rpc("purge_user_mod_records", {
-      p_user_id: userId,
+    const action = "erase_user";
+    const scope = { userId, mode: "purge_records", approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "user",
+      targetId: String(userId),
+      scope,
+    });
+    if (!gate) return;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor,
+      session: req.privilegedSession,
+      scope,
+      dryRun: false,
+      intentId: gate.intentId,
+      ipAddress: req.ip,
     });
 
-    if (rpcErr) {
-      logger.error({ err: rpcErr, userId, context: "purgeRecords" }, "Record purge failed");
-      const status = rpcErr.message?.includes("still exists") ? 400 : 500;
-      return res.status(status).json({ error: rpcErr.message });
+    try {
+      const { data: result, error: rpcErr } = await supabase.rpc("purge_user_mod_records", {
+        p_user_id: userId,
+      });
+
+      if (rpcErr) {
+        logger.error({ err: rpcErr, userId, context: "purgeRecords" }, "Record purge failed");
+        const status = rpcErr.message?.includes("still exists") ? 400 : 500;
+        const rpcError = new Error(rpcErr.message);
+        rpcError.status = status;
+        throw rpcError;
+      }
+
+      await opsRunLedger.completeRun(run.id, result);
+
+      auditService.recordAuditEvent({
+        actorAccountId: actor.id,
+        actorTier: actor.tier,
+        actionType: "mod_records_purged",
+        targetType: PRIV_AUDIT_TARGETS.USER,
+        targetId: String(userId),
+        payload: { ...result, reason: approval.reason, runId: run.id, intentId: gate.intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+        stepUpVerified: gate.ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      return res.json({ purged: true, ...result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
     }
-
-    auditService.recordAuditEvent({
-      actorAccountId: actor.id,
-      actorTier: actor.tier,
-      actionType: "mod_records_purged",
-      targetType: PRIV_AUDIT_TARGETS.USER,
-      targetId: String(userId),
-      payload: result,
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-      stepUpVerified: true,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
-
-    return res.json({ purged: true, ...result });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1127,7 +1360,8 @@ router.post("/users/:userId/purge-records", async (req, res) => {
 router.get("/accounts", async (req, res) => {
   try {
     const tier = req.query.tier || null;
-    const accounts = await managementService.listAccounts(req.privilegedActor, { tier });
+    const includeInactive = String(req.query.includeInactive || "") === "true";
+    const accounts = await managementService.listAccounts(req.privilegedActor, { tier, includeInactive });
     return res.json({ accounts });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -1136,17 +1370,80 @@ router.get("/accounts", async (req, res) => {
 
 router.post("/accounts/create", async (req, res) => {
   try {
-    const ctx = reqContext(req);
-    const { account, totpSecretPlain } = await managementService.createAccount(
-      req.privilegedActor,
-      req.body,
-      ctx
-    );
+    const requestedTier = String(req.body?.tier || "").trim();
+    if (requestedTier !== PRIVILEGE_TIERS.MOD && requestedTier !== PRIVILEGE_TIERS.ADMIN) {
+      return res.status(400).json({
+        error: "Unsupported privileged account tier",
+        code: "invalid_privileged_tier",
+      });
+    }
+    let ctx = null;
+    let run = null;
+    let intentId = null;
 
-    return res.status(201).json({
-      account: { id: account.id, username: account.username, tier: account.tier },
-      totpSecret: totpSecretPlain, // shown once for initial TOTP setup
-    });
+    if (requestedTier === PRIVILEGE_TIERS.ADMIN) {
+      const action = "promote_admin";
+      assertCan(req.privilegedActor, action);
+      const approval = requireStrongApproval(req, res, {
+        typedAck: "CREATE ADMIN ACCOUNT",
+        reasonRequired: true,
+      });
+      if (!approval) return;
+      const ipAllowlist = Array.isArray(req.body?.ipAllowlist) ? req.body.ipAllowlist : [];
+      const scope = {
+        username: String(req.body?.username || "").trim(),
+        tier: requestedTier,
+        linkedUserId: req.body?.linkedUserId || null,
+        ipAllowlist: ipAllowlist.map((entry) => String(entry || "").trim()).filter(Boolean),
+        passwordProvided: Boolean(req.body?.password),
+        approval,
+      };
+      const gate = await requireExecutionIntentOrStepUp(req, res, {
+        action,
+        targetType: "privileged_account",
+        targetId: `new:${scope.username}`,
+        scope,
+      });
+      if (!gate) return;
+      ctx = gate.ctx;
+      intentId = gate.intentId;
+      run = await opsRunLedger.startRun({
+        commandKey: action,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        scope,
+        intentId,
+        ipAddress: ctx.ipAddress,
+      });
+    } else {
+      ctx = await reqContext(req);
+    }
+
+    try {
+      const { account, totpSecretPlain } = await managementService.createAccount(
+        req.privilegedActor,
+        req.body,
+        ctx
+      );
+
+      if (run) {
+        await opsRunLedger.completeRun(run.id, {
+          accountId: account.id,
+          username: account.username,
+          tier: account.tier,
+        });
+      }
+
+      return res.status(201).json({
+        account: { id: account.id, username: account.username, tier: account.tier },
+        totpSecret: totpSecretPlain, // shown once for initial TOTP setup
+        runId: run?.id || null,
+        intentId,
+      });
+    } catch (err) {
+      if (run) await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -1157,7 +1454,7 @@ router.post("/accounts/:accountId/suspend", async (req, res) => {
     const result = await managementService.suspendAccount(
       req.privilegedActor,
       req.params.accountId,
-      reqContext(req)
+      await reqContext(req)
     );
     return res.json(result);
   } catch (err) {
@@ -1167,10 +1464,80 @@ router.post("/accounts/:accountId/suspend", async (req, res) => {
 
 router.post("/accounts/:accountId/revoke", async (req, res) => {
   try {
+    const targetAccountId = String(req.params.accountId || "").trim();
+    const target = await accountModel.getAccountById(targetAccountId);
+    if (!target) return res.status(404).json({ error: "Account not found" });
+
+    if (target.tier === PRIVILEGE_TIERS.ADMIN) {
+      const action = "revoke_admin";
+      assertCan(req.privilegedActor, action);
+      const approval = requireStrongApproval(req, res, {
+        typedAck: "REVOKE ADMIN ACCOUNT",
+        reasonRequired: true,
+      });
+      if (!approval) return;
+      try {
+        privilegeSafety.assertTargetTierAsymmetry({
+          actor: req.privilegedActor,
+          target,
+          action,
+        });
+        privilegeSafety.assertNoSelfTarget({
+          actor: req.privilegedActor,
+          targetAccountId,
+          action,
+        });
+      } catch (err) {
+        return res.status(err.status || 403).json({
+          error: err.message,
+          code: err.code,
+          details: err.details || null,
+        });
+      }
+      const scope = {
+        targetAccountId,
+        targetTier: target.tier,
+        targetUsername: target.username,
+        approval,
+      };
+      const gate = await requireExecutionIntentOrStepUp(req, res, {
+        action,
+        targetType: "privileged_account",
+        targetId: targetAccountId,
+        scope,
+      });
+      if (!gate) return;
+      const { ctx, intentId } = gate;
+      const run = await opsRunLedger.startRun({
+        commandKey: action,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        scope,
+        intentId,
+        ipAddress: ctx.ipAddress,
+      });
+      try {
+        const result = await managementService.revokeAccount(
+          req.privilegedActor,
+          targetAccountId,
+          ctx
+        );
+        await opsRunLedger.completeRun(run.id, {
+          targetAccountId,
+          targetTier: target.tier,
+          targetUsername: target.username,
+        });
+        return res.json({ ...result, runId: run.id, intentId });
+      } catch (err) {
+        await opsRunLedger.failRun(run.id, err);
+        throw err;
+      }
+    }
+
     const result = await managementService.revokeAccount(
       req.privilegedActor,
-      req.params.accountId,
-      reqContext(req)
+      targetAccountId,
+      await reqContext(req)
     );
     return res.json(result);
   } catch (err) {
@@ -1183,7 +1550,7 @@ router.post("/accounts/:accountId/reactivate", async (req, res) => {
     const result = await managementService.reactivateAccount(
       req.privilegedActor,
       req.params.accountId,
-      reqContext(req)
+      await reqContext(req)
     );
     return res.json(result);
   } catch (err) {
@@ -1193,16 +1560,259 @@ router.post("/accounts/:accountId/reactivate", async (req, res) => {
 
 router.post("/accounts/:accountId/reset-credentials", async (req, res) => {
   try {
+    const targetAccountId = String(req.params.accountId || "").trim();
+    if (!targetAccountId) return res.status(400).json({ error: "Invalid account id" });
+    const target = await accountModel.getAccountById(targetAccountId);
+    if (!target) return res.status(404).json({ error: "Account not found" });
+
     const { newPassword, resetTotp } = req.body;
+    const action = "reset_privileged_credentials";
+    assertCan(req.privilegedActor, action, { targetTier: target.tier });
+    try {
+      privilegeSafety.assertTargetTierAsymmetry({
+        actor: req.privilegedActor,
+        target,
+        action,
+      });
+      privilegeSafety.assertNoSelfTarget({
+        actor: req.privilegedActor,
+        targetAccountId,
+        action,
+      });
+    } catch (err) {
+      return res.status(err.status || 403).json({
+        error: err.message,
+        code: err.code,
+        details: err.details || null,
+      });
+    }
+
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "RESET CREDENTIALS",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = {
+      targetAccountId,
+      passwordReset: Boolean(newPassword),
+      totpReset: Boolean(resetTotp),
+      approval,
+    };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "privileged_account",
+      targetId: targetAccountId,
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+
+    try {
     const result = await managementService.resetCredentials(
       req.privilegedActor,
-      req.params.accountId,
+      targetAccountId,
       { newPassword, resetTotp },
-      reqContext(req)
+      ctx
     );
-    return res.json(result);
+      await opsRunLedger.completeRun(run.id, {
+        targetAccountId,
+        passwordReset: Boolean(newPassword),
+        totpReset: Boolean(resetTotp),
+      });
+      return res.json({ ...result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+router.post("/accounts/:accountId/ip-allowlist", async (req, res) => {
+  try {
+    const targetAccountId = String(req.params.accountId || "").trim();
+    if (!targetAccountId) return res.status(400).json({ error: "Invalid account id" });
+
+    const target = await accountModel.getAccountById(targetAccountId);
+    if (!target) return res.status(404).json({ error: "Account not found" });
+
+    const action = "set_ip_allowlist";
+    assertCan(req.privilegedActor, action, { targetTier: target.tier });
+    try {
+      privilegeSafety.assertTargetTierAsymmetry({
+        actor: req.privilegedActor,
+        target,
+        action,
+      });
+    } catch (err) {
+      return res.status(err.status || 403).json({
+        error: err.message,
+        code: err.code,
+        details: err.details || null,
+      });
+    }
+
+    const ipAllowlist = Array.isArray(req.body?.ipAllowlist) ? req.body.ipAllowlist : [];
+    const scope = {
+      targetAccountId,
+      ipAllowlist: ipAllowlist.map((e) => String(e || "").trim()).filter(Boolean),
+    };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "privileged_account",
+      targetId: targetAccountId,
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+
+    try {
+      const result = await managementService.updateIpAllowlist(
+        req.privilegedActor,
+        targetAccountId,
+        ipAllowlist,
+        ctx,
+      );
+      await privilegeSafety.invalidatePrivilegedSessionsFor({
+        targetAccountId,
+        reason: "ip_allowlist_updated",
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        ipAddress: ctx.ipAddress,
+      }).catch(() => {});
+      await opsRunLedger.completeRun(run.id, { ipAllowlist: scope.ipAllowlist });
+      return res.json({ ...result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
+  }
+});
+
+// ─── Privileged Session Inventory ───────────────────────────────────
+
+router.get("/accounts/:accountId/sessions", async (req, res) => {
+  try {
+    const accountId = String(req.params.accountId || "").trim();
+    if (!accountId) {
+      return res.status(400).json({ error: "Invalid account id" });
+    }
+    const target = await accountModel.getAccountById(accountId);
+    if (!target) return res.status(404).json({ error: "Account not found" });
+
+    const action = target.tier === "mod" ? "manage_mods" : "manage_admins";
+    assertCan(req.privilegedActor, action);
+
+    const sessions = await authService.listActiveSessions({ accountId });
+    return res.json({ sessions });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/sessions/:sessionId/revoke", async (req, res) => {
+  try {
+    const sessionMeta = await authService.getSessionMetaById(req.params.sessionId);
+    if (!sessionMeta) return res.status(404).json({ error: "Session not found" });
+    if (sessionMeta.invalidated_at) return res.json({ revoked: false, alreadyInvalid: true });
+
+    const target = await accountModel.getAccountById(sessionMeta.account_id);
+    if (!target) return res.status(404).json({ error: "Owning account not found" });
+
+    const action = "revoke_sessions";
+    assertCan(req.privilegedActor, action, { targetTier: target.tier });
+
+    try {
+      privilegeSafety.assertTargetTierAsymmetry({
+        actor: req.privilegedActor,
+        target,
+        action,
+      });
+      privilegeSafety.assertNoSelfSessionRevoke({
+        actor: req.privilegedActor,
+        currentSessionId: req.privilegedSession.id,
+        targetSessionId: req.params.sessionId,
+      });
+    } catch (err) {
+      return res.status(err.status || 403).json({
+        error: err.message,
+        code: err.code,
+        details: err.details || null,
+      });
+    }
+
+    const scope = {
+      targetAccountId: sessionMeta.account_id,
+      targetSessionId: String(req.params.sessionId),
+    };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "privileged_session",
+      targetId: String(req.params.sessionId),
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+
+    try {
+      await authService.invalidateSession(req.params.sessionId);
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: "session_revoked",
+        targetType: "privileged_session",
+        targetId: String(req.params.sessionId),
+        payload: {
+          targetAccountId: sessionMeta.account_id,
+          targetUsername: target.username,
+          sessionId: req.params.sessionId,
+          runId: run.id,
+          intentId,
+        },
+        ipAddress: ctx.ipAddress,
+        sessionId: ctx.sessionId,
+      }).catch((err) => logger.error({ err, context: 'sessionRevoke' }, 'Audit event write failed'));
+
+      await opsRunLedger.completeRun(run.id, { revoked: true });
+      return res.json({ revoked: true, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -1230,62 +1840,118 @@ router.get("/policy/active", async (req, res) => {
 
 router.post("/policy/create", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "create_policy_version");
-    const ctx = reqContext(req);
-    if (!ctx.stepUpVerified && requiresStepUp("create_policy_version")) {
-      return res.status(403).json({ error: "Step-up required", code: "step_up_required" });
-    }
-
+    const action = "create_policy_version";
+    assertCan(req.privilegedActor, action);
     const { version, policyConfig } = req.body;
-    const policyVersion = await repository.createPolicyVersion({
-      version,
-      policyConfig,
-      createdBy: req.privilegedActor.id,
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "CREATE POLICY",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = { version, policyConfig, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "policy",
+      targetId: version,
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
     });
 
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.POLICY_VERSION_CREATED,
-      targetType: PRIV_AUDIT_TARGETS.POLICY,
-      targetId: policyVersion.id,
-      payload: { version },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-      stepUpVerified: ctx.stepUpVerified,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+    try {
+      const policyVersion = await repository.createPolicyVersion({
+        version,
+        policyConfig,
+        createdBy: req.privilegedActor.id,
+      });
 
-    return res.status(201).json({ policyVersion });
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_VERSION_CREATED,
+        targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: policyVersion.id,
+        payload: { version, reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+        stepUpVerified: ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+      await opsRunLedger.completeRun(run.id, { policyId: policyVersion.id, version });
+      return res.status(201).json({ policyVersion, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
 router.post("/policy/:policyId/activate", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "activate_policy");
-    const ctx = reqContext(req);
-    if (!ctx.stepUpVerified) {
-      return res.status(403).json({ error: "Step-up required", code: "step_up_required" });
+    const action = "activate_policy";
+    assertCan(req.privilegedActor, action);
+    const policyId = String(req.params.policyId || "").trim();
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "ACTIVATE POLICY",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+
+    const scope = { policyId, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "policy",
+      targetId: policyId,
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+
+    try {
+      const activated = await repository.activatePolicyVersion(policyId);
+      policyService.invalidatePolicyCache();
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED,
+        targetType: PRIV_AUDIT_TARGETS.POLICY,
+        targetId: policyId,
+        payload: { reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+        stepUpVerified: ctx.stepUpVerified,
+      }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
+
+      await opsRunLedger.completeRun(run.id, { policyId });
+      return res.json({ activated, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
     }
-
-    const activated = await repository.activatePolicyVersion(req.params.policyId);
-    policyService.invalidatePolicyCache();
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.POLICY_ACTIVATED,
-      targetType: PRIV_AUDIT_TARGETS.POLICY,
-      targetId: req.params.policyId,
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-      stepUpVerified: true,
-    }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
-
-    return res.json({ activated });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -1303,14 +1969,46 @@ router.get("/emergency/state", async (req, res) => {
 
 router.post("/emergency/writes-disabled", async (req, res) => {
   try {
-    const ctx = reqContext(req);
-    const result = await emergencyService.activateWritesDisabled(
-      req.privilegedActor,
-      { message: req.body.message },
-      ctx
-    );
-    invalidateEmergencyCache();
-    return res.json({ state: result });
+    const action = "platform_kill_switch";
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "DISABLE WRITES",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = {
+      state: "writes_disabled",
+      message: String(req.body?.message || ""),
+      approval,
+    };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform",
+      targetId: "emergency_state",
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await emergencyService.activateWritesDisabled(
+        req.privilegedActor,
+        { message: req.body.message },
+        ctx
+      );
+      invalidateEmergencyCache();
+      await opsRunLedger.completeRun(run.id, { state: "writes_disabled" });
+      return res.json({ state: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -1318,14 +2016,46 @@ router.post("/emergency/writes-disabled", async (req, res) => {
 
 router.post("/emergency/full-lockdown", async (req, res) => {
   try {
-    const ctx = reqContext(req);
-    const result = await emergencyService.activateFullLockdown(
-      req.privilegedActor,
-      { message: req.body.message },
-      ctx
-    );
-    invalidateEmergencyCache();
-    return res.json({ state: result });
+    const action = "platform_kill_switch";
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "FULL LOCKDOWN",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = {
+      state: "full_lockdown",
+      message: String(req.body?.message || ""),
+      approval,
+    };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform",
+      targetId: "emergency_state",
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await emergencyService.activateFullLockdown(
+        req.privilegedActor,
+        { message: req.body.message },
+        ctx
+      );
+      invalidateEmergencyCache();
+      await opsRunLedger.completeRun(run.id, { state: "full_lockdown" });
+      return res.json({ state: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -1333,10 +2063,38 @@ router.post("/emergency/full-lockdown", async (req, res) => {
 
 router.post("/emergency/deactivate", async (req, res) => {
   try {
-    const ctx = reqContext(req);
-    const result = await emergencyService.deactivateKillSwitch(req.privilegedActor, ctx);
-    invalidateEmergencyCache();
-    return res.json({ state: result });
+    const action = "platform_kill_switch";
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "DEACTIVATE EMERGENCY",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { state: "normal", approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform",
+      targetId: "emergency_state",
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await emergencyService.deactivateKillSwitch(req.privilegedActor, ctx);
+      invalidateEmergencyCache();
+      await opsRunLedger.completeRun(run.id, { state: "normal" });
+      return res.json({ state: result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -1344,9 +2102,37 @@ router.post("/emergency/deactivate", async (req, res) => {
 
 router.post("/emergency/mass-revoke-sessions", async (req, res) => {
   try {
-    const ctx = reqContext(req);
-    const result = await emergencyService.massSessionRevoke(req.privilegedActor, ctx);
-    return res.json(result);
+    const action = "mass_session_revoke";
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "REVOKE SESSIONS",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { target: "all_except_current", approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "privileged_sessions",
+      targetId: "all_except_current",
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
+    try {
+      const result = await emergencyService.massSessionRevoke(req.privilegedActor, ctx);
+      await opsRunLedger.completeRun(run.id, { revoked: true });
+      return res.json({ ...result, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -1708,7 +2494,7 @@ router.get("/appeals/:appealId", async (req, res) => {
 
 router.post("/appeals/:appealId/uphold", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "action_appeal");
+    await assertAppealActionAuthority(req.privilegedActor, req.params.appealId);
     const { notes } = req.body;
     const appeal = await appealService.upholdAppeal(req.params.appealId, notes, req.privilegedActor);
 
@@ -1731,7 +2517,7 @@ router.post("/appeals/:appealId/uphold", async (req, res) => {
 
 router.post("/appeals/:appealId/overturn", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "action_appeal");
+    await assertAppealActionAuthority(req.privilegedActor, req.params.appealId);
     const { notes } = req.body;
     const appeal = await appealService.overturnAppeal(req.params.appealId, notes, req.privilegedActor);
 
@@ -1785,13 +2571,16 @@ router.get("/users/search", async (req, res) => {
 
     if (!q || q.length < 2) return res.json({ users: [] });
 
-    // Search by username or user_id — username lives on the `rora` table, not user_profiles
+    // Search by username, user_id, or email — username/email live on the `rora` table, not user_profiles
     const isNumeric = /^\d+$/.test(q);
+    const isEmailLike = q.includes("@");
     let query;
     if (isNumeric) {
-      query = supabase.from("rora").select("id, username, created_at").eq("id", parseInt(q)).limit(1);
+      query = supabase.from("rora").select("id, username, email, created_at").eq("id", parseInt(q)).limit(1);
+    } else if (isEmailLike) {
+      query = supabase.from("rora").select("id, username, email, created_at").ilike("email", `%${q.toLowerCase()}%`).limit(limit);
     } else {
-      query = supabase.from("rora").select("id, username, created_at").ilike("username", `%${q}%`).limit(limit);
+      query = supabase.from("rora").select("id, username, email, created_at").ilike("username", `%${q}%`).limit(limit);
     }
 
     const { data: users, error } = await query;
@@ -1809,6 +2598,7 @@ router.get("/users/search", async (req, res) => {
       return {
         user_id: u.id,
         username: u.username,
+        email: u.email,
         created_at: u.created_at,
         is_banned: banState?.visibility_state === VISIBILITY_STATES.REMOVED,
         removed_content_count: removedCount.count || 0,
@@ -1817,6 +2607,111 @@ router.get("/users/search", async (req, res) => {
     }));
 
     return res.json({ users: enriched });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// ─── User case notes ────────────────────────────────────────────────
+
+router.get("/users/:userId/case-notes", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_user_case_notes");
+    const userId = Number(req.params.userId);
+    if (!Number.isFinite(userId)) return res.status(400).json({ error: "Invalid user id" });
+    const { data, error } = await supabase
+      .from("user_case_notes")
+      .select("id, user_id, author_account_id, author_username, author_tier, body, pinned, created_at, edited_at")
+      .eq("user_id", userId)
+      .order("pinned", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return res.json({ notes: data || [] });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/users/:userId/case-notes", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "add_user_case_note");
+    const userId = Number(req.params.userId);
+    if (!Number.isFinite(userId)) return res.status(400).json({ error: "Invalid user id" });
+    const body = String(req.body?.body || "").trim();
+    if (!body) return res.status(400).json({ error: "Note body is required" });
+    if (body.length > 4000) return res.status(400).json({ error: "Note body exceeds 4000 chars" });
+
+    const { data, error } = await supabase
+      .from("user_case_notes")
+      .insert({
+        user_id: userId,
+        author_account_id: req.privilegedActor.id,
+        author_username: req.privilegedActor.username,
+        author_tier: req.privilegedActor.tier,
+        body,
+        pinned: Boolean(req.body?.pinned),
+      })
+      .select()
+      .single();
+    if (error) throw error;
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: "case_note_added",
+      payload: { userId, noteId: data.id, length: body.length, pinned: data.pinned },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "caseNotes" }, "Audit event write failed"));
+
+    return res.json({ note: data });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/users/:userId/case-notes/:noteId/pin", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "pin_user_case_note");
+    const noteId = Number(req.params.noteId);
+    const pinned = Boolean(req.body?.pinned);
+    const { data, error } = await supabase
+      .from("user_case_notes")
+      .update({ pinned })
+      .eq("id", noteId)
+      .eq("user_id", Number(req.params.userId))
+      .select()
+      .single();
+    if (error) throw error;
+    return res.json({ note: data });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.delete("/users/:userId/case-notes/:noteId", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "delete_user_case_note");
+    const noteId = Number(req.params.noteId);
+    const userId = Number(req.params.userId);
+    const { error } = await supabase
+      .from("user_case_notes")
+      .delete()
+      .eq("id", noteId)
+      .eq("user_id", userId);
+    if (error) throw error;
+
+    auditService.recordAuditEvent({
+      actorAccountId: req.privilegedActor.id,
+      actorTier: req.privilegedActor.tier,
+      actionType: "case_note_deleted",
+      payload: { userId, noteId },
+      ipAddress: req.ip,
+      sessionId: req.privilegedSession.id,
+    }).catch((err) => logger.error({ err, context: "caseNotes" }, "Audit event write failed"));
+
+    return res.json({ deleted: true });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -2263,30 +3158,59 @@ router.get("/system-settings/signup-mode", async (req, res) => {
 
 router.post("/system-settings/signup-mode", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "configure_signup_mode");
+    const action = "configure_signup_mode";
+    assertCan(req.privilegedActor, action);
     const { mode } = req.body || {};
     if (mode !== "waitlist_only" && mode !== "public") {
       return res.status(400).json({ error: "Mode must be waitlist_only or public", code: "invalid_signup_mode" });
     }
-
-    const previous = await resolveSignupMode();
-    await setSignupMode(mode, { updatedBy: req.privilegedActor.id });
-    const override = await getSignupModeOverride();
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.SIGNUP_MODE_CHANGED,
-      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "SET SIGNUP MODE",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { setting: "signup_mode", mode, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform_setting",
       targetId: "signup_mode",
-      payload: { previous, next: mode },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
 
-    return res.json({ mode, override });
+    try {
+      const previous = await resolveSignupMode();
+      await setSignupMode(mode, { updatedBy: req.privilegedActor.id });
+      const override = await getSignupModeOverride();
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.SIGNUP_MODE_CHANGED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "signup_mode",
+        payload: { previous, next: mode, reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      await opsRunLedger.completeRun(run.id, { previous, next: mode });
+      return res.json({ mode, override, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -2308,25 +3232,55 @@ router.get("/system-settings/waitlist-url", async (req, res) => {
 
 router.post("/system-settings/waitlist-url", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "configure_waitlist_url");
+    const action = "configure_waitlist_url";
+    assertCan(req.privilegedActor, action);
     const { url } = req.body || {};
-    const previous = await resolveWaitlistUrl();
-    await setWaitlistUrl(url, { updatedBy: req.privilegedActor.id });
-    const effective = await resolveWaitlistUrl();
-    const override = await getWaitlistUrlOverride();
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.WAITLIST_URL_CHANGED,
-      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "SET WAITLIST URL",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { setting: "waitlist_url", url: String(url || "").trim(), approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform_setting",
       targetId: "waitlist_url",
-      payload: { previous, next: effective },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
 
-    return res.json({ url: effective, override });
+    try {
+      const previous = await resolveWaitlistUrl();
+      await setWaitlistUrl(url, { updatedBy: req.privilegedActor.id });
+      const effective = await resolveWaitlistUrl();
+      const override = await getWaitlistUrlOverride();
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.WAITLIST_URL_CHANGED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "waitlist_url",
+        payload: { previous, next: effective, reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      await opsRunLedger.completeRun(run.id, { previous, next: effective });
+      return res.json({ url: effective, override, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2350,25 +3304,55 @@ router.get("/system-settings/backer-claim-mode", async (req, res) => {
 
 router.post("/system-settings/backer-claim-mode", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "configure_backer_claim_mode");
+    const action = "configure_backer_claim_mode";
+    assertCan(req.privilegedActor, action);
     const { mode } = req.body || {};
-    const previous = await resolveBackerClaimMode();
-    await setBackerClaimMode(mode, { updatedBy: req.privilegedActor.id });
-    const effective = await resolveBackerClaimMode();
-    const override = await getBackerClaimModeOverride();
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.BACKER_CLAIM_MODE_CHANGED,
-      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "SET BACKER CLAIM MODE",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { setting: "backer_claim_mode", mode, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform_setting",
       targetId: "backer_claim_mode",
-      payload: { previous, next: effective },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
 
-    return res.json({ mode: effective, override });
+    try {
+      const previous = await resolveBackerClaimMode();
+      await setBackerClaimMode(mode, { updatedBy: req.privilegedActor.id });
+      const effective = await resolveBackerClaimMode();
+      const override = await getBackerClaimModeOverride();
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.BACKER_CLAIM_MODE_CHANGED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "backer_claim_mode",
+        payload: { previous, next: effective, reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      await opsRunLedger.completeRun(run.id, { previous, next: effective });
+      return res.json({ mode: effective, override, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2403,25 +3387,55 @@ router.get("/system-settings/email-sender-mode", async (req, res) => {
 
 router.post("/system-settings/email-sender-mode", async (req, res) => {
   try {
-    assertCan(req.privilegedActor, "configure_email_sender_mode");
+    const action = "configure_email_sender_mode";
+    assertCan(req.privilegedActor, action);
     const { mode } = req.body || {};
-    const previous = await resolveEmailSenderMode();
-    await setEmailSenderMode(mode, { updatedBy: req.privilegedActor.id });
-    const effective = await resolveEmailSenderMode();
-    const override = await getEmailSenderModeOverride();
-
-    auditService.recordAuditEvent({
-      actorAccountId: req.privilegedActor.id,
-      actorTier: req.privilegedActor.tier,
-      actionType: PRIV_AUDIT_ACTIONS.EMAIL_SENDER_MODE_CHANGED,
-      targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    const approval = requireStrongApproval(req, res, {
+      typedAck: "SET EMAIL SENDER MODE",
+      reasonRequired: true,
+    });
+    if (!approval) return;
+    const scope = { setting: "email_sender_mode", mode, approval };
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action,
+      targetType: "platform_setting",
       targetId: "email_sender_mode",
-      payload: { previous, next: effective },
-      ipAddress: req.ip,
-      sessionId: req.privilegedSession.id,
-    }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      scope,
+    });
+    if (!gate) return;
+    const { ctx, intentId } = gate;
+    const run = await opsRunLedger.startRun({
+      commandKey: action,
+      actor: req.privilegedActor,
+      session: req.privilegedSession,
+      scope,
+      intentId,
+      ipAddress: ctx.ipAddress,
+    });
 
-    return res.json({ mode: effective, override });
+    try {
+      const previous = await resolveEmailSenderMode();
+      await setEmailSenderMode(mode, { updatedBy: req.privilegedActor.id });
+      const effective = await resolveEmailSenderMode();
+      const override = await getEmailSenderModeOverride();
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: PRIV_AUDIT_ACTIONS.EMAIL_SENDER_MODE_CHANGED,
+        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+        targetId: "email_sender_mode",
+        payload: { previous, next: effective, reason: approval.reason, runId: run.id, intentId },
+        ipAddress: req.ip,
+        sessionId: req.privilegedSession.id,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      await opsRunLedger.completeRun(run.id, { previous, next: effective });
+      return res.json({ mode: effective, override, runId: run.id });
+    } catch (err) {
+      await opsRunLedger.failRun(run.id, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2650,27 +3664,68 @@ router.post("/fulfillment/reservations/confirmation-blast/execute", confirmation
   try {
     assertCan(req.privilegedActor, "execute_username_confirmation_blast");
     const { limit, dryRun } = req.body || {};
-    const result = await adminOpsService.executeReservationConfirmationBlast({
-      limit: limit ? Number.parseInt(limit, 10) : 500,
-      dryRun: dryRun === true,
+    const isDryRun = dryRun === true;
+    const action = "execute_username_confirmation_blast";
+    const approval = isDryRun ? null : requireStrongApproval(req, res, {
+      typedAck: "SEND CONFIRMATION BLAST",
+      reasonRequired: true,
     });
+    if (!isDryRun && !approval) return;
+    const scope = {
+      limit: limit ? Number.parseInt(limit, 10) : 500,
+      ...(approval ? { approval } : {}),
+    };
 
-    if (!result.dryRun) {
-      auditService.recordAuditEvent({
-        actorAccountId: req.privilegedActor.id,
-        actorTier: req.privilegedActor.tier,
-        actionType: PRIV_AUDIT_ACTIONS.USERNAME_CONFIRMATION_BLAST_EXECUTED,
-        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    let intentId = null;
+    let runId = null;
+    if (!isDryRun) {
+      const gate = await requireExecutionIntentOrStepUp(req, res, {
+        action,
+        targetType: "platform",
         targetId: "username_reservations",
-        payload: { stats: result.stats, limit: result.limit },
+        scope,
+      });
+      if (!gate) return;
+      intentId = gate.intentId;
+      const run = await opsRunLedger.startRun({
+        commandKey: action,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        scope,
+        dryRun: false,
+        intentId,
         ipAddress: req.ip,
-        sessionId: req.privilegedSession.id,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      });
+      runId = run.id;
     }
 
-    return res.json(result);
+    try {
+      const result = await adminOpsService.executeReservationConfirmationBlast({
+        limit: scope.limit,
+        dryRun: isDryRun,
+      });
+
+      if (!result.dryRun) {
+        auditService.recordAuditEvent({
+          actorAccountId: req.privilegedActor.id,
+          actorTier: req.privilegedActor.tier,
+          actionType: PRIV_AUDIT_ACTIONS.USERNAME_CONFIRMATION_BLAST_EXECUTED,
+          targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+          targetId: "username_reservations",
+          payload: { stats: result.stats, limit: result.limit, reason: approval?.reason || null, runId, intentId },
+          ipAddress: req.ip,
+          sessionId: req.privilegedSession.id,
+        }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+        if (runId) await opsRunLedger.completeRun(runId, { stats: result.stats, limit: result.limit });
+      }
+
+      return res.json({ ...result, runId });
+    } catch (err) {
+      if (runId) await opsRunLedger.failRun(runId, err);
+      throw err;
+    }
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
 });
 
@@ -2691,26 +3746,68 @@ router.post("/fulfillment/reservations/reopen-blast/execute", reopenBlastLimiter
   try {
     assertCan(req.privilegedActor, "execute_username_reopen_blast");
     const { limit, days, dryRun } = req.body || {};
-    const result = await adminOpsService.executeReservationReopenBlast({
+    const isDryRun = dryRun === true;
+    const action = "execute_username_reopen_blast";
+    const approval = isDryRun ? null : requireStrongApproval(req, res, {
+      typedAck: "SEND REOPEN BLAST",
+      reasonRequired: true,
+    });
+    if (!isDryRun && !approval) return;
+    const scope = {
       limit: limit ? Number.parseInt(limit, 10) : 500,
       days: days ? Number.parseInt(days, 10) : 30,
-      dryRun: dryRun === true,
-    });
+      ...(approval ? { approval } : {}),
+    };
 
-    if (!result.dryRun) {
-      auditService.recordAuditEvent({
-        actorAccountId: req.privilegedActor.id,
-        actorTier: req.privilegedActor.tier,
-        actionType: PRIV_AUDIT_ACTIONS.USERNAME_REOPEN_BLAST_EXECUTED,
-        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    let intentId = null;
+    let runId = null;
+    if (!isDryRun) {
+      const gate = await requireExecutionIntentOrStepUp(req, res, {
+        action,
+        targetType: "platform",
         targetId: "username_reservations",
-        payload: { stats: result.stats, limit: result.limit, days: result.days },
+        scope,
+      });
+      if (!gate) return;
+      intentId = gate.intentId;
+      const run = await opsRunLedger.startRun({
+        commandKey: action,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        scope,
+        dryRun: false,
+        intentId,
         ipAddress: req.ip,
-        sessionId: req.privilegedSession.id,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      });
+      runId = run.id;
     }
 
-    return res.json(result);
+    try {
+      const result = await adminOpsService.executeReservationReopenBlast({
+        limit: scope.limit,
+        days: scope.days,
+        dryRun: isDryRun,
+      });
+
+      if (!result.dryRun) {
+        auditService.recordAuditEvent({
+          actorAccountId: req.privilegedActor.id,
+          actorTier: req.privilegedActor.tier,
+          actionType: PRIV_AUDIT_ACTIONS.USERNAME_REOPEN_BLAST_EXECUTED,
+          targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+          targetId: "username_reservations",
+          payload: { stats: result.stats, limit: result.limit, days: result.days, reason: approval?.reason || null, runId, intentId },
+          ipAddress: req.ip,
+          sessionId: req.privilegedSession.id,
+        }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+        if (runId) await opsRunLedger.completeRun(runId, { stats: result.stats, limit: result.limit, days: result.days });
+      }
+
+      return res.json({ ...result, runId });
+    } catch (err) {
+      if (runId) await opsRunLedger.failRun(runId, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2724,27 +3821,70 @@ router.post("/fulfillment/backer-codes/generate", backerCodeGenerateLimiter, asy
   try {
     assertCan(req.privilegedActor, "generate_backer_code_batch");
     const { count, tier, source, dryRun } = req.body || {};
-    const result = await adminOpsService.generateBackerCodeBatch({
+    const isDryRun = dryRun === true;
+    const action = "generate_backer_code_batch";
+    const approval = isDryRun ? null : requireStrongApproval(req, res, {
+      typedAck: "GENERATE BACKER CODES",
+      reasonRequired: true,
+    });
+    if (!isDryRun && !approval) return;
+    const scope = {
       count: Number.parseInt(count, 10),
       tier: tier || "kickstarter_gradient",
       source: source || "kickstarter_code_v1",
-      dryRun: dryRun === true,
-    });
+      ...(approval ? { approval } : {}),
+    };
 
-    if (!result.dryRun) {
-      auditService.recordAuditEvent({
-        actorAccountId: req.privilegedActor.id,
-        actorTier: req.privilegedActor.tier,
-        actionType: PRIV_AUDIT_ACTIONS.BACKER_CODE_BATCH_GENERATED,
-        targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+    let intentId = null;
+    let runId = null;
+    if (!isDryRun) {
+      const gate = await requireExecutionIntentOrStepUp(req, res, {
+        action,
+        targetType: "platform",
         targetId: "backer_claim_codes",
-        payload: { inserted: result.inserted, tier: result.tier, source: result.source },
+        scope,
+      });
+      if (!gate) return;
+      intentId = gate.intentId;
+      const run = await opsRunLedger.startRun({
+        commandKey: action,
+        actor: req.privilegedActor,
+        session: req.privilegedSession,
+        scope,
+        dryRun: false,
+        intentId,
         ipAddress: req.ip,
-        sessionId: req.privilegedSession.id,
-      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+      });
+      runId = run.id;
     }
 
-    return res.json(result);
+    try {
+      const result = await adminOpsService.generateBackerCodeBatch({
+        count: scope.count,
+        tier: scope.tier,
+        source: scope.source,
+        dryRun: isDryRun,
+      });
+
+      if (!result.dryRun) {
+        auditService.recordAuditEvent({
+          actorAccountId: req.privilegedActor.id,
+          actorTier: req.privilegedActor.tier,
+          actionType: PRIV_AUDIT_ACTIONS.BACKER_CODE_BATCH_GENERATED,
+          targetType: PRIV_AUDIT_TARGETS.PLATFORM,
+          targetId: "backer_claim_codes",
+          payload: { inserted: result.inserted, tier: result.tier, source: result.source, reason: approval?.reason || null, runId, intentId },
+          ipAddress: req.ip,
+          sessionId: req.privilegedSession.id,
+        }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+        if (runId) await opsRunLedger.completeRun(runId, { inserted: result.inserted, tier: result.tier, source: result.source });
+      }
+
+      return res.json({ ...result, runId });
+    } catch (err) {
+      if (runId) await opsRunLedger.failRun(runId, err);
+      throw err;
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message, code: err.code });
   }
@@ -2853,6 +3993,14 @@ router.post("/fulfillment/backer-badge/grant", async (req, res) => {
     return res.status(err.status || 500).json({ error: err.message });
   }
 });
+
+// ═══════════════════════════════════════════════════════════════════
+// Curated ops commands (admin) — mounted as a subrouter.
+// First proof-of-pattern for the composition-root decomposition described
+// in docs/reports/admin-portal-control-layer-expansion-2026-04-20.md §4.
+// ═══════════════════════════════════════════════════════════════════
+
+router.use("/ops", opsRouter);
 
 // ═══════════════════════════════════════════════════════════════════
 // Platform readiness snapshot (admin)

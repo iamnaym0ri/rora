@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Paginator from "../components/Paginator.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { BUG_SEVERITIES, BUG_TAB_CONFIG } from "../lib/constants.js";
@@ -21,8 +22,16 @@ export default function BugReportsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const statusFilter = searchParams.get("status") || "active";
+  const [page, setPage] = useState({ offset: 0, limit: 50 });
+  const [reloadKey, setReloadKey] = useState(0);
 
   const visibleTabs = account?.tier === "root" ? BUG_TAB_CONFIG.root : BUG_TAB_CONFIG.admin;
+
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+
+  useEffect(() => {
+    setPage((current) => (current.offset === 0 ? current : { ...current, offset: 0 }));
+  }, [statusFilter, tab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,8 +44,8 @@ export default function BugReportsScreen() {
           query: {
             severity: tab === "all" ? undefined : tab,
             status: statusFilter === "all" ? undefined : statusFilter,
-            limit: 50,
-            offset: 0,
+            limit: page.limit,
+            offset: page.offset,
           },
         });
         if (!cancelled) {
@@ -57,7 +66,7 @@ export default function BugReportsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [statusFilter, tab]);
+  }, [statusFilter, tab, page.offset, page.limit, reloadKey]);
 
   const severitySummary = useMemo(() => {
     const counts = Object.fromEntries(BUG_SEVERITIES.map((value) => [value, 0]));
@@ -123,6 +132,11 @@ export default function BugReportsScreen() {
       <div className="table-shell">
         <div className="table-meta">
           <span>{loading ? "Loading bug reports…" : `${reports.length} reports loaded`}</span>
+          <div className="table-meta__actions">
+            <button type="button" className="button button--ghost" onClick={refresh} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </div>
 
         <div className="table-scroll">
@@ -172,6 +186,14 @@ export default function BugReportsScreen() {
             </tbody>
           </table>
         </div>
+        <Paginator
+          offset={page.offset}
+          limit={page.limit}
+          loadedCount={reports.length}
+          disabled={loading}
+          label="bug reports"
+          onChange={setPage}
+        />
       </div>
     </section>
   );

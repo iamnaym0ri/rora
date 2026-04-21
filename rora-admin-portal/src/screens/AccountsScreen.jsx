@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import InlineConfirmPanel from "../components/InlineConfirmPanel.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import QrSecretPanel from "../components/QrSecretPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
+import { obtainStepUpToken } from "../lib/stepUp.js";
 import { formatDateTime, normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
@@ -27,6 +29,11 @@ export default function AccountsScreen() {
   const [stepUpRequest, setStepUpRequest] = useState(null);
   const [busyAccountId, setBusyAccountId] = useState("");
   const [resetDraft, setResetDraft] = useState(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const [includeInactive, setIncludeInactive] = useState(false);
+  const [allowlistDraft, setAllowlistDraft] = useState(null);
+  const [sessionsView, setSessionsView] = useState(null);
+  const [pendingSessionRevoke, setPendingSessionRevoke] = useState(null);
 
   const visibleTabs = can("manage_admins") ? ROOT_TABS : ADMIN_TABS;
 
@@ -46,6 +53,7 @@ export default function AccountsScreen() {
       const payload = await api.get("/accounts", {
         query: {
           tier: activeTab,
+          includeInactive: includeInactive ? "true" : undefined,
         },
       });
       setAccounts(Array.isArray(payload?.accounts) ? payload.accounts : []);
@@ -58,7 +66,7 @@ export default function AccountsScreen() {
 
   useEffect(() => {
     loadAccounts();
-  }, [activeTab]);
+  }, [activeTab, includeInactive]);
 
   const accountMap = useMemo(() => {
     const nextMap = new Map();
@@ -71,7 +79,7 @@ export default function AccountsScreen() {
     return nextMap;
   }, [account, accounts]);
 
-  async function runCreateAccount(payload, stepUpToken = "") {
+  async function runCreateAccount(payload, stepUpToken = "", approval = {}) {
     setCreateBusy(true);
     setError("");
     setNotice("");
@@ -80,6 +88,8 @@ export default function AccountsScreen() {
       const response = await api.post("/accounts/create", {
         ...payload,
         stepUpToken: stepUpToken || undefined,
+        reason: approval.reason || undefined,
+        typedAck: approval.typedAck || undefined,
       });
 
       setCreateForm({
@@ -128,9 +138,7 @@ export default function AccountsScreen() {
     runCreateAccount(payload);
   }
 
-  async function handleSuspend(entry) {
-    if (!window.confirm(`Suspend ${entry.username}?`)) return;
-
+  async function runSuspend(entry) {
     setBusyAccountId(entry.id);
     setNotice("");
     setError("");
@@ -138,6 +146,7 @@ export default function AccountsScreen() {
     try {
       await api.post(`/accounts/${entry.id}/suspend`, {});
       setNotice(`Account ${entry.username} suspended.`);
+      setPendingConfirm(null);
       await loadAccounts();
     } catch (actionError) {
       setError(actionError?.message || "Unable to suspend the account.");
@@ -146,7 +155,24 @@ export default function AccountsScreen() {
     }
   }
 
-  async function runRevoke(entry, stepUpToken = "") {
+  async function runReactivate(entry) {
+    setBusyAccountId(entry.id);
+    setNotice("");
+    setError("");
+
+    try {
+      await api.post(`/accounts/${entry.id}/reactivate`, {});
+      setNotice(`Account ${entry.username} reactivated.`);
+      setPendingConfirm(null);
+      await loadAccounts();
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to reactivate the account.");
+    } finally {
+      setBusyAccountId("");
+    }
+  }
+
+  async function runRevoke(entry, stepUpToken = "", approval = {}) {
     setBusyAccountId(entry.id);
     setNotice("");
     setError("");
@@ -154,6 +180,8 @@ export default function AccountsScreen() {
     try {
       await api.post(`/accounts/${entry.id}/revoke`, {
         stepUpToken: stepUpToken || undefined,
+        reason: approval.reason || undefined,
+        typedAck: approval.typedAck || undefined,
       });
       setNotice(`Account ${entry.username} revoked.`);
       setStepUpRequest(null);
@@ -165,8 +193,72 @@ export default function AccountsScreen() {
     }
   }
 
-  async function handleResetSubmit(entry, event) {
+  async function handleAllowlistSubmit(entry, { password, totpCode }) {
+    setBusyAccountId(entry.id);
+    setNotice("");
+    setError("");
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      const ipList = parseDelimitedList(allowlistDraft?.value || "");
+      const response = await api.post(`/accounts/${entry.id}/ip-allowlist`, {
+        ipAllowlist: ipList,
+        stepUpToken,
+      });
+      setNotice(`IP allowlist updated for ${entry.username}.`);
+      setAllowlistDraft(null);
+      await loadAccounts();
+      return response;
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to update allowlist.");
+      throw actionError;
+    } finally {
+      setBusyAccountId("");
+    }
+  }
+
+  async function loadSessionsFor(entry) {
+    setBusyAccountId(entry.id);
+    setError("");
+    setNotice("");
+    setPendingSessionRevoke(null);
+    try {
+      const response = await api.get(`/accounts/${entry.id}/sessions`);
+      setSessionsView({ accountId: entry.id, username: entry.username, sessions: response?.sessions || [] });
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to load sessions.");
+      setSessionsView({ accountId: entry.id, username: entry.username, sessions: [] });
+    } finally {
+      setBusyAccountId("");
+    }
+  }
+
+  async function handleRevokeSession(entry, sessionId, { password, totpCode }) {
+    setBusyAccountId(entry.id);
+    setError("");
+    setNotice("");
+    try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
+      await api.post(`/sessions/${sessionId}/revoke`, { stepUpToken });
+      setNotice(`Session revoked for ${entry.username}.`);
+      setPendingSessionRevoke(null);
+      const refreshed = await api.get(`/accounts/${entry.id}/sessions`);
+      setSessionsView({ accountId: entry.id, username: entry.username, sessions: refreshed?.sessions || [] });
+    } catch (actionError) {
+      setError(actionError?.message || "Unable to revoke session.");
+      throw actionError;
+    } finally {
+      setBusyAccountId("");
+    }
+  }
+
+  function handleResetArm(event) {
     event.preventDefault();
+    if (!resetDraft) return;
+    if (!resetDraft.newPassword && !resetDraft.resetTotp) return;
+    setResetDraft((current) => current ? { ...current, armed: true } : current);
+  }
+
+  async function handleResetStepUp(entry, { password, totpCode, reason, typedAck }) {
     if (!resetDraft) return;
 
     setBusyAccountId(entry.id);
@@ -174,9 +266,13 @@ export default function AccountsScreen() {
     setError("");
 
     try {
+      const stepUpToken = await obtainStepUpToken({ password, totpCode });
       const response = await api.post(`/accounts/${entry.id}/reset-credentials`, {
         newPassword: resetDraft.newPassword || undefined,
         resetTotp: resetDraft.resetTotp,
+        stepUpToken,
+        reason,
+        typedAck,
       });
 
       const normalized = normalizeAccountResetResult(response, {
@@ -196,6 +292,7 @@ export default function AccountsScreen() {
       setResetDraft(null);
     } catch (actionError) {
       setError(actionError?.message || "Unable to reset credentials.");
+      throw actionError;
     } finally {
       setBusyAccountId("");
     }
@@ -298,12 +395,17 @@ export default function AccountsScreen() {
           {stepUpRequest?.kind === "create-admin" ? (
             <InlineStepUpPanel
               title="Confirm admin account creation"
-              description="Creating an Admin account requires step-up authentication."
+              description="Creating an Admin account requires step-up authentication and an operator reason."
               confirmLabel="Verify and create"
+              reasonLabel="Reason"
+              reasonPlaceholder="e.g. approved admin coverage change"
+              reasonRequired
+              typedAckLabel="Type CREATE ADMIN ACCOUNT"
+              typedAckExpected="CREATE ADMIN ACCOUNT"
               onCancel={() => setStepUpRequest(null)}
               onSubmit={async (credentials) => {
                 const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
-                await runCreateAccount(stepUpRequest.payload, stepUp.stepUpToken);
+                await runCreateAccount(stepUpRequest.payload, stepUp.stepUpToken, credentials);
               }}
             />
           ) : null}
@@ -317,7 +419,24 @@ export default function AccountsScreen() {
 
       <div className="table-shell">
         <div className="table-meta">
-          <span>{loading ? "Loading privileged accounts…" : `${accounts.length} active accounts`}</span>
+          <span>
+            {loading
+              ? "Loading privileged accounts…"
+              : `${accounts.length} ${includeInactive ? "accounts (including suspended/revoked)" : "active accounts"}`}
+          </span>
+          <div className="table-meta__actions">
+            <label className="checkbox-field checkbox-field--inline">
+              <input
+                type="checkbox"
+                checked={includeInactive}
+                onChange={(event) => setIncludeInactive(event.target.checked)}
+              />
+              <span>Include inactive</span>
+            </label>
+            <button type="button" className="button button--ghost" onClick={loadAccounts} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
         </div>
 
         <div className="table-scroll">
@@ -344,6 +463,7 @@ export default function AccountsScreen() {
               {accounts.map((entry) => {
                 const stepUpVisible = stepUpRequest?.kind === "revoke-admin" && stepUpRequest.target?.id === entry.id;
                 const isBusy = busyAccountId === entry.id;
+                const confirmVisible = pendingConfirm?.target?.id === entry.id;
 
                 return (
                   <Fragment key={entry.id}>
@@ -364,35 +484,45 @@ export default function AccountsScreen() {
                       <td className="mono">{formatDateTime(entry.last_login_at)}</td>
                       <td>
                         <div className="inline-actions inline-actions--wrap">
-                          <button
-                            type="button"
-                            className="button button--warning"
-                            onClick={() => handleSuspend(entry)}
-                            disabled={isBusy || entry.id === account?.id}
-                          >
-                            Suspend
-                          </button>
-                          <button
-                            type="button"
-                            className="button button--danger"
-                            onClick={() => {
-                              if (entry.id === account?.id) return;
-                              if (entry.tier === "admin" && account?.tier === "root") {
-                                setStepUpRequest({
-                                  kind: "revoke-admin",
-                                  target: entry,
-                                });
-                                return;
-                              }
-
-                              if (window.confirm(`Revoke ${entry.username}?`)) {
-                                runRevoke(entry);
-                              }
-                            }}
-                            disabled={isBusy || entry.id === account?.id}
-                          >
-                            Revoke
-                          </button>
+                          {entry.status === "suspended" ? (
+                            <button
+                              type="button"
+                              className="button button--accent"
+                              onClick={() => setPendingConfirm({ kind: "reactivate", target: entry })}
+                              disabled={isBusy || entry.id === account?.id}
+                            >
+                              Reactivate
+                            </button>
+                          ) : entry.status === "active" ? (
+                            <button
+                              type="button"
+                              className="button button--warning"
+                              onClick={() => setPendingConfirm({ kind: "suspend", target: entry })}
+                              disabled={isBusy || entry.id === account?.id}
+                            >
+                              Suspend
+                            </button>
+                          ) : null}
+                          {entry.status !== "revoked" ? (
+                            <button
+                              type="button"
+                              className="button button--danger"
+                              onClick={() => {
+                                if (entry.id === account?.id) return;
+                                if (entry.tier === "admin" && account?.tier === "root") {
+                                  setStepUpRequest({
+                                    kind: "revoke-admin",
+                                    target: entry,
+                                  });
+                                  return;
+                                }
+                                setPendingConfirm({ kind: "revoke", target: entry });
+                              }}
+                              disabled={isBusy || entry.id === account?.id}
+                            >
+                              Revoke
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             className="button button--ghost"
@@ -403,25 +533,102 @@ export default function AccountsScreen() {
                                 resetTotp: false,
                               })
                             }
-                            disabled={isBusy || entry.id === account?.id}
+                            disabled={isBusy || entry.id === account?.id || entry.status === "revoked"}
                           >
                             Reset credentials
+                          </button>
+                          <button
+                            type="button"
+                            className="button button--ghost"
+                            onClick={() =>
+                              setAllowlistDraft({
+                                accountId: entry.id,
+                                value: Array.isArray(entry.ip_allowlist) ? entry.ip_allowlist.join(", ") : "",
+                                armed: false,
+                              })
+                            }
+                            disabled={isBusy || entry.status === "revoked"}
+                          >
+                            IP allowlist
+                          </button>
+                          <button
+                            type="button"
+                            className="button button--ghost"
+                            onClick={() => {
+                              if (sessionsView?.accountId === entry.id) {
+                                setSessionsView(null);
+                              } else {
+                                loadSessionsFor(entry);
+                              }
+                            }}
+                            disabled={isBusy}
+                          >
+                            {sessionsView?.accountId === entry.id ? "Hide sessions" : "Sessions"}
                           </button>
                         </div>
                       </td>
                     </tr>
+
+                    {confirmVisible ? (
+                      <tr>
+                        <td colSpan={6}>
+                          <InlineConfirmPanel
+                            title={
+                              pendingConfirm.kind === "suspend"
+                                ? `Suspend ${entry.username}?`
+                                : pendingConfirm.kind === "reactivate"
+                                  ? `Reactivate ${entry.username}?`
+                                  : `Revoke ${entry.username}?`
+                            }
+                            description={
+                              pendingConfirm.kind === "suspend"
+                                ? "Locks this privileged account. Sessions end and login is blocked until reactivated."
+                                : pendingConfirm.kind === "reactivate"
+                                  ? "Restores this suspended account to active. The operator can sign in again with their existing credentials."
+                                  : "Permanently ends this privileged account's access. This cannot be undone from this screen."
+                            }
+                            confirmLabel={
+                              pendingConfirm.kind === "suspend"
+                                ? "Confirm suspension"
+                                : pendingConfirm.kind === "reactivate"
+                                  ? "Confirm reactivation"
+                                  : "Confirm revocation"
+                            }
+                            tone={
+                              pendingConfirm.kind === "suspend"
+                                ? "warning"
+                                : pendingConfirm.kind === "reactivate"
+                                  ? "accent"
+                                  : "danger"
+                            }
+                            busy={isBusy}
+                            onSubmit={() => {
+                              if (pendingConfirm.kind === "suspend") return runSuspend(entry);
+                              if (pendingConfirm.kind === "reactivate") return runReactivate(entry);
+                              return runRevoke(entry);
+                            }}
+                            onCancel={() => setPendingConfirm(null)}
+                          />
+                        </td>
+                      </tr>
+                    ) : null}
 
                     {stepUpVisible ? (
                       <tr>
                         <td colSpan={6}>
                           <InlineStepUpPanel
                             title={`Confirm revocation for ${entry.username}`}
-                            description="Revoking an Admin account requires step-up authentication."
+                            description="Revoking an Admin account requires step-up authentication and an operator reason."
                             confirmLabel="Verify and revoke"
+                            reasonLabel="Reason"
+                            reasonPlaceholder="e.g. access no longer required"
+                            reasonRequired
+                            typedAckLabel="Type REVOKE ADMIN ACCOUNT"
+                            typedAckExpected="REVOKE ADMIN ACCOUNT"
                             onCancel={() => setStepUpRequest(null)}
                             onSubmit={async (credentials) => {
                               const stepUp = await api.post("/auth/step-up", credentials, { suppressUnauthorized: true });
-                              await runRevoke(entry, stepUp.stepUpToken);
+                              await runRevoke(entry, stepUp.stepUpToken, credentials);
                             }}
                           />
                         </td>
@@ -431,49 +638,158 @@ export default function AccountsScreen() {
                     {resetDraft?.accountId === entry.id ? (
                       <tr>
                         <td colSpan={6}>
-                          <form className="form-panel form-panel--compact" onSubmit={(event) => handleResetSubmit(entry, event)}>
-                            <div className="field-grid field-grid--two">
+                          {!resetDraft.armed ? (
+                            <form className="form-panel form-panel--compact" onSubmit={handleResetArm}>
+                              <div className="field-grid field-grid--two">
+                                <label className="field">
+                                  <span>New password</span>
+                                  <input
+                                    type="password"
+                                    value={resetDraft.newPassword}
+                                    onChange={(event) =>
+                                      setResetDraft((current) => ({ ...current, newPassword: event.target.value }))
+                                    }
+                                  />
+                                </label>
+
+                                <label className="checkbox-field checkbox-field--inline">
+                                  <input
+                                    type="checkbox"
+                                    checked={resetDraft.resetTotp}
+                                    onChange={(event) =>
+                                      setResetDraft((current) => ({ ...current, resetTotp: event.target.checked }))
+                                    }
+                                  />
+                                  <span>Reset TOTP secret</span>
+                                </label>
+                              </div>
+
+                              <div className="inline-actions">
+                                <button
+                                  type="submit"
+                                  className="button button--accent"
+                                  disabled={isBusy || (!resetDraft.newPassword && !resetDraft.resetTotp)}
+                                >
+                                  Continue
+                                </button>
+                                <button
+                                  type="button"
+                                  className="button button--ghost"
+                                  onClick={() => setResetDraft(null)}
+                                  disabled={isBusy}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <InlineStepUpPanel
+                              title={`Apply credential reset for ${entry.username}`}
+                              description="Credential resets end all active sessions and require step-up confirmation."
+                              confirmLabel={isBusy ? "Applying…" : "Verify and apply"}
+                              reasonLabel="Reason"
+                              reasonPlaceholder="e.g. operator lockout recovery"
+                              reasonRequired
+                              typedAckLabel="Type RESET CREDENTIALS"
+                              typedAckExpected="RESET CREDENTIALS"
+                              onSubmit={(credentials) => handleResetStepUp(entry, credentials)}
+                              onCancel={() => setResetDraft(null)}
+                            />
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
+
+                    {allowlistDraft?.accountId === entry.id ? (
+                      <tr>
+                        <td colSpan={6}>
+                          {!allowlistDraft.armed ? (
+                            <form
+                              className="form-panel form-panel--compact"
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                setAllowlistDraft((current) => current ? { ...current, armed: true } : current);
+                              }}
+                            >
                               <label className="field">
-                                <span>New password</span>
-                                <input
-                                  type="password"
-                                  value={resetDraft.newPassword}
-                                  onChange={(event) =>
-                                    setResetDraft((current) => ({ ...current, newPassword: event.target.value }))
-                                  }
+                                <span>IP allowlist (comma or newline separated, exact IPs or /24, /32 CIDR)</span>
+                                <textarea
+                                  rows={3}
+                                  value={allowlistDraft.value}
+                                  onChange={(event) => setAllowlistDraft((current) => ({ ...current, value: event.target.value }))}
+                                  placeholder="Leave empty to remove restriction"
                                 />
                               </label>
+                              <p className="screen-note">An empty list removes the allowlist entirely. Admin and Root logins enforce this; Mod accounts ignore it.</p>
+                              <div className="inline-actions">
+                                <button type="submit" className="button button--accent" disabled={isBusy}>Continue</button>
+                                <button type="button" className="button button--ghost" onClick={() => setAllowlistDraft(null)} disabled={isBusy}>Cancel</button>
+                              </div>
+                            </form>
+                          ) : (
+                            <InlineStepUpPanel
+                              title={`Update IP allowlist for ${entry.username}`}
+                              description="Changing the allowlist can lock accounts out of future logins. Step-up required."
+                              confirmLabel={isBusy ? "Saving…" : "Verify and save"}
+                              onSubmit={(credentials) => handleAllowlistSubmit(entry, credentials)}
+                              onCancel={() => setAllowlistDraft(null)}
+                            />
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
 
-                              <label className="checkbox-field checkbox-field--inline">
-                                <input
-                                  type="checkbox"
-                                  checked={resetDraft.resetTotp}
-                                  onChange={(event) =>
-                                    setResetDraft((current) => ({ ...current, resetTotp: event.target.checked }))
-                                  }
-                                />
-                                <span>Reset TOTP secret</span>
-                              </label>
-                            </div>
-
-                            <div className="inline-actions">
-                              <button
-                                type="submit"
-                                className="button button--accent"
-                                disabled={isBusy || (!resetDraft.newPassword && !resetDraft.resetTotp)}
-                              >
-                                {isBusy ? "Applying…" : "Apply reset"}
-                              </button>
-                              <button
-                                type="button"
-                                className="button button--ghost"
-                                onClick={() => setResetDraft(null)}
-                                disabled={isBusy}
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </form>
+                    {sessionsView?.accountId === entry.id ? (
+                      <tr>
+                        <td colSpan={6}>
+                          <div className="emergency-panel">
+                            <h3>Active sessions for {entry.username}</h3>
+                            {sessionsView.sessions.length === 0 ? (
+                              <div className="empty-state">No active privileged sessions.</div>
+                            ) : (
+                              <table className="data-table">
+                                <thead>
+                                  <tr><th>Session id</th><th>Tier</th><th>IP</th><th>Last active</th><th>Expires</th><th /></tr>
+                                </thead>
+                                <tbody>
+                                  {sessionsView.sessions.map((s) => (
+                                    <Fragment key={s.id}>
+                                      <tr>
+                                        <td className="mono">{shortId(s.id)}</td>
+                                        <td className="mono">{s.tier_at_creation}</td>
+                                        <td className="mono">{s.ip_address || "—"}</td>
+                                        <td className="mono">{formatDateTime(s.last_activity_at)}</td>
+                                        <td className="mono">{formatDateTime(s.expires_at)}</td>
+                                        <td>
+                                          <button
+                                            type="button"
+                                            className="button button--danger"
+                                            onClick={() => setPendingSessionRevoke({ accountId: entry.id, sessionId: s.id })}
+                                            disabled={isBusy}
+                                          >
+                                            Revoke
+                                          </button>
+                                        </td>
+                                      </tr>
+                                      {pendingSessionRevoke?.sessionId === s.id ? (
+                                        <tr>
+                                          <td colSpan={6}>
+                                            <InlineStepUpPanel
+                                              title={`Revoke session ${shortId(s.id)} for ${entry.username}`}
+                                              description="Session is invalidated immediately and the operator is signed out."
+                                              confirmLabel={isBusy ? "Revoking…" : "Verify and revoke"}
+                                              onSubmit={(credentials) => handleRevokeSession(entry, s.id, credentials)}
+                                              onCancel={() => setPendingSessionRevoke(null)}
+                                            />
+                                          </td>
+                                        </tr>
+                                      ) : null}
+                                    </Fragment>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ) : null}
