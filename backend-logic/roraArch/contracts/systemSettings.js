@@ -4,11 +4,10 @@
  * Thin DB-first key/value store for runtime-operator-controlled platform
  * toggles. Values are stored as JSONB and read back as native JS values.
  *
- * Reads are cached in-process for a short TTL to avoid hammering the DB on
- * hot signup / auth paths. Writes (setSetting) invalidate the cache for the
- * affected key on the local process. Cross-process propagation is bounded
- * by CACHE_TTL_MS — for Rora's current operator cadence (manual toggle in
- * admin portal) a few seconds of drift is acceptable.
+ * Reads intentionally hit the database on every call. These controls are
+ * operator-facing runtime switches, so a portal write must become the active
+ * platform value for the next request without waiting for a redeploy, env
+ * edit, or process-local cache expiry.
  *
  * Env fallbacks remain the responsibility of callers: settings consumers
  * read from here first and fall back to env when the DB has no override.
@@ -17,30 +16,11 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 
-const CACHE_TTL_MS = 10 * 1000;
-
-const cache = new Map(); // key -> { value, expiresAt }
-
-function cacheGet(key) {
-  const entry = cache.get(key);
-  if (!entry) return undefined;
-  if (entry.expiresAt < Date.now()) {
-    cache.delete(key);
-    return undefined;
-  }
-  return entry.value;
-}
-
-function cacheSet(key, value) {
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
-}
-
 export function invalidateSystemSettingCache(key) {
-  if (key === undefined) {
-    cache.clear();
-    return;
-  }
-  cache.delete(key);
+  // Kept as a compatibility hook for callers/tests from the previous cached
+  // implementation. Runtime settings now read DB-first on every request, so
+  // invalidation does not need to do anything.
+  void key;
 }
 
 /**
@@ -49,11 +29,6 @@ export function invalidateSystemSettingCache(key) {
  * the auth hot path and must degrade safely to the caller's fallback.
  */
 export async function getSetting(key, defaultValue = null) {
-  const cached = cacheGet(key);
-  if (cached !== undefined) {
-    return cached === null ? defaultValue : cached;
-  }
-
   try {
     const { data, error } = await supabase
       .from("system_settings")
@@ -67,11 +42,9 @@ export async function getSetting(key, defaultValue = null) {
     }
 
     if (!data) {
-      cacheSet(key, null);
       return defaultValue;
     }
 
-    cacheSet(key, data.value);
     return data.value;
   } catch (err) {
     logger.warn({ err, key, context: "systemSettings.getSetting" }, "Unexpected failure reading system setting");

@@ -24,10 +24,8 @@ import { resolveSignupMode } from "./systemSettings.js";
 
 // ─── Signup mode resolver ───────────────────────────────────────────
 //
-// DB-backed `system_settings.signup_mode` takes precedence over the
-// RORA_SIGNUP_MODE env, which remains as a redeploy-free fallback for
-// emergencies. The env was previously the only control surface; the admin
-// portal now drives the normal operator path.
+// DB-backed `system_settings.signup_mode` is the live control surface. The
+// RORA_SIGNUP_MODE env remains only as a fallback when no DB override exists.
 
 export const SIGNUP_MODE_WAITLIST_ONLY = "waitlist_only";
 export const SIGNUP_MODE_PUBLIC = "public";

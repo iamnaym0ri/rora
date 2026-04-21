@@ -398,7 +398,8 @@ export async function finalizeDirectRedeem(claimCodeId, userId) {
 
 /**
  * Unified claim validation that supports both code and legacy shared-key paths.
- * Controlled by BACKER_CLAIM_MODE env var.
+ * Controlled by DB-backed `system_settings.backer_claim_mode`, with
+ * BACKER_CLAIM_MODE only as a fallback when no DB override exists.
  *
  * @param {string} rawBackerKey
  * @returns {{ ok: boolean, provided: boolean, code?: string, message?: string, grantValues?: object, claimRow?: object }}
@@ -501,7 +502,7 @@ async function grantSharedKeyEntitlement(userId, grantValues) {
 
 /**
  * Redeem a backer claim on an already-authenticated account, honoring
- * `BACKER_CLAIM_MODE`.
+ * `system_settings.backer_claim_mode`.
  *
  * Keeps settings-time redemption in lockstep with signup-time redemption:
  *   - codes_only  → consume a unique claim code (via redeemClaimCode)

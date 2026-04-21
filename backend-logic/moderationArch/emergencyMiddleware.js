@@ -7,25 +7,16 @@
  * - writes_disabled: blocks all non-GET/HEAD/OPTIONS requests
  * - full_lockdown: blocks all requests (reads and writes)
  *
- * Cached in-memory with a short TTL to avoid DB hits on every request.
+ * Reads the database on every request so admin portal emergency controls take
+ * effect on the next request across every running backend process.
  */
 
 import { supabase } from "../shared/db.js";
 import { EMERGENCY_STATES } from "./shared/contracts.js";
 
-let _cachedState = EMERGENCY_STATES.NORMAL;
-let _cachedMessage = null;
-let _cacheLoadedAt = 0;
-const CACHE_TTL_MS = 5_000; // 5 seconds
-
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 async function loadEmergencyState() {
-  const now = Date.now();
-  if (now - _cacheLoadedAt < CACHE_TTL_MS) {
-    return { state: _cachedState, message: _cachedMessage };
-  }
-
   try {
     const { data } = await supabase
       .from("platform_emergency_state")
@@ -33,14 +24,14 @@ async function loadEmergencyState() {
       .eq("id", 1)
       .single();
 
-    _cachedState = data?.state || EMERGENCY_STATES.NORMAL;
-    _cachedMessage = data?.message || null;
-    _cacheLoadedAt = now;
+    return {
+      state: data?.state || EMERGENCY_STATES.NORMAL,
+      message: data?.message || null,
+    };
   } catch {
     // On error, assume normal — don't block the platform on a DB hiccup
+    return { state: EMERGENCY_STATES.NORMAL, message: null };
   }
-
-  return { state: _cachedState, message: _cachedMessage };
 }
 
 /**
@@ -48,7 +39,8 @@ async function loadEmergencyState() {
  * Called by emergencyService after changing state.
  */
 export function invalidateEmergencyCache() {
-  _cacheLoadedAt = 0;
+  // Kept as a compatibility hook for callers from the previous cached
+  // implementation. Emergency state now reads DB-first on every request.
 }
 
 /**

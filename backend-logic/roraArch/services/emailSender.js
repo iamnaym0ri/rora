@@ -1,7 +1,8 @@
 /**
  * Email Sender Abstraction — beta-safe email delivery.
  *
- * Modes (controlled by EMAIL_SENDER_MODE env var):
+ * Modes (controlled by DB-backed `system_settings.email_sender_mode`, with
+ * EMAIL_SENDER_MODE only as a fallback):
  *   "log"    — DEV: logs non-sensitive delivery event only (default)
  *   "resend" — PROD: sends real email via Resend API
  *

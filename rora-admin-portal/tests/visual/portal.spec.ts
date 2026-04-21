@@ -245,6 +245,7 @@ test("admin panel headers keep readable eyebrow and subtitle spacing", async ({ 
     session: buildSession("root", ACTIONS.root),
   });
   await gotoPortal(page, "/dashboard");
+  await expect(page.locator(".panel-header").first()).toBeVisible();
 
   const gaps = await page.locator(".panel-header").evaluateAll((headers) =>
     headers

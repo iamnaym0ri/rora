@@ -45,6 +45,34 @@ textarea {
   font: inherit;
 }
 
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+select,
+textarea {
+  background: transparent;
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  caret-color: rgba(255, 255, 255, 0.96);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):-webkit-autofill,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):-webkit-autofill:hover,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):-webkit-autofill:focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active {
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.96);
+  -webkit-background-clip: text;
+  background-clip: text;
+  background: transparent !important;
+  background-color: transparent !important;
+  transition: background-color 5000s ease-in-out 0s;
+  -webkit-box-shadow: none;
+  box-shadow: none;
+  caret-color: rgba(255, 255, 255, 0.96);
+}
+
 button {
   cursor: pointer;
   border: 0;
@@ -365,8 +393,8 @@ a {
   background: transparent !important;
   background-color: transparent !important;
   transition: background-color 5000s ease-in-out 0s;
-  -webkit-box-shadow: 0 0 0 1000px var(--portal-bg) inset;
-  box-shadow: 0 0 0 1000px var(--portal-bg) inset;
+  -webkit-box-shadow: none;
+  box-shadow: none;
   border-color: rgba(255, 255, 255, 0.16);
   caret-color: rgba(255, 255, 255, 0.96);
 }
@@ -432,6 +460,8 @@ a {
 .portal-password-shell input {
   width: 100%;
   padding-right: 40px;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 .portal-password-toggle {

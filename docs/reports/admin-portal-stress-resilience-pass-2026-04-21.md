@@ -393,7 +393,7 @@ Commands run:
   - `node --check moderationArch/privilege/privilegeRouter.js`: passed
   - `git diff --check`: passed
 - execution-control continuation reruns:
-  - `npm run test:privilege:routes`: 88 passed, 0 failed
+  - `npm run test:privilege:routes`: 94 passed, 0 failed
   - `npm run test:privilege:stress`: 5 passed, 0 failed
   - `npm run test:privilege`: 28 passed, 0 failed
   - `npm test`: 9 passed, 0 failed
@@ -403,6 +403,29 @@ Commands run:
   - `node --check moderationArch/privilege/privPortalRouteAllowlist.js`: passed
   - `npm run build` in `rora-admin-portal`: passed and rebuilt `backend-logic/priv-portal-dist/`
   - `npm run test:visual` in `rora-admin-portal`: 15 passed, 0 failed
+  - `git diff --check`: passed
+- DB-first realtime-control continuation reruns:
+  - `npm run test:privilege:routes`: 94 passed, 0 failed
+  - `npm run test:privilege:stress`: 5 passed, 0 failed
+  - `npm run test:privilege`: 28 passed, 0 failed
+  - `npm test`: 9 passed, 0 failed
+  - `npm run check:syntax`: passed
+  - `node --check roraArch/contracts/systemSettings.js`: passed
+  - `node --check moderationArch/emergencyMiddleware.js`: passed
+  - `node --check moderationArch/moderation/policyService.js`: passed
+  - read-only live DB schema check: `system_settings`, `platform_emergency_state`, and `moderation_policy_versions` are present and DB-backed
+  - `git diff --check`: passed
+- final admin-control/input transparency reruns:
+  - `npm run build` in `rora-admin-portal`: passed and rebuilt `backend-logic/priv-portal-dist/`
+  - `npm run test:visual` in `rora-admin-portal`: final rerun passed 15/15
+  - `npm run test:privilege:routes`: 94 passed, 0 failed
+  - `npm run test:privilege:stress`: 5 passed, 0 failed
+  - `npm run test:privilege`: 28 passed, 0 failed
+  - `npm test`: 9 passed, 0 failed
+  - `npm run check:syntax`: passed
+  - `node --check roraArch/contracts/systemSettings.js`: passed
+  - `node --check moderationArch/emergencyMiddleware.js`: passed
+  - `node --check moderationArch/moderation/policyService.js`: passed
   - `git diff --check`: passed
 
 ## 9. UI/CSS conformity audit
@@ -557,6 +580,100 @@ Live destructive controls:
 
 - Not fired.
 - Verification used route-contract tests, mocked service execution, live rollback-only schema probes from the prior System Controls fix, and visual/admin portal tests.
+
+## 9.4 DB-first realtime controls follow-up
+
+Operator requirement clarified:
+
+- Admin controls that change platform behavior must take their truth from the database.
+- Env vars are allowed only as fallbacks when no valid DB override exists.
+- Code constants and env-only behavior are not sufficient for these controls because they require manual deploy/env edits and do not give the portal realtime authority.
+
+DB-first controls traced:
+
+- System Controls:
+  - `signup_mode` writes to `system_settings` and is consumed by `/auth/signup/mode`, email signup start, OAuth pending-signup creation, OAuth complete-profile, and the legacy dev register path.
+  - `waitlist_url` writes to `system_settings` and is returned by public `/auth/signup/mode`.
+  - `backer_claim_mode` writes to `system_settings` and is consumed at claim validation, reservation, and authenticated redemption time.
+  - `email_sender_mode` writes to `system_settings` and is consumed at verification/transactional send time.
+- Emergency Controls:
+  - writes-disabled/full-lockdown/deactivate write `platform_emergency_state`.
+  - `emergencyMiddleware` reads `platform_emergency_state` before applying read/write locks.
+- Policy Controls:
+  - create/activate write `moderation_policy_versions`.
+  - moderation decisions read the active policy through `policyService`.
+
+Cracks found and patched:
+
+- `systemSettings.js` was DB-first, but it cached reads in-process for 10 seconds.
+- `emergencyMiddleware.js` read the DB but cached emergency state in-process for 5 seconds.
+- `policyService.js` read the DB but cached the active moderation policy in-process for 60 seconds.
+- In a multi-process deployment, those caches could delay an admin portal change even though the DB row had already changed.
+
+Patches:
+
+- Removed the `systemSettings.js` read cache; every `resolve*` call now reads `system_settings` directly, then falls back to env/default only when the DB has no valid override.
+- Removed the emergency-state cache; every protected request reads `platform_emergency_state`.
+- Removed the active-policy cache; every moderation policy lookup reads `moderation_policy_versions`.
+- Left `invalidateSystemSettingCache`, `invalidateEmergencyCache`, and `invalidatePolicyCache` as no-op compatibility hooks so existing call sites remain stable.
+- Updated comments that still described these controls as env-driven.
+
+Verification added:
+
+- `backend-logic/tests/systemSettingsRealtime.test.mjs`
+  - proves database values beat env fallbacks.
+  - proves changing the mocked DB row between reads is visible on the next read.
+  - proves writes upsert normalized values into `system_settings` with the privileged actor UUID.
+- `backend-logic/tests/runtimeControlsRealtime.test.mjs`
+  - proves emergency middleware sees DB state changes on the next request.
+  - proves active moderation policy changes are seen on the next policy decision.
+
+Live DB read-only check:
+
+- `system_settings.updated_by`: UUID.
+- `platform_emergency_state.activated_by`: UUID.
+- `platform_emergency_state` has row `id=1`, currently `state='normal'`.
+- `moderation_policy_versions` has an active DB row.
+
+Live DB seed applied:
+
+- Before seeding, `system_settings` only had `waitlist_url`.
+- Inserted missing rows without overwriting existing values:
+  - `signup_mode = "public"`
+  - `backer_claim_mode = "codes_only"`
+  - `email_sender_mode = "log"`
+- Existing `waitlist_url = "https://landing.rorasocial.com"` was preserved.
+- These seed values match the current effective fallback behavior, so the seed makes the DB authoritative without changing runtime behavior.
+
+## 9.5 Final admin-control realtime and input transparency sweep
+
+Admin-control coverage after the latest follow-up:
+
+- Platform runtime controls are now DB-first and next-read/next-request effective:
+  - System Controls read `system_settings` every call and only use env/defaults as fallback.
+  - Emergency Controls read `platform_emergency_state` every protected request.
+  - Policy Controls read the active `moderation_policy_versions` row every moderation decision.
+- Admin actions that directly affect accounts, sessions, content, casework, fulfillment, or operator data were checked from the portal API call sites:
+  - account create/suspend/reactivate/revoke/IP allowlist/session revoke/reset credentials are direct backend mutations and the UI reloads accounts or session inventory after mutation
+  - review queue/content actions, report decisions, appeals, feedback, bug reports, and case notes write through backend action routes and reload affected detail/list state after mutation
+  - fulfillment/import/blast/backer-code/ops controls return the immediate service result instead of relying on env or pending code changes
+- No additional admin portal control was found where a platform/account/data change depends on a code constant or env var as its primary source of truth.
+- Remaining portal `localStorage` usage is cosmetic Root portal appearance only, not platform/account/data control state.
+- Remaining timers are UI/session timers only and do not delay platform-control application.
+
+Input-field styling patch:
+
+- Added a global transparent baseline for all text-like `input`, `select`, and `textarea` controls in `rora-admin-portal/src/index.css`.
+- Removed the WebKit autofill inset fill from credential fields and global text fields.
+- Kept focus indication to the existing admin style: plain bright-white border/underline, no colored glow or new palette.
+- Confirmed no inline field background colors exist in the admin portal source.
+- The admin portal remains on the existing deep black base surface (`--portal-bg: #000` / body `background: #000`), with red and amber still reserved for danger/emergency and warning roles.
+
+Test crack found and patched during this final sweep:
+
+- The header-spacing visual test measured `.panel-header` before waiting for a rendered header.
+- Added an explicit visible-header wait before measuring title/eyebrow spacing.
+- This was test-only timing cleanup; no production layout change was required.
 
 ## 10. Risks / remaining gaps
 

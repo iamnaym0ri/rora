@@ -1,38 +1,25 @@
 /**
  * Moderation Policy Service
  *
- * Loads and caches the active moderation policy version.
+ * Loads the active moderation policy version.
  * Exposes thresholds, classifier toggles, and auto-action rules
  * to the decision service.
  *
- * Policy is cached in-memory with a short TTL to avoid
- * hitting the DB on every content write.
+ * Reads intentionally hit the database on every call so Root/admin policy
+ * activation takes effect on the next moderation decision in every backend
+ * process.
  */
 
 import * as repository from "./repository.js";
 
-// ─── In-Memory Cache ────────────────────────────────────────────────
-
-let _cachedPolicy = null;
-let _cacheLoadedAt = 0;
-const CACHE_TTL_MS = 60_000; // 1 minute
-
 /**
- * Get the active policy config. Cached with short TTL.
+ * Get the active policy config.
  * Returns { id, version, policy_config, ... } or a default fallback.
  */
 export async function getActivePolicy() {
-  const now = Date.now();
-
-  if (_cachedPolicy && now - _cacheLoadedAt < CACHE_TTL_MS) {
-    return _cachedPolicy;
-  }
-
   const policy = await repository.getActivePolicy();
 
   if (policy) {
-    _cachedPolicy = policy;
-    _cacheLoadedAt = now;
     return policy;
   }
 
@@ -49,8 +36,8 @@ export async function getActivePolicy() {
  * Invalidate the policy cache (called after Root updates policy).
  */
 export function invalidatePolicyCache() {
-  _cachedPolicy = null;
-  _cacheLoadedAt = 0;
+  // Kept as a compatibility hook for callers from the previous cached
+  // implementation. Active policy now reads DB-first on every decision.
 }
 
 /**
