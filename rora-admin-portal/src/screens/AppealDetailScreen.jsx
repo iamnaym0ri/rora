@@ -15,7 +15,7 @@ function toneForStatus(status) {
 
 export default function AppealDetailScreen() {
   const { appealId } = useParams();
-  const { can } = usePortal();
+  const { account, can } = usePortal();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,6 +47,12 @@ export default function AppealDetailScreen() {
   const events = detail?.events || [];
   const media = extractContentMedia(contentDetail);
   const contentText = extractContentText(contentDetail);
+  const canActionAppeal =
+    can("action_appeal") ||
+    (can("action_appeal_own") &&
+      currentState?.actioned_by &&
+      account?.id &&
+      String(currentState.actioned_by) === String(account.id));
 
   async function runAction(actionKey, request) {
     setBusy(actionKey);
@@ -179,7 +185,7 @@ export default function AppealDetailScreen() {
             </div>
           </div>
 
-          {can("action_appeal") ? (
+          {canActionAppeal ? (
             <div className="detail-panel__section">
               <h2>Action</h2>
               {!decisionMode ? (
@@ -215,7 +221,7 @@ export default function AppealDetailScreen() {
             </div>
           ) : null}
 
-          {!can("action_appeal") && can("review_appeals") ? (
+          {!canActionAppeal && can("review_appeals") ? (
             <div className="detail-panel__section">
               <h2>Escalation</h2>
               <div className="inline-actions">

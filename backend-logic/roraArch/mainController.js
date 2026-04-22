@@ -569,6 +569,7 @@ router.post("/appeal/submit", async (req, res) => {
 // Public config — lets the frontend decide whether to show the waitlist modal
 // before any signup form is rendered. Unauthenticated; returns only safe values.
 router.get("/auth/signup/mode", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   const [mode, waitlistUrl] = await Promise.all([
     resolveSignupMode(),
     resolveWaitlistUrl(),

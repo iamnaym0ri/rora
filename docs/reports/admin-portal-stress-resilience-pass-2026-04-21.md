@@ -675,6 +675,288 @@ Test crack found and patched during this final sweep:
 - Added an explicit visible-header wait before measuring title/eyebrow spacing.
 - This was test-only timing cleanup; no production layout change was required.
 
+## 9.6 Live signup-mode and account-control realtime follow-up
+
+Follow-up date: 2026-04-21 PT / 2026-04-22 UTC.
+
+User-reported production symptom:
+
+- The admin portal showed the system control as changed from waitlist to public signup mode.
+- After refresh on Rora, the public app still showed the waitlist overlay and used the old waitlist behavior.
+- Root also needs the same control authority as Admin/Mod plus Root-only actions.
+
+Fixed:
+
+- Live database and deployed API were checked first.
+  - `system_settings.signup_mode = "public"`.
+  - `system_settings.waitlist_url = "https://landing.rorasocial.com"`.
+  - `system_settings.updated_by` is UUID-backed, so the previous BIGINT/UUID syntax class is not present on these rows.
+  - deployed `GET https://api.rorasocial.com/rora/main/auth/signup/mode?_=live-check-final` returned:
+    - `mode: "public"`
+    - `waitlistUrl: "https://landing.rorasocial.com"`
+- The remaining bug was frontend stale state, not a failed database write.
+  - `rora-frontend/src/pages/auth/signupAvailability.js` no longer reads or writes the old `sessionStorage` cache key.
+  - signup availability now coalesces only in-flight requests, then performs a fresh GET every time.
+  - the GET includes a cache-busting query param and `Cache-Control: no-cache` / `Pragma: no-cache` request headers.
+  - `rora-frontend/src/pages/Login.jsx` no longer reuses stale React `signupAvailability` when opening registration; it asks the backend again.
+  - backend `GET /auth/signup/mode` now sends `Cache-Control: no-store, max-age=0` once this patch is deployed.
+- Root privilege inheritance was verified and covered by test.
+  - Existing policy code already lets Root inherit lower-tier actions through tier ordering.
+  - Added a regression check for representative Mod/Admin controls: review queue, content clear, reports, user history, mod management, IP allowlist, session revoke, fulfillment view, and ops reap jobs.
+- Main user ban/suspension realtime enforcement was tightened.
+  - `requireAuth` now checks `moderation_subject_state` synchronously on every authenticated platform request.
+  - Permanent bans return `403 account_banned`, clear the session, and do not run the protected route.
+  - Active suspensions return `403 account_suspended`, include `suspended_until`, clear the session, and do not run the protected route.
+  - Expired suspensions are auto-lifted to visible/clean before the request continues, matching login behavior.
+  - `/users/:userId/ban` and `/users/:userId/suspend` now await `revoke_user_sessions` instead of firing the RPC in the background.
+  - Their responses include `sessionsRevoked` and `sessionRevocationFailed` so the portal can distinguish the account action from session-cleanup status.
+- Read-only live schema sanity check:
+  - `revoke_user_sessions(integer)` exists.
+  - `system_settings` has DB rows for signup, waitlist URL, backer claim mode, and email sender mode.
+- Cleanup:
+  - Removed generated Linux Playwright screenshot artifacts from the workspace.
+  - Removed temporary live-check scripts from `/tmp`.
+
+Audited and unchanged:
+
+- No `rora-admin-portal` source files changed in this follow-up, so no new admin portal CSS/theme surface was introduced.
+- The admin portal remains on the existing deep-black theme from the prior pass.
+- Existing platform controls remain DB-first:
+  - signup mode and waitlist URL through `system_settings`
+  - backer claim mode through `system_settings`
+  - email sender mode through `system_settings`
+  - emergency controls through `platform_emergency_state`
+  - policy controls through `moderation_policy_versions`
+- Privileged portal account controls already validate privileged sessions against DB account/session state on every request.
+- Execution controls remain routed through backend services and the run ledger; no inspected execution control depends on a code constant or env var as its primary source of truth.
+
+Verification:
+
+- `npm run test:privilege` passed: 29/29.
+- `npm run test:privilege:routes` passed: 4 files, 98 tests.
+- `npm test` in `backend-logic` passed: 9/9 confidence checks.
+- `node --check middlewares/requireAuth.js` passed.
+- `node --check moderationArch/privilege/privilegeRouter.js` passed.
+- `npx eslint src/pages/auth/signupAvailability.js src/pages/Login.jsx tests/visual/auth.spec.ts tests/visual/helpers.ts` passed with two expected warnings because the visual `.ts` files are ignored by the current ESLint config.
+- `npx playwright test tests/visual/auth.spec.ts -g "register ignores stale waitlist availability stored by an older build"` passed: 1/1.
+- `npm run build` in `rora-frontend` passed.
+
+Partial / deferred / audit mismatch:
+
+- The deployed backend already returns the correct live public values, but it will not include the new `Cache-Control: no-store` response header until this code patch is deployed.
+- The full auth visual suite still cannot be used as a clean green signal in this Linux workspace because many baseline screenshots are missing; the new stale-cache regression was run directly and passed.
+- No live destructive user ban/suspension was executed during this pass. Realtime behavior is verified by route/runtime tests plus read-only live schema checks.
+
+## 9.7 Waitlist URL, reservations, backer codes, and readiness state follow-up
+
+Follow-up date: 2026-04-21 PT / 2026-04-22 UTC.
+
+Scope checked:
+
+- System Control: waitlist URL.
+- Username reservation operations:
+  - search/detail
+  - import
+  - process pending requests
+  - release expired reservations
+  - confirmation blast
+  - reopen invite blast
+  - claim-code reissue
+- Backer-code operations:
+  - inventory stats
+  - generate batch
+  - inspect/revoke
+  - cleanup expired reservations
+  - manual badge grant
+- Platform readiness snapshot and its inline ops panels.
+
+Backend realtime finding:
+
+- No backend cache was found on these control surfaces.
+- Waitlist URL reads from `system_settings` through the DB-first system-settings contract.
+- Reservation reads/writes go directly to `username_reservations` and `username_reservation_requests`.
+- Backer-code reads/writes go directly to `backer_claim_codes` and backer badge account fields.
+- Platform readiness is recomputed on every `GET /platform/readiness` request from live DB/dependency inputs.
+
+Cracks found and patched:
+
+- The reservation screen could leave an already-open search result/detail stale after live operations changed reservation state.
+  - Added a shared refresh version.
+  - Live import, process, release sweep, confirmation blast, reopen blast, and claim-code reissue now trigger the open reservation search/detail to reload.
+  - Dry runs intentionally do not trigger a state refresh because they do not mutate DB state.
+- The backer-code screen refreshed inventory after generation and cleanup, but not after revoke or manual badge grant.
+  - Revoke now refreshes backer-code inventory counts.
+  - Manual grant now refreshes inventory/capacity fields because `granted_total` and remaining badge slots can change.
+- Platform readiness inline ops (`reap stale embed jobs`, `cleanup auth onboarding`) did not refresh the readiness snapshot after execution.
+  - Live execution now reloads `/platform/readiness` after the operation finishes.
+  - Dry runs still leave the snapshot alone.
+
+Audited and unchanged:
+
+- Waitlist URL system-control UI already refreshed its state after save by reloading `/system-settings/waitlist-url`.
+- System-control backend already writes the normalized waitlist URL into `system_settings` and then resolves the effective value again before responding.
+- No new admin portal CSS, colors, gradients, or visual styles were introduced in this follow-up.
+- The admin portal built bundle was regenerated so the tracked `priv-portal-dist` matches the source changes.
+
+Read-only live database check:
+
+- `system_settings.waitlist_url = "https://landing.rorasocial.com"`.
+- `system_settings.signup_mode = "public"`.
+- `system_settings.backer_claim_mode = "codes_only"`.
+- `system_settings.email_sender_mode = "log"`.
+- `system_settings.updated_by` type is UUID for the checked rows.
+- Live reservation readiness inputs were queryable:
+  - reserved reservations: 1
+  - confirmation emails pending: 1
+  - reopen invites pending: 1
+- Live backer-code inputs were queryable:
+  - active: 2
+  - redeemed: 2
+- Required readiness tables exist:
+  - `system_settings`
+  - `privileged_execution_intents`
+  - `privileged_ops_runs`
+  - `privileged_sessions`
+
+Verification:
+
+- `npm run build` in `rora-admin-portal` passed and regenerated `backend-logic/priv-portal-dist`.
+- `npm run test:privilege:routes` passed: 4 files, 98 tests.
+- `node --check roraArch/services/adminOpsService.js` passed.
+- `node --check moderationArch/privilege/privilegeRouter.js` passed.
+- `git diff --check` passed.
+
+Partial / deferred / audit mismatch:
+
+- This pass did not execute live destructive reservation/backer-code mutations against production data.
+- The realtime guarantee here is: backend reads/writes are DB-direct, readiness recomputes from DB on every request, and the portal now refreshes affected displayed state after live mutations.
+
+## 9.8 User/system action state and tier separation follow-up
+
+Follow-up date: 2026-04-21 PT / 2026-04-22 UTC.
+
+Scope checked:
+
+- User actions:
+  - user restrict, suspend, ban, lift ban
+  - user erase and purge records
+  - user case notes
+  - content moderation clear, soft-hide, quarantine, remove, restore
+  - reports, appeals, bug reports, feedback
+- Privileged account actions:
+  - create, suspend, reactivate, revoke
+  - credential reset
+  - IP allowlist
+  - targeted session revoke
+- System/execution actions:
+  - system settings, emergency controls, policy controls
+  - reservation, backer-code, and readiness execution controls
+- Tier privilege separation between Mod, Admin, and Root.
+
+Cracks found and patched:
+
+- The content detail restore button was hidden because the portal checked `restore_content`, but the backend grants `restore_content_own` and `restore_content_any`.
+  - `ModerationActionBar` now treats either backend action key as restore authority.
+  - The backend remains the final enforcement layer, including own-decision vs any-decision restore rules.
+- Mods with `action_appeal_own` could be authorized by the backend to action appeals on decisions they made, but the UI only showed action controls for `action_appeal`.
+  - `AppealDetailScreen` now shows uphold/overturn when the actor has `action_appeal_own` and the current moderation state was actioned by that actor.
+  - Non-own mod appeals still only show escalation.
+- Privileged account mutations could leave expanded account/session rows stale after session-invalidating operations.
+  - Suspend and revoke now close the expanded session panel for that account.
+  - Revoke now also clears the inline confirmation panel after success.
+  - Credential reset now reloads the account table and refreshes any expanded session inventory for that account.
+  - IP allowlist updates now refresh any expanded session inventory after the backend invalidates sessions.
+
+Audited and unchanged:
+
+- User detail actions already call `loadDetail()` after restrict, suspend, ban, and lift-ban.
+- Content detail actions already call `loadItem()` after moderation and notify-owner actions.
+- Queue actions already call `loadQueue()` after single actions, assignments, and batch actions.
+- Reports, appeals, bug report detail, and feedback detail already reload their list/detail state after mutations.
+- System-setting panels already reload their effective state after every save.
+- Emergency actions reload emergency state after execution.
+- Policy create/activate reload both active policy and version history after execution.
+- No new admin portal CSS, colors, gradients, or theme styles were added in this follow-up.
+
+Tier separation finding:
+
+- Backend action tiers remain the authority in `privilegePolicyGate`.
+- Root inherits Mod and Admin actions through tier ordering; this is covered by the `root inherits representative mod and admin controls` regression test.
+- Admin can manage Mod-level accounts and sessions, but target-tier asymmetry blocks Admin from targeting Admin/Root accounts for high-blast actions.
+- Root-only surfaces remain Root-only:
+  - emergency controls
+  - signup/waitlist/backer/email system settings
+  - policy create/activate
+  - username confirmation/reopen blasts
+  - backer-code batch generation
+  - user erase/purge
+- UI navigation and route gates are hints only; backend `assertCan` and safety guards remain the security boundary.
+
+Verification:
+
+- `npm run build` in `rora-admin-portal` passed and regenerated `backend-logic/priv-portal-dist`.
+- `npm run test:visual` in `rora-admin-portal` passed: 15/15.
+  - Includes iPad drawer/no-sidebar-interference coverage.
+  - Includes image-preview no document-level horizontal overflow coverage.
+  - Includes admin header/subtitle spacing coverage.
+- `node tests/privilegeContract.mjs` passed: 29/29.
+- `npm run test:privilege:routes` in `backend-logic` passed: 4 files, 98 tests.
+- `npm test` in `backend-logic` passed: 9/9 confidence checks.
+- `git diff --check` passed.
+
+Partial / deferred / audit mismatch:
+
+- No live destructive user/account/system mutation was executed during this follow-up.
+- The guarantee from this follow-up is code-path and UI-state correctness: affected screens now refresh or close stale panels after mutations, and tier-gated UI action keys match backend-granted action keys.
+
+## 9.9 System-control password-only confirmation follow-up
+
+Follow-up date: 2026-04-21 PT / 2026-04-22 UTC.
+
+Request:
+
+- Remove the TOTP requirement from system controls.
+- Keep password confirmation for system controls.
+- Keep TOTP required for emergency controls.
+
+Fixed:
+
+- System-setting controls now use password-only confirmation:
+  - signup mode
+  - waitlist URL
+  - backer claim mode
+  - email sender mode
+- The backend now allows direct password verification only on those system-setting routes.
+- The password-only path does not mint or consume a reusable generic step-up token.
+- Emergency controls still require the existing password + TOTP step-up flow.
+- The admin portal system-control forms no longer render or submit a TOTP code field.
+- The emergency overlay was left on the TOTP-required path.
+
+Security / tier behavior:
+
+- The change is intentionally scoped to system-setting controls, not emergency controls.
+- Root remains able to execute the system-setting controls through the same backend action gate.
+- The backend still performs the privileged session, action, target, typed acknowledgement, and run-ledger checks around system-setting execution.
+
+Verification:
+
+- `node --check moderationArch/privilege/privilegeAuthService.js` passed.
+- `node --check moderationArch/privilege/privilegeRouter.js` passed.
+- `npm run test:privilege:routes` in `backend-logic` passed: 4 files, 100 tests.
+  - Includes password-only approval for system controls.
+  - Includes emergency rejection when only a password is supplied.
+- `npm run build` in `rora-admin-portal` passed and regenerated `backend-logic/priv-portal-dist`.
+- Focused Playwright coverage passed for system password-only confirmation while emergency keeps TOTP.
+- Full `npm run test:visual` in `rora-admin-portal` passed: 16/16.
+- `npm test` in `backend-logic` passed: 9/9 confidence checks.
+- `node tests/privilegeContract.mjs` passed: 29/29.
+- `git diff --check` and `git diff --cached --check` passed.
+
+Partial / deferred / audit mismatch:
+
+- This follow-up did not execute a live system-setting mutation against production state.
+- The guarantee here is route, contract, and admin-portal behavior: system controls require password only, and emergency controls still require TOTP.
+
 ## 10. Risks / remaining gaps
 
 Still blocking a stronger "trustworthy under real-world pressure" claim:

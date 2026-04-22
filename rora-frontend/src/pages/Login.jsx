@@ -308,7 +308,7 @@ export default function Login() {
   };
 
   const resolveSignupAvailability = async () => {
-    const payload = signupAvailability || await loadSignupAvailability();
+    const payload = await loadSignupAvailability();
     setSignupAvailability(payload);
     return payload;
   };

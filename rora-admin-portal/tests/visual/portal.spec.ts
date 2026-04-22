@@ -276,6 +276,68 @@ test("admin panel headers keep readable eyebrow and subtitle spacing", async ({ 
   expect(subtitleGap).toBeGreaterThanOrEqual(4);
 });
 
+test("system controls use password-only confirmation while emergency keeps TOTP", async ({ page }) => {
+  let signupRequestBody: Record<string, any> | null = null;
+
+  await installPortalMock(page, {
+    session: buildSession("root", ACTIONS.root),
+    customHandlers: [
+      ({ path, request }) => {
+        if (path === "/system-settings/signup-mode" && request.method() === "GET") {
+          return { body: { mode: "waitlist_only", override: "waitlist_only", envFallback: null } };
+        }
+        if (path === "/system-settings/waitlist-url" && request.method() === "GET") {
+          return { body: { url: "https://join.rorasocial.com", override: "https://join.rorasocial.com", envFallback: null } };
+        }
+        if (path === "/system-settings/backer-claim-mode" && request.method() === "GET") {
+          return { body: { mode: "codes_only", override: "codes_only", envFallback: null, allowedModes: ["codes_only", "hybrid", "shared_key"] } };
+        }
+        if (path === "/system-settings/email-sender-mode" && request.method() === "GET") {
+          return {
+            body: {
+              mode: "log",
+              override: "log",
+              envFallback: null,
+              allowedModes: ["log", "resend"],
+              mailHealth: { hasResendKey: true, hasFromAddress: true, fromAddress: "hello@rorasocial.com" },
+            },
+          };
+        }
+        if (path === "/system-settings/signup-mode" && request.method() === "POST") {
+          const body = JSON.parse(request.postData() || "{}");
+          signupRequestBody = body;
+          return { body: { mode: body.mode, override: body.mode, runId: 1 } };
+        }
+      },
+    ],
+  });
+
+  await gotoPortal(page, "/system");
+  await page.getByRole("button", { name: "Set mode: Public" }).click();
+
+  await expect(page.getByText("Re-enter your password to confirm this platform-wide change.")).toBeVisible();
+  await expect(page.getByLabel("TOTP Code")).toHaveCount(0);
+
+  await page.getByLabel("Reason").fill("capacity update");
+  await page.getByLabel("Type SET SIGNUP MODE").fill("SET SIGNUP MODE");
+  await page.getByLabel("Password", { exact: true }).fill("Password123!Password");
+  await page.getByRole("button", { name: "Confirm change" }).click();
+
+  await expect(page.getByText("Signup mode set to Public.")).toBeVisible();
+  expect(signupRequestBody).toMatchObject({
+    mode: "public",
+    password: "Password123!Password",
+    reason: "capacity update",
+    typedAck: "SET SIGNUP MODE",
+  });
+  expect(signupRequestBody?.stepUpToken).toBeUndefined();
+  expect(signupRequestBody?.totpCode).toBeUndefined();
+
+  await gotoPortal(page, "/emergency");
+  await page.getByRole("button", { name: "Revoke all sessions" }).click();
+  await expect(page.getByLabel("TOTP Code")).toBeVisible();
+});
+
 test("policy activation surfaces step_up_required and succeeds on retry", async ({ page }) => {
   await installPortalMock(page, {
     session: buildSession("root", ACTIONS.root),

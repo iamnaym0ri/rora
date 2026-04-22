@@ -23,6 +23,10 @@ import {
   hashPreviewFingerprint,
 } from "../moderationArch/privilege/executionIntentService.js";
 import {
+  canDo,
+  getAvailableActions,
+} from "../moderationArch/privilege/privilegePolicyGate.js";
+import {
   assertTargetTierAsymmetry,
   assertNoSelfTarget,
   assertNoSelfSessionRevoke,
@@ -111,6 +115,26 @@ check("root may target any tier", () => {
     target: { tier: PRIVILEGE_TIERS.MOD },
     action: "revoke_sessions",
   });
+});
+
+check("root inherits representative mod and admin controls", () => {
+  const rootActions = new Set(getAvailableActions(PRIVILEGE_TIERS.ROOT));
+  const inheritedActions = [
+    "review_queue",
+    "clear_content",
+    "handle_reports",
+    "view_user_history",
+    "manage_mods",
+    "set_ip_allowlist",
+    "revoke_sessions",
+    "view_backer_fulfillment",
+    "run_ops_reap_embed_jobs",
+  ];
+
+  for (const action of inheritedActions) {
+    assert(rootActions.has(action), `root availableActions should include ${action}`);
+    assert(canDo({ tier: PRIVILEGE_TIERS.ROOT }, action), `root canDo(${action}) should be true`);
+  }
 });
 
 check("admin may not target admin", () => {

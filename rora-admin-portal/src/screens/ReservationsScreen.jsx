@@ -22,7 +22,7 @@ const SORT_OPTIONS = [
   { value: "email_desc", label: "Email Z→A" },
 ];
 
-function SearchPanel() {
+function SearchPanel({ refreshVersion = 0, onChanged }) {
   const [filters, setFilters] = useState({ email: "", username: "", status: "", tier: "", sort: "id_desc" });
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -32,10 +32,10 @@ function SearchPanel() {
   const { hasAnyAction } = usePortal();
   const canReissue = hasAnyAction(["reissue_username_claim_code"]);
 
-  async function search() {
+  async function search({ preserveSelected = false } = {}) {
     setLoading(true);
     setError("");
-    setSelected(null);
+    if (!preserveSelected) setSelected(null);
     try {
       const query = Object.fromEntries(
         Object.entries(filters).filter(([key, value]) => {
@@ -60,6 +60,13 @@ function SearchPanel() {
       setError(err?.message || "Detail load failed.");
     }
   }
+
+  useEffect(() => {
+    if (!refreshVersion || (!results && !selected)) return;
+    const selectedId = selected?.id || null;
+    search({ preserveSelected: Boolean(selectedId) });
+    if (selectedId) openDetail(selectedId);
+  }, [refreshVersion]);
 
   return (
     <div className="emergency-panel">
@@ -124,13 +131,14 @@ function SearchPanel() {
           canReissue={canReissue}
           onClose={() => setSelected(null)}
           onUpdated={(fresh) => setSelected(fresh)}
+          onChanged={onChanged}
         />
       ) : null}
     </div>
   );
 }
 
-function ReservationDetail({ reservation, canReissue, onClose, onUpdated }) {
+function ReservationDetail({ reservation, canReissue, onClose, onUpdated, onChanged }) {
   const [reason, setReason] = useState("manual_reissue");
   const [noEmail, setNoEmail] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,6 +157,7 @@ function ReservationDetail({ reservation, canReissue, onClose, onUpdated }) {
       if (!dryRun) {
         const detail = await api.get(`/fulfillment/reservations/${reservation.id}`);
         onUpdated(detail);
+        onChanged?.();
       }
     } catch (err) {
       setError(err?.message || "Reissue failed.");
@@ -243,7 +252,7 @@ function MetadataBlock({ metadata }) {
   );
 }
 
-function ImportPanel() {
+function ImportPanel({ onChanged }) {
   const [csvText, setCsvText] = useState("");
   const [source, setSource] = useState("kickstarter");
   const [preview, setPreview] = useState(null);
@@ -258,7 +267,10 @@ function ImportPanel() {
     try {
       const payload = await api.post("/fulfillment/reservations/import", { csvText, source, commit });
       setPreview(payload);
-      if (commit) setNotice(`Imported ${payload.inserted} row(s).`);
+      if (commit) {
+        setNotice(`Imported ${payload.inserted} row(s).`);
+        onChanged?.();
+      }
     } catch (err) {
       setError(err?.message || "Import failed.");
     } finally {
@@ -299,7 +311,7 @@ function ImportPanel() {
   );
 }
 
-function ProcessPanel() {
+function ProcessPanel({ onChanged }) {
   const [tier, setTier] = useState("");
   const [limit, setLimit] = useState("");
   const [result, setResult] = useState(null);
@@ -317,6 +329,7 @@ function ProcessPanel() {
         tier: tier || null,
       });
       setResult(payload);
+      if (!dryRun) onChanged?.();
     } catch (err) {
       setError(err?.message || "Processing failed.");
     } finally {
@@ -353,7 +366,7 @@ function ProcessPanel() {
   );
 }
 
-function ConfirmationBlastPanel() {
+function ConfirmationBlastPanel({ onChanged }) {
   const [preview, setPreview] = useState(null);
   const [limit, setLimit] = useState(500);
   const [result, setResult] = useState(null);
@@ -404,6 +417,7 @@ function ConfirmationBlastPanel() {
       });
       setResult(payload);
       setArmed(false);
+      onChanged?.();
     } catch (err) {
       setError(err?.message || "Blast failed.");
       throw err;
@@ -456,7 +470,7 @@ function ConfirmationBlastPanel() {
   );
 }
 
-function ReopenBlastPanel() {
+function ReopenBlastPanel({ onChanged }) {
   const [preview, setPreview] = useState(null);
   const [limit, setLimit] = useState(500);
   const [days, setDays] = useState(30);
@@ -513,6 +527,7 @@ function ReopenBlastPanel() {
       });
       setResult(payload);
       setArmed(false);
+      onChanged?.();
     } catch (err) {
       setError(err?.message || "Blast failed.");
       throw err;
@@ -566,7 +581,7 @@ function ReopenBlastPanel() {
   );
 }
 
-function ReleaseSweepPanel() {
+function ReleaseSweepPanel({ onChanged }) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -579,6 +594,7 @@ function ReleaseSweepPanel() {
     try {
       const payload = await api.post("/fulfillment/reservations/release-expired", { dryRun, reason });
       setResult(payload);
+      if (!dryRun) onChanged?.();
     } catch (err) {
       setError(err?.message || "Release failed.");
     } finally {
@@ -618,6 +634,8 @@ export default function ReservationsScreen() {
   const canConfirmationBlast = hasAnyAction(["execute_username_confirmation_blast"]);
   const canReopenBlast = hasAnyAction(["execute_username_reopen_blast"]);
   const canReleaseSweep = hasAnyAction(["execute_username_release_sweep"]);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const markChanged = () => setRefreshVersion((version) => version + 1);
 
   return (
     <section className="screen-panel screen-panel--system">
@@ -629,12 +647,12 @@ export default function ReservationsScreen() {
       </div>
 
       <div className="emergency-stack">
-        <SearchPanel />
-        {canImport ? <ImportPanel /> : null}
-        {canProcess ? <ProcessPanel /> : null}
-        {canReleaseSweep ? <ReleaseSweepPanel /> : null}
-        {canConfirmationBlast ? <ConfirmationBlastPanel /> : null}
-        {canReopenBlast ? <ReopenBlastPanel /> : null}
+        <SearchPanel refreshVersion={refreshVersion} onChanged={markChanged} />
+        {canImport ? <ImportPanel onChanged={markChanged} /> : null}
+        {canProcess ? <ProcessPanel onChanged={markChanged} /> : null}
+        {canReleaseSweep ? <ReleaseSweepPanel onChanged={markChanged} /> : null}
+        {canConfirmationBlast ? <ConfirmationBlastPanel onChanged={markChanged} /> : null}
+        {canReopenBlast ? <ReopenBlastPanel onChanged={markChanged} /> : null}
       </div>
     </section>
   );

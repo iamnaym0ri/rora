@@ -37,7 +37,7 @@ const ACTIONS = {
   },
   restore: {
     label: "Restore",
-    permission: "restore_content",
+    permissions: ["restore_content_own", "restore_content_any"],
     requestKey: "restore",
     tone: "accent",
     requiresConfirm: true,
@@ -90,7 +90,11 @@ export default function ModerationActionBar({
     if (!isSeedAsset && can("soft_hide_content")) entries.push({ key: "softHide", ...ACTIONS.softHide });
     if (can("quarantine_content")) entries.push({ key: "quarantine", ...ACTIONS.quarantine });
     if (can("remove_content")) entries.push({ key: "remove", ...ACTIONS.remove });
-    if (allowRestore && item?.visibility_state !== "visible" && can("restore_content")) {
+    if (
+      allowRestore &&
+      item?.visibility_state !== "visible" &&
+      ACTIONS.restore.permissions.some((permission) => can(permission))
+    ) {
       entries.push({ key: "restore", ...ACTIONS.restore });
     }
 

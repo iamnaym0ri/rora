@@ -234,60 +234,77 @@ export async function validateSession(sessionToken) {
   };
 }
 
-/**
- * Step-up re-authentication for destructive Root actions.
- * Verifies password + TOTP at the moment of action.
- */
-export async function verifyStepUp({ accountId, password, totpCode, ipAddress, sessionId }) {
-  const account = await accountModel.getAccountById(accountId);
-  if (!account) {
-    auditService.recordAuditEvent({
-      actorAccountId: accountId,
-      actorTier: "unknown",
-      actionType: PRIV_AUDIT_ACTIONS.STEP_UP_AUTH_FAILED,
-      ipAddress,
-      sessionId,
-      payload: { reason: "account_not_found" },
-    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
-    return false;
-  }
-
-  const passwordValid = await accountModel.verifyPassword(password, account.password_hash);
-  if (!passwordValid) {
-    auditService.recordAuditEvent({
-      actorAccountId: accountId,
-      actorTier: account.tier,
-      actionType: PRIV_AUDIT_ACTIONS.STEP_UP_AUTH_FAILED,
-      ipAddress,
-      sessionId,
-      payload: { reason: "invalid_password" },
-    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
-    return false;
-  }
-
-  const totpSecret = accountModel.getDecryptedTotpSecret(account);
-  const totpValid = accountModel.verifyTotp(totpSecret, totpCode);
-  if (!totpValid) {
-    auditService.recordAuditEvent({
-      actorAccountId: accountId,
-      actorTier: account.tier,
-      actionType: PRIV_AUDIT_ACTIONS.STEP_UP_AUTH_FAILED,
-      ipAddress,
-      sessionId,
-      payload: { reason: "invalid_totp" },
-    }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
-    return false;
-  }
-
+function recordStepUpFailure({ accountId, actorTier = "unknown", ipAddress, sessionId, reason }) {
   auditService.recordAuditEvent({
     actorAccountId: accountId,
-    actorTier: account.tier,
+    actorTier,
+    actionType: PRIV_AUDIT_ACTIONS.STEP_UP_AUTH_FAILED,
+    ipAddress,
+    sessionId,
+    payload: { reason },
+  }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
+}
+
+function recordStepUpSuccess({ accountId, actorTier, ipAddress, sessionId, method }) {
+  auditService.recordAuditEvent({
+    actorAccountId: accountId,
+    actorTier,
     actionType: PRIV_AUDIT_ACTIONS.STEP_UP_AUTH_COMPLETED,
     ipAddress,
     sessionId,
     stepUpVerified: true,
+    payload: { method },
   }).catch((err) => logger.error({ err, context: 'privilegeAuth' }, 'Audit event write failed'));
+}
 
+async function verifyPasswordForStepUp({ accountId, password, ipAddress, sessionId }) {
+  const account = await accountModel.getAccountById(accountId);
+  if (!account) {
+    recordStepUpFailure({ accountId, ipAddress, sessionId, reason: "account_not_found" });
+    return null;
+  }
+
+  const passwordValid = await accountModel.verifyPassword(password, account.password_hash);
+  if (!passwordValid) {
+    recordStepUpFailure({ accountId, actorTier: account.tier, ipAddress, sessionId, reason: "invalid_password" });
+    return null;
+  }
+
+  return account;
+}
+
+/**
+ * Step-up re-authentication for destructive controls.
+ * Verifies password + TOTP at the moment of action.
+ */
+export async function verifyStepUp({ accountId, password, totpCode, ipAddress, sessionId }) {
+  const account = await verifyPasswordForStepUp({ accountId, password, ipAddress, sessionId });
+  if (!account) return false;
+
+  const totpSecret = accountModel.getDecryptedTotpSecret(account);
+  const totpValid = accountModel.verifyTotp(totpSecret, totpCode);
+  if (!totpValid) {
+    recordStepUpFailure({ accountId, actorTier: account.tier, ipAddress, sessionId, reason: "invalid_totp" });
+    return false;
+  }
+
+  recordStepUpSuccess({ accountId, actorTier: account.tier, ipAddress, sessionId, method: "password_totp" });
+
+  return true;
+}
+
+/**
+ * Password-only verification for Root system-setting controls.
+ *
+ * This intentionally does not issue a reusable token by itself. Callers use
+ * it inside action-specific routes so password-only approval cannot be
+ * replayed against emergency controls or other TOTP-required actions.
+ */
+export async function verifyPasswordOnlyStepUp({ accountId, password, ipAddress, sessionId }) {
+  const account = await verifyPasswordForStepUp({ accountId, password, ipAddress, sessionId });
+  if (!account) return false;
+
+  recordStepUpSuccess({ accountId, actorTier: account.tier, ipAddress, sessionId, method: "password_only" });
   return true;
 }
 

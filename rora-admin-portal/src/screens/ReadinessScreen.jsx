@@ -170,15 +170,15 @@ export default function ReadinessScreen() {
             </div>
           </div>
 
-          {canReap ? <ReapEmbedJobsPanel /> : null}
-          {canCleanupAuth ? <CleanupAuthOnboardingPanel /> : null}
+          {canReap ? <ReapEmbedJobsPanel onAfterRun={load} /> : null}
+          {canCleanupAuth ? <CleanupAuthOnboardingPanel onAfterRun={load} /> : null}
         </div>
       ) : null}
     </section>
   );
 }
 
-function ReapEmbedJobsPanel() {
+function ReapEmbedJobsPanel({ onAfterRun }) {
   const [staleMinutes, setStaleMinutes] = useState(30);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -194,6 +194,7 @@ function ReapEmbedJobsPanel() {
         dryRun,
       });
       setResult(payload);
+      if (!dryRun) await onAfterRun?.();
     } catch (err) {
       setError(err?.message || "Reap failed.");
     } finally {
@@ -222,7 +223,7 @@ function ReapEmbedJobsPanel() {
   );
 }
 
-function CleanupAuthOnboardingPanel() {
+function CleanupAuthOnboardingPanel({ onAfterRun }) {
   const [daysCodes, setDaysCodes] = useState(30);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -238,6 +239,7 @@ function CleanupAuthOnboardingPanel() {
         dryRun,
       });
       setResult(payload);
+      if (!dryRun) await onAfterRun?.();
     } catch (err) {
       setError(err?.message || "Cleanup failed.");
     } finally {

@@ -10,6 +10,7 @@ export default function InlineStepUpPanel({
   reasonRequired = false,
   typedAckLabel = "",
   typedAckExpected = "",
+  requireTotp = true,
   onSubmit,
   onCancel,
 }) {
@@ -100,7 +101,7 @@ export default function InlineStepUpPanel({
         </div>
       ) : null}
 
-      <div className="field-grid field-grid--two">
+      <div className={`field-grid${requireTotp ? " field-grid--two" : ""}`}>
         <label className="field">
           <span>Password</span>
           <PasswordInput
@@ -109,18 +110,20 @@ export default function InlineStepUpPanel({
             required
           />
         </label>
-        <label className="field">
-          <span>TOTP Code</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={form.totpCode}
-            onChange={(event) => setForm((current) => ({ ...current, totpCode: event.target.value }))}
-            required
-          />
-        </label>
+        {requireTotp ? (
+          <label className="field">
+            <span>TOTP Code</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              value={form.totpCode}
+              onChange={(event) => setForm((current) => ({ ...current, totpCode: event.target.value }))}
+              required
+            />
+          </label>
+        ) : null}
       </div>
 
       {error ? <div className="inline-error">{error}</div> : null}

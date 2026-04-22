@@ -113,6 +113,26 @@ const confirmationBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "confirma
 const reopenBlastLimiter = makeBulkRateLimitMiddleware({ bucket: "reopen_blast", windowSec: 60, limit: 2 });
 const backerCodeGenerateLimiter = makeBulkRateLimitMiddleware({ bucket: "backer_code_generate", windowSec: 60, limit: 3 });
 
+async function revokeMainUserSessions(userId, context) {
+  try {
+    const { data, error } = await supabase.rpc("revoke_user_sessions", {
+      p_user_id: Number(userId),
+    });
+    if (error) throw error;
+    logger.info({ userId, sessionsRevoked: data, context }, "Sessions revoked after user account action");
+    return {
+      sessionsRevoked: data ?? 0,
+      sessionRevocationFailed: false,
+    };
+  } catch (err) {
+    logger.error({ err, userId, context }, "Failed to revoke sessions after user account action");
+    return {
+      sessionsRevoked: null,
+      sessionRevocationFailed: true,
+    };
+  }
+}
+
 // ─── CSRF for the portal ────────────────────────────────────────────
 
 const PORTAL_CSRF_COOKIE = "priv_csrf";
@@ -323,7 +343,18 @@ router.post("/auth/execution-intent/issue", async (req, res) => {
 // On success returns `{ ctx, intentId }` where `intentId` is set only when
 // the intent path was taken.
 // On failure responds to `res` and returns null — callers must early-return.
-async function requireExecutionIntentOrStepUp(req, res, { action, targetType = null, targetId = null, scope = {}, previewPayload }) {
+async function requireExecutionIntentOrStepUp(
+  req,
+  res,
+  {
+    action,
+    targetType = null,
+    targetId = null,
+    scope = {},
+    previewPayload,
+    allowPasswordOnly = false,
+  },
+) {
   const ctx = {
     ipAddress: req.ip,
     sessionId: req.privilegedSession.id,
@@ -359,7 +390,58 @@ async function requireExecutionIntentOrStepUp(req, res, { action, targetType = n
   // migrated. Emit an audit event so Codex can track remaining callers.
   const stepUpToken = req.body?.stepUpToken || req.get("x-step-up-token") || "";
   if (!stepUpToken) {
-    res.status(403).json({ code: "intent_or_step_up_required", error: "Execution intent or step-up token required" });
+    const password = String(req.body?.password || "");
+    if (allowPasswordOnly && password) {
+      const passwordVerified = await authService.verifyPasswordOnlyStepUp({
+        accountId: req.privilegedActor.id,
+        password,
+        ipAddress: ctx.ipAddress,
+        sessionId: ctx.sessionId,
+      });
+
+      if (!passwordVerified) {
+        res.status(403).json({ code: "password_step_up_required", error: "Password verification failed" });
+        return null;
+      }
+
+      let scopeHash = null;
+      let previewFingerprint = null;
+      try {
+        scopeHash = executionIntentService.hashScope(scope);
+        previewFingerprint = executionIntentService.hashPreviewFingerprint(previewPayload);
+      } catch {
+        // Best-effort audit context only; the run ledger still owns invalid-scope rejection.
+      }
+
+      auditService.recordAuditEvent({
+        actorAccountId: req.privilegedActor.id,
+        actorTier: req.privilegedActor.tier,
+        actionType: "password_step_up_fallback",
+        targetType: targetType || null,
+        targetId: targetId != null ? String(targetId) : null,
+        payload: {
+          action,
+          targetType: targetType || null,
+          targetId: targetId != null ? String(targetId) : null,
+          scopeHash,
+          previewFingerprint,
+          note: "password-only system control approval accepted",
+        },
+        ipAddress: ctx.ipAddress,
+        sessionId: ctx.sessionId,
+        stepUpVerified: true,
+      }).catch((err) => logger.error({ err, context: "privilegeRouter" }, "Audit event write failed"));
+
+      ctx.stepUpVerified = true;
+      return { ctx, intentId: null };
+    }
+
+    res.status(403).json({
+      code: "intent_or_step_up_required",
+      error: allowPasswordOnly
+        ? "Execution intent, step-up token, or password required"
+        : "Execution intent or step-up token required",
+    });
     return null;
   }
   const verified = await authService.consumeStepUpToken(req.privilegedSession.id, stepUpToken);
@@ -1072,10 +1154,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       metadata: { ban_type: "permanent" },
     });
 
-    // Revoke all active sessions for the banned user
-    supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) })
-      .then(({ data }) => logger.info({ userId, sessionsRevoked: data, context: "ban" }, "Sessions revoked after ban"))
-      .catch((err) => logger.error({ err, userId, context: "ban" }, "Failed to revoke sessions after ban"));
+    const sessionRevocation = await revokeMainUserSessions(userId, "ban");
 
     recordPrivilegedEvent({
       subjectType: "user_profile",
@@ -1099,7 +1178,7 @@ router.post("/users/:userId/ban", async (req, res) => {
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    return res.json({ banned: true });
+    return res.json({ banned: true, ...sessionRevocation });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -1125,10 +1204,7 @@ router.post("/users/:userId/suspend", async (req, res) => {
       metadata: { ban_type: "suspension", suspended_until: suspendedUntil },
     });
 
-    // Revoke all active sessions for the suspended user
-    supabase.rpc("revoke_user_sessions", { p_user_id: Number(userId) })
-      .then(({ data }) => logger.info({ userId, sessionsRevoked: data, context: "suspend" }, "Sessions revoked after suspension"))
-      .catch((err) => logger.error({ err, userId, context: "suspend" }, "Failed to revoke sessions after suspension"));
+    const sessionRevocation = await revokeMainUserSessions(userId, "suspend");
 
     recordPrivilegedEvent({
       subjectType: "user_profile",
@@ -1152,7 +1228,7 @@ router.post("/users/:userId/suspend", async (req, res) => {
       sessionId: req.privilegedSession.id,
     }).catch((err) => logger.error({ err, context: 'privilegeRouter' }, 'Audit event write failed'));
 
-    return res.json({ suspended: true, duration_days: days, suspended_until: suspendedUntil });
+    return res.json({ suspended: true, duration_days: days, suspended_until: suspendedUntil, ...sessionRevocation });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -3179,6 +3255,7 @@ router.post("/system-settings/signup-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "signup_mode",
       scope,
+      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3260,6 +3337,7 @@ router.post("/system-settings/waitlist-url", async (req, res) => {
       targetType: "platform_setting",
       targetId: "waitlist_url",
       scope,
+      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3335,6 +3413,7 @@ router.post("/system-settings/backer-claim-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "backer_claim_mode",
       scope,
+      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;
@@ -3421,6 +3500,7 @@ router.post("/system-settings/email-sender-mode", async (req, res) => {
       targetType: "platform_setting",
       targetId: "email_sender_mode",
       scope,
+      allowPasswordOnly: true,
     });
     if (!gate) return;
     const { ctx, intentId } = gate;

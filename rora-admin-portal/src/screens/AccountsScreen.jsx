@@ -148,6 +148,10 @@ export default function AccountsScreen() {
       await api.post(`/accounts/${entry.id}/suspend`, {});
       setNotice(`Account ${entry.username} suspended.`);
       setPendingConfirm(null);
+      if (sessionsView?.accountId === entry.id) {
+        setSessionsView(null);
+        setPendingSessionRevoke(null);
+      }
       await loadAccounts();
     } catch (actionError) {
       setError(actionError?.message || "Unable to suspend the account.");
@@ -186,6 +190,11 @@ export default function AccountsScreen() {
       });
       setNotice(`Account ${entry.username} revoked.`);
       setStepUpRequest(null);
+      setPendingConfirm(null);
+      if (sessionsView?.accountId === entry.id) {
+        setSessionsView(null);
+        setPendingSessionRevoke(null);
+      }
       await loadAccounts();
     } catch (actionError) {
       setError(actionError?.message || "Unable to revoke the account.");
@@ -208,6 +217,10 @@ export default function AccountsScreen() {
       setNotice(`IP allowlist updated for ${entry.username}.`);
       setAllowlistDraft(null);
       await loadAccounts();
+      if (sessionsView?.accountId === entry.id) {
+        const refreshed = await api.get(`/accounts/${entry.id}/sessions`);
+        setSessionsView({ accountId: entry.id, username: entry.username, sessions: refreshed?.sessions || [] });
+      }
       return response;
     } catch (actionError) {
       setError(actionError?.message || "Unable to update allowlist.");
@@ -291,6 +304,12 @@ export default function AccountsScreen() {
 
       setNotice(`Credentials updated for ${entry.username}.`);
       setResetDraft(null);
+      await loadAccounts();
+      if (sessionsView?.accountId === entry.id) {
+        const refreshed = await api.get(`/accounts/${entry.id}/sessions`);
+        setSessionsView({ accountId: entry.id, username: entry.username, sessions: refreshed?.sessions || [] });
+        setPendingSessionRevoke(null);
+      }
     } catch (actionError) {
       setError(actionError?.message || "Unable to reset credentials.");
       throw actionError;

@@ -184,7 +184,7 @@ function GeneratePanel({ onGenerated }) {
   );
 }
 
-function InspectPanel() {
+function InspectPanel({ onChanged }) {
   const [rawCode, setRawCode] = useState("");
   const [codeId, setCodeId] = useState("");
   const [result, setResult] = useState(null);
@@ -217,6 +217,7 @@ function InspectPanel() {
       const payload = await api.post(`/fulfillment/backer-codes/${result.code.id}/revoke`, { reason: reason || null });
       setResult({ code: payload.code });
       setRevokeArmed(false);
+      onChanged?.();
     } catch (err) {
       setError(err?.message || "Revoke failed.");
     } finally {
@@ -312,7 +313,7 @@ function CleanupPanel({ onDone }) {
   );
 }
 
-function ManualGrantPanel() {
+function ManualGrantPanel({ onDone }) {
   const [identifier, setIdentifier] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -325,6 +326,7 @@ function ManualGrantPanel() {
     try {
       const payload = await api.post("/fulfillment/backer-badge/grant", { identifier: identifier.trim(), dryRun });
       setResult(payload);
+      if (!dryRun) onDone?.();
     } catch (err) {
       setError(err?.message || "Grant failed.");
     } finally {
@@ -379,9 +381,9 @@ export default function BackerCodesScreen() {
       <div className="emergency-stack">
         <StatsPanel version={statsVersion} onRefresh={() => setStatsVersion((v) => v + 1)} />
         {canGenerate ? <GeneratePanel onGenerated={() => setStatsVersion((v) => v + 1)} /> : null}
-        {canRevoke ? <InspectPanel /> : null}
+        {canRevoke ? <InspectPanel onChanged={() => setStatsVersion((v) => v + 1)} /> : null}
         {canCleanup ? <CleanupPanel onDone={() => setStatsVersion((v) => v + 1)} /> : null}
-        {canGrant ? <ManualGrantPanel /> : null}
+        {canGrant ? <ManualGrantPanel onDone={() => setStatsVersion((v) => v + 1)} /> : null}
       </div>
     </section>
   );

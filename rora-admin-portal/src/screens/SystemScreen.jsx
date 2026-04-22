@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import StatusBadge from "../components/StatusBadge.jsx";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
 import { api } from "../lib/api.js";
-import { obtainStepUpToken } from "../lib/stepUp.js";
 
 const SIGNUP_MODE_LABELS = {
   waitlist_only: "Waitlist only",
@@ -49,14 +48,13 @@ function SignupModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
+  async function confirmWithStepUp({ password, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      const payload = await api.post("/system-settings/signup-mode", { mode: pendingMode, stepUpToken, reason, typedAck });
+      const payload = await api.post("/system-settings/signup-mode", { mode: pendingMode, password, reason, typedAck });
       setNotice(`Signup mode set to ${SIGNUP_MODE_LABELS[payload?.mode || pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -103,13 +101,14 @@ function SignupModePanel() {
       ) : (
         <InlineStepUpPanel
           title={`Change signup mode to ${SIGNUP_MODE_LABELS[pendingMode]}`}
-          description={`Current mode is ${SIGNUP_MODE_LABELS[mode] || "unknown"}. Re-enter credentials to confirm this platform-wide change.`}
+          description={`Current mode is ${SIGNUP_MODE_LABELS[mode] || "unknown"}. Re-enter your password to confirm this platform-wide change.`}
           confirmLabel={saving ? "Saving…" : "Confirm change"}
           reasonLabel="Reason"
           reasonPlaceholder="e.g. private beta capacity control"
           reasonRequired
           typedAckLabel="Type SET SIGNUP MODE"
           typedAckExpected="SET SIGNUP MODE"
+          requireTotp={false}
           onSubmit={confirmWithStepUp}
           onCancel={() => setPendingMode(null)}
         />
@@ -143,13 +142,12 @@ function WaitlistUrlPanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function saveWithStepUp({ password, totpCode, reason, typedAck }) {
+  async function saveWithStepUp({ password, reason, typedAck }) {
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      const payload = await api.post("/system-settings/waitlist-url", { url: draft.trim(), stepUpToken, reason, typedAck });
+      const payload = await api.post("/system-settings/waitlist-url", { url: draft.trim(), password, reason, typedAck });
       setNotice(`Waitlist URL updated to ${payload.url}.`);
       setPendingSave(false);
       await load();
@@ -191,13 +189,14 @@ function WaitlistUrlPanel() {
       ) : (
         <InlineStepUpPanel
           title="Update waitlist URL"
-          description={`Set waitlist redirect to ${draft.trim()}. Re-enter credentials to confirm this platform-wide change.`}
+          description={`Set waitlist redirect to ${draft.trim()}. Re-enter your password to confirm this platform-wide change.`}
           confirmLabel={saving ? "Saving…" : "Confirm update"}
           reasonLabel="Reason"
           reasonPlaceholder="e.g. waitlist campaign URL update"
           reasonRequired
           typedAckLabel="Type SET WAITLIST URL"
           typedAckExpected="SET WAITLIST URL"
+          requireTotp={false}
           onSubmit={saveWithStepUp}
           onCancel={() => setPendingSave(false)}
         />
@@ -229,14 +228,13 @@ function BackerClaimModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
+  async function confirmWithStepUp({ password, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      await api.post("/system-settings/backer-claim-mode", { mode: pendingMode, stepUpToken, reason, typedAck });
+      await api.post("/system-settings/backer-claim-mode", { mode: pendingMode, password, reason, typedAck });
       setNotice(`Backer claim mode set to ${BACKER_CLAIM_MODE_LABELS[pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -282,13 +280,14 @@ function BackerClaimModePanel() {
       ) : (
         <InlineStepUpPanel
           title={`Switch backer claim mode to ${BACKER_CLAIM_MODE_LABELS[pendingMode]}`}
-          description={`Current mode is ${BACKER_CLAIM_MODE_LABELS[active] || "unknown"}. Re-enter credentials to confirm this platform-wide change.`}
+          description={`Current mode is ${BACKER_CLAIM_MODE_LABELS[active] || "unknown"}. Re-enter your password to confirm this platform-wide change.`}
           confirmLabel={saving ? "Saving…" : "Confirm change"}
           reasonLabel="Reason"
           reasonPlaceholder="e.g. Kickstarter fulfillment rollout"
           reasonRequired
           typedAckLabel="Type SET BACKER CLAIM MODE"
           typedAckExpected="SET BACKER CLAIM MODE"
+          requireTotp={false}
           onSubmit={confirmWithStepUp}
           onCancel={() => setPendingMode(null)}
         />
@@ -323,14 +322,13 @@ function EmailSenderModePanel() {
 
   useEffect(() => { load(); }, []);
 
-  async function confirmWithStepUp({ password, totpCode, reason, typedAck }) {
+  async function confirmWithStepUp({ password, reason, typedAck }) {
     if (!pendingMode) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      const stepUpToken = await obtainStepUpToken({ password, totpCode });
-      await api.post("/system-settings/email-sender-mode", { mode: pendingMode, stepUpToken, reason, typedAck });
+      await api.post("/system-settings/email-sender-mode", { mode: pendingMode, password, reason, typedAck });
       setNotice(`Email sender mode set to ${EMAIL_SENDER_MODE_LABELS[pendingMode]}.`);
       setPendingMode(null);
       await load();
@@ -397,13 +395,14 @@ function EmailSenderModePanel() {
           ) : null}
           <InlineStepUpPanel
             title={`Switch email sender mode to ${EMAIL_SENDER_MODE_LABELS[pendingMode]}`}
-            description={`Current mode is ${EMAIL_SENDER_MODE_LABELS[active] || "unknown"}. Re-enter credentials to confirm this platform-wide change.`}
+            description={`Current mode is ${EMAIL_SENDER_MODE_LABELS[active] || "unknown"}. Re-enter your password to confirm this platform-wide change.`}
             confirmLabel={saving ? "Saving…" : "Confirm change"}
             reasonLabel="Reason"
             reasonPlaceholder="e.g. live transactional delivery cutover"
             reasonRequired
             typedAckLabel="Type SET EMAIL SENDER MODE"
             typedAckExpected="SET EMAIL SENDER MODE"
+            requireTotp={false}
             onSubmit={confirmWithStepUp}
             onCancel={() => setPendingMode(null)}
           />

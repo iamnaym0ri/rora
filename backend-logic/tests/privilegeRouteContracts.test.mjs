@@ -180,6 +180,9 @@ const mocks = vi.hoisted(() => {
       consumeStepUpToken: vi.fn(async (sessionId, token) => (
         sessionId === state.session.id && token === "valid-step-up"
       )),
+      verifyPasswordOnlyStepUp: vi.fn(async ({ accountId, password, sessionId }) => (
+        accountId === state.actor.id && sessionId === state.session.id && password === "valid-password"
+      )),
       invalidateSession: vi.fn(async () => {}),
       getSessionMetaById: vi.fn(async (sessionId) => ({
         id: sessionId,
@@ -222,6 +225,9 @@ const mocks = vi.hoisted(() => {
       massSessionRevoke: vi.fn(async () => ({ revoked: 3 })),
     },
     repository: {
+      getSubjectState: vi.fn(async () => null),
+      upsertSubjectState: vi.fn(async (entry) => ({ id: "subject-state-one", ...entry })),
+      updateSubjectState: vi.fn(async (_subjectType, _subjectId, updates) => updates),
       listPolicyVersions: vi.fn(async () => []),
       createPolicyVersion: vi.fn(async ({ version, policyConfig, createdBy }) => ({
         id: 42,
@@ -296,6 +302,10 @@ vi.mock("../moderationArch/privilege/privilegeAccountModel.js", () => mocks.acco
 vi.mock("../moderationArch/privilege/privilegeManagementService.js", () => mocks.managementService);
 vi.mock("../moderationArch/privilege/emergencyService.js", () => mocks.emergencyService);
 vi.mock("../moderationArch/moderation/repository.js", () => mocks.repository);
+vi.mock("../moderationArch/shared/audit.js", () => ({
+  recordPrivilegedEvent: vi.fn(async () => {}),
+  getSubjectAuditTrail: vi.fn(async () => []),
+}));
 vi.mock("../moderationArch/moderation/policyService.js", () => mocks.policyService);
 vi.mock("../roraArch/contracts/systemSettings.js", () => mocks.systemSettings);
 vi.mock("../roraArch/services/portalOpsService.js", () => mocks.portalOpsService);
@@ -490,6 +500,38 @@ describe("privileged execution route contracts", () => {
     expect(run?.completed_at).toBeTruthy();
   });
 
+  test("system controls accept password-only approval without issuing a generic step-up token", async () => {
+    const response = await post(buildApp(), "/system-settings/signup-mode", {
+      mode: "public",
+      typedAck: "SET SIGNUP MODE",
+      reason: "private beta capacity update",
+      password: "valid-password",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.mode).toBe("public");
+    expect(mocks.state.settings.signupMode).toBe("public");
+    expect(mocks.authService.verifyPasswordOnlyStepUp).toHaveBeenCalledWith(expect.objectContaining({
+      accountId: mocks.state.actor.id,
+      password: "valid-password",
+      sessionId: mocks.state.session.id,
+    }));
+    expect(mocks.authService.consumeStepUpToken).not.toHaveBeenCalled();
+  });
+
+  test("emergency controls do not accept password-only approval", async () => {
+    const response = await post(buildApp(), "/emergency/writes-disabled", {
+      message: "incident containment",
+      typedAck: "DISABLE WRITES",
+      reason: "active incident containment",
+      password: "valid-password",
+    });
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe("intent_or_step_up_required");
+    expect(mocks.authService.verifyPasswordOnlyStepUp).not.toHaveBeenCalled();
+  });
+
   test.each([
     {
       name: "reap stale embed jobs",
@@ -649,6 +691,56 @@ describe("privileged execution route contracts", () => {
     expect(mocks.authService.invalidateSession).toHaveBeenCalledTimes(1);
     expect(mocks.authService.invalidateSession).toHaveBeenCalledWith(targetSessionId);
     expect(mocks.authService.invalidateAllSessions).not.toHaveBeenCalled();
+  });
+
+  test("main user ban waits for Rora session revocation", async () => {
+    mocks.supabase.rpc.mockResolvedValueOnce({ data: 2, error: null });
+
+    const response = await post(buildApp(), "/users/123/ban", {
+      reason: "policy_violation",
+    });
+
+    expect(response.status).toBe(200);
+    expect(mocks.repository.upsertSubjectState).toHaveBeenCalledWith(expect.objectContaining({
+      subjectType: "user_profile",
+      subjectId: "123",
+      visibilityState: "removed",
+      metadata: { ban_type: "permanent" },
+    }));
+    expect(mocks.supabase.rpc).toHaveBeenCalledWith("revoke_user_sessions", {
+      p_user_id: 123,
+    });
+    expect(response.body).toEqual(expect.objectContaining({
+      banned: true,
+      sessionsRevoked: 2,
+      sessionRevocationFailed: false,
+    }));
+  });
+
+  test("main user suspension waits for Rora session revocation", async () => {
+    mocks.supabase.rpc.mockResolvedValueOnce({ data: 1, error: null });
+
+    const response = await post(buildApp(), "/users/123/suspend", {
+      reason: "temporary_review",
+      duration_days: 3,
+    });
+
+    expect(response.status).toBe(200);
+    expect(mocks.repository.upsertSubjectState).toHaveBeenCalledWith(expect.objectContaining({
+      subjectType: "user_profile",
+      subjectId: "123",
+      visibilityState: "removed",
+      metadata: expect.objectContaining({ ban_type: "suspension" }),
+    }));
+    expect(mocks.supabase.rpc).toHaveBeenCalledWith("revoke_user_sessions", {
+      p_user_id: 123,
+    });
+    expect(response.body).toEqual(expect.objectContaining({
+      suspended: true,
+      duration_days: 3,
+      sessionsRevoked: 1,
+      sessionRevocationFailed: false,
+    }));
   });
 
   test("ops run ledger stores preview fingerprint from preview payload", async () => {
