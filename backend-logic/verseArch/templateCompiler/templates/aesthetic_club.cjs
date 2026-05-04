@@ -1,5 +1,17 @@
 'use strict';
 
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: self-verse-only (single template definition today)
+// Policy: The single template the compiler accepts. Defines builder schema, block allowlist, navbar/feed/layout defaults for the lone `aesthetic_club` template.
+// Future-phase repair: Phase 5 (manifest evolution) — additional templates land alongside this one and the compiler stops single-gating to it. Phase 9 (builder expansion) introduces multi-template authoring.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
+const {
+  ARCHETYPE_IDS,
+  STYLE_PROFILE_IDS,
+  DEFAULT_SURFACE_IDS,
+} = require('../diversityCatalog.cjs');
+
 // ──────────────────────────────────────────────────────────────────────────
 // V2 typed enums
 // ──────────────────────────────────────────────────────────────────────────
@@ -25,6 +37,7 @@ const NAVBAR_DEFAULT_SLOTS = {
     { type: 'profile' },
   ],
 };
+const NAVBAR_PRESET_IDS = ['standard', 'control', 'quiet'];
 
 // Feed V2 — semantic content families and their layout/focus defaults
 const FEED_CONTENT_FAMILIES = [
@@ -37,6 +50,7 @@ const FEED_CONTENT_FAMILIES = [
 const FEED_LAYOUT_FAMILIES = ['column', 'masonry', 'grid'];
 const FEED_FOCUS_MODES     = ['reader', 'contextual', 'gallery', 'watch', 'rail'];
 const FEED_COMPOSITION_MODES = ['text_first', 'image_first'];
+const FEED_SORT_VALUES = ['trending', 'latest'];
 
 const FEED_FAMILY_DEFAULTS = {
   text_only:      { layoutFamily: 'column',  focusMode: 'reader' },
@@ -83,6 +97,16 @@ const BUILDER_CONFIG_SCHEMA = {
     type: 'string', required: true,
     enum: ['intimate', 'expressive', 'archival', 'electric']
   },
+  archetype: {
+    type: 'string', required: false,
+    enum: ARCHETYPE_IDS,
+    default: 'hybrid_club'
+  },
+  styleProfile: {
+    type: 'string', required: false,
+    enum: STYLE_PROFILE_IDS,
+    default: 'social_dark'
+  },
   privacy: {
     type: 'string', required: true,
     enum: ['invite_only', 'unlisted', 'public']
@@ -109,6 +133,11 @@ const BUILDER_CONFIG_SCHEMA = {
     enum: FEED_COMPOSITION_MODES,
     default: null
   },
+  feedSort: {
+    type: 'string', required: false,
+    enum: FEED_SORT_VALUES,
+    default: 'trending'
+  },
 
   // V2 — Navbar slot configuration
   // shape: { slots: { left: [...], center: [...], right: [...] } }
@@ -117,6 +146,11 @@ const BUILDER_CONFIG_SCHEMA = {
     shape: {
       slots: { type: 'object' }
     }
+  },
+  navbarPreset: {
+    type: 'string', required: false,
+    enum: NAVBAR_PRESET_IDS,
+    default: 'standard'
   },
 
   // V2 — Route/layout preset
@@ -132,6 +166,11 @@ const BUILDER_CONFIG_SCHEMA = {
   useDrawer: {
     type: 'boolean', required: false, default: false
     // if true: adds drawer_toggle to navbar + verseDrawer feature in left region
+  },
+  defaultSurface: {
+    type: 'string', required: false,
+    enum: DEFAULT_SURFACE_IDS,
+    default: 'feed'
   },
 
   // V2 — Chat rooms declaration
@@ -219,6 +258,19 @@ const BLOCK_ALLOWLIST = {
     configurable: ['ui.title'],
     locked:       ['data.verseType']
   },
+  chatLobby: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       []
+  },
+  discoverRooms: {
+    configurable: [],
+    locked:       []
+  },
+  chatroomMembers: {
+    configurable: ['ui.title', 'ui.subtitle', 'behavior.limit',
+                   'behavior.windowSec'],
+    locked:       ['behavior.verseType', 'behavior.channelKey']
+  },
   aestheticProfile: {
     configurable: ['ui'],
     locked:       ['data.verseType']
@@ -245,10 +297,12 @@ module.exports = {
   BLOCK_ALLOWLIST,
   NAVBAR_ITEM_TYPES,
   NAVBAR_DEFAULT_SLOTS,
+  NAVBAR_PRESET_IDS,
   FEED_CONTENT_FAMILIES,
   FEED_LAYOUT_FAMILIES,
   FEED_FOCUS_MODES,
   FEED_COMPOSITION_MODES,
+  FEED_SORT_VALUES,
   FEED_FAMILY_DEFAULTS,
   LAYOUT_PRESETS,
 };

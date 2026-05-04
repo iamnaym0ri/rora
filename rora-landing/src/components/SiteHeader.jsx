@@ -1,28 +1,24 @@
 import roraLogo from "../assets/rora-logo.png";
-import MagneticLink from "./MagneticLink.jsx";
 import { LANDING_CONTENT } from "../lib/landingContent.js";
 
 export default function SiteHeader() {
   return (
-    <header className="site-header">
-      <a className="site-header__brand" href="#top" aria-label="Rora landing top">
-        <div className="site-header__logo-wrap" aria-hidden="true">
-          <img className="site-header__logo" src={roraLogo} alt="Rora logo" />
+    <div className="nav-wrap" style={{ marginTop: 12 }}>
+      <nav className="nav">
+        <a href="#top">
+          <img src={roraLogo} className="nav__logo" alt="Rora" />
+        </a>
+        <div className="nav__links">
+          {LANDING_CONTENT.navLinks.map((link) => (
+            <a href={link.href} key={link.href}>
+              {link.label}
+            </a>
+          ))}
         </div>
-      </a>
-
-      <nav className="site-header__nav" aria-label="Primary">
-        <a href="#what-is-rora">What is Rora</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#potential">Potential</a>
+        <a href="https://rorasocial.com" className="nav__cta">
+          Enter Rora
+        </a>
       </nav>
-
-      <MagneticLink
-        href="https://rorasocial.com"
-        aria-label="Enter Rora, best experienced on larger screens"
-      >
-        {LANDING_CONTENT.hero.primaryCta}
-      </MagneticLink>
-    </header>
+    </div>
   );
 }

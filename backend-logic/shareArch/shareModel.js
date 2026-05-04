@@ -284,8 +284,15 @@ export async function getProfilePublicContent(userId, limit = 18) {
 // ──────────────────────────────────────────────────────────────────────
 
 /**
- * Resolve { userId, username } from a verse subaccount id. Used to attach
- * a public-safe creator identity to verse posts and boards.
+ * Resolve { userId, username, verseId, verseSlug, defaultSurface, ... }
+ * from a verse subaccount id. Used to attach a public-safe creator
+ * identity AND canonical verse routing identity to verse posts and boards.
+ *
+ * PHASE 11A Task 3 — augmented to read the joined verses row so callers
+ * receive numeric `verseId`, `verseSlug`, `isPredefined`, and the
+ * compiled-payload `defaultSurface`. This is what allows self-verse
+ * shares to identify the correct verse INSTANCE instead of collapsing to
+ * the legacy template key.
  */
 export async function getCreatorForSubaccount(subaccountId) {
   const numericId = Number(subaccountId);
@@ -293,7 +300,7 @@ export async function getCreatorForSubaccount(subaccountId) {
 
   const { data: subAcc, error: subErr } = await supabase
     .from("verse_sub_accounts")
-    .select("id, user_id, versetype, profiledata")
+    .select("id, user_id, versetype, verse_id, profiledata")
     .eq("id", numericId)
     .maybeSingle();
   if (subErr) throw subErr;
@@ -310,6 +317,28 @@ export async function getCreatorForSubaccount(subaccountId) {
     user = data || null;
   }
 
+  let verseRouting = null;
+  if (subAcc.verse_id) {
+    const { data: verseRow, error: verseErr } = await supabase
+      .from("verses")
+      .select("verse_id, slug, is_predefined, template_key, compiled_payload")
+      .eq("verse_id", subAcc.verse_id)
+      .maybeSingle();
+    if (verseErr) throw verseErr;
+    if (verseRow) {
+      const manifest = verseRow.compiled_payload?.manifest || null;
+      const defaultSurface = manifest?.runtime?.defaultSurface || null;
+      verseRouting = {
+        verseId:        Number(verseRow.verse_id),
+        verseSlug:      verseRow.slug || null,
+        isPredefined:   verseRow.is_predefined === true,
+        templateKey:    verseRow.template_key || null,
+        defaultSurface: typeof defaultSurface === "string" && defaultSurface.trim() ? defaultSurface : null,
+        verseKind:      verseRow.is_predefined === true ? "predefined" : "self_verse",
+      };
+    }
+  }
+
   return {
     subaccountId: subAcc.id,
     verseType: subAcc.versetype,
@@ -317,6 +346,10 @@ export async function getCreatorForSubaccount(subaccountId) {
     username: user?.username || subAcc.profiledata?.username || null,
     displayName: user?.name || subAcc.profiledata?.name || null,
     profilePicture: subAcc.profiledata?.pfp || null,
+    // Phase 11A canonical verse routing identity. NULL when the
+    // subaccount predates the verse_id backfill or refers to a legacy
+    // template-only seat.
+    verseRouting,
   };
 }
 

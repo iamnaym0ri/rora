@@ -1,0 +1,253 @@
+// SELF-VERSE REBUILD — PHASE 11A Task 2
+// Owner: self-verse-only (control-plane authoring engine)
+// Policy: Durable owner-side audit log for verse owner actions.
+//   This is the OWNER counterpart to `privilegeAuditService.js` (admin
+//   audit). Backed by the `verse_owner_audit_events` table from migration
+//   062.
+//
+//   Public surface:
+//     recordOwnerAuditEvent({ verseId, actorUserId, ... })
+//        → fire-and-forget Promise. Logs but never throws on failure.
+//        → returns the inserted row on success or null on failure.
+//     listOwnerAuditEvents({ verseId, limit, offset })
+//        → returns { available, entries, ... } shaped for the owner
+//          control-room overview. On read failure returns
+//          `{ available: false, reason }` (HONEST UNAVAILABLE STATE).
+//
+//   Sanitation:
+//     `sanitizeStateSnapshot` strips obviously-secret keys and clamps
+//     extreme payload sizes so we don't accidentally store API keys or
+//     megabyte-sized config blobs in the audit row.
+
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+
+const TABLE = "verse_owner_audit_events";
+
+// Stable action-type tokens. Callers should use these constants instead
+// of free-form strings so the action_type column stays a finite enum.
+export const OWNER_AUDIT_ACTIONS = Object.freeze({
+  CONFIG_PATCHED:        "owner.config.patched",
+  GOVERNANCE_CHANGED:    "owner.governance.changed",
+  BEHAVIOR_CHANGED:      "owner.behavior.changed",
+  SUPPORT_TOGGLE:        "owner.support.toggled",
+  SLUG_CHANGED:          "owner.slug.changed",
+  VISIBILITY_CHANGED:    "owner.visibility.changed",
+  RUNTIME_CHANGED:       "owner.runtime.changed",
+  CAPABILITY_CHANGED:    "owner.capability.changed",
+  MEMBER_JOINED:         "owner.member.joined",
+  MEMBER_LEFT:           "owner.member.left",
+});
+
+const MAX_FIELD_BYTES = 64 * 1024;          // 64KB per before/after JSON
+const MAX_SUMMARY_LEN = 1000;
+const SECRET_KEY_PATTERNS = [
+  /token/i,
+  /secret/i,
+  /password/i,
+  /api[_-]?key/i,
+  /authorization/i,
+  /bearer/i,
+];
+
+function isSecretKey(key) {
+  if (typeof key !== "string") return false;
+  return SECRET_KEY_PATTERNS.some((rx) => rx.test(key));
+}
+
+// Walks an object/array and replaces values under any obviously-secret
+// key with a redaction marker. Mutates a deep clone, never the original.
+function sanitizeStateSnapshot(value, depth = 0) {
+  if (value === null || value === undefined) return value;
+  if (depth > 6) return "[depth-limit]";
+  if (Array.isArray(value)) {
+    return value.slice(0, 200).map((v) => sanitizeStateSnapshot(v, depth + 1));
+  }
+  if (typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (isSecretKey(k)) {
+        out[k] = "[redacted]";
+        continue;
+      }
+      out[k] = sanitizeStateSnapshot(v, depth + 1);
+    }
+    return out;
+  }
+  if (typeof value === "string" && value.length > 4096) {
+    return `${value.slice(0, 4096)}…[truncated]`;
+  }
+  return value;
+}
+
+function clampJsonField(value) {
+  const sanitized = sanitizeStateSnapshot(value);
+  if (sanitized === null || sanitized === undefined) return null;
+  try {
+    const serialized = JSON.stringify(sanitized);
+    if (typeof serialized !== "string") return null;
+    if (serialized.length > MAX_FIELD_BYTES) {
+      return { __truncated: true, reason: "exceeded_max_bytes", bytes: serialized.length };
+    }
+    return sanitized;
+  } catch {
+    return { __truncated: true, reason: "serialize_failed" };
+  }
+}
+
+function clampSummary(summary) {
+  if (typeof summary !== "string") return null;
+  const trimmed = summary.trim();
+  if (!trimmed) return null;
+  return trimmed.slice(0, MAX_SUMMARY_LEN);
+}
+
+/**
+ * Record one owner-side audit event. Fire-and-forget safe — never throws.
+ *
+ * @param {Object} params
+ * @param {number|string} params.verseId         numeric verse id (required)
+ * @param {number|string|null} [params.actorUserId]   acting owner user id
+ * @param {number|string|null} [params.actorSubaccountId]
+ * @param {string} params.actionType             one of OWNER_AUDIT_ACTIONS
+ * @param {string|null} [params.targetType]
+ * @param {string|null} [params.targetId]
+ * @param {string|null} [params.summary]
+ * @param {Object|null} [params.beforeState]
+ * @param {Object|null} [params.afterState]
+ * @param {Object|null} [params.impact]
+ * @param {Object} [params.metadata]
+ * @param {string|null} [params.traceId]
+ * @returns {Promise<Object|null>} inserted row or null on failure
+ */
+export async function recordOwnerAuditEvent({
+  verseId,
+  actorUserId = null,
+  actorSubaccountId = null,
+  actionType,
+  targetType = null,
+  targetId = null,
+  summary = null,
+  beforeState = null,
+  afterState = null,
+  impact = null,
+  metadata = {},
+  traceId = null,
+} = {}) {
+  try {
+    const numericVerseId = Number(verseId);
+    if (!Number.isFinite(numericVerseId) || numericVerseId <= 0) {
+      logger.error(
+        { verseId, actionType, context: "ownerAudit.record" },
+        "Refusing to record owner audit event without numeric verseId"
+      );
+      return null;
+    }
+    if (typeof actionType !== "string" || !actionType) {
+      logger.error(
+        { verseId, context: "ownerAudit.record" },
+        "Refusing to record owner audit event without actionType"
+      );
+      return null;
+    }
+
+    const row = {
+      verse_id:           numericVerseId,
+      actor_user_id:      actorUserId !== null && actorUserId !== undefined ? Number(actorUserId) : null,
+      actor_subaccount_id:
+        actorSubaccountId !== null && actorSubaccountId !== undefined ? Number(actorSubaccountId) : null,
+      action_type:        actionType,
+      target_type:        typeof targetType === "string" ? targetType : null,
+      target_id:          targetId !== null && targetId !== undefined ? String(targetId) : null,
+      summary:            clampSummary(summary),
+      before_state:       clampJsonField(beforeState),
+      after_state:        clampJsonField(afterState),
+      impact:             clampJsonField(impact),
+      metadata:           clampJsonField(metadata) || {},
+      trace_id:           typeof traceId === "string" ? traceId : null,
+    };
+
+    // Coerce NaN actor_user_id back to null (Number(null) === 0, but
+    // Number(undefined) === NaN). We want NULL on the wire when no actor.
+    if (!Number.isFinite(row.actor_user_id) || row.actor_user_id <= 0) row.actor_user_id = null;
+    if (!Number.isFinite(row.actor_subaccount_id) || row.actor_subaccount_id <= 0) row.actor_subaccount_id = null;
+
+    const { data, error } = await supabase
+      .from(TABLE)
+      .insert(row)
+      .select()
+      .single();
+
+    if (error) {
+      logger.error({ err: error, context: "ownerAudit.record" }, "Failed to record owner audit event");
+      return null;
+    }
+    return data || null;
+  } catch (err) {
+    logger.error({ err, context: "ownerAudit.record" }, "Unexpected error recording owner audit event");
+    return null;
+  }
+}
+
+/**
+ * List recent owner audit events for a verse. Shaped for the owner
+ * control-room overview: returns `{ available, entries, ... }`. On read
+ * failure returns `{ available: false, reason }` rather than empty
+ * entries, so the UI does not lie.
+ */
+export async function listOwnerAuditEvents({ verseId, limit = 25, offset = 0 } = {}) {
+  const numericVerseId = Number(verseId);
+  if (!Number.isFinite(numericVerseId) || numericVerseId <= 0) {
+    return { available: false, reason: "invalid verseId", entries: [], limit: 0, offset: 0 };
+  }
+  const safeLimit  = Math.min(Math.max(Number(limit) || 25, 1), 200);
+  const safeOffset = Math.max(Number(offset) || 0, 0);
+
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select("id, verse_id, actor_user_id, actor_subaccount_id, action_type, target_type, target_id, summary, before_state, after_state, impact, metadata, trace_id, created_at")
+      .eq("verse_id", numericVerseId)
+      .order("created_at", { ascending: false })
+      .range(safeOffset, safeOffset + safeLimit - 1);
+
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    return {
+      available: true,
+      entries: rows.map(rowToEntry),
+      limit:   safeLimit,
+      offset:  safeOffset,
+      count:   rows.length,
+    };
+  } catch (err) {
+    logger.error({ err, verseId: numericVerseId, context: "ownerAudit.list" }, "Failed to list owner audit events");
+    return {
+      available: false,
+      reason:    `Owner audit read failed: ${err?.message || "unknown"}`,
+      entries:   [],
+      limit:     safeLimit,
+      offset:    safeOffset,
+    };
+  }
+}
+
+function rowToEntry(row) {
+  if (!row || typeof row !== "object") return null;
+  return {
+    id:                String(row.id),
+    verseId:           Number(row.verse_id),
+    actorUserId:       row.actor_user_id !== null ? Number(row.actor_user_id) : null,
+    actorSubaccountId: row.actor_subaccount_id !== null ? Number(row.actor_subaccount_id) : null,
+    actionType:        row.action_type,
+    targetType:        row.target_type || null,
+    targetId:          row.target_id || null,
+    summary:           row.summary || null,
+    beforeState:       row.before_state ?? null,
+    afterState:        row.after_state ?? null,
+    impact:            row.impact ?? null,
+    metadata:          row.metadata ?? {},
+    traceId:           row.trace_id || null,
+    createdAt:         row.created_at,
+  };
+}

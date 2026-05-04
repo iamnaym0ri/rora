@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import { useAuth } from "../../useAuth.js";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime, useVerseBehavior } from "../../verseContext.js";
 import axios from "../../axios.jsx";
 import * as Icons from "../../assets/svg.jsx";
 import { normalizeAvatarSource } from "../../main/utils/profileDefaults.js";
@@ -9,13 +9,22 @@ import "../../verse.css";
 
 export default function NavbarBlock({ ui = {}, slots = null }) {
   const { emitIntent, verseName, userSubAccount, verseSettings, routeState, isAestheticTablet } = useVerse();
+  const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
+  // PHASE 10B-A2 Task 3 — declared community/conversation posture.
+  // Surfaces a `data-conversation-posture` attribute on the navbar
+  // root so CSS / chrome decisions (chat icon emphasis, drawer
+  // placement) can adapt to the verse's posture without forking
+  // per archetype.
+  const conversationPosture = useVerseBehavior("community.conversationPosture");
   const verseType =
     ui.userSearch?.verseType ||
     ui.verseType ||
+    runtime.verseType ||
     userSubAccount?.versetype ||
     verseName ||
     "aesthetics";
+  const verseId = runtime.verseId;
 
   const title = ui.title ?? verseName ?? "Verse";
   const titlePlacement = ui.titlePlacement === "center" ? "center" : "left";
@@ -142,6 +151,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     try {
       const res = await axios.post("/verses/search/submit", {
         verseType,
+        verseId,
         query,
       });
 
@@ -174,7 +184,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     } catch (e) {
       console.error("Content search failed:", e);
     }
-  }, [handle, verseType]);
+  }, [handle, verseId, verseType]);
 
   const pickContentHistory = useCallback(async (item) => {
     if (!item) return;
@@ -239,7 +249,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     async function fetchUnreadOnce() {
       try {
         const res = await axios.get("/verses/activity/unread-count", {
-          params: { verseType },
+          params: { verseType, verseId },
         });
         const n = Number(res.data?.unread || 0);
         if (alive) setUnread(Number.isFinite(n) ? n : 0);
@@ -254,7 +264,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
       alive = false;
       clearInterval(iv);
     };
-  }, [verseType]);
+  }, [verseId, verseType]);
 
   // if user search disabled, clear query + dropdown
   useEffect(() => {
@@ -285,7 +295,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     (async () => {
       try {
         const res = await axios.get("/verses/search/history", {
-          params: { verseType, limit: 24 },
+          params: { verseType, verseId, limit: 24 },
         });
         if (!alive) return;
         const items = Array.isArray(res.data?.items) ? res.data.items : [];
@@ -308,7 +318,7 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
     return () => {
       alive = false;
     };
-  }, [readUserHistory, tabletUnifiedSearch, verseType]);
+  }, [readUserHistory, tabletUnifiedSearch, verseId, verseType]);
 
   // user search (horizontal mode only)
   useEffect(() => {
@@ -931,7 +941,11 @@ export default function NavbarBlock({ ui = {}, slots = null }) {
 
   // Horizontal nav (main verse top bar)
   return (
-    <div className={`v-navbar title-${titlePlacement}`}>
+    <div
+      className={`v-navbar title-${titlePlacement}`}
+      data-conversation-posture={conversationPosture?.posture || undefined}
+      data-conversation-surfacing={conversationPosture?.surfacingPolicy || undefined}
+    >
       <div className="v-nav-left">
         {typedSlots
           ? slotLeft

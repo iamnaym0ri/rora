@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core (cleanly branched on `is_predefined`)
+// Policy: Public preview/router. Branches join action between `/rora/main/verses/join` (predefined) and `/verses/enter/${verse_id}` (self-verse) on `preview.verse.is_predefined`. Canonical example of frontend boundary awareness.
+// Future-phase repair: none anticipated.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -28,6 +34,21 @@ function formatActivity(value) {
     hour: "numeric",
     minute: "2-digit",
   });
+}
+
+function formatProductLabel(value) {
+  return String(value || "unknown").replaceAll("_", " ");
+}
+
+function summarizePolicy(policy) {
+  const entries = Object.entries(policy || {}).slice(0, 3);
+  if (!entries.length) return "policy details unavailable";
+  return entries
+    .map(([key, value]) => {
+      const rendered = Array.isArray(value) ? value.join(", ") : typeof value === "boolean" ? (value ? "yes" : "no") : value == null ? "none" : String(value);
+      return `${key}: ${rendered}`;
+    })
+    .join("; ");
 }
 
 function resolvePreviewStats(payload) {
@@ -106,6 +127,25 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   ).trim();
   const heroImageUrl = String(preview?.showcase?.heroImageUrl || "").trim();
   const previewStats = useMemo(() => resolvePreviewStats(preview), [preview]);
+  const previewDefaultSurface = String(preview?.product?.defaultSurface || "feed").trim() || "feed";
+  const previewArchetype = String(preview?.product?.archetype || "").trim();
+  const previewStyleProfile = String(preview?.product?.styleProfile || "").trim();
+  const previewProduct = preview?.product || {};
+  const previewCapabilities = useMemo(() => (
+    Object.entries(previewProduct.capabilities || {})
+      .filter(([, value]) => value === true)
+      .map(([key]) => key)
+  ), [previewProduct.capabilities]);
+  const previewSupportServices = useMemo(
+    () => (Array.isArray(previewProduct.supportAttachment?.services) ? previewProduct.supportAttachment.services : []),
+    [previewProduct.supportAttachment?.services],
+  );
+  const attachedSupport = previewSupportServices.filter((service) => service.attached === true);
+  const requiredSupport = previewSupportServices.filter((service) => service.roraAuthority === "required");
+  const ownerSupport = previewSupportServices.filter((service) => ["toggle", "request", "configure"].includes(service.ownerInteraction));
+  const futureSupport = previewSupportServices.filter((service) => ["future", "unavailable"].includes(service.implementationStatus) || service.serviceState === "future" || service.serviceState === "unavailable");
+  const previewBehaviors = Array.isArray(previewProduct.behaviors) ? previewProduct.behaviors : [];
+  const previewRegionPolicy = previewProduct.regionPolicy || null;
   const verseKey = normalizeVerseKey(preview?.verse?.template_key || preview?.verse?.slug || verseName);
   const verseMeta = getVerseMeta(verseKey);
   const isAesthetic = verseKey === "aesthetic" || verseKey === "aesthetics";
@@ -167,8 +207,8 @@ export default function VersePreviewPage({ embeddedShell = false }) {
       return;
     }
 
-    navigate(`/verse/${encodeURIComponent(preview.verse.slug)}/feed`);
-  }, [comingSoon, ctaKind, loadPreview, navigate, preview, previewTitle, user]);
+    navigate(`/verse/${encodeURIComponent(preview.verse.slug)}/${previewDefaultSurface}`);
+  }, [comingSoon, ctaKind, loadPreview, navigate, preview, previewDefaultSurface, previewTitle, user]);
 
   useEffect(() => {
     if (!usesShellBackground) return undefined;
@@ -269,6 +309,29 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                         {previewTagline ? <p>{previewTagline}</p> : null}
                       </div>
                       <p className="main-myverses-showcaseDescription">{previewDescription}</p>
+                      {previewArchetype || previewStyleProfile ? (
+                        <div className="main-myverses-showcaseStatsBlock">
+                          <span className="main-myverses-showcaseSubLabel">Product posture</span>
+                          <div className="main-myverses-showcaseStats">
+                            {previewArchetype ? (
+                              <p>
+                                <span>Archetype</span>
+                                <strong>{previewArchetype.replaceAll("_", " ")}</strong>
+                              </p>
+                            ) : null}
+                            {previewStyleProfile ? (
+                              <p>
+                                <span>Style</span>
+                                <strong>{previewStyleProfile.replaceAll("_", " ")}</strong>
+                              </p>
+                            ) : null}
+                            <p>
+                              <span>Home</span>
+                              <strong>{previewDefaultSurface}</strong>
+                            </p>
+                          </div>
+                        </div>
+                      ) : null}
                       <div className="main-myverses-showcaseStatsBlock">
                         <span className="main-myverses-showcaseSubLabel">Stats</span>
                         <div className="main-myverses-showcaseStats">
@@ -283,6 +346,60 @@ export default function VersePreviewPage({ embeddedShell = false }) {
                     </article>
                   </aside>
                 ) : null}
+              </div>
+
+              <div className="main-verse-preview-productGrid">
+                <article className="main-verse-preview-productCard">
+                  <span className="main-myverses-showcaseSubLabel">Domain structure</span>
+                  <div className="main-myverses-showcaseStats">
+                    <p><span>Block mode</span><strong>{formatProductLabel(previewProduct.blockMode)}</strong></p>
+                    <p><span>Type</span><strong>{formatProductLabel(previewProduct.verseTypeLiteral)}</strong></p>
+                    <p><span>Region policy</span><strong>{formatProductLabel(previewRegionPolicy?.layout || previewRegionPolicy?.id || previewRegionPolicy?.kind)}</strong></p>
+                    <p><span>Surfaces</span><strong>{Array.isArray(previewProduct.surfaces) ? previewProduct.surfaces.length : 0}</strong></p>
+                  </div>
+                  <div className="main-verse-preview-chipRow">
+                    {previewCapabilities.slice(0, 6).map((capability) => (
+                      <span key={capability} className="main-verse-preview-chip">{formatProductLabel(capability)}</span>
+                    ))}
+                    {!previewCapabilities.length ? <span className="main-verse-preview-chip is-muted">No optional capabilities</span> : null}
+                  </div>
+                </article>
+
+                <article className="main-verse-preview-productCard">
+                  <span className="main-myverses-showcaseSubLabel">Rora support</span>
+                  <div className="main-myverses-showcaseStats">
+                    <p><span>Attached</span><strong>{attachedSupport.length}</strong></p>
+                    <p><span>Required</span><strong>{requiredSupport.length}</strong></p>
+                    <p><span>Owner-actionable</span><strong>{ownerSupport.length}</strong></p>
+                    <p><span>Future/unavailable</span><strong>{futureSupport.length}</strong></p>
+                  </div>
+                  <div className="main-verse-preview-chipRow">
+                    {attachedSupport.slice(0, 5).map((service) => (
+                      <span key={service.id} className="main-verse-preview-chip">{service.label}</span>
+                    ))}
+                    {futureSupport.length ? <span className="main-verse-preview-chip is-muted">{futureSupport.length} future or unavailable</span> : null}
+                  </div>
+                </article>
+
+                <article className="main-verse-preview-productCard">
+                  <span className="main-myverses-showcaseSubLabel">Behavior posture</span>
+                  <div className="main-verse-preview-behaviorList">
+                    {previewBehaviors.slice(0, 6).map((behavior) => (
+                      <p key={behavior.id}>
+                        <strong>{formatProductLabel(behavior.id)}</strong>
+                        <span>{summarizePolicy(behavior.policy)}</span>
+                      </p>
+                    ))}
+                    {!previewBehaviors.length ? <p><strong>Unavailable</strong><span>No behavior catalog returned.</span></p> : null}
+                  </div>
+                </article>
+
+                <article className="main-verse-preview-productCard">
+                  <span className="main-myverses-showcaseSubLabel">Owner controls later</span>
+                  <p className="main-myverses-showcaseDescription">
+                    Owners can manage identity copy, default surface, capabilities, safe behavior policies, and Rora request surfaces from the control room. Rora-reserved support and future services remain view-only until the platform exposes them.
+                  </p>
+                </article>
               </div>
             </div>
           </div>

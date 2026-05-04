@@ -1000,6 +1000,10 @@ a {
   background: var(--portal-hover);
 }
 
+.data-table__interactive-row.is-selected {
+  background: rgba(255, 255, 255, 0.045);
+}
+
 .paginator {
   display: flex;
   align-items: center;
@@ -1200,6 +1204,29 @@ a {
 
 .empty-state--compact {
   padding: 0.8rem 0.95rem;
+}
+
+.support-services-table {
+  min-width: 68rem;
+}
+
+.support-count-summary {
+  margin: 0.35rem 0 0.85rem;
+}
+
+.support-detail-wide {
+  grid-column: 1 / -1;
+}
+
+.support-service-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--portal-text-muted);
+  line-height: 1.5;
+}
+
+.support-policy-form {
+  margin-top: 0.2rem;
 }
 
 .status-badge {

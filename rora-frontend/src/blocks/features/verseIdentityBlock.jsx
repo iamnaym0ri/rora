@@ -1,5 +1,16 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: self-verse-only (Phase-8-owned dispatch bug)
+// Policy: Self-verse identity strip with manage button. Predefined verses do not render this admin affordance.
+// Phase 5 (manifest evolution): the block now reads `manifest.kind` and
+//   `manifest.identity` from `useVerseManifest()` so its self-verse-only
+//   guard is sourced from declared truth, not from prop heuristics. Manifest
+//   absence falls back to legacy prop reads (preserves predefined behavior).
+// Future-phase repair: Phase 8 (control-plane redesign) — fix the slug/numeric admin dispatch contamination at the OPEN_VERSE_ADMIN payload site (see PHASE-8 marker below).
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+//      docs/self-verse-rebuild/phase-5/PHASE_5_REPRESENTATIVE_CONSUMER_PLAN.md
+
 import { useMemo } from "react";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseManifest } from "../../verseContext.js";
 import "../../verse.css";
 
 const PALETTES = {
@@ -15,17 +26,31 @@ const PALETTES = {
 
 export default function VerseIdentityBlock({ verseId: verseIdProp, ui = {}, data = {} }) {
   const ctx = useVerse();
-  const verseId = verseIdProp || data.verseId || ctx?.verseId;
+  // PHASE-5: prefer the manifest's declared identity. The legacy ui props
+  // remain the fallback so predefined rows that have no manifest keep
+  // working unchanged.
+  const manifest = useVerseManifest();
+  const manifestIdentity = manifest?.identity || null;
+  const isSelfVerseManifest = manifest?.kind === "self-verse";
+
+  const verseId = ctx?.verseId || verseIdProp || data.verseId;
   const emitIntent = ctx?.emitIntent;
   const memberCount = ctx?.memberCount;
 
-  const title = ui.title || "Verse";
+  const title = ui.title || manifestIdentity?.name || "Verse";
   const tagline = ui.tagline || "";
   const heroType = ui.heroType || "palette";
   const heroValue = ui.heroValue || "slate";
   const accentColor = ui.accentColor || null;
 
-  const isOwner = ctx?.currentUserRole === "owner";
+  // The manage affordance was already self-verse-only by virtue of the role
+  // check, but the manifest gives a declarative answer for "is this even a
+  // self-verse render at all". When manifest is present and reports
+  // predefined, never render manage. When manifest is absent, fall back to
+  // the role check alone (preserves predefined rendering).
+  const manifestAllowsManage =
+    manifest == null ? true : isSelfVerseManifest;
+  const isOwner = ctx?.currentUserRole === "owner" && manifestAllowsManage;
 
   const heroStyle = useMemo(() => {
     if (heroType === "image" && heroValue) {
@@ -53,6 +78,9 @@ export default function VerseIdentityBlock({ verseId: verseIdProp, ui = {}, data
           {memberCount != null ? <p className="v-identity-members">{memberCount} {memberCount === 1 ? "member" : "members"}</p> : null}
         </div>
 
+        {/* PHASE-8: prefer the runtime-resolved numeric `verse_id` from the
+            provider so owner admin intents do not inherit the compiler's
+            legacy slug-valued `payload.id`. */}
         {isOwner ? (
           <button
             type="button"

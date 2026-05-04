@@ -1,6 +1,12 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared (Phase-3-owned fetch contract)
+// Policy: Feed renderer used by both predefined and self-verse runs. The fetch contract today double-keys on `verseId` AND `verseType` query params, which is the seat of feed double-keying.
+// Future-phase repair: Phase 3 (feed/post isolation) — collapse the double-keyed fetch contract to a single instance-aware shape.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime, useVerseManifest, useVerseBehavior } from "../../verseContext.js";
 import { HeartI, CommentI } from "../../assets/svg.jsx";
 import {
   getPacketAuthorUsername,
@@ -244,20 +250,43 @@ function pickSemanticField(primary, fallback) {
 export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, ui, behavior, interaction }) {
   const {
     emitIntent,
-    verseId: verseIdCtx,
     routeState,
     routeParams,
     userSubAccount,
-    verseName,
     verseSettings,
   } = useVerse();
 
-  const verseId = verseIdProp || verseIdCtx;
+  // PHASE-4: kernel runtime context (canonical (userId, verseId, verseType,
+  // mode) source for blocks). Block-level overrides via props/behavior/data
+  // still win — the kernel just stops the previous six-link fallback chain
+  // from drifting per block.
+  const runtime = useVerseRuntime();
+  // PHASE-5: declarative manifest (or null for predefined rows that pre-date
+  // Phase 5). The feed block reads `manifest.runtime.feed*` ahead of the
+  // compiler-baked behavior props. Manifest absence falls back to behavior.
+  const manifest = useVerseManifest();
+  const manifestRuntime = manifest?.runtime || null;
+  // PHASE-6: declared `feed.sort` policy. `null` for predefined rows or
+  // when the manifest doesn't declare the behavior. The sort resolution
+  // chain below layers this behind explicit overrides and user settings.
+  const feedSortPolicy = useVerseBehavior("feed.sort");
+  const declaredDefaultSort = feedSortPolicy?.defaultSort || null;
+  // PHASE 10B-A2 Task 3 — declared content emphasis. Surfaces a
+  // data-emphasis attribute on the feed root so styling/CSS can adapt
+  // (e.g. media-heavy archetypes get a different card weight than
+  // editorial). The mediaWeight flows into the request as a hint for
+  // ranking-aware backends; consumers without manifest fall back.
+  const contentEmphasisPolicy = useVerseBehavior("feed.contentEmphasis");
+  const contentEmphasis = contentEmphasisPolicy?.emphasis || null;
+  const contentEmphasisMediaWeight = Number.isFinite(contentEmphasisPolicy?.mediaWeight)
+    ? contentEmphasisPolicy.mediaWeight
+    : null;
+  const verseId = verseIdProp ?? runtime.verseId;
   const verseType =
+    manifest?.verseType ||
     behavior?.verseType ||
     data?.verseType ||
-    userSubAccount?.versetype ||
-    verseName ||
+    runtime.verseType ||
     "aesthetics";
 
   const aestheticId =
@@ -271,9 +300,14 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
   const uiCfg = useMemo(
     () => {
+      // PHASE-5: prefer the manifest's declared layout family. The legacy
+      // compiler-baked `behavior.defaultLayoutFamily` is the fallback path
+      // for predefined rows that have no manifest.
+      const declaredLayoutFamily =
+        manifestRuntime?.feedLayoutFamily || behavior?.defaultLayoutFamily;
       const layoutFallback =
-        behavior?.defaultLayoutFamily && LAYOUT_TO_DISPLAY[behavior.defaultLayoutFamily]
-          ? LAYOUT_TO_DISPLAY[behavior.defaultLayoutFamily]
+        declaredLayoutFamily && LAYOUT_TO_DISPLAY[declaredLayoutFamily]
+          ? LAYOUT_TO_DISPLAY[declaredLayoutFamily]
           : null;
       const resolvedVariant = ui?.variant || (layoutFallback === "masonry" ? "masonry" : mode === "media" ? "masonry" : "list");
       const resolvedDisplayMode =
@@ -291,7 +325,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         contentDensity: ui?.contentDensity || "normal",
       };
     },
-    [ui, mode]
+    [ui, mode, manifestRuntime?.feedLayoutFamily, behavior?.defaultLayoutFamily]
   );
 
   const feedSeed = routeState?.feedSeed || null;
@@ -325,17 +359,26 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const cfg = useMemo(() => {
     const baseFilters = behavior?.filters || {};
     const settingsSort = verseSettings?.feed?.defaultSort;
-    const sort = baseFilters.sort || (settingsSort && settingsSort !== "trending" ? settingsSort : undefined);
+    // PHASE-6: sort resolution chain — explicit block override → user
+    // setting → manifest-declared `feed.sort` default → engine fallback.
+    // Trending is the engine's no-op fallback, so an explicit "trending"
+    // value at any tier is dropped to keep the request URL clean.
+    const sort =
+      baseFilters.sort
+      || (settingsSort && settingsSort !== "trending" ? settingsSort : undefined)
+      || (declaredDefaultSort && declaredDefaultSort !== "trending" ? declaredDefaultSort : undefined);
+    // PHASE-5: prefer manifest-declared feedFamily for the request filter.
+    const declaredContentFamily = manifestRuntime?.feedFamily || behavior?.contentFamily || null;
     return {
       autoFetch: behavior?.autoFetch ?? true,
       endpoint: behavior?.endpoint || "/verses/feed",
       limit: behavior?.limit ?? 48,
       filters: {
         ...(sort ? { ...baseFilters, sort } : baseFilters),
-        ...(behavior?.contentFamily ? { contentFamily: behavior.contentFamily } : {}),
+        ...(declaredContentFamily ? { contentFamily: declaredContentFamily } : {}),
       },
     };
-  }, [behavior, verseSettings?.feed?.defaultSort]);
+  }, [behavior, verseSettings?.feed?.defaultSort, manifestRuntime?.feedFamily, declaredDefaultSort]);
 
   const hiddenSet = useMemo(() => {
     const ids = interaction?.hiddenIds || [];
@@ -450,9 +493,16 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     const cover = pickCoverUrl(item);
     const counts = getPacketMetricCounts(item);
     const username = getPacketAuthorUsername(item);
-    const contentFamily = pickSemanticField(item?.contentFamily, behavior?.contentFamily || (cover ? "image_dominant" : "text_only"));
-    const layoutFamily = pickSemanticField(item?.layoutFamily, behavior?.defaultLayoutFamily || (contentFamily === "text_only" || contentFamily === "text_image" ? "column" : "grid"));
-    const focusMode = pickSemanticField(item?.focusMode, behavior?.defaultFocusMode || (contentFamily === "text_only" ? "reader" : contentFamily === "video_long" ? "watch" : contentFamily === "video_short" ? "rail" : contentFamily === "image_dominant" ? "gallery" : "contextual"));
+    // PHASE-5: per-item semantics resolve through the manifest runtime first
+    // (declared truth), then the legacy compiler-baked behavior props (for
+    // predefined rows without a manifest), then heuristic fallbacks.
+    const declaredContentFamily = manifestRuntime?.feedFamily || behavior?.contentFamily;
+    const declaredLayoutFamily = manifestRuntime?.feedLayoutFamily || behavior?.defaultLayoutFamily;
+    const declaredFocusMode = manifestRuntime?.feedFocusMode || behavior?.defaultFocusMode;
+    const declaredCompositionMode = manifestRuntime?.feedCompositionMode || behavior?.compositionMode;
+    const contentFamily = pickSemanticField(item?.contentFamily, declaredContentFamily || (cover ? "image_dominant" : "text_only"));
+    const layoutFamily = pickSemanticField(item?.layoutFamily, declaredLayoutFamily || (contentFamily === "text_only" || contentFamily === "text_image" ? "column" : "grid"));
+    const focusMode = pickSemanticField(item?.focusMode, declaredFocusMode || (contentFamily === "text_only" ? "reader" : contentFamily === "video_long" ? "watch" : contentFamily === "video_short" ? "rail" : contentFamily === "image_dominant" ? "gallery" : "contextual"));
     const mediaUrls = collectSemanticMediaUrls(item, cover);
 
     return {
@@ -461,7 +511,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       contentFamily,
       layoutFamily,
       focusMode,
-      compositionMode: item?.compositionMode || behavior?.compositionMode || null,
+      compositionMode: item?.compositionMode || declaredCompositionMode || null,
       videoDurationClass: item?.videoDurationClass || null,
       verseSubaccountId: getPacketSubaccountId(item),
       userId: item.user_id ?? item.userId ?? null,
@@ -483,6 +533,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     behavior?.contentFamily,
     behavior?.defaultFocusMode,
     behavior?.defaultLayoutFamily,
+    manifestRuntime?.feedCompositionMode,
+    manifestRuntime?.feedFamily,
+    manifestRuntime?.feedFocusMode,
+    manifestRuntime?.feedLayoutFamily,
     pickCoverUrl,
   ]);
 
@@ -490,12 +544,13 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     if (!assetId) return null;
     const response = await axios.post(FEED_SEED_EVENT_ENDPOINT, {
       verseType,
+      verseId,
       assetId,
       eventType,
       metadata,
     });
     return response?.data || null;
-  }, [verseType]);
+  }, [verseId, verseType]);
 
   const visibleItems = useMemo(
     () => items.filter((item) => !hiddenSet.has(String(item.id))),
@@ -524,6 +579,14 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
             seedKind: seedKindQ,
             seedText: seedTextQ,
             seedTags: seedTagsQ,
+            // PHASE 10B-A2 Task 3 — content emphasis hint. The backend
+            // reads `manifest.behaviors[id=feed.contentEmphasis]` as the
+            // authoritative source; this query param is a cooperating
+            // hint so the frontend's view of the policy is observable
+            // in request logs and so the ranker can read it from the
+            // request when manifest fetch is still in-flight.
+            contentEmphasis: contentEmphasis || undefined,
+            mediaWeightHint: contentEmphasisMediaWeight ?? undefined,
             ...cfg.filters,
           },
         });
@@ -571,6 +634,8 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       seedKindQ,
       seedTextQ,
       seedTagsQ,
+      contentEmphasis,
+      contentEmphasisMediaWeight,
       normalizeFeedItem,
     ]
   );
@@ -596,7 +661,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
     if (!viewedOnceRef.current.has(key)) {
       try {
-        const r = await axios.post(`/verses/posts/${item.id}/view`, { verseType });
+        const r = await axios.post(`/verses/posts/${item.id}/view`, { verseType, verseId });
         viewedOnceRef.current.add(key);
         vc = r.data?.viewCount ?? vc;
       } catch (e) {
@@ -690,6 +755,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
               if (entityKind === "seed_asset") {
                 axios.post(FEED_SEED_EVENT_ENDPOINT, {
                   verseType,
+                  verseId,
                   assetId: entityId,
                   eventType: "view",
                   metadata: { surface: "feed_card" },
@@ -699,6 +765,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
               axios.post(FEED_EVENT_ENDPOINT, {
                 verseType,
+                verseId,
                 postId: Number(entityId),
                 eventType: "view",
               }).catch(() => {});
@@ -724,7 +791,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
       for (const tid of timers.values()) clearTimeout(tid);
       timers.clear();
     };
-  }, [visibleItems, verseType]);
+  }, [visibleItems, verseId, verseType]);
 
   return (
     <div className={`feed-block mode-${mode} ${items.length === 0 ? "feedBlock-empty" : ""} variant-${uiCfg.variant} ${uiCfg.dense ? "dense" : ""} display-${uiCfg.displayMode} weight-${uiCfg.cardWeight} density-${uiCfg.contentDensity}`}>

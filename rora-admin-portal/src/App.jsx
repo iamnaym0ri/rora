@@ -23,6 +23,7 @@ import ReadinessScreen from "./screens/ReadinessScreen.jsx";
 import ReportsScreen from "./screens/ReportsScreen.jsx";
 import ReservationsScreen from "./screens/ReservationsScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
+import SupportServicesScreen from "./screens/SupportServicesScreen.jsx";
 import SystemScreen from "./screens/SystemScreen.jsx";
 import TransparencyScreen from "./screens/TransparencyScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
@@ -81,6 +82,7 @@ export default function App() {
         <Route path="/reservations" element={<AccessGate anyOf={["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"]}><ReservationsScreen /></AccessGate>} />
         <Route path="/backer-codes" element={<AccessGate anyOf={["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"]}><BackerCodesScreen /></AccessGate>} />
         <Route path="/readiness" element={<AccessGate anyOf={["view_platform_health"]}><ReadinessScreen /></AccessGate>} />
+        <Route path="/support-services" element={<AccessGate anyOf={["view_support_services"]}><SupportServicesScreen /></AccessGate>} />
         <Route path="/settings" element={<SettingsScreen />} />
       </Route>
       <Route path="*" element={<Navigate to={isAuthenticated ? "/dashboard" : "/"} replace />} />

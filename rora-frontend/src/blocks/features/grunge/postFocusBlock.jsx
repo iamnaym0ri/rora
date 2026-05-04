@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
@@ -274,6 +274,7 @@ function normalizeBreakdownPayload(raw, post) {
 
 export default function PostFocusBlock({ data, ui, behavior }) {
   const { emitIntent, userSubAccount, verseName, routeState, isAestheticTablet } = useVerse();
+  const runtime = useVerseRuntime();
 
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -323,9 +324,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const verseType =
     behavior?.verseType ||
     data?.verseType ||
+    runtime.verseType ||
     userSubAccount?.versetype ||
     verseName;
-  const subAccId = userSubAccount?.id || null;
+  const verseId = runtime.verseId;
+  const subAccId = runtime.subaccountId || userSubAccount?.id || null;
 
   const cfg = useMemo(() => {
     const endpointBase = behavior?.endpointBase || "/verses";
@@ -385,10 +388,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       const [boardsRes, savesRes] = await Promise.allSettled([
         axios.get("/verses/boards", {
-          params: { verseType, subAccId: subAccId || undefined, previewPerBoard: 0, limit: 80 },
+          params: { verseType, verseId, subAccId: subAccId || undefined, previewPerBoard: 0, limit: 80 },
         }),
         postId
-          ? axios.get("/verses/boards/my-saves", { params: { verseType, postId } })
+          ? axios.get("/verses/boards/my-saves", { params: { verseType, verseId, postId } })
           : Promise.resolve(null),
       ]);
 
@@ -419,7 +422,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       setBoardsLoading(false);
       setBoardsLoaded(true);
     }
-  }, [subAccId, verseType]);
+  }, [subAccId, verseId, verseType]);
 
   const buildUrl = (tpl, params) =>
     String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
@@ -647,7 +650,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         setLoading(true);
 
         const res = await axios.get(cfg.endpoints.getPost, {
-          params: { verseType, postId: activePostId, relatedLimit: 24 },
+          params: { verseType, verseId, postId: activePostId, relatedLimit: 24 },
         });
 
         const payloadPost =
@@ -688,7 +691,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     run();
     return () => { cancelled = true; };
-  }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseType, routeState?.boardMutationNonce]);
+  }, [cfg.autoFetch, cfg.endpoints.getPost, activePostId, verseId, verseType, routeState?.boardMutationNonce]);
 
   // Reset nav stack + active post when the block is opened for a new source post
   const sourcePostId = data?.postId || initialPost?.id || null;
@@ -967,7 +970,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     try {
       const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });
-      const res = await axios.post(url, { verseType });
+      const res = await axios.post(url, { verseType, verseId });
 
       const payload = res.data?.payload || {};
       const liked = !!payload.liked;
@@ -1190,7 +1193,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const openCreateBoard = () => {
     setBoardPickerOpen(false);
     toast("Create a board, then tap Save to board again.");
-    handleIntent("OPEN_BOARD_CREATION", { subAccId, verseType });
+    handleIntent("OPEN_BOARD_CREATION", { subAccId, verseType, verseId });
   };
 
   const savePostToBoard = async (board) => {
@@ -1234,6 +1237,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
       const res = await axios.post(`/verses/boards/${boardId}/items`, {
         verseType,
+        verseId,
         postId: post.id,
       });
 
@@ -1786,6 +1790,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <PostFocusCommentsPanel
                     postId={post?.id}
                     verseType={verseType}
+                    verseId={verseId}
                     cfg={cfg.comments}
                     onOpenProfile={openProfile}
                     postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
@@ -1799,6 +1804,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   <PostFocusSavesPanel
                     postId={post?.id}
                     verseType={verseType}
+                    verseId={verseId}
                     cfg={cfg.saves}
                     onOpenProfile={openProfile}
                     apiBase={BASE_URL}
@@ -1905,6 +1911,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               <PostFocusCommentsPanel
                 postId={post?.id}
                 verseType={verseType}
+                verseId={verseId}
                 cfg={cfg.comments}
                 onOpenProfile={openProfile}
                 postOwnerSubAccId={post?.subAccId ?? post?.author?.subAccId ?? post?.author?.id ?? null}
@@ -2036,6 +2043,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 function PostFocusCommentsPanel({
   postId,
   verseType,
+  verseId = null,
   cfg,
   onOpenProfile,
   postOwnerSubAccId = null,
@@ -2099,9 +2107,9 @@ function PostFocusCommentsPanel({
 
   const refresh = useCallback(async () => {
     const url = buildUrl(cfg.getComments, { postId });
-    const res = await axios.get(url, { params: { verseType, limit: 200 } });
+    const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
     setRows(parseList(res.data));
-  }, [cfg.getComments, postId, verseType]);
+  }, [cfg.getComments, postId, verseId, verseType]);
 
   useEffect(() => {
     if (!cfg?.autoFetch) return;
@@ -2113,7 +2121,7 @@ function PostFocusCommentsPanel({
       try {
         setLoading(true);
         const url = buildUrl(cfg.getComments, { postId });
-        const res = await axios.get(url, { params: { verseType, limit: 200 } });
+        const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
         const list = parseList(res.data);
         if (!cancelled) setRows(list);
       } catch {
@@ -2124,7 +2132,7 @@ function PostFocusCommentsPanel({
     })();
 
     return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getComments, postId, verseType]);
+  }, [cfg?.autoFetch, cfg?.getComments, postId, verseId, verseType]);
 
   // --- build threaded structure ---
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
@@ -2217,7 +2225,7 @@ function PostFocusCommentsPanel({
 
     try {
       const postUrl = buildUrl(cfg.addComment, { postId });
-      await axios.post(postUrl, { verseType, text: t, parent_comment_id: parentId });
+      await axios.post(postUrl, { verseType, verseId, text: t, parent_comment_id: parentId });
 
       // refresh with real ids + user profiles
       await refresh();
@@ -2394,6 +2402,7 @@ function PostFocusCommentsPanel({
 function PostFocusSavesPanel({
   postId,
   verseType,
+  verseId = null,
   cfg,
   onOpenProfile,
   apiBase = "",
@@ -2416,7 +2425,7 @@ function PostFocusSavesPanel({
       try {
         setLoading(true);
         const url = buildUrl(cfg.getSaves, { postId });
-        const res = await axios.get(url, { params: { verseType, limit: 80 } });
+        const res = await axios.get(url, { params: { verseType, verseId, limit: 80 } });
         if (!cancelled) setPayload(res.data || null);
       } catch {
         if (!cancelled) setPayload(null);
@@ -2426,7 +2435,7 @@ function PostFocusSavesPanel({
     })();
 
     return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseType, refreshKey]);
+  }, [cfg?.autoFetch, cfg?.getSaves, postId, verseId, verseType, refreshKey]);
 
   const users = useMemo(() => {
     const list = Array.isArray(payload?.users) ? payload.users : [];

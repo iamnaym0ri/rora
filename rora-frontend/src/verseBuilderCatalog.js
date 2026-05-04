@@ -1,0 +1,192 @@
+export const DEFAULT_SURFACE_OPTIONS = [
+  { key: "feed", label: "Feed" },
+  { key: "messages", label: "Messages" },
+  { key: "board", label: "Board" },
+  { key: "profile", label: "Profile" },
+  { key: "settings", label: "Settings" },
+];
+
+export const STYLE_PROFILE_OPTIONS = [
+  {
+    key: "minimal",
+    label: "Minimal",
+    description: "Wide spacing, quiet chrome, and a restrained showcase rhythm.",
+    effects: ["roomier spacing", "quieter shell", "gallery-weight cards"],
+  },
+  {
+    key: "editorial",
+    label: "Editorial",
+    description: "Reader-first rhythm with longer lines and calmer surfaces.",
+    effects: ["editorial feed", "reader hierarchy", "cleaner shell"],
+  },
+  {
+    key: "dense_command",
+    label: "Dense Command",
+    description: "Tight spacing, sharper surfaces, and command-room posture.",
+    effects: ["denser layout", "utility-forward shell", "compact controls"],
+  },
+  {
+    key: "gallery",
+    label: "Gallery",
+    description: "Big media, roomy gutters, and showcase-first framing.",
+    effects: ["masonry posture", "larger media", "open spacing"],
+  },
+  {
+    key: "social_dark",
+    label: "Social Dark",
+    description: "Dark feed shell tuned for motion, discovery, and mixed social flow.",
+    effects: ["bold feed shell", "discovery posture", "balanced density"],
+  },
+  {
+    key: "soft_community",
+    label: "Soft Community",
+    description: "Gentler surfaces with slower, warmer community rhythm.",
+    effects: ["softer shell", "friendlier pacing", "comfortable spacing"],
+  },
+];
+
+export const VERSE_ARCHETYPE_OPTIONS = [
+  {
+    key: "media_social",
+    label: "Media Social",
+    purpose: "A fast visual society with discovery-led movement.",
+    bestUse: "Image, clip, and culture-heavy public spaces.",
+    defaultSurface: "feed",
+    styleProfile: "social_dark",
+    preset: {
+      tone: "expressive",
+      feedFamily: "image_dominant",
+      feedCompositionMode: null,
+      layoutPreset: "three_region",
+      useDrawer: false,
+      navbarPreset: "standard",
+      boards: false,
+      discoveryRail: true,
+      roomsEnabled: true,
+      defaultSurface: "feed",
+      feedSort: "trending",
+    },
+    capabilities: ["feed-heavy", "discovery-heavy", "chat-ready"],
+  },
+  {
+    key: "boards_collections",
+    label: "Boards / Collections",
+    purpose: "A collection-first verse anchored by boards and archives.",
+    bestUse: "Moodboards, reference libraries, and curation worlds.",
+    defaultSurface: "board",
+    styleProfile: "gallery",
+    preset: {
+      tone: "archival",
+      feedFamily: "image_dominant",
+      feedCompositionMode: null,
+      layoutPreset: "three_region",
+      useDrawer: true,
+      navbarPreset: "quiet",
+      boards: true,
+      discoveryRail: true,
+      roomsEnabled: false,
+      defaultSurface: "board",
+      feedSort: "latest",
+    },
+    capabilities: ["boards-heavy", "archive-first", "feed-secondary"],
+  },
+  {
+    key: "chat_community",
+    label: "Chat Community",
+    purpose: "A room-first community world centered on conversation.",
+    bestUse: "Member communities, crews, clubs, and recurring groups.",
+    defaultSurface: "messages",
+    styleProfile: "dense_command",
+    preset: {
+      tone: "electric",
+      feedFamily: "text_image",
+      feedCompositionMode: "text_first",
+      layoutPreset: "three_region",
+      useDrawer: true,
+      navbarPreset: "control",
+      boards: false,
+      discoveryRail: false,
+      roomsEnabled: true,
+      defaultSurface: "messages",
+      feedSort: "latest",
+    },
+    capabilities: ["chat-heavy", "member-presence", "feed-supporting"],
+  },
+  {
+    key: "editorial_journal",
+    label: "Editorial / Journal",
+    purpose: "A reader-first publishing space with slower pacing.",
+    bestUse: "Journals, essays, magazines, and writing-led spaces.",
+    defaultSurface: "feed",
+    styleProfile: "editorial",
+    preset: {
+      tone: "intimate",
+      feedFamily: "text_only",
+      feedCompositionMode: null,
+      layoutPreset: "one_region",
+      useDrawer: false,
+      navbarPreset: "quiet",
+      boards: false,
+      discoveryRail: false,
+      roomsEnabled: false,
+      defaultSurface: "feed",
+      feedSort: "latest",
+    },
+    capabilities: ["publishing-heavy", "reader-first", "quiet shell"],
+  },
+  {
+    key: "gallery_showcase",
+    label: "Gallery / Showcase",
+    purpose: "A showcase-first visual verse with spacious presentation.",
+    bestUse: "Portfolios, galleries, and display-led spaces.",
+    defaultSurface: "feed",
+    styleProfile: "minimal",
+    preset: {
+      tone: "intimate",
+      feedFamily: "image_dominant",
+      feedCompositionMode: null,
+      layoutPreset: "one_region",
+      useDrawer: false,
+      navbarPreset: "quiet",
+      boards: true,
+      discoveryRail: false,
+      roomsEnabled: false,
+      defaultSurface: "feed",
+      feedSort: "trending",
+    },
+    capabilities: ["showcase-heavy", "gallery layout", "boards-supporting"],
+  },
+  {
+    key: "hybrid_club",
+    label: "Hybrid Club",
+    purpose: "A balanced verse mixing feed, boards, and rooms.",
+    bestUse: "Private clubs, fandom hubs, and mixed-purpose communities.",
+    defaultSurface: "feed",
+    styleProfile: "social_dark",
+    preset: {
+      tone: "expressive",
+      feedFamily: "text_image",
+      feedCompositionMode: "text_first",
+      layoutPreset: "three_region",
+      useDrawer: false,
+      navbarPreset: "standard",
+      boards: true,
+      discoveryRail: true,
+      roomsEnabled: true,
+      defaultSurface: "feed",
+      feedSort: "trending",
+    },
+    capabilities: ["balanced feed", "boards", "chat"],
+  },
+];
+
+const ARCHETYPE_MAP = Object.fromEntries(VERSE_ARCHETYPE_OPTIONS.map((item) => [item.key, item]));
+const STYLE_PROFILE_MAP = Object.fromEntries(STYLE_PROFILE_OPTIONS.map((item) => [item.key, item]));
+
+export function getArchetypeOption(key) {
+  return ARCHETYPE_MAP[key] || ARCHETYPE_MAP.hybrid_club;
+}
+
+export function getStyleProfileOption(key) {
+  return STYLE_PROFILE_MAP[key] || STYLE_PROFILE_MAP.social_dark;
+}

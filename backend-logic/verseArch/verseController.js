@@ -1,7 +1,15 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner + Phase 4 Kernel Wiring
+// Owner: mixed (predefined-only + self-verse-only + shared)
+// Policy: 39 routes mixing self-verse instance, predefined-aesthetic, and shared endpoints. Per-route ownership recorded in PHASE_1_MIXED_SURFACES_MAP.md. Phase 4 attaches `attachVerseRuntimeContext` to the audit-listed verse-aware routes so handlers consume `req.verseCtx` instead of reconstructing (userId, verseType, verseId).
+// Future-phase repair: Phase 7 (main-system instance-aware logic) and Phase 8 (control-plane redesign) — final per-route home and contract canonicalization. Phase 7 may extend kernel adoption to the ~70 non-audited Mode-1 sites.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+//      docs/self-verse-rebuild/phase-4/PHASE_4_ORCHESTRATION_MODEL.md
+
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
 import optionalAuth from "../middlewares/optionalAuth.js";
+import { attachVerseRuntimeContext } from "./shared/verseRuntimeContext.js";
 import { upload, uploadChat } from "../middlewares/multer.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
@@ -42,6 +50,8 @@ router.get("/preview/:slug", optionalAuth, verseService.getVersePreview);
 // Verse System V2 — Phase C6: Browse/Discover search contract (user-created verses)
 router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
+// PHASE-8: owner control room — canonical control-plane snapshot.
+router.get("/:id/admin/overview", requireAuth, verseService.getVerseControlOverview);
 router.post("/:id/invites", requireAuth, verseService.createVerseInvite);
 router.get("/join/:token", verseService.resolveVerseInvite);
 router.post("/join/:token", requireAuth, verseService.acceptVerseInvite);
@@ -63,19 +73,19 @@ router.post  ("/:id/rooms/:roomId/members",          requireAuth, verseService.a
 router.delete("/:id/rooms/:roomId/members/:userId",  requireAuth, verseService.removeVerseRoomMemberHandler);
 
 //POST verse
-router.post("/enter/:verseId", requireAuth, verseService.verse);
+router.post("/enter/:verseId", requireAuth, attachVerseRuntimeContext, verseService.verse);
 
 //GET posts for verse
-router.get("/posts", requireAuth, verseService.getVersePosts);
+router.get("/posts", requireAuth, attachVerseRuntimeContext, verseService.getVersePosts);
 
 //POST like a post in a verse
-router.post("/posts/:postId/like", requireAuth, verseService.likeVersePost);
+router.post("/posts/:postId/like", requireAuth, attachVerseRuntimeContext, verseService.likeVersePost);
 
 //GET watchlist for anime verse
 router.get("/anime/watchlist", requireAuth, verseService.getWatchlist);
 
 //GET messages for messaging verse
-router.get("/messages", requireAuth, verseService.getMessages);
+router.get("/messages", requireAuth, attachVerseRuntimeContext, verseService.getMessages);
 
 //GET resolve verseName to verseId
 router.get("/resolve/:verseName", verseService.resolveVerse);
@@ -99,157 +109,157 @@ router.post("/aesthetic/tracker/refresh", requireAuth, verseService.refreshAesth
 router.get("/aesthetic/discovery", requireAuth, verseService.getAestheticDiscovery);
 
 //GET  private msg threads
-router.get("/dm/threads", requireAuth, verseService.getDmThreads);
+router.get("/dm/threads", requireAuth, attachVerseRuntimeContext, verseService.getDmThreads);
 
 //POST create thread
-router.post("/dm/thread", requireAuth, validate(createDmThreadSchema), verseService.createDmThread);
+router.post("/dm/thread", requireAuth, validate(createDmThreadSchema), attachVerseRuntimeContext, verseService.createDmThread);
 
 //GET messages
-router.get("/dm/messages", requireAuth, verseService.getDmMessages);
+router.get("/dm/messages", requireAuth, attachVerseRuntimeContext, verseService.getDmMessages);
 
 //POST messages
-router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", 4), validate(verseDmSendSchema), verseService.sendDmMessage);
+router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", 4), validate(verseDmSendSchema), attachVerseRuntimeContext, verseService.sendDmMessage);
 
 //POST mark DM thread as read
-router.post("/dm/read", requireAuth, verseService.markDmThreadRead);
+router.post("/dm/read", requireAuth, attachVerseRuntimeContext, verseService.markDmThreadRead);
 
 //POST delete DM thread / remove group membership
-router.post("/dm/thread/delete", requireAuth, validate(deleteDmThreadSchema), verseService.deleteDmThread);
+router.post("/dm/thread/delete", requireAuth, validate(deleteDmThreadSchema), attachVerseRuntimeContext, verseService.deleteDmThread);
 
 //POST group membership updates
-router.post("/dm/group/members/add", requireAuth, validate(dmGroupMembersSchema), verseService.addDmGroupMembers);
-router.post("/dm/group/members/remove", requireAuth, validate(dmGroupMembersSchema), verseService.removeDmGroupMembers);
-router.post("/dm/group/leave", requireAuth, validate(dmGroupLeaveSchema), verseService.leaveDmGroup);
+router.post("/dm/group/members/add", requireAuth, validate(dmGroupMembersSchema), attachVerseRuntimeContext, verseService.addDmGroupMembers);
+router.post("/dm/group/members/remove", requireAuth, validate(dmGroupMembersSchema), attachVerseRuntimeContext, verseService.removeDmGroupMembers);
+router.post("/dm/group/leave", requireAuth, validate(dmGroupLeaveSchema), attachVerseRuntimeContext, verseService.leaveDmGroup);
 
 //GET  USERS (search + profile)
-router.get("/users/search", requireAuth, verseService.searchVerseUsers);
+router.get("/users/search", requireAuth, attachVerseRuntimeContext, verseService.searchVerseUsers);
 
 //GET USERS subaccounts by id
-router.get("/users/subacc/:subAccId", requireAuth, verseService.getVerseUserProfile);
-router.get("/users/subacc/:subAccId/connections", requireAuth, verseService.getVerseUserConnections);
+router.get("/users/subacc/:subAccId", requireAuth, attachVerseRuntimeContext, verseService.getVerseUserProfile);
+router.get("/users/subacc/:subAccId/connections", requireAuth, attachVerseRuntimeContext, verseService.getVerseUserConnections);
 
 //POST FOLLOW (jsonb-based MVP)
-router.post("/users/follow/toggle", requireAuth, validate(toggleFollowSchema), verseService.toggleFollowUser);
-router.post("/users/follow/request/respond", requireAuth, validate(respondFollowRequestSchema), verseService.respondFollowRequest);
+router.post("/users/follow/toggle", requireAuth, validate(toggleFollowSchema), attachVerseRuntimeContext, verseService.toggleFollowUser);
+router.post("/users/follow/request/respond", requireAuth, validate(respondFollowRequestSchema), attachVerseRuntimeContext, verseService.respondFollowRequest);
 
 //GET chatroom messages
-router.get("/chat/messages", requireAuth, verseService.getChatMessages);
+router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", 4), validate(verseChatSendSchema), verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", 4), validate(verseChatSendSchema), attachVerseRuntimeContext, verseService.sendChatMessage);
 
 //POST heartbeat for chat presence
-router.post("/chat/presence/heartbeat", requireAuth, verseService.heartbeatChatPresence);
+router.post("/chat/presence/heartbeat", requireAuth, attachVerseRuntimeContext, verseService.heartbeatChatPresence);
 
 //GET chat summary
-router.get("/chat/summary", requireAuth, verseService.getChatSummary);
+router.get("/chat/summary", requireAuth, attachVerseRuntimeContext, verseService.getChatSummary);
 
 //GET active 
-router.get("/chat/active", requireAuth, verseService.getActiveChatMembers);
+router.get("/chat/active", requireAuth, attachVerseRuntimeContext, verseService.getActiveChatMembers);
 
-//GET feed 
-router.get("/feed", requireAuth, verseService.getFeed);
+//GET feed
+router.get("/feed", requireAuth, attachVerseRuntimeContext, verseService.getFeed);
 
 //GET individual feed item
-router.get("/feed/item", requireAuth, verseService.getFeedItem);
-router.get("/feed/seed-item", requireAuth, verseService.getSeedAssetItem);
+router.get("/feed/item", requireAuth, attachVerseRuntimeContext, verseService.getFeedItem);
+router.get("/feed/seed-item", requireAuth, attachVerseRuntimeContext, verseService.getSeedAssetItem);
 
 //POST feed event
-router.post("/feed/event", requireAuth, rateLimit("vevt", 60, 120), validate(feedEventSchema), verseService.logFeedEvent);
-router.post("/feed/seed-event", requireAuth, rateLimit("vsevt", 60, 120), validate(seedAssetEventSchema), verseService.logSeedAssetEvent);
+router.post("/feed/event", requireAuth, rateLimit("vevt", 60, 120), validate(feedEventSchema), attachVerseRuntimeContext, verseService.logFeedEvent);
+router.post("/feed/seed-event", requireAuth, rateLimit("vsevt", 60, 120), validate(seedAssetEventSchema), attachVerseRuntimeContext, verseService.logSeedAssetEvent);
 
 //GET Search history
-router.get("/search/history", requireAuth, verseService.getSearchHistory);
+router.get("/search/history", requireAuth, attachVerseRuntimeContext, verseService.getSearchHistory);
 
 //POST search
-router.post("/search/submit", requireAuth, validate(verseSearchSubmitSchema), verseService.submitSearch);
+router.post("/search/submit", requireAuth, validate(verseSearchSubmitSchema), attachVerseRuntimeContext, verseService.submitSearch);
 
 //DELETE search
-router.delete("/search/history/:id", requireAuth, verseService.deleteSearchHistory);
+router.delete("/search/history/:id", requireAuth, attachVerseRuntimeContext, verseService.deleteSearchHistory);
 
 //POST create
-router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), upload.array("media", 10), verseService.createAestheticPost);
+router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), upload.array("media", 10), attachVerseRuntimeContext, verseService.createAestheticPost);
 
 //POST update
-router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), validate(versePostUpdateSchema), verseService.updateAestheticPost);
+router.post("/aesthetic/posts/update", requireAuth, upload.array("media", 10), validate(versePostUpdateSchema), attachVerseRuntimeContext, verseService.updateAestheticPost);
 
 //GET posts
-router.get("/aesthetic/posts/get", requireAuth, verseService.getAestheticPost);
+router.get("/aesthetic/posts/get", requireAuth, attachVerseRuntimeContext, verseService.getAestheticPost);
 
 //GET comments
-router.get("/posts/:postId/comments", requireAuth, verseService.getVersePostComments);
+router.get("/posts/:postId/comments", requireAuth, attachVerseRuntimeContext, verseService.getVersePostComments);
 
 //POST comment
-router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20), validate(createVerseCommentSchema), verseService.createVersePostComment);
+router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20), validate(createVerseCommentSchema), attachVerseRuntimeContext, verseService.createVersePostComment);
 
 //POST unique views
-router.post("/posts/:postId/view", requireAuth, verseService.viewVersePost);
+router.post("/posts/:postId/view", requireAuth, attachVerseRuntimeContext, verseService.viewVersePost);
 
 //GET watch-page data for video_long posts (Verse System V2 — B3)
-router.get("/posts/:postId/watch", requireAuth, verseService.getWatchPostItem);
+router.get("/posts/:postId/watch", requireAuth, attachVerseRuntimeContext, verseService.getWatchPostItem);
 
 //GET explore
 router.get("/aesthetics/explore", requireAuth, verseService.getAestheticExplore);
 
 //GET activity
-router.get("/activity", requireAuth, verseService.getActivity);
+router.get("/activity", requireAuth, attachVerseRuntimeContext, verseService.getActivity);
 
 //GET activity count
-router.get("/activity/unread-count", requireAuth, verseService.getActivityUnreadCount);
+router.get("/activity/unread-count", requireAuth, attachVerseRuntimeContext, verseService.getActivityUnreadCount);
 
 //POST activity
-router.post("/activity/read", requireAuth, verseService.markActivityRead);
+router.post("/activity/read", requireAuth, attachVerseRuntimeContext, verseService.markActivityRead);
 
 //POST activity read all
-router.post("/activity/read-all", requireAuth, verseService.markAllActivityRead);
+router.post("/activity/read-all", requireAuth, attachVerseRuntimeContext, verseService.markAllActivityRead);
 
 //POST unread
-router.post("/activity/unread", requireAuth, verseService.markActivityUnread);
+router.post("/activity/unread", requireAuth, attachVerseRuntimeContext, verseService.markActivityUnread);
 
 //POST delete activity
-router.post("/activity/delete", requireAuth, verseService.deleteActivity);
+router.post("/activity/delete", requireAuth, attachVerseRuntimeContext, verseService.deleteActivity);
 
 // GET /verses/settings?verseType=aesthetics
-router.get("/settings", requireAuth, verseService.getVerseSettings);
+router.get("/settings", requireAuth, attachVerseRuntimeContext, verseService.getVerseSettings);
 
 // POST /verses/settings/profile-media
-router.post("/settings/profile-media", requireAuth, upload.single("file"), verseService.uploadVerseProfileMedia);
+router.post("/settings/profile-media", requireAuth, upload.single("file"), attachVerseRuntimeContext, verseService.uploadVerseProfileMedia);
 
 // PATCH /verses/settings
-router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), verseService.patchVerseSettings);
+router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), attachVerseRuntimeContext, verseService.patchVerseSettings);
 
 // PUT /verses/settings
-router.put("/settings", requireAuth, verseService.replaceVerseSettings);
+router.put("/settings", requireAuth, attachVerseRuntimeContext, verseService.replaceVerseSettings);
 
 // POST /verses/settings/reset
-router.post("/settings/reset", requireAuth, verseService.resetVerseSettings);
+router.post("/settings/reset", requireAuth, attachVerseRuntimeContext, verseService.resetVerseSettings);
 
 // POST /verses/settings/path
-router.post("/settings/path", requireAuth, verseService.setVerseSettingPath);
+router.post("/settings/path", requireAuth, attachVerseRuntimeContext, verseService.setVerseSettingPath);
 
 // POST /verses/settings/path/delete
-router.post("/settings/path/delete", requireAuth, verseService.deleteVerseSettingPath);
+router.post("/settings/path/delete", requireAuth, attachVerseRuntimeContext, verseService.deleteVerseSettingPath);
 
 //GET post saves (who saved this post to their boards)
-router.get("/posts/:postId/saves", requireAuth, verseService.getPostSaves);
+router.get("/posts/:postId/saves", requireAuth, attachVerseRuntimeContext, verseService.getPostSaves);
 
 //GET posts by subaccount (for profile panel)
-router.get("/users/subacc/:subAccId/posts", requireAuth, verseService.getSubAccountPosts);
+router.get("/users/subacc/:subAccId/posts", requireAuth, attachVerseRuntimeContext, verseService.getSubAccountPosts);
 
 //GET boards
-router.get("/boards", requireAuth, verseService.listBoards);
+router.get("/boards", requireAuth, attachVerseRuntimeContext, verseService.listBoards);
 // must be BEFORE /boards/:boardId to avoid wildcard capture
-router.get("/boards/my-saves", requireAuth, verseService.getMyBoardSavesForPost);
-router.get("/boards/:boardId", requireAuth, verseService.getBoard);
+router.get("/boards/my-saves", requireAuth, attachVerseRuntimeContext, verseService.getMyBoardSavesForPost);
+router.get("/boards/:boardId", requireAuth, attachVerseRuntimeContext, verseService.getBoard);
 
 //POST create board
-router.post("/boards", requireAuth, upload.single("coverImage"), validate(createBoardSchema), verseService.createBoard);
-router.patch("/boards/:boardId", requireAuth, upload.single("coverImage"), validate(updateBoardSchema), verseService.updateBoard);
-router.delete("/boards/:boardId", requireAuth, verseService.deleteBoard);
+router.post("/boards", requireAuth, upload.single("coverImage"), validate(createBoardSchema), attachVerseRuntimeContext, verseService.createBoard);
+router.patch("/boards/:boardId", requireAuth, upload.single("coverImage"), validate(updateBoardSchema), attachVerseRuntimeContext, verseService.updateBoard);
+router.delete("/boards/:boardId", requireAuth, attachVerseRuntimeContext, verseService.deleteBoard);
 
 //POST board items
-router.post("/boards/:boardId/items", requireAuth, validate(addPostToBoardSchema), verseService.addPostToBoard);
-router.delete("/boards/:boardId/items/:postId", requireAuth, verseService.removePostFromBoard);
+router.post("/boards/:boardId/items", requireAuth, validate(addPostToBoardSchema), attachVerseRuntimeContext, verseService.addPostToBoard);
+router.delete("/boards/:boardId/items/:postId", requireAuth, attachVerseRuntimeContext, verseService.removePostFromBoard);
 
 
 export default router;

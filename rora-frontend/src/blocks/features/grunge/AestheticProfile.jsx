@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
@@ -73,7 +73,10 @@ function sortBoardsPrivateFirst(list = []) {
  */
 export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
+  const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
+  const verseType = runtime.verseType || userSubAccount?.versetype || "aesthetics";
+  const verseId = runtime.verseId;
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -165,7 +168,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
         setProfileLoading(true);
         setProfileError("");
         const res = await axios.get(`/verses/users/subacc/${requestedSubAccId}`, {
-          params: { verseType: "aesthetics" },
+          params: { verseType, verseId },
         });
         if (cancelled) return;
 
@@ -221,7 +224,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     return () => {
       cancelled = true;
     };
-  }, [API_BASE, isViewingSelf, requestedSubAccId]);
+  }, [API_BASE, isViewingSelf, requestedSubAccId, verseId, verseType]);
 
   const ownPrivacy = useMemo(
     () => ({
@@ -272,14 +275,14 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     }
     try {
       const res = await axios.get(`/verses/users/subacc/${nextSubAccId}/posts`, {
-        params: { verseType: "aesthetics", limit: 50 },
+        params: { verseType, verseId, limit: 50 },
       });
       setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
     } catch (err) {
       console.error("[AestheticProfileBlock] fetchPosts failed", err);
       setFetchedPosts([]);
     }
-  }, [privateLocked, targetSubAccId]);
+  }, [privateLocked, targetSubAccId, verseId, verseType]);
 
   useEffect(() => {
     fetchPosts();
@@ -297,7 +300,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     }
     try {
       const res = await axios.get("/verses/boards", {
-        params: { verseType: "aesthetics", subAccId: nextSubAccId, previewPerBoard: 1, limit: 80 },
+        params: { verseType, verseId, subAccId: nextSubAccId, previewPerBoard: 1, limit: 80 },
       });
       if (Array.isArray(res.data?.boards)) {
         setFetchedBoards(res.data.boards);
@@ -308,7 +311,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       console.error("[AestheticProfileBlock] fetchBoards failed", err);
       setFetchedBoards([]);
     }
-  }, [privateLocked, targetSubAccId]);
+  }, [privateLocked, targetSubAccId, verseId, verseType]);
 
   useEffect(() => {
     fetchBoards();
@@ -346,7 +349,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     setDeletingBoardIds((prev) => new Set([...prev, key]));
     try {
       await axios.delete(`/verses/boards/${boardId}`, {
-        params: { verseType: "aesthetics" },
+        params: { verseType, verseId },
       });
       setDeletedBoardIds((prev) => new Set([...prev, key]));
       setFetchedBoards((prev) =>
@@ -355,7 +358,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileBlock",
-        payload: { boardId, verseType: "aesthetics", action: "delete" },
+        payload: { boardId, verseType, verseId, action: "delete" },
       });
     } catch (err) {
       console.error("[AestheticProfileBlock] deleteBoardFromCarousel failed", err);
@@ -366,7 +369,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
         return next;
       });
     }
-  }, [emitIntent]);
+  }, [emitIntent, verseId, verseType]);
 
   useEffect(() => {
     setDeletedBoardIds(new Set());
@@ -434,7 +437,8 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
       from: "AestheticProfileBlock",
       payload: {
         subAccId: identity.subAccId,
-        verseType: "aesthetics",
+        verseType,
+        verseId,
       },
     });
   };
@@ -810,7 +814,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                     emitIntent({
                       type: "OPEN_POST_MODAL",
                       from: "AestheticProfileBlock",
-                      payload: { verseType: "aesthetics" },
+                      payload: { verseType, verseId },
                     })
                   }
                 >

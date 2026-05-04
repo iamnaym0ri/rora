@@ -138,6 +138,12 @@ const ACTION_TIERS = {
   run_ops_reap_embed_jobs: "admin",
   run_ops_cleanup_auth_onboarding: "admin",
 
+  // PHASE 10B-A3 Task 5 — Rora support catalog admin surface.
+  // view_*: every admin can read the catalog and current overlays.
+  // patch_*: every admin can flip a single service's platform policy.
+  view_support_services: "admin",
+  patch_support_service_policy: "admin",
+
   // View endpoints
   view_moderation_stats: "mod",
   view_user_mod_record: "admin",

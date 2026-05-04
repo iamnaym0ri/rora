@@ -1,6 +1,22 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: self-verse-only
+// Policy: Self-verse creator flow. Single template hard-coded today (`aesthetic_club`). Predefined verses are not created via this surface.
+// Phase 9 (builder expansion) layered archetype/style/runtime selection on
+// top of the current self-verse compiler family. The request contract still
+// targets the single `aesthetic_club` compiler entry while runtime diversity
+// comes from builder-config presets.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
+import {
+  DEFAULT_SURFACE_OPTIONS,
+  STYLE_PROFILE_OPTIONS,
+  VERSE_ARCHETYPE_OPTIONS,
+  getArchetypeOption,
+  getStyleProfileOption,
+} from "../verseBuilderCatalog.js";
 import "../index.css";
 
 const PALETTES = {
@@ -37,6 +53,11 @@ const FEED_FAMILIES = [
   { key: "text_image", label: "Text + image", desc: "Mixed essays, notes, and image-led pieces." },
   { key: "video_long", label: "Long video", desc: "Watch-page video programming." },
   { key: "video_short", label: "Short video", desc: "Rail-style short clips and discovery." },
+];
+
+const FEED_SORT_OPTIONS = [
+  { key: "trending", label: "Trending first", desc: "Discovery-led ordering for active, public, or visual verses." },
+  { key: "latest", label: "Latest first", desc: "Chronological ordering for journals, rooms, and archive-heavy spaces." },
 ];
 
 const NAVBAR_PRESETS = {
@@ -122,14 +143,18 @@ export default function VerseCreatorFlow({ onClose }) {
   const [heroImageUrl, setHeroImageUrl] = useState("");
   const [accentColor, setAccentColor] = useState(PALETTE_ACCENT_DEFAULTS.dusk);
   const [tone, setTone] = useState("expressive");
+  const [archetype, setArchetype] = useState("hybrid_club");
+  const [styleProfile, setStyleProfile] = useState("social_dark");
 
   const [boards, setBoards] = useState(true);
   const [discoveryRail, setDiscoveryRail] = useState(true);
-  const [feedFamily, setFeedFamily] = useState("image_dominant");
+  const [feedFamily, setFeedFamily] = useState("text_image");
   const [feedCompositionMode, setFeedCompositionMode] = useState("text_first");
+  const [feedSort, setFeedSort] = useState("trending");
   const [layoutPreset, setLayoutPreset] = useState("three_region");
   const [useDrawer, setUseDrawer] = useState(false);
   const [navbarPreset, setNavbarPreset] = useState("standard");
+  const [defaultSurface, setDefaultSurface] = useState("feed");
 
   const [roomsEnabled, setRoomsEnabled] = useState(true);
   const [roomsText, setRoomsText] = useState("main | Main gathering room");
@@ -165,6 +190,15 @@ export default function VerseCreatorFlow({ onClose }) {
     }
   }, [paletteKey, heroMode]);
 
+  useEffect(() => {
+    if (defaultSurface === "messages" && !roomsEnabled) {
+      setDefaultSurface("feed");
+    }
+    if (defaultSurface === "board" && !boards) {
+      setDefaultSurface("feed");
+    }
+  }, [boards, defaultSurface, roomsEnabled]);
+
   const parsedChatRooms = useMemo(
     () => (roomsEnabled ? parseChatRooms(roomsText) : []),
     [roomsEnabled, roomsText]
@@ -180,11 +214,51 @@ export default function VerseCreatorFlow({ onClose }) {
       .slice(0, 4)
   ), [showcaseStats]);
 
+  const selectedArchetype = useMemo(
+    () => getArchetypeOption(archetype),
+    [archetype],
+  );
+  const selectedStyleProfile = useMemo(
+    () => getStyleProfileOption(styleProfile),
+    [styleProfile],
+  );
+  const defaultSurfaceAvailability = useMemo(() => ({
+    feed: true,
+    messages: roomsEnabled,
+    board: boards,
+    profile: true,
+    settings: true,
+  }), [boards, roomsEnabled]);
+  const feedSortLabel = useMemo(
+    () => FEED_SORT_OPTIONS.find((option) => option.key === feedSort)?.label || feedSort,
+    [feedSort],
+  );
+
+  const applyArchetypePreset = useCallback((nextKey) => {
+    const option = getArchetypeOption(nextKey);
+    const preset = option?.preset || {};
+    setArchetype(option.key);
+    setStyleProfile(option.styleProfile || "social_dark");
+    setTone(preset.tone || "expressive");
+    setFeedFamily(preset.feedFamily || "text_image");
+    setFeedCompositionMode(preset.feedCompositionMode ?? null);
+    setLayoutPreset(preset.layoutPreset || "three_region");
+    setUseDrawer(preset.useDrawer === true);
+    setNavbarPreset(preset.navbarPreset || "standard");
+    setBoards(preset.boards !== false);
+    setDiscoveryRail(preset.discoveryRail === true);
+    setRoomsEnabled(preset.roomsEnabled === true);
+    setDefaultSurface(preset.defaultSurface || "feed");
+    setFeedSort(preset.feedSort || "trending");
+  }, []);
+
   const builderConfig = useMemo(() => ({
     name: name.trim(),
     slug,
     tagline: tagline.trim(),
     description: description.trim(),
+    archetype,
+    styleProfile,
     showcase: {
       title: showcaseTitle.trim() || name.trim(),
       description: showcaseDescription.trim() || description.trim(),
@@ -200,6 +274,7 @@ export default function VerseCreatorFlow({ onClose }) {
     privacy,
     hero: { type: heroMode, value: heroMode === "palette" ? paletteKey : heroImageUrl },
     accent_color: accentColor || null,
+    feedSort,
     features: {
       boards,
       chat_room: roomsEnabled,
@@ -209,17 +284,22 @@ export default function VerseCreatorFlow({ onClose }) {
     feedCompositionMode: feedFamily === "text_image" ? feedCompositionMode : null,
     layoutPreset,
     useDrawer,
+    navbarPreset,
+    defaultSurface,
     navbar: {
       slots: NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots,
     },
     chatRooms: parsedChatRooms,
   }), [
     accentColor,
+    archetype,
     boards,
+    defaultSurface,
     description,
     discoveryRail,
     feedCompositionMode,
     feedFamily,
+    feedSort,
     heroImageUrl,
     heroMode,
     layoutPreset,
@@ -236,6 +316,7 @@ export default function VerseCreatorFlow({ onClose }) {
     showcaseHeroImageUrl,
     showcaseTitle,
     slug,
+    styleProfile,
     tagline,
     tone,
     useDrawer,
@@ -245,6 +326,8 @@ export default function VerseCreatorFlow({ onClose }) {
     setCreating(true);
     setError("");
     try {
+      // Phase 9 expands builder diversity through archetypes/style/runtime
+      // presets, while the backend compiler entry remains `aesthetic_club`.
       const res = await axios.post("/verses/create", {
         template_key: "aesthetic_club",
         builder_config: builderConfig,
@@ -252,7 +335,7 @@ export default function VerseCreatorFlow({ onClose }) {
       const verseSlug = res.data?.verse?.slug;
       onClose?.();
       if (verseSlug) {
-        navigate(`/verse/${verseSlug}/feed`, { state: { freshCreation: true } });
+        navigate(`/verse/${verseSlug}/${builderConfig.defaultSurface || "feed"}`, { state: { freshCreation: true } });
       }
     } catch (err) {
       const code = err?.response?.data?.code;
@@ -297,14 +380,38 @@ export default function VerseCreatorFlow({ onClose }) {
       ];
 
   const reviewSummary = [
-    `${feedFamily.replace("_", " ")} feed`,
-    layoutPreset === "three_region" ? "three-region layout" : "one-region layout",
-    `${parsedChatRooms.length} room${parsedChatRooms.length === 1 ? "" : "s"}`,
-    useDrawer ? "drawer on" : "drawer off",
+    selectedArchetype.label,
+    selectedStyleProfile.label,
+    `${feedFamily.replaceAll("_", " ")} feed`,
+    `${DEFAULT_SURFACE_OPTIONS.find((option) => option.key === defaultSurface)?.label || "Feed"} home`,
   ].join(" · ");
 
   const previewSlots = NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots;
-  const previewFeedBlueprint = useMemo(() => {
+  const previewSurfaceBlueprint = useMemo(() => {
+    if (defaultSurface === "messages") {
+      return [
+        { title: "Room stack", desc: "Community entry stays anchored in live rooms.", kind: "command" },
+        { title: "Active conversation", desc: "Center lane privileges chat over browsing.", kind: "command" },
+      ];
+    }
+    if (defaultSurface === "board") {
+      return [
+        { title: "Collections board", desc: "Pins, saves, and references lead the verse.", kind: "board" },
+        { title: "Recent drops", desc: "The feed becomes supporting context.", kind: "board" },
+      ];
+    }
+    if (selectedArchetype.key === "gallery_showcase") {
+      return [
+        { title: "Showcase wall", desc: "Larger media tiles with more room around each piece.", kind: "image" },
+        { title: "Gallery detail", desc: "The shell stays sparse and visual.", kind: "image" },
+      ];
+    }
+    if (selectedArchetype.key === "editorial_journal") {
+      return [
+        { title: "Lead essay", desc: "Reader-first publishing stays above social velocity.", kind: "reader" },
+        { title: "Notebook stack", desc: "Pieces land in an editorial rhythm.", kind: "reader" },
+      ];
+    }
     if (feedFamily === "text_only") {
       return [
         { title: "Reader note", desc: "Longform, essay, or field memo.", kind: "reader" },
@@ -333,9 +440,10 @@ export default function VerseCreatorFlow({ onClose }) {
       { title: "Hero post", desc: "Visual-first masonry surface.", kind: "image" },
       { title: "Gallery card", desc: "Image-led discovery stays dominant.", kind: "image" },
     ];
-  }, [feedCompositionMode, feedFamily]);
+  }, [defaultSurface, feedCompositionMode, feedFamily, selectedArchetype.key]);
 
   const previewHeroLabel = heroMode === "image" && heroImageUrl ? "Hero image live" : `${PALETTES[paletteKey]?.label || "Palette"} shell`;
+  const previewHomeSurfaceLabel = DEFAULT_SURFACE_OPTIONS.find((option) => option.key === defaultSurface)?.label || "Feed";
 
   const updateShowcaseStat = useCallback((index, field, value) => {
     setShowcaseStats((prev) => prev.map((row, rowIndex) => (
@@ -416,6 +524,41 @@ export default function VerseCreatorFlow({ onClose }) {
             {stage === 2 ? (
               <div className="vc-stage">
                 <h2 className="vc-stageTitle">What does it feel like?</h2>
+
+                <div className="vc-field">
+                  <label className="vc-label">Archetype</label>
+                  <div className="vc-toneGrid">
+                    {VERSE_ARCHETYPE_OPTIONS.map((option) => (
+                      <button
+                        key={option.key}
+                        className={`vc-toneCard ${archetype === option.key ? "is-active" : ""}`}
+                        onClick={() => applyArchetypePreset(option.key)}
+                      >
+                        <span className="vc-toneCardLabel">{option.label}</span>
+                        <span className="vc-toneCardDesc">
+                          <span className="vc-toneCardDescLine">{option.purpose}</span>
+                          <span className="vc-toneCardDescLine">{option.bestUse}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="vc-field">
+                  <label className="vc-label">Style profile</label>
+                  <div className="vc-feedGrid">
+                    {STYLE_PROFILE_OPTIONS.map((option) => (
+                      <button
+                        key={option.key}
+                        className={`vc-feedCard ${styleProfile === option.key ? "is-active" : ""}`}
+                        onClick={() => setStyleProfile(option.key)}
+                      >
+                        <span className="vc-feedCardLabel">{option.label}</span>
+                        <span className="vc-feedCardDesc">{option.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="vc-field">
                   <label className="vc-label">Hero visual</label>
@@ -567,6 +710,33 @@ export default function VerseCreatorFlow({ onClose }) {
                   </div>
                 </div>
 
+                <div className="vc-choiceSection">
+                  <span className="vc-label">Default home surface</span>
+                  <div className="vc-pillRow">
+                    {DEFAULT_SURFACE_OPTIONS.map((option) => (
+                      <button
+                        key={option.key}
+                        type="button"
+                        className={`vc-pill ${defaultSurface === option.key ? "is-active" : ""} ${defaultSurfaceAvailability[option.key] ? "" : "is-disabled"}`.trim()}
+                        onClick={() => setDefaultSurface(option.key)}
+                        disabled={!defaultSurfaceAvailability[option.key]}
+                        title={
+                          option.key === "messages" && !defaultSurfaceAvailability.messages
+                            ? "Enable rooms to make Messages the home surface."
+                            : option.key === "board" && !defaultSurfaceAvailability.board
+                            ? "Enable boards to make Board the home surface."
+                            : undefined
+                        }
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="vc-choiceNote">
+                    Messages requires rooms. Board requires boards. Feed, profile, and settings are always available.
+                  </p>
+                </div>
+
                 <label className="vc-toggleField">
                   <div className="vc-toggleFieldText">
                     <span className="vc-toggleFieldQ">Use a drawer for control links?</span>
@@ -598,6 +768,33 @@ export default function VerseCreatorFlow({ onClose }) {
                     </div>
                   </div>
                 ) : null}
+
+                <div className="vc-field">
+                  <label className="vc-label">Feed posture</label>
+                  <div className="vc-feedGrid">
+                    {FEED_SORT_OPTIONS.map((option) => (
+                      <button
+                        key={option.key}
+                        className={`vc-feedCard ${feedSort === option.key ? "is-active" : ""}`}
+                        onClick={() => setFeedSort(option.key)}
+                      >
+                        <span className="vc-feedCardLabel">{option.label}</span>
+                        <span className="vc-feedCardDesc">{option.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="vc-productTruthGrid">
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Behavior outcome</span>
+                    <p>{feedSortLabel}; {feedFamily.replaceAll("_", " ")} emphasis; {previewHomeSurfaceLabel} opens first.</p>
+                  </div>
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Owner controls later</span>
+                    <p>Identity, default surface, capabilities, feed sort, content emphasis, error recovery, owner guidance, and integrity posture remain editable through the control room when the backend marks them owner-safe.</p>
+                  </div>
+                </div>
 
                 <div className="vc-choiceSection">
                   <span className="vc-label">Navbar posture</span>
@@ -667,6 +864,17 @@ export default function VerseCreatorFlow({ onClose }) {
                     />
                   </div>
                 ) : null}
+
+                <div className="vc-productTruthGrid">
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Required support</span>
+                    <p>Platform safety, policy enforcement, and content delivery attach automatically and cannot be removed by the owner.</p>
+                  </div>
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Requestable support</span>
+                    <p>Moderation assist can be toggled. Search and recommendation are request surfaces. Scale, federation, ads, and identity verification remain future or platform-managed.</p>
+                  </div>
+                </div>
               </div>
             ) : null}
 
@@ -678,9 +886,24 @@ export default function VerseCreatorFlow({ onClose }) {
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Name</span><span className="vc-confirmVal">{name}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Slug</span><span className="vc-confirmVal">rora.app/verse/{slug}</span></div>
                   {tagline ? <div className="vc-confirmRow"><span className="vc-confirmKey">Tagline</span><span className="vc-confirmVal">{tagline}</span></div> : null}
+                  <div className="vc-confirmRow"><span className="vc-confirmKey">Archetype</span><span className="vc-confirmVal">{selectedArchetype.label}</span></div>
+                  <div className="vc-confirmRow"><span className="vc-confirmKey">Style</span><span className="vc-confirmVal">{selectedStyleProfile.label}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Tone</span><span className="vc-confirmVal">{tone}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Structure</span><span className="vc-confirmVal">{reviewSummary}</span></div>
+                  <div className="vc-confirmRow"><span className="vc-confirmKey">Default surface</span><span className="vc-confirmVal">{previewHomeSurfaceLabel}</span></div>
+                  <div className="vc-confirmRow"><span className="vc-confirmKey">Feed posture</span><span className="vc-confirmVal">{feedSortLabel}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Privacy</span><span className="vc-confirmVal">{privacy.replace("_", " ")}</span></div>
+                </div>
+
+                <div className="vc-productTruthGrid">
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Generated world</span>
+                    <p>{selectedArchetype.label} with {selectedStyleProfile.label} styling, {layoutPreset.replace("_", " ")} structure, {previewHomeSurfaceLabel} as home, and {boards ? "boards enabled" : "boards disabled"}.</p>
+                  </div>
+                  <div className="vc-productTruthCard">
+                    <span className="vc-label">Support posture</span>
+                    <p>Required Rora protections attach at launch. Owner-requested and future services stay visible but do not become active unless the platform contract says they are active.</p>
+                  </div>
                 </div>
 
                 {error ? <div className="vc-error">{error}</div> : null}
@@ -728,66 +951,72 @@ export default function VerseCreatorFlow({ onClose }) {
                   {tagline ? <p className="vc-previewTagline">{tagline}</p> : null}
                   <p className="vc-previewTone">{tone}</p>
                   <div className="vc-previewMeta">
+                    <span>{selectedArchetype.label}</span>
+                    <span>{selectedStyleProfile.label}</span>
                     <span>{feedFamily.replace("_", " ")}</span>
                     <span>{layoutPreset === "three_region" ? "three region" : "one region"}</span>
-                    <span>{parsedChatRooms.length} rooms</span>
+                    <span>{previewHomeSurfaceLabel} home</span>
                   </div>
                 </div>
               </div>
 
-              <div className="vc-previewBuild">
-              <div className="vc-previewNavShell">
-                <div className="vc-previewNavRow">
-                  <div className="vc-previewSlotGroup">
-                    {previewSlots.left.map((item, index) => <span key={`left-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
-                  </div>
-                  <div className="vc-previewSlotGroup is-center">
-                    {previewSlots.center.length > 0 ? previewSlots.center.map((item, index) => (
-                      <span key={`center-${item.type}-${index}`} className={`vc-previewSlot${item.type === "search" ? " is-search" : ""}`}>{item.label || item.type}</span>
-                    )) : <span className="vc-previewSlot is-muted">No center slot</span>}
-                  </div>
-                  <div className="vc-previewSlotGroup is-right">
-                    {previewSlots.right.map((item, index) => <span key={`right-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
-                  </div>
-                </div>
-              </div>
-
-              <div className={`vc-previewLayout vc-previewLayout--${layoutPreset}`}>
-                {layoutPreset === "three_region" ? (
-                  <div className="vc-previewSideRail">
-                    <div className="vc-previewRailLabel">Left rail</div>
-                    <span className={`vc-previewRailChip${boards ? " is-live" : ""}`}>Boards</span>
-                    <span className={`vc-previewRailChip${discoveryRail ? " is-live" : ""}`}>Discovery</span>
-                    {useDrawer ? <span className="vc-previewRailChip is-live">Drawer</span> : null}
-                  </div>
-                ) : null}
-
-                <div className="vc-previewFeedShell">
-                  {previewFeedBlueprint.map((card) => (
-                    <div key={card.title} className={`vc-previewFeedCard is-${card.kind}`}>
-                      <strong>{card.title}</strong>
-                      <span>{card.desc}</span>
+              <div className={`vc-previewBuild vc-previewBuild--${styleProfile} vc-previewBuild--${archetype}`}>
+                <div className="vc-previewNavShell">
+                  <div className="vc-previewNavRow">
+                    <div className="vc-previewSlotGroup">
+                      {previewSlots.left.map((item, index) => <span key={`left-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
                     </div>
-                  ))}
+                    <div className="vc-previewSlotGroup is-center">
+                      {previewSlots.center.length > 0 ? previewSlots.center.map((item, index) => (
+                        <span key={`center-${item.type}-${index}`} className={`vc-previewSlot${item.type === "search" ? " is-search" : ""}`}>{item.label || item.type}</span>
+                      )) : <span className="vc-previewSlot is-muted">No center slot</span>}
+                    </div>
+                    <div className="vc-previewSlotGroup is-right">
+                      {previewSlots.right.map((item, index) => <span key={`right-${item.type}-${index}`} className="vc-previewSlot">{item.label || item.type}</span>)}
+                    </div>
+                  </div>
                 </div>
 
-                {layoutPreset === "three_region" ? (
-                  <div className="vc-previewSideRail is-right">
-                    <div className="vc-previewRailLabel">Rooms</div>
-                    {parsedChatRooms.slice(0, 4).map((room) => (
-                      <span key={room.name} className={`vc-previewRailChip${room.is_private ? " is-private" : " is-live"}`}>
-                        {room.name}
+                <div className={`vc-previewLayout vc-previewLayout--${layoutPreset}`}>
+                  {layoutPreset === "three_region" ? (
+                    <div className="vc-previewSideRail">
+                      <div className="vc-previewRailLabel">Left rail</div>
+                      <span className={`vc-previewRailChip${selectedArchetype.key === "chat_community" || boards ? " is-live" : ""}`}>
+                        {selectedArchetype.key === "chat_community" ? "Rooms" : "Boards"}
                       </span>
+                      <span className={`vc-previewRailChip${discoveryRail ? " is-live" : ""}`}>
+                        {selectedArchetype.key === "editorial_journal" ? "Notebook" : "Discovery"}
+                      </span>
+                      {useDrawer ? <span className="vc-previewRailChip is-live">Drawer</span> : null}
+                    </div>
+                  ) : null}
+
+                  <div className="vc-previewFeedShell">
+                    {previewSurfaceBlueprint.map((card) => (
+                      <div key={card.title} className={`vc-previewFeedCard is-${card.kind}`}>
+                        <strong>{card.title}</strong>
+                        <span>{card.desc}</span>
+                      </div>
                     ))}
                   </div>
-                ) : null}
-              </div>
 
-              <div className="vc-previewStatus">
-                <span>Privacy: {privacy.replace("_", " ")}</span>
-                <span>{navbarPreset} navbar</span>
-                <span>{useDrawer ? "Drawer active" : "No drawer"}</span>
-              </div>
+                  {layoutPreset === "three_region" ? (
+                    <div className="vc-previewSideRail is-right">
+                      <div className="vc-previewRailLabel">Rooms</div>
+                      {parsedChatRooms.slice(0, 4).map((room) => (
+                        <span key={room.name} className={`vc-previewRailChip${room.is_private ? " is-private" : " is-live"}`}>
+                          {room.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="vc-previewStatus">
+                  <span>Privacy: {privacy.replace("_", " ")}</span>
+                  <span>{navbarPreset} navbar</span>
+                  <span>{feedSort === "latest" ? "Latest-first" : "Trending-first"}</span>
+                </div>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 // ActivityOverlayBlock.jsx
 import { useCallback, useEffect, useState } from "react";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { UserPlus } from "lucide-react";
 import { XI, DotI, CheckI, CommentI, HeartI, BellI, TrashI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
@@ -171,6 +171,9 @@ function renderBoardSaveText(it) {
 
 export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
   const { emitIntent } = useVerse();
+  const runtime = useVerseRuntime();
+  const resolvedVerseType = runtime.verseType || verseType;
+  const resolvedVerseId = runtime.verseId;
   const [tab, setTab] = useState("forYou"); // forYou | unread
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -187,7 +190,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     setLoading(true);
     try {
       const { data: j } = await axios.get("/verses/activity", {
-        params: { verseType, unreadOnly: unreadOnly ? "1" : "0", limit: "60" },
+        params: { verseType: resolvedVerseType, verseId: resolvedVerseId, unreadOnly: unreadOnly ? "1" : "0", limit: "60" },
       });
       setItems(Array.isArray(j?.items) ? j.items : []);
       setMode(null);
@@ -198,7 +201,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     } finally {
       setLoading(false);
     }
-  }, [verseType, unreadOnly]);
+  }, [resolvedVerseId, resolvedVerseType, unreadOnly]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -209,7 +212,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     try {
       // optimistic update
       setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, is_read: true } : it));
-      await axios.post("/verses/activity/read", { verseType, ids });
+      await axios.post("/verses/activity/read", { verseType: resolvedVerseType, verseId: resolvedVerseId, ids });
       await load();
     } catch (e) {
       console.warn("submitMarkRead failed", e);
@@ -234,7 +237,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
         setItems(prev => prev.map(it => ids.includes(it.id) ? { ...it, is_read: false } : it));
       }
       
-      await axios.post("/verses/activity/unread", { verseType, ids });
+      await axios.post("/verses/activity/unread", { verseType: resolvedVerseType, verseId: resolvedVerseId, ids });
       await load();
     } catch (e) {
       console.warn("submitMarkUnread failed", e);
@@ -251,7 +254,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     try {
       // optimistic
       setItems(prev => prev.map(x => x.id === id ? { ...x, is_read: true } : x));
-      await axios.post("/verses/activity/read", { verseType, ids: [id] });
+      await axios.post("/verses/activity/read", { verseType: resolvedVerseType, verseId: resolvedVerseId, ids: [id] });
     } catch {
       // Best-effort read mark; UI already updated optimistically.
     }
@@ -263,7 +266,7 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     try {
       const idSet = new Set(ids.map((id) => String(id)));
       setItems((prev) => prev.filter((it) => !idSet.has(String(it?.id))));
-      await axios.post("/verses/activity/delete", { verseType, ids });
+      await axios.post("/verses/activity/delete", { verseType: resolvedVerseType, verseId: resolvedVerseId, ids });
       await load();
     } catch (e) {
       console.warn("submitDelete failed", e);
@@ -283,7 +286,8 @@ export default function ActivityOverlayBlock({ verseType = "aesthetics" }) {
     setRequestBusyIds((prev) => new Set([...prev, key]));
     try {
       await axios.post("/verses/users/follow/request/respond", {
-        verseType,
+        verseType: resolvedVerseType,
+        verseId: resolvedVerseId,
         requesterSubAccId,
         decision,
       });

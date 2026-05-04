@@ -7166,6 +7166,92 @@ body.main-shell-viewport-lock {
   text-align: right;
 }
 
+.main-verse-preview-productGrid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.main-verse-preview-productCard {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(3,4,7,.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.main-verse-preview-chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.main-verse-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.78);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.main-verse-preview-chip.is-muted {
+  color: rgba(255,255,255,.48);
+}
+
+.main-verse-preview-behaviorList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.main-verse-preview-behaviorList p {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.main-verse-preview-behaviorList p:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.main-verse-preview-behaviorList strong {
+  color: rgba(255,255,255,.92);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.main-verse-preview-behaviorList span {
+  color: rgba(255,255,255,.58);
+  line-height: 1.45;
+  font-size: .82rem;
+}
+
+@media (max-width: 980px) {
+  .main-verse-preview-productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .main-verse-preview-productGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .main-myverses-showcaseCardActionRow {
   display: flex;
   align-items: center;
@@ -16621,6 +16707,13 @@ body.main-shell-viewport-lock {
     min-height: 0;
     overflow: hidden;
     align-items: center;
+  }
+
+  .main-verses-section.is-tablet-layout .main-verse-preview-productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 45.5rem);
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .main-verses-section.is-tablet-layout .main-verse-hero-column {

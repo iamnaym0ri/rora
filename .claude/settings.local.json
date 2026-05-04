@@ -112,7 +112,12 @@
       "Bash(command -v psql)",
       "Bash(command -v npx)",
       "Bash(command -v node)",
-      "Bash(awk *)"
+      "Bash(awk *)",
+      "Bash(npx --no-install eslint --no-eslintrc --parser-options=ecmaVersion:latest,sourceType:module,ecmaFeatures:{jsx:true} --no-config-lookup src/Verse.jsx src/blocks/blockShell.jsx src/blocks/blockPayload.js src/blocks/features/feedBlock.jsx src/blocks/features/verseOwnerPanelBlock.jsx src/blocks/features/verseIdentityBlock.jsx src/pages/VerseCreatorFlow.jsx src/pages/VersePreviewPage.jsx src/main/sections/VersesSection.jsx src/verseNav.jsx)",
+      "Bash(npx --no-install eslint src/Verse.jsx src/blocks/blockShell.jsx src/blocks/blockPayload.js src/blocks/features/feedBlock.jsx src/blocks/features/verseOwnerPanelBlock.jsx src/blocks/features/verseIdentityBlock.jsx src/pages/VerseCreatorFlow.jsx src/pages/VersePreviewPage.jsx src/main/sections/VersesSection.jsx src/verseNav.jsx)",
+      "Bash(xargs -I {} sh -c 'test -d \"/home/iamnaym0ri/projects/rora/rora-frontend/src/blocks/features/{}\" && echo \"{}\"')",
+      "Bash(xargs -n1 basename)",
+      "Bash(xargs cat *)"
     ]
   }
 }

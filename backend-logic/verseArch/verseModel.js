@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core (with mixed helpers)
+// Policy: 3,460-line data layer. Most helpers are honest shared core; some post helpers are Phase-3-owned because they read/write the contaminated post-creation default. No Phase 1 extraction.
+// Future-phase repair: Phase 3 (feed/post isolation) — post helpers and the post-creation contract; Phase 7 (main-system) — any instance-aware data shape evolutions.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { supabase } from "../shared/db.js";
 import * as sharedModels from "../shared/sharedModels.js";
 import { moderateVerseProfile } from "../moderationArch/moderationHooks.js";
@@ -295,6 +301,15 @@ export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
 
   const vt = String(verseType || row.versetype || "aesthetics");
   const defaults = DEFAULTS_BY_VERSE_TYPE[vt] || {};
+  const legacy = extractVerseSettingsFromSubAccRow(row);
+
+  // Self-verse settings remain subaccount-scoped until the dedicated
+  // control-plane/schema work lands. The shared settings table is keyed only
+  // by (user_id, verse_type), so it cannot disambiguate multiple self-verse
+  // memberships safely.
+  if (vt === "self-verse") {
+    return deepMerge(defaults, legacy || {});
+  }
 
   // Prefer the canonical settings table when user_id is available.
   if (isValidUserId(row.user_id)) {
@@ -309,7 +324,6 @@ export async function getVerseSettingsForSubAccId({ subAccId, verseType }) {
     }
   }
 
-  const legacy = extractVerseSettingsFromSubAccRow(row);
   return deepMerge(defaults, legacy || {});
 }
 
@@ -368,7 +382,15 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
   if (memErr) throw memErr;
   if (!membership) return null;
 
-  // Load subaccount — prefer membership.subaccount_id, fallback to type lookup
+  // Load subaccount — prefer membership.subaccount_id.
+  //
+  // PHASE-10B: the legacy versetype-keyed fallback that ran when
+  // `membership.subaccount_id` was null has been removed for
+  // self-verse paths. For two self-verses sharing a template, that
+  // fallback was a strict-instance truth violation: it could resolve
+  // a subaccount belonging to a *different* verse instance. The
+  // membership row is the canonical link; if it is missing the
+  // subaccount id, the only honest answer is "no subaccount yet".
   let subAcc = null;
   if (membership.subaccount_id) {
     const { data, error } = await supabase
@@ -378,17 +400,11 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
       .maybeSingle();
     if (error) throw error;
     subAcc = data;
-  }
-
-  if (!subAcc) {
-    const { data, error } = await supabase
-      .from("verse_sub_accounts")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("versetype", verseType)
-      .maybeSingle();
-    if (error) throw error;
-    subAcc = data;
+  } else {
+    logger.warn(
+      { userId, verseType, verseId, membershipId: membership.id },
+      "fetchSubAccountUser Mode-2: membership has no subaccount_id; refusing versetype-keyed fallback (Phase 10B fence)"
+    );
   }
 
   if (!subAcc) return null;
@@ -2793,15 +2809,44 @@ export async function countActiveRooms(verseId) {
   return count || 0;
 }
 
-export async function sumVersePostLikes(verseId) {
+async function fetchActiveVerseSubaccountIds(verseId) {
   const { data: membershipRows, error: membershipError } = await supabase
     .from("verse_memberships")
     .select("subaccount_id")
     .eq("verse_id", verseId)
+    .eq("status", "active")
     .not("subaccount_id", "is", null);
   if (membershipError) throw membershipError;
 
-  const subaccountIds = (membershipRows || []).map((row) => row.subaccount_id).filter(Boolean);
+  return (membershipRows || []).map((row) => row.subaccount_id).filter(Boolean);
+}
+
+export async function countVersePosts(verseId) {
+  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
+  if (subaccountIds.length === 0) return 0;
+
+  const { count, error } = await supabase
+    .from("rora_posts")
+    .select("id", { count: "exact", head: true })
+    .in("verse_subaccount_id", subaccountIds);
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function countVerseBoards(verseId) {
+  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
+  if (subaccountIds.length === 0) return 0;
+
+  const { count, error } = await supabase
+    .from("verse_boards")
+    .select("id", { count: "exact", head: true })
+    .in("subaccount_id", subaccountIds);
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function sumVersePostLikes(verseId) {
+  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
   if (subaccountIds.length === 0) return 0;
 
   const { data, error } = await supabase
@@ -2979,6 +3024,31 @@ export async function fetchActiveMembership(verseId, userId) {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .eq("verse_id", verseId)
+    .eq("subaccount_id", subAccId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function listActiveMembershipSubAccIds({ verseId }) {
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("subaccount_id")
+    .eq("verse_id", verseId)
+    .eq("status", "active")
+    .not("subaccount_id", "is", null);
+  if (error) throw error;
+  return Array.from(
+    new Set((data || []).map((row) => row?.subaccount_id).filter((id) => id != null))
+  );
 }
 
 export async function countRecentMembershipJoins(userId) {

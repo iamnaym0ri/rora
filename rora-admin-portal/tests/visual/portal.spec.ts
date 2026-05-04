@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
 import {
   ACTIONS,
   TEST_PORTAL_TOKEN,
@@ -9,6 +10,19 @@ import {
   gotoPortal,
   installPortalMock,
 } from "./helpers";
+
+const EVIDENCE_DIR = "../docs/self-verse-rebuild/phase-10/screenshots";
+const PHASE11_EVIDENCE_DIR = "../docs/self-verse-rebuild/phase-11/screenshots";
+
+function evidencePath(name) {
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  return `${EVIDENCE_DIR}/${name}`;
+}
+
+function phase11EvidencePath(name) {
+  mkdirSync(PHASE11_EVIDENCE_DIR, { recursive: true });
+  return `${PHASE11_EVIDENCE_DIR}/${name}`;
+}
 
 async function fillGate(page) {
   await page.getByLabel("Username").fill("mod_operator");
@@ -70,7 +84,149 @@ test("admin navigation includes policy and account management but not emergency 
 
   await expect(page.getByRole("link", { name: "Accounts" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Platform Policy" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Support Services" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Emergency Controls" })).toHaveCount(0);
+  await page.screenshot({
+    path: evidencePath("phase10b-admin-dashboard-reference.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.screenshot({
+    path: phase11EvidencePath("phase11b-admin-dashboard-reference.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+});
+
+test("admin support services page lists detail and patches policy", async ({ page }) => {
+  const services = [
+    {
+      id: "content_delivery",
+      label: "Content delivery",
+      description: "Rora's content delivery path serves verse media to clients.",
+      category: "platform_floor",
+      implementationStatus: "active",
+      serviceState: "enabled",
+      mode: "auto",
+      ownerInteraction: "locked",
+      adminInteraction: "platform_control",
+      roraAuthority: "required",
+      permissionScopes: ["optimize_delivery", "monitor_health"],
+      backingFile: "backend-logic/roraArch/mainController.js",
+      currentLimitations: ["No tiered cache."],
+      failureModes: ["Media may load slowly if delivery is degraded."],
+      policy: { platformEnabled: true, note: null, updatedAt: null, updatedBy: null },
+      verseCounts: {
+        available: true,
+        totalVerses: 12,
+        totalSelfVerse: 8,
+        totalPredefined: 4,
+        attachedTotal: 12,
+        attachedSelfVerse: 8,
+        attachedPredefined: 4,
+      },
+    },
+    {
+      id: "recommendation_engine",
+      label: "Recommendation engine",
+      description: "Rora recommendation surfaces for eligible verses.",
+      category: "growth",
+      implementationStatus: "partial",
+      serviceState: "disabled",
+      mode: "requested",
+      ownerInteraction: "request",
+      adminInteraction: "observe",
+      roraAuthority: "approve_required",
+      permissionScopes: ["recommend"],
+      backingFile: "backend-logic/roraArch/services/recommendationService.js",
+      currentLimitations: ["Owner request only."],
+      failureModes: ["Detached when request is absent."],
+      policy: { platformEnabled: true, note: null, updatedAt: null, updatedBy: null },
+      verseCounts: {
+        available: true,
+        totalVerses: 12,
+        totalSelfVerse: 8,
+        totalPredefined: 4,
+        attachedTotal: 0,
+        attachedSelfVerse: 0,
+        attachedPredefined: 0,
+      },
+    },
+  ];
+
+  await installPortalMock(page, {
+    session: buildSession("admin", ACTIONS.admin),
+    customHandlers: [
+      ({ path, request }) => {
+        if (path === "/support-services" && request.method() === "GET") {
+          return {
+            body: {
+              ok: true,
+              counts: { total: 2, platformEnabled: 2, platformDisabled: 0 },
+              services,
+              countsSummary: { available: true, totalVerses: 12, totalSelfVerse: 8, totalPredefined: 4 },
+              policyStore: { available: true, source: "durable_store", reason: null, cacheWarmed: true, cacheSize: 1 },
+            },
+          };
+        }
+        if (path === "/support-services/content_delivery" && request.method() === "GET") {
+          return {
+            body: {
+              ok: true,
+              service: services[0],
+              policy: services[0].policy,
+              policyStore: { available: true, source: "durable_store", reason: null, cacheWarmed: true, cacheSize: 1 },
+              verseCounts: services[0].verseCounts,
+            },
+          };
+        }
+        if (path === "/support-services/content_delivery/policy" && request.method() === "PATCH") {
+          services[0].policy = { platformEnabled: true, note: "route test", updatedAt: "2026-05-04T00:00:00.000Z", updatedBy: "admin" };
+          return {
+            body: {
+              ok: true,
+              service: services[0],
+              policy: services[0].policy,
+              policyStore: { available: true, source: "durable_store", reason: null, cacheWarmed: true, cacheSize: 1 },
+            },
+          };
+        }
+        return undefined;
+      },
+    ],
+  });
+
+  await gotoPortal(page, "/support-services");
+
+  await expect(page.getByRole("heading", { name: "Support Services" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Content delivery" })).toBeVisible();
+  await expect(page.getByText("Support policy overlays are persisted in the production database.")).toBeVisible();
+  await expect(page.getByText("Durable store").first()).toBeVisible();
+  await page.screenshot({
+    path: phase11EvidencePath("phase11b-admin-support-services-list.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await expect(page.getByText("Updated by")).toBeVisible();
+  await page.screenshot({
+    path: phase11EvidencePath("phase11b-admin-support-service-detail.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.getByLabel("Admin note").fill("route test");
+  await page.getByRole("button", { name: "Save policy" }).click();
+  await expect(page.getByText("Policy updated for Content delivery.")).toBeVisible();
+  await expect(page.locator(".support-detail-wide").filter({ hasText: "Policy note" }).getByText("route test")).toBeVisible();
+  await page.screenshot({
+    path: evidencePath("phase10b-admin-support-services.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.screenshot({
+    path: phase11EvidencePath("phase11b-admin-support-policy-patch-success.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
 });
 
 test("root navigation includes emergency controls", async ({ page }) => {

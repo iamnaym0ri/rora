@@ -460,6 +460,7 @@ export function PostViewerPane({
   identity,
   apiBase,
   verseType = "aesthetics",
+  verseId = null,
   onShare,
   showCaptionOverlay,
   onToggleCaption,
@@ -512,7 +513,7 @@ export function PostViewerPane({
     (async () => {
       try {
         const res = await axios.get("/verses/feed/item", {
-          params: { verseType, postId: item.id, relatedLimit: 0 },
+          params: { verseType, verseId, postId: item.id, relatedLimit: 0 },
         });
 
         const payloadPost =
@@ -637,7 +638,7 @@ export function PostViewerPane({
     setLiking(true);
 
     try {
-      const res = await axios.post(`/verses/posts/${item.id}/like`, { verseType });
+      const res = await axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId });
       const payload = res.data?.payload || {};
       const nextLiked = !!payload.liked;
       const nextLikes = Number(payload.like_count ?? optimisticLikes);
@@ -829,6 +830,7 @@ export function PostViewerPane({
                   <PostCommentsDropdown
                     postId={displayItem?.id}
                     verseType={verseType}
+                    verseId={verseId}
                     apiBase={apiBase}
                     postOwnerSubAccId={
                       displayItem?.subAccId ??
@@ -1067,6 +1069,7 @@ function AprofX2MediaCarousel({
 function PostCommentsDropdown({
   postId,
   verseType = "aesthetics",
+  verseId = null,
   apiBase = "",
   postOwnerSubAccId,
   postOwnerUsername = null,
@@ -1123,10 +1126,10 @@ function PostCommentsDropdown({
 
   const refresh = useCallback(async () => {
     const res = await axios.get(`/verses/posts/${postId}/comments`, {
-      params: { verseType, limit: 200 },
+      params: { verseType, verseId, limit: 200 },
     });
     setRows(parseList(res.data));
-  }, [postId, verseType]);
+  }, [postId, verseId, verseType]);
 
   useEffect(() => {
     if (!postId) return;
@@ -1136,7 +1139,7 @@ function PostCommentsDropdown({
         setLoading(true);
         setError("");
         const res = await axios.get(`/verses/posts/${postId}/comments`, {
-          params: { verseType, limit: 200 },
+          params: { verseType, verseId, limit: 200 },
         });
         if (!cancelled) setRows(parseList(res.data));
       } catch (err) {
@@ -1150,7 +1153,7 @@ function PostCommentsDropdown({
       }
     })();
     return () => { cancelled = true; };
-  }, [postId, verseType]);
+  }, [postId, verseId, verseType]);
 
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
     const parentRows = [];
@@ -1219,7 +1222,7 @@ function PostCommentsDropdown({
     }]);
 
     try {
-      await axios.post(`/verses/posts/${postId}/comments`, { verseType, text: t, parent_comment_id: parentId });
+      await axios.post(`/verses/posts/${postId}/comments`, { verseType, verseId, text: t, parent_comment_id: parentId });
       await refresh();
       if (parentId != null) {
         setOpenReplies((prev) => {

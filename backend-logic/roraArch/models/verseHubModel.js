@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: mixed (predefined-leaning data hub)
+// Policy: Predefined-keyed data hub with the documented soft-fallback between `verse_sub_accounts` and `sub_accounts`. Treats `versetype` as the only identity carrier today.
+// Future-phase repair: Phase 2 (identity) — make the data hub instance-aware so it can express self-verse membership shape directly.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { supabase } from "../../shared/db.js";
 import * as socialModel from "./socialModel.js";
 import { logger } from "../../shared/logger.js";
@@ -133,9 +139,115 @@ export async function getJoinedVerseSubaccounts(userId) {
   }
 }
 
-export async function mirrorDefaultVerseFlag(userId, verseType) {
+// PHASE 10B-A2 Task 6 — instance-aware joined-list payload.
+// Returns one row per (user, verse_id) membership joined to the
+// matching subaccount, so frontend default/pin/favourite controls can
+// thread `verseId` to the backend setters. When the memberships table
+// is unavailable the function falls back to the legacy versetype-only
+// row shape with `verseId: null`.
+export async function getJoinedMemberships(userId) {
+  try {
+    const { data, error } = await supabase
+      .from("verse_memberships")
+      .select(`
+        verse_id,
+        user_id,
+        status,
+        joined_at,
+        subaccount_id,
+        subaccount:verse_sub_accounts (
+          id,
+          versetype,
+          deactivated_at,
+          purged_at
+        ),
+        verse:verses (
+          slug,
+          name,
+          template_key,
+          is_predefined,
+          status,
+          compiled_payload
+        )
+      `)
+      .eq("user_id", userId)
+      .neq("status", "inactive");
+
+    if (error) throw error;
+
+    return (data || [])
+      .filter((row) => {
+        const sub = row.subaccount;
+        if (!sub) return false;
+        if (sub.deactivated_at || sub.purged_at) return false;
+        return true;
+      })
+      .map((row) => {
+        const manifest = row.verse?.compiled_payload?.manifest || null;
+        return {
+          verseId:        Number(row.verse_id) || null,
+          subaccountId:   Number(row.subaccount_id) || null,
+          versetype:      String(row.subaccount?.versetype || row.verse?.template_key || "").trim().toLowerCase() || null,
+          slug:           row.verse?.slug || null,
+          name:           row.verse?.name || null,
+          isPredefined:   row.verse?.is_predefined === true,
+          defaultSurface: manifest?.runtime?.defaultSurface || null,
+          archetype:      manifest?.runtime?.archetype || null,
+          joinedAt:       row.joined_at || null,
+        };
+      });
+  } catch (err) {
+    if (!recoverableSchemaError(err)) throw err;
+    warnRecoverable("getJoinedMemberships", err);
+    // Fall back to the legacy subaccount-only listing without verseId.
+    const rows = await getJoinedVerseSubaccounts(userId).catch(() => []);
+    return (rows || []).map((row) => ({
+      verseId:        null,
+      subaccountId:   row.id || null,
+      versetype:      String(row.versetype || "").trim().toLowerCase() || null,
+      slug:           null,
+      name:           null,
+      isPredefined:   true,
+      defaultSurface: null,
+      archetype:      null,
+      joinedAt:       row.created_at || null,
+    }));
+  }
+}
+
+// PHASE-10B Task 7 — instance-aware mirror.
+// When a numeric `verseId` is supplied, the flag is scoped through the
+// (user_id, verse_id) verse_memberships row so two self-verses sharing a
+// template do not collide on `is_default`/`is_pinned`. The legacy
+// versetype-only path is preserved for predefined-style callers.
+function coerceVerseIdInternal(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n;
+}
+
+async function resolveSubaccountIdForVerse(userId, verseId) {
+  const id = coerceVerseIdInternal(verseId);
+  if (!id) return null;
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("subaccount_id")
+    .eq("verse_id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) {
+    if (recoverableSchemaError(error)) return null;
+    throw error;
+  }
+  const subId = Number(data?.subaccount_id);
+  return Number.isFinite(subId) && subId > 0 ? subId : null;
+}
+
+export async function mirrorDefaultVerseFlag(userId, verseType, verseId = null) {
   const cleanVerseType = String(verseType || "").trim().toLowerCase();
   if (!userId || !cleanVerseType) return;
+
+  const subaccountId = await resolveSubaccountIdForVerse(userId, verseId);
 
   const mirrored = await withSubaccountTableFallback(
     "mirrorDefaultVerseFlag",
@@ -147,12 +259,15 @@ export async function mirrorDefaultVerseFlag(userId, verseType) {
         .eq("is_default", true);
       if (clearError) throw clearError;
 
-      const { error: setError } = await supabase
+      let setQuery = supabase
         .from("verse_sub_accounts")
         .update({ is_default: true })
         .eq("user_id", userId)
-        .eq("versetype", cleanVerseType)
         .is("deactivated_at", null);
+      setQuery = subaccountId
+        ? setQuery.eq("id", subaccountId)
+        : setQuery.eq("versetype", cleanVerseType);
+      const { error: setError } = await setQuery;
       if (setError) throw setError;
     },
     async () => {
@@ -163,12 +278,15 @@ export async function mirrorDefaultVerseFlag(userId, verseType) {
         .eq("is_default", true);
       if (clearError) throw clearError;
 
-      const { error: setError } = await supabase
+      let setQuery = supabase
         .from("sub_accounts")
         .update({ is_default: true })
         .eq("user_id", userId)
-        .eq("versetype", cleanVerseType)
         .is("deactivated_at", null);
+      setQuery = subaccountId
+        ? setQuery.eq("id", subaccountId)
+        : setQuery.eq("versetype", cleanVerseType);
+      const { error: setError } = await setQuery;
       if (setError) throw setError;
     }
   );
@@ -177,28 +295,32 @@ export async function mirrorDefaultVerseFlag(userId, verseType) {
   }
 }
 
-export async function mirrorPinnedVerseFlag(userId, verseType, pinned) {
+export async function mirrorPinnedVerseFlag(userId, verseType, pinned, verseId = null) {
   const cleanVerseType = String(verseType || "").trim().toLowerCase();
   if (!userId || !cleanVerseType) return;
+
+  const subaccountId = await resolveSubaccountIdForVerse(userId, verseId);
 
   const mirrored = await withSubaccountTableFallback(
     "mirrorPinnedVerseFlag",
     async () => {
-      const { error } = await supabase
+      let q = supabase
         .from("verse_sub_accounts")
         .update({ is_pinned: !!pinned })
         .eq("user_id", userId)
-        .eq("versetype", cleanVerseType)
         .is("deactivated_at", null);
+      q = subaccountId ? q.eq("id", subaccountId) : q.eq("versetype", cleanVerseType);
+      const { error } = await q;
       if (error) throw error;
     },
     async () => {
-      const { error } = await supabase
+      let q = supabase
         .from("sub_accounts")
         .update({ is_pinned: !!pinned })
         .eq("user_id", userId)
-        .eq("versetype", cleanVerseType)
         .is("deactivated_at", null);
+      q = subaccountId ? q.eq("id", subaccountId) : q.eq("versetype", cleanVerseType);
+      const { error } = await q;
       if (error) throw error;
     }
   );

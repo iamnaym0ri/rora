@@ -54,6 +54,7 @@ import * as executionIntentService from "./executionIntentService.js";
 import * as opsRunLedger from "./opsRunLedgerService.js";
 import * as privilegeSafety from "./privilegeSafetyGuard.js";
 import opsRouter from "./router/opsRouter.js";
+import supportServicesRouter from "./router/supportServicesRouter.js";
 import {
   PRIV_AUDIT_ACTIONS,
   PRIV_AUDIT_TARGETS,
@@ -4101,6 +4102,8 @@ router.post("/fulfillment/backer-badge/grant", async (req, res) => {
 // ═══════════════════════════════════════════════════════════════════
 
 router.use("/ops", opsRouter);
+// PHASE 10B-A3 Task 5 — Rora support catalog admin surface.
+router.use("/admin/support-services", supportServicesRouter);
 
 // ═══════════════════════════════════════════════════════════════════
 // Platform readiness snapshot (admin)

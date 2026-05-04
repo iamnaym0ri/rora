@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { PostI, XI } from "../../assets/svg.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime, useVerseBehavior } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
@@ -142,14 +142,21 @@ function normalizeDiscoveryList(rows = []) {
 }
 
 export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, behavior, tabletDrawer = false }) {
-  const { emitIntent, routeState, userSubAccount, verseName, verseSettings } = useVerse();
+  const { emitIntent, routeState, verseSettings } = useVerse();
+  const runtime = useVerseRuntime();
+
+  // PHASE 10B-A2 Task 3 — read the declared discovery posture. The
+  // manifest policy is the authoritative source for `maxItems` and
+  // `rail` (on/off/auto). Predefined verses without a manifest fall
+  // through to the legacy prop defaults.
+  const discoveryPosture = useVerseBehavior("feed.discoveryPosture");
 
   const verseType =
     behavior?.verseType ||
     data?.verseType ||
-    userSubAccount?.versetype ||
-    verseName ||
+    runtime.verseType ||
     "aesthetics";
+  const verseId = runtime.verseId;
 
   const cfg = useMemo(() => {
     const defaults = {
@@ -181,8 +188,17 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       ...(behavior?.endpoints || {}),
     };
 
+    // PHASE 10B-A2 Task 3 — manifest discovery posture wins when
+    // declared. `maxItems > 0` overrides the prop discoveryLimit.
+    if (discoveryPosture && Number.isFinite(discoveryPosture.maxItems) && discoveryPosture.maxItems > 0) {
+      merged.discoveryLimit = discoveryPosture.maxItems;
+    }
+    if (discoveryPosture && discoveryPosture.rail === "off") {
+      merged.discoveryLimit = 0;
+    }
+
     return merged;
-  }, [ui, behavior]);
+  }, [ui, behavior, discoveryPosture]);
 
   const normHist = (r) => ({
     id: r.id,
@@ -238,6 +254,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         const res = await axios.get(cfg.endpoints.discovery, {
           params: {
             verseType,
+            verseId,
             limit: Number(cfg.discoveryLimit) || 8,
           },
         });
@@ -266,7 +283,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.discovery, cfg.discoveryLimit, verseType, payloadDiscovery.length]);
+  }, [cfg.endpoints.discovery, cfg.discoveryLimit, verseId, verseType, payloadDiscovery.length]);
 
   // --- load history ---
   useEffect(() => {
@@ -281,7 +298,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
       setLoadingHist(true);
       try {
         const res = await axios.get(cfg.endpoints.historyList, {
-          params: { verseType, limit: 60 },
+          params: { verseType, verseId, limit: 60 },
         });
         const rows = Array.isArray(res.data?.items) ? res.data.items : [];
         if (alive) setHistory(rows.map(normHist));
@@ -295,7 +312,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
     return () => {
       alive = false;
     };
-  }, [cfg.endpoints.historyList, verseType, saveSearchHistory]);
+  }, [cfg.endpoints.historyList, saveSearchHistory, verseId, verseType]);
 
   // --- suggestions (typeahead over history) ---
   const suggestions = useMemo(() => {
@@ -344,6 +361,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
 
         const res = await axios.post(cfg.endpoints.search, {
           verseType,
+          verseId,
           query: trimmed,
         });
 
@@ -377,7 +395,7 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
         setBusy(false);
       }
     },
-    [cfg.endpoints.search, verseType, emitIntent, applyFeedSeed, saveSearchHistory]
+    [cfg.endpoints.search, verseId, verseType, emitIntent, applyFeedSeed, saveSearchHistory]
   );
 
   // --- remove history entry ---
@@ -395,13 +413,13 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
 
       try {
         await axios.delete(`${cfg.endpoints.historyDelete}/${id}`, {
-          params: { verseType },
+          params: { verseType, verseId },
         });
       } catch (e) {
         console.warn("delete history failed:", e);
       }
     },
-    [cfg.endpoints.historyDelete, verseType, saveSearchHistory]
+    [cfg.endpoints.historyDelete, saveSearchHistory, verseId, verseType]
   );
 
   // --- clicking a history entry: re-apply without rebuilding (if it has seedText/tags), else rebuild ---

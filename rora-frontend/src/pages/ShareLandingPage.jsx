@@ -13,6 +13,30 @@ function normalizeShareType(value = "") {
   return String(value || "").trim().toLowerCase();
 }
 
+// PHASE 11A Task 3 — pick the routing key that identifies a verse INSTANCE.
+// Backend share payloads now carry verseSlug + defaultSurface for self-verse
+// shares; the legacy verseType is the template key and only routes
+// unambiguously for predefined verses. Self-verse shares ALWAYS populate
+// verseSlug, so the slug branch never collapses to Aesthetics.
+function pickVerseRoutingKey(share) {
+  const slug = String(
+    share?.verseSlug
+    || share?.destination?.verseSlug
+    || ""
+  ).trim().toLowerCase();
+  if (slug) return { kind: "slug", value: slug };
+  const verseType = String(
+    share?.verseType
+    || share?.destination?.verseType
+    || ""
+  ).trim().toLowerCase();
+  if (verseType) return { kind: "verseType", value: verseType };
+  // Genuinely legacy share descriptor — last-resort fallback so the share
+  // link does not 404. Predefined verses live at /verse/aesthetics, so the
+  // fallback is honest only for those very old payloads.
+  return { kind: "legacy", value: "aesthetics" };
+}
+
 function resolveInAppPath(share) {
   const type = normalizeShareType(share?.type);
   const destinationPath = normalizeNextPath(share?.destination?.inAppPath, "");
@@ -27,17 +51,22 @@ function resolveInAppPath(share) {
       return destinationPath || "/main/feed";
     }
     case "verse-post": {
-      const verseType = String(share?.verseType || share?.destination?.verseType || "aesthetics").trim().toLowerCase();
-      if (verseType && id) {
-        return `/verse/${encodeURIComponent(verseType)}/feed?focusPostId=${id}`;
+      const routing = pickVerseRoutingKey(share);
+      const surface = String(
+        share?.defaultSurface
+        || share?.destination?.defaultSurface
+        || "feed"
+      ).trim().toLowerCase();
+      if (routing.value && id) {
+        return `/verse/${encodeURIComponent(routing.value)}/${encodeURIComponent(surface)}?focusPostId=${id}`;
       }
       return destinationPath || "/main/feed";
     }
     case "board": {
-      const verseType = String(share?.verseType || share?.destination?.verseType || "aesthetics").trim().toLowerCase();
+      const routing = pickVerseRoutingKey(share);
       if (destinationPath) return destinationPath;
-      if (verseType && id) {
-        return `/verse/${encodeURIComponent(verseType)}?board=${id}`;
+      if (routing.value && id) {
+        return `/verse/${encodeURIComponent(routing.value)}?board=${id}`;
       }
       return "/main/feed";
     }

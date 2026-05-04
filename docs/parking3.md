@@ -1,471 +1,849 @@
-You are working inside the Rora monorepo on the admin portal / privileged control-plane STRESS / RESILIENCE pass.
+# Phase 10B-Codex Probe + Recon Brief
 
-This prompt is SELF-CONTAINED.
-Do not rely on prior chat context.
-Do not reinterpret the architecture from scratch.
-Do not begin by blindly load-testing the system.
-This pass begins by proving the remaining prerequisites are truly in place, then runs a controlled stress / crack-finding / patch / rerun cycle.
+- Phase number: 10
+- Stage: Codex Probe + Recon
+- Title: Final Self-Verse Engine Pressure Audit and Codex Closeout Recon
+- Agent: Codex
+- Mode: Read-only first, probe-heavy, evidence-driven, no broad implementation
+- Purpose: Determine whether the self-verse ecosystem engine is truly ready for final Codex UI/QA closeout
+- Output: One complete probe/recon report for downstream analysis
+- Critical rule: Do not “fix while probing” except tiny non-semantic probe harness adjustments if necessary
+- Critical rule: No claims without evidence
+- Critical rule: Treat repo code and live command results as more authoritative than prior reports
 
-==================================================
-BIGGER PICTURE — READ THIS FIRST
-==================================================
+PHASE 10B CODEX PROBE + RECON BRIEF
+FINAL SELF-VERSE ENGINE PRESSURE AUDIT
 
-Rora’s admin portal has already gone through several hardening stages:
+YOU ARE CODEX.
 
-1. EXPANSION PASS
-This widened the portal’s operator capability and moved it away from obviously unsafe patterns.
+YOU ARE NOT YET DOING THE FINAL UI IMPLEMENTATION PASS.
 
-2. FOUNDATION PASS
-This added the architectural core:
-- action-bound execution intents
-- privileged ops run ledger
-- privilege safety/preflight layer
-- readiness protection-truth rollup
-- first contract tests
-- representative route conversions
+THIS IS A PROBE + RECON PASS.
 
-3. SCHEMA-ALIGNMENT PASS
-This corrected live-schema mismatches so privileged account/session IDs and related foreign keys match the real UUID-backed database.
+Your job is to inspect, execute, query, and pressure-test the self-verse system after the final Claude logic passes.
 
-4. HARDENING / FAN-OUT / CLEANUP PASSES
-These extended the established architecture across the major privileged routes, tightened approval semantics, improved readiness truth, fixed live DB issues, added route-level tests, and cleaned up implementation mistakes.
+You are here to answer one central question:
 
-At this point, the portal is materially more trustworthy than before.
-This pass is NOT about redesigning the system.
-This pass is about:
-- verifying final prerequisites
-- stress-testing the hardened system in a controlled way
-- finding cracks
-- patching them
-- re-running until the behavior becomes boring and reliable
+Did Rora actually become a system that can mint independent, diverse, support-aware, product-grade self-verse ecosystems, or does it still have hidden seams, fake controls, old Aesthetics leakage, shallow behavior, broken integration, or UI-contract gaps?
 
-==================================================
-WHAT THIS PASS IS FOR
-==================================================
+This is a truth-finding pass.
 
-This pass has 5 goals:
+Do not flatter the system.
+Do not assume Claude’s reports are fully accurate.
+Do not assume a PASS means complete.
+Do not assume green builds mean product quality.
+Do not assume contracts are consumed just because they exist.
 
-1. FINAL PREREQUISITE VERIFICATION
-Before stress testing, prove that browser verification and Redis-backed readiness are actually working.
+Your output will be used to write the final Codex implementation super brief.
 
-2. CONTROLLED STRESS HARNESS
-Build or refine a repeatable stress/regression harness around the admin portal backend and critical operator flows.
-
-3. CRACK-FINDING
-Run controlled stress scenarios against high-value flows and identify race conditions, state inconsistencies, readiness lies, ledger issues, invalidation issues, fallback inconsistencies, and degraded error handling.
-
-4. PATCH / RE-RUN
-Fix real problems found during the campaign, then rerun the relevant scenarios.
-
-5. FINAL REPORTING
-Document exactly what was stressed, what broke, what was fixed, what still remains risky, and whether the portal appears trustworthy under realistic operator pressure.
+So your report must tell the next planner:
+- what is real
+- what is advanced
+- what is still shallow
+- what is broken
+- what is missing from UI
+- what needs final polish
+- what needs final verification
+- whether Codex can finish alone
+- whether Claude must return for any deep logic issue
 
 ==================================================
-WHAT THIS PASS IS NOT FOR
+BACKGROUND
 ==================================================
 
-Do NOT do the following unless absolutely required to complete the stress/resilience mission safely:
+The self-verse rebuild has gone through Phases 0–10.
 
-- do not redesign the admin portal architecture
-- do not replace execution intents with a new model
-- do not do giant router decomposition
-- do not do giant service decomposition
-- do not do broad repo cleanup unrelated to stress findings
-- do not invent a new visual design
-- do not add unrelated features
-- do not run destructive stress traffic against real production data unless the scenario is explicitly guarded, dry-run safe, or aimed at test-only accounts/data
-- do not fake verification
-- do not hand-wave failed prerequisites and continue anyway
+The recent heavy Claude logic passes claim the system now has:
 
-==================================================
-ENVIRONMENT SAFETY RULE
-==================================================
+- self-verse canonical identity separated from predefined Aesthetics
+- numeric instance-aware self-verse routing and Rora Main state
+- adaptive self-verse blocks
+- sealed predefined block behavior
+- non-null region policies per archetype
+- expanded behavior catalog
+- verse-wide operating policies
+- owner behavior mutation
+- Rora support systems catalog
+- support attachment projection into owner overview and preview
+- admin/backend support systems routes
+- support service counts
+- support service policy mutation
+- fallback-debt fencing
+- legacy self-verse recompile script
+- frontend build passing
 
-Before any stress activity, determine whether the target environment is:
-- staging / prod-like safe
-- or actual production
-
-If it is actual production:
-- avoid destructive stress scenarios on real operator data
-- use only guarded, reversible, dry-run-safe, or test-account-scoped scenarios
-- be extremely explicit in the report about what was and was not safe to exercise
-
-If a staging/prod-like environment exists, prefer that for heavy stress scenarios.
+Your job is to verify those claims from code and probes.
 
 ==================================================
-HARD SAFETY RULE — NO LIVE DESTRUCTIVE TRIGGERS
+INPUT REPORTS TO READ FIRST
 ==================================================
 
-This pass must NOT fire destructive root/operator actions against live Rora state.
+Read these before probing:
 
-For any route/control that can:
-- revoke broadly
-- lock down the platform
-- mass-revoke sessions
-- erase users/data
-- purge records
-- change real production platform mode
-- send real external blast traffic
-- mutate real privileged account state in a disruptive way
-- trigger any irreversible or operator-visible destructive side effect
+Program / doctrine:
+- docs/self-verse-rebuild/RULEBOOK.md
+- docs/self-verse-rebuild/PHASE_INDEX.md
+- docs/self-verse-rebuild/PROGRAM_STATE.md
 
-you must treat it as NON-FIRABLE in live production unless one of the following is true:
-1. the route has a true dry-run path that exercises the control safely, or
-2. the route is pointed exclusively at test-only accounts/data, or
-3. the environment is staging/prod-like and isolated from live Rora impact.
+Latest Claude reports:
+- docs/self-verse-rebuild/phase-10/PHASE_10B_A2_CLAUDE_FULL_REPAIR_REPORT.md
+- docs/self-verse-rebuild/phase-10/PHASE_10B_A3_CLAUDE_SUPPORT_AND_ALGORITHM_HARDENING_REPORT.md
 
-If the target environment is actual live production, your job is to verify these destructive controls WITHOUT pulling the trigger.
+Phase 10A probe / verdict:
+- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SYSTEM_PROBE_REPORT.md
+- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_FINAL_VERDICT.md
+- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_VARIANT_EXPERIENCE_MATRIX.md
+- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SCALE_AND_MAINTENANCE_REPORT.md
+- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SECURITY_AND_PERMISSION_REPORT.md
 
-Allowed verification methods include:
-- verifying route contract / auth / approval enforcement without final execute
-- issuing execution intents and validating scope binding without consuming them into live destructive execution
-- exercising preview/dry-run paths
-- verifying UI flows, validation, typed acknowledgement, and required reason enforcement
-- verifying that the backend would accept/reject correctly under safe non-executing conditions
-- using test-only targets that cannot affect real users or real live state
+Phase 8 / 9 context:
+- docs/self-verse-rebuild/phase-8/PHASE_8_CONSOLIDATED_REPORT_FOR_PHASE_9.md
+- docs/self-verse-rebuild/phase-8/PHASE_8_LOGIC_HANDOFF_FOR_CODEX.md
+- docs/self-verse-rebuild/phase-9/PHASE_9_CONSOLIDATED_REPORT_FOR_PHASE_10.md
+- docs/self-verse-rebuild/phase-9/PHASE_9_ARCHETYPE_MODEL.md
+- docs/self-verse-rebuild/phase-9/PHASE_9_STYLE_AND_LAYOUT_MODEL.md
+- docs/self-verse-rebuild/phase-9/PHASE_9_COMPILER_MANIFEST_BEHAVIOR_SYNC.md
+- docs/self-verse-rebuild/phase-9/PHASE_9_VARIANT_VERIFICATION_MATRIX.md
 
-Disallowed in live production:
-- real destructive execute calls against live user/platform data
-- “just once” trigger tests
-- broad revoke/lockdown/erase/purge runs against real state
-- any stress scenario that could degrade, alter, or interrupt real Rora operations
-
-If a destructive control cannot be safely verified without firing live side effects, do NOT execute it.
-Instead:
-- mark it as production-unsafe-to-fire in this pass
-- verify every safe pre-execution invariant you can
-- document exactly what remains unproven pending staging or guarded dry-run coverage
-
-This is a hard rule.
-Do not trade safety for coverage.
+If any of these files are missing, record that clearly and continue using available sources.
 
 ==================================================
-PHASE 0 — CATCH-UP / SOURCE OF TRUTH
+CODE SURFACES TO INSPECT
 ==================================================
 
-Before doing anything else, re-read the current repo artifacts and inspect the current code so this pass aligns with repo truth.
+Backend self-verse engine:
+- backend-logic/verseArch/templateCompiler/compiler.cjs
+- backend-logic/verseArch/templateCompiler/validator.cjs
+- backend-logic/verseArch/templateCompiler/behaviorContract.cjs
+- backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
+- backend-logic/verseArch/templateCompiler/index.cjs
+- backend-logic/verseArch/shared/verseRuntimeContext.js
+- backend-logic/verseArch/shared/verseContentSubstrate.js
+- backend-logic/verseArch/verseService.js
+- backend-logic/verseArch/verseController.js
+- backend-logic/verseArch/verseModel.js
+- backend-logic/verseArch/verseGovernance.js
+- backend-logic/verseArch/selfVerse/
 
-Read these documents:
-- `docs/reports/admin-portal-control-layer-expansion-2026-04-20.md`
-- `docs/reports/admin-portal-expansion-execution-report-2026-04-20.md`
-- `docs/reports/admin-portal-foundation-layer-2026-04-20.md`
-- `docs/reports/admin-portal-schema-alignment-2026-04-21.md`
-- `docs/reports/admin-portal-hardening-wave-final-2026-04-21.md`
-- `docs/reports/admin-portal-verification-cleanup-pass-2026-04-21.md`
-- any directly adjacent stress/readiness/ops reports if present
+Control plane / support systems:
+- backend-logic/verseArch/controlPlane/roraSupportCatalog.js
+- backend-logic/verseArch/controlPlane/supportPolicyStore.js
+- backend-logic/verseArch/controlPlane/supportCountsService.js
+- backend-logic/verseArch/controlPlane/controlOverviewService.js
+- backend-logic/verseArch/controlPlane/controlTaxonomy.js
+- backend-logic/verseArch/controlPlane/mutationSafety.js
 
-Inspect at least:
-- `backend-logic/moderationArch/privilege/privilegeRouter.js`
-- `backend-logic/moderationArch/privilege/executionIntentService.js`
-- `backend-logic/moderationArch/privilege/opsRunLedgerService.js`
-- `backend-logic/moderationArch/privilege/privilegeSafetyGuard.js`
-- `backend-logic/moderationArch/privilege/privilegeAuthService.js`
-- `backend-logic/moderationArch/privilege/privilegeManagementService.js`
-- `backend-logic/moderationArch/privilege/emergencyService.js`
-- `backend-logic/roraArch/services/adminOpsService.js`
-- current backend tests under `backend-logic/tests/`
-- current Playwright / visual test setup
-- any existing stress/load scripts or test utilities if present
+Admin / privilege portal:
+- backend-logic/moderationArch/privilege/router/supportServicesRouter.js
+- backend-logic/moderationArch/privilege/privilegeRouter.js
+- backend-logic/moderationArch/privilege/privilegePolicyGate.js
+- related admin portal frontend/backend files discovered by search
 
-Purpose:
-not to rethink strategy,
-but to continue the already-established hardening plan accurately.
+Rora Main / hub:
+- backend-logic/roraArch/mainController.js
+- backend-logic/roraArch/services/verseHubService.js
+- backend-logic/roraArch/models/verseHubModel.js
+- backend-logic/roraArch/models/identityModel.js
+- backend-logic/roraArch/contracts/verseMetadataRegistry.js
+- backend-logic/roraArch/services/inboxService.js
 
-==================================================
-PHASE 1 — FINAL PREREQUISITE VERIFICATION
-==================================================
+Moderation / platform support:
+- backend-logic/moderationArch/moderationHooks.js
+- backend-logic/shared/sharedModels.js
+- any admin portal moderation/service policy surfaces found by search
 
-This phase must complete before stress testing begins.
+Frontend self-verse:
+- rora-frontend/src/Verse.jsx
+- rora-frontend/src/verseContext.js
+- rora-frontend/src/verseNav.jsx
+- rora-frontend/src/blocks/blockShell.jsx
+- rora-frontend/src/blocks/blockPayload.js
+- rora-frontend/src/blocks/features/feedBlock.jsx
+- rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx
+- rora-frontend/src/blocks/features/verseIdentityBlock.jsx
+- rora-frontend/src/blocks/features/verseDrawerBlock.jsx
+- rora-frontend/src/blocks/features/discoverRooms.jsx
+- all self-verse-aware feature blocks touched in Phase 10B
+- relevant CSS/style files for archetypes, region policy, support systems, preview, owner panel
 
-------------------------------------------
-1A. Playwright / browser verification
-------------------------------------------
+Frontend Rora Main:
+- rora-frontend/src/main/MainShell.jsx
+- rora-frontend/src/main/sections/VersesSection.jsx
+- rora-frontend/src/main/utils/verseEntryPath.js
+- rora-frontend/src/pages/VerseCreatorFlow.jsx
+- rora-frontend/src/pages/VersePreviewPage.jsx
+- rora-frontend/src/pages/InviteAcceptPage.jsx
 
-Goal:
-Confirm browser-based verification now actually runs.
-
-Tasks:
-- inspect the current Playwright/browser test setup
-- verify the previously missing Linux browser libraries are now present
-- run the admin portal visual/browser test command
-- if tests fail:
-  - determine whether they fail due to environment/browser boot problems
-  - or due to actual app/test issues
-- if the browser now launches, fix any real test failures that are clearly caused by the app or stale fixtures
-- if a host-level dependency is still missing, stop and report precisely; do not proceed into stress testing pretending visual verification is done
-
-The point of this step is to ensure browser-level admin portal verification is no longer blocked.
-
-------------------------------------------
-1B. Redis / readiness truth verification
-------------------------------------------
-
-Goal:
-Confirm Redis-backed readiness/protection truth is actually being reflected now that `REDIS_URL` has been added.
-
-Tasks:
-- inspect how Redis readiness/protection mode is derived in the backend
-- verify that the accessible environment truly exposes `REDIS_URL` to the backend runtime, not just in some file that may or may not be loaded
-- run or inspect the readiness/protection endpoint/output
-- confirm whether the system now truthfully reports:
-  - Redis-backed throttling active
-  - degraded reasons reduced appropriately
-  - full vs degraded mode correctly
-- if Redis is configured but readiness still reports degraded, determine whether:
-  - the env is not actually loaded
-  - Redis cannot be reached
-  - readiness logic is wrong
-- fix readiness truth or env wiring issues narrowly if needed
-
-Do not start stress testing until Redis/protection truth is as verified as the accessible environment allows.
+Operational scripts:
+- backend-logic/scripts/recompileSelfVerseManifests.js
 
 ==================================================
-PHASE 2 — STRESS PLAN / HARNESS SETUP
+WHAT YOU MUST PRODUCE
 ==================================================
 
-Goal:
-Create or refine a controlled, repeatable stress/regression harness.
+Create one complete report:
+
+docs/self-verse-rebuild/phase-10/PHASE_10B_CODEX_PROBE_AND_RECON_REPORT.md
+
+The report must be self-contained enough that another assistant can write the final Codex implementation brief from it without reading chat history.
+
+Report sections required:
+
+1. Purpose and scope
+2. Source intake
+3. Commands/probes run
+4. Executive verdict
+5. Self-verse independence audit
+6. Six-archetype domain minting audit
+7. Block adaptation and predefined sealing audit
+8. Region orchestration audit
+9. Behavior / algorithm catalog audit
+10. Verse-wide algorithm audit
+11. Owner behavior mutation audit
+12. Rora support systems audit
+13. Admin support systems audit
+14. Support counts / observability audit
+15. Rora Main instance-awareness audit
+16. Owner control room contract audit
+17. Creation / preview contract audit
+18. Failure / recovery / maintenance audit
+19. Legacy row recompile / repair audit
+20. Predefined verse regression audit
+21. Contract inventory for final Codex implementation
+22. UI work inventory
+23. Playwright / visual QA plan
+24. Risk register
+25. Can Codex finish alone?
+26. Does Claude need to return?
+27. Recommended final Codex implementation plan
+28. Pass/fail checklist
+
+==================================================
+PART 1 — PROBE STRATEGY
+==================================================
+
+You must actively probe the system.
+
+Do not only read files.
+
+Run available commands and write small temporary probe scripts if needed. Remove temporary probe scripts after capturing output unless keeping them is useful and documented.
+
+Minimum command categories:
+- backend syntax check for touched backend files
+- frontend build
+- compiler probe across all six archetypes
+- behavior registry probe
+- region policy probe
+- block mode / sealed predefined probe
+- support catalog projection probe
+- admin support routes load/probe
+- support counts probe
+- owner config dry-run / behavior mutation contract probe, if callable without live destructive writes
+- recompile script dry-run or command-shape validation
+- grep/search audit for dangerous fallback strings
+
+If a command cannot be run because environment is missing, document exact blocker.
+
+==================================================
+PROBE 1 — SELF-VERSE INDEPENDENCE AUDIT
+==================================================
+
+Answer:
+
+- Do new self-verses compile with canonical `manifest.verseType = "self_verse"` or equivalent self-verse truth?
+- Are self-verses still leaking `verseType: "aesthetics"` anywhere in compiler output?
+- Does `payload.id` use numeric `verse_id` for published self-verses?
+- Does preview mode safely use slug fallback without contaminating published payloads?
+- Are predefined verses still allowed to use `"aesthetics"` through their own sealed path?
+- Are there any remaining `|| "aesthetics"` fallbacks reachable from normal self-verse paths?
+- Can two self-verses sharing the old template lineage behave as separate instances?
+
+Evidence required:
+- code citations with file/line references in report
+- compiler probe output
+- grep summary for `aesthetics`, `SELF_VERSE_NAMESPACE`, `verseType`, `payload.id`
+
+Verdict options:
+- PASS
+- CONDITIONAL PASS
+- FAIL
+
+==================================================
+PROBE 2 — SIX-ARCHETYPE DOMAIN MINTING AUDIT
+==================================================
+
+Compile/probe all six archetypes:
+
+- hybrid_club
+- media_social
+- boards_collections
+- chat_community
+- editorial_journal
+- gallery_showcase
+
+For each archetype capture:
+
+- manifest.kind
+- manifest.verseType
+- manifest.runtime.blockMode
+- defaultSurface
+- route keys emitted
+- layout shape
+- regionPolicy shape
+- capabilities
+- behaviors
+- supportAttachment if preview path available
+- style profile / tone / archetype markers
+- whether it has board/chat/feed/profile/settings
+- behavior differences from other archetypes
+
+Answer:
+
+- Do these archetypes look meaningfully different at manifest/runtime level?
+- Are they still one family with shallow cosmetic changes, or do they carry real product posture differences?
+- Which archetypes feel strongest?
+- Which feel weakest?
+- Which are most likely to embarrass the product in testing?
+
+Produce a matrix.
+
+==================================================
+PROBE 3 — BLOCK ADAPTATION AND PREDEFINED SEALING AUDIT
+==================================================
+
+Verify the block model.
+
+Questions:
+
+- Does `useVerseBlockMode()` correctly distinguish predefined vs self_verse?
+- Do self-verse blocks receive adaptive context?
+- Do predefined blocks receive null/inert adaptive context?
+- Does `BlockShell` stamp `data-block-mode`?
+- Does `Verse.jsx` gate adaptive DOM attributes to self_verse only?
+- Which blocks actually consume `useVerseBlockAdaptation`, `useVerseRegionPolicy`, `useVerseBehavior`, `useVerseCapabilities`, or `useVerseSupportAttachment`?
+- Are any major self-verse blocks still ignoring adaptation context?
+- Are any predefined blocks at risk of consuming self-verse-only adaptive state?
+- Are grunge/Aesthetics/anime/car/tech sealed enough?
+
+Classify blocks:
+
+- adaptive and consumed
+- adaptive but shallow
+- sealed predefined
+- risky shared block
+- needs Codex UI polish only
+- needs deeper logic
+
+This is important. Do not simply accept “hook exists” as enough.
+
+==================================================
+PROBE 4 — REGION ORCHESTRATION AUDIT
+==================================================
+
+Verify regions are more than buckets.
+
+Questions:
+
+- Does every archetype emit non-null `regionPolicy`?
+- What fields exist in each region policy?
+- Do policies include region role, purpose, accepted block roles, shared data hints, data flow, layout responsibility, or equivalent?
+- Does the renderer pass region context to blocks?
+- Which blocks actually consume region context?
+- Do different archetypes have meaningfully different region policies?
+- Are regions coordinating data/intent, or mostly styling/layout hints?
+- What is still missing from the “regions as environment” vision?
+
+Produce a region-policy matrix for all six archetypes.
+
+==================================================
+PROBE 5 — BEHAVIOR / ALGORITHM CATALOG AUDIT
+==================================================
+
+Inspect `behaviorContract.cjs`, compiler emission, validator, runtime consumers.
+
+Questions:
+
+- What behavior ids exist?
+- Which are surface-specific?
+- Which are verse-wide?
+- Which are owner-mutable?
+- Which are Rora/admin-managed?
+- Which are compiler-only?
+- Which are frontend consumed?
+- Which are backend/service consumed?
+- Which are preview/control consumed?
+- Which have real validation?
+- Are any decorative or fake?
+
+Produce a behavior table:
+
+Columns:
+- id
+- scope
+- owner/control
+- default source
+- compiler emitted?
+- validator?
+- runtime visible?
+- frontend consumer?
+- backend/service consumer?
+- owner/control overview consumer?
+- admin/support consumer?
+- verdict
+
+==================================================
+PROBE 6 — VERSE-WIDE ALGORITHM AUDIT
+==================================================
+
+Focus specifically on:
+
+- verse.healthPosture
+- verse.maintenancePosture
+- verse.errorRecovery
+- verse.ownerGuidance
+- verse.growthPosture
+- verse.integrityPosture
+
+Answer:
+
+- What does each policy actually do?
+- Does it affect runtime/service behavior, or only description?
+- Does it affect owner overview?
+- Does it affect preview?
+- Does it affect support attachment?
+- Which are owner mutable?
+- Which are Rora reserved?
+- Which are useful today?
+- Which are mostly future-facing?
+
+Be honest. If a policy only appears in manifest and overview text, call it partial.
+
+==================================================
+PROBE 7 — OWNER BEHAVIOR MUTATION AUDIT
+==================================================
+
+Verify owner behavior mutation is real.
+
+Questions:
+
+- How does owner patch behavior policy?
+- What request body shape is accepted?
+- Does dry-run work?
+- Does compile/validate happen?
+- Does payload_version increment on apply?
+- Are unknown ids rejected clearly?
+- Are invalid values rejected clearly?
+- Are locked/Rora-reserved policies blocked?
+- Are safe policies writable?
+- Does owner overview reflect changed values after patch?
+- Does preview reflect changed values?
+
+If live mutation is unsafe, test with dry-run or isolated local/stub path and clearly state limitation.
+
+==================================================
+PROBE 8 — RORA SUPPORT SYSTEMS AUDIT
+==================================================
+
+Audit support catalog and attachment layer.
+
+Questions:
+
+- What support services exist?
+- Which are active, partial, future, unavailable?
+- Which are required platform floor?
+- Which are owner-toggleable?
+- Which are owner-requestable?
+- Which are Rora-managed?
+- Which are admin-configurable?
+- Which have permission scopes?
+- Which have backing files/systems?
+- Which are honest placeholders?
+- Which are actually connected to existing systems?
+- Does owner overview expose supportAttachment?
+- Does preview expose supportAttachment?
+- Are support services ordinary blocks, or correctly modeled as Rora platform services?
+
+Produce support-service table:
+
+- id
+- category
+- implementationStatus
+- serviceState
+- ownerInteraction
+- adminInteraction
+- roraAuthority
+- permissionScopes
+- backingSystem
+- attached logic
+- counts available?
+- verdict
+
+==================================================
+PROBE 9 — ADMIN SUPPORT SYSTEMS AUDIT
+==================================================
+
+Audit admin/backend integration.
+
+Questions:
+
+- Are routes mounted under privilege/admin portal correctly?
+- Are actions gated through privilege policy?
+- Does list route return services and counts?
+- Does detail route return one service and counts?
+- Does patch route update safe policy fields?
+- Are policy patches audited?
+- Is CSRF/session middleware inherited from parent router?
+- Are policies durable or in-memory?
+- Does the route expose enough for Codex to build admin UI?
+- Does it show how many verses each support service operates in?
+- Does it distinguish active/requested/attached/future/unavailable?
+- What is missing from admin UI?
 
 Important:
-This is not random “send lots of requests and pray” nonsense.
-This must be intentional and scenario-based.
-
-Tasks:
-- identify the highest-value routes/flows to stress
-- create or refine scripts/utilities to run repeatable scenarios
-- define concurrency levels and scenario shapes
-- make the harness able to capture:
-  - status codes
-  - latency
-  - failure rates
-  - duplicate execution behavior
-  - replay handling
-  - ledger consistency
-  - invalidation effects
-  - readiness truth under dependency state
-  - fallback behavior under pressure
-- keep the harness reusable for future reruns
-
-Prefer scenarios that target system invariants, not just throughput.
+If support policy store is in-memory, call that out as non-durable and explain impact.
 
 ==================================================
-PHASE 3 — CONTROLLED STRESS SCENARIOS
+PROBE 10 — SUPPORT COUNTS / OBSERVABILITY AUDIT
 ==================================================
 
-Goal:
-Run meaningful stress scenarios against the hardened control plane.
+Verify support counts.
 
-You should include controlled scenarios around areas like:
+Questions:
 
-1. EXECUTION INTENT RACES
-- concurrent issuance/consume patterns
-- replay attempts
-- scope mismatch attempts under load
-- target mismatch attempts
-- session mismatch attempts
-- duplicate submits against the same flow
+- How are counts computed?
+- Are counts based on real `verses` table data?
+- What fields are selected?
+- Does it include self-verse vs predefined counts?
+- Does it fake zeros on failure?
+- What happens when DB is unavailable?
+- Can admin see total/attached/active/requested/future counts?
+- Is there per-verse drilldown?
+- If not, is there enough metadata for UI to render summary?
 
-2. RUN LEDGER CONSISTENCY
-- verify successful flows write clean ledger state
-- verify failed flows do not leave misleading state
-- verify concurrent runs do not corrupt correlation or summary behavior
-- verify preview/execute linkage behavior remains coherent
-
-3. PRIVILEGED INVALIDATION
-- rapid privileged session/account mutations
-- revoke and reset paths in close succession
-- verify the correct sessions are invalidated
-- verify the wrong sessions are not invalidated
-
-4. HIGH-BLAST FLOW PRESSURE
-- approval-gated high-blast routes under repeated operator interaction
-- ensure typed acknowledgement/reason enforcement remains intact
-- ensure fallback behavior does not bypass required semantics
-
-5. READINESS / PROTECTION STATE UNDER STRAIN
-- confirm readiness still tells the truth during adverse conditions where feasible
-- if you can safely simulate degraded dependency state in a non-production environment, do so
-- verify mode/reason behavior matches reality
-
-6. ADMIN PORTAL UI RESILIENCE
-- where possible through browser tests or controlled interaction tests, observe portal behavior under slow/erroring backend responses
-- look for stuck loading states, bad inline errors, broken success states, or UI inconsistency on sensitive flows
-
-Environment constraint:
-If you are on actual production, avoid destructive scenarios on real data.
-Use safe accounts, reversible flows, dry-run-capable paths, or staging where available.
+Run probe against available DB if possible.
+If no DB, verify failure behavior and report limitation.
 
 ==================================================
-PHASE 4 — CRACK ANALYSIS AND PATCHING
+PROBE 11 — RORA MAIN INSTANCE-AWARENESS AUDIT
 ==================================================
 
-Goal:
-For every meaningful failure found, determine whether it is:
-- a real bug
-- a flaky/bad test
-- an environment artifact
-- a limitation of safe-production testing
+Audit Main integration.
 
-Tasks:
-- analyze failures carefully
-- patch real system issues narrowly
-- preserve the established architecture
-- do not spiral into unrelated refactors
-- rerun the relevant scenario after each meaningful patch
+Questions:
 
-Typical issue categories to watch for:
-- double-consume bugs
-- replay leakage
-- ledger stuck/running lifecycle issues
-- invalidation overreach or underreach
-- fallback path inconsistency
-- approval field enforcement drift
-- readiness truth mismatch
-- browser/UI stale state bugs
-- error handling collapse under repeated interaction
+- Do joined/owned lists carry numeric `verseId`?
+- Do default/pin/favourite use `verseId` for self-verses?
+- Do predefined verses still use template key safely?
+- Does quick switch distinguish two self-verses with same old template?
+- Does entry route honor defaultSurface?
+- Do invite accept and inbox accept honor defaultSurface?
+- Do frontend callers pass verseId where needed?
+- Any remaining template-keyed self-verse preference surfaces?
 
-==================================================
-PHASE 5 — RE-RUN / CONFIDENCE LOOP
-==================================================
+Search for:
+- defaultVerse
+- pinned
+- favourite
+- favorite
+- quickSwitch
+- verseType
+- versetype
+- template_key
+- defaultSurface
 
-Goal:
-Repeat the relevant scenario subsets after fixes until behavior stabilizes.
-
-Tasks:
-- rerun the scenarios that previously exposed cracks
-- confirm fixes actually hold
-- distinguish between:
-  - fully resolved
-  - partially mitigated
-  - environment-blocked
-  - intentionally deferred
-
-Do not stop after a patch without rerunning the scenario that found the issue.
+Report any remaining risk.
 
 ==================================================
-PHASE 6 — FINAL REGRESSION SWEEP
+PROBE 12 — OWNER CONTROL ROOM CONTRACT AUDIT
 ==================================================
 
-After stress/patch work, run a final verification sweep:
+Audit owner overview/control room data.
 
-- backend tests
-- syntax checks
-- admin portal build
-- visual/admin tests if runnable
-- any stress harness smoke reruns needed for confidence
-- manual inspection of touched UI for style drift or operator-UX regression
+Questions:
 
-==================================================
-UI / CSS DISCIPLINE REQUIREMENT
-==================================================
+- Does owner overview include supportAttachment?
+- Does owner overview include new verse-wide behaviors?
+- Does owner overview include human-readable behavior text?
+- Does owner overview include mutation classes?
+- Does it expose traceId?
+- Does it distinguish owner-mutable, Rora-reserved, locked, view-only, requestable?
+- Does it have enough data for Codex to render support service cards?
+- Does it have enough data for Codex to render behavior controls?
+- Does it avoid fake controls?
 
-Any admin portal UI changes must remain native to the existing portal.
-
-Rules:
-- do not introduce a new visual system
-- do not invent new colors unless already present
-- do not add consumer-app styling where the portal uses sharper control-panel styling
-- reuse existing portal panels, controls, inline warnings, spacing, borders, tone patterns, and field layouts
-- if new CSS is needed, keep it minimal and make it feel native
-- actively audit touched UI for style drift before finishing
+Do not implement UI here.
+Inventory what Codex must render.
 
 ==================================================
-NON-GOALS
+PROBE 13 — CREATION / PREVIEW CONTRACT AUDIT
 ==================================================
 
-Do NOT:
-- reinterpret the architecture from scratch
-- redesign the portal
-- fake browser verification
-- fake Redis/protection readiness
-- run reckless destructive load against live real data
-- do giant unrelated refactors
-- leave the system unverified after making stress-found patches
+Audit builder and preview contracts.
+
+Questions:
+
+- Does builder config express archetype/style/behavior/support choices?
+- Does preview payload expose:
+  - blockMode
+  - verseTypeLiteral
+  - supportAttachment
+  - regionPolicy
+  - behaviors
+  - defaultSurface
+  - capabilities
+  - archetype/style?
+- Are creation choices meaningful?
+- Are any options meaningless or unsupported?
+- Does preview match compiler/runtime truth?
+- What must Codex render better?
 
 ==================================================
-SUCCESS CRITERIA
+PROBE 14 — FAILURE / RECOVERY / MAINTENANCE AUDIT
 ==================================================
 
-This pass is successful when:
-- Playwright/browser verification is truly unblocked and run, or is blocked for a precisely proven reason
-- Redis/protection readiness is actually verified and truthful
-- a controlled stress harness exists and was used meaningfully
-- important race/consistency/error-handling cracks were found and patched where possible
-- relevant scenarios were rerun after fixes
-- backend tests, syntax checks, and portal build still pass
-- touched UI remains visually native to the portal
-- the final report clearly distinguishes proven resilience from remaining unknowns
-- no destructive live production triggers were fired during this pass unless they were explicitly dry-run-safe or scoped to test-only data
+Audit failure and repair behavior.
+
+Questions:
+
+- Does stale manifest repair script exist?
+- Can it dry-run?
+- Does it validate before persist?
+- Does it fail loudly on errors?
+- Does verse.errorRecovery policy affect any runtime/service behavior?
+- Does verse.maintenancePosture affect any behavior?
+- Does missing self-verse context fail clearly?
+- Are support service failures surfaced honestly?
+- Is there owner reassurance path when something goes wrong?
+- Are there still silent fallback paths?
+
+Important:
+If some policies are mostly descriptive, say so.
 
 ==================================================
-REQUIRED FINAL REPORT
+PROBE 15 — LEGACY ROW RECOMPILE / REPAIR AUDIT
 ==================================================
 
-When done, produce a thorough report with these sections:
+Audit:
 
-1. Bigger-picture alignment
-- explain that this was the stress/resilience pass on top of the already-hardened architecture
-- explain what prerequisites had to be proven before stress began
+- backend-logic/scripts/recompileSelfVerseManifests.js
 
-2. Catch-up summary
-- docs read
-- code inspected
-- environment constraints discovered
+Questions:
 
-3. Prerequisite verification
-- Playwright/browser verification status
-- exact dependency/env issues found or resolved
-- Redis/protection readiness status
-- what is now proven vs still environment-dependent
+- Does it target non-predefined rows only?
+- Does it support `--dry`?
+- Does it support `--limit` and `--verseId`?
+- Does it validate compiled payload before persist?
+- Does it avoid touching predefined?
+- Does it report failures clearly?
+- Has it been run against current data?
+- If not, what operator steps are needed?
 
-4. Stress harness
-- what scripts/utilities/scenarios were created or used
-- what target routes/flows were selected
-- what metrics/signals were observed
-
-5. Stress findings
-- scenario-by-scenario summary
-- what broke
-- what was only environment-limited
-- what was just a bad test/harness issue
-
-6. Patches applied
-- exact bugs fixed
-- why the fix was correct
-- what scenario proved the fix afterward
-
-7. Re-run results
-- what was rerun
-- what stabilized
-- what remained partially unresolved
-
-8. Verification results
-- exact commands run
-- pass/fail results
-- visual/admin verification results
-- build/syntax/test results
-
-9. UI/CSS conformity audit
-- what portal screens/components changed
-- how visual consistency was preserved
-- any new CSS and why it was necessary
-
-10. Risks / remaining gaps
-- what still blocks calling the portal trustworthy under heavy real-world pressure
-- what should happen next
-
-11. Honest limits
-- what this pass did not prove
-- what remains for future resilience/hardening work
+If safe, run dry-run.
+If not safe or env unavailable, inspect code and document the exact command to run.
 
 ==================================================
-QUALITY BAR
+PROBE 16 — PREDEFINED VERSE REGRESSION AUDIT
 ==================================================
 
-This is privileged control-plane code and operator UI.
+Do not skip this.
 
-Do not begin stress work until browser verification and Redis/protection readiness are actually checked.
-Then stress the system in a controlled, intelligent way.
-Patch real cracks.
-Rerun.
-Report honestly.
+Questions:
+
+- Are predefined verses sealed?
+- Do predefined hooks return inert/null adaptive state?
+- Are predefined DOM attributes clean?
+- Do predefined routes still receive old prop shapes?
+- Are predefined blocks accidentally consuming self-verse context?
+- Does frontend build pass?
+- Do seeded predefined paths still behave as expected?
+- Did any shared block change risk Aesthetics/anime/car/tech?
+
+If Playwright/browser is available, include a basic visual-open check for at least Aesthetics and one other predefined verse.
+If not, document as final Codex visual QA.
+
+==================================================
+PART 2 — RECON STRATEGY
+==================================================
+
+After probing, build an implementation inventory for the final Codex pass.
+
+Do not implement broad UI changes now. Gather exact work.
+
+==================================================
+RECON 1 — CONTRACT INVENTORY
+==================================================
+
+List exact shapes Codex must consume:
+
+- manifest runtime shape
+- blockMode shape
+- regionPolicy shape
+- block adaptation context shape
+- behavior policy ids and policy shapes
+- verse-wide policy shapes
+- supportAttachment shape
+- admin support service list response
+- admin support service detail response
+- admin support service patch response
+- owner overview response additions
+- preview payload additions
+- Rora Main joined list shape
+- behavior patch request envelope
+- support policy patch request envelope
+
+For each:
+- source file
+- fields
+- example payload if possible
+- UI use
+
+==================================================
+RECON 2 — UI WORK INVENTORY
+==================================================
+
+Classify what Codex must build/update:
+
+Owner control room:
+- support systems section
+- behavior controls
+- verse-wide policy controls
+- support status cards
+- Rora-managed labels
+- requestable/future/unavailable states
+- support permission scopes
+- health/maintenance/recovery/growth/integrity explanations
+
+Admin portal:
+- support services overview page/section
+- service list
+- service counts
+- service detail
+- policy toggle/note controls
+- non-durable policy warning if applicable
+- unavailable/future service display
+- audit/status rendering
+
+Creation / preview:
+- archetype explanation
+- style/behavior/support posture preview
+- supportAttachment panel
+- region/behavior differences explained plainly
+- preview matching runtime truth
+
+Main shell:
+- default/pin/fav/quick-switch visual verification
+- defaultSurface entry verification
+
+Blocks / regions:
+- visual differentiation across six archetypes
+- region-aware layout polish
+- block-mode data attributes if useful for CSS/testing
+- predefined safety checks
+
+==================================================
+RECON 3 — QA / PLAYWRIGHT PLAN
+==================================================
+
+Create a final QA plan for Codex implementation.
+
+Must include:
+
+- six archetype creation/preview smoke tests
+- six archetype runtime open tests
+- defaultSurface entry tests
+- owner control overview load
+- owner behavior mutation dry-run
+- supportAttachment render
+- admin support services list/detail/patch
+- predefined Aesthetics open test
+- at least one non-Aesthetics predefined open test if available
+- mobile/tablet viewport checks
+- visual consistency checks for style/theme/archetype
+- stale manifest recompile dry-run check
+- no Aesthetics leakage grep check
+
+Do not necessarily implement these tests now unless simple.
+Define them clearly for final Codex pass.
+
+==================================================
+RECON 4 — FINAL RISK REGISTER
+==================================================
+
+Classify risks:
+
+- blocker before Codex implementation
+- Codex can fix
+- needs Claude again
+- operator action
+- future/roadmap
+- acceptable limitation
+
+Be ruthless.
+
+Common examples:
+- support policy in-memory store
+- support counts unavailable without DB
+- admin frontend page missing
+- behavior controls not rendered
+- old self-verse rows not recompiled
+- region policy consumed shallowly
+- blocks not visually differentiated enough
+- predefined visual regression risk
+
+==================================================
+RECON 5 — FINAL CODEX IMPLEMENTATION RECOMMENDATION
+==================================================
+
+End report with:
+
+- Can Codex finish alone? YES / NO / CONDITIONAL
+- Does Claude need to return? YES / NO / ONLY IF PROBE FAILS
+- What should the final Codex implementation brief focus on?
+- Should final Codex run once or twice?
+- What should be considered “done” after Codex?
+
+==================================================
+PASS / FAIL CHECKLIST
+==================================================
+
+Your report must include this checklist:
+
+1. Claude A3 report claims verified from code.
+2. Frontend build run.
+3. Backend syntax or route-load checks run.
+4. Six archetypes compiled/probed.
+5. No self-verse Aesthetics canonical leakage found, or leakage listed.
+6. Block mode sealing verified.
+7. Self-verse adaptive hooks verified.
+8. Region policies verified.
+9. Behavior registry verified.
+10. Verse-wide algorithms verified.
+11. Owner behavior mutation contract verified.
+12. Support catalog verified.
+13. Admin support routes verified.
+14. Support counts verified or honest failure verified.
+15. Rora Main instance-awareness verified.
+16. Owner overview contract verified.
+17. Preview contract verified.
+18. Recompile script audited.
+19. Predefined regression checked.
+20. Final Codex work inventory produced.
+21. Final risks classified.
+22. Clear recommendation: Codex can finish alone or not.
+
+==================================================
+FINAL OUTPUT REQUIREMENTS
+==================================================
+
+At the end, produce:
+
+- path to report created
+- one paragraph verdict
+- one short list of strongest capabilities found
+- one short list of biggest remaining risks
+- clear recommendation on whether final Codex implementation can proceed
+
+Do not end with vague “further investigation recommended.”
+
+Investigate now.
+Report clearly.

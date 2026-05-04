@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "../axios.jsx";
 import { useAuth } from "../useAuth.js";
+import { resolveVerseEntryPath } from "../main/utils/verseEntryPath.js";
 import "../index.css";
 
 const PALETTES = {
@@ -76,8 +77,26 @@ export default function InviteAcceptPage() {
     setAccepting(true);
     try {
       const res = await axios.post(`/verses/join/${token}`);
-      const slug = res.data?.verse?.slug;
-      if (slug) navigate(`/verse/${slug}/feed`);
+      const verseRow = res.data?.verse || null;
+      const slug = verseRow?.slug;
+      // PHASE 10B-A2 Task 3 — read the declared onboarding posture
+      // from the joined verse's manifest. When a `defaultLanding` is
+      // declared and differs from the manifest's `defaultSurface`, the
+      // post-accept navigation honors `defaultLanding` so the new
+      // member lands where the owner expects (e.g. boards-collection
+      // archetype lands on /board, chat_community on /messages).
+      const manifest =
+        (verseRow?.compiled_payload && typeof verseRow.compiled_payload === "object" && verseRow.compiled_payload.manifest)
+        || verseRow?.manifest
+        || null;
+      const onboardingEntry = Array.isArray(manifest?.behaviors)
+        ? manifest.behaviors.find((b) => b && b.id === "member.onboardingPosture")
+        : null;
+      const declaredLanding = onboardingEntry?.policy?.defaultLanding || null;
+      const entryPath = resolveVerseEntryPath(verseRow);
+      if (declaredLanding && slug) navigate(`/verse/${slug}/${declaredLanding}`);
+      else if (entryPath) navigate(entryPath);
+      else if (slug) navigate(`/verse/${slug}/feed`);
       else navigate("/main/verses");
     } catch (err) {
       setErrorMsg(err?.response?.data?.error || "Failed to join. Try again.");

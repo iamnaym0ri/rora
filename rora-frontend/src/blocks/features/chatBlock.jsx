@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { FileI, SendI } from "../../assets/svg.jsx";
@@ -80,7 +80,9 @@ function safeLower(value) {
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, verseId: verseIdCtx, userSubAccount, verseName, currentUserRole, verseRooms } = useVerse();
+  const { emitIntent, currentUserRole, verseRooms } = useVerse();
+  const runtime = useVerseRuntime();
+  const chatPresencePolicy = useVerseBehavior("chat.presence");
   const atmosphere = ui?.atmosphere || "open";
   const isOwner = currentUserRole === "owner";
   const isAnnouncementMode = atmosphere === "announcement";
@@ -106,9 +108,9 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const headerMenuRef = useRef(null);
   const mountedRef = useRef(true);
 
-  const verseId = verseIdProp || verseIdCtx;
+  const verseId = verseIdProp ?? runtime.verseId;
   const kind = behavior?.kind || data?.kind || "room";
-  const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
+  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
   const threadId = behavior?.threadId || data?.threadId || null;
   const requestedRoomId = Number(
     behavior?.room_id ??
@@ -133,10 +135,10 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     room?.name ||
     "global"
   ).trim();
-  const selfSubAccId = userSubAccount?.id || null;
+  const selfSubAccId = runtime.subaccountId || null;
   const autoFetch = behavior?.autoFetch ?? true;
-  const pollMs = behavior?.pollMs ?? 2500;
-  const heartbeatMs = behavior?.heartbeatMs ?? 0;
+  const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 2500;
+  const heartbeatMs = behavior?.heartbeatMs ?? chatPresencePolicy?.heartbeatMs ?? 0;
 
   useEffect(() => {
     fileDraftsRef.current = files;
@@ -315,7 +317,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     if (kind === "dm") {
       if (!threadId || !verseType) return;
       const res = await axios.get("/verses/dm/messages", {
-        params: { verseType, threadId, limit: 50 },
+        params: { verseType, verseId, threadId, limit: 50 },
       });
       const rows = Array.isArray(res.data?.messages) ? res.data.messages : [];
       const normalized = rows.map(normalizeMessage);
@@ -395,6 +397,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         if (!alive || document.visibilityState !== "visible") return;
         await axios.post("/verses/chat/presence/heartbeat", {
           verseType,
+          verseId,
           channelKey,
         });
       } catch {
@@ -408,17 +411,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       alive = false;
       clearInterval(timer);
     };
-  }, [channelKey, heartbeatMs, kind, verseType]);
+  }, [channelKey, heartbeatMs, kind, verseId, verseType]);
 
   useEffect(() => {
     if (kind !== "dm" || !behavior?.markReadOnOpen || !threadId || !verseType) return;
     axios.post("/verses/dm/read", {
       verseType,
+      verseId,
       threadId,
     }).catch(() => {
       // Read state is best-effort.
     });
-  }, [behavior?.markReadOnOpen, kind, threadId, verseType]);
+  }, [behavior?.markReadOnOpen, kind, threadId, verseId, verseType]);
 
   useEffect(() => {
     if (!headerMenuOpen) return undefined;
@@ -467,12 +471,12 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     if (!content && files.length === 0) return;
 
     const tempId = `tmp-${Date.now()}`;
-    const selfHandle = userSubAccount?.profiledata?.username || "me";
+    const selfHandle = runtime.subaccount?.profiledata?.username || "me";
 
     const optimistic = normalizeMessage({
       id: tempId,
       userHandle: selfHandle,
-      displayName: userSubAccount?.profiledata?.name || selfHandle,
+      displayName: runtime.subaccount?.profiledata?.name || selfHandle,
       content,
       createdAt: new Date().toISOString(),
       attachments: files.map((file) => ({ name: file.name, type: file.type })),
@@ -510,6 +514,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         if (files.length > 0) {
           const form = new FormData();
           form.append("verseType", String(verseType));
+          if (verseId != null) form.append("verseId", String(verseId));
           form.append("threadId", String(threadId));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToMessageId", String(optimistic.replyToId));
@@ -518,6 +523,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         } else {
           await axios.post("/verses/dm/message", {
             verseType,
+            verseId,
             threadId,
             content,
             replyToMessageId: optimistic.replyToId,
@@ -587,6 +593,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         const res = await axios.get("/verses/users/search", {
           params: {
             verseType,
+            verseId,
             q: query,
             limit: 8,
           },
@@ -610,7 +617,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [currentMemberIds, groupModalMode, groupQuery, selfSubAccId, verseType]);
+  }, [currentMemberIds, groupModalMode, groupQuery, selfSubAccId, verseId, verseType]);
 
   const toggleGroupSelection = useCallback((id) => {
     const key = String(id);
@@ -638,12 +645,14 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       if (mode === "add") {
         await axios.post("/verses/dm/group/members/add", {
           verseType,
+          verseId,
           threadId,
           participantSubAccIds: groupSelectedIds,
         });
       } else {
         await axios.post("/verses/dm/group/members/remove", {
           verseType,
+          verseId,
           threadId,
           participantSubAccIds: groupSelectedIds,
         });
@@ -656,7 +665,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     } finally {
       setGroupBusy(false);
     }
-  }, [closeGroupModal, groupSelectedIds, loadMessages, threadId, verseType]);
+  }, [closeGroupModal, groupSelectedIds, loadMessages, threadId, verseId, verseType]);
 
   const handleLeaveGroup = useCallback(async () => {
     if (!threadId || !verseType) return;
@@ -664,6 +673,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     try {
       await axios.post("/verses/dm/group/leave", {
         verseType,
+        verseId,
         threadId,
       });
       handleIntent("LEAVE_DM_THREAD");
@@ -673,7 +683,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       setGroupBusy(false);
       setHeaderMenuOpen(false);
     }
-  }, [handleIntent, threadId, verseType]);
+  }, [handleIntent, threadId, verseId, verseType]);
 
   const handleDeleteGroup = useCallback(async () => {
     if (!threadId || !verseType) return;
@@ -681,6 +691,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     try {
       await axios.post("/verses/dm/thread/delete", {
         verseType,
+        verseId,
         threadId,
       });
       handleIntent("LEAVE_DM_THREAD");
@@ -690,7 +701,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
       setGroupBusy(false);
       setHeaderMenuOpen(false);
     }
-  }, [handleIntent, threadId, verseType]);
+  }, [handleIntent, threadId, verseId, verseType]);
 
   const handleBack = useCallback(() => {
     if (ui?.backIntent === "room" || kind === "room") {

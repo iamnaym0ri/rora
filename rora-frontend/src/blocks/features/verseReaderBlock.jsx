@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import "../../verse.css";
 
 function resolveMediaUrl(url, baseUrl = "") {
@@ -41,6 +41,9 @@ function textForPost(post) {
 
 export default function VerseReaderBlock({ postId, verseType, initialPost }) {
   const { emitIntent } = useVerse();
+  const runtime = useVerseRuntime();
+  const resolvedVerseType = verseType || runtime.verseType;
+  const verseId = runtime.verseId;
   const [state, setState] = useState({
     loading: !initialPost,
     error: "",
@@ -51,11 +54,11 @@ export default function VerseReaderBlock({ postId, verseType, initialPost }) {
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
-      if (!postId || !verseType) return;
+      if (!postId || !resolvedVerseType) return;
       setState((prev) => ({ ...prev, loading: true, error: "" }));
       try {
         const res = await axios.get("/verses/feed/item", {
-          params: { postId, verseType },
+          params: { postId, verseType: resolvedVerseType, verseId },
         });
         if (cancelled) return;
         setState({
@@ -79,7 +82,7 @@ export default function VerseReaderBlock({ postId, verseType, initialPost }) {
     return () => {
       cancelled = true;
     };
-  }, [initialPost, postId, verseType]);
+  }, [initialPost, postId, resolvedVerseType, verseId]);
 
   const post = state.post;
   const mediaUrls = useMemo(() => collectMediaUrls(post), [post]);

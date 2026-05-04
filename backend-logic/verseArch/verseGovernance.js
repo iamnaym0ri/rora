@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core
+// Policy: Boundary-agnostic verse governance helpers (assist toggle, ads/index/recommend defaults, spec-upgrade policy). Consumed by both predefined and self-verse paths. Re-exported through `shared/verseSharedCore.js`.
+// Future-phase repair: none anticipated; later phases may add new governance fields under their own gates.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 export const RORA_ASSIST_OFF = "off";
 export const RORA_ASSIST_ON = "on";
 

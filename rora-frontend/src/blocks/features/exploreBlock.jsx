@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useCallback, useState } from "react";
 import axios from "../../axios.jsx";
 import { SparklesI, XI } from "../../assets/svg.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import "../../verse.css";
 
 const FALLBACK_SEEDS = [
@@ -75,14 +75,15 @@ function resolveMediaUrl(url, baseUrl = "") {
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function ExploreBlock({ data, ui, behavior }) {
-  const { emitIntent, verseSettings, userSubAccount, verseName, isAestheticTablet } = useVerse();
+  const { emitIntent, verseSettings, isAestheticTablet } = useVerse();
+  const runtime = useVerseRuntime();
 
   const verseType =
     behavior?.verseType ||
     data?.verseType ||
-    userSubAccount?.versetype ||
-    verseName ||
+    runtime.verseType ||
     "aesthetics";
+  const verseId = runtime.verseId;
 
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
@@ -105,6 +106,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
       const r = await axios.get(endpoints.explore, {
         params: {
           verseType,
+          verseId,
           limitTrending: behavior?.limitTrending ?? 18,
           limitEmergent: behavior?.limitEmergent ?? 8,
         },
@@ -122,7 +124,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
     } finally {
       setLoading(false);
     }
-  }, [verseType, behavior?.limitTrending, behavior?.limitEmergent, endpoints.explore]);
+  }, [verseId, verseType, behavior?.limitTrending, behavior?.limitEmergent, endpoints.explore]);
 
   useEffect(() => {
     refresh();
@@ -176,6 +178,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
       try {
         await axios.post(endpoints.feedEvent, {
           verseType,
+          verseId,
           eventType: "explore_pick",
           meta: {
             seedId: seed.id,
@@ -187,7 +190,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
 
       } catch (e) {console.error("error sending request in explore block: ", e.message);}
     },
-    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseType]
+    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseId, verseType]
   );
 
   const onOpenPost = useCallback(
@@ -196,6 +199,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
 
       axios.post(endpoints.feedEvent, {
         verseType,
+        verseId,
         postId: post.id,
         eventType: "open",
       }).catch(() => {});
@@ -220,7 +224,7 @@ export default function ExploreBlock({ data, ui, behavior }) {
         meta: { src: "explore_trending" },
       });
     },
-    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseType]
+    [emitIntent, endpoints.feedEvent, isAestheticTablet, verseId, verseType]
   );
 
   const title = ui?.title || "Explore";

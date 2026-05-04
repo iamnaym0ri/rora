@@ -1,3 +1,21 @@
+// SELF-VERSE REBUILD — Phase 10B Boundary Banner (refreshed from Phase 2)
+// Owner: mixed (predefined-leaning shared hub)
+// Policy: `joinVerse`, `leaveVerse`, `setDefaultVerse`, `updatePinnedVerse`,
+//   and `toggleFavouriteVerse` are now instance-aware: when a numeric
+//   `verseId` is supplied on the request, membership is validated through
+//   `findSubaccountByVerseId` (verse_memberships keyed by user_id+verse_id)
+//   and the mirror helpers update the specific subaccount instance via
+//   subaccount_id rather than versetype. The legacy versetype-keyed branch
+//   is preserved for predefined-style callers without a verseId. Settings
+//   carry both versetype lists (back-compat) and parallel verseId lists
+//   (`defaultVerseId`, `favouriteVerseIds`, `quickSwitchPinnedVerseIds`)
+//   so two self-verses sharing a template can be addressed independently.
+// Future-phase repair: a follow-up pass may retire the versetype lists once
+//   all consumers (recommendation snapshot, frontend settings UI, exports)
+//   are migrated onto the verseId lists.
+// See: docs/self-verse-rebuild/phase-2/PHASE_2_HUB_AWARENESS_PLAN.md
+//      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
+
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as messagingModel from "../models/messagingModel.js";
@@ -218,11 +236,20 @@ export async function joinVerse(req, res) {
   const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
 
   try {
-    // PHASE-2: needs verseId awareness — existing check uses verseType as sole identity
-    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-    const existing = (joinedRows || []).find(
-      (row) => normalizeVerseType(row.versetype) === verseType
-    );
+    let existing = null;
+    if (Number.isFinite(verseId) && verseId > 0) {
+      // Instance-aware: look up by (user_id, verse_id) so two self verses
+      // sharing a template do not collide on "already joined".
+      existing = await verseHubModel.findSubaccountByVerseId(userId, verseId);
+      if (existing && (existing.deactivated_at || existing.purged_at)) {
+        existing = null;
+      }
+    } else {
+      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+      existing = (joinedRows || []).find(
+        (row) => normalizeVerseType(row.versetype) === verseType
+      ) || null;
+    }
 
     if (existing) {
       await recordVerseSignal(userId, { verseType, action: "join" });
@@ -240,9 +267,12 @@ export async function joinVerse(req, res) {
       });
     }
 
-    // PHASE-2: needs verseId awareness — deactivation check uses verseType as sole identity
-    // Check for deactivated subaccount (rejoin within 30-day window)
-    const deactivated = await verseHubModel.findSubaccount(userId, verseType);
+    // Check for deactivated subaccount (rejoin within 30-day window).
+    // Instance-aware when verseId is supplied; falls back to versetype-keyed
+    // lookup for the legacy predefined-style call shape.
+    const deactivated = Number.isFinite(verseId) && verseId > 0
+      ? await verseHubModel.findSubaccountByVerseId(userId, verseId)
+      : await verseHubModel.findSubaccount(userId, verseType);
     if (deactivated && deactivated.deactivated_at && !deactivated.purged_at) {
       const reactivated = await verseHubModel.reactivateSubaccount(deactivated.id);
       if (reactivated) {
@@ -342,18 +372,34 @@ export async function setDefaultVerse(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseType is required" });
+  // PHASE-10B Task 7: instance-aware default verse. When verseId is supplied,
+  // membership is validated via verse_memberships and the settings carry both
+  // versetype (back-compat) and verseId.
+  const rawVerseId = req.body?.verseId;
+  const parsedVerseId = rawVerseId != null ? Number(rawVerseId) : null;
+  const numericVerseId = Number.isFinite(parsedVerseId) && parsedVerseId > 0 ? parsedVerseId : null;
 
   try {
-    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
-    if (!joined) {
-      return res.status(400).json({ message: "Default verse must be one of your joined verses" });
+    if (numericVerseId) {
+      const sub = await verseHubModel.findSubaccountByVerseId(userId, numericVerseId);
+      if (!sub || sub.deactivated_at) {
+        return res.status(400).json({ message: "Default verse must be one of your joined verses" });
+      }
+    } else {
+      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+      const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+      if (!joined) {
+        return res.status(400).json({ message: "Default verse must be one of your joined verses" });
+      }
     }
 
     const settings = await updateUserSettings(userId, {
-      verses: { defaultVerse: verseType },
+      verses: {
+        defaultVerse: verseType,
+        defaultVerseId: numericVerseId,
+      },
     });
-    await verseHubModel.mirrorDefaultVerseFlag(userId, verseType);
+    await verseHubModel.mirrorDefaultVerseFlag(userId, verseType, numericVerseId);
 
     // Invalidate recommendation cache immediately
     invalidateSnapshotCache(userId);
@@ -363,11 +409,22 @@ export async function setDefaultVerse(req, res) {
     return res.status(200).json({
       message: "Default verse updated",
       defaultVerse: settings?.verses?.defaultVerse || verseType,
+      defaultVerseId: settings?.verses?.defaultVerseId ?? numericVerseId,
     });
   } catch (error) {
     logger.error({ err: error, context: 'setDefaultVerse' }, 'Failed to set default verse');
     return res.status(500).json({ message: "Failed to update default verse" });
   }
+}
+
+function dedupeNumericIds(values) {
+  return Array.from(
+    new Set(
+      (Array.isArray(values) ? values : [])
+        .map((v) => Number(v))
+        .filter((n) => Number.isFinite(n) && n > 0)
+    )
+  );
 }
 
 export async function updatePinnedVerse(req, res) {
@@ -376,29 +433,56 @@ export async function updatePinnedVerse(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseType is required" });
+  // PHASE-10B Task 7: instance-aware pinned verse. When verseId is supplied,
+  // membership is validated at the instance level and the settings carry an
+  // additional `quickSwitchPinnedVerseIds` list alongside the versetype list
+  // for back-compat.
+  const rawVerseId = req.body?.verseId;
+  const parsedVerseId = rawVerseId != null ? Number(rawVerseId) : null;
+  const numericVerseId = Number.isFinite(parsedVerseId) && parsedVerseId > 0 ? parsedVerseId : null;
 
   const pinnedFlag = req.body?.pinned;
 
   try {
-    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
-    if (!joined) {
-      return res.status(400).json({ message: "Pinned verse must be one of your joined verses" });
+    if (numericVerseId) {
+      const sub = await verseHubModel.findSubaccountByVerseId(userId, numericVerseId);
+      if (!sub || sub.deactivated_at) {
+        return res.status(400).json({ message: "Pinned verse must be one of your joined verses" });
+      }
+    } else {
+      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+      const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+      if (!joined) {
+        return res.status(400).json({ message: "Pinned verse must be one of your joined verses" });
+      }
     }
 
     const row = await settingsModel.getSettingsRow(userId);
     const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
     const existing = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
-    const set = new Set(existing);
+    const existingIds = dedupeNumericIds(settings?.platform?.quickSwitchPinnedVerseIds || []);
+    const verseTypeSet = new Set(existing);
+    const verseIdSet = new Set(existingIds);
 
-    const shouldPin = typeof pinnedFlag === "boolean" ? pinnedFlag : !set.has(verseType);
-    if (shouldPin) set.add(verseType);
-    else set.delete(verseType);
+    const shouldPin = typeof pinnedFlag === "boolean"
+      ? pinnedFlag
+      : (numericVerseId ? !verseIdSet.has(numericVerseId) : !verseTypeSet.has(verseType));
 
-    const saved = await updateUserSettings(userId, {
-      platform: { quickSwitchPinnedVerses: [...set] },
-    });
-    await verseHubModel.mirrorPinnedVerseFlag(userId, verseType, shouldPin);
+    if (shouldPin) {
+      verseTypeSet.add(verseType);
+      if (numericVerseId) verseIdSet.add(numericVerseId);
+    } else {
+      verseTypeSet.delete(verseType);
+      if (numericVerseId) verseIdSet.delete(numericVerseId);
+    }
+
+    const platformPatch = { quickSwitchPinnedVerses: [...verseTypeSet] };
+    if (numericVerseId || existingIds.length > 0) {
+      platformPatch.quickSwitchPinnedVerseIds = [...verseIdSet];
+    }
+
+    const saved = await updateUserSettings(userId, { platform: platformPatch });
+    await verseHubModel.mirrorPinnedVerseFlag(userId, verseType, shouldPin, numericVerseId);
 
     // Invalidate recommendation cache immediately
     invalidateSnapshotCache(userId);
@@ -406,6 +490,7 @@ export async function updatePinnedVerse(req, res) {
     return res.status(200).json({
       message: shouldPin ? "Verse pinned for quick switch" : "Verse unpinned",
       pinnedVerses: listToLower(saved?.platform?.quickSwitchPinnedVerses || []),
+      pinnedVerseIds: dedupeNumericIds(saved?.platform?.quickSwitchPinnedVerseIds || []),
     });
   } catch (error) {
     logger.error({ err: error, context: 'updatePinnedVerse' }, 'Failed to update pinned verses');
@@ -419,26 +504,52 @@ export async function toggleFavouriteVerse(req, res) {
 
   const verseType = normalizeVerseType(req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseType is required" });
+  // PHASE-10B Task 7: instance-aware favourite verse. When verseId is supplied,
+  // the favourite is keyed by verseId instead of (or alongside) versetype so
+  // two self-verses sharing a template can be favourited independently.
+  const rawVerseId = req.body?.verseId;
+  const parsedVerseId = rawVerseId != null ? Number(rawVerseId) : null;
+  const numericVerseId = Number.isFinite(parsedVerseId) && parsedVerseId > 0 ? parsedVerseId : null;
 
   try {
-    const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
-    const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
-    if (!joined) {
-      return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
+    if (numericVerseId) {
+      const sub = await verseHubModel.findSubaccountByVerseId(userId, numericVerseId);
+      if (!sub || sub.deactivated_at) {
+        return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
+      }
+    } else {
+      const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
+      const joined = (joinedRows || []).some((row) => normalizeVerseType(row.versetype) === verseType);
+      if (!joined) {
+        return res.status(400).json({ message: "Favourite verse must be one of your joined verses" });
+      }
     }
 
     const row = await settingsModel.getSettingsRow(userId);
     const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
     const existing = listToLower(settings?.verses?.favouriteVerses || []);
-    const set = new Set(existing);
+    const existingIds = dedupeNumericIds(settings?.verses?.favouriteVerseIds || []);
+    const verseTypeSet = new Set(existing);
+    const verseIdSet = new Set(existingIds);
 
-    const favourited = !set.has(verseType);
-    if (favourited) set.add(verseType);
-    else set.delete(verseType);
+    const favourited = numericVerseId
+      ? !verseIdSet.has(numericVerseId)
+      : !verseTypeSet.has(verseType);
 
-    const saved = await updateUserSettings(userId, {
-      verses: { favouriteVerses: [...set] },
-    });
+    if (favourited) {
+      verseTypeSet.add(verseType);
+      if (numericVerseId) verseIdSet.add(numericVerseId);
+    } else {
+      verseTypeSet.delete(verseType);
+      if (numericVerseId) verseIdSet.delete(numericVerseId);
+    }
+
+    const versesPatch = { favouriteVerses: [...verseTypeSet] };
+    if (numericVerseId || existingIds.length > 0) {
+      versesPatch.favouriteVerseIds = [...verseIdSet];
+    }
+
+    const saved = await updateUserSettings(userId, { verses: versesPatch });
 
     // Invalidate recommendation cache immediately
     invalidateSnapshotCache(userId);
@@ -454,6 +565,7 @@ export async function toggleFavouriteVerse(req, res) {
       message: favourited ? "Verse favourited" : "Verse unfavourited",
       favourited,
       favouriteVerses: listToLower(saved?.verses?.favouriteVerses || []),
+      favouriteVerseIds: dedupeNumericIds(saved?.verses?.favouriteVerseIds || []),
     });
   } catch (error) {
     logger.error({ err: error, context: 'toggleFavouriteVerse' }, 'Failed to toggle favourite verse');

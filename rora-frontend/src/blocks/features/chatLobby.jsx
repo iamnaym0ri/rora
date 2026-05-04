@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { SendI } from "../../assets/svg.jsx";
 import AestheticTrackerCard from "./aestheticTrackerCard.jsx";
 import "../../verse.css";
@@ -16,14 +16,14 @@ export default function ChatLobbyBlock({ ui }) {
   const {
     emitIntent,
     routeState,
-    userSubAccount,
-    verseName,
     verseRooms,
     verseSettings,
   } = useVerse();
+  const runtime = useVerseRuntime();
 
-  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = runtime.verseType || (runtime.mode === "predefined" ? "aesthetics" : "");
   const showTrackerWidget =
+    runtime.mode !== "self-verse" &&
     String(verseType).toLowerCase() === "aesthetics" &&
     verseSettings?.tracker?.showWidget !== false;
 

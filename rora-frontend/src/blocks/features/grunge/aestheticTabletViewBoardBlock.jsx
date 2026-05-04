@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios.jsx";
 import { Back } from "../../../assets/svg.jsx";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { firstMediaUrl, getBoardItemPostId, safeUrl } from "./aestheticProfileSharedView.jsx";
 import "../../../verse.css";
 
 export default function AestheticTabletViewBoardBlock() {
   const { routeState, emitIntent } = useVerse();
+  const runtime = useVerseRuntime();
 
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const boardId = routeState?.viewBoardId || null;
   const boardTitle = routeState?.viewBoardTitle || "Board";
+  const verseType = runtime.verseType || routeState?.verseType || "aesthetics";
+  const verseId = runtime.verseId ?? routeState?.verseId ?? null;
 
   const [boardDetail, setBoardDetail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -24,7 +27,9 @@ export default function AestheticTabletViewBoardBlock() {
       try {
         setLoading(true);
         setError("");
-        const res = await axios.get(`/verses/boards/${boardId}`);
+        const res = await axios.get(`/verses/boards/${boardId}`, {
+          params: { verseType, verseId },
+        });
         if (cancelled) return;
         setBoardDetail(res?.data?.board || null);
       } catch {
@@ -34,7 +39,7 @@ export default function AestheticTabletViewBoardBlock() {
       }
     })();
     return () => { cancelled = true; };
-  }, [boardId]);
+  }, [boardId, verseId, verseType]);
 
   const goBack = useCallback(() => {
     emitIntent({ type: "CLOSE_VIEW_BOARD" });
@@ -74,6 +79,8 @@ export default function AestheticTabletViewBoardBlock() {
               boardId,
               boardTitle,
               board: boardDetail,
+              verseType,
+              verseId,
             },
           })}
           aria-label="Share board"

@@ -1,11 +1,24 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner (refreshed in Phase 10B)
+// Owner: shared core
+// Policy: Pure block renderer for both predefined and self-verse runs.
+//   `payload.id` is now the numeric `verse_id` for published self-verses
+//   (see compiler.cjs::compileVersePayload PHASE-10B marker). For
+//   pre-publish previews, `payload.previewMode === true` and `payload.id`
+//   falls back to the slug. Predefined verses keep their existing
+//   string-id contract — the renderer accepts both shapes.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+//      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
+
 import { useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
-import { useVerse } from "./verseContext.js";
+import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
 export default function Verse({ payload }) {
   const { routeState, emitIntent, verseSettings, isAestheticTablet } = useVerse();
+  const manifest = useVerseManifest();
+  const blockMode = useVerseBlockMode();
 
   const { layout, features, regions } = payload;
 
@@ -13,8 +26,26 @@ export default function Verse({ payload }) {
     const identityFeature = (features || []).find(f => f.type === "verseIdentity");
     const accentColor = identityFeature?.props?.ui?.accentColor || null;
     const tone = payload.tone || null;
-    return { accentColor, tone };
-  }, [features, payload.tone]);
+    const runtime = manifest?.runtime || {};
+    // PHASE 10B-A2 Task 2 — regionPolicy is now an object
+    // ({ shape, regions, acceptedBlockRoles, sharedDataHints }). The
+    // `data-region-policy` attribute carries the shape slug for CSS
+    // selectors. The full policy object is exposed on the React
+    // context (see Verse.jsx layout consumer) for blocks that need
+    // to read region role / priority.
+    const regionPolicy = (runtime.regionPolicy && typeof runtime.regionPolicy === 'object')
+      ? runtime.regionPolicy
+      : null;
+    return {
+      accentColor,
+      tone,
+      archetype: runtime.archetype || null,
+      styleProfile: runtime.styleProfile || null,
+      defaultSurface: runtime.defaultSurface || null,
+      regionPolicy,
+      regionPolicyShape: regionPolicy ? regionPolicy.shape || null : null,
+    };
+  }, [features, manifest?.runtime, payload.tone]);
 
   // creates region buckets to hold blocks
   const regionBuckets = {};
@@ -267,8 +298,15 @@ export default function Verse({ payload }) {
        ].filter(Boolean).join(" ")}
        data-theme={verseSettings?.ui?.theme || "dark"}
        data-accent={verseSettings?.ui?.accent || "pink"}
-       data-tone={compiledTheme.tone || undefined}
-       style={compiledTheme.accentColor ? { "--verse-accent": compiledTheme.accentColor } : undefined}
+       data-block-mode={blockMode}
+       data-tone={blockMode === "self_verse" ? (compiledTheme.tone || undefined) : undefined}
+       data-archetype={blockMode === "self_verse" ? (compiledTheme.archetype || undefined) : undefined}
+       data-style-profile={blockMode === "self_verse" ? (compiledTheme.styleProfile || undefined) : undefined}
+       data-default-surface={blockMode === "self_verse" ? (compiledTheme.defaultSurface || undefined) : undefined}
+       data-region-policy={blockMode === "self_verse" ? (compiledTheme.regionPolicyShape || undefined) : undefined}
+       style={blockMode === "self_verse" && compiledTheme.accentColor
+         ? { "--verse-accent": compiledTheme.accentColor }
+         : undefined}
      >
         {renderLayout()}
      </div>

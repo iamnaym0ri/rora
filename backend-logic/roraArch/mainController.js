@@ -761,13 +761,17 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   try {
-    const [{ getJoinedVerseSubaccounts }, { getSettingsRow }] = await Promise.all([
+    // PHASE 10B-A2 Task 6 — instance-aware joined list. Each row carries
+    // `verseId`, `subaccountId`, `slug`, and the manifest's `defaultSurface`
+    // so the frontend can thread verseId to default/pin/favourite setters
+    // and route entries to the archetype's declared landing surface.
+    const [{ getJoinedMemberships }, { getSettingsRow }] = await Promise.all([
       import("./models/verseHubModel.js"),
       import("./models/settingsModel.js"),
     ]);
 
-    const [joinedRows, settingsRow] = await Promise.all([
-      getJoinedVerseSubaccounts(userId),
+    const [memberships, settingsRow] = await Promise.all([
+      getJoinedMemberships(userId),
       getSettingsRow(userId),
     ]);
 
@@ -780,22 +784,45 @@ router.get("/verses/joined-list", requireAuth, async (req, res) => {
       ? settings.verses.favouriteVerses.map((v) => String(v).trim().toLowerCase()).filter(Boolean)
       : [];
 
-    const joined = (joinedRows || [])
-      .filter((r) => !r.deactivated_at)
-      .map((r) => {
-        const verseKey = String(r.versetype || "").trim().toLowerCase();
-        return {
-          verseKey,
-          joinedAt: r.created_at || null,
-        };
-      })
+    const dedupeIds = (values) => Array.from(new Set(
+      (Array.isArray(values) ? values : [])
+        .map((v) => Number(v))
+        .filter((n) => Number.isFinite(n) && n > 0)
+    ));
+    const defaultVerseId = Number(settings?.verses?.defaultVerseId);
+    const defaultVerseIdValue = Number.isFinite(defaultVerseId) && defaultVerseId > 0 ? defaultVerseId : null;
+    const pinnedIds = dedupeIds(settings?.platform?.quickSwitchPinnedVerseIds);
+    const favouriteIds = dedupeIds(settings?.verses?.favouriteVerseIds);
+
+    const joined = (memberships || [])
+      .map((m) => ({
+        verseKey:       m.versetype,
+        verseId:        m.verseId,
+        subaccountId:   m.subaccountId,
+        slug:           m.slug,
+        name:           m.name,
+        isPredefined:   m.isPredefined === true,
+        defaultSurface: m.defaultSurface,
+        archetype:      m.archetype,
+        joinedAt:       m.joinedAt,
+        isDefault:      defaultVerseIdValue != null
+          ? m.verseId === defaultVerseIdValue
+          : (m.versetype && defaultVerse === m.versetype),
+        isPinned:       (m.verseId != null && pinnedIds.includes(m.verseId))
+          || (m.versetype && pinned.includes(m.versetype)),
+        isFavourite:    (m.verseId != null && favouriteIds.includes(m.verseId))
+          || (m.versetype && favourites.includes(m.versetype)),
+      }))
       .filter((r) => r.verseKey);
 
     return res.status(200).json({
       joined,
       defaultVerse,
+      defaultVerseId: defaultVerseIdValue,
       pinned,
+      pinnedVerseIds: pinnedIds,
       favourites,
+      favouriteVerseIds: favouriteIds,
     });
   } catch (error) {
     logger.error({ err: error, context: "verses.joined-list" }, "Failed to fetch joined verse list");

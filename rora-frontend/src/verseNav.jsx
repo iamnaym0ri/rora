@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: mixed (self-verse and shared)
+// Policy: Verse-shell navigation/dispatch. Hosts the slug→numeric resolver and the OPEN_VERSE_ADMIN reducer. Self-verse instance routing is mixed with shell navigation.
+// Future-phase repair: Phase 8 (control-plane redesign) — canonicalize the dispatch contract for admin intents to numeric `verse_id`. The reducer below currently lets a slug payload win over the resolved numeric id (see PHASE-8 marker).
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { Routes, Route, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import toast from "react-hot-toast";
@@ -446,7 +452,6 @@ export default function VerseNav() {
     };
   }, [location.search]);
   const focusPostIdFromQuery = queryFromUrl.focusPostId;
-  const boardIdFromQuery = queryFromUrl.boardId;
   const surfaceFromQuery = queryFromUrl.surface;
   const threadIdFromQuery = queryFromUrl.threadId;
   const allowedTosOrigins = useMemo(
@@ -538,23 +543,60 @@ export default function VerseNav() {
   }, [refetchVerse]);
 
   const { verse, subAcc } = rawPayload ?? {};
+  const verseManifest = useMemo(() => {
+    const manifest =
+      rawPayload && typeof rawPayload === "object" && (
+        (rawPayload.manifest && typeof rawPayload.manifest === "object")
+        || (rawPayload.verse?.manifest && typeof rawPayload.verse.manifest === "object")
+      )
+        ? (rawPayload.manifest || rawPayload.verse?.manifest)
+        : null;
+    return manifest || null;
+  }, [rawPayload]);
+  const defaultSurface = useMemo(() => {
+    const candidate = String(verseManifest?.runtime?.defaultSurface || "feed").trim();
+    return candidate || "feed";
+  }, [verseManifest?.runtime?.defaultSurface]);
+  const canonicalVerseType = useMemo(() => {
+    const value =
+      subAccState?.versetype ||
+      subAcc?.versetype ||
+      verseManifest?.verseType ||
+      rawPayload?.verseType ||
+      "";
+    return String(value || "").trim().toLowerCase();
+  }, [rawPayload?.verseType, subAcc?.versetype, subAccState?.versetype, verseManifest?.verseType]);
+  const canonicalVerseMode = useMemo(() => {
+    if (verseManifest?.kind === "self-verse" || verseManifest?.kind === "predefined") {
+      return verseManifest.kind;
+    }
+    if (subAccState?.membership || subAcc?.membership || verse?.governance) {
+      return "self-verse";
+    }
+    return "predefined";
+  }, [subAcc?.membership, subAccState?.membership, verse?.governance, verseManifest?.kind]);
+  const canonicalWriteVerseType = useMemo(() => {
+    if (canonicalVerseType) return canonicalVerseType;
+    return resolvedVerseId && canonicalVerseMode === "self-verse" ? "self_verse" : "aesthetics";
+  }, [canonicalVerseMode, canonicalVerseType, resolvedVerseId]);
 
   // ── Verse settings (theme, accent, feed defaults, etc.) ──
   const [verseSettings, setVerseSettings] = useState({});
 
   const fetchVerseSettings = useCallback(async () => {
-    if (!resolvedVerseId) return;
-    const vt =
-      subAccState?.versetype ||
-      verseName ||
-      "aesthetics";
+    if (!resolvedVerseId || !canonicalVerseType) return;
     try {
-      const r = await axios.get("/verses/settings", { params: { verseType: vt } });
+      const r = await axios.get("/verses/settings", {
+        params: {
+          verseType: canonicalVerseType,
+          verseId: resolvedVerseId,
+        },
+      });
       setVerseSettings(r?.data?.settings ?? {});
     } catch {
       // settings are optional; silently fall back to defaults
     }
-  }, [resolvedVerseId, subAccState?.versetype, verseName]);
+  }, [canonicalVerseType, resolvedVerseId]);
 
   // Fetch settings once the verse payload is ready
   useEffect(() => {
@@ -593,6 +635,26 @@ export default function VerseNav() {
 
   const subAccnt = subAccState;
   const currentUserRole = subAccnt?.membership?.role ?? null;
+  useEffect(() => {
+    if (!resolvedVerseId || !canonicalVerseType) return;
+    const current = routeStateRef.current || {};
+    if (
+      current.verseId === resolvedVerseId &&
+      current.verseType === canonicalVerseType &&
+      current.activeVerseType === canonicalVerseType
+    ) {
+      return;
+    }
+    const nextState = {
+      ...current,
+      verseId: resolvedVerseId,
+      verseType: canonicalVerseType,
+      activeVerseType: canonicalVerseType,
+    };
+    routeStateRef.current = nextState;
+    setRouteState(nextState);
+    navigate(".", { replace: true, state: nextState, relative: "path" });
+  }, [canonicalVerseType, navigate, resolvedVerseId]);
   const patchUserSubAccount = useCallback((updater) => {
     setSubAccState((prev) => {
       if (!prev) return prev;
@@ -615,7 +677,7 @@ export default function VerseNav() {
     if (!postId) return null;
 
     const post = payload?.post && typeof payload.post === "object" ? payload.post : null;
-    const verseType = String(payload?.verseType || post?.verseType || subAccnt?.versetype || verseName || "aesthetics").trim().toLowerCase();
+    const verseType = String(payload?.verseType || post?.verseType || canonicalVerseType || canonicalWriteVerseType || verseName).trim().toLowerCase();
     const text = String(payload?.text || post?.text || post?.caption || "").trim();
     const thumbnailUrl = resolveSharePreviewImage(
       payload?.thumbnailUrl
@@ -643,14 +705,14 @@ export default function VerseNav() {
         },
       },
     };
-  }, [subAccnt?.profiledata?.displayName, subAccnt?.versetype, verseName]);
+  }, [canonicalVerseType, canonicalWriteVerseType, subAccnt?.profiledata?.displayName, verseName]);
 
   const buildBoardShareTarget = useCallback((payload = {}) => {
     const board = payload?.board && typeof payload.board === "object" ? payload.board : null;
     const boardId = String(payload?.boardId || board?.id || "").trim();
     if (!boardId) return null;
 
-    const verseType = String(payload?.verseType || board?.verse_type || subAccnt?.versetype || verseName || "aesthetics").trim().toLowerCase();
+    const verseType = String(payload?.verseType || board?.verse_type || canonicalVerseType || canonicalWriteVerseType || verseName).trim().toLowerCase();
     const name = String(payload?.boardTitle || board?.name || board?.title || "Board").trim();
     const description = String(payload?.description || board?.description || "").trim();
 
@@ -681,7 +743,7 @@ export default function VerseNav() {
       shareableHint: board?.is_private === true ? false : undefined,
       shareBlockedMessage: board?.is_private === true ? "Private boards can't be shared outside Rora." : "",
     };
-  }, [subAccnt?.versetype, verseName]);
+  }, [canonicalVerseType, canonicalWriteVerseType, verseName]);
 
   //helper functions
   const withVerseId = useCallback(
@@ -1357,8 +1419,8 @@ export default function VerseNav() {
           if (!key) return logVerseDebugWarn("UPDATE_VERSE_PREF missing key");
 
           try {
-            const verseType = subAccnt?.versetype || verseName || "aesthetics";
-            await axios.post("/verses/settings/path", { verseType, path: key, value });
+            const verseType = canonicalWriteVerseType;
+            await axios.post("/verses/settings/path", { verseType, verseId: resolvedVerseId, path: key, value });
             await fetchVerseSettings();
           } catch (err) {
             logBestEffortIntentError("UPDATE_VERSE_PREF", err);
@@ -1427,9 +1489,10 @@ export default function VerseNav() {
         }
 
         case "OPEN_HOME": {
+          const homeTarget = hasRoute(defaultSurface) ? defaultSurface : "feed";
           if (isAestheticTablet) {
             dispatchTabletUiClose();
-            navTabletSection("feed", {
+            navTabletSection(homeTarget === "messages" ? "messages" : "feed", {
               chatMode: null,
               activeRoomId: null,
               activeRoomKey: null,
@@ -1449,7 +1512,7 @@ export default function VerseNav() {
           routeStateRef.current = nextState;
           setRouteState(nextState);
 
-          navigate(`/verse/${verseName}/feed`, {
+          navigate(`/verse/${verseName}/${homeTarget}`, {
             state: nextState,
           });
           break;
@@ -1457,10 +1520,10 @@ export default function VerseNav() {
 
         case "MARK_ACTIVITY_READ": {
           try {
-            const verseType = subAccnt?.versetype || verseName || "aesthetics";
+            const verseType = canonicalWriteVerseType;
             const activityId = payload.activityId;
             if (activityId != null) {
-              await axios.post("/verses/activity/read", { verseType, ids: [activityId] });
+              await axios.post("/verses/activity/read", { verseType, verseId: resolvedVerseId, ids: [activityId] });
             }
           } catch (err) {
             logBestEffortIntentError("MARK_ACTIVITY_READ", err);
@@ -1689,7 +1752,7 @@ export default function VerseNav() {
 
           setRouteState((s) => {
             const verseType =
-              payload?.verseType || s.activeVerseType || s.verseType || "aesthetics";
+              payload?.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType;
 
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center;
@@ -1868,7 +1931,7 @@ export default function VerseNav() {
               type: "aestheticTrackerOverlay",
               shell: trackerShell,
               props: {
-                verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+                verseType: payload?.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType,
               },
             },
           }));
@@ -1924,11 +1987,15 @@ export default function VerseNav() {
             toast.error("Only the verse owner can manage this verse.");
             break;
           }
+          const requestedVerseId = Number(payload?.verseId);
+          const adminVerseId = Number.isFinite(requestedVerseId) && requestedVerseId > 0
+            ? requestedVerseId
+            : resolvedVerseId;
           patchState({
             overlayOverride: {
               type: "verseOwnerPanel",
               shell: { variant: "modal", width: "min(1120px, 96vw)", maxWidth: "96vw", height: "min(90vh, 860px)", maxHeight: "90vh" },
-              props: { verseId: payload?.verseId || resolvedVerseId },
+              props: { verseId: adminVerseId },
             },
           });
           break;
@@ -1955,7 +2022,7 @@ export default function VerseNav() {
 
           setRouteState((s) => {
             const verseType =
-              payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
+              payload.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType;
 
             return {
               ...s,
@@ -1982,7 +2049,7 @@ export default function VerseNav() {
                   props: {
                     data: { room: resolvedRoom.room || null, room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType },
                     ui: { title: "Active", subtitle: `#${resolvedRoom.roomLabel || resolvedRoom.roomKey}` },
-                    behavior: { room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, pollMs: 3000, heartbeatMs: 20000, windowSec: 60, limit: 80 },
+                    behavior: { room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, windowSec: 60, limit: 80 },
                   },
                 },
 
@@ -1992,7 +2059,7 @@ export default function VerseNav() {
                   props: {
                     data: { room: resolvedRoom.room || null, room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, kind: "room" },
                     ui: { title: resolvedRoom.roomLabel || "Room", showLeave: true },
-                    behavior: { kind: "room", room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, autoFetch: true, pollMs: 2500 },
+                    behavior: { kind: "room", room_id: resolvedRoom.roomId, channelKey: resolvedRoom.roomKey, verseType, autoFetch: true },
                   },
                 },
               },
@@ -2225,7 +2292,7 @@ export default function VerseNav() {
 
           setRouteState((s) => {
             const verseType =
-              payload?.verseType || s.activeVerseType || s.verseType || "aesthetics";
+              payload?.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType;
             const postId = `seed:${assetId}`;
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center;
@@ -2308,7 +2375,7 @@ export default function VerseNav() {
               },
               props: {
                 postId,
-                verseType: payload?.verseType || subAccnt?.versetype || verseName,
+                verseType: payload?.verseType || canonicalVerseType || verseName,
                 initialPost: payload?.post || null,
               },
             },
@@ -2332,7 +2399,7 @@ export default function VerseNav() {
               },
               props: {
                 postId,
-                verseType: payload?.verseType || subAccnt?.versetype || verseName,
+                verseType: payload?.verseType || canonicalVerseType || verseName,
                 viewerMode: payload?.viewerMode || "watch",
                 seedItems: Array.isArray(payload?.seedItems) ? payload.seedItems : [],
                 initialIndex: Number.isFinite(Number(payload?.initialIndex)) ? Number(payload.initialIndex) : 0,
@@ -2351,7 +2418,7 @@ export default function VerseNav() {
 
           setRouteState((s) => {
             const verseType =
-              payload.verseType || s.activeVerseType || s.verseType || "aesthetics";
+              payload.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType;
 
             const ro = { ...(s.regionOverride || {}) };
             const center = ro.center;
@@ -2629,7 +2696,7 @@ export default function VerseNav() {
                 data: { mode, postId, seed, presetAesthetic },
                 ui: { title: mode === "edit" ? "Edit post" : "Create post" },
                 behavior: {
-                  verseType: payload?.verseType || s.activeVerseType || s.verseType || "aesthetics",
+                  verseType: payload?.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType,
                   // You can override these later without rewriting the block
                   createEndpoint: "/verses/aesthetic/posts/create",
                   updateEndpoint: "/verses/aesthetic/posts/update",
@@ -2759,7 +2826,7 @@ export default function VerseNav() {
                 nudgeY: 60,  
               },
               props: {
-                verseType: prev?.verseType || "aesthetics",
+                verseType: prev?.verseType || canonicalWriteVerseType,
               },
             },
           }));
@@ -3026,7 +3093,7 @@ export default function VerseNav() {
     } catch (e) {
       console.error("Intent handler failed:", intent, e);
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseType, canonicalWriteVerseType, navigate, stripLiveChatState, buildSettingsRouteState, location.pathname, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, navTabletSection, tabletSection, currentUserRole, buildVersePostShareTarget, buildBoardShareTarget]);
 
   useEffect(() => {
     if (focusPostIdFromQuery) return;
@@ -3132,7 +3199,7 @@ export default function VerseNav() {
       type: "OPEN_DM_THREAD",
       payload: {
         threadId,
-        verseType: subAccnt?.versetype || verseName || "",
+        verseType: canonicalVerseType || "",
       },
     });
   }, [
@@ -3179,6 +3246,27 @@ export default function VerseNav() {
   // Provide params + location state to blocks if needed later
   const ownerUserId = verse?.owner_user_id ?? null;
 
+  // PHASE-4 Runtime Kernel (frontend half).
+  // `verseRuntime` is the canonical runtime-truth slice exposed to blocks via
+  // `useVerseRuntime()`. Resolved once here so every block reads the same
+  // `(userId, verseId, verseName, verseType, subaccountId, subaccount, mode)`
+  // instead of inventing ad hoc fallback chains.
+  const verseRuntime = useMemo(() => {
+    const userId =
+      subAccnt?.user_id ??
+      subAccnt?.userId ??
+      null;
+    return {
+      userId,
+      verseId: resolvedVerseId ?? null,
+      verseName,
+      verseType: canonicalVerseType,
+      subaccountId: subAccnt?.id ?? null,
+      subaccount: subAccnt || null,
+      mode: canonicalVerseMode,
+    };
+  }, [canonicalVerseMode, canonicalVerseType, subAccnt, resolvedVerseId, verseName]);
+
   const ctxValue = useMemo(() => ({
     verseName,
     verseId: resolvedVerseId,
@@ -3201,12 +3289,14 @@ export default function VerseNav() {
     memberCount: verse?.member_count ?? null,
     verseRooms,
     rawPayload,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload]);
+    verseRuntime,
+    verseManifest,
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest]);
 
   if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
-    const loadingVerseKey = String(subAccnt?.versetype || verseName || "").trim().toLowerCase();
+    const loadingVerseKey = String(canonicalVerseType || verseName || "").trim().toLowerCase();
     const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
 
@@ -3246,7 +3336,7 @@ export default function VerseNav() {
   return (
     <VerseContext.Provider value={ctxValue}>
       <Routes>
-        <Route path="/" element={<Navigate to="feed" />} />
+        <Route path="/" element={<Navigate to={defaultSurface} />} />
 
         {/* Base */}
         <Route path="feed" element={routeEl("feed")} />
@@ -3275,7 +3365,7 @@ export default function VerseNav() {
 
         {/*Settings */}
         <Route path="settings" element={routeEl("settings")} />
-        <Route path="*" element={<Navigate to="feed" replace />} />
+        <Route path="*" element={<Navigate to={defaultSurface} replace />} />
       </Routes>
 
       {isAestheticTablet && tabletSection ? (
@@ -3287,7 +3377,7 @@ export default function VerseNav() {
               onOpenTracker={() =>
                 handleIntent({
                   type: "OPEN_AESTHETIC_TRACKER",
-                  payload: { verseType: subAccnt?.versetype || verseName || "aesthetics" },
+                  payload: { verseType: canonicalWriteVerseType, verseId: resolvedVerseId },
                 })
               }
             />

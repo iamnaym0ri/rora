@@ -1807,11 +1807,46 @@ button:focus:not(:focus-visible) {
   letter-spacing: 0.04em;
 }
 
+.vc-choiceNote {
+  margin: 0.55rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(255,255,255,0.52);
+}
+
+.vc-productTruthGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.vc-productTruthCard {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1rem;
+  background: rgba(255,255,255,0.035);
+}
+
+.vc-productTruthCard p {
+  margin: 0.5rem 0 0;
+  color: rgba(255,255,255,0.68);
+  line-height: 1.55;
+  font-size: 0.88rem;
+}
+
 .vc-previewBuild {
   display: flex;
   flex: 1;
   min-height: 0;
   flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(circle at top, rgba(255,255,255,0.08), rgba(255,255,255,0) 44%),
+    rgba(7,10,17,0.68);
+  box-shadow: 0 24px 70px rgba(0,0,0,0.28);
+  overflow: hidden;
 }
 
 .vc-previewNavShell {
@@ -1951,6 +1986,20 @@ button:focus:not(:focus-visible) {
   border-color: rgba(255,255,255,0.12);
 }
 
+.vc-previewFeedCard.is-command {
+  min-height: 98px;
+  background:
+    linear-gradient(180deg, rgba(98,180,255,0.09), rgba(9,17,28,0.24)),
+    rgba(255,255,255,0.03);
+}
+
+.vc-previewFeedCard.is-board {
+  min-height: 118px;
+  background:
+    linear-gradient(180deg, rgba(224,184,124,0.1), rgba(32,22,12,0.16)),
+    rgba(255,255,255,0.02);
+}
+
 .vc-previewFeedCard.is-reader {
   min-height: 116px;
 }
@@ -1971,8 +2020,167 @@ button:focus:not(:focus-visible) {
   color: rgba(255,255,255,0.52);
 }
 
+.vc-pill.is-disabled,
+.vc-feedCard:disabled,
+.vc-toneCard:disabled,
+.vc-toggleBtn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.vc-pill.is-disabled {
+  border-style: dashed;
+}
+
+.vc-previewBuild--minimal {
+  border-radius: 1.6rem;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+    rgba(10,12,16,0.76);
+}
+
+.vc-previewBuild--minimal .vc-previewNavRow,
+.vc-previewBuild--minimal .vc-previewSideRail,
+.vc-previewBuild--minimal .vc-previewFeedCard {
+  border-radius: 1rem;
+}
+
+.vc-previewBuild--minimal .vc-previewLayout {
+  gap: 1rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.vc-previewBuild--editorial {
+  background:
+    linear-gradient(180deg, rgba(78,58,36,0.22), rgba(12,12,13,0.84)),
+    rgba(12,12,13,0.86);
+}
+
+.vc-previewBuild--editorial .vc-previewFeedCard,
+.vc-previewBuild--editorial .vc-previewShowcaseCard,
+.vc-previewBuild--editorial .vc-previewSideRail {
+  border-color: rgba(227,206,174,0.14);
+}
+
+.vc-previewBuild--editorial .vc-previewFeedCard strong,
+.vc-previewBuild--editorial .vc-previewShowcaseTitle,
+.vc-previewBuild--editorial .vc-previewName {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+.vc-previewBuild--dense_command {
+  background:
+    linear-gradient(180deg, rgba(58,114,171,0.12), rgba(6,10,16,0.88)),
+    rgba(6,10,16,0.88);
+}
+
+.vc-previewBuild--dense_command .vc-previewNavShell {
+  padding: 0.8rem 0.85rem 0;
+}
+
+.vc-previewBuild--dense_command .vc-previewNavRow,
+.vc-previewBuild--dense_command .vc-previewSideRail,
+.vc-previewBuild--dense_command .vc-previewFeedCard,
+.vc-previewBuild--dense_command .vc-previewStatus span {
+  border-color: rgba(120,193,255,0.18);
+  border-radius: 0.65rem;
+}
+
+.vc-previewBuild--dense_command .vc-previewSlot,
+.vc-previewBuild--dense_command .vc-previewStatus span,
+.vc-previewBuild--dense_command .vc-previewRailLabel {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.vc-previewBuild--gallery {
+  border-radius: 1.8rem;
+  background:
+    radial-gradient(circle at top, rgba(236,221,199,0.14), rgba(236,221,199,0) 35%),
+    rgba(8,10,15,0.9);
+}
+
+.vc-previewBuild--gallery .vc-previewLayout {
+  gap: 1rem;
+}
+
+.vc-previewBuild--gallery .vc-previewFeedCard,
+.vc-previewBuild--gallery .vc-previewSideRail {
+  border-radius: 1.25rem;
+}
+
+.vc-previewBuild--gallery .vc-previewFeedCard.is-image,
+.vc-previewBuild--gallery .vc-previewFeedCard.is-board {
+  min-height: 138px;
+}
+
+.vc-previewBuild--social_dark {
+  background:
+    radial-gradient(circle at top left, rgba(147,86,255,0.16), rgba(147,86,255,0) 32%),
+    radial-gradient(circle at top right, rgba(69,173,255,0.12), rgba(69,173,255,0) 28%),
+    rgba(8,10,16,0.82);
+}
+
+.vc-previewBuild--soft_community {
+  background:
+    linear-gradient(180deg, rgba(191,142,108,0.15), rgba(15,12,11,0.86)),
+    rgba(15,12,11,0.86);
+}
+
+.vc-previewBuild--soft_community .vc-previewNavRow,
+.vc-previewBuild--soft_community .vc-previewSideRail,
+.vc-previewBuild--soft_community .vc-previewFeedCard {
+  border-color: rgba(240,208,182,0.12);
+  border-radius: 1rem;
+}
+
+.vc-previewBuild--chat_community .vc-previewLayout--three_region {
+  grid-template-columns: 0.95fr 1.55fr 0.9fr;
+}
+
+.vc-previewBuild--chat_community .vc-previewFeedShell {
+  gap: 0.45rem;
+}
+
+.vc-previewBuild--chat_community .vc-previewFeedCard.is-command:first-child {
+  min-height: 132px;
+}
+
+.vc-previewBuild--boards_collections .vc-previewFeedShell {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vc-previewBuild--boards_collections .vc-previewFeedCard.is-board:first-child {
+  min-height: 156px;
+}
+
+.vc-previewBuild--editorial_journal .vc-previewFeedShell {
+  max-width: 42rem;
+}
+
+.vc-previewBuild--editorial_journal .vc-previewFeedCard {
+  min-height: 128px;
+}
+
+.vc-previewBuild--editorial_journal .vc-previewFeedCard span {
+  line-height: 1.65;
+}
+
+.vc-previewBuild--gallery_showcase .vc-previewFeedCard.is-image:first-child {
+  min-height: 176px;
+}
+
+.vc-previewBuild--gallery_showcase .vc-previewFeedCard {
+  justify-content: space-between;
+}
+
+.vc-previewBuild--media_social .vc-previewStatus span {
+  border-color: rgba(130,188,255,0.16);
+}
+
 @media (max-width: 900px) {
-  .vc-feedGrid {
+  .vc-feedGrid,
+  .vc-productTruthGrid {
     grid-template-columns: 1fr;
   }
 }

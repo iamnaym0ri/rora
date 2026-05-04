@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: mixed (predefined catalog + self-verse owned-list rendering)
+// Policy: Main-hub Verses section. Browse/discover/featured rails run through the predefined `verseMetadataRegistry`; the "My Verses" rail pulls owned self verses via `/verses/mine?scope=owned`. Predefined and self-verse data are separated at the data-fetch layer, only co-rendered.
+// Future-phase repair: Phase 7 (main-system instance-aware logic) — main-hub modernization that respects the boundary without UI churn.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LibraryBig, Settings, Settings2, SquarePen, Star } from "lucide-react";
 import toast from "react-hot-toast";
@@ -17,6 +23,7 @@ import {
 import { sortRowsByMainPriority } from "../utils/versePriority.js";
 import { isComingSoonVerse } from "../utils/verseAvailability.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
+import { resolveVerseEntryPath } from "../utils/verseEntryPath.js";
 import { useMain } from "../useMain.js";
 import {
   emitVerseEnter,
@@ -1554,7 +1561,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigate(`/verse/${activeOwnedVerse.slug}/feed`)}
+                                      onClick={() => navigate(resolveVerseEntryPath(activeOwnedVerse) || `/verse/${activeOwnedVerse.slug}/feed`)}
                                     >
                                       Enter verse
                                     </button>
@@ -1584,7 +1591,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigate(`/verse/${activeOwnedVerse.slug}/feed`)}
+                                      onClick={() => navigate(resolveVerseEntryPath(activeOwnedVerse) || `/verse/${activeOwnedVerse.slug}/feed`)}
                                     >
                                       Enter verse
                                     </button>

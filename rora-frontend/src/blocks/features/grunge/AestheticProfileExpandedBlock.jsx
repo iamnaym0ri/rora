@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { useAuth } from "../../../useAuth.js";
 import { XI, Back, HeartI, CommentI, EyeI, StarI, EyeOffI, CrownI, PrivateI } from "../../../assets/svg.jsx";
 import axios from "../../../axios.jsx";
@@ -274,9 +274,11 @@ export default function AestheticProfileExpandedBlock({
   tabletRouteSection = "",
 }) {
   const { emitIntent, userSubAccount, routeState, verseSettings, patchUserSubAccount } = useVerse();
+  const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const verseType = userSubAccount?.versetype || "aesthetics";
+  const verseType = runtime.verseType || userSubAccount?.versetype || "aesthetics";
+  const verseId = runtime.verseId;
   const selfSubAccId = userSubAccount?.id || null;
   const [profileOverrideSubAccId, setProfileOverrideSubAccId] = useState(null);
   const [connectionReturnStack, setConnectionReturnStack] = useState([]);
@@ -362,7 +364,7 @@ export default function AestheticProfileExpandedBlock({
     (async () => {
       try {
         const res = await axios.get(`/verses/users/subacc/${targetSubAccId}`, {
-          params: { verseType },
+          params: { verseType, verseId },
         });
 
         const user = res?.data?.user || {};
@@ -421,7 +423,7 @@ export default function AestheticProfileExpandedBlock({
     return () => {
       alive = false;
     };
-  }, [API_BASE, normalizedEffectiveSubAccId, identityProp, selfSubAccId, useProvidedProfilePayload, verseType]);
+  }, [API_BASE, normalizedEffectiveSubAccId, identityProp, selfSubAccId, useProvidedProfilePayload, verseId, verseType]);
 
   const loadingIdentityFallback = useMemo(
     () => ({
@@ -568,7 +570,7 @@ export default function AestheticProfileExpandedBlock({
     setRemovingIds((prev) => new Set([...prev, key]));
     try {
       await axios.delete(`/verses/boards/${boardId}/items/${postId}`, {
-        params: { verseType },
+        params: { verseType, verseId },
       });
       setFullBoardCache((prev) => {
         const board = prev[String(boardId)];
@@ -610,7 +612,7 @@ export default function AestheticProfileExpandedBlock({
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileExpandedBlock",
-        payload: { boardId, postId, verseType, action: "remove-item" },
+        payload: { boardId, postId, verseType, verseId, action: "remove-item" },
       });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] removeItemFromBoard failed", err);
@@ -621,7 +623,7 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, [emitIntent, verseType]);
+  }, [emitIntent, verseId, verseType]);
 
   const deleteBoardFromCarousel = useCallback(async (boardId) => {
     if (!boardId) return;
@@ -631,7 +633,7 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       await axios.delete(`/verses/boards/${boardId}`, {
-        params: { verseType },
+        params: { verseType, verseId },
       });
 
       setBoards((prev) => {
@@ -675,7 +677,7 @@ export default function AestheticProfileExpandedBlock({
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "AestheticProfileExpandedBlock",
-        payload: { boardId, verseType, action: "delete" },
+        payload: { boardId, verseType, verseId, action: "delete" },
       });
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] deleteBoardFromCarousel failed", err);
@@ -686,7 +688,7 @@ export default function AestheticProfileExpandedBlock({
         return next;
       });
     }
-  }, [emitIntent, posts, tagged, tweets, verseType]);
+  }, [emitIntent, posts, tagged, tweets, verseId, verseType]);
 
   const fetchBoards = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
@@ -698,14 +700,14 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       const res = await axios.get("/verses/boards", {
-        params: { verseType, subAccId: targetSubAccId, previewPerBoard: 1, limit: 80 },
+        params: { verseType, verseId, subAccId: targetSubAccId, previewPerBoard: 1, limit: 80 },
       });
       setFetchedBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchBoards failed", err);
       setFetchedBoards(null);
     }
-  }, [privateLocked, profileSubAccId, verseType]);
+  }, [privateLocked, profileSubAccId, verseId, verseType]);
 
   const fetchPosts = useCallback(async () => {
     const targetSubAccId = profileSubAccId;
@@ -717,14 +719,14 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
-        params: { verseType, limit: 60 },
+        params: { verseType, verseId, limit: 60 },
       });
       setFetchedPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
     } catch (err) {
       console.error("[AestheticProfileExpandedBlock] fetchPosts failed", err);
       setFetchedPosts(null);
     }
-  }, [privateLocked, profileSubAccId, verseType]);
+  }, [privateLocked, profileSubAccId, verseId, verseType]);
 
   useEffect(() => {
     fetchBoards();
@@ -739,7 +741,7 @@ export default function AestheticProfileExpandedBlock({
     fetchingBoardRef.current.add(boardId);
     try {
       const res = await axios.get(`/verses/boards/${boardId}`, {
-        params: { verseType },
+        params: { verseType, verseId },
       });
       const board = res.data?.board;
       if (board) {
@@ -754,7 +756,7 @@ export default function AestheticProfileExpandedBlock({
     } finally {
       fetchingBoardRef.current.delete(boardId);
     }
-  }, [verseType]);
+  }, [verseId, verseType]);
 
   const mediaOnly = useMemo(
     () => posts.filter((p) => !!firstMediaUrl(p)),
@@ -829,7 +831,7 @@ export default function AestheticProfileExpandedBlock({
 
     try {
       const res = await axios.get(`/verses/users/subacc/${profileSubAccId}/connections`, {
-        params: { verseType },
+        params: { verseType, verseId },
       });
 
       const nextConnections = {
@@ -851,7 +853,7 @@ export default function AestheticProfileExpandedBlock({
     } finally {
       setConnectionsLoading(false);
     }
-  }, [connectionsKey, profileSubAccId, syncIdentityCountsFromConnections, verseType]);
+  }, [connectionsKey, profileSubAccId, syncIdentityCountsFromConnections, verseId, verseType]);
 
   const findBoardById = useCallback(
     (id) => {
@@ -1269,6 +1271,7 @@ export default function AestheticProfileExpandedBlock({
     try {
       const res = await axios.post("/verses/users/follow/toggle", {
         verseType,
+        verseId,
         targetSubAccId: idKey,
       });
 
@@ -1442,6 +1445,7 @@ export default function AestheticProfileExpandedBlock({
     rightPane,
     selfSubAccId,
     userSubAccount?.acc_settings?.following_count,
+    verseId,
     verseType,
   ]);
 
@@ -1490,7 +1494,8 @@ export default function AestheticProfileExpandedBlock({
       from: "AestheticProfileExpandedBlock",
       payload: {
         postId: activePost.id,
-        verseType: "aesthetics",
+        verseType,
+        verseId,
       },
     });
   };
@@ -1645,7 +1650,8 @@ export default function AestheticProfileExpandedBlock({
                 apiBase={API_BASE}
                 item={activePost}
                 identity={identity}
-                verseType="aesthetics"
+                verseType={verseType}
+                verseId={verseId}
                 onShare={(post) => emitIntent({
                   type: "SHARE_POST",
                   from: "AestheticProfileExpandedBlock",
@@ -1696,7 +1702,7 @@ export default function AestheticProfileExpandedBlock({
                 onOpenOverlay={(subAccId) => emitIntent({
                   type: "OPEN_USER_OVERLAY",
                   from: "AestheticProfileExpandedBlock",
-                  payload: { subAccId, verseType },
+                  payload: { subAccId, verseType, verseId },
                 })}
               />
             ) : null}
@@ -1704,7 +1710,8 @@ export default function AestheticProfileExpandedBlock({
             {!privateLocked && rightPane?.type === "editBoard" ? (
               <div className="aprofX2__editBoardPane">
                 <BoardCreationBlock
-                  verseType="aesthetics"
+                  verseType={verseType}
+                  verseId={verseId}
                   editBoard={rightPane.board}
                   onSaved={(updated) => {
                     // Update boards list with the new data
@@ -2438,7 +2445,7 @@ function PostViewerPane({
     (async () => {
       try {
         const res = await axios.get("/verses/feed/item", {
-          params: { verseType, postId: item.id, relatedLimit: 0 },
+          params: { verseType, verseId, postId: item.id, relatedLimit: 0 },
         });
 
         const payloadPost =
@@ -2580,7 +2587,7 @@ function PostViewerPane({
     setLiking(true);
 
     try {
-      const res = await axios.post(`/verses/posts/${displayItem.id}/like`, { verseType });
+      const res = await axios.post(`/verses/posts/${displayItem.id}/like`, { verseType, verseId });
       const payload = res.data?.payload || {};
       const nextLiked = !!payload.liked;
       const nextLikes = Number(payload.like_count ?? optimisticLikes);
@@ -3012,7 +3019,7 @@ function PostCommentsDropdown({
 
   const refresh = useCallback(async () => {
     const res = await axios.get(`/verses/posts/${postId}/comments`, {
-      params: { verseType, limit: 200 },
+      params: { verseType, verseId, limit: 200 },
     });
     setRows(parseList(res.data));
   }, [postId, verseType]);
@@ -3025,7 +3032,7 @@ function PostCommentsDropdown({
         setLoading(true);
         setError("");
         const res = await axios.get(`/verses/posts/${postId}/comments`, {
-          params: { verseType, limit: 200 },
+          params: { verseType, verseId, limit: 200 },
         });
         if (!cancelled) setRows(parseList(res.data));
       } catch (err) {
@@ -3105,7 +3112,7 @@ function PostCommentsDropdown({
     }]);
 
     try {
-      await axios.post(`/verses/posts/${postId}/comments`, { verseType, text: t, parent_comment_id: parentId });
+      await axios.post(`/verses/posts/${postId}/comments`, { verseType, verseId, text: t, parent_comment_id: parentId });
       await refresh();
       if (parentId != null) {
         setOpenReplies((prev) => {

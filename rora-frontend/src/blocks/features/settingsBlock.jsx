@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Compass, GalleryVertical } from "lucide-react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { BellI, PrivateI, RightI, Settings as SettingsI, SparklesI, UserI, XI } from "../../assets/svg.jsx";
 
@@ -466,6 +466,7 @@ function ProfileEditorField({
   userSubAccount,
   apiBase,
   verseType,
+  verseId,
 }) {
   const pd =
     userSubAccount?.profiledata ||
@@ -538,6 +539,7 @@ function ProfileEditorField({
       const fd = new FormData();
       fd.append("file", file);
       fd.append("verseType", verseType);
+      if (verseId != null) fd.append("verseId", String(verseId));
       fd.append("kind", kind);
 
       const r = await axios.post("/verses/settings/profile-media", fd);
@@ -757,7 +759,7 @@ function ProfileEditorField({
   );
 }
 
-function Field({ field, value, onChange, userSubAccount, apiBase, verseType }) {
+function Field({ field, value, onChange, userSubAccount, apiBase, verseType, verseId }) {
   const kind = field.kind;
 
   if (kind === "toggle") {
@@ -846,6 +848,7 @@ function Field({ field, value, onChange, userSubAccount, apiBase, verseType }) {
         userSubAccount={userSubAccount}
         apiBase={apiBase}
         verseType={verseType}
+        verseId={verseId}
       />
     );
   }
@@ -863,13 +866,16 @@ export default function VerseSettingsBlock(props) {
     emitIntent,
     isAestheticTablet,
   } = useVerse();
+  const runtime = useVerseRuntime();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const verseType =
     props.verseType ||
+    runtime.verseType ||
     userSubAccount?.versetype ||
     verseName ||
     "aesthetics";
+  const verseId = props.verseId ?? runtime.verseId;
 
   const sections = useMemo(() => {
     return Array.isArray(props.sections) && props.sections.length > 0
@@ -905,7 +911,7 @@ export default function VerseSettingsBlock(props) {
     setLoading(true);
     try {
       const r = await axios.get("/verses/settings", {
-        params: { verseType },
+        params: { verseType, verseId },
       });
 
       const settings = r?.data?.settings ?? {};
@@ -922,7 +928,7 @@ export default function VerseSettingsBlock(props) {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [verseType]);
+  }, [verseId, verseType]);
 
   useEffect(() => {
     if (!isAestheticTabletSettings) {
@@ -992,6 +998,7 @@ export default function VerseSettingsBlock(props) {
 
       const r = await axios.patch("/verses/settings", {
         verseType,
+        verseId,
         patch,
       });
 
@@ -1022,7 +1029,7 @@ export default function VerseSettingsBlock(props) {
     setErr("");
     setSaving(true);
     try {
-      const r = await axios.post("/verses/settings/reset", { verseType });
+      const r = await axios.post("/verses/settings/reset", { verseType, verseId });
       const nextSettings = r?.data?.settings ?? {};
       setServerSettings(nextSettings);
       setDraft(deepClone(nextSettings));
@@ -1262,6 +1269,7 @@ export default function VerseSettingsBlock(props) {
                             userSubAccount={userSubAccount}
                             apiBase={API_BASE}
                             verseType={verseType}
+                            verseId={verseId}
                           />
                         );
                       })}

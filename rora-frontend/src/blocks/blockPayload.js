@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: mixed (shared registry with predefined-only entries)
+// Policy: Block registry mapping `feature.type` → component. Mixes generic core blocks (feed/chat/navbar/settings/posts/verseIdentity/verseOwnerPanel/...), generic overlays, and predefined-aesthetics-specific blocks (grunge/anime/tech/car).
+// Future-phase repair: Phase 6 (behavior modules) — module-driven redesign so block registration is per-module rather than centralized; predefined-aesthetics groups become predefined-owned modules.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 // CORE
 import FeedBlock from "./features/feedBlock.jsx";
 import ChatBlock from "./features/chatBlock.jsx";

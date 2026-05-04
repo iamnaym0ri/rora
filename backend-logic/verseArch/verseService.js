@@ -1,3 +1,10 @@
+// SELF-VERSE REBUILD — Phase 3 Boundary Banner
+// Owner: mixed (predefined + self-verse + shared)
+// Policy: 12,649-line monolith mixing self-verse authoring/instance/admin, predefined Aesthetics handlers, and shared post/feed/dm/chat/board logic. Per-span ownership recorded in PHASE_1_MIXED_SURFACES_MAP.md. Self-verse content read/write paths now consume the Phase 2 identity coordinate via verseArch/shared/verseContentSubstrate.js (Phase 3). Physical extraction still forbidden until later phases.
+// Future-phase repair: Phase 5 (manifest), Phase 7 (main-system), Phase 8 (control plane) each own a slice of the eventual split. Inline PHASE-N markers tag the precise contamination sites.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+//      docs/self-verse-rebuild/phase-3/PHASE_3_READ_PATH_MODEL.md
+
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
@@ -14,6 +21,12 @@ import {
   promoteEligibleSeedAssets,
 } from "./seedAssetPromotionService.js";
 import { subAccCreation } from "../roraArch/models/identityModel.js";
+import {
+  fetchSubAccountUserForRequest,
+  fetchSelfVerseFeedPool,
+  resolveSelfVersePostVerseId,
+} from "./shared/verseContentSubstrate.js";
+import { ensureSubaccount, ensureManifest, resolveBehavior } from "./shared/verseRuntimeContext.js";
 import { uploadToBucket } from "../shared/mediaUpload.js";
 import { TRACKER_CONFIG } from "./aestheticTrackerConfig.js";
 import {
@@ -42,6 +55,11 @@ import {
   mergeVerseGovernance,
   normalizeVerseGovernance,
 } from "./verseGovernance.js";
+import { buildOwnerControlOverview, ControlPlaneAuthError } from "./controlPlane/controlOverviewService.js";
+import { buildVerseSupportAttachment } from "./controlPlane/roraSupportCatalog.js";
+import { loadSupportPolicy } from "./controlPlane/supportPolicyStore.js";
+import { recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "./controlPlane/ownerAuditService.js";
+import { classifyAdminConfigPatch, shouldBlockPatch } from "./controlPlane/mutationSafety.js";
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
 import { validateUsername } from "../roraArch/contracts/usernamePolicy.js";
@@ -96,10 +114,16 @@ const RORA_EDITORIAL_HANDLE = "@rora";
 /**
  * Compile a builder config into a validated verse payload.
  * Pure function — no DB calls, no side effects.
- * Phase 4 will wire this into the creation endpoint.
+ *
+ * PHASE-10B: optional `compileOptions = { verseId, previewMode }` is
+ * threaded into the compiler so `payload.id` can be the numeric
+ * `verse_id` once it is known. Initial verse creation calls this twice:
+ * once before insert (preview-shaped, slug id), and once after insert
+ * to restamp the row with `verseId` so the runtime sees the canonical
+ * dispatch identity. Verse-update flows pass `verseId` directly.
  */
-function compileAndValidate(templateKey, builderConfig) {
-  const compiled = compileVersePayload(templateKey, builderConfig);
+function compileAndValidate(templateKey, builderConfig, compileOptions) {
+  const compiled = compileVersePayload(templateKey, builderConfig, compileOptions);
   if (!compiled.valid) {
     const err = new Error("Template compilation failed");
     err.code = "COMPILE_ERROR";
@@ -300,6 +324,40 @@ async function buildVersePreviewPayload({ verse, userId = null }) {
       roomCount,
       likeCount,
       lastActivityAt,
+    },
+    product: {
+      // PHASE 10B-A3 Task 6 — explicit blockMode in preview so the
+      // creation flow renders predefined vs self-verse contracts
+      // honestly without re-deriving the boolean in the UI.
+      blockMode: verse?.compiled_payload?.manifest?.kind === "self-verse"
+        ? "self_verse"
+        : "predefined",
+      verseTypeLiteral: verse?.compiled_payload?.manifest?.verseType
+        || (isPredefinedVerse ? verse?.template_key || null : "self_verse"),
+      archetype: verse?.compiled_payload?.manifest?.runtime?.archetype || null,
+      styleProfile: verse?.compiled_payload?.manifest?.runtime?.styleProfile || null,
+      defaultSurface: verse?.compiled_payload?.manifest?.runtime?.defaultSurface || 'feed',
+      capabilities: verse?.compiled_payload?.manifest?.capabilities || {},
+      surfaces: Array.isArray(verse?.compiled_payload?.manifest?.surfaces)
+        ? verse.compiled_payload.manifest.surfaces
+        : [],
+      // PHASE 10B-A2 Task 8 — preview payload exposes the
+      // archetype-defining product differences so the preview surface
+      // can render distinct layouts/posture per archetype:
+      //   - regionPolicy gives the layout shape and accepted block roles.
+      //   - behaviors[] declares the active feed/board/community/onboarding
+      //     policies that drive distinct frontend behavior.
+      //   - supportAttachment summarizes which Rora platform services
+      //     are attached to this verse.
+      regionPolicy: verse?.compiled_payload?.manifest?.runtime?.regionPolicy || null,
+      behaviors: Array.isArray(verse?.compiled_payload?.manifest?.behaviors)
+        ? verse.compiled_payload.manifest.behaviors.map((b) => ({
+            id: b?.id || null,
+            kind: b?.kind || null,
+            policy: b?.policy && typeof b.policy === "object" ? { ...b.policy } : null,
+          }))
+        : [],
+      supportAttachment: buildVerseSupportAttachment(verse, { adminPolicy: await loadSupportPolicy() }),
     },
     viewer: {
       authenticated: !!userId,
@@ -916,13 +974,18 @@ async function recordCommentActivity({
   postId,
   commentId,
   verseType,
+  verseId = null,
   commentText,
   traceId,
 }) {
   const t0 = Date.now();
 
   // actor subaccount (required)
-  const actorSubAcc = await verseModel.fetchSubAccountUser(actorUserId, verseType);
+  const actorSubAcc = await fetchSubAccountUserForRequest({
+    userId: actorUserId,
+    verseType,
+    verseId,
+  });
   if (!actorSubAcc?.id) {
     logActivityDebug(traceId, "warn", "recordCommentActivity.skip", {
       reason: "actorSubAcc_missing",
@@ -949,7 +1012,11 @@ async function recordCommentActivity({
   // fallback: if we only got ownerUserId, resolve their subacc
   if (!ownerSubAccId && ownerUserId) {
     try {
-      const ownerSub = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+      const ownerSub = await fetchSubAccountUserForRequest({
+        userId: ownerUserId,
+        verseType,
+        verseId,
+      });
       ownerSubAccId = ownerSub?.id ?? null;
     } catch (err) {
       logActivityDebug(traceId, "error", "recordCommentActivity.ownerSubAcc.error", {
@@ -4340,15 +4407,20 @@ async function activityGuardedWrite(traceId, where, ctx, fn) {
 
 
 
-async function tryUpdateDmCacheForUser({ userId, verseType, threads }) {
+async function tryUpdateDmCacheForUser({ userId = null, subAccId = null, verseType, threads }) {
   try {
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc) return null;
+    let subAcc = null;
+    if (subAccId != null) {
+      subAcc = await verseModel.fetchSubAccountById({ subAccId });
+    } else if (userId != null) {
+      subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    }
+    if (!subAcc?.id) return null;
 
     const acc = subAcc.acc_settings || {};
     const nextAcc = { ...acc, dm_threads: summarizeThreadsForCache(threads) };
 
-    return await verseModel.updateAccSettingsForUserVerse(userId, verseType, nextAcc);
+    return await verseModel.updateAccSettingsForSubAccId(subAcc.id, nextAcc);
   } catch (_) {
     // best-effort cache; never fail the request
     return null;
@@ -4373,7 +4445,7 @@ async function refreshDmCachesForSubAccIds({ verseType, subAccIds = [] }) {
             selfSubAccId: sub.id,
           });
           await tryUpdateDmCacheForUser({
-            userId: sub.user_id,
+            subAccId: sub.id,
             verseType,
             threads,
           });
@@ -4444,6 +4516,162 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
 
 function normalizeVerseType(vt) {
   return String(vt ?? "aesthetics").trim().toLowerCase();
+}
+
+function normalizeOptionalVerseType(vt) {
+  return String(vt || "").trim().toLowerCase();
+}
+
+function normalizeRuntimeVerseId(value) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
+function backfillVerseContext(ctx, { verseType, verseId }) {
+  if (!ctx) return;
+  const normalizedVerseType = normalizeOptionalVerseType(verseType);
+  if (!ctx.verseType && normalizedVerseType) {
+    ctx.verseType = normalizedVerseType;
+  }
+  if (ctx.verseId == null) {
+    const numericVerseId = normalizeRuntimeVerseId(verseId);
+    if (numericVerseId != null) ctx.verseId = numericVerseId;
+  }
+}
+
+function resolvePostRuntime(ctx, post) {
+  const postVerseType = normalizeOptionalVerseType(post?.verse_type || post?.verseType || "");
+  const postVerseId = normalizeRuntimeVerseId(post?.verse_id ?? post?.verseId);
+  const verseType = normalizeOptionalVerseType(ctx?.verseType || postVerseType);
+  const verseId = ctx?.verseId ?? postVerseId;
+  backfillVerseContext(ctx, { verseType, verseId });
+  return { verseType, verseId };
+}
+
+function isSelfVerseInstance(verseType, verseId) {
+  return normalizeOptionalVerseType(verseType) === "self-verse"
+    && normalizeRuntimeVerseId(verseId) != null;
+}
+
+function matchesSubAccountSearchQuery(subAcc, query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return true;
+
+  const profile = safeJson(subAcc?.profiledata) || {};
+  const username = String(profile?.username || "").trim().toLowerCase();
+  const displayName = String(profile?.displayName || profile?.name || "").trim().toLowerCase();
+
+  return username.startsWith(q) || displayName.startsWith(q);
+}
+
+async function listRuntimeScopedSubAccounts({ verseType, verseId, pageSize = 1000, maxRows = 10000 }) {
+  if (isSelfVerseInstance(verseType, verseId)) {
+    const scopedIds = await verseModel.listActiveMembershipSubAccIds({
+      verseId: normalizeRuntimeVerseId(verseId),
+    });
+    if (!scopedIds.length) return [];
+    return verseModel.fetchSubAccountsByIds({ subAccIds: scopedIds, verseType });
+  }
+
+  return verseModel.listSubAccountsByVerseType({ verseType, pageSize, maxRows });
+}
+
+async function fetchRuntimeTargetSubAccount({ subAccId, verseType, verseId }) {
+  const target = await verseModel.fetchSubAccountById({ subAccId });
+  if (!target) return null;
+
+  if (normalizeOptionalVerseType(target.versetype) !== normalizeOptionalVerseType(verseType)) {
+    return null;
+  }
+
+  if (isSelfVerseInstance(verseType, verseId)) {
+    const membership = await verseModel.fetchActiveMembershipBySubAccId({
+      verseId: normalizeRuntimeVerseId(verseId),
+      subAccId: target.id,
+    });
+    if (!membership) return null;
+    return { ...target, membership };
+  }
+
+  return target;
+}
+
+async function getRuntimeViewerSettings({ subAcc, userId, verseType, verseId }) {
+  const defaults = getVerseSettingsDefaults(verseType);
+
+  if (isSelfVerseInstance(verseType, verseId)) {
+    return deepMerge(defaults, verseModel.extractVerseSettingsFromSubAccRow(subAcc) || {});
+  }
+
+  try {
+    const row = await verseModel.getVerseSettingsRow({ userId, verseType });
+    return row ? deepMerge(defaults, row.settings ?? {}) : defaults;
+  } catch (_) {
+    return deepMerge(defaults, verseModel.extractVerseSettingsFromSubAccRow(subAcc) || {});
+  }
+}
+
+async function persistRuntimeViewerSettings({ subAcc, userId, verseType, verseId, settings }) {
+  const defaults = getVerseSettingsDefaults(verseType);
+  const nextSettings = isPlainObj(settings) ? settings : {};
+
+  if (isSelfVerseInstance(verseType, verseId)) {
+    const nextAcc = {
+      ...(safeJson(subAcc?.acc_settings) || {}),
+      verse_settings: nextSettings,
+    };
+    const updatedSubAcc = await verseModel.updateAccSettingsForSubAccId(subAcc.id, nextAcc);
+    return {
+      settings: deepMerge(defaults, nextSettings),
+      subAcc: updatedSubAcc,
+      updatedAt: updatedSubAcc?.updated_at ?? null,
+    };
+  }
+
+  const row = await verseModel.upsertVerseSettings({
+    userId,
+    verseType,
+    settings: nextSettings,
+  });
+
+  return {
+    settings: row?.settings ?? nextSettings,
+    subAcc,
+    updatedAt: row?.updated_at ?? null,
+  };
+}
+
+function setNestedSettingValue(source, path, value) {
+  const next = isPlainObj(source) ? sanitizeAny(source) || {} : {};
+  const parts = String(path || "").split(".").filter(Boolean);
+  if (!parts.length) return next;
+
+  let cur = next;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    const key = parts[i];
+    cur[key] = isPlainObj(cur[key]) ? { ...cur[key] } : {};
+    cur = cur[key];
+  }
+
+  cur[parts[parts.length - 1]] = value;
+  return next;
+}
+
+function deleteNestedSettingPath(source, path) {
+  const next = isPlainObj(source) ? sanitizeAny(source) || {} : {};
+  const parts = String(path || "").split(".").filter(Boolean);
+  if (!parts.length) return next;
+
+  let cur = next;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    const key = parts[i];
+    if (!isPlainObj(cur[key])) return next;
+    cur[key] = { ...cur[key] };
+    cur = cur[key];
+  }
+
+  delete cur[parts[parts.length - 1]];
+  return next;
 }
 
 function isPlainObj(x) {
@@ -4960,14 +5188,18 @@ async function buildOwnerSettingsBySubAccIdMap({ ownerSubs = [], verseType }) {
 
   if (!list.length) return bySubAccId;
 
+  const useTableSettings = normalizeOptionalVerseType(verseType) !== "self-verse";
+
   const userIds = list
     .map((sub) => Number(sub?.user_id))
     .filter((n) => Number.isInteger(n) && n > 0);
 
-  const settingsRows = await verseModel.getVerseSettingsRowsForUsers({
-    userIds,
-    verseType,
-  });
+  const settingsRows = useTableSettings
+    ? await verseModel.getVerseSettingsRowsForUsers({
+        userIds,
+        verseType,
+      })
+    : [];
 
   const settingsByUserId = new Map();
   for (const row of settingsRows || []) {
@@ -5047,7 +5279,7 @@ async function filterPostsByPrivateAccess({
   });
 }
 
-async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType }) {
+async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType, verseId = null }) {
   const ownerSubAccId = getPostOwnerSubAccId(post);
   if (ownerSubAccId == null) {
     return { canView: true, access: null, ownerSubAcc: null };
@@ -5061,8 +5293,15 @@ async function resolvePostPrivateAccess({ post, viewerSubAcc, verseType }) {
 
   if (!ownerSubAcc) {
     const ownerUserId = getPostOwnerUserId(post);
+    const runtimeVerseId =
+      verseId ??
+      normalizeRuntimeVerseId(post?.verse_id ?? post?.verseId);
     if (ownerUserId) {
-      ownerSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+      ownerSubAcc = await fetchSubAccountUserForRequest({
+        userId: ownerUserId,
+        verseType,
+        verseId: runtimeVerseId,
+      });
     }
   }
 
@@ -5109,10 +5348,15 @@ export async function verse(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
+    // PHASE-4: kernel-provided runtime context. The kernel cannot decide
+    // predefined-vs-self purely from the URL (predefined verses also have a
+    // verseId), so this handler still derives `isPredefinedVerse` from the
+    // loaded verse row. The kernel ctx provides userId / verseId here.
+    const ctx = req.verseCtx;
     const user = req.user;
     const { verseId } = req.params;
     const { verseName } = req.body;
-    const userId = user?.id;
+    const userId = ctx?.userId ?? user?.id;
 
     if (!userId) {
       return sendError(res, traceId, 401, "Unauthorized");
@@ -5189,9 +5433,12 @@ export async function verse(req, res) {
     // STEP 6: Fetch subaccount
     let subAcc;
     try {
-      subAcc = isPredefinedVerse
-        ? await verseModel.fetchSubAccountUser(userId, verseType)
-        : await verseModel.fetchSubAccountUser(userId, verseType, Number(verseId));
+      subAcc = await fetchSubAccountUserForRequest({
+        userId,
+        verseType,
+        verseId: Number(verseId),
+        modeOverride: isPredefinedVerse ? "predefined" : "self-verse",
+      });
     } catch (err) {
       logError({ traceId, where: "verse.fetchSubAccountUser", req, extra: { verseType, verseId }, err });
       return sendError(res, traceId, 500, "Failed to load subaccount");
@@ -5211,9 +5458,12 @@ export async function verse(req, res) {
       }
 
       try {
-        subAcc = isPredefinedVerse
-          ? await verseModel.fetchSubAccountUser(userId, verseType)
-          : await verseModel.fetchSubAccountUser(userId, verseType, Number(verseId));
+        subAcc = await fetchSubAccountUserForRequest({
+          userId,
+          verseType,
+          verseId: Number(verseId),
+          modeOverride: isPredefinedVerse ? "predefined" : "self-verse",
+        });
       } catch (err) {
         logError({ traceId, where: "verse.fetchSubAccountUser.afterCreate", req, extra: { verseType, verseId }, err });
         return sendError(res, traceId, 500, "Failed to load subaccount after creation");
@@ -5291,24 +5541,27 @@ export async function getVersePosts(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
-    const { verseId, verseType } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? null;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
-    if (!verseId || !verseType) {
+    if (!numericVerseId || !verseType) {
       return res.json({ posts: [], message: "Missing verseId or verseType", traceId });
     }
 
     let subAcc;
     try {
-      subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+      subAcc = await ensureSubaccount(ctx);
     } catch (err) {
       logError({
         traceId,
         where: "getVersePosts.fetchSubAccountUser",
         req,
-        extra: { verseId, verseType },
+        extra: { verseId: numericVerseId, verseType },
         err,
       });
       return sendError(res, traceId, 500, "Failed to load subaccount");
@@ -5320,13 +5573,13 @@ export async function getVersePosts(req, res) {
 
     let posts;
     try {
-      posts = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+      posts = await fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId });
     } catch (err) {
       logError({
         traceId,
         where: "getVersePosts.getVersePostsForSubaccount",
         req,
-        extra: { verseId, verseType, verseSubaccountId: subAcc.id },
+        extra: { verseId: numericVerseId, verseType, verseSubaccountId: subAcc.id },
         err,
       });
       return sendError(res, traceId, 500, "Failed to load verse posts");
@@ -5388,13 +5641,19 @@ export async function getWatchlist(req, res) {
 export async function getMessages(req, res) {
   const traceId = getTraceId(req, res);
   try {
-    const userId = req.user?.id;
-    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
@@ -5617,13 +5876,19 @@ export async function removeAestheticChatroom(req, res) {
  */
 export async function getDmThreads(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const threadIds = await verseModel.getDmMemberThreadIds({ subAccId: subAcc.id });
@@ -5635,7 +5900,7 @@ export async function getDmThreads(req, res) {
     const normalizedThreads = threads.map(normalizeVerseDmThread).filter(Boolean);
 
     // best-effort cache refresh
-    await tryUpdateDmCacheForUser({ userId, verseType, threads: normalizedThreads });
+    await tryUpdateDmCacheForUser({ subAccId: subAcc.id, verseType, threads: normalizedThreads });
 
     return res.json({ threads: normalizedThreads, subAccId: subAcc.id });
   } catch (err) {
@@ -5650,13 +5915,26 @@ export async function getDmThreads(req, res) {
  */
 export async function createDmThread(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, participantSubAccIds, title, isGroup } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const {
+      verseType: rawVerseType,
+      verseId: rawVerseId,
+      participantSubAccIds,
+      title,
+      isGroup,
+    } = req.body;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const members = uniqBigints([me.id, ...(participantSubAccIds || [])]);
@@ -5694,11 +5972,12 @@ export async function createDmThread(req, res) {
     for (const subAccId of members) {
       if (String(subAccId) === String(me.id)) continue;
 
-      const target = await verseModel.fetchSubAccountById({ subAccId });
+      const target = await fetchRuntimeTargetSubAccount({
+        subAccId,
+        verseType,
+        verseId: numericVerseId,
+      });
       if (!target) return res.status(404).json({ error: "Participant not found" });
-      if (String(target.versetype) !== String(verseType)) {
-        return res.status(400).json({ error: "Participant not in this verseType" });
-      }
 
       const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
       const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
@@ -5733,7 +6012,7 @@ export async function createDmThread(req, res) {
     // cache refresh for creator (best-effort)
     const myThreadIds = await verseModel.getDmMemberThreadIds({ subAccId: me.id });
     const myThreads = await verseModel.getDmThreadsByIds({ threadIds: myThreadIds, verseType, selfSubAccId: me.id });
-    await tryUpdateDmCacheForUser({ userId, verseType, threads: myThreads });
+    await tryUpdateDmCacheForUser({ subAccId: me.id, verseType, threads: myThreads });
 
     return res.json({ thread });
   } catch (err) {
@@ -5747,14 +6026,21 @@ export async function createDmThread(req, res) {
  */
 export async function getDmMessages(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, threadId, limit, before } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const { threadId, limit, before } = req.query;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!threadId) return res.status(400).json({ error: "Missing threadId" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const isMember = await verseModel.isSubAccMemberOfThread({
@@ -5793,16 +6079,19 @@ export async function getDmMessages(req, res) {
  */
 export async function sendDmMessage(req, res) {
   try {
-    const userId = req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
     const {
       verseType: rawVerseType,
+      verseId: rawVerseId,
       threadId: rawThreadId,
       content,
       mediaUrl: rawMediaUrl,
       mediaType: rawMediaType,
       replyToMessageId: rawReplyToMessageId,
     } = req.body || {};
-    const verseType = String(rawVerseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
     const threadId = String(rawThreadId || "").trim();
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
     const mediaType = String(rawMediaType || "").trim() || null;
@@ -5813,7 +6102,11 @@ export async function sendDmMessage(req, res) {
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!threadId) return res.status(400).json({ error: "Missing threadId" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const isMember = await verseModel.isSubAccMemberOfThread({
@@ -5951,23 +6244,22 @@ export async function sendDmMessage(req, res) {
  */
 export async function markDmThreadRead(req, res) {
   try {
-    const userId = req.session?.user?.id || req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.session?.user?.id ?? req.user?.id;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const { verseType, threadId } = req.body;
+    const { verseType: rawVerseType, verseId: rawVerseId, threadId } = req.body;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
     if (!verseType || !threadId) {
       return res.status(400).json({ error: "verseType and threadId are required" });
     }
 
-    // Find user's subaccount
-    const { data: subAcc } = await supabase
-      .from("verse_sub_accounts")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("versetype", verseType)
-      .is("deactivated_at", null)
-      .maybeSingle();
-
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(403).json({ error: "No active subaccount for this verse" });
 
     // Verify membership
@@ -5994,15 +6286,22 @@ export async function markDmThreadRead(req, res) {
 
 export async function deleteDmThread(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, threadId } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const { verseType: rawVerseType, verseId: rawVerseId, threadId } = req.body || {};
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType || !threadId) {
       return res.status(400).json({ error: "verseType and threadId are required" });
     }
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const thread = await verseModel.getDmThreadById({
@@ -6043,15 +6342,27 @@ export async function deleteDmThread(req, res) {
 
 export async function addDmGroupMembers(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, threadId, participantSubAccIds } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const {
+      verseType: rawVerseType,
+      verseId: rawVerseId,
+      threadId,
+      participantSubAccIds,
+    } = req.body || {};
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType || !threadId) {
       return res.status(400).json({ error: "verseType and threadId are required" });
     }
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const thread = await verseModel.getDmThreadById({
@@ -6078,11 +6389,12 @@ export async function addDmGroupMembers(req, res) {
       : [];
 
     for (const subAccId of candidateIds) {
-      const target = await verseModel.fetchSubAccountById({ subAccId });
+      const target = await fetchRuntimeTargetSubAccount({
+        subAccId,
+        verseType,
+        verseId: numericVerseId,
+      });
       if (!target) return res.status(404).json({ error: "Participant not found" });
-      if (String(target.versetype) !== String(verseType)) {
-        return res.status(400).json({ error: "Participant not in this verseType" });
-      }
 
       const targetSettings = verseModel.extractVerseSettingsFromSubAccRow(target);
       const allowDMs = getAtPath(targetSettings, "privacy.allowDMs") || "followers";
@@ -6118,15 +6430,27 @@ export async function addDmGroupMembers(req, res) {
 
 export async function removeDmGroupMembers(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, threadId, participantSubAccIds } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const {
+      verseType: rawVerseType,
+      verseId: rawVerseId,
+      threadId,
+      participantSubAccIds,
+    } = req.body || {};
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType || !threadId) {
       return res.status(400).json({ error: "verseType and threadId are required" });
     }
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const thread = await verseModel.getDmThreadById({
@@ -6168,15 +6492,22 @@ export async function removeDmGroupMembers(req, res) {
 
 export async function leaveDmGroup(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, threadId } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const { verseType: rawVerseType, verseId: rawVerseId, threadId } = req.body || {};
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType || !threadId) {
       return res.status(400).json({ error: "verseType and threadId are required" });
     }
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const thread = await verseModel.getDmThreadById({
@@ -6205,8 +6536,11 @@ export async function leaveDmGroup(req, res) {
 
 export async function searchVerseUsers(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType, q, limit } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
+    const { q, limit } = req.query;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -6214,12 +6548,33 @@ export async function searchVerseUsers(req, res) {
     const query = String(q || "").trim();
     if (query.length < 1) return res.json({ users: [] });
 
-    const users = await verseModel.searchSubAccounts({
-      verseType,
-      query,
-      limit: Math.min(Number(limit || 8), 20),
-      excludeUserId: userId,
-    });
+    const cappedLimit = Math.min(Number(limit || 8), 20);
+    let users = [];
+
+    if (isSelfVerseInstance(verseType, numericVerseId)) {
+      const scopedSubs = await listRuntimeScopedSubAccounts({
+        verseType,
+        verseId: numericVerseId,
+      });
+      users = scopedSubs
+        .filter((sub) => Number(sub?.user_id) !== Number(userId))
+        .filter((sub) => matchesSubAccountSearchQuery(sub, query))
+        .sort((a, b) => {
+          const aProfile = safeJson(a?.profiledata) || {};
+          const bProfile = safeJson(b?.profiledata) || {};
+          const aName = String(aProfile?.displayName || aProfile?.name || aProfile?.username || "").toLowerCase();
+          const bName = String(bProfile?.displayName || bProfile?.name || bProfile?.username || "").toLowerCase();
+          return aName.localeCompare(bName);
+        })
+        .slice(0, cappedLimit);
+    } else {
+      users = await verseModel.searchSubAccounts({
+        verseType,
+        query,
+        limit: cappedLimit,
+        excludeUserId: userId,
+      });
+    }
 
     // output sanitization
     const safe = (users || []).map((u) => ({
@@ -6239,24 +6594,29 @@ export async function searchVerseUsers(req, res) {
 
 export async function getVerseUserProfile(req, res) {
   try {
-    const userId = req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
     const { subAccId } = req.params;
-    const { verseType } = req.query;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!subAccId) return res.status(400).json({ error: "Missing subAccId" });
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const target = await verseModel.fetchSubAccountById({ subAccId });
+    const target = await fetchRuntimeTargetSubAccount({
+      subAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!target) return res.status(404).json({ error: "User not found" });
-
-    // must be same verseType
-    if (target.versetype !== verseType) {
-      return res.status(400).json({ error: "User is not in this verseType" });
-    }
 
     const targetSettings = await verseModel.getVerseSettingsForSubAccId({
       subAccId: target.id,
@@ -6364,22 +6724,29 @@ export async function getVerseUserProfile(req, res) {
 
 export async function getVerseUserConnections(req, res) {
   try {
-    const userId = req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
     const { subAccId } = req.params;
-    const { verseType } = req.query;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!subAccId) return res.status(400).json({ error: "Missing subAccId" });
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const target = await verseModel.fetchSubAccountById({ subAccId });
+    const target = await fetchRuntimeTargetSubAccount({
+      subAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!target) return res.status(404).json({ error: "User not found" });
-    if (target.versetype !== verseType) {
-      return res.status(400).json({ error: "User is not in this verseType" });
-    }
 
     const targetSettings = await verseModel.getVerseSettingsForSubAccId({
       subAccId: target.id,
@@ -6411,16 +6778,16 @@ export async function getVerseUserConnections(req, res) {
       ? targetAcc.following.map(String)
       : [];
 
-    const followingSubs = await verseModel.fetchSubAccountsByIds({
-      subAccIds: followingIds,
+    const allVerseSubs = await listRuntimeScopedSubAccounts({
       verseType,
-    });
-
-    const allVerseSubs = await verseModel.listSubAccountsByVerseType({
-      verseType,
+      verseId: numericVerseId,
       pageSize: 1000,
       maxRows: 10000,
     });
+    const allVerseSubsById = new Map((allVerseSubs || []).map((sub) => [String(sub.id), sub]));
+    const followingSubs = followingIds
+      .map((id) => allVerseSubsById.get(String(id)))
+      .filter(Boolean);
 
     const targetId = String(target.id);
     const followersSubs = allVerseSubs.filter((sub) => {
@@ -6460,20 +6827,30 @@ export async function getVerseUserConnections(req, res) {
 export async function toggleFollowUser(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
-    const { verseType, targetSubAccId } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    const { targetSubAccId } = req.body;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!targetSubAccId) return res.status(400).json({ error: "Missing targetSubAccId" });
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const target = await verseModel.fetchSubAccountById({ subAccId: targetSubAccId });
+    const target = await fetchRuntimeTargetSubAccount({
+      subAccId: targetSubAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!target) return res.status(404).json({ error: "Target not found" });
     if (String(target.id) === String(me.id)) return res.status(400).json({ error: "Cannot follow yourself" });
-    if (target.versetype !== verseType) return res.status(400).json({ error: "Target not in this verseType" });
 
     const meAcc = safeJson(me.acc_settings) || {};
     const targetAcc = safeJson(target.acc_settings) || {};
@@ -6507,11 +6884,7 @@ export async function toggleFollowUser(req, res) {
         follow_requests_received: nextTargetReqReceived,
       };
 
-      const updatedMe = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        verseType,
-        nextMeAcc
-      );
+      const updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, nextMeAcc);
       const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
         target.id,
         nextTargetAcc
@@ -6554,11 +6927,7 @@ export async function toggleFollowUser(req, res) {
           follow_requests_received: removeId(targetReq.received, meIdKey),
         };
 
-        const updatedMe = await verseModel.updateAccSettingsForUserVerse(
-          userId,
-          verseType,
-          nextMeAcc
-        );
+        const updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, nextMeAcc);
         const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
           target.id,
           nextTargetAcc
@@ -6585,11 +6954,7 @@ export async function toggleFollowUser(req, res) {
         follow_requests_received: nextTargetReqReceived,
       };
 
-      const updatedMe = await verseModel.updateAccSettingsForUserVerse(
-        userId,
-        verseType,
-        nextMeAcc
-      );
+      const updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, nextMeAcc);
       const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
         target.id,
         nextTargetAcc
@@ -6620,7 +6985,7 @@ export async function toggleFollowUser(req, res) {
                 requesterSubAccId: me.id,
                 intent: {
                   type: "OPEN_USER_OVERLAY",
-                  payload: { subAccId: me.id, verseType },
+                  payload: { subAccId: me.id, verseType, verseId: numericVerseId },
                 },
               },
               dedupeKey: `${verseType}:follow_request:${target.id}:${me.id}`,
@@ -6655,11 +7020,7 @@ export async function toggleFollowUser(req, res) {
       follow_requests_received: nextTargetReqReceived,
     };
 
-    const updatedMe = await verseModel.updateAccSettingsForUserVerse(
-      userId,
-      verseType,
-      nextMeAcc
-    );
+    const updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, nextMeAcc);
     const updatedTarget = await verseModel.updateAccSettingsForSubAccId(
       target.id,
       nextTargetAcc
@@ -6685,7 +7046,7 @@ export async function toggleFollowUser(req, res) {
             actor,
             intent: {
               type: "OPEN_USER_OVERLAY",
-              payload: { subAccId: me.id },
+              payload: { subAccId: me.id, verseType, verseId: numericVerseId },
             },
             dedupeKey: `${verseType}:follow:${target.id}:${me.id}`,
           });
@@ -6709,8 +7070,11 @@ export async function toggleFollowUser(req, res) {
 export async function respondFollowRequest(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
-    const { verseType, requesterSubAccId, decision } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
+    const { requesterSubAccId, decision } = req.body || {};
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -6721,14 +7085,19 @@ export async function respondFollowRequest(req, res) {
       return res.status(400).json({ error: "decision must be 'accept' or 'deny'" });
     }
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const requester = await verseModel.fetchSubAccountById({ subAccId: requesterSubAccId });
+    const requester = await fetchRuntimeTargetSubAccount({
+      subAccId: requesterSubAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!requester) return res.status(404).json({ error: "Requester not found" });
-    if (String(requester.versetype) !== String(verseType)) {
-      return res.status(400).json({ error: "Requester not in this verseType" });
-    }
 
     const meIdKey = String(me.id);
     const requesterIdKey = String(requester.id);
@@ -6774,11 +7143,7 @@ export async function respondFollowRequest(req, res) {
       follow_requests_sent: removeId(requesterReq.sent, meIdKey),
     };
 
-    const updatedMe = await verseModel.updateAccSettingsForUserVerse(
-      userId,
-      verseType,
-      nextMeAcc
-    );
+    const updatedMe = await verseModel.updateAccSettingsForSubAccId(me.id, nextMeAcc);
     const updatedRequester = await verseModel.updateAccSettingsForSubAccId(
       requester.id,
       nextRequesterAcc
@@ -6834,7 +7199,7 @@ export async function respondFollowRequest(req, res) {
                   : "This account declined your request.",
               intent: {
                 type: "OPEN_USER_OVERLAY",
-                payload: { subAccId: me.id, verseType },
+                payload: { subAccId: me.id, verseType, verseId: numericVerseId },
               },
             },
             dedupeKey: `${verseType}:follow_request_result:${me.id}:${requester.id}:${action}`,
@@ -6859,10 +7224,11 @@ export async function respondFollowRequest(req, res) {
 export async function getChatMessages(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
     const {
-      verseType,
-      channelKey,
+      verseType: rawVerseType,
+      channelKey: rawChannelKey,
       limit,
       before,
       verseId: rawVerseId,
@@ -6870,7 +7236,9 @@ export async function getChatMessages(req, res) {
       // routing whenever the caller provides it.
       room_id: rawRoomId,
     } = req.query;
-    const chatVerseId = rawVerseId != null ? Number(rawVerseId) : null;
+    const verseType = String(ctx?.verseType || rawVerseType || "").trim();
+    const channelKey = String(rawChannelKey || "").trim();
+    const chatVerseId = rawVerseId != null ? (ctx?.verseId ?? Number(rawVerseId)) : (ctx?.verseId ?? null);
     const requestedRoomId = rawRoomId != null && rawRoomId !== ""
       ? Number(rawRoomId)
       : null;
@@ -6895,21 +7263,6 @@ export async function getChatMessages(req, res) {
       });
     }
 
-    let subAcc = await verseModel.fetchSubAccountUser(
-      userId,
-      verseType,
-      chatVerseId != null ? chatVerseId : undefined
-    );
-    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
-
-    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
-      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
-      if (ensured?.subAcc) subAcc = ensured.subAcc;
-      if (ensured?.snapshot) snapshot = ensured.snapshot;
-    }
-
-    // Resolve is_predefined for channel scoping
     let isPredefined = true;
     if (chatVerseId != null) {
       const { data: vRow } = await supabase
@@ -6920,11 +7273,32 @@ export async function getChatMessages(req, res) {
       isPredefined = vRow?.is_predefined ?? true;
     }
 
-    const routing = resolveChatChannelForSnapshot({
+    let subAcc = await fetchSubAccountUserForRequest({
+      userId,
       verseType,
-      requestedChannelKey: channelKey,
-      snapshot,
+      verseId: chatVerseId,
+      modeOverride: isPredefined ? "predefined" : "self-verse",
     });
+    if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
+
+    let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
+      if (ensured?.subAcc) subAcc = ensured.subAcc;
+      if (ensured?.snapshot) snapshot = ensured.snapshot;
+    }
+
+    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+      ? resolveChatChannelForSnapshot({
+          verseType,
+          requestedChannelKey: channelKey,
+          snapshot,
+        })
+      : {
+          channelKey: String(channelKey),
+          source: "requested",
+          reason: isPredefined ? null : "self_verse_runtime",
+        };
 
     const resolvedChannelKey = scopeChatChannelKey({
       verseId: chatVerseId,
@@ -6968,7 +7342,8 @@ export async function getChatMessages(req, res) {
 export async function sendChatMessage(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
     const {
       verseType: rawVerseType,
       channelKey: rawChannelKey,
@@ -6981,12 +7356,12 @@ export async function sendChatMessage(req, res) {
       // and the legacy (verseType, channelKey) routing is bypassed.
       room_id: rawRoomId,
     } = req.body || {};
-    const verseType = String(rawVerseType || "").trim();
+    const verseType = String(ctx?.verseType || rawVerseType || "").trim();
     const channelKey = String(rawChannelKey || "").trim();
     const replyToId = String(rawReplyToId || "").trim() || null;
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
     const mediaType = String(rawMediaType || "").trim() || null;
-    const sendVerseId = rawSendVerseId != null ? Number(rawSendVerseId) : null;
+    const sendVerseId = rawSendVerseId != null ? (ctx?.verseId ?? Number(rawSendVerseId)) : (ctx?.verseId ?? null);
     const requestedRoomId = rawRoomId != null && rawRoomId !== ""
       ? Number(rawRoomId)
       : null;
@@ -7030,15 +7405,16 @@ export async function sendChatMessage(req, res) {
       sendIsPredefined = svRow?.is_predefined ?? true;
     }
 
-    let subAcc = await verseModel.fetchSubAccountUser(
+    let subAcc = await fetchSubAccountUserForRequest({
       userId,
       verseType,
-      !sendIsPredefined && sendVerseId != null ? sendVerseId : undefined
-    );
+      verseId: sendVerseId,
+      modeOverride: sendIsPredefined ? "predefined" : "self-verse",
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -7062,11 +7438,17 @@ export async function sendChatMessage(req, res) {
     // look up the verse's default 'main' room when verseId is known; the
     // legacy (verseType, channelKey) routing is always computed and used as
     // the fallback so existing callers keep working unchanged.
-    const routing = resolveChatChannelForSnapshot({
-      verseType,
-      requestedChannelKey: channelKey,
-      snapshot,
-    });
+    const routing = sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+      ? resolveChatChannelForSnapshot({
+          verseType,
+          requestedChannelKey: channelKey,
+          snapshot,
+        })
+      : {
+          channelKey: String(channelKey),
+          source: "requested",
+          reason: sendIsPredefined ? null : "self_verse_runtime",
+        };
 
     const resolvedChannelKey = scopeChatChannelKey({
       verseId: sendVerseId,
@@ -7147,29 +7529,57 @@ export async function sendChatMessage(req, res) {
 export async function heartbeatChatPresence(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
-    const { verseType, channelKey } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = String(ctx?.verseType || req.body?.verseType || "").trim();
+    const channelKey = String(req.body?.channelKey || "").trim();
+    const heartbeatVerseId = ctx?.verseId ?? (req.body?.verseId != null ? Number(req.body.verseId) : null);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let isPredefined = true;
+    if (heartbeatVerseId != null) {
+      const { data: vRow } = await supabase
+        .from("verses")
+        .select("is_predefined")
+        .eq("verse_id", heartbeatVerseId)
+        .maybeSingle();
+      isPredefined = vRow?.is_predefined ?? true;
+    }
+
+    let subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: heartbeatVerseId,
+      modeOverride: isPredefined ? "predefined" : "self-verse",
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
     }
 
-    const routing = resolveChatChannelForSnapshot({
-      verseType,
-      requestedChannelKey: channelKey,
-      snapshot,
+    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+      ? resolveChatChannelForSnapshot({
+          verseType,
+          requestedChannelKey: channelKey,
+          snapshot,
+        })
+      : {
+          channelKey: String(channelKey),
+          source: "requested",
+          reason: isPredefined ? null : "self_verse_runtime",
+        };
+    const resolvedChannelKey = scopeChatChannelKey({
+      verseId: heartbeatVerseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined,
     });
-    const resolvedChannelKey = routing?.channelKey || String(channelKey);
 
     await verseModel.upsertChatPresence({ verseType, channelKey: resolvedChannelKey, subAccId: subAcc.id });
     return res.json({
@@ -7190,29 +7600,57 @@ export async function heartbeatChatPresence(req, res) {
 export async function getChatSummary(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
-    const { verseType, channelKey } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = String(ctx?.verseType || req.query?.verseType || "").trim();
+    const channelKey = String(req.query?.channelKey || "").trim();
+    const summaryVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let isPredefined = true;
+    if (summaryVerseId != null) {
+      const { data: vRow } = await supabase
+        .from("verses")
+        .select("is_predefined")
+        .eq("verse_id", summaryVerseId)
+        .maybeSingle();
+      isPredefined = vRow?.is_predefined ?? true;
+    }
+
+    let subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: summaryVerseId,
+      modeOverride: isPredefined ? "predefined" : "self-verse",
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
     }
 
-    const routing = resolveChatChannelForSnapshot({
-      verseType,
-      requestedChannelKey: channelKey,
-      snapshot,
+    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+      ? resolveChatChannelForSnapshot({
+          verseType,
+          requestedChannelKey: channelKey,
+          snapshot,
+        })
+      : {
+          channelKey: String(channelKey),
+          source: "requested",
+          reason: isPredefined ? null : "self_verse_runtime",
+        };
+    const resolvedChannelKey = scopeChatChannelKey({
+      verseId: summaryVerseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined,
     });
-    const resolvedChannelKey = routing?.channelKey || String(channelKey);
 
     const [latestMessage, presence] = await Promise.all([
       verseModel.getLatestRoomMessage({
@@ -7258,29 +7696,58 @@ export async function getChatSummary(req, res) {
 export async function getActiveChatMembers(req, res) {
   try {
     const traceId = getTraceId(req, res);
-    const userId = req.user?.id;
-    const { verseType, channelKey, windowSec, limit } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = String(ctx?.verseType || req.query?.verseType || "").trim();
+    const channelKey = String(req.query?.channelKey || "").trim();
+    const { windowSec, limit } = req.query;
+    const membersVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey) return res.status(400).json({ error: "Missing channelKey" });
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let isPredefined = true;
+    if (membersVerseId != null) {
+      const { data: vRow } = await supabase
+        .from("verses")
+        .select("is_predefined")
+        .eq("verse_id", membersVerseId)
+        .maybeSingle();
+      isPredefined = vRow?.is_predefined ?? true;
+    }
+
+    let subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: membersVerseId,
+      modeOverride: isPredefined ? "predefined" : "self-verse",
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
     }
 
-    const routing = resolveChatChannelForSnapshot({
-      verseType,
-      requestedChannelKey: channelKey,
-      snapshot,
+    const routing = isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE
+      ? resolveChatChannelForSnapshot({
+          verseType,
+          requestedChannelKey: channelKey,
+          snapshot,
+        })
+      : {
+          channelKey: String(channelKey),
+          source: "requested",
+          reason: isPredefined ? null : "self_verse_runtime",
+        };
+    const resolvedChannelKey = scopeChatChannelKey({
+      verseId: membersVerseId,
+      channelKey: routing?.channelKey || String(channelKey),
+      isPredefined,
     });
-    const resolvedChannelKey = routing?.channelKey || String(channelKey);
 
     const rows = await verseModel.getActiveChatMembers({
       verseType,
@@ -7398,10 +7865,14 @@ export async function getFeed(req, res) {
 
   try {
     await refreshAestheticsIfNeeded();
-    const userId = req.user?.id;
+
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? null;
 
     const {
-      verseType,
       aestheticId,
       limit = 60,
       seedText,
@@ -7415,23 +7886,43 @@ export async function getFeed(req, res) {
       contentFamily,
     } = req.query;
 
+    // PHASE-5: read the manifest's declared feed family. If the request did
+    // not pin a contentFamily, the manifest provides the verse's declared
+    // default. The manifest is `null` for predefined rows that pre-date
+    // Phase 5; in that case we keep the legacy "no implicit default" path.
+    const manifest = await ensureManifest(ctx);
+    const manifestFeedFamily = manifest?.runtime?.feedFamily || null;
+
+    // PHASE-6: read the declared `feed.sort` behavior policy. When the
+    // client did not pin a `sort` query, the manifest's `defaultSort`
+    // becomes the effective sort. Predefined rows with no manifest fall
+    // back to legacy behavior (sort defaults to undefined → trending by
+    // ranking). `effectiveSort` normalizes case and is the single sort
+    // value consulted by every downstream branch in this handler.
+    const feedSortPolicy = await resolveBehavior(ctx, "feed.sort");
+    const declaredDefaultSort = feedSortPolicy?.defaultSort || null;
+    const clientSort = typeof sort === "string" && sort.trim()
+      ? sort.trim().toLowerCase()
+      : null;
+    const effectiveSort = clientSort || declaredDefaultSort || null;
+
     // V2 — explicit content_family filter (for video_short rail, text_only reader, etc.)
     const requestedContentFamily =
       typeof contentFamily === "string" && FEED_V2_CONTENT_FAMILIES.has(contentFamily)
         ? contentFamily
-        : null;
+        : (manifestFeedFamily && FEED_V2_CONTENT_FAMILIES.has(manifestFeedFamily) ? manifestFeedFamily : null);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     // NOTE: promoteEligibleSeedAssets moved to background job (Wave 3) — no longer runs in feed path
 
     // Part 10: fetch followed subaccount IDs in parallel with posts
     const [allPostsRaw, followedIds] = await Promise.all([
-      verseModel.getVersePostsForSubaccount(userId, subAcc.id),
+      fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId }),
       verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
     ]);
     const followedSubaccountIds = new Set(followedIds);
@@ -7491,7 +7982,9 @@ export async function getFeed(req, res) {
       }
     }
 
-    const preferLatestPool = String(sort || "").toLowerCase() === "latest";
+    // PHASE-6: pool-sizing reads `effectiveSort` so the manifest-declared
+    // default reaches both pool sizing and the chronological branch below.
+    const preferLatestPool = effectiveSort === "latest";
     const feedPoolLimit = hasSeedSignals || discoveryMode
       ? 2200
       : (preferLatestPool ? 2600 : 1600);
@@ -7742,7 +8235,9 @@ export async function getFeed(req, res) {
     });
 
     // sort=latest → pure chronological; otherwise score-based (trending / for_you)
-    if (sort === "latest") {
+    // PHASE-6: `effectiveSort` honors the manifest-declared default when
+    // the client did not pin a `sort` query.
+    if (effectiveSort === "latest") {
       scored.sort((a, b) => {
         if (b.createdAtMs !== a.createdAtMs) return b.createdAtMs - a.createdAtMs;
         const ia = BigInt(String(a.post.id));
@@ -7785,7 +8280,7 @@ export async function getFeed(req, res) {
       const lastTime = Number(cur.t);
       const lastId = BigInt(String(cur.i));
 
-      if (sort === "latest") {
+      if (effectiveSort === "latest") {
         gated = scored.filter((x) => {
           const t = Number(x.createdAtMs || 0);
           const i = BigInt(String(x.post.id));
@@ -7815,7 +8310,7 @@ export async function getFeed(req, res) {
     // ── Wave 3: Explore slots ─────────────────────────────────────────
     // Reserve 10% of feed positions for explore posts (from outside user's top aesthetics)
     // Only for taste-based feeds (not seed/discovery queries, not latest sort)
-    if (!seedVecNorm && sort !== "latest" && page.length >= 6) {
+    if (!seedVecNorm && effectiveSort !== "latest" && page.length >= 6) {
       try {
         const exploreCount = Math.max(1, Math.floor(pageSize * 0.1));
         const explorePosts = await getExplorePosts(userId, verseType, subAcc, exploreCount, candidates, followedSubaccountIds);
@@ -7925,8 +8420,19 @@ export async function logFeedEvent(req, res) {
 
   try {
     await refreshAestheticsIfNeeded();
-    const userId = req.user?.id;
-    const { verseType, postId, eventType, sessionId, weight, meta } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const {
+      verseType: rawVerseType,
+      verseId: rawVerseId,
+      postId,
+      eventType,
+      sessionId,
+      weight,
+      meta,
+    } = req.body;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized", traceId });
     if (!verseType) return res.status(400).json({ error: "Missing verseType", traceId });
@@ -7938,7 +8444,11 @@ export async function logFeedEvent(req, res) {
       return res.status(400).json({ error: "Missing postId", traceId });
     }
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
     // ── Moderation: skip event logging for moderated content ──
@@ -8232,14 +8742,17 @@ export async function getSeedAssetItem(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const userId = req.user?.id;
-    const { verseType, assetId } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const { assetId } = req.query;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!assetId || !isUuidLike(assetId)) return sendError(res, traceId, 400, "Invalid assetId");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const asset = await seedAssetModel.getSeedAssetById(String(assetId));
@@ -8278,15 +8791,29 @@ export async function logSeedAssetEvent(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
-    const { verseType, assetId, eventType, eventValue, metadata } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const {
+      verseType: rawVerseType,
+      verseId: rawVerseId,
+      assetId,
+      eventType,
+      eventValue,
+      metadata,
+    } = req.body;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized", traceId });
     if (!verseType) return res.status(400).json({ error: "Missing verseType", traceId });
     if (!assetId || !isUuidLike(assetId)) return res.status(400).json({ error: "Invalid assetId", traceId });
     if (!eventType) return res.status(400).json({ error: "Missing eventType", traceId });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
     const asset = await seedAssetModel.getSeedAssetById(String(assetId));
@@ -8500,8 +9027,12 @@ export async function getFeedItem(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
-    const { verseType, postId, relatedLimit = 24 } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? null;
+    const { postId, relatedLimit = 24 } = req.query;
     const seedAssetId = extractSeedAssetIdFromPostId(postId);
     let resolvedPostId = postId;
 
@@ -8535,10 +9066,10 @@ export async function getFeedItem(req, res) {
       p?.text ??
       "";
 
-    // 1) subaccount
+    // 1) subaccount (kernel-resolved, lazy)
     let subAcc;
     try {
-      subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+      subAcc = await ensureSubaccount(ctx);
     } catch (err) {
       logError({ traceId, where: "getFeedItem.fetchSubAccountUser", req, extra: { userId, verseType }, err });
       return sendError(res, traceId, 500, "Failed to fetch subaccount");
@@ -8593,7 +9124,7 @@ export async function getFeedItem(req, res) {
     // 2) posts
     let posts;
     try {
-      const postsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+      const postsRaw = await fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId });
       posts = await filterPostsByPrivateAccess({
         posts: postsRaw,
         viewerSubAcc: subAcc,
@@ -9157,17 +9688,20 @@ export async function getFeedItem(req, res) {
 export async function getWatchPostItem(req, res) {
   const traceId = getTraceId(req, res);
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? null;
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
     const { postId } = req.params;
-    const verseType = String(req.query?.verseType || "").trim();
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const viewerSubAcc = await ensureSubaccount(ctx);
     if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
@@ -9235,13 +9769,16 @@ export async function getSearchHistory(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
-    const { verseType } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const rows = await verseModel.listSearchHistory(subAcc.id, verseType, 10);
@@ -9267,8 +9804,11 @@ export async function submitSearch(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
-    const { verseType, query, searchId } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const { verseType: rawVerseType, verseId: rawVerseId, query, searchId } = req.body;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(rawVerseId);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized", traceId });
     if (!verseType) return res.status(400).json({ error: "Missing verseType", traceId });
@@ -9278,18 +9818,26 @@ export async function submitSearch(req, res) {
       return res.status(400).json({ error: "Missing query", traceId });
     }
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType", traceId });
 
     let mySettings = null;
     try {
-      mySettings = await verseModel.getVerseSettings({
+      mySettings = await getRuntimeViewerSettings({
+        subAcc,
         userId,
         verseType,
-        defaults: getVerseSettingsDefaults(verseType),
+        verseId: numericVerseId,
       });
     } catch (_) {
-      mySettings = verseModel.extractVerseSettingsFromSubAccRow(subAcc);
+      mySettings = deepMerge(
+        getVerseSettingsDefaults(verseType),
+        verseModel.extractVerseSettingsFromSubAccRow(subAcc) || {}
+      );
     }
 
     const saveSearchHistory = getAtPath(mySettings || {}, "discovery.saveSearchHistory");
@@ -9468,15 +10016,21 @@ export async function submitSearch(req, res) {
 
 export async function deleteSearchHistory(req, res) {
   try {
-    const userId = req.user?.id;
-    const { verseType } = req.query;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? req.user?.id;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
     const { id } = req.params;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!id) return res.status(400).json({ error: "Missing id" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({
+      userId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     await verseModel.deleteSearchHistoryEntry(id, subAcc.id, verseType);
@@ -9489,15 +10043,40 @@ export async function deleteSearchHistory(req, res) {
 
 export async function createAestheticPost(req, res) {
   try {
-    const { userId } = getAuthIds(req);
-
     const traceId = getTraceId(req);
-
     const meta = safeJsonParse(req.body?.meta, {});
 
-    const verseType = meta.verseType || "aesthetics";
+    // PHASE-4: kernel runtime context. The kernel cannot parse multipart
+    // `body.meta` (JSON string), so verseType/verseId are derived locally and
+    // back-filled onto ctx so ensureSubaccount can use the substrate path.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const numericVerseId = ctx?.verseId ?? (meta.verseId == null ? null : Number(meta.verseId) || null);
+    // PHASE 10B-A2 Task 7 — fence the silent "aesthetics" fallback. When a
+    // self-verse instance is in flight (numericVerseId present), the verse
+    // type must come from the kernel runtime context or the request meta;
+    // we refuse to invent it. Predefined Aesthetics posts (no instance id,
+    // no kernel ctx, legacy mount) keep the legacy default.
+    const explicitVerseType = ctx?.verseType || meta.verseType || null;
+    if (numericVerseId != null && !explicitVerseType) {
+      logger.error({
+        context: "createAestheticPost",
+        verseId: numericVerseId,
+        userId,
+      }, "Self-verse post create missing verseType — refusing silent fallback");
+      return res.status(400).json({
+        ok: false,
+        error: "Self-verse post requires verseType in runtime context.",
+        code: "SELF_VERSE_MISSING_VERSE_TYPE",
+      });
+    }
+    const verseType = explicitVerseType || "aesthetics";
+    if (ctx) {
+      ctx.verseType = verseType;
+      if (ctx.verseId == null) ctx.verseId = numericVerseId;
+    }
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) throw new Error("No subaccount found for verseType");
 
     const files = Array.isArray(req.files) ? req.files : [];
@@ -9521,7 +10100,16 @@ export async function createAestheticPost(req, res) {
       userId,
       verseSubaccountId: subAcc.id,
       verseType,
-      verseId: meta.verseId || "aesthetics",
+      verseId: resolveSelfVersePostVerseId({
+        // PHASE-10B: declare mode explicitly so the substrate boundary
+        // refuses silent versetype-fallback in self-verse paths. If a
+        // numericVerseId is supplied, the caller knows the instance.
+        mode: numericVerseId ? "self-verse" : "predefined",
+        verseType,
+        verseId: numericVerseId,
+        userId,
+        context: "createAestheticPost",
+      }),
       caption,
       media,
       hashtags,
@@ -9565,11 +10153,33 @@ export async function createAestheticPost(req, res) {
 
 export async function updateAestheticPost(req, res) {
   try {
-    const { userId } = getAuthIds(req);
-
     const meta = safeJsonParse(req.body?.meta, {});
-    const verseType = meta.verseType || "aesthetics";
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const numericVerseId = ctx?.verseId ?? (meta.verseId == null ? null : Number(meta.verseId) || null);
+    // PHASE 10B-A2 Task 7 — same fence on the update path.
+    const explicitVerseType = ctx?.verseType || meta.verseType || null;
+    if (numericVerseId != null && !explicitVerseType) {
+      logger.error({
+        context: "updateAestheticPost",
+        verseId: numericVerseId,
+        userId,
+      }, "Self-verse post update missing verseType — refusing silent fallback");
+      return res.status(400).json({
+        ok: false,
+        error: "Self-verse post update requires verseType in runtime context.",
+        code: "SELF_VERSE_MISSING_VERSE_TYPE",
+      });
+    }
+    const verseType = explicitVerseType || "aesthetics";
+    if (ctx) {
+      ctx.verseType = verseType;
+      if (ctx.verseId == null) ctx.verseId = numericVerseId;
+    }
     const files = Array.isArray(req.files) ? req.files : [];
+
+    const subAcc = await ensureSubaccount(ctx);
+    if (!subAcc) throw new Error("No subaccount found for verseType");
 
     const postIdRaw = meta.postId;
     if (postIdRaw == null) throw new Error("Missing postId");
@@ -9590,7 +10200,7 @@ export async function updateAestheticPost(req, res) {
       userId,
       postId,
       verseType,
-      verseId: meta.verseId || null,
+      verseId: numericVerseId ? String(numericVerseId) : null,
       caption,
       media,
       hashtags,
@@ -9615,8 +10225,9 @@ export async function updateAestheticPost(req, res) {
 
 export async function getAestheticPost(req, res) {
   try {
-    const { userId } = getAuthIds(req);
-    const verseTypeInput = String(req.query?.verseType || "").trim().toLowerCase();
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseTypeInput = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
 
     const postIdRaw = req.query?.postId;
     if (postIdRaw == null) throw new Error("Missing postId");
@@ -9634,7 +10245,12 @@ export async function getAestheticPost(req, res) {
       String(postRow?.verse_type || "").trim().toLowerCase() ||
       AESTHETIC_VERSE_TYPE;
 
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const verseIdFromQuery = ctx?.verseId ?? req.query?.verseId;
+    const verseIdFromPost = postRow?.verse_id;
+    const numericVerseId =
+      (verseIdFromQuery != null ? Number(verseIdFromQuery) : Number(verseIdFromPost)) || null;
+
+    const viewerSubAcc = await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!viewerSubAcc) {
       return res.status(404).json({ ok: false, error: "No subaccount found for verseType" });
     }
@@ -9643,6 +10259,7 @@ export async function getAestheticPost(req, res) {
       post: postRow,
       viewerSubAcc,
       verseType,
+      verseId: numericVerseId,
     });
     if (!access.canView) {
       return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
@@ -9663,22 +10280,24 @@ export async function likeVersePost(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     const { postId } = req.params;
-    const { verseType } = req.body; 
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
-
     const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+    const { verseType, verseId: numericVerseId } = resolvePostRuntime(ctx, postForAccess);
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
@@ -9717,12 +10336,20 @@ export async function likeVersePost(req, res) {
           if (!recipientSubAccId) {
             const ownerUserId = post?.user_id ?? post?.userId ?? null;
             if (ownerUserId) {
-              const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+              const recipientSubAcc = await fetchSubAccountUserForRequest({
+                userId: ownerUserId,
+                verseType,
+                verseId: numericVerseId,
+              });
               recipientSubAccId = recipientSubAcc?.id ?? null;
             }
           }
 
-          const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+          const actorSubAcc = await fetchSubAccountUserForRequest({
+            userId,
+            verseType,
+            verseId: numericVerseId,
+          });
 
           logActivityDebug(traceId, "info", "likeVersePost.activity.resolved", {
             postId: Number(postId),
@@ -9839,22 +10466,24 @@ export async function getVersePostComments(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     const { postId } = req.params;
-    const verseType = String(req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
-
     const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+    const { verseType } = resolvePostRuntime(ctx, postForAccess);
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
@@ -9885,12 +10514,12 @@ export async function createVersePostComment(req, res) {
   let postForComment = null;
 
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     const { postId } = req.params;
-    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
@@ -9904,14 +10533,16 @@ export async function createVersePostComment(req, res) {
       return res.status(400).json({ error: "Invalid parent_comment_id", traceId });
     }
 
-    // enforce access + allowComments
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
-
     const raw = await verseModel.getVersePost({ userId, postId });
     const post = Array.isArray(raw) ? raw[0] : raw;
     postForComment = post;
     if (!post) return sendError(res, traceId, 404, "Post not found");
+    const { verseType, verseId: numericVerseId } = resolvePostRuntime(ctx, post);
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    // enforce access + allowComments
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const postAccess = await resolvePostPrivateAccess({
       post,
@@ -9953,13 +10584,21 @@ export async function createVersePostComment(req, res) {
           if (!recipientSubAccId) {
             const ownerUserId = postForComment?.user_id ?? postForComment?.userId ?? null;
             if (ownerUserId) {
-              const recipientSubAcc = await verseModel.fetchSubAccountUser(ownerUserId, verseType);
+              const recipientSubAcc = await fetchSubAccountUserForRequest({
+                userId: ownerUserId,
+                verseType,
+                verseId: numericVerseId,
+              });
               recipientSubAccId = recipientSubAcc?.id ?? null;
             }
           }
 
           // skip if missing or self
-          const actorSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+          const actorSubAcc = await fetchSubAccountUserForRequest({
+            userId,
+            verseType,
+            verseId: numericVerseId,
+          });
 
           if(!recipientSubAccId || !actorSubAcc?.id || String(recipientSubAccId) === String(actorSubAcc.id)){
             // skip activity write for self-comment or missing IDs
@@ -9973,6 +10612,7 @@ export async function createVersePostComment(req, res) {
                 async () =>
                   recordCommentActivity({
                     verseType,
+                    verseId: numericVerseId,
                     postId: Number(postId),
                     actorUserId: userId,
                     commentText: text,
@@ -10035,22 +10675,24 @@ export async function viewVersePost(req, res) {
   const traceId = getTraceId(req, res);
 
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     const { postId } = req.params;
-    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
-    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!/^\d+$/.test(String(postId))) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
-
     const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
+    const { verseType } = resolvePostRuntime(ctx, postForAccess);
+    if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
+
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
@@ -10100,19 +10742,20 @@ export async function getAestheticExplore(req, res) {
   try {
     await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
-    const { verseType } = req.query;
+    const { verseType, verseId } = req.query;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const numericVerseId = verseId == null ? null : Number(verseId) || null;
+    const subAcc = await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const limitTrending = Math.min(Number(req.query.limitTrending || 24), 60);
     const limitEmergent = Math.min(Number(req.query.limitEmergent || 6), 24);
 
     // All posts visible in the verse for this subaccount (capped pool for stable latency at scale)
-    const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    const allPostsRaw = await fetchSelfVerseFeedPool({ userId, viewerSubaccountId: subAcc.id, verseId: numericVerseId });
     const allPosts = await filterPostsByPrivateAccess({
       posts: allPostsRaw,
       viewerSubAcc: subAcc,
@@ -10315,11 +10958,13 @@ export async function getAestheticDiscovery(req, res) {
 
     const userId = req.user?.id;
     const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const verseIdRaw = req.query?.verseId;
+    const numericVerseId = verseIdRaw == null ? null : Number(verseIdRaw) || null;
     const limit = Math.min(Math.max(Number(req.query?.limit) || 6, 1), 12);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
@@ -10429,13 +11074,16 @@ export async function getActivity(req, res) {
 
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType, unreadOnly, limit, beforeAt, beforeId } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const { unreadOnly, limit, beforeAt, beforeId } = req.query;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const items = await verseModel.listActivities({
@@ -10463,13 +11111,15 @@ export async function getActivityUnreadCount(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType } = req.query;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
 
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = await ensureSubaccount(ctx);
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const n = await verseModel.countUnreadActivities({ recipientSubAccId: subAcc.id, verseType });
@@ -10490,13 +11140,15 @@ export async function markActivityRead(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType, ids } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const { ids } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const updated = await verseModel.markActivitiesRead({
@@ -10521,13 +11173,14 @@ export async function markAllActivityRead(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const updated = await verseModel.markAllActivitiesRead({
@@ -10550,13 +11203,15 @@ export async function markActivityUnread(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType, ids } = req.body;
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const { ids } = req.body;
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const updated = await verseModel.markActivitiesUnread({
@@ -10580,13 +11235,15 @@ export async function deleteActivity(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const { verseType, ids } = req.body || {};
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const { ids } = req.body || {};
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx ? await ensureSubaccount(ctx) : await fetchSubAccountUserForRequest({ userId, verseType });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const deleted = await verseModel.deleteActivities({
@@ -10612,8 +11269,10 @@ export async function uploadVerseProfileMedia(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const verseType = normalizeVerseType(req.body?.verseType || req.query?.verseType);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeVerseType(ctx?.verseType || req.body?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId || req.query?.verseId);
     const kindRaw = String(req.body?.kind || req.query?.kind || "").trim().toLowerCase();
     const kind = kindRaw === "banner" || kindRaw === "pfp" ? kindRaw : null;
     const file = req.file || null;
@@ -10626,7 +11285,9 @@ export async function uploadVerseProfileMedia(req, res) {
       return sendError(res, traceId, 400, "Profile media must be an image file");
     }
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const folder = safeFolderPath(
@@ -10659,15 +11320,36 @@ export async function getVerseSettings(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
-    const verseType = normalizeVerseType(req.query?.verseType);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
+    const verseType = normalizeVerseType(ctx?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
     // Keep consistent with the rest of the verse layer: resolve subaccount first.
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
+    if (isSelfVerseInstance(verseType, numericVerseId)) {
+      const settings = await getRuntimeViewerSettings({
+        subAcc,
+        userId,
+        verseType,
+        verseId: numericVerseId,
+      });
+
+      return res.json({
+        ok: true,
+        verseType,
+        settings,
+        updatedAt: subAcc?.updated_at ?? null,
+        traceId,
+      });
+    }
 
     const row = await verseModel.getVerseSettingsRow({ userId, verseType });
 
@@ -10712,24 +11394,37 @@ export async function patchVerseSettings(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     const { verseType: rawVerseType, patch } = req.body ?? {};
     const verseType = normalizeVerseType(rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(patch)) return sendError(res, traceId, 400, "patch must be an object");
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const cleanPatch = sanitizeAny(patch);
-    const row = await verseModel.patchVerseSettings({
+    const currentSettings = await getRuntimeViewerSettings({
+      subAcc,
       userId,
       verseType,
-      patch: cleanPatch,
-      defaults: getVerseSettingsDefaults(verseType),
+      verseId: numericVerseId,
     });
+    const nextSettings = deepMerge(currentSettings, cleanPatch);
+    const persisted = await persistRuntimeViewerSettings({
+      subAcc,
+      userId,
+      verseType,
+      verseId: numericVerseId,
+      settings: nextSettings,
+    });
+    subAcc = persisted.subAcc || subAcc;
 
     if (isPlainObj(cleanPatch.profile)) {
       subAcc = await syncProfileSettingsToSubAccount({
@@ -10744,9 +11439,9 @@ export async function patchVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: row?.settings ?? deepMerge(getVerseSettingsDefaults(verseType), cleanPatch),
+      settings: persisted.settings ?? nextSettings,
       subAccount: subAcc ?? null,
-      updatedAt: row?.updated_at ?? null,
+      updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
   } catch (err) {
@@ -10764,23 +11459,30 @@ export async function replaceVerseSettings(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     const { verseType: rawVerseType, settings } = req.body ?? {};
     const verseType = normalizeVerseType(rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!isPlainObj(settings)) return sendError(res, traceId, 400, "settings must be an object");
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const clean = sanitizeAny(settings);
-    const row = await verseModel.upsertVerseSettings({
+    const persisted = await persistRuntimeViewerSettings({
+      subAcc,
       userId,
       verseType,
+      verseId: numericVerseId,
       settings: clean,
     });
+    subAcc = persisted.subAcc || subAcc;
 
     if (isPlainObj(clean.profile)) {
       subAcc = await syncProfileSettingsToSubAccount({
@@ -10795,9 +11497,9 @@ export async function replaceVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: row?.settings ?? clean,
+      settings: persisted.settings ?? clean,
       subAccount: subAcc ?? null,
-      updatedAt: row?.updated_at ?? null,
+      updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
   } catch (err) {
@@ -10815,22 +11517,29 @@ export async function resetVerseSettings(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     const { verseType: rawVerseType } = req.body ?? {};
     const verseType = normalizeVerseType(rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const defaults = getVerseSettingsDefaults(verseType);
-    const row = await verseModel.upsertVerseSettings({
+    const persisted = await persistRuntimeViewerSettings({
+      subAcc,
       userId,
       verseType,
+      verseId: numericVerseId,
       settings: defaults,
     });
+    subAcc = persisted.subAcc || subAcc;
 
     if (isPlainObj(defaults.profile)) {
       subAcc = await syncProfileSettingsToSubAccount({
@@ -10845,9 +11554,9 @@ export async function resetVerseSettings(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: row?.settings ?? defaults,
+      settings: persisted.settings ?? defaults,
       subAccount: subAcc ?? null,
-      updatedAt: row?.updated_at ?? null,
+      updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
   } catch (err) {
@@ -10865,32 +11574,44 @@ export async function setVerseSettingPath(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     const { verseType: rawVerseType, path, value } = req.body ?? {};
     const verseType = normalizeVerseType(rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!path) return sendError(res, traceId, 400, "Missing path");
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
     const cleanValue = sanitizeAny(value);
-    const row = await verseModel.setVerseSettingPath({
+    const currentSettings = await getRuntimeViewerSettings({
+      subAcc,
       userId,
       verseType,
-      path,
-      value: cleanValue,
-      defaults: getVerseSettingsDefaults(verseType),
+      verseId: numericVerseId,
     });
+    const nextSettings = setNestedSettingValue(currentSettings, path, cleanValue);
+    const persisted = await persistRuntimeViewerSettings({
+      subAcc,
+      userId,
+      verseType,
+      verseId: numericVerseId,
+      settings: nextSettings,
+    });
+    subAcc = persisted.subAcc || subAcc;
 
     if (String(path).startsWith("profile")) {
       let profileSettings = null;
       if (String(path) === "profile" && isPlainObj(cleanValue)) {
         profileSettings = cleanValue;
       } else {
-        const settingsFromRow = row?.settings && isPlainObj(row.settings) ? row.settings : {};
+        const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
         profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : null;
       }
 
@@ -10908,9 +11629,9 @@ export async function setVerseSettingPath(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: row?.settings ?? null,
+      settings: persisted.settings ?? nextSettings,
       subAccount: subAcc ?? null,
-      updatedAt: row?.updated_at ?? null,
+      updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
   } catch (err) {
@@ -10928,26 +11649,39 @@ export async function deleteVerseSettingPath(req, res) {
   res.setHeader("Vary", "Cookie");
 
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     const { verseType: rawVerseType, path } = req.body ?? {};
     const verseType = normalizeVerseType(rawVerseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!path) return sendError(res, traceId, 400, "Missing path");
 
-    let subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    let subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const row = await verseModel.deleteVerseSettingPath({
+    const currentSettings = await getRuntimeViewerSettings({
+      subAcc,
       userId,
       verseType,
-      path,
-      defaults: getVerseSettingsDefaults(verseType),
+      verseId: numericVerseId,
     });
+    const nextSettings = deleteNestedSettingPath(currentSettings, path);
+    const persisted = await persistRuntimeViewerSettings({
+      subAcc,
+      userId,
+      verseType,
+      verseId: numericVerseId,
+      settings: nextSettings,
+    });
+    subAcc = persisted.subAcc || subAcc;
 
     if (String(path).startsWith("profile")) {
-      const settingsFromRow = row?.settings && isPlainObj(row.settings) ? row.settings : {};
+      const settingsFromRow = persisted.settings && isPlainObj(persisted.settings) ? persisted.settings : {};
       const profileSettings = isPlainObj(settingsFromRow.profile) ? settingsFromRow.profile : {};
       subAcc = await syncProfileSettingsToSubAccount({
         subAcc,
@@ -10961,9 +11695,9 @@ export async function deleteVerseSettingPath(req, res) {
     return res.json({
       ok: true,
       verseType,
-      settings: row?.settings ?? null,
+      settings: persisted.settings ?? nextSettings,
       subAccount: subAcc ?? null,
-      updatedAt: row?.updated_at ?? null,
+      updatedAt: persisted.updatedAt ?? null,
       traceId,
     });
   } catch (err) {
@@ -10979,20 +11713,23 @@ export async function deleteVerseSettingPath(req, res) {
 
 export async function listBoards(req, res) {
   try {
-    const verseType = String(req.query.verseType || "").trim();
+    const ctx = req.verseCtx;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
     if (!verseType) {
       return res.status(400).json({ error: "verseType is required" });
     }
 
-    // Route has no requireAuth, so req.user is not set. Read from session directly.
     const sessionUser = req.session?.user || req.user || null;
-    let userId = sessionUser?.id || sessionUser?.user_id || null;
+    const userId = ctx?.userId ?? sessionUser?.id ?? sessionUser?.user_id ?? null;
 
     let viewerSubAcc = null;
     let viewerSubAccId = null;
     if (userId) {
       try {
-        viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAcc = ctx
+          ? await ensureSubaccount(ctx)
+          : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
         viewerSubAccId = viewerSubAcc?.id || null;
       } catch {
         viewerSubAccId = null;
@@ -11014,12 +11751,13 @@ export async function listBoards(req, res) {
       }
     }
 
-    const targetSubAcc = await verseModel.fetchSubAccountById({ subAccId });
+    const targetSubAcc = await fetchRuntimeTargetSubAccount({
+      subAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!targetSubAcc) {
       return res.status(404).json({ error: "User not found" });
-    }
-    if (String(targetSubAcc.versetype) !== String(verseType)) {
-      return res.status(400).json({ error: "User is not in this verseType" });
     }
 
     const targetSettings = await verseModel.getVerseSettingsForSubAccId({
@@ -11083,7 +11821,9 @@ export async function listBoards(req, res) {
 export async function getBoard(req, res) {
   try {
     const boardId = String(req.params.boardId || "").trim();
-    const verseType = String(req.query.verseType || "").trim();
+    const ctx = req.verseCtx;
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
 
     if (!boardId) {
       return res.status(400).json({ error: "boardId is required" });
@@ -11095,12 +11835,14 @@ export async function getBoard(req, res) {
     // viewer subaccount is optional (for private board access checks)
     // Read directly from session since this route has no requireAuth middleware
     const sessionUser = req.session?.user || req.user || null;
-    const userId = sessionUser?.id || sessionUser?.user_id || null;
+    const userId = ctx?.userId ?? sessionUser?.id ?? sessionUser?.user_id ?? null;
     let viewerSubAcc = null;
     let viewerSubAccId = null;
     if (userId && verseType) {
       try {
-        viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+        viewerSubAcc = ctx
+          ? await ensureSubaccount(ctx)
+          : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
         viewerSubAccId = viewerSubAcc?.id || null;
       } catch {
         viewerSubAccId = null;
@@ -11129,20 +11871,26 @@ export async function getBoard(req, res) {
       board?.subAccountId ??
       null;
     if (ownerSubAccId != null) {
-      const ownerSubAcc = await verseModel.fetchSubAccountById({ subAccId: ownerSubAccId });
-      if (ownerSubAcc && String(ownerSubAcc.versetype) === String(verseType)) {
-        const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
-          subAccId: ownerSubAcc.id,
-          verseType,
-        });
-        const access = buildPrivateAccessState({
-          viewerSubAcc,
-          targetSubAcc: ownerSubAcc,
-          targetSettings: ownerSettings,
-        });
-        if (!access.canViewPrivateContent) {
-          return res.status(403).json({ error: "Account is private", privacy: access });
-        }
+      const ownerSubAcc = await fetchRuntimeTargetSubAccount({
+        subAccId: ownerSubAccId,
+        verseType,
+        verseId: numericVerseId,
+      });
+      if (!ownerSubAcc) {
+        return res.status(404).json({ error: "Board not found" });
+      }
+
+      const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
+        subAccId: ownerSubAcc.id,
+        verseType,
+      });
+      const access = buildPrivateAccessState({
+        viewerSubAcc,
+        targetSubAcc: ownerSubAcc,
+        targetSettings: ownerSettings,
+      });
+      if (!access.canViewPrivateContent) {
+        return res.status(403).json({ error: "Account is private", privacy: access });
       }
     }
 
@@ -11170,12 +11918,14 @@ export async function getBoard(req, res) {
 
 export async function createBoard(req, res) {
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const verseType = String(req.body?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
     const name = req.body?.name;
     const description = req.body?.description ?? "";
     const rawIsPrivate = req.body?.isPrivate;
@@ -11189,7 +11939,9 @@ export async function createBoard(req, res) {
       return res.status(400).json({ error: "verseType is required" });
     }
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc?.id) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
@@ -11238,7 +11990,8 @@ export async function createBoard(req, res) {
 
 export async function updateBoard(req, res) {
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
@@ -11248,13 +12001,16 @@ export async function updateBoard(req, res) {
     // Fall back to req.body for backwards compat if body parser ever runs first.
     const q = req.query || {};
     const b = req.body || {};
-    const verseType = String(q.verseType || b.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || q.verseType || b.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(q.verseId || b.verseId);
     const file = req.file || null;
 
     if (!boardId) return res.status(400).json({ error: "boardId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc?.id) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
@@ -11312,18 +12068,22 @@ export async function updateBoard(req, res) {
 
 export async function deleteBoard(req, res) {
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
     const boardId = String(req.params.boardId || "").trim();
-    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId || req.query?.verseId);
 
     if (!boardId) return res.status(400).json({ error: "boardId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc?.id) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
@@ -11345,20 +12105,24 @@ export async function deleteBoard(req, res) {
 export async function addPostToBoard(req, res) {
   const traceId = getTraceId(req, res);
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
     const boardId = String(req.params.boardId || "").trim();
-    const verseType = String(req.body?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId);
     const postId = String(req.body?.postId || "").trim();
 
     if (!boardId) return res.status(400).json({ error: "boardId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
     if (!postId) return res.status(400).json({ error: "postId is required" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc?.id) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
@@ -11369,11 +12133,24 @@ export async function addPostToBoard(req, res) {
     });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+    const postRuntime = resolvePostRuntime(ctx, postForAccess);
+    if (!postRuntime.verseType) {
+      return res.status(400).json({ error: "Post verseType is required" });
+    }
+    if (postRuntime.verseType !== verseType) {
+      return res.status(400).json({ error: "Post verse mismatch" });
+    }
+    if (
+      isSelfVerseInstance(verseType, numericVerseId)
+      && normalizeRuntimeVerseId(postRuntime.verseId) !== normalizeRuntimeVerseId(numericVerseId)
+    ) {
+      return res.status(400).json({ error: "Post not in this verse instance" });
+    }
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
       viewerSubAcc: subAcc,
-      verseType,
+      verseType: postRuntime.verseType,
     });
     if (!postAccess.canView) {
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
@@ -11395,22 +12172,24 @@ export async function addPostToBoard(req, res) {
       offset: 0,
     });
 
-    applyTasteSignalFromPostInteraction({
-      userId,
-      verseType,
-      postId: Number(postId),
-      eventType: "save",
-      traceId,
-      refreshTracker: true,
-    }).catch((err) => {
-      trackerLog(traceId, "taste_after_save_failed", {
+    if (verseType === AESTHETIC_VERSE_TYPE) {
+      applyTasteSignalFromPostInteraction({
         userId,
         verseType,
         postId: Number(postId),
-        boardId: Number(boardId),
-        err: safeErr(err),
+        eventType: "save",
+        traceId,
+        refreshTracker: true,
+      }).catch((err) => {
+        trackerLog(traceId, "taste_after_save_failed", {
+          userId,
+          verseType,
+          postId: Number(postId),
+          boardId: Number(boardId),
+          err: safeErr(err),
+        });
       });
-    });
+    }
 
     return res.json({
       ok: true,
@@ -11427,20 +12206,24 @@ export async function addPostToBoard(req, res) {
 
 export async function removePostFromBoard(req, res) {
   try {
-    const { userId } = getAuthIds(req);
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId ?? getAuthIds(req).userId;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
     const boardId = String(req.params.boardId || "").trim();
     const postId = String(req.params.postId || req.body?.postId || "").trim();
-    const verseType = String(req.body?.verseType || req.query?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType || req.query?.verseType);
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.body?.verseId || req.query?.verseId);
 
     if (!boardId) return res.status(400).json({ error: "boardId is required" });
     if (!postId) return res.status(400).json({ error: "postId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
+    const subAcc = ctx
+      ? await ensureSubaccount(ctx)
+      : await fetchSubAccountUserForRequest({ userId, verseType, verseId: numericVerseId });
     if (!subAcc?.id) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
@@ -11466,22 +12249,24 @@ export async function removePostFromBoard(req, res) {
 
 export async function getPostSaves(req, res) {
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     const { postId } = req.params;
-    const verseType = String(req.query.verseType || "").trim();
     const limit = Number(req.query.limit ?? 80);
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!postId) return res.status(400).json({ error: "postId is required" });
     if (!/^\d+$/.test(String(postId))) return res.status(400).json({ error: "Invalid postId" });
-    if (!verseType) return res.status(400).json({ error: "verseType is required" });
-
-    const viewerSubAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!viewerSubAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+    const { verseType } = resolvePostRuntime(ctx, postForAccess);
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const viewerSubAcc = await ensureSubaccount(ctx);
+    if (!viewerSubAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
@@ -11504,22 +12289,24 @@ export async function getPostSaves(req, res) {
 
 export async function getMyBoardSavesForPost(req, res) {
   try {
-    const { userId } = getAuthIds(req);
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
     const postId = String(req.query.postId || "").trim();
-    const verseType = String(req.query.verseType || "").trim();
 
     if (!postId) return res.status(400).json({ error: "postId is required" });
     if (!/^\d+$/.test(postId)) return res.status(400).json({ error: "Invalid postId" });
-    if (!verseType) return res.status(400).json({ error: "verseType is required" });
-
-    const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
-    if (!subAcc?.id) return res.status(404).json({ error: "Verse subaccount not found" });
 
     const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
+    const { verseType } = resolvePostRuntime(ctx, postForAccess);
+    if (!verseType) return res.status(400).json({ error: "verseType is required" });
+
+    const subAcc = await ensureSubaccount(ctx);
+    if (!subAcc?.id) return res.status(404).json({ error: "Verse subaccount not found" });
 
     const postAccess = await resolvePostPrivateAccess({
       post: postForAccess,
@@ -11545,9 +12332,12 @@ export async function getMyBoardSavesForPost(req, res) {
 
 export async function getSubAccountPosts(req, res) {
   try {
-    const userId = req.user?.id;
+    // PHASE-4: kernel-provided runtime context.
+    const ctx = req.verseCtx;
+    const userId = ctx?.userId;
+    const verseType = ctx?.verseType;
+    const numericVerseId = ctx?.verseId ?? normalizeRuntimeVerseId(req.query?.verseId);
     const { subAccId } = req.params;
-    const verseType = String(req.query.verseType || "").trim();
     const limit = Number(req.query.limit ?? 50);
     const offset = Number(req.query.offset ?? 0);
 
@@ -11555,14 +12345,15 @@ export async function getSubAccountPosts(req, res) {
     if (!subAccId) return res.status(400).json({ error: "subAccId is required" });
     if (!verseType) return res.status(400).json({ error: "verseType is required" });
 
-    const me = await verseModel.fetchSubAccountUser(userId, verseType);
+    const me = await ensureSubaccount(ctx);
     if (!me) return res.status(404).json({ error: "No subaccount found for verseType" });
 
-    const target = await verseModel.fetchSubAccountById({ subAccId });
+    const target = await fetchRuntimeTargetSubAccount({
+      subAccId,
+      verseType,
+      verseId: numericVerseId,
+    });
     if (!target) return res.status(404).json({ error: "User not found" });
-    if (String(target.versetype) !== String(verseType)) {
-      return res.status(400).json({ error: "User is not in this verseType" });
-    }
 
     const targetSettings = await verseModel.getVerseSettingsForSubAccId({
       subAccId: target.id,
@@ -11651,6 +12442,28 @@ export async function createVerseInstance(req, res) {
       governance: mergeVerseGovernance(null, governancePatchResult.governance),
     });
 
+    // PHASE-10B: now that we have the canonical numeric verse_id,
+    // restamp the compiled payload's dispatch id and clear preview
+    // mode so the runtime sees a published self-verse identity. This
+    // mirrors the pattern used for verse-update recompiles below.
+    try {
+      const stamped = compileAndValidate(template_key, builder_config, {
+        verseId: newVerse.verse_id,
+      });
+      const restamped = await verseModel.patchVerseAdminConfig(newVerse.verse_id, {
+        compiled_payload: stamped,
+      });
+      compiled_payload = stamped;
+      if (restamped) {
+        newVerse.compiled_payload = stamped;
+      }
+    } catch (restampErr) {
+      logger.warn(
+        { err: restampErr, verseId: newVerse.verse_id, traceId },
+        "Phase 10B compile-restamp after insertVerseInstance failed; row keeps preview-shaped compiled_payload"
+      );
+    }
+
     // Create owner subaccount + membership
     await subAccCreation(user, template_key, newVerse.verse_id, "owner");
 
@@ -11689,7 +12502,12 @@ export async function createVerseInstance(req, res) {
     }
 
     // Load subaccount back
-    const subaccount = await verseModel.fetchSubAccountUser(userId, template_key, newVerse.verse_id);
+    const subaccount = await fetchSubAccountUserForRequest({
+      userId,
+      verseType: template_key,
+      verseId: newVerse.verse_id,
+      modeOverride: "self-verse",
+    });
 
     return res.status(201).json({
       message: "Verse created",
@@ -11826,22 +12644,84 @@ export async function updateVerseAdminConfig(req, res) {
       });
     }
 
+    // PHASE-8: dry-run support. When the owner panel wants to preview the
+    // safety classification of a candidate change before applying, it
+    // sends `dryRun: true` (or `?dryRun=1`). The handler classifies the
+    // patch and returns the impact summary without persisting anything.
+    const dryRun =
+      req.body?.dryRun === true
+      || String(req.query?.dryRun || "").toLowerCase() === "1"
+      || String(req.query?.dryRun || "").toLowerCase() === "true";
+
     const incomingConfig = req.body.builder_config || {};
     const governancePatchResult = normalizeIncomingGovernancePatch(req.body?.governance);
     if (governancePatchResult.error) {
       return res.status(400).json({ error: governancePatchResult.error, traceId });
     }
 
+    // PHASE 10B-A2 Task 4 — accept owner behavior patches. Shape:
+    //   req.body.behaviors = { 'feed.sort': { defaultSort: 'latest' }, ... }
+    // Each key must match an entry in CONTROL_REGISTRY whose pathRoot
+    // is "manifest.behaviors" and whose role is OWNER + CONTROL.
+    // Unknown ids are refused by the classifier; valid ids fold into
+    // `mergedConfig.behaviorOverrides` and the compiler emits the merged
+    // policy on every recompile.
+    const incomingBehaviors = req.body?.behaviors;
+    const behaviorsPatchProvided =
+      incomingBehaviors && typeof incomingBehaviors === "object" && !Array.isArray(incomingBehaviors);
+
+    // PHASE-8: classify the patch through the control taxonomy + mutation
+    // safety model BEFORE doing any work. The classification is returned
+    // on every response (apply or dry-run) so the UI can surface impact
+    // chips, member-warn lines, and confirmation states honestly.
+    const impact = classifyAdminConfigPatch({
+      currentVerse: verse,
+      builderConfigPatch: incomingConfig,
+      governancePatch: governancePatchResult.provided ? governancePatchResult.governance : null,
+      behaviorsPatch: behaviorsPatchProvided ? incomingBehaviors : null,
+    });
+
+    if (shouldBlockPatch(impact.summary)) {
+      return res.status(400).json({
+        error: "Patch contains a locked control",
+        code: "CONTROL_LOCKED",
+        impact,
+        traceId,
+      });
+    }
+
     // If slug is changing, check uniqueness
     if (incomingConfig.slug && incomingConfig.slug !== verse.builder_config?.slug) {
       const slugCheck = await verseModel.fetchVerseBySlug(incomingConfig.slug);
       if (slugCheck && slugCheck.verse_id !== verseId) {
-        return res.status(409).json({ error: "Slug already taken", code: "SLUG_TAKEN", traceId });
+        return res.status(409).json({ error: "Slug already taken", code: "SLUG_TAKEN", impact, traceId });
       }
     }
 
     // Merge config
     const mergedConfig = { ...verse.builder_config, ...incomingConfig };
+
+    // PHASE 10B-A2 Task 4 — fold behavior overrides into the persisted
+    // builder_config. The compiler reads `builder_config.behaviorOverrides`
+    // on every recompile and merges it on top of archetype defaults.
+    if (behaviorsPatchProvided) {
+      const existingOverrides =
+        (verse.builder_config && verse.builder_config.behaviorOverrides && typeof verse.builder_config.behaviorOverrides === "object")
+          ? verse.builder_config.behaviorOverrides
+          : {};
+      const nextOverrides = { ...existingOverrides };
+      for (const [behaviorId, patchVal] of Object.entries(incomingBehaviors)) {
+        if (!patchVal || typeof patchVal !== "object" || Array.isArray(patchVal)) continue;
+        // Allow `null` — handled above by isPlainObject; here it means
+        // "owner sent {} -> reset to archetype default" if the field map
+        // is empty. Empty maps are preserved as-is so the compiler still
+        // sees the override entry and falls back inside its own merge.
+        const incoming = patchVal.policy && typeof patchVal.policy === "object" ? patchVal.policy : patchVal;
+        nextOverrides[behaviorId] = { ...(existingOverrides[behaviorId] || {}), ...incoming };
+      }
+      mergedConfig.behaviorOverrides = nextOverrides;
+    }
+
     const nextGovernance = governancePatchResult.provided
       ? mergeVerseGovernance(verse.governance, governancePatchResult.governance)
       : normalizeVerseGovernance(verse.governance);
@@ -11876,12 +12756,37 @@ export async function updateVerseAdminConfig(req, res) {
     // Compile & validate
     let compiled_payload;
     try {
-      compiled_payload = compileAndValidate(verse.template_key, mergedConfig);
+      // PHASE-10B: this is an update of an existing verse, so the numeric
+      // verse_id is known and threaded into the compiler so the recompiled
+      // payload carries the canonical dispatch identity (not the slug).
+      compiled_payload = compileAndValidate(verse.template_key, mergedConfig, {
+        verseId,
+      });
     } catch (compileErr) {
       return res.status(400).json({
         error: compileErr.message,
         code: compileErr.code || "COMPILE_ERROR",
         details: compileErr.details || [],
+        impact,
+        traceId,
+      });
+    }
+
+    // PHASE-8: dry-run path returns the would-be next state without
+    // persisting. The compiled_payload is computed but discarded; the
+    // owner panel uses this to render a preview of the upcoming manifest
+    // and to show the impact summary before the owner confirms.
+    if (dryRun) {
+      return res.json({
+        message: "Dry-run classification",
+        dryRun: true,
+        impact,
+        preview: {
+          builder_config: mergedConfig,
+          compiled_payload,
+          governance: nextGovernance,
+          payload_version_next: (verse.payload_version || 1) + 1,
+        },
         traceId,
       });
     }
@@ -11900,6 +12805,45 @@ export async function updateVerseAdminConfig(req, res) {
       invalidateVerseInternalModerationCache(verseId);
     }
 
+    // PHASE 11A Task 2 — durable owner audit. Apply path only; dry-run
+    // returned earlier without writing. Captures the before/after surface
+    // the owner can actually mutate (builder_config, governance) plus the
+    // safety-classifier impact summary.
+    recordOwnerAuditEvent({
+      verseId,
+      actorUserId: userId,
+      actionType: OWNER_AUDIT_ACTIONS.CONFIG_PATCHED,
+      targetType: "verse",
+      targetId: String(verseId),
+      summary: buildConfigPatchSummary({
+        incomingConfig,
+        governanceProvided: governancePatchResult.provided,
+        behaviorsProvided: behaviorsPatchProvided,
+      }),
+      beforeState: {
+        builder_config: verse.builder_config || null,
+        governance:     verse.governance || null,
+        slug:           verse.slug || null,
+        visibility:     verse.visibility || null,
+        payload_version: verse.payload_version || 1,
+      },
+      afterState: {
+        builder_config:  updated.builder_config || mergedConfig,
+        governance:      governancePatchResult.provided ? nextGovernance : (updated.governance || verse.governance),
+        slug:            updated.slug || mergedConfig.slug,
+        visibility:      updated.visibility,
+        payload_version: updated.payload_version,
+      },
+      impact,
+      metadata: {
+        behaviorsPatchProvided,
+        governancePatchProvided: governancePatchResult.provided,
+      },
+      traceId,
+    }).catch((auditErr) => {
+      logError({ traceId, where: "updateVerseAdminConfig.audit", req, err: auditErr });
+    });
+
     return res.json({
       message: "Verse updated",
       verse: {
@@ -11908,11 +12852,49 @@ export async function updateVerseAdminConfig(req, res) {
         routes: compiled_payload.routes,
         governance: normalizeVerseGovernance(updated.governance),
       },
+      impact,
       traceId,
     });
   } catch (err) {
     logError({ traceId, where: "updateVerseAdminConfig", req, err });
     return sendError(res, traceId, 500, "Failed to update verse config");
+  }
+}
+
+// PHASE 11A Task 2 — short summary string for owner audit rows. Kept
+// terse so it fits the audit table summary column without drowning the
+// actual before/after JSON.
+function buildConfigPatchSummary({ incomingConfig, governanceProvided, behaviorsProvided }) {
+  const parts = [];
+  const fields = incomingConfig && typeof incomingConfig === "object" ? Object.keys(incomingConfig) : [];
+  if (fields.length > 0) {
+    parts.push(`config:[${fields.slice(0, 6).join(",")}${fields.length > 6 ? "…" : ""}]`);
+  }
+  if (governanceProvided) parts.push("governance");
+  if (behaviorsProvided)  parts.push("behaviors");
+  return parts.length ? `Owner config patch — ${parts.join(" + ")}` : "Owner config patch";
+}
+
+// PHASE-8: GET /verses/:id/admin/overview
+// Owner-only. Returns the canonical control-plane snapshot the owner
+// control room renders. Reads through verseModel + the live manifest
+// + governance + the control taxonomy + the Rora assistance posture
+// model. Owner authorization is enforced by requireVerseOwner inside
+// buildOwnerControlOverview, which throws ControlPlaneAuthError on
+// failure.
+export async function getVerseControlOverview(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId  = req.user?.id;
+    const verseId = Number(req.params.id);
+    const overview = await buildOwnerControlOverview({ verseId, userId });
+    return res.json({ ...overview, traceId });
+  } catch (err) {
+    if (err instanceof ControlPlaneAuthError) {
+      return res.status(err.status).json({ error: err.message, code: err.code, traceId });
+    }
+    logError({ traceId, where: "getVerseControlOverview", req, err });
+    return sendError(res, traceId, 500, "Failed to load control overview");
   }
 }
 
@@ -12107,11 +13089,38 @@ export async function acceptVerseInvite(req, res) {
     const verse = await verseModel.fetchVerseById(invite.verse_id);
     if (!verse) return sendError(res, traceId, 404, "Verse not found");
 
+    // PHASE-10B: surface the compiled defaultSurface so the frontend
+    // entry-path helper (resolveVerseEntryPath) can route to the verse's
+    // declared landing surface instead of a hardcoded /feed.
+    const defaultSurface =
+      verse.compiled_payload?.manifest?.runtime?.defaultSurface || null;
+    const manifest =
+      verse.compiled_payload?.manifest && typeof verse.compiled_payload.manifest === "object"
+        ? verse.compiled_payload.manifest
+        : null;
+
     // Check existing membership (idempotent)
     const existingMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
     if (existingMembership) {
       // Already a member — return success without incrementing invite
-      const subaccount = await verseModel.fetchSubAccountUser(userId, verse.template_key, verse.verse_id);
+      let subaccount = await fetchSubAccountUserForRequest({
+        userId,
+        verseType: verse.template_key,
+        verseId: verse.verse_id,
+        modeOverride: "self-verse",
+      });
+      if (!subaccount?.id) {
+        await subAccCreation(user, verse.template_key, verse.verse_id, existingMembership.role || "member");
+        subaccount = await fetchSubAccountUserForRequest({
+          userId,
+          verseType: verse.template_key,
+          verseId: verse.verse_id,
+          modeOverride: "self-verse",
+        });
+      }
+      if (!subaccount?.id) {
+        return sendError(res, traceId, 500, "Membership exists but verse identity is unavailable");
+      }
       return res.json({
         message: "Joined successfully",
         verse: {
@@ -12121,9 +13130,14 @@ export async function acceptVerseInvite(req, res) {
           template_key: verse.template_key,
           visibility: verse.visibility,
           routes: verse.compiled_payload?.routes || {},
+          manifest,
+          defaultSurface,
         },
         subAcc: subaccount,
-        membership: { role: "member", joined_at: new Date().toISOString() },
+        membership: {
+          role: existingMembership.role || "member",
+          joined_at: existingMembership.joined_at || new Date().toISOString(),
+        },
         traceId,
       });
     }
@@ -12143,14 +13157,43 @@ export async function acceptVerseInvite(req, res) {
       return res.status(410).json({ error: "This invite has reached its usage limit", code: "INVITE_EXHAUSTED", traceId });
     }
 
-    // Upsert membership
-    await verseModel.upsertMembership(invite.verse_id, userId, "member");
-
-    // Create subaccount + membership (upsert handles existing)
+    // Create subaccount + membership. The identity layer owns the
+    // instance-native `(user_id, verse_id)` coordinate and writes the
+    // membership with the resolved subaccount_id.
     await subAccCreation(user, verse.template_key, verse.verse_id, "member");
 
     // Load subaccount
-    const subaccount = await verseModel.fetchSubAccountUser(userId, verse.template_key, verse.verse_id);
+    const subaccount = await fetchSubAccountUserForRequest({
+      userId,
+      verseType: verse.template_key,
+      verseId: verse.verse_id,
+      modeOverride: "self-verse",
+    });
+    if (!subaccount?.id) {
+      return sendError(res, traceId, 500, "Verse identity is unavailable after invite accept");
+    }
+
+    // PHASE 11A Task 4 — owner audit: new member joined via invite.
+    // Only fired on the new-membership branch; the idempotent already-member
+    // return above skips this so re-clicking an invite does not flood audit.
+    recordOwnerAuditEvent({
+      verseId: verse.verse_id,
+      actorUserId: userId,
+      actorSubaccountId: subaccount?.id ?? subaccount?.subaccount_id ?? null,
+      actionType: OWNER_AUDIT_ACTIONS.MEMBER_JOINED,
+      targetType: "user",
+      targetId: String(userId),
+      summary: `User ${user?.username || userId} joined verse via invite`,
+      metadata: {
+        joinPath: "invite_accept",
+        inviteId: invite.id,
+        inviteToken: invite.token || null,
+        templateKey: verse.template_key || null,
+      },
+      traceId,
+    }).catch((auditErr) => {
+      logError({ traceId, where: "acceptVerseInvite.audit", req, err: auditErr });
+    });
 
     return res.json({
       message: "Joined successfully",
@@ -12161,6 +13204,8 @@ export async function acceptVerseInvite(req, res) {
         template_key: verse.template_key,
         visibility: verse.visibility,
         routes: verse.compiled_payload?.routes || {},
+        manifest,
+        defaultSurface,
       },
       subAcc: subaccount,
       membership: { role: "member", joined_at: new Date().toISOString() },

@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: shared core (canonical boundary-aware example)
+// Policy: Cleanly branches on `is_predefined` to gate moderation behavior between predefined and self-verse paths. This is the reference pattern for shared-core boundary awareness — see lines around 91–104.
+// Future-phase repair: none anticipated; later phases adding boundary-aware shared code should follow this pattern.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 /**
  * Moderation Hooks — Integration Layer
  *

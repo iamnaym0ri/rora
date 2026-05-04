@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, EllipsisVertical, Search, X } from "lucide-react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
 import "../../verse.css";
@@ -31,16 +31,21 @@ function formatThreadPreview(text) {
 }
 
 export default function DmThreadsBlock({ data, ui }) {
-  const { emitIntent, routeState, userSubAccount, verseName, isAestheticTablet, tabletSection, verseRooms } = useVerse();
+  const { emitIntent, routeState, userSubAccount, isAestheticTablet, tabletSection, verseRooms } = useVerse();
+  const runtime = useVerseRuntime();
 
-  const verseType = data?.verseType || userSubAccount?.versetype || verseName;
+  const verseType = data?.verseType || runtime.verseType;
+  const verseId = runtime.verseId;
   const isTabletMessages = isAestheticTablet && tabletSection === "messages";
   const defaultPublicRoom = Array.isArray(verseRooms)
     ? verseRooms.find((room) => room?.is_private !== true)
     : null;
+  const fallbackRoomKey = runtime.mode === "self-verse" && verseId
+    ? `verse-${verseId}-global`
+    : "aesthetics-global";
   const requestedGlobalKey = String(
     defaultPublicRoom?.name ||
-    `${String(verseType || verseName || "aesthetics").trim().toLowerCase()}-global`
+    (verseType ? `${String(verseType).trim().toLowerCase()}-global` : fallbackRoomKey)
   ).trim();
 
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
@@ -154,11 +159,11 @@ export default function DmThreadsBlock({ data, ui }) {
 
     try {
       const threadReq = axios.get("/verses/dm/threads", {
-        params: { verseType },
+        params: { verseType, verseId },
       });
       const globalReq = isTabletMessages
         ? axios.get("/verses/chat/summary", {
-            params: { verseType, channelKey: requestedGlobalKey },
+            params: { verseType, verseId, channelKey: requestedGlobalKey },
           })
         : Promise.resolve({ data: { summary: null } });
 
@@ -184,7 +189,7 @@ export default function DmThreadsBlock({ data, ui }) {
         setLoadedOnce(true);
       }
     }
-  }, [isTabletMessages, normalizeThread, requestedGlobalKey, verseType]);
+  }, [isTabletMessages, normalizeThread, requestedGlobalKey, verseId, verseType]);
 
   useEffect(() => {
     void refreshThreads();
@@ -209,8 +214,8 @@ export default function DmThreadsBlock({ data, ui }) {
     if (!hasCachedDmThreads && /^dm-\d+$/i.test(String(first.id))) return;
 
     autoSelectedRef.current = true;
-    intent("OPEN_DM_THREAD", { threadId: first.threadId || first.id, label: first.title });
-  }, [active, chatMode, hasCachedDmThreads, intent, isAestheticTablet, loadedOnce, threads]);
+    intent("OPEN_DM_THREAD", { threadId: first.threadId || first.id, label: first.title, verseType, verseId });
+  }, [active, chatMode, hasCachedDmThreads, intent, isAestheticTablet, loadedOnce, threads, verseId, verseType]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -301,6 +306,7 @@ export default function DmThreadsBlock({ data, ui }) {
         channelKey: requestedGlobalKey,
         label: "Global chat",
         verseType,
+        verseId,
       });
       return;
     }
@@ -309,8 +315,9 @@ export default function DmThreadsBlock({ data, ui }) {
       threadId: thread.threadId || thread.id,
       label: thread.title,
       verseType,
+      verseId,
     });
-  }, [intent, requestedGlobalKey, selectionAction, toggleSelection, verseType]);
+  }, [intent, requestedGlobalKey, selectionAction, toggleSelection, verseId, verseType]);
 
   const confirmDelete = useCallback(async () => {
     if (!selectedIds.length) return;
@@ -324,6 +331,7 @@ export default function DmThreadsBlock({ data, ui }) {
         selectedThreads.map((thread) =>
           axios.post("/verses/dm/thread/delete", {
             verseType,
+            verseId,
             threadId: thread.threadId || thread.id,
           })
         )
@@ -335,7 +343,7 @@ export default function DmThreadsBlock({ data, ui }) {
     } finally {
       setBusyAction(false);
     }
-  }, [clearSelection, orderedThreads, refreshThreads, selectedIds.length, selectedSet, verseType]);
+  }, [clearSelection, orderedThreads, refreshThreads, selectedIds.length, selectedSet, verseId, verseType]);
 
   const openGroupTitlePrompt = useCallback(() => {
     if (!selectedIds.length) return;
@@ -362,6 +370,7 @@ export default function DmThreadsBlock({ data, ui }) {
     try {
       await axios.post("/verses/dm/thread", {
         verseType,
+        verseId,
         participantSubAccIds,
         title: String(groupTitle || "").trim(),
         isGroup: true,
@@ -373,7 +382,7 @@ export default function DmThreadsBlock({ data, ui }) {
     } finally {
       setBusyAction(false);
     }
-  }, [clearSelection, groupTitle, orderedThreads, refreshThreads, selectedSet, verseType]);
+  }, [clearSelection, groupTitle, orderedThreads, refreshThreads, selectedSet, verseId, verseType]);
 
   const selectionLabel = selectionAction === "create_group" ? "Create group" : "Delete";
 
@@ -408,7 +417,7 @@ export default function DmThreadsBlock({ data, ui }) {
               key={thread.id}
               type="button"
               className={`v-dmThread ${String(active || "") === String(thread.id) ? "is-active" : ""}`}
-              onClick={() => intent("OPEN_DM_THREAD", { threadId: thread.threadId || thread.id, label: thread.title })}
+              onClick={() => intent("OPEN_DM_THREAD", { threadId: thread.threadId || thread.id, label: thread.title, verseType, verseId })}
             >
               <div className="v-dmThread-row">
                 <div className="v-dmThread-avatar">

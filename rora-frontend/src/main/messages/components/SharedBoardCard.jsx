@@ -24,6 +24,7 @@ export default function SharedBoardCard({
 }) {
   const navTarget = sharedContent?.navTarget || {};
   const verseType = String(navTarget.verseType || sharedContent?.verseType || "").toLowerCase();
+  const verseId = navTarget.verseId ?? sharedContent?.verseId ?? null;
   const boardId = String(navTarget.boardId || sharedContent?.contentId || "");
 
   const [board, setBoard] = useState(null);
@@ -36,7 +37,7 @@ export default function SharedBoardCard({
     (async () => {
       try {
         const res = await axios.get(`/verses/boards/${boardId}`, {
-          params: { verseType: verseType || undefined },
+          params: { verseType: verseType || undefined, verseId: verseId || undefined },
         });
         if (!cancelled) setBoard(res.data?.board || null);
       } catch {
@@ -47,7 +48,7 @@ export default function SharedBoardCard({
     })();
 
     return () => { cancelled = true; };
-  }, [boardId, verseType]);
+  }, [boardId, verseId, verseType]);
 
   // Use enriched sharedContent fields (from backend) as immediate fallback before API fetch
   const boardName = board?.name || board?.title || sharedContent?.boardName || sharedContent?.contentPreview || sharedContent?.text || "Board";

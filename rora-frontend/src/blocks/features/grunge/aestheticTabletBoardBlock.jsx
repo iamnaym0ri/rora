@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { Back, PrivateI, SendI, XI } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime, useVerseBehavior } from "../../../verseContext.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import {
   buildAestheticSelfIdentity,
@@ -44,8 +44,13 @@ function getBoardItemCount(board) {
 
 export default function AestheticTabletBoardBlock() {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
+  const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
-  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = runtime.verseType || userSubAccount?.versetype || verseName || "aesthetics";
+  const verseId = runtime.verseId;
+  // PHASE 10B-A2 Task 3 — declared board ordering policy. `null` for
+  // predefined verses or archetypes that don't enable boards.
+  const boardOrderingPolicy = useVerseBehavior("board.ordering");
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const selection = routeState?.tabletBoardSelection || null;
   const selectedBoardId = selection?.boardId || selection?.id || null;
@@ -68,12 +73,27 @@ export default function AestheticTabletBoardBlock() {
         const res = await axios.get("/verses/boards", {
           params: {
             verseType,
+            verseId,
             previewPerBoard: 1,
             limit: 80,
+            // PHASE 10B-A2 Task 3 — board ordering hint from manifest
+            // policy. The backend treats this as advisory; predefined
+            // verses (no manifest) keep server-default ordering.
+            order: boardOrderingPolicy?.defaultOrder || undefined,
           },
         });
         if (cancelled) return;
-        setBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
+        const incomingBoards = Array.isArray(res.data?.boards) ? res.data.boards : [];
+        // PHASE 10B-A2 Task 3 — if the backend ignored the order hint,
+        // re-sort client-side by the declared default ordering. Curated
+        // boards bubble up; collected boards land near the top; recent
+        // is left as-returned.
+        if (boardOrderingPolicy?.defaultOrder === "curated") {
+          incomingBoards.sort((a, b) => Number(b?.curated === true) - Number(a?.curated === true));
+        } else if (boardOrderingPolicy?.defaultOrder === "collected") {
+          incomingBoards.sort((a, b) => Number(b?.collected === true) - Number(a?.collected === true));
+        }
+        setBoards(incomingBoards);
       } catch (err) {
         if (cancelled) return;
         setBoards([]);
@@ -86,7 +106,7 @@ export default function AestheticTabletBoardBlock() {
     return () => {
       cancelled = true;
     };
-  }, [routeState?.boardMutationNonce, verseType]);
+  }, [routeState?.boardMutationNonce, verseId, verseType, boardOrderingPolicy?.defaultOrder]);
 
   useEffect(() => {
     setBoardDetail(selection || null);
@@ -131,7 +151,7 @@ export default function AestheticTabletBoardBlock() {
       setDetailError("");
       try {
         const res = await axios.get(`/verses/boards/${selectedBoardId}`, {
-          params: { verseType },
+          params: { verseType, verseId },
         });
         if (cancelled) return;
         setBoardDetail(res.data?.board || selection || null);
@@ -146,7 +166,7 @@ export default function AestheticTabletBoardBlock() {
     return () => {
       cancelled = true;
     };
-  }, [routeState?.boardMutationNonce, selectedBoardId, selection, verseType]);
+  }, [routeState?.boardMutationNonce, selectedBoardId, selection, verseId, verseType]);
 
   const currentIdentity = useMemo(() => {
     return buildAestheticSelfIdentity({
@@ -170,9 +190,11 @@ export default function AestheticTabletBoardBlock() {
         originProfileSubAccId: userSubAccount?.id || null,
         readOnly: false,
         profileIdentity: currentIdentity,
+        verseType,
+        verseId,
       },
     });
-  }, [currentIdentity, emitIntent, userSubAccount?.id]);
+  }, [currentIdentity, emitIntent, userSubAccount?.id, verseId, verseType]);
 
   const exitBoardToList = useCallback(() => {
     emitIntent({

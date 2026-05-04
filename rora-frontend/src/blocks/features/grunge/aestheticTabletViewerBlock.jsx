@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Back } from "../../../assets/svg.jsx";
 import { useAuth } from "../../../useAuth.js";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import axios from "../../../axios.jsx";
 import {
   PostViewerPane,
@@ -22,9 +22,11 @@ function resolveViewerItem(items = [], startPostId) {
 
 export default function AestheticTabletViewerBlock() {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
+  const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   const viewer = routeState?.tabletViewer || null;
-  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = runtime.verseType || userSubAccount?.versetype || verseName || "aesthetics";
+  const verseId = runtime.verseId;
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const [captionHiddenIds, setCaptionHiddenIds] = useState(() => new Set());
   const [selfBadgeState, setSelfBadgeState] = useState(null);
@@ -111,6 +113,7 @@ export default function AestheticTabletViewerBlock() {
             identity={identity}
             apiBase={apiBase}
             verseType={verseType}
+            verseId={verseId}
             onShare={(post) => emitIntent({
               type: "SHARE_POST",
               from: "AestheticTabletViewerBlock",
@@ -118,6 +121,7 @@ export default function AestheticTabletViewerBlock() {
                 postId: post?.id,
                 post,
                 verseType,
+                verseId,
               },
             })}
             showCaptionOverlay={!isCaptionHidden(activeBoardPost?.id)}
@@ -145,6 +149,7 @@ export default function AestheticTabletViewerBlock() {
                 identity={identity}
                 apiBase={apiBase}
                 verseType={verseType}
+                verseId={verseId}
                 onShare={(post) => emitIntent({
                   type: "SHARE_POST",
                   from: "AestheticTabletViewerBlock",
@@ -152,6 +157,7 @@ export default function AestheticTabletViewerBlock() {
                     postId: post?.id,
                     post,
                     verseType,
+                    verseId,
                   },
                 })}
                 showCaptionOverlay={!isCaptionHidden(item?.id)}

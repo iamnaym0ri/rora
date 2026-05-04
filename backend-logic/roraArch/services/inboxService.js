@@ -4,6 +4,10 @@ import * as identityModel from "../models/identityModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import * as blockModel from "../models/blockModel.js";
 import { logger } from "../../shared/logger.js";
+import {
+  recordOwnerAuditEvent,
+  OWNER_AUDIT_ACTIONS,
+} from "../../verseArch/controlPlane/ownerAuditService.js";
 
 // ─── Moderation gating for content-related events ────────────
 // Suppresses inbox events for content that has been moderated.
@@ -732,6 +736,10 @@ export async function handleInboxAction(req, res) {
           if (!verse) {
             return res.status(404).json({ message: "Verse not found." });
           }
+          const manifest =
+            verse.compiled_payload?.manifest && typeof verse.compiled_payload.manifest === "object"
+              ? verse.compiled_payload.manifest
+              : null;
 
           // Idempotent join if already a member.
           const existingMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
@@ -745,13 +753,61 @@ export async function handleInboxAction(req, res) {
               await inboxModel.dismissEvent(event.id, userId);
               return res.status(410).json({ message: "This invite has reached its usage limit.", code: "INVITE_EXHAUSTED" });
             }
-            await verseModel.upsertMembership(invite.verse_id, userId, "member");
+            // Create subaccount + membership through the instance-native
+            // identity layer so the membership is linked to subaccount_id.
             await identityMod.subAccCreation(user, verse.template_key, verse.verse_id, "member");
+
+            // PHASE 11A Task 4 — owner audit: new member joined via inbox-accept.
+            // Only on the new-membership branch; the idempotent already-member
+            // path (existingMembership truthy) does not refire audit.
+            recordOwnerAuditEvent({
+              verseId: verse.verse_id,
+              actorUserId: userId,
+              actionType: OWNER_AUDIT_ACTIONS.MEMBER_JOINED,
+              targetType: "user",
+              targetId: String(userId),
+              summary: `User ${user?.username || userId} joined verse via inbox invite`,
+              metadata: {
+                joinPath: "inbox_invite_accept",
+                inviteId: invite.id,
+                eventId: event.id,
+                templateKey: verse.template_key || null,
+              },
+            }).catch((auditErr) => {
+              logger.error(
+                { err: auditErr, userId, verseId: verse.verse_id, where: "inbox.acceptVerseInvite.audit" },
+                "Failed to record owner audit MEMBER_JOINED event"
+              );
+            });
+          } else if (!existingMembership.subaccount_id) {
+            // Repair a historical/partial active membership that predates
+            // the instance-native subaccount link. Do not increment invite
+            // usage for this idempotent repair path.
+            await identityMod.subAccCreation(
+              user,
+              verse.template_key,
+              verse.verse_id,
+              existingMembership.role || "member"
+            );
+          }
+
+          const activeMembership = await verseModel.fetchActiveMembership(invite.verse_id, userId);
+          if (!activeMembership?.subaccount_id) {
+            return res.status(500).json({
+              message: "Verse identity is unavailable after invite accept.",
+              code: "VERSE_IDENTITY_UNAVAILABLE",
+            });
           }
 
           await inboxModel.resolveEvent(event.id, userId, {
             resolvedMessage: `You accepted the invite to ${payload.verseName || verse.slug || "a verse"}.`,
           });
+
+          // PHASE-10B: surface the compiled defaultSurface so the frontend
+          // entry-path helper routes inbox-accepts to the verse's declared
+          // landing surface instead of /feed.
+          const defaultSurface =
+            verse.compiled_payload?.manifest?.runtime?.defaultSurface || null;
 
           return res.status(200).json({
             resolved: true,
@@ -763,6 +819,8 @@ export async function handleInboxAction(req, res) {
               template_key: verse.template_key,
               visibility: verse.visibility,
               routes: verse.compiled_payload?.routes || {},
+              manifest,
+              defaultSurface,
             },
           });
         } catch (err) {

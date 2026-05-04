@@ -1,12 +1,14 @@
 import DmThreadsBlock from "../dmThreadBlock.jsx";
 import ChatBlock from "../chatBlock.jsx";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import "../../../verse.css";
 
 export default function AestheticTabletMessagesBlock() {
-  const { routeState, userSubAccount, verseName, verseRooms } = useVerse();
+  const { routeState, verseRooms } = useVerse();
+  const runtime = useVerseRuntime();
 
-  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = runtime.verseType || "aesthetics";
+  const verseId = runtime.verseId;
   const activeDmThreadId = routeState?.activeDmThreadId || null;
   const activeTitle = routeState?.activeDmThreadLabel || null;
   const activeRoomId = routeState?.activeRoomId || null;
@@ -25,7 +27,7 @@ export default function AestheticTabletMessagesBlock() {
       <div className={`aest-tablet-messages${detailOpen ? " is-detailOpen" : ""}`}>
         {activeDmThreadId ? (
           <ChatBlock
-            data={{ kind: "dm", threadId: activeDmThreadId, verseType }}
+            data={{ kind: "dm", threadId: activeDmThreadId, verseType, verseId }}
             ui={{
               title: activeTitle,
               showBack: true,
@@ -37,12 +39,13 @@ export default function AestheticTabletMessagesBlock() {
               threadId: activeDmThreadId,
               autoFetch: true,
               verseType,
+              verseId,
               markReadOnOpen: true,
             }}
           />
         ) : roomOpen ? (
           <ChatBlock
-            data={{ kind: "room", room: activeRoom, room_id: activeRoomId, channelKey: activeRoomKey, verseType }}
+            data={{ kind: "room", room: activeRoom, room_id: activeRoomId, channelKey: activeRoomKey, verseType, verseId }}
             ui={{
               title: activeRoomLabel || activeRoom?.name || "Room",
               showBack: true,
@@ -53,14 +56,13 @@ export default function AestheticTabletMessagesBlock() {
               room_id: activeRoomId,
               channelKey: activeRoomKey,
               verseType,
+              verseId,
               autoFetch: true,
-              pollMs: 2500,
-              heartbeatMs: 20000,
             }}
           />
         ) : (
           <DmThreadsBlock
-            data={{ verseType }}
+            data={{ verseType, verseId }}
             ui={{ title: "Messages", subtitle: "Select a chat", hideCloseButton: true }}
           />
         )}

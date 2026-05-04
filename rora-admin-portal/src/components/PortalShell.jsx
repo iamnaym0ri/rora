@@ -24,6 +24,7 @@ const NAV_GROUPS = [
     { label: "Reservations", to: "/reservations", actions: ["view_username_reservations", "execute_username_confirmation_blast", "execute_username_reopen_blast"] },
     { label: "Backer Codes", to: "/backer-codes", actions: ["view_backer_fulfillment", "generate_backer_code_batch", "grant_backer_badge_manual"] },
     { label: "Platform Readiness", to: "/readiness", actions: ["view_platform_health"] },
+    { label: "Support Services", to: "/support-services", actions: ["view_support_services"] },
   ],
   [
     { label: "Accounts", to: "/accounts", actions: ["manage_mods", "manage_admins"] },

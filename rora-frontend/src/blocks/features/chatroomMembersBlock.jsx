@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
-import { useVerse } from "../../verseContext.js";
+import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import "../../verse.css";
 
 export default function ChatRoomMembersBlock({ data, behavior, ui }) {
-  const { emitIntent, userSubAccount, verseName, verseRooms } = useVerse();
+  const { emitIntent, verseRooms } = useVerse();
+  const runtime = useVerseRuntime();
+  const chatPresencePolicy = useVerseBehavior("chat.presence");
 
-  const verseType = behavior?.verseType || data?.verseType || userSubAccount?.versetype || verseName;
+  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
+  const verseId = runtime.verseId;
   const roomId = Number(behavior?.room_id ?? data?.room_id ?? data?.room?.id);
   const channelKey = String(
     behavior?.channelKey ||
@@ -27,8 +30,8 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
     return null;
   }, [channelKey, data?.room, roomId, verseRooms]);
   const presenceKey = channelKey || String(room?.name || "").trim();
-  const pollMs = behavior?.pollMs ?? 3000;
-  const heartbeatMs = behavior?.heartbeatMs ?? 20000;
+  const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 3000;
+  const heartbeatMs = behavior?.heartbeatMs ?? chatPresencePolicy?.heartbeatMs ?? 20000;
   const windowSec = behavior?.windowSec ?? 60;
   const limit = behavior?.limit ?? 80;
 
@@ -53,7 +56,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
     const beat = async () => {
       try {
         if (!alive || document.visibilityState !== "visible") return;
-        await axios.post("/verses/chat/presence/heartbeat", { verseType, channelKey: presenceKey });
+        await axios.post("/verses/chat/presence/heartbeat", { verseType, verseId, channelKey: presenceKey });
       } catch {
         // Presence is best-effort.
       }
@@ -65,7 +68,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       alive = false;
       clearInterval(timer);
     };
-  }, [canRun, heartbeatMs, presenceKey, verseType]);
+  }, [canRun, heartbeatMs, presenceKey, verseId, verseType]);
 
   useEffect(() => {
     if (!canRun) return undefined;
@@ -77,7 +80,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
         if (!alive || document.visibilityState !== "visible") return;
         setLoading(true);
         const res = await axios.get("/verses/chat/active", {
-          params: { verseType, channelKey: presenceKey, windowSec, limit },
+          params: { verseType, verseId, channelKey: presenceKey, windowSec, limit },
         });
         if (!alive) return;
         setUsers(Array.isArray(res.data?.users) ? res.data.users : []);
@@ -94,7 +97,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
       alive = false;
       clearInterval(timer);
     };
-  }, [canRun, limit, pollMs, presenceKey, verseType, windowSec]);
+  }, [canRun, limit, pollMs, presenceKey, verseId, verseType, windowSec]);
 
   const title = ui?.title || "Active";
   const subtitle = ui?.subtitle || `#${room?.name || presenceKey || "room"}`;

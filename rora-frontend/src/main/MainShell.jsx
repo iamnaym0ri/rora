@@ -36,6 +36,7 @@ import { useMain } from "./useMain.js";
 import { sortRowsByMainPriority } from "./utils/versePriority.js";
 import { isComingSoonVerse } from "./utils/verseAvailability.js";
 import { buildVersePreviewPath } from "./utils/versePreviewRoute.js";
+import { resolveVerseEntryPath } from "./utils/verseEntryPath.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./utils/tabletMedia.js";
 import { emitVerseClick } from "./verses/verseEvents.js";
 import { normalizeAvatarSource } from "./utils/profileDefaults.js";
@@ -573,10 +574,12 @@ function MainShellInner({ customStageContent = null }) {
     if (!result?.ok) return;
 
     const eventType = String(event?.event_type || "").trim().toLowerCase();
-    const verseSlug = String(result?.data?.verse?.slug || "").trim();
+    const verseRow = result?.data?.verse || null;
+    const verseSlug = String(verseRow?.slug || "").trim();
     if (eventType === "verse_invite_received" && action === "accept" && verseSlug) {
       closeInbox();
-      navigate(`/verse/${verseSlug}/feed`);
+      const entryPath = resolveVerseEntryPath(verseRow);
+      navigate(entryPath || `/verse/${verseSlug}/feed`);
     }
   }, [actOnInboxEvent, closeInbox, navigate]);
 
@@ -712,12 +715,27 @@ function MainShellInner({ customStageContent = null }) {
     return () => clearTimeout(timer);
   }, [runSearch, shellMeta.searchMode, topChromeTrimmedSearch, verseSearchMetadata]);
 
-  const openVerseFromMain = useCallback((rawVerseKey, { unauthorizedMessage = "Cant enter, in development" } = {}) => {
+  // PHASE 10B-A2 Task 6 — instance-aware verse entry. Predefined verses
+  // continue to enter at `/verse/<key>`. For self-verses (non-predefined),
+  // when the caller has access to the joined-list row we route through the
+  // slug and append the manifest-declared `defaultSurface` so the user
+  // lands on the archetype's intended landing surface (e.g. `/board` for
+  // boards-collection, `/messages` for chat_community).
+  const openVerseFromMain = useCallback((rawVerseKey, options = {}) => {
+    const { unauthorizedMessage = "Cant enter, in development", verseRow = null } = options;
     const verseKey = normalizeVerseKey(rawVerseKey);
     if (!verseKey) return false;
     if (isComingSoonVerse(verseKey)) {
       toast.error(unauthorizedMessage, { id: "verse-unauthorized" });
       return false;
+    }
+    if (verseRow && verseRow.isPredefined !== true && verseRow.slug) {
+      const surface = String(verseRow.defaultSurface || "").trim();
+      const path = surface
+        ? `/verse/${encodeURIComponent(verseRow.slug)}/${encodeURIComponent(surface)}`
+        : `/verse/${encodeURIComponent(verseRow.slug)}`;
+      navigate(path);
+      return true;
     }
     navigate(`/verse/${encodeURIComponent(verseKey)}`);
     return true;
@@ -848,9 +866,21 @@ function MainShellInner({ customStageContent = null }) {
             || row?.verse_key
           );
           if (!key) return null;
+          // PHASE 10B-A2 Task 6 — capture instance ids and the
+          // manifest-declared default surface so default/pin/fav setters
+          // and entry routing can be instance-aware for self-verses.
+          const verseIdRaw = row?.verseId ?? row?.verse_id ?? null;
+          const verseIdNum = Number(verseIdRaw);
+          const verseId = Number.isFinite(verseIdNum) && verseIdNum > 0 ? verseIdNum : null;
           return {
             verseType: key,
-            title: String(row?.title || row?.displayName || "").trim() || titleCaseVerse(key),
+            verseId,
+            subaccountId: Number(row?.subaccountId ?? row?.subaccount_id) || null,
+            slug: row?.slug || null,
+            isPredefined: row?.isPredefined === true,
+            defaultSurface: row?.defaultSurface || null,
+            archetype: row?.archetype || null,
+            title: String(row?.title || row?.displayName || row?.name || "").trim() || titleCaseVerse(key),
             isDefault: row?.isDefault === true || row?.is_default === true || context.defaultVerse === key,
             isPinned: row?.isPinned === true || row?.is_pinned === true || context.pinned.includes(key),
             isFavourite: row?.isFavourite === true || row?.isFavorite === true || context.favourites.includes(key),
@@ -938,12 +968,20 @@ function MainShellInner({ customStageContent = null }) {
     void loadVerseSettings();
   }, [loadVerseSettings, user?.id, verseSettingsOpen]);
 
-  const setDefaultVerse = useCallback(async (verseType) => {
+  // PHASE 10B-A2 Task 6 — instance-aware default/pin/favourite setters.
+  // Callers that have a numeric `verseId` should pass it so two self-verses
+  // sharing a template do not collide on the user's preference flags.
+  const setDefaultVerse = useCallback(async (verseType, verseId = null) => {
     const key = normalizeVerseKey(verseType);
     if (!key) return;
+    const idNum = Number(verseId);
+    const safeVerseId = Number.isFinite(idNum) && idNum > 0 ? idNum : null;
     setUpdatingVerseSetting(`default:${key}`);
     try {
-      await axios.post("/rora/main/verses/subaccounts/default", { verseType: key });
+      await axios.post("/rora/main/verses/subaccounts/default", {
+        verseType: key,
+        ...(safeVerseId ? { verseId: safeVerseId } : {}),
+      });
       toast.success(`${titleCaseVerse(key)} set as default`);
       await loadVerseSettings({ silent: true });
     } catch (error) {
@@ -953,12 +991,18 @@ function MainShellInner({ customStageContent = null }) {
     }
   }, [loadVerseSettings]);
 
-  const togglePinnedVerse = useCallback(async (verseType, pinned) => {
+  const togglePinnedVerse = useCallback(async (verseType, pinned, verseId = null) => {
     const key = normalizeVerseKey(verseType);
     if (!key) return;
+    const idNum = Number(verseId);
+    const safeVerseId = Number.isFinite(idNum) && idNum > 0 ? idNum : null;
     setUpdatingVerseSetting(`pin:${key}`);
     try {
-      await axios.post("/rora/main/verses/subaccounts/pin", { verseType: key, pinned: !pinned });
+      await axios.post("/rora/main/verses/subaccounts/pin", {
+        verseType: key,
+        pinned: !pinned,
+        ...(safeVerseId ? { verseId: safeVerseId } : {}),
+      });
       toast.success(!pinned ? "Verse pinned" : "Verse unpinned");
       await loadVerseSettings({ silent: true });
     } catch (error) {
@@ -968,12 +1012,17 @@ function MainShellInner({ customStageContent = null }) {
     }
   }, [loadVerseSettings]);
 
-  const toggleFavouriteVerse = useCallback(async (verseType, isFavourite) => {
+  const toggleFavouriteVerse = useCallback(async (verseType, isFavourite, verseId = null) => {
     const key = normalizeVerseKey(verseType);
     if (!key) return;
+    const idNum = Number(verseId);
+    const safeVerseId = Number.isFinite(idNum) && idNum > 0 ? idNum : null;
     setUpdatingVerseSetting(`fav:${key}`);
     try {
-      const res = await axios.post("/rora/main/verses/favourite", { verseType: key });
+      const res = await axios.post("/rora/main/verses/favourite", {
+        verseType: key,
+        ...(safeVerseId ? { verseId: safeVerseId } : {}),
+      });
       const favourited = typeof res?.data?.favourited === "boolean"
         ? res.data.favourited
         : !isFavourite;
@@ -1759,20 +1808,38 @@ function MainShellInner({ customStageContent = null }) {
                 <p>Default verse</p>
                 <select
                   className="main-verse-settings-select"
-                  value={verseSettingsState.joined.find((verse) => verse.isDefault)?.verseType || ""}
+                  value={(() => {
+                    const def = verseSettingsState.joined.find((verse) => verse.isDefault);
+                    if (!def) return "";
+                    return def.verseId ? `id:${def.verseId}` : `key:${def.verseType}`;
+                  })()}
                   onChange={(event) => {
-                    const value = normalizeVerseKey(event.target.value);
-                    if (!value) return;
-                    void setDefaultVerse(value);
+                    // PHASE 10B-A2 Task 6 — instance-aware default selection.
+                    // Self-verses always carry a numeric verseId; predefined
+                    // verses fall back to versetype-keyed selection.
+                    const raw = String(event.target.value || "");
+                    if (!raw) return;
+                    if (raw.startsWith("id:")) {
+                      const id = Number(raw.slice(3));
+                      const target = verseSettingsState.joined.find((v) => v.verseId === id);
+                      if (target) void setDefaultVerse(target.verseType, target.verseId);
+                      return;
+                    }
+                    const key = normalizeVerseKey(raw.replace(/^key:/, ""));
+                    if (!key) return;
+                    void setDefaultVerse(key, null);
                   }}
                   disabled={updatingVerseSetting.startsWith("default:")}
                 >
                   <option value="" disabled>Choose a joined verse</option>
-                  {verseSettingsState.joined.map((verse) => (
-                    <option key={`default-opt-${verse.verseType}`} value={verse.verseType}>
-                      {verse.title}
-                    </option>
-                  ))}
+                  {verseSettingsState.joined.map((verse) => {
+                    const optValue = verse.verseId ? `id:${verse.verseId}` : `key:${verse.verseType}`;
+                    return (
+                      <option key={`default-opt-${optValue}`} value={optValue}>
+                        {verse.title}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -1814,7 +1881,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className="main-verse-settings-action-btn"
-                        onClick={() => setDefaultVerse(verseKey)}
+                        onClick={() => setDefaultVerse(verseKey, verse.verseId)}
                         disabled={updatingVerseSetting === `default:${verseKey}` || verse.isDefault}
                       >
                         {verse.isDefault ? "Default" : "Set default"}
@@ -1822,7 +1889,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className="main-verse-settings-action-btn"
-                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned)}
+                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned, verse.verseId)}
                         disabled={updatingVerseSetting === `pin:${verseKey}`}
                       >
                         {verse.isPinned ? "Unpin" : "Pin"}
@@ -1830,7 +1897,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
-                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite)}
+                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite, verse.verseId)}
                         disabled={updatingVerseSetting === `fav:${verseKey}`}
                         aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
                       >
@@ -1846,7 +1913,7 @@ function MainShellInner({ customStageContent = null }) {
                         className="main-verse-settings-action-btn"
                         onClick={() => {
                           setVerseSettingsOpen(false);
-                          openVerseFromMain(verseKey);
+                          openVerseFromMain(verseKey, { verseRow: verse });
                         }}
                       >
                         {comingSoon ? "Coming soon" : "Enter Verse"}
@@ -1939,20 +2006,38 @@ function MainShellInner({ customStageContent = null }) {
                 <p>Default verse</p>
                 <select
                   className="main-verse-settings-select"
-                  value={verseSettingsState.joined.find((verse) => verse.isDefault)?.verseType || ""}
+                  value={(() => {
+                    const def = verseSettingsState.joined.find((verse) => verse.isDefault);
+                    if (!def) return "";
+                    return def.verseId ? `id:${def.verseId}` : `key:${def.verseType}`;
+                  })()}
                   onChange={(event) => {
-                    const value = normalizeVerseKey(event.target.value);
-                    if (!value) return;
-                    void setDefaultVerse(value);
+                    // PHASE 10B-A2 Task 6 — instance-aware default selection.
+                    // Self-verses always carry a numeric verseId; predefined
+                    // verses fall back to versetype-keyed selection.
+                    const raw = String(event.target.value || "");
+                    if (!raw) return;
+                    if (raw.startsWith("id:")) {
+                      const id = Number(raw.slice(3));
+                      const target = verseSettingsState.joined.find((v) => v.verseId === id);
+                      if (target) void setDefaultVerse(target.verseType, target.verseId);
+                      return;
+                    }
+                    const key = normalizeVerseKey(raw.replace(/^key:/, ""));
+                    if (!key) return;
+                    void setDefaultVerse(key, null);
                   }}
                   disabled={updatingVerseSetting.startsWith("default:")}
                 >
                   <option value="" disabled>Choose a joined verse</option>
-                  {verseSettingsState.joined.map((verse) => (
-                    <option key={`default-opt-${verse.verseType}`} value={verse.verseType}>
-                      {verse.title}
-                    </option>
-                  ))}
+                  {verseSettingsState.joined.map((verse) => {
+                    const optValue = verse.verseId ? `id:${verse.verseId}` : `key:${verse.verseType}`;
+                    return (
+                      <option key={`default-opt-${optValue}`} value={optValue}>
+                        {verse.title}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -1994,7 +2079,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className="main-verse-settings-action-btn"
-                        onClick={() => setDefaultVerse(verseKey)}
+                        onClick={() => setDefaultVerse(verseKey, verse.verseId)}
                         disabled={updatingVerseSetting === `default:${verseKey}` || verse.isDefault}
                       >
                         {verse.isDefault ? "Default" : "Set default"}
@@ -2002,7 +2087,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className="main-verse-settings-action-btn"
-                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned)}
+                        onClick={() => togglePinnedVerse(verseKey, verse.isPinned, verse.verseId)}
                         disabled={updatingVerseSetting === `pin:${verseKey}`}
                       >
                         {verse.isPinned ? "Unpin" : "Pin"}
@@ -2010,7 +2095,7 @@ function MainShellInner({ customStageContent = null }) {
                       <button
                         type="button"
                         className={`main-verse-settings-action-btn is-favourite${verse.isFavourite ? " is-on" : ""}`}
-                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite)}
+                        onClick={() => toggleFavouriteVerse(verseKey, verse.isFavourite, verse.verseId)}
                         disabled={updatingVerseSetting === `fav:${verseKey}`}
                         aria-label={verse.isFavourite ? "Unfavourite verse" : "Favourite verse"}
                       >
@@ -2026,7 +2111,7 @@ function MainShellInner({ customStageContent = null }) {
                         className="main-verse-settings-action-btn"
                         onClick={() => {
                           setVerseSettingsOpen(false);
-                          openVerseFromMain(verseKey);
+                          openVerseFromMain(verseKey, { verseRow: verse });
                         }}
                       >
                         {comingSoon ? "Coming soon" : "Enter Verse"}

@@ -1,5 +1,16 @@
+// SELF-VERSE REBUILD — Phase 2 Boundary Banner (updated from Phase 1)
+// Owner: shared (predefined + self-verse legacy fallback)
+// Policy: Identity contract used by both paths. After Phase 2, `subAccCreation`
+//   is dual-mode: when `verseId` is supplied, it delegates to the instance-native
+//   `createSelfVerseIdentity` in `verseArch/selfVerse/selfVerseIdentity.js`;
+//   when `verseId` is absent it preserves the legacy template-keyed RPC path
+//   used by predefined entry until Phase 7 modernizes that handler.
+// Future-phase repair: Phase 7 will unify the predefined entry to always pass
+//   `verseId` so the legacy branch can be retired.
+// See: docs/self-verse-rebuild/phase-2/PHASE_2_HUB_AWARENESS_PLAN.md
+
 import { supabase } from "../../shared/db.js";
-import { logger } from "../../shared/logger.js";
+import { createSelfVerseIdentity } from "../../verseArch/selfVerse/selfVerseIdentity.js";
 
 function isDuplicateSubaccountError(error) {
   const code = String(error?.code || "").trim().toUpperCase();
@@ -171,13 +182,19 @@ export async function findUserProfile(userId) {
 
 /**
  * Create a sub-account for a user in a given verse type.
- * When verseId is provided, also upserts a verse_memberships row.
+ *
+ * Dual-mode after Phase 2:
+ *   - `verseId` supplied → delegate to `createSelfVerseIdentity`, which writes
+ *     a row keyed by `(user_id, verse_id)` and upserts the membership.
+ *   - `verseId` absent → legacy template-keyed RPC path, retained for the
+ *     predefined entry handler that has not yet been modernized.
  *
  * @param {object} user - The user object (must have .id)
  * @param {string} type - The verse type key (e.g. "aesthetics")
- * @param {number} [verseId] - Optional verse instance ID for membership tracking
+ * @param {number} [verseId] - Verse instance ID. When provided routes through
+ *   the Phase 2 instance-native identity layer.
  * @param {string} [role='member'] - Optional membership role
- * @returns {object} The created subaccount row
+ * @returns {object} The created or restored subaccount row
  */
 export async function subAccCreation(user, type, verseId, role = "member") {
   if (!user?.id) {
@@ -187,6 +204,15 @@ export async function subAccCreation(user, type, verseId, role = "member") {
   const verseType = String(type || "").trim().toLowerCase();
   if (!verseType) {
     throw new Error("subAccCreation requires a verse type");
+  }
+
+  const numericVerseId = verseId == null ? null : Number(verseId);
+  if (numericVerseId != null && Number.isFinite(numericVerseId) && numericVerseId > 0) {
+    return createSelfVerseIdentity(
+      user,
+      { verse_id: numericVerseId, template_key: verseType },
+      role
+    );
   }
 
   const safeUsername = String(user.username || `user-${user.id}`);
@@ -258,29 +284,6 @@ export async function subAccCreation(user, type, verseId, role = "member") {
     const emptyResultError = new Error("create_sub_account returned no row");
     emptyResultError.code = "EMPTY_CREATE_SUB_ACCOUNT_RESULT";
     throw emptyResultError;
-  }
-
-  // When verseId is provided, upsert a verse_memberships row
-  if (verseId != null) {
-    const safeRole = String(role || "member").trim().toLowerCase();
-    const { error: membershipError } = await supabase
-      .from("verse_memberships")
-      .upsert(
-        {
-          verse_id: verseId,
-          user_id: user.id,
-          role: safeRole,
-          subaccount_id: created.id,
-          status: "active",
-        },
-        { onConflict: "verse_id,user_id" }
-      );
-    if (membershipError) {
-      logger.error(
-        { err: membershipError, userId: user.id, verseId, verseType, subaccountId: created.id },
-        "subAccCreation membership upsert failed"
-      );
-    }
   }
 
   return created;

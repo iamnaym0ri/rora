@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { XI } from "../../../assets/svg.jsx";
 import "../../../verse.css";
 
@@ -24,14 +24,17 @@ function safeUrl(apiBase, u) {
 export default function BoardCreationBlock({
   subAccId: subAccIdProp,
   verseType: verseTypeProp = "aesthetics",
+  verseId: verseIdProp = null,
   editBoard = null,
   onSaved = null,
 }) {
   const { emitIntent, userSubAccount } = useVerse();
+  const runtime = useVerseRuntime();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const subAccId = subAccIdProp || userSubAccount?.id || null;
-  const verseType = verseTypeProp || "aesthetics";
+  const verseType = verseTypeProp || runtime.verseType || "aesthetics";
+  const verseId = verseIdProp ?? runtime.verseId;
 
   const isEditMode = !!editBoard;
 
@@ -77,7 +80,7 @@ export default function BoardCreationBlock({
     try {
       setLoading(true);
       const res = await axios.get("/verses/boards", {
-        params: { verseType, subAccId, previewPerBoard: 1 },
+        params: { verseType, verseId, subAccId, previewPerBoard: 1 },
       });
       setBoards(Array.isArray(res.data?.boards) ? res.data.boards : []);
     } catch (e) {
@@ -85,7 +88,7 @@ export default function BoardCreationBlock({
     } finally {
       setLoading(false);
     }
-  }, [subAccId, verseType, isEditMode]);
+  }, [subAccId, verseId, verseType, isEditMode]);
 
   useEffect(() => {
     fetchBoards();
@@ -127,6 +130,7 @@ export default function BoardCreationBlock({
     try {
       const fd = new FormData();
       fd.append("verseType", verseType);
+      if (verseId != null) fd.append("verseId", String(verseId));
       fd.append("name", trimmed);
       fd.append("isPrivate", isPrivate ? "true" : "false");
       if (subAccId) fd.append("subAccId", String(subAccId));
@@ -142,7 +146,7 @@ export default function BoardCreationBlock({
       emitIntent({
         type: "BOARD_CREATED",
         from: "BoardCreationBlock",
-        payload: { board: created || null, subAccId, verseType },
+        payload: { board: created || null, subAccId, verseType, verseId },
       });
 
       resetForm();
@@ -175,6 +179,7 @@ export default function BoardCreationBlock({
         name: trimmed,
         isPrivate: isPrivate ? "true" : "false",
       });
+      if (verseId != null) params.append("verseId", String(verseId));
       if (imageClearedInEdit && !file) params.append("clearCoverImage", "true");
 
       const fd = new FormData();
@@ -189,7 +194,7 @@ export default function BoardCreationBlock({
       emitIntent({
         type: "BOARD_CONTENT_UPDATED",
         from: "BoardCreationBlock",
-        payload: { boardId: editBoard.id, board: updated, subAccId, verseType },
+        payload: { boardId: editBoard.id, board: updated, subAccId, verseType, verseId },
       });
 
       if (onSaved) onSaved(updated);

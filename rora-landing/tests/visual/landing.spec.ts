@@ -7,13 +7,13 @@ test.describe("Rora landing page", () => {
 
     await expect(
       page.getByRole("heading", {
-        name: "Rora is not one social app. It is a system for building many.",
+        name: "Create social worlds, not just communities.",
       })
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Enter Rora" }).first()).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Architecture that changes what the platform can become",
+        name: "A ready-to-use social world. Shaped around your niche.",
       })
     ).toBeVisible();
   });
@@ -23,7 +23,7 @@ test.describe("Rora landing page", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "What is Rora" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Enter Rora" }).first()).toBeVisible();
 
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
@@ -35,9 +35,9 @@ test.describe("Rora landing page", () => {
 
   test("contains the conversion footer and main destination", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "See the Verse architecture" }).click();
+    await page.getByRole("link", { name: "Learn more" }).click();
 
-    await expect(page.getByRole("link", { name: "rorasocial.com" })).toBeVisible();
-    await expect(page.getByText(/All rights reserved\./)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Enter Rora" }).last()).toBeVisible();
+    await expect(page.getByText("© 2026 Rora")).toBeVisible();
   });
 });

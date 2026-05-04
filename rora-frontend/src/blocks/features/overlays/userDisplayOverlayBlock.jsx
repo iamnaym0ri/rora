@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { XI, SendI, FollowI, UnfollowI } from "../../../assets/svg.jsx";
 import AestheticProfileExpandedBlock from "../grunge/AestheticProfileExpandedBlock.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -106,8 +106,10 @@ function pickBanner(profile = {}, fallback = {}) {
 
 export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthetics" }) {
   const { emitIntent, routeState, userSubAccount, patchUserSubAccount, isAestheticTablet } = useVerse();
+  const runtime = useVerseRuntime();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const resolvedVerseType = String(verseType || "aesthetics").trim() || "aesthetics";
+  const resolvedVerseType = String(verseType || runtime.verseType || "aesthetics").trim() || "aesthetics";
+  const resolvedVerseId = runtime.verseId;
 
   const [profilePayload, setProfilePayload] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -164,7 +166,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     (async () => {
       try {
         const res = await axios.get(`/verses/users/subacc/${subAccId}`, {
-          params: { verseType: resolvedVerseType },
+          params: { verseType: resolvedVerseType, verseId: resolvedVerseId },
         });
         if (cancelled) return;
 
@@ -195,7 +197,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     return () => {
       cancelled = true;
     };
-  }, [resolvedVerseType, subAccId]);
+  }, [resolvedVerseId, resolvedVerseType, subAccId]);
 
   const targetSubAccId = profilePayload?.user?.id ?? subAccId ?? null;
   const viewerSubAccId = profilePayload?.me?.id ?? null;
@@ -226,6 +228,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
         const res = await axios.get("/verses/boards", {
           params: {
             verseType: resolvedVerseType,
+            verseId: resolvedVerseId,
             subAccId: targetSubAccId,
             previewPerBoard: 1,
             limit: 80,
@@ -246,7 +249,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     return () => {
       cancelled = true;
     };
-  }, [privateBlocked, resolvedVerseType, routeState?.profileBoardsNonce, routeState?.boardMutationNonce, targetSubAccId]);
+  }, [privateBlocked, resolvedVerseId, resolvedVerseType, routeState?.profileBoardsNonce, routeState?.boardMutationNonce, targetSubAccId]);
 
   useEffect(() => {
     if (!targetSubAccId || privateBlocked) {
@@ -264,7 +267,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
       setPostsError("");
       try {
         const res = await axios.get(`/verses/users/subacc/${targetSubAccId}/posts`, {
-          params: { verseType: resolvedVerseType, limit: 60 },
+          params: { verseType: resolvedVerseType, verseId: resolvedVerseId, limit: 60 },
         });
         if (cancelled) return;
         setPosts(Array.isArray(res.data?.posts) ? res.data.posts : []);
@@ -281,7 +284,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     return () => {
       cancelled = true;
     };
-  }, [privateBlocked, resolvedVerseType, routeState?.boardMutationNonce, targetSubAccId]);
+  }, [privateBlocked, resolvedVerseId, resolvedVerseType, routeState?.boardMutationNonce, targetSubAccId]);
 
   const identity = useMemo(() => {
     const pd = profilePayload?.user?.profiledata || {};
@@ -327,9 +330,9 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     emitIntent({
       type: "OPEN_DM_THREAD",
       from: "UserDisplayOverlayBlock",
-      payload: { threadId, label },
+      payload: { threadId, label, verseType: resolvedVerseType, verseId: resolvedVerseId },
     });
-  }, [emitIntent, identity?.displayName, identity?.username]);
+  }, [emitIntent, identity?.displayName, identity?.username, resolvedVerseId, resolvedVerseType]);
 
   const openMessage = useCallback(async () => {
     if (!targetSubAccId || isSelf || messageBusy) return;
@@ -342,6 +345,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     try {
       const res = await axios.post("/verses/dm/thread", {
         verseType: resolvedVerseType,
+        verseId: resolvedVerseId,
         participantSubAccIds: [targetSubAccId],
         isGroup: false,
       });
@@ -354,7 +358,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     } finally {
       setMessageBusy(false);
     }
-  }, [dmThreadId, isSelf, messageBusy, openThreadUi, resolvedVerseType, targetSubAccId]);
+  }, [dmThreadId, isSelf, messageBusy, openThreadUi, resolvedVerseId, resolvedVerseType, targetSubAccId]);
 
   const toggleFollow = useCallback(async () => {
     if (!targetSubAccId || isSelf || followBusy) return;
@@ -415,6 +419,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     try {
       const res = await axios.post("/verses/users/follow/toggle", {
         verseType: resolvedVerseType,
+        verseId: resolvedVerseId,
         targetSubAccId: idKey,
       });
       const nextIsFollowing = !!res.data?.isFollowing;
@@ -523,6 +528,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
     profilePayload?.user?.acc_settings?.followers_count,
     profilePrivacy?.accountPrivate,
     requestPending,
+    resolvedVerseId,
     resolvedVerseType,
     targetSubAccId,
     userSubAccount?.acc_settings?.following_count,

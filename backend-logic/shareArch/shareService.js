@@ -84,16 +84,43 @@ export function buildCanonicalUrl({ type, id, slug }) {
  * Map a share descriptor to its canonical in-app destination. The frontend
  * uses both the structured `destination` object and the `inAppPath` string.
  *
- * Per-type destination logic (Phase S4):
+ * Per-type destination logic (Phase S4 / Phase 11A Task 3):
  *   - post        → /main/feed?post=<id>      (Main feed surfaces single posts)
- *   - verse-post  → /verse/<verseType>?post=<id>
- *   - board       → /verse/<verseType>?board=<id>
+ *   - verse-post  → /verse/<verseSlug>/<defaultSurface>?focusPostId=<id>
+ *                   (legacy fallback /verse/<verseType>?post=<id> when the
+ *                   share descriptor has no verseSlug — predefined-only)
+ *   - board       → /verse/<verseSlug>?board=<id>
+ *                   (legacy fallback /verse/<verseType>?board=<id>)
  *   - profile     → /profile/<username>
  *
- * The structured destination carries the raw fields the SPA needs to open
- * the object inside Rora — the SPA may interpret them however its current
- * navigation contract requires.
+ * Phase 11A hardening: self-verse shares MUST carry a numeric verseId and
+ * routing slug so they identify the correct verse INSTANCE. The slug-based
+ * path matches `verseEntryPath.resolveVerseEntryPath` on the frontend, so
+ * the navigation lands on the correct compiled default surface for the
+ * actual self-verse — not the template's predefined sibling.
+ *
+ * Legacy share rows (created before the verse_id backfill) still resolve
+ * via the verseType template key. Those shares predate self-verses so the
+ * template-keyed route is unambiguous. New self-verse shares always carry
+ * verseSlug — the fallback only fires for genuinely legacy descriptors.
  */
+function pickVerseRoutingPath({ descriptor, queryKey, idValue, fallbackSurface }) {
+  const verseSlug = String(descriptor.verseSlug || "").trim().toLowerCase();
+  const idEnc = encodeURIComponent(idValue);
+  if (verseSlug) {
+    const surface = String(descriptor.defaultSurface || fallbackSurface || "").trim().toLowerCase();
+    if (surface) {
+      return `/verse/${encodeURIComponent(verseSlug)}/${encodeURIComponent(surface)}?${queryKey}=${idEnc}`;
+    }
+    return `/verse/${encodeURIComponent(verseSlug)}?${queryKey}=${idEnc}`;
+  }
+  // Legacy fallback: descriptor predates the verse_id backfill. Use
+  // verseType as the routing key — only safe for predefined verses, where
+  // verseType == slug. Self-verses always populate verseSlug above.
+  const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+  return `/verse/${encodeURIComponent(verseType)}?${queryKey}=${idEnc}`;
+}
+
 export function buildInAppDestination({ type, descriptor }) {
   switch (type) {
     case SHARE_TYPES.POST:
@@ -104,20 +131,43 @@ export function buildInAppDestination({ type, descriptor }) {
       };
     case SHARE_TYPES.VERSE_POST: {
       const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+      const verseSlug = descriptor.verseSlug ? String(descriptor.verseSlug).toLowerCase() : null;
+      const verseId   = Number.isFinite(Number(descriptor.verseId)) ? Number(descriptor.verseId) : null;
+      const defaultSurface = descriptor.defaultSurface || null;
       return {
         type,
         id: descriptor.id,
         verseType,
-        inAppPath: `/verse/${encodeURIComponent(verseType)}?post=${encodeURIComponent(descriptor.id)}`,
+        verseSlug,
+        verseId,
+        verseKind:    descriptor.verseKind || null,
+        defaultSurface,
+        inAppPath: pickVerseRoutingPath({
+          descriptor,
+          queryKey: "focusPostId",
+          idValue: descriptor.id,
+          fallbackSurface: "feed",
+        }),
       };
     }
     case SHARE_TYPES.BOARD: {
       const verseType = String(descriptor.verseType || "aesthetics").toLowerCase();
+      const verseSlug = descriptor.verseSlug ? String(descriptor.verseSlug).toLowerCase() : null;
+      const verseId   = Number.isFinite(Number(descriptor.verseId)) ? Number(descriptor.verseId) : null;
       return {
         type,
         id: descriptor.id,
         verseType,
-        inAppPath: `/verse/${encodeURIComponent(verseType)}?board=${encodeURIComponent(descriptor.id)}`,
+        verseSlug,
+        verseId,
+        verseKind:    descriptor.verseKind || null,
+        defaultSurface: descriptor.defaultSurface || null,
+        inAppPath: pickVerseRoutingPath({
+          descriptor,
+          queryKey: "board",
+          idValue: descriptor.id,
+          fallbackSurface: null,
+        }),
       };
     }
     case SHARE_TYPES.PROFILE: {
@@ -254,20 +304,35 @@ async function buildVersePostPayload(row) {
   const media = parseMediaField(row.media);
   const previewImage = pickPreviewImage(media);
   const creator = await shareModel.getCreatorForSubaccount(row.verse_subaccount_id);
-  const verseType = String(row.verse_type || "aesthetics").toLowerCase();
+  const routing = creator?.verseRouting || null;
+
+  // PHASE 11A Task 3 — verseType is kept for back-compat metadata, but
+  // routing prefers the verse SLUG so self-verse shares land on the right
+  // instance. verseType from the post row is the legacy template key.
+  const verseType = String(row.verse_type || routing?.templateKey || "aesthetics").toLowerCase();
+  const verseSlug = routing?.verseSlug || null;
+  const verseId   = Number.isFinite(routing?.verseId) ? routing.verseId : null;
 
   const slug = buildSlug(
-    row.text_content || creator?.displayName || creator?.username || `${verseType}-post-${row.id}`
+    row.text_content || creator?.displayName || creator?.username || `${verseSlug || verseType}-post-${row.id}`
   );
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.VERSE_POST, id: row.id, slug });
   const destination = buildInAppDestination({
     type: SHARE_TYPES.VERSE_POST,
-    descriptor: { id: row.id, verseType },
+    descriptor: {
+      id: row.id,
+      verseType,
+      verseSlug,
+      verseId,
+      verseKind:      routing?.verseKind || (verseId ? "self_verse" : "predefined"),
+      defaultSurface: routing?.defaultSurface || null,
+    },
   });
 
   const displayName = creator?.displayName || creator?.username || "A Rora aesthetic";
   const text = String(row.text_content || "").trim() || null;
-  const title = `${displayName} · Rora ${verseType}`;
+  const titleVerse = verseSlug || verseType;
+  const title = `${displayName} · Rora ${titleVerse}`;
   const description = truncate(text, 200) || `Aesthetic post on Rora`;
 
   return {
@@ -276,6 +341,10 @@ async function buildVersePostPayload(row) {
     canonicalUrl,
     slug,
     verseType,
+    verseSlug,
+    verseId,
+    verseKind:      routing?.verseKind || (verseId ? "self_verse" : "predefined"),
+    defaultSurface: routing?.defaultSurface || null,
     creator: creator
       ? {
           userId: creator.userId,
@@ -303,8 +372,13 @@ async function buildVersePostPayload(row) {
 }
 
 async function buildBoardPayload(row) {
-  const verseType = String(row.verse_type || "aesthetics").toLowerCase();
   const creator = await shareModel.getCreatorForSubaccount(row.subaccount_id);
+  const routing = creator?.verseRouting || null;
+
+  // PHASE 11A Task 3 — same verseId/verseSlug carry-through as verse-post.
+  const verseType = String(row.verse_type || routing?.templateKey || "aesthetics").toLowerCase();
+  const verseSlug = routing?.verseSlug || null;
+  const verseId   = Number.isFinite(routing?.verseId) ? routing.verseId : null;
 
   const [previewItems, itemCount] = await Promise.all([
     shareModel.getBoardPreviewItems(row.id, 6),
@@ -332,7 +406,14 @@ async function buildBoardPayload(row) {
   const canonicalUrl = buildCanonicalUrl({ type: SHARE_TYPES.BOARD, id: row.id, slug });
   const destination = buildInAppDestination({
     type: SHARE_TYPES.BOARD,
-    descriptor: { id: row.id, verseType },
+    descriptor: {
+      id: row.id,
+      verseType,
+      verseSlug,
+      verseId,
+      verseKind:      routing?.verseKind || (verseId ? "self_verse" : "predefined"),
+      defaultSurface: routing?.defaultSurface || null,
+    },
   });
 
   const ownerName = creator?.displayName || creator?.username || "A Rora collector";
@@ -346,6 +427,10 @@ async function buildBoardPayload(row) {
     canonicalUrl,
     slug,
     verseType,
+    verseSlug,
+    verseId,
+    verseKind:      routing?.verseKind || (verseId ? "self_verse" : "predefined"),
+    defaultSurface: routing?.defaultSurface || null,
     name: row.name || "Untitled board",
     boardDescription: row.description || null,
     title,

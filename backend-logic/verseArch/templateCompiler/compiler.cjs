@@ -1,5 +1,17 @@
 'use strict';
 
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: self-verse-only (authoring engine)
+// Policy: Single-template self-verse authoring engine. Compiles a builderConfig into a `compiled_payload` consumed by the runtime renderer.
+// Phase 5 (manifest evolution): the compiler now emits a structured
+//   `payload.manifest` block. Every feature-prop `verseType` is derived from
+//   `manifest.verseType` instead of being hardcoded in this file. The
+//   manifest is the canonical declaration the kernel and frontend consume
+//   via ensureManifest()/useVerseManifest().
+// Future-phase repair: Phase 9 (builder expansion) replaces the single-template gate; Phase 6 (modules) populates `manifest.behaviors`.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+//      docs/self-verse-rebuild/phase-5/PHASE_5_MANIFEST_CONTRACT_DECISION.md
+
 const {
   BUILDER_CONFIG_SCHEMA,
   TONE_DEFAULTS,
@@ -10,15 +22,53 @@ const {
   FEED_FAMILY_DEFAULTS,
   LAYOUT_PRESETS,
 } = require('./templates/aesthetic_club.cjs');
+const {
+  DEFAULT_SURFACE_IDS,
+  getArchetypeDefinition,
+  getStyleProfileDefinition,
+} = require('./diversityCatalog.cjs');
+
+// PHASE-6: behaviors live in `manifest.behaviors`. The compiler reads
+// canonical defaults from the registry and routes chat presence and
+// drawer-promotion derivation through the declared policies, so no
+// behavior literal is ever inlined in this file.
+const {
+  getBehaviorPolicyDefaults,
+} = require('./behaviorContract.cjs');
+
+// PHASE-10B: self-verses now declare their own runtime namespace. The
+// compiler stamps `manifest.verseType = 'self_verse'` and threads that
+// value through every feature prop, so the substrate boundary in
+// `verseContentSubstrate.js` and the predefined Aesthetics block family
+// continue to receive only the predefined `'aesthetics'` literal from
+// their own seeded code paths. This constant is the single source.
+const SELF_VERSE_NAMESPACE = 'self_verse';
 
 // ──────────────────────────────────────────────────────────────────────────
 // Public entry
 // ──────────────────────────────────────────────────────────────────────────
 
-function compileVersePayload(templateKey, builderConfig) {
+function compileVersePayload(templateKey, builderConfig, options) {
+  // Phase-9 owns the single-template-gate replacement. Today only
+  // 'aesthetic_club' is accepted; the manifest's `family` field records the
+  // template lineage so consumers can read it without re-checking templateKey.
   if (templateKey !== 'aesthetic_club') {
     return { valid: false, errors: [`Unknown template: ${templateKey}`] };
   }
+
+  // PHASE-10B: optional dispatch identity. When the caller knows the
+  // numeric `verse_id` (verse update path, post-insert restamp), the
+  // compiler emits `payload.id = verseId`. When `verseId` is absent
+  // (preview / pre-publish), the compiler falls back to the slug and
+  // marks `payload.previewMode = true`. The slug remains declaratively
+  // available at `manifest.identity.slug`.
+  const compileOpts = (options && typeof options === 'object') ? options : {};
+  const compileVerseId =
+    compileOpts.verseId != null && Number.isFinite(Number(compileOpts.verseId))
+      ? Number(compileOpts.verseId)
+      : null;
+  const compilePreviewMode =
+    compileOpts.previewMode === true || compileVerseId == null;
 
   const validation = validateConfig(BUILDER_CONFIG_SCHEMA, builderConfig);
   if (!validation.valid) return { valid: false, errors: validation.errors };
@@ -26,19 +76,27 @@ function compileVersePayload(templateKey, builderConfig) {
   const warnings = [];
 
   // ── Resolve V2 inputs with defaults ────────────────────────────────────
+  const archetype = getArchetypeDefinition(builderConfig.archetype);
+  const styleProfile = getStyleProfileDefinition(builderConfig.styleProfile, builderConfig.archetype);
+
   const features = {
-    boards:         true,
-    chat_room:      true,
-    discovery_rail: true,
-    gathering:      false,
-    ...builderConfig.features,
+    boards:         archetype.defaultFeatures.boards === true,
+    chat_room:      archetype.defaultFeatures.chat_room === true,
+    discovery_rail: archetype.defaultFeatures.discovery_rail === true,
+    gathering:      archetype.defaultFeatures.gathering === true,
+    ...(builderConfig.features && typeof builderConfig.features === 'object'
+      ? builderConfig.features
+      : {}),
   };
 
-  const tone = TONE_DEFAULTS[builderConfig.tone];
+  const resolvedTone = TONE_DEFAULTS[builderConfig.tone]
+    ? builderConfig.tone
+    : archetype.defaultTone;
+  const tone = TONE_DEFAULTS[resolvedTone] || TONE_DEFAULTS.expressive;
 
   const feedFamily = FEED_CONTENT_FAMILIES.includes(builderConfig.feedFamily)
     ? builderConfig.feedFamily
-    : 'image_dominant';
+    : archetype.defaultFeedFamily;
   const feedDefaults = FEED_FAMILY_DEFAULTS[feedFamily];
   const feedCompositionMode =
     feedFamily === 'text_image' && (builderConfig.feedCompositionMode === 'text_first' || builderConfig.feedCompositionMode === 'image_first')
@@ -47,12 +105,58 @@ function compileVersePayload(templateKey, builderConfig) {
 
   const layoutPreset = LAYOUT_PRESETS.includes(builderConfig.layoutPreset)
     ? builderConfig.layoutPreset
-    : 'three_region';
-  const useDrawer = builderConfig.useDrawer === true;
+    : archetype.defaultLayoutPreset;
+  const useDrawer =
+    builderConfig.useDrawer === true
+      ? true
+      : builderConfig.useDrawer === false
+      ? false
+      : archetype.defaultUseDrawer === true;
+  const navbarPreset =
+    typeof builderConfig.navbarPreset === 'string' && builderConfig.navbarPreset
+      ? builderConfig.navbarPreset
+      : archetype.defaultNavbarPreset;
+  const feedSort = builderConfig.feedSort === 'latest' || builderConfig.feedSort === 'trending'
+    ? builderConfig.feedSort
+    : archetype.defaultFeedSort;
+  const defaultSurfaceCandidate = DEFAULT_SURFACE_IDS.includes(builderConfig.defaultSurface)
+    ? builderConfig.defaultSurface
+    : archetype.defaultSurface;
 
   const navbarSlots = compileNavbarSlots(builderConfig?.navbar?.slots, { useDrawer, warnings });
 
   const chatRooms = normalizeChatRooms(builderConfig.chatRooms);
+
+  // PHASE-5: build the manifest first. Every feature-prop `verseType` below
+  // derives from `manifest.verseType` (single source). The manifest is the
+  // canonical declarative truth the runtime kernel attaches via
+  // ensureManifest(ctx) and the frontend exposes via useVerseManifest().
+  // PHASE 10B-A2 Task 4 — owner-supplied behavior policy overrides.
+  // builder_config.behaviorOverrides is `{ [behaviorId]: { policy: {...} } }`
+  // (or, for backwards compatibility with handlers that send a flat shape,
+  // `{ [behaviorId]: {...policyFields} }`). The compiler folds these into
+  // archetype defaults at emission time. Validator rejects unknown ids.
+  const behaviorOverrides = normalizeBehaviorOverrides(builderConfig.behaviorOverrides);
+
+  const manifest = buildManifest({
+    templateKey,
+    builderConfig,
+    feedFamily,
+    feedDefaults,
+    feedCompositionMode,
+    layoutPreset,
+    useDrawer,
+    features,
+    archetype,
+    styleProfile,
+    defaultSurface: defaultSurfaceCandidate,
+    navbarPreset,
+    feedSort,
+    behaviorOverrides,
+  });
+  const verseTypeNs = manifest.verseType;
+  const feedUi = buildFeedUi({ tone, styleProfile, feedFamily });
+  const shell = styleProfile.shell;
 
   // ── Build feature blocks ───────────────────────────────────────────────
   const verseIdentityFeature = {
@@ -69,10 +173,14 @@ function compileVersePayload(templateKey, builderConfig) {
       },
       data: {
         verseId:   null,
-        verseType: 'aesthetics',
+        // PHASE-5: derived from manifest.verseType (single source). The
+        // hardcoded 'aesthetics' literal is retired; `verseTypeNs` reads
+        // from the manifest declared at the top of compileVersePayload.
+        verseType: verseTypeNs,
       },
     },
   };
+  verseIdentityFeature.props.ui = withShellUi(verseIdentityFeature.props.ui, shell, 'identity');
 
   const navbarFeature = {
     type:   'navbar',
@@ -82,33 +190,30 @@ function compileVersePayload(templateKey, builderConfig) {
       ui: {
         title:      builderConfig.name,
         subtitle:   builderConfig.tagline || null,
-        verseType:  'aesthetics',
+        verseType:  verseTypeNs,
         userSearch: {
           enabled:     true,
           limit:       8,
           debounceMs:  200,
           placeholder: 'Search members...',
-          verseType:   'aesthetics',
+          verseType:   verseTypeNs,
         },
       },
       // V2 typed slot container
       slots: navbarSlots,
     },
   };
+  navbarFeature.props.ui = withShellUi(navbarFeature.props.ui, shell, 'nav');
 
   const feedFeature = {
     type:   'feed',
     order:  2,
     region: 'center',
     props: {
-      data: { verseType: 'aesthetics' },
-      ui: {
-        displayMode:    tone.feed.displayMode,
-        cardWeight:     tone.feed.cardWeight,
-        contentDensity: tone.feed.contentDensity,
-      },
+      data: { verseType: verseTypeNs },
+      ui: withShellUi(feedUi, shell, 'feed'),
       behavior: {
-        verseType:           'aesthetics',
+        verseType:           verseTypeNs,
         endpoint:            '/verses/feed',
         autoFetch:           true,
         limit:               20,
@@ -121,6 +226,11 @@ function compileVersePayload(templateKey, builderConfig) {
     },
   };
 
+  // PHASE-6: drawer item promotion is policy-driven. The list of nav-item
+  // types eligible for promotion is sourced from the declared
+  // `navigation.drawer` behavior policy on the manifest, not a literal
+  // inside the helper.
+  const navDrawerPolicy = pickBehaviorPolicy(manifest.behaviors, 'navigation.drawer');
   const drawerFeature = useDrawer
     ? {
         type:   'verseDrawer',
@@ -128,10 +238,13 @@ function compileVersePayload(templateKey, builderConfig) {
         region: 'left',
         props: {
           ui: { title: builderConfig.name },
-          items: extractDrawerItemsFromNavbarSlots(navbarSlots),
+          items: extractDrawerItemsFromNavbarSlots(navbarSlots, navDrawerPolicy.promoteTypes),
         },
       }
     : null;
+  if (drawerFeature) {
+    drawerFeature.props.ui = withShellUi(drawerFeature.props.ui, shell, 'sidebar');
+  }
 
   // Side-region features (only meaningful for three_region preset)
   const aestheticDiscoveryFeature = features.discovery_rail
@@ -140,8 +253,8 @@ function compileVersePayload(templateKey, builderConfig) {
         order:  3,
         region: 'left',
         props: {
-          data: { verseType: 'aesthetics' },
-          ui:   { density: tone.layout.density },
+          data: { verseType: verseTypeNs },
+          ui:   withShellUi({ density: tone.layout.density }, shell, 'sidebar'),
           behavior: {
             discoveryLimit: 12,
             endpoints: {
@@ -161,16 +274,56 @@ function compileVersePayload(templateKey, builderConfig) {
         order:  4,
         region: 'right',
         props: {
-          ui:   { title: 'Boards' },
-          data: { verseType: 'aesthetics' },
+          variant: 'compact',
+          ui:   withShellUi({ title: features.boards ? 'Boards' : 'Collections' }, shell, 'board'),
+          data: { verseType: verseTypeNs },
+        },
+      }
+    : null;
+
+  const chatPresence = pickBehaviorPolicy(manifest.behaviors, 'chat.presence');
+  const chatLobbyFeature = features.chat_room
+    ? {
+        type:   'chatLobby',
+        order:  4,
+        region: 'left',
+        props: {
+          ui: withShellUi({
+            title: 'Rooms',
+            subtitle: 'Live room roster and message entry point.',
+          }, shell, 'sidebar'),
+        },
+      }
+    : null;
+  const chatroomMembersFeature = features.chat_room
+    ? {
+        type:   'chatroomMembers',
+        order:  5,
+        region: 'right',
+        props: {
+          data: { verseType: verseTypeNs },
+          ui: withShellUi({
+            title: 'Active now',
+            subtitle: '#main',
+          }, shell, 'sidebar'),
+          behavior: {
+            verseType:   verseTypeNs,
+            channelKey:  'main',
+            pollMs:      chatPresence.pollMs,
+            heartbeatMs: chatPresence.heartbeatMs,
+            windowSec:   60,
+            limit:       40,
+          },
         },
       }
     : null;
 
   // ── Assemble the feed route by layout preset ───────────────────────────
   const feedRoute = assembleFeedRoute({
+    routeMode: archetype.feedRouteMode,
     layoutPreset,
     tone,
+    styleProfile,
     builderConfig,
     verseIdentityFeature,
     navbarFeature,
@@ -178,66 +331,494 @@ function compileVersePayload(templateKey, builderConfig) {
     drawerFeature,
     aestheticDiscoveryFeature,
     grungeBoardFeature,
+    chatLobbyFeature,
+    chatroomMembersFeature,
   });
 
-  const profileRoute = {
-    id:       builderConfig.slug,
-    layout:   { type: 'grid', gap: '1rem', padding: '16px',
-                maxWidth: '100%', leftWidth: '300px', rightWidth: '320px' },
-    regions:  { topbar: {}, left: {}, center: {}, right: {} },
-    features: [{
-      type: 'aestheticProfile', order: 1, region: 'center',
-      props: { data: { verseType: 'aesthetics' }, ui: {} },
-    }],
+  const profileRoute = buildProfileRoute({
+    builderConfig,
+    verseTypeNs,
+    styleProfile,
+    shell,
+    layoutPreset,
+  });
+
+  const settingsRoute = buildSettingsRoute({
+    builderConfig,
+    styleProfile,
+    shell,
+  });
+
+  const messagesRoute = features.chat_room
+    ? buildMessagesRoute({
+        routeMode: archetype.messagesRouteMode,
+        layoutPreset,
+        tone,
+        styleProfile,
+        builderConfig,
+        navbarFeature,
+        chatLobbyFeature,
+        chatroomMembersFeature,
+        chatPresence,
+        verseTypeNs,
+      })
+    : null;
+
+  const boardRoute = features.boards
+    ? buildBoardRoute({
+        routeMode: archetype.boardRouteMode,
+        layoutPreset,
+        styleProfile,
+        builderConfig,
+        verseIdentityFeature,
+        navbarFeature,
+        grungeBoardFeature,
+        feedFeature,
+        aestheticDiscoveryFeature,
+        chatLobbyFeature,
+      })
+    : null;
+
+  const routes = {
+    feed:     feedRoute,
+    profile:  profileRoute,
+    settings: settingsRoute,
+    ...(messagesRoute ? { messages: messagesRoute } : {}),
+    ...(boardRoute ? { board: boardRoute } : {}),
   };
 
-  const settingsRoute = {
-    id:       builderConfig.slug,
-    layout:   { type: 'stack', gap: '1rem',
-                padding: '16px', maxWidth: '680px' },
-    regions:  { center: {} },
-    features: [{
-      type: 'verseSettings', order: 1, region: 'center',
-      props: { verseType: 'aesthetics' },
-    }],
-  };
-
-  const messagesRoute = {
-    id:       builderConfig.slug,
-    layout:   { type: 'chat', gap: '0', padding: '0' },
-    regions:  { topbar: {}, center: {} },
-    features: [{
-      type: 'chat', order: 1, region: 'center',
-      props: {
-        data:     { verseType: 'aesthetics', kind: 'room', channelKey: 'main' },
-        ui:       { title: builderConfig.name, ...tone.chat },
-        behavior: {
-          verseType:   'aesthetics',
-          kind:        'room',
-          channelKey:  'main',
-          autoFetch:   true,
-          pollMs:      4000,
-          heartbeatMs: 30000,
-        },
-      },
-    }],
-  };
+  // PHASE-5: stamp the surfaces inventory after route assembly. The manifest
+  // declares the route keys so consumers can read declared truth instead of
+  // walking `payload.routes` keys.
+  manifest.surfaces = Object.keys(routes);
+  manifest.runtime.defaultSurface = routes[defaultSurfaceCandidate]
+    ? defaultSurfaceCandidate
+    : (routes.feed ? 'feed' : manifest.surfaces[0] || 'feed');
 
   const payload = {
-    id:   builderConfig.slug,
-    name: builderConfig.name,
-    tone: builderConfig.tone,
-    routes: {
-      feed:     feedRoute,
-      profile:  profileRoute,
-      settings: settingsRoute,
-      ...(features.chat_room ? { messages: messagesRoute } : {}),
-    },
+    // PHASE-10B: `payload.id` is now the numeric `verse_id` whenever
+    // the caller knows it (publish / post-insert restamp / verse-update
+    // recompile). For preview / pre-publish dry-compiles the slug is
+    // emitted instead and `payload.previewMode = true` is stamped so
+    // the runtime knows this payload is not yet wired to a verse row.
+    // The slug always remains available at `manifest.identity.slug`.
+    id:          compileVerseId != null ? compileVerseId : builderConfig.slug,
+    previewMode: compilePreviewMode,
+    name:        builderConfig.name,
+    tone:        builderConfig.tone,
+    routes,
     // V2 — declared chat rooms; the frontend can also discover them via GET /verses/:id/rooms
     chatRooms,
+    // PHASE-5: canonical declarative truth for this verse. Read by
+    // ensureManifest(ctx) on the backend and useVerseManifest() on the
+    // frontend. See docs/self-verse-rebuild/phase-5/.
+    manifest,
   };
 
   return { valid: true, payload, warnings };
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// PHASE-5: Manifest builder
+// ──────────────────────────────────────────────────────────────────────────
+
+function buildManifest({
+  templateKey,
+  builderConfig,
+  feedFamily,
+  feedDefaults,
+  feedCompositionMode,
+  layoutPreset,
+  useDrawer,
+  features,
+  archetype,
+  styleProfile,
+  defaultSurface,
+  navbarPreset,
+  feedSort,
+  behaviorOverrides,
+}) {
+  return {
+    manifestVersion: '1',
+    kind:            'self-verse',
+    family:          templateKey,
+    verseType:       SELF_VERSE_NAMESPACE,
+    identity: {
+      slug: builderConfig.slug,
+      name: builderConfig.name,
+      tone: builderConfig.tone,
+    },
+    privacy: builderConfig.privacy,
+    runtime: {
+      // PHASE 10B-A3 Task 2 — explicit block-mode declaration. Frontend
+      // `useVerseBlockMode()` reads this; predefined manifests omit the
+      // field, falling through to 'predefined'.
+      blockMode: 'self_verse',
+      archetype: archetype.label ? builderConfig.archetype || 'hybrid_club' : 'hybrid_club',
+      styleProfile: builderConfig.styleProfile || styleProfile.label.toLowerCase().replace(/\s+/g, '_'),
+      defaultSurface,
+      feedFamily,
+      feedLayoutFamily:   feedDefaults.layoutFamily,
+      feedFocusMode:      feedDefaults.focusMode,
+      feedCompositionMode,
+      layoutPreset,
+      useDrawer:          useDrawer === true,
+      navbarPreset:       navbarPreset || null,
+      // PHASE-10B-A2 Task 2: per-archetype region orchestration policy
+      // sourced from `diversityCatalog.cjs`. Each region carries its
+      // role, priority, density, and the block roles it accepts. The
+      // shared data hints describe what sibling regions can rely on
+      // being already loaded. Verse.jsx stamps a slug of `shape`
+      // onto `verse-surface` as `data-region-policy` for selectors.
+      regionPolicy: buildRegionPolicy(archetype),
+    },
+    capabilities: {
+      boards:        features.boards === true,
+      chatRoom:      features.chat_room === true,
+      discoveryRail: features.discovery_rail === true,
+      gathering:     features.gathering === true,
+    },
+    // surfaces is stamped after route assembly in compileVersePayload
+    surfaces:  [],
+    // PHASE-6: declared behavior policies. Each entry is registered in
+    // behaviorContract.cjs and validated by the manifest validator.
+    behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides }),
+  };
+}
+
+// PHASE-6: build the manifest's behaviors from the registry. Defaults
+// flow from `behaviorContract.cjs::getBehaviorPolicyDefaults`. Behaviors
+// gated by capability (e.g. chat.presence) are only declared when the
+// capability is enabled, keeping the manifest tight.
+function buildBehaviors({ features, archetype, feedSort, behaviorOverrides }) {
+  const ovr = behaviorOverrides || {};
+  // PHASE 10B-A2 Task 4 — folder for the per-id override policy. Owners
+  // submit `{ behaviors: { 'feed.sort': { defaultSort: 'latest', allowedSorts: ['latest'] } } }`
+  // and the compiler folds it on top of the archetype-derived defaults.
+  // Validator rejects unknown ids and bad policies.
+  const apply = (id, basePolicy) => {
+    const o = ovr[id];
+    if (!o || typeof o !== 'object') return basePolicy;
+    return { ...basePolicy, ...o };
+  };
+
+  const out = [
+    {
+      id:     'feed.sort',
+      kind:   'policy',
+      policy: apply('feed.sort', {
+        ...getBehaviorPolicyDefaults('feed.sort'),
+        defaultSort: feedSort,
+        allowedSorts: Array.isArray(archetype.allowedSorts) && archetype.allowedSorts.length
+          ? archetype.allowedSorts.slice()
+          : getBehaviorPolicyDefaults('feed.sort').allowedSorts,
+      }),
+    },
+    {
+      id:     'navigation.drawer',
+      kind:   'policy',
+      policy: apply('navigation.drawer', {
+        ...getBehaviorPolicyDefaults('navigation.drawer'),
+        promoteTypes: Array.isArray(archetype.drawerPromoteTypes) && archetype.drawerPromoteTypes.length
+          ? archetype.drawerPromoteTypes.slice()
+          : getBehaviorPolicyDefaults('navigation.drawer').promoteTypes,
+      }),
+    },
+    {
+      id:     'feed.contentEmphasis',
+      kind:   'policy',
+      policy: apply('feed.contentEmphasis', {
+        ...getBehaviorPolicyDefaults('feed.contentEmphasis'),
+        ...(archetype.feedEmphasis || {}),
+      }),
+    },
+    {
+      id:     'feed.discoveryPosture',
+      kind:   'policy',
+      policy: apply('feed.discoveryPosture', {
+        ...getBehaviorPolicyDefaults('feed.discoveryPosture'),
+        ...(archetype.discoveryPosture || {}),
+        ...(features.discovery_rail ? {} : { rail: 'off', maxItems: 0 }),
+      }),
+    },
+    {
+      id:     'member.onboardingPosture',
+      kind:   'policy',
+      policy: apply('member.onboardingPosture', {
+        ...getBehaviorPolicyDefaults('member.onboardingPosture'),
+        ...(archetype.onboardingPosture || {}),
+      }),
+    },
+    // PHASE 10B-A3 Task 3 — verse-wide policy emissions. Each one is
+    // emitted unconditionally on every self-verse manifest so the
+    // owner control room, member-facing surfaces, and the moderation
+    // hooks have a deterministic policy to read. Archetype catalog
+    // entries may provide overrides under matching keys; owners can
+    // override per-id via behaviorOverrides (validator-gated).
+    {
+      id:     'verse.healthPosture',
+      kind:   'policy',
+      policy: apply('verse.healthPosture', {
+        ...getBehaviorPolicyDefaults('verse.healthPosture'),
+        ...(archetype.healthPosture || {}),
+      }),
+    },
+    {
+      id:     'verse.maintenancePosture',
+      kind:   'policy',
+      policy: apply('verse.maintenancePosture', {
+        ...getBehaviorPolicyDefaults('verse.maintenancePosture'),
+        ...(archetype.maintenancePosture || {}),
+      }),
+    },
+    {
+      id:     'verse.errorRecovery',
+      kind:   'policy',
+      policy: apply('verse.errorRecovery', {
+        ...getBehaviorPolicyDefaults('verse.errorRecovery'),
+        ...(archetype.errorRecovery || {}),
+      }),
+    },
+    {
+      id:     'verse.ownerGuidance',
+      kind:   'policy',
+      policy: apply('verse.ownerGuidance', {
+        ...getBehaviorPolicyDefaults('verse.ownerGuidance'),
+        ...(archetype.ownerGuidance || {}),
+      }),
+    },
+    {
+      id:     'verse.growthPosture',
+      kind:   'policy',
+      policy: apply('verse.growthPosture', {
+        ...getBehaviorPolicyDefaults('verse.growthPosture'),
+        ...(archetype.growthPosture || {}),
+      }),
+    },
+    {
+      id:     'verse.integrityPosture',
+      kind:   'policy',
+      policy: apply('verse.integrityPosture', {
+        ...getBehaviorPolicyDefaults('verse.integrityPosture'),
+        ...(archetype.integrityPosture || {}),
+      }),
+    },
+  ];
+  if (features.boards) {
+    out.push({
+      id:     'board.ordering',
+      kind:   'policy',
+      policy: apply('board.ordering', {
+        ...getBehaviorPolicyDefaults('board.ordering'),
+        ...(archetype.boardOrdering || {}),
+      }),
+    });
+  }
+  if (features.chat_room) {
+    out.push({
+      id:     'community.conversationPosture',
+      kind:   'policy',
+      policy: apply('community.conversationPosture', {
+        ...getBehaviorPolicyDefaults('community.conversationPosture'),
+        ...(archetype.conversationPosture || {}),
+      }),
+    });
+    out.push({
+      id:     'chat.presence',
+      kind:   'policy',
+      policy: getBehaviorPolicyDefaults('chat.presence'),
+    });
+  }
+  return out;
+}
+
+// PHASE 10B-A2 Task 4 — normalize whatever shape the persisted
+// `builder_config.behaviorOverrides` carries into a flat
+// `{ [behaviorId]: {...policyFields} }` map. Accepts both the
+// canonical shape and a `{ policy: {...} }` wrapper.
+function normalizeBehaviorOverrides(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const out = {};
+  for (const [id, val] of Object.entries(raw)) {
+    if (!val || typeof val !== 'object') continue;
+    if (val.policy && typeof val.policy === 'object') {
+      out[id] = { ...val.policy };
+    } else {
+      out[id] = { ...val };
+    }
+  }
+  return out;
+}
+
+// PHASE 10B-A2 Task 2 — assemble the manifest's regionPolicy from the
+// archetype catalog. Returns a frozen-shape object the validator can
+// reason about (shape + regions + accepted block roles + shared data
+// hints). Falls back to a one-region "primary-content" stub when the
+// archetype catalog has no policy declared, so the manifest is never
+// null. Verse.jsx and any block consumer should read this through
+// `manifest.runtime.regionPolicy` rather than redirecting through the
+// archetype id.
+function buildRegionPolicy(archetype) {
+  const declared = archetype && archetype.regionPolicy;
+  if (declared && typeof declared === 'object') {
+    return {
+      shape:              String(declared.shape || 'one_region'),
+      regions:            Array.isArray(declared.regions) ? declared.regions.map((r) => ({
+        id:       String(r.id || ''),
+        role:     String(r.role || 'primary-content'),
+        priority: String(r.priority || 'sub'),
+        density:  String(r.density || 'normal'),
+      })) : [],
+      acceptedBlockRoles: Array.isArray(declared.acceptedBlockRoles)
+        ? declared.acceptedBlockRoles.slice()
+        : [],
+      sharedDataHints:    Array.isArray(declared.sharedDataHints)
+        ? declared.sharedDataHints.slice()
+        : [],
+    };
+  }
+  return {
+    shape:              'one_region',
+    regions:            [{ id: 'center', role: 'primary-content', priority: 'primary', density: 'normal' }],
+    acceptedBlockRoles: ['feed', 'identity'],
+    sharedDataHints:    [],
+  };
+}
+
+// PHASE-6: compile-time policy lookup. The runtime accessors
+// (`resolveBehavior`, `useVerseBehavior`) read the same shape at request
+// time. Inside the compiler we read directly off `manifest.behaviors`
+// because the manifest object is local to this compile pass. Falls back
+// to the registry defaults so callers never receive `undefined` even if
+// the entry is somehow absent (which the validator forbids on emit).
+function pickBehaviorPolicy(behaviors, id) {
+  if (Array.isArray(behaviors)) {
+    const entry = behaviors.find((b) => b && b.id === id);
+    if (entry && entry.policy && typeof entry.policy === 'object') return entry.policy;
+  }
+  return getBehaviorPolicyDefaults(id);
+}
+
+function buildFeedUi({ tone, styleProfile, feedFamily }) {
+  const profileUi = styleProfile?.feedUi || {};
+  let variant = profileUi.variant || 'grid';
+  let displayMode = profileUi.displayMode || tone.feed.displayMode || 'grid';
+
+  if (feedFamily === 'text_only' && displayMode === 'masonry') {
+    displayMode = 'stack';
+  }
+  if (feedFamily === 'text_only' && variant === 'masonry') {
+    variant = 'list';
+  }
+  if (feedFamily === 'video_short') {
+    variant = 'masonry';
+    displayMode = 'masonry';
+  }
+  if (feedFamily === 'video_long' && displayMode === 'editorial') {
+    displayMode = 'grid';
+  }
+
+  return {
+    variant,
+    displayMode,
+    cardWeight: profileUi.cardWeight || tone.feed.cardWeight,
+    contentDensity: profileUi.contentDensity || tone.feed.contentDensity,
+  };
+}
+
+function withShellUi(ui, shell, kind) {
+  if (!shell || typeof shell !== 'object') return { ...(ui || {}) };
+
+  const suffix = kind
+    ? `${kind.charAt(0).toLowerCase()}${kind.slice(1)}`
+    : null;
+  const chromeKey = suffix ? `${suffix}Chrome` : null;
+  const padKey = suffix ? `${suffix}Pad` : null;
+  const joinKey = suffix ? `${suffix}Join` : null;
+
+  return {
+    ...(ui || {}),
+    chrome: shell[chromeKey] || shell.defaultChrome || ui?.chrome || 'card',
+    pad: shell[padKey] || shell.defaultPad || ui?.pad || 'md',
+    join: shell[joinKey] || shell.defaultJoin || ui?.join || 'none',
+  };
+}
+
+function cloneFeature(feature, overrides = {}) {
+  if (!feature) return null;
+
+  const next = {
+    ...feature,
+    props: {
+      ...(feature.props || {}),
+    },
+  };
+  if (feature.props?.ui) next.props.ui = { ...feature.props.ui };
+  if (feature.props?.data) next.props.data = { ...feature.props.data };
+  if (feature.props?.behavior) next.props.behavior = { ...feature.props.behavior };
+
+  if (overrides.region) next.region = overrides.region;
+  if (overrides.order !== undefined) next.order = overrides.order;
+
+  if (overrides.props && typeof overrides.props === 'object') {
+    const propsOverrides = { ...overrides.props };
+    if (propsOverrides.ui && typeof propsOverrides.ui === 'object') {
+      next.props.ui = { ...(next.props.ui || {}), ...propsOverrides.ui };
+      delete propsOverrides.ui;
+    }
+    if (propsOverrides.data && typeof propsOverrides.data === 'object') {
+      next.props.data = { ...(next.props.data || {}), ...propsOverrides.data };
+      delete propsOverrides.data;
+    }
+    if (propsOverrides.behavior && typeof propsOverrides.behavior === 'object') {
+      next.props.behavior = { ...(next.props.behavior || {}), ...propsOverrides.behavior };
+      delete propsOverrides.behavior;
+    }
+    next.props = { ...next.props, ...propsOverrides };
+  }
+
+  return next;
+}
+
+function buildGridLayout(routeStyle, overrides = {}) {
+  return {
+    type: 'grid',
+    gap: routeStyle?.gap || '12px',
+    padding: routeStyle?.padding || '16px',
+    maxWidth: routeStyle?.maxWidth || '100%',
+    leftWidth: overrides.leftWidth || routeStyle?.leftWidth || '300px',
+    rightWidth: overrides.rightWidth || routeStyle?.rightWidth || '320px',
+  };
+}
+
+function buildPanelLayout(routeStyle, overrides = {}) {
+  return {
+    type: 'panel',
+    gap: routeStyle?.gap || '1rem',
+    padding: routeStyle?.padding || '1rem',
+    maxWidth: routeStyle?.maxWidth || '1200px',
+    leftWidth: overrides.leftWidth || routeStyle?.leftWidth || '300px',
+    rightWidth: overrides.rightWidth || routeStyle?.rightWidth || '320px',
+  };
+}
+
+function buildStackLayout(routeStyle) {
+  return {
+    type: 'stack',
+    gap: routeStyle?.gap || '1rem',
+    padding: routeStyle?.padding || '16px',
+    maxWidth: routeStyle?.maxWidth || '980px',
+  };
+}
+
+function buildMasonryLayout(routeStyle, columns = 3) {
+  return {
+    type: 'masonry',
+    columns,
+    gap: routeStyle?.gap || '1rem',
+    padding: routeStyle?.padding || '1rem',
+    maxWidth: routeStyle?.maxWidth || '1400px',
+  };
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -297,14 +878,18 @@ function cloneSlots(s) {
   };
 }
 
-function extractDrawerItemsFromNavbarSlots(slots) {
-  // Promote a small set of nav items into the drawer when the drawer is enabled.
-  // Items are duplicated, not moved — the navbar still renders its own slots.
-  const drawerCandidates = ['settings', 'inbox', 'profile', 'exit'];
+function extractDrawerItemsFromNavbarSlots(slots, drawerCandidates) {
+  // PHASE-6: the candidate list is supplied by the caller, which sources
+  // it from the declared `navigation.drawer` behavior policy. The helper
+  // no longer carries the literal. Items are duplicated, not moved — the
+  // navbar still renders its own slots.
+  const candidates = Array.isArray(drawerCandidates) && drawerCandidates.length
+    ? drawerCandidates
+    : getBehaviorPolicyDefaults('navigation.drawer').promoteTypes;
   const items = [];
   for (const side of ['left', 'center', 'right']) {
     for (const it of slots[side] || []) {
-      if (drawerCandidates.includes(it.type)) {
+      if (candidates.includes(it.type)) {
         items.push({ type: it.type, label: it.label || null, intent: it.intent || null });
       }
     }
@@ -318,8 +903,9 @@ function extractDrawerItemsFromNavbarSlots(slots) {
 
 function assembleFeedRoute(args) {
   const {
+    routeMode,
     layoutPreset,
-    tone,
+    styleProfile,
     builderConfig,
     verseIdentityFeature,
     navbarFeature,
@@ -327,49 +913,363 @@ function assembleFeedRoute(args) {
     drawerFeature,
     aestheticDiscoveryFeature,
     grungeBoardFeature,
+    chatLobbyFeature,
+    chatroomMembersFeature,
   } = args;
+  const routeStyle = styleProfile?.route || {};
+  const oneRegion = layoutPreset === 'one_region';
 
+  if (routeMode === 'editorial') {
+    return oneRegion
+      ? {
+          id: builderConfig.slug,
+          layout: buildStackLayout(routeStyle),
+          regions: { topbar: {}, center: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(verseIdentityFeature, { region: 'center', order: 0 }),
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+          ].filter(Boolean),
+        }
+      : {
+          id: builderConfig.slug,
+          layout: buildPanelLayout(routeStyle),
+          regions: { topbar: {}, left: {}, center: {}, right: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(verseIdentityFeature, { region: 'left', order: 0 }),
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+            cloneFeature(aestheticDiscoveryFeature, { region: 'right', order: 3 }),
+          ].filter(Boolean),
+        };
+  }
+
+  if (routeMode === 'gallery') {
+    return oneRegion
+      ? {
+          id: builderConfig.slug,
+          layout: buildMasonryLayout(routeStyle, 3),
+          regions: { topbar: {}, center: {} },
+          features: [
+            verseIdentityFeature,
+            navbarFeature,
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+          ].filter(Boolean),
+        }
+      : {
+          id: builderConfig.slug,
+          layout: buildGridLayout(routeStyle),
+          regions: { topbar: {}, left: {}, center: {}, right: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(verseIdentityFeature, { region: 'left', order: 0 }),
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+            cloneFeature(grungeBoardFeature, { region: 'right', order: 3 }),
+          ].filter(Boolean),
+        };
+  }
+
+  if (routeMode === 'boards_preview') {
+    const boardCenter = cloneFeature(grungeBoardFeature, {
+      region: 'center',
+      order: 2,
+      props: {
+        variant: 'full',
+        ui: { title: 'Collections' },
+      },
+    });
+    const secondaryFeed = cloneFeature(feedFeature, {
+      region: oneRegion ? 'center' : 'right',
+      order: 3,
+      props: {
+        ui: { title: 'Recent posts', displayMode: 'stack' },
+        behavior: { limit: 8 },
+      },
+    });
+
+    return oneRegion
+      ? {
+          id: builderConfig.slug,
+          layout: buildStackLayout(routeStyle),
+          regions: { topbar: {}, center: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(verseIdentityFeature, { region: 'center', order: 0 }),
+            boardCenter,
+            secondaryFeed,
+          ].filter(Boolean),
+        }
+      : {
+          id: builderConfig.slug,
+          layout: buildPanelLayout(routeStyle),
+          regions: { topbar: {}, left: {}, center: {}, right: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(aestheticDiscoveryFeature, { region: 'left', order: 1 }),
+            boardCenter,
+            secondaryFeed,
+          ].filter(Boolean),
+        };
+  }
+
+  if (routeMode === 'community_feed') {
+    return oneRegion
+      ? {
+          id: builderConfig.slug,
+          layout: buildStackLayout(routeStyle),
+          regions: { topbar: {}, center: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(chatLobbyFeature, { region: 'center', order: 1 }),
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+            cloneFeature(chatroomMembersFeature, { region: 'center', order: 3 }),
+          ].filter(Boolean),
+        }
+      : {
+          id: builderConfig.slug,
+          layout: buildPanelLayout(routeStyle),
+          regions: { topbar: {}, left: {}, center: {}, right: {} },
+          features: [
+            navbarFeature,
+            cloneFeature(chatLobbyFeature, { region: 'left', order: 1 }),
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+            cloneFeature(chatroomMembersFeature, { region: 'right', order: 3 }),
+          ].filter(Boolean),
+        };
+  }
+
+  if (routeMode === 'media') {
+    return oneRegion
+      ? {
+          id: builderConfig.slug,
+          layout: buildGridLayout(routeStyle),
+          regions: { topbar: {}, center: {} },
+          features: [
+            verseIdentityFeature,
+            navbarFeature,
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+          ].filter(Boolean),
+        }
+      : {
+          id: builderConfig.slug,
+          layout: buildGridLayout(routeStyle),
+          regions: { topbar: {}, left: {}, center: {}, right: {} },
+          features: [
+            verseIdentityFeature,
+            navbarFeature,
+            cloneFeature(feedFeature, { region: 'center', order: 2 }),
+            cloneFeature(aestheticDiscoveryFeature, { region: 'left', order: 3 }),
+            cloneFeature(chatLobbyFeature, { region: 'right', order: 4 }),
+            drawerFeature,
+          ].filter(Boolean),
+        };
+  }
+
+  // hybrid/default
+  return oneRegion
+    ? {
+        id: builderConfig.slug,
+        layout: buildGridLayout(routeStyle),
+        regions: { topbar: {}, center: {} },
+        features: [
+          verseIdentityFeature,
+          navbarFeature,
+          cloneFeature(feedFeature, { region: 'center', order: 2 }),
+          cloneFeature(grungeBoardFeature, {
+            region: 'center',
+            order: 3,
+            props: { ui: { title: 'Boards' } },
+          }),
+        ].filter(Boolean),
+      }
+    : {
+        id: builderConfig.slug,
+        layout: buildGridLayout(routeStyle),
+        regions: { topbar: {}, left: {}, center: {}, right: {} },
+        features: [
+          verseIdentityFeature,
+          navbarFeature,
+          cloneFeature(feedFeature, { region: 'center', order: 2 }),
+          cloneFeature(aestheticDiscoveryFeature, { region: 'left', order: 3 }),
+          cloneFeature(grungeBoardFeature, { region: 'right', order: 4 }),
+          drawerFeature,
+        ].filter(Boolean),
+      };
+}
+
+function buildProfileRoute({ builderConfig, verseTypeNs, styleProfile, shell, layoutPreset }) {
+  const routeStyle = styleProfile?.route || {};
   if (layoutPreset === 'one_region') {
     return {
       id: builderConfig.slug,
-      layout: {
-        type:     'grid',
-        gap:      tone.layout.gap,
-        padding:  '16px',
-        maxWidth: '100%',
+      layout: buildStackLayout(routeStyle),
+      regions: { center: {} },
+      features: [{
+        type: 'aestheticProfile',
+        order: 1,
+        region: 'center',
+        props: {
+          data: { verseType: verseTypeNs },
+          ui: withShellUi({}, shell, 'default'),
+        },
+      }],
+    };
+  }
+
+  return {
+    id: builderConfig.slug,
+    layout: buildGridLayout(routeStyle),
+    regions: { left: {}, center: {}, right: {} },
+    features: [{
+      type: 'aestheticProfile',
+      order: 1,
+      region: 'center',
+      props: {
+        data: { verseType: verseTypeNs },
+        ui: withShellUi({}, shell, 'default'),
       },
-      regions:  { topbar: {}, center: {} },
+    }],
+  };
+}
+
+function buildSettingsRoute({ builderConfig, styleProfile, shell }) {
+  return {
+    id: builderConfig.slug,
+    layout: buildStackLayout(styleProfile?.route),
+    regions: { center: {} },
+    features: [{
+      type: 'verseSettings',
+      order: 1,
+      region: 'center',
+      props: {
+        verseType: SELF_VERSE_NAMESPACE,
+        ui: withShellUi({}, shell, 'default'),
+      },
+    }],
+  };
+}
+
+function buildMessagesRoute({
+  routeMode,
+  layoutPreset,
+  tone,
+  styleProfile,
+  builderConfig,
+  navbarFeature,
+  chatLobbyFeature,
+  chatroomMembersFeature,
+  chatPresence,
+  verseTypeNs,
+}) {
+  const routeStyle = styleProfile?.route || {};
+  const chatFeature = {
+    type: 'chat',
+    order: 2,
+    region: 'center',
+    props: {
+      data: { verseType: verseTypeNs, kind: 'room', channelKey: 'main' },
+      ui: withShellUi({ title: builderConfig.name, ...tone.chat }, styleProfile?.shell, 'default'),
+      behavior: {
+        verseType: verseTypeNs,
+        kind: 'room',
+        channelKey: 'main',
+        autoFetch: true,
+        pollMs: chatPresence.pollMs,
+        heartbeatMs: chatPresence.heartbeatMs,
+      },
+    },
+  };
+
+  if (routeMode === 'community_panel') {
+    if (layoutPreset === 'one_region') {
+      return {
+        id: builderConfig.slug,
+        layout: buildStackLayout(routeStyle),
+        regions: { topbar: {}, center: {} },
+        features: [
+          navbarFeature,
+          cloneFeature(chatLobbyFeature, { region: 'center', order: 1 }),
+          chatFeature,
+          cloneFeature(chatroomMembersFeature, { region: 'center', order: 3 }),
+        ].filter(Boolean),
+      };
+    }
+
+    return {
+      id: builderConfig.slug,
+      layout: buildPanelLayout(routeStyle),
+      regions: { topbar: {}, left: {}, center: {}, right: {} },
       features: [
-        verseIdentityFeature,
         navbarFeature,
-        feedFeature,
-        // discovery rail and boards have no place in a one-region preset; omit them
+        cloneFeature(chatLobbyFeature, { region: 'left', order: 1 }),
+        chatFeature,
+        cloneFeature(chatroomMembersFeature, { region: 'right', order: 3 }),
       ].filter(Boolean),
     };
   }
 
-  // three_region (default)
-  const threeRegionFeatures = [
-    verseIdentityFeature,
-    navbarFeature,
-    feedFeature,
-    aestheticDiscoveryFeature,
-    grungeBoardFeature,
-    drawerFeature,
-  ].filter(Boolean);
+  return {
+    id: builderConfig.slug,
+    layout: { type: 'chat', gap: '0', padding: '0' },
+    regions: { topbar: {}, center: {} },
+    features: [chatFeature],
+  };
+}
+
+function buildBoardRoute({
+  routeMode,
+  layoutPreset,
+  styleProfile,
+  builderConfig,
+  verseIdentityFeature,
+  navbarFeature,
+  grungeBoardFeature,
+  feedFeature,
+  aestheticDiscoveryFeature,
+  chatLobbyFeature,
+}) {
+  const routeStyle = styleProfile?.route || {};
+  const boardFeature = cloneFeature(grungeBoardFeature, {
+    region: 'center',
+    order: 2,
+    props: {
+      variant: routeMode === 'immersive' ? 'full' : 'compact',
+      ui: { title: routeMode === 'immersive' ? 'Collections' : 'Boards' },
+    },
+  });
+
+  if (layoutPreset === 'one_region') {
+    return {
+      id: builderConfig.slug,
+      layout: buildStackLayout(routeStyle),
+      regions: { topbar: {}, center: {} },
+      features: [
+        verseIdentityFeature,
+        navbarFeature,
+        boardFeature,
+      ].filter(Boolean),
+    };
+  }
 
   return {
     id: builderConfig.slug,
-    layout: {
-      type:       'grid',
-      gap:        tone.layout.gap,
-      padding:    '16px',
-      maxWidth:   '100%',
-      leftWidth:  '300px',
-      rightWidth: '320px',
-    },
-    regions:  { topbar: {}, left: {}, center: {}, right: {} },
-    features: threeRegionFeatures,
+    layout: routeMode === 'immersive' ? buildPanelLayout(routeStyle) : buildGridLayout(routeStyle),
+    regions: { topbar: {}, left: {}, center: {}, right: {} },
+    features: [
+      navbarFeature,
+      cloneFeature(aestheticDiscoveryFeature, { region: 'left', order: 1 })
+        || cloneFeature(chatLobbyFeature, { region: 'left', order: 1 })
+        || cloneFeature(verseIdentityFeature, { region: 'left', order: 1 }),
+      boardFeature,
+      cloneFeature(feedFeature, {
+        region: 'right',
+        order: 3,
+        props: {
+          ui: { title: 'Recent posts', displayMode: 'stack' },
+          behavior: { limit: 8 },
+        },
+      }),
+    ].filter(Boolean),
   };
 }
 

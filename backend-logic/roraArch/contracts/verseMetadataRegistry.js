@@ -1,3 +1,9 @@
+// SELF-VERSE REBUILD — Phase 1 Boundary Banner
+// Owner: predefined-only
+// Policy: 100% predefined-keyed metadata (browse/discover/featured catalog). Every function keys on `verse_key` (the predefined template key). No self-verse caller may use this as a data source.
+// Future-phase repair: Phase 7 (main-system instance-aware logic) — main-hub consumers stop pretending this serves self verses. The registry itself stays predefined-only.
+// See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+
 /**
  * Verse Metadata Registry
  *
