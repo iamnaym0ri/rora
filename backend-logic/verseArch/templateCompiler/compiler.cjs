@@ -126,6 +126,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const navbarSlots = compileNavbarSlots(builderConfig?.navbar?.slots, { useDrawer, warnings });
 
   const chatRooms = normalizeChatRooms(builderConfig.chatRooms);
+  const primaryChatRoomName = chatRooms[0]?.name || 'main';
 
   // PHASE-5: build the manifest first. Every feature-prop `verseType` below
   // derives from `manifest.verseType` (single source). The manifest is the
@@ -304,11 +305,11 @@ function compileVersePayload(templateKey, builderConfig, options) {
           data: { verseType: verseTypeNs },
           ui: withShellUi({
             title: 'Active now',
-            subtitle: '#main',
+            subtitle: `#${primaryChatRoomName}`,
           }, shell, 'sidebar'),
           behavior: {
             verseType:   verseTypeNs,
-            channelKey:  'main',
+            channelKey:  primaryChatRoomName,
             pollMs:      chatPresence.pollMs,
             heartbeatMs: chatPresence.heartbeatMs,
             windowSec:   60,
@@ -360,6 +361,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
         chatLobbyFeature,
         chatroomMembersFeature,
         chatPresence,
+        primaryChatRoomName,
         verseTypeNs,
       })
     : null;
@@ -1159,20 +1161,22 @@ function buildMessagesRoute({
   chatLobbyFeature,
   chatroomMembersFeature,
   chatPresence,
+  primaryChatRoomName,
   verseTypeNs,
 }) {
+  const channelKey = primaryChatRoomName || 'main';
   const routeStyle = styleProfile?.route || {};
   const chatFeature = {
     type: 'chat',
     order: 2,
     region: 'center',
     props: {
-      data: { verseType: verseTypeNs, kind: 'room', channelKey: 'main' },
+      data: { verseType: verseTypeNs, kind: 'room', channelKey },
       ui: withShellUi({ title: builderConfig.name, ...tone.chat }, styleProfile?.shell, 'default'),
       behavior: {
         verseType: verseTypeNs,
         kind: 'room',
-        channelKey: 'main',
+        channelKey,
         autoFetch: true,
         pollMs: chatPresence.pollMs,
         heartbeatMs: chatPresence.heartbeatMs,

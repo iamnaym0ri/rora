@@ -71,7 +71,8 @@ export const FALLBACK_VERSE_META = {
 };
 
 export function normalizeVerseKey(value) {
-  return String(value || "").trim().toLowerCase();
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
 }
 
 export function titleCaseVerse(value) {

@@ -48,7 +48,8 @@ function formatTime(value) {
 }
 
 function normalizeVerseKey(value) {
-  return String(value || "").trim().toLowerCase();
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
 }
 
 function titleCaseVerse(value) {

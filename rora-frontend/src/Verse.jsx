@@ -15,6 +15,34 @@ import BlockShell from "./blocks/blockShell.jsx";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
 import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
 
+const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
+  "chat",
+  "chatLobby",
+  "chatroomMembers",
+  "discoverRooms",
+  "dmEmpty",
+  "dmThreads",
+]);
+
+function resolveBlockShell(feature, blockMode, shellOverride = null) {
+  const type = feature?.type;
+  const source = shellOverride || feature?.props?.ui || {};
+  let chrome = source.chrome || "card";
+  let pad = source.pad || "md";
+
+  if (blockMode === "self_verse" && SELF_VERSE_FULL_SURFACE_BLOCKS.has(type)) {
+    chrome = chrome === "none" ? "none" : "surface";
+    pad = "none";
+  }
+
+  return {
+    title: source.title,
+    chrome,
+    join: source.join || "none",
+    pad,
+  };
+}
+
 export default function Verse({ payload }) {
   const { routeState, emitIntent, verseSettings, isAestheticTablet } = useVerse();
   const manifest = useVerseManifest();
@@ -78,13 +106,15 @@ export default function Verse({ payload }) {
       return;
     }
 
+    const shell = resolveBlockShell(feature, blockMode);
+
     regionBuckets[region].push(
       <BlockShell
         key={`${feature.type}-${index}`}
-        title={feature?.props?.ui?.title}
-        chrome={feature?.props?.ui?.chrome || "card"}
-        join={feature?.props?.ui?.join || "none"}
-        pad={feature?.props?.ui?.pad || "md"}
+        title={shell.title}
+        chrome={shell.chrome}
+        join={shell.join}
+        pad={shell.pad}
         className={`block-${feature.type}`}
       >
         <Block
@@ -121,16 +151,16 @@ export default function Verse({ payload }) {
       return;
     }
 
-    const shell = ov?.shell || {};
+    const shell = resolveBlockShell({ type }, blockMode, ov?.shell || {});
     const props = ov?.props || {};
 
     regionBuckets[regionKey] = [
       <BlockShell
         key={`override-${regionKey}-${type}-${ov?.key || ""}`}
         title={shell.title}
-        chrome={shell.chrome || "card"}
-        join={shell.join || "none"}
-        pad={shell.pad || "md"}
+        chrome={shell.chrome}
+        join={shell.join}
+        pad={shell.pad}
         className={`block-${type}`}
       >
         <Block verseId={payload.id} {...props} />

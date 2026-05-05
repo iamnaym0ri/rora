@@ -1,7 +1,8 @@
 const VERSE_KEY_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function normalizeVerseKey(value) {
-  return String(value || "").trim().toLowerCase();
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
 }
 
 export function isValidVerseKey(value) {

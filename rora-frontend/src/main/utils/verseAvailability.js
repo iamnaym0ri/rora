@@ -20,7 +20,8 @@ export const VERSE_READINESS = Object.freeze(
 );
 
 export function normalizeVerseAvailabilityKey(value) {
-  return String(value || "").trim().toLowerCase();
+  const key = String(value || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
 }
 
 export function getVerseReadiness(value) {

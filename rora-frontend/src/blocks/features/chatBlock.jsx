@@ -112,6 +112,11 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const kind = behavior?.kind || data?.kind || "room";
   const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
   const threadId = behavior?.threadId || data?.threadId || null;
+  const accessibleRooms = useMemo(() => (
+    Array.isArray(verseRooms)
+      ? verseRooms.filter((entry) => entry && entry.status !== "archived")
+      : []
+  ), [verseRooms]);
   const requestedRoomId = Number(
     behavior?.room_id ??
     data?.room_id ??
@@ -119,22 +124,29 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     data?.roomId ??
     data?.room?.id
   );
+  const requestedChannelKey = String(data?.channelKey || behavior?.channelKey || "").trim();
   const room = useMemo(() => {
     if (data?.room && typeof data.room === "object") return data.room;
     if (Number.isFinite(requestedRoomId)) {
-      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => Number(entry?.id) === requestedRoomId) || null;
+      return accessibleRooms.find((entry) => Number(entry?.id) === requestedRoomId) || null;
     }
-    const requestedKey = String(data?.channelKey || behavior?.channelKey || "").trim();
-    if (!requestedKey) return null;
-    return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => String(entry?.name || "").trim() === requestedKey) || null;
-  }, [behavior?.channelKey, data?.channelKey, data?.room, requestedRoomId, verseRooms]);
-  const roomId = Number.isFinite(requestedRoomId) ? requestedRoomId : Number(room?.id);
-  const channelKey = String(
-    data?.channelKey ||
-    behavior?.channelKey ||
-    room?.name ||
-    "global"
-  ).trim();
+    if (requestedChannelKey) {
+      const requestedKey = requestedChannelKey.toLowerCase();
+      const match = accessibleRooms.find((entry) => String(entry?.name || "").trim().toLowerCase() === requestedKey);
+      if (match) return match;
+    }
+    if (kind === "room" && runtime.mode === "self-verse" && accessibleRooms.length > 0) {
+      return accessibleRooms[0];
+    }
+    return null;
+  }, [accessibleRooms, data?.room, kind, requestedChannelKey, requestedRoomId, runtime.mode]);
+  const resolvedRoomId = Number(room?.id);
+  const roomId = Number.isFinite(requestedRoomId)
+    ? requestedRoomId
+    : Number.isFinite(resolvedRoomId)
+    ? resolvedRoomId
+    : NaN;
+  const channelKey = String(room?.name || requestedChannelKey || "global").trim();
   const selfSubAccId = runtime.subaccountId || null;
   const autoFetch = behavior?.autoFetch ?? true;
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 2500;

@@ -13,7 +13,7 @@ import Verse from "./Verse.jsx";
 import ShareSheetModal from "./main/components/ShareSheetModal.jsx";
 import AestheticTrackerCard from "./blocks/features/aestheticTrackerCard.jsx";
 import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./assets/svg.jsx";
-import { isVerseRouteAuthorized } from "./main/utils/verseAvailability.js";
+import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
 import "./verseNav.css";
@@ -29,6 +29,14 @@ const AESTHETIC_TABLET_CENTER_TYPE_SET = new Set([
   "aestheticProfile",
   "aestheticProfileExpanded",
 ]);
+const OWNER_PANEL_OVERLAY_SHELL = Object.freeze({
+  variant: "modal",
+  width: "min(1540px, calc(100vw - 48px))",
+  maxWidth: "calc(100vw - 48px)",
+  height: "min(94vh, 980px)",
+  maxHeight: "calc(100vh - 48px)",
+  className: "v-overlay-panel--verse-owner",
+});
 
 function isAestheticTabletCenterOverride(override) {
   if (!override || typeof override !== "object") return false;
@@ -376,8 +384,8 @@ function logVerseDebugWarn(...args) {
 
 export default function VerseNav() {
   const params = useParams(); 
-  const verseName = params.verseName;
-  const normalizedVerseName = String(verseName || "").trim().toLowerCase();
+  const verseName = normalizeVerseAvailabilityKey(params.verseName) || params.verseName;
+  const normalizedVerseName = normalizeVerseAvailabilityKey(verseName);
   const verseRouteUnauthorized = Boolean(normalizedVerseName) && !isVerseRouteAuthorized(normalizedVerseName);
 
   const location = useLocation();
@@ -625,7 +633,7 @@ export default function VerseNav() {
       ...s,
       overlayOverride: {
         type: "verseOwnerPanel",
-        shell: { variant: "modal", width: "min(1120px, 96vw)", maxWidth: "96vw", height: "min(90vh, 860px)", maxHeight: "90vh" },
+        shell: OWNER_PANEL_OVERLAY_SHELL,
         props: { verseId: resolvedVerseId },
       },
     }));
@@ -1994,7 +2002,7 @@ export default function VerseNav() {
           patchState({
             overlayOverride: {
               type: "verseOwnerPanel",
-              shell: { variant: "modal", width: "min(1120px, 96vw)", maxWidth: "96vw", height: "min(90vh, 860px)", maxHeight: "90vh" },
+              shell: OWNER_PANEL_OVERLAY_SHELL,
               props: { verseId: adminVerseId },
             },
           });

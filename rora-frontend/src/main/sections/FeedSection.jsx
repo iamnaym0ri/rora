@@ -213,7 +213,8 @@ function formatCount(value) {
 }
 
 function normalizeVerseKey(raw) {
-  return String(raw || "").trim().toLowerCase();
+  const key = String(raw || "").trim().toLowerCase();
+  return key === "aesthetic" ? "aesthetics" : key;
 }
 
 function resolvePacketVerseKey(packet) {

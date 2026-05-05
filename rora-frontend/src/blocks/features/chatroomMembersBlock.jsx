@@ -12,8 +12,13 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
 
   const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
   const verseId = runtime.verseId;
-  const roomId = Number(behavior?.room_id ?? data?.room_id ?? data?.room?.id);
-  const channelKey = String(
+  const accessibleRooms = useMemo(() => (
+    Array.isArray(verseRooms)
+      ? verseRooms.filter((entry) => entry && entry.status !== "archived")
+      : []
+  ), [verseRooms]);
+  const requestedRoomId = Number(behavior?.room_id ?? data?.room_id ?? data?.room?.id);
+  const requestedChannelKey = String(
     behavior?.channelKey ||
     data?.channelKey ||
     data?.room?.name ||
@@ -21,15 +26,18 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
   ).trim();
   const room = useMemo(() => {
     if (data?.room) return data.room;
-    if (Number.isFinite(roomId)) {
-      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => Number(entry?.id) === roomId) || null;
+    if (Number.isFinite(requestedRoomId)) {
+      return accessibleRooms.find((entry) => Number(entry?.id) === requestedRoomId) || null;
     }
-    if (channelKey) {
-      return (Array.isArray(verseRooms) ? verseRooms : []).find((entry) => String(entry?.name || "") === channelKey) || null;
+    if (requestedChannelKey) {
+      const requestedKey = requestedChannelKey.toLowerCase();
+      const match = accessibleRooms.find((entry) => String(entry?.name || "").trim().toLowerCase() === requestedKey);
+      if (match) return match;
     }
+    if (runtime.mode === "self-verse" && accessibleRooms.length > 0) return accessibleRooms[0];
     return null;
-  }, [channelKey, data?.room, roomId, verseRooms]);
-  const presenceKey = channelKey || String(room?.name || "").trim();
+  }, [accessibleRooms, data?.room, requestedChannelKey, requestedRoomId, runtime.mode]);
+  const presenceKey = String(room?.name || requestedChannelKey || "").trim();
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 3000;
   const heartbeatMs = behavior?.heartbeatMs ?? chatPresencePolicy?.heartbeatMs ?? 20000;
   const windowSec = behavior?.windowSec ?? 60;

@@ -413,10 +413,12 @@ export async function fetchSubAccountUser(userId, verseType, verseId) {
 }
 
 export async function resolveVerseIdByName(verseName) {
+  const rawName = String(verseName || "").trim();
+  const lookupName = rawName.toLowerCase() === "aesthetic" ? "aesthetics" : rawName;
   const { data, error } = await supabase
     .from("verses")
     .select("verse_id")
-    .eq("slug", verseName)
+    .eq("slug", lookupName)
     .single();
 
   if (error) {
