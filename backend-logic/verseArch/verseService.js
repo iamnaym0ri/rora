@@ -141,7 +141,7 @@ function compileAndValidate(templateKey, builderConfig, compileOptions) {
 }
 
 function isCuratedSeedFeedEnabled(verseType) {
-  if (String(verseType || "").trim().toLowerCase() !== AESTHETIC_VERSE_TYPE) return false;
+  if (normalizeOptionalVerseType(verseType) !== AESTHETIC_VERSE_TYPE) return false;
   const raw = String(
     process.env.AESTHETIC_CURATED_SEEDS_ENABLED
     || process.env.VERSE_SEED_FEED_BLEND_ENABLED
@@ -4515,11 +4515,13 @@ async function buildMediaFromMetaAndFiles(mediaMeta = [], files = [], { folder }
 //settings helpers
 
 function normalizeVerseType(vt) {
-  return String(vt ?? "aesthetics").trim().toLowerCase();
+  const normalized = String(vt ?? "aesthetics").trim().toLowerCase();
+  return normalized === "aesthetic" ? AESTHETIC_VERSE_TYPE : normalized;
 }
 
 function normalizeOptionalVerseType(vt) {
-  return String(vt || "").trim().toLowerCase();
+  const normalized = String(vt || "").trim().toLowerCase();
+  return normalized === "aesthetic" ? AESTHETIC_VERSE_TYPE : normalized;
 }
 
 function normalizeRuntimeVerseId(value) {
@@ -5677,7 +5679,7 @@ export async function getAestheticTracker(req, res) {
     await refreshAestheticsIfNeeded();
 
     const userId = req.user?.id;
-    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const verseType = normalizeVerseType(req.query?.verseType);
     const forceRefresh = String(req.query?.forceRefresh || "0").toLowerCase() === "1";
     const detail = String(req.query?.detail || "0").toLowerCase() === "1";
     const timezone = normalizeTrackerTimeZone(
@@ -5747,7 +5749,7 @@ export async function refreshAestheticTracker(req, res) {
     await refreshAestheticsIfNeeded();
 
     const userId = req.user?.id;
-    const verseType = String(req.body?.verseType || req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const verseType = normalizeVerseType(req.body?.verseType || req.query?.verseType);
     const timezone = normalizeTrackerTimeZone(
       req.body?.timezone || req.query?.timezone || req.headers?.["x-timezone"] || null,
       TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
@@ -7236,7 +7238,7 @@ export async function getChatMessages(req, res) {
       // routing whenever the caller provides it.
       room_id: rawRoomId,
     } = req.query;
-    const verseType = String(ctx?.verseType || rawVerseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
     const chatVerseId = rawVerseId != null ? (ctx?.verseId ?? Number(rawVerseId)) : (ctx?.verseId ?? null);
     const requestedRoomId = rawRoomId != null && rawRoomId !== ""
@@ -7356,7 +7358,7 @@ export async function sendChatMessage(req, res) {
       // and the legacy (verseType, channelKey) routing is bypassed.
       room_id: rawRoomId,
     } = req.body || {};
-    const verseType = String(ctx?.verseType || rawVerseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
     const replyToId = String(rawReplyToId || "").trim() || null;
     const mediaUrl = String(rawMediaUrl || "").trim() || null;
@@ -7531,7 +7533,7 @@ export async function heartbeatChatPresence(req, res) {
     const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
-    const verseType = String(ctx?.verseType || req.body?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.body?.verseType);
     const channelKey = String(req.body?.channelKey || "").trim();
     const heartbeatVerseId = ctx?.verseId ?? (req.body?.verseId != null ? Number(req.body.verseId) : null);
 
@@ -7602,7 +7604,7 @@ export async function getChatSummary(req, res) {
     const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
-    const verseType = String(ctx?.verseType || req.query?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
     const channelKey = String(req.query?.channelKey || "").trim();
     const summaryVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
 
@@ -7698,7 +7700,7 @@ export async function getActiveChatMembers(req, res) {
     const traceId = getTraceId(req, res);
     const ctx = req.verseCtx;
     const userId = ctx?.userId ?? req.user?.id;
-    const verseType = String(ctx?.verseType || req.query?.verseType || "").trim();
+    const verseType = normalizeOptionalVerseType(ctx?.verseType || req.query?.verseType);
     const channelKey = String(req.query?.channelKey || "").trim();
     const { windowSec, limit } = req.query;
     const membersVerseId = ctx?.verseId ?? (req.query?.verseId != null ? Number(req.query.verseId) : null);
@@ -10742,7 +10744,8 @@ export async function getAestheticExplore(req, res) {
   try {
     await refreshAestheticsIfNeeded();
     const userId = req.user?.id;
-    const { verseType, verseId } = req.query;
+    const { verseId } = req.query;
+    const verseType = normalizeOptionalVerseType(req.query?.verseType);
 
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
@@ -10957,7 +10960,7 @@ export async function getAestheticDiscovery(req, res) {
     await refreshAestheticsIfNeeded();
 
     const userId = req.user?.id;
-    const verseType = String(req.query?.verseType || AESTHETIC_VERSE_TYPE).trim().toLowerCase();
+    const verseType = normalizeVerseType(req.query?.verseType);
     const verseIdRaw = req.query?.verseId;
     const numericVerseId = verseIdRaw == null ? null : Number(verseIdRaw) || null;
     const limit = Math.min(Math.max(Number(req.query?.limit) || 6, 1), 12);

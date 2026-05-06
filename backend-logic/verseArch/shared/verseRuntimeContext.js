@@ -32,7 +32,8 @@ import { fetchVersePayload } from "../verseModel.js";
 import { logger } from "../../shared/logger.js";
 
 function normalizeVerseType(value) {
-  return String(value || "").trim().toLowerCase();
+  const normalized = String(value || "").trim().toLowerCase();
+  return normalized === "aesthetic" ? "aesthetics" : normalized;
 }
 
 function coerceVerseId(value) {

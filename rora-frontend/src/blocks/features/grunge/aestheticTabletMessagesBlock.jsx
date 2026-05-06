@@ -1,13 +1,14 @@
 import DmThreadsBlock from "../dmThreadBlock.jsx";
 import ChatBlock from "../chatBlock.jsx";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
 
 export default function AestheticTabletMessagesBlock() {
   const { routeState, verseRooms } = useVerse();
   const runtime = useVerseRuntime();
 
-  const verseType = runtime.verseType || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
   const activeDmThreadId = routeState?.activeDmThreadId || null;
   const activeTitle = routeState?.activeDmThreadLabel || null;

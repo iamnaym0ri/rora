@@ -6,6 +6,7 @@ import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import {
   buildAestheticSelfIdentity,
   pickBanner,
@@ -75,7 +76,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
   const { emitIntent, routeState, userSubAccount, verseSettings } = useVerse();
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
-  const verseType = runtime.verseType || userSubAccount?.versetype || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";

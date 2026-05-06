@@ -572,7 +572,7 @@ export default function VerseNav() {
       verseManifest?.verseType ||
       rawPayload?.verseType ||
       "";
-    return String(value || "").trim().toLowerCase();
+    return normalizeVerseAvailabilityKey(value);
   }, [rawPayload?.verseType, subAcc?.versetype, subAccState?.versetype, verseManifest?.verseType]);
   const canonicalVerseMode = useMemo(() => {
     if (verseManifest?.kind === "self-verse" || verseManifest?.kind === "predefined") {
@@ -685,7 +685,7 @@ export default function VerseNav() {
     if (!postId) return null;
 
     const post = payload?.post && typeof payload.post === "object" ? payload.post : null;
-    const verseType = String(payload?.verseType || post?.verseType || canonicalVerseType || canonicalWriteVerseType || verseName).trim().toLowerCase();
+    const verseType = normalizeVerseAvailabilityKey(payload?.verseType || post?.verseType || canonicalVerseType || canonicalWriteVerseType || verseName);
     const text = String(payload?.text || post?.text || post?.caption || "").trim();
     const thumbnailUrl = resolveSharePreviewImage(
       payload?.thumbnailUrl
@@ -720,7 +720,7 @@ export default function VerseNav() {
     const boardId = String(payload?.boardId || board?.id || "").trim();
     if (!boardId) return null;
 
-    const verseType = String(payload?.verseType || board?.verse_type || canonicalVerseType || canonicalWriteVerseType || verseName).trim().toLowerCase();
+    const verseType = normalizeVerseAvailabilityKey(payload?.verseType || board?.verse_type || canonicalVerseType || canonicalWriteVerseType || verseName);
     const name = String(payload?.boardTitle || board?.name || board?.title || "Board").trim();
     const description = String(payload?.description || board?.description || "").trim();
 
@@ -960,12 +960,13 @@ export default function VerseNav() {
 
   const buildAestheticTabletCenterOverride = useCallback(
     (section, currentState) => {
-      const verseType =
+      const rawVerseType =
         subAccnt?.versetype ||
         currentState?.activeVerseType ||
         currentState?.verseType ||
         verseName ||
         "aesthetics";
+      const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
       const viewer = currentState?.tabletViewer || null;
 
       if (section === "explore") {
@@ -1438,9 +1439,7 @@ export default function VerseNav() {
         }
 
         case "SUBSCRIBE_VERSE": {
-          const verseType = String(payload?.verseType || payload?.verseKey || payload?.target || "")
-            .trim()
-            .toLowerCase();
+          const verseType = normalizeVerseAvailabilityKey(payload?.verseType || payload?.verseKey || payload?.target);
           if (!verseType) {
             logVerseDebugWarn("SUBSCRIBE_VERSE missing verseType");
             break;
@@ -3304,7 +3303,7 @@ export default function VerseNav() {
   if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
-    const loadingVerseKey = String(canonicalVerseType || verseName || "").trim().toLowerCase();
+    const loadingVerseKey = normalizeVerseAvailabilityKey(canonicalVerseType || verseName);
     const loadingVerseNativeName = toLoadingVerseName(loadingVerseKey || verseName);
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
 

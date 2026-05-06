@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
+import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
 
 function clamp01(v) {
@@ -245,7 +246,7 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
   const [snapshot, setSnapshot] = useState(readCachedTracker(userSubAccount));
   const [stale, setStale] = useState(false);
 
-  const verseType = userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(userSubAccount?.versetype || verseName) || "aesthetics";
   const trackerSettings = verseSettings?.tracker || {};
   const showWidget = trackerSettings?.showWidget !== false;
   const autoRefresh = trackerSettings?.autoRefresh !== false;

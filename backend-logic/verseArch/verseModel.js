@@ -357,13 +357,18 @@ export async function fetchVersePayload(verseId) {
  * @returns {object|null} The full verse_sub_accounts row (optionally with .membership), or null
  */
 export async function fetchSubAccountUser(userId, verseType, verseId) {
+  const rawVerseType = String(verseType || "").trim().toLowerCase();
+  const normalizedVerseType = rawVerseType === "aesthetic"
+    ? "aesthetics"
+    : rawVerseType;
+
   // Mode 1: legacy — no verseId
   if (verseId == null) {
     const { data, error } = await supabase
       .from("verse_sub_accounts")
       .select("*")
       .eq("user_id", userId)
-      .eq("versetype", verseType)
+      .eq("versetype", normalizedVerseType)
       .maybeSingle();
 
     if (error) throw error;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { useVerse } from "../../../verseContext.js";
 import { HeartI, StarI, EyeOffI, XI } from "../../../assets/svg.jsx";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
 
 const DEFAULT_GET_ITEM_ENDPOINT = "/verses/feed/seed-item";
@@ -31,7 +32,7 @@ export default function SeedAssetFocusBlock({ data, ui, behavior }) {
   const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   const assetId = String(data?.assetId || data?.seedAsset?.seedAssetId || "").trim();
-  const verseType = String(data?.verseType || behavior?.verseType || "aesthetics").trim() || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(data?.verseType || behavior?.verseType) || "aesthetics";
   const getItemEndpoint = behavior?.getItem || DEFAULT_GET_ITEM_ENDPOINT;
   const eventEndpoint = behavior?.eventEndpoint || DEFAULT_EVENT_ENDPOINT;
 

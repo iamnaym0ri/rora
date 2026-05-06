@@ -6,6 +6,7 @@ import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import CardContain from "../../../MainComponents/CardContain.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { useDoubleTapAction } from "../../../utils/useDoubleTapAction.js";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import {
   getPacketAuthorUsername,
   getPacketCreatedAt,
@@ -321,12 +322,13 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const mediaOverlayCloseTimerRef = useRef(null);
   const carouselIndexRef = useRef(0);
 
-  const verseType =
+  const rawVerseType =
     behavior?.verseType ||
     data?.verseType ||
     runtime.verseType ||
     userSubAccount?.versetype ||
     verseName;
+  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
   const verseId = runtime.verseId;
   const subAccId = runtime.subaccountId || userSubAccount?.id || null;
 

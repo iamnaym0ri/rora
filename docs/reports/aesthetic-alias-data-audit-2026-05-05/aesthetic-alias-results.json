@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-05-06T03:33:39.360Z",
+  "baseURL": "http://127.0.0.1:5174",
+  "metrics": {
+    "url": "http://127.0.0.1:5174/verse/aesthetic/feed",
+    "bodyText": "Explore\nAesthetic Feed\n@visual_user\n3\n1\nAesthetic data rendered from canonical verse type.",
+    "blockCount": 1,
+    "overflowX": 0
+  },
+  "requests": [
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/settings",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/settings",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    },
+    {
+      "pathName": "/verses/feed",
+      "verseType": "aesthetics",
+      "verseId": "901"
+    }
+  ],
+  "issues": []
+}

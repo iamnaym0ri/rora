@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseRuntime, useVerseManifest, useVerseBehavior } from "../../verseContext.js";
 import { HeartI, CommentI } from "../../assets/svg.jsx";
+import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import {
   getPacketAuthorUsername,
   getPacketLikedByMe,
@@ -282,12 +283,13 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     ? contentEmphasisPolicy.mediaWeight
     : null;
   const verseId = verseIdProp ?? runtime.verseId;
-  const verseType =
+  const rawVerseType =
     manifest?.verseType ||
     behavior?.verseType ||
     data?.verseType ||
     runtime.verseType ||
     "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
 
   const aestheticId =
     behavior?.aestheticId ||

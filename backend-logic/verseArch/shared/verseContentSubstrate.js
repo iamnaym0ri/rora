@@ -19,7 +19,8 @@ import * as verseModel from "../verseModel.js";
 const PREDEFINED_AESTHETICS_TYPE = "aesthetics";
 
 function normalizeVerseType(value) {
-  return String(value || "").trim().toLowerCase();
+  const normalized = String(value || "").trim().toLowerCase();
+  return normalized === "aesthetic" ? PREDEFINED_AESTHETICS_TYPE : normalized;
 }
 
 function coerceVerseId(value) {

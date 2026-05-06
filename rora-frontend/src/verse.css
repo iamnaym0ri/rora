@@ -14834,10 +14834,10 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 }
 
 .verse-surface[data-style-profile="dense_command"] {
-  --verse-shell-gap-scale: 0.82;
+  --verse-shell-gap-scale: 0.95;
   --verse-shell-radius: 6px;
-  --verse-shell-border: rgba(116,189,255,0.18);
-  --verse-shell-panel: rgba(7,12,18,0.7);
+  --verse-shell-border: rgba(255,255,255,0.12);
+  --verse-shell-panel: rgba(0,0,0,0.54);
   --verse-shell-shadow: 0 10px 24px rgba(0,0,0,0.22);
   --verse-shell-title-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   --verse-shell-body-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -14868,7 +14868,8 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 .verse-surface[data-style-profile="social_dark"] {
   --verse-shell-gap-scale: 1;
   --verse-shell-radius: 14px;
-  --verse-shell-border: rgba(123,160,255,0.14);
+  --verse-shell-border: rgba(255,255,255,0.12);
+  --verse-shell-panel: rgba(0,0,0,0.46);
   --verse-shell-shadow: 0 16px 34px rgba(0,0,0,0.22);
 }
 
@@ -14882,7 +14883,23 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 .verse-surface[data-style-profile="soft_community"] .v-block,
 .verse-surface[data-style-profile="soft_community"] .block-posts .v-post,
 .verse-surface[data-style-profile="soft_community"] .v-settings-row {
-  background: rgba(255,245,234,0.03);
+  background: rgba(0,0,0,0.38);
+}
+
+.verse-surface[data-block-mode="self_verse"] {
+  --verse-shell-border: rgba(255,255,255,0.12);
+  --verse-shell-panel: rgba(0,0,0,0.48);
+}
+
+.verse-surface[data-block-mode="self_verse"] .layout-grid,
+.verse-surface[data-block-mode="self_verse"] .layout-panel {
+  gap: max(calc(var(--gap, .75rem) * var(--verse-shell-gap-scale)), 14px);
+  padding: max(calc(var(--pad, 1rem) * var(--verse-shell-gap-scale)), 16px);
+}
+
+.verse-surface[data-block-mode="self_verse"] .layout-stack {
+  gap: max(calc(var(--gap, .75rem) * var(--verse-shell-gap-scale)), 14px);
+  padding: max(calc(var(--pad, 1rem) * var(--verse-shell-gap-scale)), 16px);
 }
 
 .verse-surface[data-archetype="chat_community"] .layout-panel:has(> .region-left):has(> .region-right) {
@@ -14899,7 +14916,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 
 .verse-surface[data-archetype="chat_community"] .layout-panel .region-left,
 .verse-surface[data-archetype="chat_community"] .layout-panel .region-right {
-  background: rgba(10,18,28,0.48);
+  background: rgba(0,0,0,0.26);
 }
 
 .verse-surface[data-block-mode="self_verse"] .layout-grid .region-topbar,
@@ -14915,7 +14932,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   background: transparent;
   display: flex;
   flex-direction: column;
-  gap: var(--gap, 12px);
+  gap: max(var(--gap, 12px), 12px);
   min-width: 0;
   min-height: 0;
 }
@@ -14924,6 +14941,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 .verse-surface[data-block-mode="self_verse"] .v-block.chrome-surface {
   border: 1px solid var(--verse-shell-border);
   background: var(--verse-shell-panel);
+  box-shadow: 0 14px 28px rgba(0,0,0,0.24);
   overflow: hidden;
 }
 
@@ -14970,18 +14988,22 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
+  padding: 14px;
+  gap: 10px;
 }
 
 .verse-surface[data-block-mode="self_verse"] .v-chat-head,
 .verse-surface[data-block-mode="self_verse"] .v-lobby-head,
 .verse-surface[data-block-mode="self_verse"] .v-dmThreads-head,
 .verse-surface[data-block-mode="self_verse"] .v-roomMembers-head {
-  min-height: 64px;
+  min-height: 68px;
   align-items: flex-start;
+  padding: 14px 16px;
 }
 
 .verse-surface[data-block-mode="self_verse"] .v-chat-compose {
   align-items: stretch;
+  padding: 12px 14px;
 }
 
 .verse-surface[data-block-mode="self_verse"] .v-chat-compose input {
@@ -14991,7 +15013,110 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 .verse-surface[data-block-mode="self_verse"] .v-lobby-roomMain,
 .verse-surface[data-block-mode="self_verse"] .v-dmThread,
 .verse-surface[data-block-mode="self_verse"] .v-roomMembers-row {
-  width: auto;
+  width: 100%;
+}
+
+.verse-surface[data-block-mode="self_verse"] .v-chat-compose button,
+.verse-surface[data-block-mode="self_verse"] .v-roomDiscovery-actions button,
+.verse-surface[data-block-mode="self_verse"] .v-roomDiscovery-submit {
+  background: rgba(0,0,0,0.45);
+  border-color: rgba(255,255,255,0.14);
+}
+
+@media (max-width: 900px) {
+  .verse-surface[data-block-mode="self_verse"] .layout-grid,
+  .verse-surface[data-block-mode="self_verse"] .layout-panel {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "topbar"
+      "left"
+      "center"
+      "right" !important;
+    grid-template-rows: auto !important;
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .layout-stack {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .layout-grid .region-topbar,
+  .verse-surface[data-block-mode="self_verse"] .layout-panel .region-topbar,
+  .verse-surface[data-block-mode="self_verse"] .layout-grid .region-left,
+  .verse-surface[data-block-mode="self_verse"] .layout-grid .region-center,
+  .verse-surface[data-block-mode="self_verse"] .layout-grid .region-right,
+  .verse-surface[data-block-mode="self_verse"] .layout-panel .region-left,
+  .verse-surface[data-block-mode="self_verse"] .layout-panel .region-center,
+  .verse-surface[data-block-mode="self_verse"] .layout-panel .region-right {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .region-left > .v-block,
+  .verse-surface[data-block-mode="self_verse"] .region-center > .v-block,
+  .verse-surface[data-block-mode="self_verse"] .region-right > .v-block {
+    height: auto;
+    min-height: 0;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .block-chat {
+    min-height: min(72dvh, 680px);
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .block-chat .v-chat {
+    min-height: inherit;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .v-navbar {
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .v-nav-left,
+  .verse-surface[data-block-mode="self_verse"] .v-nav-center,
+  .verse-surface[data-block-mode="self_verse"] .v-nav-right {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .v-nav-titleText {
+    width: 100%;
+    max-width: 100%;
+    padding: 4px 0;
+    font-size: clamp(1.35rem, 7vw, 2rem);
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .v-nav-searchWrap {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .verse-surface[data-block-mode="self_verse"] .v-nav-btn {
+    max-width: 100%;
+  }
 }
 
 .verse-surface[data-archetype="boards_collections"] .block-grungeBoard .gr-board-preview,
@@ -15376,7 +15501,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   gap: 16px;
   padding: 18px;
   min-height: 100%;
-  background: linear-gradient(180deg, rgba(6,8,13,0.82), rgba(2,3,6,0.96));
+  background: rgba(0,0,0,0.38);
 }
 
 .v-roomDiscovery-shell {

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useCallback, useState } from "react";
 import axios from "../../axios.jsx";
 import { SparklesI, XI } from "../../assets/svg.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
 
 const FALLBACK_SEEDS = [
@@ -78,11 +79,12 @@ export default function ExploreBlock({ data, ui, behavior }) {
   const { emitIntent, verseSettings, isAestheticTablet } = useVerse();
   const runtime = useVerseRuntime();
 
-  const verseType =
+  const rawVerseType =
     behavior?.verseType ||
     data?.verseType ||
     runtime.verseType ||
     "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
   const verseId = runtime.verseId;
 
   const [loading, setLoading] = useState(true);

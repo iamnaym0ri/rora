@@ -3,6 +3,7 @@ import axios from "../../axios.jsx";
 import { PostI, XI } from "../../assets/svg.jsx";
 import { useVerse, useVerseRuntime, useVerseBehavior } from "../../verseContext.js";
 import LoadingState from "../../components/LoadingState.jsx";
+import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import "../../verse.css";
 
 const FALLBACK_IMAGE_SEEDS = [
@@ -151,11 +152,12 @@ export default function AestheticDiscoveryBlock({ mode = "filter", data, ui, beh
   // through to the legacy prop defaults.
   const discoveryPosture = useVerseBehavior("feed.discoveryPosture");
 
-  const verseType =
+  const rawVerseType =
     behavior?.verseType ||
     data?.verseType ||
     runtime.verseType ||
     "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
   const verseId = runtime.verseId;
 
   const cfg = useMemo(() => {

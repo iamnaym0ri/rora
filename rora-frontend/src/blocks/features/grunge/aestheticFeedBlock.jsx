@@ -5,6 +5,7 @@ import axios from "../../../axios.jsx";
 import { EyeOffI, SparklesI, PostI, XI } from "../../../assets/svg.jsx";
 import { SearchIcon } from "../../../assets/svg.jsx";
 import { useVerse } from "../../../verseContext.js";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import AestheticDiscoveryBlock from "../aestheticDiscovery.jsx";
 import "../../../verse.css";
 
@@ -51,6 +52,10 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
   const isTabletFeed = isAestheticTablet && tabletSection === "feed";
 
   const activeAestheticId = aestheticIdProp ?? routeState?.aestheticFilter ?? null;
+  const verseType = useMemo(
+    () => normalizeVerseAvailabilityKey(behavior?.verseType) || "aesthetics",
+    [behavior?.verseType]
+  );
   const feedSeed = routeState?.feedSeed || null;
   const feedNonce = routeState?.feedNonce || 0;
   const tabletTitleSeed =
@@ -101,7 +106,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
     try {
       if (item?.contentOrigin === SEED_ASSET_CONTENT_ORIGIN) {
         await axios.post("/verses/feed/seed-event", {
-          verseType: behavior?.verseType || "aesthetics",
+          verseType,
           assetId: item.seedAssetId,
           eventType: "hide",
           metadata: { surface: "feed_hide_mode" },
@@ -110,14 +115,14 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
       }
 
       await axios.post("/verses/feed/event", {
-        verseType: behavior?.verseType || "aesthetics",
+        verseType,
         postId: item.id,
         eventType: "hide",
       });
     } catch {
       // Hide analytics is best-effort; local hide state is already updated.
     }
-  }, [behavior?.verseType]);
+  }, [verseType]);
 
   useEffect(() => {
     const onSuppressed = (event) => {
@@ -251,7 +256,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
         mode={behavior?.mode || "media"}
         data={data}
         ui={{ title: "", dense: true, variant: "masonry", displayMode: "masonry", card: "media" }}
-        behavior={{ ...behavior, filters }}
+        behavior={{ ...behavior, verseType, filters }}
         interaction={{
           mode: hideMode ? "hide" : "open",
           hiddenIds,
@@ -299,7 +304,7 @@ export default function AestheticFeedBlock({ aestheticId: aestheticIdProp, data,
               >
                 <XI size={14} />
               </button>
-              <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={behavior} tabletDrawer />
+              <AestheticDiscoveryBlock mode="filter" data={data} ui={ui} behavior={{ ...behavior, verseType }} tabletDrawer />
             </div>
           ) : null}
 

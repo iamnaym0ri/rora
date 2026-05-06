@@ -4,6 +4,7 @@ import { Back } from "../../../assets/svg.jsx";
 import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import LoadingState from "../../../components/LoadingState.jsx";
 import { firstMediaUrl, getBoardItemPostId, safeUrl } from "./aestheticProfileSharedView.jsx";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
 
 export default function AestheticTabletViewBoardBlock() {
@@ -13,7 +14,7 @@ export default function AestheticTabletViewBoardBlock() {
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const boardId = routeState?.viewBoardId || null;
   const boardTitle = routeState?.viewBoardTitle || "Board";
-  const verseType = runtime.verseType || routeState?.verseType || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || routeState?.verseType) || "aesthetics";
   const verseId = runtime.verseId ?? routeState?.verseId ?? null;
 
   const [boardDetail, setBoardDetail] = useState(null);

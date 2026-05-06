@@ -12,6 +12,9 @@ Audited the opened self-verse route system for block cooperation, message-room b
 - Fixed `ChatLayout` so empty topbar/footer rows are not rendered, removing extra gaps around the chat surface.
 - Normalized self-verse chat-family blocks (`chat`, `chatLobby`, `chatroomMembers`, `discoverRooms`, `dmEmpty`, `dmThreads`) to render as full internal surfaces instead of nested card-like blocks.
 - Added self-verse-only CSS for cleaner block containers, correct block body padding classes, full-height chat/lobby/member/thread panels, and scroll containment.
+- Reworked the shared self-verse surface palette back to neutral black panels with white borders. Removed the blue-tinted `dense_command` / `social_dark` shell bias and replaced the room-discovery gradient with a black surface.
+- Increased the minimum self-verse route padding/gaps and chat-family internal spacing so dense profiles do not collapse into cramped panels.
+- Overrode self-verse row controls to fill their column width, counteracting the global `button { width: fit-content; }` rule that made room/member/thread rows shrink.
 - Fixed the chat-community panel CSS override so its `280px / center / 280px` columns only apply when both side regions are actually present.
 - Fixed self-verse room resolution in `ChatBlock` and `ChatRoomMembersBlock`: if a compiled route still points to a stale/missing `channelKey` such as `main`, the blocks resolve against the current live room list and fall back to the first accessible self-verse room.
 - Updated the self-verse compiler so new chat-community payloads use the first declared chat room as the primary channel instead of hardcoding `main`.
@@ -29,5 +32,5 @@ Audited the opened self-verse route system for block cooperation, message-room b
 
 - `node --check backend-logic/verseArch/templateCompiler/compiler.cjs` passed.
 - Direct compiler probe passed: chat-community config with first room `general` emitted chat and presence channel `general`.
-- `npm run build` in `rora-frontend` passed.
+- `npm run build` in `rora-frontend` passed after the layout/chat fixes and again after the neutral palette/spacing pass.
 - `npm run lint -- ...` was attempted; it failed on existing repo-wide issues not introduced by this pass.

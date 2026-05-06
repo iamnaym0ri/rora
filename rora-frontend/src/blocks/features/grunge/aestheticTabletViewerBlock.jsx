@@ -9,6 +9,7 @@ import {
   getBoardItemPostId,
   resolveCockpitBackerBadgeState,
 } from "./aestheticProfileSharedView.jsx";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
 
 function resolveViewerItem(items = [], startPostId) {
@@ -25,7 +26,7 @@ export default function AestheticTabletViewerBlock() {
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   const viewer = routeState?.tabletViewer || null;
-  const verseType = runtime.verseType || userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype || verseName) || "aesthetics";
   const verseId = runtime.verseId;
   const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
   const [captionHiddenIds, setCaptionHiddenIds] = useState(() => new Set());

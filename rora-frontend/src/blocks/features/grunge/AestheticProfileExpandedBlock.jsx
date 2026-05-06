@@ -8,6 +8,7 @@ import LoadingState from "../../../components/LoadingState.jsx";
 import { getPacketLikedByMe, getPacketMetricCounts, getPacketPostText } from "../../../main/contracts/contentPacket.js";
 import { UsernameWithBadge, resolveBackerBadgeState } from "../../../components/BackerBadge.jsx";
 import { normalizeAvatarSource } from "../../../main/utils/profileDefaults.js";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import {
   BoardFocusPane as SharedBoardFocusPane,
   PostViewerPane as SharedPostViewerPane,
@@ -277,7 +278,7 @@ export default function AestheticProfileExpandedBlock({
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const verseType = runtime.verseType || userSubAccount?.versetype || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
   const selfSubAccId = userSubAccount?.id || null;
   const [profileOverrideSubAccId, setProfileOverrideSubAccId] = useState(null);

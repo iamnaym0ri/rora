@@ -12,6 +12,7 @@ import {
   resolveCockpitBackerBadgeState,
   safeUrl,
 } from "./aestheticProfileSharedView.jsx";
+import { normalizeVerseAvailabilityKey } from "../../../main/utils/verseAvailability.js";
 import "../../../verse.css";
 
 function resolveBoardCover(board, apiBase) {
@@ -46,7 +47,7 @@ export default function AestheticTabletBoardBlock() {
   const { emitIntent, routeState, userSubAccount, verseName } = useVerse();
   const runtime = useVerseRuntime();
   const { user: authUser } = useAuth();
-  const verseType = runtime.verseType || userSubAccount?.versetype || verseName || "aesthetics";
+  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype || verseName) || "aesthetics";
   const verseId = runtime.verseId;
   // PHASE 10B-A2 Task 3 — declared board ordering policy. `null` for
   // predefined verses or archetypes that don't enable boards.
