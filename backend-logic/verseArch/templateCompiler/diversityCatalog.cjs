@@ -166,6 +166,131 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
       acceptedBlockRoles: ['chat', 'navigation', 'identity', 'members'],
       sharedDataHints:    ['activeRoom', 'presenceMap'],
     },
+    // PHASE 11UX — Recipe overlay table. Each entry replaces the archetype's
+    // base regionPolicy + supplies starter structure (chatrooms/channels)
+    // and recipe-specific behavior policy hints. Compiler reads this when
+    // builderConfig.recipe matches an entry id; unknown ids fall back to
+    // the base archetype policy with a warning.
+    recipes: {
+      channel_hub: {
+        label: 'Room Network (Channel Hub)',
+        userFacingName: 'Room Network',
+        defaultStarter: 'topic_network',
+        regionPolicy: {
+          shape: 'four_region_chat',
+          regions: [
+            { id: 'topbar', role: 'verse-strip',    priority: 'always',  density: 'compact' },
+            { id: 'rail',   role: 'chatroom-rail',  priority: 'sub',     density: 'compact' },
+            { id: 'left',   role: 'channel-list',   priority: 'sub',     density: 'compact' },
+            { id: 'center', role: 'conversation',   priority: 'primary', density: 'dense' },
+            { id: 'right',  role: 'member-list',    priority: 'sub',     density: 'compact' },
+          ],
+          acceptedBlockRoles: [
+            'verseStrip', 'chatroomRail', 'channelList', 'channelStage',
+            'memberList', 'pinnedRules', 'ownerSetup', 'suggestedChannels',
+          ],
+          sharedDataHints: [
+            'activeChatroom', 'activeChannel', 'presenceMap',
+            'restrictionMap', 'suggestedChannels', 'supportState',
+          ],
+        },
+        // Recipe-bound behavior policy hints (folded into the manifest).
+        chatPresence: { pollMs: 2500, heartbeatMs: 30000 },
+        chatUnread:   { mode: 'lastReadAt', perChannel: true, perChatroomMute: true, perVerseMute: true },
+        chatInvite:   { defaultExpirySec: 7 * 24 * 60 * 60, allowOwnerToggleNeverExpire: true },
+        // Starter structures emitted into manifest.recipe.starterStructure.
+        // Each starter declares chatrooms[].slug + channels per chatroom.
+        // Channel keys composite with the room slug to bridge the
+        // verse → chatrooms → channels hierarchy onto the existing
+        // (verseType, channelKey) chat backend without a schema migration.
+        // Documented tradeoff: composite-key bridge for v1; promotion to a
+        // dedicated `verse_chat_channels` table is tracked in the
+        // implementation report.
+        starters: {
+          cozy_crew: {
+            label: 'Cozy Crew',
+            description: 'Single room, single channel — perfect for tight crews.',
+            chatrooms: [
+              {
+                slug: 'main', name: 'Main', glyph: 'M', accent: '#7c5cff',
+                topic: 'The home room for everyone.',
+                channels: [
+                  { slug: 'general', name: 'general', kind: 'text', topic: 'Talk about anything.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [
+              { slug: 'introductions', kind: 'text', reason: 'Help newcomers say hi.' },
+            ],
+          },
+          topic_network: {
+            label: 'Topic Network',
+            description: 'Multi-room topic network with welcome, community, and media rooms.',
+            chatrooms: [
+              {
+                slug: 'welcome', name: 'Welcome', glyph: 'W', accent: '#7c5cff',
+                topic: 'Land here first.',
+                channels: [
+                  { slug: 'start-here',    name: 'start-here',    kind: 'text',          topic: 'Get oriented.',       writePolicy: 'owner',    readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'announcements', name: 'announcements', kind: 'announcements', topic: 'Owner posts only.',   writePolicy: 'owner',    readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'rules',         name: 'rules',         kind: 'rules',         topic: 'Read before posting.', writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                ],
+              },
+              {
+                slug: 'community', name: 'Community', glyph: 'C', accent: '#3aa9ff',
+                topic: 'Daily community life.',
+                channels: [
+                  { slug: 'general',        name: 'general',        kind: 'text', topic: 'Open chat.',          writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                  { slug: 'introductions',  name: 'introductions',  kind: 'text', topic: 'Say hi.',             writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                  { slug: 'questions',      name: 'questions',      kind: 'text', topic: 'Ask anything.',       writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+              {
+                slug: 'media', name: 'Media', glyph: 'D', accent: '#ff6b9a',
+                topic: 'Drops, art, links.',
+                channels: [
+                  { slug: 'drops', name: 'drops', kind: 'media', topic: 'Share things.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [
+              { slug: 'planning',  kind: 'text', reason: 'Coordinate events.' },
+              { slug: 'feedback',  kind: 'text', reason: 'Give the owner signal.' },
+            ],
+          },
+          staff_and_stage: {
+            label: 'Staff and Stage',
+            description: 'Adds a private staff room and mod-log on top of the topic network.',
+            chatrooms: [
+              {
+                slug: 'welcome', name: 'Welcome', glyph: 'W', accent: '#7c5cff',
+                topic: 'Land here first.',
+                channels: [
+                  { slug: 'start-here',    name: 'start-here',    kind: 'text',          topic: 'Get oriented.',     writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'announcements', name: 'announcements', kind: 'announcements', topic: 'Owner posts only.', writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                ],
+              },
+              {
+                slug: 'community', name: 'Community', glyph: 'C', accent: '#3aa9ff',
+                topic: 'Daily community life.',
+                channels: [
+                  { slug: 'general', name: 'general', kind: 'text', topic: 'Open chat.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+              {
+                slug: 'staff', name: 'Staff', glyph: 'S', accent: '#ffb347',
+                topic: 'Private staff room.', isPrivate: true, rolePolicy: 'mod',
+                channels: [
+                  { slug: 'planning', name: 'planning', kind: 'text', topic: 'Behind the scenes.', writePolicy: 'mod', readPolicy: 'mod', postingMode: 'free' },
+                  { slug: 'mod-log',  name: 'mod-log',  kind: 'text', topic: 'Audit trail.',       writePolicy: 'mod', readPolicy: 'mod', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [],
+          },
+        },
+      },
+    },
   },
   editorial_journal: {
     label: 'Editorial / Journal',
@@ -420,6 +545,18 @@ function getArchetypeDefinition(id) {
   return ARCHETYPE_DEFINITIONS[id] || ARCHETYPE_DEFINITIONS.hybrid_club;
 }
 
+// PHASE 11UX — Recipe lookup. Returns the recipe overlay (regionPolicy,
+// starters, behavior hints) declared on the archetype's `recipes` table.
+// Returns null when the archetype has no recipes table or the recipe id
+// is not defined; the compiler then falls back to the archetype base
+// policy and records a warning.
+function getRecipeDefinition(archetypeId, recipeKey) {
+  if (!recipeKey || typeof recipeKey !== 'string') return null;
+  const arch = ARCHETYPE_DEFINITIONS[archetypeId];
+  if (!arch || !arch.recipes || typeof arch.recipes !== 'object') return null;
+  return arch.recipes[recipeKey] || null;
+}
+
 function getStyleProfileDefinition(id, fallbackArchetypeId = 'hybrid_club') {
   if (STYLE_PROFILE_DEFINITIONS[id]) return STYLE_PROFILE_DEFINITIONS[id];
   const fallbackProfile = getArchetypeDefinition(fallbackArchetypeId).defaultStyleProfile;
@@ -434,4 +571,5 @@ module.exports = {
   DEFAULT_SURFACE_IDS,
   getArchetypeDefinition,
   getStyleProfileDefinition,
+  getRecipeDefinition,
 };

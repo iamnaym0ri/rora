@@ -26,6 +26,7 @@ const {
   DEFAULT_SURFACE_IDS,
   getArchetypeDefinition,
   getStyleProfileDefinition,
+  getRecipeDefinition,
 } = require('./diversityCatalog.cjs');
 
 // PHASE-6: behaviors live in `manifest.behaviors`. The compiler reads
@@ -79,6 +80,24 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const archetype = getArchetypeDefinition(builderConfig.archetype);
   const styleProfile = getStyleProfileDefinition(builderConfig.styleProfile, builderConfig.archetype);
 
+  // PHASE 11UX — Recipe overlay resolution. The recipe (if any) augments
+  // the archetype with a richer regionPolicy, starter structure, and
+  // recipe-bound behavior policy hints. Unknown recipes fall back to the
+  // base archetype + warning so partial deploys never crash a compile.
+  const recipeKey = (typeof builderConfig.recipe === 'string' && builderConfig.recipe)
+    ? builderConfig.recipe
+    : null;
+  const recipe = recipeKey ? getRecipeDefinition(builderConfig.archetype, recipeKey) : null;
+  if (recipeKey && !recipe) {
+    warnings.push(`recipe '${recipeKey}' not declared on archetype '${builderConfig.archetype}'; falling back to base archetype policy`);
+  }
+  const recipeStarterKey = recipe
+    ? (recipe.starters && recipe.starters[builderConfig.recipeStarter]
+        ? builderConfig.recipeStarter
+        : recipe.defaultStarter || Object.keys(recipe.starters || {})[0] || null)
+    : null;
+  const recipeStarter = recipe && recipeStarterKey ? recipe.starters[recipeStarterKey] : null;
+
   const features = {
     boards:         archetype.defaultFeatures.boards === true,
     chat_room:      archetype.defaultFeatures.chat_room === true,
@@ -125,7 +144,21 @@ function compileVersePayload(templateKey, builderConfig, options) {
 
   const navbarSlots = compileNavbarSlots(builderConfig?.navbar?.slots, { useDrawer, warnings });
 
-  const chatRooms = normalizeChatRooms(builderConfig.chatRooms);
+  // PHASE 11UX — Starter chatrooms take priority when a recipe starter is
+  // chosen. Owners can still pre-declare chatRooms[]; the starter merges in
+  // for any rooms the owner did not explicitly list (matched by slug/name).
+  // PHASE 11UX — When a recipe starter is in play, skip the legacy
+  // placeholder fallback so the starter's rooms aren't shadowed by a stray
+  // `main` room. Owners who explicitly declare rooms still get them merged
+  // on top of the starter (their entries win on slug/name collision).
+  const builderRoomsRaw = recipeStarter
+    ? (Array.isArray(builderConfig.chatRooms)
+        ? normalizeChatRooms(builderConfig.chatRooms).filter(r => r.name !== 'main' || builderConfig.chatRooms.some(x => x && x.name === 'main'))
+        : [])
+    : normalizeChatRooms(builderConfig.chatRooms);
+  const chatRooms = recipeStarter
+    ? mergeStarterChatrooms(builderRoomsRaw, recipeStarter)
+    : builderRoomsRaw;
   const primaryChatRoomName = chatRooms[0]?.name || 'main';
 
   // PHASE-5: build the manifest first. Every feature-prop `verseType` below
@@ -154,6 +187,10 @@ function compileVersePayload(templateKey, builderConfig, options) {
     navbarPreset,
     feedSort,
     behaviorOverrides,
+    recipeKey,
+    recipe,
+    recipeStarterKey,
+    recipeStarter,
   });
   const verseTypeNs = manifest.verseType;
   const feedUi = buildFeedUi({ tone, styleProfile, feedFamily });
@@ -358,11 +395,16 @@ function compileVersePayload(templateKey, builderConfig, options) {
         styleProfile,
         builderConfig,
         navbarFeature,
+        verseIdentityFeature,
         chatLobbyFeature,
         chatroomMembersFeature,
         chatPresence,
         primaryChatRoomName,
         verseTypeNs,
+        recipe,
+        recipeStarter,
+        recipeStarterKey,
+        chatRooms,
       })
     : null;
 
@@ -439,6 +481,10 @@ function buildManifest({
   navbarPreset,
   feedSort,
   behaviorOverrides,
+  recipeKey,
+  recipe,
+  recipeStarterKey,
+  recipeStarter,
 }) {
   return {
     manifestVersion: '1',
@@ -451,6 +497,44 @@ function buildManifest({
       tone: builderConfig.tone,
     },
     privacy: builderConfig.privacy,
+    // PHASE 11UX — Recipe identity. Self-verse-only field; predefined
+    // manifests omit it. Frontend reads `manifest.recipe.key` to gate
+    // recipe-scoped CSS and block selection. The starterStructure is the
+    // immutable description of the chatrooms/channels the owner accepted
+    // at create time. Owner-mutable fields (rename, add/remove channels)
+    // live on the live data tables (verse_chat_rooms, +composite channelKey),
+    // not on the manifest, so the manifest stays declarative.
+    recipe: recipe ? {
+      key:             recipeKey,
+      label:           recipe.label || recipeKey,
+      userFacingName:  recipe.userFacingName || recipe.label || recipeKey,
+      starter:         recipeStarterKey,
+      starterStructure: recipeStarter ? {
+        chatrooms: (recipeStarter.chatrooms || []).map((r) => ({
+          slug:       String(r.slug || ''),
+          name:       String(r.name || r.slug || ''),
+          glyph:      String(r.glyph || (r.name || r.slug || 'R').slice(0, 1).toUpperCase()),
+          accent:     String(r.accent || '#7c5cff'),
+          topic:      String(r.topic || ''),
+          isPrivate:  r.isPrivate === true,
+          rolePolicy: r.rolePolicy ? String(r.rolePolicy) : 'public',
+          channels:   (r.channels || []).map((c) => ({
+            slug:        String(c.slug || ''),
+            name:        String(c.name || c.slug || ''),
+            kind:        String(c.kind || 'text'),
+            topic:       String(c.topic || ''),
+            writePolicy: String(c.writePolicy || 'members'),
+            readPolicy:  String(c.readPolicy || 'members'),
+            postingMode: String(c.postingMode || 'free'),
+          })),
+        })),
+        suggestedChannels: (recipeStarter.suggestedChannels || []).map((s) => ({
+          slug:   String(s.slug || ''),
+          kind:   String(s.kind || 'text'),
+          reason: String(s.reason || ''),
+        })),
+      } : null,
+    } : null,
     runtime: {
       // PHASE 10B-A3 Task 2 — explicit block-mode declaration. Frontend
       // `useVerseBlockMode()` reads this; predefined manifests omit the
@@ -472,7 +556,11 @@ function buildManifest({
       // shared data hints describe what sibling regions can rely on
       // being already loaded. Verse.jsx stamps a slug of `shape`
       // onto `verse-surface` as `data-region-policy` for selectors.
-      regionPolicy: buildRegionPolicy(archetype),
+      // PHASE 11UX — When a recipe overlay declares its own regionPolicy,
+      // it replaces the archetype base. The overlay shape (e.g.
+      // 'four_region_chat') flows through to the data attribute and gates
+      // the recipe-specific CSS scope.
+      regionPolicy: buildRegionPolicy(archetype, recipe),
     },
     capabilities: {
       boards:        features.boards === true,
@@ -484,7 +572,7 @@ function buildManifest({
     surfaces:  [],
     // PHASE-6: declared behavior policies. Each entry is registered in
     // behaviorContract.cjs and validated by the manifest validator.
-    behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides }),
+    behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }),
   };
 }
 
@@ -492,7 +580,7 @@ function buildManifest({
 // flow from `behaviorContract.cjs::getBehaviorPolicyDefaults`. Behaviors
 // gated by capability (e.g. chat.presence) are only declared when the
 // capability is enabled, keeping the manifest tight.
-function buildBehaviors({ features, archetype, feedSort, behaviorOverrides }) {
+function buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }) {
   const ovr = behaviorOverrides || {};
   // PHASE 10B-A2 Task 4 — folder for the per-id override policy. Owners
   // submit `{ behaviors: { 'feed.sort': { defaultSort: 'latest', allowedSorts: ['latest'] } } }`
@@ -628,8 +716,32 @@ function buildBehaviors({ features, archetype, feedSort, behaviorOverrides }) {
     out.push({
       id:     'chat.presence',
       kind:   'policy',
-      policy: getBehaviorPolicyDefaults('chat.presence'),
+      policy: apply('chat.presence', {
+        ...getBehaviorPolicyDefaults('chat.presence'),
+        ...(recipe && recipe.chatPresence ? recipe.chatPresence : {}),
+      }),
     });
+    // PHASE 11UX — Recipe-bound chat behaviors. Only emitted when a
+    // recipe overlay supplies hints (channel_hub today). Owner-mutable
+    // through validator-gated behaviorOverrides like every other policy.
+    if (recipe) {
+      out.push({
+        id:     'chat.unread',
+        kind:   'policy',
+        policy: apply('chat.unread', {
+          ...getBehaviorPolicyDefaults('chat.unread'),
+          ...(recipe.chatUnread || {}),
+        }),
+      });
+      out.push({
+        id:     'chat.invite',
+        kind:   'policy',
+        policy: apply('chat.invite', {
+          ...getBehaviorPolicyDefaults('chat.invite'),
+          ...(recipe.chatInvite || {}),
+        }),
+      });
+    }
   }
   return out;
 }
@@ -660,8 +772,13 @@ function normalizeBehaviorOverrides(raw) {
 // null. Verse.jsx and any block consumer should read this through
 // `manifest.runtime.regionPolicy` rather than redirecting through the
 // archetype id.
-function buildRegionPolicy(archetype) {
-  const declared = archetype && archetype.regionPolicy;
+function buildRegionPolicy(archetype, recipe) {
+  // PHASE 11UX — Recipe overlay wins over archetype base when present.
+  // Each region still carries id/role/priority/density so blocks and the
+  // frontend layout dispatcher can reason about the policy uniformly.
+  const declared = (recipe && recipe.regionPolicy && typeof recipe.regionPolicy === 'object')
+    ? recipe.regionPolicy
+    : (archetype && archetype.regionPolicy);
   if (declared && typeof declared === 'object') {
     return {
       shape:              String(declared.shape || 'one_region'),
@@ -1158,14 +1275,20 @@ function buildMessagesRoute({
   styleProfile,
   builderConfig,
   navbarFeature,
+  verseIdentityFeature,
   chatLobbyFeature,
   chatroomMembersFeature,
   chatPresence,
   primaryChatRoomName,
   verseTypeNs,
+  recipe,
+  recipeStarter,
+  recipeStarterKey,
+  chatRooms,
 }) {
   const channelKey = primaryChatRoomName || 'main';
   const routeStyle = styleProfile?.route || {};
+  const shell = styleProfile?.shell;
   const chatFeature = {
     type: 'chat',
     order: 2,
@@ -1183,6 +1306,98 @@ function buildMessagesRoute({
       },
     },
   };
+
+  // PHASE 11UX — Channel Hub recipe emits a 5-region `chat_hub` route.
+  // Layout: topbar across the top, then [rail | left | center | right] columns.
+  // The substrate channelKey is the composite `${roomSlug}:${channelSlug}`,
+  // bridging the verse → chatrooms → channels hierarchy onto the existing
+  // (verseType, channelKey) chat backend without a schema migration.
+  if (recipe && recipe.key === 'channel_hub' || (recipe && recipeStarter && recipe.regionPolicy && recipe.regionPolicy.shape === 'four_region_chat')) {
+    const firstRoom = (recipeStarter && recipeStarter.chatrooms && recipeStarter.chatrooms[0]) || null;
+    const firstChannel = (firstRoom && firstRoom.channels && firstRoom.channels[0]) || null;
+    const activeChannelKey = firstRoom && firstChannel
+      ? `${firstRoom.slug}:${firstChannel.slug}`
+      : channelKey;
+
+    const chatroomRailFeature = {
+      type: 'chatroomRail',
+      order: 1,
+      region: 'rail',
+      props: {
+        ui: withShellUi({ title: 'Rooms' }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs, chatRooms },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const channelListFeature = {
+      type: 'channelList',
+      order: 2,
+      region: 'left',
+      props: {
+        ui: withShellUi({ title: firstRoom ? firstRoom.name : 'Channels' }, shell, 'sidebar'),
+        data: {
+          verseType: verseTypeNs,
+          activeChatroomSlug: firstRoom ? firstRoom.slug : null,
+          channels: firstRoom ? firstRoom.channels || [] : [],
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const channelStageFeature = {
+      type: 'channelStage',
+      order: 3,
+      region: 'center',
+      props: {
+        data: {
+          verseType: verseTypeNs,
+          kind: 'room',
+          channelKey: activeChannelKey,
+          chatroomSlug: firstRoom ? firstRoom.slug : null,
+          channelSlug: firstChannel ? firstChannel.slug : null,
+        },
+        ui: withShellUi({
+          title: firstChannel ? `#${firstChannel.name}` : `#${primaryChatRoomName}`,
+          atmosphere: tone.chat.atmosphere,
+        }, shell, 'default'),
+        behavior: {
+          verseType: verseTypeNs,
+          recipe: 'channel_hub',
+          kind: 'room',
+          channelKey: activeChannelKey,
+          autoFetch: true,
+          pollMs: chatPresence.pollMs,
+          heartbeatMs: chatPresence.heartbeatMs,
+        },
+      },
+    };
+
+    const membersFeature = chatroomMembersFeature
+      ? cloneFeature(chatroomMembersFeature, {
+          region: 'right',
+          order: 4,
+          props: {
+            ui: { title: 'Members', subtitle: firstRoom ? `#${firstRoom.name}` : `#${primaryChatRoomName}` },
+            behavior: { channelKey: activeChannelKey },
+          },
+        })
+      : null;
+
+    return {
+      id: builderConfig.slug,
+      layout: { type: 'chat_hub', gap: '0', padding: '0' },
+      regions: { topbar: {}, rail: {}, left: {}, center: {}, right: {} },
+      features: [
+        navbarFeature,
+        cloneFeature(verseIdentityFeature, { region: 'topbar', order: 0 }),
+        chatroomRailFeature,
+        channelListFeature,
+        channelStageFeature,
+        membersFeature,
+      ].filter(Boolean),
+    };
+  }
 
   if (routeMode === 'community_panel') {
     if (layoutPreset === 'one_region') {
@@ -1297,6 +1512,47 @@ function normalizeChatRooms(input) {
     });
   }
   return rooms.length ? rooms : fallback;
+}
+
+// PHASE 11UX — Merge a recipe starter's chatrooms into the legacy
+// `{name, topic, is_private}` shape consumed by `payload.chatRooms` and the
+// room-creation pipeline. Builder-supplied rooms win on slug/name collision
+// (owner edits are authoritative); starter rooms fill in the rest. The
+// starter's per-channel structure is preserved on `manifest.recipe.starterStructure`
+// — only the room-level shape leaves through `payload.chatRooms`.
+function mergeStarterChatrooms(builderRooms, recipeStarter) {
+  const out = [];
+  const seen = new Set();
+  const norm = (s) => String(s || '').trim().toLowerCase();
+
+  for (const r of builderRooms || []) {
+    if (!r || !r.name) continue;
+    const key = norm(r.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      name:       r.name,
+      topic:      r.topic || '',
+      is_private: r.is_private === true,
+    });
+  }
+
+  for (const r of (recipeStarter && recipeStarter.chatrooms) || []) {
+    if (!r) continue;
+    const name = String(r.name || r.slug || '').trim().slice(0, 40);
+    if (!name) continue;
+    const key = norm(r.slug || name);
+    if (seen.has(key) || seen.has(norm(name))) continue;
+    seen.add(key);
+    seen.add(norm(name));
+    out.push({
+      name,
+      topic:      String(r.topic || '').slice(0, 100),
+      is_private: r.isPrivate === true,
+    });
+  }
+
+  return out.length ? out : [{ name: 'main', topic: '', is_private: false }];
 }
 
 // ──────────────────────────────────────────────────────────────────────────

@@ -28,6 +28,13 @@ import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 import ExploreBlock from "./features/exploreBlock.jsx";
 
+// CHANNEL HUB (PHASE 11UX recipe)
+import ChatroomRailBlock from "./features/chatroomRailBlock.jsx";
+import ChannelListBlock from "./features/channelListBlock.jsx";
+import ChannelStageBlock from "./features/channelStageBlock.jsx";
+import OwnerSetupBlock from "./features/ownerSetupBlock.jsx";
+import ChannelEmptyStateBlock from "./features/channelEmptyStateBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -91,6 +98,13 @@ const blockPayload = {
   dmEmpty: DmEmptyBlock,
   chatroomMembers: ChatRoomMembersBlock,
   explore: ExploreBlock,
+
+  // Channel Hub recipe
+  chatroomRail:      ChatroomRailBlock,
+  channelList:       ChannelListBlock,
+  channelStage:      ChannelStageBlock,
+  ownerSetup:        OwnerSetupBlock,
+  channelEmptyState: ChannelEmptyStateBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

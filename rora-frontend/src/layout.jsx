@@ -175,6 +175,38 @@ export function PanelLayout({ regions, layout }) {
   );
 }
 
+// PHASE 11UX — Channel Hub recipe layout. Five regions: a topbar
+// across the top, then [rail | left | center | right] columns. Scoped
+// CSS in `verse-channel-hub.css` collapses the rail / right columns at
+// tablet and mobile breakpoints; the layout stays declarative here.
+export function ChatHubLayout({ regions, layout }) {
+  const hasTopbar = hasChildren(regions.topbar);
+  const hasRail   = hasChildren(regions.rail);
+  const hasLeft   = hasChildren(regions.left);
+  const hasRight  = hasChildren(regions.right);
+
+  return (
+    <div
+      className="layout-chat-hub"
+      style={{
+        "--gap": layout?.gap || "0",
+        "--pad": layout?.padding || "0",
+        "--railW":   layout?.railWidth   || "64px",
+        "--leftW":   layout?.leftWidth   || "256px",
+        "--rightW":  layout?.rightWidth  || "280px",
+      }}
+    >
+      {hasTopbar && <header className="region-topbar">{regions.topbar}</header>}
+      <div className="layout-chat-hub-body">
+        {hasRail  && <aside className="region-rail">{regions.rail}</aside>}
+        {hasLeft  && <aside className="region-left">{regions.left}</aside>}
+        <main className="region-center">{regions.center}</main>
+        {hasRight && <aside className="region-right">{regions.right}</aside>}
+      </div>
+    </div>
+  );
+}
+
 export function MasonryLayout({ regions, layout }) {
   const {
     columns = 3,

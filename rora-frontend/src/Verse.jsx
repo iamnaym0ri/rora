@@ -13,7 +13,8 @@ import { useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
-import { GridLayout, ChatLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
+import { GridLayout, ChatLayout, ChatHubLayout, PanelLayout, FreeformLayout, StackLayout, MasonryLayout } from "./layout.jsx";
+import "./verse-channel-hub.css";
 
 const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
   "chat",
@@ -22,6 +23,11 @@ const SELF_VERSE_FULL_SURFACE_BLOCKS = new Set([
   "discoverRooms",
   "dmEmpty",
   "dmThreads",
+  // PHASE 11UX — Channel Hub recipe blocks render full-surface in
+  // their respective regions, with no card chrome.
+  "chatroomRail",
+  "channelList",
+  "channelStage",
 ]);
 
 function resolveBlockShell(feature, blockMode, shellOverride = null) {
@@ -305,6 +311,8 @@ export default function Verse({ payload }) {
         return <PanelLayout regions={regionBuckets} layout={layout} />;
       case "chat":
         return <ChatLayout regions={regionBuckets} layout={layout} />;
+      case "chat_hub":
+        return <ChatHubLayout regions={regionBuckets} layout={layout} />;
       case "freeform":
         return <FreeformLayout regions={regionBuckets} />;
       case "masonry":

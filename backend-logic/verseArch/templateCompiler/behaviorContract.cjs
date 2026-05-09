@@ -70,6 +70,65 @@ const BEHAVIOR_REGISTRY = {
     },
   },
 
+  // PHASE 11UX — Channel Hub recipe behaviors. Owner-mutable; closed-world.
+  // Consumer: ChannelStageBlock + ChannelListBlock (frontend) for unread
+  // marker computation and per-channel mute UI. Backend setReadMarker /
+  // GET unreadCounts paths read this to decide aggregation strategy.
+  'chat.unread': {
+    kind: 'policy',
+    defaults: () => ({
+      mode: 'lastReadAt',
+      perChannel:        true,
+      perChatroomMute:   true,
+      perVerseMute:      true,
+    }),
+    validate: (policy) => {
+      const errors = [];
+      if (!policy || typeof policy !== 'object') {
+        errors.push("policy must be an object");
+        return errors;
+      }
+      if (!['lastReadAt', 'count', 'off'].includes(policy.mode)) {
+        errors.push("policy.mode must be one of lastReadAt, count, off");
+      }
+      if (typeof policy.perChannel !== 'boolean') errors.push("policy.perChannel must be a boolean");
+      if (typeof policy.perChatroomMute !== 'boolean') errors.push("policy.perChatroomMute must be a boolean");
+      if (typeof policy.perVerseMute !== 'boolean') errors.push("policy.perVerseMute must be a boolean");
+      return errors;
+    },
+  },
+
+  // PHASE 11UX — Channel Hub invite policy. Used by InviteAffordanceBlock
+  // and the topbar invite primary action to determine default expiry,
+  // owner-toggle availability, and link reuse semantics.
+  'chat.invite': {
+    kind: 'policy',
+    defaults: () => ({
+      defaultExpirySec:            7 * 24 * 60 * 60,
+      allowOwnerToggleNeverExpire: true,
+      allowQr:                     true,
+      maxUsesDefault:              0,
+    }),
+    validate: (policy) => {
+      const errors = [];
+      if (!policy || typeof policy !== 'object') {
+        errors.push("policy must be an object");
+        return errors;
+      }
+      if (!Number.isInteger(policy.defaultExpirySec) || policy.defaultExpirySec < 0) {
+        errors.push("policy.defaultExpirySec must be a non-negative integer (seconds; 0 = never)");
+      }
+      if (typeof policy.allowOwnerToggleNeverExpire !== 'boolean') {
+        errors.push("policy.allowOwnerToggleNeverExpire must be a boolean");
+      }
+      if (typeof policy.allowQr !== 'boolean') errors.push("policy.allowQr must be a boolean");
+      if (!Number.isInteger(policy.maxUsesDefault) || policy.maxUsesDefault < 0) {
+        errors.push("policy.maxUsesDefault must be a non-negative integer (0 = unlimited)");
+      }
+      return errors;
+    },
+  },
+
   'chat.presence': {
     kind: 'policy',
     defaults: () => ({

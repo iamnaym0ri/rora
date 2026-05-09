@@ -183,6 +183,24 @@ const BUILDER_CONFIG_SCHEMA = {
         is_private: { type: 'boolean' }
       }
     }
+  },
+
+  // PHASE 11UX — Recipe selection. When set, the archetype's recipes table
+  // (diversityCatalog) supplies a recipe-specific overlay (regionPolicy
+  // shape, starter structure, behavior policy hints, route assembly hints).
+  // Unknown recipe keys fall back to the archetype's base policy and are
+  // recorded as a compile warning.
+  recipe: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+  // PHASE 11UX — Starter structure choice (recipe-aware). When recipe
+  // exposes named starters (e.g. channel_hub: cozy_crew | topic_network |
+  // staff_and_stage) the owner picks one and the compiler emits the
+  // matching chatrooms/channels/suggestedChannels into the manifest.
+  recipeStarter: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
   }
 };
 
@@ -287,6 +305,29 @@ const BLOCK_ALLOWLIST = {
   // V2 — placeholder block; the actual frontend block ships in the FE pass
   verseDrawer: {
     configurable: ['ui.title', 'items'],
+    locked:       []
+  },
+
+  // PHASE 11UX — Channel Hub recipe blocks. All recipe-only; the
+  // frontend renders them under `[data-region-policy="four_region_chat"]`.
+  chatroomRail: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelList: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelStage: {
+    configurable: ['ui.title', 'behavior.atmosphere'],
+    locked:       ['behavior.verseType', 'behavior.recipe']
+  },
+  ownerSetup: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelEmptyState: {
+    configurable: ['ui.title', 'ui.kind'],
     locked:       []
   }
 };
