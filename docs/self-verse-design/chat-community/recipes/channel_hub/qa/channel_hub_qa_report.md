@@ -71,3 +71,31 @@ Skipped this pass — Playwright isn't wired into the dev environment for this b
 - Compiler: green for both recipe and non-recipe paths.
 - Predefined verses: not perturbed (manifest gates clean, CSS scoped, dispatcher untouched).
 - Recipe is real (compiler-visible + manifest-visible), not a frontend-only branch.
+
+---
+
+## v2 addendum (2026-05-09)
+
+The deferred items in §5 above are now resolved or reclassified. Authoritative report: [`channel_hub_v2_consolidated_report.md`](../reports/channel_hub_v2_consolidated_report.md).
+
+| §5 deferred item                                         | v2 status                                                                  |
+|----------------------------------------------------------|----------------------------------------------------------------------------|
+| Channel switching not driven by `routeState`             | ✅ Resolved — `SELECT_CHANNEL` reducer + `channelStageBlock` re-render     |
+| Restriction enforcement is presentational only           | ✅ Resolved — API enforces `read_policy` / `write_policy` / `posting_mode` |
+| No channel persistence table                             | ✅ Resolved — `verse_chat_channels` migration applied to live DB           |
+| Tablet channel-tab surface (≤1024px)                     | ⏸ Still deferred                                                            |
+
+### v2 verification
+
+- Migration applied to live Supabase project — see [`channel_hub_db_contract.md`](../references/channel_hub_db_contract.md).
+- End-to-end mint loop run against the live database — see [`channel_hub_mint_acceptance.md`](./channel_hub_mint_acceptance.md).
+- Frontend lint clean for v2 files (two pre-existing warnings in `verseNav.jsx` unrelated to v2 remain).
+- Backend `node --check` clean for `verseModel.js`, `verseService.js`, `verseChatSendSchema.js`.
+
+### v2 still deferred
+
+- Playwright interactive QA + before/after screenshots — env not wired this branch.
+- Per-channel unread counts (`chat.unread` declared but not computed).
+- Owner-facing channel CRUD UI (RLS already restricts, settings surface not built).
+- `suggestedChannels` consumer block.
+- Tablet channel-tab surface (≤1024px).

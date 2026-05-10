@@ -7223,6 +7223,78 @@ export async function respondFollowRequest(req, res) {
   }
 }
 
+// PHASE 11UX — Channel Hub recipe restriction enforcement.
+// Resolves the requester's role in a verse (owner / mod / member) and
+// matches it against a channel row's read_policy / write_policy. Used
+// by getChatMessages and sendChatMessage to gate first-class channel
+// access for the Channel Hub recipe; legacy room-only callers are not
+// affected because they never pass a channel_id.
+async function resolveVerseRoleForUser({ userId, verseId, verseType }) {
+  if (!userId || !verseId) return { role: "member", isOwner: false };
+  let isOwner = false;
+  try {
+    const { data: vRow } = await supabase
+      .from("verses")
+      .select("owner_user_id")
+      .eq("verse_id", verseId)
+      .maybeSingle();
+    isOwner = vRow?.owner_user_id != null && Number(vRow.owner_user_id) === Number(userId);
+  } catch (_err) {
+    isOwner = false;
+  }
+
+  let role = "member";
+  if (isOwner) {
+    role = "owner";
+  } else if (verseType) {
+    try {
+      const sub = await fetchSubAccountUserForRequest({
+        userId,
+        verseType,
+        verseId,
+        modeOverride: "self-verse",
+      });
+      const candidate = String(sub?.membership?.role || "").trim().toLowerCase();
+      if (candidate) role = candidate;
+    } catch (_err) {
+      // Default to 'member' on lookup failure.
+    }
+  }
+  return { role, isOwner };
+}
+
+function policyAllows(policy, role, isOwner) {
+  if (isOwner) return true;
+  const p = String(policy || "members").toLowerCase();
+  if (p === "members") return true;
+  if (p === "mod")     return role === "mod" || role === "owner";
+  if (p === "owner")   return false; // isOwner already short-circuited
+  return false;
+}
+
+async function isReadAllowedForChannel({ channel, userId, verseId, verseType }) {
+  if (!channel) return false;
+  const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId, verseType });
+  return policyAllows(channel.read_policy, role, isOwner);
+}
+
+async function checkChannelWriteAllowed({ channel, userId, verseId, verseType }) {
+  if (!channel) return { allowed: false, reason: "Channel not found", code: "CHANNEL_NOT_FOUND" };
+  const { role, isOwner } = await resolveVerseRoleForUser({ userId, verseId, verseType });
+  // posting_mode 'announcements' folds to owner-only, regardless of write_policy.
+  const effectivePolicy = String(channel.posting_mode || "free").toLowerCase() === "announcements"
+    ? "owner"
+    : channel.write_policy;
+  if (policyAllows(effectivePolicy, role, isOwner)) return { allowed: true };
+  return {
+    allowed: false,
+    reason: effectivePolicy === "owner"
+      ? "Only the verse owner can post in this channel."
+      : "Your role can't post in this channel.",
+    code: effectivePolicy === "owner" ? "CHANNEL_OWNER_ONLY" : "CHANNEL_WRITE_DENIED",
+  };
+}
+
 export async function getChatMessages(req, res) {
   try {
     const traceId = getTraceId(req, res);
@@ -7237,12 +7309,19 @@ export async function getChatMessages(req, res) {
       // V2 — explicit room_id wins over the legacy (verseType, channelKey)
       // routing whenever the caller provides it.
       room_id: rawRoomId,
+      // PHASE 11UX — first-class channel id (verse_chat_channels.id).
+      // When supplied, the query is restricted to that channel under
+      // the resolved room and read_policy is enforced server-side.
+      channel_id: rawChannelId,
     } = req.query;
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
     const chatVerseId = rawVerseId != null ? (ctx?.verseId ?? Number(rawVerseId)) : (ctx?.verseId ?? null);
     const requestedRoomId = rawRoomId != null && rawRoomId !== ""
       ? Number(rawRoomId)
+      : null;
+    const requestedChannelId = rawChannelId != null && rawChannelId !== ""
+      ? Number(rawChannelId)
       : null;
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -7253,15 +7332,46 @@ export async function getChatMessages(req, res) {
 
     // V2 fast path: explicit room_id → fetch by room_id directly.
     if (Number.isFinite(requestedRoomId)) {
+      // PHASE 11UX — When channel_id is supplied, enforce read_policy
+      // before returning rows. Owners always pass; mods pass if read_policy
+      // is 'mod' or 'members'; everyone else needs 'members'.
+      let resolvedChannel = null;
+      if (Number.isFinite(requestedChannelId)) {
+        try {
+          resolvedChannel = await verseModel.getVerseChannelById({ channelId: requestedChannelId });
+        } catch (_err) { resolvedChannel = null; }
+        if (!resolvedChannel) return res.status(404).json({ error: "Channel not found" });
+        if (Number(resolvedChannel.room_id) !== Number(requestedRoomId)) {
+          return res.status(400).json({ error: "channel_id does not belong to room_id" });
+        }
+        const allowed = await isReadAllowedForChannel({
+          channel:    resolvedChannel,
+          userId,
+          verseId:    Number(resolvedChannel.verse_id),
+          verseType,
+        });
+        if (!allowed) {
+          return res.status(403).json({
+            error: "You don't have access to this channel.",
+            code:  "CHANNEL_READ_DENIED",
+          });
+        }
+      }
+
       const messages = await verseModel.getRoomMessagesByRoomId({
-        roomId: requestedRoomId,
-        limit:  Math.min(Number(limit || 50), 100),
-        before: before || null,
+        roomId:    requestedRoomId,
+        channelId: Number.isFinite(requestedChannelId) ? requestedChannelId : null,
+        limit:     Math.min(Number(limit || 50), 100),
+        before:    before || null,
       });
       const filteredChat = await filterVerseChatMessages(messages.slice().reverse(), userId);
       return res.json({
         messages: filteredChat,
-        routing: { room_id: requestedRoomId, source: "room_id" },
+        routing: {
+          room_id: requestedRoomId,
+          channel_id: Number.isFinite(requestedChannelId) ? requestedChannelId : null,
+          source: Number.isFinite(requestedChannelId) ? "channel_id" : "room_id",
+        },
       });
     }
 
@@ -7357,6 +7467,11 @@ export async function sendChatMessage(req, res) {
       // V2 — when room_id is supplied the message is keyed by that room
       // and the legacy (verseType, channelKey) routing is bypassed.
       room_id: rawRoomId,
+      // PHASE 11UX — first-class channel id (verse_chat_channels.id).
+      // When supplied, the API enforces the channel's write_policy /
+      // posting_mode against the requester's role and persists the
+      // resulting message with channel_id set.
+      channel_id: rawSendChannelId,
     } = req.body || {};
     const verseType = normalizeOptionalVerseType(ctx?.verseType || rawVerseType);
     const channelKey = String(rawChannelKey || "").trim();
@@ -7366,6 +7481,9 @@ export async function sendChatMessage(req, res) {
     const sendVerseId = rawSendVerseId != null ? (ctx?.verseId ?? Number(rawSendVerseId)) : (ctx?.verseId ?? null);
     const requestedRoomId = rawRoomId != null && rawRoomId !== ""
       ? Number(rawRoomId)
+      : null;
+    const requestedChannelId = rawSendChannelId != null && rawSendChannelId !== ""
+      ? Number(rawSendChannelId)
       : null;
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
 
@@ -7468,6 +7586,41 @@ export async function sendChatMessage(req, res) {
       }
     }
 
+    // PHASE 11UX — Channel-id write enforcement. When the caller supplies
+    // a first-class channel_id (Channel Hub recipe), look up the channel
+    // and reject the write if write_policy / posting_mode forbid the
+    // requester's role. Owners always pass.
+    let resolvedChannelId = Number.isFinite(requestedChannelId) ? requestedChannelId : null;
+    let resolvedChannelRow = null;
+    if (resolvedChannelId != null) {
+      try {
+        resolvedChannelRow = await verseModel.getVerseChannelById({ channelId: resolvedChannelId });
+      } catch (_lookupErr) {
+        resolvedChannelRow = null;
+      }
+      if (!resolvedChannelRow) {
+        return res.status(404).json({ error: "Channel not found", code: "CHANNEL_NOT_FOUND", traceId });
+      }
+      if (resolvedRoomId != null && Number(resolvedChannelRow.room_id) !== Number(resolvedRoomId)) {
+        return res.status(400).json({ error: "channel_id does not belong to room_id", code: "CHANNEL_ROOM_MISMATCH", traceId });
+      }
+      if (resolvedRoomId == null) resolvedRoomId = Number(resolvedChannelRow.room_id);
+
+      const writeCheck = await checkChannelWriteAllowed({
+        channel:   resolvedChannelRow,
+        userId,
+        verseId:   Number(resolvedChannelRow.verse_id),
+        verseType,
+      });
+      if (!writeCheck.allowed) {
+        return res.status(403).json({
+          error: writeCheck.reason,
+          code:  writeCheck.code,
+          traceId,
+        });
+      }
+    }
+
     trackerLog(traceId, "chat_routing", {
       endpoint: "sendChatMessage",
       userId,
@@ -7489,6 +7642,7 @@ export async function sendChatMessage(req, res) {
           replyToId,
           mediaUrl:       finalMediaUrl,
           mediaType:      finalMediaType,
+          channelId:      resolvedChannelId,
         })
       : await verseModel.sendRoomMessage({
           verseType,
@@ -7517,7 +7671,8 @@ export async function sendChatMessage(req, res) {
       routing: {
         requestedChannelKey: String(channelKey),
         resolvedChannelKey,
-        room_id: resolvedRoomId,
+        room_id:    resolvedRoomId,
+        channel_id: resolvedChannelId,
         source: routing?.source || "requested",
         reason: routing?.reason || null,
       },
@@ -12481,6 +12636,23 @@ export async function createVerseInstance(req, res) {
         ? compiled_payload.chatRooms
         : [{ name: "main", topic: "", is_private: false }];
 
+      // PHASE 11UX — Recipe starter channel seeding. When the manifest
+      // declares a recipe with starterStructure, walk each starter chatroom,
+      // match it by slug/name to the room we just created, and insert the
+      // declared channels into verse_chat_channels. This is what promotes
+      // the v1 composite-channelKey bridge to first-class data.
+      const starterChatrooms = Array.isArray(
+        compiled_payload?.manifest?.recipe?.starterStructure?.chatrooms
+      )
+        ? compiled_payload.manifest.recipe.starterStructure.chatrooms
+        : [];
+      const starterByKey = new Map();
+      for (const sc of starterChatrooms) {
+        if (!sc) continue;
+        const key = String(sc.slug || sc.name || "").trim().toLowerCase();
+        if (key) starterByKey.set(key, sc);
+      }
+
       for (let i = 0; i < declaredRooms.length; i += 1) {
         const r = declaredRooms[i];
         if (!r || typeof r !== "object" || typeof r.name !== "string" || !r.name.trim()) continue;
@@ -12498,6 +12670,33 @@ export async function createVerseInstance(req, res) {
             userId,
             invitedBy: userId,
           });
+        }
+
+        if (room?.id) {
+          const matchKey = String(r.name || "").trim().toLowerCase();
+          const starter = starterByKey.get(matchKey) || null;
+          const channels = starter && Array.isArray(starter.channels) ? starter.channels : [];
+          for (let j = 0; j < channels.length; j += 1) {
+            const ch = channels[j];
+            if (!ch || !ch.slug) continue;
+            try {
+              await verseModel.insertVerseChannel({
+                roomId:       room.id,
+                verseId:      newVerse.verse_id,
+                slug:         String(ch.slug),
+                name:         String(ch.name || ch.slug),
+                kind:         String(ch.kind || "text"),
+                topic:        ch.topic || null,
+                writePolicy:  String(ch.writePolicy  || "members"),
+                readPolicy:   String(ch.readPolicy   || "members"),
+                postingMode:  String(ch.postingMode  || "free"),
+                sortIndex:    j,
+                createdBy:    userId,
+              });
+            } catch (chErr) {
+              logger.warn({ err: chErr, verseId: newVerse.verse_id, roomId: room.id, slug: ch.slug, context: "createVerseInstance.channels" }, "Failed to provision starter channel");
+            }
+          }
         }
       }
     } catch (roomErr) {

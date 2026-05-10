@@ -3225,7 +3225,33 @@ export async function listVerseRooms({ verseId, userId }) {
     privateRows = data || [];
   }
 
-  return [...(publicRes.data || []), ...privateRows];
+  const allRooms = [...(publicRes.data || []), ...privateRows];
+
+  // PHASE 11UX — Embed channel rows under each room so the frontend can
+  // resolve channel slug → channel_id without a second round trip. Empty
+  // for verses that don't use a recipe with channels (no rows in
+  // verse_chat_channels for this verse_id).
+  if (allRooms.length === 0) return allRooms;
+  try {
+    const channels = await listVerseChannelsForVerse({ verseId });
+    if (channels.length > 0) {
+      const byRoom = new Map();
+      for (const c of channels) {
+        if (!byRoom.has(c.room_id)) byRoom.set(c.room_id, []);
+        byRoom.get(c.room_id).push(c);
+      }
+      for (const room of allRooms) {
+        room.channels = byRoom.get(room.id) || [];
+      }
+    } else {
+      for (const room of allRooms) room.channels = [];
+    }
+  } catch (channelErr) {
+    // Channels are best-effort here. A failure must not break the
+    // existing rooms-only contract.
+    for (const room of allRooms) room.channels = [];
+  }
+  return allRooms;
 }
 
 export async function getVerseRoomById({ roomId }) {
@@ -3267,6 +3293,74 @@ export async function insertVerseRoom({ verseId, name, topic, isPrivate, created
     .single();
   if (error) throw error;
   return data;
+}
+
+// PHASE 11UX — verse_chat_channels CRUD. Channels live under chatrooms
+// and back the Channel Hub recipe (and any future recipe with named
+// sub-channels). The legacy (verse_type, channel_key) and room_id
+// message-routing paths keep working unchanged; channel_id is an optional
+// extra dimension on verse_chat_messages.
+
+const VERSE_CHANNEL_SELECT_COLS =
+  "id, room_id, verse_id, slug, name, kind, topic, write_policy, read_policy, posting_mode, sort_index, status, created_by, created_at, updated_at";
+
+export async function insertVerseChannel({
+  roomId, verseId, slug, name, kind, topic, writePolicy, readPolicy, postingMode, sortIndex = 0, createdBy,
+}) {
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .insert([{
+      room_id:      roomId,
+      verse_id:     verseId,
+      slug:         String(slug || "").trim().slice(0, 40),
+      name:         String(name || slug || "").trim().slice(0, 40),
+      kind:         String(kind || "text").slice(0, 24),
+      topic:        topic ? String(topic).slice(0, 200) : null,
+      write_policy: String(writePolicy || "members"),
+      read_policy:  String(readPolicy  || "members"),
+      posting_mode: String(postingMode || "free"),
+      sort_index:   Number.isFinite(sortIndex) ? sortIndex : 0,
+      created_by:   createdBy,
+    }])
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function listVerseChannelsForVerse({ verseId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .eq("verse_id", verseId)
+    .eq("status", "active")
+    .order("room_id",    { ascending: true })
+    .order("sort_index", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getVerseChannelById({ channelId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .eq("id", channelId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+export async function getVerseChannelByRoomAndSlug({ roomId, slug }) {
+  if (!roomId || !slug) return null;
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .eq("room_id", roomId)
+    .eq("slug",    slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
 }
 
 export async function patchVerseRoom({ roomId, name, topic, sortIndex }) {
@@ -3476,7 +3570,7 @@ export async function fetchEligibleRoomMembers({ verseId, roomId, query, limit =
   return out;
 }
 
-export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = null }) {
+export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = null, channelId = null }) {
   let q = supabase
     .from("verse_chat_messages")
     .select(`
@@ -3484,6 +3578,7 @@ export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = nul
       verse_type,
       channel_key,
       room_id,
+      channel_id,
       sender_subaccount_id,
       content,
       reply_to_message_id,
@@ -3498,6 +3593,10 @@ export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = nul
     .eq("room_id", roomId)
     .order("created_at", { ascending: false })
     .limit(limit);
+  // PHASE 11UX — When channel_id is supplied (Channel Hub recipe), restrict
+  // results to that specific channel under the room. Legacy callers omit it
+  // and continue to see all messages for the room.
+  if (channelId != null) q = q.eq("channel_id", channelId);
   if (before) q = q.lt("created_at", before);
 
   const { data, error } = await q;
@@ -3514,21 +3613,28 @@ export async function sendRoomMessageByRoomId({
   replyToId = null,
   mediaUrl = null,
   mediaType = null,
+  // PHASE 11UX — Optional first-class channel id (verse_chat_channels.id).
+  // When supplied, persists the message as part of that channel so the
+  // Channel Hub recipe can fetch by channel_id without parsing channel_key.
+  channelId = null,
 }) {
+  const insertRow = {
+    verse_type: verseType,
+    channel_key: channelKey,
+    room_id: roomId,
+    sender_subaccount_id: senderSubAccId,
+    content,
+    reply_to_message_id: replyToId,
+    media_url: mediaUrl,
+    media_type: mediaType,
+  };
+  if (channelId != null) insertRow.channel_id = channelId;
+
   const { data, error } = await supabase
     .from("verse_chat_messages")
-    .insert([{
-      verse_type: verseType,
-      channel_key: channelKey,
-      room_id: roomId,
-      sender_subaccount_id: senderSubAccId,
-      content,
-      reply_to_message_id: replyToId,
-      media_url: mediaUrl,
-      media_type: mediaType,
-    }])
+    .insert([insertRow])
     .select(`
-      id, verse_type, channel_key, room_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
+      id, verse_type, channel_key, room_id, channel_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();

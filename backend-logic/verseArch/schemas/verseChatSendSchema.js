@@ -18,4 +18,11 @@ export const verseChatSendSchema = z.object({
     .string()
     .optional()
     .nullable(),
+  // PHASE 11UX — Optional first-class channel id (verse_chat_channels.id)
+  // for the Channel Hub recipe. When present, the API enforces the
+  // channel's write_policy / posting_mode against the requester's role.
+  channel_id: z.union([
+    z.number().int().positive(),
+    z.string().regex(/^\d+$/),
+  ]).optional().nullable(),
 });

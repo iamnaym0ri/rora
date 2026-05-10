@@ -1258,6 +1258,38 @@ export default function VerseNav() {
     });
   }, [location.pathname, stripLiveChatState]);
 
+  // PHASE 11UX — Channel Hub auto-bootstrap.
+  // When the messages path mounts on a channel_hub verse and no room is
+  // currently active, auto-select the first live room + its first channel.
+  // Without this, channelListBlock falls back to the manifest snapshot
+  // (which lacks first-class channel ids) and SELECT_CHANNEL emits a null
+  // channelId, so chatBlock never sends `channel_id` to the API.
+  useEffect(() => {
+    if (!isMessagesPath(location.pathname)) return;
+    if (verseManifest?.recipe?.key !== "channel_hub") return;
+    if (!Array.isArray(verseRooms) || verseRooms.length === 0) return;
+    const cur = routeStateRef.current || {};
+    if (cur.activeRoomId) return;
+
+    const firstRoom = verseRooms.find((r) => r && r.status !== "archived") || verseRooms[0] || null;
+    if (!firstRoom) return;
+    const firstChannel = (Array.isArray(firstRoom.channels) && firstRoom.channels[0]) || null;
+    const roomLabel = firstRoom.name || "Room";
+    const roomKey = String(firstRoom.name || firstRoom.slug || "").toLowerCase();
+    setRouteState((s) => ({
+      ...s,
+      activeRoomId: Number(firstRoom.id) || null,
+      activeRoomKey: roomKey,
+      activeRoomLabel: roomLabel,
+      activeRoom: firstRoom,
+      activeChatroomSlug: roomKey,
+      activeChannelId: firstChannel ? Number(firstChannel.id) : null,
+      activeChannelSlug: firstChannel ? String(firstChannel.slug || "") : null,
+      activeChannelKey: firstChannel ? `${roomKey}:${firstChannel.slug}` : null,
+      activeChannel: firstChannel || null,
+    }));
+  }, [location.pathname, verseManifest?.recipe?.key, verseRooms]);
+
   useEffect(() => {
     if (!isSettingsPath(location.pathname)) return;
     const cur = routeStateRef.current || {};
@@ -2012,6 +2044,39 @@ export default function VerseNav() {
           const resolvedRoom = resolveRoomPayload(payload.room || payload);
           if (!resolvedRoom?.roomKey && !resolvedRoom?.roomId) return;
 
+          // PHASE 11UX — Channel Hub recipe path. The recipe surface
+          // already renders chatroomRail / channelList / channelStage in
+          // dedicated regions, so we must NOT install the regionOverride
+          // that the predefined chat flow uses (it would clobber the
+          // chat_hub layout). We just update the active room + auto-select
+          // the room's first channel; channelStage reads activeChannelId/
+          // Key from routeState and refetches.
+          if (verseManifest?.recipe?.key === "channel_hub") {
+            const fullRoom = (Array.isArray(verseRooms)
+              ? verseRooms.find((r) => Number(r?.id) === Number(resolvedRoom.roomId))
+              : null) || resolvedRoom.room || null;
+            const firstChannel = (fullRoom && Array.isArray(fullRoom.channels) && fullRoom.channels[0]) || null;
+
+            setRouteState((s) => ({
+              ...s,
+              overlayOverride:    null,
+              chatMode:           null,
+              activeDmThreadId:   null,
+              activeRoomId:       resolvedRoom.roomId,
+              activeRoomKey:      resolvedRoom.roomKey,
+              activeRoomLabel:    resolvedRoom.roomLabel || "Room",
+              activeRoom:         fullRoom,
+              activeChatroomSlug: (fullRoom?.name || resolvedRoom.roomKey || "").toLowerCase(),
+              activeChannelId:    firstChannel ? Number(firstChannel.id) : null,
+              activeChannelSlug:  firstChannel ? String(firstChannel.slug || "") : null,
+              activeChannelKey:   firstChannel
+                ? `${(fullRoom?.name || "").toLowerCase()}:${firstChannel.slug}`
+                : null,
+              activeChannel:      firstChannel || null,
+            }));
+            break;
+          }
+
           if (isAestheticTablet) {
             dispatchTabletUiClose();
             navTabletSection("messages", {
@@ -2090,6 +2155,18 @@ export default function VerseNav() {
             break;
           }
           setRouteState((s) => stripLiveChatState(s));
+          break;
+        }
+
+        case "SELECT_CHANNEL": {
+          setRouteState((s) => ({
+            ...s,
+            activeChannelId:    payload?.channelId != null ? Number(payload.channelId) : (s.activeChannelId ?? null),
+            activeChannelKey:   payload?.channelKey   || s.activeChannelKey   || null,
+            activeChannelSlug:  payload?.channelSlug  || s.activeChannelSlug  || null,
+            activeChatroomSlug: payload?.chatroomSlug || s.activeChatroomSlug || null,
+            activeChannel:      payload?.channel      || s.activeChannel      || null,
+          }));
           break;
         }
 

@@ -147,6 +147,15 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     ? resolvedRoomId
     : NaN;
   const channelKey = String(room?.name || requestedChannelKey || "global").trim();
+  const requestedChannelId = Number(
+    behavior?.channel_id ??
+    data?.channel_id ??
+    behavior?.channelId ??
+    data?.channelId
+  );
+  const channelId = Number.isFinite(requestedChannelId) && requestedChannelId > 0
+    ? requestedChannelId
+    : null;
   const selfSubAccId = runtime.subaccountId || null;
   const autoFetch = behavior?.autoFetch ?? true;
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 2500;
@@ -348,6 +357,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         verseId,
         channelKey: channelKey || undefined,
         room_id: Number.isFinite(roomId) ? roomId : undefined,
+        channel_id: channelId || undefined,
         limit: 50,
       },
     });
@@ -356,7 +366,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     const withReplies = enrichReplies(normalized);
     if (!mountedRef.current) return;
     setMessages(withReplies);
-  }, [autoFetch, channelKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
+  }, [autoFetch, channelKey, channelId, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
 
   useEffect(() => {
     setFiles((prev) => {
@@ -374,7 +384,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setGroupResults([]);
     setGroupSelectedIds([]);
     setGroupError("");
-  }, [channelKey, data?.thread, kind, roomId, threadId, verseType]);
+  }, [channelKey, channelId, data?.thread, kind, roomId, threadId, verseType]);
 
   useEffect(() => {
     void loadMessages();
@@ -547,6 +557,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           form.append("verseType", String(verseType || ""));
           if (channelKey) form.append("channelKey", String(channelKey || ""));
           if (Number.isFinite(roomId)) form.append("room_id", String(roomId));
+          if (channelId) form.append("channel_id", String(channelId));
           if (verseId != null) form.append("verseId", String(verseId));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
@@ -558,6 +569,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             verseId,
             channelKey,
             room_id: Number.isFinite(roomId) ? roomId : undefined,
+            channel_id: channelId || undefined,
             content,
             replyToId: optimistic.replyToId,
           });
