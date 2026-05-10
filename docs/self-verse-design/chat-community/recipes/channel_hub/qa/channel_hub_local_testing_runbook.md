@@ -11,7 +11,7 @@
 **Probably no.** Two reasons:
 
 1. **`rora-frontend/.env`** sets `VITE_BACKEND_URL=https://api.rorasocial.com`. That's the production API.
-2. **`rora-frontend/vite.config.ts`** declares a hardcoded dev proxy:
+2. **`rora-frontend/vite.config.js`** used to declare a hardcoded dev proxy:
    ```js
    server.proxy["/verses"].target = "http://rora-production-94a0.up.railway.app"
    ```
@@ -31,15 +31,123 @@ The right posture for branch testing is **local frontend → local backend → l
 
 ## 2. Recommended topology
 
+Use Vite as a same-origin proxy. For the current remote dev-box setup, the
+browser should only need to reach the frontend port:
+
 ```
-┌─────────────────────────┐    HTTP     ┌──────────────────────────┐    pg over TLS    ┌────────────────────────────┐
-│  vite dev server        │  ─────────→ │  node server.js          │ ────────────────→ │ Supabase (tsghhaohnxlbdsrawsbc) │
-│  rora-frontend          │             │  backend-logic           │                   │ (verses, verse_chat_channels)   │
-│  http://127.0.0.1:5173  │             │  http://127.0.0.1:5000   │                   │                                 │
-└─────────────────────────┘             └──────────────────────────┘                   └────────────────────────────────┘
+Browser
+  http://100.70.158.44:5173
+        |
+        v
+Vite dev server
+  proxies /rora, /verses, /api, /uploads
+        |
+        v
+backend-logic
+  http://127.0.0.1:5000
+        |
+        v
+Supabase (tsghhaohnxlbdsrawsbc)
 ```
 
 The migration was already applied to the live Supabase project on 2026-05-09, so no DB action is required.
+
+Do not open the frontend on `http://100.70.158.44:5173` while pointing
+`VITE_BACKEND_URL` at backend port `5000`. Some devices can reach the Vite port
+but not the backend port directly, which causes login timeouts. Keep browser API
+calls on `:5173` and let Vite proxy to `127.0.0.1:5000`.
+
+## Auth / CSRF local dev setup
+
+Recommended Tailscale-direct values in `rora-frontend/.env.local`:
+
+```
+VITE_BACKEND_URL=http://100.70.158.44:5173
+VITE_API_BASE_URL=http://100.70.158.44:5173
+VITE_API_URL=http://100.70.158.44:5173
+VITE_DEV_BACKEND_URL=http://127.0.0.1:5000
+```
+
+`VITE_BACKEND_URL`, `VITE_API_BASE_URL`, and `VITE_API_URL` should all use
+`http://100.70.158.44:5173`; the direct backend target belongs only in
+`VITE_DEV_BACKEND_URL`.
+
+Backend requirements:
+
+- `backend-logic/server.js` must listen on `0.0.0.0:5000`.
+- CORS must allow `http://100.70.158.44:5173` and send credentials.
+- Local HTTP cookies must use explicit non-secure dev settings. Set
+  `ALLOW_INSECURE_LOCAL_COOKIES=1` in ignored `backend-logic/.env`.
+  Without that opt-in, cookies use production-compatible
+  `secure: true` and `sameSite: "none"`.
+- `REDIS_URL` should be empty in ignored `backend-logic/.env` for this local
+  dev box unless a reachable Redis instance is available. The Railway internal
+  Redis hostname is not reachable locally and causes login-rate-limit timeout
+  noise before the in-memory fallback takes over.
+- The backend must be able to resolve and connect to
+  `https://tsghhaohnxlbdsrawsbc.supabase.co`. If `/rora/main/login` returns
+  `500` and backend logs show `TypeError: fetch failed` with
+  `UND_ERR_CONNECT_TIMEOUT`, the local box has an upstream Supabase DNS/HTTPS
+  connectivity blocker rather than an auth/CSRF failure.
+
+Start commands:
+
+```
+cd backend-logic
+npm run dev
+
+cd ../rora-frontend
+npm run dev -- --host 0.0.0.0 --port 5173
+```
+
+Browser URL:
+
+```
+http://100.70.158.44:5173/login
+```
+
+Before retesting auth, clear browser cookies/storage for:
+
+- `100.70.158.44`
+- `127.0.0.1`
+- `localhost`
+
+Network-tab checks:
+
+- Login page debug text should show backend `http://100.70.158.44:5173` and
+  frontend `http://100.70.158.44:5173`.
+- `GET /rora/main/csrf` should run before the login POST.
+- The CSRF response should set `XSRF-TOKEN`.
+- The login POST should include `X-CSRF-Token` and cookies.
+- The login POST should go to `http://100.70.158.44:5173/rora/main/login`.
+  Vite then proxies it to backend `127.0.0.1:5000`.
+- The preflight/login response should include
+  `Access-Control-Allow-Origin: http://100.70.158.44:5173` and
+  `Access-Control-Allow-Credentials: true`.
+
+Common failures:
+
+- Frontend is opened on the Tailscale IP but `VITE_BACKEND_URL` points to
+  `127.0.0.1`. That mixes browser-visible hosts and can produce
+  `CSRF token missing or invalid`.
+- Frontend is opened on `:5173` but `VITE_BACKEND_URL` points to
+  `100.70.158.44:5000`. If the device cannot reach backend port `5000`, login
+  times out before auth or CSRF can run.
+
+SSH-tunnel alternative:
+
+```
+ssh -N -L 5173:127.0.0.1:5173 -L 5000:127.0.0.1:5000 <user>@<TAILSCALE_IP>
+```
+
+Then open `http://localhost:5173/login` and prefer matching frontend env values:
+
+```
+VITE_BACKEND_URL=http://localhost:5173
+VITE_API_BASE_URL=http://localhost:5173
+VITE_API_URL=http://localhost:5173
+VITE_DEV_BACKEND_URL=http://127.0.0.1:5000
+```
 
 ---
 
@@ -49,7 +157,7 @@ The hardcoded proxy must point at your local backend before you boot vite. Two o
 
 ### Option A — point the proxy at your local backend
 
-Edit `rora-frontend/vite.config.ts`:
+Edit `rora-frontend/vite.config.js`:
 
 ```diff
    server: {
@@ -67,18 +175,22 @@ Edit `rora-frontend/vite.config.ts`:
 
 Do not commit this change. Stash it before pushing, or set `VITE_DEV_BACKEND_URL` instead and leave the file untouched.
 
-### Option B — kill the proxy and rely on `VITE_BACKEND_URL`
+### Option B — same-origin Vite proxy
 
 Create `rora-frontend/.env.local` (gitignored by default in vite projects):
 
 ```
-VITE_BACKEND_URL=http://127.0.0.1:5000
-VITE_API_BASE_URL=http://127.0.0.1:5000
+VITE_BACKEND_URL=http://100.70.158.44:5173
+VITE_API_BASE_URL=http://100.70.158.44:5173
+VITE_API_URL=http://100.70.158.44:5173
+VITE_DEV_BACKEND_URL=http://127.0.0.1:5000
 ```
 
-…and either delete the `proxy` block in `vite.config.ts` for your dev session, or leave it (the proxy only fires for `/verses/*` URLs requested *relative* to the dev origin; `axios.defaults.baseURL` makes the FE issue *absolute* requests against `VITE_BACKEND_URL` so the proxy is moot).
+Keep the proxy block enabled. Axios points at Vite's origin, and Vite forwards
+API paths to the backend.
 
-Option A is the lower-blast-radius change because the codebase already assumes `axios.defaults.baseURL` is the production host. If you go with Option B, double-check that nothing in the FE issues relative `/verses/...` fetches that depend on the proxy.
+Option B is the recommended remote-dev setup because the browser only needs to
+reach Vite on port `5173`; Vite handles the backend hop to `127.0.0.1:5000`.
 
 ---
 
@@ -108,10 +220,10 @@ You should see:
 ```
 cd rora-frontend
 npm install        # first time only
-npm run dev -- --host 127.0.0.1 --port 5173
+npm run dev -- --host 0.0.0.0 --port 5173
 ```
 
-The default vite host is fine (`http://localhost:5173`). The flags above pin the port so the Playwright config and your bookmarks stay deterministic.
+The flags above expose Vite to the Tailscale interface and pin the port so the browser URL stays deterministic.
 
 ### Required envs
 
@@ -122,14 +234,39 @@ The default vite host is fine (`http://localhost:5173`). The flags above pin the
 | `backend-logic/.env`          | `SUPABASE_SERVICE_ROLE_KEY`    | service-role key (already in repo)                            |
 | `backend-logic/.env`          | `SESSION_SECRET`               | already in repo                                               |
 | `backend-logic/.env`          | `PORT`                         | `5000` (default)                                              |
-| `rora-frontend/.env.local`    | `VITE_DEV_BACKEND_URL`         | `http://127.0.0.1:5000` (only if you used Option A)           |
-| `rora-frontend/.env.local`    | `VITE_BACKEND_URL`             | `http://127.0.0.1:5000` (only if you used Option B)           |
+| `backend-logic/.env`          | `ALLOW_INSECURE_LOCAL_COOKIES` | `1` for local HTTP dev only                                   |
+| `backend-logic/.env`          | `REDIS_URL`                    | empty for local dev unless Redis is reachable                 |
+| `rora-frontend/.env.local`    | `VITE_DEV_BACKEND_URL`         | `http://127.0.0.1:5000`                                      |
+| `rora-frontend/.env.local`    | `VITE_BACKEND_URL`             | `http://100.70.158.44:5173`                                  |
+| `rora-frontend/.env.local`    | `VITE_API_BASE_URL`            | `http://100.70.158.44:5173`                                  |
+
+### Login 500 diagnostic
+
+If login reaches `/rora/main/login` but returns `500`, check backend logs before
+changing auth code. The known local blocker is upstream Supabase connectivity:
+
+```
+TypeError: fetch failed
+Caused by: ConnectTimeoutError: Connect Timeout Error
+attempted address: tsghhaohnxlbdsrawsbc.supabase.co:443
+```
+
+Confirm from the dev box:
+
+```
+curl -I --max-time 10 https://tsghhaohnxlbdsrawsbc.supabase.co
+curl -I --max-time 10 https://tsghhaohnxlbdsrawsbc.supabase.co/rest/v1/
+```
+
+If those time out during DNS resolution or connect, local login cannot complete
+until DNS/egress to Supabase is fixed or a reachable network path is used. CSRF
+can still be verified independently with dummy credentials.
 
 ---
 
 ## 5. Browser URL + manual test steps
 
-Open: `http://127.0.0.1:5173/login` (or `http://localhost:5173/login`).
+Open: `http://100.70.158.44:5173/login`.
 
 If you're SSH'd into the remote dev box, forward port 5173 (and optionally 5000) to your local machine:
 

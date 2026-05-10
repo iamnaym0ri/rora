@@ -1,476 +1,744 @@
-# Phase 11A Claude Brief
+# Rora Phase 11UX — Channel Hub Reality Audit For Claude Design
+# Goal: Audit the current implemented recipe against the original Claude Design blueprint and produce one dense report for Claude Design.
 
-- Phase: 11A
-- Title: Production Backbone Hardening for Self-Verse Support, Audit, Share, Invite, and Member Identity
-- Agent: Claude Code
-- Mode: Deep backend/platform logic implementation
-- Successor: Codex handles Phase 11B broad implementation, UI, Playwright, recursive QA, and final release-readiness closeout
-- Goal: remove the last deep architecture weaknesses blocking a clean production-readiness YES
-- Critical rule: implement durable backend/platform contracts, do not do broad UI polish
-- Critical rule: preserve predefined verses and existing self-verse engine contracts
-- Critical rule: write one detailed handoff report for Codex
+You are Codex.
 
-PHASE 11A CLAUDE SUPER BRIEF
-PRODUCTION BACKBONE HARDENING
+You are in a NEW CHAT, so this brief is self-contained. Read it carefully before touching the repo.
 
-YOU ARE CLAUDE CODE.
+Current branch:
 
-You are entering Phase 11A.
+phase11ux/chat-community
 
-The self-verse rebuild reached a CONDITIONAL YES after Phase 10B. The engine is real: self-verses are instance-native, diverse, behavior-aware, support-aware, admin-observable, and production rows were repaired. But the system is not yet a clean production-readiness YES because a few deeper backbone issues remain.
+This is a READ / AUDIT / REPORT pass.
 
-Your job is to implement the deep backend/platform pieces that Codex should not invent casually.
+Do NOT implement fixes.
+Do NOT modify frontend/backend/compiler/CSS/product code.
+Do NOT polish anything.
+Do NOT make new migrations.
+Do NOT rewrite the recipe.
+Do NOT treat prior automated tests as proof of product quality.
+Do NOT call the recipe complete.
 
-Codex will later handle:
-- UI integration
-- visual polish
-- Playwright
-- final recursive QA
-- owner/admin/front-end hardening
-- final production-readiness report
+Your job is to inspect the current `chat_community / channel_hub` recipe, compare it against the original Claude Design blueprint, incorporate the user’s manual product feedback, and produce one dense report that Claude Design can use to identify the gap between “what exists now” and “what this recipe was supposed to become.”
 
-You must focus on two deep systems:
+Claude Design will later use your report to produce a revised design gap analysis / patch blueprint.
 
-1. Durable Rora support policy + owner audit backbone.
-2. Share / invite / member-existence identity hardening for self-verses.
-
-Do not redesign the entire self-verse engine.
-Do not rewrite the compiler.
-Do not change the manifest model unless absolutely required.
-Do not make broad UI changes.
-Do not break predefined verses.
+Claude Code or Codex will then bridge that gap depending on whether issues are logic/system or UI/CSS/product polish.
 
 ==================================================
-WHY THIS PASS EXISTS
+1. HIGH-LEVEL CONTEXT
 ==================================================
 
-Phase 10B closed the self-verse rebuild chapter at a CONDITIONAL YES.
+Rora is a modular social platform built around “Verses.”
 
-Remaining blockers to a clean YES:
+A Verse is meant to be a self-contained social world with its own:
+- layout
+- blocks
+- regions
+- behavior policies
+- data model
+- owner controls
+- support systems
+- visual identity
+- social function
 
-- Rora support-service policy overlays are currently in process memory and reset on backend restart.
-- Owner audit history is still unavailable.
-- Share and invite flows still have residual Aesthetics fallback risks.
-- User existence inside self-made verses needs hardened verification and contract clarity.
-- Real users must be able to create, share, invite, join, enter, and participate in self-verses without identity collapse or template leakage.
+The self-verse architecture was rebuilt across many phases so Rora can mint independent user-controlled social domains, not just reskinned copies of one predefined Aesthetic Verse.
 
-This pass turns those weak points into durable production-grade backend foundations.
+Phase 11UX is the next layer:
+The architecture works, but generated self-verses were visually weak, empty, repetitive, and not product-grade.
+
+The new strategy:
+- Claude Design designs each recipe as a real app-like product blueprint.
+- Claude Code implements the recipe deeply, adding compiler/manifest/block/region/backend/CSS/data-model support as needed.
+- Each recipe should make the Verse engine smarter for future recipes.
+
+The current recipe is the first serious test of that process.
 
 ==================================================
-SOURCE MATERIAL TO READ FIRST
+2. CURRENT RECIPE
 ==================================================
 
-Read these before touching code:
+Archetype:
 
-Core reports:
-- docs/self-verse-rebuild/phase-10/PHASE_10B_CODEX_FINAL_CLOSEOUT_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_CODEX_PROBE_AND_RECON_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_A3_CLAUDE_SUPPORT_AND_ALGORITHM_HARDENING_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_A2_CLAUDE_FULL_REPAIR_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SYSTEM_PROBE_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_FINAL_VERDICT.md
+chat_community
 
-Program docs:
-- docs/self-verse-rebuild/RULEBOOK.md
-- docs/self-verse-rebuild/PHASE_INDEX.md
-- docs/self-verse-rebuild/PROGRAM_STATE.md
+Recipe key:
 
-Support/control plane:
-- backend-logic/verseArch/controlPlane/roraSupportCatalog.js
-- backend-logic/verseArch/controlPlane/supportPolicyStore.js
-- backend-logic/verseArch/controlPlane/supportCountsService.js
-- backend-logic/verseArch/controlPlane/controlOverviewService.js
-- backend-logic/verseArch/controlPlane/controlTaxonomy.js
-- backend-logic/verseArch/controlPlane/mutationSafety.js
-- backend-logic/moderationArch/privilege/router/supportServicesRouter.js
-- backend-logic/moderationArch/privilege/privilegeRouter.js
-- backend-logic/moderationArch/privilege/privilegePolicyGate.js
+channel_hub
 
-Self-verse identity/membership/share/invite:
-- backend-logic/verseArch/selfVerse/
+User-facing name:
+
+Room Network / Channel Hub
+
+Branch:
+
+phase11ux/chat-community
+
+Core model:
+
+Verse
+  → chatrooms
+    → channels
+      → messages
+
+Product inspiration:
+
+Discord-like community structure, but NOT a Discord clone.
+
+Important:
+- In Discord, the top-level object is a server.
+- In Rora, the top-level object is the Verse.
+- Inside the Verse, chatrooms act like major community areas.
+- Each chatroom can contain one or more channels.
+- Each channel is a simple chat stream.
+
+The recipe should support:
+- simple communities with one room / one channel
+- deeper communities with multiple rooms and many channels
+- announcement channels
+- normal free-chat channels
+- restricted channels
+- future role/content/age/volume rules
+- owner setup
+- member onboarding
+- invite/member presence
+- mobile channel navigation
+
+==================================================
+3. ORIGINAL DESIGN INTENT
+==================================================
+
+Claude Design produced a full HTML design blueprint and implementation-facing Markdown extraction.
+
+The original design target was not “make chat prettier.”
+
+It was a product-grade default for chat-first community Verses.
+
+The default was supposed to feel like:
+- a real community product created in minutes
+- pre-furnished, not blank
+- structured, not random
+- Rora-native, not a cheap Discord clone
+- polished enough that a creator immediately understands what they made
+- expandable toward deeper community use cases
+
+The blueprint emphasized:
+- clear chatroom rail
+- clear channel column
+- obvious active channel stage
+- visible composer
+- visible member/presence rail
+- visible owner controls
+- role-aware empty states
+- mobile drawer
+- tablet adaptation
+- channel restrictions
+- owner setup flow
+- starter structures
+- suggested channels
+- support/degraded states
+- strict pass/fail gates
+
+Automatic blockers from the blueprint include:
+- generic dashboard layout with no chatroom rail
+- empty rails or dead panels
+- unclear active channel / unclear channel navigation
+- composer hidden behind a modal/button
+- owner controls hidden only in settings
+- mobile not designed and merely desktop-stacked
+- predefined Verse regression
+- channels faked as labels with no data backing unless a documented bridge exists
+- global CSS leaking into predefined Verse selectors
+- blueprint requirements silently ignored without explicit blocker notes
+
+==================================================
+4. WHAT WAS IMPLEMENTED SO FAR
+==================================================
+
+There were at least two implementation passes.
+
+V1 reportedly shipped:
+- compiler/manifest recipe scaffold
+- recipe region and block scaffolds
+- scoped CSS under `four_region_chat`
+- initial frontend blocks for Channel Hub layout
+- docs/reports
+
+V2 reportedly shipped:
+- first-class `verse_chat_channels` table
+- nullable `channel_id` on existing messages
+- `SELECT_CHANNEL` reducer / routeState wiring
+- channel-scoped message reads/writes
+- read/write policy enforcement in `/verses/chat/messages` and `/verses/chat/send`
+- recipe picker in VerseCreatorFlow
+- starter choices:
+  - Cozy Crew
+  - Topic Network
+  - Staff & Stage
+- end-to-end mint verification against live Supabase
+- predefined safety claims
+
+The V2 report says a scratch script successfully minted a `chat_community / channel_hub` Verse with `topic_network`, creating:
+- Welcome room with `start-here`, `announcements`, `rules`
+- Community room with `general`, `introductions`, `questions`
+- Media room with `drops`
+
+The report also says `listVerseRooms` returns embedded `channels[]`, and messages can be inserted with `channel_id`.
+
+However, V2 still deferred or left incomplete:
+- Playwright interactive QA and screenshots
+- per-channel unread counts / read-state cursor
+- owner-facing channel CRUD UI
+- suggested channel consumer block
+- tablet channel-tab surface
+- partial mod-role enforcement
+- possibly mobile drawer depending on later pass state
+
+A later QA/local testing pass reportedly made local login possible and automated tests/screenshots were run, but the user manually tested the recipe and says the product still fails the quality bar.
+
+==================================================
+5. USER MANUAL FEEDBACK — TREAT AS IMPORTANT
+==================================================
+
+The user manually opened and tested the recipe locally.
+
+Their product feedback:
+
+- The recipe is far from finished.
+- “99% of things don’t work or are missing.”
+- It feels like a knockoff version of Discord.
+- It does not yet feel like a polished Rora-native community Verse.
+- Layout/coherence improved compared to the original broken self-verses, but it is still not enough.
+- The top/identity area and color scheme feel wrong.
+- The implementation appears too shallow relative to the blueprint.
+- Previous instructions may have allowed Claude Code to stop too early.
+- Future implementation must be recursive until the checks are actually complete.
+- Automated tests are not enough if the manual product review fails.
+
+Do not dismiss this feedback just because reports say build/tests passed.
+
+The goal of this audit is to turn that manual reaction into a concrete gap report.
+
+==================================================
+6. SOURCE FILES / DOCS TO READ
+==================================================
+
+Read these before judging.
+
+Original design:
+
+- docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_blueprint_v1.html
+- docs/self-verse-design/chat-community/recipes/channel_hub/design/channel_hub_blueprint_v1.md
+
+Design context/gates:
+
+- docs/self-verse-design/chat-community/CHAT_COMMUNITY_CHANNEL_HUB_CONTEXT_PACKET.md
+- docs/self-verse-design/chat-community/CHAT_COMMUNITY_CHANNEL_HUB_PASS_FAIL_GATES.md
+- docs/self-verse-design/tooling/VISUAL_QA_RUBRIC.md
+- docs/self-verse-design/tooling/RECIPE_BLUEPRINT_EXPECTATIONS.md
+- docs/self-verse-design/tooling/WHY_THIS_PHASE_EXISTS.md
+
+Implementation / QA reports:
+
+- docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_v2_consolidated_report.md
+- docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report.md
+- docs/self-verse-design/chat-community/recipes/channel_hub/implementation/channel_hub_implementation_report_v2.md
+- docs/self-verse-design/chat-community/recipes/channel_hub/qa/channel_hub_mint_acceptance.md
+- docs/self-verse-design/chat-community/recipes/channel_hub/qa/channel_hub_interactive_qa_report.md, if present
+- docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_v3_qa_and_polish_report.md, if present
+- docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_local_auth_csrf_debug_report.md, if present
+- docs/self-verse-design/chat-community/recipes/channel_hub/reports/channel_hub_local_login_500_debug_report.md, if present
+- docs/self-verse-design/chat-community/recipes/channel_hub/qa/channel_hub_local_testing_runbook.md, if present
+
+Screenshots:
+
+- docs/self-verse-design/chat-community/recipes/channel_hub/screenshots/after/
+
+Current code:
+
+Backend/compiler:
+- backend-logic/verseArch/templateCompiler/compiler.cjs
+- backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
+- backend-logic/verseArch/templateCompiler/behaviorContract.cjs
+- backend-logic/verseArch/templateCompiler/validator.cjs
+- backend-logic/verseArch/verseModel.js
 - backend-logic/verseArch/verseService.js
 - backend-logic/verseArch/verseController.js
-- backend-logic/verseArch/verseModel.js
-- backend-logic/verseArch/shared/verseRuntimeContext.js
-- backend-logic/verseArch/shared/verseContentSubstrate.js
-- backend-logic/roraArch/models/identityModel.js
-- backend-logic/roraArch/models/verseHubModel.js
-- backend-logic/roraArch/services/verseHubService.js
-- backend-logic/roraArch/services/inboxService.js
-- backend-logic/shareArch/shareService.js
-- frontend share/invite callers if needed for contract verification:
-  - rora-frontend/src/pages/ShareLandingPage.jsx
-  - rora-frontend/src/pages/InviteAcceptPage.jsx
-  - rora-frontend/src/main/MainShell.jsx
-  - rora-frontend/src/verseNav.jsx
-  - rora-frontend/src/main/utils/verseEntryPath.js
+- backend-logic/verseArch/schemas/verseChatSendSchema.js
+- supabase/migrations/20260508000063_verse_chat_channels.sql
 
-Database/migrations:
-- current Supabase migrations
-- migrations related to verses, verse_memberships, verse_sub_accounts, invites, share, support, admin/audit if present
+Frontend:
+- rora-frontend/src/Verse.jsx
+- rora-frontend/src/verseContext.js
+- rora-frontend/src/verseNav.jsx
+- rora-frontend/src/pages/VerseCreatorFlow.jsx
+- rora-frontend/src/blocks/blockPayload.js
+- rora-frontend/src/blocks/blockShell.jsx
+- rora-frontend/src/blocks/features/channelStageBlock.jsx
+- rora-frontend/src/blocks/features/channelListBlock.jsx
+- rora-frontend/src/blocks/features/chatroomRailBlock.jsx
+- rora-frontend/src/blocks/features/chatBlock.jsx
+- rora-frontend/src/blocks/features/chatLobby.jsx
+- rora-frontend/src/blocks/features/navBarBlock.jsx
+- rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx
+- rora-frontend/src/verse.css
+- any scoped `verse-channel-hub.css`, `channel-hub.css`, or equivalent
 
-Use the Supabase client patterns already used in the repo. Do not introduce legacy `db.query` style unless the surrounding file already requires it.
+Tests:
+- rora-frontend/tests/visual/channel-hub.spec.ts
+- any Channel Hub test helpers
+- any recipe/mint probe scripts
 
-==================================================
-TASK 1 — DURABLE SUPPORT POLICY STORAGE
-==================================================
-
-Current problem:
-`supportPolicyStore.js` uses an in-process Map. Admin support policy changes reset on backend restart. That is not production-grade.
-
-Implement durable support service policy storage.
-
-Required:
-
-1. Add a migration for a durable support policy table.
-
-Suggested table:
-
-`rora_support_service_policies`
-
-Suggested fields:
-- `service_id text primary key`
-- `platform_enabled boolean`
-- `note text`
-- `policy jsonb default '{}'`
-- `updated_by uuid or bigint/text matching admin actor model`
-- `updated_at timestamptz default now()`
-- `created_at timestamptz default now()`
-
-Use project conventions for IDs and auth actor type. If admin actor IDs are not UUIDs, match the real privilege/admin model. Do not guess blindly.
-
-2. Update `supportPolicyStore.js` or replace its internals so:
-- reads load from durable table
-- writes persist to durable table
-- catalog defaults still apply when no row exists
-- read failure returns honest error where appropriate
-- existing callers do not need a large refactor
-- in-memory fallback may exist only as emergency fallback and must be explicitly labeled
-
-3. Update admin support routes:
-- `GET /admin/support-services`
-- `GET /admin/support-services/:id`
-- `PATCH /admin/support-services/:id/policy`
-
-They must read/write durable policy.
-
-4. Preserve admin gate/audit behavior:
-- privilege gate remains
-- patch action remains audited
-- invalid service IDs return clean errors
-- invalid patch shapes return clean errors
-
-5. Add verification:
-- patch policy
-- read back policy
-- reload/read through store layer if possible
-- prove it does not depend on process-local memory
-- test unknown service and invalid patch behavior
-
-Completion standard:
-Admin support policy survives beyond one process-local Map and can be treated as durable platform policy.
+If a path does not exist, record that fact explicitly.
 
 ==================================================
-TASK 2 — OWNER AUDIT HISTORY BACKBONE
+7. SOURCE OF TRUTH HIERARCHY
 ==================================================
 
-Current problem:
-Owner control room has an audit placeholder. Real owner changes need durable history.
+Use this hierarchy when judging:
 
-Implement a durable owner audit/event backbone.
+1. Original Claude Design blueprint = target product spec
+2. User manual product review = product-quality reality check
+3. Current code = implementation reality
+4. Screenshots = visual evidence
+5. Reports/tests = supporting evidence, not final truth
 
-Required:
-
-1. Add a migration for owner audit events.
-
-Suggested table:
-
-`verse_owner_audit_events`
-
-Suggested fields:
-- `id bigserial primary key`
-- `verse_id bigint not null`
-- `actor_user_id uuid/text/bigint matching repo convention`
-- `actor_subaccount_id bigint nullable`
-- `action_type text not null`
-- `target_type text nullable`
-- `target_id text nullable`
-- `summary text nullable`
-- `before_state jsonb nullable`
-- `after_state jsonb nullable`
-- `impact jsonb nullable`
-- `metadata jsonb default '{}'`
-- `trace_id text nullable`
-- `created_at timestamptz default now()`
-
-Use actual repo ID conventions. If `user_id` is UUID, use UUID. If it is text, use text. Do not create a mismatch because the database gods love punishing hubris.
-
-2. Add model/service helpers:
-- write audit event
-- list recent audit events for verse owner
-- sanitize large before/after payloads if necessary
-- do not store secrets/tokens
-
-3. Wire audit writes for high-value owner actions:
-At minimum:
-- `PATCH /verses/:id/admin/config`
-- behavior policy changes
-- governance/support-related owner changes
-- support request/toggle changes where they flow through config
-- slug/name/privacy/runtime/capability changes where included in config patch
-
-If room/member/invite actions are easy and already centralized, add audit writes there too. If not, document exactly why Codex/future work should finish them.
-
-4. Update owner overview:
-- replace audit placeholder with real recent events if present
-- return `{ available: true, entries: [...] }`
-- preserve honest unavailable state on read failure
-
-5. Verification:
-- dry-run should not write audit event
-- apply should write audit event
-- list overview returns the event
-- event includes action type, actor, target, impact or summary, traceId if available
-- permission checks preserved
-
-Completion standard:
-Owner control room can show real history of owner changes instead of placeholder smoke.
+If tests pass but screenshots/manual review fail, mark the area as failing product-quality.
 
 ==================================================
-TASK 3 — SHARE FLOW SELF-VERSE IDENTITY HARDENING
+8. PART 1 — BLUEPRINT TARGET SUMMARY
 ==================================================
 
-Current problem:
-Codex fallback audit found residual shared fallback risk in share service and ShareLandingPage. Sharing is a real-user growth path. It must not collapse self-verses to Aesthetics.
+Extract the intended target from the original blueprint.
 
-Audit and harden share flow.
+Write a section summarizing:
 
-Required:
+1. Product thesis
+   - what Channel Hub should feel like
+   - what it solves for creators/members
+   - what the default should feel like
 
-1. Inspect:
-- backend-logic/shareArch/shareService.js
-- frontend ShareLandingPage
-- any share creation APIs/callers
-- share target descriptors
-- share payload shape
-- route entry from share link
-- public/private/invite-only behavior
+2. Visual/UX target
+   - desktop layout
+   - tablet layout
+   - mobile layout
+   - topbar / Verse identity strip
+   - room rail
+   - channel column
+   - active channel stage
+   - member/presence rail
+   - composer
+   - empty states
+   - owner controls
+   - member controls
 
-2. Define or enforce canonical self-verse share identity.
+3. Functional target
+   - chatrooms
+   - channels
+   - messages
+   - channel restrictions
+   - announcements-only
+   - read/write policies
+   - starter structures
+   - suggested channels
+   - channel switching
+   - owner setup
+   - invite/member presence
+   - mobile drawer
+   - tablet tab behavior
+   - degraded/support state
 
-A self-verse share payload should carry enough to route correctly:
-- numeric `verse_id`
-- slug
-- manifest/defaultSurface if available
-- canonical `verseType = self_verse` or equivalent
-- target type/content type
-- subaccount/content identity as needed
+4. Quality bar
+   - what would make it feel Rora-native
+   - what would make it feel like a cheap Discord clone
+   - what the blueprint says should block acceptance
 
-3. Fix self-verse unsafe fallbacks:
-- no normal self-verse share path should fall back to `"aesthetics"`
-- if old share payload lacks verse_id, treat as legacy and route safely with explicit fallback
-- do not break predefined share links
-
-4. Add clear behavior for:
-- public self-verse share
-- invite-only/private self-verse share
-- missing/stale share payload
-- predefined share
-
-5. Verification:
-- create or simulate self-verse share descriptor
-- verify it routes to correct instance
-- verify default surface if applicable
-- verify old/predefined share still works
-- verify no Aesthetics collapse in self-verse share path
-
-Completion standard:
-A shared self-verse link identifies and opens the correct verse instance or fails clearly. It does not silently become Aesthetics.
-
-==================================================
-TASK 4 — INVITE FLOW AND MEMBER EXISTENCE HARDENING
-==================================================
-
-Current problem:
-Real users need to join self-verses correctly. Invite accept must create or resolve correct membership and subaccount for the verse instance, then route to the compiled default surface.
-
-Audit and harden invite/member existence.
-
-Required:
-
-1. Inspect:
-- verse invite creation
-- invite accept service/controller
-- inbox accept invite branch
-- membership creation
-- subaccount creation/resolution
-- defaultSurface routing after accept
-- duplicate accept
-- expired/revoked invite
-- owner/member role handling
-
-2. Ensure invite accept for self-verse:
-- resolves by numeric `verse_id`
-- creates or reuses correct `verse_memberships` row
-- creates or reuses correct `verse_sub_accounts` row for `(user_id, verse_id)`
-- links membership to subaccount where model supports it
-- does not use `(user_id, versetype)` collapse
-- returns `defaultSurface`
-- routes to `/verse/<slug>/<defaultSurface>` where frontend uses it
-
-3. Ensure user existence inside self-verse:
-For owner and invited member:
-- user has membership
-- user has subaccount
-- role/status correct
-- profile identity resolves in that verse
-- content/chat/comment identity uses correct subaccount
-- no collision with another self-verse sharing old template lineage
-
-4. Harden duplicate and invalid cases:
-- accepting same invite twice does not create duplicate membership/subaccount
-- expired/revoked invite returns clear error
-- invite to missing/inactive verse returns clear error
-- predefined invite path remains safe if used
-
-5. Verification:
-Create a safe test/probe path or use isolated service-level probes to prove:
-- owner creates/has self-verse membership
-- second user accepts invite
-- second user gets correct membership/subaccount
-- defaultSurface returned
-- same-template second verse does not collide
-- duplicate accept safe
-- predefined unaffected
-
-Completion standard:
-A real user can be invited into a self-verse, exist there as the correct per-verse participant, and enter the correct default surface.
+Do not summarize vaguely. Pull concrete expectations.
 
 ==================================================
-TASK 5 — NORMAL SELF-VERSE PATH FALLBACK SAFETY AUDIT
+9. PART 2 — CURRENT IMPLEMENTATION INVENTORY
 ==================================================
 
-Current problem:
-Residual fallbacks remain in mixed legacy surfaces. Not all are bad, but no normal self-verse path can silently collapse to Aesthetics.
+Inspect the current implementation and report what actually exists now.
 
-Perform targeted backend logic audit, especially where self-verse users interact:
+Organize by layer:
 
-- share
-- invite
-- membership
-- subaccount lookup
-- post/comment/chat if touched
-- activity/inbox invite acceptance
-- Rora Main entry helpers
-- generic service helpers with `|| "aesthetics"` or `?? "aesthetics"`
+1. Compiler / manifest
+   - recipe key
+   - recipe starter
+   - default surface
+   - route shape
+   - regionPolicy
+   - starterStructure
+   - behaviors
+   - validation
 
-For each remaining risky fallback:
-- classify predefined-safe / legacy-only / self-verse-risk / bug
-- fix self-verse-risk if safe
-- leave predefined-safe with comment if needed
-- document residual risk if not fixed
+2. Database / model
+   - `verse_chat_channels`
+   - `channel_id`
+   - channel CRUD support, if any
+   - read/write policies
+   - RLS
+   - legacy room-only compatibility
 
-Completion standard:
-No known normal self-verse share/invite/member/content path silently falls back to Aesthetics.
+3. Backend API
+   - message read by channel
+   - send by channel
+   - channel list
+   - room list embeds channels
+   - create flow seeds channels
+   - restrictions enforcement
+   - missing channel endpoints
+   - missing owner CRUD routes
+   - missing unread/read markers
+   - missing suggested channel endpoints
+   - missing member/mod role handling
 
-==================================================
-TASK 6 — VERIFICATION
-==================================================
+4. Frontend state/routing
+   - `ENTER_CHAT_ROOM`
+   - `SELECT_CHANNEL`
+   - activeRoom/activeChannel state
+   - default bootstrapping
+   - route-state reliability
+   - stale state risks
+   - mobile drawer state
+   - tablet tab state
 
-Run verification.
+5. Blocks/UI
+   - chatroom rail
+   - channel list
+   - channel stage
+   - chat block
+   - member rail
+   - owner setup
+   - empty states
+   - composer
+   - restriction badges
+   - invite controls
+   - suggested channels
+   - support/degraded banner
 
-Required:
-- backend syntax/check
-- migration syntax sanity
-- support policy patch/readback probe
-- owner audit write/list probe
-- share self-verse identity probe
-- invite accept/member identity probe
-- duplicate invite accept probe if possible
-- fallback grep audit
-- predefined regression static check
-- if frontend touched, frontend build
+6. CSS/responsive
+   - desktop
+   - tablet
+   - mobile
+   - topbar/identity
+   - color system
+   - density
+   - scroll ownership
+   - scoped styles
+   - visual bugs
 
-If live destructive actions are unsafe:
-- use isolated test rows
-- use dry-run/service-level probes
-- document exactly what was and was not executed
-
-Do not claim production readiness if share/invite/member probes are skipped without hard reason.
-
-==================================================
-TASK 7 — FINAL CLAUDE REPORT
-==================================================
-
-Write one report:
-
-docs/self-verse-rebuild/phase-11/PHASE_11A_CLAUDE_BACKBONE_HARDENING_REPORT.md
-
-Report must include:
-
-1. source intake
-2. executive verdict
-3. files changed
-4. migrations added
-5. durable support policy implementation
-6. owner audit implementation
-7. share-flow hardening
-8. invite/member-existence hardening
-9. fallback safety audit
-10. predefined preservation review
-11. verification commands/results
-12. remaining gaps
-13. Codex Phase 11B handoff
-14. pass/fail gates
-
-Also update or prepare notes for:
-- docs/self-verse-rebuild/PHASE_INDEX.md
-- docs/self-verse-rebuild/PROGRAM_STATE.md
-
-Do not overstate. If something is partial, call it partial.
+7. Tests/screenshots
+   - what tests exist
+   - what tests actually prove
+   - what screenshots exist
+   - what screenshots do not prove
+   - missing manual/product checks
 
 ==================================================
-PASS / FAIL GATES
+10. PART 3 — REAL PRODUCT GAP ANALYSIS
 ==================================================
 
-A11.1 Durable support policy table/migration exists.
-A11.2 Support policy read/write uses durable storage.
-A11.3 Admin support policy patch reads back from durable storage.
-A11.4 Owner audit table/migration exists.
-A11.5 Owner config apply writes audit event.
-A11.6 Dry-run does not write audit event.
-A11.7 Owner overview returns recent real audit events.
-A11.8 Self-verse share payload/path carries numeric verse identity or fails clearly.
-A11.9 Self-verse share does not fall back to Aesthetics.
-A11.10 Invite accept creates/resolves correct verse membership.
-A11.11 Invite accept creates/resolves correct per-verse subaccount.
-A11.12 Invite accept returns/routes to defaultSurface.
-A11.13 Duplicate invite accept does not duplicate membership/subaccount.
-A11.14 Same-template self-verses do not collide in membership/subaccount/share/invite paths.
-A11.15 Normal self-verse paths do not silently collapse to Aesthetics.
-A11.16 Predefined paths remain stable.
-A11.17 Backend syntax/checks pass.
-A11.18 Verification probes recorded.
-A11.19 Final report is complete enough for Codex Phase 11B.
+Compare the blueprint target vs implementation.
 
-If a gate fails, mark Phase 11A conditional or incomplete and explain exactly why.
+Create a table:
+
+| Area | Blueprint expected | Current implementation | Gap severity | Owner of fix |
+|---|---|---|---|---|
+
+Severity levels:
+- BLOCKER
+- HIGH
+- MEDIUM
+- LOW
+
+Owner of fix:
+- Claude Design
+- Claude Code
+- Codex/UI
+- Mixed
+
+Include at least these areas:
+
+1. Overall product feel
+2. Discord-inspired but Rora-native distinction
+3. Topbar / Verse identity area
+4. Color scheme / visual coherence
+5. Desktop layout
+6. Room rail
+7. Channel column
+8. Active channel stage
+9. Member/presence rail
+10. Composer
+11. Empty states
+12. Owner setup flow
+13. Owner controls
+14. Member controls
+15. Channel switching
+16. Announcements-only behavior
+17. Restrictions/read/write policy
+18. Suggested channels
+19. Mobile drawer
+20. Mobile active-channel view
+21. Tablet tab/channel surface
+22. Channel CRUD
+23. Unread/read markers
+24. Invite/member flows
+25. Real populated-state feel
+26. Predefined regression safety
+27. Test coverage quality
+28. Manual local testing confidence
+
+Be strict.
+
+If something exists but is shallow, call it shallow.
+If something is only presentational, call it presentational.
+If something is API-backed, say API-backed.
+If something has tests but still lacks product confidence, say that.
 
 ==================================================
-BOUNDARIES
+11. PART 4 — MANUAL USER FEEDBACK INTEGRATION
 ==================================================
 
-Do not implement broad UI polish.
-Do not redesign self-verse compiler/manifest/behavior architecture.
-Do not add new archetypes.
-Do not overhaul Rora Main UI.
-Do not alter predefined behavior except to preserve compatibility.
-Do not make admin support UI changes unless absolutely minimal for contract verification.
+Create a dedicated section titled:
 
-Codex Phase 11B will handle:
-- owner/admin UI display for audit/support/metrics/share/invite
-- Playwright/browser flows
-- visual QA
-- recursive polish
-- final release-readiness report
+“Manual Product Review Override”
 
-BEGIN.
+Include the user’s feedback:
+
+- manually tested recipe
+- recipe feels far from finished
+- many features feel missing or non-working
+- feels like a knockoff Discord
+- top/color/coherence concerns remain
+- automation was too lenient
+- needs recursive implementation until product-quality checks pass
+
+Then explain:
+- where automated tests may have been too shallow
+- what the current screenshots/tests likely failed to measure
+- what manual acceptance must include next time
+
+Do not sanitize the feedback. Product taste matters here.
+
+==================================================
+12. PART 5 — SCREENSHOT REVIEW
+==================================================
+
+Inspect screenshots under:
+
+docs/self-verse-design/chat-community/recipes/channel_hub/screenshots/after/
+
+If screenshots are missing or incomplete, say so.
+
+For each screenshot, score:
+
+- Blueprint match: 1–5
+- Visual polish: 1–5
+- Rora-native identity: 1–5
+- Usability clarity: 1–5
+- Completeness: 1–5
+
+Then write notes:
+- what looks right
+- what looks wrong
+- what feels generic
+- what feels copied/knockoff
+- what feels underdesigned
+- what should be sent back to Claude Design
+
+If Codex cannot view screenshots directly, record that limitation and still produce a review based on filenames, code, docs, and user feedback. But if screenshots are accessible, inspect them.
+
+==================================================
+13. PART 6 — WHAT CLAUDE DESIGN MUST REVIEW NEXT
+==================================================
+
+Create a dedicated section for Claude Design.
+
+Ask Claude Design to review:
+
+1. Original blueprint vs current implementation
+2. Topbar/header correction
+3. Color scheme / dark Rora translation
+4. Room rail and channel rail visual language
+5. Active channel stage composition
+6. Member rail composition
+7. Composer placement/behavior
+8. Empty-state quality
+9. Owner setup / first-run state
+10. Mobile drawer design
+11. Tablet channel tabs
+12. How to avoid Discord clone feeling
+13. What must be redesigned visually
+14. What is already good enough
+15. What must be handled by logic/system instead of design
+
+Claude Design output should be:
+- strict gap report
+- revised visual patch blueprint
+- prioritized patch list
+- desktop/tablet/mobile correction notes
+- Codex/UI tasks
+- Claude Code/system tasks
+- pass/fail criteria for the next implementation pass
+
+==================================================
+14. PART 7 — WHAT CLAUDE CODE / CODEX MUST FIX LATER
+==================================================
+
+Classify issues into:
+
+A. Codex/UI/CSS likely enough
+Examples:
+- visual polish
+- color/tokens
+- layout refinements
+- topbar/header CSS
+- empty-state presentation
+- spacing/density
+- screenshot tests
+- component polish where contracts already exist
+
+B. Claude Code/system logic needed
+Examples:
+- real channel CRUD
+- mobile drawer if tied to route/region orchestration
+- tablet channel-tab state if tied to region orchestration
+- unread counts
+- read markers
+- suggested channel consumer block
+- owner controls connected to API
+- restriction enforcement gaps
+- member/mod role behavior
+- invite/member presence logic
+- behavior-policy expansions
+
+C. Mixed
+Examples:
+- owner setup flow
+- channel management UI
+- composer restrictions UX
+- announcements-only UX
+- access-denied UX
+- support/degraded banners
+
+Do not implement. Only classify.
+
+==================================================
+15. PART 8 — STRICT FUTURE PASS CONDITIONS
+==================================================
+
+The next implementation pass must not be allowed to say “done” just because:
+- build passes
+- route opens
+- endpoint returns 200
+- screenshots exist
+- manifest contains recipe key
+- Playwright clicked through shallow selectors
+
+Define stricter future pass conditions.
+
+They should include:
+
+1. User can create a Channel Hub Verse from UI.
+2. New Verse opens directly into a polished Room Network layout.
+3. Room/channel structure is visually clear.
+4. Channel switching visibly changes active stage.
+5. Owner can create/edit channels OR the UI honestly states this is not yet supported.
+6. Member immediately understands what to do.
+7. Announcement channels behave and look correctly.
+8. Restricted channels behave and look correctly.
+9. Mobile drawer exists and works.
+10. Tablet tab/collapse state exists and works.
+11. Empty states are role-aware and not dead.
+12. Suggested channels are surfaced or honestly deferred.
+13. Unread/read markers are implemented or honestly omitted.
+14. The UI does not feel like a Discord clone.
+15. The UI feels Rora-native.
+16. Screenshots match revised design target.
+17. Predefined Aesthetic smoke still passes.
+18. Manual user review passes.
+
+==================================================
+16. REQUIRED OUTPUT FILES
+==================================================
+
+Create this report:
+
+docs/self-verse-design/chat-community/recipes/channel_hub/design_review/channel_hub_current_recipe_audit_for_claude_design.md
+
+This must be the main output.
+
+It should be dense, structured, and written for Claude Design first, while still containing enough implementation detail for Claude Code/Codex afterward.
+
+Also create a ready-to-paste Claude Design prompt:
+
+docs/self-verse-design/chat-community/recipes/channel_hub/design_review/channel_hub_claude_design_gap_review_prompt.md
+
+The prompt must tell Claude Design to:
+- read the audit report
+- read the original blueprint
+- inspect screenshots
+- compare original design target vs implemented recipe
+- produce a strict gap report
+- produce a revised visual/product patch blueprint
+- classify fixes as UI/CSS vs logic/system
+- not implement code
+
+==================================================
+17. CLAUDE DESIGN PROMPT CONTENT REQUIREMENTS
+==================================================
+
+The generated Claude Design prompt must include this framing:
+
+“Claude Design, the current Channel Hub recipe has been implemented structurally but failed manual product review. Your job is to compare the original Room Network blueprint against the current implementation and identify the remaining gap. Do not be polite. Do not assume automated tests equal product quality. Produce a strict revised patch blueprint that tells Codex/Claude Code exactly what must change for this recipe to feel like a polished Rora-native chat community instead of a weak Discord knockoff.”
+
+It must also point Claude Design to:
+- branch: phase11ux/chat-community
+- audit report path
+- original blueprint HTML path
+- extracted blueprint Markdown path
+- screenshots folder
+- implementation reports
+- V2 consolidated report
+
+==================================================
+18. OPTIONAL LOCAL CHECKS
+==================================================
+
+If local servers are running and accessible, you may open/test the current recipe manually or with browser tooling to strengthen the audit.
+
+If not, do not block the audit. Use docs, screenshots, code, and user feedback.
+
+Do not turn this audit into a repair pass.
+
+==================================================
+19. GIT
+==================================================
+
+Work on branch:
+
+phase11ux/chat-community
+
+Commit only audit/report docs.
+
+Suggested commit message:
+
+Audit channel hub recipe for design gap review
+
+Do not merge to main.
+Do not push to main unless instructed.
+Do not include product-code changes.
+
+==================================================
+20. FINAL RESPONSE
+==================================================
+
+Report:
+- files created
+- biggest gaps found
+- whether Claude Design has enough info
+- exact prompt file to paste into Claude Design
+- commit hash if committed
+- whether any screenshots were missing or inaccessible

@@ -117,7 +117,32 @@
       "Bash(npx --no-install eslint src/Verse.jsx src/blocks/blockShell.jsx src/blocks/blockPayload.js src/blocks/features/feedBlock.jsx src/blocks/features/verseOwnerPanelBlock.jsx src/blocks/features/verseIdentityBlock.jsx src/pages/VerseCreatorFlow.jsx src/pages/VersePreviewPage.jsx src/main/sections/VersesSection.jsx src/verseNav.jsx)",
       "Bash(xargs -I {} sh -c 'test -d \"/home/iamnaym0ri/projects/rora/rora-frontend/src/blocks/features/{}\" && echo \"{}\"')",
       "Bash(xargs -n1 basename)",
-      "Bash(xargs cat *)"
+      "Bash(xargs cat *)",
+      "Bash(git commit -m ' *)",
+      "Bash(supabase --version)",
+      "Bash(supabase status *)",
+      "Bash(PORT=5000 nohup npm start)",
+      "Bash(echo \"backend pid $!\")",
+      "Read(//tmp/**)",
+      "Bash(nohup npm run dev -- --host 127.0.0.1 --port 5173)",
+      "Bash(echo \"vite pid $!\")",
+      "Bash(npx playwright *)",
+      "Read(//home/iamnaym0ri/.cache/ms-playwright/**)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(pkill -f \"node server.js\")",
+      "Bash(pkill -f \"vite\")"
     ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true
   }
 }

@@ -10,9 +10,10 @@ function generateToken() {
 }
 
 function cookieOptions() {
+  const allowInsecureLocalCookies = String(process.env.ALLOW_INSECURE_LOCAL_COOKIES || "").trim() === "1";
   return {
-    sameSite: "none",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: allowInsecureLocalCookies ? "lax" : "none",
+    secure: allowInsecureLocalCookies ? false : process.env.NODE_ENV === "production",
     path: "/",
     httpOnly: false,
   };
