@@ -1,0 +1,133 @@
+// PHASE 11UX v2 — Channel Hub: Verse identity strip.
+// Single 56px sticky identity row owned by the recipe. Replaces the
+// global Rora navbar inside `four_region_chat` so the recipe satisfies
+// core spec contract #9 (exactly one identity surface).
+//
+// Reads: verse.name + verse.glyph + recipe.userFacingName from
+// rawPayload/manifest; currentUserRole from useVerse(); accent token
+// from manifest.runtime.themeTokens.
+//
+// Actions: Invite (primary), Owner ▾ (owner-only), open-drawer (mobile).
+// All wire to existing intents — emitIntent is the recipe API surface.
+import { useMemo } from "react";
+import { useVerse } from "../../verseContext.js";
+import "../../verse.css";
+
+function pickVerseGlyph(verseName) {
+  if (!verseName) return "V";
+  const trimmed = String(verseName).trim();
+  if (!trimmed) return "V";
+  return trimmed.slice(0, 1).toUpperCase();
+}
+
+export default function VerseStripBlock({ ui, data }) {
+  const {
+    emitIntent,
+    verseName,
+    currentUserRole,
+    verseManifest,
+    rawPayload,
+  } = useVerse();
+
+  const resolvedName = useMemo(() => {
+    if (typeof verseName === "string" && verseName.trim().length) return verseName;
+    if (typeof data?.verseName === "string" && data.verseName.trim().length) return data.verseName;
+    if (typeof ui?.title === "string" && ui.title.trim().length) return ui.title;
+    return "Verse";
+  }, [verseName, data?.verseName, ui?.title]);
+
+  const recipeLabel = useMemo(() => {
+    if (typeof ui?.recipeLabel === "string" && ui.recipeLabel.trim().length) return ui.recipeLabel;
+    const userFacing = verseManifest?.recipe?.userFacingName || verseManifest?.recipe?.label;
+    if (typeof userFacing === "string" && userFacing.trim().length) return userFacing;
+    return null;
+  }, [ui?.recipeLabel, verseManifest?.recipe]);
+
+  const setupComplete = useMemo(() => {
+    if (typeof rawPayload?.verse?.setupComplete === "boolean") return rawPayload.verse.setupComplete;
+    if (typeof verseManifest?.runtime?.setupComplete === "boolean") return verseManifest.runtime.setupComplete;
+    return false;
+  }, [rawPayload?.verse?.setupComplete, verseManifest?.runtime?.setupComplete]);
+
+  const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
+  const glyph = pickVerseGlyph(resolvedName);
+
+  const openInvite = () => {
+    emitIntent({
+      type: "OPEN_INVITE_SHEET",
+      from: "VerseStripBlock",
+      payload: { recipe: data?.recipeKey || verseManifest?.recipe?.key || null },
+    });
+  };
+
+  const openOwnerMenu = () => {
+    if (!isOwner) return;
+    emitIntent({
+      type: "OPEN_VERSE_SETTINGS",
+      from: "VerseStripBlock",
+      payload: {},
+    });
+  };
+
+  const openMobileDrawer = () => {
+    emitIntent({ type: "TOGGLE_VERSE_DRAWER", from: "VerseStripBlock" });
+  };
+
+  return (
+    <div
+      className="v-verse-strip"
+      data-role="topbar"
+      data-recipe={data?.recipeKey || "channel_hub"}
+    >
+      <button
+        type="button"
+        className="v-verse-strip-drawer-btn"
+        onClick={openMobileDrawer}
+        title="Open rooms & channels"
+        aria-label="Open rooms and channels drawer"
+      >
+        <span aria-hidden="true">≡</span>
+      </button>
+
+      <span className="v-verse-strip-glyph" aria-hidden="true">{glyph}</span>
+
+      <span className="v-verse-strip-name" data-role="verse-name">
+        {resolvedName}
+      </span>
+
+      {recipeLabel && !setupComplete && (
+        <span className="v-verse-strip-pill" data-role="recipe-pill">{recipeLabel}</span>
+      )}
+
+      <span className="v-verse-strip-spacer" />
+
+      <button
+        type="button"
+        className="v-verse-strip-invite"
+        data-role="invite-button"
+        onClick={openInvite}
+      >
+        Invite
+      </button>
+
+      {isOwner ? (
+        <button
+          type="button"
+          className="v-verse-strip-owner"
+          data-role="owner-menu"
+          onClick={openOwnerMenu}
+          title="Owner menu"
+        >
+          Owner ▾
+        </button>
+      ) : (
+        <span
+          className="v-verse-strip-presence"
+          data-role="presence-dot"
+          aria-label="Connection healthy"
+          title="Service: healthy"
+        />
+      )}
+    </div>
+  );
+}

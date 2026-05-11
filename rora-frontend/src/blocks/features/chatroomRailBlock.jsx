@@ -1,14 +1,29 @@
-// PHASE 11UX — Channel Hub: chatroom rail (vertical strip of chatrooms).
-// Renders a compact glyph-per-room list. Active room is read from
-// routeState.activeRoomKey/activeRoomId; click emits ENTER_CHAT_ROOM.
-// V1 scope: visual + room switching only. Unread badges and
-// notification dots arrive in a follow-up pass.
+// PHASE 11UX v2 — Channel Hub: chatroom rail.
+// Vertical glyph-per-room strip on the far left. Active room read from
+// routeState; click emits ENTER_CHAT_ROOM. Adds:
+//
+//   - `+ new chatroom` dashed slot (owner-only)               — P1-14
+//   - `SVC ●` support-state dot at the foot (recipe contract  — P0a-10)
+//   - Iron-red lock glyph on private/locked rooms            — P1-21
+//
+// Owner-create remains an intent. Backend wiring lands with the channel
+// CRUD endpoints (Cluster B); the surface ships today so the contract
+// is visible.
 import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
 import "../../verse.css";
 
+function pickGlyph(room) {
+  const glyph = room?.glyph;
+  if (typeof glyph === "string" && glyph.trim().length) return glyph.trim().slice(0, 1).toUpperCase();
+  const name = room?.name || room?.slug;
+  if (!name) return "R";
+  return String(name).trim().slice(0, 1).toUpperCase();
+}
+
 export default function ChatroomRailBlock({ data, ui }) {
-  const { emitIntent, routeState, verseRooms } = useVerse();
+  const { emitIntent, routeState, verseRooms, currentUserRole, rawPayload, verseManifest } = useVerse();
+  const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
 
   const rooms = useMemo(() => {
     const live = Array.isArray(verseRooms)
@@ -21,6 +36,27 @@ export default function ChatroomRailBlock({ data, ui }) {
   const activeRoomKey = routeState?.activeRoomKey || null;
   const activeRoomId  = Number(routeState?.activeRoomId || 0) || null;
 
+  const supportState = useMemo(() => {
+    const runtime = rawPayload?.verse?.supportState
+      || verseManifest?.runtime?.supportState
+      || { chat: "ok", presence: "ok" };
+    return runtime;
+  }, [rawPayload?.verse?.supportState, verseManifest?.runtime?.supportState]);
+  const supportDotClass = (() => {
+    const chat = String(supportState?.chat || "ok").toLowerCase();
+    if (chat === "ok")           return "is-ok";
+    if (chat === "degraded")     return "is-degraded";
+    if (chat === "down")         return "is-down";
+    return "is-ok";
+  })();
+  const supportDotTitle = (() => {
+    const chat = String(supportState?.chat || "ok").toLowerCase();
+    if (chat === "ok")           return "Service: healthy";
+    if (chat === "degraded")     return "Service: catching up";
+    if (chat === "down")         return "Service: temporarily unavailable";
+    return "Service: healthy";
+  })();
+
   const openRoom = (room) => {
     emitIntent({
       type: "ENTER_CHAT_ROOM",
@@ -29,29 +65,69 @@ export default function ChatroomRailBlock({ data, ui }) {
     });
   };
 
+  const openCreateChatroom = () => {
+    emitIntent({
+      type: "OPEN_CHATROOM_CREATE_SHEET",
+      from: "ChatroomRailBlock",
+      payload: {},
+    });
+  };
+
   return (
-    <div className="v-chatroom-rail" aria-label={ui?.title || "Rooms"}>
-      {rooms.map((room) => {
-        const id   = room?.id ?? room?.slug ?? room?.name;
-        const name = room?.name || room?.slug || "room";
-        const glyph = room?.glyph || String(name).slice(0, 1).toUpperCase();
-        const accent = room?.accent || "var(--verse-accent, #7c5cff)";
-        const isActive =
-          (activeRoomId != null && Number(room?.id) === activeRoomId) ||
-          (activeRoomKey && String(name) === String(activeRoomKey));
-        return (
+    <div className="v-chatroom-rail" aria-label={ui?.title || "Rooms"} data-role="chatroom-rail">
+      <div className="v-chatroom-rail-rooms">
+        {rooms.map((room) => {
+          const id = room?.id ?? room?.slug ?? room?.name;
+          const name = room?.name || room?.slug || "room";
+          const glyph = pickGlyph(room);
+          const accent = room?.accent || "var(--rora-accent, #3DD1B3)";
+          const isActive =
+            (activeRoomId != null && Number(room?.id) === activeRoomId) ||
+            (activeRoomKey && String(name) === String(activeRoomKey));
+          const locked = room?.isPrivate === true
+            || room?.is_private === true
+            || (room?.rolePolicy && room.rolePolicy !== "public");
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`v-chatroom-rail-item ${isActive ? "is-active" : ""} ${locked ? "is-locked" : ""}`}
+              onClick={() => openRoom(room)}
+              title={locked ? `${name} (private)` : name}
+              data-role="chatroom-rail-item"
+              style={{ "--rail-accent": accent }}
+            >
+              <span className="v-chatroom-rail-glyph">{glyph}</span>
+              {locked && (
+                <span className="v-chatroom-rail-lock" aria-hidden="true">▣</span>
+              )}
+            </button>
+          );
+        })}
+
+        {isOwner && (
           <button
-            key={id}
             type="button"
-            className={`v-chatroom-rail-item ${isActive ? "is-active" : ""}`}
-            onClick={() => openRoom(room)}
-            title={name}
-            style={{ "--rail-accent": accent }}
+            className="v-chatroom-rail-add"
+            data-role="chatroom-rail-add"
+            onClick={openCreateChatroom}
+            title="New chatroom"
+            aria-label="New chatroom"
           >
-            <span className="v-chatroom-rail-glyph">{glyph}</span>
+            +
           </button>
-        );
-      })}
+        )}
+      </div>
+
+      <div className="v-chatroom-rail-foot">
+        <span
+          className={`v-chatroom-rail-svc ${supportDotClass}`}
+          data-role="support-state-dot"
+          data-state={supportState?.chat || "ok"}
+          title={supportDotTitle}
+          aria-label={supportDotTitle}
+        />
+      </div>
     </div>
   );
 }

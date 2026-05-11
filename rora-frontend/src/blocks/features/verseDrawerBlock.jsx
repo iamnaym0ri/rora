@@ -32,62 +32,241 @@ function labelForItem(item) {
   }
 }
 
+// PHASE 11UX v2 — Channel Hub drawer item recognition. The compiler
+// emits `channelHubHeader`, `channelHubRoom`, `channelHubChannel`,
+// `channelHubOwnerAction`, `channelHubEmpty` item types so the drawer
+// renders a true rooms+channels navigator on mobile. Satisfies core
+// spec contract #8: mobile drawer wired or absent — never empty.
+const CHANNEL_HUB_TYPES = new Set([
+  "channelHubHeader",
+  "channelHubRoom",
+  "channelHubChannel",
+  "channelHubOwnerAction",
+  "channelHubEmpty",
+]);
+
+function isChannelHubDrawer(items) {
+  return Array.isArray(items) && items.some((i) => i && CHANNEL_HUB_TYPES.has(i.type));
+}
+
 export default function VerseDrawerBlock({ ui, items }) {
-  const { emitIntent, rawPayload, routeState } = useVerse();
+  const { emitIntent, rawPayload, routeState, currentUserRole } = useVerse();
 
   const inline = ui?.forceVisible === true;
   const isOverlay = routeState?.overlayOverride?.type === "verseDrawer";
+  const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
 
+  // PHASE 11UX v2 — fallback resolution now scans ALL routes for a
+  // `verseDrawer` feature, not just /feed. The Channel Hub recipe emits
+  // its drawer config inside the /messages route so the rooms+channels
+  // navigator is available wherever the user opens the drawer from.
   const resolvedItems = useMemo(() => {
     if (Array.isArray(items) && items.length) return items;
-    const feedFeatures = Array.isArray(rawPayload?.verse?.routes?.feed?.features)
-      ? rawPayload.verse.routes.feed.features
-      : [];
-    const drawerFeature = feedFeatures.find((feature) => feature?.type === "verseDrawer");
-    return Array.isArray(drawerFeature?.props?.items) ? drawerFeature.props.items : [];
-  }, [items, rawPayload?.verse?.routes?.feed?.features]);
+    const allRoutes = rawPayload?.verse?.routes || {};
+    for (const routeKey of Object.keys(allRoutes)) {
+      const features = Array.isArray(allRoutes[routeKey]?.features) ? allRoutes[routeKey].features : [];
+      const drawerFeature = features.find((feature) => feature?.type === "verseDrawer");
+      if (drawerFeature && Array.isArray(drawerFeature.props?.items) && drawerFeature.props.items.length) {
+        return drawerFeature.props.items;
+      }
+    }
+    return [];
+  }, [items, rawPayload?.verse?.routes]);
+
+  // PHASE 11UX v2 — If the drawer is from `four_region_chat`, render the
+  // recipe-aware shape (header + rooms + channels). Otherwise fall back
+  // to the generic intent list.
+  const channelHubMode = useMemo(() => isChannelHubDrawer(resolvedItems), [resolvedItems]);
+
+  // Active room/channel from routeState — drives selected styling.
+  const activeRoomSlug = useMemo(() => {
+    if (routeState?.activeChatroomSlug) return String(routeState.activeChatroomSlug);
+    if (routeState?.activeRoomKey) return String(routeState.activeRoomKey).toLowerCase();
+    if (routeState?.activeRoom?.name) return String(routeState.activeRoom.name).toLowerCase();
+    return null;
+  }, [routeState]);
+  const activeChannelSlug = useMemo(() => {
+    if (routeState?.activeChannelSlug) return String(routeState.activeChannelSlug);
+    if (routeState?.activeChannelKey) {
+      const k = String(routeState.activeChannelKey);
+      const idx = k.indexOf(":");
+      return idx >= 0 ? k.slice(idx + 1) : k;
+    }
+    return null;
+  }, [routeState]);
 
   if (!inline && !isOverlay) return null;
+
   if (!resolvedItems.length) {
     return (
-      <div className="v-drawer">
+      <div className="v-drawer" data-role="verse-drawer" data-state="empty">
         <div className="v-drawer-head">
           <div className="v-drawer-title">{ui?.title || "Drawer"}</div>
         </div>
-        <div className="v-drawer-empty">No drawer items configured.</div>
+        <div className="v-drawer-empty">No items here yet — check back as your community grows.</div>
       </div>
     );
   }
 
-  const fireIntent = (item) => {
-    const intent = defaultIntentForItem(item);
-    if (!intent) return;
-    emitIntent({
-      type: intent,
-      from: "VerseDrawerBlock",
-      payload: item?.payload || {},
-    });
+  const closeDrawer = () => {
     emitIntent({ type: "CLOSE_OVERLAY", from: "VerseDrawerBlock" });
   };
 
+  const fireGenericIntent = (item) => {
+    const intent = defaultIntentForItem(item);
+    if (!intent) return;
+    emitIntent({ type: intent, from: "VerseDrawerBlock", payload: item?.payload || {} });
+    closeDrawer();
+  };
+
+  const selectRoom = (item) => {
+    emitIntent({
+      type: "ENTER_CHAT_ROOM",
+      from: "VerseDrawerBlock",
+      payload: {
+        room: {
+          slug: item.payload?.roomSlug,
+          name: item.payload?.roomName,
+          glyph: item.payload?.glyph,
+        },
+      },
+    });
+  };
+
+  const selectChannel = (item) => {
+    emitIntent({
+      type: "SELECT_CHANNEL",
+      from: "VerseDrawerBlock",
+      payload: {
+        channelKey: `${item.payload?.roomSlug}:${item.payload?.channelSlug}`,
+        chatroomSlug: item.payload?.roomSlug,
+        channelSlug:  item.payload?.channelSlug,
+        channel: {
+          slug: item.payload?.channelSlug,
+          name: item.payload?.channelName,
+          kind: item.payload?.kind,
+          writePolicy: item.payload?.writePolicy,
+          readPolicy:  item.payload?.readPolicy,
+          postingMode: item.payload?.postingMode,
+        },
+      },
+    });
+    closeDrawer();
+  };
+
+  const fireOwnerAction = (item) => {
+    if (!item.payload?.intent) return;
+    emitIntent({ type: item.payload.intent, from: "VerseDrawerBlock", payload: {} });
+    closeDrawer();
+  };
+
+  if (!channelHubMode) {
+    return (
+      <div className="v-drawer" data-role="verse-drawer">
+        <div className="v-drawer-head">
+          <div className="v-drawer-title">{ui?.title || "Verse Drawer"}</div>
+        </div>
+
+        <div className="v-drawer-list">
+          {resolvedItems.map((item, index) => (
+            <button
+              key={`${item?.type || "item"}-${index}`}
+              type="button"
+              className="v-drawer-item"
+              onClick={() => fireGenericIntent(item)}
+            >
+              <span>{labelForItem(item)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="v-drawer">
+    <div className="v-drawer" data-role="verse-drawer" data-mode="channel-hub">
       <div className="v-drawer-head">
-        <div className="v-drawer-title">{ui?.title || "Verse Drawer"}</div>
+        <div className="v-drawer-title">{ui?.title || "Rooms & channels"}</div>
+        <button
+          type="button"
+          className="v-drawer-close"
+          onClick={closeDrawer}
+          aria-label="Close drawer"
+        >
+          ×
+        </button>
       </div>
 
-      <div className="v-drawer-list">
-        {resolvedItems.map((item, index) => (
-          <button
-            key={`${item?.type || "item"}-${index}`}
-            type="button"
-            className="v-drawer-item"
-            onClick={() => fireIntent(item)}
-          >
-            <span>{labelForItem(item)}</span>
-          </button>
-        ))}
+      <div className="v-drawer-rooms" data-role="drawer-rooms">
+        {resolvedItems
+          .filter((i) => i.type === "channelHubRoom")
+          .map((room) => {
+            const active = activeRoomSlug && String(room.payload?.roomSlug || "").toLowerCase() === activeRoomSlug;
+            return (
+              <button
+                key={room.payload?.roomSlug || room.label}
+                type="button"
+                className={`v-drawer-room ${active ? "is-active" : ""}`}
+                data-role="drawer-room"
+                onClick={() => selectRoom(room)}
+                title={room.payload?.topic || room.label}
+                style={room.payload?.accent ? { "--rail-accent": room.payload.accent } : null}
+              >
+                <span className="v-drawer-room-glyph">{room.payload?.glyph}</span>
+                <span className="v-drawer-room-name">{room.label}</span>
+              </button>
+            );
+          })}
       </div>
+
+      <div className="v-drawer-channels" data-role="drawer-channels">
+        <div className="v-drawer-section-label">CHANNELS</div>
+        {resolvedItems
+          .filter((i) => i.type === "channelHubChannel")
+          .filter((i) => {
+            if (!activeRoomSlug) return true;
+            return String(i.payload?.roomSlug || "").toLowerCase() === activeRoomSlug;
+          })
+          .map((ch) => {
+            const active = activeChannelSlug && String(ch.payload?.channelSlug || "").toLowerCase() === activeChannelSlug.toLowerCase();
+            return (
+              <button
+                key={`${ch.payload?.roomSlug}-${ch.payload?.channelSlug}`}
+                type="button"
+                className={`v-drawer-channel ${active ? "is-active" : ""}`}
+                data-role="drawer-channel"
+                onClick={() => selectChannel(ch)}
+              >
+                <span className="v-drawer-channel-glyph">
+                  {ch.payload?.kind === "announcements" ? "⌁" : ch.payload?.kind === "rules" ? "§" : ch.payload?.kind === "media" ? "◇" : "#"}
+                </span>
+                <span className="v-drawer-channel-name">{ch.payload?.channelName || ch.payload?.channelSlug}</span>
+                {ch.payload?.writePolicy && ch.payload?.writePolicy !== "members" && (
+                  <span className="v-drawer-channel-restriction">
+                    {ch.payload.writePolicy === "owner" ? "owner-only" : ch.payload.writePolicy}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+      </div>
+
+      {isOwner && resolvedItems.some((i) => i.type === "channelHubOwnerAction") && (
+        <div className="v-drawer-foot">
+          {resolvedItems
+            .filter((i) => i.type === "channelHubOwnerAction")
+            .map((action, index) => (
+              <button
+                key={`owner-action-${index}`}
+                type="button"
+                className="v-drawer-owner-action"
+                onClick={() => fireOwnerAction(action)}
+              >
+                {action.label}
+              </button>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

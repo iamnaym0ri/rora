@@ -6,7 +6,34 @@ import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { FileI, SendI } from "../../assets/svg.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
+import RestrictedComposerBlock from "./restrictedComposerBlock.jsx";
+import ChannelEmptyStateBlock from "./channelEmptyStateBlock.jsx";
 import "../../verse.css";
+
+// PHASE 11UX v2 — pick the right channel-empty variant from the active
+// channel's policy + the current user's role. Core contract #5 + gap §8.6.
+function pickEmptyKind({ channel, isOwner, isAnnouncementMode, canPost }) {
+  if (!canPost && !isAnnouncementMode) return "restricted_no_access";
+  const kind = String(channel?.kind || channel?.channel_kind || "").toLowerCase();
+  if (kind === "rules")          return isOwner ? "rules_owner" : "rules_member";
+  if (kind === "announcements" || isAnnouncementMode) return isOwner ? "announcements_owner" : "announcements_member";
+  if (kind === "media")          return "media";
+  return isOwner ? "text" : "text_member";
+}
+
+// PHASE 11UX v2 — resolve the restricted-composer reason code from the
+// active channel. Maps the backend write_policy + posting_mode into the
+// reason keys consumed by RestrictedComposerBlock.
+function pickRestrictionReason({ channel, isAnnouncementMode }) {
+  if (isAnnouncementMode) return "announcements";
+  const write = String(channel?.writePolicy || channel?.write_policy || "").toLowerCase();
+  const posting = String(channel?.postingMode || channel?.posting_mode || "").toLowerCase();
+  if (write === "owner")  return "owner-only";
+  if (write === "mod")    return "mod-only";
+  if (posting === "announcements") return "announcements";
+  if (write === "members") return "members-only";
+  return "generic";
+}
 
 function attachmentNameFromUrl(url, fallback = "attachment") {
   const raw = String(url || "").trim();
@@ -971,7 +998,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           </div>
         ))}
 
-        {!messages.length ? <div className="v-chat-empty">Be the first to chat!</div> : null}
+        {!messages.length ? (
+          <ChannelEmptyStateBlock
+            ui={{
+              kind: pickEmptyKind({
+                channel: data?.activeChannel || data?.channel,
+                isOwner,
+                isAnnouncementMode,
+                canPost,
+              }),
+            }}
+          />
+        ) : null}
       </div>
 
       {replyTo ? (
@@ -1056,7 +1094,12 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           </button>
         </div>
       ) : (
-        <div className="v-chat-announcementBar">Announcements only</div>
+        <RestrictedComposerBlock
+          reasonCode={pickRestrictionReason({
+            channel: data?.activeChannel || data?.channel,
+            isAnnouncementMode,
+          })}
+        />
       )}
 
       {groupModalMode ? (

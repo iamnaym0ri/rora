@@ -509,6 +509,10 @@ function buildManifest({
       label:           recipe.label || recipeKey,
       userFacingName:  recipe.userFacingName || recipe.label || recipeKey,
       starter:         recipeStarterKey,
+      // PHASE 11UX v2 — First-run owner checklist. Read by OwnerSetupBlock.
+      // The recipe is a CORE not a fixed flow; tasks are starter-overridable
+      // per gap report §8.1 + core spec §3.6.
+      firstRunTasks: buildFirstRunTasks(recipe, recipeStarter),
       starterStructure: recipeStarter ? {
         chatrooms: (recipeStarter.chatrooms || []).map((r) => ({
           slug:       String(r.slug || ''),
@@ -561,6 +565,24 @@ function buildManifest({
       // 'four_region_chat') flows through to the data attribute and gates
       // the recipe-specific CSS scope.
       regionPolicy: buildRegionPolicy(archetype, recipe),
+      // PHASE 11UX v2 — Theme tokens (default skin). Surface concern per
+      // core spec §3.3; emitted as defaults so the recipe ships a coherent
+      // look while remaining open to per-Verse override.
+      themeTokens: buildThemeTokens(recipe, styleProfile, archetype),
+      // PHASE 11UX v2 — Navigation model slot (core contract P0a-11). Only
+      // 'rails' ships in this pass; the field exists so alternate renderers
+      // ('tabs' / 'constellation' / 'bottom-tabs') are pluggable without
+      // recipe changes. Default to 'rails' for channel_hub.
+      navigationModel: recipe && recipe.defaultNavigationModel
+        ? String(recipe.defaultNavigationModel)
+        : (recipeKey === 'channel_hub' ? 'rails' : null),
+      // PHASE 11UX v2 — Setup completion + support state placeholders.
+      // setupComplete is recomputed server-side from verse_setup_tasks and
+      // patched onto the runtime payload at hydrate. supportState is a
+      // visibility hook per core contract #11; real plumbing tracked in
+      // P1.1 (documented blocker in completion plan §13).
+      setupComplete: false,
+      supportState:  { chat: 'ok', presence: 'ok' },
     },
     capabilities: {
       boards:        features.boards === true,
@@ -802,6 +824,119 @@ function buildRegionPolicy(archetype, recipe) {
     acceptedBlockRoles: ['feed', 'identity'],
     sharedDataHints:    [],
   };
+}
+
+// PHASE 11UX v2 — Channel Hub drawer items. Compiler emits the mobile
+// drawer's content directly from the recipe's starter so the drawer is
+// never "configured to nothing". Core spec contract #8: mobile drawer
+// wired or absent — never empty.
+//
+// Each item carries enough data for the drawer block to render a
+// chatroom switcher (top), a channel list for the active room (middle),
+// and a fallback owner action (foot). The runtime drawer state is then
+// driven by `routeState.activeRoomId` / `activeChannelId` exactly as the
+// desktop rails are.
+function buildChannelHubDrawerItems(recipeStarter, recipe) {
+  const rooms = (recipeStarter && Array.isArray(recipeStarter.chatrooms))
+    ? recipeStarter.chatrooms
+    : [];
+  if (!rooms.length) {
+    return [
+      { type: 'channelHubEmpty', label: 'No rooms yet', payload: { recipe: recipe ? recipe.key : null } },
+    ];
+  }
+  const items = [];
+  items.push({ type: 'channelHubHeader', label: 'Rooms', payload: { kind: 'header' } });
+  rooms.forEach((room, roomIndex) => {
+    items.push({
+      type: 'channelHubRoom',
+      label: room.name || room.slug || `Room ${roomIndex + 1}`,
+      payload: {
+        roomSlug: String(room.slug || ''),
+        roomName: String(room.name || room.slug || ''),
+        glyph: String(room.glyph || (room.name || room.slug || 'R').slice(0, 1).toUpperCase()),
+        accent: String(room.accent || ''),
+        topic: String(room.topic || ''),
+        isPrivate: room.isPrivate === true,
+        isFirstRoom: roomIndex === 0,
+      },
+    });
+    (room.channels || []).forEach((ch) => {
+      items.push({
+        type: 'channelHubChannel',
+        label: `#${ch.name || ch.slug}`,
+        payload: {
+          roomSlug: String(room.slug || ''),
+          channelSlug: String(ch.slug || ''),
+          channelName: String(ch.name || ch.slug || ''),
+          kind: String(ch.kind || 'text'),
+          writePolicy: String(ch.writePolicy || 'members'),
+          readPolicy:  String(ch.readPolicy  || 'members'),
+          postingMode: String(ch.postingMode || 'free'),
+        },
+      });
+    });
+  });
+  items.push({
+    type: 'channelHubOwnerAction',
+    label: '+ new channel',
+    payload: { intent: 'OPEN_CHANNEL_CREATE_SHEET' },
+  });
+  return items;
+}
+
+// PHASE 11UX v2 — Theme tokens emitted onto the manifest so consumer
+// blocks bind to tokens instead of CSS literals. Per the recipe core
+// spec §3 these are surface concerns the Verse must be free to override;
+// the recipe just supplies a default token set. Default skin uses Rora
+// teal as the accent — explicitly NOT Discord blurple (gap report §11.2).
+function buildThemeTokens(recipe, styleProfile, archetype) {
+  const recipeTokens = (recipe && recipe.themeTokens && typeof recipe.themeTokens === 'object')
+    ? recipe.themeTokens
+    : {};
+  return {
+    accent:           String(recipeTokens.accent          || '#3DD1B3'),  // Rora teal — not blurple
+    accentSoft:       String(recipeTokens.accentSoft      || 'rgba(61, 209, 179, 0.18)'),
+    restrictionRed:   String(recipeTokens.restrictionRed  || '#C95B5B'),
+    restrictionRedSoft: String(recipeTokens.restrictionRedSoft || 'rgba(201, 91, 91, 0.16)'),
+    bgBase:           String(recipeTokens.bgBase          || '#0c0d11'),
+    bgRail:           String(recipeTokens.bgRail          || '#13141a'),
+    bgStage:          String(recipeTokens.bgStage         || '#191b22'),
+    bgElevated:       String(recipeTokens.bgElevated      || '#22242d'),
+    hairline:         String(recipeTokens.hairline        || 'rgba(255, 255, 255, 0.07)'),
+    textBase:         String(recipeTokens.textBase        || '#e8eaf0'),
+    textDim:          String(recipeTokens.textDim         || 'rgba(232, 234, 240, 0.62)'),
+    textFaint:        String(recipeTokens.textFaint       || 'rgba(232, 234, 240, 0.4)'),
+    fontDisplay:      String(recipeTokens.fontDisplay     || '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'),
+    fontBody:         String(recipeTokens.fontBody        || '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'),
+    fontMono:         String(recipeTokens.fontMono        || '"JetBrains Mono", "SF Mono", ui-monospace, monospace'),
+    densityRow:       String(recipeTokens.densityRow      || '32px'),
+    densityRowTouch:  String(recipeTokens.densityRowTouch || '44px'),
+    radiusRow:        String(recipeTokens.radiusRow       || '8px'),
+    radiusGlyph:      String(recipeTokens.radiusGlyph     || '10px'),
+  };
+}
+
+// PHASE 11UX v2 — First-run owner tasks. Emitted onto the manifest as
+// part of recipe.firstRunTasks; the OwnerSetupBlock reads them and the
+// `setupComplete` flag is the OR-reduction of their `done` field after
+// the user has interacted. Default tasks for the Topic Network starter
+// per gap report §8.1.
+function buildFirstRunTasks(recipe, recipeStarter) {
+  if (recipeStarter && Array.isArray(recipeStarter.firstRunTasks)) {
+    return recipeStarter.firstRunTasks.map((t) => ({
+      key:    String(t.key || ''),
+      label:  String(t.label || ''),
+      hint:   String(t.hint || ''),
+      intent: String(t.intent || ''),
+    }));
+  }
+  // Default tasks shared by every starter unless overridden.
+  return [
+    { key: 'pin-welcome', label: 'Pin a welcome', hint: 'Land in #start-here and pin your first message.', intent: 'FOCUS_COMPOSER' },
+    { key: 'copy-invite', label: 'Copy invite',   hint: 'Send your invite link to your first members.',  intent: 'OPEN_INVITE_SHEET' },
+    { key: 'post-first',  label: 'Post first message', hint: 'Get the conversation started.',          intent: 'FOCUS_COMPOSER' },
+  ];
 }
 
 // PHASE-6: compile-time policy lookup. The runtime accessors
@@ -1307,17 +1442,40 @@ function buildMessagesRoute({
     },
   };
 
-  // PHASE 11UX — Channel Hub recipe emits a 5-region `chat_hub` route.
-  // Layout: topbar across the top, then [rail | left | center | right] columns.
-  // The substrate channelKey is the composite `${roomSlug}:${channelSlug}`,
-  // bridging the verse → chatrooms → channels hierarchy onto the existing
-  // (verseType, channelKey) chat backend without a schema migration.
+  // PHASE 11UX v2 — Channel Hub recipe emits a 5-region `chat_hub` route.
+  // Layout: one identity strip (topbar) + [rail | channels | stage | members].
+  // Core contract (recipe core spec §2.2): exactly one identity strip
+  // (#9), members first-class with owner self-row + Invite (#7), suggested
+  // channels consumed (§4.1 API), owner setup checklist visible on first
+  // paint (P0b-20), restricted state plumbed via channel.restriction.
   if (recipe && recipe.key === 'channel_hub' || (recipe && recipeStarter && recipe.regionPolicy && recipe.regionPolicy.shape === 'four_region_chat')) {
     const firstRoom = (recipeStarter && recipeStarter.chatrooms && recipeStarter.chatrooms[0]) || null;
     const firstChannel = (firstRoom && firstRoom.channels && firstRoom.channels[0]) || null;
     const activeChannelKey = firstRoom && firstChannel
       ? `${firstRoom.slug}:${firstChannel.slug}`
       : channelKey;
+
+    // P0a-2 + P0b-13 — one identity strip only. The recipe owns the topbar
+    // surface; the global Rora navbar is suppressed for `four_region_chat`.
+    // verseStripBlock renders the single 56px row: glyph + name + recipe pill
+    // + Invite + Owner ▾ + presence dot.
+    const verseStripFeature = {
+      type: 'verseStrip',
+      order: 0,
+      region: 'topbar',
+      props: {
+        ui: withShellUi({
+          title: builderConfig.name,
+          recipeLabel: recipe.userFacingName || recipe.label || 'Room Network',
+        }, shell, 'identity'),
+        data: {
+          verseType: verseTypeNs,
+          verseName: builderConfig.name,
+          recipeKey: recipe.key,
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
 
     const chatroomRailFeature = {
       type: 'chatroomRail',
@@ -1330,6 +1488,10 @@ function buildMessagesRoute({
       },
     };
 
+    // P0a-8 + P0b-21 — channelList holds real channels + a SuggestedChannels
+    // sub-block reading from recipeStarter.suggestedChannels. The compiler
+    // also threads the active room's suggested list down so the owner can
+    // accept-to-create without a round-trip.
     const channelListFeature = {
       type: 'channelList',
       order: 2,
@@ -1340,6 +1502,7 @@ function buildMessagesRoute({
           verseType: verseTypeNs,
           activeChatroomSlug: firstRoom ? firstRoom.slug : null,
           channels: firstRoom ? firstRoom.channels || [] : [],
+          suggestedChannels: (recipeStarter && recipeStarter.suggestedChannels) || [],
         },
         behavior: { recipe: 'channel_hub' },
       },
@@ -1356,6 +1519,15 @@ function buildMessagesRoute({
           channelKey: activeChannelKey,
           chatroomSlug: firstRoom ? firstRoom.slug : null,
           channelSlug: firstChannel ? firstChannel.slug : null,
+          activeChannel: firstChannel ? {
+            slug: firstChannel.slug,
+            name: firstChannel.name,
+            kind: firstChannel.kind,
+            topic: firstChannel.topic,
+            writePolicy: firstChannel.writePolicy,
+            readPolicy: firstChannel.readPolicy,
+            postingMode: firstChannel.postingMode,
+          } : null,
         },
         ui: withShellUi({
           title: firstChannel ? `#${firstChannel.name}` : `#${primaryChatRoomName}`,
@@ -1373,28 +1545,53 @@ function buildMessagesRoute({
       },
     };
 
-    const membersFeature = chatroomMembersFeature
-      ? cloneFeature(chatroomMembersFeature, {
-          region: 'right',
-          order: 4,
-          props: {
-            ui: { title: 'Members', subtitle: firstRoom ? `#${firstRoom.name}` : `#${primaryChatRoomName}` },
-            behavior: { channelKey: activeChannelKey },
-          },
-        })
-      : null;
+    // P0a-7 + P0b-19 — memberList block ships role groups (OWNERS / MODS /
+    // ONLINE / OFFLINE), owner self-row, and an Invite tile at the foot.
+    // It supersedes the predefined `chatroomMembers` in this region.
+    const memberListFeature = {
+      type: 'memberList',
+      order: 4,
+      region: 'right',
+      props: {
+        ui: withShellUi({
+          title: 'Here',
+          subtitle: firstRoom ? `#${firstRoom.name}` : `#${primaryChatRoomName}`,
+        }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs, channelKey: activeChannelKey },
+        behavior: {
+          recipe: 'channel_hub',
+          pollMs: chatPresence.pollMs,
+          heartbeatMs: chatPresence.heartbeatMs,
+        },
+      },
+    };
+
+    // P0a-6 — wire the mobile drawer to live runtime so it renders rooms
+    // + active channels instead of "No drawer items configured." The
+    // drawer block (`verseDrawerBlock`) reads
+    // rawPayload.verse.routes.feed.features.find(type === "verseDrawer").
+    const recipeDrawerFeature = {
+      type: 'verseDrawer',
+      order: 50,
+      region: 'left',
+      props: {
+        ui: withShellUi({ title: builderConfig.name, recipe: 'channel_hub' }, shell, 'sidebar'),
+        items: buildChannelHubDrawerItems(recipeStarter, recipe),
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
 
     return {
       id: builderConfig.slug,
       layout: { type: 'chat_hub', gap: '0', padding: '0' },
       regions: { topbar: {}, rail: {}, left: {}, center: {}, right: {} },
       features: [
-        navbarFeature,
-        cloneFeature(verseIdentityFeature, { region: 'topbar', order: 0 }),
+        verseStripFeature,
         chatroomRailFeature,
         channelListFeature,
         channelStageFeature,
-        membersFeature,
+        memberListFeature,
+        recipeDrawerFeature,
       ].filter(Boolean),
     };
   }

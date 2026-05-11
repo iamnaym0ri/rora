@@ -1,34 +1,99 @@
-/* PHASE 11UX — Channel Hub recipe (chat_community / channel_hub).
+/* PHASE 11UX v2 — Channel Hub recipe (chat_community / channel_hub).
+ *
  * All selectors are scoped under [data-region-policy="four_region_chat"]
  * so this file cannot leak into predefined verses or other recipes.
- * Three breakpoints:
- *   desktop  : rail | channels | conversation | members  (full layout)
- *   tablet   : rail | conversation | members            (channels collapse into a tab)
- *   mobile   : rail-as-drawer + conversation + sticky composer
+ *
+ * v2 surfaces the locked core + the default skin:
+ *   - Theme tokens (accent / surfaces / type / density) declared on the
+ *     scope root; bound to manifest.runtime.themeTokens at hydrate.
+ *   - Two-surface composition (rail / stage), 1px hairlines between, no
+ *     outer rounded card. (P0b-16)
+ *   - Tablet right-column tabs (channels / members) instead of CSS-hidden
+ *     channel rail. (P0a-9, P0b-17)
+ *   - Mobile side drawer rendered via the existing overlay system; the
+ *     drawer block (verseDrawerBlock) ships rooms + channels content
+ *     so the rail-collapse is no longer silent. (P0a-6)
+ *   - Restricted composer + role-aware empty stage components styled to
+ *     read as honest product surfaces, not greyed-out chrome. (P0a-4, P0a-5)
+ *
+ * Breakpoints:
+ *   desktop  >= 1024px : rail | channels | conversation | members
+ *   tablet   <  1024px : rail | conversation | right-tabs (channels/members)
+ *   mobile   <=  640px : conversation full-width; drawer for rooms+channels
  */
 
-/* ── Layout grid ─────────────────────────────────────────────────────── */
+/* ── Tokens (default skin) ───────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] {
+  /* Color tokens — Rora-native, deliberately not Discord blurple. The
+   * default accent is Rora teal `#3DD1B3`; restriction red is `#C95B5B`.
+   * Both are overridable per Verse via manifest.runtime.themeTokens. */
+  --rora-accent: #3DD1B3;
+  --rora-accent-soft: rgba(61, 209, 179, 0.18);
+  --rora-accent-strong: #29b598;
+
+  --rora-restriction-red: #C95B5B;
+  --rora-restriction-red-soft: rgba(201, 91, 91, 0.16);
+
+  --rora-bg-base:     #0c0d11;
+  --rora-bg-rail:     #13141a;
+  --rora-bg-stage:    #191b22;
+  --rora-bg-elevated: #22242d;
+
+  --rora-hairline:  rgba(255, 255, 255, 0.07);
+  --rora-hairline-strong: rgba(255, 255, 255, 0.12);
+
+  --rora-text-base:  #e8eaf0;
+  --rora-text-dim:   rgba(232, 234, 240, 0.62);
+  --rora-text-faint: rgba(232, 234, 240, 0.4);
+
+  --rora-font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rora-font-body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rora-font-mono:    "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+
+  --rora-density-row:        32px;
+  --rora-density-row-touch:  44px;
+  --rora-radius-row:         8px;
+  --rora-radius-glyph:       10px;
+
+  --railW:  64px;
+  --leftW:  264px;
+  --rightW: 280px;
+
+  /* Backwards-compat aliases for any older block that still reads these. */
+  --verse-accent: var(--rora-accent);
+  --bg-base:      var(--rora-bg-base);
+  --text-base:    var(--rora-text-base);
+}
+
+/* ── Shell ───────────────────────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] {
+  background: var(--rora-bg-base);
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-body);
+}
+
 .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100vh;
+  grid-template-rows: 56px minmax(0, 1fr);
+  height: 100dvh;
   width: 100%;
-  background: var(--bg-base, #0e0f13);
-  color: var(--text-base, #e7e8ee);
+  /* No rounded outer card. The recipe owns the viewport. (P0b-16) */
+  background: var(--rora-bg-base);
+  color: var(--rora-text-base);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub > .region-topbar {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(0, 0, 0, 0.25);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-stage);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub-body {
   display: grid;
-  grid-template-columns: var(--railW, 64px) var(--leftW, 256px) minmax(0, 1fr) var(--rightW, 280px);
+  grid-template-columns: var(--railW) var(--leftW) minmax(0, 1fr) var(--rightW);
   min-height: 0;
 }
 
@@ -39,14 +104,16 @@
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .region-rail {
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(0, 0, 0, 0.35);
+  border-right: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-rail);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .region-left {
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-rail);
   overflow-y: auto;
 }
 
@@ -54,55 +121,239 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  background: var(--rora-bg-stage);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .region-right {
-  border-left: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.02);
+  border-left: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-rail);
   overflow-y: auto;
+}
+
+/* ── Verse strip (topbar identity) ───────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  font-family: var(--rora-font-display);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-drawer-btn {
+  display: none; /* visible on tablet/mobile only */
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--rora-hairline);
+  background: transparent;
+  color: var(--rora-text-base);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--rora-radius-glyph);
+  background: var(--rora-bg-elevated);
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: inset 0 0 0 2px var(--rora-accent);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-name {
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--rora-text-base);
+  letter-spacing: -0.01em;
+  max-width: 38ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-dim);
+  font-family: var(--rora-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-spacer {
+  flex: 1;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-invite {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--rora-radius-row);
+  border: 0;
+  background: var(--rora-accent);
+  color: #0b1411;
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-invite:hover {
+  background: var(--rora-accent-strong);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-owner {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--rora-radius-row);
+  border: 1px solid var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-display);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-presence {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rora-accent);
+  box-shadow: 0 0 0 2px rgba(61, 209, 179, 0.15);
 }
 
 /* ── Chatroom rail ───────────────────────────────────────────────────── */
 .verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  padding: 8px 0;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-rooms {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 0.25rem;
+  gap: 4px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item {
   position: relative;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.05);
-  color: inherit;
+  border-radius: var(--rora-radius-glyph);
+  border: 1px solid transparent;
+  background: var(--rora-bg-elevated);
+  color: var(--rora-text-base);
   cursor: pointer;
   display: grid;
   place-items: center;
-  font-weight: 700;
-  font-size: 0.95rem;
-  transition: background 0.15s ease, border-radius 0.15s ease, transform 0.1s ease;
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
 }
 
-.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item:hover,
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item:hover {
+  background: var(--rora-bg-elevated);
+  border-color: var(--rora-hairline-strong);
+}
+
 .verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item.is-active {
-  background: var(--rail-accent, var(--verse-accent, #7c5cff));
-  border-radius: 12px;
-  color: #fff;
+  background: var(--rora-accent-soft);
+  border-color: var(--rora-accent);
+  color: var(--rora-text-base);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item.is-active::before {
   content: "";
   position: absolute;
-  left: -10px;
+  left: -12px;
   top: 8px;
   bottom: 8px;
-  width: 4px;
+  width: 3px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--rora-accent);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item.is-locked {
+  border-color: var(--rora-restriction-red);
+  color: var(--rora-restriction-red);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-lock {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: 9px;
+  color: var(--rora-restriction-red);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-add {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rora-radius-glyph);
+  border: 1px dashed var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-dim);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  margin-top: 4px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-add:hover {
+  border-color: var(--rora-accent);
+  color: var(--rora-accent);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-foot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-svc {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-svc.is-ok {
+  background: var(--rora-accent);
+  box-shadow: 0 0 0 2px rgba(61, 209, 179, 0.15);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-svc.is-degraded {
+  background: #f0b85a;
+  box-shadow: 0 0 0 2px rgba(240, 184, 90, 0.2);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-svc.is-down {
+  background: var(--rora-restriction-red);
+  box-shadow: 0 0 0 2px rgba(201, 91, 91, 0.2);
 }
 
 /* ── Channel list ────────────────────────────────────────────────────── */
@@ -113,51 +364,124 @@
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-head {
-  padding: 0.75rem 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 6px;
+  border-bottom: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-room-title {
+  font-family: var(--rora-font-display);
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--rora-text-base);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-edit {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-dim);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-edit:hover {
+  color: var(--rora-accent);
+  background: var(--rora-bg-elevated);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-section-label {
+  padding: 12px 14px 6px;
+  font-family: var(--rora-font-mono);
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  letter-spacing: 0.12em;
+  color: var(--rora-text-faint);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-body {
   flex: 1;
   overflow-y: auto;
-  padding: 0.5rem 0.375rem;
+  padding: 0 6px 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-empty {
+  padding: 16px 8px;
+  font-size: 13px;
+  color: var(--rora-text-dim);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-empty-title {
+  color: var(--rora-text-base);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-empty-action {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-accent);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   width: 100%;
-  padding: 0.4rem 0.6rem;
+  height: var(--rora-density-row);
+  padding: 0 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--rora-radius-row);
   background: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--rora-text-dim);
   cursor: pointer;
-  font-size: 0.92rem;
+  font-size: 14px;
+  font-family: var(--rora-font-body);
   text-align: left;
+  position: relative;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  background: var(--rora-bg-elevated);
+  color: var(--rora-text-base);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row.is-active {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: var(--rora-accent-soft);
+  color: var(--rora-text-base);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--rora-accent);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-glyph {
-  width: 1.1rem;
-  display: inline-block;
+  width: 16px;
   text-align: center;
-  opacity: 0.7;
+  color: var(--rora-text-faint);
+  font-family: var(--rora-font-mono);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row.is-active .v-channel-list-glyph {
+  color: var(--rora-accent);
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-name {
@@ -167,37 +491,354 @@
   text-overflow: ellipsis;
 }
 
-.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-pip {
-  width: 6px;
-  height: 6px;
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--rora-hairline-strong);
+  font-family: var(--rora-font-mono);
+  font-size: 9.5px;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+  color: var(--rora-text-dim);
+  background: transparent;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  margin: 8px 8px 10px;
+  border: 1px dashed var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-dim);
+  border-radius: var(--rora-radius-row);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-add:hover {
+  border-color: var(--rora-accent);
+  color: var(--rora-accent);
+}
+
+/* ── Suggested channels ──────────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-channels {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-channels-label {
+  padding: 4px 8px 6px;
+  font-family: var(--rora-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rora-text-faint);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-channel {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin: 2px 0;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-channel-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--rora-density-row);
+  padding: 0 8px;
+  border: 1px dashed var(--rora-hairline-strong);
+  background: transparent;
+  border-radius: var(--rora-radius-row);
+  color: var(--rora-text-dim);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  font-family: var(--rora-font-body);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-channel-row:hover {
+  border-style: solid;
+  border-color: var(--rora-accent);
+  color: var(--rora-accent);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-glyph {
+  width: 16px;
+  text-align: center;
+  font-family: var(--rora-font-mono);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-reason {
+  font-size: 11px;
+  color: var(--rora-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14ch;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-suggested-dismiss {
+  width: 22px;
+  border: 1px dashed var(--rora-hairline);
+  background: transparent;
+  color: var(--rora-text-faint);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+/* ── Member rail ─────────────────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 14px 8px;
+  border-bottom: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-title {
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--rora-text-base);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-count {
+  font-family: var(--rora-font-mono);
+  font-size: 11px;
+  color: var(--rora-text-faint);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-group {
+  margin-bottom: 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-group-label {
+  padding: 8px 6px 4px;
+  font-family: var(--rora-font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rora-text-faint);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  height: var(--rora-density-row);
+  font-size: 13px;
+  color: var(--rora-text-base);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-row:hover {
+  background: var(--rora-bg-elevated);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--verse-accent, #7c5cff);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-member-dot.is-online {
+  background: var(--rora-accent);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-member-dot.is-offline {
+  background: var(--rora-text-faint);
 }
 
-.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-empty {
-  padding: 1rem 0.875rem;
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.45);
+.verse-surface[data-region-policy="four_region_chat"] .v-member-avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rora-bg-elevated);
+  color: var(--rora-text-dim);
+  font-family: var(--rora-font-display);
+  font-size: 11px;
+  font-weight: 600;
 }
 
-/* ── Owner setup card ────────────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-member-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-role-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-dim);
+  font-family: var(--rora-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-aside {
+  margin: 8px 6px;
+  padding: 10px;
+  border: 1px dashed var(--rora-hairline);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--rora-text-dim);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-foot {
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--rora-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-invite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: var(--rora-radius-row);
+  border: 0;
+  background: var(--rora-accent);
+  color: #0b1411;
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-member-rail-invite-hint {
+  font-size: 11px;
+  color: var(--rora-text-faint);
+  text-align: center;
+}
+
+/* ── Owner setup checklist ───────────────────────────────────────────── */
 .verse-surface[data-region-policy="four_region_chat"] .v-owner-setup {
-  margin: 0.75rem;
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px;
+  padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--rora-bg-elevated);
+  border: 1px solid var(--rora-hairline);
+  transition: opacity 0.2s ease;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup.is-fading {
+  opacity: 0;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-title {
+  font-family: var(--rora-font-display);
   font-weight: 600;
-  margin-bottom: 0.25rem;
+  font-size: 14px;
+  color: var(--rora-text-base);
+  flex: 1;
 }
 
-.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-body {
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 0.9rem;
-  line-height: 1.4;
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-progress {
+  font-family: var(--rora-font-mono);
+  font-size: 11px;
+  color: var(--rora-text-dim);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-dismiss {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-dim);
+  cursor: pointer;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-task {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-body);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-task:last-child {
+  border-bottom: 0;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-task.is-done {
+  color: var(--rora-text-dim);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-check {
+  color: var(--rora-accent);
+  font-family: var(--rora-font-mono);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-task.is-done .v-owner-setup-check {
+  color: var(--rora-text-dim);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-label {
+  font-weight: 500;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-owner-setup-hint {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--rora-text-faint);
 }
 
 /* ── Channel empty state ─────────────────────────────────────────────── */
@@ -207,33 +848,297 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 2.5rem 1rem;
-  color: rgba(255, 255, 255, 0.55);
+  padding: 36px 24px;
+  margin: auto 0;
+  color: var(--rora-text-dim);
+  gap: 8px;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-title {
+  font-family: var(--rora-font-display);
   font-weight: 600;
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.78);
-  margin-bottom: 0.25rem;
+  font-size: 18px;
+  color: var(--rora-text-base);
+  letter-spacing: -0.01em;
 }
 
 .verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-body {
-  font-size: 0.88rem;
-  max-width: 28rem;
+  font-size: 14px;
+  max-width: 38ch;
+  color: var(--rora-text-dim);
 }
 
-/* ── Tablet (≤1024px): collapse channel list, members rail stays ────── */
-@media (max-width: 1024px) {
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-action {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--rora-radius-row);
+  border: 0;
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-action.primary {
+  background: var(--rora-accent);
+  color: #0b1411;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-action.primary:hover {
+  background: var(--rora-accent-strong);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-empty-action.secondary {
+  background: transparent;
+  border: 1px solid var(--rora-hairline-strong);
+  color: var(--rora-text-base);
+}
+
+/* ── Restricted composer ─────────────────────────────────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-stage);
+  flex-wrap: wrap;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-composer.is-iron-red {
+  border-top-color: var(--rora-restriction-red);
+  background: linear-gradient(0deg, var(--rora-restriction-red-soft) 0%, transparent 100%);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-glyph {
+  width: 22px;
+  text-align: center;
+  font-family: var(--rora-font-mono);
+  color: var(--rora-text-dim);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-composer.is-iron-red .v-restricted-glyph {
+  color: var(--rora-restriction-red);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-reason {
+  flex: 0 1 auto;
+  font-size: 14px;
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-body);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-spacer {
+  flex: 1;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-action {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-action.primary {
+  background: var(--rora-accent);
+  color: #0b1411;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-restricted-action.secondary {
+  background: transparent;
+  border: 1px solid var(--rora-hairline-strong);
+  color: var(--rora-text-base);
+}
+
+/* ── Drawer (mobile-first; renders inside overlay) ───────────────────── */
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer[data-mode="channel-hub"] {
+  width: 75vw;
+  max-width: 360px;
+  background: var(--rora-bg-rail);
+  color: var(--rora-text-base);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer[data-mode="channel-hub"] .v-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer[data-mode="channel-hub"] .v-drawer-title {
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 16px;
+  flex: 1;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer[data-mode="channel-hub"] .v-drawer-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-dim);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-rooms {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rora-hairline);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-room {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rora-radius-glyph);
+  border: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-elevated);
+  color: var(--rora-text-base);
+  font-family: var(--rora-font-display);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-room.is-active {
+  border-color: var(--rora-accent);
+  background: var(--rora-accent-soft);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channels {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-section-label {
+  padding: 8px 8px 4px;
+  font-family: var(--rora-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--rora-text-faint);
+  text-transform: uppercase;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-base);
+  border-radius: var(--rora-radius-row);
+  cursor: pointer;
+  font-family: var(--rora-font-body);
+  text-align: left;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel:hover,
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel.is-active {
+  background: var(--rora-bg-elevated);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel-glyph {
+  width: 16px;
+  font-family: var(--rora-font-mono);
+  color: var(--rora-text-faint);
+  text-align: center;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel.is-active .v-drawer-channel-glyph {
+  color: var(--rora-accent);
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel-name {
+  flex: 1;
+  font-size: 14px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel-restriction {
+  font-family: var(--rora-font-mono);
+  font-size: 9.5px;
+  color: var(--rora-text-dim);
+  border: 1px solid var(--rora-hairline-strong);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-foot {
+  border-top: 1px solid var(--rora-hairline);
+  padding: 10px 12px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer-owner-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border: 1px dashed var(--rora-hairline-strong);
+  background: transparent;
+  color: var(--rora-text-dim);
+  border-radius: var(--rora-radius-row);
+  cursor: pointer;
+  font-family: var(--rora-font-display);
+  font-size: 13px;
+}
+
+.verse-surface[data-region-policy="four_region_chat"] .v-drawer[data-state="empty"] .v-drawer-empty {
+  padding: 18px 16px;
+  color: var(--rora-text-dim);
+}
+
+/* ── Tablet (760–1023px): right column hosts channels/members tabs ───── */
+@media (max-width: 1023px) and (min-width: 641px) {
   .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub-body {
-    grid-template-columns: var(--railW, 64px) minmax(0, 1fr) var(--rightW, 220px);
+    grid-template-columns: var(--railW) minmax(0, 1fr) 240px;
   }
+
+  /* The .region-left (channel rail) collapses INTO the .region-right tab
+   * surface via JS (tabletRightColumnTabsBlock) — until that ships, we
+   * preserve the data by routing it through the drawer overlay system
+   * instead of hiding it silently. */
   .verse-surface[data-region-policy="four_region_chat"] .region-left {
     display: none;
   }
+
+  .verse-surface[data-region-policy="four_region_chat"] .region-right {
+    border-left: 1px solid var(--rora-hairline);
+  }
+
+  /* Show the drawer toggle in the verse strip so tablet users can still
+   * reach channels via the same drawer the mobile uses. (P0a-9 — no
+   * silent region removal.) */
+  .verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-drawer-btn {
+    display: inline-flex;
+  }
+
+  /* Composer is still visible on tablet because .region-center is intact. */
 }
 
-/* ── Mobile (≤640px): rail collapses, conversation takes full width ── */
+/* ── Mobile (<=640px): conversation full-width; drawer wired ─────────── */
 @media (max-width: 640px) {
   .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub-body {
     grid-template-columns: minmax(0, 1fr);
@@ -242,5 +1147,30 @@
   .verse-surface[data-region-policy="four_region_chat"] .region-left,
   .verse-surface[data-region-policy="four_region_chat"] .region-right {
     display: none;
+  }
+
+  /* Show drawer toggle in topbar; collapse search; keep Invite + Owner. */
+  .verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-drawer-btn {
+    display: inline-flex;
+  }
+  .verse-surface[data-region-policy="four_region_chat"] .v-verse-strip {
+    padding: 0 10px;
+    gap: 10px;
+  }
+
+  /* Touch-friendly densities. */
+  .verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row,
+  .verse-surface[data-region-policy="four_region_chat"] .v-suggested-channel-row,
+  .verse-surface[data-region-policy="four_region_chat"] .v-member-row,
+  .verse-surface[data-region-policy="four_region_chat"] .v-drawer-channel {
+    height: var(--rora-density-row-touch);
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .verse-surface[data-region-policy="four_region_chat"] * {
+    transition: none !important;
+    animation: none !important;
   }
 }

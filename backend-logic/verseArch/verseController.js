@@ -63,6 +63,16 @@ router.post  ("/:id/rooms",                    requireAuth, verseService.createV
 router.patch ("/:id/rooms/:roomId",            requireAuth, verseService.patchVerseRoomHandler);
 router.delete("/:id/rooms/:roomId",            requireAuth, verseService.deleteVerseRoomHandler);
 
+// PHASE 11UX v2 — Channel Hub recipe completion: owner-side channel CRUD,
+// suggested-channel acceptance, per-channel read marker, and owner
+// first-run setup-task completion. These are owner-gated (createVerse-
+// channel/patch/accept-suggested) or per-user (mark-read / setup-task).
+router.post ("/:id/rooms/:roomId/channels",                     requireAuth, verseService.createVerseChannelHandler);
+router.post ("/:id/rooms/:roomId/channels/accept-suggested",    requireAuth, verseService.acceptSuggestedChannelHandler);
+router.patch("/:id/channels/:channelId",                        requireAuth, verseService.patchVerseChannelHandler);
+router.post ("/:id/channels/:channelId/read",                   requireAuth, verseService.markVerseChannelReadHandler);
+router.post ("/:id/setupTasks/:taskKey/done",                   requireAuth, verseService.completeVerseSetupTaskHandler);
+
 // Verse System V2 — Phase C3: Private room member management (owner-only)
 // NOTE: /eligible-members must be declared BEFORE the :userId catch-all
 // DELETE below, otherwise Express will match "eligible-members" against

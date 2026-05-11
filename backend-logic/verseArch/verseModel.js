@@ -3604,6 +3604,75 @@ export async function getRoomMessagesByRoomId({ roomId, limit = 50, before = nul
   return data || [];
 }
 
+// PHASE 11UX v2 — Channel Hub recipe completion pass.
+// Channel-row patch helper + setup-task + read-marker upserts. All three
+// land alongside migration 20260510000064_channel_hub_v2_recipe.sql.
+
+export async function patchVerseChannel({ channelId, name, topic, writePolicy, readPolicy, postingMode, sortIndex }) {
+  const patch = {};
+  if (typeof name === "string")        patch.name         = name.trim().slice(0, 40);
+  if (typeof topic === "string")       patch.topic        = topic.slice(0, 200);
+  if (writePolicy)                     patch.write_policy = String(writePolicy);
+  if (readPolicy)                      patch.read_policy  = String(readPolicy);
+  if (postingMode)                     patch.posting_mode = String(postingMode);
+  if (Number.isFinite(sortIndex))      patch.sort_index   = Number(sortIndex);
+  if (!Object.keys(patch).length) {
+    return await getVerseChannelById({ channelId });
+  }
+  patch.updated_at = new Date().toISOString();
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .update(patch)
+    .eq("id", channelId)
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertVerseChannelRead({ channelId, userId, verseId, lastReadAt }) {
+  const row = {
+    channel_id:   channelId,
+    user_id:      userId,
+    verse_id:     verseId,
+    last_read_at: lastReadAt || new Date().toISOString(),
+    updated_at:   new Date().toISOString(),
+  };
+  const { data, error } = await supabase
+    .from("verse_chat_channel_reads")
+    .upsert([row], { onConflict: "channel_id,user_id" })
+    .select("channel_id, user_id, verse_id, last_read_at, muted")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertVerseSetupTask({ verseId, userId, taskKey }) {
+  const row = {
+    verse_id:     verseId,
+    user_id:      userId,
+    task_key:     taskKey,
+    completed_at: new Date().toISOString(),
+  };
+  const { data, error } = await supabase
+    .from("verse_setup_tasks")
+    .upsert([row], { onConflict: "verse_id,user_id,task_key" })
+    .select("verse_id, user_id, task_key, completed_at")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function listVerseSetupTasksForUser({ verseId, userId }) {
+  const { data, error } = await supabase
+    .from("verse_setup_tasks")
+    .select("verse_id, user_id, task_key, completed_at")
+    .eq("verse_id", verseId)
+    .eq("user_id",  userId);
+  if (error) throw error;
+  return data || [];
+}
+
 export async function sendRoomMessageByRoomId({
   roomId,
   verseType,

@@ -349,3 +349,75 @@ You should see seven rows for Topic Network (3 Welcome + 3 Community + 1 Media),
 | Predefined Aesthetic regression smoke                       | ✅                             | ✅                        |
 
 If you can only run "local FE → prod BE" you can validate the Aesthetic regression and the predefined safety story but **not** any channel_hub-specific behaviour. For that you need the local-backend topology in §2.
+
+---
+
+## 8. v2 recursive-completion-pass additions (2026-05-11)
+
+These changes ride alongside the v1 runbook; commands and topology are unchanged.
+
+**New backend routes (mounted in `verseController.js`):**
+
+```
+POST  /verses/:id/rooms/:roomId/channels
+POST  /verses/:id/rooms/:roomId/channels/accept-suggested
+PATCH /verses/:id/channels/:channelId
+POST  /verses/:id/channels/:channelId/read
+POST  /verses/:id/setupTasks/:taskKey/done
+```
+
+Quick smoke tests once both servers are up:
+
+```bash
+# Create a channel under an existing room (owner-only — replace TOKEN/VERSE_ID/ROOM_ID).
+curl -X POST "http://127.0.0.1:5000/verses/$VERSE_ID/rooms/$ROOM_ID/channels" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"slug":"smoke-test","name":"smoke-test","kind":"text"}'
+
+# Mark a channel read for the current user.
+curl -X POST "http://127.0.0.1:5000/verses/$VERSE_ID/channels/$CHANNEL_ID/read" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Complete a first-run setup task.
+curl -X POST "http://127.0.0.1:5000/verses/$VERSE_ID/setupTasks/pin-welcome/done" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**New DB objects (already applied to live Supabase):**
+
+- `public.verse_chat_channel_reads` (channel_id, user_id, verse_id, last_read_at, muted)
+- `public.verse_setup_tasks` (verse_id, user_id, task_key, completed_at)
+- `public.verse_chat_channels.slow_mode_seconds INTEGER DEFAULT 0`
+- `public.verse_chat_channels.pinned_message_ids JSONB DEFAULT '[]'`
+
+Verify quickly via Supabase SQL editor:
+
+```sql
+SELECT to_regclass('public.verse_chat_channel_reads') AS reads_table,
+       to_regclass('public.verse_setup_tasks')        AS tasks_table;
+
+SELECT column_name FROM information_schema.columns
+ WHERE table_schema='public' AND table_name='verse_chat_channels'
+   AND column_name IN ('slow_mode_seconds','pinned_message_ids');
+```
+
+**New frontend visual gates (rewritten `tests/visual/channel-hub.spec.ts`):**
+
+```bash
+cd rora-frontend
+npx playwright test channel-hub.spec.ts --reporter=list
+# expects: 23 passed
+```
+
+Captured screenshots land under `docs/self-verse-design/chat-community/recipes/channel_hub/screenshots/after/`.
+
+**Manual user acceptance — what to look for on first mint:**
+
+- Topbar shows **one** identity row with Verse glyph + name (display type) + Rora-teal `Invite` button + `Owner ▾` (or presence dot for members).
+- Stage shows the owner setup checklist (3 tasks) until dismissed; pinned welcome appears in `#start-here` once the owner posts it.
+- Channel list shows live channels + a `SUGGESTED` cluster of dashed rows the owner can crystallize.
+- Member rail shows the owner's own row in `OWNERS · 1` plus an `Invite` tile at the foot.
+- Drawer toggle (`≡`) in the verse strip opens a 75% drawer with rooms + channels.
+- Resize to 834×1112: channel rail collapses but the drawer toggle stays visible.
+- Resize to 390×844: full-width chat + composer remains docked; `Invite` and `Owner ▾` still in the topbar.

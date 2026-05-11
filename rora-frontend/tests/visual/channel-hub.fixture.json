@@ -217,70 +217,21 @@
       },
       "features": [
         {
-          "type": "navbar",
-          "order": 1,
-          "region": "topbar",
-          "props": {
-            "ui": {
-              "title": "Phase 11 Channel Hub QA",
-              "subtitle": null,
-              "verseType": "self_verse",
-              "userSearch": {
-                "enabled": true,
-                "limit": 8,
-                "debounceMs": 200,
-                "placeholder": "Search members...",
-                "verseType": "self_verse"
-              },
-              "chrome": "surface",
-              "pad": "sm",
-              "join": "none"
-            },
-            "slots": {
-              "left": [
-                {
-                  "type": "drawer_toggle"
-                },
-                {
-                  "type": "title"
-                }
-              ],
-              "center": [
-                {
-                  "type": "search"
-                }
-              ],
-              "right": [
-                {
-                  "type": "action",
-                  "label": "Rooms",
-                  "intent": "OPEN_ROOMS"
-                },
-                {
-                  "type": "profile"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "type": "verseIdentity",
+          "type": "verseStrip",
           "order": 0,
           "region": "topbar",
           "props": {
             "ui": {
               "title": "Phase 11 Channel Hub QA",
-              "tagline": "",
-              "heroType": "palette",
-              "heroValue": "#7c5cff",
-              "accentColor": "#7c5cff",
-              "chrome": "surface",
-              "pad": "sm",
-              "join": "none"
+              "recipeLabel": "Room Network"
             },
             "data": {
-              "verseId": null,
-              "verseType": "self_verse"
+              "verseType": "self_verse",
+              "verseName": "Phase 11 Channel Hub QA",
+              "recipeKey": "channel_hub"
+            },
+            "behavior": {
+              "recipe": "channel_hub"
             }
           }
         },
@@ -362,6 +313,10 @@
                   "readPolicy": "members",
                   "postingMode": "announcements"
                 }
+              ],
+              "suggestedChannels": [
+                { "slug": "planning", "kind": "text", "reason": "Coordinate events." },
+                { "slug": "feedback", "kind": "text", "reason": "Give the owner signal." }
               ]
             },
             "behavior": {
@@ -400,27 +355,50 @@
           }
         },
         {
-          "type": "chatroomMembers",
+          "type": "memberList",
           "order": 4,
           "region": "right",
           "props": {
             "data": {
-              "verseType": "self_verse"
+              "verseType": "self_verse",
+              "channelKey": "welcome:start-here"
             },
             "ui": {
-              "title": "Members",
-              "subtitle": "#Welcome",
-              "chrome": "surface",
-              "pad": "sm",
-              "join": "none"
+              "title": "Here",
+              "subtitle": "#Welcome"
             },
             "behavior": {
-              "verseType": "self_verse",
-              "channelKey": "welcome:start-here",
+              "recipe": "channel_hub",
               "pollMs": 2500,
-              "heartbeatMs": 30000,
-              "windowSec": 60,
-              "limit": 40
+              "heartbeatMs": 30000
+            }
+          }
+        },
+        {
+          "type": "verseDrawer",
+          "order": 50,
+          "region": "left",
+          "props": {
+            "ui": {
+              "title": "Phase 11 Channel Hub QA",
+              "recipe": "channel_hub"
+            },
+            "items": [
+              { "type": "channelHubHeader", "label": "Rooms", "payload": { "kind": "header" } },
+              { "type": "channelHubRoom", "label": "Welcome", "payload": { "roomSlug": "welcome", "roomName": "Welcome", "glyph": "W", "accent": "#7c5cff", "topic": "Land here first.", "isPrivate": false, "isFirstRoom": true } },
+              { "type": "channelHubChannel", "label": "#start-here", "payload": { "roomSlug": "welcome", "channelSlug": "start-here", "channelName": "start-here", "kind": "text", "writePolicy": "owner", "readPolicy": "members", "postingMode": "announcements" } },
+              { "type": "channelHubChannel", "label": "#announcements", "payload": { "roomSlug": "welcome", "channelSlug": "announcements", "channelName": "announcements", "kind": "announcements", "writePolicy": "owner", "readPolicy": "members", "postingMode": "announcements" } },
+              { "type": "channelHubChannel", "label": "#rules", "payload": { "roomSlug": "welcome", "channelSlug": "rules", "channelName": "rules", "kind": "rules", "writePolicy": "owner", "readPolicy": "members", "postingMode": "announcements" } },
+              { "type": "channelHubRoom", "label": "Community", "payload": { "roomSlug": "community", "roomName": "Community", "glyph": "C", "accent": "#3aa9ff", "topic": "Daily community life.", "isPrivate": false } },
+              { "type": "channelHubChannel", "label": "#general", "payload": { "roomSlug": "community", "channelSlug": "general", "channelName": "general", "kind": "text", "writePolicy": "members", "readPolicy": "members", "postingMode": "free" } },
+              { "type": "channelHubChannel", "label": "#introductions", "payload": { "roomSlug": "community", "channelSlug": "introductions", "channelName": "introductions", "kind": "text", "writePolicy": "members", "readPolicy": "members", "postingMode": "free" } },
+              { "type": "channelHubChannel", "label": "#questions", "payload": { "roomSlug": "community", "channelSlug": "questions", "channelName": "questions", "kind": "text", "writePolicy": "members", "readPolicy": "members", "postingMode": "free" } },
+              { "type": "channelHubRoom", "label": "Media", "payload": { "roomSlug": "media", "roomName": "Media", "glyph": "D", "accent": "#ff6b9a", "topic": "Drops, art, links.", "isPrivate": false } },
+              { "type": "channelHubChannel", "label": "#drops", "payload": { "roomSlug": "media", "channelSlug": "drops", "channelName": "drops", "kind": "media", "writePolicy": "members", "readPolicy": "members", "postingMode": "free" } },
+              { "type": "channelHubOwnerAction", "label": "+ new channel", "payload": { "intent": "OPEN_CHANNEL_CREATE_SHEET" } }
+            ],
+            "behavior": {
+              "recipe": "channel_hub"
             }
           }
         }
@@ -443,6 +421,11 @@
       "label": "Room Network (Channel Hub)",
       "userFacingName": "Room Network",
       "starter": "topic_network",
+      "firstRunTasks": [
+        { "key": "pin-welcome", "label": "Pin a welcome", "hint": "Land in #start-here and pin your first message.", "intent": "FOCUS_COMPOSER" },
+        { "key": "copy-invite", "label": "Copy invite",   "hint": "Send your invite link to your first members.",   "intent": "OPEN_INVITE_SHEET" },
+        { "key": "post-first",  "label": "Post first message", "hint": "Get the conversation started.",            "intent": "FOCUS_COMPOSER" }
+      ],
       "starterStructure": {
         "chatrooms": [
           {
@@ -620,7 +603,26 @@
           "suggestedChannels",
           "supportState"
         ]
-      }
+      },
+      "themeTokens": {
+        "accent": "#3DD1B3",
+        "accentSoft": "rgba(61, 209, 179, 0.18)",
+        "restrictionRed": "#C95B5B",
+        "bgBase": "#0c0d11",
+        "bgRail": "#13141a",
+        "bgStage": "#191b22",
+        "bgElevated": "#22242d",
+        "hairline": "rgba(255, 255, 255, 0.07)",
+        "textBase": "#e8eaf0",
+        "fontDisplay": "Inter, system-ui, sans-serif",
+        "fontBody": "Inter, system-ui, sans-serif",
+        "fontMono": "JetBrains Mono, ui-monospace, monospace",
+        "densityRow": "32px",
+        "densityRowTouch": "44px"
+      },
+      "navigationModel": "rails",
+      "setupComplete": false,
+      "supportState": { "chat": "ok", "presence": "ok" }
     },
     "capabilities": {
       "boards": false,

@@ -329,6 +329,31 @@ const BLOCK_ALLOWLIST = {
   channelEmptyState: {
     configurable: ['ui.title', 'ui.kind'],
     locked:       []
+  },
+
+  // PHASE 11UX v2 — Channel Hub recursive completion pass blocks. Self-
+  // verse only via the manifest.runtime.regionPolicy.shape gate; the
+  // compiler emits these only when recipe.key === 'channel_hub'.
+  verseStrip: {
+    configurable: ['ui.title', 'ui.recipeLabel'],
+    locked:       ['behavior.recipe', 'data.recipeKey']
+  },
+  memberList: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       ['behavior.recipe']
+  },
+  restrictedComposer: {
+    // Reusable surface; consumer blocks (chatBlock variant) instantiate it
+    // with reasonCode + primaryAction + secondaryAction. Compiler does not
+    // emit this directly into a region today.
+    configurable: ['reasonCode', 'reason', 'primaryAction', 'secondaryAction', 'glyph'],
+    locked:       []
+  },
+  suggestedChannels: {
+    // Mounted by channelListBlock from data.suggestedChannels; compiler
+    // does not emit this directly into a region today.
+    configurable: ['suggestedChannels', 'chatroomSlug', 'isOwner'],
+    locked:       []
   }
 };
 
