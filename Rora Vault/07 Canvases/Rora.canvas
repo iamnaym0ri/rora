@@ -1,0 +1,798 @@
+{
+  "nodes": [
+    {
+      "id": "grp-channel-hub",
+      "type": "group",
+      "label": "Channel Hub",
+      "x": -720,
+      "y": 510,
+      "width": 1450,
+      "height": 620,
+      "color": "5"
+    },
+    {
+      "id": "grp-modes",
+      "type": "group",
+      "label": "Modes",
+      "x": -650,
+      "y": 1170,
+      "width": 1450,
+      "height": 200,
+      "color": "2"
+    },
+    {
+      "id": "grp-variants",
+      "type": "group",
+      "label": "Variants",
+      "x": -950,
+      "y": 1420,
+      "width": 2300,
+      "height": 200,
+      "color": "3"
+    },
+    {
+      "id": "grp-primitives",
+      "type": "group",
+      "label": "Global Primitives",
+      "x": 1380,
+      "y": 370,
+      "width": 420,
+      "height": 2210,
+      "color": "6"
+    },
+    {
+      "id": "grp-risks",
+      "type": "group",
+      "label": "Active Risks",
+      "x": -720,
+      "y": 2670,
+      "width": 1620,
+      "height": 200,
+      "color": "1"
+    },
+    {
+      "id": "grp-generated",
+      "type": "group",
+      "label": "Mechanical Grounding",
+      "x": -1320,
+      "y": 370,
+      "width": 380,
+      "height": 1540,
+      "color": "6"
+    },
+    {
+      "id": "grp-life",
+      "type": "group",
+      "label": "-> Life Strategy",
+      "x": 1980,
+      "y": 570,
+      "width": 440,
+      "height": 860,
+      "color": "4"
+    },
+    {
+      "id": "rora-command",
+      "type": "file",
+      "file": "01 Strategy/Rora Command Center.md",
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "rora-current",
+      "type": "file",
+      "file": "01 Strategy/Rora Current State.md",
+      "x": -500,
+      "y": 250,
+      "width": 380,
+      "height": 160
+    },
+    {
+      "id": "rora-ontology",
+      "type": "file",
+      "file": "01 Strategy/Rora Ontology.md",
+      "x": 0,
+      "y": 250,
+      "width": 380,
+      "height": 160
+    },
+    {
+      "id": "rora-hierarchy",
+      "type": "file",
+      "file": "01 Strategy/Rora System Hierarchy.md",
+      "x": 500,
+      "y": 250,
+      "width": 380,
+      "height": 160
+    },
+    {
+      "id": "ch-overview",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Channel Hub Overview.md",
+      "x": -200,
+      "y": 550,
+      "width": 400,
+      "height": 160
+    },
+    {
+      "id": "ch-v2",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Channel Hub v2 Current State.md",
+      "x": -650,
+      "y": 750,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "ch-v3a",
+      "type": "file",
+      "file": "01 Strategy/Channel Hub v3A Strategy.md",
+      "x": -200,
+      "y": 750,
+      "width": 400,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "ch-gaps",
+      "type": "file",
+      "file": "01 Strategy/Channel Hub Not Product Complete Until.md",
+      "x": 250,
+      "y": 750,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "ch-operating",
+      "type": "file",
+      "file": "01 Strategy/Channel Hub Operating Model.md",
+      "x": -200,
+      "y": 950,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "ch-matrix",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Channel Hub Connection Matrix.md",
+      "x": 250,
+      "y": 950,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "mode-large",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Modes/Large Room Network.md",
+      "x": -600,
+      "y": 1200,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "mode-medium",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Modes/Medium Managed Club.md",
+      "x": -110,
+      "y": 1200,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "mode-small",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Modes/Small One Room World.md",
+      "x": 380,
+      "y": 1200,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "var-public",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Variants/Public Community Variant.md",
+      "x": -900,
+      "y": 1450,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "var-creator",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Variants/Creator Fan Hub Variant.md",
+      "x": -450,
+      "y": 1450,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "var-private",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Variants/Private Club Variant.md",
+      "x": 0,
+      "y": 1450,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "var-study",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Variants/Study Project Group Variant.md",
+      "x": 450,
+      "y": 1450,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "var-friend",
+      "type": "file",
+      "file": "02 Recipes/Channel Hub/Variants/Friend Group Variant.md",
+      "x": 900,
+      "y": 1450,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "prim-0",
+      "type": "file",
+      "file": "03 Primitives/Recipe Blueprint.md",
+      "x": 1400,
+      "y": 400,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-1",
+      "type": "file",
+      "file": "03 Primitives/Mode System.md",
+      "x": 1400,
+      "y": 570,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-2",
+      "type": "file",
+      "file": "03 Primitives/Verse Design Profile.md",
+      "x": 1400,
+      "y": 740,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-3",
+      "type": "file",
+      "file": "03 Primitives/Profile Schema.md",
+      "x": 1400,
+      "y": 910,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-4",
+      "type": "file",
+      "file": "03 Primitives/Room Stewardship.md",
+      "x": 1400,
+      "y": 1080,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-5",
+      "type": "file",
+      "file": "03 Primitives/Permission Model.md",
+      "x": 1400,
+      "y": 1250,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-6",
+      "type": "file",
+      "file": "03 Primitives/Visibility Model.md",
+      "x": 1400,
+      "y": 1420,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-7",
+      "type": "file",
+      "file": "03 Primitives/Action Sheets.md",
+      "x": 1400,
+      "y": 1590,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-8",
+      "type": "file",
+      "file": "03 Primitives/Setup Checklist.md",
+      "x": 1400,
+      "y": 1760,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-9",
+      "type": "file",
+      "file": "03 Primitives/Suggested Objects.md",
+      "x": 1400,
+      "y": 1930,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-10",
+      "type": "file",
+      "file": "03 Primitives/Activity Overview.md",
+      "x": 1400,
+      "y": 2100,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-11",
+      "type": "file",
+      "file": "03 Primitives/Role Aware Empty States.md",
+      "x": 1400,
+      "y": 2270,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "prim-12",
+      "type": "file",
+      "file": "03 Primitives/Support State Visibility.md",
+      "x": 1400,
+      "y": 2440,
+      "width": 360,
+      "height": 130
+    },
+    {
+      "id": "gen-monorepo-map",
+      "type": "file",
+      "file": "00 Generated/monorepo-map.md",
+      "x": -1300,
+      "y": 400,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-block-registry",
+      "type": "file",
+      "file": "00 Generated/block-registry.md",
+      "x": -1300,
+      "y": 570,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-database-schema",
+      "type": "file",
+      "file": "00 Generated/database-schema.md",
+      "x": -1300,
+      "y": 740,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-route-map",
+      "type": "file",
+      "file": "00 Generated/route-map.md",
+      "x": -1300,
+      "y": 910,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-recipe-state",
+      "type": "file",
+      "file": "00 Generated/recipe-state.md",
+      "x": -1300,
+      "y": 1080,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-migration-log",
+      "type": "file",
+      "file": "00 Generated/migration-log.md",
+      "x": -1300,
+      "y": 1250,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-component-map",
+      "type": "file",
+      "file": "00 Generated/component-map.md",
+      "x": -1300,
+      "y": 1420,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-verse-instances",
+      "type": "file",
+      "file": "00 Generated/verse-instances.md",
+      "x": -1300,
+      "y": 1590,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "gen-todos",
+      "type": "file",
+      "file": "00 Generated/todos-and-fixmes.md",
+      "x": -1300,
+      "y": 1760,
+      "width": 320,
+      "height": 130
+    },
+    {
+      "id": "risk-horizontal",
+      "type": "file",
+      "file": "05 Risks/Risk Rora Too Horizontal Too Early.md",
+      "x": -700,
+      "y": 2700,
+      "width": 350,
+      "height": 120
+    },
+    {
+      "id": "risk-oneoffs",
+      "type": "file",
+      "file": "05 Risks/Risk Recipes Become One Offs.md",
+      "x": -300,
+      "y": 2700,
+      "width": 350,
+      "height": 120
+    },
+    {
+      "id": "risk-ux",
+      "type": "file",
+      "file": "05 Risks/Risk UX Lags Behind Architecture.md",
+      "x": 100,
+      "y": 2700,
+      "width": 350,
+      "height": 120
+    },
+    {
+      "id": "risk-context",
+      "type": "file",
+      "file": "05 Risks/Risk Context Loss Across Chats.md",
+      "x": 500,
+      "y": 2700,
+      "width": 350,
+      "height": 120
+    },
+    {
+      "id": "bridge-why",
+      "type": "file",
+      "file": "06 Life Strategy/Bridges/Why Rora Matters To My Life Strategy.md",
+      "x": 2000,
+      "y": 600,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-capital",
+      "type": "file",
+      "file": "06 Life Strategy/Bridges/Rora As Capital Engine.md",
+      "x": 2000,
+      "y": 820,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-skill",
+      "type": "file",
+      "file": "06 Life Strategy/Bridges/Rora As Skill Compounding Engine.md",
+      "x": 2000,
+      "y": 1040,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-proof",
+      "type": "file",
+      "file": "06 Life Strategy/Bridges/Rora As Proof Of Ability.md",
+      "x": 2000,
+      "y": 1260,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "life-note",
+      "type": "text",
+      "text": "# -> Life Strategy\nThese nodes bridge to the Life Strategy canvas. Open `Life Strategy.canvas` to see the full life arc.",
+      "x": 2010,
+      "y": 440,
+      "width": 380,
+      "height": 80
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "rora-command",
+      "fromSide": "bottom",
+      "toNode": "rora-current",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e2",
+      "fromNode": "rora-command",
+      "fromSide": "bottom",
+      "toNode": "rora-ontology",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e3",
+      "fromNode": "rora-command",
+      "fromSide": "bottom",
+      "toNode": "rora-hierarchy",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e4",
+      "fromNode": "rora-current",
+      "fromSide": "bottom",
+      "toNode": "ch-overview",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e5",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "ch-v2",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "e6",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "ch-v3a",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "e7",
+      "fromNode": "ch-v2",
+      "fromSide": "bottom",
+      "toNode": "ch-gaps",
+      "toSide": "top",
+      "label": "blocked by"
+    },
+    {
+      "id": "e8",
+      "fromNode": "ch-v3a",
+      "fromSide": "bottom",
+      "toNode": "ch-operating",
+      "toSide": "top",
+      "label": "governs"
+    },
+    {
+      "id": "e9",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "ch-matrix",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e10",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "mode-large",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e11",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "mode-medium",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e12",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "mode-small",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e13",
+      "fromNode": "mode-large",
+      "fromSide": "bottom",
+      "toNode": "var-public",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e14",
+      "fromNode": "mode-large",
+      "fromSide": "bottom",
+      "toNode": "var-creator",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e15",
+      "fromNode": "mode-medium",
+      "fromSide": "bottom",
+      "toNode": "var-private",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e16",
+      "fromNode": "mode-medium",
+      "fromSide": "bottom",
+      "toNode": "var-study",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e17",
+      "fromNode": "mode-medium",
+      "fromSide": "bottom",
+      "toNode": "var-creator",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e18",
+      "fromNode": "mode-small",
+      "fromSide": "bottom",
+      "toNode": "var-friend",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e19",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "prim-2",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e20",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "prim-5",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e21",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "prim-7",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e22",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "prim-4",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e23",
+      "fromNode": "mode-large",
+      "fromSide": "bottom",
+      "toNode": "prim-10",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e24",
+      "fromNode": "mode-large",
+      "fromSide": "bottom",
+      "toNode": "prim-4",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e25",
+      "fromNode": "mode-small",
+      "fromSide": "bottom",
+      "toNode": "prim-2",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e26",
+      "fromNode": "mode-small",
+      "fromSide": "bottom",
+      "toNode": "prim-3",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e27",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "risk-horizontal",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "e28",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "risk-oneoffs",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "e29",
+      "fromNode": "rora-current",
+      "fromSide": "bottom",
+      "toNode": "gen-block-registry",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "e30",
+      "fromNode": "rora-current",
+      "fromSide": "bottom",
+      "toNode": "gen-database-schema",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "e31",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "gen-recipe-state",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "e32",
+      "fromNode": "rora-command",
+      "fromSide": "bottom",
+      "toNode": "bridge-why",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "e33",
+      "fromNode": "rora-current",
+      "fromSide": "bottom",
+      "toNode": "bridge-proof",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "e34",
+      "fromNode": "rora-current",
+      "fromSide": "bottom",
+      "toNode": "bridge-skill",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "e35",
+      "fromNode": "ch-overview",
+      "fromSide": "bottom",
+      "toNode": "bridge-capital",
+      "toSide": "top",
+      "label": "motivates"
+    }
+  ]
+}

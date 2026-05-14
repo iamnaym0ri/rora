@@ -132,7 +132,12 @@
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(pkill -f \"node server.js\")",
-      "Bash(pkill -f \"vite\")"
+      "Bash(pkill -f \"vite\")",
+      "Bash(echo \"exit=$?\")",
+      "Bash(echo \"started PID $!\")",
+      "Bash(kill 112767)",
+      "Bash(echo \"syntax exit=$?\")",
+      "Bash(echo \"vite PID $!\")"
     ]
   },
   "enabledPlugins": {
