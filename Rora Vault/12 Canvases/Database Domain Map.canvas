@@ -1,0 +1,233 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "08 Database Domains/Database Domain Map.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "08 Database Domains/Identity Auth Sessions.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "08 Database Domains/Main Feed Content Social.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "08 Database Domains/Messaging DMs Calls.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "08 Database Domains/Verse Engine Self-Verse.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "08 Database Domains/Channel Hub Chat.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "08 Database Domains/Moderation Reports Appeals.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "08 Database Domains/Privilege Audit Emergency Settings.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c7",
+      "type": "file",
+      "file": "08 Database Domains/Embedding Seed Recommendations.md",
+      "x": 600,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c8",
+      "type": "file",
+      "file": "08 Database Domains/Waitlist Backer Fulfillment.md",
+      "x": -900,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c9",
+      "type": "file",
+      "file": "00 Generated/database-domain-map.md",
+      "x": -400,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c10",
+      "type": "file",
+      "file": "00 Generated/database-schema.md",
+      "x": 100,
+      "y": 600,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c11",
+      "type": "file",
+      "file": "00 Generated/migration-log.md",
+      "x": 600,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Database Domain Map",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e113",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e114",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e115",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e116",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e117",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e118",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e119",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e120",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c7",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e121",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c8",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e122",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c9",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e123",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c10",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e124",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c11",
+      "toSide": "top",
+      "label": "contains"
+    }
+  ]
+}

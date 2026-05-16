@@ -22,7 +22,7 @@ function pickGlyph(room) {
 }
 
 export default function ChatroomRailBlock({ data, ui }) {
-  const { emitIntent, routeState, verseRooms, currentUserRole, rawPayload, verseManifest } = useVerse();
+  const { emitIntent, routeState, verseRooms, currentUserRole, rawPayload, verseManifest, recipeState } = useVerse();
   const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
 
   const rooms = useMemo(() => {
@@ -32,6 +32,34 @@ export default function ChatroomRailBlock({ data, ui }) {
     if (live.length) return live;
     return Array.isArray(data?.chatRooms) ? data.chatRooms : [];
   }, [verseRooms, data?.chatRooms]);
+
+  // PHASE 11UX Phase 3 — Room-level unread rollup. A room is "unread"
+  // when any of its live channels is unread. Channels with no live id
+  // are starter-fallback rows and can't carry unread state.
+  const unreadRoomIds = useMemo(() => {
+    const reads = Array.isArray(recipeState?.reads) ? recipeState.reads : [];
+    const latest = Array.isArray(recipeState?.latest_message_at) ? recipeState.latest_message_at : [];
+    const readBy = new Map();
+    for (const r of reads) readBy.set(Number(r.channel_id), r.last_read_at);
+    const unreadChannelIds = new Set();
+    for (const l of latest) {
+      const cid = Number(l.channel_id);
+      const last = l.last_msg_at;
+      if (!last) continue;
+      const readAt = readBy.get(cid);
+      if (!readAt || new Date(last).getTime() > new Date(readAt).getTime()) {
+        unreadChannelIds.add(cid);
+      }
+    }
+    const out = new Set();
+    for (const room of (Array.isArray(verseRooms) ? verseRooms : [])) {
+      const channels = Array.isArray(room?.channels) ? room.channels : [];
+      if (channels.some((c) => c && c.id != null && unreadChannelIds.has(Number(c.id)))) {
+        out.add(Number(room.id));
+      }
+    }
+    return out;
+  }, [recipeState?.reads, recipeState?.latest_message_at, verseRooms]);
 
   const activeRoomKey = routeState?.activeRoomKey || null;
   const activeRoomId  = Number(routeState?.activeRoomId || 0) || null;
@@ -87,19 +115,24 @@ export default function ChatroomRailBlock({ data, ui }) {
           const locked = room?.isPrivate === true
             || room?.is_private === true
             || (room?.rolePolicy && room.rolePolicy !== "public");
+          const hasUnread = !isActive && room?.id != null && unreadRoomIds.has(Number(room.id));
           return (
             <button
               key={id}
               type="button"
-              className={`v-chatroom-rail-item ${isActive ? "is-active" : ""} ${locked ? "is-locked" : ""}`}
+              className={`v-chatroom-rail-item ${isActive ? "is-active" : ""} ${locked ? "is-locked" : ""} ${hasUnread ? "has-unread" : ""}`}
               onClick={() => openRoom(room)}
               title={locked ? `${name} (private)` : name}
               data-role="chatroom-rail-item"
+              data-unread={hasUnread ? "true" : "false"}
               style={{ "--rail-accent": accent }}
             >
               <span className="v-chatroom-rail-glyph">{glyph}</span>
               {locked && (
                 <span className="v-chatroom-rail-lock" aria-hidden="true">▣</span>
+              )}
+              {hasUnread && (
+                <span className="v-chatroom-rail-unread-dot" aria-label="unread" />
               )}
             </button>
           );

@@ -22,11 +22,23 @@ const KIND_GLYPH = {
 };
 
 export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug, isOwner }) {
-  const { emitIntent } = useVerse();
+  const { emitIntent, recipeState } = useVerse();
   const [dismissed, setDismissed] = useState(() => new Set());
 
+  // PHASE 11UX Phase 3 — Persisted dismissals from recipeState are
+  // merged with the session-local set so a suggestion stays hidden
+  // across reloads, not just within the current tab.
+  const persistedDismissed = Array.isArray(recipeState?.dismissed_suggestions)
+    ? new Set(recipeState.dismissed_suggestions.map((d) => String(d.suggestion_slug || "").toLowerCase()))
+    : new Set();
   const list = Array.isArray(suggestedChannels) ? suggestedChannels : [];
-  const visible = list.filter((s) => s && s.slug && !dismissed.has(s.slug));
+  const visible = list.filter((s) => {
+    if (!s || !s.slug) return false;
+    const slugLower = String(s.slug).toLowerCase();
+    if (dismissed.has(s.slug)) return false;
+    if (persistedDismissed.has(slugLower)) return false;
+    return true;
+  });
 
   if (!visible.length) return null;
 
@@ -64,7 +76,15 @@ export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug
     emitIntent({
       type: "DISMISS_SUGGESTED_CHANNEL",
       from: "SuggestedChannelsBlock",
-      payload: { chatroomSlug, channelSlug: suggested.slug },
+      payload: {
+        chatroomSlug,
+        // PHASE 11UX Phase 3 — verseNav reads suggestionSlug (or `slug`)
+        // for the dismissal endpoint. Keep channelSlug for back-compat
+        // with any existing intent listeners.
+        suggestionSlug: suggested.slug,
+        slug: suggested.slug,
+        channelSlug: suggested.slug,
+      },
     });
   };
 
@@ -99,6 +119,7 @@ export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug
             <button
               type="button"
               className="v-suggested-dismiss"
+              data-role="suggested-channel-dismiss"
               onClick={() => onDismiss(suggested)}
               title="Dismiss"
               aria-label={`Dismiss suggestion ${suggested.slug}`}

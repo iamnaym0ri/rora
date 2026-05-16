@@ -137,7 +137,11 @@
       "Bash(echo \"started PID $!\")",
       "Bash(kill 112767)",
       "Bash(echo \"syntax exit=$?\")",
-      "Bash(echo \"vite PID $!\")"
+      "Bash(echo \"vite PID $!\")",
+      "Bash(npx tsc *)",
+      "Bash(npx --prefix rora-frontend tsc --noEmit -p rora-frontend/tsconfig.json)",
+      "Bash(cp /tmp/db_preflight.mjs /home/iamnaym0ri/projects/rora/backend-logic/_preflight_tmp.mjs)",
+      "Bash(rm -f /home/iamnaym0ri/projects/rora/backend-logic/_preflight_tmp.mjs)"
     ]
   },
   "enabledPlugins": {

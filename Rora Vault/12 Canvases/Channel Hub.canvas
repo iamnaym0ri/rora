@@ -1,0 +1,474 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Product Contract.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Current Runtime State.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Runtime Gap Report.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Implementation Handoff.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Operating Model.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Connection Matrix.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c7",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Large Room Network.md",
+      "x": 600,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c8",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Medium Managed Club.md",
+      "x": -900,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c9",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Small One Room World.md",
+      "x": -400,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c10",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Public Community.md",
+      "x": 100,
+      "y": 600,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c11",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Creator Fan Hub.md",
+      "x": 600,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c12",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Private Club.md",
+      "x": -900,
+      "y": 780,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c13",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Friend Group.md",
+      "x": -400,
+      "y": 780,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c14",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Study Project Group.md",
+      "x": 100,
+      "y": 780,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c15",
+      "type": "file",
+      "file": "04 Global Primitives/Design Primitive.md",
+      "x": 600,
+      "y": 780,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c16",
+      "type": "file",
+      "file": "04 Global Primitives/Action Sheet System.md",
+      "x": -900,
+      "y": 960,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c17",
+      "type": "file",
+      "file": "04 Global Primitives/Permission Model.md",
+      "x": -400,
+      "y": 960,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c18",
+      "type": "file",
+      "file": "04 Global Primitives/Visibility Model.md",
+      "x": 100,
+      "y": 960,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c19",
+      "type": "file",
+      "file": "04 Global Primitives/Profile Schema.md",
+      "x": 600,
+      "y": 960,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c20",
+      "type": "file",
+      "file": "04 Global Primitives/Setup Checklist.md",
+      "x": -900,
+      "y": 1140,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c21",
+      "type": "file",
+      "file": "04 Global Primitives/Suggested Objects.md",
+      "x": -400,
+      "y": 1140,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c22",
+      "type": "file",
+      "file": "04 Global Primitives/Activity Overview.md",
+      "x": 100,
+      "y": 1140,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c23",
+      "type": "file",
+      "file": "04 Global Primitives/Role-Aware Empty States.md",
+      "x": 600,
+      "y": 1140,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c24",
+      "type": "file",
+      "file": "04 Global Primitives/Invite Flow.md",
+      "x": -900,
+      "y": 1320,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c25",
+      "type": "file",
+      "file": "04 Global Primitives/Read Unread State.md",
+      "x": -400,
+      "y": 1320,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Channel Hub",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e50",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e51",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e52",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e53",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e54",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e55",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e56",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e57",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c7",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e58",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c8",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e59",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c9",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e60",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c10",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e61",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c11",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e62",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c12",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e63",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c13",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e64",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c14",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e65",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c15",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e66",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c16",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e67",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c17",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e68",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c18",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e69",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c19",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e70",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c20",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e71",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c21",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e72",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c22",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e73",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c23",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e74",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c24",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e75",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c25",
+      "toSide": "top",
+      "label": "contains"
+    }
+  ]
+}

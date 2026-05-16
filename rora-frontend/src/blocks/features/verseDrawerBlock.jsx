@@ -50,7 +50,7 @@ function isChannelHubDrawer(items) {
 }
 
 export default function VerseDrawerBlock({ ui, items }) {
-  const { emitIntent, rawPayload, routeState, currentUserRole } = useVerse();
+  const { emitIntent, rawPayload, routeState, currentUserRole, verseRooms } = useVerse();
 
   const inline = ui?.forceVisible === true;
   const isOverlay = routeState?.overlayOverride?.type === "verseDrawer";
@@ -119,12 +119,30 @@ export default function VerseDrawerBlock({ ui, items }) {
     closeDrawer();
   };
 
+  // PHASE 11UX Phase 1 — Resolve a manifest-starter drawer item back to
+  // the live `verse_chat_rooms` row so SELECT_CHANNEL / ENTER_CHAT_ROOM
+  // carry the real numeric IDs the backend chat path needs. Without this
+  // the drawer falls back to slug-only payloads and `activeChannelId`
+  // stays null.
+  const liveRoomBySlug = (slug) => {
+    if (!slug || !Array.isArray(verseRooms)) return null;
+    const norm = String(slug).toLowerCase();
+    return verseRooms.find((r) => String(r?.name || "").toLowerCase() === norm) || null;
+  };
+
+  const liveChannelInRoom = (room, channelSlug) => {
+    if (!room || !channelSlug || !Array.isArray(room.channels)) return null;
+    const norm = String(channelSlug).toLowerCase();
+    return room.channels.find((c) => String(c?.slug || "").toLowerCase() === norm) || null;
+  };
+
   const selectRoom = (item) => {
+    const liveRoom = liveRoomBySlug(item.payload?.roomSlug);
     emitIntent({
       type: "ENTER_CHAT_ROOM",
       from: "VerseDrawerBlock",
       payload: {
-        room: {
+        room: liveRoom || {
           slug: item.payload?.roomSlug,
           name: item.payload?.roomName,
           glyph: item.payload?.glyph,
@@ -134,14 +152,17 @@ export default function VerseDrawerBlock({ ui, items }) {
   };
 
   const selectChannel = (item) => {
+    const liveRoom = liveRoomBySlug(item.payload?.roomSlug);
+    const liveChannel = liveChannelInRoom(liveRoom, item.payload?.channelSlug);
     emitIntent({
       type: "SELECT_CHANNEL",
       from: "VerseDrawerBlock",
       payload: {
+        channelId: liveChannel?.id != null ? Number(liveChannel.id) : null,
         channelKey: `${item.payload?.roomSlug}:${item.payload?.channelSlug}`,
         chatroomSlug: item.payload?.roomSlug,
         channelSlug:  item.payload?.channelSlug,
-        channel: {
+        channel: liveChannel || {
           slug: item.payload?.channelSlug,
           name: item.payload?.channelName,
           kind: item.payload?.kind,
@@ -251,10 +272,21 @@ export default function VerseDrawerBlock({ ui, items }) {
           })}
       </div>
 
-      {isOwner && resolvedItems.some((i) => i.type === "channelHubOwnerAction") && (
+      {resolvedItems.some((i) => i.type === "channelHubOwnerAction") && (
         <div className="v-drawer-foot">
           {resolvedItems
             .filter((i) => i.type === "channelHubOwnerAction")
+            // PHASE 11UX Phase 3 — Owner-create actions are hidden from
+            // non-owners; settings is universally reachable; invite stays
+            // visible so the sheet's own permission gate can show the
+            // "owner-only" locked variant honestly (instead of the action
+            // looking totally absent on a non-owner's mobile drawer).
+            .filter((i) => {
+              const intent = String(i.payload?.intent || "");
+              if (intent === "OPEN_VERSE_SETTINGS") return true;
+              if (intent === "OPEN_INVITE_SHEET")   return true;
+              return isOwner;
+            })
             .map((action, index) => (
               <button
                 key={`owner-action-${index}`}

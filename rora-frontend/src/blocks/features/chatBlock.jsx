@@ -111,9 +111,36 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
   const runtime = useVerseRuntime();
   const chatPresencePolicy = useVerseBehavior("chat.presence");
   const atmosphere = ui?.atmosphere || "open";
-  const isOwner = currentUserRole === "owner";
+  const role = String(currentUserRole || "").toLowerCase();
+  const isOwner = role === "owner";
+  const isMod = role === "mod" || role === "moderator";
   const isAnnouncementMode = atmosphere === "announcement";
-  const canPost = !isAnnouncementMode || isOwner;
+  // PHASE 11UX Phase 2 — Composer / restricted-state alignment.
+  // The composer is the user-facing reflection of the backend
+  // write_policy + posting_mode. Backend remains authority (sendChatMessage
+  // re-checks via checkChannelWriteAllowed); the UI must not show a
+  // writable composer when the backend will reject the send. Read the
+  // active channel from the data prop the ChannelStage forwards.
+  const activeChannelForPolicy = data?.activeChannel || data?.channel || null;
+  const channelWritePolicy = String(
+    activeChannelForPolicy?.write_policy || activeChannelForPolicy?.writePolicy || "",
+  ).toLowerCase();
+  const channelPostingMode = String(
+    activeChannelForPolicy?.posting_mode || activeChannelForPolicy?.postingMode || "",
+  ).toLowerCase();
+  const channelKindLower = String(
+    activeChannelForPolicy?.kind || activeChannelForPolicy?.channel_kind || "",
+  ).toLowerCase();
+  const policyAnnounce = channelPostingMode === "announcements"
+    || channelKindLower === "announcements"
+    || channelKindLower === "rules";
+  const canPost = (() => {
+    if (isAnnouncementMode || policyAnnounce) return isOwner;
+    if (channelWritePolicy === "owner") return isOwner;
+    if (channelWritePolicy === "mod") return isOwner || isMod;
+    // members / "" / unknown → allow (backend remains authority).
+    return true;
+  })();
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [threadMeta, setThreadMeta] = useState(data?.thread || null);
   const [text, setText] = useState("");

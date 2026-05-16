@@ -1,0 +1,147 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "02 Main V2/Main V2 Architecture.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "02 Main V2/Auth And Sessions.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "02 Main V2/Profiles And Subaccounts.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "02 Main V2/Feed And Content.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "02 Main V2/DMs And Messaging.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "02 Main V2/Settings And Notifications.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "02 Main V2/Verse Hub And Discovery.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "02 Main V2/Recommendations.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Main App",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e81",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e82",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e83",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e84",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e85",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e86",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e87",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    }
+  ]
+}

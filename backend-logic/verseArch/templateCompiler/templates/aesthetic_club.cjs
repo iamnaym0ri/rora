@@ -201,7 +201,62 @@ const BUILDER_CONFIG_SCHEMA = {
   recipeStarter: {
     type: 'string', required: false, maxLength: 40,
     pattern: /^[a-z][a-z0-9_]*$/
-  }
+  },
+
+  // PHASE 11UX Phase 3 — Recipe scale mode. Sits between archetype and
+  // variant in the Strict Model (Archetype → Mode → Recipe → Variant).
+  // Mode affects scale/capacity defaults: starter rooms/channels,
+  // density, member-rail style, suggested cluster size. Not casually
+  // mutable: changing mode is a structural migration, not a setting.
+  mode: {
+    type: 'string', required: false, maxLength: 16,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+  // PHASE 11UX Phase 3 — Recipe variant. Recipe-safe configuration layer.
+  // Each variant is a community archetype (friend_group, private_club,
+  // public_community, creator_fan_hub, study_project_group) with its own
+  // starter defaults / visibility posture / suggested cluster.
+  variant: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+
+  // PHASE 11UX Phase 3 — Design Primitive v1.
+  // Owner-supplied per-Verse design customization. The recipe declares
+  // `allowedDesignControls`; the compiler validates each control against
+  // the allow-list, drops unknown/invalid controls (recording a warning),
+  // and emits the resolved set into `manifest.runtime.designTokens`.
+  // Channel Hub blocks bind to the resulting CSS custom properties via
+  // verse-channel-hub.css, so two Verses on the same recipe + starter can
+  // look visually distinct without any code changes.
+  //
+  // Field shape:
+  //   palette:        named preset (rora_teal | sunset | violet | mono |
+  //                   ocean | ember). Drives accent + surface backgrounds.
+  //   accent:         #RRGGBB override. When set, overrides palette accent.
+  //   surface:        dark | midnight | slate | dim | dawn. Background bucket.
+  //   density:        compact | comfortable | spacious. Row heights.
+  //   typography:     system | inter | serif | mono_display. Font stack.
+  //   railStyle:      flat | hairline | elevated. Room rail surface.
+  //   channelRowStyle:rounded | minimal | tag. Channel row chrome.
+  //   memberRailStyle:list | grid | initials. Member rail layout.
+  //   navigationSkin: rails | rails_dense | tabs (when mode allows).
+  //   banner:         optional URL pointing to a verse banner image.
+  designProfile: {
+    type: 'object', required: false,
+    shape: {
+      palette:         { type: 'string', maxLength: 24 },
+      accent:          { type: 'string', maxLength: 9 },
+      surface:         { type: 'string', maxLength: 16 },
+      density:         { type: 'string', maxLength: 16 },
+      typography:      { type: 'string', maxLength: 16 },
+      railStyle:       { type: 'string', maxLength: 16 },
+      channelRowStyle: { type: 'string', maxLength: 16 },
+      memberRailStyle: { type: 'string', maxLength: 16 },
+      navigationSkin:  { type: 'string', maxLength: 16 },
+      banner:          { type: 'string', maxLength: 2000 },
+    },
+  },
 };
 
 // ──────────────────────────────────────────────────────────────────────────

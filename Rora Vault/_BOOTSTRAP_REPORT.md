@@ -1,3 +1,11 @@
+---
+source: audit-derived
+type: report
+status: historical
+related:
+  - [[Rora Command Center]]
+---
+
 # Rora Vault Bootstrap Report
 
 Timestamp: 2026-05-13T00:00:00-07:00

@@ -1,17 +1,13 @@
 ---
 source: editorial
-type: question
-status: stub
+type: bridge
+status: implemented
+related:
+  - [[Open Questions]]
 ---
 
 # Open Questions
 
-*Stub — content to be provided by founder. This note exists as a placeholder for wikilink targets.*
+> This note has moved to [[Open Questions]].
 
-## Connection Map
-
-### Parent
-- [[Rora Command Center]]
-
-### Used By / Children
-- (none yet)
+New path: `01 Platform/Open Questions.md`.

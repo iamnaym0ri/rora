@@ -9,7 +9,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
 import { useVerse, useVerseManifest, useVerseBlockMode } from "./verseContext.js";
@@ -70,6 +70,15 @@ export default function Verse({ payload }) {
     const regionPolicy = (runtime.regionPolicy && typeof runtime.regionPolicy === 'object')
       ? runtime.regionPolicy
       : null;
+    // PHASE 11UX Phase 3 — Design Primitive v1 tokens. The compiler emits
+    // a resolved CSS-variable map (accent, surfaces, typography, density,
+    // rail/row/member tokens). We stamp them as inline custom properties
+    // on the verse-surface root so verse-channel-hub.css can read them via
+    // var(--rora-accent), var(--rora-bg-base), etc. Each block consumes
+    // tokens through the CSS — no per-block JS plumbing required.
+    const designTokens = (runtime.designTokens && typeof runtime.designTokens === 'object')
+      ? runtime.designTokens
+      : null;
     return {
       accentColor,
       tone,
@@ -78,8 +87,38 @@ export default function Verse({ payload }) {
       defaultSurface: runtime.defaultSurface || null,
       regionPolicy,
       regionPolicyShape: regionPolicy ? regionPolicy.shape || null : null,
+      designTokens,
+      navigationSkin: (designTokens && designTokens.navigationSkin) || runtime.navigationModel || null,
     };
   }, [features, manifest?.runtime, payload.tone]);
+
+  const designStyle = useMemo(() => {
+    if (blockMode !== "self_verse") return undefined;
+    const t = compiledTheme.designTokens;
+    const baseAccent = compiledTheme.accentColor;
+    const style = {};
+    if (baseAccent) style["--verse-accent"] = baseAccent;
+    if (!t) return Object.keys(style).length ? style : undefined;
+    if (t.accent)            style["--rora-accent"]              = t.accent;
+    if (t.accentSoft)        style["--rora-accent-soft"]         = t.accentSoft;
+    if (t.accentStrong)      style["--rora-accent-strong"]       = t.accentStrong;
+    if (t.bgBase)            style["--rora-bg-base"]             = t.bgBase;
+    if (t.bgRail)            style["--rora-bg-rail"]             = t.bgRail;
+    if (t.bgStage)           style["--rora-bg-stage"]            = t.bgStage;
+    if (t.bgElevated)        style["--rora-bg-elevated"]         = t.bgElevated;
+    if (t.textBase)          style["--rora-text-base"]           = t.textBase;
+    if (t.fontDisplay)       style["--rora-font-display"]        = t.fontDisplay;
+    if (t.fontBody)          style["--rora-font-body"]           = t.fontBody;
+    if (t.densityRow)        style["--rora-density-row"]         = t.densityRow;
+    if (t.densityRowTouch)   style["--rora-density-row-touch"]   = t.densityRowTouch;
+    if (t.railBorder)        style["--rora-rail-border"]         = t.railBorder;
+    if (t.railShadow)        style["--rora-rail-shadow"]         = t.railShadow;
+    if (t.channelRowRadius)  style["--rora-channel-row-radius"]  = t.channelRowRadius;
+    if (t.channelRowPad)     style["--rora-channel-row-pad"]     = t.channelRowPad;
+    if (t.memberRowGap)      style["--rora-member-row-gap"]      = t.memberRowGap;
+    if (t.banner)            style["--rora-banner-url"]          = `url(${t.banner})`;
+    return Object.keys(style).length ? style : undefined;
+  }, [blockMode, compiledTheme]);
 
   // creates region buckets to hold blocks
   const regionBuckets = {};
@@ -245,6 +284,24 @@ export default function Verse({ payload }) {
     };                    
   }
 
+  // PHASE 11UX Phase 4 — Adaptive Verse Command Panel hotkey.
+  // Cmd/Ctrl+K opens the command panel from anywhere in the Verse,
+  // including form inputs. This matches the Discord/Slack/VS Code
+  // convention where the command palette is globally reachable and
+  // takes precedence over the literal 'k' keystroke. Users who need
+  // to type a literal Cmd+K (rare) can fall through the panel.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onKey = (event) => {
+      const isCmdK = (event.metaKey || event.ctrlKey) && (event.key === "k" || event.key === "K");
+      if (!isCmdK) return;
+      event.preventDefault();
+      emitIntent({ type: "OPEN_COMMAND_PANEL", from: "VerseHotkey", payload: {} });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [emitIntent]);
+
   const overlay = routeState?.overlayOverride || null;
 
   let OverlayNode = null;
@@ -342,9 +399,9 @@ export default function Verse({ payload }) {
        data-style-profile={blockMode === "self_verse" ? (compiledTheme.styleProfile || undefined) : undefined}
        data-default-surface={blockMode === "self_verse" ? (compiledTheme.defaultSurface || undefined) : undefined}
        data-region-policy={blockMode === "self_verse" ? (compiledTheme.regionPolicyShape || undefined) : undefined}
-       style={blockMode === "self_verse" && compiledTheme.accentColor
-         ? { "--verse-accent": compiledTheme.accentColor }
-         : undefined}
+       data-navigation-skin={blockMode === "self_verse" ? (compiledTheme.navigationSkin || undefined) : undefined}
+       data-member-rail-layout={blockMode === "self_verse" ? (compiledTheme.designTokens?.memberRailLayout || undefined) : undefined}
+       style={designStyle}
      >
         {renderLayout()}
      </div>

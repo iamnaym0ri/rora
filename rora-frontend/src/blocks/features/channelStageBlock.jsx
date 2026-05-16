@@ -9,7 +9,8 @@ import ChatBlock from "./chatBlock.jsx";
 import { useVerse } from "../../verseContext.js";
 
 export default function ChannelStageBlock(props) {
-  const { routeState } = useVerse();
+  const { routeState, recipeState, emitIntent, currentUserRole } = useVerse();
+  const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
 
   const activeRoomId    = routeState?.activeRoomId    ?? null;
   const activeChannelId = routeState?.activeChannelId ?? null;
@@ -18,6 +19,14 @@ export default function ChannelStageBlock(props) {
   const activeChatroomSlug = routeState?.activeChatroomSlug || null;
   const activeRoom    = routeState?.activeRoom    || null;
   const activeChannel = routeState?.activeChannel || null;
+
+  // PHASE 11UX Phase 3 — Pinned strip data. Filter the verse-wide pin set
+  // down to the active channel. Empty pin list → no strip rendered.
+  const pinsForChannel = useMemo(() => {
+    if (activeChannelId == null) return [];
+    const all = Array.isArray(recipeState?.pins) ? recipeState.pins : [];
+    return all.filter((p) => Number(p.channel_id) === Number(activeChannelId));
+  }, [recipeState?.pins, activeChannelId]);
 
   const data = useMemo(() => ({
     ...(props.data || {}),
@@ -28,7 +37,12 @@ export default function ChannelStageBlock(props) {
     channelKey: activeChannelKey || props.data?.channelKey || null,
     chatroomSlug: activeChatroomSlug || props.data?.chatroomSlug || null,
     channelSlug: activeChannelSlug || props.data?.channelSlug || null,
-  }), [props.data, activeRoom, activeRoomId, activeChannelId, activeChannelKey, activeChatroomSlug, activeChannelSlug]);
+    // PHASE 11UX Phase 2 — Pass the live active channel so ChatBlock can
+    // honor its write_policy / read_policy / posting_mode when deciding
+    // whether to show a writable composer or the RestrictedComposerBlock.
+    activeChannel: activeChannel || props.data?.activeChannel || null,
+    channel: activeChannel || props.data?.channel || null,
+  }), [props.data, activeRoom, activeRoomId, activeChannelId, activeChannelKey, activeChatroomSlug, activeChannelSlug, activeChannel]);
 
   const ui = useMemo(() => {
     const baseUi = props.ui || {};
@@ -53,5 +67,71 @@ export default function ChannelStageBlock(props) {
     channelKey: activeChannelKey || props.behavior?.channelKey || null,
   }), [props.behavior, activeRoomId, activeChannelId, activeChannelKey]);
 
-  return <ChatBlock {...props} data={data} ui={ui} behavior={behavior} />;
+  const openPinned = () => {
+    emitIntent({
+      type: "OPEN_PINNED_PANEL",
+      from: "ChannelStageBlock",
+      payload: { channelId: activeChannelId, channelSlug: activeChannelSlug },
+    });
+  };
+
+  const showPinnedStrip = pinsForChannel.length > 0
+    || (activeChannel && String(activeChannel.kind || "").toLowerCase() === "rules");
+
+  return (
+    <div className="v-channel-stage" data-role="channel-stage">
+      {showPinnedStrip && (
+        <div
+          className="v-channel-stage-pins"
+          data-role="pinned-strip"
+          data-channel-kind={activeChannel?.kind || "text"}
+          data-pin-count={pinsForChannel.length}
+        >
+          <button
+            type="button"
+            className="v-channel-stage-pins-summary"
+            onClick={openPinned}
+            data-role="pinned-summary"
+            aria-label={`Open pinned items (${pinsForChannel.length})`}
+          >
+            <span className="v-channel-stage-pins-icon" aria-hidden="true">📌</span>
+            <span className="v-channel-stage-pins-label">
+              {pinsForChannel.length > 0
+                ? `${pinsForChannel.length} pinned`
+                : (activeChannel?.kind === "rules" ? "Read rules" : "Pinned")}
+            </span>
+            {pinsForChannel[0] && (
+              <span className="v-channel-stage-pins-preview" title={pinsForChannel[0].title || pinsForChannel[0].body || ""}>
+                {String(pinsForChannel[0].title || pinsForChannel[0].body || "").slice(0, 80)}
+              </span>
+            )}
+            <span className="v-channel-stage-pins-chev" aria-hidden="true">›</span>
+          </button>
+          {isOwner && activeChannelId != null && (
+            <button
+              type="button"
+              className="v-channel-stage-pins-add"
+              data-role="pinned-add"
+              onClick={() => emitIntent({
+                type: "PIN_MESSAGE",
+                from: "ChannelStageBlock",
+                payload: {
+                  channelId: activeChannelId,
+                  kind: "note",
+                  body: typeof window !== "undefined"
+                    ? window.prompt("Pin a note for this channel (members will see it).")
+                    : null,
+                },
+              })}
+              title="Pin a note"
+              aria-label="Pin a note"
+            >
+              +
+            </button>
+          )}
+        </div>
+      )}
+      <ChatBlock {...props} data={data} ui={ui} behavior={behavior} />
+    </div>
+  );
 }

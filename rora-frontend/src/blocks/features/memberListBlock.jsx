@@ -25,20 +25,24 @@ function pickAvatarGlyph(name) {
 function groupMembers(members, currentUserId, ownerUserId, currentUserRole) {
   const owners = [];
   const mods   = [];
-  const online = [];
-  const offline = [];
+  // PHASE 11UX Phase 3 — Presence is not a truthful signal yet, so the
+  // rail uses an honest "EVERYONE" bucket for members instead of fake
+  // online/offline groups. Per the spec: "Do not fake presence."
+  const everyone = [];
   const seen = new Set();
   const list = Array.isArray(members) ? members : [];
   list.forEach((m) => {
     if (!m || m.id == null) return;
-    if (seen.has(m.id)) return;
-    seen.add(m.id);
+    if (seen.has(Number(m.id))) return;
+    seen.add(Number(m.id));
     const role = String(m.role || "").toLowerCase();
-    const presence = String(m.presence || (m.online ? "online" : "offline")).toLowerCase();
-    if (role === "owner") owners.push({ ...m, role, presence });
-    else if (role === "mod" || role === "moderator") mods.push({ ...m, role, presence });
-    else if (presence === "online" || presence === "active") online.push({ ...m, role, presence });
-    else offline.push({ ...m, role, presence });
+    const hasPresence = m.presence != null;
+    const presence = hasPresence ? String(m.presence).toLowerCase() : null;
+    const isOwnerRole = role === "owner" || Number(m.id) === Number(ownerUserId);
+    const enriched = { ...m, role: isOwnerRole ? "owner" : role, presence };
+    if (isOwnerRole) owners.push(enriched);
+    else if (role === "mod" || role === "moderator") mods.push(enriched);
+    else everyone.push(enriched);
   });
   // Owner self-row: if current user is owner and no owner rendered, inject.
   if (currentUserRole === "owner" && currentUserId != null && !owners.some((m) => Number(m.id) === Number(currentUserId))) {
@@ -46,23 +50,31 @@ function groupMembers(members, currentUserId, ownerUserId, currentUserRole) {
       id: currentUserId,
       name: "You",
       role: "owner",
-      presence: "online",
+      presence: null,
       isCurrentUser: true,
     });
   } else if (ownerUserId != null && !owners.some((m) => Number(m.id) === Number(ownerUserId))) {
-    owners.unshift({ id: ownerUserId, name: "Owner", role: "owner", presence: "online" });
+    owners.unshift({ id: ownerUserId, name: "Owner", role: "owner", presence: null });
   }
-  return { owners, mods, online, offline };
+  return { owners, mods, everyone };
 }
 
 function MemberRow({ member }) {
+  // PHASE 11UX Phase 3 — Presence dot only renders when we have a real
+  // presence signal. Otherwise the rail stays silent rather than lying.
   const presenceClass = member.presence === "online" || member.presence === "active"
     ? "is-online"
-    : "is-offline";
+    : member.presence === "offline" ? "is-offline" : "is-unknown";
   return (
-    <div className="v-member-row" data-role="member-row" data-presence={member.presence}>
-      <span className={`v-member-dot ${presenceClass}`} aria-hidden="true" />
-      <span className="v-member-avatar" aria-hidden="true">{pickAvatarGlyph(member.name)}</span>
+    <div className="v-member-row" data-role="member-row" data-presence={member.presence || "unknown"}>
+      {member.presence != null && (
+        <span className={`v-member-dot ${presenceClass}`} aria-hidden="true" />
+      )}
+      {member.avatar_url ? (
+        <img className="v-member-avatar-img" src={member.avatar_url} alt="" />
+      ) : (
+        <span className="v-member-avatar" aria-hidden="true">{pickAvatarGlyph(member.name)}</span>
+      )}
       <span className="v-member-name">
         {member.isCurrentUser ? `${member.name} · you` : member.name}
       </span>
@@ -109,17 +121,31 @@ export default function MemberListBlock({ ui }) {
       || (currentUserRole === "owner" ? "You" : "Member");
   }, [userSubAccount, currentUserRole]);
 
+  // PHASE 11UX Phase 3 — Live verse membership now reaches the rail via
+  // rawPayload.verse.members on first hydrate (see verseService.verse()).
+  // Each row carries { id, role, display_name, username, avatar_url }.
+  // Presence (online/offline) is not yet truthful; we omit the dot when
+  // there's no presence signal rather than fake one.
   const memberSource = useMemo(() => {
+    const members = rawPayload?.verse?.members;
+    if (Array.isArray(members) && members.length) {
+      return members.map((m) => ({
+        ...m,
+        name: m.display_name || m.username || `User ${m.id}`,
+      }));
+    }
     const presence = rawPayload?.verse?.presenceMembers;
     if (Array.isArray(presence)) return presence;
-    const members = rawPayload?.verse?.members;
-    if (Array.isArray(members)) return members;
     return [];
-  }, [rawPayload?.verse?.presenceMembers, rawPayload?.verse?.members]);
+  }, [rawPayload?.verse?.members, rawPayload?.verse?.presenceMembers]);
 
   // Ensure the current user is in the list when they're the owner — the
   // predefined source might not include them in the presence roster but
   // the user *is* here, by definition.
+  //
+  // PHASE 11UX Phase 4 — Synthetic self-row carries no presence. There is
+  // no real presence pubsub yet, and the prior "online" fallback was a
+  // lie that contradicted the audit's "do not fake presence" requirement.
   const augmented = useMemo(() => {
     if (currentUserId == null) return memberSource;
     if (memberSource.some((m) => Number(m?.id) === Number(currentUserId))) return memberSource;
@@ -129,7 +155,7 @@ export default function MemberListBlock({ ui }) {
         id: currentUserId,
         name: currentUserName,
         role: currentUserRole || "member",
-        presence: "online",
+        presence: null,
         isCurrentUser: true,
       },
     ];
@@ -141,8 +167,7 @@ export default function MemberListBlock({ ui }) {
   );
 
   const totalVisible =
-    grouped.owners.length + grouped.mods.length +
-    grouped.online.length + grouped.offline.length;
+    grouped.owners.length + grouped.mods.length + grouped.everyone.length;
 
   const onInvite = () => {
     emitIntent({ type: "OPEN_INVITE_SHEET", from: "MemberListBlock" });
@@ -156,10 +181,9 @@ export default function MemberListBlock({ ui }) {
       </div>
 
       <div className="v-member-rail-body">
-        <MemberGroup label="OWNERS" members={grouped.owners} />
-        <MemberGroup label="MODS"   members={grouped.mods} />
-        <MemberGroup label="ONLINE" members={grouped.online} />
-        <MemberGroup label="OFFLINE" members={grouped.offline} />
+        <MemberGroup label="OWNERS"  members={grouped.owners} />
+        <MemberGroup label="MODS"    members={grouped.mods} />
+        <MemberGroup label="MEMBERS" members={grouped.everyone} />
 
         {totalVisible <= 1 && (
           <div className="v-member-rail-aside">nobody else here yet — invite someone.</div>

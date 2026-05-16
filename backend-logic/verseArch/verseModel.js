@@ -3673,6 +3673,233 @@ export async function listVerseSetupTasksForUser({ verseId, userId }) {
   return data || [];
 }
 
+// PHASE 11UX Phase 3 — Read marker rollup helpers.
+// listVerseChannelReadsForUser returns the user's last_read_at per channel
+// in the verse, so the room/channel rails can compute unread badges in a
+// single fetch instead of N round-trips.
+export async function listVerseChannelReadsForUser({ verseId, userId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_channel_reads")
+    .select("channel_id, user_id, verse_id, last_read_at, muted")
+    .eq("verse_id", verseId)
+    .eq("user_id",  userId);
+  if (error) throw error;
+  return data || [];
+}
+
+// listLatestChannelMessageAt returns the latest verse_chat_messages.created_at
+// per channel in the verse — used together with listVerseChannelReadsForUser
+// to compute unread (latest > last_read_at). Best-effort; an empty array
+// here just means "no messages anywhere yet."
+export async function listLatestChannelMessageAt({ verseId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_messages")
+    .select("channel_id, created_at")
+    .not("channel_id", "is", null)
+    .in("channel_id", (
+      await supabase
+        .from("verse_chat_channels")
+        .select("id")
+        .eq("verse_id", verseId)
+    ).data?.map((c) => Number(c.id)) || [])
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const latest = new Map();
+  for (const row of data || []) {
+    const cid = Number(row.channel_id);
+    if (!latest.has(cid)) latest.set(cid, row.created_at);
+  }
+  return Array.from(latest.entries()).map(([channelId, lastAt]) => ({
+    channel_id:  channelId,
+    last_msg_at: lastAt,
+  }));
+}
+
+// PHASE 11UX Phase 3 — Pinned messages/notes/rules per channel.
+export async function listVerseChannelPins({ channelId }) {
+  const { data, error } = await supabase
+    .from("verse_channel_pins")
+    .select("id, channel_id, verse_id, message_id, kind, title, body, pinned_by, pinned_at, sort_index")
+    .eq("channel_id", channelId)
+    .order("sort_index", { ascending: true })
+    .order("pinned_at",  { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function listVerseChannelPinsForVerse({ verseId }) {
+  const { data, error } = await supabase
+    .from("verse_channel_pins")
+    .select("id, channel_id, verse_id, message_id, kind, title, body, pinned_by, pinned_at, sort_index")
+    .eq("verse_id", verseId);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function insertVerseChannelPin({ channelId, verseId, messageId, kind, title, body, pinnedBy, sortIndex }) {
+  // verse_chat_messages.id is uuid in this database; pass through as string.
+  const row = {
+    channel_id:  channelId,
+    verse_id:    verseId,
+    message_id:  messageId != null ? String(messageId) : null,
+    kind:        kind || "message",
+    title:       title || null,
+    body:        body  || null,
+    pinned_by:   pinnedBy,
+    sort_index:  Number.isFinite(sortIndex) ? Number(sortIndex) : 0,
+  };
+  const { data, error } = await supabase
+    .from("verse_channel_pins")
+    .insert([row])
+    .select("id, channel_id, verse_id, message_id, kind, title, body, pinned_by, pinned_at, sort_index")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteVerseChannelPin({ pinId }) {
+  const { data, error } = await supabase
+    .from("verse_channel_pins")
+    .delete()
+    .eq("id", pinId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// PHASE 11UX Phase 3 — Dismissed suggestions persistence.
+export async function listVerseDismissedSuggestions({ verseId, userId }) {
+  const { data, error } = await supabase
+    .from("verse_dismissed_suggestions")
+    .select("verse_id, user_id, suggestion_slug, dismissed_at")
+    .eq("verse_id", verseId)
+    .eq("user_id",  userId);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function upsertVerseDismissedSuggestion({ verseId, userId, suggestionSlug }) {
+  const row = {
+    verse_id:        verseId,
+    user_id:         userId,
+    suggestion_slug: String(suggestionSlug || "").trim().toLowerCase().slice(0, 40),
+    dismissed_at:    new Date().toISOString(),
+  };
+  if (!row.suggestion_slug) throw new Error("Missing suggestion slug");
+  const { data, error } = await supabase
+    .from("verse_dismissed_suggestions")
+    .upsert([row], { onConflict: "verse_id,user_id,suggestion_slug" })
+    .select("verse_id, user_id, suggestion_slug, dismissed_at")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// PHASE 11UX Phase 3 — Channel access requests.
+export async function listVerseChannelAccessRequests({ verseId, status = "pending" }) {
+  let q = supabase
+    .from("verse_channel_access_requests")
+    .select("id, verse_id, channel_id, user_id, note, status, requested_at, resolved_at, resolved_by");
+  q = q.eq("verse_id", verseId);
+  if (status && status !== "all") q = q.eq("status", status);
+  q = q.order("requested_at", { ascending: false });
+  const { data, error } = await q;
+  if (error) throw error;
+  return data || [];
+}
+
+export async function insertVerseChannelAccessRequest({ verseId, channelId, userId, note }) {
+  const row = {
+    verse_id:   verseId,
+    channel_id: channelId,
+    user_id:    userId,
+    note:       note ? String(note).slice(0, 240) : null,
+    status:     "pending",
+  };
+  const { data, error } = await supabase
+    .from("verse_channel_access_requests")
+    .insert([row])
+    .select("id, verse_id, channel_id, user_id, note, status, requested_at")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function resolveVerseChannelAccessRequest({ requestId, resolverUserId, status }) {
+  if (status !== "approved" && status !== "denied" && status !== "cancelled") {
+    throw new Error("Invalid request resolution status");
+  }
+  const patch = {
+    status,
+    resolved_at: new Date().toISOString(),
+    resolved_by: resolverUserId,
+  };
+  const { data, error } = await supabase
+    .from("verse_channel_access_requests")
+    .update(patch)
+    .eq("id", requestId)
+    .select("id, verse_id, channel_id, user_id, note, status, requested_at, resolved_at, resolved_by")
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// PHASE 11UX Phase 3 — Channel soft-archive (flips verse_chat_channels.status).
+export async function archiveVerseChannel({ channelId }) {
+  const { data, error } = await supabase
+    .from("verse_chat_channels")
+    .update({ status: "archived", updated_at: new Date().toISOString() })
+    .eq("id", channelId)
+    .select(VERSE_CHANNEL_SELECT_COLS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
+// to render truthful owner / mod / member groups instead of a static
+// placeholder set). Caller is expected to be a verse member.
+export async function listVerseMembershipsForRail({ verseId }) {
+  const { data: memberRows, error: memErr } = await supabase
+    .from("verse_memberships")
+    .select("id, verse_id, user_id, subaccount_id, role, status, joined_at")
+    .eq("verse_id", verseId)
+    .eq("status",   "active")
+    .order("joined_at", { ascending: true });
+  if (memErr) throw memErr;
+  const rows = memberRows || [];
+  if (rows.length === 0) return [];
+
+  const userIds = [...new Set(rows.map((r) => Number(r.user_id)).filter(Number.isFinite))];
+  const { data: subRows, error: subErr } = await supabase
+    .from("verse_sub_accounts")
+    .select("id, user_id, profiledata")
+    .in("user_id", userIds);
+  if (subErr) throw subErr;
+
+  const profileByUser = new Map();
+  for (const s of subRows || []) {
+    if (!profileByUser.has(Number(s.user_id))) {
+      profileByUser.set(Number(s.user_id), s.profiledata || {});
+    }
+  }
+
+  return rows.map((r) => {
+    const pd = profileByUser.get(Number(r.user_id)) || {};
+    return {
+      id:           Number(r.user_id),
+      membership_id: Number(r.id),
+      subaccount_id: r.subaccount_id != null ? Number(r.subaccount_id) : null,
+      role:         String(r.role || "member"),
+      joined_at:    r.joined_at || null,
+      display_name: pd.displayName || pd.display_name || pd.username || null,
+      username:     pd.username || null,
+      avatar_url:   pd.pfp || pd.avatar || pd.avatar_url || null,
+    };
+  });
+}
+
 export async function sendRoomMessageByRoomId({
   roomId,
   verseType,

@@ -524,6 +524,57 @@ export default function VerseNav() {
     }
   }, [rawPayload?.verse?.rooms, resolvedVerseId, verseRouteUnauthorized]);
 
+  // PHASE 11UX Phase 3 — Recipe-state slice for the Channel Hub recipe.
+  // One fetch returns per-user reads, latest-message timestamps, setup
+  // tasks, pins, dismissed suggestions, and access requests so blocks can
+  // render truthful unread badges / pinned strips / hidden suggestions on
+  // first paint instead of a placeholder "no state yet" look.
+  const [recipeState, setRecipeState] = useState(null);
+  const refreshRecipeState = useCallback(async () => {
+    if (verseRouteUnauthorized || !resolvedVerseId) return null;
+    try {
+      const res = await axios.get(`/verses/${resolvedVerseId}/recipeState`);
+      const next = res?.data?.recipe_state || null;
+      setRecipeState(next);
+      return next;
+    } catch {
+      return null;
+    }
+  }, [resolvedVerseId, verseRouteUnauthorized]);
+  // Auto-refresh recipe state whenever we land on a new verse.
+  useEffect(() => {
+    if (!resolvedVerseId) return;
+    void refreshRecipeState();
+  }, [resolvedVerseId, refreshRecipeState]);
+
+  // PHASE 11UX Phase 3 — Mark a channel read. Fires a POST to the read
+  // marker endpoint and patches the local recipeState.reads cache so the
+  // unread dot disappears immediately. 501 (helper missing) is swallowed
+  // so degraded builds don't toast a recurring error on every channel
+  // switch.
+  const markChannelRead = useCallback(async (channelId) => {
+    if (!resolvedVerseId || !Number.isFinite(Number(channelId))) return;
+    const nowIso = new Date().toISOString();
+    setRecipeState((prev) => {
+      const reads = Array.isArray(prev?.reads) ? prev.reads.slice() : [];
+      const idx = reads.findIndex((r) => Number(r.channel_id) === Number(channelId));
+      const row = { channel_id: Number(channelId), last_read_at: nowIso };
+      if (idx >= 0) reads[idx] = { ...reads[idx], ...row };
+      else reads.push(row);
+      return { ...(prev || {}), reads };
+    });
+    try {
+      await axios.post(`/verses/${resolvedVerseId}/channels/${channelId}/read`, {
+        last_read_at: nowIso,
+      });
+    } catch (err) {
+      const code = err?.response?.status;
+      if (code === 501) return; // helper not present — defer silently
+      // For other errors, leave the optimistic update; the user can see
+      // unread again on next hydrate if the server actually failed.
+    }
+  }, [resolvedVerseId]);
+
   const applyVerseUpdate = useCallback((updatedVerse) => {
     if (!updatedVerse || typeof updatedVerse !== "object") return;
     setRawPayload((prev) => {
@@ -1276,8 +1327,14 @@ export default function VerseNav() {
     const firstChannel = (Array.isArray(firstRoom.channels) && firstRoom.channels[0]) || null;
     const roomLabel = firstRoom.name || "Room";
     const roomKey = String(firstRoom.name || firstRoom.slug || "").toLowerCase();
-    setRouteState((s) => ({
-      ...s,
+    // PHASE 11UX Phase 1 — Persist bootstrapped active room/channel into
+    // location.state too. The state-sync useEffect at line ~404 resets
+    // routeState from location.state on every navigation; if we only call
+    // setRouteState here, a later navigate (e.g. from the verseId sync
+    // effect or the aesthetic-tablet effect) wipes the bootstrap fields.
+    // Persisting via navigate(replace) makes the bootstrap survive.
+    const nextState = {
+      ...(routeStateRef.current || {}),
       activeRoomId: Number(firstRoom.id) || null,
       activeRoomKey: roomKey,
       activeRoomLabel: roomLabel,
@@ -1287,8 +1344,11 @@ export default function VerseNav() {
       activeChannelSlug: firstChannel ? String(firstChannel.slug || "") : null,
       activeChannelKey: firstChannel ? `${roomKey}:${firstChannel.slug}` : null,
       activeChannel: firstChannel || null,
-    }));
-  }, [location.pathname, verseManifest?.recipe?.key, verseRooms]);
+    };
+    routeStateRef.current = nextState;
+    setRouteState(nextState);
+    navigate(".", { replace: true, state: nextState, relative: "path" });
+  }, [location.pathname, verseManifest?.recipe?.key, verseRooms, navigate]);
 
   useEffect(() => {
     if (!isSettingsPath(location.pathname)) return;
@@ -1426,8 +1486,19 @@ export default function VerseNav() {
         }
 
         case "SEND_CHAT_MESSAGE": {
-          // ChatBlock already sends; optionally persist analytics or create missing thread
-          // await axios.post(`/verses/chat/intent`, { verseId: resolvedVerseId, ...payload });
+          // ChatBlock owns the actual POST; this intent is the broadcast
+          // hook. Spec: "channel read marker updates on channel view/send",
+          // so when the user sends in a live channel we also clear unread
+          // for that channel optimistically. The backend send is the
+          // authority for latest_message_at; refreshRecipeState catches any
+          // drift on the next channel switch.
+          const sentChannelId = Number(payload?.channel_id);
+          if (Number.isFinite(sentChannelId)) {
+            void markChannelRead(sentChannelId);
+          } else if (payload?.kind === "room") {
+            const fallback = Number(routeStateRef.current?.activeChannelId);
+            if (Number.isFinite(fallback)) void markChannelRead(fallback);
+          }
           break;
         }
 
@@ -2167,6 +2238,565 @@ export default function VerseNav() {
             activeChatroomSlug: payload?.chatroomSlug || s.activeChatroomSlug || null,
             activeChannel:      payload?.channel      || s.activeChannel      || null,
           }));
+          // PHASE 11UX Phase 3 — viewing a live channel clears its unread.
+          if (payload?.channelId != null) {
+            void markChannelRead(Number(payload.channelId));
+          }
+          break;
+        }
+
+        case "MARK_CHANNEL_READ": {
+          // Explicit mark-read for callers that don't switch to the channel
+          // (e.g. swipe-to-mark gesture on mobile, future read-all action).
+          const cid = Number(payload?.channelId);
+          if (Number.isFinite(cid)) void markChannelRead(cid);
+          break;
+        }
+
+        case "PIN_MESSAGE": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can pin in this channel.");
+            break;
+          }
+          const cid = Number(payload?.channelId);
+          if (!Number.isFinite(cid) || !resolvedVerseId) break;
+          axios
+            .post(`/verses/${resolvedVerseId}/channels/${cid}/pins`, {
+              kind:       payload?.kind || "message",
+              message_id: payload?.messageId != null ? Number(payload.messageId) : null,
+              title:      payload?.title || null,
+              body:       payload?.body  || null,
+            })
+            .then(() => { void refreshRecipeState(); })
+            .catch((err) => {
+              const code = err?.response?.status;
+              if (code === 401 || code === 403) toast.error("You don't have permission to pin here.");
+              else if (code !== 501) toast.error("Couldn't pin that message.");
+            });
+          break;
+        }
+
+        case "UNPIN_MESSAGE": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can unpin in this channel.");
+            break;
+          }
+          const pinId = Number(payload?.pinId);
+          if (!Number.isFinite(pinId) || !resolvedVerseId) break;
+          axios
+            .delete(`/verses/${resolvedVerseId}/pins/${pinId}`)
+            .then(() => { void refreshRecipeState(); })
+            .catch((err) => {
+              if (err?.response?.status !== 501) toast.error("Couldn't unpin that.");
+            });
+          break;
+        }
+
+        case "ARCHIVE_CHANNEL": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can archive channels.");
+            break;
+          }
+          const cid = Number(payload?.channelId);
+          if (!Number.isFinite(cid) || !resolvedVerseId) break;
+          if (typeof window !== "undefined") {
+            const ok = window.confirm("Archive this channel? Members will no longer see it.");
+            if (!ok) break;
+          }
+          axios
+            .delete(`/verses/${resolvedVerseId}/channels/${cid}`)
+            .then(() => { void refreshVerseRooms(); })
+            .catch((err) => {
+              if (err?.response?.status === 501) toast.error("Channel archive isn't ready in this build.");
+              else toast.error("Couldn't archive that channel.");
+            });
+          break;
+        }
+
+        case "OPEN_DESIGN_CUSTOMIZE_SHEET": {
+          // Design Primitive v1 surface — owner-only sheet that picks
+          // palette/surface/density/etc. and posts a patched designProfile
+          // back through the verse-update path (not implemented in v3A as
+          // a one-shot endpoint; for now this opens a read-only preview
+          // sheet so the contract is visible).
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can customize the design.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(540px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "designCustomize", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_CHANNEL_MENU": {
+          // Per-channel ⋯ menu — opens the edit sheet, gated to owner.
+          if (currentUserRole !== "owner") break;
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "editChannel", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        // ─── PHASE 11UX Phase 2 — Channel Hub action sheets + sub-actions ──
+        // Each OPEN_*_SHEET intent installs the actionSheet overlay block.
+        // The overlay registers in blockPayload.js as `actionSheet` and is
+        // rendered through the existing overlayOverride pipeline (Verse.jsx).
+        // Backend is the authority — sheets call existing endpoints and
+        // refresh via refreshVerseRooms(); UI reflects backend permission
+        // outcomes (frontend pre-checks are convenience only).
+        case "OPEN_INVITE_SHEET": {
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(440px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "invite", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_CHATROOM_CREATE_SHEET":
+        case "OPEN_ROOM_CREATE_SHEET": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can create rooms.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "createChatroom", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_ROOM_EDIT_SHEET": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can edit rooms.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "editChatroom", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_CHANNEL_CREATE_SHEET": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can create channels.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: {
+                sheet: "createChannel",
+                payload: payload || {},
+              },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_CHANNEL_EDIT_SHEET": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can edit channels.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: {
+                sheet: "editChannel",
+                payload: payload || {},
+              },
+            },
+          });
+          break;
+        }
+
+        case "CREATE_CHANNEL_FROM_SUGGESTED": {
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can accept suggested channels.");
+            break;
+          }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(440px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: {
+                sheet: "acceptSuggested",
+                payload: payload || {},
+              },
+            },
+          });
+          break;
+        }
+
+        case "DISMISS_SUGGESTED_CHANNEL": {
+          // PHASE 11UX Phase 3 — Persisted dismissal via verse_dismissed_suggestions.
+          const slug = String(payload?.suggestionSlug || payload?.slug || "").trim().toLowerCase();
+          if (!slug || !resolvedVerseId) break;
+          // Optimistic: extend recipeState.dismissed_suggestions immediately.
+          setRecipeState((prev) => {
+            const list = Array.isArray(prev?.dismissed_suggestions)
+              ? prev.dismissed_suggestions.slice()
+              : [];
+            if (!list.some((d) => String(d.suggestion_slug || "").toLowerCase() === slug)) {
+              list.push({ suggestion_slug: slug, dismissed_at: new Date().toISOString() });
+            }
+            return { ...(prev || {}), dismissed_suggestions: list };
+          });
+          axios
+            .post(`/verses/${resolvedVerseId}/suggestions/${encodeURIComponent(slug)}/dismiss`, {})
+            .catch(() => {
+              // Swallow — local-set behavior survives the failure and the
+              // suggestion will reappear on next hydrate if the server
+              // truly didn't accept it.
+            });
+          break;
+        }
+
+        case "REQUEST_CHANNEL_ACCESS": {
+          // PHASE 11UX Phase 3 — Real access-request endpoint exists. The
+          // sheet collects an optional note and POSTs to
+          // /verses/:id/channels/:channelId/accessRequests. Owners see
+          // pending requests via recipeState.access_requests.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(420px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "requestAccess", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_COMMAND_PANEL": {
+          // PHASE 11UX Phase 4 — Adaptive Verse Command Panel.
+          // The panel is registered as the "commandPanel" sheet so it
+          // reuses the action-sheet host (focus, escape, backdrop).
+          // The intent is global: any Verse can open it; the registry
+          // produces an empty list rather than crashing when the recipe
+          // isn't channel_hub yet.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(640px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: {
+                sheet: "commandPanel",
+                payload: payload || {},
+                title: "Verse commands",
+              },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_OWNER_SETUP": {
+          // Surface the setup checklist by clearing any active overlay so
+          // the OwnerSetupBlock (which lives inline at the top of the
+          // chat region) is unobstructed. The block itself reads its
+          // state from recipeState.setup_tasks.
+          setRouteState((s) => ({ ...s, overlayOverride: null }));
+          break;
+        }
+
+        case "RESET_DESIGN_TO_DEFAULT": {
+          // PHASE 11UX Phase 4 — Owner-only. Sends an empty designProfile
+          // to admin/config which makes the compiler fall back to the
+          // variant's designDefaults. refetchVerse pulls the recompiled
+          // tokens so the verse re-renders with the variant baseline.
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can reset the design.");
+            break;
+          }
+          if (!resolvedVerseId) break;
+          axios
+            .patch(`/verses/${resolvedVerseId}/admin/config`, {
+              builder_config: { designProfile: {} },
+            })
+            .then(() => {
+              if (typeof refetchVerse === "function") void refetchVerse();
+              toast.success("Design reset to variant default.");
+            })
+            .catch(() => {
+              toast.error("Couldn't reset the design.");
+            });
+          break;
+        }
+
+        case "OPEN_COMMAND_HELP": {
+          // Lightweight — open the command panel pre-seeded with a
+          // search that surfaces the help-style commands. The panel
+          // itself is the help surface for now.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(640px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: {
+                sheet: "commandPanel",
+                payload: { initialQuery: "help" },
+                title: "Verse commands",
+              },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_VERSE_INFO": {
+          // Defer to settings route for now — verse info lives there.
+          if (hasRoute("settings")) nav("settings");
+          break;
+        }
+
+        case "OPEN_ACCESS_REQUESTS_SHEET": {
+          // PHASE 11UX Phase 4 — Owner-facing queue of pending access
+          // requests. The sheet reads recipeState.access_requests; we
+          // refresh first so the list reflects any pending writes that
+          // arrived since the last fetch.
+          void refreshRecipeState();
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "accessRequests", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "APPROVE_ACCESS_REQUEST":
+        case "DENY_ACCESS_REQUEST": {
+          // PHASE 11UX Phase 4 — Resolving an access request is owner-only
+          // and DOES NOT change channel read/write policy. It just marks
+          // the notification as handled so the owner's queue stays clean.
+          // (Backend `_requireVerseOwner` is the authority here.)
+          if (currentUserRole !== "owner") {
+            toast.error("Only the owner can resolve access requests.");
+            break;
+          }
+          const requestId = Number(payload?.requestId);
+          if (!Number.isFinite(requestId) || !resolvedVerseId) break;
+          const nextStatus = intent.type === "APPROVE_ACCESS_REQUEST" ? "approved" : "denied";
+          axios
+            .patch(`/verses/${resolvedVerseId}/accessRequests/${requestId}`, { status: nextStatus })
+            .then(() => { void refreshRecipeState(); })
+            .catch((err) => {
+              const status = err?.response?.status;
+              if (status === 403) toast.error("Only the owner can resolve access requests.");
+              else toast.error("Couldn't update the request. Try again.");
+            });
+          break;
+        }
+
+        case "COMPLETE_SETUP_TASK": {
+          const taskKey = String(payload?.taskKey || "").trim();
+          const targetVerseId = resolvedVerseId;
+          if (!taskKey || !targetVerseId) break;
+          // PHASE 11UX Phase 4 — Server-backed completion is authority.
+          // On success we refresh recipeState so OwnerSetupBlock sees the
+          // task as done from the canonical setup_tasks slice and drops
+          // its optimistic pending entry.
+          axios
+            .post(`/verses/${targetVerseId}/setupTasks/${encodeURIComponent(taskKey)}/done`, {})
+            .then(() => { void refreshRecipeState(); })
+            .catch((err) => {
+              const status = err?.response?.status;
+              if (status === 401 || status === 403) {
+                toast.error("You don't have permission to complete this task.");
+              }
+            });
+          break;
+        }
+
+        case "FOCUS_COMPOSER": {
+          // Best-effort: focus the chat composer input if it's mounted.
+          // No state change — purely a UI affordance.
+          if (typeof document !== "undefined") {
+            // Defer to next tick so any sheet-close animation completes.
+            setTimeout(() => {
+              const input = document.querySelector(
+                ".v-chat-compose input:not([type=\"file\"]), .v-chat-compose textarea",
+              );
+              if (input && typeof input.focus === "function") {
+                try { input.focus(); } catch (_e) { /* swallow */ }
+              }
+            }, 0);
+          }
+          break;
+        }
+
+        case "JUMP_TO_CHANNEL": {
+          // Resolve a slug → live channel under the active room and
+          // dispatch SELECT_CHANNEL with the live numeric id so chat
+          // routing carries channel_id end-to-end.
+          const slug = String(payload?.channelSlug || "").trim().toLowerCase();
+          if (!slug) break;
+          const cur = routeStateRef.current || {};
+          const currentRoom = (Array.isArray(verseRooms) && cur.activeRoomId)
+            ? verseRooms.find((r) => Number(r?.id) === Number(cur.activeRoomId))
+            : null;
+          const liveChannel = currentRoom && Array.isArray(currentRoom.channels)
+            ? currentRoom.channels.find((c) => String(c?.slug || "").toLowerCase() === slug)
+            : null;
+          if (!liveChannel) {
+            // Channel doesn't exist in active room — nothing to jump to.
+            break;
+          }
+          const chatroomSlug = String(currentRoom?.name || "").toLowerCase();
+          setRouteState((s) => ({
+            ...s,
+            overlayOverride: null,
+            activeChannelId: Number(liveChannel.id),
+            activeChannelSlug: liveChannel.slug,
+            activeChannelKey: chatroomSlug ? `${chatroomSlug}:${liveChannel.slug}` : liveChannel.slug,
+            activeChatroomSlug: chatroomSlug || s.activeChatroomSlug || null,
+            activeChannel: liveChannel,
+          }));
+          break;
+        }
+
+        case "JUMP_TO_RULES": {
+          // Convenience alias — jump to a channel named "rules" if present.
+          const cur = routeStateRef.current || {};
+          const currentRoom = (Array.isArray(verseRooms) && cur.activeRoomId)
+            ? verseRooms.find((r) => Number(r?.id) === Number(cur.activeRoomId))
+            : null;
+          const rules = currentRoom && Array.isArray(currentRoom.channels)
+            ? currentRoom.channels.find((c) => String(c?.slug || "").toLowerCase() === "rules"
+                || String(c?.kind || "").toLowerCase() === "rules")
+            : null;
+          if (rules) {
+            const chatroomSlug = String(currentRoom?.name || "").toLowerCase();
+            setRouteState((s) => ({
+              ...s,
+              overlayOverride: null,
+              activeChannelId: Number(rules.id),
+              activeChannelSlug: rules.slug,
+              activeChannelKey: chatroomSlug ? `${chatroomSlug}:${rules.slug}` : rules.slug,
+              activeChannel: rules,
+            }));
+          }
+          break;
+        }
+
+        case "OPEN_PINNED_PANEL": {
+          // PHASE 11UX Phase 3 — Real pinned panel. Opens a sheet showing
+          // pins for the active channel (from recipeState.pins). Owners
+          // see Unpin actions; members read-only.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "88vh",
+              },
+              props: { sheet: "pinnedPanel", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "DISMISS_RESTRICTION":
+        case "RETRY_CHAT_CONNECTION":
+        case "OPEN_REACTION_PICKER":
+        case "OPEN_ATTACH_PICKER":
+        case "OPEN_STATUS_PAGE": {
+          // Phase 3 acknowledgement — reactions/attachments/status board
+          // remain Phase 4+ work. Acknowledged here so the empty-state /
+          // restricted-composer secondary actions don't silently no-op.
           break;
         }
 
@@ -3375,7 +4005,11 @@ export default function VerseNav() {
     rawPayload,
     verseRuntime,
     verseManifest,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest]);
+    // PHASE 11UX Phase 3 — Recipe-state slice + helpers.
+    recipeState,
+    refreshRecipeState,
+    markChannelRead,
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, refreshRecipeState, markChannelRead]);
 
   if (verseRouteUnauthorized) return null;
 

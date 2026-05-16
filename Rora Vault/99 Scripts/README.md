@@ -1,42 +1,34 @@
 # Rora Vault Scripts
 
-Refreshes the generated mechanical layer from the current Rora monorepo and live Supabase/Postgres metadata.
+## refresh-mechanical-layer.mjs
 
-## Install
+Regenerates `00 Generated/` only. It is deterministic and idempotent.
 
-```bash
-cd "99 Scripts" && npm install
-```
+Outputs:
 
-The script can also use the already-installed backend `pg` dependency when run from this repo.
+- `_README.md`
+- `monorepo-map.md`
+- `frontend-component-map.md`
+- `admin-portal-component-map.md`
+- `backend-service-map.md`
+- `worker-map.md`
+- `route-map.md`
+- `route-domain-map.md`
+- `database-schema.md`
+- `database-domain-map.md`
+- `migration-log.md`
+- `recipe-state.md`
+- `verse-instances.md`
+- `todos-and-fixmes.md`
+- `block-registry.md`
 
-## Run
+Run:
 
 ```bash
 node refresh-mechanical-layer.mjs
-```
-
-## Dry Run
-
-```bash
 node refresh-mechanical-layer.mjs --dry-run
 ```
 
-## What It Does
+## v3-repair.mjs
 
-- Reads the Rora monorepo from `RORA_ROOT`, or the parent of the vault by default.
-- Writes only to `00 Generated/`.
-- Regenerates monorepo, block, live database, route, recipe, migration, component, Verse instance, and TODO/FIXME notes.
-- Uses `backend-logic/.env` database credentials for live schema truth.
-
-## What It Does Not Do
-
-- It does not edit editorial folders.
-- It does not modify Rora application code.
-- It does not preserve manual edits inside `00 Generated/`.
-
-## Troubleshooting
-
-- If `DATABASE_URL` is missing, check `backend-logic/.env`.
-- If `pg` cannot be loaded, run `npm install` in this folder or `backend-logic/`.
-- If the database connection fails, confirm the live Supabase pooler is reachable from the current machine.
+Repairs/rebuilds the v3 Systems Atlas structure and canvases. It writes only inside `Rora Vault/`.

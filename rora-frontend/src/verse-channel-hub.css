@@ -1174,3 +1174,505 @@
     animation: none !important;
   }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   PHASE 11UX Phase 2 — Action Sheet primitive
+   Reusable overlay sheet for invite / room-CRUD / channel-CRUD / suggested
+   accept. Mounted via routeState.overlayOverride and rendered inside
+   .v-overlay-panel — so it inherits panel chrome (border, radius, bg).
+   ────────────────────────────────────────────────────────────────────────── */
+.v-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: 90vh;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--rora-font-body, system-ui, sans-serif);
+  background: rgb(10, 10, 10);
+}
+
+.v-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.v-sheet-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.v-sheet-close {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.v-sheet-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.v-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.v-sheet-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v-sheet-row--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.v-sheet-row--inline .v-sheet-label {
+  width: 110px;
+  flex-shrink: 0;
+}
+.v-sheet-row--inline .v-sheet-input {
+  flex: 1 1 auto;
+}
+
+.v-sheet-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.v-sheet-input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #fff;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+  width: 100%;
+}
+.v-sheet-input:focus {
+  border-color: var(--rora-accent, #3DD1B3);
+  background: rgba(255, 255, 255, 0.06);
+}
+.v-sheet-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.v-sheet-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.v-sheet-hint {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.v-sheet-error {
+  font-size: 0.85rem;
+  color: #ff6b6b;
+  background: rgba(255, 80, 80, 0.08);
+  border: 1px solid rgba(255, 80, 80, 0.25);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.v-sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.v-sheet-foot-spacer {
+  flex: 1 1 auto;
+}
+
+.v-sheet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.v-sheet-btn.primary {
+  background: var(--rora-accent, #3DD1B3);
+  color: #08110E;
+}
+.v-sheet-btn.primary:hover { filter: brightness(1.05); }
+.v-sheet-btn.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.v-sheet-btn.secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.92);
+}
+.v-sheet-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.v-sheet-btn.danger {
+  background: transparent;
+  border-color: rgba(255, 80, 80, 0.35);
+  color: #ff8080;
+}
+.v-sheet-btn.danger:hover {
+  background: rgba(255, 80, 80, 0.10);
+}
+
+/* ── PHASE 11UX Phase 3 — recipe-state surfaces ────────────────────── */
+
+/* Channel-list unread dot + per-row menu */
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-wrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  gap: 0;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-wrap .v-channel-list-row {
+  flex: 1 1 auto;
+  border-radius: var(--rora-channel-row-radius, 8px);
+  padding: var(--rora-channel-row-pad, 6px 10px);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row[data-unread="true"] .v-channel-list-name {
+  color: var(--rora-text-base, #e8eaf0);
+  font-weight: 600;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rora-accent, #3DD1B3);
+  margin-left: 6px;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-menu {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--rora-text-dim, rgba(232,234,240,0.62));
+  width: 28px;
+  cursor: pointer;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-wrap:hover .v-channel-list-row-menu,
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-menu:focus {
+  opacity: 1;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-list-row-menu:hover {
+  background: var(--rora-bg-elevated, #22242d);
+  color: var(--rora-text-base);
+}
+
+/* Room-rail unread dot */
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item.has-unread::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rora-accent, #3DD1B3);
+  border: 2px solid var(--rora-bg-rail, #13141a);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-item {
+  position: relative;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-chatroom-rail-unread-dot {
+  display: none; /* the ::after dot is the visible signal */
+}
+
+/* Pinned strip inside channel stage */
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rora-hairline);
+  background: var(--rora-bg-elevated, #22242d);
+  flex-shrink: 0;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-summary {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--rora-text-base);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-icon {
+  font-size: 0.9rem;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-preview {
+  color: var(--rora-text-dim);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-chev {
+  color: var(--rora-text-dim);
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-add {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rora-hairline);
+  color: var(--rora-text-dim);
+  border-radius: 6px;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-channel-stage-pins-add:hover {
+  background: var(--rora-accent-soft);
+  color: var(--rora-text-base);
+}
+
+/* Pinned panel sheet list */
+.v-sheet-pins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v-sheet-pin-item {
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v-sheet-pin-kind {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--rora-text-dim, rgba(232,234,240,0.62));
+}
+.v-sheet-pin-title { font-weight: 600; }
+.v-sheet-pin-body  { color: var(--rora-text-base, #e8eaf0); white-space: pre-wrap; }
+.v-sheet-pin-unpin { align-self: flex-end; }
+
+/* Verse-strip Design button */
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-design {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rora-hairline-strong, rgba(255,255,255,0.12));
+  color: var(--rora-text-base);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-right: 6px;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-design:hover {
+  background: var(--rora-accent-soft);
+}
+
+/* Member rail layout variants (data-member-rail-layout from designTokens) */
+.verse-surface[data-region-policy="four_region_chat"][data-member-rail-layout="grid"] .v-member-row {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(50% - 6px);
+  gap: 4px;
+  padding: 6px;
+}
+.verse-surface[data-region-policy="four_region_chat"][data-member-rail-layout="grid"] .v-member-rail-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.verse-surface[data-region-policy="four_region_chat"][data-member-rail-layout="initials"] .v-member-row {
+  padding: 4px 8px;
+}
+.verse-surface[data-region-policy="four_region_chat"] .v-member-avatar-img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Navigation skin: rails_dense compresses room rail */
+.verse-surface[data-region-policy="four_region_chat"][data-navigation-skin="rails_dense"] .v-chatroom-rail-item {
+  height: 36px;
+  width: 36px;
+  font-size: 0.85rem;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   PHASE 11UX Phase 4 — Adaptive Verse Command Panel
+   Reusable command palette rendered through the action-sheet host
+   (sheet: "commandPanel"). Keyboard-first surface; mouse hover and
+   click both work too.
+   ────────────────────────────────────────────────────────────────────────── */
+.v-command-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: 82vh;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--rora-font-body, system-ui, sans-serif);
+  background: rgb(10, 10, 10);
+}
+.v-command-panel-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.v-command-panel-input {
+  flex: 1 1 auto;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: inherit;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+}
+.v-command-panel-input:focus {
+  border-color: var(--rora-accent, #3DD1B3);
+}
+.v-command-panel-close {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.v-command-panel-close:hover { color: rgba(255, 255, 255, 0.95); background: rgba(255,255,255,0.06); }
+.v-command-panel-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.v-command-panel-empty {
+  padding: 18px;
+  text-align: center;
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+.v-command-panel-group { padding: 4px 0; }
+.v-command-panel-group-label {
+  padding: 6px 14px 4px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.v-command-panel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 8px 14px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.v-command-panel-item:hover,
+.v-command-panel-item.is-active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.v-command-panel-item.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.v-command-panel-item-label { font-weight: 500; }
+.v-command-panel-item-reason {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+.v-command-panel-foot {
+  padding: 8px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  opacity: 0.55;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Verse strip command + access trigger affordances */
+.v-verse-strip-command,
+.v-verse-strip-access-pending {
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  margin-left: 6px;
+  font-family: var(--rora-font-display, system-ui, sans-serif);
+}
+.v-verse-strip-command:hover,
+.v-verse-strip-access-pending:hover { background: rgba(255, 255, 255, 0.1); }
+.v-verse-strip-access-pending {
+  background: rgba(255, 180, 90, 0.18);
+  border-color: rgba(255, 180, 90, 0.4);
+}

@@ -70,8 +70,19 @@ router.delete("/:id/rooms/:roomId",            requireAuth, verseService.deleteV
 router.post ("/:id/rooms/:roomId/channels",                     requireAuth, verseService.createVerseChannelHandler);
 router.post ("/:id/rooms/:roomId/channels/accept-suggested",    requireAuth, verseService.acceptSuggestedChannelHandler);
 router.patch("/:id/channels/:channelId",                        requireAuth, verseService.patchVerseChannelHandler);
+router.delete("/:id/channels/:channelId",                       requireAuth, verseService.archiveVerseChannelHandler);
 router.post ("/:id/channels/:channelId/read",                   requireAuth, verseService.markVerseChannelReadHandler);
 router.post ("/:id/setupTasks/:taskKey/done",                   requireAuth, verseService.completeVerseSetupTaskHandler);
+
+// PHASE 11UX Phase 3 — recipe-state hydration + pins/dismissals/access requests/members.
+router.get   ("/:id/recipeState",                               requireAuth, verseService.getVerseRecipeStateHandler);
+router.get   ("/:id/members",                                   requireAuth, verseService.listVerseMembershipsHandler);
+router.get   ("/:id/channels/:channelId/pins",                  requireAuth, verseService.listVerseChannelPinsHandler);
+router.post  ("/:id/channels/:channelId/pins",                  requireAuth, verseService.createVerseChannelPinHandler);
+router.delete("/:id/pins/:pinId",                               requireAuth, verseService.deleteVerseChannelPinHandler);
+router.post  ("/:id/suggestions/:suggestionSlug/dismiss",       requireAuth, verseService.dismissVerseSuggestionHandler);
+router.post  ("/:id/channels/:channelId/accessRequests",        requireAuth, verseService.createVerseChannelAccessRequestHandler);
+router.patch ("/:id/accessRequests/:requestId",                 requireAuth, verseService.resolveVerseChannelAccessRequestHandler);
 
 // Verse System V2 — Phase C3: Private room member management (owner-only)
 // NOTE: /eligible-members must be declared BEFORE the :userId catch-all

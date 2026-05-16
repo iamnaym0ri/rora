@@ -176,6 +176,107 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         label: 'Room Network (Channel Hub)',
         userFacingName: 'Room Network',
         defaultStarter: 'topic_network',
+        // PHASE 11UX Phase 3 — Scale modes. Each entry is a posture, not
+        // a different recipe. Mode affects density, suggested cluster size,
+        // navigation skin defaults, and which variants fit "well". Mode is
+        // structural — owners cannot toggle it like a setting.
+        modes: {
+          small:  { label: 'One Room World',  densityDefault: 'comfortable', navigationSkin: 'rails',       maxStarterChannels: 4  },
+          medium: { label: 'Managed Club',    densityDefault: 'compact',     navigationSkin: 'rails',       maxStarterChannels: 12 },
+          large:  { label: 'Room Network',    densityDefault: 'compact',     navigationSkin: 'rails_dense', maxStarterChannels: 30 },
+        },
+        defaultMode: 'large',
+        // PHASE 11UX Phase 3 — Variants. Each variant is a community
+        // archetype that lives on top of the recipe — same chat-community
+        // engine, distinct posture, defaults, and design hints. Variants
+        // declare:
+        //   modes:               which scale modes they fit (referenced from `modes`)
+        //   defaultMode:         the mode emitted if owner doesn't pick one
+        //   defaultStarter:      the starter to use for this variant
+        //   visibilityPosture:   public | private | invite_only (default for the variant)
+        //   designDefaults:      design tokens applied if no owner profile
+        //   suggestedCluster:    additional suggested channels added on top of starter's
+        variants: {
+          public_community: {
+            label: 'Public Community',
+            modes: ['large', 'medium'],
+            defaultMode: 'large',
+            defaultStarter: 'topic_network',
+            visibilityPosture: 'public',
+            designDefaults: { palette: 'rora_teal', surface: 'midnight', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails_dense' },
+            suggestedCluster: [
+              { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
+              { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
+            ],
+          },
+          private_club: {
+            label: 'Private Club',
+            modes: ['medium', 'small'],
+            defaultMode: 'medium',
+            defaultStarter: 'staff_and_stage',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'violet', surface: 'slate', density: 'comfortable', railStyle: 'elevated', navigationSkin: 'rails' },
+            suggestedCluster: [
+              { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
+            ],
+          },
+          creator_fan_hub: {
+            label: 'Creator/Fan Hub',
+            modes: ['large', 'medium'],
+            defaultMode: 'large',
+            defaultStarter: 'topic_network',
+            visibilityPosture: 'public',
+            designDefaults: { palette: 'sunset', surface: 'dim', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'rails' },
+            suggestedCluster: [
+              { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
+              { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
+            ],
+          },
+          friend_group: {
+            label: 'Friend Group',
+            modes: ['small'],
+            defaultMode: 'small',
+            defaultStarter: 'cozy_crew',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'ocean', surface: 'dawn', density: 'spacious', railStyle: 'flat', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
+            suggestedCluster: [
+              { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
+            ],
+          },
+          study_project_group: {
+            label: 'Study / Project Group',
+            modes: ['medium', 'small'],
+            defaultMode: 'medium',
+            defaultStarter: 'staff_and_stage',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'mono', surface: 'midnight', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails' },
+            suggestedCluster: [
+              { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
+              { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
+            ],
+          },
+        },
+        defaultVariant: 'public_community',
+        // PHASE 11UX Phase 3 — Design controls the recipe exposes for
+        // per-Verse override. The compiler validates owner `designProfile`
+        // against this allow-list. Unknown controls are dropped with a
+        // warning so a bad input never breaks the runtime contract.
+        allowedDesignControls: {
+          palette:         ['rora_teal', 'sunset', 'violet', 'mono', 'ocean', 'ember'],
+          accent:          { type: 'hex' },
+          surface:         ['dark', 'midnight', 'slate', 'dim', 'dawn'],
+          density:         ['compact', 'comfortable', 'spacious'],
+          typography:      ['system', 'inter', 'serif', 'mono_display'],
+          railStyle:       ['flat', 'hairline', 'elevated'],
+          channelRowStyle: ['rounded', 'minimal', 'tag'],
+          memberRailStyle: ['list', 'grid', 'initials'],
+          // PHASE 11UX Phase 4 — `tabs` deferred. There is no real tabs
+          // renderer yet; the compiler also drops it from designProfile
+          // with a warning. The control reappears here once the renderer
+          // ships so the design sheet can offer it.
+          navigationSkin:  ['rails', 'rails_dense'],
+          banner:          { type: 'url' },
+        },
         regionPolicy: {
           shape: 'four_region_chat',
           regions: [

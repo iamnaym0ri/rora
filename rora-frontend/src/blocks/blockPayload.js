@@ -38,6 +38,8 @@ import VerseStripBlock from "./features/verseStripBlock.jsx";
 import MemberListBlock from "./features/memberListBlock.jsx";
 import RestrictedComposerBlock from "./features/restrictedComposerBlock.jsx";
 import SuggestedChannelsBlock from "./features/suggestedChannelsBlock.jsx";
+import ActionSheetBlock from "./features/actionSheetBlock.jsx";
+import CommandPanelBlock from "./features/commandPanelBlock.jsx";
 
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
@@ -113,6 +115,12 @@ const blockPayload = {
   memberList:          MemberListBlock,
   restrictedComposer:  RestrictedComposerBlock,
   suggestedChannels:   SuggestedChannelsBlock,
+  actionSheet:         ActionSheetBlock,
+  // PHASE 11UX Phase 4 — Adaptive Verse Command Panel primitive. Mounted
+  // through the actionSheet sheet registry (sheet: "commandPanel") for
+  // overlay parity, but also registered here so a Verse can host the
+  // panel directly if it ever needs to render it inline.
+  commandPanel:        CommandPanelBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

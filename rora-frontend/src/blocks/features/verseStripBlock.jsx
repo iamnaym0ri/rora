@@ -27,6 +27,7 @@ export default function VerseStripBlock({ ui, data }) {
     currentUserRole,
     verseManifest,
     rawPayload,
+    recipeState,
   } = useVerse();
 
   const resolvedName = useMemo(() => {
@@ -73,6 +74,22 @@ export default function VerseStripBlock({ ui, data }) {
     emitIntent({ type: "TOGGLE_VERSE_DRAWER", from: "VerseStripBlock" });
   };
 
+  // PHASE 11UX Phase 4 — Adaptive Verse Command Panel trigger and
+  // access-request notification. The button surfaces the panel for
+  // non-keyboard users; the pending-count pill is owner-only and reads
+  // from recipeState so it stays truthful (no fake counts).
+  const openCommandPanel = () => {
+    emitIntent({ type: "OPEN_COMMAND_PANEL", from: "VerseStripBlock", payload: {} });
+  };
+  const pendingAccessCount = useMemo(() => {
+    if (!isOwner) return 0;
+    const all = Array.isArray(recipeState?.access_requests) ? recipeState.access_requests : [];
+    return all.filter((r) => String(r?.status || "pending") === "pending").length;
+  }, [isOwner, recipeState?.access_requests]);
+  const openAccessRequests = () => {
+    emitIntent({ type: "OPEN_ACCESS_REQUESTS_SHEET", from: "VerseStripBlock", payload: {} });
+  };
+
   return (
     <div
       className="v-verse-strip"
@@ -103,12 +120,48 @@ export default function VerseStripBlock({ ui, data }) {
 
       <button
         type="button"
+        className="v-verse-strip-command"
+        data-role="command-panel-trigger"
+        onClick={openCommandPanel}
+        title="Open command panel (Ctrl/Cmd+K)"
+        aria-label="Open command panel"
+      >
+        ⌘K
+      </button>
+
+      {isOwner && pendingAccessCount > 0 && (
+        <button
+          type="button"
+          className="v-verse-strip-access-pending"
+          data-role="access-requests-trigger"
+          data-pending-count={pendingAccessCount}
+          onClick={openAccessRequests}
+          title={`${pendingAccessCount} access request${pendingAccessCount === 1 ? "" : "s"} pending`}
+        >
+          Requests · {pendingAccessCount}
+        </button>
+      )}
+
+      <button
+        type="button"
         className="v-verse-strip-invite"
         data-role="invite-button"
         onClick={openInvite}
       >
         Invite
       </button>
+
+      {isOwner && (
+        <button
+          type="button"
+          className="v-verse-strip-design"
+          data-role="design-button"
+          onClick={() => emitIntent({ type: "OPEN_DESIGN_CUSTOMIZE_SHEET", from: "VerseStripBlock" })}
+          title="Customize design"
+        >
+          Design
+        </button>
+      )}
 
       {isOwner ? (
         <button

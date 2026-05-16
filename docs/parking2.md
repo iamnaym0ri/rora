@@ -1,767 +1,975 @@
-# Phase 11B Codex Super Brief
-
-- Phase: 11B
-- Title: Production Readiness Execution + Vision Alignment Probe
-- Agent: Codex
-- Mode: Implementation, recursive hardening, Playwright/browser QA, final probe/recon, and production-readiness reporting
-- Predecessor: Phase 11A Claude Backbone Hardening
-- Final goal: turn the self-verse system from “Conditional Yes” into a clean “YES: ready for controlled real-user testing”
-- Critical rule: finish the required implementation first, then run the vision-alignment probe
-- Critical rule: if a problem is Codex-fixable, fix it; if it is deep architecture, classify it and stop that lane
-- Critical rule: no fake controls, no fake metrics, no fake support states, no fake “done”
-- Critical rule: the final verdict must be evidence-backed
-
-PHASE 11B CODEX SUPER BRIEF
-PRODUCTION HARDENING + VISION ALIGNMENT VERIFICATION
-
-YOU ARE CODEX.
-
-You are entering Phase 11B, the final production-readiness pass after Claude’s Phase 11A backend backbone hardening.
-
-Claude has already implemented:
-
-- durable support service policy storage
-- owner audit event storage
-- owner audit service
-- support policy persistence
-- share-flow self-verse identity hardening
-- share slug-first routing
-- invite/member existence verification
-- member-joined audit events
-- fallback audit and classification
-
-Your job now is to make that backend work real in the product and then prove the whole self-verse system matches the larger Rora vision.
-
-This phase has two halves:
-
-PART 1 — Implementation and production hardening.
-PART 2 — Vision-alignment probe and recon.
-
-The final report must answer:
-
-“Can Rora now create independent, behavior-aware, owner-controlled social worlds called Verses, each with its own identity, structure, users, content, controls, and support systems, while Rora acts as the powerful host environment that keeps those worlds safe, supported, observable, and alive?”
-
-Allowed final answers:
-- YES
-- CONDITIONAL YES
-- NO
-
-Do not answer YES unless the evidence supports it.
-
-==================================================
-THE VISION PASS CONDITION
-==================================================
-
-The system passes Phase 11B only if the following vision is materially true:
-
-Rora is a social world engine.
-
-A self-verse is not a themed group page. It is an independent social ecosystem.
-
-Each self-verse should have:
-- its own identity
-- its own numeric instance truth
-- its own manifest/runtime truth
-- its own members
-- its own subaccounts
-- its own content scope
-- its own routes/surfaces
-- its own default surface
-- its own layout/style/archetype posture
-- its own behavior policies
-- its own owner control room
-- its own share and invite paths
-- its own support posture
-- its own audit history
-- its own relationship with Rora support systems
-
-Rora should act as the host environment:
-- support services
-- safety floor
-- moderation support
-- content delivery
-- search/indexing
-- recommendations
-- telemetry/health
-- admin oversight
-- platform policies
-- future scale/ops systems
-
-Predefined verses must remain sealed and stable.
-
-Self-verses must remain adaptive and instance-native.
-
-Users must be able to:
-- create a self-verse
-- preview it
-- publish it
-- enter it from Rora Main
-- manage it as owner
-- invite another user
-- share it
-- let members join
-- let members exist in the correct verse identity
-- let members interact where the archetype allows
-- see support/audit/metrics truth
-- avoid Aesthetics collapse
-
-The product should feel serious, premium, and usable for controlled real-user testing.
-
-Not perfect forever.
-Not 100k-user-scale certified.
-But real users should be able to use it without seeing obvious duct tape.
-
-==================================================
-SOURCE MATERIAL TO READ FIRST
-==================================================
-
-Read these before editing:
-
-Phase 11A:
-- docs/self-verse-rebuild/phase-11/PHASE_11A_CLAUDE_BACKBONE_HARDENING_REPORT.md
-
-Phase 10B:
-- docs/self-verse-rebuild/phase-10/PHASE_10B_CODEX_FINAL_CLOSEOUT_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_CODEX_PROBE_AND_RECON_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_A3_CLAUDE_SUPPORT_AND_ALGORITHM_HARDENING_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10B_A2_CLAUDE_FULL_REPAIR_REPORT.md
-
-Phase 10A:
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SYSTEM_PROBE_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_FINAL_VERDICT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_VARIANT_EXPERIENCE_MATRIX.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SECURITY_AND_PERMISSION_REPORT.md
-- docs/self-verse-rebuild/phase-10/PHASE_10_PART_A_SCALE_AND_MAINTENANCE_REPORT.md
-
-Program:
-- docs/self-verse-rebuild/RULEBOOK.md
-- docs/self-verse-rebuild/PHASE_INDEX.md
-- docs/self-verse-rebuild/PROGRAM_STATE.md
-
-Key backend:
-- backend-logic/verseArch/controlPlane/supportPolicyStore.js
-- backend-logic/verseArch/controlPlane/ownerAuditService.js
-- backend-logic/verseArch/controlPlane/controlOverviewService.js
-- backend-logic/verseArch/controlPlane/supportCountsService.js
-- backend-logic/verseArch/controlPlane/roraSupportCatalog.js
-- backend-logic/verseArch/controlPlane/controlTaxonomy.js
-- backend-logic/verseArch/controlPlane/mutationSafety.js
-- backend-logic/moderationArch/privilege/router/supportServicesRouter.js
-- backend-logic/shareArch/shareService.js
-- backend-logic/shareArch/shareModel.js
-- backend-logic/verseArch/selfVerse/selfVerseIdentity.js
-- backend-logic/verseArch/verseService.js
-- backend-logic/verseArch/verseController.js
-- backend-logic/verseArch/verseModel.js
-- backend-logic/roraArch/services/inboxService.js
-- backend-logic/roraArch/services/verseHubService.js
-- backend-logic/roraArch/models/verseHubModel.js
-- backend-logic/roraArch/models/identityModel.js
-
-Key frontend:
-- rora-frontend/src/Verse.jsx
-- rora-frontend/src/verseContext.js
-- rora-frontend/src/verseNav.jsx
-- rora-frontend/src/pages/ShareLandingPage.jsx
-- rora-frontend/src/pages/InviteAcceptPage.jsx
-- rora-frontend/src/pages/VerseCreatorFlow.jsx
-- rora-frontend/src/pages/VersePreviewPage.jsx
-- rora-frontend/src/blocks/features/verseOwnerPanelBlock.jsx
-- rora-frontend/src/main/MainShell.jsx
-- rora-frontend/src/main/sections/VersesSection.jsx
-- rora-frontend/src/main/utils/verseEntryPath.js
-
-Admin portal:
-- rora-admin-portal/src/screens/SupportServicesScreen.jsx
-- rora-admin-portal/src/App.jsx
-- rora-admin-portal/src/components/PortalShell.jsx
-- rora-admin-portal/src/index.css
-- admin portal API/helper files
-- admin portal visual tests
-
-Migrations:
-- supabase/migrations/20260503000061_rora_support_service_policies.sql
-- supabase/migrations/20260503000062_verse_owner_audit_events.sql
-
-==================================================
-PART 1 — IMPLEMENTATION AND PRODUCTION HARDENING
-==================================================
-
-Start with implementation. Do not run the final vision probe until the product has consumed Phase 11A’s backend work.
-
-==================================================
-TASK 1 — APPLY / VERIFY PHASE 11A MIGRATIONS
-==================================================
-
-Confirm the target environment has these migrations applied:
-
-- `rora_support_service_policies`
-- `verse_owner_audit_events`
-
-Verify:
-- tables exist
-- indexes exist
-- RLS is enabled as intended
-- service-role access works
-- support policy read/write works
-- owner audit write/read works
-
-Run safe probes:
-- support policy patch/readback
-- owner audit insert/list
-- owner overview audit read
-
-If migrations are not applied:
-- apply them using the project’s migration workflow
-- verify after application
-- record commands and outputs
-
-Pass condition:
-Durable support policy and owner audit storage work against the actual target database.
-
-==================================================
-TASK 2 — UPDATE ADMIN SUPPORT UI FOR DURABLE POLICY
-==================================================
-
-Phase 10B admin support UI warned that support policy overlays were in-memory.
-
-Phase 11A made policy durable.
-
-Update admin UI accordingly.
-
-Required:
-- remove or revise “in-memory only” warning
-- show persisted policy state
-- show updatedAt
-- show updatedBy if available
-- patch platformEnabled and note
-- refetch after patch
-- show success/error feedback
-- show DB/unavailable state honestly
-- preserve existing admin portal visual language
-
-Do not introduce new design language.
-
-Admin support UI must match existing admin portal.
-
-Take screenshots:
-- existing admin reference
-- updated support services list
-- updated support service detail
-- policy patch success state
-
-Pass condition:
-Admin can view and patch durable support policies through UI, and screenshots prove it matches the admin portal style.
-
-==================================================
-TASK 3 — OWNER AUDIT HISTORY UI
-==================================================
-
-Owner audit is now backed by `verse_owner_audit_events`.
-
-Update owner control room to render real audit history.
-
-Required:
-- replace placeholder audit state with real entries when available
-- show action type
-- show summary
-- show timestamp
-- show actor if available
-- show target if available
-- show impact/safety class if useful
-- show empty state when no entries
-- show unavailable state with reason on read failure
-- do not fake entries
-- do not expose secret/raw JSON by default
-
-Trigger and verify at least one real audit event:
-- owner config patch
-- behavior change
-- support/governance change
-- member joined, if invite flow is tested
-
-Pass condition:
-Owner can see real recent history of meaningful verse changes.
-
-==================================================
-TASK 4 — SHARE FLOW PRODUCT VERIFICATION AND UI FIXES
-==================================================
-
-Phase 11A hardened share routing.
-
-Now prove it in product/browser flow.
-
-Verify:
-- self-verse share payload includes verseSlug / verseId / defaultSurface where expected
-- ShareLandingPage routes self-verse share slug-first
-- shared self-verse post opens correct verse instance
-- shared self-verse board opens correct verse instance if board share exists
-- public share works
-- invite-only/private share fails or gates clearly
-- predefined share still routes correctly
-- no share path silently falls back to Aesthetics for self-verse content
-
-If UI copy/errors are confusing, fix them.
-
-If a backend route returns insufficient info, use existing contract if possible; if impossible, document as deep issue.
-
-Pass condition:
-A shared self-verse link opens the correct self-verse instance or fails clearly. It never silently becomes Aesthetics.
-
-==================================================
-TASK 5 — INVITE / MEMBER EXISTENCE PRODUCT VERIFICATION
-==================================================
-
-This is mandatory.
-
-Use real or controlled test users if available.
-
-Verify full invite flow:
-
-1. Owner has or creates self-verse.
-2. Owner creates invite.
-3. Second user accepts invite.
-4. Membership row exists for `(user_id, verse_id)`.
-5. Subaccount row exists for `(user_id, verse_id)`.
-6. Membership links to subaccount.
-7. `verifyMemberInVerse({ userId, verseId })` returns `ok: true`.
-8. Invite accept returns/defaults to compiled defaultSurface.
-9. Member enters correct self-verse.
-10. Duplicate accept does not create duplicate membership/subaccount.
-11. Same-template self-verses do not collide.
-12. Predefined invite path remains safe if applicable.
-
-Then verify user existence inside the verse:
-- member profile/subaccount resolves correctly
-- owner sees member if member list exists
-- content/chat/comment identity uses correct subaccount where supported
-- activity/inbox path does not collapse to template identity
-
-Pass condition:
-A real invited user exists inside the correct self-verse with correct membership, subaccount, role, route, and identity.
-
-==================================================
-TASK 6 — MEMBER / OWNER / ADMIN E2E FLOW
-==================================================
-
-Run a real-world scenario:
-
-1. Create or select a self-verse.
-2. Enter from Rora Main.
-3. Open owner control room.
-4. Change a safe owner control.
-5. Confirm audit event appears.
-6. Adjust support setting if safe.
-7. Confirm support/admin state reflects it.
-8. Create invite.
-9. Accept invite as another user.
-10. Verify member existence.
-11. Member enters default surface.
-12. Member interacts with a surface supported by the archetype:
-    - post/feed
-    - chat/messages
-    - board/collection
-    - comment if available
-13. Share something from the verse.
-14. Open share link.
-15. Confirm correct verse instance.
-16. Admin opens support services and sees current counts/state.
-17. Predefined Aesthetics still opens cleanly.
-
-Pass condition:
-A real user journey works from owner creation/management through member entry/participation and share/admin visibility.
-
-==================================================
-TASK 7 — METRICS AND OPERATIONAL VISIBILITY HARDENING
-==================================================
-
-Audit the owner control room metrics after Phase 11A.
-
-Current known gaps:
-- some metrics may still be unavailable
-- audit is now real
-- support counts are real
-- member count and active room count existed earlier
-
-Implement Codex-capable improvements:
-- render real owner audit events
-- render support counts/status where available
-- render post count if backend already exposes or easy to expose
-- render board/room/member metrics where safe
-- keep unavailable metrics honest with reason
-- do not fake DAU/WAU if no event source exists
-- do not invent moderation queue count if backend cannot provide it
-
-Pass condition:
-Owner/admin views show useful real operational data, and unavailable data is labeled honestly.
-
-==================================================
-TASK 8 — RESIDUAL FALLBACK HARDENING
-==================================================
-
-Phase 11A classified fallbacks. Codex should now address remaining frontend-facing Codex-capable fallback risks.
-
-Focus:
-- `verseNav.jsx` final fallback ladders
-- ShareLandingPage
-- invite route handling
-- chatLobby/dmThread generic fallbacks if self-verse runtime context can be absent
-- route-state fallbacks used in user-facing flows
+# Codex Probe Prompt — Channel Hub v3A Blueprint Compliance Audit
+
+Version: 2026-05-15  
+Audience: Codex as auditor/prober, not implementer  
+Scope: Audit the final Channel Hub implementation after Phase 1, Phase 2, and Phase 3  
+Primary source of truth: `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md`  
+Secondary sources: Phase 1, Phase 2, Phase 3 reports + live repo truth  
+Output required: `docs/reports/channel_hub_v3a_blueprint_compliance_audit.md`
+
+---
+
+## 0. Read This First
+
+You are Codex acting as a strict implementation auditor.
+
+Your job is **not** to implement missing features. Your job is to determine whether Channel Hub now truly matches the Claude Design v3A blueprint, or whether the phase reports only prove narrower slices.
+
+Be skeptical. Verify repo truth. Do not trust reports blindly.
+
+The reports claim:
+
+```txt
+Phase 1:
+  live channel runtime contract restored
+
+Phase 2:
+  action sheets, invites, room/channel CRUD, permissions, setup, suggestions wired
+
+Phase 3:
+  Design Primitive v1, mode/variant separation, read/unread, pins/rules,
+  member truth, mobile maturity, whole-Verse boundary, and several persistence
+  gaps closed
+```
+
+Your job is to compare those claims against:
+
+```txt
+1. The full Claude Design Channel Hub blueprint
+2. The actual repo
+3. Actual tests
+4. Actual routes/migrations/schema
+5. Actual frontend runtime behavior
+6. Actual remaining deferred gaps
+```
+
+Do not make the audit pretty. Make it true. If a feature is partial, call it partial. If a test did not run, do not pretend it passed. If a thing is fake, say fake. Software already gaslights enough people without help.
+
+---
+
+## 1. Hard Constraints
+
+- Do **not** modify product code.
+- Do **not** fix missing features during this audit.
+- You may add audit-only reports under `docs/reports/`.
+- If you create temporary probe scripts/tests, put them under a clearly marked audit/probe path and report them.
+- Do not claim something is implemented because a report says so.
+- Do not claim something is implemented because a mock test exists.
+- Repo truth beats phase reports.
+- The Claude Design markdown blueprint beats narrower phase prompts.
+- If a requirement is partially implemented, mark **PARTIAL**, not pass.
+- If CI/browser/live DB cannot run locally, report that as a verification limitation.
+
+Use this status vocabulary:
+
+```txt
+PASS       = implemented and verified against repo/tests
+PARTIAL    = implemented partly, missing important behavior or verification
+FAIL       = absent, fake, broken, or contradicts blueprint
+DEFERRED   = explicitly out of scope and acceptable for v3A only if blueprint allows
+UNKNOWN    = cannot verify from repo/test environment
+```
+
+Each audit row must include:
+
+```txt
+Requirement
+Expected per blueprint
+Evidence inspected
+Status
+Confidence: high / medium / low
+Notes / gaps
+```
+
+---
+
+## 2. Required Inputs To Read
+
+Read these first:
+
+```txt
+CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md
+Channel Hub Blueprint.html                         # visual/reference only if present
+docs/reports/channel_hub_phase1_runtime_contract_report.md
+docs/reports/channel_hub_phase2_actions_permissions_report.md
+docs/reports/channel_hub_phase3_design_modes_maturity_report.md
+docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md
+docs/parkingLot.md / docs/parking2.md if present
+```
+
+Then inspect repo truth around:
+
+```txt
+backend-logic/verseArch/verseModel.js
+backend-logic/verseArch/verseService.js
+backend-logic/verseArch/verseController.js
+backend-logic/verseArch/templateCompiler/compiler.cjs
+backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
+backend-logic/verseArch/templateCompiler/templates/aesthetic_club.cjs
+supabase/migrations/
+rora-frontend/src/Verse.jsx
+rora-frontend/src/verseNav.jsx
+rora-frontend/src/blocks/blockPayload.js
+rora-frontend/src/blocks/features/
+rora-frontend/src/verse-channel-hub.css
+rora-frontend/tests/visual/channel-hub.spec.ts
+backend-logic/tests/channelHubRuntimeContract.mjs
+backend-logic/tests/channelHubPhase2Contracts.mjs
+backend-logic/tests/channelHubPhase3Contracts.mjs
+```
+
+If paths differ, follow repo truth and report the difference.
+
+---
+
+## 3. Required Audit Report
+
+Produce:
+
+```txt
+docs/reports/channel_hub_v3a_blueprint_compliance_audit.md
+```
+
+The report must include:
+
+```txt
+1. Executive verdict
+2. Methodology
+3. Files inspected
+4. Commands/tests run
+5. Tests that could not be run and why
+6. Blueprint coverage matrix
+7. Phase report claim verification
+8. Backend/schema audit
+9. Compiler/manifest audit
+10. Frontend/runtime audit
+11. UI/control surface audit
+12. Data persistence audit
+13. Mobile/tablet audit
+14. Design Primitive audit
+15. Mode/variant audit
+16. Global primitive extraction audit
+17. Regression audit for Aesthetic/predefined Verses
+18. Remaining gaps / deferrals
+19. Risk rating
+20. Required fixes before calling Channel Hub product-grade
+21. Optional Phase 4 recommendations
+```
+
+At the end, answer plainly:
+
+```txt
+1. Does Channel Hub match the Claude Design v3A blueprint?
+2. Does it function as a real recipe, not just a repaired UI?
+3. Does it prove Self-Verse recipe generation?
+4. Does it prove Design Primitive v1?
+5. Does it prove mode/variant separation?
+6. Does it have real backend persistence for core systems?
+7. Does it still preserve Aesthetic/predefined Verse behavior?
+8. Is it ready for manual founder retest?
+9. Is it ready to call product-grade?
+10. What exact gaps block product-grade?
+```
+
+---
+
+# PART A — Blueprint-Wide Coverage Matrix
+
+## A1. Correct Recipe Positioning
+
+Expected:
+
+```txt
+Rora Platform
+└── Verse System
+    └── Self-Verse System
+        └── Recipe Library
+            └── Chat Community Archetype
+                └── Channel Hub Recipe
+```
+
+Probe:
+
+- Confirm Channel Hub is defined as a recipe under the Chat Community archetype.
+- Confirm it is not treated as a root platform system in docs/config.
+- Confirm compiler/catalog names reflect recipe/archetype relationship.
+- Confirm repo does not hardwire Channel Hub as the whole Verse system.
+
+## A2. Core Product Contract
+
+Expected:
+
+```txt
+Verse → Chatrooms → Channels → Messages
+```
+
+Probe:
+
+- Confirm rooms/chatrooms exist as live backend records.
+- Confirm channels exist as live backend records under rooms.
+- Confirm messages persist with `verse_id`, `room_id`, and `channel_id`.
+- Confirm frontend active state carries active room + active channel.
+- Confirm legacy room-level fallback is not the normal Channel Hub runtime path.
+
+Inspect:
+
+```txt
+verseModel message fetch/send
+verseService get/send chat paths
+room/channel serialization
+verseNav route state
+chatBlock fetch/send payload
+channelStageBlock data flow
+```
+
+## A3. Live Channel Contract
+
+Expected:
+
+```txt
+live rooms include live channels
+active channel has live ID
+fetch/send includes channel_id
+sibling channels do not leak messages
+backend policies apply by channel
+```
+
+Probe:
+
+- Verify Phase 1 fixes still exist.
+- Verify fallback channels cannot pretend to be live.
+- Verify channel switching updates activeChannelId.
+- Verify tests cover send/fetch with channel_id.
+- If possible, run a real local/staging API round trip.
+
+## A4. Channel-Scoped Messaging
+
+Expected:
+
+- Messages fetched by active channel only.
+- Sends persist `channel_id`.
+- Announcement/owner/mod policy enforced.
+- Legacy `(verseType, channelKey)` behavior preserved for predefined verses.
+
+Probe:
+
+- Inspect SQL/query filters.
+- Inspect write path.
+- Inspect backend policy helpers.
+- Inspect frontend composer payload.
+- Mark PARTIAL if only route-mocked tests prove this and no live DB test exists.
+
+---
+
+# PART B — Action + Control Systems
+
+## B1. Action Sheet Primitive
+
+Expected:
+
+- Reusable sheet host / registry.
+- Mounted through existing overlay system.
+- Supports close/loading/error/success/validation.
+- Primitive-shaped enough for future recipes.
+- Not a Channel Hub-only dead-end.
+
+Probe:
+
+```txt
+actionSheetBlock.jsx
+blockPayload registration
+verseNav overlayOverride usage
+CLOSE_OVERLAY behavior
+CSS/sheet styling
+```
+
+Check if the primitive is truly reusable or just a large Channel Hub file with a hopeful name. Be fair but strict.
+
+## B2. Required Action Sheets
+
+Blueprint expects control surfaces for:
+
+```txt
+Invite Sheet
+Create Chatroom Sheet
+Edit Chatroom Sheet
+Create Channel Sheet
+Edit Channel Sheet
+Channel Restrictions Sheet
+Access Management Sheet
+Accept-Suggestion Sheet
+Setup Task Sheet
+Owner Activity Sheet
+Design Customization Sheet
+Pinned Panel Sheet
+```
+
+Probe each:
+
+- Does it exist?
+- Does it open from a real intent?
+- Does it validate?
+- Does it call a real endpoint or perform a real state change?
+- Does it respect permissions?
+- Does it refresh runtime state?
+- Is it complete, partial, deferred, or fake?
+
+## B3. Dead Intent Audit
+
+Probe every Channel Hub intent emitted by blocks.
+
+Search for:
+
+```txt
+emitIntent
+onIntent
+handleIntent
+type:
+```
+
+Confirm every emitted intent is:
+
+```txt
+wired to real behavior
+OR disabled with reason
+OR explicitly deferred in code/report
+```
+
+Fail any silent no-op.
+
+Important intents include:
+
+```txt
+OPEN_INVITE_SHEET
+OPEN_CHATROOM_CREATE_SHEET
+OPEN_ROOM_CREATE_SHEET
+OPEN_ROOM_EDIT_SHEET
+OPEN_CHANNEL_CREATE_SHEET
+OPEN_CHANNEL_EDIT_SHEET
+OPEN_CHANNEL_MENU
+CREATE_CHANNEL_FROM_SUGGESTED
+DISMISS_SUGGESTED_CHANNEL
+REQUEST_CHANNEL_ACCESS
+COMPLETE_SETUP_TASK
+FOCUS_COMPOSER
+JUMP_TO_CHANNEL
+JUMP_TO_RULES
+MARK_CHANNEL_READ
+PIN_MESSAGE
+UNPIN_MESSAGE
+ARCHIVE_CHANNEL
+OPEN_DESIGN_CUSTOMIZE_SHEET
+OPEN_PINNED_PANEL
+OPEN_REACTION_PICKER
+OPEN_ATTACH_PICKER
+OPEN_STATUS_PAGE
+RETRY_CHAT_CONNECTION
+```
+
+## B4. Invite Flow
+
+Expected:
+
+- Invite opens from topbar/member rail.
+- Real backend invite call.
+- Copyable invite link.
+- Permission enforced by backend.
+- Honest about Verse-scoped vs room-scoped.
+
+Probe:
+
+- Does invite sheet really call `/verses/:id/invites`?
+- Does backend support expiry/max uses/recipient if UI exposes them?
+- Does non-owner get locked/error behavior?
+- Is room-scoped invite absent but honestly labeled?
+
+## B5. Room CRUD
+
+Expected:
+
+- Create room.
+- Edit room.
+- Archive/delete if supported.
+- Owner permission enforced.
+- UI refreshes live room rail.
+
+Probe:
+
+- Endpoints exist.
+- Schema supports fields shown in UI.
+- UI only exposes supported fields.
+- Archive behavior is safe.
+- Last public room protection exists if claimed.
+
+## B6. Channel CRUD
+
+Expected:
+
+- Create channel.
+- Edit channel.
+- Archive/delete if implemented.
+- Owner permission enforced.
+- New channel appears live with ID.
+- Sending in new channel persists channel_id.
+
+Probe:
+
+- Endpoints exist.
+- `DELETE /verses/:id/channels/:channelId` exists if report claims archive.
+- Archived channel excluded from live list.
+- Channel menu reachable from desktop/mobile.
+- Slug conflicts handled.
+
+---
+
+# PART C — Permission, Visibility, Access
+
+## C1. Role Model
+
+Expected roles from blueprint:
+
+```txt
+Rora admin / platform support
+Verse owner
+room steward
+channel moderator
+member
+visitor/requester
+```
+
+Probe actual repo support:
+
+- Which roles are real?
+- Which are conceptual?
+- Which are deferred?
+- Are UI labels truthful?
+- Are missing steward/mod roles documented?
+
+PASS only if implemented roles match claimed behavior. PARTIAL if owner/mod/member only.
+
+## C2. Permission Enforcement
+
+Expected:
+
+- Backend is authority.
+- Frontend only reflects/hides/helps.
+- Unauthorized writes rejected backend-side.
+- CRUD permissions enforced.
+- Composer permissions enforced.
+
+Probe:
+
+- `_requireVerseOwner`, `_userCanReadVerse`, `checkChannelWriteAllowed`, or equivalents.
+- Role resolution.
+- Sheet gating.
+- Restricted composer behavior.
+- Tests for unauthorized actions.
+
+## C3. Visibility Model
+
+Blueprint states possible states:
+
+```txt
+public
+members-only
+invite-only
+request-to-join
+hidden
+archived
+```
+
+Probe actual support:
+
+- Which are schema-backed?
+- Which are UI-backed?
+- Which are backend-enforced?
+- Which are deferred?
+- Does UI avoid exposing fake unsupported states?
+
+Expected likely outcome from reports:
+
+```txt
+public / members / private / archived = implemented
+invite-only / request-to-join / hidden = deferred
+```
+
+Verify.
+
+## C4. Access Request Flow
+
+Expected after Phase 3 report:
+
+- `verse_channel_access_requests` table.
+- POST access request endpoint.
+- PATCH owner resolve/deny/cancel endpoint.
+- RequestAccessSheet posts real form.
+- Owners can see/manage requests if claimed.
+
+Probe:
+
+- Does UI expose owner approval queue or only backend endpoint?
+- Does requester see status?
+- Does channel access actually use access-request state?
+- Is access request tied to visibility/restricted composer?
+- Mark PARTIAL if backend exists but product flow is incomplete.
+
+---
+
+# PART D — Setup, Suggestions, Read/Unread, Pins/Rules
+
+## D1. Setup Checklist
+
+Expected:
+
+- Server-backed setup tasks.
+- `verse_setup_tasks` table/helper.
+- Completion persists.
+- Tasks complete on real actions where obvious.
+- UI does not rely on localStorage as authority.
+
+Probe:
+
+- Table/migration.
+- Helper.
+- Endpoint return 200 persisted true.
+- Frontend still using localStorage?
+- Does recipeState include setup_tasks?
+- Do create room/channel/invite actions auto-complete relevant tasks?
+
+Mark PARTIAL if completion persists but auto-completion/task generation remains manifest/local.
+
+## D2. Suggested Objects
+
+Expected:
+
+- Suggested channels are room-aware or explicitly global.
+- Accept creates live channel.
+- Dismiss persists.
+- Accepted/dismissed suggestions update UI and recipeState.
+- Suggestions vary by mode/variant.
+
+Probe:
+
+- Accept endpoint.
+- Dismiss endpoint/table.
+- Frontend honors dismissed_suggestions.
+- SuggestedCluster in variants.
+- Does suggestion carry room context?
+- Are suggestions generated from recipe config or hardcoded block props?
+
+## D3. Read / Unread
+
+Expected:
+
+- `verse_chat_channel_reads`.
+- Mark read on channel view/send.
+- Channel unread dot.
+- Room unread rollup.
+- Per-user persistence.
+- Tests cover read/unread.
+
+Probe:
+
+- Migration/table.
+- RLS policy.
+- Helper.
+- Endpoint.
+- recipeState latest_message_at.
+- UI unread map.
+- Time comparison correctness.
+- Behavior for own messages vs others if applicable.
+- Does opening a channel clear unread after successful POST or optimistic only?
+
+Mark PARTIAL if no live DB test proves persistence.
+
+## D4. Pins / Rules
+
+Expected:
+
+- Real pins/rules data.
+- `verse_channel_pins` or equivalent.
+- GET/POST/DELETE endpoints.
+- Pinned strip renders.
+- Pinned panel sheet works.
+- Permission enforced.
+- Rules channels have meaningful behavior.
+
+Probe:
+
+- Migration/table.
+- RLS.
+- Endpoints.
+- UI strip.
+- Pin creation UX.
+- Unpin UX.
+- Rules channel behavior.
+- Does pinning actual messages work or only note pins?
+- Does `message_id` unique constraint work with note pins? Check schema for nullable behavior.
+
+Mark PARTIAL if only note pins exist but blueprint expects message pinning too.
+
+---
+
+# PART E — Design Primitive + Mode/Variant
+
+## E1. Design Primitive Architecture
+
+Expected:
+
+```txt
+builder_config.designProfile
+→ recipe.allowedDesignControls
+→ compiler validation
+→ manifest.runtime.designTokens
+→ Verse.jsx stamps tokens
+→ blocks consume CSS vars
+```
+
+Probe:
+
+- Schema / builder_config handling.
+- Template schema.
+- Diversity catalog allowed controls.
+- Compiler resolveDesignProfile.
+- Manifest output.
+- Verse.jsx style application.
+- CSS variable consumption.
+- Aesthetic/predefined guard.
+
+PASS only if end-to-end exists and invalid controls are blocked/dropped with warnings.
+
+## E2. Design Customization UX
+
+Expected:
+
+- DesignCustomizeSheet exists.
+- Owner can edit supported controls.
+- Save path persists to builder_config or equivalent.
+- Refetch/recompile updates tokens.
+- Preview-only behavior honestly surfaced if save endpoint lacks support.
+
+Probe:
+
+- Does the sheet actually persist?
+- Does `/verses/:id/admin/config` accept `builder_config.designProfile`?
+- Does updating design trigger compiler/recompile?
+- Are tokens updated without full reload?
+- Is preview-only state honest?
+
+Mark PARTIAL if compiler works but owner-facing persistence is incomplete.
+
+## E3. Mode / Variant Separation
+
+Expected:
+
+```txt
+archetype = chat_community
+recipe = channel_hub
+mode = small | medium | large
+variant = public_community | private_club | creator_fan_hub | friend_group | study_project_group
+```
+
+Probe:
+
+- diversityCatalog recipe shape.
+- compiler input.
+- variant gates allowed modes.
+- warnings on invalid pair.
+- starter resolution.
+- manifest recipe fields.
+- tests for all five pairs.
+
+## E4. Per-Variant Product Differences
+
+Expected variants differ by:
+
+```txt
+starter rooms/channels
+visibility defaults
+permission defaults
+setup checklist
+suggested objects
+design profile defaults
+navigation skin
+member/profile density
+owner control complexity
+```
+
+Probe each required pair:
+
+```txt
+Large / Public Community
+Medium / Private Club
+Large or Medium / Creator Fan Hub
+Small / Friend Group
+Medium / Study Project Group
+```
+
+For each, inspect:
+
+- compiled rooms/channels count.
+- starter names.
+- default visibility/privacy.
+- permission defaults.
+- firstRunTasks/setup tasks.
+- suggested cluster.
+- design tokens/profile.
+- navigation/density tokens.
+
+Mark PARTIAL if differences are mostly cosmetic but not operational.
+
+## E5. Mode Immutability / No Fake Migration
+
+Expected:
+
+- Variant settings cannot silently change scale mode.
+- Friend Group cannot become Large.
+- No casual mode migration toggle.
+- Invalid mode produces warning and safe default.
+
+Probe compiler warnings, UI/builder controls, tests, and docs.
+
+---
+
+# PART F — Member/Presence, Mobile/Tablet, Whole-Verse Boundary
+
+## F1. Member / Presence Truth
+
+Expected:
+
+- `verse.members[]` live payload.
+- Member rail consumes real memberships.
+- Owners/mods/members grouped.
+- Current user visible.
+- No fake online/offline.
+- Presence dots only when real signal exists.
+
+Probe:
+
+- backend membership query.
+- entry payload.
+- GET members endpoint.
+- memberListBlock fallback behavior.
+- Does fallback synthesize only owner/current user or fake list?
+- Does UI falsely imply live presence?
+
+## F2. Mobile / Tablet
+
+Expected:
+
+- Mobile drawer uses live rooms/channels.
+- Mobile selection includes live channelId.
+- Mobile send includes channel_id.
+- Invite/settings reachable.
+- Channel menu reachable.
+- Tablet keeps rooms/channels/member surfaces reachable.
+- No dead drawer items.
+
+Probe:
+
+- verseDrawerBlock.
+- responsive CSS.
+- Playwright mobile gate.
+- Manual/screenshot if possible.
+- Does Settings button do anything real?
+- Does channel ⋯ menu work on mobile?
+
+## F3. Whole-Verse Chat Boundary
+
+Expected:
+
+- Channel Hub landing resolves to messages/chat.
+- Active room/channel unambiguous.
+- Generic settings/profile reachable but secondary.
+- Direct/deeper link pattern decided or explicitly deferred.
+
+Probe:
+
+- archetype defaultSurface.
+- router behavior for `/verse/{slug}`.
+- messages route.
+- auto-bootstrap.
+- direct channel URL support/defer status.
+
+Mark PARTIAL if only implicit selection exists and no shareable room/channel URL exists.
+
+---
+
+# PART G — Backend / Schema / RLS / Migration Audit
+
+## G1. Migration Completeness
+
+Probe:
+
+```txt
+supabase/migrations/20260515000064_channel_hub_phase3_recipe_state.sql
+```
+
+Check:
+
+- tables created:
+  - verse_chat_channel_reads
+  - verse_setup_tasks
+  - verse_channel_pins
+  - verse_dismissed_suggestions
+  - verse_channel_access_requests
+- foreign keys correct.
+- indexes exist for common queries.
+- RLS enabled.
+- policies match intended access.
+- service-role server paths not blocked.
+- migration does not duplicate tables from v2 drift.
+
+Important: earlier reports said some v2 DDL existed live but not in migrations. Verify whether this migration creates duplicates or assumes previous migration state.
+
+## G2. Backend Routes
+
+Inventory all new/claimed routes:
+
+```txt
+GET    /verses/:id/recipeState
+GET    /verses/:id/members
+POST   /verses/:id/channels/:channelId/read
+GET    /verses/:id/channels/:channelId/pins
+POST   /verses/:id/channels/:channelId/pins
+DELETE /verses/:id/pins/:pinId
+DELETE /verses/:id/channels/:channelId
+POST   /verses/:id/suggestions/:slug/dismiss
+POST   /verses/:id/channels/:channelId/accessRequests
+PATCH  /verses/:id/accessRequests/:requestId
+PATCH  /verses/:id/admin/config    # if design sheet uses it
+```
 
 For each:
-- decide if predefined-safe, legacy-only, or self-verse-risk
-- fix self-verse-risk if Codex-safe
-- do not break predefined
-- add comments where a legacy fallback remains intentionally
-- run grep after fixes
-
-Pass condition:
-No normal self-verse user-facing path silently collapses to Aesthetics.
-
-==================================================
-TASK 9 — PREDEFINED VERSE REGRESSION QA
-==================================================
-
-Verify predefined sealing after Phase 11A/11B changes.
-
-At minimum:
-- Aesthetics live route
-- one non-Aesthetics predefined-compatible route or scaffold-safe smoke
-
-Check:
-- `data-block-mode="predefined"`
-- no self_verse adaptive DOM attributes
-- owner manage affordance absent
-- old Aesthetic/grunge-specific blocks still work
-- no self-verse support/behavior controls bleed in
-- share/predefined route still works where available
-
-Take screenshots.
-
-Pass condition:
-Predefined remains sealed and stable.
-
-==================================================
-TASK 10 — SIX SELF-VERSE ARCHETYPE QA
-==================================================
-
-Verify at least one self-verse per archetype through runtime or preview evidence:
-
-- hybrid_club
-- media_social
-- boards_collections
-- chat_community
-- editorial_journal
-- gallery_showcase
-
-Check:
-- defaultSurface correct
-- route opens
-- blockMode self_verse
-- region policy present
-- behavior catalog present
-- supportAttachment present in owner/preview
-- style/layout feels appropriate
-- no Aesthetics canonical leakage
-
-Take screenshots.
-
-Pass condition:
-The six archetypes still feel meaningfully different and coherent after hardening.
-
-==================================================
-TASK 11 — RECURSIVE FIX LOOP
-==================================================
-
-After implementation, run probes and browser tests.
-
-If failures are Codex-fixable:
-- fix them
-- rerun the relevant tests
-- repeat until green or blocked
-
-Examples of Codex-fixable:
-- UI not showing audit entries
-- support policy UI not refetching
-- share page route bug
-- invite success copy wrong
-- missing screenshot/test assertion
-- fallback ladder causing wrong route
-- owner metrics display bug
-- Playwright selector issue caused by real UI mismatch
-
-Examples requiring Claude/deep logic:
-- membership/subaccount model contradiction
-- share identity cannot be represented with existing contract
-- support policy persistence conflicts with auth model
-- audit schema insufficient for core owner actions
-- same-template self-verses still collide at model level
-
-Do not pretend a deep issue is a UI bug.
-
-==================================================
-PART 2 — VISION ALIGNMENT PROBE AND RECON
-==================================================
-
-After implementation and fixes, run the final vision probe.
-
-This is not optional.
-
-The mission:
-Check whether the implemented system matches the Rora/self-verse vision.
-
-==================================================
-VISION PROBE 1 — SOCIAL WORLD ENGINE CHECK
-==================================================
-
-Answer:
-
-Does Rora now behave like a social world engine rather than a themed community app?
-
-Check:
-- creation flow
-- preview
-- published runtime
-- owner control room
-- support systems
-- admin portal
-- share/invite/member flows
-- six archetypes
-
-Evidence:
-- screenshots
-- routes
-- metadata
-- test outputs
-
-Verdict:
-- yes
-- partial
-- no
-
-==================================================
-VISION PROBE 2 — INDEPENDENT ECOSYSTEM CHECK
-==================================================
-
-For a self-verse, verify it has:
-
-- numeric verse ID
-- slug
-- self_verse manifest
-- own membership rows
-- own subaccounts
-- own content scope
-- own default surface
-- own behavior policies
-- own region policy
-- own supportAttachment
-- own owner audit events
-- own support/admin visibility
-
-Then verify another self-verse with same old template lineage does not collide.
-
-Verdict:
-- independent
-- mostly independent
-- still template-coupled
-
-==================================================
-VISION PROBE 3 — USER-CONTROLLED OWNER DOMAIN CHECK
-==================================================
-
-Verify owner can:
-
-- see identity/posture
-- see support services
-- change safe controls
-- dry-run/confirm guarded changes
-- see audit history after changes
-- see behavior policies
-- see metrics/status
-- invite users
-- share content/verse
-- understand Rora-reserved vs owner-controlled systems
-
-Verdict:
-- owner control room feels real
-- owner control room is partial
-- owner control room still feels like settings page
-
-==================================================
-VISION PROBE 4 — RORA HOST ENVIRONMENT CHECK
-==================================================
-
-Verify Rora can:
-
-- observe support services in admin
-- patch durable support policy
-- show counts across verses
-- distinguish self-verse/predefined support counts
-- expose supportAttachment to owner/preview
-- keep platform-required services clear
-- show owner-requestable/Rora-managed/future states
-- provide moderation/safety/search/recommendation/telemetry support contracts
-
-Verdict:
-- Rora support environment is real
-- Rora support environment is partial
-- Rora support environment is mostly decorative
-
-==================================================
-VISION PROBE 5 — BLOCK STEM-CELL / PREDEFINED SEAL CHECK
-==================================================
-
-Verify:
-- self-verse blocks receive adaptive context
-- predefined blocks receive inert/null context
-- self-verse DOM has self_verse mode
-- predefined DOM has predefined mode
-- archetype differences show in block/layout behavior
-- predefined Aesthetics is not broken
-
-Verdict:
-- adaptive/sealed model is working
-- partially working
-- risky
-
-==================================================
-VISION PROBE 6 — REGION ENVIRONMENT CHECK
-==================================================
-
-Verify:
-- regionPolicy exists
-- regionPolicy differs per archetype
-- blocks receive region context where relevant
-- layout/style reflects region policy
-- region policy is at least meaningfully represented even if not full orchestration
-
-Verdict:
-- region environment is meaningful
-- region environment is still mostly metadata
-- region model is not visible enough
-
-==================================================
-VISION PROBE 7 — BEHAVIOR / ALGORITHM UNIQUENESS CHECK
-==================================================
-
-Verify:
-- behavior policies exist per archetype
-- owner-controllable behavior policies work
-- verse-wide policies are visible
-- at least some policies affect real UI/service behavior
-- no fake behavior controls
-
-Verdict:
-- behavior uniqueness is real enough for controlled testing
-- partial
-- mostly decorative
-
-==================================================
-VISION PROBE 8 — REAL USER READINESS CHECK
-==================================================
-
-Run or inspect an end-to-end flow:
-
-- owner creates/uses verse
-- member joins
-- member exists with correct identity
-- member interacts
-- owner sees activity/audit/member evidence
-- share works
-- admin sees support state
-
-Verdict:
-- real users can test this
-- internal-only still
-- not ready
-
-==================================================
-FINAL REPORT
-==================================================
-
-Write:
-
-docs/self-verse-rebuild/phase-11/PHASE_11B_CODEX_PRODUCTION_READINESS_REPORT.md
-
-Required sections:
-
-1. Source intake
-2. Executive verdict
-3. Files changed
-4. Migrations applied/verified
-5. Durable support policy verification
-6. Owner audit UI/verification
-7. Share flow verification
-8. Invite/member existence verification
-9. Owner/member/admin E2E flow
-10. Metrics/operational visibility
-11. Residual fallback hardening
-12. Predefined regression QA
-13. Six-archetype QA
-14. Recursive fixes performed
-15. Playwright/browser evidence
-16. Vision alignment probe results
-17. Remaining risks
-18. Codex-fixable follow-ups
-19. Claude-needed follow-ups, if any
-20. Final answer: YES / CONDITIONAL YES / NO
-21. Pass/fail gates
-
-Also update:
-- docs/self-verse-rebuild/PROGRAM_STATE.md
-- docs/self-verse-rebuild/PHASE_INDEX.md
-
-==================================================
-FINAL PASS GATES
-==================================================
-
-Phase 11B passes only if:
-
-1. Phase 11A migrations are applied or verified.
-2. Durable support policy read/write works.
-3. Admin UI reflects durable support policy state.
-4. Owner audit events are created and visible in owner UI.
-5. Share self-verse route opens correct instance.
-6. Invite accept creates/resolves correct membership.
-7. Invite accept creates/resolves correct subaccount.
-8. `verifyMemberInVerse` passes for invited member.
-9. Duplicate invite accept does not duplicate membership/subaccount.
-10. Member can enter correct default surface.
-11. Owner/member/admin E2E flow passes.
-12. No normal self-verse path silently falls back to Aesthetics.
-13. Predefined Aesthetics remains sealed.
-14. At least one non-Aesthetics predefined-compatible smoke passes or scaffold gating is documented.
-15. Six archetypes compile and at least preview/runtime evidence exists.
-16. Support services visible in owner/admin contexts.
-17. Metrics/audit/support states are real or honestly unavailable.
-18. Frontend build passes.
-19. Admin build passes if admin portal touched.
-20. Backend syntax/checks pass.
-21. Playwright/screenshots captured.
-22. Final vision probe answers the big question.
-
-==================================================
-FINAL VERDICT STANDARD
-==================================================
-
-YES:
-- real users can create, enter, invite, share, manage, and participate in self-verses
-- support policy is durable
-- owner audit is real
-- share/invite/member identity works
-- Rora admin support visibility works
-- predefined is safe
-- no normal self-verse Aesthetics collapse
-- screenshots/tests prove it
-
-CONDITIONAL YES:
-- core real-user testing is possible, but one or more non-blocking hardening items remain
-
-NO:
-- invite/member/share identity fails
-- support/audit durability fails
-- self-verse still collapses to Aesthetics
-- predefined regression occurs
-- browser/product flow cannot be verified
-
-BEGIN.
+
+```txt
+handler exists?
+controller binding exists?
+auth required?
+permission enforced?
+model helper exists?
+schema validation?
+error handling?
+tests?
+```
+
+## G3. RLS / Auth / Ownership
+
+Check especially:
+
+- pins select/insert/delete policies.
+- reads RLS per user.
+- access requests visibility owner vs requester.
+- dismissed suggestions scoped to user or verse.
+- setup tasks scoped to verse, owner, or user.
+- whether service-role backend writes mask broken anon/JWT RLS.
+
+Mark risks.
+
+---
+
+# PART H — Test Reality Audit
+
+## H1. Backend Tests
+
+Run if possible:
+
+```bash
+node backend-logic/tests/channelHubRuntimeContract.mjs
+node backend-logic/tests/channelHubPhase2Contracts.mjs
+node backend-logic/tests/channelHubPhase3Contracts.mjs
+npm run check:syntax
+```
+
+Record exact output.
+
+## H2. Frontend Tests
+
+Run if possible:
+
+```bash
+cd rora-frontend
+npm run build
+npx playwright test tests/visual/channel-hub.spec.ts
+```
+
+If browser binaries are missing, report:
+
+```txt
+Playwright gates not executed in this audit environment.
+```
+
+Do not treat unrun tests as passing.
+
+## H3. Live / Staging Probe
+
+If environment permits, run a real end-to-end probe against local/staging Supabase.
+
+Minimum live probe scenario:
+
+```txt
+1. Create/mint Channel Hub verse for each required variant if feasible.
+2. Enter verse.
+3. Confirm rooms/channels live.
+4. Send message in channel A.
+5. Switch to channel B and confirm no leak.
+6. Create channel via sheet/backend.
+7. Accept suggested channel.
+8. Mark read/unread.
+9. Pin a note/message.
+10. Dismiss suggestion.
+11. Create access request as non-owner if feasible.
+12. Confirm member rail live data.
+13. Update designProfile and verify tokens change.
+14. Confirm Aesthetic Verse still renders.
+```
+
+If not feasible, say so.
+
+---
+
+# PART I — Final Product-Grade Decision
+
+At the end, give an honest decision.
+
+Use one:
+
+```txt
+GREEN — Blueprint substantially implemented; manual retest recommended before merge.
+YELLOW — Strong progress but significant blueprint gaps remain.
+RED — Reports overstate completeness; major blueprint systems missing/broken.
+```
+
+Do not use GREEN unless:
+
+```txt
+- all P0 product flows are implemented
+- all claimed features have real repo evidence
+- no fake persistence remains for core systems
+- Phase 1 and Phase 2 still pass
+- Phase 3 critical tests pass or limitations are small and documented
+- Aesthetic/predefined regression risk is low
+```
+
+If Playwright or live DB tests could not run, default to YELLOW unless repo evidence is overwhelming and only environment setup blocked test execution.
+
+---
+
+## Final Directive
+
+Audit Channel Hub against the complete Claude Design v3A blueprint.
+
+The output should make it obvious:
+
+```txt
+what is fully implemented
+what is partial
+what is fake/deferred
+what is unverified
+what must be fixed before product-grade
+what can wait until Phase 4
+```
+
+Be strict. The goal is to protect Rora from believing its own reports.
+
+End.

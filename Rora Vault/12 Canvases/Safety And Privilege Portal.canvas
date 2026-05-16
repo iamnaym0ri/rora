@@ -1,0 +1,198 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "05 Safety And Control/Admin Privilege Portal.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "05 Safety And Control/Control Plane.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "05 Safety And Control/Moderation Architecture.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "05 Safety And Control/Reports Appeals And Feedback.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "05 Safety And Control/Policy System.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "05 Safety And Control/Read Filtering.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "05 Safety And Control/Support Service Catalog.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "05 Safety And Control/Subject State.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c7",
+      "type": "file",
+      "file": "05 Safety And Control/System Settings.md",
+      "x": 600,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c8",
+      "type": "file",
+      "file": "05 Safety And Control/Audit Trail.md",
+      "x": -900,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c9",
+      "type": "file",
+      "file": "05 Safety And Control/Emergency Controls.md",
+      "x": -400,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Safety And Privilege Portal",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e88",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e89",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e90",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e91",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e92",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e93",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e94",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e95",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c7",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e96",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c8",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e97",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c9",
+      "toSide": "top",
+      "label": "uses"
+    }
+  ]
+}

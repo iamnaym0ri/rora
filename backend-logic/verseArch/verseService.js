@@ -5501,23 +5501,35 @@ export async function verse(req, res) {
     // Public rooms that the verse owns + private rooms the user is a member
     // of (or all private rooms if the user is the verse owner). Best-effort:
     // a failure here must not block verse entry.
+    //
+    // PHASE 11UX Phase 1 — Each room carries `channels` from
+    // `listVerseRooms`. Serializing via `_serializeRoom` ensures the live
+    // channel rows reach the frontend on the verse-entry hydrate path so
+    // the Channel Hub recipe can bootstrap `activeChannelId` from a real
+    // `verse_chat_channels.id` instead of falling back to manifest starter
+    // channels (which have no IDs).
     let rooms = [];
     try {
       const roomRows = await verseModel.listVerseRooms({
         verseId: Number(verseId),
         userId,
       });
-      rooms = (roomRows || []).map((r) => ({
-        id:         Number(r.id),
-        verse_id:   Number(r.verse_id),
-        name:       r.name,
-        topic:      r.topic || "",
-        is_private: !!r.is_private,
-        sort_index: Number(r.sort_index || 0),
-        status:     r.status || "active",
-      }));
+      rooms = (roomRows || []).map(_serializeRoom).filter(Boolean);
     } catch (roomErr) {
       logger.warn({ err: roomErr, verseId, userId, context: "verse.entry.rooms" }, "Failed to load verse rooms");
+    }
+
+    // STEP 8d — PHASE 11UX Phase 3: prefetch verse membership for the
+    // member rail so the Channel Hub Verse can paint a truthful "Here"
+    // surface on first hydrate. Best-effort: rail degrades to the owner
+    // self-row if this fails. Predefined verses skip this (no recipe rail).
+    let presenceMembers = [];
+    if (!isPredefinedVerse && typeof verseModel.listVerseMembershipsForRail === "function") {
+      try {
+        presenceMembers = await verseModel.listVerseMembershipsForRail({ verseId: Number(verseId) });
+      } catch (memErr) {
+        logger.warn({ err: memErr, verseId, userId, context: "verse.entry.memberships" }, "Failed to load verse memberships");
+      }
     }
 
     // STEP 9: Return response (same shape as before for frontend compat)
@@ -5530,6 +5542,11 @@ export async function verse(req, res) {
         member_count: memberCount,
         governance: isPredefinedVerse ? null : normalizeVerseGovernance(verseRow.governance),
         rooms,
+        // PHASE 11UX Phase 3 — truthful member rail data. May be [] when
+        // membership lookup fails or the verse is predefined. Consumers
+        // (memberListBlock) inject the owner self-row when absent so the
+        // rail is never empty for the owner viewing their own verse.
+        members: presenceMembers,
       },
       traceId,
     });
@@ -13511,8 +13528,39 @@ export async function discoverVerses(req, res) {
 // backwards-compat — see the room_id fall-through in the Phase B1-C
 // migration.
 
+// PHASE 11UX Phase 1 — Live runtime contract for Channel Hub. The model
+// helper `listVerseRooms` attaches every active `verse_chat_channels` row
+// onto its parent room as `room.channels`. Without serializing that field
+// out to the wire, the frontend never sees live channel IDs, falls back
+// to manifest-baked starter channels (no IDs), `activeChannelId` becomes
+// null, and chat fetch/send collapses to room-level routing. Serializing
+// `channels` here is what makes channel-scoped messaging real end-to-end.
+function _serializeChannel(row) {
+  if (!row) return null;
+  return {
+    id:                  Number(row.id),
+    room_id:             Number(row.room_id),
+    verse_id:            Number(row.verse_id),
+    slug:                row.slug || "",
+    name:                row.name || row.slug || "",
+    kind:                row.kind || "text",
+    topic:               row.topic || "",
+    write_policy:        row.write_policy || "members",
+    read_policy:         row.read_policy  || "members",
+    posting_mode:        row.posting_mode || "free",
+    sort_index:          Number(row.sort_index || 0),
+    status:              row.status || "active",
+    slow_mode_seconds:   row.slow_mode_seconds != null ? Number(row.slow_mode_seconds) : 0,
+    pinned_message_ids:  Array.isArray(row.pinned_message_ids) ? row.pinned_message_ids : [],
+    created_by:          row.created_by != null ? Number(row.created_by) : null,
+    created_at:          row.created_at || null,
+    updated_at:          row.updated_at || null,
+  };
+}
+
 function _serializeRoom(row) {
   if (!row) return null;
+  const channels = Array.isArray(row.channels) ? row.channels : [];
   return {
     id:         Number(row.id),
     verse_id:   Number(row.verse_id),
@@ -13523,8 +13571,12 @@ function _serializeRoom(row) {
     status:     row.status || "active",
     created_by: row.created_by != null ? Number(row.created_by) : null,
     created_at: row.created_at || null,
+    channels:   channels.map(_serializeChannel).filter(Boolean),
   };
 }
+
+// Exported for tests under backend-logic/tests/channelHubRuntimeContract.mjs.
+export const __test = { _serializeRoom, _serializeChannel, policyAllows };
 
 async function _requireVerseOwner({ res, traceId, verseId, userId }) {
   const verse = await verseModel.fetchVerseById(verseId);
@@ -14021,10 +14073,8 @@ export async function markVerseChannelReadHandler(req, res) {
     }
 
     if (typeof verseModel.upsertVerseChannelRead !== "function") {
-      // Model helper not yet present — surface honest unavailable. The
-      // table exists (migration 20260510000064) but the helper lands
-      // alongside the unread-count rollup endpoint in P1.1. The frontend
-      // unread marker remains absent (not faked) until then.
+      // Helper missing in a degraded build. Surface 501 honestly so the
+      // frontend can fall back to a no-op without faking a read marker.
       return res.status(501).json({
         error: "Read-marker write not implemented in this build",
         code:  "READ_MARKER_NOT_AVAILABLE",
@@ -14057,15 +14107,28 @@ export async function completeVerseSetupTaskHandler(req, res) {
     if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
     if (!taskKey) return sendError(res, traceId, 400, "Missing task key");
 
+    // PHASE 11UX Phase 4 — Setup checklist is owner-only by product. The
+    // UI gates the block behind currentUserRole === 'owner', but the
+    // backend must be the authority. Members hitting this endpoint with
+    // a spoofed UI get a 403 rather than a phantom completion.
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (Number(verse.owner_user_id) !== Number(userId)) {
+      return res.status(403).json({
+        error: "Only the verse owner can complete setup tasks",
+        code: "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
     if (typeof verseModel.upsertVerseSetupTask !== "function") {
       // Idempotent client fallback: 202 Accepted lets the OwnerSetupBlock
-      // proceed with its localStorage write while the server-side rollup
-      // lands in P1.1. The contract (task completion is recorded) holds
-      // from the user's perspective even when the rollup is deferred.
+      // proceed with its localStorage write in a degraded build. Phase 3
+      // ships the helper so the normal path is now 200 persisted:true.
       return res.status(202).json({
         ok: true,
         persisted: false,
-        reason: "Setup-task persistence pending P1.1 — captured client-side.",
+        reason: "Setup-task persistence helper not present in this build.",
         traceId,
       });
     }
@@ -14132,5 +14195,357 @@ export async function acceptSuggestedChannelHandler(req, res) {
   } catch (err) {
     logError({ traceId, where: "acceptSuggestedChannelHandler", req, err });
     return sendError(res, traceId, 500, "Failed to accept suggested channel");
+  }
+}
+
+// ─── PHASE 11UX Phase 3 — recipe-state handlers ──────────────────────────
+
+// GET /verses/:id/recipeState
+// Bundle of per-user, per-verse state the Channel Hub recipe needs at
+// hydrate to render truthful unread/dismissed/pinned/access surfaces in
+// one round trip. Always returns 200 with a defaults-filled shape — empty
+// sections just mean "nothing yet". Predefined verses never call this.
+export async function getVerseRecipeStateHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
+
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+
+    const out = {
+      reads: [],
+      latest_message_at: [],
+      setup_tasks: [],
+      pins: [],
+      dismissed_suggestions: [],
+      access_requests: [],
+    };
+
+    if (typeof verseModel.listVerseChannelReadsForUser === "function") {
+      try { out.reads = await verseModel.listVerseChannelReadsForUser({ verseId, userId }); }
+      catch (e) { logger.warn({ err: e, verseId, userId, where: "recipeState.reads" }); }
+    }
+    if (typeof verseModel.listLatestChannelMessageAt === "function") {
+      try { out.latest_message_at = await verseModel.listLatestChannelMessageAt({ verseId }); }
+      catch (e) { logger.warn({ err: e, verseId, where: "recipeState.latest" }); }
+    }
+    if (typeof verseModel.listVerseSetupTasksForUser === "function") {
+      try { out.setup_tasks = await verseModel.listVerseSetupTasksForUser({ verseId, userId }); }
+      catch (e) { logger.warn({ err: e, verseId, userId, where: "recipeState.setup" }); }
+    }
+    if (typeof verseModel.listVerseChannelPinsForVerse === "function") {
+      try {
+        const rawPins = await verseModel.listVerseChannelPinsForVerse({ verseId });
+        // PHASE 11UX Phase 4 — filter pins by per-channel read policy so
+        // restricted-channel pins do not leak to members through the
+        // verse-wide recipeState slice. Owner sees everything; everyone
+        // else must clear the channel's read_policy individually.
+        if (access.isOwner) {
+          out.pins = Array.isArray(rawPins) ? rawPins : [];
+        } else {
+          // Resolve the user's role once (it's constant across the verse)
+          // and check each pin's channel against its read_policy inline
+          // so we don't pay an N+1 owner-lookup per pin.
+          const { role: userRole } = await resolveVerseRoleForUser({
+            userId, verseId, verseType: null,
+          });
+          const allows = (policy) => {
+            const p = String(policy || "members").toLowerCase();
+            if (p === "members") return true;
+            if (p === "mod")     return userRole === "mod" || userRole === "owner";
+            return false; // 'owner' and anything tighter — non-owner can't read
+          };
+          const filtered = [];
+          const channelCache = new Map();
+          for (const pin of (rawPins || [])) {
+            const cid = Number(pin?.channel_id);
+            if (!Number.isFinite(cid)) continue;
+            let chan = channelCache.get(cid);
+            if (chan === undefined) {
+              try {
+                chan = await verseModel.getVerseChannelById({ channelId: cid });
+              } catch (_e) { chan = null; }
+              channelCache.set(cid, chan || null);
+            }
+            if (!chan) continue;
+            if (allows(chan.read_policy)) filtered.push(pin);
+          }
+          out.pins = filtered;
+        }
+      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.pins" }); }
+    }
+    if (typeof verseModel.listVerseDismissedSuggestions === "function") {
+      try { out.dismissed_suggestions = await verseModel.listVerseDismissedSuggestions({ verseId, userId }); }
+      catch (e) { logger.warn({ err: e, verseId, userId, where: "recipeState.dismissed" }); }
+    }
+    if (typeof verseModel.listVerseChannelAccessRequests === "function") {
+      try {
+        const all = await verseModel.listVerseChannelAccessRequests({ verseId, status: "all" });
+        out.access_requests = access.isOwner
+          ? all
+          : (all || []).filter((r) => Number(r.user_id) === Number(userId));
+      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.access" }); }
+    }
+    return res.json({ recipe_state: out, traceId });
+  } catch (err) {
+    logError({ traceId, where: "getVerseRecipeStateHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to load recipe state");
+  }
+}
+
+// GET /verses/:id/channels/:channelId/pins
+export async function listVerseChannelPinsHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId   = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+
+    const channel = await verseModel.getVerseChannelById({ channelId });
+    if (!channel || Number(channel.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Channel not found");
+    }
+    // PHASE 11UX Phase 4 — Pin reads must clear channel-level read policy
+    // not just verse-level membership; otherwise an owner-only/mod-only
+    // channel's pins leak to ordinary members through this endpoint.
+    const verse = await verseModel.fetchVerseById(verseId);
+    const verseType = verse?.builder_config?.verseType || null;
+    const channelReadOk = await isReadAllowedForChannel({
+      channel, userId, verseId, verseType,
+    });
+    if (!channelReadOk) {
+      return sendError(res, traceId, 403, "Channel pins are not visible to your role.");
+    }
+    if (typeof verseModel.listVerseChannelPins !== "function") {
+      return res.json({ pins: [], traceId });
+    }
+    const pins = await verseModel.listVerseChannelPins({ channelId });
+    return res.json({ pins, traceId });
+  } catch (err) {
+    logError({ traceId, where: "listVerseChannelPinsHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to list pins");
+  }
+}
+
+// POST /verses/:id/channels/:channelId/pins
+export async function createVerseChannelPinHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId   = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+
+    const channel = await verseModel.getVerseChannelById({ channelId });
+    if (!channel || Number(channel.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Channel not found");
+    }
+    if (typeof verseModel.insertVerseChannelPin !== "function") {
+      return sendError(res, traceId, 501, "Pin write helper not present");
+    }
+    const body = req.body || {};
+    const kind = ["message", "note", "rule"].includes(body.kind) ? body.kind : "message";
+    const title = typeof body.title === "string" ? body.title.slice(0, 80) : null;
+    const text  = typeof body.body  === "string" ? body.body.slice(0, 600) : null;
+    // verse_chat_messages.id is uuid — accept a uuid string from the client.
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const messageId = typeof body.message_id === "string" && UUID_RE.test(body.message_id)
+      ? body.message_id
+      : null;
+    if (kind === "message" && !messageId && !text) {
+      return res.status(400).json({ error: "Pin requires either message_id or body", code: "PIN_EMPTY", traceId });
+    }
+    const pin = await verseModel.insertVerseChannelPin({
+      channelId, verseId, messageId, kind, title, body: text, pinnedBy: userId,
+      sortIndex: Number.isFinite(Number(body.sort_index)) ? Number(body.sort_index) : 0,
+    });
+    return res.status(201).json({ pin, traceId });
+  } catch (err) {
+    logError({ traceId, where: "createVerseChannelPinHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to create pin");
+  }
+}
+
+// DELETE /verses/:id/pins/:pinId
+export async function deleteVerseChannelPinHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    const pinId   = Number(req.params.pinId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(pinId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+    if (typeof verseModel.deleteVerseChannelPin !== "function") {
+      return sendError(res, traceId, 501, "Pin delete helper not present");
+    }
+    const removed = await verseModel.deleteVerseChannelPin({ pinId });
+    return res.json({ removed: !!removed, pin_id: pinId, traceId });
+  } catch (err) {
+    logError({ traceId, where: "deleteVerseChannelPinHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to delete pin");
+  }
+}
+
+// POST /verses/:id/suggestions/:suggestionSlug/dismiss
+export async function dismissVerseSuggestionHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    const slug    = String(req.params.suggestionSlug || "").trim().toLowerCase().slice(0, 40);
+    if (!Number.isFinite(verseId) || !slug) return sendError(res, traceId, 400, "Invalid id");
+
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+
+    if (typeof verseModel.upsertVerseDismissedSuggestion !== "function") {
+      return res.status(202).json({ ok: true, persisted: false, traceId });
+    }
+    const row = await verseModel.upsertVerseDismissedSuggestion({
+      verseId, userId, suggestionSlug: slug,
+    });
+    return res.json({ ok: true, persisted: true, dismissed: row, traceId });
+  } catch (err) {
+    logError({ traceId, where: "dismissVerseSuggestionHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to dismiss suggestion");
+  }
+}
+
+// POST /verses/:id/channels/:channelId/accessRequests
+export async function createVerseChannelAccessRequestHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId   = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+    if (typeof verseModel.insertVerseChannelAccessRequest !== "function") {
+      return sendError(res, traceId, 501, "Access request helper not present");
+    }
+    const note = typeof req.body?.note === "string" ? req.body.note.slice(0, 240) : null;
+    const row = await verseModel.insertVerseChannelAccessRequest({
+      verseId, channelId, userId, note,
+    });
+    return res.status(201).json({ request: row, traceId });
+  } catch (err) {
+    if (err && /duplicate/i.test(String(err.message || ""))) {
+      return res.status(409).json({ error: "Request already pending", code: "REQUEST_PENDING", traceId });
+    }
+    logError({ traceId, where: "createVerseChannelAccessRequestHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to create access request");
+  }
+}
+
+// PATCH /verses/:id/accessRequests/:requestId   { status }
+export async function resolveVerseChannelAccessRequestHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId   = Number(req.params.id);
+    const requestId = Number(req.params.requestId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(requestId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+    if (typeof verseModel.resolveVerseChannelAccessRequest !== "function") {
+      return sendError(res, traceId, 501, "Access request resolver not present");
+    }
+    const status = String(req.body?.status || "").trim().toLowerCase();
+    if (!["approved", "denied", "cancelled"].includes(status)) {
+      return sendError(res, traceId, 400, "Invalid status");
+    }
+    const row = await verseModel.resolveVerseChannelAccessRequest({
+      requestId, resolverUserId: userId, status,
+    });
+    return res.json({ request: row, traceId });
+  } catch (err) {
+    logError({ traceId, where: "resolveVerseChannelAccessRequestHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to resolve access request");
+  }
+}
+
+// DELETE /verses/:id/channels/:channelId  (soft archive)
+export async function archiveVerseChannelHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId   = Number(req.params.id);
+    const channelId = Number(req.params.channelId);
+    if (!Number.isFinite(verseId) || !Number.isFinite(channelId)) {
+      return sendError(res, traceId, 400, "Invalid id");
+    }
+    const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
+    if (!verse) return;
+    const channel = await verseModel.getVerseChannelById({ channelId });
+    if (!channel || Number(channel.verse_id) !== verseId) {
+      return sendError(res, traceId, 404, "Channel not found");
+    }
+    if (typeof verseModel.archiveVerseChannel !== "function") {
+      return sendError(res, traceId, 501, "Channel archive helper not present");
+    }
+    const archived = await verseModel.archiveVerseChannel({ channelId });
+    return res.json({ channel: _serializeChannel(archived), traceId });
+  } catch (err) {
+    logError({ traceId, where: "archiveVerseChannelHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to archive channel");
+  }
+}
+
+// GET /verses/:id/members
+// Verse-wide membership rail. Members can read for the Channel Hub
+// memberList block; non-members get 403 via _userCanReadVerse.
+export async function listVerseMembershipsHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
+
+    const access = await _userCanReadVerse({ verseId, userId });
+    if (!access.ok) return sendError(res, traceId, access.code, access.error);
+
+    if (typeof verseModel.listVerseMembershipsForRail !== "function") {
+      return res.json({ members: [], traceId });
+    }
+    const rows = await verseModel.listVerseMembershipsForRail({ verseId });
+    // Mark owner explicitly (defensive — role column drives this normally).
+    const ownerId = Number(access.verse?.owner_user_id);
+    const members = (rows || []).map((m) => ({
+      ...m,
+      role: m.role === "owner" || Number(m.id) === ownerId ? "owner" : m.role,
+    }));
+    return res.json({ members, owner_user_id: ownerId, traceId });
+  } catch (err) {
+    logError({ traceId, where: "listVerseMembershipsHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to list verse members");
   }
 }

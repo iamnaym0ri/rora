@@ -1,0 +1,352 @@
+{
+  "nodes": [
+    {
+      "id": "verse",
+      "type": "file",
+      "file": "03 Verse System/Verse System Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "shared",
+      "type": "file",
+      "file": "03 Verse System/Shared Verse Core.md",
+      "x": -1150,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "runtime",
+      "type": "file",
+      "file": "03 Verse System/Verse Engine Runtime.md",
+      "x": -750,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "blocks",
+      "type": "file",
+      "file": "03 Verse System/Renderer Layouts Regions Blocks.md",
+      "x": -350,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "compiler",
+      "type": "file",
+      "file": "03 Verse System/Template Compiler And Manifest.md",
+      "x": 50,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "intents",
+      "type": "file",
+      "file": "03 Verse System/Intents Overlays And Region Overrides.md",
+      "x": 450,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "support",
+      "type": "file",
+      "file": "03 Verse System/Support Attachment.md",
+      "x": 850,
+      "y": 220,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "predef",
+      "type": "file",
+      "file": "03 Verse System/Predefined Verses/Predefined Verse Architecture.md",
+      "x": -700,
+      "y": 480,
+      "width": 460,
+      "height": 140,
+      "color": "5"
+    },
+    {
+      "id": "self",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Self-Verse System.md",
+      "x": 250,
+      "y": 480,
+      "width": 460,
+      "height": 140,
+      "color": "5"
+    },
+    {
+      "id": "aesthetic",
+      "type": "file",
+      "file": "03 Verse System/Predefined Verses/Aesthetic Verse.md",
+      "x": -700,
+      "y": 680,
+      "width": 460,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "futurePre",
+      "type": "text",
+      "text": "Future Predefined Verses (planned)",
+      "x": -700,
+      "y": 840,
+      "width": 460,
+      "height": 80,
+      "color": "3"
+    },
+    {
+      "id": "pipeline",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Self-Verse Pipeline.md",
+      "x": 250,
+      "y": 680,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "builder",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Builder Config.md",
+      "x": 680,
+      "y": 680,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "own",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Ownership Boundaries.md",
+      "x": 250,
+      "y": 820,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "library",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Recipe Library Overview.md",
+      "x": 680,
+      "y": 820,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "chat",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Chat Community Archetype.md",
+      "x": 250,
+      "y": 980,
+      "width": 380,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "ch",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Overview.md",
+      "x": 680,
+      "y": 980,
+      "width": 420,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "gp",
+      "type": "file",
+      "file": "04 Global Primitives/Global Primitives Overview.md",
+      "x": 1400,
+      "y": 280,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "design",
+      "type": "file",
+      "file": "04 Global Primitives/Design Primitive.md",
+      "x": 1400,
+      "y": 400,
+      "width": 380,
+      "height": 100,
+      "color": "4"
+    },
+    {
+      "id": "action",
+      "type": "file",
+      "file": "04 Global Primitives/Action Sheet System.md",
+      "x": 1400,
+      "y": 520,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "perm",
+      "type": "file",
+      "file": "04 Global Primitives/Permission Model.md",
+      "x": 1400,
+      "y": 640,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "vis",
+      "type": "file",
+      "file": "04 Global Primitives/Visibility Model.md",
+      "x": 1400,
+      "y": 760,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "profile",
+      "type": "file",
+      "file": "04 Global Primitives/Profile Schema.md",
+      "x": 1400,
+      "y": 880,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "setup",
+      "type": "file",
+      "file": "04 Global Primitives/Setup Checklist.md",
+      "x": 1400,
+      "y": 1000,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "activity",
+      "type": "file",
+      "file": "04 Global Primitives/Activity Overview.md",
+      "x": 1400,
+      "y": 1120,
+      "width": 380,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e19",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "shared",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e20",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "predef",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e21",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "self",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e22",
+      "fromNode": "predef",
+      "fromSide": "bottom",
+      "toNode": "aesthetic",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e23",
+      "fromNode": "self",
+      "fromSide": "bottom",
+      "toNode": "pipeline",
+      "toSide": "top",
+      "label": "implements"
+    },
+    {
+      "id": "e24",
+      "fromNode": "self",
+      "fromSide": "bottom",
+      "toNode": "builder",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e25",
+      "fromNode": "self",
+      "fromSide": "bottom",
+      "toNode": "own",
+      "toSide": "top",
+      "label": "governs"
+    },
+    {
+      "id": "e26",
+      "fromNode": "self",
+      "fromSide": "bottom",
+      "toNode": "library",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e27",
+      "fromNode": "library",
+      "fromSide": "bottom",
+      "toNode": "chat",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e28",
+      "fromNode": "chat",
+      "fromSide": "bottom",
+      "toNode": "ch",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e29",
+      "fromNode": "ch",
+      "fromSide": "bottom",
+      "toNode": "design",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "e30",
+      "fromNode": "pipeline",
+      "fromSide": "bottom",
+      "toNode": "compiler",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e31",
+      "fromNode": "pipeline",
+      "fromSide": "bottom",
+      "toNode": "runtime",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e32",
+      "fromNode": "aesthetic",
+      "fromSide": "bottom",
+      "toNode": "runtime",
+      "toSide": "top",
+      "label": "uses"
+    }
+  ]
+}
