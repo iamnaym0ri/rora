@@ -1,0 +1,544 @@
+// parking2 §6 / §7 — verse-scoped moderation service.
+//
+// Owns reads/writes to `verse_moderation_reports` and
+// `verse_moderation_actions` (migration 062). Resilient to missing
+// tables: when the migration has not been applied, list/create return
+// `{ available: false, ... }` so the API can stay honest instead of
+// erroring 500. Every state-changing path also emits a
+// `verse_audit_events` row through auditService.
+
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import { recordVerseAuditEvent } from "./auditService.js";
+
+const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
+
+function isMissingTable(error) {
+  if (!error) return false;
+  const code = String(error.code || "").trim();
+  if (MISSING_TABLE_CODES.has(code)) return true;
+  const msg = String(error.message || "").toLowerCase();
+  return msg.includes("verse_moderation_") && msg.includes("does not exist");
+}
+
+function clampNumber(value, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(n, max);
+}
+
+function clean(value, max = 2000) {
+  if (value == null) return null;
+  const s = String(value).trim();
+  if (!s) return null;
+  return s.slice(0, max);
+}
+
+// ─── Validation helpers ─────────────────────────────────────────────
+
+async function ensureChannelBelongsToVerse({ db, verseId, channelId, roomId = null }) {
+  const { data, error } = await db
+    .from("verse_chat_channels")
+    .select("id, verse_id, room_id")
+    .eq("id", Number(channelId))
+    .maybeSingle();
+  if (error) {
+    logger.warn({ err: error, channelId }, "channel lookup failed for report");
+    return { ok: false, code: 500, error: "channel lookup failed" };
+  }
+  if (!data) return { ok: false, code: 404, error: "channel not found" };
+  if (Number(data.verse_id) !== Number(verseId)) {
+    return { ok: false, code: 403, error: "channel not in this verse" };
+  }
+  if (roomId && data.room_id != null && Number(data.room_id) !== Number(roomId)) {
+    return { ok: false, code: 400, error: "channel not in supplied room" };
+  }
+  return { ok: true, channel: data };
+}
+
+async function ensureRoomBelongsToVerse({ db, verseId, roomId }) {
+  const { data, error } = await db
+    .from("verse_chat_rooms")
+    .select("id, verse_id")
+    .eq("id", Number(roomId))
+    .maybeSingle();
+  if (error) {
+    logger.warn({ err: error, roomId }, "room lookup failed for report");
+    return { ok: false, code: 500, error: "room lookup failed" };
+  }
+  if (!data) return { ok: false, code: 404, error: "room not found" };
+  if (Number(data.verse_id) !== Number(verseId)) {
+    return { ok: false, code: 403, error: "room not in this verse" };
+  }
+  return { ok: true, room: data };
+}
+
+export async function ensureTargetBelongsToVerse({
+  verseId,
+  targetType,
+  channelId,
+  roomId,
+  messageId,
+  reportedUserId,
+  db = supabase,
+}) {
+  if (targetType === "verse") return { ok: true };
+  if (targetType === "channel") {
+    if (!channelId) return { ok: false, code: 400, error: "channel_id required" };
+    return ensureChannelBelongsToVerse({ db, verseId, channelId, roomId });
+  }
+  if (targetType === "message") {
+    if (!messageId) return { ok: false, code: 400, error: "message_id required" };
+    const { data, error } = await db
+      .from("verse_chat_messages")
+      .select("id, verse_id, channel_id, room_id")
+      .eq("id", String(messageId))
+      .maybeSingle();
+    if (error) {
+      logger.warn({ err: error, messageId }, "message lookup failed for report");
+      return { ok: false, code: 500, error: "message lookup failed" };
+    }
+    if (!data) return { ok: false, code: 404, error: "message not found" };
+    if (data.verse_id != null && Number(data.verse_id) !== Number(verseId)) {
+      return { ok: false, code: 403, error: "message not in this verse" };
+    }
+    if (channelId && data.channel_id != null && Number(data.channel_id) !== Number(channelId)) {
+      return { ok: false, code: 400, error: "message not in supplied channel" };
+    }
+    if (roomId && data.room_id != null && Number(data.room_id) !== Number(roomId)) {
+      return { ok: false, code: 400, error: "message not in supplied room" };
+    }
+    if (data.channel_id != null) {
+      const channelCheck = await ensureChannelBelongsToVerse({
+        db,
+        verseId,
+        channelId: Number(data.channel_id),
+        roomId: data.room_id != null ? Number(data.room_id) : roomId,
+      });
+      if (!channelCheck.ok) return { ...channelCheck, error: "message not in this verse" };
+    } else if (data.room_id != null) {
+      const roomCheck = await ensureRoomBelongsToVerse({
+        db,
+        verseId,
+        roomId: Number(data.room_id),
+      });
+      if (!roomCheck.ok) return { ...roomCheck, error: "message not in this verse" };
+    } else if (data.verse_id == null) {
+      return { ok: false, code: 403, error: "message verse binding unavailable" };
+    }
+    return { ok: true };
+  }
+  if (targetType === "user") {
+    if (!reportedUserId) return { ok: false, code: 400, error: "reported_user_id required" };
+    const uid = Number(reportedUserId);
+    if (!Number.isFinite(uid) || uid <= 0) {
+      return { ok: false, code: 400, error: "invalid reported_user_id" };
+    }
+    const { data: membership, error: memErr } = await db
+      .from("verse_memberships")
+      .select("id")
+      .eq("verse_id", Number(verseId))
+      .eq("user_id", uid)
+      .eq("status", "active")
+      .maybeSingle();
+    if (memErr) {
+      logger.warn({ err: memErr, reportedUserId: uid, verseId }, "reported user membership lookup failed");
+      return { ok: false, code: 500, error: "reported user lookup failed" };
+    }
+    if (membership) return { ok: true };
+    const { data: verse, error: verseErr } = await db
+      .from("verses")
+      .select("verse_id, owner_user_id")
+      .eq("verse_id", Number(verseId))
+      .maybeSingle();
+    if (verseErr) {
+      logger.warn({ err: verseErr, verseId }, "verse owner lookup failed for report");
+      return { ok: false, code: 500, error: "reported user lookup failed" };
+    }
+    if (verse && Number(verse.owner_user_id) === uid) return { ok: true };
+    return { ok: false, code: 403, error: "reported user not in this verse" };
+  }
+  return { ok: false, code: 400, error: "unknown target_type" };
+}
+
+async function insertModerationAction({ db, row }) {
+  const { data, error } = await db
+    .from("verse_moderation_actions")
+    .insert(row)
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    if (isMissingTable(error)) {
+      return { ok: false, code: 503, error: "moderation action backend not available", available: false };
+    }
+    logger.error({ err: error, verseId: row.verse_id, reportId: row.report_id }, "insertModerationAction failed");
+    return { ok: false, code: 500, error: "failed to record moderation action" };
+  }
+  return { ok: true, action: { id: data?.id || null, ...row } };
+}
+
+async function deleteReportAfterActionFailure({ db, reportId, verseId }) {
+  try {
+    const { error } = await db
+      .from("verse_moderation_reports")
+      .delete()
+      .eq("id", Number(reportId));
+    if (error) {
+      logger.error({ err: error, reportId, verseId }, "failed to clean report after action insert failure");
+    }
+  } catch (err) {
+    logger.error({ err, reportId, verseId }, "deleteReportAfterActionFailure threw");
+  }
+}
+
+async function rollbackReportPatch({ db, existing, reportId, verseId, updateKeys }) {
+  const rollback = {};
+  for (const key of updateKeys) rollback[key] = existing[key] ?? null;
+  if (Object.keys(rollback).length === 0) return;
+  try {
+    const { error } = await db
+      .from("verse_moderation_reports")
+      .update(rollback)
+      .eq("id", Number(reportId));
+    if (error) {
+      logger.error({ err: error, reportId, verseId }, "failed to rollback report after action insert failure");
+    }
+  } catch (err) {
+    logger.error({ err, reportId, verseId }, "rollbackReportPatch threw");
+  }
+}
+
+function auditEventTypeForAction(actionType) {
+  if (actionType === "created") return "moderation.report.created";
+  if (actionType === "resolved") return "moderation.report.resolved";
+  if (actionType === "dismissed") return "moderation.report.dismissed";
+  if (actionType === "escalated") return "moderation.report.escalated";
+  if (actionType === "note_added") return "moderation.report.note_added";
+  if (actionType === "assigned") return "moderation.report.assigned";
+  return "moderation.report.status_changed";
+}
+
+async function recordModerationAudit({
+  auditRecorder,
+  verseId,
+  actorUserId,
+  reportId,
+  action,
+  fromStatus = null,
+  toStatus = null,
+  targetType = null,
+  reason = null,
+  severity = null,
+  actionId = null,
+}) {
+  const eventType = auditEventTypeForAction(action);
+  const summary = action === "created"
+    ? `Report opened: ${targetType || "target"} / ${reason || "unknown"}`
+    : `Report ${action.replace(/_/g, " ")} by user ${actorUserId}`;
+  try {
+    return await auditRecorder({
+      verseId,
+      actorUserId,
+      eventType,
+      entityType: "verse_moderation_report",
+      entityId: String(reportId),
+      summary,
+      metadata: {
+        action,
+        action_id: actionId,
+        from: fromStatus,
+        to: toStatus,
+        target_type: targetType,
+        reason,
+        severity,
+      },
+    });
+  } catch (err) {
+    logger.error({ err, verseId, reportId, action }, "recordModerationAudit threw");
+    return { recorded: false, available: true };
+  }
+}
+
+// ─── Mutations ──────────────────────────────────────────────────────
+
+export async function createReport({
+  verseId,
+  reporterUserId,
+  body,
+  db = supabase,
+  auditRecorder = recordVerseAuditEvent,
+}) {
+  if (!verseId || !reporterUserId) {
+    return { ok: false, code: 400, error: "missing verseId/reporterUserId" };
+  }
+  const targetType = String(body?.target_type || "").trim().toLowerCase();
+  const reason = String(body?.reason || "").trim();
+  if (!targetType || !reason) {
+    return { ok: false, code: 400, error: "target_type and reason required" };
+  }
+  const channelId       = body?.channel_id ? Number(body.channel_id) : null;
+  const roomId          = body?.room_id ? Number(body.room_id) : null;
+  const messageId       = body?.message_id != null ? String(body.message_id) : null;
+  const reportedUserId  = body?.reported_user_id ? Number(body.reported_user_id) : null;
+  const severity        = body?.severity ? String(body.severity).toLowerCase() : "normal";
+
+  const targetCheck = await ensureTargetBelongsToVerse({
+    verseId,
+    targetType,
+    channelId,
+    roomId,
+    messageId,
+    reportedUserId,
+    db,
+  });
+  if (!targetCheck.ok) return targetCheck;
+
+  const row = {
+    verse_id: Number(verseId),
+    channel_id: channelId,
+    room_id: roomId,
+    message_id: messageId,
+    reported_user_id: reportedUserId,
+    reporter_user_id: Number(reporterUserId),
+    target_type: targetType,
+    reason: clean(reason, 80),
+    details: clean(body?.details, 2000),
+    status: "open",
+    severity,
+  };
+
+  const { data, error } = await db
+    .from("verse_moderation_reports")
+    .insert(row)
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    if (isMissingTable(error)) {
+      return { ok: false, code: 503, error: "moderation backend not available", available: false };
+    }
+    logger.error({ err: error, verseId }, "createReport failed");
+    return { ok: false, code: 500, error: "failed to create report" };
+  }
+
+  const actionResult = await insertModerationAction({
+    db,
+    row: {
+      report_id: data.id,
+      verse_id: Number(verseId),
+      actor_user_id: Number(reporterUserId),
+      action: "created",
+      from_status: null,
+      to_status: "open",
+      note: null,
+      metadata: { target_type: targetType, reason: row.reason },
+    },
+  });
+  if (!actionResult.ok) {
+    await deleteReportAfterActionFailure({ db, reportId: data.id, verseId });
+    return actionResult;
+  }
+
+  await recordModerationAudit({
+    auditRecorder,
+    verseId,
+    actorUserId: reporterUserId,
+    reportId: data.id,
+    action: "created",
+    fromStatus: null,
+    toStatus: "open",
+    targetType,
+    reason: row.reason,
+    severity,
+    actionId: actionResult.action?.id || null,
+  });
+
+  return { ok: true, report: data, available: true };
+}
+
+export async function listReports({
+  verseId,
+  status = null,
+  targetType = null,
+  channelId = null,
+  limit = 50,
+  beforeId = null,
+  db = supabase,
+}) {
+  if (!verseId) return { available: true, reports: [], nextCursor: null };
+  const cap = clampNumber(limit, 100) || 50;
+  try {
+    let q = db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("verse_id", Number(verseId))
+      .order("id", { ascending: false })
+      .limit(cap);
+    if (status) q = q.eq("status", String(status));
+    if (targetType) q = q.eq("target_type", String(targetType));
+    if (channelId) q = q.eq("channel_id", Number(channelId));
+    if (beforeId) q = q.lt("id", Number(beforeId));
+    const { data, error } = await q;
+    if (error) {
+      if (isMissingTable(error)) return { available: false, reports: [], nextCursor: null };
+      logger.error({ err: error, verseId }, "listReports failed");
+      return { available: true, reports: [], nextCursor: null, error: "read_failed" };
+    }
+    const rows = Array.isArray(data) ? data : [];
+    const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
+    return { available: true, reports: rows, nextCursor };
+  } catch (err) {
+    logger.error({ err, verseId }, "listReports threw");
+    return { available: true, reports: [], nextCursor: null, error: "read_failed" };
+  }
+}
+
+const ALLOWED_TRANSITIONS = {
+  open:       new Set(["reviewing", "resolved", "dismissed", "escalated"]),
+  reviewing:  new Set(["resolved", "dismissed", "escalated"]),
+  escalated:  new Set(["resolved", "dismissed"]), // owner-only enforced at route
+  resolved:   new Set([]),
+  dismissed:  new Set([]),
+};
+
+export async function patchReport({
+  verseId,
+  reportId,
+  actorUserId,
+  isOwner,
+  body,
+  db = supabase,
+  auditRecorder = recordVerseAuditEvent,
+}) {
+  if (!verseId || !reportId || !actorUserId) {
+    return { ok: false, code: 400, error: "missing verseId/reportId/actorUserId" };
+  }
+  const { data: existing, error: fetchErr } = await db
+    .from("verse_moderation_reports")
+    .select("*")
+    .eq("id", Number(reportId))
+    .maybeSingle();
+  if (fetchErr) {
+    if (isMissingTable(fetchErr)) {
+      return { ok: false, code: 503, error: "moderation backend not available", available: false };
+    }
+    logger.error({ err: fetchErr, verseId, reportId }, "patchReport fetch failed");
+    return { ok: false, code: 500, error: "lookup failed" };
+  }
+  if (!existing) return { ok: false, code: 404, error: "report not found" };
+  if (Number(existing.verse_id) !== Number(verseId)) {
+    return { ok: false, code: 403, error: "report not in this verse" };
+  }
+
+  const nextStatus = body?.status ? String(body.status).toLowerCase() : null;
+  const note = clean(body?.resolution_note, 2000);
+
+  if (nextStatus && nextStatus !== existing.status) {
+    const allowed = ALLOWED_TRANSITIONS[existing.status] || new Set();
+    if (!allowed.has(nextStatus)) {
+      return { ok: false, code: 409, error: `Cannot transition ${existing.status} → ${nextStatus}` };
+    }
+    if (existing.status === "escalated" && !isOwner) {
+      return { ok: false, code: 403, error: "Only owner can resolve an escalated report" };
+    }
+  }
+
+  const updates = {};
+  if (nextStatus) {
+    updates.status = nextStatus;
+    if (nextStatus === "resolved" || nextStatus === "dismissed") {
+      updates.resolved_at = new Date().toISOString();
+      updates.resolved_by = Number(actorUserId);
+    }
+  }
+  if (note != null) updates.resolution_note = note;
+
+  if (Object.keys(updates).length === 0) {
+    return { ok: true, report: existing, available: true };
+  }
+
+  const updateKeys = Object.keys(updates);
+  const { data: updated, error: updateErr } = await db
+    .from("verse_moderation_reports")
+    .update(updates)
+    .eq("id", Number(reportId))
+    .select("*")
+    .maybeSingle();
+  if (updateErr) {
+    logger.error({ err: updateErr, reportId }, "patchReport update failed");
+    return { ok: false, code: 500, error: "failed to update report" };
+  }
+
+  // Record action + audit. Action type mirrors the requested transition.
+  let actionType = "note_added";
+  if (nextStatus && nextStatus !== existing.status) {
+    if (nextStatus === "resolved") actionType = "resolved";
+    else if (nextStatus === "dismissed") actionType = "dismissed";
+    else if (nextStatus === "escalated") actionType = "escalated";
+    else actionType = "status_changed";
+  }
+
+  const actionResult = await insertModerationAction({
+    db,
+    row: {
+      report_id: Number(reportId),
+      verse_id: Number(verseId),
+      actor_user_id: Number(actorUserId),
+      action: actionType,
+      from_status: existing.status,
+      to_status: nextStatus || existing.status,
+      note,
+      metadata: {},
+    },
+  });
+  if (!actionResult.ok) {
+    await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys });
+    return actionResult;
+  }
+
+  await recordModerationAudit({
+    auditRecorder,
+    verseId,
+    actorUserId,
+    reportId,
+    action: actionType,
+    fromStatus: existing.status,
+    toStatus: nextStatus || existing.status,
+    targetType: existing.target_type || null,
+    reason: existing.reason || null,
+    severity: existing.severity || null,
+    actionId: actionResult.action?.id || null,
+  });
+
+  return { ok: true, report: updated, available: true };
+}
+
+// ─── Moderation summary (used by recipeState badge) ─────────────────
+
+export async function getModerationSummary({ verseId, db = supabase }) {
+  if (!verseId) return { available: true, open_reports: 0, reviewing_reports: 0, escalated_reports: 0 };
+  try {
+    const { data, error } = await db
+      .from("verse_moderation_reports")
+      .select("status")
+      .eq("verse_id", Number(verseId))
+      .in("status", ["open", "reviewing", "escalated"]);
+    if (error) {
+      if (isMissingTable(error)) {
+        return { available: false, open_reports: 0, reviewing_reports: 0, escalated_reports: 0 };
+      }
+      logger.warn({ err: error, verseId }, "getModerationSummary failed");
+      return { available: true, open_reports: 0, reviewing_reports: 0, escalated_reports: 0 };
+    }
+    const counts = { open_reports: 0, reviewing_reports: 0, escalated_reports: 0 };
+    for (const row of data || []) {
+      if (row.status === "open") counts.open_reports += 1;
+      if (row.status === "reviewing") counts.reviewing_reports += 1;
+      if (row.status === "escalated") counts.escalated_reports += 1;
+    }
+    return { available: true, ...counts };
+  } catch (err) {
+    logger.warn({ err, verseId }, "getModerationSummary threw");
+    return { available: true, open_reports: 0, reviewing_reports: 0, escalated_reports: 0 };
+  }
+}

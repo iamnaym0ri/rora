@@ -42,6 +42,11 @@ function normalizeFromJoinedList(payload, metadataMap) {
       if (!key) return null;
       return {
         verseKey: key,
+        verseId: Number(row?.verseId || row?.verse_id) || null,
+        subaccountId: Number(row?.subaccountId || row?.subaccount_id) || null,
+        slug: String(row?.slug || "").trim(),
+        isPredefined: row?.isPredefined === true || row?.is_predefined === true,
+        defaultSurface: row?.defaultSurface || row?.default_surface || null,
         label: String(metadataMap.get(key) || row?.title || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         isDefault: key === defaultVerse,
@@ -79,6 +84,11 @@ function normalizeFromHub(payload, metadataMap) {
       if (!key) return null;
       return {
         verseKey: key,
+        verseId: Number(row?.verseId || row?.verse_id) || null,
+        subaccountId: Number(row?.subaccountId || row?.subaccount_id) || null,
+        slug: String(row?.slug || "").trim(),
+        isPredefined: row?.isPredefined === true || row?.is_predefined === true,
+        defaultSurface: row?.defaultSurface || row?.default_surface || null,
         label: String(row?.title || metadataMap.get(key) || "").trim() || titleCaseVerse(key),
         joinedAt: row?.joinedAt || row?.created_at || row?.createdAt || null,
         isDefault: row?.isDefault === true || row?.is_default === true || key === defaultVerse,
@@ -139,14 +149,16 @@ export default function useJoinedVerseList() {
     loadJoined();
   }, [loadJoined]);
 
-  const leaveVerse = useCallback(async (verseKey, reason = "") => {
-    const key = normalizeVerseKey(verseKey);
+  const leaveVerse = useCallback(async (verseRef, reason = "") => {
+    const row = verseRef && typeof verseRef === "object" && !Array.isArray(verseRef) ? verseRef : null;
+    const key = normalizeVerseKey(row?.verseKey || row?.verseType || verseRef);
     if (!key) return false;
 
     setLeavingKey(key);
     try {
       await axios.post("/rora/main/verses/leave", {
         verseKey: key,
+        verseId: Number(row?.verseId || row?.verse_id) || undefined,
         reason: String(reason || "").trim() || undefined,
       });
       await loadJoined();

@@ -206,6 +206,11 @@ export async function getJoinedVerses(req, res) {
     const subaccounts = snapshot.subaccountPanel.map((row) => ({
       id: row.subaccountId,
       versetype: row.verseType,
+      verse_id: row.verseId || null,
+      slug: row.slug || null,
+      is_predefined: row.isPredefined === true,
+      default_surface: row.defaultSurface || null,
+      archetype: row.archetype || null,
       profile_data: row.profile || {},
       created_at: row.createdAt || null,
       last_used_at: row.lastUsedAt || null,
@@ -688,15 +693,16 @@ export async function leaveVerse(req, res) {
   const verseType = normalizeVerseType(req.body?.verseKey || req.body?.verseType);
   if (!verseType) return res.status(400).json({ message: "verseKey is required" });
   const verseId = req.body?.verseId != null ? Number(req.body.verseId) : undefined;
+  const scopedVerseId = Number.isFinite(verseId) && verseId > 0 ? verseId : null;
 
   const reason = req.body?.reason ? String(req.body.reason).trim().slice(0, 500) : null;
 
   try {
-    if (verseId != null) {
+    if (scopedVerseId != null) {
       const { data: verseRow, error: verseErr } = await supabase
         .from("verses")
         .select("owner_user_id")
-        .eq("verse_id", verseId)
+        .eq("verse_id", scopedVerseId)
         .maybeSingle();
       if (verseErr) throw verseErr;
       if (verseRow?.owner_user_id != null && Number(verseRow.owner_user_id) === Number(userId)) {
@@ -709,8 +715,8 @@ export async function leaveVerse(req, res) {
 
     // Prefer membership-aware lookup when verseId is supplied so user-created
     // instances do not collapse onto template-level verseType identity.
-    const subaccount = verseId != null
-      ? await verseHubModel.findSubaccountByVerseId(userId, verseId)
+    const subaccount = scopedVerseId != null
+      ? await verseHubModel.findSubaccountByVerseId(userId, scopedVerseId)
       : await verseHubModel.findSubaccount(userId, verseType);
     if (!subaccount) {
       return res.status(404).json({ message: "You are not a member of this verse" });
@@ -726,12 +732,12 @@ export async function leaveVerse(req, res) {
     }
 
     // Deactivate membership if verseId is present
-    if (verseId != null) {
+    if (scopedVerseId != null) {
       try {
         await supabase
           .from("verse_memberships")
           .update({ status: "inactive" })
-          .eq("verse_id", verseId)
+          .eq("verse_id", scopedVerseId)
           .eq("user_id", userId);
       } catch (memErr) {
         logger.error({ err: memErr, context: "leaveVerse.membershipDeactivate" }, "Failed to deactivate membership");
@@ -743,27 +749,54 @@ export async function leaveVerse(req, res) {
     const settings = row?.settings && typeof row.settings === "object" ? row.settings : {};
     const patch = {};
 
-    // Remove from defaultVerse
-    if (normalizeVerseType(settings?.verses?.defaultVerse) === verseType) {
+    const settingsDefaultVerseId = Number(settings?.verses?.defaultVerseId);
+    if (
+      scopedVerseId != null
+      && Number.isFinite(settingsDefaultVerseId)
+      && settingsDefaultVerseId === scopedVerseId
+    ) {
+      patch.verses = { ...(patch.verses || {}), defaultVerseId: null };
+    }
+
+    // Remove from defaultVerse. For instance-aware leaves, keep the legacy
+    // versetype key intact so sibling self-verses sharing a recipe are not
+    // affected.
+    if (scopedVerseId == null && normalizeVerseType(settings?.verses?.defaultVerse) === verseType) {
       patch.verses = { defaultVerse: null };
+    }
+
+    const favouriteIds = dedupeNumericIds(settings?.verses?.favouriteVerseIds || []);
+    if (scopedVerseId != null && favouriteIds.includes(scopedVerseId)) {
+      patch.verses = {
+        ...(patch.verses || {}),
+        favouriteVerseIds: favouriteIds.filter((id) => id !== scopedVerseId),
+      };
     }
 
     // Remove from favouriteVerses
     const favs = listToLower(settings?.verses?.favouriteVerses || []);
-    if (favs.includes(verseType)) {
+    if (scopedVerseId == null && favs.includes(verseType)) {
       const filtered = favs.filter((v) => v !== verseType);
       patch.verses = { ...(patch.verses || {}), favouriteVerses: filtered };
     }
 
+    const pinnedIds = dedupeNumericIds(settings?.platform?.quickSwitchPinnedVerseIds || []);
+    if (scopedVerseId != null && pinnedIds.includes(scopedVerseId)) {
+      patch.platform = {
+        ...(patch.platform || {}),
+        quickSwitchPinnedVerseIds: pinnedIds.filter((id) => id !== scopedVerseId),
+      };
+    }
+
     // Remove from quickSwitchPinnedVerses
     const pins = listToLower(settings?.platform?.quickSwitchPinnedVerses || []);
-    if (pins.includes(verseType)) {
+    if (scopedVerseId == null && pins.includes(verseType)) {
       const filtered = pins.filter((v) => v !== verseType);
-      patch.platform = { quickSwitchPinnedVerses: filtered };
+      patch.platform = { ...(patch.platform || {}), quickSwitchPinnedVerses: filtered };
     }
 
     // Remove from verseOverrides
-    if (settings?.verseOverrides?.[verseType]) {
+    if (scopedVerseId == null && settings?.verseOverrides?.[verseType]) {
       const overrides = { ...settings.verseOverrides };
       delete overrides[verseType];
       patch.verseOverrides = overrides;

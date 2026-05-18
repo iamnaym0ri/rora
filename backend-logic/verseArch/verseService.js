@@ -50,6 +50,10 @@ import {
   filterSinglePost,
 } from "../moderationArch/moderationHooks.js";
 import { logger } from "../shared/logger.js";
+// parking2 §7 — opportunistic verse audit emission for Channel Hub
+// mutations. The helper is best-effort and itself swallows missing-table
+// errors, so it is safe to call unconditionally from a happy-path return.
+import { recordVerseAuditEvent } from "./services/auditService.js";
 import { appendCacheBuster, resolvePublicStorageUrl } from "../shared/storageUrl.js";
 import {
   mergeVerseGovernance,
@@ -4765,6 +4769,42 @@ function normalizeProfileTimestamp(value) {
   return parsed;
 }
 
+function normalizeProfileLinks(value) {
+  const list = Array.isArray(value) ? value : [];
+  const out = [];
+  for (const entry of list) {
+    if (typeof entry === "string") {
+      const url = entry.trim();
+      if (!url) continue;
+      out.push({ label: "", url: url.slice(0, 300) });
+    } else if (isPlainObj(entry)) {
+      const url = typeof entry.url === "string" ? entry.url.trim() : "";
+      if (!url) continue;
+      const label = typeof entry.label === "string" ? entry.label.trim().slice(0, 60) : "";
+      out.push({ label, url: url.slice(0, 300) });
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function normalizeProfileMetadata(value, fallback = {}) {
+  const src = isPlainObj(value) ? value : {};
+  const base = isPlainObj(fallback) ? fallback : {};
+  const out = { ...base, ...src };
+
+  const identifier = String(src.identifier || base.identifier || "").trim();
+  if (identifier) out.identifier = identifier.slice(0, 80);
+
+  const accountKind = String(src.accountKind || base.accountKind || "").trim();
+  if (accountKind) out.accountKind = accountKind.slice(0, 80);
+
+  const recipe = String(src.recipe || base.recipe || "").trim();
+  if (recipe) out.recipe = recipe.slice(0, 80);
+
+  return out;
+}
+
 function sendVerseSettingsProfileError(res, traceId, error) {
   const status = Number(error?.status || 0);
   if (![400, 409, 429].includes(status)) return false;
@@ -4817,6 +4857,14 @@ function normalizeProfileSettingsPatch(profileSettings = {}, fallbackProfile = {
   if (hasOwn(src, "pfp")) {
     const pfp = typeof src.pfp === "string" ? src.pfp.trim() : "";
     out.pfp = pfp || null;
+  }
+
+  if (hasOwn(src, "links")) {
+    out.links = normalizeProfileLinks(src.links);
+  }
+
+  if (hasOwn(src, "metadata")) {
+    out.metadata = normalizeProfileMetadata(src.metadata, fallback.metadata);
   }
 
   if (hasOwn(src, "bannerPosX")) {
@@ -5480,6 +5528,37 @@ export async function verse(req, res) {
     // STEP 8: Tracker init for predefined aesthetics verses
     if (isPredefinedVerse && verseType === AESTHETIC_VERSE_TYPE) {
       subAcc = (await ensureAestheticTrackerInitialized(userId, traceId, req)) || subAcc;
+    }
+
+    // Channel Hub uses a Discord-inspired lightweight account overlay. Its
+    // required identity is intentionally small: displayName, pfp, and a
+    // stable recipe-scoped metadata identifier. Older rows may predate that
+    // shape, so fill only required gaps and leave optional fields untouched.
+    if (!isPredefinedVerse && verseType === "channel_hub" && subAcc?.id) {
+      const pd = safeJson(subAcc.profiledata) || {};
+      const metadata = isObj(pd.metadata) ? pd.metadata : {};
+      const profilePatch = {};
+      const displayName = String(pd.displayName || pd.name || user?.name || user?.username || `Member ${userId}`).trim();
+      if (!pd.displayName && displayName) profilePatch.displayName = displayName.slice(0, 80);
+      if (!hasOwn(pd, "pfp")) profilePatch.pfp = user?.pfp ?? null;
+      if (!metadata.identifier) {
+        profilePatch.metadata = {
+          ...metadata,
+          accountKind: metadata.accountKind || "channel_hub_member",
+          recipe: metadata.recipe || "channel_hub",
+          identifier: `ch-${Number(verseId) || "verse"}-${userId}`,
+        };
+      }
+      if (Object.keys(profilePatch).length > 0) {
+        try {
+          subAcc = await verseModel.updateProfileDataForSubAccId(subAcc.id, profilePatch);
+        } catch (profileErr) {
+          logger.warn(
+            { err: profileErr, traceId, userId, verseId, subaccountId: subAcc.id },
+            "Failed to backfill Channel Hub subaccount identity"
+          );
+        }
+      }
     }
 
     // STEP 8b: Member count for user-created verses
@@ -12757,6 +12836,61 @@ export async function createVerseInstance(req, res) {
 // - scope=all   → { owned, joined, invited: [], scope: "all" } (default)
 // Joined/invited are never removed from the backend model; the frontend asks
 // for the narrower projection when rendering the owned-only hub.
+// Channel Hub re-entry fix: enrich each row with `default_surface` (and the
+// archetype/recipe key) derived from `compiled_payload.manifest.runtime`. The
+// `get_my_verses` RPC predates the Phase 5 manifest enrichment and only
+// returns the legacy projection, so the frontend's `resolveDefaultSurface`
+// had no way to find the manifest's declared landing surface and was always
+// falling back to `/feed` — which is the wrong route for chat_community /
+// channel_hub verses (their channel hub lives on `/messages`).
+async function enrichOwnedRowsWithManifestSurface(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length === 0) return list;
+
+  const ids = [...new Set(
+    list
+      .map((row) => Number(row?.verse_id))
+      .filter((id) => Number.isFinite(id) && id > 0)
+  )];
+  if (ids.length === 0) return list;
+
+  let manifestById = new Map();
+  try {
+    const { data, error } = await supabase
+      .from("verses")
+      .select("verse_id, compiled_payload")
+      .in("verse_id", ids);
+    if (error) throw error;
+    for (const row of data || []) {
+      const id = Number(row?.verse_id);
+      const runtime = row?.compiled_payload?.manifest?.runtime;
+      if (!Number.isFinite(id) || !runtime || typeof runtime !== "object") continue;
+      manifestById.set(id, {
+        default_surface: runtime.defaultSurface || null,
+        archetype:       runtime.archetype || null,
+        recipe_key:      row?.compiled_payload?.manifest?.recipe?.key || null,
+      });
+    }
+  } catch (err) {
+    logger.warn(
+      { err, context: "getMyVerses.enrichManifest" },
+      "Failed to enrich /verses/mine rows with manifest defaults; falling back to RPC projection"
+    );
+    return list;
+  }
+
+  return list.map((row) => {
+    const enrichment = manifestById.get(Number(row?.verse_id));
+    if (!enrichment) return row;
+    return {
+      ...row,
+      default_surface: row?.default_surface || enrichment.default_surface,
+      archetype:       row?.archetype || enrichment.archetype,
+      recipe_key:      row?.recipe_key || enrichment.recipe_key,
+    };
+  });
+}
+
 export async function getMyVerses(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -12767,10 +12901,14 @@ export async function getMyVerses(req, res) {
     const scope = rawScope === "owned" ? "owned" : "all";
 
     const result = await verseModel.fetchMyVerses(userId);
+    const owned  = await enrichOwnedRowsWithManifestSurface(result.owned || []);
+    const joined = scope === "owned"
+      ? []
+      : await enrichOwnedRowsWithManifestSurface(result.joined || []);
 
     if (scope === "owned") {
       return res.json({
-        owned: result.owned || [],
+        owned,
         joined: [],
         invited: [],
         scope,
@@ -12779,8 +12917,8 @@ export async function getMyVerses(req, res) {
     }
 
     return res.json({
-      owned: result.owned || [],
-      joined: result.joined || [],
+      owned,
+      joined,
       invited: [],
       scope,
       traceId,
@@ -13663,6 +13801,15 @@ export async function createVerseRoomHandler(req, res) {
       });
     }
 
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "room.created",
+      entityType: "verse_room",
+      entityId: String(room.id),
+      summary: `Room created: ${rawName}${isPrivate ? " (private)" : ""}`,
+      metadata: { is_private: isPrivate, topic: topic || null },
+    });
     return res.status(201).json({ room: _serializeRoom(room), traceId });
   } catch (err) {
     if (err?.code === "23505") {
@@ -13709,6 +13856,19 @@ export async function patchVerseRoomHandler(req, res) {
     };
 
     const updated = await verseModel.patchVerseRoom(patch);
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "room.updated",
+      entityType: "verse_room",
+      entityId: String(roomId),
+      summary: `Room updated: ${updated?.name || existing?.name || roomId}`,
+      metadata: {
+        name_changed:  patch.name !== undefined,
+        topic_changed: patch.topic !== undefined,
+        sort_changed:  patch.sortIndex !== undefined,
+      },
+    });
     return res.json({ room: _serializeRoom(updated), traceId });
   } catch (err) {
     if (err?.code === "23505") {
@@ -13749,6 +13909,15 @@ export async function deleteVerseRoomHandler(req, res) {
     }
 
     const archived = await verseModel.archiveVerseRoom({ roomId });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "room.archived",
+      entityType: "verse_room",
+      entityId: String(roomId),
+      summary: `Room archived: ${existing?.name || roomId}`,
+      metadata: { is_private: existing?.is_private === true },
+    });
     return res.json({ room: _serializeRoom(archived), traceId });
   } catch (err) {
     logError({ traceId, where: "deleteVerseRoomHandler", req, err });
@@ -14008,6 +14177,21 @@ export async function createVerseChannelHandler(req, res) {
       createdBy:   userId,
     });
 
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "channel.created",
+      entityType: "verse_chat_channel",
+      entityId: String(channel?.id || ""),
+      summary: `Channel created: #${slug}`,
+      metadata: {
+        room_id: roomId,
+        slug,
+        kind: channel?.kind || "text",
+        read_policy: channel?.read_policy,
+        write_policy: channel?.write_policy,
+      },
+    });
     return res.status(201).json({ channel, traceId });
   } catch (err) {
     logError({ traceId, where: "createVerseChannelHandler", req, err });
@@ -14048,6 +14232,22 @@ export async function patchVerseChannelHandler(req, res) {
       ? await verseModel.patchVerseChannel({ channelId, ...patch })
       : channel;
 
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "channel.updated",
+      entityType: "verse_chat_channel",
+      entityId: String(channelId),
+      summary: `Channel updated: #${updated?.slug || channel?.slug || channelId}`,
+      metadata: {
+        name_changed:        patch.name !== undefined,
+        topic_changed:       patch.topic !== undefined,
+        write_policy_changed:patch.writePolicy !== undefined,
+        read_policy_changed: patch.readPolicy !== undefined,
+        posting_mode_changed:patch.postingMode !== undefined,
+        sort_changed:        patch.sortIndex !== undefined,
+      },
+    });
     return res.json({ channel: updated, traceId });
   } catch (err) {
     logError({ traceId, where: "patchVerseChannelHandler", req, err });
@@ -14133,6 +14333,15 @@ export async function completeVerseSetupTaskHandler(req, res) {
       });
     }
     const row = await verseModel.upsertVerseSetupTask({ verseId, userId, taskKey });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "setup_task.completed",
+      entityType: "verse_setup_task",
+      entityId: taskKey,
+      summary: `Setup task completed: ${taskKey}`,
+      metadata: {},
+    });
     return res.json({ ok: true, persisted: true, task: row, traceId });
   } catch (err) {
     logError({ traceId, where: "completeVerseSetupTaskHandler", req, err });
@@ -14190,6 +14399,15 @@ export async function acceptSuggestedChannelHandler(req, res) {
       postingMode: "free",
       sortIndex:   999,
       createdBy:   userId,
+    });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "channel.created",
+      entityType: "verse_chat_channel",
+      entityId: String(channel?.id || ""),
+      summary: `Suggested channel accepted: #${slug}`,
+      metadata: { room_id: roomId, slug, from_suggestion: true },
     });
     return res.status(201).json({ channel, traceId, from_suggestion: true });
   } catch (err) {
@@ -14290,6 +14508,18 @@ export async function getVerseRecipeStateHandler(req, res) {
           : (all || []).filter((r) => Number(r.user_id) === Number(userId));
       } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.access" }); }
     }
+    // parking2 §9 — moderation summary badge. Owner/mod only; the
+    // moderation queue itself is fetched on sheet open. Quiet on
+    // missing-table so an un-migrated env doesn't lie about counts.
+    if (access.isOwner) {
+      try {
+        const { getModerationSummary } = await import("./services/verseModerationService.js");
+        const summary = await getModerationSummary({ verseId });
+        out.moderation_summary = summary;
+      } catch (e) {
+        logger.warn({ err: e, verseId, where: "recipeState.moderation_summary" });
+      }
+    }
     return res.json({ recipe_state: out, traceId });
   } catch (err) {
     logError({ traceId, where: "getVerseRecipeStateHandler", req, err });
@@ -14374,6 +14604,15 @@ export async function createVerseChannelPinHandler(req, res) {
       channelId, verseId, messageId, kind, title, body: text, pinnedBy: userId,
       sortIndex: Number.isFinite(Number(body.sort_index)) ? Number(body.sort_index) : 0,
     });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "pin.created",
+      entityType: "verse_channel_pin",
+      entityId: String(pin?.id || ""),
+      summary: `Pin created in channel ${channel?.slug || channelId}`,
+      metadata: { channel_id: channelId, kind, has_message: !!messageId },
+    });
     return res.status(201).json({ pin, traceId });
   } catch (err) {
     logError({ traceId, where: "createVerseChannelPinHandler", req, err });
@@ -14398,6 +14637,17 @@ export async function deleteVerseChannelPinHandler(req, res) {
       return sendError(res, traceId, 501, "Pin delete helper not present");
     }
     const removed = await verseModel.deleteVerseChannelPin({ pinId });
+    if (removed) {
+      await recordVerseAuditEvent({
+        verseId,
+        actorUserId: userId,
+        eventType: "pin.deleted",
+        entityType: "verse_channel_pin",
+        entityId: String(pinId),
+        summary: `Pin deleted (#${pinId})`,
+        metadata: {},
+      });
+    }
     return res.json({ removed: !!removed, pin_id: pinId, traceId });
   } catch (err) {
     logError({ traceId, where: "deleteVerseChannelPinHandler", req, err });
@@ -14484,6 +14734,15 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
     const row = await verseModel.resolveVerseChannelAccessRequest({
       requestId, resolverUserId: userId, status,
     });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "access_request.resolved",
+      entityType: "verse_channel_access_request",
+      entityId: String(requestId),
+      summary: `Access request ${status}`,
+      metadata: { status, channel_id: row?.channel_id || null, requester_id: row?.user_id || null },
+    });
     return res.json({ request: row, traceId });
   } catch (err) {
     logError({ traceId, where: "resolveVerseChannelAccessRequestHandler", req, err });
@@ -14512,6 +14771,15 @@ export async function archiveVerseChannelHandler(req, res) {
       return sendError(res, traceId, 501, "Channel archive helper not present");
     }
     const archived = await verseModel.archiveVerseChannel({ channelId });
+    await recordVerseAuditEvent({
+      verseId,
+      actorUserId: userId,
+      eventType: "channel.archived",
+      entityType: "verse_chat_channel",
+      entityId: String(channelId),
+      summary: `Channel archived: #${channel?.slug || channelId}`,
+      metadata: { room_id: channel?.room_id || null },
+    });
     return res.json({ channel: _serializeChannel(archived), traceId });
   } catch (err) {
     logError({ traceId, where: "archiveVerseChannelHandler", req, err });

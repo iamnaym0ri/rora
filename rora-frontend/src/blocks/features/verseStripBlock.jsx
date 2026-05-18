@@ -126,7 +126,9 @@ export default function VerseStripBlock({ ui, data }) {
         title="Open command panel (Ctrl/Cmd+K)"
         aria-label="Open command panel"
       >
-        ⌘K
+        <span className="v-verse-strip-command-icon" aria-hidden="true">⌘</span>
+        <span className="v-verse-strip-command-label">Command Center</span>
+        <span className="v-verse-strip-command-key" aria-hidden="true">K</span>
       </button>
 
       {isOwner && pendingAccessCount > 0 && (

@@ -298,6 +298,13 @@ export async function buildRecommendationSnapshot(userId) {
   // Load user data
   const joinedRows = await safeValue("getJoinedVerseSubaccounts",
     () => verseHubModel.getJoinedVerseSubaccounts(userId), []);
+  const joinedMembershipRows = await safeValue("getJoinedMemberships",
+    () => verseHubModel.getJoinedMemberships(userId), []);
+  const membershipBySubaccountId = new Map(
+    (joinedMembershipRows || [])
+      .map((row) => [Number(row?.subaccountId), row])
+      .filter(([subaccountId]) => Number.isFinite(subaccountId) && subaccountId > 0)
+  );
 
   const joinedSet = new Set(
     joinedRows
@@ -558,9 +565,19 @@ export async function buildRecommendationSnapshot(userId) {
       const profile = row.profiledata || {};
       const stats = userStatsMap.get(vt) || {};
       const lastUsedAt = stats.last_enter_at || row.created_at || null;
+      const membership = membershipBySubaccountId.get(Number(row.id)) || {};
+      const slug = String(membership.slug || "").trim();
+      const isSelfVerse = slug && membership.isPredefined !== true;
+      const routeKey = isSelfVerse ? slug : vt;
+      const defaultSurface = String(membership.defaultSurface || "").trim();
 
       return {
         verseType: vt,
+        verseId: membership.verseId || null,
+        slug: slug || null,
+        isPredefined: membership.isPredefined === true,
+        defaultSurface: defaultSurface || null,
+        archetype: membership.archetype || null,
         title: card?.title || `${vt} verse`,
         subaccountId: row.id || null,
         profile: {
@@ -575,7 +592,9 @@ export async function buildRecommendationSnapshot(userId) {
         isPinned: pinSet.has(vt),
         isFavourite: favSet.has(vt),
         activityScore: round4(clamp01(recencyDecay(lastUsedAt, 45))),
-        quickSwitchPath: `/verse/${vt}`,
+        quickSwitchPath: defaultSurface && isSelfVerse
+          ? `/verse/${encodeURIComponent(routeKey)}/${encodeURIComponent(defaultSurface)}`
+          : `/verse/${encodeURIComponent(routeKey)}`,
       };
     })
     .filter(Boolean)
@@ -595,9 +614,15 @@ export async function buildRecommendationSnapshot(userId) {
     .filter(r => r.joined)
     .map(r => {
       const subAcc = joinedRows.find(x => String(x.versetype || "").trim().toLowerCase() === r.verseType);
+      const membership = membershipBySubaccountId.get(Number(subAcc?.id)) || {};
       return {
         ...r,
         subaccountId: subAcc?.id || null,
+        verseId: membership.verseId || null,
+        slug: membership.slug || null,
+        isPredefined: membership.isPredefined === true,
+        defaultSurface: membership.defaultSurface || null,
+        archetype: membership.archetype || null,
         subaccountProfile: subAcc?.profiledata || {},
         joinedAt: subAcc?.created_at || null,
         isDefault: defaultVerse === r.verseType,

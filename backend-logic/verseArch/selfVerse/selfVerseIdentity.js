@@ -22,15 +22,28 @@ function normalizeVerseType(value) {
   return String(value || "").trim().toLowerCase();
 }
 
-function buildDefaultProfileData(user) {
+function buildDefaultProfileData(user, verseType = "", verseId = null) {
   const safeUsername = String(user?.username || `user-${user?.id ?? "unknown"}`);
   const safeName = String(user?.name || user?.username || `user-${user?.id ?? "unknown"}`);
-  return {
+  const base = {
     username: safeUsername,
+    displayName: safeName,
     pfp: user?.pfp ?? null,
     banner: user?.banner ?? null,
     bio: user?.bio ?? null,
     name: safeName,
+  };
+
+  if (normalizeVerseType(verseType) !== "channel_hub") return base;
+
+  return {
+    displayName: safeName,
+    pfp: user?.pfp ?? null,
+    metadata: {
+      accountKind: "channel_hub_member",
+      identifier: `ch-${Number(verseId) || "verse"}-${user?.id ?? "user"}`,
+      recipe: "channel_hub",
+    },
   };
 }
 
@@ -89,7 +102,7 @@ export async function createSelfVerseIdentity(user, verse, role = "member") {
     throw new Error("createSelfVerseIdentity requires a verse.template_key");
   }
 
-  const profiledata = buildDefaultProfileData(user);
+  const profiledata = buildDefaultProfileData(user, verseType, verseId);
   const safeRole = String(role || "member").trim().toLowerCase();
 
   let row = null;

@@ -57,6 +57,37 @@ import { useMain } from "../useMain.js";
 import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from "../utils/profileDefaults.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 
+function encodeRouteSegment(value) {
+  return encodeURIComponent(String(value || "").trim());
+}
+
+function normalizeVerseId(value) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
+function buildOverviewVerseEntryPath(prompt, { tablet = false } = {}) {
+  const key = normalizeVerseKey(prompt?.verseKey);
+  const slug = String(prompt?.slug || "").trim();
+  const isSelfVerse = slug && prompt?.isPredefined !== true;
+  const routeKey = isSelfVerse ? slug : key;
+  if (!routeKey) return "";
+
+  const surface = String(prompt?.deepLink?.surface || "").trim();
+  if (surface === "boards") {
+    return tablet
+      ? `/verse/${encodeRouteSegment(routeKey)}/board`
+      : `/verse/${encodeRouteSegment(routeKey)}?surface=profile-boards`;
+  }
+
+  const defaultSurface = String(prompt?.defaultSurface || "").trim();
+  if (isSelfVerse && defaultSurface) {
+    return `/verse/${encodeRouteSegment(routeKey)}/${encodeRouteSegment(defaultSurface)}`;
+  }
+
+  return `/verse/${encodeRouteSegment(routeKey)}?surface=activity`;
+}
+
 const PANEL_ICON_MAP = {
   Bell,
   Car,
@@ -1496,6 +1527,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     open: false,
     verseKey: "",
     verseName: "",
+    verseId: null,
+    slug: "",
+    isPredefined: true,
+    defaultSurface: "",
     deepLink: null,
   });
 
@@ -2031,14 +2066,22 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     }
   }, [selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
-  const promptEnterVerse = useCallback((verseKey, verseName = "", deepLink = null) => {
-    const key = normalizeVerseKey(verseKey);
+  const promptEnterVerse = useCallback((verseRef, verseName = "", deepLink = null) => {
+    const row = verseRef && typeof verseRef === "object" && !Array.isArray(verseRef) ? verseRef : null;
+    const nextDeepLink = row && verseName && typeof verseName === "object" && !Array.isArray(verseName)
+      ? verseName
+      : deepLink;
+    const key = normalizeVerseKey(row?.verseKey || row?.verseType || verseRef);
     if (!key) return;
     setEnterVersePrompt({
       open: true,
       verseKey: key,
-      verseName: String(verseName || ""),
-      deepLink,
+      verseName: String(row?.verseName || row?.instanceName || (!row ? verseName : "") || ""),
+      verseId: normalizeVerseId(row?.verseId || row?.verse_id),
+      slug: String(row?.slug || "").trim(),
+      isPredefined: row?.isPredefined === true || row?.is_predefined === true,
+      defaultSurface: String(row?.defaultSurface || row?.default_surface || "").trim(),
+      deepLink: nextDeepLink,
     });
   }, []);
 
@@ -2047,6 +2090,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       open: false,
       verseKey: "",
       verseName: "",
+      verseId: null,
+      slug: "",
+      isPredefined: true,
+      defaultSurface: "",
       deepLink: null,
     });
   }, []);
@@ -2076,16 +2123,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       // Best effort; never block navigation.
     }
 
-    if (deepLink?.surface === "boards") {
-      if (isTabletOverviewLayout) {
-        navigate(`/verse/${key}/board`);
-      } else {
-        navigate(`/verse/${key}?surface=profile-boards`);
-      }
-    } else {
-      navigate(`/verse/${key}?surface=activity`);
+    const targetPath = buildOverviewVerseEntryPath(enterVersePrompt, { tablet: isTabletOverviewLayout });
+    if (targetPath) {
+      const verseId = normalizeVerseId(enterVersePrompt.verseId);
+      navigate(targetPath, verseId ? { state: { verseId } } : undefined);
     }
-  }, [closeEnterVersePrompt, enterVersePrompt.verseKey, enterVersePrompt.deepLink, isTabletOverviewLayout, navigate, selectedPanelKey, selectedSubaccount?.id]);
+  }, [closeEnterVersePrompt, enterVersePrompt, isTabletOverviewLayout, navigate, selectedPanelKey, selectedSubaccount?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {
@@ -2183,8 +2226,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const setDefault = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
     if (!verseType) return;
+    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
     try {
-      await axios.post("/rora/main/verses/subaccounts/default", { verseType });
+      await axios.post("/rora/main/verses/subaccounts/default", {
+        verseType,
+        verseId: verseId || undefined,
+      });
       toast.success("Default subaccount updated.");
       await loadCockpit();
       if (typeof refreshVersePriorityContext === "function") {
@@ -2193,14 +2240,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } catch {
       toast.error("Failed to set default.");
     }
-  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.verseKey]);
+  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
 
   const togglePin = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
     if (!verseType) return;
+    const verseId = normalizeVerseId(selectedSubaccount?.verseId);
     try {
       await axios.post("/rora/main/verses/subaccounts/pin", {
         verseType,
+        verseId: verseId || undefined,
         pinned: !selectedSubaccount?.isPinned,
       });
       toast.success(selectedSubaccount?.isPinned ? "Unpinned." : "Pinned.");
@@ -2211,7 +2260,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     } catch {
       toast.error("Failed to update pin.");
     }
-  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseKey]);
+  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
 
   const deactivateSubaccount = useCallback(async () => {
     if (!selectedSubaccount?.id) return;
@@ -2590,8 +2639,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                     posts={aestheticPosts}
                     activeTab={aestheticFeedTab}
                     onTabChange={setAestheticFeedTab}
-                    onCreateBoard={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
-                    onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName, { surface: "boards" })}
+                    onCreateBoard={() => promptEnterVerse(selectedSubaccount)}
+                    onEnterVerse={() => promptEnterVerse(selectedSubaccount, { surface: "boards" })}
                     onSelectPost={(item) => {
                       const postId = Number(item?.id);
                       setSelectedPost(item);
@@ -2700,7 +2749,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                               <button
                                 type="button"
                                 className="main-inline-btn"
-                                onClick={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                                onClick={() => promptEnterVerse(selectedSubaccount)}
                               >
                                 Enter verse
                               </button>
@@ -2719,7 +2768,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   onTabChange={setAestheticActivityTab}
                   onMarkAllRead={markAllActivityRead}
                   onMarkRead={(activityId) => markActivityRead([activityId])}
-                  onEnterVerse={() => promptEnterVerse(selectedSubaccount.verseKey, selectedSubaccount.verseName)}
+                  onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
                 />
               ) : (
                 <PanelDataSurface

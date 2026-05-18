@@ -730,10 +730,43 @@ function buildManifest({
       // recipe out (e.g. predefined Verses that don't want a panel);
       // we leave it `true` for every Verse for now since the registry
       // already produces a minimal generic list.
+      //
+      // PHASE 11UX command-panel-upgrade — parking2 §3.3 turned the slot
+      // into a real contract: groups[] declare ordering, capabilities{}
+      // declare which families the recipe wants exposed, and `style`
+      // names the visual treatment so non-channel-hub recipes can opt
+      // into a different shell (e.g. 'rora_admin'). Recipes still ship
+      // no live command payloads here — runtime providers build them
+      // from manifest + recipeState + role at render time.
       commandPanel: {
-        enabled: true,
-        hotkey: 'mod+k',
+        enabled:    true,
+        hotkey:     'mod+k',
+        style:      'rora_admin',
         recipeKey,
+        archetype:  builderConfig.archetype || (archetype && archetype.label ? archetype.label : null),
+        groups: [
+          { key: 'navigation',    label: 'Navigation',    priority: 10 },
+          { key: 'communication', label: 'Communication', priority: 20 },
+          { key: 'owner',         label: 'Owner controls',priority: 30 },
+          { key: 'moderation',    label: 'Moderation',    priority: 40 },
+          { key: 'support',       label: 'Support',       priority: 50 },
+          { key: 'stats',         label: 'Stats',         priority: 60 },
+          { key: 'design',        label: 'Design',        priority: 70 },
+          { key: 'setup',         label: 'Setup',         priority: 80 },
+          { key: 'verse',         label: 'Verse',         priority: 90 },
+          { key: 'diagnostics',   label: 'Diagnostics',   priority: 95 },
+        ],
+        capabilities: {
+          navigation:    true,
+          communication: true,
+          owner:         true,
+          moderation:    recipeKey === 'channel_hub',
+          support:       recipeKey === 'channel_hub',
+          stats:         recipeKey === 'channel_hub',
+          design:        recipeKey === 'channel_hub',
+          setup:         recipeKey === 'channel_hub',
+          diagnostics:   recipeKey === 'channel_hub',
+        },
       },
       // PHASE 11UX Phase 4 — Design Primitive preset list. The design
       // sheet uses this to render an "Apply preset" dropdown; each
@@ -1073,6 +1106,11 @@ const DESIGN_PALETTE_TOKENS = Object.freeze({
   mono:      { accent: '#E8EAF0', accentSoft: 'rgba(232,234,240,0.16)', accentStrong: '#C7CCDA' },
   ocean:     { accent: '#4FB3FF', accentSoft: 'rgba(79,179,255,0.18)', accentStrong: '#2F92E0' },
   ember:     { accent: '#FF5E7E', accentSoft: 'rgba(255,94,126,0.20)', accentStrong: '#D9385F' },
+  // none_black: explicit "no accent" palette. Accent equals the void
+  // background so it disappears into the surface; soft/strong are tuned to
+  // white-on-black so hover/pressed states stay legible without coloring
+  // the recipe. Default for chat_community / channel_hub.
+  none_black: { accent: '#000000', accentSoft: 'rgba(255,255,255,0.06)', accentStrong: '#ffffff' },
 });
 const DESIGN_SURFACE_TOKENS = Object.freeze({
   dark:     { bgBase: '#0c0d11', bgRail: '#13141a', bgStage: '#191b22', bgElevated: '#22242d', textBase: '#e8eaf0' },
@@ -1080,6 +1118,10 @@ const DESIGN_SURFACE_TOKENS = Object.freeze({
   slate:    { bgBase: '#11141b', bgRail: '#181c25', bgStage: '#1f242f', bgElevated: '#272d3a', textBase: '#e8eaf0' },
   dim:      { bgBase: '#1a1b22', bgRail: '#23252e', bgStage: '#2a2d37', bgElevated: '#343845', textBase: '#eef0f6' },
   dawn:     { bgBase: '#1c1822', bgRail: '#241f2c', bgStage: '#2b2535', bgElevated: '#352e42', textBase: '#f1e9f3' },
+  // void: pure-black surface. All bg layers collapse to #000000 so the only
+  // visual structure is the hairline border (rendered white via the
+  // channel-hub recipe CSS). Default for chat_community / channel_hub.
+  void:     { bgBase: '#000000', bgRail: '#000000', bgStage: '#000000', bgElevated: '#000000', textBase: '#ffffff' },
 });
 const DESIGN_TYPOGRAPHY_TOKENS = Object.freeze({
   system:       { fontDisplay: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontBody: 'system-ui, -apple-system, "Segoe UI", sans-serif' },

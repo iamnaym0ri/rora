@@ -2549,6 +2549,14 @@ export default function VerseNav() {
           // The intent is global: any Verse can open it; the registry
           // produces an empty list rather than crashing when the recipe
           // isn't channel_hub yet.
+          //
+          // parking2 §3.3 — When the compiled manifest opts the panel
+          // out (`runtime.commandPanel.enabled === false`), refuse to
+          // open. CommandPanelBlock itself also renders a disabled
+          // notice in case the intent slipped past us.
+          if (verseManifest?.runtime?.commandPanel?.enabled === false) {
+            break;
+          }
           patchState({
             overlayOverride: {
               type: "actionSheet",
@@ -2606,6 +2614,9 @@ export default function VerseNav() {
           // Lightweight — open the command panel pre-seeded with a
           // search that surfaces the help-style commands. The panel
           // itself is the help surface for now.
+          if (verseManifest?.runtime?.commandPanel?.enabled === false) {
+            break;
+          }
           patchState({
             overlayOverride: {
               type: "actionSheet",
@@ -2784,6 +2795,200 @@ export default function VerseNav() {
                 maxHeight: "88vh",
               },
               props: { sheet: "pinnedPanel", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_DEFERRED_FEATURE": {
+          // parking2 §3.1 — Honest deferred-feature status sheet. Stats,
+          // moderation, support, and diagnostics commands route here when
+          // their backend surface isn't wired yet. Sheet never pretends
+          // a feature works and never silently no-ops.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "deferredFeature", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_MEMBER_LIST": {
+          // parking2 §3.2 — Read-only roster sheet. No privileged owner
+          // controls are exposed to members; the member rail keeps its
+          // own role chips and presence rules.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "memberList", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_CHANNEL_HUB_ACCOUNT": {
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(440px, 94vw)",
+                maxWidth: "94vw",
+                height: "fit-content",
+                maxHeight: "86vh",
+              },
+              props: { sheet: "channelHubAccount", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_SUPPORT_STATUS_SHEET": {
+          // parking2 §3.5 — Real Channel Hub support/status sheet. Reads
+          // the supportState block from the live manifest/payload.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "supportStatus", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_RECIPE_DIAGNOSTICS_SHEET": {
+          // parking2 §3.5 — Owner-only diagnostics. Sheet itself guards
+          // against non-owners; the registry also marks the command
+          // owner-required.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(640px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "85vh",
+              },
+              props: { sheet: "recipeDiagnostics", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_VERSE_STATS_SHEET": {
+          // parking2 §3.5 — Local-only stats. Sheet flags message volume
+          // and active users as "unavailable" rather than faking metrics.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "verseStats", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_MODERATION_QUEUE_SHEET": {
+          // parking2 §3.5 — Honest unavailable state. No moderation
+          // backend exists yet; sheet says so instead of rendering fake
+          // reports.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "moderationQueue", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_RESTRICTED_CHANNELS_SHEET": {
+          // parking2 §3.5 — Lists channels whose read/write policy is
+          // anything other than public. Source is the already-hydrated
+          // verseRooms; no extra fetch.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(520px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "restrictedChannels", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_REPORT_TARGET_SHEET": {
+          // parking2 §8.1 — Member-initiated report sheet. payload carries
+          // { target_type, channel_id?, message_id?, reported_user_id?,
+          //   room_id?, contextLabel? }
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "82vh",
+              },
+              props: { sheet: "reportTarget", payload: payload || {} },
+            },
+          });
+          break;
+        }
+
+        case "OPEN_AUDIT_HISTORY_SHEET": {
+          // parking2 §8.3 — Owner-only verse audit history sheet.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(640px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "85vh",
+              },
+              props: { sheet: "auditHistory", payload: payload || {} },
             },
           });
           break;

@@ -1,975 +1,812 @@
-# Codex Probe Prompt — Channel Hub v3A Blueprint Compliance Audit
+# Channel Hub Trust, Moderation, Audit, And Analytics - Implementation Brief
 
-Version: 2026-05-15  
-Audience: Codex as auditor/prober, not implementer  
-Scope: Audit the final Channel Hub implementation after Phase 1, Phase 2, and Phase 3  
-Primary source of truth: `CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md`  
-Secondary sources: Phase 1, Phase 2, Phase 3 reports + live repo truth  
-Output required: `docs/reports/channel_hub_v3a_blueprint_compliance_audit.md`
+Date: 2026-05-17
+Audience: next implementation agent
 
----
+Goal: turn Channel Hub's currently honest placeholder admin surfaces into real production systems for reports, moderation queue, audit history, and useful analytics. The Command Panel primitive and Channel Hub shell are already strong. This brief targets the unfinished backend/product systems behind the admin promises.
 
-## 0. Read This First
-
-You are Codex acting as a strict implementation auditor.
-
-Your job is **not** to implement missing features. Your job is to determine whether Channel Hub now truly matches the Claude Design v3A blueprint, or whether the phase reports only prove narrower slices.
-
-Be skeptical. Verify repo truth. Do not trust reports blindly.
-
-The reports claim:
-
-```txt
-Phase 1:
-  live channel runtime contract restored
-
-Phase 2:
-  action sheets, invites, room/channel CRUD, permissions, setup, suggestions wired
-
-Phase 3:
-  Design Primitive v1, mode/variant separation, read/unread, pins/rules,
-  member truth, mobile maturity, whole-Verse boundary, and several persistence
-  gaps closed
-```
-
-Your job is to compare those claims against:
-
-```txt
-1. The full Claude Design Channel Hub blueprint
-2. The actual repo
-3. Actual tests
-4. Actual routes/migrations/schema
-5. Actual frontend runtime behavior
-6. Actual remaining deferred gaps
-```
-
-Do not make the audit pretty. Make it true. If a feature is partial, call it partial. If a test did not run, do not pretend it passed. If a thing is fake, say fake. Software already gaslights enough people without help.
+Do not rebuild Channel Hub. Do not fork the Command Panel. Add the missing trust/ops systems underneath the existing recipe and wire them into the current command/action-sheet surfaces.
 
 ---
 
-## 1. Hard Constraints
+## 1. Current State
 
-- Do **not** modify product code.
-- Do **not** fix missing features during this audit.
-- You may add audit-only reports under `docs/reports/`.
-- If you create temporary probe scripts/tests, put them under a clearly marked audit/probe path and report them.
-- Do not claim something is implemented because a report says so.
-- Do not claim something is implemented because a mock test exists.
-- Repo truth beats phase reports.
-- The Claude Design markdown blueprint beats narrower phase prompts.
-- If a requirement is partially implemented, mark **PARTIAL**, not pass.
-- If CI/browser/live DB cannot run locally, report that as a verification limitation.
+Channel Hub now has:
 
-Use this status vocabulary:
+- real rooms/channels with live `channel_id` flow
+- channel-scoped fetch/send
+- owner/member write restrictions
+- pins
+- setup tasks
+- access requests
+- design customization
+- command panel provider architecture
+- command destinations for support, diagnostics, stats, moderation, and restricted-channel review
+- an honest `moderationQueue` sheet that says the backend is not wired
+- local/basic stats that say message volume and active users are unavailable
 
-```txt
-PASS       = implemented and verified against repo/tests
-PARTIAL    = implemented partly, missing important behavior or verification
-FAIL       = absent, fake, broken, or contradicts blueprint
-DEFERRED   = explicitly out of scope and acceptable for v3A only if blueprint allows
-UNKNOWN    = cannot verify from repo/test environment
-```
+Recent verification showed:
 
-Each audit row must include:
+- full Channel Hub Playwright spec: 55 passed, 2 skipped
+- command-panel smoke passed
+- runtime contract passed
+- build and backend syntax passed
 
-```txt
-Requirement
-Expected per blueprint
-Evidence inspected
-Status
-Confidence: high / medium / low
-Notes / gaps
-```
+Remaining major gaps:
 
----
+- no real user report creation flow
+- no persisted moderation queue
+- no moderation action history
+- no moderation audit log
+- no real activity analytics endpoint
+- no analytics time windows
+- no report/analytics integration in the Command Panel beyond placeholder/local sheets
 
-## 2. Required Inputs To Read
-
-Read these first:
-
-```txt
-CHANNEL_HUB_V3A_RECIPE_BLUEPRINT_UPDATE.md
-Channel Hub Blueprint.html                         # visual/reference only if present
-docs/reports/channel_hub_phase1_runtime_contract_report.md
-docs/reports/channel_hub_phase2_actions_permissions_report.md
-docs/reports/channel_hub_phase3_design_modes_maturity_report.md
-docs/self-verse-design/chat-community/channel_hub_recipe_core_spec.md
-docs/parkingLot.md / docs/parking2.md if present
-```
-
-Then inspect repo truth around:
-
-```txt
-backend-logic/verseArch/verseModel.js
-backend-logic/verseArch/verseService.js
-backend-logic/verseArch/verseController.js
-backend-logic/verseArch/templateCompiler/compiler.cjs
-backend-logic/verseArch/templateCompiler/diversityCatalog.cjs
-backend-logic/verseArch/templateCompiler/templates/aesthetic_club.cjs
-supabase/migrations/
-rora-frontend/src/Verse.jsx
-rora-frontend/src/verseNav.jsx
-rora-frontend/src/blocks/blockPayload.js
-rora-frontend/src/blocks/features/
-rora-frontend/src/verse-channel-hub.css
-rora-frontend/tests/visual/channel-hub.spec.ts
-backend-logic/tests/channelHubRuntimeContract.mjs
-backend-logic/tests/channelHubPhase2Contracts.mjs
-backend-logic/tests/channelHubPhase3Contracts.mjs
-```
-
-If paths differ, follow repo truth and report the difference.
+This work should make Channel Hub feel like a real owned community product: members can report problems, owners/mods can review and resolve reports, and the owner can inspect activity health without fake metrics.
 
 ---
 
-## 3. Required Audit Report
+## 2. Product Outcome
 
-Produce:
+After this pass:
 
-```txt
-docs/reports/channel_hub_v3a_blueprint_compliance_audit.md
-```
-
-The report must include:
-
-```txt
-1. Executive verdict
-2. Methodology
-3. Files inspected
-4. Commands/tests run
-5. Tests that could not be run and why
-6. Blueprint coverage matrix
-7. Phase report claim verification
-8. Backend/schema audit
-9. Compiler/manifest audit
-10. Frontend/runtime audit
-11. UI/control surface audit
-12. Data persistence audit
-13. Mobile/tablet audit
-14. Design Primitive audit
-15. Mode/variant audit
-16. Global primitive extraction audit
-17. Regression audit for Aesthetic/predefined Verses
-18. Remaining gaps / deferrals
-19. Risk rating
-20. Required fixes before calling Channel Hub product-grade
-21. Optional Phase 4 recommendations
-```
-
-At the end, answer plainly:
-
-```txt
-1. Does Channel Hub match the Claude Design v3A blueprint?
-2. Does it function as a real recipe, not just a repaired UI?
-3. Does it prove Self-Verse recipe generation?
-4. Does it prove Design Primitive v1?
-5. Does it prove mode/variant separation?
-6. Does it have real backend persistence for core systems?
-7. Does it still preserve Aesthetic/predefined Verse behavior?
-8. Is it ready for manual founder retest?
-9. Is it ready to call product-grade?
-10. What exact gaps block product-grade?
-```
+- A member can report a message, channel, or user from Channel Hub.
+- The report is stored in the database with enough context to review later.
+- Owners/mods can open the Command Panel and review a real moderation queue.
+- Owners/mods can resolve, dismiss, or escalate a report.
+- Every moderation action writes an immutable audit event.
+- Owners can open diagnostics/audit history and see recent admin actions.
+- Owners can open stats and see real message/activity counts for the Verse and active channel.
+- All sensitive actions are permission checked on the backend.
+- The frontend remains honest when no reports or no analytics data exist.
 
 ---
 
-# PART A — Blueprint-Wide Coverage Matrix
+## 3. Read First
 
-## A1. Correct Recipe Positioning
+Read these files before editing:
 
-Expected:
+- `docs/reports/command-panel-production-upgrade-2026-05-17.md`
+- `docs/reports/channel-hub-chat-persistence-and-restyle-2026-05-17.md`
+- `docs/reports/channel-hub-instance-reentry-bug-2026-05-17.md`
+- `rora-frontend/src/commands/providers/channelHubCommands.js`
+- `rora-frontend/src/blocks/features/actionSheetBlock.jsx`
+- `rora-frontend/src/blocks/features/commandPanelBlock.jsx`
+- `rora-frontend/src/blocks/features/chatBlock.jsx`
+- `rora-frontend/src/blocks/features/channelStageBlock.jsx`
+- `rora-frontend/src/blocks/features/channelListBlock.jsx`
+- `rora-frontend/src/verseNav.jsx`
+- `backend-logic/verseArch/verseController.js`
+- `backend-logic/verseArch/verseService.js`
+- `backend-logic/verseArch/verseModel.js`
+- `backend-logic/verseArch/schemas/`
+- existing moderation/audit patterns under `backend-logic/moderationArch/` and privilege/audit routes
 
-```txt
-Rora Platform
-└── Verse System
-    └── Self-Verse System
-        └── Recipe Library
-            └── Chat Community Archetype
-                └── Channel Hub Recipe
-```
+Use existing backend patterns:
 
-Probe:
-
-- Confirm Channel Hub is defined as a recipe under the Chat Community archetype.
-- Confirm it is not treated as a root platform system in docs/config.
-- Confirm compiler/catalog names reflect recipe/archetype relationship.
-- Confirm repo does not hardwire Channel Hub as the whole Verse system.
-
-## A2. Core Product Contract
-
-Expected:
-
-```txt
-Verse → Chatrooms → Channels → Messages
-```
-
-Probe:
-
-- Confirm rooms/chatrooms exist as live backend records.
-- Confirm channels exist as live backend records under rooms.
-- Confirm messages persist with `verse_id`, `room_id`, and `channel_id`.
-- Confirm frontend active state carries active room + active channel.
-- Confirm legacy room-level fallback is not the normal Channel Hub runtime path.
-
-Inspect:
-
-```txt
-verseModel message fetch/send
-verseService get/send chat paths
-room/channel serialization
-verseNav route state
-chatBlock fetch/send payload
-channelStageBlock data flow
-```
-
-## A3. Live Channel Contract
-
-Expected:
-
-```txt
-live rooms include live channels
-active channel has live ID
-fetch/send includes channel_id
-sibling channels do not leak messages
-backend policies apply by channel
-```
-
-Probe:
-
-- Verify Phase 1 fixes still exist.
-- Verify fallback channels cannot pretend to be live.
-- Verify channel switching updates activeChannelId.
-- Verify tests cover send/fetch with channel_id.
-- If possible, run a real local/staging API round trip.
-
-## A4. Channel-Scoped Messaging
-
-Expected:
-
-- Messages fetched by active channel only.
-- Sends persist `channel_id`.
-- Announcement/owner/mod policy enforced.
-- Legacy `(verseType, channelKey)` behavior preserved for predefined verses.
-
-Probe:
-
-- Inspect SQL/query filters.
-- Inspect write path.
-- Inspect backend policy helpers.
-- Inspect frontend composer payload.
-- Mark PARTIAL if only route-mocked tests prove this and no live DB test exists.
+- existing auth middleware
+- existing logger utilities
+- existing validation style
+- existing rate-limit patterns
+- existing Supabase service role/client patterns
+- existing owner/mod permission checks around Channel Hub endpoints
 
 ---
 
-# PART B — Action + Control Systems
+## 4. Implementation Strategy
 
-## B1. Action Sheet Primitive
+Build this in four layers:
 
-Expected:
+1. Database and model contracts
+2. Backend services/routes with authorization
+3. Frontend Command Panel/action-sheet integration
+4. Tests, reports, and verification
 
-- Reusable sheet host / registry.
-- Mounted through existing overlay system.
-- Supports close/loading/error/success/validation.
-- Primitive-shaped enough for future recipes.
-- Not a Channel Hub-only dead-end.
+Prefer a useful production slice over a giant abstract framework.
 
-Probe:
+The best first slice is:
 
-```txt
-actionSheetBlock.jsx
-blockPayload registration
-verseNav overlayOverride usage
-CLOSE_OVERLAY behavior
-CSS/sheet styling
-```
+- report message
+- report channel
+- list moderation queue
+- resolve/dismiss report
+- audit every action
+- show real queue in Command Panel
+- show real stats counts
 
-Check if the primitive is truly reusable or just a large Channel Hub file with a hopeful name. Be fair but strict.
-
-## B2. Required Action Sheets
-
-Blueprint expects control surfaces for:
-
-```txt
-Invite Sheet
-Create Chatroom Sheet
-Edit Chatroom Sheet
-Create Channel Sheet
-Edit Channel Sheet
-Channel Restrictions Sheet
-Access Management Sheet
-Accept-Suggestion Sheet
-Setup Task Sheet
-Owner Activity Sheet
-Design Customization Sheet
-Pinned Panel Sheet
-```
-
-Probe each:
-
-- Does it exist?
-- Does it open from a real intent?
-- Does it validate?
-- Does it call a real endpoint or perform a real state change?
-- Does it respect permissions?
-- Does it refresh runtime state?
-- Is it complete, partial, deferred, or fake?
-
-## B3. Dead Intent Audit
-
-Probe every Channel Hub intent emitted by blocks.
-
-Search for:
-
-```txt
-emitIntent
-onIntent
-handleIntent
-type:
-```
-
-Confirm every emitted intent is:
-
-```txt
-wired to real behavior
-OR disabled with reason
-OR explicitly deferred in code/report
-```
-
-Fail any silent no-op.
-
-Important intents include:
-
-```txt
-OPEN_INVITE_SHEET
-OPEN_CHATROOM_CREATE_SHEET
-OPEN_ROOM_CREATE_SHEET
-OPEN_ROOM_EDIT_SHEET
-OPEN_CHANNEL_CREATE_SHEET
-OPEN_CHANNEL_EDIT_SHEET
-OPEN_CHANNEL_MENU
-CREATE_CHANNEL_FROM_SUGGESTED
-DISMISS_SUGGESTED_CHANNEL
-REQUEST_CHANNEL_ACCESS
-COMPLETE_SETUP_TASK
-FOCUS_COMPOSER
-JUMP_TO_CHANNEL
-JUMP_TO_RULES
-MARK_CHANNEL_READ
-PIN_MESSAGE
-UNPIN_MESSAGE
-ARCHIVE_CHANNEL
-OPEN_DESIGN_CUSTOMIZE_SHEET
-OPEN_PINNED_PANEL
-OPEN_REACTION_PICKER
-OPEN_ATTACH_PICKER
-OPEN_STATUS_PAGE
-RETRY_CHAT_CONNECTION
-```
-
-## B4. Invite Flow
-
-Expected:
-
-- Invite opens from topbar/member rail.
-- Real backend invite call.
-- Copyable invite link.
-- Permission enforced by backend.
-- Honest about Verse-scoped vs room-scoped.
-
-Probe:
-
-- Does invite sheet really call `/verses/:id/invites`?
-- Does backend support expiry/max uses/recipient if UI exposes them?
-- Does non-owner get locked/error behavior?
-- Is room-scoped invite absent but honestly labeled?
-
-## B5. Room CRUD
-
-Expected:
-
-- Create room.
-- Edit room.
-- Archive/delete if supported.
-- Owner permission enforced.
-- UI refreshes live room rail.
-
-Probe:
-
-- Endpoints exist.
-- Schema supports fields shown in UI.
-- UI only exposes supported fields.
-- Archive behavior is safe.
-- Last public room protection exists if claimed.
-
-## B6. Channel CRUD
-
-Expected:
-
-- Create channel.
-- Edit channel.
-- Archive/delete if implemented.
-- Owner permission enforced.
-- New channel appears live with ID.
-- Sending in new channel persists channel_id.
-
-Probe:
-
-- Endpoints exist.
-- `DELETE /verses/:id/channels/:channelId` exists if report claims archive.
-- Archived channel excluded from live list.
-- Channel menu reachable from desktop/mobile.
-- Slug conflicts handled.
+Then expand to user reports, escalation, filters, and richer analytics.
 
 ---
 
-# PART C — Permission, Visibility, Access
+## 5. Database Model
 
-## C1. Role Model
+Follow repo rules: for small/medium Supabase changes, run SQL directly against the live database using backend `.env` credentials instead of creating migration files, unless a durable migration file is clearly required. Since this adds new production tables, decide carefully. If the repo has a durable migration convention for feature tables, use it. Otherwise run SQL directly and document exact SQL in the report.
 
-Expected roles from blueprint:
+Recommended tables:
 
-```txt
-Rora admin / platform support
-Verse owner
-room steward
-channel moderator
-member
-visitor/requester
+### 5.1 `verse_moderation_reports`
+
+Purpose: persisted queue items.
+
+Fields:
+
+```sql
+id bigserial primary key
+verse_id bigint not null
+channel_id bigint null
+room_id bigint null
+message_id uuid null
+reported_user_id bigint null
+reporter_user_id bigint not null
+target_type text not null -- message | channel | user | verse
+reason text not null
+details text null
+status text not null default 'open' -- open | reviewing | resolved | dismissed | escalated
+severity text not null default 'normal' -- low | normal | high | urgent
+created_at timestamptz not null default now()
+updated_at timestamptz not null default now()
+resolved_at timestamptz null
+resolved_by bigint null
+resolution_note text null
+metadata jsonb not null default '{}'::jsonb
 ```
 
-Probe actual repo support:
+Indexes:
 
-- Which roles are real?
-- Which are conceptual?
-- Which are deferred?
-- Are UI labels truthful?
-- Are missing steward/mod roles documented?
-
-PASS only if implemented roles match claimed behavior. PARTIAL if owner/mod/member only.
-
-## C2. Permission Enforcement
-
-Expected:
-
-- Backend is authority.
-- Frontend only reflects/hides/helps.
-- Unauthorized writes rejected backend-side.
-- CRUD permissions enforced.
-- Composer permissions enforced.
-
-Probe:
-
-- `_requireVerseOwner`, `_userCanReadVerse`, `checkChannelWriteAllowed`, or equivalents.
-- Role resolution.
-- Sheet gating.
-- Restricted composer behavior.
-- Tests for unauthorized actions.
-
-## C3. Visibility Model
-
-Blueprint states possible states:
-
-```txt
-public
-members-only
-invite-only
-request-to-join
-hidden
-archived
+```sql
+(verse_id, status, created_at desc)
+(verse_id, channel_id, created_at desc)
+(reported_user_id, created_at desc)
+(reporter_user_id, created_at desc)
 ```
 
-Probe actual support:
+Constraints:
 
-- Which are schema-backed?
-- Which are UI-backed?
-- Which are backend-enforced?
-- Which are deferred?
-- Does UI avoid exposing fake unsupported states?
+- `target_type` must be one of allowed values.
+- `status` must be one of allowed values.
+- `severity` must be one of allowed values.
+- At least one target field must be present for message/channel/user reports.
 
-Expected likely outcome from reports:
+### 5.2 `verse_moderation_actions`
 
-```txt
-public / members / private / archived = implemented
-invite-only / request-to-join / hidden = deferred
+Purpose: immutable action trail for each report.
+
+Fields:
+
+```sql
+id bigserial primary key
+report_id bigint not null references verse_moderation_reports(id)
+verse_id bigint not null
+actor_user_id bigint not null
+action text not null -- created | assigned | status_changed | dismissed | resolved | escalated | note_added
+from_status text null
+to_status text null
+note text null
+created_at timestamptz not null default now()
+metadata jsonb not null default '{}'::jsonb
 ```
 
-Verify.
+Indexes:
 
-## C4. Access Request Flow
+```sql
+(report_id, created_at desc)
+(verse_id, created_at desc)
+(actor_user_id, created_at desc)
+```
 
-Expected after Phase 3 report:
+### 5.3 `verse_audit_events`
 
-- `verse_channel_access_requests` table.
-- POST access request endpoint.
-- PATCH owner resolve/deny/cancel endpoint.
-- RequestAccessSheet posts real form.
-- Owners can see/manage requests if claimed.
+Purpose: broader owner/admin audit history, not only reports.
 
-Probe:
+Fields:
 
-- Does UI expose owner approval queue or only backend endpoint?
-- Does requester see status?
-- Does channel access actually use access-request state?
-- Is access request tied to visibility/restricted composer?
-- Mark PARTIAL if backend exists but product flow is incomplete.
+```sql
+id bigserial primary key
+verse_id bigint not null
+actor_user_id bigint null
+event_type text not null
+entity_type text null
+entity_id text null
+summary text not null
+created_at timestamptz not null default now()
+metadata jsonb not null default '{}'::jsonb
+```
+
+Initial event types:
+
+- `moderation.report.created`
+- `moderation.report.resolved`
+- `moderation.report.dismissed`
+- `moderation.report.escalated`
+- `channel.created`
+- `channel.updated`
+- `channel.archived`
+- `room.created`
+- `room.updated`
+- `room.archived`
+- `pin.created`
+- `pin.deleted`
+- `access_request.created`
+- `access_request.resolved`
+- `design.updated`
+- `setup_task.completed`
+
+Do not backfill all historical events unless it is easy and safe. Start recording from this pass forward.
+
+Indexes:
+
+```sql
+(verse_id, created_at desc)
+(verse_id, event_type, created_at desc)
+(actor_user_id, created_at desc)
+```
+
+### 5.4 Analytics Tables
+
+Do not overbuild analytics storage on day one.
+
+First choice: compute basic stats from existing tables:
+
+- `verse_chat_messages`
+- `verse_chat_channels`
+- rooms table used by Channel Hub
+- `verse_channel_pins`
+- `verse_channel_access_requests`
+- `verse_moderation_reports`
+- setup task table
+- membership table
+
+Only add aggregate tables if direct queries are too slow or missing required history.
+
+If adding a rollup table, keep it simple:
+
+```sql
+verse_activity_daily
+id bigserial primary key
+verse_id bigint not null
+day date not null
+messages_count integer not null default 0
+active_senders_count integer not null default 0
+reports_count integer not null default 0
+resolved_reports_count integer not null default 0
+created_at timestamptz not null default now()
+updated_at timestamptz not null default now()
+unique (verse_id, day)
+```
+
+But prefer live SQL counts for the first implementation.
 
 ---
 
-# PART D — Setup, Suggestions, Read/Unread, Pins/Rules
+## 6. Backend API
 
-## D1. Setup Checklist
+Add routes under existing Verse routes.
 
-Expected:
+Recommended endpoints:
 
-- Server-backed setup tasks.
-- `verse_setup_tasks` table/helper.
-- Completion persists.
-- Tasks complete on real actions where obvious.
-- UI does not rely on localStorage as authority.
+### 6.1 Create Report
 
-Probe:
+```http
+POST /verses/:id/moderation/reports
+```
 
-- Table/migration.
-- Helper.
-- Endpoint return 200 persisted true.
-- Frontend still using localStorage?
-- Does recipeState include setup_tasks?
-- Do create room/channel/invite actions auto-complete relevant tasks?
+Body:
 
-Mark PARTIAL if completion persists but auto-completion/task generation remains manifest/local.
+```json
+{
+  "target_type": "message",
+  "channel_id": 123,
+  "room_id": 456,
+  "message_id": "uuid",
+  "reported_user_id": 789,
+  "reason": "spam",
+  "details": "optional text"
+}
+```
 
-## D2. Suggested Objects
+Behavior:
 
-Expected:
+- Requires authenticated user.
+- User must be a member or owner/mod of the verse.
+- Validate target belongs to the verse.
+- Validate channel belongs to verse when provided.
+- Validate message belongs to channel/verse when provided.
+- Rate limit report creation per user/verse.
+- Insert report with `status='open'`.
+- Insert moderation action `created`.
+- Insert audit event `moderation.report.created`.
+- Return created report.
 
-- Suggested channels are room-aware or explicitly global.
-- Accept creates live channel.
-- Dismiss persists.
-- Accepted/dismissed suggestions update UI and recipeState.
-- Suggestions vary by mode/variant.
+Do not allow anonymous spam reports unless the product explicitly supports guests. For now: authenticated members only.
 
-Probe:
+### 6.2 List Moderation Queue
 
-- Accept endpoint.
-- Dismiss endpoint/table.
-- Frontend honors dismissed_suggestions.
-- SuggestedCluster in variants.
-- Does suggestion carry room context?
-- Are suggestions generated from recipe config or hardcoded block props?
+```http
+GET /verses/:id/moderation/reports?status=open&limit=50&cursor=...
+```
 
-## D3. Read / Unread
+Behavior:
 
-Expected:
+- Requires owner or mod.
+- Returns reports with enough context to review:
+  - report id
+  - target type
+  - reason/details
+  - status/severity
+  - reporter id/display if available
+  - reported user id/display if available
+  - channel/room metadata if available
+  - message excerpt if target is message
+  - created at
+  - latest action
+- Supports `status`, `target_type`, `channel_id`, `limit`, and cursor/pagination.
 
-- `verse_chat_channel_reads`.
-- Mark read on channel view/send.
-- Channel unread dot.
-- Room unread rollup.
-- Per-user persistence.
-- Tests cover read/unread.
+### 6.3 Update Report
 
-Probe:
+```http
+PATCH /verses/:id/moderation/reports/:reportId
+```
 
-- Migration/table.
-- RLS policy.
-- Helper.
-- Endpoint.
-- recipeState latest_message_at.
-- UI unread map.
-- Time comparison correctness.
-- Behavior for own messages vs others if applicable.
-- Does opening a channel clear unread after successful POST or optimistic only?
+Body:
 
-Mark PARTIAL if no live DB test proves persistence.
+```json
+{
+  "status": "resolved",
+  "resolution_note": "Handled by owner."
+}
+```
 
-## D4. Pins / Rules
+Behavior:
 
-Expected:
+- Requires owner or mod.
+- Validate report belongs to verse.
+- Allowed status transitions:
+  - open -> reviewing
+  - open/reviewing -> resolved
+  - open/reviewing -> dismissed
+  - open/reviewing -> escalated
+  - escalated -> resolved/dismissed only if owner
+- Update report.
+- Insert moderation action.
+- Insert audit event.
+- Return updated report.
 
-- Real pins/rules data.
-- `verse_channel_pins` or equivalent.
-- GET/POST/DELETE endpoints.
-- Pinned strip renders.
-- Pinned panel sheet works.
-- Permission enforced.
-- Rules channels have meaningful behavior.
+### 6.4 Add Moderation Note
 
-Probe:
+```http
+POST /verses/:id/moderation/reports/:reportId/notes
+```
 
-- Migration/table.
-- RLS.
-- Endpoints.
-- UI strip.
-- Pin creation UX.
-- Unpin UX.
-- Rules channel behavior.
-- Does pinning actual messages work or only note pins?
-- Does `message_id` unique constraint work with note pins? Check schema for nullable behavior.
+Optional but high value.
 
-Mark PARTIAL if only note pins exist but blueprint expects message pinning too.
+Behavior:
+
+- Requires owner or mod.
+- Adds a moderation action with `action='note_added'`.
+- Does not change report status unless status is also provided.
+
+### 6.5 List Audit Events
+
+```http
+GET /verses/:id/audit/events?limit=50&type=...
+```
+
+Behavior:
+
+- Requires owner.
+- Mods may be allowed later, but start owner-only unless the existing role model clearly supports mod audit access.
+- Returns recent audit events.
+- Exclude sensitive metadata.
+
+### 6.6 Get Analytics
+
+```http
+GET /verses/:id/analytics/summary?window=7d
+GET /verses/:id/channels/:channelId/analytics?window=7d
+```
+
+Behavior:
+
+- Owner or mod can view.
+- Members should not see owner analytics unless product says otherwise.
+- Start with direct counts:
+  - messages count
+  - active senders count
+  - room count
+  - channel count
+  - pins count
+  - open reports count
+  - resolved reports count
+  - access request count
+  - setup completion count
+  - restricted channel count
+- Support windows:
+  - `24h`
+  - `7d`
+  - `30d`
+  - `all`
+- Return `available: true` for real metrics.
+- If a metric cannot be computed, include it with `available: false`, not a fake zero.
 
 ---
 
-# PART E — Design Primitive + Mode/Variant
+## 7. Backend Implementation Notes
 
-## E1. Design Primitive Architecture
+Add model functions in `backend-logic/verseArch/verseModel.js` or a focused model/service file if the existing file is already too large.
 
-Expected:
+Recommended service layer:
 
-```txt
-builder_config.designProfile
-→ recipe.allowedDesignControls
-→ compiler validation
-→ manifest.runtime.designTokens
-→ Verse.jsx stamps tokens
-→ blocks consume CSS vars
+- `backend-logic/verseArch/services/moderationService.js`
+- `backend-logic/verseArch/services/auditService.js`
+- `backend-logic/verseArch/services/analyticsService.js`
+
+If the codebase does not use service files for this area, follow existing local patterns.
+
+Must use existing logger utilities. Do not use raw `console.log/error`.
+
+Permission helpers:
+
+- Reuse existing owner checks where possible.
+- Add a shared helper for owner/mod membership checks if one exists or can be added cleanly.
+- Backend authorization is mandatory even if frontend hides buttons.
+
+Validation:
+
+- Add Zod schemas under `backend-logic/verseArch/schemas/`.
+- Validate route bodies.
+- Trim and cap text fields:
+  - reason: short enum or max 80 chars
+  - details: max 2000 chars
+  - resolution note: max 2000 chars
+
+Rate limiting:
+
+- Apply existing rate-limit pattern to report creation.
+- Initial default suggestion: max 10 reports per user per verse per hour.
+
+Audit events:
+
+- Add helper:
+
+```js
+recordVerseAuditEvent({
+  verseId,
+  actorUserId,
+  eventType,
+  entityType,
+  entityId,
+  summary,
+  metadata,
+})
 ```
 
-Probe:
+- Call it from moderation actions first.
+- Then opportunistically add calls to existing Channel Hub mutations:
+  - create room
+  - update/archive room
+  - create/update/archive channel
+  - create/delete pin
+  - resolve access request
+  - design update
+  - setup task completion
 
-- Schema / builder_config handling.
-- Template schema.
-- Diversity catalog allowed controls.
-- Compiler resolveDesignProfile.
-- Manifest output.
-- Verse.jsx style application.
-- CSS variable consumption.
-- Aesthetic/predefined guard.
-
-PASS only if end-to-end exists and invalid controls are blocked/dropped with warnings.
-
-## E2. Design Customization UX
-
-Expected:
-
-- DesignCustomizeSheet exists.
-- Owner can edit supported controls.
-- Save path persists to builder_config or equivalent.
-- Refetch/recompile updates tokens.
-- Preview-only behavior honestly surfaced if save endpoint lacks support.
-
-Probe:
-
-- Does the sheet actually persist?
-- Does `/verses/:id/admin/config` accept `builder_config.designProfile`?
-- Does updating design trigger compiler/recompile?
-- Are tokens updated without full reload?
-- Is preview-only state honest?
-
-Mark PARTIAL if compiler works but owner-facing persistence is incomplete.
-
-## E3. Mode / Variant Separation
-
-Expected:
-
-```txt
-archetype = chat_community
-recipe = channel_hub
-mode = small | medium | large
-variant = public_community | private_club | creator_fan_hub | friend_group | study_project_group
-```
-
-Probe:
-
-- diversityCatalog recipe shape.
-- compiler input.
-- variant gates allowed modes.
-- warnings on invalid pair.
-- starter resolution.
-- manifest recipe fields.
-- tests for all five pairs.
-
-## E4. Per-Variant Product Differences
-
-Expected variants differ by:
-
-```txt
-starter rooms/channels
-visibility defaults
-permission defaults
-setup checklist
-suggested objects
-design profile defaults
-navigation skin
-member/profile density
-owner control complexity
-```
-
-Probe each required pair:
-
-```txt
-Large / Public Community
-Medium / Private Club
-Large or Medium / Creator Fan Hub
-Small / Friend Group
-Medium / Study Project Group
-```
-
-For each, inspect:
-
-- compiled rooms/channels count.
-- starter names.
-- default visibility/privacy.
-- permission defaults.
-- firstRunTasks/setup tasks.
-- suggested cluster.
-- design tokens/profile.
-- navigation/density tokens.
-
-Mark PARTIAL if differences are mostly cosmetic but not operational.
-
-## E5. Mode Immutability / No Fake Migration
-
-Expected:
-
-- Variant settings cannot silently change scale mode.
-- Friend Group cannot become Large.
-- No casual mode migration toggle.
-- Invalid mode produces warning and safe default.
-
-Probe compiler warnings, UI/builder controls, tests, and docs.
+Do not block user-facing operations if audit insertion fails unless the action is security-critical. Log the failure and continue, except for moderation report/action writes where audit should be part of the transaction-like flow as much as Supabase allows.
 
 ---
 
-# PART F — Member/Presence, Mobile/Tablet, Whole-Verse Boundary
+## 8. Frontend Integration
 
-## F1. Member / Presence Truth
+Use the existing Command Panel surfaces:
 
-Expected:
+- `moderation:queue`
+- `moderation:restricted-channels`
+- `stats:channel-activity`
+- `stats:verse-overview`
+- `diagnostics:recipe`
 
-- `verse.members[]` live payload.
-- Member rail consumes real memberships.
-- Owners/mods/members grouped.
-- Current user visible.
-- No fake online/offline.
-- Presence dots only when real signal exists.
+### 8.1 Report Creation UI
 
-Probe:
+Add report entry points:
 
-- backend membership query.
-- entry payload.
-- GET members endpoint.
-- memberListBlock fallback behavior.
-- Does fallback synthesize only owner/current user or fake list?
-- Does UI falsely imply live presence?
+- Message row action: "Report message"
+- Channel menu action: "Report channel"
+- Member row action: "Report user" if member identity is available
 
-## F2. Mobile / Tablet
+Keep UI small:
 
-Expected:
+- reason select
+- optional details textarea
+- submit/cancel
+- success/error state
 
-- Mobile drawer uses live rooms/channels.
-- Mobile selection includes live channelId.
-- Mobile send includes channel_id.
-- Invite/settings reachable.
-- Channel menu reachable.
-- Tablet keeps rooms/channels/member surfaces reachable.
-- No dead drawer items.
+Suggested reasons:
 
-Probe:
+- spam
+- harassment
+- hate
+- sexual_content
+- violence
+- scam
+- off_topic
+- other
 
-- verseDrawerBlock.
-- responsive CSS.
-- Playwright mobile gate.
-- Manual/screenshot if possible.
-- Does Settings button do anything real?
-- Does channel ⋯ menu work on mobile?
+Members can report. Owners/mods can report too.
 
-## F3. Whole-Verse Chat Boundary
+### 8.2 Moderation Queue Sheet
 
-Expected:
+Replace the current honest unavailable `ModerationQueueSheet` with a live sheet.
 
-- Channel Hub landing resolves to messages/chat.
-- Active room/channel unambiguous.
-- Generic settings/profile reachable but secondary.
-- Direct/deeper link pattern decided or explicitly deferred.
+It should:
 
-Probe:
+- fetch `/verses/:id/moderation/reports`
+- show loading/error/empty states
+- group or filter by status
+- show report target, reason, details, reporter, channel/message excerpt, created time
+- allow owner/mod to:
+  - mark reviewing
+  - resolve
+  - dismiss
+  - escalate
+  - add note if implemented
+- refresh after action
 
-- archetype defaultSurface.
-- router behavior for `/verse/{slug}`.
-- messages route.
-- auto-bootstrap.
-- direct channel URL support/defer status.
+Keep the current unavailable copy only when the endpoint returns unavailable or feature flag is off.
 
-Mark PARTIAL if only implicit selection exists and no shareable room/channel URL exists.
+### 8.3 Audit History Sheet
 
----
+Add a command if useful:
 
-# PART G — Backend / Schema / RLS / Migration Audit
+- `audit:history`
+- group: diagnostics or moderation
+- intent: `OPEN_AUDIT_HISTORY_SHEET`
 
-## G1. Migration Completeness
+Or add audit history as a section inside `recipeDiagnostics`.
 
-Probe:
+Recommended: separate sheet from Command Panel:
 
-```txt
-supabase/migrations/20260515000064_channel_hub_phase3_recipe_state.sql
-```
+- label: "Open audit history"
+- owner-only
+- source: recipe/runtime
 
-Check:
+UI:
 
-- tables created:
-  - verse_chat_channel_reads
-  - verse_setup_tasks
-  - verse_channel_pins
-  - verse_dismissed_suggestions
-  - verse_channel_access_requests
-- foreign keys correct.
-- indexes exist for common queries.
-- RLS enabled.
-- policies match intended access.
-- service-role server paths not blocked.
-- migration does not duplicate tables from v2 drift.
+- recent audit events
+- event type
+- summary
+- actor id/name if available
+- timestamp
+- entity type/id
 
-Important: earlier reports said some v2 DDL existed live but not in migrations. Verify whether this migration creates duplicates or assumes previous migration state.
+### 8.4 Analytics Sheets
 
-## G2. Backend Routes
+Upgrade:
 
-Inventory all new/claimed routes:
+- `VerseStatsSheet`
+- channel stats mode
 
-```txt
-GET    /verses/:id/recipeState
-GET    /verses/:id/members
-POST   /verses/:id/channels/:channelId/read
-GET    /verses/:id/channels/:channelId/pins
-POST   /verses/:id/channels/:channelId/pins
-DELETE /verses/:id/pins/:pinId
-DELETE /verses/:id/channels/:channelId
-POST   /verses/:id/suggestions/:slug/dismiss
-POST   /verses/:id/channels/:channelId/accessRequests
-PATCH  /verses/:id/accessRequests/:requestId
-PATCH  /verses/:id/admin/config    # if design sheet uses it
-```
+Instead of local-only counts, fetch:
 
-For each:
+- `/verses/:id/analytics/summary`
+- `/verses/:id/channels/:channelId/analytics`
 
-```txt
-handler exists?
-controller binding exists?
-auth required?
-permission enforced?
-model helper exists?
-schema validation?
-error handling?
-tests?
-```
+UI:
 
-## G3. RLS / Auth / Ownership
+- window selector: 24h / 7d / 30d / all
+- cards/rows for real metrics
+- "unavailable" badges only for truly missing metrics
+- no fake zeros
 
-Check especially:
+Keep dense admin style. Do not turn the sheet into a marketing dashboard.
 
-- pins select/insert/delete policies.
-- reads RLS per user.
-- access requests visibility owner vs requester.
-- dismissed suggestions scoped to user or verse.
-- setup tasks scoped to verse, owner, or user.
-- whether service-role backend writes mask broken anon/JWT RLS.
+### 8.5 Command Provider Updates
 
-Mark risks.
+Update `rora-frontend/src/commands/providers/channelHubCommands.js`:
+
+- `moderation:queue` should be `LIVE` once endpoint is wired.
+- Add badge for open report count if available in `recipeState` or analytics response.
+- Add `audit:history` command if implemented.
+- Stats commands should be `LIVE` once real endpoint is wired.
+
+If `recipeState` does not hydrate open report count yet, do not fake it. Either:
+
+- fetch within sheet only, or
+- extend recipe state endpoint to include `moderation_summary`.
 
 ---
 
-# PART H — Test Reality Audit
+## 9. Recipe State Hydration
 
-## H1. Backend Tests
+Consider extending the Channel Hub recipe state endpoint to include:
 
-Run if possible:
+```json
+{
+  "moderation_summary": {
+    "open_reports": 3,
+    "reviewing_reports": 1,
+    "escalated_reports": 0
+  },
+  "analytics_summary": {
+    "messages_24h": 18,
+    "active_senders_24h": 5
+  }
+}
+```
+
+Use this only for badges and quick summaries. The moderation queue sheet should still fetch the actual list on open.
+
+Do not overload initial verse entry with large report lists.
+
+---
+
+## 10. Security Requirements
+
+This is trust/safety work. Treat it as high risk.
+
+Rules:
+
+- Members can create reports only inside verses they can access.
+- Owners/mods can list and act on reports only inside verses they moderate.
+- Report target validation must prevent cross-verse leakage.
+- Message excerpt must not leak restricted channel content to unauthorized users.
+- Queue list is owner/mod only.
+- Audit list is owner only unless explicitly broadened.
+- Frontend hiding is not enough. Backend must enforce.
+- Rate limit report creation.
+- Sanitize returned metadata.
+- Never expose service role errors or raw database details to users.
+- Use existing logger, not console.
+
+Privacy:
+
+- Reporters may be visible to owners/mods, but do not expose reporter identity to ordinary members.
+- Audit history is operational data; keep it owner-only.
+
+---
+
+## 11. Testing Requirements
+
+### 11.1 Backend Tests
+
+Add focused tests, preferably under `backend-logic/tests/`:
+
+- member can create message report in own verse
+- non-member cannot create report
+- report cannot target a message/channel from another verse
+- owner can list reports
+- member cannot list reports
+- mod can list reports if mod role exists and is supported
+- owner can resolve/dismiss/escalate
+- member cannot resolve/dismiss/escalate
+- every report creation writes moderation action
+- every moderation status change writes audit event
+- analytics summary returns real counts from fixture data
+- channel analytics only counts target channel
+
+### 11.2 Frontend Playwright
+
+Add or update `rora-frontend/tests/visual/channel-hub.spec.ts`:
+
+- report message opens report sheet
+- submitting report POSTs to moderation endpoint
+- moderation queue command opens real queue sheet
+- queue shows open report
+- resolve/dismiss action PATCHes report endpoint
+- queue empty state is honest
+- audit history opens and shows event row
+- verse stats sheet fetches real analytics summary
+- channel stats sheet fetches channel analytics
+- member cannot see owner-only queue actions
+
+### 11.3 Smoke
+
+Add a small Node smoke if useful:
+
+- moderation command provider marks queue live
+- open report count badge appears when `recipeState.moderation_summary.open_reports > 0`
+- analytics commands remain visible only when capability enabled
+
+### 11.4 Existing Checks
+
+Run:
 
 ```bash
+npm --prefix backend-logic run check:syntax
+npm --prefix rora-frontend run build
 node backend-logic/tests/channelHubRuntimeContract.mjs
-node backend-logic/tests/channelHubPhase2Contracts.mjs
-node backend-logic/tests/channelHubPhase3Contracts.mjs
-npm run check:syntax
+node rora-frontend/tests/smoke/commandPanel.smoke.mjs
+npx playwright test tests/visual/channel-hub.spec.ts --reporter=line
 ```
 
-Record exact output.
-
-## H2. Frontend Tests
-
-Run if possible:
-
-```bash
-cd rora-frontend
-npm run build
-npx playwright test tests/visual/channel-hub.spec.ts
-```
-
-If browser binaries are missing, report:
-
-```txt
-Playwright gates not executed in this audit environment.
-```
-
-Do not treat unrun tests as passing.
-
-## H3. Live / Staging Probe
-
-If environment permits, run a real end-to-end probe against local/staging Supabase.
-
-Minimum live probe scenario:
-
-```txt
-1. Create/mint Channel Hub verse for each required variant if feasible.
-2. Enter verse.
-3. Confirm rooms/channels live.
-4. Send message in channel A.
-5. Switch to channel B and confirm no leak.
-6. Create channel via sheet/backend.
-7. Accept suggested channel.
-8. Mark read/unread.
-9. Pin a note/message.
-10. Dismiss suggestion.
-11. Create access request as non-owner if feasible.
-12. Confirm member rail live data.
-13. Update designProfile and verify tokens change.
-14. Confirm Aesthetic Verse still renders.
-```
-
-If not feasible, say so.
+Run relevant backend test commands if a test runner exists for the new tests.
 
 ---
 
-# PART I — Final Product-Grade Decision
+## 12. Acceptance Criteria
 
-At the end, give an honest decision.
+This pass is complete when:
 
-Use one:
-
-```txt
-GREEN — Blueprint substantially implemented; manual retest recommended before merge.
-YELLOW — Strong progress but significant blueprint gaps remain.
-RED — Reports overstate completeness; major blueprint systems missing/broken.
-```
-
-Do not use GREEN unless:
-
-```txt
-- all P0 product flows are implemented
-- all claimed features have real repo evidence
-- no fake persistence remains for core systems
-- Phase 1 and Phase 2 still pass
-- Phase 3 critical tests pass or limitations are small and documented
-- Aesthetic/predefined regression risk is low
-```
-
-If Playwright or live DB tests could not run, default to YELLOW unless repo evidence is overwhelming and only environment setup blocked test execution.
+- Reports can be created from the Channel Hub UI.
+- Reports persist to the database.
+- Owners/mods can open a real moderation queue from Command Panel.
+- Owners/mods can resolve/dismiss/escalate reports.
+- Each report action is recorded in `verse_moderation_actions`.
+- Each report action is recorded in `verse_audit_events`.
+- Audit history is visible to owner.
+- Analytics sheets show real message/activity counts for Verse and channel.
+- Restricted-channel privacy is preserved.
+- Members cannot access queue/audit/admin actions.
+- All new routes validate input and enforce permissions.
+- Channel Hub Playwright tests pass.
+- Backend tests cover permissions and cross-verse leakage.
+- The implementation report clearly states what is live, partial, and deferred.
 
 ---
 
-## Final Directive
+## 13. Non-Goals
 
-Audit Channel Hub against the complete Claude Design v3A blueprint.
+Do not:
 
-The output should make it obvious:
+- rebuild Channel Hub layout
+- rebuild Command Panel
+- add AI moderation
+- add automated bans/suspensions unless existing systems support them cleanly
+- create global platform moderation for all of Rora
+- expose raw private message content outside authorized moderation context
+- fake analytics values
+- add huge dashboards
+- change existing request/response contracts unless required and documented
+- silently swallow moderation write failures
+
+---
+
+## 14. Recommended Order
+
+1. Inspect existing moderation/audit/permission patterns.
+2. Add database tables or SQL changes.
+3. Add Zod schemas.
+4. Add model/service functions.
+5. Add create/list/update report routes.
+6. Add audit event helper and wire moderation actions.
+7. Add analytics summary endpoints using existing tables.
+8. Add report creation sheet/action entry points.
+9. Replace moderation queue placeholder with live queue.
+10. Add audit history sheet/command.
+11. Upgrade stats sheets to fetch real analytics.
+12. Add backend tests.
+13. Add Playwright tests.
+14. Run verification.
+15. Write report under `docs/reports/channel-hub-moderation-analytics-audit-YYYY-MM-DD.md`.
+
+---
+
+## 15. Reporting Requirement
+
+Create:
 
 ```txt
-what is fully implemented
-what is partial
-what is fake/deferred
-what is unverified
-what must be fixed before product-grade
-what can wait until Phase 4
+docs/reports/channel-hub-moderation-analytics-audit-YYYY-MM-DD.md
 ```
 
-Be strict. The goal is to protect Rora from believing its own reports.
+Report must include:
 
-End.
+- database changes made
+- exact SQL if SQL was run directly
+- backend endpoints added
+- frontend surfaces added
+- permission model
+- tests run
+- tests not run and why
+- remaining risks
+- what is still deferred
+- whether moderation queue is truly live
+- whether analytics are real or partial
+
+---
+
+## 16. Final Bar
+
+The highest-impact outcome is not "more UI." It is this:
+
+Members can report real problems, owners can review and resolve them, every action leaves a trace, and the owner can see real activity signals for the community.
+
+If that is true, Channel Hub moves from a polished chat recipe to a credible community product.

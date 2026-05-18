@@ -3871,22 +3871,23 @@ export async function listVerseMembershipsForRail({ verseId }) {
   const rows = memberRows || [];
   if (rows.length === 0) return [];
 
-  const userIds = [...new Set(rows.map((r) => Number(r.user_id)).filter(Number.isFinite))];
+  const subaccountIds = [...new Set(rows.map((r) => Number(r.subaccount_id)).filter(Number.isFinite))];
+  if (subaccountIds.length === 0) return [];
+
   const { data: subRows, error: subErr } = await supabase
     .from("verse_sub_accounts")
     .select("id, user_id, profiledata")
-    .in("user_id", userIds);
+    .in("id", subaccountIds);
   if (subErr) throw subErr;
 
-  const profileByUser = new Map();
+  const profileBySubaccount = new Map();
   for (const s of subRows || []) {
-    if (!profileByUser.has(Number(s.user_id))) {
-      profileByUser.set(Number(s.user_id), s.profiledata || {});
-    }
+    profileBySubaccount.set(Number(s.id), s.profiledata || {});
   }
 
   return rows.map((r) => {
-    const pd = profileByUser.get(Number(r.user_id)) || {};
+    const pd = profileBySubaccount.get(Number(r.subaccount_id)) || {};
+    const metadata = _safeJson(pd.metadata) || {};
     return {
       id:           Number(r.user_id),
       membership_id: Number(r.id),
@@ -3896,6 +3897,13 @@ export async function listVerseMembershipsForRail({ verseId }) {
       display_name: pd.displayName || pd.display_name || pd.username || null,
       username:     pd.username || null,
       avatar_url:   pd.pfp || pd.avatar || pd.avatar_url || null,
+      banner_url:   pd.banner || pd.banner_url || null,
+      bio:          pd.bio || "",
+      links:        Array.isArray(pd.links) ? pd.links : [],
+      metadata: {
+        ...metadata,
+        identifier: metadata.identifier || `ch-${verseId}-${r.user_id}`,
+      },
     };
   });
 }

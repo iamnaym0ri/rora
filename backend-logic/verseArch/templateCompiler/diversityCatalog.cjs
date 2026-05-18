@@ -203,7 +203,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'rora_teal', surface: 'midnight', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails_dense' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails_dense' },
             suggestedCluster: [
               { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
               { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
@@ -215,7 +215,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'violet', surface: 'slate', density: 'comfortable', railStyle: 'elevated', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'comfortable', railStyle: 'hairline', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
             ],
@@ -226,7 +226,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'sunset', surface: 'dim', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
               { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
@@ -238,7 +238,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'small',
             defaultStarter: 'cozy_crew',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'ocean', surface: 'dawn', density: 'spacious', railStyle: 'flat', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'spacious', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
             ],
@@ -249,7 +249,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'mono', surface: 'midnight', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
               { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
@@ -262,9 +262,9 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         // against this allow-list. Unknown controls are dropped with a
         // warning so a bad input never breaks the runtime contract.
         allowedDesignControls: {
-          palette:         ['rora_teal', 'sunset', 'violet', 'mono', 'ocean', 'ember'],
+          palette:         ['none_black', 'rora_teal', 'sunset', 'violet', 'mono', 'ocean', 'ember'],
           accent:          { type: 'hex' },
-          surface:         ['dark', 'midnight', 'slate', 'dim', 'dawn'],
+          surface:         ['void', 'dark', 'midnight', 'slate', 'dim', 'dawn'],
           density:         ['compact', 'comfortable', 'spacious'],
           typography:      ['system', 'inter', 'serif', 'mono_display'],
           railStyle:       ['flat', 'hairline', 'elevated'],

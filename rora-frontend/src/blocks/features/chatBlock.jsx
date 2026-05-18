@@ -926,18 +926,20 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             }}
             title="Open profile"
           >
-            <div>
+            <div className="v-chat-avatarWrap">
               {m.pfp ? (
                 <CardContain
                   dataType="image"
-                  dimensions="3rem"
+                  dimensions="2.5rem"
                   border="1px solid rgba(255,255,255,0.10)"
                   shape="circle"
                   upData={true}
                   content={m.pfp}
                 />
               ) : (
-                <div className="v-chat-avatarFallback">{(m.displayName || "?")[0]}</div>
+                <div className="v-chat-avatarFallback" aria-hidden="true">
+                  {(m.displayName || "?").trim().charAt(0).toUpperCase() || "?"}
+                </div>
               )}
             </div>
 
@@ -956,6 +958,34 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                   }}
                 >
                   Reply
+                </button>
+                {/* parking2 §8.1 — Member-facing report entry point.
+                    Opens the report-target sheet pre-filled with the
+                    message context. Backend enforces auth/membership. */}
+                <button
+                  type="button"
+                  className="v-chat-replyAction"
+                  data-role="chat-message-report"
+                  data-message-id={m.id}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    emitIntent({
+                      type: "OPEN_REPORT_TARGET_SHEET",
+                      from: "ChatBlock",
+                      payload: {
+                        target_type: "message",
+                        message_id: m.id,
+                        channel_id: channelId || null,
+                        room_id: resolvedRoomId || null,
+                        contextLabel: m.displayName
+                          ? `message from @${m.userHandle || m.displayName}`
+                          : `message #${m.id}`,
+                      },
+                    });
+                  }}
+                >
+                  Report
                 </button>
               </div>
 

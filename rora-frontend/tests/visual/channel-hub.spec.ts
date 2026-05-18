@@ -240,6 +240,47 @@ async function mockChannelHubApi(page: Page, opts: { ownerCanPost?: boolean } = 
       body: JSON.stringify({ ok: true, read: {} }),
     });
   });
+
+  // parking2 — moderation queue, audit history, analytics summary.
+  // Default mocks make the new sheets render an empty-but-available
+  // state; individual tests can override these routes to simulate
+  // unavailable backends or populated queues.
+  await page.route(`**/verses/${VERSE_FIXTURE.id}/moderation/reports**`, (route: Route) => {
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ reports: [], nextCursor: null, available: true }),
+    });
+  });
+  await page.route(`**/verses/${VERSE_FIXTURE.id}/audit/events**`, (route: Route) => {
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ events: [], nextCursor: null, available: true }),
+    });
+  });
+  await page.route(`**/verses/${VERSE_FIXTURE.id}/analytics/summary**`, (route: Route) => {
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        summary: {
+          available: true,
+          window: "7d",
+          window_start: null,
+          metrics: {
+            messages:          { available: true, value: 0 },
+            active_senders:    { available: true, value: 0 },
+            channels:          { available: true, value: 0 },
+            pins:              { available: true, value: 0 },
+            open_reports:      { available: true, value: 0 },
+            resolved_reports:  { available: true, value: 0 },
+            access_requests:   { available: true, value: 0 },
+          },
+        },
+      }),
+    });
+  });
 }
 
 async function gotoChannelHub(page: Page) {
@@ -1680,5 +1721,281 @@ test.describe("channel_hub recipe — phase4 hardening gates", () => {
 
     const onlineRows = page.locator('[data-role="member-row"][data-presence="online"]');
     expect(await onlineRows.count(), "synthetic self-row must not render online presence").toBe(0);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────────
+// parking2 — Command Panel production upgrade gates.
+//   • Real destinations for support / diagnostics / stats / restricted.
+//   • Moderation queue renders honest unavailable state (no fake reports).
+//   • Member list command opens dedicated sheet.
+//   • commandPanel.enabled === false suppresses the panel.
+//   • Capability flag moderation:false hides the moderation group.
+//   • Manifest-declared commands (future_recipe) render + execute.
+// ────────────────────────────────────────────────────────────────────────
+async function mockChannelHubWithManifestOverride(
+  page: Page,
+  patch: (manifest: Record<string, any>) => Record<string, any>,
+) {
+  // Re-bind the verses/enter route to inject a patched manifest while
+  // leaving every other channel-hub mock intact. Wired after the base
+  // mockChannelHubApi(page) so the override wins.
+  await page.route("**/verses/enter/**", (route: Route) => {
+    const merged = patch(JSON.parse(JSON.stringify(VERSE_FIXTURE.manifest)));
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        verse: { ...VERSE_FIXTURE, manifest: merged },
+        manifest: merged,
+        subAcc: {
+          id: 9001,
+          versetype: "self_verse",
+          username: "visual_user",
+          membership: { role: "owner" },
+          profiledata: { username: "visual_user", name: "Visual User" },
+        },
+      }),
+    });
+  });
+}
+
+test.describe("channel_hub recipe — command panel production gates", () => {
+  test("parking2 — support:status opens the support-status sheet", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    await expect(panel, "command panel must mount").toBeVisible();
+    const cmd = panel.locator('[data-command-id="support:status"]').first();
+    await expect(cmd, "support:status command must be visible").toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(200);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="supportStatus"]').first();
+    await expect(sheet, "support status sheet must mount").toBeVisible();
+    await expect(sheet.locator('[data-role="support-status-list"]')).toBeVisible();
+  });
+
+  test("parking2 — diagnostics:recipe opens the diagnostics sheet for owners", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const cmd = panel.locator('[data-command-id="diagnostics:recipe"]').first();
+    await expect(cmd, "diagnostics:recipe command must be visible to owner").toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(200);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="recipeDiagnostics"]').first();
+    await expect(sheet, "diagnostics sheet must mount").toBeVisible();
+    await expect(sheet.locator('[data-role="recipe-diagnostics-list"]')).toBeVisible();
+  });
+
+  test("parking2 — stats:verse-overview opens the verse-stats sheet", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const cmd = panel.locator('[data-command-id="stats:verse-overview"]').first();
+    await expect(cmd).toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(200);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="verseStats"]').first();
+    await expect(sheet, "verse stats sheet must mount").toBeVisible();
+    // parking2 §6.6 — Server analytics are now live. The mock returns
+    // 0-valued metrics flagged available; the row's data-availability
+    // therefore reads "live", not "unavailable".
+    const messagesRow = sheet.locator('[data-key="messages"]').first();
+    await expect(messagesRow).toBeVisible();
+    await expect(messagesRow).toHaveAttribute("data-availability", "live");
+    const windowSelect = sheet.locator('[data-role="verse-stats-window"]').first();
+    await expect(windowSelect, "window selector must render").toBeVisible();
+  });
+
+  test("parking2 — moderation:queue opens the live queue sheet", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const cmd = panel.locator('[data-command-id="moderation:queue"]').first();
+    await expect(cmd).toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(400);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="moderationQueue"]').first();
+    await expect(sheet, "moderation queue sheet must mount").toBeVisible();
+    // parking2 §6.2 — Default mock returns an empty-but-available list,
+    // so the inner body carries data-availability="live" and the empty
+    // state renders.
+    const body = sheet.locator('[data-role="moderation-queue-sheet"]').first();
+    await expect(body).toHaveAttribute("data-availability", "live");
+    const empty = sheet.locator('[data-role="moderation-queue-empty"]');
+    await expect(empty, "moderation queue must render the empty state").toBeVisible();
+  });
+
+  test("parking2 — moderation:restricted-channels opens the restricted-channels sheet", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const cmd = panel.locator('[data-command-id="moderation:restricted-channels"]').first();
+    await expect(cmd).toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(200);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="restrictedChannels"]').first();
+    await expect(sheet, "restricted channels sheet must mount").toBeVisible();
+  });
+
+  test("parking2 — comms:view-members command opens the member list sheet", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const cmd = panel.locator('[data-command-id="comms:view-members"]').first();
+    await expect(cmd, "view members command must be available").toBeVisible();
+    await cmd.click();
+    await page.waitForTimeout(200);
+
+    const sheet = page.locator('[data-role="action-sheet"][data-sheet="memberList"]').first();
+    await expect(sheet, "member list sheet must mount").toBeVisible();
+  });
+
+  test("parking2 — capability moderation:false hides the moderation group", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await mockChannelHubWithManifestOverride(page, (manifest) => {
+      manifest.runtime = manifest.runtime || {};
+      manifest.runtime.commandPanel = {
+        enabled: true,
+        capabilities: { moderation: false },
+      };
+      return manifest;
+    });
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    await expect(panel).toBeVisible();
+    const modCmds = panel.locator('[data-command-id^="moderation:"]');
+    expect(await modCmds.count(),
+      "moderation commands must be hidden when capability moderation=false").toBe(0);
+  });
+
+  test("parking2 — commandPanel.enabled=false renders a disabled notice", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await mockChannelHubWithManifestOverride(page, (manifest) => {
+      manifest.runtime = manifest.runtime || {};
+      manifest.runtime.commandPanel = { enabled: false };
+      return manifest;
+    });
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+
+    // Either the intent refuses (no panel) or the panel mounts in the
+    // disabled state. Both outcomes are acceptable per parking2 §3.3.
+    const panel = page.locator('[data-role="command-panel"]').first();
+    const panelCount = await panel.count();
+    if (panelCount > 0) {
+      await expect(panel).toHaveAttribute("data-disabled", "true");
+      const items = page.locator('[data-role="command-panel-item"]');
+      expect(await items.count(), "no commands when panel disabled").toBe(0);
+    } else {
+      expect(panelCount).toBe(0);
+    }
+  });
+
+  test("parking2 — manifest-declared commands render and execute", async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await mockAuthenticatedApi(page);
+    await mockChannelHubApi(page);
+    await mockChannelHubWithManifestOverride(page, (manifest) => {
+      manifest.runtime = manifest.runtime || {};
+      manifest.runtime.commandPanel = {
+        enabled:    true,
+        recipeKey:  "future_recipe",
+        archetype:  "chat_community",
+        capabilities: { moderation: false, stats: false },
+        commands: [
+          {
+            id:           "future:open-invite",
+            label:        "Future recipe — open invite",
+            intent:       "OPEN_INVITE_SHEET",
+            group:        "communication",
+            requiredRole: "owner",
+            telemetryKey: "command.future.invite",
+          },
+          {
+            id:    "future:malformed",
+            label: "Missing intent should be dropped",
+            // intent omitted intentionally — manifestCommands must drop it.
+          },
+        ],
+      };
+      // Force future_recipe code path: registry skips the channel_hub
+      // provider when recipe key isn't channel_hub.
+      manifest.recipe = manifest.recipe || {};
+      manifest.recipe.key = "future_recipe";
+      return manifest;
+    });
+    await gotoChannelHub(page);
+    await page.waitForTimeout(300);
+
+    await page.keyboard.press("Control+K");
+    await page.waitForTimeout(150);
+    const panel = page.locator('[data-role="command-panel"]').first();
+    await expect(panel).toBeVisible();
+    const futureCmd = panel.locator('[data-command-id="future:open-invite"]').first();
+    await expect(futureCmd, "manifest command must render").toBeVisible();
+    await expect(futureCmd).toHaveAttribute("data-source", "manifest");
+
+    const malformed = panel.locator('[data-command-id="future:malformed"]');
+    expect(await malformed.count(), "malformed manifest command must be dropped").toBe(0);
+
+    // Running the manifest-declared command must fire its intent.
+    await futureCmd.click();
+    await page.waitForTimeout(200);
+    const inviteSheet = page.locator('[data-role="action-sheet"][data-sheet="invite"]').first();
+    await expect(inviteSheet, "manifest command must route through verseNav").toBeVisible();
   });
 });

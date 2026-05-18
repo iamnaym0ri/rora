@@ -30,6 +30,8 @@ import { createBoardSchema } from "./schemas/createBoardSchema.js";
 import { updateBoardSchema } from "./schemas/updateBoardSchema.js";
 import { addPostToBoardSchema } from "./schemas/addPostToBoardSchema.js";
 import { patchVerseSettingsSchema } from "./schemas/patchVerseSettingsSchema.js";
+// parking2 — channel-hub trust/ops sub-router (moderation, audit, analytics).
+import moderationRoutes from "./moderationRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -42,6 +44,11 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 const router = express.Router();
+
+// parking2 — verse moderation queue, audit events, analytics summary.
+// Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,
+// /:id/analytics/* prefixes resolve before any catch-all below.
+router.use("/", moderationRoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);

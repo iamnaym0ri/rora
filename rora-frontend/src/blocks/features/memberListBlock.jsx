@@ -59,14 +59,20 @@ function groupMembers(members, currentUserId, ownerUserId, currentUserRole) {
   return { owners, mods, everyone };
 }
 
-function MemberRow({ member }) {
+function MemberRow({ member, onOpen }) {
   // PHASE 11UX Phase 3 — Presence dot only renders when we have a real
   // presence signal. Otherwise the rail stays silent rather than lying.
   const presenceClass = member.presence === "online" || member.presence === "active"
     ? "is-online"
     : member.presence === "offline" ? "is-offline" : "is-unknown";
   return (
-    <div className="v-member-row" data-role="member-row" data-presence={member.presence || "unknown"}>
+    <button
+      type="button"
+      className="v-member-row"
+      data-role="member-row"
+      data-presence={member.presence || "unknown"}
+      onClick={() => onOpen?.(member)}
+    >
       {member.presence != null && (
         <span className={`v-member-dot ${presenceClass}`} aria-hidden="true" />
       )}
@@ -84,18 +90,18 @@ function MemberRow({ member }) {
       {(member.role === "mod" || member.role === "moderator") && (
         <span className="v-member-role-chip" data-role="mod-chip">MOD</span>
       )}
-    </div>
+    </button>
   );
 }
 
-function MemberGroup({ label, members }) {
+function MemberGroup({ label, members, onOpen }) {
   if (!members.length) return null;
   return (
     <div className="v-member-group" data-group={label.toLowerCase()}>
       <div className="v-member-group-label">
         {label} · {members.length}
       </div>
-      {members.map((m) => <MemberRow key={`${label}-${m.id}`} member={m} />)}
+      {members.map((m) => <MemberRow key={`${label}-${m.id}`} member={m} onOpen={onOpen} />)}
     </div>
   );
 }
@@ -110,13 +116,16 @@ export default function MemberListBlock({ ui }) {
   } = useVerse();
 
   const currentUserId = useMemo(() => {
-    if (userSubAccount?.id != null) return userSubAccount.id;
     if (userSubAccount?.user_id != null) return userSubAccount.user_id;
+    if (userSubAccount?.userId != null) return userSubAccount.userId;
+    if (userSubAccount?.id != null) return userSubAccount.id;
     return null;
   }, [userSubAccount]);
 
   const currentUserName = useMemo(() => {
-    return userSubAccount?.display_name
+    return userSubAccount?.profiledata?.displayName
+      || userSubAccount?.profiledata?.name
+      || userSubAccount?.display_name
       || userSubAccount?.username
       || (currentUserRole === "owner" ? "You" : "Member");
   }, [userSubAccount, currentUserRole]);
@@ -153,13 +162,21 @@ export default function MemberListBlock({ ui }) {
       ...memberSource,
       {
         id: currentUserId,
+        subaccount_id: userSubAccount?.id ?? null,
         name: currentUserName,
         role: currentUserRole || "member",
         presence: null,
         isCurrentUser: true,
+        display_name: currentUserName,
+        username: userSubAccount?.profiledata?.username || userSubAccount?.username || null,
+        avatar_url: userSubAccount?.profiledata?.pfp || null,
+        banner_url: userSubAccount?.profiledata?.banner || null,
+        bio: userSubAccount?.profiledata?.bio || "",
+        links: Array.isArray(userSubAccount?.profiledata?.links) ? userSubAccount.profiledata.links : [],
+        metadata: userSubAccount?.profiledata?.metadata || null,
       },
     ];
-  }, [memberSource, currentUserId, currentUserName, currentUserRole]);
+  }, [memberSource, currentUserId, currentUserName, currentUserRole, userSubAccount]);
 
   const grouped = useMemo(
     () => groupMembers(augmented, currentUserId, ownerUserId, currentUserRole),
@@ -173,6 +190,14 @@ export default function MemberListBlock({ ui }) {
     emitIntent({ type: "OPEN_INVITE_SHEET", from: "MemberListBlock" });
   };
 
+  const onOpenMember = (member) => {
+    emitIntent({
+      type: "OPEN_CHANNEL_HUB_ACCOUNT",
+      from: "MemberListBlock",
+      payload: { member },
+    });
+  };
+
   return (
     <div className="v-member-rail" data-role="member-rail">
       <div className="v-member-rail-head">
@@ -181,9 +206,9 @@ export default function MemberListBlock({ ui }) {
       </div>
 
       <div className="v-member-rail-body">
-        <MemberGroup label="OWNERS"  members={grouped.owners} />
-        <MemberGroup label="MODS"    members={grouped.mods} />
-        <MemberGroup label="MEMBERS" members={grouped.everyone} />
+        <MemberGroup label="OWNERS"  members={grouped.owners} onOpen={onOpenMember} />
+        <MemberGroup label="MODS"    members={grouped.mods} onOpen={onOpenMember} />
+        <MemberGroup label="MEMBERS" members={grouped.everyone} onOpen={onOpenMember} />
 
         {totalVisible <= 1 && (
           <div className="v-member-rail-aside">nobody else here yet — invite someone.</div>

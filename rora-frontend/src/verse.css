@@ -5374,6 +5374,31 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
   border: 1px solid rgba(255,255,255,0.10);
 }
 
+/* PHASE 11UX hotfix — the avatar wrapper and the no-pfp fallback used to
+ * be unstyled which made optimistic messages render with a free-floating
+ * letter instead of a circular avatar. Provide baseline sizing so any
+ * surface that renders ChatBlock (DMs, predefined verses, self-verses)
+ * shows a consistent 40px avatar pellet. Recipes can refine on top. */
+.v-chat-avatarWrap{
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.v-chat-avatarFallback{
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: rgba(255,255,255,0.92);
+  text-transform: uppercase;
+  user-select: none;
+}
+
 .v-chat-body{ min-width: 0; flex: 1; }
 
 .v-chat-meta{

@@ -12,7 +12,7 @@
 // permission-aware mount. Each implementation owns its form + mutation.
 // The host emits CLOSE_OVERLAY on success or backdrop-tap. Future recipes
 // (Aesthetic, Anime, etc.) can register their own sheets the same way.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
@@ -23,7 +23,72 @@ import "../../verse.css";
 // receives `{ payload, ctx, close, refresh }` and returns sheet content.
 // Adding a new sheet = register here + add the component.
 
-function InviteSheet({ payload, ctx, close }) {
+function cleanProfileString(value, fallback = "") {
+  const raw = typeof value === "string" ? value.trim() : "";
+  return raw || fallback;
+}
+
+function normalizeChannelHubLinks(value) {
+  return (Array.isArray(value) ? value : [])
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const url = entry.trim();
+        return url ? { label: "", url } : null;
+      }
+      if (!entry || typeof entry !== "object") return null;
+      const url = typeof entry.url === "string" ? entry.url.trim() : "";
+      if (!url) return null;
+      const label = typeof entry.label === "string" ? entry.label.trim() : "";
+      return { label, url };
+    })
+    .filter(Boolean)
+    .slice(0, 6);
+}
+
+function readChannelHubProfile(member, userSubAccount, verseId) {
+  const selfProfile = userSubAccount?.profiledata || {};
+  const isSelfMember = (
+    (member?.subaccount_id != null && userSubAccount?.id != null && Number(member.subaccount_id) === Number(userSubAccount.id)) ||
+    (member?.id != null && userSubAccount?.user_id != null && Number(member.id) === Number(userSubAccount.user_id))
+  );
+  const memberMeta = member?.metadata && typeof member.metadata === "object" ? member.metadata : {};
+  const selfMeta = selfProfile?.metadata && typeof selfProfile.metadata === "object" ? selfProfile.metadata : {};
+  const primaryMeta = isSelfMember ? selfMeta : memberMeta;
+  const fallbackMeta = isSelfMember ? memberMeta : selfMeta;
+  const subaccountId = member?.subaccount_id ?? userSubAccount?.id ?? null;
+  const userId = member?.id ?? userSubAccount?.user_id ?? null;
+  const identifier = cleanProfileString(
+    primaryMeta.identifier || fallbackMeta.identifier,
+    `ch-${verseId || "verse"}-${userId || subaccountId || "member"}`
+  );
+
+  return {
+    userId,
+    subaccountId,
+    role: member?.role || userSubAccount?.membership?.role || "member",
+    displayName: cleanProfileString(
+      isSelfMember
+        ? (selfProfile.displayName || selfProfile.name || member?.display_name || member?.displayName || member?.name)
+        : (member?.display_name || member?.displayName || member?.name || selfProfile.displayName || selfProfile.name),
+      "Member"
+    ),
+    pfp: cleanProfileString(isSelfMember ? (selfProfile.pfp || member?.avatar_url || member?.pfp) : (member?.avatar_url || member?.pfp || selfProfile.pfp), ""),
+    banner: cleanProfileString(isSelfMember ? (selfProfile.banner || member?.banner_url || member?.banner) : (member?.banner_url || member?.banner || selfProfile.banner), ""),
+    bio: isSelfMember
+      ? (typeof selfProfile.bio === "string" ? selfProfile.bio : (typeof member?.bio === "string" ? member.bio : ""))
+      : (typeof member?.bio === "string" ? member.bio : (typeof selfProfile.bio === "string" ? selfProfile.bio : "")),
+    links: normalizeChannelHubLinks(isSelfMember ? (selfProfile.links || member?.links) : (member?.links || selfProfile.links)),
+    metadata: {
+      ...(fallbackMeta || {}),
+      ...(primaryMeta || {}),
+      accountKind: primaryMeta.accountKind || fallbackMeta.accountKind || "channel_hub_member",
+      recipe: primaryMeta.recipe || fallbackMeta.recipe || "channel_hub",
+      identifier,
+    },
+  };
+}
+
+function InviteSheet({ ctx, close }) {
   const [days, setDays] = useState(7);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -136,7 +201,7 @@ function InviteSheet({ payload, ctx, close }) {
   );
 }
 
-function CreateChatroomSheet({ payload, ctx, close, refresh }) {
+function CreateChatroomSheet({ ctx, close, refresh }) {
   const [name, setName] = useState("");
   const [topic, setTopic] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -859,7 +924,7 @@ function RequestAccessSheet({ payload, ctx, close }) {
 // still has to issue an invite or change the channel's visibility to
 // actually grant access. This sheet just exposes the queue so the
 // notification primitive is honest rather than buried in API logs.
-function AccessRequestsSheet({ payload, ctx, close }) {
+function AccessRequestsSheet({ ctx, close }) {
   const { recipeState, emitIntent } = useVerse();
   const requests = useMemo(() => {
     const all = Array.isArray(recipeState?.access_requests) ? recipeState.access_requests : [];
@@ -1008,11 +1073,11 @@ function PinnedPanelSheet({ payload, ctx, close }) {
 // verse's builder_config.designProfile through the existing verse-update
 // endpoint when present; otherwise the sheet surfaces a "preview-only"
 // message so the contract is honest.
-function DesignCustomizeSheet({ payload, ctx, close }) {
+function DesignCustomizeSheet({ ctx, close }) {
   const { verseManifest, refetchVerse } = useVerse();
   const recipe = verseManifest?.recipe || null;
   const allow = (recipe && recipe.allowedDesignControls) || null;
-  const current = (recipe && recipe.designProfile) || {};
+  const current = useMemo(() => (recipe && recipe.designProfile) || {}, [recipe]);
   // PHASE 11UX Phase 4 — Presets come from the manifest runtime slot
   // (compiler.cjs emits `runtime.designPresets`). Fallback list keeps
   // the sheet usable against older manifests.
@@ -1178,6 +1243,1239 @@ function DesignCustomizeSheet({ payload, ctx, close }) {
   );
 }
 
+// parking2 §3.1 — Generic deferred-feature status sheet. Honest: never
+// pretends a feature works; never silently closes. The feature key is
+// looked up in DEFERRED_FEATURES so each surface gets a real label +
+// description; unknown keys still render with the raw key so a new
+// recipe can ship a deferred command without editing this map.
+const DEFERRED_FEATURES = Object.freeze({
+  channel_stats: {
+    label:       "Channel activity",
+    status:      "deferred",
+    description: "Channel-level activity metrics are not wired in this build.",
+  },
+  verse_stats: {
+    label:       "Verse activity overview",
+    status:      "deferred",
+    description: "Verse-wide activity counts are not wired in this build.",
+  },
+  moderation_queue: {
+    label:       "Moderation queue",
+    status:      "deferred",
+    description: "Moderation reporting and queue review are not wired in this build.",
+  },
+  restricted_channels: {
+    label:       "Restricted channels review",
+    status:      "deferred",
+    description: "Channel restriction audit is not wired in this build.",
+  },
+  support_status: {
+    label:       "Support status",
+    status:      "deferred",
+    description: "Support status surface is not wired in this build.",
+  },
+  recipe_diagnostics: {
+    label:       "Recipe diagnostics",
+    status:      "deferred",
+    description: "Recipe diagnostics surface is not wired in this build.",
+  },
+});
+
+function DeferredFeatureSheet({ payload, ctx, close }) {
+  const { verseManifest } = useVerse();
+  const featureKey   = String(payload?.feature || "").trim() || "unknown";
+  const meta         = DEFERRED_FEATURES[featureKey] || null;
+  const label        = meta?.label || featureKey.replace(/_/g, " ");
+  const status       = String(payload?.status || meta?.status || "deferred").toLowerCase();
+  const description  = payload?.description || meta?.description
+    || "This surface is acknowledged but not yet wired up.";
+  const sourceCommand = payload?.sourceCommandId || payload?.commandId || null;
+  const recipeKey    = verseManifest?.recipe?.key || null;
+  const archetype    = verseManifest?.archetype || null;
+  const role         = ctx?.currentUserRole || null;
+  const extraPayload = useMemo(() => {
+    if (!payload || typeof payload !== "object") return null;
+    const omit = new Set(["feature", "status", "description", "sourceCommandId", "commandId"]);
+    const keys = Object.keys(payload).filter((k) => !omit.has(k) && payload[k] != null);
+    if (!keys.length) return null;
+    return keys.map((k) => ({ key: k, value: String(payload[k]) }));
+  }, [payload]);
+
+  return (
+    <div className="v-sheet-body" data-feature-key={featureKey} data-feature-status={status}>
+      <div className="v-sheet-row" data-role="deferred-feature-summary">
+        <div className="v-sheet-pin-kind" data-role="deferred-feature-label">{label}</div>
+        <div className="v-sheet-pin-body" data-role="deferred-feature-status">
+          Status: {status}
+        </div>
+        <div className="v-sheet-pin-body" data-role="deferred-feature-description">
+          {description}
+        </div>
+      </div>
+      <div className="v-sheet-row v-sheet-hint" data-role="deferred-feature-meta">
+        {sourceCommand && (
+          <div data-role="deferred-feature-source">Source command: {sourceCommand}</div>
+        )}
+        {recipeKey && (
+          <div data-role="deferred-feature-recipe">Recipe: {recipeKey}</div>
+        )}
+        {archetype && (
+          <div data-role="deferred-feature-archetype">Archetype: {archetype}</div>
+        )}
+        {role && (
+          <div data-role="deferred-feature-role">Your role: {role}</div>
+        )}
+      </div>
+      {extraPayload && extraPayload.length > 0 && (
+        <div className="v-sheet-row v-sheet-hint" data-role="deferred-feature-payload">
+          {extraPayload.map((entry) => (
+            <div key={entry.key}>
+              {entry.key}: <code>{entry.value}</code>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        <button
+          type="button"
+          className="v-sheet-btn primary"
+          data-role="deferred-feature-close"
+          onClick={close}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §3.2 — Read-only member roster sheet. Reads the live members
+// from useVerse().rawPayload.verse.members; no privileged controls are
+// surfaced to non-owners. Owners see role chips and the same "invite"
+// shortcut already exposed on the member rail.
+function MemberListSheet({ ctx, close }) {
+  const { rawPayload, ownerUserId, emitIntent } = useVerse();
+  const members = useMemo(() => {
+    const list = rawPayload?.verse?.members;
+    return Array.isArray(list) ? list : [];
+  }, [rawPayload?.verse?.members]);
+
+  const grouped = useMemo(() => {
+    const owners = [];
+    const mods   = [];
+    const rest   = [];
+    for (const m of members) {
+      if (!m || m.id == null) continue;
+      const role = String(m.role || "").toLowerCase();
+      const isOwnerRole = role === "owner" || Number(m.id) === Number(ownerUserId);
+      const row = {
+        id:    Number(m.id),
+        name:  m.display_name || m.username || `User ${m.id}`,
+        role:  isOwnerRole ? "owner" : role,
+      };
+      if (isOwnerRole) owners.push(row);
+      else if (role === "mod" || role === "moderator") mods.push(row);
+      else rest.push(row);
+    }
+    return { owners, mods, rest };
+  }, [members, ownerUserId]);
+
+  const total = grouped.owners.length + grouped.mods.length + grouped.rest.length;
+
+  const onInvite = () => {
+    emitIntent({ type: "OPEN_INVITE_SHEET", from: "MemberListSheet" });
+  };
+
+  return (
+    <div className="v-sheet-body" data-role="member-list-sheet">
+      <div className="v-sheet-row v-sheet-hint" data-role="member-list-count">
+        {total} member{total === 1 ? "" : "s"}
+      </div>
+      {total === 0 && (
+        <div className="v-sheet-row" data-role="member-list-empty">
+          No member roster available yet.
+        </div>
+      )}
+      {grouped.owners.length > 0 && (
+        <div className="v-sheet-row" data-role="member-list-group" data-group="owners">
+          <div className="v-sheet-pin-kind">OWNERS · {grouped.owners.length}</div>
+          {grouped.owners.map((m) => (
+            <div key={`o-${m.id}`} className="v-sheet-pin-body" data-role="member-list-row" data-role-chip="owner">
+              {m.name} <span className="v-member-role-chip">OWN</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {grouped.mods.length > 0 && (
+        <div className="v-sheet-row" data-role="member-list-group" data-group="mods">
+          <div className="v-sheet-pin-kind">MODS · {grouped.mods.length}</div>
+          {grouped.mods.map((m) => (
+            <div key={`m-${m.id}`} className="v-sheet-pin-body" data-role="member-list-row" data-role-chip="mod">
+              {m.name} <span className="v-member-role-chip">MOD</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {grouped.rest.length > 0 && (
+        <div className="v-sheet-row" data-role="member-list-group" data-group="members">
+          <div className="v-sheet-pin-kind">MEMBERS · {grouped.rest.length}</div>
+          {grouped.rest.map((m) => (
+            <div key={`r-${m.id}`} className="v-sheet-pin-body" data-role="member-list-row">
+              {m.name}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        {ctx?.isOwner && (
+          <button
+            type="button"
+            className="v-sheet-btn secondary"
+            data-role="member-list-invite"
+            onClick={onInvite}
+          >
+            + Invite
+          </button>
+        )}
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+function ChannelHubAccountSheet({ payload, ctx, close }) {
+  const {
+    userSubAccount,
+    patchUserSubAccount,
+    refetchVerseSettings,
+  } = useVerse();
+  const member = payload?.member || null;
+  const profile = useMemo(
+    () => readChannelHubProfile(member, userSubAccount, ctx?.verseId),
+    [member, userSubAccount, ctx?.verseId]
+  );
+  const isSelf = (
+    (profile.subaccountId != null && userSubAccount?.id != null && Number(profile.subaccountId) === Number(userSubAccount.id)) ||
+    (profile.userId != null && userSubAccount?.user_id != null && Number(profile.userId) === Number(userSubAccount.user_id))
+  );
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(() => ({
+    displayName: profile.displayName,
+    pfp: profile.pfp,
+    banner: profile.banner,
+    bio: profile.bio,
+    linksText: profile.links.map((l) => `${l.label ? `${l.label} | ` : ""}${l.url}`).join("\n"),
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setDraft({
+      displayName: profile.displayName,
+      pfp: profile.pfp,
+      banner: profile.banner,
+      bio: profile.bio,
+      linksText: profile.links.map((l) => `${l.label ? `${l.label} | ` : ""}${l.url}`).join("\n"),
+    });
+  }, [profile]);
+
+  const initials = String(profile.displayName || "?").trim().slice(0, 1).toUpperCase();
+  const links = editing
+    ? normalizeChannelHubLinks(
+        String(draft.linksText || "")
+          .split("\n")
+          .map((line) => {
+            const parts = line.split("|");
+            if (parts.length > 1) {
+              return { label: parts[0].trim(), url: parts.slice(1).join("|").trim() };
+            }
+            return { label: "", url: line.trim() };
+          })
+      )
+    : profile.links;
+
+  const onSave = async () => {
+    if (!isSelf || busy) return;
+    const displayName = cleanProfileString(draft.displayName, profile.displayName);
+    if (!displayName) {
+      setError("Display name is required.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      const patch = {
+        profile: {
+          displayName,
+          pfp: cleanProfileString(draft.pfp, ""),
+          banner: cleanProfileString(draft.banner, ""),
+          bio: String(draft.bio || "").slice(0, 400),
+          links,
+          metadata: profile.metadata,
+        },
+      };
+      const res = await axios.patch("/verses/settings", {
+        verseType: userSubAccount?.versetype || ctx?.verseType || "channel_hub",
+        verseId: ctx?.verseId,
+        patch,
+      });
+      if (res?.data?.subAccount) {
+        patchUserSubAccount?.((prev) => (
+          prev
+            ? {
+                ...prev,
+                ...res.data.subAccount,
+                membership: res.data.subAccount.membership ?? prev.membership,
+              }
+            : res.data.subAccount
+        ));
+      }
+      refetchVerseSettings?.();
+      setEditing(false);
+    } catch (e) {
+      setError(e?.response?.data?.error || "Failed to save account.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="v-sheet-body v-ch-account" data-role="channel-hub-account">
+      <div className="v-ch-account-card">
+        <div
+          className={`v-ch-account-banner ${profile.banner ? "has-image" : ""}`}
+          style={profile.banner ? { backgroundImage: `url("${profile.banner}")` } : undefined}
+        />
+        <div className="v-ch-account-main">
+          <div className="v-ch-account-avatar">
+            {profile.pfp ? <img src={profile.pfp} alt="" /> : <span>{initials}</span>}
+          </div>
+          <div className="v-ch-account-title">
+            <strong>{profile.displayName}</strong>
+            <span>{profile.metadata.identifier}</span>
+          </div>
+          <span className="v-member-role-chip">{String(profile.role || "member").toUpperCase().slice(0, 3)}</span>
+        </div>
+        {profile.bio ? <p className="v-ch-account-bio">{profile.bio}</p> : null}
+        {links.length > 0 && (
+          <div className="v-ch-account-links">
+            {links.map((link, index) => (
+              <a key={`${link.url}-${index}`} href={link.url} target="_blank" rel="noreferrer">
+                {link.label || link.url}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {isSelf && !editing && (
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn secondary" onClick={close}>Close</button>
+          <button type="button" className="v-sheet-btn primary" onClick={() => setEditing(true)}>Edit account</button>
+        </div>
+      )}
+
+      {isSelf && editing && (
+        <>
+          <div className="v-sheet-row">
+            <label className="v-sheet-label">Display name</label>
+            <input
+              className="v-sheet-input"
+              maxLength={80}
+              value={draft.displayName}
+              onChange={(e) => setDraft((prev) => ({ ...prev, displayName: e.target.value }))}
+              disabled={busy}
+            />
+          </div>
+          <div className="v-sheet-row">
+            <label className="v-sheet-label">Profile image URL</label>
+            <input
+              className="v-sheet-input"
+              value={draft.pfp}
+              onChange={(e) => setDraft((prev) => ({ ...prev, pfp: e.target.value }))}
+              disabled={busy}
+            />
+          </div>
+          <div className="v-sheet-row">
+            <label className="v-sheet-label">Banner URL optional</label>
+            <input
+              className="v-sheet-input"
+              value={draft.banner}
+              onChange={(e) => setDraft((prev) => ({ ...prev, banner: e.target.value }))}
+              disabled={busy}
+            />
+          </div>
+          <div className="v-sheet-row">
+            <label className="v-sheet-label">Bio optional</label>
+            <textarea
+              className="v-sheet-input v-sheet-textarea"
+              maxLength={400}
+              value={draft.bio}
+              onChange={(e) => setDraft((prev) => ({ ...prev, bio: e.target.value }))}
+              disabled={busy}
+            />
+          </div>
+          <div className="v-sheet-row">
+            <label className="v-sheet-label">Links optional</label>
+            <textarea
+              className="v-sheet-input v-sheet-textarea"
+              placeholder={"Label | https://example.com\nhttps://example.com"}
+              value={draft.linksText}
+              onChange={(e) => setDraft((prev) => ({ ...prev, linksText: e.target.value }))}
+              disabled={busy}
+            />
+          </div>
+          {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
+          <div className="v-sheet-foot">
+            <button type="button" className="v-sheet-btn secondary" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
+            <button type="button" className="v-sheet-btn primary" onClick={onSave} disabled={busy}>
+              {busy ? "Saving..." : "Save"}
+            </button>
+          </div>
+        </>
+      )}
+
+      {!isSelf && (
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// parking2 §3.5 — Real Channel Hub support status sheet. Reads the
+// supportState block the compiler stamps onto the manifest (chat,
+// presence) plus the recipe key/archetype. When a value is missing the
+// sheet says "unknown" rather than faking a healthy signal.
+function SupportStatusSheet({ close }) {
+  const { verseManifest, rawPayload } = useVerse();
+  const supportState = rawPayload?.verse?.supportState
+    || verseManifest?.runtime?.supportState
+    || null;
+  const recipeKey = verseManifest?.recipe?.key || "(unknown)";
+  const archetype = verseManifest?.archetype || "(unknown)";
+
+  const rows = useMemo(() => {
+    if (!supportState || typeof supportState !== "object") {
+      return [{ key: "support_state", value: "unavailable" }];
+    }
+    return Object.entries(supportState).map(([k, v]) => ({
+      key:   k,
+      value: v == null ? "unknown" : String(v),
+    }));
+  }, [supportState]);
+
+  const degraded = rows.some((r) => /(degraded|down|broken)/i.test(r.value));
+
+  return (
+    <div className="v-sheet-body" data-role="support-status-sheet" data-degraded={degraded ? "true" : "false"}>
+      <div className="v-sheet-row v-sheet-hint" data-role="support-status-summary">
+        {degraded
+          ? "One or more support channels are degraded."
+          : "All known support channels are reporting OK."}
+      </div>
+      <div className="v-sheet-row" data-role="support-status-list">
+        {rows.map((row) => (
+          <div key={row.key} className="v-sheet-pin-body" data-role="support-status-row" data-key={row.key} data-value={row.value}>
+            <strong>{row.key}</strong>: {row.value}
+          </div>
+        ))}
+      </div>
+      <div className="v-sheet-row v-sheet-hint" data-role="support-status-meta">
+        <div>Recipe: {recipeKey}</div>
+        <div>Archetype: {archetype}</div>
+        <div>Source: client view of last hydrated manifest.</div>
+      </div>
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §3.5 — Recipe diagnostics sheet. Owner/admin-oriented and
+// read-only. Surfaces ids, recipe/archetype keys, active route + counts
+// the runtime already has on hand. Never includes secrets/tokens.
+function RecipeDiagnosticsSheet({ ctx, close }) {
+  const {
+    verseId,
+    verseManifest,
+    routeState,
+    recipeState,
+    verseRooms,
+  } = useVerse();
+
+  const activeRoom = useMemo(() => {
+    if (!Array.isArray(verseRooms)) return null;
+    const id = Number(routeState?.activeRoomId);
+    if (!Number.isFinite(id)) return null;
+    return verseRooms.find((r) => Number(r?.id) === id) || null;
+  }, [verseRooms, routeState?.activeRoomId]);
+
+  const activeChannel = useMemo(() => {
+    if (!activeRoom || !Array.isArray(activeRoom.channels)) return null;
+    const id = Number(routeState?.activeChannelId);
+    if (!Number.isFinite(id)) return null;
+    return activeRoom.channels.find((c) => Number(c?.id) === id) || null;
+  }, [activeRoom, routeState?.activeChannelId]);
+
+  const capabilities = verseManifest?.runtime?.commandPanel?.capabilities || null;
+  const groups       = verseManifest?.runtime?.commandPanel?.groups || null;
+  const manifestCommands = verseManifest?.runtime?.commandPanel?.commands || null;
+
+  const rows = [
+    { key: "verse.id",        value: verseId == null ? "(none)" : String(verseId) },
+    { key: "recipe.key",      value: verseManifest?.recipe?.key || "(none)" },
+    { key: "archetype",       value: verseManifest?.archetype || "(none)" },
+    { key: "kind",            value: verseManifest?.kind || "(none)" },
+    { key: "room.id",         value: activeRoom?.id == null ? "(none)" : String(activeRoom.id) },
+    { key: "room.name",       value: activeRoom?.name || "(none)" },
+    { key: "channel.id",      value: activeChannel?.id == null ? "(none)" : String(activeChannel.id) },
+    { key: "channel.slug",    value: activeChannel?.slug || "(none)" },
+    { key: "rooms.count",     value: String(Array.isArray(verseRooms) ? verseRooms.length : 0) },
+    { key: "setup.tasks",     value: String(Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks.length : 0) },
+    { key: "access.requests", value: String(Array.isArray(recipeState?.access_requests) ? recipeState.access_requests.length : 0) },
+    { key: "pins.count",      value: String(Array.isArray(recipeState?.pins) ? recipeState.pins.length : 0) },
+    { key: "commandPanel.enabled", value: String(verseManifest?.runtime?.commandPanel?.enabled !== false) },
+    { key: "commandPanel.style",   value: verseManifest?.runtime?.commandPanel?.style || "(default)" },
+    { key: "manifest.commands.count", value: String(Array.isArray(manifestCommands) ? manifestCommands.length : 0) },
+    { key: "groups.count",    value: String(Array.isArray(groups) ? groups.length : 0) },
+  ];
+
+  const capabilityRows = capabilities && typeof capabilities === "object"
+    ? Object.entries(capabilities)
+    : [];
+
+  if (!ctx?.isOwner) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-locked">
+          Only the verse owner can review recipe diagnostics.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="v-sheet-body" data-role="recipe-diagnostics-sheet">
+      <div className="v-sheet-row v-sheet-hint" data-role="recipe-diagnostics-hint">
+        Read-only snapshot of the client-side recipe runtime. No secrets.
+      </div>
+      <div className="v-sheet-row" data-role="recipe-diagnostics-list">
+        {rows.map((r) => (
+          <div key={r.key} className="v-sheet-pin-body" data-role="recipe-diagnostics-row" data-key={r.key}>
+            <strong>{r.key}</strong>: {r.value}
+          </div>
+        ))}
+      </div>
+      {capabilityRows.length > 0 && (
+        <div className="v-sheet-row" data-role="recipe-diagnostics-capabilities">
+          <div className="v-sheet-pin-kind">capabilities</div>
+          {capabilityRows.map(([k, v]) => (
+            <div key={k} className="v-sheet-pin-body" data-role="recipe-diagnostics-capability" data-key={k}>
+              <strong>{k}</strong>: {String(v)}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §6.6 / §8.4 — Verse stats sheet. Now fetches the live
+// /verses/:id/analytics/summary endpoint with a window selector. Local
+// counts (rooms / channels / members / pins / pending access / setup
+// completion) still render alongside so a missing analytics backend
+// still produces useful data. Per parking2 §10 a metric whose backend
+// is unavailable renders `data-availability="unavailable"` rather than
+// faking a zero.
+function VerseStatsSheet({ payload, close, ctx }) {
+  const {
+    verseRooms,
+    recipeState,
+    rawPayload,
+    routeState,
+  } = useVerse();
+
+  const featureKey = payload?.feature === "channel_stats" ? "channel_stats" : "verse_stats";
+  const activeChannelId = Number(routeState?.activeChannelId || 0) || null;
+
+  const [window, setWindow] = useState("7d");
+  const [busy, setBusy]     = useState(false);
+  const [error, setError]   = useState("");
+  const [summary, setSummary] = useState(null);
+
+  const allowedFetch = ctx?.isOwner
+    || String(ctx?.currentUserRole || "").toLowerCase() === "mod"
+    || String(ctx?.currentUserRole || "").toLowerCase() === "moderator";
+
+  const reload = useCallback(async () => {
+    if (!allowedFetch || !ctx?.verseId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const url = featureKey === "channel_stats" && activeChannelId
+        ? `/verses/${ctx.verseId}/channels/${activeChannelId}/analytics?window=${encodeURIComponent(window)}`
+        : `/verses/${ctx.verseId}/analytics/summary?window=${encodeURIComponent(window)}`;
+      const res = await axios.get(url);
+      setSummary(res.data?.summary || null);
+    } catch (e) {
+      setError(e?.response?.data?.error || "Failed to load analytics");
+      setSummary(null);
+    } finally {
+      setBusy(false);
+    }
+  }, [allowedFetch, ctx?.verseId, featureKey, activeChannelId, window]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const channelCount = useMemo(() => {
+    if (!Array.isArray(verseRooms)) return 0;
+    return verseRooms.reduce((sum, r) => {
+      if (!r || !Array.isArray(r.channels)) return sum;
+      return sum + r.channels.length;
+    }, 0);
+  }, [verseRooms]);
+
+  const pendingAccess = useMemo(() => {
+    const list = Array.isArray(recipeState?.access_requests) ? recipeState.access_requests : [];
+    return list.filter((r) => String(r?.status || "pending").toLowerCase() === "pending").length;
+  }, [recipeState?.access_requests]);
+
+  const completedSetup = useMemo(() => {
+    const list = Array.isArray(recipeState?.setup_tasks) ? recipeState.setup_tasks : [];
+    return list.filter((t) => !!t?.completed_at || !!t?.completed || !!t?.done).length;
+  }, [recipeState?.setup_tasks]);
+
+  const pinCount = useMemo(() => {
+    return Array.isArray(recipeState?.pins) ? recipeState.pins.length : 0;
+  }, [recipeState?.pins]);
+
+  const memberCount = useMemo(() => {
+    const list = rawPayload?.verse?.members;
+    return Array.isArray(list) ? list.length : 0;
+  }, [rawPayload?.verse?.members]);
+
+  function metric(name) {
+    const m = summary?.metrics?.[name];
+    if (!m) return { available: false, value: 0 };
+    return { available: m.available !== false, value: Number(m.value || 0) };
+  }
+
+  const rows = featureKey === "channel_stats"
+    ? [
+        { key: "channel.id",              value: activeChannelId == null ? "(none)" : String(activeChannelId), available: true },
+        { key: "channel.pins.local",      value: String(
+          Array.isArray(recipeState?.pins)
+            ? recipeState.pins.filter((p) => Number(p?.channel_id) === Number(activeChannelId)).length
+            : 0,
+        ), available: true },
+        { key: "channel.messages",        ...renderMetric(metric("messages")) },
+        { key: "channel.active_senders",  ...renderMetric(metric("active_senders")) },
+        { key: "channel.pins.server",     ...renderMetric(metric("pins")) },
+      ]
+    : [
+        { key: "rooms.count",            value: String(Array.isArray(verseRooms) ? verseRooms.length : 0), available: true },
+        { key: "channels.count.local",   value: String(channelCount), available: true },
+        { key: "members.count",          value: String(memberCount), available: true },
+        { key: "pins.count.local",       value: String(pinCount), available: true },
+        { key: "access.pending",         value: String(pendingAccess), available: true },
+        { key: "setup.completed",        value: String(completedSetup), available: true },
+        { key: "messages",               ...renderMetric(metric("messages")) },
+        { key: "active_senders",         ...renderMetric(metric("active_senders")) },
+        { key: "channels",               ...renderMetric(metric("channels")) },
+        { key: "pins.server",            ...renderMetric(metric("pins")) },
+        { key: "open_reports",           ...renderMetric(metric("open_reports")) },
+        { key: "resolved_reports",       ...renderMetric(metric("resolved_reports")) },
+        { key: "access_requests.server", ...renderMetric(metric("access_requests")) },
+      ];
+
+  return (
+    <div className="v-sheet-body" data-role="verse-stats-sheet" data-stats-feature={featureKey}>
+      <div className="v-sheet-row" data-role="verse-stats-controls">
+        <label className="v-sheet-label">Window</label>
+        <select
+          className="v-sheet-input"
+          value={window}
+          data-role="verse-stats-window"
+          onChange={(e) => { setWindow(e.target.value); setTimeout(reload, 0); }}
+          disabled={busy}
+        >
+          <option value="24h">Last 24h</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
+        <button
+          type="button"
+          className="v-sheet-btn secondary"
+          onClick={reload}
+          disabled={busy || !allowedFetch}
+          data-role="verse-stats-reload"
+        >
+          {busy ? "Loading…" : "Reload"}
+        </button>
+      </div>
+      {!allowedFetch && (
+        <div className="v-sheet-row v-sheet-hint">
+          Live analytics are visible to owners and moderators only.
+        </div>
+      )}
+      {error && (
+        <div className="v-sheet-row v-sheet-hint" data-role="verse-stats-error">
+          {error}
+        </div>
+      )}
+      <div className="v-sheet-row" data-role="verse-stats-list">
+        {rows.map((r) => (
+          <div
+            key={r.key}
+            className="v-sheet-pin-body"
+            data-role="verse-stats-row"
+            data-key={r.key}
+            data-availability={r.available === false ? "unavailable" : "live"}
+          >
+            <strong>{r.key}</strong>: {r.value}
+          </div>
+        ))}
+      </div>
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+function renderMetric(m) {
+  if (!m || m.available === false) return { value: "unavailable", available: false };
+  return { value: String(m.value), available: true };
+}
+
+// parking2 §6.2 / §8.2 — Live moderation queue. Fetches
+// /verses/:id/moderation/reports. Owners and mods can mark reviewing,
+// resolve, dismiss, or escalate; only owners can resolve/dismiss an
+// escalated report (also enforced server-side). When the backend
+// returns `available: false` (table not migrated yet) the sheet shows
+// the honest unavailable state instead of fake data.
+function ModerationQueueSheet({ ctx, close }) {
+  const allowed = ctx?.isOwner
+    || String(ctx?.currentUserRole || "").toLowerCase() === "mod"
+    || String(ctx?.currentUserRole || "").toLowerCase() === "moderator";
+
+  const [statusFilter, setStatusFilter] = useState("open");
+  const [busy, setBusy]       = useState(false);
+  const [error, setError]     = useState("");
+  const [available, setAvailable] = useState(true);
+  const [reports, setReports]   = useState([]);
+  const [actingId, setActingId] = useState(null);
+
+  const reload = useCallback(async () => {
+    if (!allowed || !ctx?.verseId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const q = statusFilter && statusFilter !== "all"
+        ? `?status=${encodeURIComponent(statusFilter)}`
+        : "";
+      const res = await axios.get(`/verses/${ctx.verseId}/moderation/reports${q}`);
+      setAvailable(res.data?.available !== false);
+      setReports(Array.isArray(res.data?.reports) ? res.data.reports : []);
+    } catch (e) {
+      setError(e?.response?.data?.error || "Failed to load reports");
+      setReports([]);
+    } finally {
+      setBusy(false);
+    }
+  }, [allowed, ctx?.verseId, statusFilter]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const act = useCallback(async (report, nextStatus) => {
+    if (!ctx?.verseId || !report?.id || actingId) return;
+    setActingId(report.id);
+    setError("");
+    try {
+      await axios.patch(`/verses/${ctx.verseId}/moderation/reports/${report.id}`, {
+        status: nextStatus,
+      });
+      await reload();
+    } catch (e) {
+      setError(e?.response?.data?.error || "Action failed");
+    } finally {
+      setActingId(null);
+    }
+  }, [ctx?.verseId, actingId, reload]);
+
+  if (!allowed) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-locked">
+          Only owners and moderators can review the moderation queue.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="v-sheet-body"
+      data-role="moderation-queue-sheet"
+      data-availability={available ? "live" : "unavailable"}
+    >
+      <div className="v-sheet-row" data-role="moderation-queue-controls">
+        <label className="v-sheet-label">Status</label>
+        <select
+          className="v-sheet-input"
+          value={statusFilter}
+          data-role="moderation-queue-filter"
+          onChange={(e) => setStatusFilter(e.target.value)}
+          disabled={busy}
+        >
+          <option value="open">Open</option>
+          <option value="reviewing">Reviewing</option>
+          <option value="escalated">Escalated</option>
+          <option value="resolved">Resolved</option>
+          <option value="dismissed">Dismissed</option>
+          <option value="all">All</option>
+        </select>
+        <button
+          type="button"
+          className="v-sheet-btn secondary"
+          onClick={reload}
+          disabled={busy}
+          data-role="moderation-queue-reload"
+        >
+          {busy ? "Loading…" : "Reload"}
+        </button>
+      </div>
+      {!available && (
+        <div className="v-sheet-row v-sheet-hint" data-role="moderation-queue-unavailable">
+          Moderation backend tables are not migrated in this environment.
+          Once the 062_channel_hub_moderation_audit migration is applied,
+          reports will appear here.
+        </div>
+      )}
+      {error && (
+        <div className="v-sheet-row v-sheet-hint" data-role="moderation-queue-error">
+          {error}
+        </div>
+      )}
+      {available && reports.length === 0 && !busy && (
+        <div className="v-sheet-row" data-role="moderation-queue-empty">
+          No reports for this filter.
+        </div>
+      )}
+      {available && reports.length > 0 && (
+        <div className="v-sheet-row" data-role="moderation-queue-list">
+          {reports.map((r) => (
+            <div
+              key={`report-${r.id}`}
+              className="v-sheet-pin-body"
+              data-role="moderation-queue-row"
+              data-report-id={r.id}
+              data-status={r.status}
+              data-target-type={r.target_type}
+            >
+              <strong>
+                #{r.id} · {r.target_type} · {r.reason}
+              </strong>
+              <div data-role="moderation-queue-meta">
+                status: {r.status} · severity: {r.severity}
+                {r.channel_id ? ` · channel: ${r.channel_id}` : ""}
+                {r.reported_user_id ? ` · user: ${r.reported_user_id}` : ""}
+                {r.reporter_user_id ? ` · by: ${r.reporter_user_id}` : ""}
+              </div>
+              {r.details && (
+                <div data-role="moderation-queue-details">{r.details}</div>
+              )}
+              <div data-role="moderation-queue-actions" className="v-sheet-foot">
+                {r.status === "open" && (
+                  <button
+                    type="button"
+                    className="v-sheet-btn secondary"
+                    onClick={() => act(r, "reviewing")}
+                    disabled={actingId === r.id}
+                    data-action="mark-reviewing"
+                  >
+                    Mark reviewing
+                  </button>
+                )}
+                {(r.status === "open" || r.status === "reviewing") && (
+                  <>
+                    <button
+                      type="button"
+                      className="v-sheet-btn secondary"
+                      onClick={() => act(r, "dismissed")}
+                      disabled={actingId === r.id}
+                      data-action="dismiss"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      className="v-sheet-btn secondary"
+                      onClick={() => act(r, "escalated")}
+                      disabled={actingId === r.id}
+                      data-action="escalate"
+                    >
+                      Escalate
+                    </button>
+                    <button
+                      type="button"
+                      className="v-sheet-btn primary"
+                      onClick={() => act(r, "resolved")}
+                      disabled={actingId === r.id}
+                      data-action="resolve"
+                    >
+                      Resolve
+                    </button>
+                  </>
+                )}
+                {r.status === "escalated" && ctx?.isOwner && (
+                  <>
+                    <button
+                      type="button"
+                      className="v-sheet-btn secondary"
+                      onClick={() => act(r, "dismissed")}
+                      disabled={actingId === r.id}
+                      data-action="dismiss"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      className="v-sheet-btn primary"
+                      onClick={() => act(r, "resolved")}
+                      disabled={actingId === r.id}
+                      data-action="resolve"
+                    >
+                      Resolve
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §8.1 — Report target sheet. Members and owners both use this
+// to file a report about a message / channel / user / verse. Payload
+// shape: { target_type, channel_id?, room_id?, message_id?,
+// reported_user_id?, contextLabel? }. POSTs to
+// /verses/:id/moderation/reports.
+const REPORT_REASONS = [
+  { value: "spam",            label: "Spam" },
+  { value: "harassment",      label: "Harassment" },
+  { value: "hate",            label: "Hate" },
+  { value: "sexual_content",  label: "Sexual content" },
+  { value: "violence",        label: "Violence" },
+  { value: "scam",            label: "Scam / fraud" },
+  { value: "off_topic",       label: "Off-topic" },
+  { value: "other",           label: "Other" },
+];
+
+function ReportTargetSheet({ payload, close, ctx }) {
+  const targetType = String(payload?.target_type || "message");
+  const contextLabel = payload?.contextLabel || null;
+  const [reason, setReason]   = useState("spam");
+  const [details, setDetails] = useState("");
+  const [busy, setBusy]       = useState(false);
+  const [error, setError]     = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const onSubmit = async () => {
+    if (busy || !ctx?.verseId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const body = {
+        target_type: targetType,
+        reason,
+        details: details.trim() || null,
+      };
+      if (payload?.channel_id) body.channel_id = payload.channel_id;
+      if (payload?.room_id) body.room_id = payload.room_id;
+      if (payload?.message_id != null) body.message_id = payload.message_id;
+      if (payload?.reported_user_id) body.reported_user_id = payload.reported_user_id;
+      const res = await axios.post(`/verses/${ctx.verseId}/moderation/reports`, body);
+      if (res.data?.available === false) {
+        setError("Reporting backend is not available in this environment yet.");
+      } else {
+        setSubmitted(true);
+      }
+    } catch (e) {
+      setError(e?.response?.data?.error || "Failed to submit report");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div className="v-sheet-body" data-role="report-target-sheet" data-state="submitted">
+        <div className="v-sheet-row" data-role="report-success">
+          Thanks. Your report has been sent to the verse moderators.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="v-sheet-body" data-role="report-target-sheet" data-target-type={targetType}>
+      <div className="v-sheet-row v-sheet-hint">
+        Reporting: <strong>{contextLabel || targetType}</strong>. A verse
+        moderator will review this.
+      </div>
+      <div className="v-sheet-row">
+        <label className="v-sheet-label">Reason</label>
+        <select
+          className="v-sheet-input"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          disabled={busy}
+          data-role="report-reason"
+        >
+          {REPORT_REASONS.map((r) => (
+            <option key={r.value} value={r.value}>{r.label}</option>
+          ))}
+        </select>
+      </div>
+      <div className="v-sheet-row">
+        <label className="v-sheet-label">Details (optional)</label>
+        <textarea
+          className="v-sheet-input"
+          value={details}
+          onChange={(e) => setDetails(e.target.value.slice(0, 2000))}
+          rows={4}
+          disabled={busy}
+          data-role="report-details"
+          placeholder="Add context for the moderator (optional)"
+        />
+      </div>
+      {error && (
+        <div className="v-sheet-row v-sheet-hint" data-role="report-error">{error}</div>
+      )}
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="v-sheet-btn primary"
+          onClick={onSubmit}
+          disabled={busy}
+          data-role="report-submit"
+        >
+          {busy ? "Sending…" : "Send report"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §8.3 — Audit history sheet. Owner-only verse audit events.
+function AuditHistorySheet({ close, ctx }) {
+  const [busy, setBusy]   = useState(false);
+  const [error, setError] = useState("");
+  const [available, setAvailable] = useState(true);
+  const [events, setEvents] = useState([]);
+
+  const reload = useCallback(async () => {
+    if (!ctx?.verseId) return;
+    if (!ctx?.isOwner) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await axios.get(`/verses/${ctx.verseId}/audit/events?limit=50`);
+      setAvailable(res.data?.available !== false);
+      setEvents(Array.isArray(res.data?.events) ? res.data.events : []);
+    } catch (e) {
+      setError(e?.response?.data?.error || "Failed to load audit history");
+      setEvents([]);
+    } finally {
+      setBusy(false);
+    }
+  }, [ctx?.verseId, ctx?.isOwner]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  if (!ctx?.isOwner) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-locked">
+          Only the verse owner can review audit history.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="v-sheet-body"
+      data-role="audit-history-sheet"
+      data-availability={available ? "live" : "unavailable"}
+    >
+      <div className="v-sheet-row v-sheet-hint">
+        Audit history: most recent verse-scoped events first. Records start
+        from when the audit table was migrated; older actions are not
+        backfilled.
+      </div>
+      {!available && (
+        <div className="v-sheet-row v-sheet-hint" data-role="audit-history-unavailable">
+          Audit table is not available in this environment yet. Apply
+          migration 062_channel_hub_moderation_audit and reload.
+        </div>
+      )}
+      {error && (
+        <div className="v-sheet-row v-sheet-hint" data-role="audit-history-error">
+          {error}
+        </div>
+      )}
+      <div className="v-sheet-row">
+        <button
+          type="button"
+          className="v-sheet-btn secondary"
+          onClick={reload}
+          disabled={busy}
+          data-role="audit-history-reload"
+        >
+          {busy ? "Loading…" : "Reload"}
+        </button>
+      </div>
+      {available && events.length === 0 && !busy && (
+        <div className="v-sheet-row" data-role="audit-history-empty">
+          No audit events yet.
+        </div>
+      )}
+      {events.length > 0 && (
+        <div className="v-sheet-row" data-role="audit-history-list">
+          {events.map((ev) => (
+            <div
+              key={`audit-${ev.id}`}
+              className="v-sheet-pin-body"
+              data-role="audit-history-row"
+              data-event-type={ev.event_type}
+              data-event-id={ev.id}
+            >
+              <strong>{ev.event_type}</strong> — {ev.summary}
+              <div data-role="audit-history-meta">
+                {new Date(ev.created_at).toLocaleString()}
+                {ev.actor_user_id ? ` · actor: ${ev.actor_user_id}` : ""}
+                {ev.entity_type ? ` · ${ev.entity_type}` : ""}
+                {ev.entity_id ? `: ${ev.entity_id}` : ""}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
+// parking2 §3.5 — Restricted channels review. Lists channels whose
+// read/write policy is anything other than public. Honest empty state
+// when no such channels exist; never fakes data.
+function RestrictedChannelsSheet({ ctx, close }) {
+  const { verseRooms } = useVerse();
+
+  const restricted = useMemo(() => {
+    const list = [];
+    if (!Array.isArray(verseRooms)) return list;
+    for (const room of verseRooms) {
+      const channels = Array.isArray(room?.channels) ? room.channels : [];
+      for (const ch of channels) {
+        if (!ch) continue;
+        const read  = String(ch.read_policy  || ch.readPolicy  || "public").toLowerCase();
+        const write = String(ch.write_policy || ch.writePolicy || "public").toLowerCase();
+        if (read !== "public" || write !== "public") {
+          list.push({
+            id:    ch.id,
+            label: `#${ch.name || ch.slug || ch.id}`,
+            room:  room?.name || room?.slug || "",
+            read,
+            write,
+          });
+        }
+      }
+    }
+    return list;
+  }, [verseRooms]);
+
+  if (!ctx?.isOwner) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-locked">
+          Only the verse owner can review restricted channels.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="v-sheet-body" data-role="restricted-channels-sheet">
+      <div className="v-sheet-row v-sheet-hint">
+        Channels with non-public read or write policies. Listed from the
+        currently hydrated room/channel data; no server audit endpoint
+        exists yet.
+      </div>
+      {restricted.length === 0 && (
+        <div className="v-sheet-row" data-role="restricted-channels-empty">
+          No restricted channels found.
+        </div>
+      )}
+      {restricted.length > 0 && (
+        <div className="v-sheet-row" data-role="restricted-channels-list">
+          {restricted.map((ch) => (
+            <div
+              key={`rch-${ch.id}`}
+              className="v-sheet-pin-body"
+              data-role="restricted-channels-row"
+              data-channel-id={ch.id}
+              data-read={ch.read}
+              data-write={ch.write}
+            >
+              <strong>{ch.label}</strong> · room {ch.room || "(none)"} · read:{ch.read} · write:{ch.write}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+      </div>
+    </div>
+  );
+}
+
 const SHEET_REGISTRY = {
   invite:           { title: "Invite to verse",      Component: InviteSheet },
   createChatroom:   { title: "New chatroom",         Component: CreateChatroomSheet },
@@ -1193,6 +2491,17 @@ const SHEET_REGISTRY = {
   // the action-sheet host so it inherits backdrop/escape-to-close/focus
   // behavior and integrates with the existing overlayOverride pipeline.
   commandPanel:     { title: "Verse commands",       Component: CommandPanelBlock },
+  // parking2 — production-grade command-panel destinations.
+  deferredFeature:    { title: "Feature status",         Component: DeferredFeatureSheet },
+  memberList:         { title: "Members",                Component: MemberListSheet },
+  channelHubAccount:  { title: "Member account",         Component: ChannelHubAccountSheet },
+  supportStatus:      { title: "Support status",         Component: SupportStatusSheet },
+  recipeDiagnostics:  { title: "Recipe diagnostics",     Component: RecipeDiagnosticsSheet },
+  verseStats:         { title: "Verse activity",         Component: VerseStatsSheet },
+  moderationQueue:    { title: "Moderation queue",       Component: ModerationQueueSheet },
+  restrictedChannels: { title: "Restricted channels",    Component: RestrictedChannelsSheet },
+  reportTarget:       { title: "Report",                 Component: ReportTargetSheet },
+  auditHistory:       { title: "Audit history",          Component: AuditHistorySheet },
 };
 
 export function getActionSheetRegistry() {
@@ -1204,9 +2513,12 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
     emitIntent,
     verseId,
     currentUserRole,
+    userSubAccount,
+    patchUserSubAccount,
     verseRooms,
     routeState,
     refreshVerseRooms,
+    verseRuntime,
   } = useVerse();
 
   const closeRef = useRef(false);
@@ -1220,7 +2532,7 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
     if (typeof refreshVerseRooms === "function") {
       try {
         await refreshVerseRooms();
-      } catch (_e) { /* swallow — best-effort refresh */ }
+      } catch { /* swallow — best-effort refresh */ }
     }
   }, [refreshVerseRooms]);
 
@@ -1233,8 +2545,11 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
 
   const ctx = useMemo(() => ({
     verseId,
+    verseType: verseRuntime?.verseType || userSubAccount?.versetype || null,
     isOwner: String(currentUserRole || "").toLowerCase() === "owner",
     currentUserRole,
+    userSubAccount,
+    patchUserSubAccount,
     verseRooms,
     activeRoom,
     routeState,
@@ -1250,7 +2565,7 @@ export default function ActionSheetBlock({ sheet, payload, title }) {
         payload: { taskKey: String(taskKey) },
       });
     },
-  }), [verseId, currentUserRole, verseRooms, activeRoom, routeState, emitIntent]);
+  }), [verseId, verseRuntime?.verseType, userSubAccount, patchUserSubAccount, currentUserRole, verseRooms, activeRoom, routeState, emitIntent]);
 
   const entry = SHEET_REGISTRY[sheet] || null;
   const Component = entry?.Component || null;
