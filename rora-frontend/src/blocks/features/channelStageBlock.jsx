@@ -9,7 +9,7 @@ import ChatBlock from "./chatBlock.jsx";
 import { useVerse } from "../../verseContext.js";
 
 export default function ChannelStageBlock(props) {
-  const { routeState, recipeState, emitIntent, currentUserRole } = useVerse();
+  const { routeState, recipeState, emitIntent, currentUserRole, verseManifest } = useVerse();
   const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
 
   const activeRoomId    = routeState?.activeRoomId    ?? null;
@@ -75,8 +75,8 @@ export default function ChannelStageBlock(props) {
     });
   };
 
-  const showPinnedStrip = pinsForChannel.length > 0
-    || (activeChannel && String(activeChannel.kind || "").toLowerCase() === "rules");
+  const variantKey = verseManifest?.recipe?.variantKey || verseManifest?.recipe?.variant?.key || null;
+  const showPinnedStrip = variantKey === "study_project_group" && pinsForChannel.length > 0;
 
   return (
     <div className="v-channel-stage" data-role="channel-stage">

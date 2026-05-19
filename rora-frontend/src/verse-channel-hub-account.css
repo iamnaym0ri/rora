@@ -101,7 +101,7 @@
 }
 .v-ch-account-badge {
   border: 1px solid var(--rora-hairline-strong, rgba(255, 255, 255, 0.12));
-  border-radius: 4px;
+  border-radius: var(--rora-radius-tag, 4px);
   padding: 2px 6px;
   font-size: 0.7rem;
   color: var(--rora-text-base, rgba(255, 255, 255, 0.78));
@@ -110,14 +110,14 @@
   background: var(--rora-bg-elevated, rgba(255, 255, 255, 0.04));
 }
 .v-ch-account-badge[data-badge="owner"] {
-  border-color: rgba(255, 255, 255, 0.30);
-  color: rgba(255, 255, 255, 0.92);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--rora-role-owner, #f1b842);
+  color: var(--rora-role-owner, #f1b842);
+  background: rgba(241, 184, 66, 0.08);
 }
 .v-ch-account-badge[data-badge="mod"] {
-  border-color: rgba(80, 185, 255, 0.34);
-  color: rgba(190, 228, 255, 0.94);
-  background: rgba(80, 185, 255, 0.09);
+  border-color: var(--rora-role-mod, #5aa9ff);
+  color: var(--rora-role-mod, #5aa9ff);
+  background: rgba(90, 169, 255, 0.08);
 }
 
 /* parking3 §15.7 — variant-declared extra metadata rows. Each row is
@@ -185,8 +185,8 @@
 }
 .v-ch-account-media-picker-preview.kind-banner {
   width: 100%;
-  aspect-ratio: 4 / 1;
-  min-height: 72px;
+  height: 96px;
+  min-height: 96px;
 }
 .v-ch-account-media-picker-preview img {
   width: 100%;
@@ -212,6 +212,27 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+.v-ch-account-media-picker[data-kind="banner"] .v-ch-account-media-picker-preview {
+  border-radius: var(--rora-radius-row, 8px);
+}
+.v-ch-account-media-picker[data-kind="banner"] .v-ch-account-media-picker-controls {
+  justify-content: flex-end;
+  margin-top: -42px;
+  padding: 0 8px 8px;
+  position: relative;
+  z-index: 1;
+}
+.v-ch-account-avatar-controls .v-ch-account-media-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+.v-ch-account-avatar-controls .v-ch-account-media-picker-label {
+  font-family: var(--rora-font-mono, ui-monospace, monospace);
+  text-transform: uppercase;
+  font-size: 0.72rem;
 }
 .v-sheet-btn.ghost {
   background: transparent;
@@ -243,6 +264,13 @@
   align-items: center;
   gap: 10px;
 }
+
+.v-ch-account-editor-metadata {
+  display: grid;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rora-hairline, rgba(255,255,255,.08));
+}
 .v-ch-account-links-editor-count {
   color: var(--rora-text-faint, rgba(255, 255, 255, 0.5));
   font-size: 0.78rem;
@@ -253,7 +281,7 @@
 .v-ch-account[data-account-style="discord_compact"] .v-ch-account-card,
 .v-ch-account[data-account-style="anonymous_compact"] .v-ch-account-card,
 .v-ch-account[data-account-style="workspace_compact"] .v-ch-account-card {
-  border-radius: 6px;
+  border-radius: var(--rora-radius-overlay, 14px);
 }
 .v-ch-account[data-account-style="discord_compact"] .v-ch-account-main,
 .v-ch-account[data-account-style="anonymous_compact"] .v-ch-account-main,
@@ -277,19 +305,19 @@
 /* ─── Style: creator_card (banner-led rich card) ────────────────────── */
 
 .v-ch-account[data-account-style="creator_card"] .v-ch-account-card {
-  border-radius: 10px;
+  border-radius: var(--rora-radius-overlay, 14px);
 }
 .v-ch-account[data-account-style="creator_card"] .v-ch-account-banner {
-  height: 120px;
+  height: 96px;
 }
 .v-ch-account[data-account-style="creator_card"] .v-ch-account-main {
-  margin-top: -30px;
+  margin-top: -42px;
   padding: 0 18px 14px;
 }
 .v-ch-account[data-account-style="creator_card"] .v-ch-account-avatar {
-  width: 80px;
-  height: 80px;
-  border-width: 4px;
+  width: 84px;
+  height: 84px;
+  border-width: 3px;
 }
 .v-ch-account[data-account-style="creator_card"] .v-ch-account-name {
   font-size: 1.1rem;
@@ -309,7 +337,7 @@
 /* ─── Style: private_club_card (centered, italic bio) ──────────────── */
 
 .v-ch-account[data-account-style="private_club_card"] .v-ch-account-card {
-  border-radius: 10px;
+  border-radius: var(--rora-radius-overlay, 14px);
   background: rgba(255, 255, 255, 0.025);
   border-color: rgba(var(--rora-accent-rgb, 61, 209, 179), 0.18);
 }
@@ -419,7 +447,7 @@
     border-radius: 12px;
   }
   .v-ch-account[data-account-style="creator_card"] .v-ch-account-banner {
-    height: 96px;
+    height: 80px;
   }
   .v-ch-account[data-account-style="creator_card"] .v-ch-account-avatar {
     width: 72px;

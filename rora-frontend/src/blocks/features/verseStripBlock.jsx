@@ -7,7 +7,7 @@
 // rawPayload/manifest; currentUserRole from useVerse(); accent token
 // from manifest.runtime.themeTokens.
 //
-// Actions: Invite (primary), Owner ▾ (owner-only), open-drawer (mobile).
+// Actions: Invite (primary), Owner menu (owner-only), open-drawer (mobile).
 // All wire to existing intents — emitIntent is the recipe API surface.
 import { useMemo } from "react";
 import { useVerse } from "../../verseContext.js";
@@ -20,9 +20,20 @@ function pickVerseGlyph(verseName) {
   return trimmed.slice(0, 1).toUpperCase();
 }
 
+function gradientIndex(seed) {
+  const raw = String(seed || "channel-hub");
+  let hash = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % 6;
+}
+
 export default function VerseStripBlock({ ui, data }) {
   const {
     emitIntent,
+    verseId,
     verseName,
     currentUserRole,
     verseManifest,
@@ -52,7 +63,15 @@ export default function VerseStripBlock({ ui, data }) {
   }, [rawPayload?.verse?.setupComplete, verseManifest?.runtime?.setupComplete]);
 
   const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
+  const selfRole = String(currentUserRole || "member").toLowerCase();
   const glyph = pickVerseGlyph(resolvedName);
+  const verseBannerUrl = useMemo(() => {
+    const direct = typeof rawPayload?.verse?.banner_url === "string" ? rawPayload.verse.banner_url.trim() : "";
+    if (direct) return direct;
+    const runtime = typeof verseManifest?.runtime?.verseBanner === "string" ? verseManifest.runtime.verseBanner.trim() : "";
+    return runtime || "";
+  }, [rawPayload?.verse?.banner_url, verseManifest?.runtime?.verseBanner]);
+  const verseBannerGradient = gradientIndex(verseId || rawPayload?.verse?.id || resolvedName);
 
   const openInvite = () => {
     emitIntent({
@@ -73,6 +92,10 @@ export default function VerseStripBlock({ ui, data }) {
 
   const openMobileDrawer = () => {
     emitIntent({ type: "TOGGLE_VERSE_DRAWER", from: "VerseStripBlock" });
+  };
+
+  const openDesign = (payload = {}) => {
+    emitIntent({ type: "OPEN_DESIGN_CUSTOMIZE_SHEET", from: "VerseStripBlock", payload });
   };
 
   // PHASE 11UX Phase 4 — Adaptive Verse Command Panel trigger and
@@ -123,7 +146,15 @@ export default function VerseStripBlock({ ui, data }) {
       className="v-verse-strip"
       data-role="topbar"
       data-recipe={data?.recipeKey || "channel_hub"}
+      data-banner-state={verseBannerUrl ? "image" : "fallback"}
     >
+      <div
+        className="v-verse-strip-banner"
+        data-role="verse-banner"
+        data-gradient={verseBannerGradient}
+        style={verseBannerUrl ? { backgroundImage: `url(${verseBannerUrl})` } : undefined}
+        aria-hidden="true"
+      />
       <button
         type="button"
         className="v-verse-strip-drawer-btn"
@@ -145,6 +176,18 @@ export default function VerseStripBlock({ ui, data }) {
       )}
 
       <span className="v-verse-strip-spacer" />
+
+      {isOwner && !verseBannerUrl && setupComplete === false ? (
+        <button
+          type="button"
+          className="v-verse-strip-add-banner"
+          data-role="add-banner"
+          onClick={() => openDesign({ focusField: "banner" })}
+          title="Add a verse banner"
+        >
+          Add banner
+        </button>
+      ) : null}
 
       <button
         type="button"
@@ -186,7 +229,7 @@ export default function VerseStripBlock({ ui, data }) {
           type="button"
           className="v-verse-strip-design"
           data-role="design-button"
-          onClick={() => emitIntent({ type: "OPEN_DESIGN_CUSTOMIZE_SHEET", from: "VerseStripBlock" })}
+          onClick={() => openDesign()}
           title="Customize design"
         >
           Design
@@ -205,6 +248,12 @@ export default function VerseStripBlock({ ui, data }) {
           {selfPfp
             ? <img src={selfPfp} alt="" />
             : <span className="v-verse-strip-account-initial" aria-hidden="true">{selfInitial}</span>}
+          <span className="v-verse-strip-account-name">{selfDisplayName || "You"}</span>
+          {(selfRole === "owner" || selfRole === "mod") ? (
+            <span className="v-verse-strip-account-role" data-role="role">
+              {selfRole === "owner" ? "OWNER" : "MOD"}
+            </span>
+          ) : null}
         </button>
       ) : null}
 
@@ -216,7 +265,7 @@ export default function VerseStripBlock({ ui, data }) {
           onClick={openOwnerMenu}
           title="Owner menu"
         >
-          Owner ▾
+          Owner
         </button>
       ) : (
         <span

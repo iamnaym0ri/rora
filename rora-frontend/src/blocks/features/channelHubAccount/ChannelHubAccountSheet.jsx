@@ -33,7 +33,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
   );
 
   const [profile, setProfile] = useState(seedProfile);
-  const [editing, setEditing] = useState(payload?.mode === "self_edit");
+  const [editing, setEditing] = useState(false);
   const [state, setState] = useState("ready");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSelfFromServer, setIsSelfFromServer] = useState(null);
@@ -42,6 +42,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
   // Re-seed when payload changes (different entry point, same sheet).
   useEffect(() => {
     setProfile(seedProfile);
+    setEditing(false);
   }, [seedProfile]);
 
   // Hydrate fully from the dedicated read endpoint so the overlay sees
@@ -78,6 +79,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
             links:       Array.isArray(account.links) ? account.links : prev.links,
             role:        account.role || prev.role,
             badges:      Array.isArray(account.badges) ? normalizeChannelHubBadges(account.badges) : (prev.badges || []),
+            joinedAt:    account.joinedAt || account.joined_at || prev.joinedAt || null,
             metadata: { ...(prev.metadata || {}), ...(account.metadata || {}) },
             moderation:  account.moderation && typeof account.moderation === "object" ? account.moderation : (prev.moderation || {}),
           }));
@@ -130,6 +132,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
         bio:         savedAccount.bio ?? prev.bio,
         links:       Array.isArray(savedAccount.links) ? savedAccount.links : prev.links,
         badges:      Array.isArray(savedAccount.badges) ? normalizeChannelHubBadges(savedAccount.badges) : (prev.badges || []),
+        joinedAt:    savedAccount.joinedAt || savedAccount.joined_at || prev.joinedAt || null,
         metadata:    { ...(prev.metadata || {}), ...(savedAccount.metadata || {}) },
       }));
     }
@@ -203,7 +206,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
           {viewerIsModerator ? (
             <button
               type="button"
-              className="v-sheet-btn secondary"
+              className="v-sheet-btn ghost"
               data-role="member-tools"
               onClick={openMemberTools}
               title="Open Member tools (moderate this member)"
@@ -211,7 +214,7 @@ export default function ChannelHubAccountSheet({ payload, ctx, close }) {
               Member tools
             </button>
           ) : null}
-          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+          <button type="button" className="v-sheet-btn secondary" onClick={close}>Close</button>
         </div>
       ) : null}
 

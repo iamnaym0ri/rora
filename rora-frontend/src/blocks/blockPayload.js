@@ -40,6 +40,9 @@ import RestrictedComposerBlock from "./features/restrictedComposerBlock.jsx";
 import SuggestedChannelsBlock from "./features/suggestedChannelsBlock.jsx";
 import ActionSheetBlock from "./features/actionSheetBlock.jsx";
 import CommandPanelBlock from "./features/commandPanelBlock.jsx";
+import ChannelTopTabsBlock from "./features/channelTopTabsBlock.jsx";
+import ChannelPillsBlock from "./features/channelPillsBlock.jsx";
+import BottomTabsBlock from "./features/bottomTabsBlock.jsx";
 
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
@@ -121,6 +124,9 @@ const blockPayload = {
   // overlay parity, but also registered here so a Verse can host the
   // panel directly if it ever needs to render it inline.
   commandPanel:        CommandPanelBlock,
+  channelTopTabs:      ChannelTopTabsBlock,
+  channelPills:        ChannelPillsBlock,
+  bottomTabs:          BottomTabsBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

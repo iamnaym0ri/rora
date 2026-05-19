@@ -88,7 +88,7 @@ export default function Verse({ payload }) {
       regionPolicy,
       regionPolicyShape: regionPolicy ? regionPolicy.shape || null : null,
       designTokens,
-      navigationSkin: (designTokens && designTokens.navigationSkin) || runtime.navigationModel || null,
+      navigationSkin: runtime.navigationModel || (designTokens && designTokens.navigationSkin) || null,
     };
   }, [features, manifest?.runtime, payload.tone]);
 
@@ -219,6 +219,9 @@ export default function Verse({ payload }) {
     return Math.max(min, Math.min(max, n));
   }
 
+  const isChannelHubSurface =
+    blockMode === "self_verse" && compiledTheme.regionPolicyShape === "four_region_chat";
+
   function parsePx(val, fallback) {
     if (val == null) return fallback;
     if (typeof val === "number" && Number.isFinite(val)) return val;
@@ -337,8 +340,10 @@ export default function Verse({ payload }) {
       OverlayNode = (
         <div
           className={`v-overlay-root variant-${variant}`}
+          data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
           role="dialog"
           aria-modal={variant === "modal" ? "true" : "false"}
+          style={isChannelHubSurface ? designStyle : undefined}
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}
@@ -346,6 +351,7 @@ export default function Verse({ payload }) {
           />
           <div
             className={`v-overlay-panel ${shell.className || ""}`.trim()}
+            data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
             style={{
               ...panelBaseStyle,
               ...(popStyle || {}),

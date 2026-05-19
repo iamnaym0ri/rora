@@ -183,7 +183,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
         modes: {
           small:  { label: 'One Room World',  densityDefault: 'comfortable', navigationSkin: 'rails',       maxStarterChannels: 4  },
           medium: { label: 'Managed Club',    densityDefault: 'compact',     navigationSkin: 'rails',       maxStarterChannels: 12 },
-          large:  { label: 'Room Network',    densityDefault: 'compact',     navigationSkin: 'rails_dense', maxStarterChannels: 30 },
+          large:  { label: 'Room Network',    densityDefault: 'compact',     navigationSkin: 'rails-dense', maxStarterChannels: 30 },
         },
         defaultMode: 'large',
         // PHASE 11UX Phase 3 — Variants. Each variant is a community
@@ -203,7 +203,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails_dense' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
               { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
@@ -220,7 +220,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'comfortable', railStyle: 'hairline', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'comfortable', railStyle: 'hairline', navigationSkin: 'top-tabs' },
             suggestedCluster: [
               { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
             ],
@@ -236,7 +236,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'channel-pills' },
             suggestedCluster: [
               { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
               { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
@@ -253,7 +253,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'small',
             defaultStarter: 'cozy_crew',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'spacious', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'spacious', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'bottom-tabs' },
             suggestedCluster: [
               { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
             ],
@@ -269,7 +269,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails' },
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails-dense' },
             suggestedCluster: [
               { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
               { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
@@ -295,11 +295,7 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           railStyle:       ['flat', 'hairline', 'elevated'],
           channelRowStyle: ['rounded', 'minimal', 'tag'],
           memberRailStyle: ['list', 'grid', 'initials'],
-          // PHASE 11UX Phase 4 — `tabs` deferred. There is no real tabs
-          // renderer yet; the compiler also drops it from designProfile
-          // with a warning. The control reappears here once the renderer
-          // ships so the design sheet can offer it.
-          navigationSkin:  ['rails', 'rails_dense'],
+          navigationSkin:  ['rails', 'rails-dense'],
           banner:          { type: 'url' },
           // Channel Hub subaccount card style. Owner can swap within the
           // variant's allowedAccountStyles via the Design sheet. Compiler

@@ -156,7 +156,7 @@ export default function ChannelListBlock({ data, ui }) {
             title="Edit room"
             aria-label="Edit room"
           >
-            ✎
+            ⚙
           </button>
         )}
       </div>

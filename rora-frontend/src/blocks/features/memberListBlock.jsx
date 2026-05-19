@@ -39,7 +39,8 @@ function groupMembers(members, currentUserId, ownerUserId, currentUserRole) {
     const hasPresence = m.presence != null;
     const presence = hasPresence ? String(m.presence).toLowerCase() : null;
     const isOwnerRole = role === "owner" || Number(m.id) === Number(ownerUserId);
-    const enriched = { ...m, role: isOwnerRole ? "owner" : role, presence };
+    const isCurrentUser = currentUserId != null && Number(m.id) === Number(currentUserId);
+    const enriched = { ...m, role: isOwnerRole ? "owner" : role, presence, isCurrentUser: !!(m.isCurrentUser || isCurrentUser) };
     if (isOwnerRole) owners.push(enriched);
     else if (role === "mod" || role === "moderator") mods.push(enriched);
     else everyone.push(enriched);
@@ -56,7 +57,8 @@ function groupMembers(members, currentUserId, ownerUserId, currentUserRole) {
   } else if (ownerUserId != null && !owners.some((m) => Number(m.id) === Number(ownerUserId))) {
     owners.unshift({ id: ownerUserId, name: "Owner", role: "owner", presence: null });
   }
-  return { owners, mods, everyone };
+  const pinSelf = (listToSort) => listToSort.slice().sort((a, b) => Number(!!b.isCurrentUser) - Number(!!a.isCurrentUser));
+  return { owners: pinSelf(owners), mods: pinSelf(mods), everyone: pinSelf(everyone) };
 }
 
 function MemberRow({ member, onOpen }) {
@@ -71,6 +73,7 @@ function MemberRow({ member, onOpen }) {
       className="v-member-row"
       data-role="member-row"
       data-presence={member.presence || "unknown"}
+      data-self={member.isCurrentUser ? "true" : "false"}
       onClick={() => onOpen?.(member)}
     >
       {member.presence != null && (
@@ -106,7 +109,7 @@ function MemberGroup({ label, members, onOpen }) {
   );
 }
 
-export default function MemberListBlock({ ui }) {
+export default function MemberListBlock() {
   const {
     emitIntent,
     currentUserRole,
@@ -186,10 +189,6 @@ export default function MemberListBlock({ ui }) {
   const totalVisible =
     grouped.owners.length + grouped.mods.length + grouped.everyone.length;
 
-  const onInvite = () => {
-    emitIntent({ type: "OPEN_INVITE_SHEET", from: "MemberListBlock" });
-  };
-
   const onOpenMember = (member) => {
     emitIntent({
       type: "OPEN_CHANNEL_HUB_ACCOUNT",
@@ -201,8 +200,8 @@ export default function MemberListBlock({ ui }) {
   return (
     <div className="v-member-rail" data-role="member-rail">
       <div className="v-member-rail-head">
-        <span className="v-member-rail-title">{ui?.title || "Here"}</span>
-        <span className="v-member-rail-count">{totalVisible}</span>
+        <span className="v-member-rail-title">Members</span>
+        <span className="v-member-rail-count">· {totalVisible}</span>
       </div>
 
       <div className="v-member-rail-body">
@@ -211,21 +210,17 @@ export default function MemberListBlock({ ui }) {
         <MemberGroup label="MEMBERS" members={grouped.everyone} onOpen={onOpenMember} />
 
         {totalVisible <= 1 && (
-          <div className="v-member-rail-aside">nobody else here yet — invite someone.</div>
+          <div className="v-member-rail-aside">
+            You're the only one here.
+            <button
+              type="button"
+              className="v-member-rail-inline-invite"
+              onClick={() => emitIntent({ type: "OPEN_INVITE_SHEET", from: "MemberListBlock" })}
+            >
+              Invite someone
+            </button>
+          </div>
         )}
-      </div>
-
-      <div className="v-member-rail-foot" data-role="invite-tile">
-        <button
-          type="button"
-          className="v-member-rail-invite"
-          onClick={onInvite}
-        >
-          + Invite
-        </button>
-        <div className="v-member-rail-invite-hint">
-          Share the link, QR, or send it to a friend.
-        </div>
       </div>
     </div>
   );

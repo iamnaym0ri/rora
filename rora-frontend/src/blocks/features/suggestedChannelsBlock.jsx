@@ -24,6 +24,7 @@ const KIND_GLYPH = {
 export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug, isOwner }) {
   const { emitIntent, recipeState } = useVerse();
   const [dismissed, setDismissed] = useState(() => new Set());
+  const [expanded, setExpanded] = useState(false);
 
   // PHASE 11UX Phase 3 — Persisted dismissals from recipeState are
   // merged with the session-local set so a suggestion stays hidden
@@ -90,7 +91,17 @@ export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug
 
   return (
     <div className="v-suggested-channels" data-role="suggested-channels">
-      <div className="v-suggested-channels-label">SUGGESTED</div>
+      <button
+        type="button"
+        className="v-suggested-disclosure"
+        aria-expanded={expanded ? "true" : "false"}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        Need ideas? See {visible.length} suggested channel{visible.length === 1 ? "" : "s"}.
+      </button>
+      {expanded ? <div className="v-suggested-channels-label">SUGGESTED</div> : null}
+      {expanded && (
+        <>
       {visible.map((suggested) => (
         <div
           key={suggested.slug}
@@ -129,6 +140,8 @@ export default function SuggestedChannelsBlock({ suggestedChannels, chatroomSlug
           )}
         </div>
       ))}
+        </>
+      )}
     </div>
   );
 }

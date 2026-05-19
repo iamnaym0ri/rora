@@ -647,8 +647,9 @@ test.describe("channel_hub recipe — v2 contract gates", () => {
     expect(await primaryAction.count()).toBeGreaterThan(0);
   });
 
-  // Gate #7 + #8 — owner appears in own member rail + Invite tile.
-  test("gate-07-08 — member rail contains owner row + invite tile", async ({ page }) => {
+  // Gate #7 + #8 + blueprint §7/§9 — owner appears in own member rail;
+  // the old bottom-pinned invite tile is intentionally absent.
+  test("gate-07-08 — member rail contains owner row and no duplicate invite tile", async ({ page }) => {
     await page.setViewportSize(VIEWPORTS.desktop);
     await mockAuthenticatedApi(page);
     await mockChannelHubApi(page);
@@ -658,7 +659,7 @@ test.describe("channel_hub recipe — v2 contract gates", () => {
     const ownerChip = memberRail.locator('[data-role="owner-chip"]');
     expect(await ownerChip.count(), "owner must appear in their own member rail").toBeGreaterThan(0);
     const inviteTile = memberRail.locator('[data-role="invite-tile"]');
-    await expect(inviteTile, "invite tile must be present at member-rail foot").toBeVisible();
+    expect(await inviteTile.count(), "member rail foot invite tile was removed by the corrective blueprint").toBe(0);
   });
 
   // Gate #9 — mobile drawer renders ≥1 room + ≥1 channel; "No drawer items configured" absent.
@@ -761,8 +762,8 @@ test.describe("channel_hub recipe — v2 contract gates", () => {
     // into region-center for fresh owners.
   });
 
-  // Gate #14 — suggested channels render as dashed rows when data exists.
-  test("gate-14 — suggested channels render when starter provides them", async ({ page }) => {
+  // Gate #14 — suggested channels are collapsed by default on fresh verses.
+  test("gate-14 — suggested channels disclose before rows render", async ({ page }) => {
     await page.setViewportSize(VIEWPORTS.desktop);
     await mockAuthenticatedApi(page);
     await mockChannelHubApi(page);
@@ -772,8 +773,13 @@ test.describe("channel_hub recipe — v2 contract gates", () => {
     // Network has suggestedChannels (planning + feedback) at the recipe
     // level. The block reads `data.suggestedChannels` from the channelList
     // feature props; the fixture now ships them.
+    const disclosure = page.locator('[data-role="suggested-channels"] .v-suggested-disclosure').first();
+    await expect(disclosure, "suggested channels should render as a disclosure first").toBeVisible();
     const suggested = page.locator('[data-role="suggested-channel"]');
-    expect(await suggested.count(), "≥1 suggested-channel row must render").toBeGreaterThan(0);
+    expect(await suggested.count(), "suggested rows stay collapsed until opened").toBe(0);
+    await disclosure.click();
+    await page.waitForTimeout(150);
+    expect(await suggested.count(), "expanded disclosure should reveal suggested-channel rows").toBeGreaterThan(0);
   });
 
   // Gate #17 — no header bounding-rect overlap.
@@ -1300,6 +1306,33 @@ test.describe("channel_hub recipe — phase3 contract gates", () => {
     await page.setViewportSize(VIEWPORTS.desktop);
     await mockAuthenticatedApi(page);
     await mockChannelHubApi(page);
+    await page.route("**/verses/enter/**", (route) => {
+      const manifest = JSON.parse(JSON.stringify(VERSE_FIXTURE.manifest));
+      manifest.recipe = {
+        ...(manifest.recipe || {}),
+        variant: { key: "study_project_group", label: "Study / Project Group" },
+        variantKey: "study_project_group",
+      };
+      manifest.runtime = {
+        ...(manifest.runtime || {}),
+        navigationModel: "rails-dense",
+      };
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          verse: VERSE_FIXTURE,
+          manifest,
+          subAcc: {
+            id: 9001,
+            versetype: "self_verse",
+            username: "visual_user",
+            membership: { role: "owner" },
+            profiledata: { username: "visual_user", name: "Visual User" },
+          },
+        }),
+      });
+    });
 
     await page.route(`**/verses/${VERSE_FIXTURE.id}/recipeState`, (route) =>
       route.fulfill({

@@ -108,7 +108,6 @@ export default function ChatroomRailBlock({ data, ui }) {
           const id = room?.id ?? room?.slug ?? room?.name;
           const name = room?.name || room?.slug || "room";
           const glyph = pickGlyph(room);
-          const accent = room?.accent || "var(--rora-accent, #3DD1B3)";
           const isActive =
             (activeRoomId != null && Number(room?.id) === activeRoomId) ||
             (activeRoomKey && String(name) === String(activeRoomKey));
@@ -125,11 +124,10 @@ export default function ChatroomRailBlock({ data, ui }) {
               title={locked ? `${name} (private)` : name}
               data-role="chatroom-rail-item"
               data-unread={hasUnread ? "true" : "false"}
-              style={{ "--rail-accent": accent }}
             >
               <span className="v-chatroom-rail-glyph">{glyph}</span>
               {locked && (
-                <span className="v-chatroom-rail-lock" aria-hidden="true">▣</span>
+                <span className="v-chatroom-rail-lock" aria-hidden="true" />
               )}
               {hasUnread && (
                 <span className="v-chatroom-rail-unread-dot" aria-label="unread" />

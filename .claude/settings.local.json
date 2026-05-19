@@ -143,7 +143,13 @@
       "Bash(cp /tmp/db_preflight.mjs /home/iamnaym0ri/projects/rora/backend-logic/_preflight_tmp.mjs)",
       "Bash(rm -f /home/iamnaym0ri/projects/rora/backend-logic/_preflight_tmp.mjs)",
       "Bash(npx vitest *)",
-      "Bash(git stash *)"
+      "Bash(git stash *)",
+      "Bash(node scripts/_diag_aesthetic_verse.mjs)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(wait)",
+      "Bash(ps -p 345414 -o pid,comm,args)",
+      "Read(//home/iamnaym0ri/.nvm/versions/node/v24.14.1/bin/**)",
+      "Bash(ps -p 345414 -o pid,etime,stat,rss,vsz)"
     ]
   },
   "enabledPlugins": {

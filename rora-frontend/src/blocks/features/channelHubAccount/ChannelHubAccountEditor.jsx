@@ -59,11 +59,28 @@ export default function ChannelHubAccountEditor({
   const showBannerField = optionalSet.has("banner") && editableSet.has("banner");
   const showBioField    = optionalSet.has("bio")    && editableSet.has("bio");
   const showLinksField  = optionalSet.has("links")  && editableSet.has("links");
+  const displayNameMax = Number(policy?.caps?.displayName?.max) || 80;
+  const bioMax = Number(policy?.caps?.bio?.max) || 400;
+  const linkMax = Number(policy?.caps?.links?.max) || 6;
+  const isDirty = useMemo(() => {
+    const current = {
+      displayName: profile?.displayName || "",
+      pfp: profile?.pfp || "",
+      banner: profile?.banner || "",
+      bio: profile?.bio || "",
+      links: Array.isArray(profile?.links) ? profile.links : [],
+    };
+    return JSON.stringify(current) !== JSON.stringify(draft);
+  }, [draft, profile]);
+  const cleanedDisplayName = cleanString(draft.displayName, displayNameMax);
+  const displayNameRemaining = displayNameMax - String(draft.displayName || "").length;
+  const bioCount = String(draft.bio || "").length;
+  const linksValid = !showLinksField || (Array.isArray(draft.links) && draft.links.length <= linkMax);
+  const canSave = isDirty && !!cleanedDisplayName && bioCount <= bioMax && linksValid && !busy;
 
   const onSave = async () => {
     if (busy) return;
-    const cap = Number(policy?.caps?.displayName?.max) || 80;
-    const displayName = cleanString(draft.displayName, cap);
+    const displayName = cleanString(draft.displayName, displayNameMax);
     if (!displayName) {
       setError("Display name is required.");
       return;
@@ -74,7 +91,7 @@ export default function ChannelHubAccountEditor({
     const patch = { displayName };
     if (editableSet.has("pfp"))   patch.pfp    = draft.pfp || null;
     if (showBannerField) patch.banner = draft.banner || null;
-    if (showBioField)    patch.bio    = cleanString(draft.bio, Number(policy?.caps?.bio?.max) || 400, "");
+    if (showBioField)    patch.bio    = cleanString(draft.bio, bioMax, "");
     if (showLinksField)  {
       // Drop empty rows before submit; the server normalizer also drops
       // them but stripping here keeps the wire payload tight.
@@ -143,15 +160,18 @@ export default function ChannelHubAccountEditor({
         <label className="v-sheet-label">{policy?.labels?.displayName || "Display name"}</label>
         <input
           className="v-sheet-input"
-          maxLength={Number(policy?.caps?.displayName?.max) || 80}
+          maxLength={displayNameMax}
           value={draft.displayName}
           onChange={(e) => setDraft((prev) => ({ ...prev, displayName: e.target.value }))}
           disabled={busy || !editableSet.has("displayName")}
         />
+        {displayNameRemaining <= 16 ? (
+          <div className="v-sheet-counter">{String(draft.displayName || "").length} / {displayNameMax}</div>
+        ) : null}
       </div>
 
       {editableSet.has("pfp") ? (
-        <div className="v-sheet-row">
+        <div className="v-sheet-row v-ch-account-avatar-controls">
           <MediaPicker
             kind="pfp"
             label={policy?.labels?.pfp || "Avatar"}
@@ -160,6 +180,7 @@ export default function ChannelHubAccountEditor({
             verseId={verseId}
             onUploaded={(url) => setDraft((prev) => ({ ...prev, pfp: url || "" }))}
             disabled={busy}
+            hidePreview
           />
         </div>
       ) : null}
@@ -183,11 +204,13 @@ export default function ChannelHubAccountEditor({
           <label className="v-sheet-label">{policy?.labels?.bio || "About"}</label>
           <textarea
             className="v-sheet-input v-sheet-textarea"
-            maxLength={Number(policy?.caps?.bio?.max) || 400}
+            rows={4}
+            maxLength={bioMax}
             value={draft.bio}
             onChange={(e) => setDraft((prev) => ({ ...prev, bio: e.target.value }))}
             disabled={busy}
           />
+          <div className="v-sheet-counter">{bioCount} / {bioMax}</div>
         </div>
       ) : null}
 
@@ -205,11 +228,28 @@ export default function ChannelHubAccountEditor({
 
       {error ? <div className="v-sheet-error" data-role="sheet-error">{error}</div> : null}
 
+      <div className="v-ch-account-editor-metadata" data-role="account-edit-metadata">
+        <div className="v-ch-account-metadata-row" data-meta-key="identifier">
+          <span className="v-ch-account-metadata-label">identifier</span>
+          <span className="v-ch-account-metadata-value" data-mono="true">
+            {profile?.metadata?.identifier || "Unavailable"}
+          </span>
+        </div>
+        <div className="v-ch-account-metadata-row" data-meta-key="role">
+          <span className="v-ch-account-metadata-label">role</span>
+          <span className="v-ch-account-metadata-value">{profile?.role || "member"}</span>
+        </div>
+        <div className="v-ch-account-metadata-row" data-meta-key="joined">
+          <span className="v-ch-account-metadata-label">joined</span>
+          <span className="v-ch-account-metadata-value">{profile?.joinedAt || "Unknown"}</span>
+        </div>
+      </div>
+
       <div className="v-sheet-foot">
         <button type="button" className="v-sheet-btn secondary" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
-        <button type="button" className="v-sheet-btn primary" onClick={onSave} disabled={busy}>
+        <button type="button" className="v-sheet-btn primary" onClick={onSave} disabled={!canSave}>
           {busy ? "Saving..." : "Save"}
         </button>
       </div>

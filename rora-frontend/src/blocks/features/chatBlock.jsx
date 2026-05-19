@@ -873,6 +873,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     ui?.title,
   ]);
 
+  const composerPlaceholder = useMemo(() => {
+    if (ui?.placeholder) return ui.placeholder;
+    if (kind === "room") {
+      const channelName = data?.activeChannel?.name
+        || data?.channel?.name
+        || data?.channelSlug
+        || String(displayTitle || "").replace(/^#/, "");
+      return `Message #${channelName || "channel"}`;
+    }
+    return "Message";
+  }, [data?.activeChannel, data?.channel, data?.channelSlug, displayTitle, kind, ui?.placeholder]);
+
   const removableMembers = useMemo(
     () => currentMembers.filter((member) => String(member.id) !== String(threadMeta?.createdBySubaccountId || "")),
     [currentMembers, threadMeta?.createdBySubaccountId]
@@ -1188,7 +1200,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           <input
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={ui?.placeholder || "Start Yapping"}
+            placeholder={composerPlaceholder}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();

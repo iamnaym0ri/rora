@@ -490,6 +490,7 @@ function compileVersePayload(templateKey, builderConfig, options) {
         // that the recipe blends with the starter's own suggestions. The
         // memberRailStyle / channelRowStyle from designTokens are passed
         // so the block can apply the resolved layout without re-resolving.
+        variantKey,
         variant,
         mode,
         designTokens,
@@ -580,6 +581,15 @@ function buildManifest({
   designProfile,
   designTokens,
 }) {
+  const structuralNavigationSkin =
+    (variant && variant.designDefaults && variant.designDefaults.navigationSkin)
+      ? String(variant.designDefaults.navigationSkin)
+      : ((mode && mode.navigationSkin)
+          ? String(mode.navigationSkin)
+          : ((designTokens && designTokens.navigationSkin)
+              ? String(designTokens.navigationSkin)
+              : null));
+
   return {
     manifestVersion: '1',
     kind:            'self-verse',
@@ -710,8 +720,8 @@ function buildManifest({
       // recipe changes. Default to 'rails' for channel_hub.
       // PHASE 11UX Phase 3 — designTokens.navigationSkin wins when set so
       // the variant/mode skin reaches the renderer without a second pick.
-      navigationModel: (designTokens && designTokens.navigationSkin)
-        ? designTokens.navigationSkin
+      navigationModel: structuralNavigationSkin
+        ? structuralNavigationSkin
         : (recipe && recipe.defaultNavigationModel
             ? String(recipe.defaultNavigationModel)
             : (recipeKey === 'channel_hub' ? 'rails' : null)),
@@ -1167,8 +1177,8 @@ const DESIGN_MEMBER_RAIL_TOKENS = Object.freeze({
 // to rails. Until a real top/bottom-tabs renderer ships, the validator
 // rejects `tabs` and the compiler falls back to `rails` (with a warning
 // emitted in resolveDesignProfile so dev sees the deferral).
-const DESIGN_NAV_SKINS = Object.freeze(['rails', 'rails_dense']);
-const DESIGN_NAV_SKINS_DEFERRED = Object.freeze(['tabs']);
+const DESIGN_NAV_SKINS = Object.freeze(['rails', 'rails-dense', 'top-tabs', 'channel-pills', 'bottom-tabs']);
+const DESIGN_NAV_SKINS_DEFERRED = Object.freeze([]);
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 const URL_RE = /^(https?:)\/\/[^\s]+$/i;
 
@@ -1210,7 +1220,7 @@ function _validateDesignControl(controlKey, value, allowSpec, warnings) {
 const DESIGN_PRESETS = Object.freeze({
   rora_default:      { palette: 'rora_teal', surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'hairline', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
   midnight_lounge:   { palette: 'violet',    surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'hairline', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
-  neon_terminal:     { palette: 'ocean',     surface: 'midnight', density: 'compact',     typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails_dense' },
+  neon_terminal:     { palette: 'ocean',     surface: 'midnight', density: 'compact',     typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails-dense' },
   soft_private_club: { palette: 'sunset',    surface: 'dawn',     density: 'comfortable', typography: 'serif', railStyle: 'elevated', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
   creator_stage:     { palette: 'ember',     surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'elevated', channelRowStyle: 'tag',     memberRailStyle: 'grid',     navigationSkin: 'rails' },
   study_focus:       { palette: 'mono',      surface: 'slate',    density: 'spacious',    typography: 'serif', railStyle: 'flat',     channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
@@ -1960,6 +1970,7 @@ function buildMessagesRoute({
   recipeStarter,
   recipeStarterKey,
   chatRooms,
+  variantKey,
   variant,
   mode,
   designTokens,
@@ -2131,6 +2142,38 @@ function buildMessagesRoute({
       },
     };
 
+    const channelTabsFeature = {
+      type: 'channelTopTabs',
+      order: 2,
+      region: 'tabs',
+      props: {
+        ui: withShellUi({ title: firstRoom ? firstRoom.name : 'Channels' }, shell, 'sidebar'),
+        data: {
+          verseType: verseTypeNs,
+          activeChatroomSlug: firstRoom ? firstRoom.slug : null,
+          channels: firstRoom ? firstRoom.channels || [] : [],
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const channelPillsFeature = {
+      ...channelTabsFeature,
+      type: 'channelPills',
+      order: 2,
+    };
+
+    const bottomTabsFeature = {
+      type: 'bottomTabs',
+      order: 5,
+      region: 'footer',
+      props: {
+        ui: withShellUi({ title: 'Tabs' }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
     // P0a-6 — wire the mobile drawer to live runtime so it renders rooms
     // + active channels instead of "No drawer items configured." The
     // drawer block (`verseDrawerBlock`) reads
@@ -2146,18 +2189,47 @@ function buildMessagesRoute({
       },
     };
 
+    const resolvedNavigationSkin =
+      (variant && variant.designDefaults && variant.designDefaults.navigationSkin)
+        ? String(variant.designDefaults.navigationSkin)
+        : ((mode && mode.navigationSkin)
+            ? String(mode.navigationSkin)
+            : ((designTokens && designTokens.navigationSkin) || 'rails'));
+    let channelHubRegions = { topbar: {}, rail: {}, left: {}, center: {}, right: {} };
+    let channelHubFeatures = [
+      verseStripFeature,
+      chatroomRailFeature,
+      channelListFeature,
+      channelStageFeature,
+      memberListFeature,
+      recipeDrawerFeature,
+    ];
+
+    if (variantKey === 'private_club') {
+      channelHubRegions = { topbar: {}, tabs: {}, center: {}, right: {} };
+      channelHubFeatures = [verseStripFeature, channelTabsFeature, channelStageFeature, memberListFeature];
+    } else if (variantKey === 'creator_fan_hub') {
+      channelHubRegions = { topbar: {}, tabs: {}, center: {}, right: {} };
+      channelHubFeatures = [verseStripFeature, channelPillsFeature, channelStageFeature, memberListFeature];
+    } else if (variantKey === 'friend_group') {
+      channelHubRegions = { topbar: {}, center: {}, footer: {} };
+      channelHubFeatures = [verseStripFeature, channelStageFeature, bottomTabsFeature];
+    } else if (variantKey === 'study_project_group') {
+      channelHubRegions = { topbar: {}, rail: {}, left: {}, center: {} };
+      channelHubFeatures = [verseStripFeature, chatroomRailFeature, channelListFeature, channelStageFeature, recipeDrawerFeature];
+    }
+
     return {
       id: builderConfig.slug,
-      layout: { type: 'chat_hub', gap: '0', padding: '0' },
-      regions: { topbar: {}, rail: {}, left: {}, center: {}, right: {} },
-      features: [
-        verseStripFeature,
-        chatroomRailFeature,
-        channelListFeature,
-        channelStageFeature,
-        memberListFeature,
-        recipeDrawerFeature,
-      ].filter(Boolean),
+      layout: {
+        type: 'chat_hub',
+        gap: '0',
+        padding: '0',
+        variantKey,
+        navigationSkin: resolvedNavigationSkin,
+      },
+      regions: channelHubRegions,
+      features: channelHubFeatures.filter(Boolean),
     };
   }
 

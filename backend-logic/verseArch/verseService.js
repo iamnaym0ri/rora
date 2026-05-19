@@ -5281,6 +5281,7 @@ export function serializeChannelHubAccount({ verse, subaccount, membership, poli
     subaccount_id: subaccount.id,
     role:   membership?.role || (viewerRole === "owner" && isSelf ? "owner" : null),
     status: membership?.status || subaccount?.status || "active",
+    joinedAt: membership?.joined_at || null,
     displayName: redact("displayName") ? null : (profile.displayName || profile.name || null),
     pfp: redact("pfp") ? null : (safePfp || null),
     metadata: {

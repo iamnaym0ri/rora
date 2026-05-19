@@ -94,6 +94,7 @@ export function readChannelHubProfile(member, userSubAccount, verseId) {
       : (typeof member?.bio === "string" ? member.bio : (typeof selfProfile.bio === "string" ? selfProfile.bio : "")),
     links: normalizeChannelHubLinks(isSelfMember ? (selfProfile.links || member?.links) : (member?.links || selfProfile.links)),
     badges: normalizeChannelHubBadges(member?.badges),
+    joinedAt: member?.joined_at || member?.joinedAt || member?.membership?.joined_at || null,
     metadata: {
       ...(fallbackMeta || {}),
       ...(primaryMeta || {}),

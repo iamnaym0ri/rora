@@ -25,6 +25,7 @@ export default function MediaPicker({
   onUploaded,      // (url: string|null) => void  (null = removed)
   disabled = false,
   label,
+  hidePreview = false,
 }) {
   const inputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState("");
@@ -95,13 +96,15 @@ export default function MediaPicker({
   return (
     <div className="v-ch-account-media-picker" data-kind={kind} data-busy={busy ? "true" : "false"}>
       <div className="v-ch-account-media-picker-label">{friendlyLabel}</div>
-      <div className={`v-ch-account-media-picker-preview kind-${kind}`}>
-        {displayUrl
-          ? (kind === "banner"
-              ? <div className="v-ch-account-media-picker-banner" style={{ backgroundImage: `url("${displayUrl}")` }} aria-label={`${friendlyLabel} preview`} />
-              : <img src={displayUrl} alt={`${friendlyLabel} preview`} />)
-          : <div className="v-ch-account-media-picker-empty">No image</div>}
-      </div>
+      {!hidePreview ? (
+        <div className={`v-ch-account-media-picker-preview kind-${kind}`}>
+          {displayUrl
+            ? (kind === "banner"
+                ? <div className="v-ch-account-media-picker-banner" style={{ backgroundImage: `url("${displayUrl}")` }} aria-label={`${friendlyLabel} preview`} />
+                : <img src={displayUrl} alt={`${friendlyLabel} preview`} />)
+            : <div className="v-ch-account-media-picker-empty">No image</div>}
+        </div>
+      ) : null}
       <div className="v-ch-account-media-picker-controls">
         <button type="button" className="v-sheet-btn secondary" onClick={handleChoose} disabled={busy || disabled}>
           {busy ? "Uploading..." : displayUrl ? "Replace" : "Upload"}

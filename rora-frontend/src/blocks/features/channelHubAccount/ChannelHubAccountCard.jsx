@@ -9,12 +9,46 @@
 // so future styles (anonymous, future creator variants) can ship by
 // adding CSS, not JSX.
 
+import { useMemo, useState } from "react";
 import { ensureSafeUrl, initialFromName, normalizeChannelHubLinks } from "./helpers.js";
 import { getStyleVariant } from "./styleVariants.js";
 
 function roleLabel(role) {
   if (!role) return "MEMBER";
-  return String(role).toUpperCase().slice(0, 6);
+  return String(role).toUpperCase().slice(0, 12);
+}
+
+function humanRole(role) {
+  const raw = String(role || "member").toLowerCase();
+  if (raw === "owner") return "Owner";
+  if (raw === "mod" || raw === "moderator") return "Mod";
+  return "Member";
+}
+
+function slugFromName(name) {
+  const slug = String(name || "member")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  return `@${slug || "member"}`;
+}
+
+function formatDate(value) {
+  if (!value) return "Unknown";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown";
+  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function gradientIndex(seed) {
+  const raw = String(seed || "channel-hub-account");
+  let hash = 0;
+  for (let i = 0; i < raw.length; i += 1) {
+    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % 6;
 }
 
 // blueprint §9.5 — workspace_compact prefers hostname-only link labels
@@ -30,8 +64,7 @@ function hostnameOrUrl(url) {
 }
 function linkLabelFor(style, link) {
   if (link?.label) return link.label;
-  if (style === "workspace_compact") return hostnameOrUrl(link?.url) || link?.url || "";
-  return link?.url || "";
+  return hostnameOrUrl(link?.url) || link?.url || "";
 }
 
 const BADGE_LABELS = {
@@ -57,6 +90,7 @@ export default function ChannelHubAccountCard({
 }) {
   const variant = getStyleVariant(style || policy?.style);
   const initials = initialFromName(profile?.displayName);
+  const [copied, setCopied] = useState(false);
 
   // blueprint §7.8 — moderation flags on a field render as a placeholder
   // (`under review`) for non-owner non-self viewers. The serializer
@@ -74,13 +108,37 @@ export default function ChannelHubAccountCard({
   // Optional-field visibility is policy-driven for non-self viewers and
   // unconditionally available for self-view (the sheet decides which
   // mode we render in). The card itself just honors what it's handed.
-  const showBanner = !!profile?.banner && variant.hasBanner;
+  const showBanner = variant.hasBanner;
   const showBio    = !!profile?.bio || fieldHiddenForViewer("bio");
   const safePfp = ensureSafeUrl(profile?.pfp);
   const safeBanner = ensureSafeUrl(profile?.banner);
   const safeLinks = normalizeChannelHubLinks(profile?.links);
   const showLinks  = safeLinks.length > 0 || fieldHiddenForViewer("links");
   const safeBadges = normalizeCardBadges(badges);
+  const identifier = profile?.metadata?.identifier || "";
+  const gradientSeed = profile?.subaccountId || identifier || profile?.userId || profile?.displayName;
+  const gradient = useMemo(() => gradientIndex(gradientSeed), [gradientSeed]);
+  const role = String(profile?.role || "member").toLowerCase();
+  const roleBadges = [
+    role === "owner" ? "owner" : null,
+    (role === "mod" || role === "moderator") ? "mod" : null,
+  ].filter(Boolean);
+  const metadataRows = [
+    { key: "joined", label: "joined", value: formatDate(profile?.joinedAt) },
+    { key: "identifier", label: "identifier", value: identifier || "Unavailable", mono: true },
+    { key: "role", label: "role", value: humanRole(profile?.role) },
+  ];
+
+  const copyIdentifier = async () => {
+    if (!identifier) return;
+    try {
+      await navigator.clipboard.writeText(identifier);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   if (state === "loading") {
     return (
@@ -117,12 +175,19 @@ export default function ChannelHubAccountCard({
         <div
           className="v-ch-account-banner has-image"
           style={{ backgroundImage: `url("${safeBanner}")` }}
-          aria-hidden="true"
-        />
+        >
+          <IdentifierChip identifier={identifier} copied={copied} onCopy={copyIdentifier} />
+        </div>
       ) : null}
       {fieldHiddenForViewer("banner") && variant.hasBanner ? (
-        <div className="v-ch-account-banner v-ch-account-banner--review" aria-label="Banner under review">
+        <div className="v-ch-account-banner v-ch-account-banner--review" data-gradient={gradient} aria-label="Banner under review">
+          <IdentifierChip identifier={identifier} copied={copied} onCopy={copyIdentifier} />
           <span>{placeholder}</span>
+        </div>
+      ) : null}
+      {showBanner && !safeBanner && !fieldHiddenForViewer("banner") ? (
+        <div className="v-ch-account-banner" data-gradient={gradient}>
+          <IdentifierChip identifier={identifier} copied={copied} onCopy={copyIdentifier} />
         </div>
       ) : null}
 
@@ -136,13 +201,21 @@ export default function ChannelHubAccountCard({
           <strong className="v-ch-account-name">
             {fieldHiddenForViewer("displayName") ? placeholder : (profile?.displayName || "Member")}
           </strong>
-          <span className="v-ch-account-identifier" title={profile?.metadata?.identifier || ""}>
-            {profile?.metadata?.identifier || ""}
+          <span className="v-ch-account-handle">
+            {slugFromName(profile?.displayName)}
           </span>
+          <div className="v-ch-account-role-row">
+            {roleBadges.length ? roleBadges.map((badge) => (
+              <span key={badge} className="v-member-role-chip" data-role={badge}>
+                {roleLabel(badge)}
+              </span>
+            )) : (
+              <span className="v-member-role-chip" data-role="member">
+                {roleLabel(profile?.role)}
+              </span>
+            )}
+          </div>
         </div>
-        <span className="v-member-role-chip" data-role={profile?.role || "member"}>
-          {roleLabel(profile?.role)}
-        </span>
       </div>
 
       {state === "deactivated" ? (
@@ -175,8 +248,35 @@ export default function ChannelHubAccountCard({
         </div>
       ) : null}
 
+      <div className="v-ch-account-metadata" data-role="account-metadata">
+        {metadataRows.map((row) => (
+          <div key={row.key} className="v-ch-account-metadata-row" data-meta-key={row.key}>
+            <span className="v-ch-account-metadata-label">{row.label}</span>
+            <span className="v-ch-account-metadata-value" data-mono={row.mono ? "true" : "false"}>
+              {row.value}
+            </span>
+          </div>
+        ))}
+      </div>
+
       <ExtraFields policy={policy} profile={profile} isSelf={isSelf} />
     </div>
+  );
+}
+
+function IdentifierChip({ identifier, copied, onCopy }) {
+  if (!identifier) return null;
+  return (
+    <button
+      type="button"
+      className="v-ch-account-identifier-chip"
+      onClick={onCopy}
+      title={copied ? "Copied identifier" : identifier}
+      aria-label={copied ? "Copied identifier" : "Copy identifier"}
+    >
+      <span>{identifier}</span>
+      {copied ? <em>Copied identifier</em> : null}
+    </button>
   );
 }
 
