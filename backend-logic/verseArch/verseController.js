@@ -256,6 +256,49 @@ router.post("/settings/profile-media", requireAuth, upload.single("file"), attac
 // PATCH /verses/settings
 router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), attachVerseRuntimeContext, verseService.patchVerseSettings);
 
+// Channel Hub subaccount account contract (blueprint: docs/parking2.md
+// §§12,16). The dedicated path enforces the strict patch schema; the
+// legacy `/settings` PATCH path above keeps working for one release cycle
+// for Channel Hub callers, routed internally through the same service.
+//
+//   PATCH /verses/:verseId/accounts/me
+//
+// Body validated inline inside the handler so the structured
+// `{ reason, field }` payload from the schema reaches the client.
+router.patch(
+  "/:verseId/accounts/me",
+  requireAuth,
+  rateLimit("vaccount_patch", 60, 10),
+  attachVerseRuntimeContext,
+  verseService.patchMyChannelHubAccountHandler,
+);
+
+// GET /verses/:verseId/accounts/:subaccountId — dedicated read endpoint
+// (blueprint §12.2). Member-only gate; non-members get 403 unless the
+// verse policy explicitly opens public preview (deferred for v1). The
+// response is projected through `publicFields` for non-self viewers; the
+// self viewer sees their full editable surface for the overlay.
+router.get(
+  "/:verseId/accounts/:subaccountId",
+  requireAuth,
+  rateLimit("vaccount_read", 60, 120),
+  attachVerseRuntimeContext,
+  verseService.getChannelHubAccountHandler,
+);
+
+// POST /verses/:verseId/members/:subaccountId/moderate — Channel Hub
+// Member Moderation surface (blueprint §7.4, parking3 §15.1). Owner/mod
+// gated; owner-only actions (ban/unban/set_role) enforced in the
+// service. Single endpoint dispatches by `action` to keep the wire
+// surface narrow; each action carries its own validated payload.
+router.post(
+  "/:verseId/members/:subaccountId/moderate",
+  requireAuth,
+  rateLimit("vmember_mod", 60, 30),
+  attachVerseRuntimeContext,
+  verseService.moderateChannelHubMemberHandler,
+);
+
 // PUT /verses/settings
 router.put("/settings", requireAuth, attachVerseRuntimeContext, verseService.replaceVerseSettings);
 

@@ -8,6 +8,7 @@ import { FileI, SendI } from "../../assets/svg.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
 import RestrictedComposerBlock from "./restrictedComposerBlock.jsx";
 import ChannelEmptyStateBlock from "./channelEmptyStateBlock.jsx";
+import MentionRichText from "../../main/components/MentionRichText.jsx";
 import "../../verse.css";
 
 // PHASE 11UX v2 — pick the right channel-empty variant from the active
@@ -107,7 +108,7 @@ function safeLower(value) {
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, currentUserRole, verseRooms } = useVerse();
+  const { emitIntent, currentUserRole, verseRooms, rawPayload, verseManifest } = useVerse();
   const runtime = useVerseRuntime();
   const chatPresencePolicy = useVerseBehavior("chat.presence");
   const atmosphere = ui?.atmosphere || "open";
@@ -371,9 +372,62 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     emitIntent({ type, from: "ChatBlock", payload, meta });
   }, [emitIntent]);
 
+  // blueprint §6 — username/displayName → member lookup for mention
+  // clicks. The rail payload is the single source we have client-side;
+  // a missing match falls back to a server lookup if the mention syntax
+  // ever evolves to include subaccount_id.
+  const memberByHandle = useMemo(() => {
+    const list = Array.isArray(rawPayload?.verse?.members) ? rawPayload.verse.members : [];
+    const map = new Map();
+    for (const m of list) {
+      const candidates = [m.username, m.display_name, m.displayName, m.name]
+        .filter((v) => typeof v === "string" && v.trim().length)
+        .map((v) => v.trim().toLowerCase());
+      for (const c of candidates) {
+        if (!map.has(c)) map.set(c, m);
+      }
+    }
+    return map;
+  }, [rawPayload?.verse?.members]);
+
+  // blueprint §9.3 — anonymous_compact suppresses DM/mention deep-links so
+  // the identifier never leaks the `ch-{verseId}-{userId}` shape via an
+  // overlay open. The serializer also redacts the identifier, but
+  // gating the click here avoids even the empty-state UI.
+  const anonymousMode = verseManifest?.runtime?.channelHubAccount?.style === "anonymous_compact";
+  const onMentionClick = useCallback((username) => {
+    if (!username || verseType !== "channel_hub" || anonymousMode) return;
+    const key = String(username).trim().toLowerCase();
+    const member = memberByHandle.get(key);
+    if (!member) return;
+    emitIntent({
+      type: "OPEN_CHANNEL_HUB_ACCOUNT",
+      from: "ChatBlock.mention",
+      payload: { member },
+    });
+  }, [emitIntent, memberByHandle, verseType, anonymousMode]);
+
   const openProfileFromMessage = useCallback((message) => {
     const subAccId = message?.senderSubAccId;
     if (!subAccId) return;
+    // blueprint §6 — the chat author chip is one of the six Channel Hub
+    // overlay entry points. Route through OPEN_CHANNEL_HUB_ACCOUNT so the
+    // Channel Hub policy / publicFields / styles all apply. Non-channel
+    // verses keep the legacy OPEN_USER_OVERLAY behavior.
+    if (verseType === "channel_hub") {
+      emitIntent({
+        type: "OPEN_CHANNEL_HUB_ACCOUNT",
+        from: "ChatBlock",
+        payload: {
+          member: {
+            subaccount_id: subAccId,
+            display_name: message?.displayName || null,
+            avatar_url: message?.pfp || null,
+          },
+        },
+      });
+      return;
+    }
     emitIntent({
       type: "OPEN_USER_OVERLAY",
       from: "ChatBlock",
@@ -1049,7 +1103,12 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
               ) : null}
 
               {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
-                <div className="v-chat-text">{m.content}</div>
+                <MentionRichText
+                  text={m.content}
+                  className="v-chat-text"
+                  mentionClassName="v-chat-mention"
+                  onMentionClick={verseType === "channel_hub" ? onMentionClick : undefined}
+                />
               ) : null}
             </div>
           </div>

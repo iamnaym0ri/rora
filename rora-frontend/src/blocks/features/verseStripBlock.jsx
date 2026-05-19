@@ -28,6 +28,7 @@ export default function VerseStripBlock({ ui, data }) {
     verseManifest,
     rawPayload,
     recipeState,
+    userSubAccount,
   } = useVerse();
 
   const resolvedName = useMemo(() => {
@@ -88,6 +89,33 @@ export default function VerseStripBlock({ ui, data }) {
   }, [isOwner, recipeState?.access_requests]);
   const openAccessRequests = () => {
     emitIntent({ type: "OPEN_ACCESS_REQUESTS_SHEET", from: "VerseStripBlock", payload: {} });
+  };
+
+  // blueprint §6 — current-user chip on the Verse strip. Clicking it
+  // opens the Channel Hub account overlay in self-edit mode (`mode:
+  // "self_edit"`), the same overlay the member rail opens. This is the
+  // sixth entry point, and it short-circuits the "find your own row" UX
+  // (especially helpful in large Verses).
+  const selfProfile = userSubAccount?.profiledata || {};
+  const selfDisplayName = String(selfProfile.displayName || selfProfile.name || "").trim();
+  const selfPfp = typeof selfProfile.pfp === "string" ? selfProfile.pfp.trim() : "";
+  const selfInitial = selfDisplayName.slice(0, 1).toUpperCase() || "?";
+  const openMyAccount = () => {
+    emitIntent({
+      type: "OPEN_CHANNEL_HUB_ACCOUNT",
+      from: "VerseStripBlock",
+      payload: {
+        mode: "self_edit",
+        member: {
+          id: userSubAccount?.user_id,
+          subaccount_id: userSubAccount?.id,
+          role: String(currentUserRole || "member"),
+          display_name: selfDisplayName,
+          avatar_url: selfPfp,
+          metadata: selfProfile.metadata || {},
+        },
+      },
+    });
   };
 
   return (
@@ -164,6 +192,21 @@ export default function VerseStripBlock({ ui, data }) {
           Design
         </button>
       )}
+
+      {userSubAccount?.id ? (
+        <button
+          type="button"
+          className="v-verse-strip-account"
+          data-role="self-account-chip"
+          onClick={openMyAccount}
+          title="Open my Channel Hub account"
+          aria-label={`Open your Channel Hub account (${selfDisplayName || "you"})`}
+        >
+          {selfPfp
+            ? <img src={selfPfp} alt="" />
+            : <span className="v-verse-strip-account-initial" aria-hidden="true">{selfInitial}</span>}
+        </button>
+      ) : null}
 
       {isOwner ? (
         <button

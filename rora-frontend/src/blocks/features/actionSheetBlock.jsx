@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
+import ChannelHubAccountSheet from "./channelHubAccount/ChannelHubAccountSheet.jsx";
 import "../../verse.css";
 
 // ─── Sheet registry ────────────────────────────────────────────────────────
@@ -23,70 +24,8 @@ import "../../verse.css";
 // receives `{ payload, ctx, close, refresh }` and returns sheet content.
 // Adding a new sheet = register here + add the component.
 
-function cleanProfileString(value, fallback = "") {
-  const raw = typeof value === "string" ? value.trim() : "";
-  return raw || fallback;
-}
-
-function normalizeChannelHubLinks(value) {
-  return (Array.isArray(value) ? value : [])
-    .map((entry) => {
-      if (typeof entry === "string") {
-        const url = entry.trim();
-        return url ? { label: "", url } : null;
-      }
-      if (!entry || typeof entry !== "object") return null;
-      const url = typeof entry.url === "string" ? entry.url.trim() : "";
-      if (!url) return null;
-      const label = typeof entry.label === "string" ? entry.label.trim() : "";
-      return { label, url };
-    })
-    .filter(Boolean)
-    .slice(0, 6);
-}
-
-function readChannelHubProfile(member, userSubAccount, verseId) {
-  const selfProfile = userSubAccount?.profiledata || {};
-  const isSelfMember = (
-    (member?.subaccount_id != null && userSubAccount?.id != null && Number(member.subaccount_id) === Number(userSubAccount.id)) ||
-    (member?.id != null && userSubAccount?.user_id != null && Number(member.id) === Number(userSubAccount.user_id))
-  );
-  const memberMeta = member?.metadata && typeof member.metadata === "object" ? member.metadata : {};
-  const selfMeta = selfProfile?.metadata && typeof selfProfile.metadata === "object" ? selfProfile.metadata : {};
-  const primaryMeta = isSelfMember ? selfMeta : memberMeta;
-  const fallbackMeta = isSelfMember ? memberMeta : selfMeta;
-  const subaccountId = member?.subaccount_id ?? userSubAccount?.id ?? null;
-  const userId = member?.id ?? userSubAccount?.user_id ?? null;
-  const identifier = cleanProfileString(
-    primaryMeta.identifier || fallbackMeta.identifier,
-    `ch-${verseId || "verse"}-${userId || subaccountId || "member"}`
-  );
-
-  return {
-    userId,
-    subaccountId,
-    role: member?.role || userSubAccount?.membership?.role || "member",
-    displayName: cleanProfileString(
-      isSelfMember
-        ? (selfProfile.displayName || selfProfile.name || member?.display_name || member?.displayName || member?.name)
-        : (member?.display_name || member?.displayName || member?.name || selfProfile.displayName || selfProfile.name),
-      "Member"
-    ),
-    pfp: cleanProfileString(isSelfMember ? (selfProfile.pfp || member?.avatar_url || member?.pfp) : (member?.avatar_url || member?.pfp || selfProfile.pfp), ""),
-    banner: cleanProfileString(isSelfMember ? (selfProfile.banner || member?.banner_url || member?.banner) : (member?.banner_url || member?.banner || selfProfile.banner), ""),
-    bio: isSelfMember
-      ? (typeof selfProfile.bio === "string" ? selfProfile.bio : (typeof member?.bio === "string" ? member.bio : ""))
-      : (typeof member?.bio === "string" ? member.bio : (typeof selfProfile.bio === "string" ? selfProfile.bio : "")),
-    links: normalizeChannelHubLinks(isSelfMember ? (selfProfile.links || member?.links) : (member?.links || selfProfile.links)),
-    metadata: {
-      ...(fallbackMeta || {}),
-      ...(primaryMeta || {}),
-      accountKind: primaryMeta.accountKind || fallbackMeta.accountKind || "channel_hub_member",
-      recipe: primaryMeta.recipe || fallbackMeta.recipe || "channel_hub",
-      identifier,
-    },
-  };
-}
+// Channel Hub profile helpers moved to
+// `./channelHubAccount/helpers.js`. The sheet imports them where needed.
 
 function InviteSheet({ ctx, close }) {
   const [days, setDays] = useState(7);
@@ -934,6 +873,30 @@ function AccessRequestsSheet({ ctx, close }) {
     });
   }, [recipeState?.access_requests]);
 
+  // parking3 §15.5 — applicant rows now open the Channel Hub account
+  // overlay with a synthetic "pending" seed (no fetch, since the
+  // applicant hasn't joined yet and no subaccount row exists). The
+  // overlay renders the seeded card and hides edit affordances because
+  // `isSelf === false` and `subaccount_id == null`.
+  const openApplicantOverlay = useCallback(
+    (req) => {
+      emitIntent({
+        type: "OPEN_CHANNEL_HUB_ACCOUNT",
+        from: "AccessRequestsSheet",
+        payload: {
+          member: {
+            id: req.user_id || null,
+            subaccount_id: null,
+            display_name: req.username || req.display_name || `user #${req.user_id}`,
+            role: "pending",
+            badges: [],
+          },
+        },
+      });
+    },
+    [emitIntent],
+  );
+
   if (!ctx.isOwner) {
     return (
       <div className="v-sheet-body">
@@ -969,41 +932,72 @@ function AccessRequestsSheet({ ctx, close }) {
       {requests.length > 0 && (
         <div className="v-sheet-row" data-role="access-requests-list">
           {requests.map((req) => (
-            <div
+            <button
+              type="button"
               key={req.id}
-              className="v-sheet-pin-item"
+              className="v-sheet-pin-item v-sheet-pin-item-button"
               data-role="access-request-item"
               data-status={req.status || "pending"}
               data-request-id={req.id}
+              onClick={() => openApplicantOverlay(req)}
+              title="Open applicant card"
+              style={{
+                textAlign: "left",
+                width: "100%",
+                background: "transparent",
+                border: "1px solid rgba(255,255,255,0.08)",
+                color: "inherit",
+                cursor: "pointer",
+              }}
             >
               <div className="v-sheet-pin-kind">
                 {String(req.status || "pending").toUpperCase()} · channel #{req.channel_id}
               </div>
               {req.note && <div className="v-sheet-pin-body">{req.note}</div>}
               <div className="v-sheet-pin-body" style={{ opacity: 0.7 }}>
-                Requested by user #{req.user_id}
+                Requested by {req.username || `user #${req.user_id}`}
               </div>
               {String(req.status || "pending") === "pending" && (
                 <div className="v-sheet-foot" style={{ marginTop: 8 }}>
-                  <button
-                    type="button"
+                  <span
+                    role="button"
+                    tabIndex={0}
                     className="v-sheet-btn secondary"
                     data-role="access-request-deny"
-                    onClick={() => dispatch("DENY_ACCESS_REQUEST", req)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dispatch("DENY_ACCESS_REQUEST", req);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.stopPropagation();
+                        dispatch("DENY_ACCESS_REQUEST", req);
+                      }
+                    }}
                   >
                     Deny
-                  </button>
-                  <button
-                    type="button"
+                  </span>
+                  <span
+                    role="button"
+                    tabIndex={0}
                     className="v-sheet-btn primary"
                     data-role="access-request-approve"
-                    onClick={() => dispatch("APPROVE_ACCESS_REQUEST", req)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dispatch("APPROVE_ACCESS_REQUEST", req);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.stopPropagation();
+                        dispatch("APPROVE_ACCESS_REQUEST", req);
+                      }
+                    }}
                   >
                     Approve
-                  </button>
+                  </span>
                 </div>
               )}
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -1012,6 +1006,216 @@ function AccessRequestsSheet({ ctx, close }) {
       </div>
     </div>
   );
+}
+
+// blueprint §7.4 — Channel Hub Member Moderation Sheet. Reached from
+// `OPEN_MEMBER_MODERATION_SHEET` dispatched by the account overlay's
+// "Member tools" footer. Hits the dedicated moderation endpoint
+// `POST /verses/:id/members/:subAccId/moderate`. Mods see only the
+// subset of actions they are allowed to perform; owner-only actions
+// (ban/unban/set_role) are hidden for mod viewers and the backend
+// rejects them defensively if a forged client still tries.
+function MemberModerationSheet({ payload, ctx, close }) {
+  const { emitIntent } = useVerse();
+  const target = useMemo(() => ({
+    subaccount_id: Number(payload?.subaccount_id || 0) || null,
+    user_id:       Number(payload?.user_id || 0) || null,
+    display_name:  payload?.display_name || null,
+    role:          payload?.role || "member",
+  }), [payload]);
+
+  const viewerRole = String(ctx?.currentUserRole || "").toLowerCase();
+  const viewerIsOwner = viewerRole === "owner" || ctx?.isOwner === true;
+  const viewerIsModerator = viewerIsOwner || viewerRole === "mod" || viewerRole === "moderator";
+
+  const [action, setAction] = useState("mute");
+  const [note, setNote] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState(60);
+  const [targetRole, setTargetRole] = useState(target.role === "mod" ? "member" : "mod");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [doneMessage, setDoneMessage] = useState(null);
+
+  const availableActions = useMemo(() => {
+    const list = [
+      { key: "mute",     label: "Mute" },
+      { key: "unmute",   label: "Unmute" },
+      { key: "kick",     label: "Kick" },
+    ];
+    if (viewerIsOwner) {
+      list.push(
+        { key: "ban",      label: "Ban" },
+        { key: "unban",    label: "Unban" },
+        { key: "set_role", label: target.role === "mod" ? "Demote to member" : "Promote to mod" },
+      );
+    }
+    return list;
+  }, [viewerIsOwner, target.role]);
+
+  const submit = useCallback(async () => {
+    if (!ctx?.verseId || !target.subaccount_id) return;
+    setSubmitting(true);
+    setErrorMessage(null);
+    setDoneMessage(null);
+    const body = { action };
+    if (note.trim()) body.note = note.trim().slice(0, 280);
+    if (action === "mute") body.durationMinutes = Number(durationMinutes) || 60;
+    if (action === "set_role") body.targetRole = targetRole;
+
+    try {
+      const res = await axios.post(
+        `/verses/${ctx.verseId}/members/${target.subaccount_id}/moderate`,
+        body,
+      );
+      if (!res?.data?.ok) {
+        throw new Error(res?.data?.error || "Moderation failed");
+      }
+      setDoneMessage(`${actionVerbPast(action)} ${target.display_name || `#${target.subaccount_id}`}.`);
+      emitIntent({
+        type: "REFRESH_VERSE_MEMBERS",
+        from: "MemberModerationSheet",
+        payload: { verseId: ctx.verseId, subaccount_id: target.subaccount_id },
+      });
+    } catch (err) {
+      const data = err?.response?.data;
+      const message = data?.error || data?.message || err?.message || "Moderation failed";
+      setErrorMessage(message);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [action, note, durationMinutes, targetRole, ctx?.verseId, target, emitIntent]);
+
+  if (!viewerIsModerator) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-locked">
+          Only owners or moderators can use Member tools.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!target.subaccount_id) {
+    return (
+      <div className="v-sheet-body">
+        <div className="v-sheet-row" data-role="sheet-error">
+          Missing target member id.
+        </div>
+        <div className="v-sheet-foot">
+          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="v-sheet-body" data-role="member-moderation">
+      <div className="v-sheet-row v-sheet-hint" data-role="member-moderation-target">
+        <div><strong>Target:</strong> {target.display_name || `#${target.subaccount_id}`} ({target.role})</div>
+        <div style={{ opacity: 0.7 }}>Your role: {viewerRole || "—"}</div>
+      </div>
+
+      <div className="v-sheet-row" data-role="member-moderation-action">
+        <label htmlFor="memmod-action" style={{ display: "block", marginBottom: 4 }}>Action</label>
+        <select
+          id="memmod-action"
+          value={action}
+          onChange={(e) => setAction(e.target.value)}
+          disabled={submitting}
+          style={{ width: "100%" }}
+        >
+          {availableActions.map((entry) => (
+            <option key={entry.key} value={entry.key}>{entry.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {action === "mute" ? (
+        <div className="v-sheet-row" data-role="member-moderation-duration">
+          <label htmlFor="memmod-duration" style={{ display: "block", marginBottom: 4 }}>Duration (minutes)</label>
+          <input
+            id="memmod-duration"
+            type="number"
+            min={1}
+            max={60 * 24 * 30}
+            value={durationMinutes}
+            onChange={(e) => setDurationMinutes(e.target.value)}
+            disabled={submitting}
+            style={{ width: "100%" }}
+          />
+        </div>
+      ) : null}
+
+      {action === "set_role" ? (
+        <div className="v-sheet-row" data-role="member-moderation-role">
+          <label htmlFor="memmod-role" style={{ display: "block", marginBottom: 4 }}>New role</label>
+          <select
+            id="memmod-role"
+            value={targetRole}
+            onChange={(e) => setTargetRole(e.target.value)}
+            disabled={submitting}
+            style={{ width: "100%" }}
+          >
+            <option value="member">Member</option>
+            <option value="mod">Mod</option>
+          </select>
+        </div>
+      ) : null}
+
+      <div className="v-sheet-row" data-role="member-moderation-note">
+        <label htmlFor="memmod-note" style={{ display: "block", marginBottom: 4 }}>Note (optional)</label>
+        <textarea
+          id="memmod-note"
+          rows={2}
+          maxLength={280}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          disabled={submitting}
+          style={{ width: "100%" }}
+        />
+      </div>
+
+      {errorMessage ? (
+        <div className="v-sheet-row v-sheet-hint" data-role="member-moderation-error" style={{ color: "#c0392b" }}>
+          {errorMessage}
+        </div>
+      ) : null}
+
+      {doneMessage ? (
+        <div className="v-sheet-row v-sheet-hint" data-role="member-moderation-done">
+          {doneMessage}
+        </div>
+      ) : null}
+
+      <div className="v-sheet-foot">
+        <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={submitting}>Close</button>
+        <button
+          type="button"
+          className="v-sheet-btn primary"
+          onClick={submit}
+          disabled={submitting}
+          data-role="member-moderation-submit"
+        >
+          {submitting ? "Applying…" : "Apply"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function actionVerbPast(action) {
+  switch (action) {
+    case "mute":     return "Muted";
+    case "unmute":   return "Unmuted";
+    case "kick":     return "Kicked";
+    case "ban":      return "Banned";
+    case "unban":    return "Unbanned";
+    case "set_role": return "Role changed for";
+    default:         return "Applied to";
+  }
 }
 
 // PHASE 11UX Phase 3 — Pinned panel. Read-only listing for members;
@@ -1200,6 +1404,19 @@ function DesignCustomizeSheet({ ctx, close }) {
       {Array.isArray(allow.channelRowStyle) && renderSelect("channelRowStyle", allow.channelRowStyle, "Channel row")}
       {Array.isArray(allow.memberRailStyle) && renderSelect("memberRailStyle", allow.memberRailStyle, "Member rail")}
       {Array.isArray(allow.navigationSkin)  && renderSelect("navigationSkin",  allow.navigationSkin,  "Navigation")}
+      {/*
+        Channel Hub account style swap. Only renders when the recipe
+        allows the control AND the active variant exposes more than one
+        style — `Creator/Fan Hub` for example locks to `creator_card`.
+      */}
+      {Array.isArray(allow.accountStyle)
+        && Array.isArray(verseManifest?.runtime?.channelHubAccount?.allowedAccountStyles)
+        && verseManifest.runtime.channelHubAccount.allowedAccountStyles.length > 1
+        && renderSelect(
+            "accountStyle",
+            verseManifest.runtime.channelHubAccount.allowedAccountStyles,
+            "Member card style",
+          )}
       {allow.accent && allow.accent.type === "hex" && (
         <div className="v-sheet-row">
           <label className="v-sheet-label">Accent override (#RRGGBB)</label>
@@ -1443,207 +1660,11 @@ function MemberListSheet({ ctx, close }) {
   );
 }
 
-function ChannelHubAccountSheet({ payload, ctx, close }) {
-  const {
-    userSubAccount,
-    patchUserSubAccount,
-    refetchVerseSettings,
-  } = useVerse();
-  const member = payload?.member || null;
-  const profile = useMemo(
-    () => readChannelHubProfile(member, userSubAccount, ctx?.verseId),
-    [member, userSubAccount, ctx?.verseId]
-  );
-  const isSelf = (
-    (profile.subaccountId != null && userSubAccount?.id != null && Number(profile.subaccountId) === Number(userSubAccount.id)) ||
-    (profile.userId != null && userSubAccount?.user_id != null && Number(profile.userId) === Number(userSubAccount.user_id))
-  );
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(() => ({
-    displayName: profile.displayName,
-    pfp: profile.pfp,
-    banner: profile.banner,
-    bio: profile.bio,
-    linksText: profile.links.map((l) => `${l.label ? `${l.label} | ` : ""}${l.url}`).join("\n"),
-  }));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    setDraft({
-      displayName: profile.displayName,
-      pfp: profile.pfp,
-      banner: profile.banner,
-      bio: profile.bio,
-      linksText: profile.links.map((l) => `${l.label ? `${l.label} | ` : ""}${l.url}`).join("\n"),
-    });
-  }, [profile]);
-
-  const initials = String(profile.displayName || "?").trim().slice(0, 1).toUpperCase();
-  const links = editing
-    ? normalizeChannelHubLinks(
-        String(draft.linksText || "")
-          .split("\n")
-          .map((line) => {
-            const parts = line.split("|");
-            if (parts.length > 1) {
-              return { label: parts[0].trim(), url: parts.slice(1).join("|").trim() };
-            }
-            return { label: "", url: line.trim() };
-          })
-      )
-    : profile.links;
-
-  const onSave = async () => {
-    if (!isSelf || busy) return;
-    const displayName = cleanProfileString(draft.displayName, profile.displayName);
-    if (!displayName) {
-      setError("Display name is required.");
-      return;
-    }
-
-    setBusy(true);
-    setError("");
-    try {
-      const patch = {
-        profile: {
-          displayName,
-          pfp: cleanProfileString(draft.pfp, ""),
-          banner: cleanProfileString(draft.banner, ""),
-          bio: String(draft.bio || "").slice(0, 400),
-          links,
-          metadata: profile.metadata,
-        },
-      };
-      const res = await axios.patch("/verses/settings", {
-        verseType: userSubAccount?.versetype || ctx?.verseType || "channel_hub",
-        verseId: ctx?.verseId,
-        patch,
-      });
-      if (res?.data?.subAccount) {
-        patchUserSubAccount?.((prev) => (
-          prev
-            ? {
-                ...prev,
-                ...res.data.subAccount,
-                membership: res.data.subAccount.membership ?? prev.membership,
-              }
-            : res.data.subAccount
-        ));
-      }
-      refetchVerseSettings?.();
-      setEditing(false);
-    } catch (e) {
-      setError(e?.response?.data?.error || "Failed to save account.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="v-sheet-body v-ch-account" data-role="channel-hub-account">
-      <div className="v-ch-account-card">
-        <div
-          className={`v-ch-account-banner ${profile.banner ? "has-image" : ""}`}
-          style={profile.banner ? { backgroundImage: `url("${profile.banner}")` } : undefined}
-        />
-        <div className="v-ch-account-main">
-          <div className="v-ch-account-avatar">
-            {profile.pfp ? <img src={profile.pfp} alt="" /> : <span>{initials}</span>}
-          </div>
-          <div className="v-ch-account-title">
-            <strong>{profile.displayName}</strong>
-            <span>{profile.metadata.identifier}</span>
-          </div>
-          <span className="v-member-role-chip">{String(profile.role || "member").toUpperCase().slice(0, 3)}</span>
-        </div>
-        {profile.bio ? <p className="v-ch-account-bio">{profile.bio}</p> : null}
-        {links.length > 0 && (
-          <div className="v-ch-account-links">
-            {links.map((link, index) => (
-              <a key={`${link.url}-${index}`} href={link.url} target="_blank" rel="noreferrer">
-                {link.label || link.url}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {isSelf && !editing && (
-        <div className="v-sheet-foot">
-          <button type="button" className="v-sheet-btn secondary" onClick={close}>Close</button>
-          <button type="button" className="v-sheet-btn primary" onClick={() => setEditing(true)}>Edit account</button>
-        </div>
-      )}
-
-      {isSelf && editing && (
-        <>
-          <div className="v-sheet-row">
-            <label className="v-sheet-label">Display name</label>
-            <input
-              className="v-sheet-input"
-              maxLength={80}
-              value={draft.displayName}
-              onChange={(e) => setDraft((prev) => ({ ...prev, displayName: e.target.value }))}
-              disabled={busy}
-            />
-          </div>
-          <div className="v-sheet-row">
-            <label className="v-sheet-label">Profile image URL</label>
-            <input
-              className="v-sheet-input"
-              value={draft.pfp}
-              onChange={(e) => setDraft((prev) => ({ ...prev, pfp: e.target.value }))}
-              disabled={busy}
-            />
-          </div>
-          <div className="v-sheet-row">
-            <label className="v-sheet-label">Banner URL optional</label>
-            <input
-              className="v-sheet-input"
-              value={draft.banner}
-              onChange={(e) => setDraft((prev) => ({ ...prev, banner: e.target.value }))}
-              disabled={busy}
-            />
-          </div>
-          <div className="v-sheet-row">
-            <label className="v-sheet-label">Bio optional</label>
-            <textarea
-              className="v-sheet-input v-sheet-textarea"
-              maxLength={400}
-              value={draft.bio}
-              onChange={(e) => setDraft((prev) => ({ ...prev, bio: e.target.value }))}
-              disabled={busy}
-            />
-          </div>
-          <div className="v-sheet-row">
-            <label className="v-sheet-label">Links optional</label>
-            <textarea
-              className="v-sheet-input v-sheet-textarea"
-              placeholder={"Label | https://example.com\nhttps://example.com"}
-              value={draft.linksText}
-              onChange={(e) => setDraft((prev) => ({ ...prev, linksText: e.target.value }))}
-              disabled={busy}
-            />
-          </div>
-          {error && <div className="v-sheet-error" data-role="sheet-error">{error}</div>}
-          <div className="v-sheet-foot">
-            <button type="button" className="v-sheet-btn secondary" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
-            <button type="button" className="v-sheet-btn primary" onClick={onSave} disabled={busy}>
-              {busy ? "Saving..." : "Save"}
-            </button>
-          </div>
-        </>
-      )}
-
-      {!isSelf && (
-        <div className="v-sheet-foot">
-          <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
-        </div>
-      )}
-    </div>
-  );
-}
+// Channel Hub subaccount overlay moved to
+// `./channelHubAccount/ChannelHubAccountSheet.jsx`. The dedicated module
+// owns the policy resolver, the 5-style card, the self-edit form, the
+// pfp/banner media picker, and the links editor. Imported at the top of
+// this file and wired into the sheet registry below.
 
 // parking2 §3.5 — Real Channel Hub support status sheet. Reads the
 // supportState block the compiler stamps onto the manifest (chat,
@@ -1966,9 +1987,32 @@ function renderMetric(m) {
 // returns `available: false` (table not migrated yet) the sheet shows
 // the honest unavailable state instead of fake data.
 function ModerationQueueSheet({ ctx, close }) {
+  const { emitIntent } = useVerse();
   const allowed = ctx?.isOwner
     || String(ctx?.currentUserRole || "").toLowerCase() === "mod"
     || String(ctx?.currentUserRole || "").toLowerCase() === "moderator";
+
+  // parking3 §15.6 — moderation queue entry point into the account
+  // overlay. Reports carry `reported_user_id` and (when scoped to a
+  // user) enough display info to seed the card without a fetch. The
+  // overlay renders the seed-only state when `subaccount_id` is null
+  // (same path as access-request applicants).
+  const openReportedAccount = useCallback((report) => {
+    if (!report?.reported_user_id) return;
+    emitIntent({
+      type: "OPEN_CHANNEL_HUB_ACCOUNT",
+      from: "ModerationQueueSheet",
+      payload: {
+        member: {
+          id: report.reported_user_id,
+          subaccount_id: report.reported_subaccount_id || null,
+          display_name: report.reported_display_name || `user #${report.reported_user_id}`,
+          role: "reported",
+          badges: [],
+        },
+      },
+    });
+  }, [emitIntent]);
 
   const [statusFilter, setStatusFilter] = useState("open");
   const [busy, setBusy]       = useState(false);
@@ -2100,6 +2144,17 @@ function ModerationQueueSheet({ ctx, close }) {
                 <div data-role="moderation-queue-details">{r.details}</div>
               )}
               <div data-role="moderation-queue-actions" className="v-sheet-foot">
+                {r.reported_user_id ? (
+                  <button
+                    type="button"
+                    className="v-sheet-btn secondary"
+                    data-action="view-account"
+                    onClick={() => openReportedAccount(r)}
+                    title="Open reported member's account card"
+                  >
+                    View account
+                  </button>
+                ) : null}
                 {r.status === "open" && (
                   <button
                     type="button"
@@ -2494,6 +2549,7 @@ const SHEET_REGISTRY = {
   // parking2 — production-grade command-panel destinations.
   deferredFeature:    { title: "Feature status",         Component: DeferredFeatureSheet },
   memberList:         { title: "Members",                Component: MemberListSheet },
+  memberModeration:   { title: "Member tools",           Component: MemberModerationSheet },
   channelHubAccount:  { title: "Member account",         Component: ChannelHubAccountSheet },
   supportStatus:      { title: "Support status",         Component: SupportStatusSheet },
   recipeDiagnostics:  { title: "Recipe diagnostics",     Component: RecipeDiagnosticsSheet },

@@ -527,14 +527,25 @@ export async function updateProfileDataForSubAccId(subAccId, profileDataPatch = 
 
   if (error) throw error;
 
-  // Fire-and-forget: moderation check on verse profile content
+  // Fire-and-forget: moderation check on verse profile content. blueprint
+  // §7 + §13.1 — text moderation covers displayName + bio + link labels +
+  // link URLs; media moderation covers pfp + banner. The hook itself
+  // logs its own failures via logger.error and never throws to the caller,
+  // so a moderation outage cannot block a profile save.
+  const pd = data.profiledata || {};
+  const linksList = Array.isArray(pd.links) ? pd.links : [];
+  const linkLabels = linksList.map((l) => (l && typeof l.label === "string") ? l.label : "").filter(Boolean);
+  const linkUrls   = linksList.map((l) => (l && typeof l.url   === "string") ? l.url   : "").filter(Boolean);
+  const textParts = [pd.displayName, pd.bio, ...linkLabels, ...linkUrls].filter(Boolean);
+  const mediaPayload = [pd.pfp, pd.banner, pd.avatarUrl]
+    .filter((v) => typeof v === "string" && v.trim().length);
   moderateVerseProfile({
     userId: data.user_id,
     subaccountId: data.id,
     verseType: data.versetype,
-    textPayload: [data.profiledata?.displayName, data.profiledata?.bio].filter(Boolean).join(" "),
-    mediaPayload: data.profiledata?.avatarUrl ? [data.profiledata.avatarUrl] : null,
-    metadataSnapshot: data.profiledata,
+    textPayload: textParts.length ? textParts.join(" ") : "",
+    mediaPayload: mediaPayload.length ? mediaPayload : null,
+    metadataSnapshot: pd,
   }).catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
 
   return data;
@@ -3041,6 +3052,43 @@ export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
     .eq("subaccount_id", subAccId)
     .eq("status", "active")
     .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchMembershipBySubAccId({ verseId, subAccId }) {
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .eq("verse_id", verseId)
+    .eq("subaccount_id", subAccId)
+    .order("joined_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// Channel Hub Member Moderation primitive (blueprint §7.4, parking3 §15.1).
+// Returns the updated row. Caller is responsible for permission/policy
+// enforcement — this function only writes the columns it is given.
+export async function updateMembershipById({ membershipId, patch }) {
+  const allowed = ["role", "status", "metadata"];
+  const safePatch = {};
+  for (const key of allowed) {
+    if (patch && Object.prototype.hasOwnProperty.call(patch, key)) {
+      safePatch[key] = patch[key];
+    }
+  }
+  if (Object.keys(safePatch).length === 0) {
+    return null;
+  }
+  const { data, error } = await supabase
+    .from("verse_memberships")
+    .update(safePatch)
+    .eq("id", membershipId)
+    .select()
+    .single();
   if (error) throw error;
   return data;
 }

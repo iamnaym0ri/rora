@@ -208,6 +208,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
               { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
               { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
             ],
+            channelHubAccount: {
+              style: 'creator_card',
+              optionalFields: ['banner', 'bio', 'links'],
+              allowedAccountStyles: ['creator_card', 'discord_compact'],
+            },
           },
           private_club: {
             label: 'Private Club',
@@ -219,6 +224,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             suggestedCluster: [
               { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
             ],
+            channelHubAccount: {
+              style: 'private_club_card',
+              optionalFields: ['bio', 'links'],
+              allowedAccountStyles: ['private_club_card', 'discord_compact'],
+            },
           },
           creator_fan_hub: {
             label: 'Creator/Fan Hub',
@@ -231,6 +241,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
               { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
               { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
             ],
+            channelHubAccount: {
+              style: 'creator_card',
+              optionalFields: ['banner', 'bio', 'links'],
+              allowedAccountStyles: ['creator_card'],
+            },
           },
           friend_group: {
             label: 'Friend Group',
@@ -242,6 +257,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             suggestedCluster: [
               { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
             ],
+            channelHubAccount: {
+              style: 'discord_compact',
+              optionalFields: [],
+              allowedAccountStyles: ['discord_compact'],
+            },
           },
           study_project_group: {
             label: 'Study / Project Group',
@@ -254,6 +274,11 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
               { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
               { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
             ],
+            channelHubAccount: {
+              style: 'workspace_compact',
+              optionalFields: ['bio'],
+              allowedAccountStyles: ['workspace_compact', 'discord_compact'],
+            },
           },
         },
         defaultVariant: 'public_community',
@@ -276,6 +301,10 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
           // ships so the design sheet can offer it.
           navigationSkin:  ['rails', 'rails_dense'],
           banner:          { type: 'url' },
+          // Channel Hub subaccount card style. Owner can swap within the
+          // variant's allowedAccountStyles via the Design sheet. Compiler
+          // drops the override if it isn't permitted by the active variant.
+          accountStyle:    ['discord_compact', 'creator_card', 'private_club_card', 'workspace_compact', 'anonymous_compact'],
         },
         regionPolicy: {
           shape: 'four_region_chat',

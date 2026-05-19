@@ -772,6 +772,18 @@ function buildManifest({
       // sheet uses this to render an "Apply preset" dropdown; each
       // preset compiles into a recipe-safe designProfile fragment.
       designPresets: listDesignPresets(),
+      // Channel Hub subaccount policy. Resolved per variant; the owner
+      // may override `style` within `allowedAccountStyles` via the Design
+      // sheet (compiler drops the override if it isn't permitted). The
+      // overlay reads `runtime.channelHubAccount` to drive required/optional
+      // fields, caps, identifier mode, and which card style to render.
+      // Omitted for non-channel_hub recipes so the FE falls back to a
+      // compact minimum.
+      channelHubAccount: buildChannelHubAccountPolicy({
+        recipeKey,
+        variant,
+        designProfile,
+      }),
     },
     capabilities: {
       boards:        features.boards === true,
@@ -1370,6 +1382,101 @@ function buildFirstRunTasks(recipe, recipeStarter) {
     { key: 'copy-invite', label: 'Copy invite',   hint: 'Send your invite link to your first members.',  intent: 'OPEN_INVITE_SHEET' },
     { key: 'post-first',  label: 'Post first message', hint: 'Get the conversation started.',          intent: 'FOCUS_COMPOSER' },
   ];
+}
+
+// Channel Hub subaccount runtime policy. Resolved from the recipe variant's
+// `channelHubAccount` block. The owner can override `style` within the
+// variant's `allowedAccountStyles` via the Design sheet; that override
+// arrives via `designProfile.accountStyle`. Unknown overrides are dropped
+// silently here (the design resolver already warned the owner).
+//
+// Returns `null` for non-channel_hub recipes or when no variant policy is
+// declared — the FE falls back to a `discord_compact` minimum in that case.
+function buildChannelHubAccountPolicy({ recipeKey, variant, designProfile }) {
+  if (recipeKey !== 'channel_hub') return null;
+  const policy = variant && variant.channelHubAccount;
+  if (!policy || typeof policy !== 'object') return null;
+
+  const allowedAccountStyles = Array.isArray(policy.allowedAccountStyles) && policy.allowedAccountStyles.length
+    ? policy.allowedAccountStyles.slice()
+    : ['discord_compact'];
+
+  const variantDefaultStyle = typeof policy.style === 'string' && allowedAccountStyles.includes(policy.style)
+    ? policy.style
+    : allowedAccountStyles[0];
+
+  const ownerOverride = designProfile && typeof designProfile.accountStyle === 'string'
+    ? designProfile.accountStyle
+    : null;
+  const resolvedStyle = ownerOverride && allowedAccountStyles.includes(ownerOverride)
+    ? ownerOverride
+    : variantDefaultStyle;
+
+  const optionalFields = Array.isArray(policy.optionalFields) ? policy.optionalFields.slice() : [];
+  const editableFields = ['displayName', 'pfp', ...optionalFields.filter((f) => f !== 'badges')];
+  const publicFields   = ['displayName', 'pfp', 'metadata.identifier', ...optionalFields];
+
+  // Anonymous variants suppress the readable `ch-{verseId}-{userId}` shape.
+  // No anonymous variant ships in v1; reserve the flag so future variants
+  // declaring `identifierMode: 'opaque'` flow through without code change.
+  const identifierMode = policy.metadata && policy.metadata.identifierMode === 'opaque' ? 'opaque' : 'default';
+
+  // parking3 §15.7 — variant-owned metadata declaration. Each entry has
+  // shape `{ key, label, type, editable, public }`. The compiler
+  // normalizes/whitelists; the overlay renders by `type`. Unknown types
+  // are dropped to keep the wire surface narrow and predictable.
+  const ALLOWED_EXTRA_TYPES = new Set(['text', 'chip', 'url']);
+  const extraFields = Array.isArray(policy.extraFields)
+    ? policy.extraFields
+        .map((entry) => {
+          if (!entry || typeof entry !== 'object') return null;
+          const key = typeof entry.key === 'string' ? entry.key.trim().slice(0, 60) : '';
+          if (!key) return null;
+          // Server-owned metadata keys must never be exposed as a variant
+          // extension surface — the patch schema rejects them anyway, but
+          // dropping them here keeps the policy honest and avoids confusing
+          // the FE renderer.
+          if (key === 'identifier' || key === 'accountKind' || key === 'recipe') return null;
+          const label = typeof entry.label === 'string' ? entry.label.slice(0, 80) : key;
+          const type = ALLOWED_EXTRA_TYPES.has(entry.type) ? entry.type : 'text';
+          return {
+            key,
+            label,
+            type,
+            editable: !!entry.editable,
+            public:   !!entry.public,
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+
+  return {
+    style: resolvedStyle,
+    requiredFields: ['displayName', 'pfp', 'metadata.identifier'],
+    optionalFields,
+    editableFields,
+    publicFields,
+    labels: {
+      displayName: 'Display name',
+      pfp: 'Avatar',
+      banner: 'Profile banner',
+      bio: 'About',
+      links: 'Links',
+    },
+    caps: {
+      displayName: { max: 80 },
+      bio:         { max: 400 },
+      links:       { max: 6, labelMax: 60, urlMax: 300 },
+    },
+    metadata: { identifierMode },
+    badges: {
+      allowed:       ['owner', 'mod', 'steward', 'verified', 'bot'],
+      self_editable: [],
+    },
+    allowedAccountStyles,
+    extraFields,
+  };
 }
 
 // PHASE-6: compile-time policy lookup. The runtime accessors
@@ -2254,4 +2361,9 @@ function validateConfig(schema, config) {
   return errors.length > 0 ? { valid: false, errors } : { valid: true };
 }
 
-module.exports = { compileVersePayload };
+module.exports = {
+  compileVersePayload,
+  // Test surface: exposed only for the channel-hub-account contract test
+  // suite, which exercises the resolver without driving a full compile.
+  __test: { buildChannelHubAccountPolicy },
+};

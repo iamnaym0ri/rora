@@ -45,8 +45,8 @@
   --rora-bg-stage:    #000000;
   --rora-bg-elevated: #000000;
 
-  --rora-hairline:  #ffffff;
-  --rora-hairline-strong: #ffffff;
+  --rora-hairline:  rgba(255, 255, 255, 0.1);
+  --rora-hairline-strong: rgba(255, 255, 255, 0.1);
 
   --rora-text-base:  #e8eaf0;
   --rora-text-dim:   rgba(232, 234, 240, 0.62);

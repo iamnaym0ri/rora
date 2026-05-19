@@ -727,6 +727,25 @@ export default function VerseNav() {
       return prev;
     });
   }, []);
+  // Channel Hub roster refresh — called from the account overlay save
+  // handler so the member rail row reflects the saved card without
+  // requiring a verse re-entry (blueprint §14). Best-effort: failures
+  // are swallowed by the caller so the save UX doesn't degrade when
+  // the member endpoint is unavailable.
+  const refreshVerseMembers = useCallback(async ({ verseId: requestedVerseId } = {}) => {
+    const targetVerseId = requestedVerseId ?? resolvedVerseId;
+    if (!targetVerseId) return null;
+    const res = await axios.get(`/verses/${encodeURIComponent(targetVerseId)}/members`);
+    const members = Array.isArray(res?.data?.members) ? res.data.members : [];
+    setRawPayload((prev) => {
+      if (!prev || !prev.verse) return prev;
+      return {
+        ...prev,
+        verse: { ...prev.verse, members },
+      };
+    });
+    return members;
+  }, [resolvedVerseId]);
   const closeShareSheet = useCallback(() => {
     setShareSheetTarget(null);
   }, []);
@@ -2841,7 +2860,39 @@ export default function VerseNav() {
           break;
         }
 
+        case "OPEN_MEMBER_MODERATION_SHEET": {
+          // blueprint §7.4 — Channel Hub Member Moderation Sheet. Now a
+          // real surface backed by POST /verses/:id/members/:subAccId/moderate
+          // (parking3 §15.1). The previous deferred-feature placeholder
+          // has been removed; the dedicated `memberModeration` variant
+          // under actionSheetBlock.jsx hosts the action buttons + audit
+          // payload editor. The caller contract is unchanged so existing
+          // ChannelHubAccountSheet wiring keeps working.
+          patchState({
+            overlayOverride: {
+              type: "actionSheet",
+              shell: {
+                variant: "modal",
+                width: "min(480px, 92vw)",
+                maxWidth: "92vw",
+                height: "fit-content",
+                maxHeight: "85vh",
+              },
+              props: {
+                sheet: "memberModeration",
+                payload: payload || {},
+              },
+            },
+          });
+          break;
+        }
+
         case "OPEN_CHANNEL_HUB_ACCOUNT": {
+          // blueprint §8 — overlay is centered modal on desktop/tablet
+          // (max 440px) and a bottom sheet on mobile. The `v-overlay-ch-account`
+          // className hooks into per-viewport CSS in verse-channel-hub-account.css
+          // so we don't need a new Verse.jsx variant — the existing modal
+          // wrapper is transformed by media queries on small viewports.
           patchState({
             overlayOverride: {
               type: "actionSheet",
@@ -2851,6 +2902,7 @@ export default function VerseNav() {
                 maxWidth: "94vw",
                 height: "fit-content",
                 maxHeight: "86vh",
+                className: "v-overlay-ch-account",
               },
               props: { sheet: "channelHubAccount", payload: payload || {} },
             },
@@ -4203,6 +4255,7 @@ export default function VerseNav() {
     refetchVerse,
     applyVerseUpdate,
     refreshVerseRooms,
+    refreshVerseMembers,
     ownerUserId,
     currentUserRole,
     memberCount: verse?.member_count ?? null,
@@ -4214,7 +4267,7 @@ export default function VerseNav() {
     recipeState,
     refreshRecipeState,
     markChannelRead,
-  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, refreshRecipeState, markChannelRead]);
+  }), [verseName, resolvedVerseId, subAccnt, patchUserSubAccount, navigate, handleIntent, params, routeState, setRouteState, isAestheticTablet, tabletSection, verseSettings, fetchVerseSettings, refetchVerse, applyVerseUpdate, refreshVerseRooms, refreshVerseMembers, ownerUserId, currentUserRole, verse?.member_count, verseRooms, rawPayload, verseRuntime, verseManifest, recipeState, refreshRecipeState, markChannelRead]);
 
   if (verseRouteUnauthorized) return null;
 
