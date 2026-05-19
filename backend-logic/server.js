@@ -29,6 +29,8 @@ const SESSION_SECRET = String(process.env.SESSION_SECRET).trim();
 if (!SESSION_SECRET) {
   throw new Error("SESSION_SECRET is required");
 }
+const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+const allowInsecureLocalCookies = String(process.env.ALLOW_INSECURE_LOCAL_COOKIES || "").trim() === "1";
 
 function normalizeOrigin(value) {
   const raw = String(value || "").trim();
@@ -76,7 +78,7 @@ app.use(helmet({
     },
   },
 }));
-if (String(process.env.NODE_ENV || "").trim().toLowerCase() === "production") {
+if (isProduction) {
   app.use(helmet.hsts({
     maxAge: 15552000,
     includeSubDomains: true,
@@ -151,8 +153,8 @@ const sessionConfig = {
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    secure: allowInsecureLocalCookies ? false : true,
+    sameSite: allowInsecureLocalCookies ? "lax" : "none",
     maxAge: 1000 * 60 * 60 * 24,
   },
 };

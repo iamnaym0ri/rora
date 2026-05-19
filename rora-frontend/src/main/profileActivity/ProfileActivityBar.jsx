@@ -97,9 +97,27 @@ export default function ProfileActivityBar({
     onVerseInsert,
   });
 
-  const navigateToVerse = useCallback((verseKey) => {
+  const navigateToVerse = useCallback((verseKey, instance = null) => {
     const key = String(verseKey || "").trim().toLowerCase();
     if (!key) return;
+    // Instance-aware path: when the friend-activity event payload carries
+    // slug + verseId (self-verses sharing a template_key collide otherwise),
+    // route via /verse/<slug>/<defaultSurface> with state.verseId so the
+    // backend resolveVerseIdByName() lands on the exact instance.
+    const slug = String(instance?.slug || "").trim();
+    const isSelfVerse = slug && instance?.isPredefined !== true;
+    if (isSelfVerse) {
+      const surface = String(instance?.defaultSurface || "").trim();
+      const path = surface
+        ? `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}`
+        : `/verse/${encodeURIComponent(slug)}`;
+      const verseId = Number(instance?.verseId);
+      navigate(
+        path,
+        Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined
+      );
+      return;
+    }
     navigate(`/verse/${encodeURIComponent(key)}`);
   }, [navigate]);
 

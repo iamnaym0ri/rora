@@ -8,6 +8,7 @@ export default function LeaveVerseModal({
   onConfirm,
 }) {
   const [acknowledged, setAcknowledged] = useState(false);
+  const verseResetKey = `${verse?.verseKey || ""}:${verse?.verseId || ""}`;
 
   useEffect(() => {
     if (!open || !verse) {
@@ -15,7 +16,7 @@ export default function LeaveVerseModal({
       return;
     }
     setAcknowledged(false);
-  }, [open, verse?.verseKey]);
+  }, [open, verse, verseResetKey]);
 
   if (!open || !verse) return null;
 
@@ -60,7 +61,7 @@ export default function LeaveVerseModal({
             type="button"
             className="main-verse-settings-modal-btn is-danger"
             onClick={() => {
-              void onConfirm(verse.verseKey);
+              void onConfirm(verse);
             }}
             disabled={loading || !acknowledged}
           >

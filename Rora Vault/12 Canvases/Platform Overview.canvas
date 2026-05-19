@@ -1,0 +1,408 @@
+{
+  "nodes": [
+    {
+      "id": "cmd",
+      "type": "file",
+      "file": "01 Platform/Rora Command Center.md",
+      "x": -450,
+      "y": 0,
+      "width": 380,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "platform",
+      "type": "file",
+      "file": "01 Platform/Rora Platform Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 140
+    },
+    {
+      "id": "state",
+      "type": "file",
+      "file": "01 Platform/Rora Current State.md",
+      "x": 470,
+      "y": 0,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "ontology",
+      "type": "file",
+      "file": "01 Platform/Rora Ontology.md",
+      "x": -450,
+      "y": 180,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "index",
+      "type": "file",
+      "file": "01 Platform/System Index.md",
+      "x": 0,
+      "y": 180,
+      "width": 420,
+      "height": 100
+    },
+    {
+      "id": "hier",
+      "type": "file",
+      "file": "01 Platform/Rora System Hierarchy.md",
+      "x": 470,
+      "y": 180,
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "front",
+      "type": "file",
+      "file": "01 Platform/Frontend Apps Map.md",
+      "x": -450,
+      "y": 320,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "back",
+      "type": "file",
+      "file": "01 Platform/Backend Services Map.md",
+      "x": 0,
+      "y": 320,
+      "width": 420,
+      "height": 120
+    },
+    {
+      "id": "db",
+      "type": "file",
+      "file": "08 Database Domains/Database Domain Map.md",
+      "x": 470,
+      "y": 320,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "decisions",
+      "type": "file",
+      "file": "09 Decisions/Decision Register.md",
+      "x": 920,
+      "y": 320,
+      "width": 380,
+      "height": 120
+    },
+    {
+      "id": "main",
+      "type": "file",
+      "file": "02 Main V2/Main V2 Architecture.md",
+      "x": -900,
+      "y": 520,
+      "width": 420,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "verse",
+      "type": "file",
+      "file": "03 Verse System/Verse System Overview.md",
+      "x": -200,
+      "y": 520,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "prim",
+      "type": "file",
+      "file": "04 Global Primitives/Global Primitives Overview.md",
+      "x": 560,
+      "y": 520,
+      "width": 420,
+      "height": 160
+    },
+    {
+      "id": "admin",
+      "type": "file",
+      "file": "05 Safety And Control/Admin Privilege Portal.md",
+      "x": -1400,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "mod",
+      "type": "file",
+      "file": "05 Safety And Control/Moderation Architecture.md",
+      "x": -960,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "control",
+      "type": "file",
+      "file": "05 Safety And Control/Control Plane.md",
+      "x": -520,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "support",
+      "type": "file",
+      "file": "05 Safety And Control/Support Service Catalog.md",
+      "x": -80,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "data",
+      "type": "file",
+      "file": "06 Data ML Media/Data ML Overview.md",
+      "x": 360,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "media",
+      "type": "file",
+      "file": "06 Data ML Media/Media Storage.md",
+      "x": 800,
+      "y": 760,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "ops",
+      "type": "file",
+      "file": "07 Launch Ops/Launch Ops Overview.md",
+      "x": -450,
+      "y": 960,
+      "width": 420,
+      "height": 140
+    },
+    {
+      "id": "lifeLabel",
+      "type": "text",
+      "text": "→ Life Strategy",
+      "x": 1450,
+      "y": 380,
+      "width": 400,
+      "height": 60
+    },
+    {
+      "id": "lifeWhy",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Why Rora Matters To My Life Strategy.md",
+      "x": 1450,
+      "y": 460,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "lifeCap",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Capital Engine.md",
+      "x": 1450,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "lifeSkill",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Skill Compounding Engine.md",
+      "x": 1450,
+      "y": 740,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "lifeProof",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Proof Of Ability.md",
+      "x": 1450,
+      "y": 880,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "gHero",
+      "type": "group",
+      "label": "Hero Systems",
+      "x": -940,
+      "y": 500,
+      "width": 1740,
+      "height": 200,
+      "color": "4"
+    },
+    {
+      "id": "gSupport",
+      "type": "group",
+      "label": "Supporting Systems",
+      "x": -1440,
+      "y": 740,
+      "width": 2680,
+      "height": 180,
+      "color": "5"
+    },
+    {
+      "id": "gLife",
+      "type": "group",
+      "label": "→ Life Strategy",
+      "x": 1430,
+      "y": 360,
+      "width": 440,
+      "height": 660,
+      "color": "4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "cmd",
+      "fromSide": "bottom",
+      "toNode": "platform",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e2",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "main",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e3",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "verse",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e4",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "prim",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e5",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "admin",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e6",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "mod",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e7",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "control",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e8",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "support",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e9",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "data",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e10",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "media",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e11",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "ops",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e12",
+      "fromNode": "platform",
+      "fromSide": "bottom",
+      "toNode": "decisions",
+      "toSide": "top",
+      "label": "governs"
+    },
+    {
+      "id": "e13",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "prim",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e14",
+      "fromNode": "main",
+      "fromSide": "bottom",
+      "toNode": "verse",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e15",
+      "fromNode": "data",
+      "fromSide": "bottom",
+      "toNode": "verse",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "e16",
+      "fromNode": "state",
+      "fromSide": "bottom",
+      "toNode": "lifeProof",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "e17",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "lifeCap",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "e18",
+      "fromNode": "verse",
+      "fromSide": "bottom",
+      "toNode": "lifeSkill",
+      "toSide": "top",
+      "label": "motivates"
+    }
+  ]
+}

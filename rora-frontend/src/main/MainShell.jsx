@@ -735,7 +735,8 @@ function MainShellInner({ customStageContent = null }) {
       const path = surface
         ? `/verse/${encodeURIComponent(verseRow.slug)}/${encodeURIComponent(surface)}`
         : `/verse/${encodeURIComponent(verseRow.slug)}`;
-      navigate(path);
+      const verseId = Number(verseRow.verseId || verseRow.verse_id);
+      navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined);
       return true;
     }
     navigate(`/verse/${encodeURIComponent(verseKey)}`);
@@ -1435,7 +1436,7 @@ function MainShellInner({ customStageContent = null }) {
                             onClick={() => {
                               setQuickAccessDropdownOpen(false);
                               setVerseSettingsOpen(false);
-                              openVerseFromMain(key);
+                              openVerseFromMain(key, { verseRow: row });
                             }}
                           >
                             <span>{row.title || titleCaseVerse(key)}</span>
@@ -1489,7 +1490,7 @@ function MainShellInner({ customStageContent = null }) {
                           onClick={() => {
                             setQuickAccessDropdownOpen(false);
                             setVerseSettingsOpen(false);
-                            openVerseFromMain(key);
+                            openVerseFromMain(key, { verseRow: row });
                           }}
                         >
                           <span>{row.title || titleCaseVerse(key)}</span>
@@ -1526,7 +1527,7 @@ function MainShellInner({ customStageContent = null }) {
                         className="main-pinned-workbench-chip"
                         onClick={() => {
                           setVerseSettingsOpen(false);
-                          openVerseFromMain(key);
+                          openVerseFromMain(key, { verseRow: row });
                         }}
                       >
                         <span>{row.title || titleCaseVerse(key)}</span>

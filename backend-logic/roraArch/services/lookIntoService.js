@@ -78,16 +78,43 @@ export async function getLookIntoSummaries(req, res) {
   try {
     const userId = req.session.user.id;
 
-    // 1. Get user's verse subaccounts
+    // 1. Get user's verse subaccounts (incl. instance verse_id so we can
+    //    surface slug + defaultSurface for self-verses on enter-verse).
     const { data: subaccounts, error: saErr } = await supabase
       .from("verse_sub_accounts")
-      .select("id, versetype")
+      .select("id, versetype, verse_id")
       .eq("user_id", userId)
       .is("deactivated_at", null);
 
     if (saErr) throw saErr;
     if (!subaccounts || subaccounts.length === 0) {
       return res.json({ summaries: [] });
+    }
+
+    // Batch-load verse rows for the instance-aware subaccounts so we can
+    // pass slug / defaultSurface / isPredefined into the Look Into summary.
+    // Predefined-only subaccounts (verse_id NULL) keep the legacy
+    // template-keyed path. Failure here is non-fatal — Look Into degrades
+    // to the verseKey route.
+    const verseIdSet = [...new Set(
+      (subaccounts || [])
+        .map((sa) => Number(sa?.verse_id))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    )];
+    const versesById = new Map();
+    if (verseIdSet.length > 0) {
+      const { data: verseRows } = await supabase
+        .from("verses")
+        .select("verse_id, slug, is_predefined, compiled_payload")
+        .in("verse_id", verseIdSet);
+      for (const v of verseRows || []) {
+        const runtime = v?.compiled_payload?.manifest?.runtime || {};
+        versesById.set(Number(v.verse_id), {
+          slug: v.slug || null,
+          isPredefined: v.is_predefined === true,
+          defaultSurface: runtime.defaultSurface || null,
+        });
+      }
     }
 
     // 2. Batch: get ALL memberships for all subaccounts at once
@@ -165,6 +192,7 @@ export async function getLookIntoSummaries(req, res) {
     for (const sa of subaccounts) {
       const verseMeta = await getVerseMetadata(sa.versetype);
       const memberships = membershipsBySa.get(String(sa.id)) || [];
+      const instance = versesById.get(Number(sa.verse_id)) || {};
 
       if (memberships.length === 0) {
         summaries.push(
@@ -177,6 +205,10 @@ export async function getLookIntoSummaries(req, res) {
             subaccountId: sa.id,
             unreadCount: 0,
             lastMessage: null,
+            verseId: sa.verse_id || null,
+            slug: instance.slug || null,
+            isPredefined: instance.isPredefined === true,
+            defaultSurface: instance.defaultSurface || null,
           })
         );
         continue;
@@ -206,6 +238,10 @@ export async function getLookIntoSummaries(req, res) {
             subaccountId: sa.id,
             unreadCount: 0,
             lastMessage: null,
+            verseId: sa.verse_id || null,
+            slug: instance.slug || null,
+            isPredefined: instance.isPredefined === true,
+            defaultSurface: instance.defaultSurface || null,
           })
         );
         continue;
@@ -310,6 +346,10 @@ export async function getLookIntoSummaries(req, res) {
         unreadCount: totalUnread,
         lastMessage,
         lastActivityAt: threads[0]?.last_message_at || null,
+        verseId: sa.verse_id || null,
+        slug: instance.slug || null,
+        isPredefined: instance.isPredefined === true,
+        defaultSurface: instance.defaultSurface || null,
       });
 
       summary.threads = threadSummaries;

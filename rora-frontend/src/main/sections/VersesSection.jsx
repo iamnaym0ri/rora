@@ -157,6 +157,13 @@ function resolveBrowseLibraryVerseKey(row) {
   return "";
 }
 
+function navigateToOwnedVerse(navigate, verse) {
+  const path = resolveVerseEntryPath(verse) || (verse?.slug ? `/verse/${encodeURIComponent(verse.slug)}/feed` : "");
+  if (!path) return;
+  const verseId = Number(verse?.verseId || verse?.verse_id);
+  navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined);
+}
+
 function isBrowseLibraryComingSoon(row) {
   if (!row?.is_predefined) return false;
   return isComingSoonVerse(resolveBrowseLibraryVerseKey(row));
@@ -925,7 +932,11 @@ export default function VersesSection({ versePriorityContext = null }) {
         ...context,
       }),
     });
-    navigate(`/verse/${key}`);
+    if (verse?.isPredefined !== true && verse?.slug) {
+      navigateToOwnedVerse(navigate, verse);
+      return;
+    }
+    navigate(`/verse/${encodeURIComponent(key)}`);
   }, [navigate, resolveHubEventContext]);
 
   const joinVerse = useCallback(async (verse) => {
@@ -1561,7 +1572,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigate(resolveVerseEntryPath(activeOwnedVerse) || `/verse/${activeOwnedVerse.slug}/feed`)}
+                                      onClick={() => navigateToOwnedVerse(navigate, activeOwnedVerse)}
                                     >
                                       Enter verse
                                     </button>
@@ -1591,7 +1602,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                                     <button
                                       type="button"
                                       className="main-enter-verse-btn main-myverses-overlayEnterBtn"
-                                      onClick={() => navigate(resolveVerseEntryPath(activeOwnedVerse) || `/verse/${activeOwnedVerse.slug}/feed`)}
+                                      onClick={() => navigateToOwnedVerse(navigate, activeOwnedVerse)}
                                     >
                                       Enter verse
                                     </button>

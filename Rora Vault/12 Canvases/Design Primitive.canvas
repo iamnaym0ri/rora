@@ -1,0 +1,112 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "04 Global Primitives/Design Primitive.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "04 Global Primitives/Global Primitives Overview.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Builder Config.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "03 Verse System/Template Compiler And Manifest.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "03 Verse System/Verse Engine Runtime.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Overview.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Design Primitive",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e76",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e77",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e78",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e79",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e80",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    }
+  ]
+}

@@ -271,10 +271,10 @@ export default function VerseSettingsPage() {
     [backerBadgeError, backerBadgeLoading, backerBadgeRows]
   );
 
-  const handleLeaveConfirm = useCallback(async (verseKey) => {
+  const handleLeaveConfirm = useCallback(async (verseRef) => {
     setLeavingBusy(true);
     try {
-      const ok = await leaveVerse(verseKey, "left_from_main_settings");
+      const ok = await leaveVerse(verseRef, "left_from_main_settings");
       if (!ok) return;
       toast.success("Verse left successfully");
       setLeaveTarget(null);

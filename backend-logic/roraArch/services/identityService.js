@@ -323,7 +323,16 @@ export async function login(req, res) {
       }
     }
 
-    const profile = await identityModel.findUserProfile(foundUser.id);
+    let profile = null;
+    try {
+      profile = await identityModel.findUserProfile(foundUser.id);
+    } catch (error) {
+      if (!isMissingProfileRowError(error)) throw error;
+      logger.warn(
+        { userId: foundUser.id, context: "login" },
+        "Login continuing with default profile data because user profile row is missing"
+      );
+    }
     const sessionUser = buildSessionUser({ userRow: foundUser, profileRow: profile || {} });
 
     // Session rotation to prevent fixation attacks

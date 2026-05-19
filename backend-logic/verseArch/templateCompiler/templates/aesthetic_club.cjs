@@ -183,7 +183,80 @@ const BUILDER_CONFIG_SCHEMA = {
         is_private: { type: 'boolean' }
       }
     }
-  }
+  },
+
+  // PHASE 11UX — Recipe selection. When set, the archetype's recipes table
+  // (diversityCatalog) supplies a recipe-specific overlay (regionPolicy
+  // shape, starter structure, behavior policy hints, route assembly hints).
+  // Unknown recipe keys fall back to the archetype's base policy and are
+  // recorded as a compile warning.
+  recipe: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+  // PHASE 11UX — Starter structure choice (recipe-aware). When recipe
+  // exposes named starters (e.g. channel_hub: cozy_crew | topic_network |
+  // staff_and_stage) the owner picks one and the compiler emits the
+  // matching chatrooms/channels/suggestedChannels into the manifest.
+  recipeStarter: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+
+  // PHASE 11UX Phase 3 — Recipe scale mode. Sits between archetype and
+  // variant in the Strict Model (Archetype → Mode → Recipe → Variant).
+  // Mode affects scale/capacity defaults: starter rooms/channels,
+  // density, member-rail style, suggested cluster size. Not casually
+  // mutable: changing mode is a structural migration, not a setting.
+  mode: {
+    type: 'string', required: false, maxLength: 16,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+  // PHASE 11UX Phase 3 — Recipe variant. Recipe-safe configuration layer.
+  // Each variant is a community archetype (friend_group, private_club,
+  // public_community, creator_fan_hub, study_project_group) with its own
+  // starter defaults / visibility posture / suggested cluster.
+  variant: {
+    type: 'string', required: false, maxLength: 40,
+    pattern: /^[a-z][a-z0-9_]*$/
+  },
+
+  // PHASE 11UX Phase 3 — Design Primitive v1.
+  // Owner-supplied per-Verse design customization. The recipe declares
+  // `allowedDesignControls`; the compiler validates each control against
+  // the allow-list, drops unknown/invalid controls (recording a warning),
+  // and emits the resolved set into `manifest.runtime.designTokens`.
+  // Channel Hub blocks bind to the resulting CSS custom properties via
+  // verse-channel-hub.css, so two Verses on the same recipe + starter can
+  // look visually distinct without any code changes.
+  //
+  // Field shape:
+  //   palette:        named preset (rora_teal | sunset | violet | mono |
+  //                   ocean | ember). Drives accent + surface backgrounds.
+  //   accent:         #RRGGBB override. When set, overrides palette accent.
+  //   surface:        dark | midnight | slate | dim | dawn. Background bucket.
+  //   density:        compact | comfortable | spacious. Row heights.
+  //   typography:     system | inter | serif | mono_display. Font stack.
+  //   railStyle:      flat | hairline | elevated. Room rail surface.
+  //   channelRowStyle:rounded | minimal | tag. Channel row chrome.
+  //   memberRailStyle:list | grid | initials. Member rail layout.
+  //   navigationSkin: rails | rails_dense | tabs (when mode allows).
+  //   banner:         optional URL pointing to a verse banner image.
+  designProfile: {
+    type: 'object', required: false,
+    shape: {
+      palette:         { type: 'string', maxLength: 24 },
+      accent:          { type: 'string', maxLength: 9 },
+      surface:         { type: 'string', maxLength: 16 },
+      density:         { type: 'string', maxLength: 16 },
+      typography:      { type: 'string', maxLength: 16 },
+      railStyle:       { type: 'string', maxLength: 16 },
+      channelRowStyle: { type: 'string', maxLength: 16 },
+      memberRailStyle: { type: 'string', maxLength: 16 },
+      navigationSkin:  { type: 'string', maxLength: 16 },
+      banner:          { type: 'string', maxLength: 2000 },
+    },
+  },
 };
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -287,6 +360,54 @@ const BLOCK_ALLOWLIST = {
   // V2 — placeholder block; the actual frontend block ships in the FE pass
   verseDrawer: {
     configurable: ['ui.title', 'items'],
+    locked:       []
+  },
+
+  // PHASE 11UX — Channel Hub recipe blocks. All recipe-only; the
+  // frontend renders them under `[data-region-policy="four_region_chat"]`.
+  chatroomRail: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelList: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelStage: {
+    configurable: ['ui.title', 'behavior.atmosphere'],
+    locked:       ['behavior.verseType', 'behavior.recipe']
+  },
+  ownerSetup: {
+    configurable: ['ui.title'],
+    locked:       ['behavior.recipe']
+  },
+  channelEmptyState: {
+    configurable: ['ui.title', 'ui.kind'],
+    locked:       []
+  },
+
+  // PHASE 11UX v2 — Channel Hub recursive completion pass blocks. Self-
+  // verse only via the manifest.runtime.regionPolicy.shape gate; the
+  // compiler emits these only when recipe.key === 'channel_hub'.
+  verseStrip: {
+    configurable: ['ui.title', 'ui.recipeLabel'],
+    locked:       ['behavior.recipe', 'data.recipeKey']
+  },
+  memberList: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       ['behavior.recipe']
+  },
+  restrictedComposer: {
+    // Reusable surface; consumer blocks (chatBlock variant) instantiate it
+    // with reasonCode + primaryAction + secondaryAction. Compiler does not
+    // emit this directly into a region today.
+    configurable: ['reasonCode', 'reason', 'primaryAction', 'secondaryAction', 'glyph'],
+    locked:       []
+  },
+  suggestedChannels: {
+    // Mounted by channelListBlock from data.suggestedChannels; compiler
+    // does not emit this directly into a region today.
+    configurable: ['suggestedChannels', 'chatroomSlug', 'isOwner'],
     locked:       []
   }
 };

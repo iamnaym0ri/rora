@@ -21,6 +21,24 @@ function resolveVerseKey(row = {}) {
   return key;
 }
 
+// Instance-aware extraction for friend verse-events. Newer events
+// (emitEnteredVerse / emitJoinedVerse) embed verseId + slug + defaultSurface
+// so the activity chip can route to the exact instance instead of falling
+// back to the shared template_key URL. Older rows lack these — callers
+// should treat the result as best-effort.
+function resolveVerseInstance(row = {}) {
+  const payload = row?.payload && typeof row.payload === "object" ? row.payload : {};
+  const slug = String(payload.slug || "").trim();
+  const verseIdRaw = payload.verseId ?? payload.verse_id;
+  const verseId = Number(verseIdRaw);
+  return {
+    slug: slug || null,
+    verseId: Number.isFinite(verseId) && verseId > 0 ? verseId : null,
+    defaultSurface: String(payload.defaultSurface || "").trim() || null,
+    isPredefined: payload.isPredefined === true,
+  };
+}
+
 function ActivitySkeletonRows() {
   return (
     <div className="profile-friends-skeleton-list">
@@ -110,6 +128,7 @@ export default function FriendsActivityCard({
             ).trim();
             const resolvedAvatar = avatar || DEFAULT_PFP_URL;
             const verseKey = resolveVerseKey(row);
+            const verseInstance = verseKey ? resolveVerseInstance(row) : null;
             const postId = resolvePostId(row);
             const postType = resolvePostType(row);
             const canDeepLink = !!postId && !!row?.actorUserId && typeof onPostNavigate === "function";
@@ -144,7 +163,7 @@ export default function FriendsActivityCard({
                     <button
                       type="button"
                       className="profile-activity-verse-chip"
-                      onClick={(e) => { e.stopPropagation(); onVerseNavigate?.(verseKey); }}
+                      onClick={(e) => { e.stopPropagation(); onVerseNavigate?.(verseKey, verseInstance); }}
                     >
                       {formatVerseLabel(verseKey)}
                     </button>

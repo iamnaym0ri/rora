@@ -27,6 +27,28 @@ const KNOWN_SURFACES = new Set([
   "lobby",
 ]);
 
+// Surface inference from a row's compiled `routes`. The `/verses/mine` RPC
+// historically omitted manifest.runtime.defaultSurface, so when the explicit
+// fields are missing we look at the routes the compiler actually emitted and
+// pick the highest-priority surface that exists. The order encodes intent:
+//   - `messages` first, because chat_community / channel_hub recipes live
+//     here and their `feed` route is a generic chatLobby fallback (the
+//     channel hub does NOT render on /feed).
+//   - `board` before `feed`, because boards_collection archetypes default to
+//     /board (and their /feed is also a fallback).
+//   - `feed` last, because every archetype has one but it is the wrong
+//     landing for the recipes above.
+const ROUTES_PREFERENCE = ["messages", "board", "feed", "explore", "profile"];
+
+function pickSurfaceFromRoutes(verse) {
+  const routes = verse?.routes && typeof verse.routes === "object" ? verse.routes : null;
+  if (!routes) return null;
+  for (const candidate of ROUTES_PREFERENCE) {
+    if (routes[candidate]) return candidate;
+  }
+  return null;
+}
+
 function pickDefaultSurface(verse) {
   if (!verse || typeof verse !== "object") return null;
   const candidates = [
@@ -39,6 +61,8 @@ function pickDefaultSurface(verse) {
   for (const c of candidates) {
     if (typeof c === "string" && c.trim()) return c.trim().toLowerCase();
   }
+  const fromRoutes = pickSurfaceFromRoutes(verse);
+  if (fromRoutes) return fromRoutes;
   return null;
 }
 

@@ -175,6 +175,57 @@ export function PanelLayout({ regions, layout }) {
   );
 }
 
+// PHASE 11UX — Channel Hub recipe layout. Five regions: a topbar
+// across the top, then [rail | left | center | right] columns. Scoped
+// CSS in `verse-channel-hub.css` collapses the rail / right columns at
+// tablet and mobile breakpoints; the layout stays declarative here.
+export function ChatHubLayout({ regions, layout }) {
+  const hasTopbar = hasChildren(regions.topbar);
+  const hasTabs   = hasChildren(regions.tabs);
+  const hasRail   = hasChildren(regions.rail);
+  const hasLeft   = hasChildren(regions.left);
+  const hasRight  = hasChildren(regions.right);
+  const hasFooter = hasChildren(regions.footer);
+  const navigationSkin = layout?.navigationSkin || "";
+  const railW = layout?.railWidth
+    || (navigationSkin === "rails-dense" ? "40px" : "64px");
+  const leftW = layout?.leftWidth
+    || (navigationSkin === "rails-dense" ? "168px" : "264px");
+  const rightW = layout?.rightWidth
+    || (navigationSkin === "top-tabs" ? "168px" : navigationSkin === "channel-pills" ? "132px" : "280px");
+  const bodyCols = [
+    hasRail ? "var(--railW)" : null,
+    hasLeft ? "var(--leftW)" : null,
+    "minmax(0, 1fr)",
+    hasRight ? "var(--rightW)" : null,
+  ].filter(Boolean).join(" ");
+
+  return (
+    <div
+      className="layout-chat-hub"
+      data-variant={layout?.variantKey || undefined}
+      data-navigation-skin={navigationSkin || undefined}
+      style={{
+        "--gap": layout?.gap || "0",
+        "--pad": layout?.padding || "0",
+        "--railW":   railW,
+        "--leftW":   leftW,
+        "--rightW":  rightW,
+      }}
+    >
+      {hasTopbar && <header className="region-topbar">{regions.topbar}</header>}
+      {hasTabs && <nav className="region-tabs">{regions.tabs}</nav>}
+      <div className="layout-chat-hub-body" style={{ gridTemplateColumns: bodyCols }}>
+        {hasRail  && <aside className="region-rail">{regions.rail}</aside>}
+        {hasLeft  && <aside className="region-left">{regions.left}</aside>}
+        <main className="region-center">{regions.center}</main>
+        {hasRight && <aside className="region-right">{regions.right}</aside>}
+      </div>
+      {hasFooter && <footer className="region-footer">{regions.footer}</footer>}
+    </div>
+  );
+}
+
 export function MasonryLayout({ regions, layout }) {
   const {
     columns = 3,
@@ -191,5 +242,3 @@ export function MasonryLayout({ regions, layout }) {
     </div>
   );
 }
-
-

@@ -30,6 +30,8 @@ import { createBoardSchema } from "./schemas/createBoardSchema.js";
 import { updateBoardSchema } from "./schemas/updateBoardSchema.js";
 import { addPostToBoardSchema } from "./schemas/addPostToBoardSchema.js";
 import { patchVerseSettingsSchema } from "./schemas/patchVerseSettingsSchema.js";
+// parking2 — channel-hub trust/ops sub-router (moderation, audit, analytics).
+import moderationRoutes from "./moderationRoutes.js";
 
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
@@ -42,6 +44,11 @@ function rateLimit(prefix, windowSec, limit) {
 }
 
 const router = express.Router();
+
+// parking2 — verse moderation queue, audit events, analytics summary.
+// Mounted at the top so the explicit /:id/moderation/*, /:id/audit/*,
+// /:id/analytics/* prefixes resolve before any catch-all below.
+router.use("/", moderationRoutes);
 
 // Phase 4 endpoints
 router.post("/create", requireAuth, verseService.createVerseInstance);
@@ -62,6 +69,27 @@ router.get   ("/:id/rooms",                    requireAuth, verseService.listVer
 router.post  ("/:id/rooms",                    requireAuth, verseService.createVerseRoomHandler);
 router.patch ("/:id/rooms/:roomId",            requireAuth, verseService.patchVerseRoomHandler);
 router.delete("/:id/rooms/:roomId",            requireAuth, verseService.deleteVerseRoomHandler);
+
+// PHASE 11UX v2 — Channel Hub recipe completion: owner-side channel CRUD,
+// suggested-channel acceptance, per-channel read marker, and owner
+// first-run setup-task completion. These are owner-gated (createVerse-
+// channel/patch/accept-suggested) or per-user (mark-read / setup-task).
+router.post ("/:id/rooms/:roomId/channels",                     requireAuth, verseService.createVerseChannelHandler);
+router.post ("/:id/rooms/:roomId/channels/accept-suggested",    requireAuth, verseService.acceptSuggestedChannelHandler);
+router.patch("/:id/channels/:channelId",                        requireAuth, verseService.patchVerseChannelHandler);
+router.delete("/:id/channels/:channelId",                       requireAuth, verseService.archiveVerseChannelHandler);
+router.post ("/:id/channels/:channelId/read",                   requireAuth, verseService.markVerseChannelReadHandler);
+router.post ("/:id/setupTasks/:taskKey/done",                   requireAuth, verseService.completeVerseSetupTaskHandler);
+
+// PHASE 11UX Phase 3 — recipe-state hydration + pins/dismissals/access requests/members.
+router.get   ("/:id/recipeState",                               requireAuth, verseService.getVerseRecipeStateHandler);
+router.get   ("/:id/members",                                   requireAuth, verseService.listVerseMembershipsHandler);
+router.get   ("/:id/channels/:channelId/pins",                  requireAuth, verseService.listVerseChannelPinsHandler);
+router.post  ("/:id/channels/:channelId/pins",                  requireAuth, verseService.createVerseChannelPinHandler);
+router.delete("/:id/pins/:pinId",                               requireAuth, verseService.deleteVerseChannelPinHandler);
+router.post  ("/:id/suggestions/:suggestionSlug/dismiss",       requireAuth, verseService.dismissVerseSuggestionHandler);
+router.post  ("/:id/channels/:channelId/accessRequests",        requireAuth, verseService.createVerseChannelAccessRequestHandler);
+router.patch ("/:id/accessRequests/:requestId",                 requireAuth, verseService.resolveVerseChannelAccessRequestHandler);
 
 // Verse System V2 — Phase C3: Private room member management (owner-only)
 // NOTE: /eligible-members must be declared BEFORE the :userId catch-all
@@ -227,6 +255,49 @@ router.post("/settings/profile-media", requireAuth, upload.single("file"), attac
 
 // PATCH /verses/settings
 router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), attachVerseRuntimeContext, verseService.patchVerseSettings);
+
+// Channel Hub subaccount account contract (blueprint: docs/parking2.md
+// §§12,16). The dedicated path enforces the strict patch schema; the
+// legacy `/settings` PATCH path above keeps working for one release cycle
+// for Channel Hub callers, routed internally through the same service.
+//
+//   PATCH /verses/:verseId/accounts/me
+//
+// Body validated inline inside the handler so the structured
+// `{ reason, field }` payload from the schema reaches the client.
+router.patch(
+  "/:verseId/accounts/me",
+  requireAuth,
+  rateLimit("vaccount_patch", 60, 10),
+  attachVerseRuntimeContext,
+  verseService.patchMyChannelHubAccountHandler,
+);
+
+// GET /verses/:verseId/accounts/:subaccountId — dedicated read endpoint
+// (blueprint §12.2). Member-only gate; non-members get 403 unless the
+// verse policy explicitly opens public preview (deferred for v1). The
+// response is projected through `publicFields` for non-self viewers; the
+// self viewer sees their full editable surface for the overlay.
+router.get(
+  "/:verseId/accounts/:subaccountId",
+  requireAuth,
+  rateLimit("vaccount_read", 60, 120),
+  attachVerseRuntimeContext,
+  verseService.getChannelHubAccountHandler,
+);
+
+// POST /verses/:verseId/members/:subaccountId/moderate — Channel Hub
+// Member Moderation surface (blueprint §7.4, parking3 §15.1). Owner/mod
+// gated; owner-only actions (ban/unban/set_role) enforced in the
+// service. Single endpoint dispatches by `action` to keep the wire
+// surface narrow; each action carries its own validated payload.
+router.post(
+  "/:verseId/members/:subaccountId/moderate",
+  requireAuth,
+  rateLimit("vmember_mod", 60, 30),
+  attachVerseRuntimeContext,
+  verseService.moderateChannelHubMemberHandler,
+);
 
 // PUT /verses/settings
 router.put("/settings", requireAuth, attachVerseRuntimeContext, verseService.replaceVerseSettings);

@@ -47,6 +47,44 @@ const PRIVACY_OPTIONS = [
   { key: "unlisted", label: "Unlisted", desc: "Anyone with the link can join.\nNot surfaced publicly." },
 ];
 
+// PHASE 11UX — Recipe registry mirrors the diversityCatalog entries that
+// extend an archetype with a richer regionPolicy + starter structure.
+// The compiler reads builderConfig.recipe + builderConfig.recipeStarter
+// and emits manifest.recipe.starterStructure (chatrooms + channels) plus
+// the matching route layout.
+const RECIPE_OPTIONS = {
+  chat_community: [
+    {
+      key: "channel_hub",
+      label: "Room Network",
+      tagline: "Discord-style hub: rooms with channels under each.",
+      starters: [
+        {
+          key: "cozy_crew",
+          label: "Cozy Crew",
+          desc: "Single room, single channel. Perfect for tight crews.",
+          rooms: ["Main"],
+          channelHints: "1 channel · open posting",
+        },
+        {
+          key: "topic_network",
+          label: "Topic Network",
+          desc: "Welcome, community, and media rooms with named channels.",
+          rooms: ["Welcome", "Community", "Media"],
+          channelHints: "8+ channels · mixed restrictions",
+        },
+        {
+          key: "staff_and_stage",
+          label: "Staff & Stage",
+          desc: "Adds a private staff room with planning and mod-log on top of the topic network.",
+          rooms: ["Welcome", "Community", "Staff (private)"],
+          channelHints: "Mod-only staff channels",
+        },
+      ],
+    },
+  ],
+};
+
 const FEED_FAMILIES = [
   { key: "image_dominant", label: "Image dominant", desc: "Masonry/gallery surfaces for visual domains." },
   { key: "text_only", label: "Text only", desc: "Longform reader-first posts." },
@@ -160,6 +198,13 @@ export default function VerseCreatorFlow({ onClose }) {
   const [roomsText, setRoomsText] = useState("main | Main gathering room");
   const [privacy, setPrivacy] = useState("invite_only");
 
+  // PHASE 11UX — Recipe + starter selection. Only surfaced for archetypes
+  // that declare recipes in the diversity catalog (currently chat_community
+  // → channel_hub). When a recipe is set, the manifest.recipe.starterStructure
+  // replaces the manual chatRooms textarea entirely.
+  const [recipe, setRecipe] = useState(null);
+  const [recipeStarter, setRecipeStarter] = useState(null);
+
   useEffect(() => {
     if (!slugManual) setSlug(slugify(name));
   }, [name, slugManual]);
@@ -250,6 +295,16 @@ export default function VerseCreatorFlow({ onClose }) {
     setRoomsEnabled(preset.roomsEnabled === true);
     setDefaultSurface(preset.defaultSurface || "feed");
     setFeedSort(preset.feedSort || "trending");
+
+    const archetypeRecipes = RECIPE_OPTIONS[option.key] || null;
+    if (archetypeRecipes && archetypeRecipes.length > 0) {
+      const defaultRecipe = archetypeRecipes[0];
+      setRecipe(defaultRecipe.key);
+      setRecipeStarter(defaultRecipe.starters?.[0]?.key || null);
+    } else {
+      setRecipe(null);
+      setRecipeStarter(null);
+    }
   }, []);
 
   const builderConfig = useMemo(() => ({
@@ -289,7 +344,14 @@ export default function VerseCreatorFlow({ onClose }) {
     navbar: {
       slots: NAVBAR_PRESETS[navbarPreset]?.slots || NAVBAR_PRESETS.standard.slots,
     },
-    chatRooms: parsedChatRooms,
+    // PHASE 11UX — When a recipe + starter are chosen, the compiler emits
+    // manifest.recipe.starterStructure (chatrooms + channels + restrictions)
+    // and the verse-create handler seeds verse_chat_channels accordingly.
+    // Manual chatRooms is suppressed in that path so the manifest is the
+    // single source of truth.
+    ...(recipe ? { recipe } : {}),
+    ...(recipe && recipeStarter ? { recipeStarter } : {}),
+    chatRooms: recipe ? [] : parsedChatRooms,
   }), [
     accentColor,
     archetype,
@@ -309,6 +371,8 @@ export default function VerseCreatorFlow({ onClose }) {
     paletteKey,
     parsedChatRooms,
     privacy,
+    recipe,
+    recipeStarter,
     roomsEnabled,
     showcaseBackgroundImageUrl,
     showcaseBrowseAnimationUrl,
@@ -842,27 +906,90 @@ export default function VerseCreatorFlow({ onClose }) {
                   </button>
                 </label>
 
-                <label className="vc-toggleField">
-                  <div className="vc-toggleFieldText">
-                    <span className="vc-toggleFieldQ">Seed chat rooms now?</span>
-                    <span className="vc-toggleFieldSub">One room per line: <code>name | topic | private</code>. Use <code>private</code> only for private rooms.</span>
-                  </div>
-                  <button className={`vc-switch ${roomsEnabled ? "is-on" : ""}`} onClick={() => setRoomsEnabled((value) => !value)}>
-                    <span className="vc-switchThumb" />
-                  </button>
-                </label>
+                {(RECIPE_OPTIONS[archetype] || []).length > 0 ? (
+                  <div className="vc-choiceSection">
+                    <span className="vc-label">Room recipe</span>
+                    <p className="vc-choiceNote">
+                      Recipes pre-build a coherent room + channel layout for this archetype. Pick one to skip the manual room list.
+                    </p>
+                    <div className="vc-feedGrid">
+                      <button
+                        type="button"
+                        className={`vc-feedCard ${recipe === null ? "is-active" : ""}`}
+                        onClick={() => { setRecipe(null); setRecipeStarter(null); }}
+                      >
+                        <span className="vc-feedCardLabel">Manual rooms</span>
+                        <span className="vc-feedCardDesc">List the rooms yourself. No channels under each room.</span>
+                      </button>
+                      {(RECIPE_OPTIONS[archetype] || []).map((rec) => (
+                        <button
+                          key={rec.key}
+                          type="button"
+                          className={`vc-feedCard ${recipe === rec.key ? "is-active" : ""}`}
+                          onClick={() => {
+                            setRecipe(rec.key);
+                            setRecipeStarter(rec.starters?.[0]?.key || null);
+                            setRoomsEnabled(true);
+                          }}
+                        >
+                          <span className="vc-feedCardLabel">{rec.label}</span>
+                          <span className="vc-feedCardDesc">{rec.tagline}</span>
+                        </button>
+                      ))}
+                    </div>
 
-                {roomsEnabled ? (
-                  <div className="vc-field">
-                    <label className="vc-label">Chat rooms</label>
-                    <textarea
-                      className="vc-textarea"
-                      value={roomsText}
-                      onChange={(event) => setRoomsText(event.target.value)}
-                      rows={5}
-                      placeholder={"main | Main gathering room\nradio | Slow room for soundtrack drops\nbackroom | Owners only | private"}
-                    />
+                    {recipe ? (
+                      <div className="vc-field">
+                        <label className="vc-label">Starter structure</label>
+                        <div className="vc-feedGrid">
+                          {((RECIPE_OPTIONS[archetype] || []).find((r) => r.key === recipe)?.starters || []).map((starter) => (
+                            <button
+                              key={starter.key}
+                              type="button"
+                              className={`vc-feedCard ${recipeStarter === starter.key ? "is-active" : ""}`}
+                              onClick={() => setRecipeStarter(starter.key)}
+                            >
+                              <span className="vc-feedCardLabel">{starter.label}</span>
+                              <span className="vc-feedCardDesc">{starter.desc}</span>
+                              <span className="vc-feedCardDesc" style={{ opacity: 0.7, marginTop: 6 }}>
+                                Rooms: {(starter.rooms || []).join(" · ")}
+                              </span>
+                              <span className="vc-feedCardDesc" style={{ opacity: 0.7 }}>
+                                {starter.channelHints}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
+                ) : null}
+
+                {!recipe ? (
+                  <>
+                    <label className="vc-toggleField">
+                      <div className="vc-toggleFieldText">
+                        <span className="vc-toggleFieldQ">Seed chat rooms now?</span>
+                        <span className="vc-toggleFieldSub">One room per line: <code>name | topic | private</code>. Use <code>private</code> only for private rooms.</span>
+                      </div>
+                      <button className={`vc-switch ${roomsEnabled ? "is-on" : ""}`} onClick={() => setRoomsEnabled((value) => !value)}>
+                        <span className="vc-switchThumb" />
+                      </button>
+                    </label>
+
+                    {roomsEnabled ? (
+                      <div className="vc-field">
+                        <label className="vc-label">Chat rooms</label>
+                        <textarea
+                          className="vc-textarea"
+                          value={roomsText}
+                          onChange={(event) => setRoomsText(event.target.value)}
+                          rows={5}
+                          placeholder={"main | Main gathering room\nradio | Slow room for soundtrack drops\nbackroom | Owners only | private"}
+                        />
+                      </div>
+                    ) : null}
+                  </>
                 ) : null}
 
                 <div className="vc-productTruthGrid">
@@ -893,6 +1020,15 @@ export default function VerseCreatorFlow({ onClose }) {
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Default surface</span><span className="vc-confirmVal">{previewHomeSurfaceLabel}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Feed posture</span><span className="vc-confirmVal">{feedSortLabel}</span></div>
                   <div className="vc-confirmRow"><span className="vc-confirmKey">Privacy</span><span className="vc-confirmVal">{privacy.replace("_", " ")}</span></div>
+                  {recipe ? (
+                    <div className="vc-confirmRow">
+                      <span className="vc-confirmKey">Recipe</span>
+                      <span className="vc-confirmVal">
+                        {(RECIPE_OPTIONS[archetype] || []).find((r) => r.key === recipe)?.label || recipe}
+                        {recipeStarter ? ` · ${(((RECIPE_OPTIONS[archetype] || []).find((r) => r.key === recipe)?.starters || []).find((s) => s.key === recipeStarter)?.label) || recipeStarter}` : ""}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="vc-productTruthGrid">

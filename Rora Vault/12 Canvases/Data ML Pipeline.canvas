@@ -1,0 +1,147 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "06 Data ML Media/Data ML Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "06 Data ML Media/Seed Asset Pipeline.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "06 Data ML Media/Embedding Worker.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "06 Data ML Media/Recommendation And Search.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "03 Verse System/Predefined Verses/Aesthetic Verse.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "06 Data ML Media/Media Storage.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "06 Data ML Media/Jobs And Workers.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "06 Data ML Media/Moderation Safety Pipeline.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Data ML Pipeline",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e98",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e99",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e100",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e101",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e102",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e103",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e104",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    }
+  ]
+}

@@ -1274,6 +1274,23 @@ export default function MessagesSection({ versePriorityContext = null }) {
     } catch {
       // Best effort; continue.
     }
+    // Instance-aware routing for self-verses (channel_hub topic verses
+    // share template_key='aesthetic_club' across instances, so the legacy
+    // /verse/<verseKey> form would resolve to the wrong row). When the
+    // Look Into summary carries slug + verseId we navigate via slug so the
+    // backend resolveVerseIdByName() lands on the exact instance.
+    const slug = String(row?.slug || "").trim();
+    const isSelfVerse = slug && row?.isPredefined !== true;
+    const verseId = Number(row?.verseId);
+    const verseIdState = Number.isFinite(verseId) && verseId > 0 ? { verseId } : undefined;
+    if (isSelfVerse) {
+      const surface = String(row?.defaultSurface || "messages").trim() || "messages";
+      navigate(
+        `/verse/${encodeURIComponent(slug)}/${encodeURIComponent(surface)}?${params.toString()}`,
+        verseIdState ? { state: verseIdState } : undefined
+      );
+      return;
+    }
     navigate(`/verse/${encodeURIComponent(row.verseKey)}?${params.toString()}`);
   }, [lookIntoThread, navigate]);
 

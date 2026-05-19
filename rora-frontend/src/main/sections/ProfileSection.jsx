@@ -2933,6 +2933,42 @@ export default function ProfileSection() {
       toast.error("No verse linked for this saved post.");
       return;
     }
+    // Instance-aware path for self-verses (shared template_keys like
+    // 'aesthetic_club' collide across instances, so the legacy
+    // /verse/<verseKey> form would re-route to the wrong row). If the
+    // saved post carries a slug / verseId from its source verse, use
+    // those; otherwise fall back to the legacy template-key URL for
+    // predefined verses.
+    const slugRaw = String(
+      post?.sourceVerseSlug
+      || post?.source_verse_slug
+      || post?.verseSlug
+      || post?.verse_slug
+      || ""
+    ).trim();
+    const verseIdRaw = Number(
+      post?.sourceVerseId
+      ?? post?.source_verse_id
+      ?? post?.verseId
+      ?? post?.verse_id
+    );
+    const verseId = Number.isFinite(verseIdRaw) && verseIdRaw > 0 ? verseIdRaw : null;
+    const isPredefined = post?.sourceVerseIsPredefined === true
+      || post?.source_verse_is_predefined === true
+      || post?.isPredefined === true;
+    if (slugRaw && !isPredefined) {
+      const surface = String(
+        post?.sourceVerseDefaultSurface
+        || post?.source_verse_default_surface
+        || post?.defaultSurface
+        || ""
+      ).trim();
+      const path = surface
+        ? `/verse/${encodeURIComponent(slugRaw)}/${encodeURIComponent(surface)}`
+        : `/verse/${encodeURIComponent(slugRaw)}`;
+      navigate(path, verseId ? { state: { verseId } } : undefined);
+      return;
+    }
     navigate(`/verse/${verseKey}`);
   }, [navigate]);
 

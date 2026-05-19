@@ -166,6 +166,257 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
       acceptedBlockRoles: ['chat', 'navigation', 'identity', 'members'],
       sharedDataHints:    ['activeRoom', 'presenceMap'],
     },
+    // PHASE 11UX — Recipe overlay table. Each entry replaces the archetype's
+    // base regionPolicy + supplies starter structure (chatrooms/channels)
+    // and recipe-specific behavior policy hints. Compiler reads this when
+    // builderConfig.recipe matches an entry id; unknown ids fall back to
+    // the base archetype policy with a warning.
+    recipes: {
+      channel_hub: {
+        label: 'Room Network (Channel Hub)',
+        userFacingName: 'Room Network',
+        defaultStarter: 'topic_network',
+        // PHASE 11UX Phase 3 — Scale modes. Each entry is a posture, not
+        // a different recipe. Mode affects density, suggested cluster size,
+        // navigation skin defaults, and which variants fit "well". Mode is
+        // structural — owners cannot toggle it like a setting.
+        modes: {
+          small:  { label: 'One Room World',  densityDefault: 'comfortable', navigationSkin: 'rails',       maxStarterChannels: 4  },
+          medium: { label: 'Managed Club',    densityDefault: 'compact',     navigationSkin: 'rails',       maxStarterChannels: 12 },
+          large:  { label: 'Room Network',    densityDefault: 'compact',     navigationSkin: 'rails-dense', maxStarterChannels: 30 },
+        },
+        defaultMode: 'large',
+        // PHASE 11UX Phase 3 — Variants. Each variant is a community
+        // archetype that lives on top of the recipe — same chat-community
+        // engine, distinct posture, defaults, and design hints. Variants
+        // declare:
+        //   modes:               which scale modes they fit (referenced from `modes`)
+        //   defaultMode:         the mode emitted if owner doesn't pick one
+        //   defaultStarter:      the starter to use for this variant
+        //   visibilityPosture:   public | private | invite_only (default for the variant)
+        //   designDefaults:      design tokens applied if no owner profile
+        //   suggestedCluster:    additional suggested channels added on top of starter's
+        variants: {
+          public_community: {
+            label: 'Public Community',
+            modes: ['large', 'medium'],
+            defaultMode: 'large',
+            defaultStarter: 'topic_network',
+            visibilityPosture: 'public',
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails' },
+            suggestedCluster: [
+              { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
+              { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
+            ],
+            channelHubAccount: {
+              style: 'creator_card',
+              optionalFields: ['banner', 'bio', 'links'],
+              allowedAccountStyles: ['creator_card', 'discord_compact'],
+            },
+          },
+          private_club: {
+            label: 'Private Club',
+            modes: ['medium', 'small'],
+            defaultMode: 'medium',
+            defaultStarter: 'staff_and_stage',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'comfortable', railStyle: 'hairline', navigationSkin: 'top-tabs' },
+            suggestedCluster: [
+              { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
+            ],
+            channelHubAccount: {
+              style: 'private_club_card',
+              optionalFields: ['bio', 'links'],
+              allowedAccountStyles: ['private_club_card', 'discord_compact'],
+            },
+          },
+          creator_fan_hub: {
+            label: 'Creator/Fan Hub',
+            modes: ['large', 'medium'],
+            defaultMode: 'large',
+            defaultStarter: 'topic_network',
+            visibilityPosture: 'public',
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'channel-pills' },
+            suggestedCluster: [
+              { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
+              { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
+            ],
+            channelHubAccount: {
+              style: 'creator_card',
+              optionalFields: ['banner', 'bio', 'links'],
+              allowedAccountStyles: ['creator_card'],
+            },
+          },
+          friend_group: {
+            label: 'Friend Group',
+            modes: ['small'],
+            defaultMode: 'small',
+            defaultStarter: 'cozy_crew',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'spacious', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'bottom-tabs' },
+            suggestedCluster: [
+              { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
+            ],
+            channelHubAccount: {
+              style: 'discord_compact',
+              optionalFields: [],
+              allowedAccountStyles: ['discord_compact'],
+            },
+          },
+          study_project_group: {
+            label: 'Study / Project Group',
+            modes: ['medium', 'small'],
+            defaultMode: 'medium',
+            defaultStarter: 'staff_and_stage',
+            visibilityPosture: 'invite_only',
+            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails-dense' },
+            suggestedCluster: [
+              { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
+              { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
+            ],
+            channelHubAccount: {
+              style: 'workspace_compact',
+              optionalFields: ['bio'],
+              allowedAccountStyles: ['workspace_compact', 'discord_compact'],
+            },
+          },
+        },
+        defaultVariant: 'public_community',
+        // PHASE 11UX Phase 3 — Design controls the recipe exposes for
+        // per-Verse override. The compiler validates owner `designProfile`
+        // against this allow-list. Unknown controls are dropped with a
+        // warning so a bad input never breaks the runtime contract.
+        allowedDesignControls: {
+          palette:         ['none_black', 'rora_teal', 'sunset', 'violet', 'mono', 'ocean', 'ember'],
+          accent:          { type: 'hex' },
+          surface:         ['void', 'dark', 'midnight', 'slate', 'dim', 'dawn'],
+          density:         ['compact', 'comfortable', 'spacious'],
+          typography:      ['system', 'inter', 'serif', 'mono_display'],
+          railStyle:       ['flat', 'hairline', 'elevated'],
+          channelRowStyle: ['rounded', 'minimal', 'tag'],
+          memberRailStyle: ['list', 'grid', 'initials'],
+          navigationSkin:  ['rails', 'rails-dense'],
+          banner:          { type: 'url' },
+          // Channel Hub subaccount card style. Owner can swap within the
+          // variant's allowedAccountStyles via the Design sheet. Compiler
+          // drops the override if it isn't permitted by the active variant.
+          accountStyle:    ['discord_compact', 'creator_card', 'private_club_card', 'workspace_compact', 'anonymous_compact'],
+        },
+        regionPolicy: {
+          shape: 'four_region_chat',
+          regions: [
+            { id: 'topbar', role: 'verse-strip',    priority: 'always',  density: 'compact' },
+            { id: 'rail',   role: 'chatroom-rail',  priority: 'sub',     density: 'compact' },
+            { id: 'left',   role: 'channel-list',   priority: 'sub',     density: 'compact' },
+            { id: 'center', role: 'conversation',   priority: 'primary', density: 'dense' },
+            { id: 'right',  role: 'member-list',    priority: 'sub',     density: 'compact' },
+          ],
+          acceptedBlockRoles: [
+            'verseStrip', 'chatroomRail', 'channelList', 'channelStage',
+            'memberList', 'pinnedRules', 'ownerSetup', 'suggestedChannels',
+          ],
+          sharedDataHints: [
+            'activeChatroom', 'activeChannel', 'presenceMap',
+            'restrictionMap', 'suggestedChannels', 'supportState',
+          ],
+        },
+        // Recipe-bound behavior policy hints (folded into the manifest).
+        chatPresence: { pollMs: 2500, heartbeatMs: 30000 },
+        chatUnread:   { mode: 'lastReadAt', perChannel: true, perChatroomMute: true, perVerseMute: true },
+        chatInvite:   { defaultExpirySec: 7 * 24 * 60 * 60, allowOwnerToggleNeverExpire: true },
+        // Starter structures emitted into manifest.recipe.starterStructure.
+        // Each starter declares chatrooms[].slug + channels per chatroom.
+        // Channel keys composite with the room slug to bridge the
+        // verse → chatrooms → channels hierarchy onto the existing
+        // (verseType, channelKey) chat backend without a schema migration.
+        // Documented tradeoff: composite-key bridge for v1; promotion to a
+        // dedicated `verse_chat_channels` table is tracked in the
+        // implementation report.
+        starters: {
+          cozy_crew: {
+            label: 'Cozy Crew',
+            description: 'Single room, single channel — perfect for tight crews.',
+            chatrooms: [
+              {
+                slug: 'main', name: 'Main', glyph: 'M', accent: '#7c5cff',
+                topic: 'The home room for everyone.',
+                channels: [
+                  { slug: 'general', name: 'general', kind: 'text', topic: 'Talk about anything.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [
+              { slug: 'introductions', kind: 'text', reason: 'Help newcomers say hi.' },
+            ],
+          },
+          topic_network: {
+            label: 'Topic Network',
+            description: 'Multi-room topic network with welcome, community, and media rooms.',
+            chatrooms: [
+              {
+                slug: 'welcome', name: 'Welcome', glyph: 'W', accent: '#7c5cff',
+                topic: 'Land here first.',
+                channels: [
+                  { slug: 'start-here',    name: 'start-here',    kind: 'text',          topic: 'Get oriented.',       writePolicy: 'owner',    readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'announcements', name: 'announcements', kind: 'announcements', topic: 'Owner posts only.',   writePolicy: 'owner',    readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'rules',         name: 'rules',         kind: 'rules',         topic: 'Read before posting.', writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                ],
+              },
+              {
+                slug: 'community', name: 'Community', glyph: 'C', accent: '#3aa9ff',
+                topic: 'Daily community life.',
+                channels: [
+                  { slug: 'general',        name: 'general',        kind: 'text', topic: 'Open chat.',          writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                  { slug: 'introductions',  name: 'introductions',  kind: 'text', topic: 'Say hi.',             writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                  { slug: 'questions',      name: 'questions',      kind: 'text', topic: 'Ask anything.',       writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+              {
+                slug: 'media', name: 'Media', glyph: 'D', accent: '#ff6b9a',
+                topic: 'Drops, art, links.',
+                channels: [
+                  { slug: 'drops', name: 'drops', kind: 'media', topic: 'Share things.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [
+              { slug: 'planning',  kind: 'text', reason: 'Coordinate events.' },
+              { slug: 'feedback',  kind: 'text', reason: 'Give the owner signal.' },
+            ],
+          },
+          staff_and_stage: {
+            label: 'Staff and Stage',
+            description: 'Adds a private staff room and mod-log on top of the topic network.',
+            chatrooms: [
+              {
+                slug: 'welcome', name: 'Welcome', glyph: 'W', accent: '#7c5cff',
+                topic: 'Land here first.',
+                channels: [
+                  { slug: 'start-here',    name: 'start-here',    kind: 'text',          topic: 'Get oriented.',     writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                  { slug: 'announcements', name: 'announcements', kind: 'announcements', topic: 'Owner posts only.', writePolicy: 'owner',   readPolicy: 'members', postingMode: 'announcements' },
+                ],
+              },
+              {
+                slug: 'community', name: 'Community', glyph: 'C', accent: '#3aa9ff',
+                topic: 'Daily community life.',
+                channels: [
+                  { slug: 'general', name: 'general', kind: 'text', topic: 'Open chat.', writePolicy: 'members', readPolicy: 'members', postingMode: 'free' },
+                ],
+              },
+              {
+                slug: 'staff', name: 'Staff', glyph: 'S', accent: '#ffb347',
+                topic: 'Private staff room.', isPrivate: true, rolePolicy: 'mod',
+                channels: [
+                  { slug: 'planning', name: 'planning', kind: 'text', topic: 'Behind the scenes.', writePolicy: 'mod', readPolicy: 'mod', postingMode: 'free' },
+                  { slug: 'mod-log',  name: 'mod-log',  kind: 'text', topic: 'Audit trail.',       writePolicy: 'mod', readPolicy: 'mod', postingMode: 'free' },
+                ],
+              },
+            ],
+            suggestedChannels: [],
+          },
+        },
+      },
+    },
   },
   editorial_journal: {
     label: 'Editorial / Journal',
@@ -420,6 +671,18 @@ function getArchetypeDefinition(id) {
   return ARCHETYPE_DEFINITIONS[id] || ARCHETYPE_DEFINITIONS.hybrid_club;
 }
 
+// PHASE 11UX — Recipe lookup. Returns the recipe overlay (regionPolicy,
+// starters, behavior hints) declared on the archetype's `recipes` table.
+// Returns null when the archetype has no recipes table or the recipe id
+// is not defined; the compiler then falls back to the archetype base
+// policy and records a warning.
+function getRecipeDefinition(archetypeId, recipeKey) {
+  if (!recipeKey || typeof recipeKey !== 'string') return null;
+  const arch = ARCHETYPE_DEFINITIONS[archetypeId];
+  if (!arch || !arch.recipes || typeof arch.recipes !== 'object') return null;
+  return arch.recipes[recipeKey] || null;
+}
+
 function getStyleProfileDefinition(id, fallbackArchetypeId = 'hybrid_club') {
   if (STYLE_PROFILE_DEFINITIONS[id]) return STYLE_PROFILE_DEFINITIONS[id];
   const fallbackProfile = getArchetypeDefinition(fallbackArchetypeId).defaultStyleProfile;
@@ -434,4 +697,5 @@ module.exports = {
   DEFAULT_SURFACE_IDS,
   getArchetypeDefinition,
   getStyleProfileDefinition,
+  getRecipeDefinition,
 };

@@ -1,0 +1,457 @@
+{
+  "nodes": [
+    {
+      "id": "grp-plans",
+      "type": "group",
+      "label": "Plans",
+      "x": -650,
+      "y": 220,
+      "width": 1650,
+      "height": 200,
+      "color": "5"
+    },
+    {
+      "id": "grp-phases",
+      "type": "group",
+      "label": "Phases",
+      "x": -950,
+      "y": 470,
+      "width": 1830,
+      "height": 200,
+      "color": "2"
+    },
+    {
+      "id": "grp-forks",
+      "type": "group",
+      "label": "Forks",
+      "x": -750,
+      "y": 720,
+      "width": 1450,
+      "height": 190,
+      "color": "1"
+    },
+    {
+      "id": "grp-lab",
+      "type": "group",
+      "label": "Lab Vision",
+      "x": 1280,
+      "y": 170,
+      "width": 420,
+      "height": 820,
+      "color": "6"
+    },
+    {
+      "id": "grp-rora",
+      "type": "group",
+      "label": "<- Rora",
+      "x": -1520,
+      "y": 370,
+      "width": 440,
+      "height": 860,
+      "color": "4"
+    },
+    {
+      "id": "life-mission",
+      "type": "file",
+      "file": "11 Life Strategy/Life Mission.md",
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 140
+    },
+    {
+      "id": "plan-a",
+      "type": "file",
+      "file": "11 Life Strategy/Plans/Plan A Main Line.md",
+      "x": -600,
+      "y": 250,
+      "width": 380,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "plan-b",
+      "type": "file",
+      "file": "11 Life Strategy/Plans/Plan B No Accelerator.md",
+      "x": 0,
+      "y": 250,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "plan-c",
+      "type": "file",
+      "file": "11 Life Strategy/Plans/Plan C Last Resort.md",
+      "x": 600,
+      "y": 250,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "phase-0",
+      "type": "file",
+      "file": "11 Life Strategy/Phases/Phase 0 Foundation And Recipes.md",
+      "x": -900,
+      "y": 500,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "phase-1",
+      "type": "file",
+      "file": "11 Life Strategy/Phases/Phase 1 YC Fall Window.md",
+      "x": -450,
+      "y": 500,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "phase-2",
+      "type": "file",
+      "file": "11 Life Strategy/Phases/Phase 2 The Fork.md",
+      "x": 0,
+      "y": 500,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "phase-3",
+      "type": "file",
+      "file": "11 Life Strategy/Phases/Phase 3 Endgame Lab House.md",
+      "x": 450,
+      "y": 500,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "fork-funding",
+      "type": "file",
+      "file": "11 Life Strategy/Forks/Fork Funding Or Not.md",
+      "x": -700,
+      "y": 750,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "fork-burnout",
+      "type": "file",
+      "file": "11 Life Strategy/Forks/Fork Burnout Or Not.md",
+      "x": -200,
+      "y": 750,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "fork-sell",
+      "type": "file",
+      "file": "11 Life Strategy/Forks/Fork Sell Or Hold.md",
+      "x": 300,
+      "y": 750,
+      "width": 380,
+      "height": 130
+    },
+    {
+      "id": "numbers",
+      "type": "file",
+      "file": "11 Life Strategy/Numbers And Cost Model.md",
+      "x": -300,
+      "y": 1000,
+      "width": 400,
+      "height": 140,
+      "color": "3"
+    },
+    {
+      "id": "endgoal",
+      "type": "file",
+      "file": "11 Life Strategy/End Goal Lab House.md",
+      "x": 200,
+      "y": 1000,
+      "width": 400,
+      "height": 140,
+      "color": "4"
+    },
+    {
+      "id": "lab",
+      "type": "file",
+      "file": "11 Life Strategy/Lab Vision.md",
+      "x": 1300,
+      "y": 200,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "atlas",
+      "type": "file",
+      "file": "11 Life Strategy/Reality Atlas.md",
+      "x": 1300,
+      "y": 400,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "pos",
+      "type": "file",
+      "file": "11 Life Strategy/Personal Operating System.md",
+      "x": 1300,
+      "y": 600,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "skills",
+      "type": "file",
+      "file": "11 Life Strategy/Skills To Acquire.md",
+      "x": 1300,
+      "y": 800,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "rora-note",
+      "type": "text",
+      "text": "# <- Rora\nThese nodes bridge from the Rora canvas. Open `Rora.canvas` to see the full product map.",
+      "x": -1490,
+      "y": 240,
+      "width": 380,
+      "height": 80
+    },
+    {
+      "id": "bridge-why",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Why Rora Matters To My Life Strategy.md",
+      "x": -1500,
+      "y": 400,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-capital",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Capital Engine.md",
+      "x": -1500,
+      "y": 620,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-skill",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Skill Compounding Engine.md",
+      "x": -1500,
+      "y": 840,
+      "width": 400,
+      "height": 140
+    },
+    {
+      "id": "bridge-proof",
+      "type": "file",
+      "file": "11 Life Strategy/Bridges/Rora As Proof Of Ability.md",
+      "x": -1500,
+      "y": 1060,
+      "width": 400,
+      "height": 140
+    }
+  ],
+  "edges": [
+    {
+      "id": "l1",
+      "fromNode": "life-mission",
+      "fromSide": "bottom",
+      "toNode": "plan-a",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "l2",
+      "fromNode": "life-mission",
+      "fromSide": "bottom",
+      "toNode": "plan-b",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "l3",
+      "fromNode": "life-mission",
+      "fromSide": "bottom",
+      "toNode": "plan-c",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "l4",
+      "fromNode": "plan-a",
+      "fromSide": "bottom",
+      "toNode": "phase-0",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "l5",
+      "fromNode": "phase-0",
+      "fromSide": "bottom",
+      "toNode": "phase-1",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l6",
+      "fromNode": "phase-1",
+      "fromSide": "bottom",
+      "toNode": "phase-2",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l7",
+      "fromNode": "phase-2",
+      "fromSide": "bottom",
+      "toNode": "phase-3",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l8",
+      "fromNode": "phase-1",
+      "fromSide": "bottom",
+      "toNode": "fork-funding",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "l9",
+      "fromNode": "phase-2",
+      "fromSide": "bottom",
+      "toNode": "fork-funding",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "l10",
+      "fromNode": "phase-1",
+      "fromSide": "bottom",
+      "toNode": "fork-burnout",
+      "toSide": "top",
+      "label": "blocked by"
+    },
+    {
+      "id": "l11",
+      "fromNode": "phase-3",
+      "fromSide": "bottom",
+      "toNode": "fork-sell",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "l12",
+      "fromNode": "fork-funding",
+      "fromSide": "bottom",
+      "toNode": "plan-b",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l13",
+      "fromNode": "fork-burnout",
+      "fromSide": "bottom",
+      "toNode": "plan-c",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l14",
+      "fromNode": "phase-3",
+      "fromSide": "bottom",
+      "toNode": "numbers",
+      "toSide": "top",
+      "label": "depends on"
+    },
+    {
+      "id": "l15",
+      "fromNode": "phase-3",
+      "fromSide": "bottom",
+      "toNode": "endgoal",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l16",
+      "fromNode": "numbers",
+      "fromSide": "bottom",
+      "toNode": "endgoal",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "l17",
+      "fromNode": "endgoal",
+      "fromSide": "bottom",
+      "toNode": "lab",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l18",
+      "fromNode": "lab",
+      "fromSide": "bottom",
+      "toNode": "atlas",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "l19",
+      "fromNode": "lab",
+      "fromSide": "bottom",
+      "toNode": "pos",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "l20",
+      "fromNode": "pos",
+      "fromSide": "bottom",
+      "toNode": "skills",
+      "toSide": "top",
+      "label": "governs"
+    },
+    {
+      "id": "l21",
+      "fromNode": "bridge-why",
+      "fromSide": "bottom",
+      "toNode": "life-mission",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "l22",
+      "fromNode": "bridge-capital",
+      "fromSide": "bottom",
+      "toNode": "numbers",
+      "toSide": "top",
+      "label": "grounds"
+    },
+    {
+      "id": "l23",
+      "fromNode": "bridge-capital",
+      "fromSide": "bottom",
+      "toNode": "endgoal",
+      "toSide": "top",
+      "label": "unlocks"
+    },
+    {
+      "id": "l24",
+      "fromNode": "bridge-skill",
+      "fromSide": "bottom",
+      "toNode": "pos",
+      "toSide": "top",
+      "label": "motivates"
+    },
+    {
+      "id": "l25",
+      "fromNode": "bridge-proof",
+      "fromSide": "bottom",
+      "toNode": "life-mission",
+      "toSide": "top",
+      "label": "grounds"
+    }
+  ]
+}

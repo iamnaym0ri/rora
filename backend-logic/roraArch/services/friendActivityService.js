@@ -140,11 +140,27 @@ export async function emitFriendActivity(actorUserId, eventType, payload = {}) {
 
 /**
  * Emit when user enters a verse.
+ *
+ * Callers should pass `verseId` + `slug` whenever they have them — for
+ * self-verses sharing a template_key (e.g. channel_hub topic verses) the
+ * verseKey alone collapses every instance onto one URL, so consumers of
+ * the activity feed can't route back to the exact instance the friend
+ * actually entered. Both extra fields are optional to keep predefined
+ * verses working unchanged.
+ *
  * @param {number} userId
  * @param {string} verseKey
+ * @param {{verseId?: number|null, slug?: string|null, defaultSurface?: string|null, isPredefined?: boolean}} [extra]
  */
-export function emitEnteredVerse(userId, verseKey) {
-  return emitFriendActivity(userId, "friend_entered_verse", { verseKey });
+export function emitEnteredVerse(userId, verseKey, extra = {}) {
+  const payload = { verseKey };
+  if (extra && typeof extra === "object") {
+    if (extra.verseId != null) payload.verseId = Number(extra.verseId) || null;
+    if (extra.slug) payload.slug = String(extra.slug);
+    if (extra.defaultSurface) payload.defaultSurface = String(extra.defaultSurface);
+    if (extra.isPredefined != null) payload.isPredefined = extra.isPredefined === true;
+  }
+  return emitFriendActivity(userId, "friend_entered_verse", payload);
 }
 
 /**
@@ -168,11 +184,25 @@ export function emitUpdatedProfile(userId, changedFields) {
 
 /**
  * Emit when user joins a new verse.
+ *
+ * Same instance-aware payload extension as `emitEnteredVerse` — pass
+ * verseId/slug when available so the activity feed can route to the
+ * correct self-verse instance instead of collapsing onto a shared
+ * template_key URL.
+ *
  * @param {number} userId
  * @param {string} verseKey
+ * @param {{verseId?: number|null, slug?: string|null, defaultSurface?: string|null, isPredefined?: boolean}} [extra]
  */
-export function emitJoinedVerse(userId, verseKey) {
-  return emitFriendActivity(userId, "friend_joined_verse", { verseKey });
+export function emitJoinedVerse(userId, verseKey, extra = {}) {
+  const payload = { verseKey };
+  if (extra && typeof extra === "object") {
+    if (extra.verseId != null) payload.verseId = Number(extra.verseId) || null;
+    if (extra.slug) payload.slug = String(extra.slug);
+    if (extra.defaultSurface) payload.defaultSurface = String(extra.defaultSurface);
+    if (extra.isPredefined != null) payload.isPredefined = extra.isPredefined === true;
+  }
+  return emitFriendActivity(userId, "friend_joined_verse", payload);
 }
 
 // ─── Read API ───────────────────────────────────────────────────────

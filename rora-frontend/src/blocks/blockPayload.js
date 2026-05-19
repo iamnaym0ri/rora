@@ -28,6 +28,22 @@ import DmEmptyBlock from "./features/dmEmptyBlock.jsx";
 import ChatRoomMembersBlock from "./features/chatroomMembersBlock.jsx";
 import ExploreBlock from "./features/exploreBlock.jsx";
 
+// CHANNEL HUB (PHASE 11UX recipe — v2 core + default skin)
+import ChatroomRailBlock from "./features/chatroomRailBlock.jsx";
+import ChannelListBlock from "./features/channelListBlock.jsx";
+import ChannelStageBlock from "./features/channelStageBlock.jsx";
+import OwnerSetupBlock from "./features/ownerSetupBlock.jsx";
+import ChannelEmptyStateBlock from "./features/channelEmptyStateBlock.jsx";
+import VerseStripBlock from "./features/verseStripBlock.jsx";
+import MemberListBlock from "./features/memberListBlock.jsx";
+import RestrictedComposerBlock from "./features/restrictedComposerBlock.jsx";
+import SuggestedChannelsBlock from "./features/suggestedChannelsBlock.jsx";
+import ActionSheetBlock from "./features/actionSheetBlock.jsx";
+import CommandPanelBlock from "./features/commandPanelBlock.jsx";
+import ChannelTopTabsBlock from "./features/channelTopTabsBlock.jsx";
+import ChannelPillsBlock from "./features/channelPillsBlock.jsx";
+import BottomTabsBlock from "./features/bottomTabsBlock.jsx";
+
 // OVERLAYS
 import RoomRulesOverlay from "./features/overlays/roomConfirm.jsx";
 import UserDisplayOverlayBlock from "./features/overlays/userDisplayOverlayBlock.jsx";
@@ -91,6 +107,26 @@ const blockPayload = {
   dmEmpty: DmEmptyBlock,
   chatroomMembers: ChatRoomMembersBlock,
   explore: ExploreBlock,
+
+  // Channel Hub recipe (PHASE 11UX v2)
+  chatroomRail:        ChatroomRailBlock,
+  channelList:         ChannelListBlock,
+  channelStage:        ChannelStageBlock,
+  ownerSetup:          OwnerSetupBlock,
+  channelEmptyState:   ChannelEmptyStateBlock,
+  verseStrip:          VerseStripBlock,
+  memberList:          MemberListBlock,
+  restrictedComposer:  RestrictedComposerBlock,
+  suggestedChannels:   SuggestedChannelsBlock,
+  actionSheet:         ActionSheetBlock,
+  // PHASE 11UX Phase 4 — Adaptive Verse Command Panel primitive. Mounted
+  // through the actionSheet sheet registry (sheet: "commandPanel") for
+  // overlay parity, but also registered here so a Verse can host the
+  // panel directly if it ever needs to render it inline.
+  commandPanel:        CommandPanelBlock,
+  channelTopTabs:      ChannelTopTabsBlock,
+  channelPills:        ChannelPillsBlock,
+  bottomTabs:          BottomTabsBlock,
 
   // Overlays
   roomRulesOverlay: RoomRulesOverlay,

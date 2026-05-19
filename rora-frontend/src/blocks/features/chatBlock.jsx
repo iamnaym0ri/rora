@@ -6,7 +6,35 @@ import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { FileI, SendI } from "../../assets/svg.jsx";
 import { formatShortDate } from "../../main/utils/verseVisuals.js";
+import RestrictedComposerBlock from "./restrictedComposerBlock.jsx";
+import ChannelEmptyStateBlock from "./channelEmptyStateBlock.jsx";
+import MentionRichText from "../../main/components/MentionRichText.jsx";
 import "../../verse.css";
+
+// PHASE 11UX v2 — pick the right channel-empty variant from the active
+// channel's policy + the current user's role. Core contract #5 + gap §8.6.
+function pickEmptyKind({ channel, isOwner, isAnnouncementMode, canPost }) {
+  if (!canPost && !isAnnouncementMode) return "restricted_no_access";
+  const kind = String(channel?.kind || channel?.channel_kind || "").toLowerCase();
+  if (kind === "rules")          return isOwner ? "rules_owner" : "rules_member";
+  if (kind === "announcements" || isAnnouncementMode) return isOwner ? "announcements_owner" : "announcements_member";
+  if (kind === "media")          return "media";
+  return isOwner ? "text" : "text_member";
+}
+
+// PHASE 11UX v2 — resolve the restricted-composer reason code from the
+// active channel. Maps the backend write_policy + posting_mode into the
+// reason keys consumed by RestrictedComposerBlock.
+function pickRestrictionReason({ channel, isAnnouncementMode }) {
+  if (isAnnouncementMode) return "announcements";
+  const write = String(channel?.writePolicy || channel?.write_policy || "").toLowerCase();
+  const posting = String(channel?.postingMode || channel?.posting_mode || "").toLowerCase();
+  if (write === "owner")  return "owner-only";
+  if (write === "mod")    return "mod-only";
+  if (posting === "announcements") return "announcements";
+  if (write === "members") return "members-only";
+  return "generic";
+}
 
 function attachmentNameFromUrl(url, fallback = "attachment") {
   const raw = String(url || "").trim();
@@ -80,13 +108,40 @@ function safeLower(value) {
 }
 
 export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) {
-  const { emitIntent, currentUserRole, verseRooms } = useVerse();
+  const { emitIntent, currentUserRole, verseRooms, rawPayload, verseManifest } = useVerse();
   const runtime = useVerseRuntime();
   const chatPresencePolicy = useVerseBehavior("chat.presence");
   const atmosphere = ui?.atmosphere || "open";
-  const isOwner = currentUserRole === "owner";
+  const role = String(currentUserRole || "").toLowerCase();
+  const isOwner = role === "owner";
+  const isMod = role === "mod" || role === "moderator";
   const isAnnouncementMode = atmosphere === "announcement";
-  const canPost = !isAnnouncementMode || isOwner;
+  // PHASE 11UX Phase 2 — Composer / restricted-state alignment.
+  // The composer is the user-facing reflection of the backend
+  // write_policy + posting_mode. Backend remains authority (sendChatMessage
+  // re-checks via checkChannelWriteAllowed); the UI must not show a
+  // writable composer when the backend will reject the send. Read the
+  // active channel from the data prop the ChannelStage forwards.
+  const activeChannelForPolicy = data?.activeChannel || data?.channel || null;
+  const channelWritePolicy = String(
+    activeChannelForPolicy?.write_policy || activeChannelForPolicy?.writePolicy || "",
+  ).toLowerCase();
+  const channelPostingMode = String(
+    activeChannelForPolicy?.posting_mode || activeChannelForPolicy?.postingMode || "",
+  ).toLowerCase();
+  const channelKindLower = String(
+    activeChannelForPolicy?.kind || activeChannelForPolicy?.channel_kind || "",
+  ).toLowerCase();
+  const policyAnnounce = channelPostingMode === "announcements"
+    || channelKindLower === "announcements"
+    || channelKindLower === "rules";
+  const canPost = (() => {
+    if (isAnnouncementMode || policyAnnounce) return isOwner;
+    if (channelWritePolicy === "owner") return isOwner;
+    if (channelWritePolicy === "mod") return isOwner || isMod;
+    // members / "" / unknown → allow (backend remains authority).
+    return true;
+  })();
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [threadMeta, setThreadMeta] = useState(data?.thread || null);
   const [text, setText] = useState("");
@@ -147,6 +202,15 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     ? resolvedRoomId
     : NaN;
   const channelKey = String(room?.name || requestedChannelKey || "global").trim();
+  const requestedChannelId = Number(
+    behavior?.channel_id ??
+    data?.channel_id ??
+    behavior?.channelId ??
+    data?.channelId
+  );
+  const channelId = Number.isFinite(requestedChannelId) && requestedChannelId > 0
+    ? requestedChannelId
+    : null;
   const selfSubAccId = runtime.subaccountId || null;
   const autoFetch = behavior?.autoFetch ?? true;
   const pollMs = behavior?.pollMs ?? chatPresencePolicy?.pollMs ?? 2500;
@@ -308,9 +372,62 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     emitIntent({ type, from: "ChatBlock", payload, meta });
   }, [emitIntent]);
 
+  // blueprint §6 — username/displayName → member lookup for mention
+  // clicks. The rail payload is the single source we have client-side;
+  // a missing match falls back to a server lookup if the mention syntax
+  // ever evolves to include subaccount_id.
+  const memberByHandle = useMemo(() => {
+    const list = Array.isArray(rawPayload?.verse?.members) ? rawPayload.verse.members : [];
+    const map = new Map();
+    for (const m of list) {
+      const candidates = [m.username, m.display_name, m.displayName, m.name]
+        .filter((v) => typeof v === "string" && v.trim().length)
+        .map((v) => v.trim().toLowerCase());
+      for (const c of candidates) {
+        if (!map.has(c)) map.set(c, m);
+      }
+    }
+    return map;
+  }, [rawPayload?.verse?.members]);
+
+  // blueprint §9.3 — anonymous_compact suppresses DM/mention deep-links so
+  // the identifier never leaks the `ch-{verseId}-{userId}` shape via an
+  // overlay open. The serializer also redacts the identifier, but
+  // gating the click here avoids even the empty-state UI.
+  const anonymousMode = verseManifest?.runtime?.channelHubAccount?.style === "anonymous_compact";
+  const onMentionClick = useCallback((username) => {
+    if (!username || verseType !== "channel_hub" || anonymousMode) return;
+    const key = String(username).trim().toLowerCase();
+    const member = memberByHandle.get(key);
+    if (!member) return;
+    emitIntent({
+      type: "OPEN_CHANNEL_HUB_ACCOUNT",
+      from: "ChatBlock.mention",
+      payload: { member },
+    });
+  }, [emitIntent, memberByHandle, verseType, anonymousMode]);
+
   const openProfileFromMessage = useCallback((message) => {
     const subAccId = message?.senderSubAccId;
     if (!subAccId) return;
+    // blueprint §6 — the chat author chip is one of the six Channel Hub
+    // overlay entry points. Route through OPEN_CHANNEL_HUB_ACCOUNT so the
+    // Channel Hub policy / publicFields / styles all apply. Non-channel
+    // verses keep the legacy OPEN_USER_OVERLAY behavior.
+    if (verseType === "channel_hub") {
+      emitIntent({
+        type: "OPEN_CHANNEL_HUB_ACCOUNT",
+        from: "ChatBlock",
+        payload: {
+          member: {
+            subaccount_id: subAccId,
+            display_name: message?.displayName || null,
+            avatar_url: message?.pfp || null,
+          },
+        },
+      });
+      return;
+    }
     emitIntent({
       type: "OPEN_USER_OVERLAY",
       from: "ChatBlock",
@@ -348,6 +465,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
         verseId,
         channelKey: channelKey || undefined,
         room_id: Number.isFinite(roomId) ? roomId : undefined,
+        channel_id: channelId || undefined,
         limit: 50,
       },
     });
@@ -356,7 +474,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     const withReplies = enrichReplies(normalized);
     if (!mountedRef.current) return;
     setMessages(withReplies);
-  }, [autoFetch, channelKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
+  }, [autoFetch, channelKey, channelId, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType]);
 
   useEffect(() => {
     setFiles((prev) => {
@@ -374,7 +492,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     setGroupResults([]);
     setGroupSelectedIds([]);
     setGroupError("");
-  }, [channelKey, data?.thread, kind, roomId, threadId, verseType]);
+  }, [channelKey, channelId, data?.thread, kind, roomId, threadId, verseType]);
 
   useEffect(() => {
     void loadMessages();
@@ -547,6 +665,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           form.append("verseType", String(verseType || ""));
           if (channelKey) form.append("channelKey", String(channelKey || ""));
           if (Number.isFinite(roomId)) form.append("room_id", String(roomId));
+          if (channelId) form.append("channel_id", String(channelId));
           if (verseId != null) form.append("verseId", String(verseId));
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
@@ -558,6 +677,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             verseId,
             channelKey,
             room_id: Number.isFinite(roomId) ? roomId : undefined,
+            channel_id: channelId || undefined,
             content,
             replyToId: optimistic.replyToId,
           });
@@ -753,6 +873,18 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
     ui?.title,
   ]);
 
+  const composerPlaceholder = useMemo(() => {
+    if (ui?.placeholder) return ui.placeholder;
+    if (kind === "room") {
+      const channelName = data?.activeChannel?.name
+        || data?.channel?.name
+        || data?.channelSlug
+        || String(displayTitle || "").replace(/^#/, "");
+      return `Message #${channelName || "channel"}`;
+    }
+    return "Message";
+  }, [data?.activeChannel, data?.channel, data?.channelSlug, displayTitle, kind, ui?.placeholder]);
+
   const removableMembers = useMemo(
     () => currentMembers.filter((member) => String(member.id) !== String(threadMeta?.createdBySubaccountId || "")),
     [currentMembers, threadMeta?.createdBySubaccountId]
@@ -860,18 +992,20 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
             }}
             title="Open profile"
           >
-            <div>
+            <div className="v-chat-avatarWrap">
               {m.pfp ? (
                 <CardContain
                   dataType="image"
-                  dimensions="3rem"
+                  dimensions="2.5rem"
                   border="1px solid rgba(255,255,255,0.10)"
                   shape="circle"
                   upData={true}
                   content={m.pfp}
                 />
               ) : (
-                <div className="v-chat-avatarFallback">{(m.displayName || "?")[0]}</div>
+                <div className="v-chat-avatarFallback" aria-hidden="true">
+                  {(m.displayName || "?").trim().charAt(0).toUpperCase() || "?"}
+                </div>
               )}
             </div>
 
@@ -890,6 +1024,34 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
                   }}
                 >
                   Reply
+                </button>
+                {/* parking2 §8.1 — Member-facing report entry point.
+                    Opens the report-target sheet pre-filled with the
+                    message context. Backend enforces auth/membership. */}
+                <button
+                  type="button"
+                  className="v-chat-replyAction"
+                  data-role="chat-message-report"
+                  data-message-id={m.id}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    emitIntent({
+                      type: "OPEN_REPORT_TARGET_SHEET",
+                      from: "ChatBlock",
+                      payload: {
+                        target_type: "message",
+                        message_id: m.id,
+                        channel_id: channelId || null,
+                        room_id: resolvedRoomId || null,
+                        contextLabel: m.displayName
+                          ? `message from @${m.userHandle || m.displayName}`
+                          : `message #${m.id}`,
+                      },
+                    });
+                  }}
+                >
+                  Report
                 </button>
               </div>
 
@@ -953,13 +1115,29 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
               ) : null}
 
               {m.content && !(m.content === "[attachment]" && Array.isArray(m.attachments) && m.attachments.length > 0) ? (
-                <div className="v-chat-text">{m.content}</div>
+                <MentionRichText
+                  text={m.content}
+                  className="v-chat-text"
+                  mentionClassName="v-chat-mention"
+                  onMentionClick={verseType === "channel_hub" ? onMentionClick : undefined}
+                />
               ) : null}
             </div>
           </div>
         ))}
 
-        {!messages.length ? <div className="v-chat-empty">Be the first to chat!</div> : null}
+        {!messages.length ? (
+          <ChannelEmptyStateBlock
+            ui={{
+              kind: pickEmptyKind({
+                channel: data?.activeChannel || data?.channel,
+                isOwner,
+                isAnnouncementMode,
+                canPost,
+              }),
+            }}
+          />
+        ) : null}
       </div>
 
       {replyTo ? (
@@ -1022,7 +1200,7 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           <input
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={ui?.placeholder || "Start Yapping"}
+            placeholder={composerPlaceholder}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
@@ -1044,7 +1222,12 @@ export default function ChatBlock({ verseId: verseIdProp, data, ui, behavior }) 
           </button>
         </div>
       ) : (
-        <div className="v-chat-announcementBar">Announcements only</div>
+        <RestrictedComposerBlock
+          reasonCode={pickRestrictionReason({
+            channel: data?.activeChannel || data?.channel,
+            isAnnouncementMode,
+          })}
+        />
       )}
 
       {groupModalMode ? (

@@ -84,12 +84,45 @@ export async function fetchSubAccountUserForRequest({
   return verseModel.fetchSubAccountUser(numericUser, normalizedType);
 }
 
+// Cache for verses.is_predefined lookups. Predefined-ness is immutable for the
+// lifetime of a verse row, so this cache is safe across the process lifetime.
+const _isPredefinedCache = new Map();
+
+async function verseIsPredefined(numericVerseId) {
+  if (_isPredefinedCache.has(numericVerseId)) {
+    return _isPredefinedCache.get(numericVerseId);
+  }
+  const { data, error } = await supabase
+    .from("verses")
+    .select("is_predefined")
+    .eq("verse_id", numericVerseId)
+    .maybeSingle();
+  if (error) {
+    logger.warn(
+      { err: error, verseId: numericVerseId },
+      "verseIsPredefined lookup failed; treating as non-predefined"
+    );
+    return false;
+  }
+  const result = !!data?.is_predefined;
+  _isPredefinedCache.set(numericVerseId, result);
+  return result;
+}
+
 /**
  * Fetch the post pool for a verse instance (self verse) or template
  * (predefined). Returns the same row shape regardless of which path is taken.
  *
- *   - verseId present  → V2 RPC, filtered by p.verse_id = String(verseId).
- *   - verseId absent   → legacy RPC, template-scoped (predefined path).
+ *   - verseId absent OR points to a predefined verse → legacy RPC,
+ *     template-scoped (matches authors by versetype).
+ *   - verseId points to a self-verse                 → V2 RPC, instance-scoped
+ *     (filtered by p.verse_id = String(verseId)).
+ *
+ * The predefined-vs-self-verse branch follows verseArch/shared/OWNERSHIP.md:
+ * "Where a behavior differs by category, the code must branch explicitly on
+ * is_predefined." Predefined post pools (e.g. the Aesthetic Verse, which has
+ * 1k+ posts tagged with verse_id='aesthetics' and not the numeric instance id)
+ * keep the legacy template-scoped semantics; self-verses get instance scope.
  *
  * @param {object} args
  * @param {number} args.userId
@@ -105,7 +138,9 @@ export async function fetchSelfVerseFeedPool({ userId, viewerSubaccountId, verse
 
   const numericVerse = coerceVerseId(verseId);
 
-  if (numericVerse == null) {
+  // Predefined verses (and verseId-absent calls) stay on the template-scoped
+  // legacy pool. Only self-verses go through the instance-scoped v2 RPC.
+  if (numericVerse == null || (await verseIsPredefined(numericVerse))) {
     return verseModel.getVersePostsForSubaccount(numericUser, numericSub);
   }
 

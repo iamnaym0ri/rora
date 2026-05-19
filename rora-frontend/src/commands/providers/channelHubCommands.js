@@ -1,0 +1,416 @@
+// PHASE 11UX command-panel-upgrade — channel_hub recipe provider.
+//
+// The Channel Hub recipe is the first recipe to fully exercise the panel
+// surface. This provider preserves every command the legacy registry shipped
+// and adds the parking2 §4.2 "Add next" set (stats, moderation, support,
+// diagnostics) behind honest unavailable/deferred copy when the underlying
+// routes are not wired yet. The recipe never lies about working
+// moderation/stats — parking2 §6 explicitly forbids that.
+
+import { COMMAND_SOURCE, COMMAND_STATUS } from "../commandTypes.js";
+import { GROUP_KEYS } from "../commandGroups.js";
+
+function lower(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function readSupportState(rawPayload) {
+  const support = rawPayload?.verse?.supportState;
+  if (!support || typeof support !== "object") return { healthy: true, label: "ok" };
+  const states = Object.values(support).map((v) => lower(v));
+  if (states.some((s) => s === "down" || s === "broken")) return { healthy: false, label: "down" };
+  if (states.some((s) => s === "degraded")) return { healthy: false, label: "degraded" };
+  return { healthy: true, label: "ok" };
+}
+
+export function buildCommands(ctx) {
+  const {
+    role,
+    verseRooms,
+    routeState,
+    recipeState,
+    rawPayload,
+    capabilities = {},
+    activeRoom,
+    activeChannel,
+  } = ctx || {};
+
+  const isOwner   = lower(role) === "owner";
+  const isMod     = lower(role) === "mod" || lower(role) === "moderator";
+  const supportState = readSupportState(rawPayload);
+  const out = [];
+
+  // Navigation — rooms.
+  if (Array.isArray(verseRooms)) {
+    for (const room of verseRooms) {
+      if (!room || room.status === "archived") continue;
+      out.push({
+        id:       `nav:room:${room.id}`,
+        label:    `Go to room: ${room.name || room.slug || "room"}`,
+        group:    GROUP_KEYS.NAVIGATION,
+        keywords: ["room", "go", "switch", room.name, room.slug].filter(Boolean),
+        intent:   "ENTER_CHAT_ROOM",
+        payload:  { room },
+        source:   COMMAND_SOURCE.RECIPE,
+        priority: 10,
+        telemetryKey: "command.channel_hub.go_to_room",
+      });
+    }
+  }
+
+  // Navigation — channels in the active room.
+  const activeChannels = activeRoom && Array.isArray(activeRoom.channels)
+    ? activeRoom.channels
+    : [];
+  for (const channel of activeChannels) {
+    if (!channel || channel.id == null) continue;
+    out.push({
+      id:       `nav:channel:${channel.id}`,
+      label:    `Go to channel: #${channel.name || channel.slug}`,
+      group:    GROUP_KEYS.NAVIGATION,
+      keywords: ["channel", "go", channel.name, channel.slug].filter(Boolean),
+      intent:   "SELECT_CHANNEL",
+      payload:  {
+        channelId:    Number(channel.id),
+        channelKey:   `${lower(activeRoom?.name)}:${channel.slug}`,
+        channelSlug:  channel.slug,
+        chatroomSlug: lower(activeRoom?.name),
+        channel,
+      },
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 12,
+      telemetryKey: "command.channel_hub.go_to_channel",
+    });
+  }
+
+  // Communication — request access when relevant.
+  const activeChannelId = activeChannel?.id ?? routeState?.activeChannelId ?? null;
+  if (!isOwner && activeChannelId != null) {
+    out.push({
+      id:       "comms:request-access",
+      label:    "Request access to this channel",
+      group:    GROUP_KEYS.COMMUNICATION,
+      keywords: ["request", "access", "permission"],
+      intent:   "REQUEST_CHANNEL_ACCESS",
+      payload:  {
+        channelId:   Number(activeChannelId),
+        channelSlug: activeChannel?.slug || routeState?.activeChannelSlug || null,
+      },
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 35,
+      telemetryKey: "command.channel_hub.request_access",
+    });
+  }
+
+  // parking2 §8.1 — Always-available report commands. Any member can
+  // report the active channel or the verse itself; per-message reports
+  // come from the message-row "Report" affordance in chatBlock.
+  if (activeChannelId != null) {
+    out.push({
+      id:       "moderation:report-channel",
+      label:    "Report this channel",
+      group:    GROUP_KEYS.MODERATION,
+      keywords: ["report", "channel", "flag"],
+      intent:   "OPEN_REPORT_TARGET_SHEET",
+      payload:  {
+        target_type: "channel",
+        channel_id:  Number(activeChannelId),
+        contextLabel: activeChannel?.name
+          ? `channel #${activeChannel.name}`
+          : `channel ${activeChannelId}`,
+      },
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 40,
+      telemetryKey: "command.channel_hub.report_channel",
+    });
+  }
+  out.push({
+    id:       "moderation:report-verse",
+    label:    "Report this verse",
+    group:    GROUP_KEYS.MODERATION,
+    keywords: ["report", "verse", "flag"],
+    intent:   "OPEN_REPORT_TARGET_SHEET",
+    payload:  {
+      target_type: "verse",
+      contextLabel: "this verse",
+    },
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 41,
+    telemetryKey: "command.channel_hub.report_verse",
+  });
+
+  // Owner controls.
+  out.push({
+    id:       "owner:create-room",
+    label:    "Create room",
+    group:    GROUP_KEYS.OWNER,
+    keywords: ["new", "room", "create", "add"],
+    intent:   "OPEN_CHATROOM_CREATE_SHEET",
+    payload:  {},
+    enabled:  isOwner,
+    requiredRole: "owner",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 10,
+    telemetryKey: "command.channel_hub.create_room",
+  });
+  out.push({
+    id:       "owner:create-channel",
+    label:    "Create channel",
+    group:    GROUP_KEYS.OWNER,
+    keywords: ["new", "channel", "create", "add"],
+    intent:   "OPEN_CHANNEL_CREATE_SHEET",
+    payload:  { chatroomSlug: lower(activeRoom?.name) },
+    enabled:  isOwner && !!activeRoom,
+    disabledReason: !isOwner
+      ? "Owner only."
+      : !activeRoom ? "Pick a room first." : null,
+    requiredRole: "owner",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 20,
+    telemetryKey: "command.channel_hub.create_channel",
+  });
+  if (activeRoom) {
+    out.push({
+      id:       "owner:edit-room",
+      label:    "Edit current room",
+      group:    GROUP_KEYS.OWNER,
+      keywords: ["edit", "room", "settings"],
+      intent:   "OPEN_ROOM_EDIT_SHEET",
+      payload:  { chatroomSlug: lower(activeRoom?.name), room: activeRoom },
+      enabled:  isOwner,
+      requiredRole: "owner",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 30,
+      telemetryKey: "command.channel_hub.edit_room",
+    });
+  }
+  if (activeChannelId != null) {
+    const channel = activeChannels.find((c) => Number(c?.id) === Number(activeChannelId)) || activeChannel;
+    if (channel) {
+      out.push({
+        id:       "owner:edit-channel",
+        label:    "Edit current channel",
+        group:    GROUP_KEYS.OWNER,
+        keywords: ["edit", "channel", "settings"],
+        intent:   "OPEN_CHANNEL_MENU",
+        payload:  {
+          chatroomSlug: lower(activeRoom?.name),
+          channel,
+          channelId:    Number(activeChannelId),
+        },
+        enabled:  isOwner,
+        requiredRole: "owner",
+        source:   COMMAND_SOURCE.RECIPE,
+        priority: 40,
+        telemetryKey: "command.channel_hub.edit_channel",
+      });
+    }
+  }
+
+  // Owner — access requests (with live count badge).
+  const pendingAccess = Array.isArray(recipeState?.access_requests)
+    ? recipeState.access_requests.filter((r) => lower(r?.status || "pending") === "pending").length
+    : 0;
+  out.push({
+    id:       "owner:access-requests",
+    label:    pendingAccess
+      ? `Open access requests (${pendingAccess} pending)`
+      : "Open access requests",
+    group:    GROUP_KEYS.OWNER,
+    keywords: ["access", "requests", "pending", "approve"],
+    intent:   "OPEN_ACCESS_REQUESTS_SHEET",
+    payload:  {},
+    enabled:  isOwner,
+    requiredRole: "owner",
+    badge:    pendingAccess > 0 ? pendingAccess : null,
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 50,
+    telemetryKey: "command.channel_hub.access_requests",
+  });
+
+  // Design.
+  out.push({
+    id:       "design:customize",
+    label:    "Customize design",
+    group:    GROUP_KEYS.DESIGN,
+    keywords: ["design", "theme", "customize", "palette", "appearance"],
+    intent:   "OPEN_DESIGN_CUSTOMIZE_SHEET",
+    payload:  {},
+    enabled:  isOwner,
+    requiredRole: "owner",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 10,
+    telemetryKey: "command.channel_hub.design_customize",
+  });
+  out.push({
+    id:       "design:reset",
+    label:    "Reset design to variant default",
+    group:    GROUP_KEYS.DESIGN,
+    keywords: ["reset", "design", "default", "variant"],
+    intent:   "RESET_DESIGN_TO_DEFAULT",
+    payload:  {},
+    enabled:  isOwner,
+    requiredRole: "owner",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 20,
+    telemetryKey: "command.channel_hub.design_reset",
+  });
+
+  // Setup.
+  out.push({
+    id:       "setup:open-checklist",
+    label:    "Open setup checklist",
+    group:    GROUP_KEYS.SETUP,
+    keywords: ["setup", "onboarding", "checklist", "tasks"],
+    intent:   "OPEN_OWNER_SETUP",
+    payload:  {},
+    enabled:  isOwner,
+    requiredRole: "owner",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 10,
+    telemetryKey: "command.channel_hub.setup_checklist",
+  });
+
+  // parking2 §6 / §8 — Live Channel Hub destinations. Stats commands now
+  // fetch /verses/:id/analytics/summary; the moderation queue command
+  // fetches /verses/:id/moderation/reports. Both sheets stay honest
+  // when the backend tables aren't migrated (`available:false`) — the
+  // command status only flips to DEGRADED when the recipeState has
+  // explicitly told us the moderation backend is unavailable.
+  const moderationSummary = recipeState?.moderation_summary || null;
+  const moderationAvailable = moderationSummary
+    ? moderationSummary.available !== false
+    : true; // default optimistic; sheet itself reports availability
+  const openReports = Number(moderationSummary?.open_reports || 0);
+  const escalatedReports = Number(moderationSummary?.escalated_reports || 0);
+
+  if (capabilities.stats !== false) {
+    out.push({
+      id:       "stats:channel-activity",
+      label:    "View channel activity",
+      group:    GROUP_KEYS.STATS,
+      keywords: ["stats", "activity", "channel", "metrics"],
+      intent:   "OPEN_VERSE_STATS_SHEET",
+      payload:  { feature: "channel_stats", channelId: activeChannelId },
+      enabled:  activeChannelId != null && (isOwner || isMod),
+      disabledReason: activeChannelId == null
+        ? "Pick a channel first."
+        : (!isOwner && !isMod ? "Owners and mods only." : null),
+      status:   COMMAND_STATUS.LIVE,
+      description: "Live analytics summary with window selector.",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 10,
+      telemetryKey: "command.channel_hub.channel_stats",
+    });
+    out.push({
+      id:       "stats:verse-overview",
+      label:    "View Verse activity overview",
+      group:    GROUP_KEYS.STATS,
+      keywords: ["stats", "verse", "overview", "metrics"],
+      intent:   "OPEN_VERSE_STATS_SHEET",
+      payload:  { feature: "verse_stats" },
+      enabled:  isOwner || isMod,
+      disabledReason: (!isOwner && !isMod) ? "Owners and mods only." : null,
+      status:   COMMAND_STATUS.LIVE,
+      description: "Live analytics summary with window selector.",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 20,
+      telemetryKey: "command.channel_hub.verse_stats",
+    });
+  }
+
+  if (capabilities.moderation !== false) {
+    const badge = openReports > 0
+      ? (escalatedReports > 0 ? `${openReports}!` : String(openReports))
+      : null;
+    out.push({
+      id:       "moderation:queue",
+      label:    "Open moderation queue",
+      group:    GROUP_KEYS.MODERATION,
+      keywords: ["moderation", "queue", "reports"],
+      intent:   "OPEN_MODERATION_QUEUE_SHEET",
+      payload:  { feature: "moderation_queue" },
+      enabled:  isOwner || isMod,
+      requiredRole: "mod",
+      status:   moderationAvailable ? COMMAND_STATUS.LIVE : COMMAND_STATUS.DEGRADED,
+      badge,
+      description: moderationAvailable
+        ? "Live queue: review, resolve, dismiss, escalate."
+        : "Reports table not migrated; sheet shows unavailable state.",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 10,
+      telemetryKey: "command.channel_hub.moderation_queue",
+    });
+    out.push({
+      id:       "moderation:restricted-channels",
+      label:    "Review restricted channels",
+      group:    GROUP_KEYS.MODERATION,
+      keywords: ["restricted", "private", "channels", "audit"],
+      intent:   "OPEN_RESTRICTED_CHANNELS_SHEET",
+      payload:  { feature: "restricted_channels" },
+      enabled:  isOwner,
+      requiredRole: "owner",
+      status:   COMMAND_STATUS.LIVE,
+      description: "Lists channels with non-public read/write policy.",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 20,
+      telemetryKey: "command.channel_hub.restricted_channels",
+    });
+  }
+
+  if (capabilities.support !== false) {
+    out.push({
+      id:       "support:status",
+      label:    supportState.healthy
+        ? "Open support status"
+        : `Open support status (${supportState.label})`,
+      group:    GROUP_KEYS.SUPPORT,
+      keywords: ["support", "status", "health"],
+      intent:   "OPEN_SUPPORT_STATUS_SHEET",
+      payload:  { feature: "support_status" },
+      enabled:  true,
+      status:   supportState.healthy ? COMMAND_STATUS.LIVE : COMMAND_STATUS.DEGRADED,
+      badge:    supportState.healthy ? null : "!",
+      description: "Live view of manifest supportState (chat / presence).",
+      source:   COMMAND_SOURCE.RECIPE,
+      priority: 10,
+      telemetryKey: "command.channel_hub.support_status",
+    });
+  }
+
+  out.push({
+    id:       "diagnostics:recipe",
+    label:    "Open recipe diagnostics",
+    group:    GROUP_KEYS.DIAGNOSTICS,
+    keywords: ["diagnostics", "recipe", "debug"],
+    intent:   "OPEN_RECIPE_DIAGNOSTICS_SHEET",
+    payload:  { feature: "recipe_diagnostics" },
+    enabled:  isOwner,
+    requiredRole: "owner",
+    status:   COMMAND_STATUS.LIVE,
+    description: "Read-only snapshot of client recipe runtime (no secrets).",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 90,
+    telemetryKey: "command.channel_hub.recipe_diagnostics",
+  });
+
+  // parking2 §8.3 — Owner audit history. Backend returns
+  // `available:false` until migration 062 is applied; the sheet says so.
+  out.push({
+    id:       "audit:history",
+    label:    "Open audit history",
+    group:    GROUP_KEYS.DIAGNOSTICS,
+    keywords: ["audit", "history", "events", "trail"],
+    intent:   "OPEN_AUDIT_HISTORY_SHEET",
+    payload:  { feature: "audit_history" },
+    enabled:  isOwner,
+    requiredRole: "owner",
+    status:   COMMAND_STATUS.LIVE,
+    description: "Recent verse-scoped audit events (moderation actions + more).",
+    source:   COMMAND_SOURCE.RECIPE,
+    priority: 95,
+    telemetryKey: "command.channel_hub.audit_history",
+  });
+
+  return out;
+}

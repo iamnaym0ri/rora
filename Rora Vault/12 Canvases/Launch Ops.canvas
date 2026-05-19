@@ -1,0 +1,164 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "07 Launch Ops/Launch Ops Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "07 Launch Ops/Landing And Waitlist.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "07 Launch Ops/Signup Controls.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "07 Launch Ops/Username Reservations.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "07 Launch Ops/Backer Fulfillment.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "07 Launch Ops/Backer Codes And Badges.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "07 Launch Ops/Email Sender Mode.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "07 Launch Ops/Share Architecture.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c7",
+      "type": "file",
+      "file": "05 Safety And Control/Admin Privilege Portal.md",
+      "x": 600,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Launch Ops",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e105",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e106",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e107",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e108",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e109",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e110",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e111",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e112",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c7",
+      "toSide": "top",
+      "label": "contains"
+    }
+  ]
+}

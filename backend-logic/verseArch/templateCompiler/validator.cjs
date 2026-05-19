@@ -29,8 +29,12 @@ const {
 
 const { validateBehaviorsArray } = require('./behaviorContract.cjs');
 
-const VALID_LAYOUTS  = ['grid', 'stack', 'chat', 'freeform', 'panel', 'masonry'];
-const VALID_REGIONS  = ['topbar', 'left', 'center', 'right'];
+// PHASE 11UX — `chat_hub` layout (5-region channel hub) and `rail` region
+// (chatroom glyph rail) are introduced for the channel_hub recipe. They
+// remain self-verse-only via the manifest.runtime.regionPolicy.shape
+// gate; predefined Verses keep `three_region` and never request `rail`.
+const VALID_LAYOUTS  = ['grid', 'stack', 'chat', 'chat_hub', 'freeform', 'panel', 'masonry'];
+const VALID_REGIONS  = ['topbar', 'rail', 'left', 'center', 'right'];
 
 const VALID_MANIFEST_KINDS = ['self-verse', 'predefined'];
 const VALID_MANIFEST_PRIVACY = ['invite_only', 'unlisted', 'public'];

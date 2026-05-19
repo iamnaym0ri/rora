@@ -137,7 +137,7 @@ export default function VerseJoinedManager({
       ) : (
         <div className="main-verse-settings-joined-table">
           {joinedRows.map((row) => (
-            <div key={`joined-manager-${row.verseKey}`} className="main-verse-settings-joined-row">
+            <div key={`joined-manager-${row.verseId || row.subaccountId || row.verseKey}`} className="main-verse-settings-joined-row">
               <div className="main-verse-settings-joined-copy">
                 <p>{row.label}</p>
                 <small>{row.verseKey}</small>

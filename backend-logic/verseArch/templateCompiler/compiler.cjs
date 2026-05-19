@@ -26,6 +26,7 @@ const {
   DEFAULT_SURFACE_IDS,
   getArchetypeDefinition,
   getStyleProfileDefinition,
+  getRecipeDefinition,
 } = require('./diversityCatalog.cjs');
 
 // PHASE-6: behaviors live in `manifest.behaviors`. The compiler reads
@@ -79,6 +80,96 @@ function compileVersePayload(templateKey, builderConfig, options) {
   const archetype = getArchetypeDefinition(builderConfig.archetype);
   const styleProfile = getStyleProfileDefinition(builderConfig.styleProfile, builderConfig.archetype);
 
+  // PHASE 11UX — Recipe overlay resolution. The recipe (if any) augments
+  // the archetype with a richer regionPolicy, starter structure, and
+  // recipe-bound behavior policy hints. Unknown recipes fall back to the
+  // base archetype + warning so partial deploys never crash a compile.
+  const recipeKey = (typeof builderConfig.recipe === 'string' && builderConfig.recipe)
+    ? builderConfig.recipe
+    : null;
+  const recipe = recipeKey ? getRecipeDefinition(builderConfig.archetype, recipeKey) : null;
+  if (recipeKey && !recipe) {
+    warnings.push(`recipe '${recipeKey}' not declared on archetype '${builderConfig.archetype}'; falling back to base archetype policy`);
+  }
+  // PHASE 11UX Phase 3 — Variant + Mode resolution. The compiler accepts
+  // `builderConfig.variant` and `builderConfig.mode` and gates them to
+  // values the recipe declares. The variant supplies starter/visibility
+  // defaults; the mode supplies density/navigation-skin defaults. A
+  // declared variant that lists supported modes wins over an owner mode
+  // pick that is incompatible (the safe direction — see §9.4 "Variant
+  // settings cannot silently change mode").
+  const variantKey = (recipe && recipe.variants && typeof builderConfig.variant === 'string'
+    && recipe.variants[builderConfig.variant])
+    ? builderConfig.variant
+    : (recipe && recipe.defaultVariant && recipe.variants && recipe.variants[recipe.defaultVariant]
+        ? recipe.defaultVariant
+        : null);
+  const variant = variantKey && recipe.variants ? recipe.variants[variantKey] : null;
+  if (typeof builderConfig.variant === 'string' && builderConfig.variant && !variant) {
+    warnings.push(`variant '${builderConfig.variant}' not declared on recipe '${recipeKey}'; using '${variantKey || 'none'}'`);
+  }
+
+  const requestedMode = typeof builderConfig.mode === 'string' && builderConfig.mode
+    ? builderConfig.mode
+    : null;
+  let modeKey = null;
+  if (recipe && recipe.modes) {
+    if (variant && Array.isArray(variant.modes) && variant.modes.length) {
+      // Variant gates allowed modes. Owner mode pick must be one of them;
+      // otherwise we use the variant default. This enforces "variant
+      // cannot silently change mode" by rejecting an out-of-range pick.
+      modeKey = (requestedMode && variant.modes.includes(requestedMode))
+        ? requestedMode
+        : (variant.defaultMode && recipe.modes[variant.defaultMode]
+            ? variant.defaultMode
+            : variant.modes[0]);
+      if (requestedMode && !variant.modes.includes(requestedMode)) {
+        warnings.push(`mode '${requestedMode}' not allowed for variant '${variantKey}'; using '${modeKey}'`);
+      }
+    } else {
+      modeKey = (requestedMode && recipe.modes[requestedMode])
+        ? requestedMode
+        : (recipe.defaultMode && recipe.modes[recipe.defaultMode]
+            ? recipe.defaultMode
+            : Object.keys(recipe.modes)[0] || null);
+      if (requestedMode && !recipe.modes[requestedMode]) {
+        warnings.push(`mode '${requestedMode}' not declared on recipe '${recipeKey}'; using '${modeKey}'`);
+      }
+    }
+  }
+  const mode = modeKey && recipe && recipe.modes ? recipe.modes[modeKey] : null;
+
+  // Starter resolution: explicit `recipeStarter` > variant default > recipe default.
+  const explicitStarter = recipe && recipe.starters && recipe.starters[builderConfig.recipeStarter]
+    ? builderConfig.recipeStarter
+    : null;
+  const variantStarter = variant && variant.defaultStarter && recipe.starters && recipe.starters[variant.defaultStarter]
+    ? variant.defaultStarter
+    : null;
+  const recipeStarterKey = recipe
+    ? (explicitStarter
+        || variantStarter
+        || recipe.defaultStarter
+        || Object.keys(recipe.starters || {})[0]
+        || null)
+    : null;
+  const recipeStarter = recipe && recipeStarterKey ? recipe.starters[recipeStarterKey] : null;
+
+  // PHASE 11UX Phase 3 — Design Primitive v1. Validate the owner's
+  // designProfile against the recipe's allowedDesignControls; drop bad
+  // controls with warnings; layer over the variant designDefaults so
+  // each Verse minted from the same recipe + variant still gets the
+  // variant's coherent look unless the owner overrides specific controls.
+  const designResolution = resolveDesignProfile({
+    builderProfile: builderConfig.designProfile,
+    recipe,
+    variant,
+    mode,
+  });
+  designResolution.warnings.forEach((w) => warnings.push(w));
+  const designProfile = designResolution.resolvedProfile;
+  const designTokens = designResolution.tokens;
+
   const features = {
     boards:         archetype.defaultFeatures.boards === true,
     chat_room:      archetype.defaultFeatures.chat_room === true,
@@ -125,7 +216,21 @@ function compileVersePayload(templateKey, builderConfig, options) {
 
   const navbarSlots = compileNavbarSlots(builderConfig?.navbar?.slots, { useDrawer, warnings });
 
-  const chatRooms = normalizeChatRooms(builderConfig.chatRooms);
+  // PHASE 11UX — Starter chatrooms take priority when a recipe starter is
+  // chosen. Owners can still pre-declare chatRooms[]; the starter merges in
+  // for any rooms the owner did not explicitly list (matched by slug/name).
+  // PHASE 11UX — When a recipe starter is in play, skip the legacy
+  // placeholder fallback so the starter's rooms aren't shadowed by a stray
+  // `main` room. Owners who explicitly declare rooms still get them merged
+  // on top of the starter (their entries win on slug/name collision).
+  const builderRoomsRaw = recipeStarter
+    ? (Array.isArray(builderConfig.chatRooms)
+        ? normalizeChatRooms(builderConfig.chatRooms).filter(r => r.name !== 'main' || builderConfig.chatRooms.some(x => x && x.name === 'main'))
+        : [])
+    : normalizeChatRooms(builderConfig.chatRooms);
+  const chatRooms = recipeStarter
+    ? mergeStarterChatrooms(builderRoomsRaw, recipeStarter)
+    : builderRoomsRaw;
   const primaryChatRoomName = chatRooms[0]?.name || 'main';
 
   // PHASE-5: build the manifest first. Every feature-prop `verseType` below
@@ -154,6 +259,19 @@ function compileVersePayload(templateKey, builderConfig, options) {
     navbarPreset,
     feedSort,
     behaviorOverrides,
+    recipeKey,
+    recipe,
+    recipeStarterKey,
+    recipeStarter,
+    // PHASE 11UX Phase 3 — pass through the resolved mode/variant +
+    // design tokens so the manifest carries declarative truth for the
+    // runtime + the recipe-state hydration path.
+    modeKey,
+    mode,
+    variantKey,
+    variant,
+    designProfile,
+    designTokens,
   });
   const verseTypeNs = manifest.verseType;
   const feedUi = buildFeedUi({ tone, styleProfile, feedFamily });
@@ -358,11 +476,24 @@ function compileVersePayload(templateKey, builderConfig, options) {
         styleProfile,
         builderConfig,
         navbarFeature,
+        verseIdentityFeature,
         chatLobbyFeature,
         chatroomMembersFeature,
         chatPresence,
         primaryChatRoomName,
         verseTypeNs,
+        recipe,
+        recipeStarter,
+        recipeStarterKey,
+        chatRooms,
+        // PHASE 11UX Phase 3 — variant supplies an extra suggested cluster
+        // that the recipe blends with the starter's own suggestions. The
+        // memberRailStyle / channelRowStyle from designTokens are passed
+        // so the block can apply the resolved layout without re-resolving.
+        variantKey,
+        variant,
+        mode,
+        designTokens,
       })
     : null;
 
@@ -439,7 +570,26 @@ function buildManifest({
   navbarPreset,
   feedSort,
   behaviorOverrides,
+  recipeKey,
+  recipe,
+  recipeStarterKey,
+  recipeStarter,
+  modeKey,
+  mode,
+  variantKey,
+  variant,
+  designProfile,
+  designTokens,
 }) {
+  const structuralNavigationSkin =
+    (variant && variant.designDefaults && variant.designDefaults.navigationSkin)
+      ? String(variant.designDefaults.navigationSkin)
+      : ((mode && mode.navigationSkin)
+          ? String(mode.navigationSkin)
+          : ((designTokens && designTokens.navigationSkin)
+              ? String(designTokens.navigationSkin)
+              : null));
+
   return {
     manifestVersion: '1',
     kind:            'self-verse',
@@ -451,6 +601,84 @@ function buildManifest({
       tone: builderConfig.tone,
     },
     privacy: builderConfig.privacy,
+    // PHASE 11UX — Recipe identity. Self-verse-only field; predefined
+    // manifests omit it. Frontend reads `manifest.recipe.key` to gate
+    // recipe-scoped CSS and block selection. The starterStructure is the
+    // immutable description of the chatrooms/channels the owner accepted
+    // at create time. Owner-mutable fields (rename, add/remove channels)
+    // live on the live data tables (verse_chat_rooms, +composite channelKey),
+    // not on the manifest, so the manifest stays declarative.
+    recipe: recipe ? {
+      key:             recipeKey,
+      label:           recipe.label || recipeKey,
+      userFacingName:  recipe.userFacingName || recipe.label || recipeKey,
+      starter:         recipeStarterKey,
+      // PHASE 11UX Phase 3 — Mode/Variant declarative carry. Each entry
+      // exposes the resolved key + the relevant defaults so block code
+      // and the recipe-state hydrate can read them without re-resolving.
+      mode: modeKey ? {
+        key:           modeKey,
+        label:         (mode && mode.label) || modeKey,
+        densityDefault: (mode && mode.densityDefault) || null,
+        navigationSkin: (mode && mode.navigationSkin) || null,
+        maxStarterChannels: (mode && Number.isFinite(Number(mode.maxStarterChannels)))
+          ? Number(mode.maxStarterChannels)
+          : null,
+      } : null,
+      variant: variantKey ? {
+        key:               variantKey,
+        label:             (variant && variant.label) || variantKey,
+        visibilityPosture: (variant && variant.visibilityPosture) || null,
+        modes:             Array.isArray(variant && variant.modes) ? variant.modes.slice() : [],
+        defaultMode:       (variant && variant.defaultMode) || null,
+        suggestedCluster:  Array.isArray(variant && variant.suggestedCluster)
+          ? variant.suggestedCluster.map((s) => ({
+              slug:   String(s.slug || ''),
+              kind:   String(s.kind || 'text'),
+              reason: String(s.reason || ''),
+            }))
+          : [],
+      } : null,
+      // PHASE 11UX Phase 3 — Cleaned designProfile (the inputs the
+      // builder accepted) and the resolved designTokens (the CSS vars
+      // the runtime will stamp). Two Verses minted from the same recipe
+      // can carry different design tokens and render visibly distinct
+      // without any block code changes.
+      designProfile: designProfile && Object.keys(designProfile).length ? designProfile : null,
+      designTokens:  designTokens || null,
+      allowedDesignControls: recipe.allowedDesignControls
+        ? JSON.parse(JSON.stringify(recipe.allowedDesignControls))
+        : null,
+      // PHASE 11UX v2 — First-run owner checklist. Read by OwnerSetupBlock.
+      // The recipe is a CORE not a fixed flow; tasks are starter-overridable
+      // per gap report §8.1 + core spec §3.6.
+      firstRunTasks: buildFirstRunTasks(recipe, recipeStarter),
+      starterStructure: recipeStarter ? {
+        chatrooms: (recipeStarter.chatrooms || []).map((r) => ({
+          slug:       String(r.slug || ''),
+          name:       String(r.name || r.slug || ''),
+          glyph:      String(r.glyph || (r.name || r.slug || 'R').slice(0, 1).toUpperCase()),
+          accent:     String(r.accent || '#7c5cff'),
+          topic:      String(r.topic || ''),
+          isPrivate:  r.isPrivate === true,
+          rolePolicy: r.rolePolicy ? String(r.rolePolicy) : 'public',
+          channels:   (r.channels || []).map((c) => ({
+            slug:        String(c.slug || ''),
+            name:        String(c.name || c.slug || ''),
+            kind:        String(c.kind || 'text'),
+            topic:       String(c.topic || ''),
+            writePolicy: String(c.writePolicy || 'members'),
+            readPolicy:  String(c.readPolicy || 'members'),
+            postingMode: String(c.postingMode || 'free'),
+          })),
+        })),
+        suggestedChannels: (recipeStarter.suggestedChannels || []).map((s) => ({
+          slug:   String(s.slug || ''),
+          kind:   String(s.kind || 'text'),
+          reason: String(s.reason || ''),
+        })),
+      } : null,
+    } : null,
     runtime: {
       // PHASE 10B-A3 Task 2 — explicit block-mode declaration. Frontend
       // `useVerseBlockMode()` reads this; predefined manifests omit the
@@ -472,7 +700,100 @@ function buildManifest({
       // shared data hints describe what sibling regions can rely on
       // being already loaded. Verse.jsx stamps a slug of `shape`
       // onto `verse-surface` as `data-region-policy` for selectors.
-      regionPolicy: buildRegionPolicy(archetype),
+      // PHASE 11UX — When a recipe overlay declares its own regionPolicy,
+      // it replaces the archetype base. The overlay shape (e.g.
+      // 'four_region_chat') flows through to the data attribute and gates
+      // the recipe-specific CSS scope.
+      regionPolicy: buildRegionPolicy(archetype, recipe),
+      // PHASE 11UX v2 — Theme tokens (default skin). Surface concern per
+      // core spec §3.3; emitted as defaults so the recipe ships a coherent
+      // look while remaining open to per-Verse override.
+      // PHASE 11UX Phase 3 — When Design Primitive v1 emits resolved
+      // tokens (channel_hub today), they replace the default skin so the
+      // verse renders the owner's chosen design. The default skin is the
+      // fallback when no designTokens are emitted (legacy/predefined).
+      themeTokens: designTokens || buildThemeTokens(recipe, styleProfile, archetype),
+      designTokens: designTokens || null,
+      // PHASE 11UX v2 — Navigation model slot (core contract P0a-11). Only
+      // 'rails' ships in this pass; the field exists so alternate renderers
+      // ('tabs' / 'constellation' / 'bottom-tabs') are pluggable without
+      // recipe changes. Default to 'rails' for channel_hub.
+      // PHASE 11UX Phase 3 — designTokens.navigationSkin wins when set so
+      // the variant/mode skin reaches the renderer without a second pick.
+      navigationModel: structuralNavigationSkin
+        ? structuralNavigationSkin
+        : (recipe && recipe.defaultNavigationModel
+            ? String(recipe.defaultNavigationModel)
+            : (recipeKey === 'channel_hub' ? 'rails' : null)),
+      // PHASE 11UX v2 — Setup completion + support state placeholders.
+      // setupComplete is recomputed server-side from verse_setup_tasks and
+      // patched onto the runtime payload at hydrate. supportState is a
+      // visibility hook per core contract #11; real plumbing tracked in
+      // P1.1 (documented blocker in completion plan §13).
+      setupComplete: false,
+      supportState:  { chat: 'ok', presence: 'ok' },
+      // PHASE 11UX Phase 4 — Adaptive Verse Command Panel slot. The
+      // runtime panel is global today (commandRegistry.js derives
+      // commands from manifest + recipeState), but the slot exists so
+      // future recipes can declare custom command groups without
+      // shipping new frontend code. `enabled: false` would opt a
+      // recipe out (e.g. predefined Verses that don't want a panel);
+      // we leave it `true` for every Verse for now since the registry
+      // already produces a minimal generic list.
+      //
+      // PHASE 11UX command-panel-upgrade — parking2 §3.3 turned the slot
+      // into a real contract: groups[] declare ordering, capabilities{}
+      // declare which families the recipe wants exposed, and `style`
+      // names the visual treatment so non-channel-hub recipes can opt
+      // into a different shell (e.g. 'rora_admin'). Recipes still ship
+      // no live command payloads here — runtime providers build them
+      // from manifest + recipeState + role at render time.
+      commandPanel: {
+        enabled:    true,
+        hotkey:     'mod+k',
+        style:      'rora_admin',
+        recipeKey,
+        archetype:  builderConfig.archetype || (archetype && archetype.label ? archetype.label : null),
+        groups: [
+          { key: 'navigation',    label: 'Navigation',    priority: 10 },
+          { key: 'communication', label: 'Communication', priority: 20 },
+          { key: 'owner',         label: 'Owner controls',priority: 30 },
+          { key: 'moderation',    label: 'Moderation',    priority: 40 },
+          { key: 'support',       label: 'Support',       priority: 50 },
+          { key: 'stats',         label: 'Stats',         priority: 60 },
+          { key: 'design',        label: 'Design',        priority: 70 },
+          { key: 'setup',         label: 'Setup',         priority: 80 },
+          { key: 'verse',         label: 'Verse',         priority: 90 },
+          { key: 'diagnostics',   label: 'Diagnostics',   priority: 95 },
+        ],
+        capabilities: {
+          navigation:    true,
+          communication: true,
+          owner:         true,
+          moderation:    recipeKey === 'channel_hub',
+          support:       recipeKey === 'channel_hub',
+          stats:         recipeKey === 'channel_hub',
+          design:        recipeKey === 'channel_hub',
+          setup:         recipeKey === 'channel_hub',
+          diagnostics:   recipeKey === 'channel_hub',
+        },
+      },
+      // PHASE 11UX Phase 4 — Design Primitive preset list. The design
+      // sheet uses this to render an "Apply preset" dropdown; each
+      // preset compiles into a recipe-safe designProfile fragment.
+      designPresets: listDesignPresets(),
+      // Channel Hub subaccount policy. Resolved per variant; the owner
+      // may override `style` within `allowedAccountStyles` via the Design
+      // sheet (compiler drops the override if it isn't permitted). The
+      // overlay reads `runtime.channelHubAccount` to drive required/optional
+      // fields, caps, identifier mode, and which card style to render.
+      // Omitted for non-channel_hub recipes so the FE falls back to a
+      // compact minimum.
+      channelHubAccount: buildChannelHubAccountPolicy({
+        recipeKey,
+        variant,
+        designProfile,
+      }),
     },
     capabilities: {
       boards:        features.boards === true,
@@ -484,7 +805,7 @@ function buildManifest({
     surfaces:  [],
     // PHASE-6: declared behavior policies. Each entry is registered in
     // behaviorContract.cjs and validated by the manifest validator.
-    behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides }),
+    behaviors: buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }),
   };
 }
 
@@ -492,7 +813,7 @@ function buildManifest({
 // flow from `behaviorContract.cjs::getBehaviorPolicyDefaults`. Behaviors
 // gated by capability (e.g. chat.presence) are only declared when the
 // capability is enabled, keeping the manifest tight.
-function buildBehaviors({ features, archetype, feedSort, behaviorOverrides }) {
+function buildBehaviors({ features, archetype, feedSort, behaviorOverrides, recipe }) {
   const ovr = behaviorOverrides || {};
   // PHASE 10B-A2 Task 4 — folder for the per-id override policy. Owners
   // submit `{ behaviors: { 'feed.sort': { defaultSort: 'latest', allowedSorts: ['latest'] } } }`
@@ -628,8 +949,32 @@ function buildBehaviors({ features, archetype, feedSort, behaviorOverrides }) {
     out.push({
       id:     'chat.presence',
       kind:   'policy',
-      policy: getBehaviorPolicyDefaults('chat.presence'),
+      policy: apply('chat.presence', {
+        ...getBehaviorPolicyDefaults('chat.presence'),
+        ...(recipe && recipe.chatPresence ? recipe.chatPresence : {}),
+      }),
     });
+    // PHASE 11UX — Recipe-bound chat behaviors. Only emitted when a
+    // recipe overlay supplies hints (channel_hub today). Owner-mutable
+    // through validator-gated behaviorOverrides like every other policy.
+    if (recipe) {
+      out.push({
+        id:     'chat.unread',
+        kind:   'policy',
+        policy: apply('chat.unread', {
+          ...getBehaviorPolicyDefaults('chat.unread'),
+          ...(recipe.chatUnread || {}),
+        }),
+      });
+      out.push({
+        id:     'chat.invite',
+        kind:   'policy',
+        policy: apply('chat.invite', {
+          ...getBehaviorPolicyDefaults('chat.invite'),
+          ...(recipe.chatInvite || {}),
+        }),
+      });
+    }
   }
   return out;
 }
@@ -660,8 +1005,13 @@ function normalizeBehaviorOverrides(raw) {
 // null. Verse.jsx and any block consumer should read this through
 // `manifest.runtime.regionPolicy` rather than redirecting through the
 // archetype id.
-function buildRegionPolicy(archetype) {
-  const declared = archetype && archetype.regionPolicy;
+function buildRegionPolicy(archetype, recipe) {
+  // PHASE 11UX — Recipe overlay wins over archetype base when present.
+  // Each region still carries id/role/priority/density so blocks and the
+  // frontend layout dispatcher can reason about the policy uniformly.
+  const declared = (recipe && recipe.regionPolicy && typeof recipe.regionPolicy === 'object')
+    ? recipe.regionPolicy
+    : (archetype && archetype.regionPolicy);
   if (declared && typeof declared === 'object') {
     return {
       shape:              String(declared.shape || 'one_region'),
@@ -684,6 +1034,458 @@ function buildRegionPolicy(archetype) {
     regions:            [{ id: 'center', role: 'primary-content', priority: 'primary', density: 'normal' }],
     acceptedBlockRoles: ['feed', 'identity'],
     sharedDataHints:    [],
+  };
+}
+
+// PHASE 11UX v2 — Channel Hub drawer items. Compiler emits the mobile
+// drawer's content directly from the recipe's starter so the drawer is
+// never "configured to nothing". Core spec contract #8: mobile drawer
+// wired or absent — never empty.
+//
+// Each item carries enough data for the drawer block to render a
+// chatroom switcher (top), a channel list for the active room (middle),
+// and a fallback owner action (foot). The runtime drawer state is then
+// driven by `routeState.activeRoomId` / `activeChannelId` exactly as the
+// desktop rails are.
+function buildChannelHubDrawerItems(recipeStarter, recipe) {
+  const rooms = (recipeStarter && Array.isArray(recipeStarter.chatrooms))
+    ? recipeStarter.chatrooms
+    : [];
+  if (!rooms.length) {
+    return [
+      { type: 'channelHubEmpty', label: 'No rooms yet', payload: { recipe: recipe ? recipe.key : null } },
+    ];
+  }
+  const items = [];
+  items.push({ type: 'channelHubHeader', label: 'Rooms', payload: { kind: 'header' } });
+  rooms.forEach((room, roomIndex) => {
+    items.push({
+      type: 'channelHubRoom',
+      label: room.name || room.slug || `Room ${roomIndex + 1}`,
+      payload: {
+        roomSlug: String(room.slug || ''),
+        roomName: String(room.name || room.slug || ''),
+        glyph: String(room.glyph || (room.name || room.slug || 'R').slice(0, 1).toUpperCase()),
+        accent: String(room.accent || ''),
+        topic: String(room.topic || ''),
+        isPrivate: room.isPrivate === true,
+        isFirstRoom: roomIndex === 0,
+      },
+    });
+    (room.channels || []).forEach((ch) => {
+      items.push({
+        type: 'channelHubChannel',
+        label: `#${ch.name || ch.slug}`,
+        payload: {
+          roomSlug: String(room.slug || ''),
+          channelSlug: String(ch.slug || ''),
+          channelName: String(ch.name || ch.slug || ''),
+          kind: String(ch.kind || 'text'),
+          writePolicy: String(ch.writePolicy || 'members'),
+          readPolicy:  String(ch.readPolicy  || 'members'),
+          postingMode: String(ch.postingMode || 'free'),
+        },
+      });
+    });
+  });
+  items.push({
+    type: 'channelHubOwnerAction',
+    label: '+ new channel',
+    payload: { intent: 'OPEN_CHANNEL_CREATE_SHEET' },
+  });
+  // PHASE 11UX Phase 3 — Invite + settings stay reachable on mobile.
+  // verseDrawerBlock filters owner-only actions but always renders the
+  // invite + settings shortcuts to any member of the verse.
+  items.push({
+    type: 'channelHubOwnerAction',
+    label: '+ Invite',
+    payload: { intent: 'OPEN_INVITE_SHEET' },
+  });
+  items.push({
+    type: 'channelHubOwnerAction',
+    label: 'Settings',
+    payload: { intent: 'OPEN_VERSE_SETTINGS' },
+  });
+  return items;
+}
+
+// PHASE 11UX Phase 3 — Design Primitive v1 resolution.
+// Reads the owner's `builderProfile`, validates each control against
+// `recipe.allowedDesignControls`, layers it over the variant's
+// `designDefaults`, and emits both the cleaned profile (for round-trip
+// to the builder UI) and the resolved CSS variable map the runtime
+// stamps onto the verse surface. Unknown controls are dropped with a
+// warning; the resolved set is always safe to render.
+//
+// Palette / surface / typography / density / rail / channelRow /
+// memberRail / navigationSkin presets all map to concrete tokens here
+// so the runtime can pin-point CSS variables without re-parsing the
+// profile per render. Mode supplies row density when nothing else is set.
+const DESIGN_PALETTE_TOKENS = Object.freeze({
+  rora_teal: { accent: '#3DD1B3', accentSoft: 'rgba(61,209,179,0.18)', accentStrong: '#29b598' },
+  sunset:    { accent: '#FF7A59', accentSoft: 'rgba(255,122,89,0.20)', accentStrong: '#E15C3C' },
+  violet:    { accent: '#A678FF', accentSoft: 'rgba(166,120,255,0.22)', accentStrong: '#8957E0' },
+  mono:      { accent: '#E8EAF0', accentSoft: 'rgba(232,234,240,0.16)', accentStrong: '#C7CCDA' },
+  ocean:     { accent: '#4FB3FF', accentSoft: 'rgba(79,179,255,0.18)', accentStrong: '#2F92E0' },
+  ember:     { accent: '#FF5E7E', accentSoft: 'rgba(255,94,126,0.20)', accentStrong: '#D9385F' },
+  // none_black: explicit "no accent" palette. Accent equals the void
+  // background so it disappears into the surface; soft/strong are tuned to
+  // white-on-black so hover/pressed states stay legible without coloring
+  // the recipe. Default for chat_community / channel_hub.
+  none_black: { accent: '#000000', accentSoft: 'rgba(255,255,255,0.06)', accentStrong: '#ffffff' },
+});
+const DESIGN_SURFACE_TOKENS = Object.freeze({
+  dark:     { bgBase: '#0c0d11', bgRail: '#13141a', bgStage: '#191b22', bgElevated: '#22242d', textBase: '#e8eaf0' },
+  midnight: { bgBase: '#080911', bgRail: '#0e1019', bgStage: '#13151f', bgElevated: '#1c1f2c', textBase: '#ecedf3' },
+  slate:    { bgBase: '#11141b', bgRail: '#181c25', bgStage: '#1f242f', bgElevated: '#272d3a', textBase: '#e8eaf0' },
+  dim:      { bgBase: '#1a1b22', bgRail: '#23252e', bgStage: '#2a2d37', bgElevated: '#343845', textBase: '#eef0f6' },
+  dawn:     { bgBase: '#1c1822', bgRail: '#241f2c', bgStage: '#2b2535', bgElevated: '#352e42', textBase: '#f1e9f3' },
+  // void: pure-black surface. All bg layers collapse to #000000 so the only
+  // visual structure is the hairline border (rendered white via the
+  // channel-hub recipe CSS). Default for chat_community / channel_hub.
+  void:     { bgBase: '#000000', bgRail: '#000000', bgStage: '#000000', bgElevated: '#000000', textBase: '#ffffff' },
+});
+const DESIGN_TYPOGRAPHY_TOKENS = Object.freeze({
+  system:       { fontDisplay: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontBody: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
+  inter:        { fontDisplay: '"Inter", system-ui, -apple-system, sans-serif',    fontBody: '"Inter", system-ui, -apple-system, sans-serif' },
+  serif:        { fontDisplay: '"Source Serif Pro", Georgia, serif',                fontBody: '"Source Serif Pro", Georgia, serif' },
+  mono_display: { fontDisplay: '"JetBrains Mono", "SF Mono", ui-monospace, monospace', fontBody: '"Inter", system-ui, -apple-system, sans-serif' },
+});
+const DESIGN_DENSITY_TOKENS = Object.freeze({
+  compact:      { densityRow: '28px', densityRowTouch: '40px' },
+  comfortable:  { densityRow: '34px', densityRowTouch: '46px' },
+  spacious:     { densityRow: '40px', densityRowTouch: '52px' },
+});
+const DESIGN_RAIL_TOKENS = Object.freeze({
+  flat:      { railBorder: '0',                              railShadow: 'none' },
+  hairline:  { railBorder: '1px solid var(--rora-hairline)', railShadow: 'none' },
+  elevated:  { railBorder: '1px solid var(--rora-hairline)', railShadow: '4px 0 16px rgba(0,0,0,0.3)' },
+});
+const DESIGN_CHANNEL_ROW_TOKENS = Object.freeze({
+  rounded: { channelRowRadius: '8px',  channelRowPad: '6px 10px' },
+  minimal: { channelRowRadius: '0',    channelRowPad: '4px 8px' },
+  tag:     { channelRowRadius: '999px', channelRowPad: '4px 10px' },
+});
+const DESIGN_MEMBER_RAIL_TOKENS = Object.freeze({
+  list:     { memberRailLayout: 'list',     memberRowGap: '6px' },
+  grid:     { memberRailLayout: 'grid',     memberRowGap: '8px' },
+  initials: { memberRailLayout: 'initials', memberRowGap: '6px' },
+});
+// PHASE 11UX Phase 4 — `tabs` was previously accepted as a navigation
+// skin but there is no real tabs renderer; allowing it meant the
+// compiler claimed a control was honored while CSS silently fell back
+// to rails. Until a real top/bottom-tabs renderer ships, the validator
+// rejects `tabs` and the compiler falls back to `rails` (with a warning
+// emitted in resolveDesignProfile so dev sees the deferral).
+const DESIGN_NAV_SKINS = Object.freeze(['rails', 'rails-dense', 'top-tabs', 'channel-pills', 'bottom-tabs']);
+const DESIGN_NAV_SKINS_DEFERRED = Object.freeze([]);
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+const URL_RE = /^(https?:)\/\/[^\s]+$/i;
+
+function _validateDesignControl(controlKey, value, allowSpec, warnings) {
+  if (Array.isArray(allowSpec)) {
+    if (!allowSpec.includes(value)) {
+      warnings.push(`designProfile.${controlKey}='${value}' not in allowed values; dropping`);
+      return null;
+    }
+    return value;
+  }
+  if (allowSpec && typeof allowSpec === 'object') {
+    if (allowSpec.type === 'hex') {
+      if (typeof value !== 'string' || !HEX_COLOR_RE.test(value)) {
+        warnings.push(`designProfile.${controlKey}='${value}' is not a #RRGGBB hex; dropping`);
+        return null;
+      }
+      return value;
+    }
+    if (allowSpec.type === 'url') {
+      if (typeof value !== 'string' || !URL_RE.test(value)) {
+        warnings.push(`designProfile.${controlKey}='${value}' is not an http(s) URL; dropping`);
+        return null;
+      }
+      return value.slice(0, 2000);
+    }
+  }
+  warnings.push(`designProfile.${controlKey} has no validator; dropping`);
+  return null;
+}
+
+// PHASE 11UX Phase 4 — Recipe-safe design presets.
+// Each preset is a designProfile fragment that owners can apply in one
+// click. They are intentionally narrow (palette/surface/density/rails/
+// rows/members) so they cannot smuggle in mode or layout changes; the
+// compiler still validates the resulting fragment against the recipe's
+// allowedDesignControls, so an out-of-scope preset key is dropped just
+// like any other invalid control.
+const DESIGN_PRESETS = Object.freeze({
+  rora_default:      { palette: 'rora_teal', surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'hairline', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
+  midnight_lounge:   { palette: 'violet',    surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'hairline', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
+  neon_terminal:     { palette: 'ocean',     surface: 'midnight', density: 'compact',     typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails-dense' },
+  soft_private_club: { palette: 'sunset',    surface: 'dawn',     density: 'comfortable', typography: 'serif', railStyle: 'elevated', channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
+  creator_stage:     { palette: 'ember',     surface: 'midnight', density: 'compact',     typography: 'inter', railStyle: 'elevated', channelRowStyle: 'tag',     memberRailStyle: 'grid',     navigationSkin: 'rails' },
+  study_focus:       { palette: 'mono',      surface: 'slate',    density: 'spacious',    typography: 'serif', railStyle: 'flat',     channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails' },
+  cozy_friend_group: { palette: 'sunset',    surface: 'dim',      density: 'comfortable', typography: 'inter', railStyle: 'flat',     channelRowStyle: 'rounded', memberRailStyle: 'list',     navigationSkin: 'rails' },
+  minimal_mono:      { palette: 'mono',      surface: 'midnight', density: 'compact',     typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'list', navigationSkin: 'rails' },
+});
+
+function listDesignPresets() {
+  return Object.keys(DESIGN_PRESETS);
+}
+
+function resolveDesignProfile({ builderProfile, recipe, variant, mode }) {
+  const warnings = [];
+  const allowSpec = (recipe && recipe.allowedDesignControls && typeof recipe.allowedDesignControls === 'object')
+    ? recipe.allowedDesignControls
+    : null;
+
+  // Variant defaults provide the baseline. Owner profile layers on top.
+  const variantDefaults = (variant && variant.designDefaults && typeof variant.designDefaults === 'object')
+    ? variant.designDefaults
+    : {};
+  const ownerProfile = (builderProfile && typeof builderProfile === 'object') ? builderProfile : {};
+
+  // PHASE 11UX Phase 4 — Owner may set `preset: "<key>"` as a shorthand.
+  // The preset is a recipe-safe fragment that layers between variant
+  // defaults and explicit owner overrides, so an owner can still tweak
+  // individual fields on top of a preset baseline.
+  let presetFragment = {};
+  if (typeof ownerProfile.preset === 'string' && ownerProfile.preset) {
+    if (DESIGN_PRESETS[ownerProfile.preset]) {
+      presetFragment = DESIGN_PRESETS[ownerProfile.preset];
+    } else {
+      warnings.push(`designProfile.preset='${ownerProfile.preset}' is not a known preset; dropping`);
+    }
+  }
+
+  // Merge order: variantDefaults < preset < ownerOverrides. `preset` is
+  // not itself a renderable control, so we strip it after the merge.
+  const merged = { ...variantDefaults, ...presetFragment, ...ownerProfile };
+  delete merged.preset;
+  const resolvedProfile = {};
+  for (const [key, value] of Object.entries(merged)) {
+    if (value == null || value === '') continue;
+    if (!allowSpec) {
+      // No allow-list declared on the recipe — keep as-is so legacy recipes
+      // can still emit defaults without ceremony. Warn so dev notices.
+      warnings.push(`recipe declares no allowedDesignControls; passing through '${key}' verbatim`);
+      resolvedProfile[key] = value;
+      continue;
+    }
+    if (!(key in allowSpec)) {
+      warnings.push(`designProfile.${key} not declared on recipe allowedDesignControls; dropping`);
+      continue;
+    }
+    const validated = _validateDesignControl(key, value, allowSpec[key], warnings);
+    if (validated != null) resolvedProfile[key] = validated;
+  }
+
+  // Mode supplies density when nothing else picked one (compact for large,
+  // comfortable for small). Variant default still wins over mode default.
+  if (!resolvedProfile.density && mode && mode.densityDefault) {
+    resolvedProfile.density = mode.densityDefault;
+  }
+  if (!resolvedProfile.navigationSkin && mode && mode.navigationSkin) {
+    resolvedProfile.navigationSkin = mode.navigationSkin;
+  }
+  // PHASE 11UX Phase 4 — Drop deferred navigation skins (e.g. `tabs`)
+  // so they don't silently render as `rails`. The validator above can
+  // also catch this via allowSpec; the explicit drop here protects
+  // mode-supplied defaults and recipes without an allow-list.
+  if (resolvedProfile.navigationSkin
+      && DESIGN_NAV_SKINS_DEFERRED.includes(resolvedProfile.navigationSkin)) {
+    warnings.push(
+      `designProfile.navigationSkin='${resolvedProfile.navigationSkin}' is deferred (no renderer yet); falling back to 'rails'`,
+    );
+    resolvedProfile.navigationSkin = 'rails';
+  }
+
+  // Default fallbacks — never leave the runtime without a usable token map.
+  const palette = DESIGN_PALETTE_TOKENS[resolvedProfile.palette] || DESIGN_PALETTE_TOKENS.rora_teal;
+  const surface = DESIGN_SURFACE_TOKENS[resolvedProfile.surface] || DESIGN_SURFACE_TOKENS.dark;
+  const typography = DESIGN_TYPOGRAPHY_TOKENS[resolvedProfile.typography] || DESIGN_TYPOGRAPHY_TOKENS.inter;
+  const density = DESIGN_DENSITY_TOKENS[resolvedProfile.density] || DESIGN_DENSITY_TOKENS.compact;
+  const rail = DESIGN_RAIL_TOKENS[resolvedProfile.railStyle] || DESIGN_RAIL_TOKENS.hairline;
+  const row  = DESIGN_CHANNEL_ROW_TOKENS[resolvedProfile.channelRowStyle] || DESIGN_CHANNEL_ROW_TOKENS.rounded;
+  const member = DESIGN_MEMBER_RAIL_TOKENS[resolvedProfile.memberRailStyle] || DESIGN_MEMBER_RAIL_TOKENS.list;
+  const navigationSkin = DESIGN_NAV_SKINS.includes(resolvedProfile.navigationSkin)
+    ? resolvedProfile.navigationSkin
+    : 'rails';
+  const accent = (resolvedProfile.accent && HEX_COLOR_RE.test(resolvedProfile.accent))
+    ? resolvedProfile.accent
+    : palette.accent;
+
+  const tokens = {
+    accent,
+    accentSoft:     palette.accentSoft,
+    accentStrong:   palette.accentStrong,
+    bgBase:         surface.bgBase,
+    bgRail:         surface.bgRail,
+    bgStage:        surface.bgStage,
+    bgElevated:     surface.bgElevated,
+    textBase:       surface.textBase,
+    fontDisplay:    typography.fontDisplay,
+    fontBody:       typography.fontBody,
+    densityRow:     density.densityRow,
+    densityRowTouch: density.densityRowTouch,
+    railBorder:     rail.railBorder,
+    railShadow:     rail.railShadow,
+    channelRowRadius: row.channelRowRadius,
+    channelRowPad:   row.channelRowPad,
+    memberRailLayout: member.memberRailLayout,
+    memberRowGap:    member.memberRowGap,
+    navigationSkin,
+  };
+  if (resolvedProfile.banner) tokens.banner = resolvedProfile.banner;
+
+  return { warnings, resolvedProfile, tokens };
+}
+
+// PHASE 11UX v2 — Theme tokens emitted onto the manifest so consumer
+// blocks bind to tokens instead of CSS literals. Per the recipe core
+// spec §3 these are surface concerns the Verse must be free to override;
+// the recipe just supplies a default token set. Default skin uses Rora
+// teal as the accent — explicitly NOT Discord blurple (gap report §11.2).
+function buildThemeTokens(recipe, styleProfile, archetype) {
+  const recipeTokens = (recipe && recipe.themeTokens && typeof recipe.themeTokens === 'object')
+    ? recipe.themeTokens
+    : {};
+  return {
+    accent:           String(recipeTokens.accent          || '#3DD1B3'),  // Rora teal — not blurple
+    accentSoft:       String(recipeTokens.accentSoft      || 'rgba(61, 209, 179, 0.18)'),
+    restrictionRed:   String(recipeTokens.restrictionRed  || '#C95B5B'),
+    restrictionRedSoft: String(recipeTokens.restrictionRedSoft || 'rgba(201, 91, 91, 0.16)'),
+    bgBase:           String(recipeTokens.bgBase          || '#0c0d11'),
+    bgRail:           String(recipeTokens.bgRail          || '#13141a'),
+    bgStage:          String(recipeTokens.bgStage         || '#191b22'),
+    bgElevated:       String(recipeTokens.bgElevated      || '#22242d'),
+    hairline:         String(recipeTokens.hairline        || 'rgba(255, 255, 255, 0.07)'),
+    textBase:         String(recipeTokens.textBase        || '#e8eaf0'),
+    textDim:          String(recipeTokens.textDim         || 'rgba(232, 234, 240, 0.62)'),
+    textFaint:        String(recipeTokens.textFaint       || 'rgba(232, 234, 240, 0.4)'),
+    fontDisplay:      String(recipeTokens.fontDisplay     || '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'),
+    fontBody:         String(recipeTokens.fontBody        || '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'),
+    fontMono:         String(recipeTokens.fontMono        || '"JetBrains Mono", "SF Mono", ui-monospace, monospace'),
+    densityRow:       String(recipeTokens.densityRow      || '32px'),
+    densityRowTouch:  String(recipeTokens.densityRowTouch || '44px'),
+    radiusRow:        String(recipeTokens.radiusRow       || '8px'),
+    radiusGlyph:      String(recipeTokens.radiusGlyph     || '10px'),
+  };
+}
+
+// PHASE 11UX v2 — First-run owner tasks. Emitted onto the manifest as
+// part of recipe.firstRunTasks; the OwnerSetupBlock reads them and the
+// `setupComplete` flag is the OR-reduction of their `done` field after
+// the user has interacted. Default tasks for the Topic Network starter
+// per gap report §8.1.
+function buildFirstRunTasks(recipe, recipeStarter) {
+  if (recipeStarter && Array.isArray(recipeStarter.firstRunTasks)) {
+    return recipeStarter.firstRunTasks.map((t) => ({
+      key:    String(t.key || ''),
+      label:  String(t.label || ''),
+      hint:   String(t.hint || ''),
+      intent: String(t.intent || ''),
+    }));
+  }
+  // Default tasks shared by every starter unless overridden.
+  return [
+    { key: 'pin-welcome', label: 'Pin a welcome', hint: 'Land in #start-here and pin your first message.', intent: 'FOCUS_COMPOSER' },
+    { key: 'copy-invite', label: 'Copy invite',   hint: 'Send your invite link to your first members.',  intent: 'OPEN_INVITE_SHEET' },
+    { key: 'post-first',  label: 'Post first message', hint: 'Get the conversation started.',          intent: 'FOCUS_COMPOSER' },
+  ];
+}
+
+// Channel Hub subaccount runtime policy. Resolved from the recipe variant's
+// `channelHubAccount` block. The owner can override `style` within the
+// variant's `allowedAccountStyles` via the Design sheet; that override
+// arrives via `designProfile.accountStyle`. Unknown overrides are dropped
+// silently here (the design resolver already warned the owner).
+//
+// Returns `null` for non-channel_hub recipes or when no variant policy is
+// declared — the FE falls back to a `discord_compact` minimum in that case.
+function buildChannelHubAccountPolicy({ recipeKey, variant, designProfile }) {
+  if (recipeKey !== 'channel_hub') return null;
+  const policy = variant && variant.channelHubAccount;
+  if (!policy || typeof policy !== 'object') return null;
+
+  const allowedAccountStyles = Array.isArray(policy.allowedAccountStyles) && policy.allowedAccountStyles.length
+    ? policy.allowedAccountStyles.slice()
+    : ['discord_compact'];
+
+  const variantDefaultStyle = typeof policy.style === 'string' && allowedAccountStyles.includes(policy.style)
+    ? policy.style
+    : allowedAccountStyles[0];
+
+  const ownerOverride = designProfile && typeof designProfile.accountStyle === 'string'
+    ? designProfile.accountStyle
+    : null;
+  const resolvedStyle = ownerOverride && allowedAccountStyles.includes(ownerOverride)
+    ? ownerOverride
+    : variantDefaultStyle;
+
+  const optionalFields = Array.isArray(policy.optionalFields) ? policy.optionalFields.slice() : [];
+  const editableFields = ['displayName', 'pfp', ...optionalFields.filter((f) => f !== 'badges')];
+  const publicFields   = ['displayName', 'pfp', 'metadata.identifier', ...optionalFields];
+
+  // Anonymous variants suppress the readable `ch-{verseId}-{userId}` shape.
+  // No anonymous variant ships in v1; reserve the flag so future variants
+  // declaring `identifierMode: 'opaque'` flow through without code change.
+  const identifierMode = policy.metadata && policy.metadata.identifierMode === 'opaque' ? 'opaque' : 'default';
+
+  // parking3 §15.7 — variant-owned metadata declaration. Each entry has
+  // shape `{ key, label, type, editable, public }`. The compiler
+  // normalizes/whitelists; the overlay renders by `type`. Unknown types
+  // are dropped to keep the wire surface narrow and predictable.
+  const ALLOWED_EXTRA_TYPES = new Set(['text', 'chip', 'url']);
+  const extraFields = Array.isArray(policy.extraFields)
+    ? policy.extraFields
+        .map((entry) => {
+          if (!entry || typeof entry !== 'object') return null;
+          const key = typeof entry.key === 'string' ? entry.key.trim().slice(0, 60) : '';
+          if (!key) return null;
+          // Server-owned metadata keys must never be exposed as a variant
+          // extension surface — the patch schema rejects them anyway, but
+          // dropping them here keeps the policy honest and avoids confusing
+          // the FE renderer.
+          if (key === 'identifier' || key === 'accountKind' || key === 'recipe') return null;
+          const label = typeof entry.label === 'string' ? entry.label.slice(0, 80) : key;
+          const type = ALLOWED_EXTRA_TYPES.has(entry.type) ? entry.type : 'text';
+          return {
+            key,
+            label,
+            type,
+            editable: !!entry.editable,
+            public:   !!entry.public,
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+
+  return {
+    style: resolvedStyle,
+    requiredFields: ['displayName', 'pfp', 'metadata.identifier'],
+    optionalFields,
+    editableFields,
+    publicFields,
+    labels: {
+      displayName: 'Display name',
+      pfp: 'Avatar',
+      banner: 'Profile banner',
+      bio: 'About',
+      links: 'Links',
+    },
+    caps: {
+      displayName: { max: 80 },
+      bio:         { max: 400 },
+      links:       { max: 6, labelMax: 60, urlMax: 300 },
+    },
+    metadata: { identifierMode },
+    badges: {
+      allowed:       ['owner', 'mod', 'steward', 'verified', 'bot'],
+      self_editable: [],
+    },
+    allowedAccountStyles,
+    extraFields,
   };
 }
 
@@ -1158,14 +1960,24 @@ function buildMessagesRoute({
   styleProfile,
   builderConfig,
   navbarFeature,
+  verseIdentityFeature,
   chatLobbyFeature,
   chatroomMembersFeature,
   chatPresence,
   primaryChatRoomName,
   verseTypeNs,
+  recipe,
+  recipeStarter,
+  recipeStarterKey,
+  chatRooms,
+  variantKey,
+  variant,
+  mode,
+  designTokens,
 }) {
   const channelKey = primaryChatRoomName || 'main';
   const routeStyle = styleProfile?.route || {};
+  const shell = styleProfile?.shell;
   const chatFeature = {
     type: 'chat',
     order: 2,
@@ -1183,6 +1995,243 @@ function buildMessagesRoute({
       },
     },
   };
+
+  // PHASE 11UX v2 — Channel Hub recipe emits a 5-region `chat_hub` route.
+  // Layout: one identity strip (topbar) + [rail | channels | stage | members].
+  // Core contract (recipe core spec §2.2): exactly one identity strip
+  // (#9), members first-class with owner self-row + Invite (#7), suggested
+  // channels consumed (§4.1 API), owner setup checklist visible on first
+  // paint (P0b-20), restricted state plumbed via channel.restriction.
+  if (recipe && recipe.key === 'channel_hub' || (recipe && recipeStarter && recipe.regionPolicy && recipe.regionPolicy.shape === 'four_region_chat')) {
+    const firstRoom = (recipeStarter && recipeStarter.chatrooms && recipeStarter.chatrooms[0]) || null;
+    const firstChannel = (firstRoom && firstRoom.channels && firstRoom.channels[0]) || null;
+    const activeChannelKey = firstRoom && firstChannel
+      ? `${firstRoom.slug}:${firstChannel.slug}`
+      : channelKey;
+
+    // P0a-2 + P0b-13 — one identity strip only. The recipe owns the topbar
+    // surface; the global Rora navbar is suppressed for `four_region_chat`.
+    // verseStripBlock renders the single 56px row: glyph + name + recipe pill
+    // + Invite + Owner ▾ + presence dot.
+    const verseStripFeature = {
+      type: 'verseStrip',
+      order: 0,
+      region: 'topbar',
+      props: {
+        ui: withShellUi({
+          title: builderConfig.name,
+          recipeLabel: recipe.userFacingName || recipe.label || 'Room Network',
+        }, shell, 'identity'),
+        data: {
+          verseType: verseTypeNs,
+          verseName: builderConfig.name,
+          recipeKey: recipe.key,
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const chatroomRailFeature = {
+      type: 'chatroomRail',
+      order: 1,
+      region: 'rail',
+      props: {
+        ui: withShellUi({ title: 'Rooms' }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs, chatRooms },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    // P0a-8 + P0b-21 — channelList holds real channels + a SuggestedChannels
+    // sub-block reading from recipeStarter.suggestedChannels. The compiler
+    // also threads the active room's suggested list down so the owner can
+    // accept-to-create without a round-trip.
+    // PHASE 11UX Phase 3 — Combine starter suggestions with the variant's
+    // suggested cluster so two variants on the same starter still surface
+    // distinct prompts (e.g. friend_group adds 'plans', creator_fan_hub
+    // adds 'fan-art'). Slug collisions resolve in favor of the starter.
+    const starterSuggested = (recipeStarter && Array.isArray(recipeStarter.suggestedChannels))
+      ? recipeStarter.suggestedChannels.slice()
+      : [];
+    const variantSuggested = (variant && Array.isArray(variant.suggestedCluster))
+      ? variant.suggestedCluster
+      : [];
+    const starterSlugs = new Set(starterSuggested.map((s) => String(s.slug || '').toLowerCase()));
+    const combinedSuggestions = starterSuggested.concat(
+      variantSuggested.filter((s) => !starterSlugs.has(String(s.slug || '').toLowerCase()))
+    );
+
+    const channelListFeature = {
+      type: 'channelList',
+      order: 2,
+      region: 'left',
+      props: {
+        ui: withShellUi({
+          title: firstRoom ? firstRoom.name : 'Channels',
+          channelRowStyle: (designTokens && designTokens.channelRowStyle) || null,
+        }, shell, 'sidebar'),
+        data: {
+          verseType: verseTypeNs,
+          activeChatroomSlug: firstRoom ? firstRoom.slug : null,
+          channels: firstRoom ? firstRoom.channels || [] : [],
+          suggestedChannels: combinedSuggestions,
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const channelStageFeature = {
+      type: 'channelStage',
+      order: 3,
+      region: 'center',
+      props: {
+        data: {
+          verseType: verseTypeNs,
+          kind: 'room',
+          channelKey: activeChannelKey,
+          chatroomSlug: firstRoom ? firstRoom.slug : null,
+          channelSlug: firstChannel ? firstChannel.slug : null,
+          activeChannel: firstChannel ? {
+            slug: firstChannel.slug,
+            name: firstChannel.name,
+            kind: firstChannel.kind,
+            topic: firstChannel.topic,
+            writePolicy: firstChannel.writePolicy,
+            readPolicy: firstChannel.readPolicy,
+            postingMode: firstChannel.postingMode,
+          } : null,
+        },
+        ui: withShellUi({
+          title: firstChannel ? `#${firstChannel.name}` : `#${primaryChatRoomName}`,
+          atmosphere: tone.chat.atmosphere,
+        }, shell, 'default'),
+        behavior: {
+          verseType: verseTypeNs,
+          recipe: 'channel_hub',
+          kind: 'room',
+          channelKey: activeChannelKey,
+          autoFetch: true,
+          pollMs: chatPresence.pollMs,
+          heartbeatMs: chatPresence.heartbeatMs,
+        },
+      },
+    };
+
+    // P0a-7 + P0b-19 — memberList block ships role groups (OWNERS / MODS /
+    // ONLINE / OFFLINE), owner self-row, and an Invite tile at the foot.
+    // It supersedes the predefined `chatroomMembers` in this region.
+    // PHASE 11UX Phase 3 — memberRailStyle from designTokens drives the
+    // layout (list / grid / initials). The block hydrates the live
+    // membership roster from rawPayload.verse.members on first paint.
+    const memberListFeature = {
+      type: 'memberList',
+      order: 4,
+      region: 'right',
+      props: {
+        ui: withShellUi({
+          title: 'Here',
+          subtitle: firstRoom ? `#${firstRoom.name}` : `#${primaryChatRoomName}`,
+          memberRailLayout: (designTokens && designTokens.memberRailLayout) || 'list',
+        }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs, channelKey: activeChannelKey },
+        behavior: {
+          recipe: 'channel_hub',
+          pollMs: chatPresence.pollMs,
+          heartbeatMs: chatPresence.heartbeatMs,
+        },
+      },
+    };
+
+    const channelTabsFeature = {
+      type: 'channelTopTabs',
+      order: 2,
+      region: 'tabs',
+      props: {
+        ui: withShellUi({ title: firstRoom ? firstRoom.name : 'Channels' }, shell, 'sidebar'),
+        data: {
+          verseType: verseTypeNs,
+          activeChatroomSlug: firstRoom ? firstRoom.slug : null,
+          channels: firstRoom ? firstRoom.channels || [] : [],
+        },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const channelPillsFeature = {
+      ...channelTabsFeature,
+      type: 'channelPills',
+      order: 2,
+    };
+
+    const bottomTabsFeature = {
+      type: 'bottomTabs',
+      order: 5,
+      region: 'footer',
+      props: {
+        ui: withShellUi({ title: 'Tabs' }, shell, 'sidebar'),
+        data: { verseType: verseTypeNs },
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    // P0a-6 — wire the mobile drawer to live runtime so it renders rooms
+    // + active channels instead of "No drawer items configured." The
+    // drawer block (`verseDrawerBlock`) reads
+    // rawPayload.verse.routes.feed.features.find(type === "verseDrawer").
+    const recipeDrawerFeature = {
+      type: 'verseDrawer',
+      order: 50,
+      region: 'left',
+      props: {
+        ui: withShellUi({ title: builderConfig.name, recipe: 'channel_hub' }, shell, 'sidebar'),
+        items: buildChannelHubDrawerItems(recipeStarter, recipe),
+        behavior: { recipe: 'channel_hub' },
+      },
+    };
+
+    const resolvedNavigationSkin =
+      (variant && variant.designDefaults && variant.designDefaults.navigationSkin)
+        ? String(variant.designDefaults.navigationSkin)
+        : ((mode && mode.navigationSkin)
+            ? String(mode.navigationSkin)
+            : ((designTokens && designTokens.navigationSkin) || 'rails'));
+    let channelHubRegions = { topbar: {}, rail: {}, left: {}, center: {}, right: {} };
+    let channelHubFeatures = [
+      verseStripFeature,
+      chatroomRailFeature,
+      channelListFeature,
+      channelStageFeature,
+      memberListFeature,
+      recipeDrawerFeature,
+    ];
+
+    if (variantKey === 'private_club') {
+      channelHubRegions = { topbar: {}, tabs: {}, center: {}, right: {} };
+      channelHubFeatures = [verseStripFeature, channelTabsFeature, channelStageFeature, memberListFeature];
+    } else if (variantKey === 'creator_fan_hub') {
+      channelHubRegions = { topbar: {}, tabs: {}, center: {}, right: {} };
+      channelHubFeatures = [verseStripFeature, channelPillsFeature, channelStageFeature, memberListFeature];
+    } else if (variantKey === 'friend_group') {
+      channelHubRegions = { topbar: {}, center: {}, footer: {} };
+      channelHubFeatures = [verseStripFeature, channelStageFeature, bottomTabsFeature];
+    } else if (variantKey === 'study_project_group') {
+      channelHubRegions = { topbar: {}, rail: {}, left: {}, center: {} };
+      channelHubFeatures = [verseStripFeature, chatroomRailFeature, channelListFeature, channelStageFeature, recipeDrawerFeature];
+    }
+
+    return {
+      id: builderConfig.slug,
+      layout: {
+        type: 'chat_hub',
+        gap: '0',
+        padding: '0',
+        variantKey,
+        navigationSkin: resolvedNavigationSkin,
+      },
+      regions: channelHubRegions,
+      features: channelHubFeatures.filter(Boolean),
+    };
+  }
 
   if (routeMode === 'community_panel') {
     if (layoutPreset === 'one_region') {
@@ -1299,6 +2348,47 @@ function normalizeChatRooms(input) {
   return rooms.length ? rooms : fallback;
 }
 
+// PHASE 11UX — Merge a recipe starter's chatrooms into the legacy
+// `{name, topic, is_private}` shape consumed by `payload.chatRooms` and the
+// room-creation pipeline. Builder-supplied rooms win on slug/name collision
+// (owner edits are authoritative); starter rooms fill in the rest. The
+// starter's per-channel structure is preserved on `manifest.recipe.starterStructure`
+// — only the room-level shape leaves through `payload.chatRooms`.
+function mergeStarterChatrooms(builderRooms, recipeStarter) {
+  const out = [];
+  const seen = new Set();
+  const norm = (s) => String(s || '').trim().toLowerCase();
+
+  for (const r of builderRooms || []) {
+    if (!r || !r.name) continue;
+    const key = norm(r.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      name:       r.name,
+      topic:      r.topic || '',
+      is_private: r.is_private === true,
+    });
+  }
+
+  for (const r of (recipeStarter && recipeStarter.chatrooms) || []) {
+    if (!r) continue;
+    const name = String(r.name || r.slug || '').trim().slice(0, 40);
+    if (!name) continue;
+    const key = norm(r.slug || name);
+    if (seen.has(key) || seen.has(norm(name))) continue;
+    seen.add(key);
+    seen.add(norm(name));
+    out.push({
+      name,
+      topic:      String(r.topic || '').slice(0, 100),
+      is_private: r.isPrivate === true,
+    });
+  }
+
+  return out.length ? out : [{ name: 'main', topic: '', is_private: false }];
+}
+
 // ──────────────────────────────────────────────────────────────────────────
 // Validator
 // ──────────────────────────────────────────────────────────────────────────
@@ -1343,4 +2433,9 @@ function validateConfig(schema, config) {
   return errors.length > 0 ? { valid: false, errors } : { valid: true };
 }
 
-module.exports = { compileVersePayload };
+module.exports = {
+  compileVersePayload,
+  // Test surface: exposed only for the channel-hub-account contract test
+  // suite, which exercises the resolver without driving a full compile.
+  __test: { buildChannelHubAccountPolicy },
+};

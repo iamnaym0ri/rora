@@ -105,6 +105,15 @@ export function buildLookIntoSummary({
   unreadCount = 0,
   lastMessage = null,
   lastActivityAt = null,
+  // Instance-aware fields — non-null only for self-verses. Lets the frontend
+  // route enter-verse intents via /verse/<slug>/<defaultSurface> with
+  // state.verseId, instead of collapsing onto the template-keyed URL that
+  // for shared-template recipes (e.g. channel_hub) would land on the wrong
+  // verse instance.
+  verseId = null,
+  slug = null,
+  isPredefined = false,
+  defaultSurface = null,
 }) {
   return {
     verseKey,
@@ -131,6 +140,10 @@ export function buildLookIntoSummary({
     },
     hasUnread: unreadCount > 0,
     lastActivityAt: lastActivityAt || lastMessage?.sentAt || null,
+    verseId: verseId || null,
+    slug: slug || null,
+    isPredefined: isPredefined === true,
+    defaultSurface: defaultSurface || null,
   };
 }
 

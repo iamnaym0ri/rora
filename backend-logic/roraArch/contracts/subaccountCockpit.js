@@ -30,6 +30,64 @@ export const COCKPIT_CONFIG = {
   OVERFLOW_BEHAVIOR: "drawer", // How overflow subaccounts are accessed
 };
 
+function safeManifestRuntime(row) {
+  const manifest = row?.verse?.compiled_payload?.manifest;
+  return manifest && typeof manifest === "object" && !Array.isArray(manifest)
+    ? (manifest.runtime || {})
+    : {};
+}
+
+async function loadMembershipContextBySubaccount(userId, subaccountIds = []) {
+  const ids = [...new Set(
+    (Array.isArray(subaccountIds) ? subaccountIds : [])
+      .map((id) => Number(id))
+      .filter((id) => Number.isFinite(id) && id > 0)
+  )];
+  if (ids.length === 0) return new Map();
+
+  try {
+    const { data, error } = await supabase
+      .from("verse_memberships")
+      .select(`
+        verse_id,
+        subaccount_id,
+        status,
+        verse:verses (
+          slug,
+          name,
+          template_key,
+          is_predefined,
+          compiled_payload
+        )
+      `)
+      .eq("user_id", userId)
+      .in("subaccount_id", ids)
+      .neq("status", "inactive");
+
+    if (error) throw error;
+
+    const map = new Map();
+    for (const row of data || []) {
+      const subaccountId = Number(row?.subaccount_id);
+      if (!Number.isFinite(subaccountId) || subaccountId <= 0) continue;
+      const runtime = safeManifestRuntime(row);
+      map.set(subaccountId, {
+        verseId: Number(row?.verse_id) || null,
+        slug: row?.verse?.slug || null,
+        name: row?.verse?.name || null,
+        templateKey: row?.verse?.template_key || null,
+        isPredefined: row?.verse?.is_predefined === true,
+        defaultSurface: runtime?.defaultSurface || null,
+        archetype: runtime?.archetype || null,
+      });
+    }
+    return map;
+  } catch (err) {
+    logger.warn({ err, userId, context: "loadMembershipContextBySubaccount" }, "Failed to load cockpit membership context");
+    return new Map();
+  }
+}
+
 /**
  * @typedef {Object} SubaccountSnapshot
  * @property {number} id                    - Subaccount ID
@@ -72,11 +130,17 @@ export async function buildCockpitData(userId) {
     return { visible: [], overflow: [], deactivated: [] };
   }
 
+  const membershipContext = await loadMembershipContextBySubaccount(
+    userId,
+    (subaccounts || []).map((sa) => sa.id)
+  );
+
   // Build snapshots with verse metadata
   const snapshots = [];
   for (const sa of subaccounts || []) {
     const meta = await getVerseMetadata(sa.versetype);
     const panels = getPanelsForVerse(sa.versetype);
+    const instance = membershipContext.get(Number(sa.id)) || {};
 
     const state = sa.deactivated_at
       ? SUBACCOUNT_STATE.DEACTIVATED
@@ -101,7 +165,14 @@ export async function buildCockpitData(userId) {
       id: sa.id,
       userId: sa.user_id,
       verseKey: sa.versetype,
+      verseId: instance.verseId || null,
+      slug: instance.slug || null,
+      templateKey: instance.templateKey || null,
+      isPredefined: instance.isPredefined === true,
+      defaultSurface: instance.defaultSurface || null,
+      archetype: instance.archetype || null,
       verseName: meta?.displayName || sa.versetype,
+      instanceName: instance.name || null,
       fontClass: meta?.fontClass || null,
       accentColor: meta?.accentColor || null,
       iconUrl: meta?.iconUrl || null,

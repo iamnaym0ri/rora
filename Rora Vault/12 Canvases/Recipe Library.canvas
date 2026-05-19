@@ -1,0 +1,250 @@
+{
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Recipe Library Overview.md",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 160,
+      "color": "4"
+    },
+    {
+      "id": "c0",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Chat Community Archetype.md",
+      "x": -900,
+      "y": 240,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c1",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Channel Hub Overview.md",
+      "x": -400,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c2",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Large Room Network.md",
+      "x": 100,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c3",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Medium Managed Club.md",
+      "x": 600,
+      "y": 240,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c4",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Modes/Small One Room World.md",
+      "x": -900,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c5",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Public Community.md",
+      "x": -400,
+      "y": 420,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c6",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Creator Fan Hub.md",
+      "x": 100,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c7",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Private Club.md",
+      "x": 600,
+      "y": 420,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c8",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Friend Group.md",
+      "x": -900,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c9",
+      "type": "file",
+      "file": "03 Verse System/Self-Verse/Recipe Library/Chat Community/Channel Hub/Variants/Study Project Group.md",
+      "x": -400,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c10",
+      "type": "file",
+      "file": "04 Global Primitives/Design Primitive.md",
+      "x": 100,
+      "y": 600,
+      "width": 400,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "c11",
+      "type": "file",
+      "file": "04 Global Primitives/Action Sheet System.md",
+      "x": 600,
+      "y": 600,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "c12",
+      "type": "file",
+      "file": "04 Global Primitives/Permission Model.md",
+      "x": -900,
+      "y": 780,
+      "width": 400,
+      "height": 120
+    },
+    {
+      "id": "group",
+      "type": "group",
+      "label": "Recipe Library",
+      "x": -950,
+      "y": 210,
+      "width": 2100,
+      "height": 700,
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e37",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c0",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e38",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c1",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e39",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c2",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e40",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e41",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c4",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e42",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c5",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e43",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e44",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c7",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e45",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c8",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e46",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c9",
+      "toSide": "top",
+      "label": "uses"
+    },
+    {
+      "id": "e47",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c10",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e48",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c11",
+      "toSide": "top",
+      "label": "contains"
+    },
+    {
+      "id": "e49",
+      "fromNode": "anchor",
+      "fromSide": "bottom",
+      "toNode": "c12",
+      "toSide": "top",
+      "label": "uses"
+    }
+  ]
+}

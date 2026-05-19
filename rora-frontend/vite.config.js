@@ -21,8 +21,23 @@ export default defineConfig({
       interval: 100,
     },
     proxy: {
+      "/rora": {
+        target: process.env.VITE_DEV_BACKEND_URL || "http://127.0.0.1:5000",
+        changeOrigin: true,
+        secure: false,
+      },
       "/verses": {
-        target: "http://rora-production-94a0.up.railway.app", // <-- your backend server
+        target: process.env.VITE_DEV_BACKEND_URL || "http://127.0.0.1:5000",
+        changeOrigin: true,
+        secure: false,
+      },
+      "/api": {
+        target: process.env.VITE_DEV_BACKEND_URL || "http://127.0.0.1:5000",
+        changeOrigin: true,
+        secure: false,
+      },
+      "/uploads": {
+        target: process.env.VITE_DEV_BACKEND_URL || "http://127.0.0.1:5000",
         changeOrigin: true,
         secure: false,
       },
