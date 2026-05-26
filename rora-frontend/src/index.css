@@ -1182,7 +1182,7 @@ button:focus:not(:focus-visible) {
 .vc-panel {
   position: relative;
   width: 92vw;
-  max-width: 1040px;
+  max-width: 1180px;
   height: 88vh;
   max-height: 700px;
   background: #09090b;
@@ -1764,7 +1764,7 @@ button:focus:not(:focus-visible) {
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.04);
   color: rgba(255,255,255,0.84);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 0.9rem;
   text-align: left;
   display: flex;
@@ -1786,6 +1786,99 @@ button:focus:not(:focus-visible) {
   font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(255,255,255,0.58);
+}
+
+.vc-menuGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.vc-menuCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.035);
+  color: rgba(255,255,255,0.84);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vc-menuCard.is-active {
+  border-color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.09);
+}
+
+.vc-menuCardTop {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.vc-menuSwatch {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+
+.vc-menuSwatch.is-small {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.vc-menuEyebrow {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.58rem;
+  color: rgba(255,255,255,0.36);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.vc-menuTitle {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+}
+
+.vc-menuSubtitle,
+.vc-menuDesc,
+.vc-menuAvoid,
+.vc-menuMeta {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.vc-menuSubtitle {
+  color: rgba(255,255,255,0.72);
+}
+
+.vc-menuDesc {
+  color: rgba(255,255,255,0.52);
+}
+
+.vc-menuAvoid {
+  color: rgba(255,255,255,0.42);
+}
+
+.vc-menuMeta {
+  width: fit-content;
+  padding: 0.22rem 0.5rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  color: rgba(255,255,255,0.6);
+  background: rgba(0,0,0,0.18);
 }
 
 .vc-previewMeta {
@@ -1847,6 +1940,55 @@ button:focus:not(:focus-visible) {
     rgba(7,10,17,0.68);
   box-shadow: 0 24px 70px rgba(0,0,0,0.28);
   overflow: hidden;
+}
+
+.vc-progressHeader {
+  padding: 0.95rem 1rem 0.1rem;
+}
+
+.vc-progressHeader strong {
+  display: block;
+  color: rgba(255,255,255,0.94);
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.vc-progressHeader p {
+  margin: 0.45rem 0 0;
+  color: rgba(255,255,255,0.56);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.vc-regionSketch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0 1rem 0.9rem;
+}
+
+.vc-regionSketch span {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.035);
+}
+
+.vc-regionSketch strong,
+.vc-regionSketch small {
+  display: block;
+}
+
+.vc-regionSketch strong {
+  color: rgba(255,255,255,0.8);
+  font-size: 0.68rem;
+}
+
+.vc-regionSketch small {
+  margin-top: 0.2rem;
+  color: rgba(255,255,255,0.42);
+  font-size: 0.62rem;
+  line-height: 1.3;
 }
 
 .vc-previewNavShell {
@@ -2180,6 +2322,7 @@ button:focus:not(:focus-visible) {
 
 @media (max-width: 900px) {
   .vc-feedGrid,
+  .vc-menuGrid,
   .vc-productTruthGrid {
     grid-template-columns: 1fr;
   }

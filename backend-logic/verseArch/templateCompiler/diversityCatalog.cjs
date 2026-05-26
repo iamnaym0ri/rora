@@ -203,7 +203,10 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', navigationSkin: 'rails' },
+            // Channel Hub v2 — distinct visual posture per variant so two
+            // Verses on the same recipe still feel like different products.
+            // Public Community: Rora teal accents on midnight, dense rails.
+            designDefaults: { palette: 'rora_teal', surface: 'midnight', density: 'compact', typography: 'inter', railStyle: 'hairline', channelRowStyle: 'rounded', memberRailStyle: 'list', navigationSkin: 'rails' },
             suggestedCluster: [
               { slug: 'planning',     kind: 'text', reason: 'Coordinate events.' },
               { slug: 'feedback',     kind: 'text', reason: 'Hear from your members.' },
@@ -220,7 +223,8 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'comfortable', railStyle: 'hairline', navigationSkin: 'top-tabs' },
+            // Private Club: soft violet on dawn, comfortable top tabs.
+            designDefaults: { palette: 'violet', surface: 'dawn', density: 'comfortable', typography: 'serif', railStyle: 'elevated', channelRowStyle: 'rounded', memberRailStyle: 'list', navigationSkin: 'top-tabs' },
             suggestedCluster: [
               { slug: 'lounge',       kind: 'text', reason: 'A slower-paced room for members.' },
             ],
@@ -236,7 +240,8 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'large',
             defaultStarter: 'topic_network',
             visibilityPosture: 'public',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', railStyle: 'hairline', channelRowStyle: 'tag', navigationSkin: 'channel-pills' },
+            // Creator/Fan Hub: warm ember accent on midnight, channel pills.
+            designDefaults: { palette: 'ember', surface: 'midnight', density: 'compact', typography: 'inter', railStyle: 'elevated', channelRowStyle: 'tag', memberRailStyle: 'grid', navigationSkin: 'channel-pills' },
             suggestedCluster: [
               { slug: 'announcements-extra', kind: 'announcements', reason: 'Drop a second announcement channel for big news.' },
               { slug: 'fan-art',             kind: 'media',         reason: 'A channel for fan submissions.' },
@@ -253,7 +258,8 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'small',
             defaultStarter: 'cozy_crew',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'spacious', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'bottom-tabs' },
+            // Friend Group: ocean accent on dim, spacious bottom tabs.
+            designDefaults: { palette: 'ocean', surface: 'dim', density: 'spacious', typography: 'inter', railStyle: 'flat', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'bottom-tabs' },
             suggestedCluster: [
               { slug: 'plans', kind: 'text', reason: 'Pick a time to meet.' },
             ],
@@ -269,7 +275,8 @@ const ARCHETYPE_DEFINITIONS = Object.freeze({
             defaultMode: 'medium',
             defaultStarter: 'staff_and_stage',
             visibilityPosture: 'invite_only',
-            designDefaults: { palette: 'none_black', surface: 'void', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', navigationSkin: 'rails-dense' },
+            // Study / Project Group: monochrome mono-typed slate, dense rails.
+            designDefaults: { palette: 'mono', surface: 'slate', density: 'compact', typography: 'mono_display', railStyle: 'hairline', channelRowStyle: 'minimal', memberRailStyle: 'initials', navigationSkin: 'rails-dense' },
             suggestedCluster: [
               { slug: 'resources', kind: 'text', reason: 'Drop links and references.' },
               { slug: 'questions', kind: 'text', reason: 'Ask the group anything.' },
@@ -689,6 +696,206 @@ function getStyleProfileDefinition(id, fallbackArchetypeId = 'hybrid_club') {
   return STYLE_PROFILE_DEFINITIONS[fallbackProfile] || STYLE_PROFILE_DEFINITIONS.social_dark;
 }
 
+// ──────────────────────────────────────────────────────────────────────────
+// Channel Hub v2 variant pass — Builder Catalog API
+//
+// Single source of truth for the recipe-first creator flow. The frontend
+// stops hand-maintaining a `RECIPE_OPTIONS` mirror and instead calls
+// `GET /verses/builder/catalog`, which serializes the result of
+// `listBuilderCatalog()`. Resolution of a user's pick is centralized in
+// `resolveRecipeSelection` so the compiler, the builder UI, and the dry-
+// run preview endpoint all agree on what "valid" means.
+// ──────────────────────────────────────────────────────────────────────────
+
+function listArchetypeOptions() {
+  return ARCHETYPE_IDS.map((id) => {
+    const def = ARCHETYPE_DEFINITIONS[id];
+    return {
+      key:                id,
+      label:              def.label,
+      purpose:            def.purpose,
+      bestUse:            def.bestUse,
+      defaultSurface:     def.defaultSurface,
+      defaultStyleProfile:def.defaultStyleProfile,
+      defaultFeedFamily:  def.defaultFeedFamily,
+      defaultLayoutPreset:def.defaultLayoutPreset,
+      defaultNavbarPreset:def.defaultNavbarPreset,
+      defaultUseDrawer:   def.defaultUseDrawer === true,
+      defaultFeatures:    { ...def.defaultFeatures },
+      hasRecipes:         !!def.recipes && Object.keys(def.recipes || {}).length > 0,
+    };
+  });
+}
+
+function listRecipeOptions(archetypeId) {
+  const arch = ARCHETYPE_DEFINITIONS[archetypeId];
+  if (!arch || !arch.recipes) return [];
+  return Object.entries(arch.recipes).map(([key, def]) => ({
+    key,
+    label:           def.label || key,
+    userFacingName:  def.userFacingName || def.label || key,
+    defaultMode:     def.defaultMode || null,
+    defaultVariant:  def.defaultVariant || null,
+    defaultStarter:  def.defaultStarter || null,
+    modes:           Object.entries(def.modes || {}).map(([modeKey, mode]) => ({
+      key:                 modeKey,
+      label:               mode.label || modeKey,
+      densityDefault:      mode.densityDefault || null,
+      navigationSkin:      mode.navigationSkin || null,
+      maxStarterChannels:  mode.maxStarterChannels || null,
+    })),
+    variants:        Object.entries(def.variants || {}).map(([variantKey, variant]) => ({
+      key:                variantKey,
+      label:              variant.label || variantKey,
+      visibilityPosture:  variant.visibilityPosture || null,
+      modes:              Array.isArray(variant.modes) ? variant.modes.slice() : [],
+      defaultMode:        variant.defaultMode || null,
+      defaultStarter:     variant.defaultStarter || null,
+      // Channel Hub v2 variant pass — designDefaults are exposed so the
+      // builder can render a thumbnail using the variant's true palette/
+      // surface posture without re-implementing the resolver.
+      designDefaults:     variant.designDefaults ? { ...variant.designDefaults } : null,
+      suggestedCluster:   Array.isArray(variant.suggestedCluster)
+        ? variant.suggestedCluster.map((s) => ({
+            slug:   String(s.slug || ''),
+            kind:   String(s.kind || 'text'),
+            reason: String(s.reason || ''),
+          }))
+        : [],
+      channelHubAccount:  variant.channelHubAccount ? {
+        style: variant.channelHubAccount.style || null,
+        allowedAccountStyles: Array.isArray(variant.channelHubAccount.allowedAccountStyles)
+          ? variant.channelHubAccount.allowedAccountStyles.slice()
+          : [],
+        optionalFields: Array.isArray(variant.channelHubAccount.optionalFields)
+          ? variant.channelHubAccount.optionalFields.slice()
+          : [],
+      } : null,
+    })),
+    starters:        Object.entries(def.starters || {}).map(([starterKey, starter]) => ({
+      key:           starterKey,
+      label:         starter.label || starterKey,
+      description:   starter.description || '',
+      roomCount:     Array.isArray(starter.chatrooms) ? starter.chatrooms.length : 0,
+      channelCount:  Array.isArray(starter.chatrooms)
+        ? starter.chatrooms.reduce((n, r) => n + (Array.isArray(r.channels) ? r.channels.length : 0), 0)
+        : 0,
+      rooms:         Array.isArray(starter.chatrooms)
+        ? starter.chatrooms.map((r) => ({
+            slug:        String(r.slug || ''),
+            name:        String(r.name || r.slug || ''),
+            isPrivate:   r.isPrivate === true,
+            channels:    Array.isArray(r.channels) ? r.channels.length : 0,
+          }))
+        : [],
+      suggestedChannels: Array.isArray(starter.suggestedChannels)
+        ? starter.suggestedChannels.map((s) => ({
+            slug:   String(s.slug || ''),
+            kind:   String(s.kind || 'text'),
+            reason: String(s.reason || ''),
+          }))
+        : [],
+    })),
+    allowedDesignControls: def.allowedDesignControls
+      ? JSON.parse(JSON.stringify(def.allowedDesignControls))
+      : null,
+    regionPolicy:    def.regionPolicy ? {
+      shape:   String(def.regionPolicy.shape || ''),
+      regions: Array.isArray(def.regionPolicy.regions)
+        ? def.regionPolicy.regions.map((r) => ({ id: r.id, role: r.role }))
+        : [],
+    } : null,
+  }));
+}
+
+function listBuilderCatalog() {
+  return {
+    archetypes: listArchetypeOptions().map((arch) => ({
+      ...arch,
+      recipes: listRecipeOptions(arch.key),
+    })),
+    styleProfiles: STYLE_PROFILE_IDS.map((id) => ({
+      key:   id,
+      label: STYLE_PROFILE_DEFINITIONS[id].label,
+    })),
+    defaultSurfaces: DEFAULT_SURFACE_IDS.slice(),
+  };
+}
+
+// Resolve a user's partial pick into a fully defaulted (archetype, recipe,
+// mode, variant, starter) tuple — same precedence the compiler uses, so
+// the builder UI's preview can never disagree with what `compileVersePayload`
+// will actually emit. Returns `{ resolved, warnings }`. Warnings are
+// renderable strings the builder can display next to the offending field.
+function resolveRecipeSelection({ archetype, recipe, mode, variant, starter } = {}) {
+  const warnings = [];
+  const archKey = ARCHETYPE_DEFINITIONS[archetype] ? archetype : 'hybrid_club';
+  if (archetype && archKey !== archetype) {
+    warnings.push(`archetype '${archetype}' unknown; using '${archKey}'`);
+  }
+  const arch = ARCHETYPE_DEFINITIONS[archKey];
+  if (!arch.recipes || !Object.keys(arch.recipes).length) {
+    return { resolved: { archetype: archKey, recipe: null, mode: null, variant: null, starter: null }, warnings };
+  }
+  const recipeKeys = Object.keys(arch.recipes);
+  const recipeKey = recipe && arch.recipes[recipe] ? recipe : recipeKeys[0];
+  if (recipe && recipeKey !== recipe) {
+    warnings.push(`recipe '${recipe}' not declared on archetype '${archKey}'; using '${recipeKey}'`);
+  }
+  const recipeDef = arch.recipes[recipeKey];
+  const variantKey = variant && recipeDef.variants && recipeDef.variants[variant]
+    ? variant
+    : (recipeDef.defaultVariant && recipeDef.variants && recipeDef.variants[recipeDef.defaultVariant]
+        ? recipeDef.defaultVariant
+        : (recipeDef.variants ? Object.keys(recipeDef.variants)[0] : null));
+  if (variant && variantKey !== variant) {
+    warnings.push(`variant '${variant}' not declared on recipe '${recipeKey}'; using '${variantKey || 'none'}'`);
+  }
+  const variantDef = variantKey && recipeDef.variants ? recipeDef.variants[variantKey] : null;
+  let modeKey = null;
+  if (recipeDef.modes) {
+    if (variantDef && Array.isArray(variantDef.modes) && variantDef.modes.length) {
+      modeKey = mode && variantDef.modes.includes(mode)
+        ? mode
+        : (variantDef.defaultMode && recipeDef.modes[variantDef.defaultMode]
+            ? variantDef.defaultMode
+            : variantDef.modes[0]);
+      if (mode && !variantDef.modes.includes(mode)) {
+        warnings.push(`mode '${mode}' not allowed for variant '${variantKey}'; using '${modeKey}'`);
+      }
+    } else {
+      modeKey = mode && recipeDef.modes[mode]
+        ? mode
+        : (recipeDef.defaultMode && recipeDef.modes[recipeDef.defaultMode]
+            ? recipeDef.defaultMode
+            : Object.keys(recipeDef.modes)[0] || null);
+      if (mode && !recipeDef.modes[mode]) {
+        warnings.push(`mode '${mode}' not declared on recipe '${recipeKey}'; using '${modeKey}'`);
+      }
+    }
+  }
+  const starterKey =
+    (starter && recipeDef.starters && recipeDef.starters[starter] && starter)
+    || (variantDef && variantDef.defaultStarter && recipeDef.starters && recipeDef.starters[variantDef.defaultStarter]
+        ? variantDef.defaultStarter : null)
+    || recipeDef.defaultStarter
+    || (recipeDef.starters ? Object.keys(recipeDef.starters)[0] : null)
+    || null;
+  if (starter && starterKey !== starter) {
+    warnings.push(`starter '${starter}' not declared on recipe '${recipeKey}'; using '${starterKey || 'none'}'`);
+  }
+  return {
+    resolved: {
+      archetype: archKey,
+      recipe:    recipeKey,
+      mode:      modeKey,
+      variant:   variantKey,
+      starter:   starterKey,
+    },
+    warnings,
+  };
+}
+
 module.exports = {
   ARCHETYPE_DEFINITIONS,
   STYLE_PROFILE_DEFINITIONS,
@@ -698,4 +905,8 @@ module.exports = {
   getArchetypeDefinition,
   getStyleProfileDefinition,
   getRecipeDefinition,
+  listArchetypeOptions,
+  listRecipeOptions,
+  listBuilderCatalog,
+  resolveRecipeSelection,
 };

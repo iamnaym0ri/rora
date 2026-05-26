@@ -1,0 +1,977 @@
+'use strict';
+
+// Verse Creator Production-Grade Backend Pass (2026-05-22)
+// ----------------------------------------------------------------------------
+// Builder Presentation Catalog
+//
+// `diversityCatalog.cjs` is the compiler truth (what the compiler will accept
+// and emit). This file carries the user-facing copy and visual blueprint
+// metadata that the frontend creator menu needs in order to render a
+// production-grade archetype/recipe/variant/starter catalog without
+// hardcoding any of the copy in React.
+//
+// Ownership:
+//   diversityCatalog.cjs           → compiler truth (defaults, region policy)
+//   builderPresentationCatalog.cjs → user-facing copy + visual blueprints
+//   builderCatalog.cjs             → merges the two into the API response
+//   builderPreview.cjs             → turns compile output into progressBuild
+//
+// Every entry here is pure data. No I/O, no DB, no template lookups. The
+// catalog API simply merges this with the compiler's archetype/recipe tables
+// so adding a new recipe later expands the menu through data, not React
+// conditionals.
+//
+// Voice guidelines:
+//   - User-facing copy is plain English. No "region policy", "manifest",
+//     "compiled payload", or "route shape". Those words live in `debug`.
+//   - Examples are concrete enough that a real owner can picture the Verse.
+//   - Visual blueprints describe layout in regions the frontend can draw
+//     without knowing each recipe by hand.
+
+// ─── Archetype menu copy + visual blueprint ─────────────────────────────────
+//
+// Every archetype gets a menu card on the first step ("What kind of Verse
+// are you making?"). Archetypes that don't have recipes yet still need
+// menu-ready metadata so the menu doesn't look broken.
+
+const ARCHETYPE_PRESENTATION = Object.freeze({
+  hybrid_club: {
+    userFacingName: 'Mixed Club',
+    shortDescription: 'A balanced social space that mixes posts, boards, and chat.',
+    longDescription:
+      'Mixed Clubs feel like a personal community house. Members read posts, ' +
+      'browse boards, and drop into chat — all from one familiar place. Best ' +
+      'when you want a Verse that holds many activities at once without ' +
+      'leaning hard into any single one.',
+    primaryJob: 'Hold a small community together with light feed, light boards, and light chat.',
+    audience: 'Friends, fandom groups, small clubs, mixed-interest collectives.',
+    emotionalPosture: 'Warm, social, balanced.',
+    bestUse: 'Private collectives, fandom rooms, mixed-interest clubs.',
+    examples: [
+      { title: 'Indie film club', description: 'Posts about new releases, a board for favorites, a chat for live-watch nights.' },
+      { title: 'Tabletop crew',   description: 'Campaign updates as posts, a planning chat, a shared board for character art.' },
+      { title: 'Hobby collective', description: 'Project posts, an inspiration board, and a casual member chat.' },
+    ],
+    menu: {
+      eyebrow: 'Mixed',
+      title: 'Mixed Club',
+      subtitle: 'Posts + Boards + Chat',
+      badge: 'Balanced',
+      cardTone: 'warm',
+      recommendedFor: 'You want one space that does a bit of everything.',
+      avoidIf: 'Your community is mainly about live conversation — pick Chat Community instead.',
+    },
+    visual: {
+      thumbnailKind: 'mixed_social',
+      icon: 'sparkles',
+      accent: '#7c5cff',
+      swatch: { primary: '#7c5cff', surface: '#13141a', rail: '#1c1f2c' },
+      layoutSketch: {
+        kind: 'three_region_social',
+        regions: [
+          { id: 'left',   label: 'Nav',        role: 'navigation',      weight: 'narrow' },
+          { id: 'center', label: 'Feed',       role: 'primary stage',   weight: 'wide' },
+          { id: 'right',  label: 'Discovery',  role: 'context rail',    weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Feed', body: 'Mixed posts from members.' },
+        { title: 'Boards', body: 'Collections members curate together.' },
+        { title: 'Chat', body: 'A side room for live talk.' },
+      ],
+    },
+  },
+  media_social: {
+    userFacingName: 'Media Community',
+    shortDescription: 'A fast visual feed for image-led communities.',
+    longDescription:
+      'Media Communities are built for places where the visual feed is the ' +
+      'main event. Members browse, like, and share images while a discovery ' +
+      'rail keeps the room feeling alive. Use this when the feed itself is the ' +
+      'product, not chat or boards.',
+    primaryJob: 'Be the home of a public visual feed that members scroll daily.',
+    audience: 'Public visual societies, trend-led communities, media tribes.',
+    emotionalPosture: 'Energetic, public, scrollable.',
+    bestUse: 'Media societies, public visual communities, trend-led worlds.',
+    examples: [
+      { title: 'Streetwear society',  description: 'Members post fit pics; the discovery rail surfaces what is trending.' },
+      { title: 'Daily photography',   description: 'Image-first feed with light commentary and a side discovery rail.' },
+      { title: 'Anime art tribe',     description: 'Visual feed of fan art, sorted by trending.' },
+    ],
+    menu: {
+      eyebrow: 'Visual',
+      title: 'Media Community',
+      subtitle: 'Image-led public feed',
+      badge: 'Discovery',
+      cardTone: 'vibrant',
+      recommendedFor: 'You want a feed-first Verse that scrolls fast.',
+      avoidIf: 'You want gated invites, private rooms, or longform writing.',
+    },
+    visual: {
+      thumbnailKind: 'media_feed',
+      icon: 'image',
+      accent: '#ff6b9a',
+      swatch: { primary: '#ff6b9a', surface: '#13141a', rail: '#1f1418' },
+      layoutSketch: {
+        kind: 'three_region_media',
+        regions: [
+          { id: 'left',   label: 'Identity',   role: 'identity',        weight: 'narrow' },
+          { id: 'center', label: 'Media feed', role: 'primary stage',   weight: 'wide' },
+          { id: 'right',  label: 'Discovery',  role: 'discovery rail',  weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Feed',      body: 'Image-led posts in a dense grid.' },
+        { title: 'Discovery', body: 'Surface what is trending right now.' },
+        { title: 'Identity',  body: 'Verse name, accent, banner.' },
+      ],
+    },
+  },
+  boards_collections: {
+    userFacingName: 'Collection Verse',
+    shortDescription: 'A collection-first world for moodboards and archives.',
+    longDescription:
+      'Collection Verses lead with boards. Members curate sets of posts, ' +
+      'pin references, and treat the Verse like a shared visual archive. The ' +
+      'feed becomes a supporting view, not the main one.',
+    primaryJob: 'Curate, archive, and showcase collections that members build together.',
+    audience: 'Collectors, archivists, reference-builders, moodboard groups.',
+    emotionalPosture: 'Calm, archival, curatorial.',
+    bestUse: 'Moodboards, archives, collection spaces, reference worlds.',
+    examples: [
+      { title: 'Type specimen archive', description: 'Members add to boards of typefaces with notes and tags.' },
+      { title: 'Costume reference vault', description: 'Curated boards by era, with the feed showing recent adds.' },
+      { title: 'Studio moodboard',      description: 'A shared archive of color, texture, and shape references.' },
+    ],
+    menu: {
+      eyebrow: 'Collection',
+      title: 'Collection Verse',
+      subtitle: 'Boards-first reference space',
+      badge: 'Archive',
+      cardTone: 'cool',
+      recommendedFor: 'You want a space organized around saved collections.',
+      avoidIf: 'You want a chatty community or a high-velocity feed.',
+    },
+    visual: {
+      thumbnailKind: 'board_canvas',
+      icon: 'layout-grid',
+      accent: '#9ab0c8',
+      swatch: { primary: '#9ab0c8', surface: '#11141b', rail: '#191d27' },
+      layoutSketch: {
+        kind: 'three_region_boards',
+        regions: [
+          { id: 'left',   label: 'Nav',         role: 'navigation',        weight: 'narrow' },
+          { id: 'center', label: 'Board canvas',role: 'primary stage',     weight: 'wide' },
+          { id: 'right',  label: 'Meta',        role: 'collection meta',   weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Boards',     body: 'Curated sets your members build.' },
+        { title: 'Collections',body: 'Filter and browse by tag or theme.' },
+        { title: 'Feed',       body: 'A quiet view of recent additions.' },
+      ],
+    },
+  },
+  chat_community: {
+    userFacingName: 'Chat Community',
+    shortDescription: 'A room-and-channel community where conversation is the main event.',
+    longDescription:
+      'Chat Communities are built around live conversation. Members move ' +
+      'between rooms, follow channels, react to drops, and treat the Verse ' +
+      'like a place to hang out. Boards and the feed exist but stay quiet ' +
+      'so chat can lead.',
+    primaryJob: 'Be a place where people gather and talk, not just browse.',
+    audience: 'Communities, fan groups, friend crews, private clubs, study/project teams.',
+    emotionalPosture: 'Active, social, room-aware.',
+    bestUse: 'Communities, crews, server-like member spaces.',
+    examples: [
+      { title: 'Creator community', description: 'Owner posts in #announcements while members chat in #general and react to #drops.' },
+      { title: 'Private design club', description: 'Invite-only club with a member lounge and a private staff room.' },
+      { title: 'Study group',       description: 'Resources, questions, and quiet planning across a few focused channels.' },
+    ],
+    menu: {
+      eyebrow: 'Live',
+      title: 'Chat Community',
+      subtitle: 'Rooms, channels, conversation',
+      badge: 'Conversation',
+      cardTone: 'electric',
+      recommendedFor: 'You want members to gather and talk in named rooms.',
+      avoidIf: 'You want a public feed or a quiet reading space.',
+    },
+    visual: {
+      thumbnailKind: 'chat_rooms',
+      icon: 'messages-square',
+      accent: '#3DD1B3',
+      swatch: { primary: '#3DD1B3', surface: '#0c0d11', rail: '#13141a' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',   weight: 'thin' },
+          { id: 'rail',   label: 'Rooms',        role: 'room navigation',  weight: 'narrow' },
+          { id: 'left',   label: 'Channels',     role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',    weight: 'wide' },
+          { id: 'right',  label: 'Members',      role: 'member presence',  weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Rooms',    body: 'Welcome, Community, Media' },
+        { title: 'Channels', body: '#start-here, #general, #drops' },
+        { title: 'Members',  body: 'Owner, mods, online members' },
+      ],
+    },
+  },
+  editorial_journal: {
+    userFacingName: 'Editorial Verse',
+    shortDescription: 'A quiet publishing world for journals, essays, and reading.',
+    longDescription:
+      'Editorial Verses lead with the reader. The feed is calm, posts ' +
+      'breathe, and the experience feels closer to a small magazine than a ' +
+      'social network. Use this for journals, longform essays, and any Verse ' +
+      'where reading is the point.',
+    primaryJob: 'Publish, read, and slow down.',
+    audience: 'Writers, editors, journalers, essayists, publishing collectives.',
+    emotionalPosture: 'Calm, intimate, reader-first.',
+    bestUse: 'Journals, magazines, essays, publishing spaces.',
+    examples: [
+      { title: 'Solo journal',    description: 'A reader-first feed of weekly essays.' },
+      { title: 'Small magazine',  description: 'A few writers, longform pieces, no discovery clutter.' },
+      { title: 'Field notes',     description: 'Quiet posts shared with a small invited audience.' },
+    ],
+    menu: {
+      eyebrow: 'Reader',
+      title: 'Editorial Verse',
+      subtitle: 'Longform, quiet publishing',
+      badge: 'Reading',
+      cardTone: 'muted',
+      recommendedFor: 'You want a reading-first Verse without social noise.',
+      avoidIf: 'You want chat, boards, or a fast scrolling feed.',
+    },
+    visual: {
+      thumbnailKind: 'reader',
+      icon: 'book-open',
+      accent: '#d6c19b',
+      swatch: { primary: '#d6c19b', surface: '#15131a', rail: '#1c1a22' },
+      layoutSketch: {
+        kind: 'one_region_reader',
+        regions: [
+          { id: 'center', label: 'Reader', role: 'primary stage', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Reader',  body: 'One longform piece at a time.' },
+        { title: 'Index',   body: 'A quiet list of recent posts.' },
+        { title: 'Author',  body: 'Name and short bio.' },
+      ],
+    },
+  },
+  gallery_showcase: {
+    userFacingName: 'Gallery Verse',
+    shortDescription: 'A spacious visual showcase for portfolios and galleries.',
+    longDescription:
+      'Gallery Verses put the work first. The layout breathes, images get ' +
+      'room, and the Verse feels closer to a gallery wall than a feed. Use ' +
+      'this for portfolios, archives, and showcase spaces where presentation ' +
+      'matters more than conversation.',
+    primaryJob: 'Showcase visual work with calm, intentional presentation.',
+    audience: 'Artists, photographers, designers, archivists, curators.',
+    emotionalPosture: 'Quiet, considered, showcase-first.',
+    bestUse: 'Portfolios, galleries, visual showcases, archives.',
+    examples: [
+      { title: 'Photographer portfolio', description: 'A spacious gallery of recent shoots.' },
+      { title: 'Type foundry showcase',  description: 'Specimen pages with breathing room around each piece.' },
+      { title: 'Design studio archive',  description: 'A visual record of past work, slow to scroll.' },
+    ],
+    menu: {
+      eyebrow: 'Showcase',
+      title: 'Gallery Verse',
+      subtitle: 'Visual showcase, lots of breathing room',
+      badge: 'Showcase',
+      cardTone: 'minimal',
+      recommendedFor: 'You want work to feel framed, not buried in a feed.',
+      avoidIf: 'You want chat, fast discovery, or many members posting daily.',
+    },
+    visual: {
+      thumbnailKind: 'gallery',
+      icon: 'frame',
+      accent: '#c8b8a4',
+      swatch: { primary: '#c8b8a4', surface: '#15131a', rail: '#1f1d24' },
+      layoutSketch: {
+        kind: 'one_region_gallery',
+        regions: [
+          { id: 'center', label: 'Gallery', role: 'primary stage', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Gallery', body: 'Spacious image grid with calm spacing.' },
+        { title: 'Boards',  body: 'Curated sets you can pin.' },
+        { title: 'Identity',body: 'Verse name, accent, hero image.' },
+      ],
+    },
+  },
+});
+
+// ─── Recipe menu copy + visual blueprint ────────────────────────────────────
+
+const RECIPE_PRESENTATION = Object.freeze({
+  channel_hub: {
+    userFacingName: 'Room Network',
+    shortDescription:
+      'A room-and-channel core where members move between rooms and follow ' +
+      'channels for live conversation.',
+    longDescription:
+      'Room Network is the conversation engine behind every Chat Community. ' +
+      'Pick a variant for who the Verse is for, pick a starter for what it ' +
+      'should launch with, and the recipe spins up rooms, channels, owner ' +
+      'announcements, member lounges, and a suggested-channel cluster sized ' +
+      'to the room.',
+    primaryJob: 'Give a community real rooms, real channels, and real conversation from day one.',
+    audience: 'Anyone running a community on Rora.',
+    productPromise:
+      'A live room network with announcements, a general channel, owner ' +
+      'controls, suggested channels, and a member presence rail.',
+    coreBehaviors: [
+      'Members can join rooms and follow channels.',
+      'Owner can post announcements that members read.',
+      'Suggested channels appear so the Verse never feels empty.',
+      'Owner setup tasks guide first-run configuration.',
+      'Member presence is visible in the right rail.',
+    ],
+    bestFor: 'Communities, fan groups, friend crews, private clubs, study groups.',
+    notFor: 'Reader-first Verses, single-image portfolios, quiet archives.',
+    examples: [
+      { title: 'Public community', description: 'A topic network with welcome, community, and media rooms.' },
+      { title: 'Private club',     description: 'An invite-only club with a member lounge.' },
+      { title: 'Friend group',     description: 'One cozy room with a single general channel.' },
+    ],
+    menu: {
+      eyebrow: 'Recipe',
+      title: 'Room Network',
+      subtitle: 'The Chat Community engine',
+      badge: 'Live',
+      cardTone: 'electric',
+      recommendedFor: 'You want rooms, channels, announcements, and a member rail.',
+      avoidIf: 'You want a single feed without any chat structure.',
+    },
+    visual: {
+      thumbnailKind: 'chat_rooms',
+      icon: 'messages-square',
+      accent: '#3DD1B3',
+      swatch: { primary: '#3DD1B3', surface: '#0c0d11', rail: '#13141a' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',     weight: 'thin' },
+          { id: 'rail',   label: 'Rooms',        role: 'room navigation',    weight: 'narrow' },
+          { id: 'left',   label: 'Channels',     role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',      weight: 'wide' },
+          { id: 'right',  label: 'Members',      role: 'member presence',    weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Rooms',    body: 'Welcome, Community, Media' },
+        { title: 'Channels', body: '#start-here, #general, #drops, #rules' },
+        { title: 'Members',  body: 'Owner, mods, online members' },
+      ],
+    },
+  },
+});
+
+// ─── Variant menu copy + visual blueprint ───────────────────────────────────
+//
+// One entry per Channel Hub variant. This is where the old React VARIANT_GUIDE
+// lives now. The frontend should read this and never hardcode variant copy.
+
+const VARIANT_PRESENTATION = Object.freeze({
+  public_community: {
+    userFacingName: 'Public Community',
+    shortDescription: 'Open community for a public audience.',
+    longDescription:
+      'A Public Community is a room network anyone can join. Owners post ' +
+      'announcements, members chat in topic channels, and suggested channels ' +
+      'add more rooms as the community grows.',
+    useCase: 'Open community for a public audience.',
+    bestFor: 'Topic communities, fandom spaces, public clubs, launches, and member growth.',
+    notFor: 'Invite-only circles, private journals, single-creator broadcasts.',
+    audience: 'Anyone interested in the topic.',
+    examples: [
+      {
+        title: 'Public film club',
+        description: 'A public film club with #start-here, #announcements, #general, #questions, and #drops.',
+        suggestedName: 'Film Club',
+      },
+    ],
+    ownerLoop:
+      'Publish rules, welcome people, create topic channels, moderate ' +
+      'activity, and grow the room network.',
+    memberLoop:
+      'Join, read orientation, introduce themselves, follow active rooms, ' +
+      'and contribute to open channels.',
+    emptyStatePromise:
+      'New Verses launch with welcome, community, and media rooms so the ' +
+      'first visitor sees an organized space, not a blank room.',
+    populatedStatePromise:
+      'Members move between rooms, channels collect daily conversation, ' +
+      'and the owner posts announcements that everyone reads.',
+    suggestedChannelsExplanation:
+      'A public community grows fastest when there are obvious places to ' +
+      'plan and to give feedback — those channels are suggested by default.',
+    visualIdentityExplanation:
+      'Rora teal accents on a midnight surface. Dense rails so members can ' +
+      'scan many rooms at once.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Public Community',
+      subtitle: 'Open, growth-oriented, room-rich',
+      badge: 'Public',
+      cardTone: 'electric',
+      recommendedFor: 'You want anyone to be able to join and contribute.',
+      avoidIf: 'You want to gate entry behind invites or approvals.',
+    },
+    visual: {
+      thumbnailKind: 'chat_rooms',
+      icon: 'messages-square',
+      accent: '#3DD1B3',
+      swatch: { primary: '#3DD1B3', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',     weight: 'thin' },
+          { id: 'rail',   label: 'Rooms',        role: 'room navigation',    weight: 'narrow' },
+          { id: 'left',   label: 'Channels',     role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',      weight: 'wide' },
+          { id: 'right',  label: 'Members',      role: 'member presence',    weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Rooms',    body: 'Welcome, Community, Media' },
+        { title: 'Channels', body: '#start-here, #general, #drops' },
+        { title: 'Members',  body: 'Open list with member presence.' },
+      ],
+    },
+  },
+  private_club: {
+    userFacingName: 'Private Club',
+    shortDescription: 'Gated club where membership and access matter.',
+    longDescription:
+      'A Private Club is invite-only by default. The room network is smaller, ' +
+      'the rooms feel calmer, and there is a member lounge for slower ' +
+      'conversation. Owners control entry and keep the staff side organized.',
+    useCase: 'Gated club where membership and access matter.',
+    bestFor: 'Invite-only circles, paid or private groups, staff-led communities, and trusted member spaces.',
+    notFor: 'Public growth, anonymous posting, viral discovery.',
+    audience: 'Invited members and approved guests.',
+    examples: [
+      {
+        title: 'Private design club',
+        description: 'A private design club with welcome channels, a member lounge, and private staff planning.',
+        suggestedName: 'Design Atelier',
+      },
+    ],
+    ownerLoop:
+      'Approve entry, manage members, post announcements, maintain private ' +
+      'staff channels, and keep rules visible.',
+    memberLoop:
+      'Enter through invite, keep up with the lounge, follow announcements, ' +
+      'and use member-only channels.',
+    emptyStatePromise:
+      'Even with no members yet, the club launches with welcome, community, ' +
+      'and staff rooms so the first invite lands in an organized space.',
+    populatedStatePromise:
+      'A small, trusted member set chats in the lounge while the staff ' +
+      'room stays private for planning.',
+    suggestedChannelsExplanation:
+      'A lounge channel is suggested by default so members have a slower, ' +
+      'lower-stakes place to talk.',
+    visualIdentityExplanation:
+      'Soft violet on a dawn surface with comfortable top tabs — a quieter, ' +
+      'less crowded posture than the public community.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Private Club',
+      subtitle: 'Invite-only, calmer cadence',
+      badge: 'Invite-only',
+      cardTone: 'warm',
+      recommendedFor: 'You want to gate entry and run a smaller, trusted club.',
+      avoidIf: 'You want public discovery or viral growth.',
+    },
+    visual: {
+      thumbnailKind: 'chat_rooms',
+      icon: 'shield-check',
+      accent: '#A678FF',
+      swatch: { primary: '#A678FF', surface: '#1c1822', rail: '#241f2c' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',  weight: 'thin' },
+          { id: 'tabs',   label: 'Channel tabs', role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',   weight: 'wide' },
+          { id: 'right',  label: 'Members',      role: 'member presence', weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Rooms',    body: 'Welcome, Community, Staff (private)' },
+        { title: 'Channels', body: '#start-here, #general, #lounge' },
+        { title: 'Members',  body: 'Approved members with roles.' },
+      ],
+    },
+  },
+  creator_fan_hub: {
+    userFacingName: 'Creator / Fan Hub',
+    shortDescription: 'Creator-led community with audience channels.',
+    longDescription:
+      'A Creator/Fan Hub is built around a single creator and the audience ' +
+      'that follows them. Announcements lead, drops get their own channels, ' +
+      'and fan submissions have a home of their own.',
+    useCase: 'Creator-led community with audience channels.',
+    bestFor: 'Creators, artists, streamers, writers, and fan communities around drops or updates.',
+    notFor: 'Peer-to-peer chat without a central creator, anonymous spaces.',
+    audience: 'Followers, fans, supporters of a specific creator.',
+    examples: [
+      {
+        title: 'Creator hub',
+        description: 'A creator hub with #announcements, #drops, #fan-art, #feedback, and #general.',
+        suggestedName: 'Studio Hub',
+      },
+    ],
+    ownerLoop:
+      'Broadcast updates, collect feedback, highlight fan submissions, and ' +
+      'keep announcement channels clean.',
+    memberLoop:
+      'Follow creator updates, react to drops, share fan work, ask ' +
+      'questions, and stay around the community.',
+    emptyStatePromise:
+      'The hub launches with announcements, a general chat, and a drops ' +
+      'channel so the first visitor immediately sees what the creator does.',
+    populatedStatePromise:
+      'Fans react to drops, leave feedback, and share fan-art while the ' +
+      'creator posts updates and pinned announcements.',
+    suggestedChannelsExplanation:
+      'A second announcement channel and a fan-art channel are suggested so ' +
+      'big news has its own space and submissions never crowd general chat.',
+    visualIdentityExplanation:
+      'Warm ember accent on a midnight surface with channel pills. The hub ' +
+      'feels more like a stage than a community lobby.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Creator / Fan Hub',
+      subtitle: 'Creator-led, announcement-forward',
+      badge: 'Creator',
+      cardTone: 'warm',
+      recommendedFor: 'You broadcast, drop, or release work and want fans around it.',
+      avoidIf: 'You want a peer-to-peer community without a clear lead.',
+    },
+    visual: {
+      thumbnailKind: 'chat_rooms',
+      icon: 'megaphone',
+      accent: '#FF5E7E',
+      swatch: { primary: '#FF5E7E', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',     weight: 'thin' },
+          { id: 'tabs',   label: 'Channel pills',role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',      weight: 'wide' },
+          { id: 'right',  label: 'Members',      role: 'member presence',    weight: 'medium' },
+        ],
+      },
+      previewCards: [
+        { title: 'Channels', body: '#announcements, #drops, #fan-art, #feedback' },
+        { title: 'Drops',    body: 'A pinned drop with reactions.' },
+        { title: 'Fans',     body: 'Member grid with creator highlighted.' },
+      ],
+    },
+  },
+  friend_group: {
+    userFacingName: 'Friend Group',
+    shortDescription: 'Small private hangout with minimal ceremony.',
+    longDescription:
+      'A Friend Group is the smallest variant. One cozy room, one general ' +
+      'channel, no ceremony. Use it when a few people want a shared space ' +
+      'without rules, roles, or invitations to manage.',
+    useCase: 'Small private hangout with minimal ceremony.',
+    bestFor: 'Close friends, trusted crews, small recurring groups, and casual planning.',
+    notFor: 'Public communities, large member counts, broadcast-heavy creators.',
+    audience: 'A small circle of people who already know each other.',
+    examples: [
+      {
+        title: 'Friend hangout',
+        description: 'One cozy room with #general plus suggested #plans for meetups or shared decisions.',
+        suggestedName: 'The Crew',
+      },
+    ],
+    ownerLoop:
+      'Invite the right people, keep the room simple, and add only the ' +
+      'channels the group actually needs.',
+    memberLoop:
+      'Drop in, talk casually, make plans, and use the Verse like a shared ' +
+      'group space.',
+    emptyStatePromise:
+      'The Verse launches with one main room and one general channel so ' +
+      'the first message can be sent within seconds.',
+    populatedStatePromise:
+      'The group chats casually, plans meetups, and uses the Verse like a ' +
+      'shared group thread that never gets buried.',
+    suggestedChannelsExplanation:
+      'A #plans channel is suggested so picking a time, place, or activity ' +
+      'has a dedicated home.',
+    visualIdentityExplanation:
+      'Ocean accent on a dim surface with spacious bottom tabs — the most ' +
+      'casual posture in the recipe.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Friend Group',
+      subtitle: 'One room, one channel, no ceremony',
+      badge: 'Cozy',
+      cardTone: 'warm',
+      recommendedFor: 'A small circle wants a shared private space.',
+      avoidIf: 'You expect more than a handful of people to join.',
+    },
+    visual: {
+      thumbnailKind: 'chat_cozy',
+      icon: 'heart',
+      accent: '#4FB3FF',
+      swatch: { primary: '#4FB3FF', surface: '#1a1b22', rail: '#23252e' },
+      layoutSketch: {
+        kind: 'three_region_cozy',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity', weight: 'thin' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',  weight: 'wide' },
+          { id: 'footer', label: 'Bottom tabs',  role: 'navigation',     weight: 'thin' },
+        ],
+      },
+      previewCards: [
+        { title: 'Room',     body: 'Main room with #general.' },
+        { title: 'Plans',    body: 'A suggested channel for meetups.' },
+        { title: 'Friends',  body: 'A handful of trusted members.' },
+      ],
+    },
+  },
+  study_project_group: {
+    userFacingName: 'Study / Project Group',
+    shortDescription: 'Focused work or learning group.',
+    longDescription:
+      'A Study / Project Group is organized around a shared task. There is ' +
+      'a general channel, a private planning room for the people running ' +
+      'the project, and suggested resource and question channels so members ' +
+      'know where to share what.',
+    useCase: 'Focused work or learning group.',
+    bestFor: 'Study cohorts, project teams, accountability groups, research circles, and resource-sharing spaces.',
+    notFor: 'Open social hangouts, creator fan hubs, public discovery.',
+    audience: 'Members of a study cohort or project team.',
+    examples: [
+      {
+        title: 'Project group',
+        description: 'A project group with #resources, #questions, #general, private #planning, and #mod-log.',
+        suggestedName: 'Cohort 04',
+      },
+    ],
+    ownerLoop:
+      'Organize resources, answer questions, guide progress, and keep ' +
+      'staff/planning work separate.',
+    memberLoop:
+      'Ask questions, share references, check progress, and stay aligned ' +
+      'around the shared project.',
+    emptyStatePromise:
+      'New Verses launch with welcome, community, and a private staff room ' +
+      'so the team has a place to plan from day one.',
+    populatedStatePromise:
+      'Members share resources, ask questions, and check progress while ' +
+      'the staff side stays organized in private channels.',
+    suggestedChannelsExplanation:
+      'A #resources channel and a #questions channel are suggested so links ' +
+      'and questions never get lost in #general.',
+    visualIdentityExplanation:
+      'Monospace typography on a slate surface with dense rails. The Verse ' +
+      'looks like a workspace, not a lounge.',
+    menu: {
+      eyebrow: 'Variant',
+      title: 'Study / Project Group',
+      subtitle: 'Focused team with private planning',
+      badge: 'Focused',
+      cardTone: 'cool',
+      recommendedFor: 'You want a focused work or learning space.',
+      avoidIf: 'You want a casual chat room or a public community.',
+    },
+    visual: {
+      thumbnailKind: 'chat_work',
+      icon: 'clipboard-list',
+      accent: '#E8EAF0',
+      swatch: { primary: '#E8EAF0', surface: '#11141b', rail: '#181c25' },
+      layoutSketch: {
+        kind: 'four_region_chat',
+        regions: [
+          { id: 'topbar', label: 'Identity',     role: 'verse identity',     weight: 'thin' },
+          { id: 'rail',   label: 'Rooms',        role: 'room navigation',    weight: 'narrow' },
+          { id: 'left',   label: 'Channels',     role: 'channel navigation', weight: 'medium' },
+          { id: 'center', label: 'Conversation', role: 'primary stage',      weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Rooms',    body: 'Welcome, Community, Staff (private)' },
+        { title: 'Channels', body: '#start-here, #general, #resources, #questions' },
+        { title: 'Workspace',body: 'Monospace, dense rails, calm posture.' },
+      ],
+    },
+  },
+});
+
+// ─── Starter menu copy + visual blueprint ───────────────────────────────────
+
+const STARTER_PRESENTATION = Object.freeze({
+  cozy_crew: {
+    userFacingName: 'Cozy Crew',
+    shortDescription: 'One room, one channel — perfect for tight crews.',
+    longDescription:
+      'The smallest starter. The Verse opens with a single main room and ' +
+      'a #general channel. No setup ceremony, no extra structure to ignore.',
+    bestFor: 'Friend groups, small crews, casual hangouts.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Cozy Crew',
+      subtitle: '1 room · 1 channel',
+      badge: 'Tiny',
+      cardTone: 'warm',
+      recommendedFor: 'You only need a single space to start.',
+      avoidIf: 'You want multiple rooms or announcement channels.',
+    },
+    visual: {
+      thumbnailKind: 'starter_cozy',
+      icon: 'home',
+      accent: '#7c5cff',
+      swatch: { primary: '#7c5cff', surface: '#1a1b22', rail: '#23252e' },
+      layoutSketch: {
+        kind: 'starter_one_room',
+        regions: [
+          { id: 'room',    label: 'Main',    role: 'room',    weight: 'narrow' },
+          { id: 'channel', label: '#general',role: 'channel', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Main',    body: 'The home room.' },
+        { title: '#general',body: 'Open chat.' },
+      ],
+    },
+  },
+  topic_network: {
+    userFacingName: 'Topic Network',
+    shortDescription: 'Multi-room topic network with welcome, community, and media rooms.',
+    longDescription:
+      'The default community starter. Members land in #start-here, read ' +
+      'rules and announcements, drop into #general, and share media in the ' +
+      'media room. Sized for public communities with steady growth.',
+    bestFor: 'Public communities, fan groups, mid-sized clubs.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Topic Network',
+      subtitle: '3 rooms · 7 channels',
+      badge: 'Default',
+      cardTone: 'electric',
+      recommendedFor: 'You want a real community shape on day one.',
+      avoidIf: 'You only have a handful of members to start.',
+    },
+    visual: {
+      thumbnailKind: 'starter_network',
+      icon: 'network',
+      accent: '#3DD1B3',
+      swatch: { primary: '#3DD1B3', surface: '#080911', rail: '#0e1019' },
+      layoutSketch: {
+        kind: 'starter_multi_room',
+        regions: [
+          { id: 'welcome',   label: 'Welcome',   role: 'room',    weight: 'narrow' },
+          { id: 'community', label: 'Community', role: 'room',    weight: 'narrow' },
+          { id: 'media',     label: 'Media',     role: 'room',    weight: 'narrow' },
+          { id: 'channels',  label: 'Channels',  role: 'channels',weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Welcome',   body: '#start-here, #announcements, #rules' },
+        { title: 'Community', body: '#general, #introductions, #questions' },
+        { title: 'Media',     body: '#drops' },
+      ],
+    },
+  },
+  staff_and_stage: {
+    userFacingName: 'Staff and Stage',
+    shortDescription: 'Adds a private staff room and mod-log on top of the topic network.',
+    longDescription:
+      'Built for clubs with a clear staff side. Members see welcome and ' +
+      'community channels; the staff room stays private with planning and ' +
+      'a mod-log for the people running the Verse.',
+    bestFor: 'Private clubs, study groups, staff-led communities.',
+    menu: {
+      eyebrow: 'Starter',
+      title: 'Staff and Stage',
+      subtitle: '3 rooms · 5 channels (incl. private staff)',
+      badge: 'Staff',
+      cardTone: 'cool',
+      recommendedFor: 'You need a private staff side from day one.',
+      avoidIf: 'You want the simplest possible setup.',
+    },
+    visual: {
+      thumbnailKind: 'starter_staff',
+      icon: 'shield-check',
+      accent: '#A678FF',
+      swatch: { primary: '#A678FF', surface: '#1c1822', rail: '#241f2c' },
+      layoutSketch: {
+        kind: 'starter_multi_room',
+        regions: [
+          { id: 'welcome',   label: 'Welcome',   role: 'room',     weight: 'narrow' },
+          { id: 'community', label: 'Community', role: 'room',     weight: 'narrow' },
+          { id: 'staff',     label: 'Staff',     role: 'room',     weight: 'narrow' },
+          { id: 'channels',  label: 'Channels',  role: 'channels', weight: 'wide' },
+        ],
+      },
+      previewCards: [
+        { title: 'Welcome',   body: '#start-here, #announcements' },
+        { title: 'Community', body: '#general' },
+        { title: 'Staff',     body: '#planning, #mod-log (private)' },
+      ],
+    },
+  },
+});
+
+// ─── Design option copy ─────────────────────────────────────────────────────
+//
+// The compiler's DESIGN_*_TOKENS hold the truth; this table adds the
+// user-facing label, description, and "best for" so the builder can render a
+// design step without re-implementing the resolver.
+
+const DESIGN_PALETTE_PRESENTATION = Object.freeze({
+  none_black:  { label: 'No accent',  description: 'Pure black canvas with no color accent. Hairline borders only.',         bestFor: 'Minimal Verses where structure should disappear.' },
+  rora_teal:   { label: 'Rora Teal',  description: 'The default Rora accent. Calm, confident, conversational.',              bestFor: 'Public communities, mixed clubs, default fits.' },
+  sunset:      { label: 'Sunset',     description: 'A warm sunset orange that feels social and inviting.',                   bestFor: 'Friend groups, creators, casual communities.' },
+  violet:      { label: 'Violet',     description: 'Soft violet that pairs well with the dawn surface.',                     bestFor: 'Private clubs, intimate spaces.' },
+  mono:        { label: 'Monochrome', description: 'A near-white accent that sits flat on the surface.',                     bestFor: 'Study groups, workspaces, minimal aesthetics.' },
+  ocean:       { label: 'Ocean',      description: 'A clear blue that feels calm and trustworthy.',                          bestFor: 'Friend groups, casual hangouts.' },
+  ember:       { label: 'Ember',      description: 'A warm red-pink that draws the eye to drops and announcements.',         bestFor: 'Creator hubs, fan communities, broadcast-led Verses.' },
+});
+
+const DESIGN_SURFACE_PRESENTATION = Object.freeze({
+  void:     { label: 'Void',     description: 'Pure black. Only hairline structure shows.',          bestFor: 'Minimal and contrast-heavy Verses.' },
+  dark:     { label: 'Dark',     description: 'Standard dark surface used across Rora.',             bestFor: 'Default fit for most communities.' },
+  midnight: { label: 'Midnight', description: 'Near-black with a hint of warmth.',                   bestFor: 'Public communities, creator hubs.' },
+  slate:    { label: 'Slate',    description: 'Cool slate gray, calm and workmanlike.',              bestFor: 'Study groups, work-focused Verses.' },
+  dim:      { label: 'Dim',      description: 'Soft and cozy without being washed out.',             bestFor: 'Friend groups, casual hangouts.' },
+  dawn:     { label: 'Dawn',     description: 'Warm with a hint of plum. Feels intimate.',           bestFor: 'Private clubs, slower communities.' },
+});
+
+const DESIGN_DENSITY_PRESENTATION = Object.freeze({
+  compact:     { label: 'Compact',     description: 'Tight rows, more content visible at once.',     bestFor: 'Bigger communities with many rooms.' },
+  comfortable: { label: 'Comfortable', description: 'Balanced rows with room to breathe.',           bestFor: 'Mid-sized clubs and groups.' },
+  spacious:    { label: 'Spacious',    description: 'Loose rows that feel calm and roomy.',          bestFor: 'Small friend groups and intimate spaces.' },
+});
+
+const DESIGN_TYPOGRAPHY_PRESENTATION = Object.freeze({
+  system:       { label: 'System',     description: 'Your platform default. Clean and familiar.',   bestFor: 'Default fit.' },
+  inter:        { label: 'Inter',      description: 'Clean and modern sans-serif.',                  bestFor: 'Most community types.' },
+  serif:        { label: 'Serif',      description: 'A reading-first serif with personality.',       bestFor: 'Editorial Verses, intimate clubs.' },
+  mono_display: { label: 'Mono Display', description: 'Monospace display font with a workshop feel.', bestFor: 'Study groups, technical communities.' },
+});
+
+const DESIGN_RAIL_PRESENTATION = Object.freeze({
+  flat:     { label: 'Flat',     description: 'No border or shadow on the rail.',                    bestFor: 'Casual and friend-group Verses.' },
+  hairline: { label: 'Hairline', description: 'A single-pixel hairline border that adds structure.', bestFor: 'Most communities. The default.' },
+  elevated: { label: 'Elevated', description: 'Hairline plus a soft shadow that lifts the rail.',    bestFor: 'Creator hubs and private clubs.' },
+});
+
+const DESIGN_CHANNEL_ROW_PRESENTATION = Object.freeze({
+  rounded: { label: 'Rounded', description: 'Pill-soft rounded channel rows.',                       bestFor: 'Public communities and private clubs.' },
+  minimal: { label: 'Minimal', description: 'Sharp, low-decoration rows.',                           bestFor: 'Study groups and workspaces.' },
+  tag:     { label: 'Tag',     description: 'Tag-style pills that read like topic chips.',           bestFor: 'Creator hubs with many topical channels.' },
+});
+
+const DESIGN_MEMBER_RAIL_PRESENTATION = Object.freeze({
+  list:     { label: 'List',     description: 'Vertical list with full names visible.',              bestFor: 'Most communities.' },
+  grid:     { label: 'Grid',     description: 'Avatar grid that shows more members at a glance.',    bestFor: 'Creator hubs with many fans.' },
+  initials: { label: 'Initials', description: 'Compact initials column for very small or focused groups.', bestFor: 'Friend groups, study groups.' },
+});
+
+const DESIGN_NAVIGATION_SKIN_PRESENTATION = Object.freeze({
+  rails:         { label: 'Rails',         description: 'Side rails for rooms and channels.',                bestFor: 'Most communities. The default.' },
+  'rails-dense': { label: 'Rails (Dense)', description: 'Side rails packed tighter for large networks.',     bestFor: 'Large public communities.' },
+  'top-tabs':    { label: 'Top Tabs',      description: 'Channel tabs along the top of the conversation.',   bestFor: 'Private clubs with fewer rooms.' },
+  'channel-pills': { label: 'Channel Pills', description: 'Channels rendered as horizontal pills.',          bestFor: 'Creator/fan hubs with topical channels.' },
+  'bottom-tabs': { label: 'Bottom Tabs',   description: 'A bottom-tab navigation closer to messaging apps.', bestFor: 'Cozy friend groups.' },
+});
+
+// Channel Hub account card style copy. Compiler enforces variant compatibility;
+// this just adds user-facing labels so the design step can show a real menu.
+const DESIGN_ACCOUNT_STYLE_PRESENTATION = Object.freeze({
+  creator_card:      { label: 'Creator Card',     description: 'A featured profile with banner, bio, and links.',           bestFor: 'Public communities and creator/fan hubs.' },
+  private_club_card: { label: 'Private Club Card',description: 'A quieter profile card with bio and links.',                bestFor: 'Private clubs.' },
+  discord_compact:   { label: 'Compact',          description: 'A small, name-only profile card.',                          bestFor: 'Friend groups and study groups.' },
+  workspace_compact: { label: 'Workspace',        description: 'A compact card with bio for work or study spaces.',         bestFor: 'Study and project groups.' },
+  anonymous_compact: { label: 'Anonymous',        description: 'A name-only card with no bio or banner.',                   bestFor: 'Privacy-first communities.' },
+});
+
+const DESIGN_PRESET_PRESENTATION = Object.freeze({
+  rora_default:      { label: 'Rora Default',      description: 'The default Rora look — teal on midnight, dense rails.',      bestFor: 'Public communities, default fits.' },
+  midnight_lounge:   { label: 'Midnight Lounge',   description: 'Violet on midnight for a slower, lounge-like club.',          bestFor: 'Private clubs.' },
+  neon_terminal:     { label: 'Neon Terminal',     description: 'Ocean accent and monospace type for a technical posture.',    bestFor: 'Study groups, technical communities.' },
+  soft_private_club: { label: 'Soft Private Club', description: 'Warm sunset on dawn with a serif voice.',                     bestFor: 'Intimate private clubs.' },
+  creator_stage:     { label: 'Creator Stage',     description: 'Ember accent on midnight with tag rows for drops.',           bestFor: 'Creator and fan hubs.' },
+  study_focus:       { label: 'Study Focus',       description: 'Mono accent on slate with a calm, focused density.',          bestFor: 'Study groups.' },
+  cozy_friend_group: { label: 'Cozy Friends',      description: 'Sunset on dim with comfortable density.',                     bestFor: 'Friend groups.' },
+  minimal_mono:      { label: 'Minimal Mono',      description: 'Mono accent on midnight with hairline rails.',                bestFor: 'Minimal Verses, designer spaces.' },
+});
+
+// ─── Roadmap entries for archetypes without recipes yet ─────────────────────
+//
+// The brief asks the catalog to gracefully advertise "recipes coming later"
+// for archetypes that haven't shipped a recipe yet. These entries are pure
+// copy — they don't unlock anything in the compiler.
+
+const RECIPE_ROADMAP = Object.freeze({
+  hybrid_club: {
+    plannedCount: 1,
+    planned: [
+      { userFacingName: 'Living Room',  status: 'planned', summary: 'A balanced feed + chat + boards core for mixed clubs.' },
+    ],
+  },
+  media_social: {
+    plannedCount: 1,
+    planned: [
+      { userFacingName: 'Discovery Loop', status: 'planned', summary: 'A media-first feed with a built-in discovery rail.' },
+    ],
+  },
+  boards_collections: {
+    plannedCount: 1,
+    planned: [
+      { userFacingName: 'Reference Library', status: 'planned', summary: 'A collection-first archive with tagged boards.' },
+    ],
+  },
+  editorial_journal: {
+    plannedCount: 1,
+    planned: [
+      { userFacingName: 'Reader',     status: 'planned', summary: 'A reading-first journal recipe with quiet rhythm.' },
+    ],
+  },
+  gallery_showcase: {
+    plannedCount: 1,
+    planned: [
+      { userFacingName: 'Showcase Wall', status: 'planned', summary: 'A spacious showcase recipe for portfolios.' },
+    ],
+  },
+  chat_community: {
+    plannedCount: 0,
+    planned: [],
+  },
+});
+
+module.exports = {
+  ARCHETYPE_PRESENTATION,
+  RECIPE_PRESENTATION,
+  VARIANT_PRESENTATION,
+  STARTER_PRESENTATION,
+  DESIGN_PALETTE_PRESENTATION,
+  DESIGN_SURFACE_PRESENTATION,
+  DESIGN_DENSITY_PRESENTATION,
+  DESIGN_TYPOGRAPHY_PRESENTATION,
+  DESIGN_RAIL_PRESENTATION,
+  DESIGN_CHANNEL_ROW_PRESENTATION,
+  DESIGN_MEMBER_RAIL_PRESENTATION,
+  DESIGN_NAVIGATION_SKIN_PRESENTATION,
+  DESIGN_ACCOUNT_STYLE_PRESENTATION,
+  DESIGN_PRESET_PRESENTATION,
+  RECIPE_ROADMAP,
+};

@@ -54,6 +54,16 @@ router.use("/", moderationRoutes);
 router.post("/create", requireAuth, verseService.createVerseInstance);
 router.get("/mine", requireAuth, verseService.getMyVerses);
 router.get("/preview/:slug", optionalAuth, verseService.getVersePreview);
+
+// Channel Hub v2 variant pass — recipe-first builder endpoints. Both are
+// safe for any authenticated user and never insert rows. /catalog returns
+// the archetype → recipe → mode → variant → starter tree (single source
+// of truth for the creator flow). /compile-preview runs the same compile
+// + validate the create handler runs, so the live builder preview is the
+// real payload shape rather than a hand-maintained React mirror.
+router.get("/builder/catalog", requireAuth, verseService.getBuilderCatalog);
+router.post("/builder/compile-preview", requireAuth, rateLimit("vbp", 60, 30), verseService.previewBuilderCompile);
+
 // Verse System V2 — Phase C6: Browse/Discover search contract (user-created verses)
 router.get("/discover", requireAuth, verseService.discoverVerses);
 router.patch("/:id/admin/config", requireAuth, verseService.updateVerseAdminConfig);
@@ -80,6 +90,10 @@ router.patch("/:id/channels/:channelId",                        requireAuth, ver
 router.delete("/:id/channels/:channelId",                       requireAuth, verseService.archiveVerseChannelHandler);
 router.post ("/:id/channels/:channelId/read",                   requireAuth, verseService.markVerseChannelReadHandler);
 router.post ("/:id/setupTasks/:taskKey/done",                   requireAuth, verseService.completeVerseSetupTaskHandler);
+
+// Recipe migration — Suggestion #2. Archive the active verse_recipe_instances
+// row and mint a new one against a new builder_config. Owner-only.
+router.post  ("/:id/recipe/migrate",                            requireAuth, verseService.migrateVerseRecipeHandler);
 
 // PHASE 11UX Phase 3 — recipe-state hydration + pins/dismissals/access requests/members.
 router.get   ("/:id/recipeState",                               requireAuth, verseService.getVerseRecipeStateHandler);

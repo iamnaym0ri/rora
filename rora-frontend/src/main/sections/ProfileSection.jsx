@@ -19,6 +19,9 @@ import { withNextQuery } from "../utils/authNext.js";
 import { setPendingOAuthIntent } from "../utils/oauthIntent.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 function dedupeByKey(rows = [], keyFn = (row) => row?.id) {
   const map = new Map();
@@ -814,11 +817,28 @@ export default function ProfileSection() {
     clearInboxFocusIntent,
   } = useMain();
 
+  const { isPhone } = useMobileViewport();
+  const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
+  const [phoneFriendsOpen, setPhoneFriendsOpen] = useState(false);
+
   const [metaMap, setMetaMap] = useState(mergeVerseMetadata());
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("content");
+  // When the user flips between Posts and Saved, snap the stream pane into
+  // view so the new tab is read from the top instead of starting mid-scroll
+  // at whatever offset the previous tab had. Skip the very first mount so
+  // landing on /profile doesn't auto-scroll past the user header.
+  useEffect(() => {
+    if (initialModeMountRef.current) {
+      initialModeMountRef.current = false;
+      return;
+    }
+    const node = streamWrapperRef.current;
+    if (!node || typeof node.scrollIntoView !== "function") return;
+    node.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [mode]);
   const [friendsCollapsed, setFriendsCollapsed] = useState(true);
   const [friendsPanelMode, setFriendsPanelMode] = useState("friends");
   const [friendsCollapsedBeforePosts, setFriendsCollapsedBeforePosts] = useState(true);
@@ -833,6 +853,10 @@ export default function ProfileSection() {
   const [postBaselineAspectByPostId, setPostBaselineAspectByPostId] = useState({});
   const [postLikeCountOverrideById, setPostLikeCountOverrideById] = useState({});
   const [viewerLikedOverrideByPostId, setViewerLikedOverrideByPostId] = useState({});
+  // Per-post counter that increments each time the viewer toggles ON a like
+  // for a tweet/post row. Mirrors the Feed's likeBurstKey pattern so the
+  // overlaid heart burst remounts and replays its animation every press.
+  const [likeBurstByPostKey, setLikeBurstByPostKey] = useState({});
   const [likesExpandedByPostId, setLikesExpandedByPostId] = useState({});
   const [likesSearchByPostId, setLikesSearchByPostId] = useState({});
   const [commentsExpandedByPostId, setCommentsExpandedByPostId] = useState({});
@@ -884,6 +908,8 @@ export default function ProfileSection() {
   const fetchedPostInteractionsRef = useRef(new Set());
   const handledInboxFocusTokensRef = useRef(new Set());
   const friendsPanelRef = useRef(null);
+  const streamWrapperRef = useRef(null);
+  const initialModeMountRef = useRef(true);
   const profileTabletDrawerRef = useRef(null);
   const profileTabletActionsRef = useRef(null);
   const ownerMenuRef = useRef(null);
@@ -973,6 +999,13 @@ export default function ProfileSection() {
   const isDesktopDeleteSelectionMode = deleteSelectionMode && !isTabletProfileLayout;
   const [guestAuthPromptOpen, setGuestAuthPromptOpen] = useState(false);
   const [guestAuthOauthBusy, setGuestAuthOauthBusy] = useState("");
+  useBodyScrollLock(isPhone && (
+    phoneActionsOpen
+    || phoneFriendsOpen
+    || shareModalState.open
+    || profileEditOpen
+    || guestAuthPromptOpen
+  ));
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -3073,6 +3106,9 @@ export default function ProfileSection() {
       if (typeof likedValue === "boolean") {
         setViewerLikedOverrideByPostId((prev) => ({ ...prev, [key]: likedValue }));
         setPersistedLike(key, likedValue);
+        if (likedValue) {
+          setLikeBurstByPostKey((prev) => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+        }
       }
       if (Number.isFinite(likeCountValue)) {
         setPostLikeCountOverrideById((prev) => ({ ...prev, [key]: likeCountValue }));
@@ -3335,6 +3371,7 @@ export default function ProfileSection() {
   }, [overlayCycleTick, postInteractionsById]);
 
   const isPostsMode = friendsPanelMode === "posts";
+  const showInlinePostFocus = (isTabletProfileLayout || isPhone) && isPostsMode;
   const showFriendsPanel = isPostsMode || isSelf;
   const isFriendsCollapsed = !isPostsMode && friendsCollapsed;
   const ownerPerspective = isSelf ? "your" : "the";
@@ -4044,7 +4081,7 @@ export default function ProfileSection() {
 
   if (loading) {
     return (
-      <section className="main-section main-profile-section">
+      <section className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}>
         <div className="main-empty-state">
           <LoadingState />
         </div>
@@ -4054,7 +4091,7 @@ export default function ProfileSection() {
 
   if (error || !profile) {
     return (
-      <section className="main-section main-profile-section">
+      <section className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}>
         <div className="main-empty-state is-error">
           <p>{error || "Profile unavailable."}</p>
           <button type="button" onClick={() => void reloadProfileSurface()}>Retry</button>
@@ -4064,7 +4101,10 @@ export default function ProfileSection() {
   }
 
   return (
-    <section className="main-section main-profile-section">
+    <section
+      className={`main-section main-profile-section${isPhone ? " is-phone-profile" : ""}`}
+      data-phone-profile-view={isPhone ? (isSelf ? "self" : isFriend ? "friend" : isLimitedPrivateProfile ? "limited" : "outsider") : undefined}
+    >
       <div className="main-profile-grid">
         <div className="main-profile-content-panel">
           {isSelf ? (
@@ -4245,11 +4285,62 @@ export default function ProfileSection() {
             </div>
           </header>
 
+          {isPhone ? (
+            <div
+              className="main-profile-mobile-actions"
+              data-relation={isSelf ? "self" : isFriend ? "friend" : "outsider"}
+            >
+              {isSelf ? (
+                <>
+                  <button type="button" className="main-profile-mobile-action is-primary" onClick={openProfileEditOverlay}>
+                    <SquarePen size={15} />
+                    <span>Edit profile</span>
+                  </button>
+                  <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
+                    <Share2 size={15} />
+                    <span>Share</span>
+                  </button>
+                </>
+              ) : isFriend ? (
+                <>
+                  <button
+                    type="button"
+                    className="main-profile-mobile-action is-primary"
+                    onClick={openDmWithProfileUser}
+                    disabled={dmActionBusy}
+                  >
+                    <MessageCircle size={15} />
+                    <span>{dmActionBusy ? "Opening…" : "Message"}</span>
+                  </button>
+                  <button type="button" className="main-profile-mobile-action" onClick={shareProfilePage}>
+                    <Share2 size={15} />
+                    <span>Share</span>
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="main-profile-mobile-action is-primary" onClick={shareProfilePage}>
+                  <Share2 size={15} />
+                  <span>Share profile</span>
+                </button>
+              )}
+              {(isSelf || isFriend || profileFriends.length > 0) ? (
+                <button
+                  type="button"
+                  className="main-profile-mobile-action is-more"
+                  onClick={() => setPhoneActionsOpen(true)}
+                  aria-label="More profile actions"
+                >
+                  <EllipsisVertical size={16} />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="main-profile-count-row">
-            <div><span>Friends: <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
-            <div><span>Subaccounts: <strong>{counts.subaccountCount ?? 0}</strong></span></div>
-            <div><span>Joined verses: <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
-            <div><span>Content: <strong>{counts.contentCount ?? 0}</strong></span></div>
+            <div><span>Friends <strong>{profile.friends?.totalCount ?? 0}</strong></span></div>
+            <div><span>Subaccounts <strong>{counts.subaccountCount ?? 0}</strong></span></div>
+            <div><span>Verses <strong>{counts.joinedVerseCount ?? 0}</strong></span></div>
+            <div><span>Content <strong>{counts.contentCount ?? 0}</strong></span></div>
           </div>
 
           {!isLimitedPrivateProfile ? (
@@ -4316,8 +4407,8 @@ export default function ProfileSection() {
 
           {!isLimitedPrivateProfile ? (
             <>
-              <div className={`main-profile-stream-shell${isTabletProfileLayout && isPostsMode ? " is-focused-posts" : ""}`}>
-                {isTabletProfileLayout && isPostsMode ? (
+              <div className={`main-profile-stream-shell${showInlinePostFocus ? " is-focused-posts" : ""}`}>
+                {showInlinePostFocus ? (
                   <>
                     <div className="main-profile-tablet-post-focus-head">
                       <h3>Posts</h3>
@@ -4334,7 +4425,8 @@ export default function ProfileSection() {
                     {renderFocusedPostsList()}
                   </>
                 ) : (
-                  <div className="main-profile-stream">
+                  <div className="main-profile-stream" data-mode={mode} ref={streamWrapperRef}>
+                    <div key={mode} className="main-profile-stream-pane">
                 {mode === "content" ? (
                 contentTimeline.length === 0 ? (
                   <div className="main-empty-state">
@@ -4611,6 +4703,15 @@ export default function ProfileSection() {
                                   </div>
                                 </div>
                               ) : null}
+                              {likeBurstByPostKey[postKey] ? (
+                                <span
+                                  key={`profile-like-burst-${postKey}-${likeBurstByPostKey[postKey]}`}
+                                  className="main-profile-tweet-like-burst"
+                                  aria-hidden="true"
+                                >
+                                  <Heart size={56} fill="currentColor" />
+                                </span>
+                              ) : null}
                             </article>
                           );
                         })}
@@ -4854,6 +4955,15 @@ export default function ProfileSection() {
                                 </div>
                               </div>
                             ) : null}
+                            {likeBurstByPostKey[postKey] ? (
+                              <span
+                                key={`profile-saved-like-burst-${postKey}-${likeBurstByPostKey[postKey]}`}
+                                className="main-profile-tweet-like-burst"
+                                aria-hidden="true"
+                              >
+                                <Heart size={56} fill="currentColor" />
+                              </span>
+                            ) : null}
                           </article>
                         );
                       })}
@@ -4861,6 +4971,7 @@ export default function ProfileSection() {
                   </div>
                 ))
               )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -5737,6 +5848,51 @@ export default function ProfileSection() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {isPhone ? (
+        <>
+          <MobileActionSheet
+            open={phoneActionsOpen}
+            title="Profile actions"
+            onClose={() => setPhoneActionsOpen(false)}
+            actions={[
+              ...(profileFriends.length > 0
+                ? [{
+                    key: "friends",
+                    label: `Friends · ${profile.friends?.totalCount ?? profileFriends.length}`,
+                    onClick: () => setPhoneFriendsOpen(true),
+                  }]
+                : []),
+              ...(isSelf
+                ? [
+                    { key: "settings", label: "Account settings", onClick: () => navigate("/settings") },
+                    { key: "delete", label: "Delete posts", variant: "destructive", onClick: enterDeleteSelectionMode },
+                  ]
+                : []),
+              ...(isFriend
+                ? [{
+                    key: "unfriend",
+                    label: friendActionBusy ? "Unfriending…" : "Unfriend",
+                    variant: "destructive",
+                    disabled: friendActionBusy,
+                    closeOnSelect: false,
+                    onClick: unfriendProfileUser,
+                  }]
+                : []),
+            ]}
+          />
+          <MobileBottomSheet
+            open={phoneFriendsOpen}
+            title="Friends"
+            kicker={`${profile.friends?.totalCount ?? profileFriends.length} total`}
+            onClose={() => setPhoneFriendsOpen(false)}
+          >
+            <div className="main-profile-mobile-friends-sheet">
+              {renderFriendsList(false)}
+            </div>
+          </MobileBottomSheet>
+        </>
       ) : null}
     </section>
   );

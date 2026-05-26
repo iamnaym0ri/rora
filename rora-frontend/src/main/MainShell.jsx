@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChevronLeft,
   Compass,
+  EllipsisVertical,
   GalleryVertical,
   LibraryBig,
   Mail,
@@ -44,6 +45,10 @@ import { withNextQuery } from "./utils/authNext.js";
 import MainComposerOverlay from "./composer/MainComposerOverlay.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { MainSupportProvider } from "./support/MainSupportContext.jsx";
+import useBodyScrollLock from "./mobile/useBodyScrollLock.js";
+import useKeyboardInset from "./mobile/useKeyboardInset.js";
+import useMobileViewport from "./mobile/useMobileViewport.js";
+import { MobileActionSheet, MobileBottomSheet, MobileOverlayStack } from "./mobile/MobileOverlayPrimitives.jsx";
 import "./main.css";
 
 const NAV_ITEMS = [
@@ -212,6 +217,8 @@ function MainShellInner({ customStageContent = null }) {
   });
   const [updatingVerseSetting, setUpdatingVerseSetting] = useState("");
   const [quickAccessDropdownOpen, setQuickAccessDropdownOpen] = useState(false);
+  const [mobileSearchSheetOpen, setMobileSearchSheetOpen] = useState(false);
+  const [mobileTopbarMenuOpen, setMobileTopbarMenuOpen] = useState(false);
   const [isTabletChromeLayout, setIsTabletChromeLayout] = useState(false);
   const [isDesktopChromeLayout, setIsDesktopChromeLayout] = useState(false);
   const [shellBackgroundSizeMode, setShellBackgroundSizeMode] = useState("cover");
@@ -221,19 +228,48 @@ function MainShellInner({ customStageContent = null }) {
     incomingVisible: false,
   });
   const shellBackgroundTransitionTimersRef = useRef([]);
+  const shellRootRef = useRef(null);
   const mailButtonRef = useRef(null);
+  const mobileMailButtonRef = useRef(null);
+  const mobileSearchButtonRef = useRef(null);
+  const mobileSearchInputRef = useRef(null);
+  const mobileSearchTriggerRef = useRef(null);
   const quickAccessRef = useRef(null);
   const searchSurfaceRef = useRef(null);
   const userSearchCardRef = useRef(null);
   const searchRunIdRef = useRef(0);
+  const { isPhone } = useMobileViewport();
+  const { keyboardOpen } = useKeyboardInset({ enabled: isPhone, targetRef: shellRootRef });
+  const mobileOverlayActive = isPhone && (mobileSearchSheetOpen || inboxOpen || composerOpen || verseSettingsOpen || mobileTopbarMenuOpen);
+
+  useBodyScrollLock(mobileOverlayActive);
 
   const clearSearchUi = useCallback(() => {
     searchRunIdRef.current += 1;
     setSearchOpen(false);
+    setMobileSearchSheetOpen(false);
     setSearching(false);
     setSearchQuery("");
     setSearchResults({ users: [], verses: [], errors: [] });
   }, []);
+
+  const openMobileSearchSheet = useCallback((event) => {
+    if (isGuestProfileShareRoute) {
+      navigate(guestProfileLoginHref);
+      return;
+    }
+    mobileSearchTriggerRef.current = event?.currentTarget || mobileSearchButtonRef.current || null;
+    setQuickAccessDropdownOpen(false);
+    setInboxOpen(false);
+    setMobileSearchSheetOpen(true);
+  }, [guestProfileLoginHref, isGuestProfileShareRoute, navigate]);
+
+  const closeMobileSearchSheet = useCallback(() => {
+    clearSearchUi();
+    window.requestAnimationFrame(() => {
+      mobileSearchTriggerRef.current?.focus?.();
+    });
+  }, [clearSearchUi]);
 
   const returnToVerseLibrary = useCallback(() => {
     clearSearchUi();
@@ -349,6 +385,33 @@ function MainShellInner({ customStageContent = null }) {
     clearSearchUi();
     setQuickAccessDropdownOpen(false);
   }, [activeSection, clearSearchUi]);
+
+  useEffect(() => {
+    if (!isPhone && mobileSearchSheetOpen) {
+      setMobileSearchSheetOpen(false);
+    }
+  }, [isPhone, mobileSearchSheetOpen]);
+
+  useEffect(() => {
+    if (!mobileSearchSheetOpen) return undefined;
+
+    const focusTimer = window.setTimeout(() => {
+      mobileSearchInputRef.current?.focus?.();
+    }, 80);
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMobileSearchSheet();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [closeMobileSearchSheet, mobileSearchSheetOpen]);
 
   useEffect(() => {
     if (!composerOpen) return;
@@ -1092,8 +1155,8 @@ function MainShellInner({ customStageContent = null }) {
   const showQuickAccess = showPinnedWorkbench && !isVerseBrowseChrome;
   const showCompactQuickAccess = showQuickAccess && activeSection === "verses";
   const useTabletQuickAccess = isTabletChromeLayout && showQuickAccess;
-  const showVerseSearchDropdown = searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
-  const showUserSearchOverlay = !isGuestProfileShareRoute && searchOpen && shellMeta.searchMode !== "verses";
+  const showVerseSearchDropdown = !isPhone && searchOpen && shellMeta.searchMode === "verses" && topChromeTrimmedSearch.length > 0;
+  const showUserSearchOverlay = !isPhone && !isGuestProfileShareRoute && searchOpen && shellMeta.searchMode !== "verses";
 
   const shellBackground = activeSection === "profile"
     ? profileShellBackground
@@ -1101,6 +1164,9 @@ function MainShellInner({ customStageContent = null }) {
       ? verseShellBackground
       : null;
   const shellBackgroundVisible = !!(shellBackgroundLayers.base || shellBackgroundLayers.incoming);
+  const shellBackgroundSizeModeResolved = isPhone && activeSection === "profile"
+    ? "cover"
+    : shellBackgroundSizeMode;
   const viewingOtherProfile = activeSection === "profile"
     && !isGuestProfileShareRoute
     && (
@@ -1205,9 +1271,12 @@ function MainShellInner({ customStageContent = null }) {
 
   return (
     <div
-      className={`main-shell-root${(shellBackground || shellBackgroundVisible) ? " has-shell-background" : ""}`}
+      ref={shellRootRef}
+      className={`main-shell-root${(shellBackground || shellBackgroundVisible) ? " has-shell-background" : ""}${isPhone ? " is-phone" : ""}${mobileOverlayActive ? " has-mobile-overlay" : ""}`}
+      data-main-phone={isPhone ? "true" : "false"}
+      data-mobile-keyboard={keyboardOpen ? "open" : "closed"}
       style={(shellBackground || shellBackgroundVisible) ? {
-        "--main-shell-bg-size": shellBackgroundSizeMode,
+        "--main-shell-bg-size": shellBackgroundSizeModeResolved,
       } : undefined}
     >
       {shellBackgroundVisible ? (
@@ -1594,6 +1663,127 @@ function MainShellInner({ customStageContent = null }) {
         </div>
       </header>
 
+      {isPhone ? (
+        <header className="main-mobile-topbar" data-section={activeSection} data-verse-browse={isVerseBrowseChrome ? "true" : "false"}>
+          <div className="main-mobile-topbar-row">
+            <div className="main-mobile-title-cluster">
+              {viewingOtherProfile ? (
+                <button
+                  type="button"
+                  className="main-mobile-icon-btn main-mobile-back-btn"
+                  aria-label="Back from profile"
+                  onClick={() => returnFromProfile()}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              ) : isVersePreviewChrome ? (
+                <button
+                  type="button"
+                  className="main-mobile-icon-btn main-mobile-back-btn"
+                  aria-label="Back to Verse Library"
+                  onClick={returnToVerseLibrary}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+              ) : null}
+              <div className="main-mobile-title-copy">
+                <p>{isVerseBrowseChrome ? "Verse Library" : `Rora.${shellMeta.titleSuffix}`}</p>
+                <span>{topChromePlaceholder}</span>
+              </div>
+            </div>
+            <div className="main-mobile-topbar-actions">
+              <button
+                ref={mobileSearchButtonRef}
+                type="button"
+                className="main-mobile-icon-btn"
+                aria-label={`Open ${topChromePlaceholder}`}
+                aria-expanded={mobileSearchSheetOpen}
+                onClick={openMobileSearchSheet}
+              >
+                <Search size={18} />
+              </button>
+              <button
+                ref={mobileMailButtonRef}
+                type="button"
+                className={`main-mobile-icon-btn main-mobile-inbox-btn${inboxUnreadCount > 0 ? " has-unread" : ""}`}
+                aria-label="Open inbox"
+                aria-expanded={isGuestProfileShareRoute ? false : inboxOpen}
+                aria-controls={isGuestProfileShareRoute ? undefined : "main-inbox-overlay"}
+                onClick={() => {
+                  if (isGuestProfileShareRoute) {
+                    navigate(guestProfileLoginHref);
+                    return;
+                  }
+                  setMobileSearchSheetOpen(false);
+                  setInboxOpen((prev) => !prev);
+                }}
+              >
+                <Mail size={18} />
+                {inboxUnreadCount > 0 ? (
+                  <span>{inboxUnreadCount > 99 ? "99+" : inboxUnreadCount}</span>
+                ) : null}
+              </button>
+              <button
+                type="button"
+                className="main-mobile-icon-btn main-mobile-overflow-btn"
+                aria-label="Open menu"
+                aria-haspopup="true"
+                aria-expanded={mobileTopbarMenuOpen}
+                onClick={() => {
+                  if (isGuestProfileShareRoute) {
+                    navigate(guestProfileLoginHref);
+                    return;
+                  }
+                  setMobileSearchSheetOpen(false);
+                  setInboxOpen(false);
+                  setComposerOpen(false);
+                  setMobileTopbarMenuOpen(true);
+                }}
+              >
+                <EllipsisVertical size={18} />
+              </button>
+              <button
+                type="button"
+                className="main-mobile-icon-btn main-mobile-create-btn"
+                aria-label="Create on Main"
+                onClick={() => {
+                  if (isGuestProfileShareRoute) {
+                    navigate(guestProfileLoginHref);
+                    return;
+                  }
+                  setMobileSearchSheetOpen(false);
+                  setComposerOpen(true);
+                }}
+              >
+                <SquarePen size={18} />
+              </button>
+            </div>
+          </div>
+        </header>
+      ) : null}
+
+      {isPhone ? (
+        <MobileActionSheet
+          open={mobileTopbarMenuOpen}
+          title="Menu"
+          onClose={() => setMobileTopbarMenuOpen(false)}
+          actions={[
+            {
+              key: "settings",
+              label: "Settings",
+              icon: <Settings size={16} />,
+              onClick: () => navigate("/settings"),
+            },
+            {
+              key: "verse-settings",
+              label: "Verse Settings",
+              icon: <Settings2 size={16} />,
+              onClick: () => setVerseSettingsOpen(true),
+            },
+          ]}
+        />
+      ) : null}
+
       {showUserSearchOverlay ? (
         <div
           className="main-search-overlay"
@@ -1741,6 +1931,182 @@ function MainShellInner({ customStageContent = null }) {
             ) : null}
           </div>
         </div>
+      ) : null}
+
+      {isPhone ? (
+        <MobileOverlayStack active={mobileOverlayActive}>
+          <MobileBottomSheet
+            open={mobileSearchSheetOpen}
+            title={isVerseBrowseChrome ? "Verse Library" : shellMeta.titleSuffix}
+            kicker="Search"
+            onClose={closeMobileSearchSheet}
+            labelledBy="main-mobile-search-title"
+            placement="top"
+          >
+            <form
+              className="main-mobile-search-form"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void runSearch({
+                  modeOverride: shellMeta.searchMode,
+                  queryOverride: topChromeTrimmedSearch,
+                });
+              }}
+            >
+              <Search size={18} />
+              <input
+                ref={mobileSearchInputRef}
+                value={topChromeSearchValue}
+                onChange={(event) => topChromeSetSearchValue(event.target.value)}
+                placeholder={topChromePlaceholder}
+                aria-label={topChromePlaceholder}
+              />
+              {topChromeTrimmedSearch ? (
+                <button
+                  type="button"
+                  className="main-mobile-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    topChromeSetSearchValue("");
+                    setSearchOpen(false);
+                    setSearchResults({ users: [], verses: [], errors: [] });
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              ) : null}
+            </form>
+
+            <div className="main-mobile-search-results" aria-live="polite">
+              {searching ? <p className="main-mobile-muted">Searching...</p> : null}
+
+              {searchResults.errors.length > 0 ? (
+                <div className="main-mobile-search-errors">
+                  {searchResults.errors.map((error) => (
+                    <p key={error}>{error}</p>
+                  ))}
+                </div>
+              ) : null}
+
+              {searchResults.users.length > 0 ? (
+                <div className="main-mobile-search-group">
+                  <p className="main-mobile-search-group-title">Users</p>
+                  {searchResults.users.map((row) => {
+                    const uiState = getUserSearchUiState(row);
+                    const username = String(row?.username || "").replace(/^@/, "") || "unknown";
+                    const displayName = String(row?.name || row?.displayName || row?.username || "").trim() || "@unknown";
+                    const avatar = normalizeAvatarSource(row?.pfp || row?.profilePicture || row?.avatar);
+                    const canOpen = uiState.canOpenProfile && !!username;
+
+                    if (canOpen) {
+                      return (
+                        <button
+                          key={`mobile-user-${row.id}`}
+                          type="button"
+                          className="main-mobile-search-user-row"
+                          onClick={() => {
+                            openProfileByUsername(username);
+                            closeMobileSearchSheet();
+                          }}
+                        >
+                          {avatar ? (
+                            <img src={avatar} alt="" />
+                          ) : (
+                            <span className="main-mobile-search-avatar-fallback">
+                              {String(username).charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                          <span>
+                            <strong>@{username}</strong>
+                            <small>{displayName}</small>
+                          </span>
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div key={`mobile-user-${row.id}`} className="main-mobile-search-user-row is-private">
+                        {avatar ? (
+                          <img src={avatar} alt="" />
+                        ) : (
+                          <span className="main-mobile-search-avatar-fallback">
+                            {String(username).charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span>
+                          <strong>@{username}</strong>
+                          <small>{displayName}</small>
+                        </span>
+                        <button
+                          type="button"
+                          className="main-mobile-search-request-btn"
+                          onClick={() => {
+                            void sendSearchFriendRequest(row);
+                          }}
+                          disabled={uiState.requestButtonDisabled}
+                        >
+                          {uiState.requestButtonLabel}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {searchResults.verses.length > 0 ? (
+                <div className="main-mobile-search-group">
+                  <p className="main-mobile-search-group-title">Verses</p>
+                  {searchResults.verses.map((row, index) => {
+                    const verseKey = String(row.verseType || row.verseKey || "").trim().toLowerCase();
+                    const verseRouteKey = String(row.slug || verseKey).trim();
+                    const comingSoon = isComingSoonVerse(verseKey);
+                    return (
+                      <button
+                        key={`mobile-verse-${row.verseType || row.verseKey || index}`}
+                        type="button"
+                        className="main-mobile-search-verse-card"
+                        style={row.previewUrl ? {
+                          backgroundImage: `linear-gradient(132deg, rgba(4,7,10,.68), rgba(4,7,10,.84)), url(${row.previewUrl})`,
+                        } : undefined}
+                        onClick={() => {
+                          if (verseKey && verseRouteKey) {
+                            void emitVerseClick({
+                              verseKey,
+                              surface: "mobile_search",
+                              context: {
+                                source: "mobile_search",
+                                query: topChromeTrimmedSearch,
+                                rank: index + 1,
+                                ui: "sheet",
+                              },
+                            });
+                            if (isVerseBrowseChrome) openVersePreviewFromMain(verseRouteKey);
+                            else openVerseFromMain(verseRouteKey);
+                          }
+                          closeMobileSearchSheet();
+                        }}
+                      >
+                        <span>
+                          <strong>{row.title || row.verseType}</strong>
+                          {comingSoon ? <small>Coming soon</small> : null}
+                          {!comingSoon && row.tagline ? <small>{row.tagline}</small> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {!searching && searchOpen && searchResults.users.length === 0 && searchResults.verses.length === 0 ? (
+                <p className="main-mobile-muted">No results found.</p>
+              ) : null}
+              {!searching && !searchOpen ? (
+                <p className="main-mobile-muted">Search from the current Main section.</p>
+              ) : null}
+            </div>
+          </MobileBottomSheet>
+        </MobileOverlayStack>
       ) : null}
 
       {verseSettingsOpen && isTabletChromeLayout ? (
@@ -2141,7 +2507,8 @@ function MainShellInner({ customStageContent = null }) {
 
       <MainInboxOverlay
         open={inboxOpen}
-        anchorRef={mailButtonRef}
+        anchorRef={isPhone ? mobileMailButtonRef : mailButtonRef}
+        mobileMode={isPhone}
         onClose={closeInbox}
         filter={inboxFilter}
         onFilterChange={setInboxFilter}
@@ -2164,6 +2531,7 @@ function MainShellInner({ customStageContent = null }) {
 
       <MainComposerOverlay
         open={composerOpen}
+        mobileMode={isPhone}
         onClose={() => setComposerOpen(false)}
         onPublished={() => {
           void loadVerseSettings({ silent: true });
@@ -2182,7 +2550,7 @@ function MainShellInner({ customStageContent = null }) {
         )}
       </main>
 
-      <nav className="main-bottom-dock" data-section={activeSection}>
+      <nav className={`main-bottom-dock main-mobile-dock${keyboardOpen ? " is-keyboard-open" : ""}`} data-section={activeSection}>
         <div className="main-bottom-dock-inner">
           {NAV_ITEMS.map((item) => (
             <button

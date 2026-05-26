@@ -28,6 +28,7 @@ import {
 } from "./settingsRegistry.js";
 import { buildBackendUrl } from "../utils/backendUrl.js";
 import { AUTH_PROVIDER_FLAGS } from "../utils/authProviders.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 import "../main.css";
 
 /**
@@ -100,6 +101,7 @@ export default function SettingsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, refreshUser } = useAuth();
+  const { isPhone } = useMobileViewport();
   const renderableSections = useMemo(() => getRenderableSections(), []);
   const {
     loading,
@@ -834,6 +836,7 @@ export default function SettingsPage() {
 
   return (
     <SettingsLayout
+      rootClassName={isPhone ? "is-phone-settings" : ""}
       contentScrollerRef={contentScrollerRef}
       header={header}
       rail={(

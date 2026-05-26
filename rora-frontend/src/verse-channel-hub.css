@@ -1564,6 +1564,52 @@
   color: var(--rora-text-dim);
 }
 
+/* parking3 — Phone-only Channel Hub drawer utilities. The member rail
+   (region-right), command panel, design, and owner-settings strip controls
+   are CSS-hidden at <=640px, so the drawer restores access to those existing
+   intents on phone. Scoped to the channel-hub drawer itself (NOT .verse-surface)
+   because the drawer renders inside an overlay root portaled outside the
+   surface. Hidden >=641px (tablet/desktop keep the rail + strip controls
+   visible) so desktop/tablet behavior is unchanged. Token fallbacks keep it
+   styled even when the overlay root does not inherit every theme token. */
+.v-drawer[data-mode="channel-hub"] .v-drawer-mobile-utilities {
+  display: none;
+}
+@media (max-width: 640px) {
+  .v-drawer[data-mode="channel-hub"] .v-drawer-mobile-utilities {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid var(--rora-hairline, rgba(255, 255, 255, 0.12));
+    padding: 10px 12px;
+  }
+  .v-drawer[data-mode="channel-hub"] .v-drawer-utility {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: var(--rora-density-row-touch, 44px);
+    padding: 0 12px;
+    border: 1px solid var(--rora-hairline, rgba(255, 255, 255, 0.12));
+    background: transparent;
+    color: var(--rora-text-base, #e8eaf0);
+    border-radius: var(--rora-radius-row, 10px);
+    cursor: pointer;
+    font-family: var(--rora-font-display, inherit);
+    font-size: 14px;
+    text-align: left;
+  }
+  .v-drawer[data-mode="channel-hub"] .v-drawer-utility:hover {
+    border-color: var(--rora-hairline-strong, rgba(255, 255, 255, 0.24));
+  }
+  .v-drawer[data-mode="channel-hub"] .v-drawer-utility-glyph {
+    display: inline-flex;
+    width: 20px;
+    justify-content: center;
+    opacity: 0.85;
+  }
+}
+
 /* ── Tablet (760–1023px): right column hosts channels/members tabs ───── */
 @media (max-width: 1023px) and (min-width: 641px) {
   .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub-body {
@@ -2968,5 +3014,103 @@ select.v-sheet-input {
 
   .verse-surface[data-region-policy="four_region_chat"] .v-verse-strip-command-label {
     display: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   PHASE 7 — CHANNEL HUB PHONE HARDENING
+   ----------------------------------------------------------------------------
+   Scoped to the runtime phone root `.rora-verse-runtime.is-phone` +
+   `four_region_chat` + <600px. This REFINES the existing <=640px collapse
+   (which already drops to one column, hides rail/left/right, and exposes the
+   drawer toggle) — it does not replace it, and it never touches the tablet
+   range (641–1023px) or desktop. Adds: full-bleed conversation, keyboard-safe
+   composer (lift above the OS keyboard, no custom keyboard), drawer/member/
+   account sheet sizing, and touch row densities.
+   ════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 599.98px) {
+  /* Full-bleed, single-column conversation. The layout height tracks the
+     keyboard inset so the composer rides just above the OS keyboard while the
+     message list (flex:1) absorbs the shrink and scrolls internally. */
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub {
+    height: calc(100dvh - var(--mobile-keyboard-inset, 0px));
+  }
+  /* `!important` overrides ChatHubLayout's inline `gridTemplateColumns`
+     (the 4-track rails template). Without it the display:none asides leave
+     their tracks behind and `region-center` lands in the 64px rail track
+     instead of filling the column. */
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .layout-chat-hub-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .region-rail,
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .region-left,
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .region-right {
+    display: none;
+  }
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .region-center {
+    width: 100%;
+    min-width: 0;
+  }
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-chat {
+    height: 100%;
+  }
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-chat-list {
+    overscroll-behavior: contain;
+  }
+
+  /* Keyboard-safe composer. The layout already shrank by the keyboard inset,
+     so the composer sits above the keyboard; add bottom safe-area padding for
+     the home-indicator when the keyboard is closed. 16px input font prevents
+     iOS zoom-on-focus. Native OS keyboard only — no custom keyboard. */
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-chat-compose,
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] [data-role="restricted-composer"] {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-chat-compose input {
+    font-size: 16px;
+    height: 42px;
+  }
+
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-sheet,
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-command-panel {
+    max-height: calc(100dvh - var(--verse-safe-top, 0px) - var(--verse-safe-bottom, 0px) - var(--mobile-keyboard-inset, 0px) - 12px);
+    overflow: hidden;
+  }
+
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-sheet-body,
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-command-panel-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] :where(.v-sheet-input, .v-sheet-textarea, .v-command-panel-input) {
+    font-size: 16px !important;
+  }
+
+  /* Identity strip — safe-area aware on notched phones. */
+  .rora-verse-runtime.is-phone .verse-surface[data-region-policy="four_region_chat"] .v-verse-strip {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  /* Drawer (rooms & channels) bottom-sheet sizing — tall enough for the rooms
+     strip + channel list, scrolls internally above the channels list. */
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:has(.v-drawer) {
+    max-height: min(86dvh, calc(100dvh - var(--verse-safe-top, 0px) - 12px)) !important;
+  }
+  .rora-verse-runtime.is-phone .v-drawer {
+    max-height: 100%;
+  }
+  .rora-verse-runtime.is-phone .v-drawer-channels {
+    overflow-y: auto;
+  }
+
+  /* Touch densities for rows reachable in the drawer / member + roster sheets. */
+  .rora-verse-runtime.is-phone .v-drawer-room,
+  .rora-verse-runtime.is-phone .v-drawer-channel,
+  .rora-verse-runtime.is-phone .v-member-row,
+  .rora-verse-runtime.is-phone .v-channel-list-row {
+    min-height: var(--rora-density-row-touch, 44px);
   }
 }

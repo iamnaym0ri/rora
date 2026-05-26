@@ -13,7 +13,8 @@ import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
 
 const require = createRequire(import.meta.url);
-const { compileVersePayload, validateCompiledPayload } = require("./templateCompiler/index.cjs");
+const templateCompiler = require("./templateCompiler/index.cjs");
+const { compileVersePayload, validateCompiledPayload } = templateCompiler;
 import * as verseModel from "./verseModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
@@ -54,6 +55,21 @@ import { logger } from "../shared/logger.js";
 // mutations. The helper is best-effort and itself swallows missing-table
 // errors, so it is safe to call unconditionally from a happy-path return.
 import { recordVerseAuditEvent } from "./services/auditService.js";
+import {
+  createRecipeInstanceForNewVerse,
+  getActiveRecipeInstanceForVerse,
+  archiveRecipeInstance,
+  insertRecipeInstance,
+  extractRecipeIdentity,
+  computeDriftSummary,
+  computeCompiledRecipeHash as computeCompiledRecipeHashHelper,
+  patchRecipeInstanceDriftState,
+  stampVerseChatRoomOrigin,
+  stampVerseChatChannelOrigin,
+  recordRecipeAuditEvent,
+  RECIPE_AUDIT_ACTIONS,
+  RECIPE_ORIGIN_KIND,
+} from "./services/recipeInstanceService.js";
 import { appendCacheBuster, resolvePublicStorageUrl } from "../shared/storageUrl.js";
 import {
   mergeVerseGovernance,
@@ -8352,6 +8368,16 @@ async function checkChannelWriteAllowed({ channel, userId, verseId, verseType })
   };
 }
 
+function channelSlugFromChannelKey(channelKey) {
+  const raw = String(channelKey || "").trim();
+  if (!raw) return "";
+  const unscoped = raw.includes(":") && /^\d+:/.test(raw)
+    ? raw.slice(raw.indexOf(":") + 1)
+    : raw;
+  const parts = unscoped.split(":").filter(Boolean);
+  return String(parts[parts.length - 1] || unscoped).trim().toLowerCase();
+}
+
 export async function getChatMessages(req, res) {
   try {
     const traceId = getTraceId(req, res);
@@ -8393,9 +8419,25 @@ export async function getChatMessages(req, res) {
       // before returning rows. Owners always pass; mods pass if read_policy
       // is 'mod' or 'members'; everyone else needs 'members'.
       let resolvedChannel = null;
-      if (Number.isFinite(requestedChannelId)) {
+      let effectiveChannelId = Number.isFinite(requestedChannelId) ? requestedChannelId : null;
+      if (effectiveChannelId == null && channelKey) {
+        const slug = channelSlugFromChannelKey(channelKey);
+        if (slug) {
+          try {
+            resolvedChannel = await verseModel.getVerseChannelByRoomAndSlug({
+              roomId: requestedRoomId,
+              slug,
+            });
+            if (resolvedChannel?.id != null) effectiveChannelId = Number(resolvedChannel.id);
+          } catch (_err) {
+            resolvedChannel = null;
+          }
+        }
+      }
+
+      if (Number.isFinite(effectiveChannelId)) {
         try {
-          resolvedChannel = await verseModel.getVerseChannelById({ channelId: requestedChannelId });
+          resolvedChannel = resolvedChannel || await verseModel.getVerseChannelById({ channelId: effectiveChannelId });
         } catch (_err) { resolvedChannel = null; }
         if (!resolvedChannel) return res.status(404).json({ error: "Channel not found" });
         if (Number(resolvedChannel.room_id) !== Number(requestedRoomId)) {
@@ -8417,7 +8459,7 @@ export async function getChatMessages(req, res) {
 
       const messages = await verseModel.getRoomMessagesByRoomId({
         roomId:    requestedRoomId,
-        channelId: Number.isFinite(requestedChannelId) ? requestedChannelId : null,
+        channelId: Number.isFinite(effectiveChannelId) ? effectiveChannelId : null,
         limit:     Math.min(Number(limit || 50), 100),
         before:    before || null,
       });
@@ -8426,8 +8468,8 @@ export async function getChatMessages(req, res) {
         messages: filteredChat,
         routing: {
           room_id: requestedRoomId,
-          channel_id: Number.isFinite(requestedChannelId) ? requestedChannelId : null,
-          source: Number.isFinite(requestedChannelId) ? "channel_id" : "room_id",
+          channel_id: Number.isFinite(effectiveChannelId) ? effectiveChannelId : null,
+          source: Number.isFinite(effectiveChannelId) ? "channel_id" : "room_id",
         },
       });
     }
@@ -8649,9 +8691,23 @@ export async function sendChatMessage(req, res) {
     // requester's role. Owners always pass.
     let resolvedChannelId = Number.isFinite(requestedChannelId) ? requestedChannelId : null;
     let resolvedChannelRow = null;
+    if (resolvedChannelId == null && resolvedRoomId != null && channelKey) {
+      const slug = channelSlugFromChannelKey(channelKey);
+      if (slug) {
+        try {
+          resolvedChannelRow = await verseModel.getVerseChannelByRoomAndSlug({
+            roomId: resolvedRoomId,
+            slug,
+          });
+          if (resolvedChannelRow?.id != null) resolvedChannelId = Number(resolvedChannelRow.id);
+        } catch (_lookupErr) {
+          resolvedChannelRow = null;
+        }
+      }
+    }
     if (resolvedChannelId != null) {
       try {
-        resolvedChannelRow = await verseModel.getVerseChannelById({ channelId: resolvedChannelId });
+        resolvedChannelRow = resolvedChannelRow || await verseModel.getVerseChannelById({ channelId: resolvedChannelId });
       } catch (_lookupErr) {
         resolvedChannelRow = null;
       }
@@ -8689,6 +8745,36 @@ export async function sendChatMessage(req, res) {
       reason: routing?.reason || null,
     });
 
+    // Suggestion #6 — require channel_id for chat_community recipe sends.
+    // Predefined/legacy chats keep working (they never get a recipe
+    // instance). For Channel Hub verses, a send without a resolved
+    // channel_id was the failure class that caused messages to vanish
+    // after re-entry. We now reject it upfront with a clear error rather
+    // than persist a channel_id=null row.
+    if (!sendIsPredefined && sendVerseId != null && resolvedChannelId == null) {
+      try {
+        const activeInstance = await getActiveRecipeInstanceForVerse(sendVerseId);
+        if (activeInstance && activeInstance.archetype_key === "chat_community") {
+          return res.status(400).json({
+            error: "Chat sends in Channel Hub recipes must target a specific channel.",
+            code:  "CHANNEL_ID_REQUIRED",
+            traceId,
+          });
+        }
+      } catch (lookupErr) {
+        logger.warn(
+          { err: lookupErr, sendVerseId, context: "sendChatMessage.channelIdRequiredCheck" },
+          "Failed to resolve recipe instance for channel_id-required gate; allowing send"
+        );
+      }
+    }
+
+    // If the resolved channel belongs to a recipe instance, stamp the
+    // message with its id so future drift / disappearance debugging can
+    // trace any message back to the recipe it lived inside, even if the
+    // channel is later renamed or archived.
+    const resolvedRecipeInstanceId = resolvedChannelRow?.recipe_instance_id || null;
+
     const msg = resolvedRoomId != null
       ? await verseModel.sendRoomMessageByRoomId({
           roomId:         resolvedRoomId,
@@ -8700,6 +8786,7 @@ export async function sendChatMessage(req, res) {
           mediaUrl:       finalMediaUrl,
           mediaType:      finalMediaType,
           channelId:      resolvedChannelId,
+          recipeInstanceId: resolvedRecipeInstanceId,
         })
       : await verseModel.sendRoomMessage({
           verseType,
@@ -13622,6 +13709,159 @@ export async function getSubAccountPosts(req, res) {
 
 // ── Phase 4 endpoints ────────────��───────────────────────────
 
+// Channel Hub v2 variant pass — recipe-first builder catalog.
+//
+// Read-only enumeration of every archetype, recipe, mode, variant, and
+// starter the compiler can resolve. The creator flow consumes this so the
+// UI never has to mirror the recipe tables by hand (which is how
+// `VerseCreatorFlow.jsx` ended up missing the five Channel Hub variants
+// in the first place). Safe to cache and never includes per-Verse state.
+export async function getBuilderCatalog(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const catalog = templateCompiler.listBuilderCatalog();
+    return res.json({ ok: true, catalog });
+  } catch (err) {
+    logger.error({ err, context: "getBuilderCatalog" }, "Failed to build builder catalog");
+    return res.status(500).json({ error: "Failed to load builder catalog", traceId });
+  }
+}
+
+// Channel Hub v2 variant pass — dry-run compile preview.
+//
+// Runs `compileAndValidate` with the same template/builder shape the live
+// `/verses/create` handler uses, but never writes a row. The builder UI
+// posts in-progress selections and renders the response inline so the
+// owner sees the resolved (archetype/recipe/mode/variant/starter), region
+// + feature map, room/channel counts, account-card style, and design
+// tokens before publishing. Compile/validate errors come back as
+// `ok: false + errors`; warnings always surface alongside successful
+// previews so non-fatal coercions (e.g. mode-not-allowed-for-variant) are
+// visible without forcing the owner to read the diff.
+export async function previewBuilderCompile(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const { template_key, builder_config, currentStep } = req.body || {};
+    if (!template_key || typeof template_key !== "string") {
+      return res.status(400).json({ error: "template_key is required and must be a string", traceId });
+    }
+    if (!builder_config || typeof builder_config !== "object") {
+      return res.status(400).json({ error: "builder_config is required and must be an object", traceId });
+    }
+
+    const resolution = templateCompiler.resolveRecipeSelection({
+      archetype: builder_config.archetype,
+      recipe:    builder_config.recipe,
+      mode:      builder_config.mode,
+      variant:   builder_config.variant,
+      starter:   builder_config.recipeStarter,
+    });
+
+    const previewConfig = {
+      tone:    "expressive",
+      privacy: "invite_only",
+      hero:    { type: "palette", value: "#7c5cff" },
+      ...builder_config,
+      name:    String(builder_config.name || "Preview Verse").slice(0, 40) || "Preview Verse",
+      slug:    String(builder_config.slug || `preview-${Date.now().toString(36)}`).replace(/[^a-z0-9-]/g, "").slice(0, 40) || "preview-verse",
+      archetype: resolution.resolved.archetype || builder_config.archetype,
+      recipe:        resolution.resolved.recipe        || builder_config.recipe,
+      variant:       resolution.resolved.variant       || builder_config.variant,
+      mode:          resolution.resolved.mode          || builder_config.mode,
+      recipeStarter: resolution.resolved.starter       || builder_config.recipeStarter,
+    };
+
+    const compiled = templateCompiler.compileVersePayload(template_key, previewConfig, { previewMode: true });
+    if (!compiled.valid) {
+      return res.status(200).json({
+        ok:       false,
+        stage:    "compile",
+        errors:   compiled.errors || [],
+        warnings: resolution.warnings,
+        resolved: resolution.resolved,
+        traceId,
+      });
+    }
+    const validated = templateCompiler.validateCompiledPayload(template_key, compiled.payload);
+    if (!validated.valid) {
+      return res.status(200).json({
+        ok:       false,
+        stage:    "validate",
+        errors:   validated.errors || [],
+        warnings: [...resolution.warnings, ...(compiled.warnings || [])],
+        resolved: resolution.resolved,
+        traceId,
+      });
+    }
+
+    const payload  = validated.payload;
+    const manifest = payload.manifest || {};
+    const recipe   = manifest.recipe || null;
+    const runtime  = manifest.runtime || {};
+    const routes   = payload.routes || {};
+    const summary = {
+      archetype: resolution.resolved.archetype,
+      recipe:    resolution.resolved.recipe,
+      mode:      resolution.resolved.mode,
+      variant:   resolution.resolved.variant,
+      starter:   resolution.resolved.starter,
+      visibilityPosture: recipe?.variant?.visibilityPosture || null,
+      regions:   {},
+      features:  {},
+      roomCount: Array.isArray(recipe?.starterStructure?.chatrooms)
+        ? recipe.starterStructure.chatrooms.length
+        : (payload.chatRooms?.length || 0),
+      channelCount: Array.isArray(recipe?.starterStructure?.chatrooms)
+        ? recipe.starterStructure.chatrooms.reduce(
+            (n, r) => n + (Array.isArray(r.channels) ? r.channels.length : 0), 0)
+        : 0,
+      accountStyle:     runtime?.channelHubAccount?.style || null,
+      defaultSurface:   runtime?.defaultSurface || null,
+      navigationModel:  runtime?.navigationModel || null,
+      regionPolicyShape:runtime?.regionPolicy?.shape || null,
+      designTokens:     runtime?.designTokens || null,
+      firstRunTasks:    recipe?.firstRunTasks || [],
+      suggestedChannels:recipe?.suggestedChannelsResolved || [],
+    };
+    for (const [routeKey, route] of Object.entries(routes)) {
+      summary.regions[routeKey]  = Object.keys(route?.regions || {});
+      summary.features[routeKey] = (route?.features || []).map((f) => ({ type: f.type, region: f.region }));
+    }
+
+    // Verse Creator Production-Grade Backend Pass (2026-05-22):
+    //   progressBuild is the public, menu-renderable contract. The frontend
+    //   uses this to draw the "Verse being built" side panel at every step
+    //   without walking `payloadPreview.manifest` manually. `summary` stays
+    //   for backwards compatibility; `payloadPreview` stays for debug.
+    const allWarnings = [...resolution.warnings, ...(compiled.warnings || [])];
+    const progressBuild = templateCompiler.buildProgressBuild({
+      builderConfig: previewConfig,
+      templateKey:   template_key,
+      resolved:      resolution.resolved,
+      payload,
+      warnings:      allWarnings,
+      currentStep:   typeof currentStep === "string" ? currentStep : null,
+    });
+
+    return res.json({
+      ok:       true,
+      warnings: allWarnings,
+      resolved: resolution.resolved,
+      summary,
+      progressBuild,
+      payloadPreview: {
+        manifest,
+        routes,
+        chatRooms: payload.chatRooms || [],
+      },
+      traceId,
+    });
+  } catch (err) {
+    logger.error({ err, body: req.body, context: "previewBuilderCompile" }, "Failed to preview builder compile");
+    return res.status(500).json({ error: "Failed to compile preview", traceId });
+  }
+}
+
 // 4A — POST /verses/create
 export async function createVerseInstance(req, res) {
   const traceId = getTraceId(req, res);
@@ -13671,121 +13911,237 @@ export async function createVerseInstance(req, res) {
       });
     }
 
-    // Insert verse row
-    const newVerse = await verseModel.insertVerseInstance({
-      owner_user_id: userId,
-      slug: builder_config.slug,
-      template_key,
-      visibility: builder_config.privacy || "invite_only",
-      status: "active",
-      builder_config,
-      compiled_payload,
-      payload_version: 1,
-      is_predefined: false,
-      governance: mergeVerseGovernance(null, governancePatchResult.governance),
+    // Resolve recipe identity from the (pre-restamp) compiled_payload so
+    // we can pass it into the transactional RPC alongside the room seeds.
+    // identityFromCompile.hasRecipe === false for non-recipe verses, in
+    // which case the RPC writes only verses + a default 'main' room.
+    const identityFromCompile = extractRecipeIdentity({
+      builderConfig: builder_config,
+      compiledPayload: compiled_payload,
     });
 
-    // PHASE-10B: now that we have the canonical numeric verse_id,
-    // restamp the compiled payload's dispatch id and clear preview
-    // mode so the runtime sees a published self-verse identity. This
-    // mirrors the pattern used for verse-update recompiles below.
+    // Build the room seed array for the RPC. Mirrors the legacy seeding
+    // loop: walk declared chatRooms, match each against the manifest's
+    // starterStructure by lowercased slug/name, attach the manifest's
+    // channels, and stamp every row with the right recipe_origin_kind.
+    const rpcRoomSeeds = buildRoomSeedsForRpc({ compiled_payload });
+
+    const rpcRecipeIdentity = identityFromCompile.hasRecipe
+      ? {
+          archetype_key:        identityFromCompile.archetypeKey,
+          recipe_key:           identityFromCompile.recipeKey,
+          variant_key:          identityFromCompile.variantKey,
+          mode_key:             identityFromCompile.modeKey,
+          starter_key:          identityFromCompile.starterKey,
+          design_profile:       identityFromCompile.designProfile || {},
+          recipe_version:       "1",
+          catalog_version:      templateCompiler.CATALOG_VERSION || null,
+          compiled_recipe_hash: (() => {
+            try {
+              // Hash the (pre-restamp) recipe manifest. Stable across
+              // restamp since the restamp only changes the dispatch id.
+              return computeCompiledRecipeHashHelper(compiled_payload);
+            } catch (_e) { return null; }
+          })(),
+        }
+      : null;
+
+    let newVerse = null;
+    let recipeInstance = null;
+    let seededRoomCount = 0;
+    let seededChannelCount = 0;
+
+    // Atomic multi-table write via Suggestion #1's RPC. Falls back to the
+    // legacy sequential-insert path if the RPC is missing (un-migrated
+    // env) or returns an unexpected shape — never blocks verse creation
+    // on the new path.
+    let usedRpc = false;
     try {
-      const stamped = compileAndValidate(template_key, builder_config, {
-        verseId: newVerse.verse_id,
+      const rpcResult = await verseModel.createVerseWithRecipeInstance({
+        ownerUserId:    userId,
+        slug:           builder_config.slug,
+        templateKey:    template_key,
+        visibility:     builder_config.privacy || "invite_only",
+        status:         "active",
+        isPredefined:   false,
+        builderConfig:  builder_config,
+        compiledPayload: compiled_payload,
+        payloadVersion: 1,
+        governance:     mergeVerseGovernance(null, governancePatchResult.governance),
+        recipeIdentity: rpcRecipeIdentity,
+        roomSeeds:      rpcRoomSeeds,
       });
-      const restamped = await verseModel.patchVerseAdminConfig(newVerse.verse_id, {
-        compiled_payload: stamped,
-      });
-      compiled_payload = stamped;
-      if (restamped) {
-        newVerse.compiled_payload = stamped;
+      const rpcVerseId = rpcResult?.verse_id || rpcResult?.verseId;
+      const rpcInstanceId = rpcResult?.recipe_instance_id || rpcResult?.recipeInstanceId;
+      if (Number.isFinite(Number(rpcVerseId))) {
+        newVerse = await verseModel.fetchVerseById(rpcVerseId);
+        usedRpc = true;
+        if (rpcInstanceId) {
+          recipeInstance = await getActiveRecipeInstanceForVerse(rpcVerseId);
+        }
+        // Count seeded starter rows by matching origin_kind='starter_seed'
+        // against what the RPC just wrote (cheap aggregate).
+        const { data: liveRooms = [] } = await supabase
+          .from("verse_chat_rooms")
+          .select("recipe_origin_kind")
+          .eq("verse_id", rpcVerseId);
+        const { data: liveChannels = [] } = await supabase
+          .from("verse_chat_channels")
+          .select("recipe_origin_kind")
+          .eq("verse_id", rpcVerseId);
+        seededRoomCount = liveRooms.filter((r) => r.recipe_origin_kind === RECIPE_ORIGIN_KIND.STARTER_SEED).length;
+        seededChannelCount = liveChannels.filter((c) => c.recipe_origin_kind === RECIPE_ORIGIN_KIND.STARTER_SEED).length;
       }
-    } catch (restampErr) {
+    } catch (rpcErr) {
       logger.warn(
-        { err: restampErr, verseId: newVerse.verse_id, traceId },
-        "Phase 10B compile-restamp after insertVerseInstance failed; row keeps preview-shaped compiled_payload"
+        { err: rpcErr, traceId, where: "createVerseInstance.rpc" },
+        "create_verse_with_recipe_instance RPC failed — falling back to sequential inserts"
       );
     }
 
-    // Create owner subaccount + membership
-    await subAccCreation(user, template_key, newVerse.verse_id, "owner");
+    if (!usedRpc) {
+      // Legacy fallback path: sequential inserts + post-hoc stamping. Same
+      // behavior as before suggestion #1 landed.
+      newVerse = await verseModel.insertVerseInstance({
+        owner_user_id: userId,
+        slug: builder_config.slug,
+        template_key,
+        visibility: builder_config.privacy || "invite_only",
+        status: "active",
+        builder_config,
+        compiled_payload,
+        payload_version: 1,
+        is_predefined: false,
+        governance: mergeVerseGovernance(null, governancePatchResult.governance),
+      });
 
-    // Verse System V2 — provision declared chat rooms from compiled_payload.
-    // The compiler always emits at least [{name:'main',...}] (see
-    // templateCompiler/compiler.cjs::normalizeChatRooms), so this loop is
-    // guaranteed to create the default room. Failures here are logged but
-    // do not abort verse creation; the listVerseRooms fallback in the
-    // entry handler will simply return an empty rooms array.
-    try {
-      const declaredRooms = Array.isArray(compiled_payload?.chatRooms)
-        ? compiled_payload.chatRooms
-        : [{ name: "main", topic: "", is_private: false }];
-
-      // PHASE 11UX — Recipe starter channel seeding. When the manifest
-      // declares a recipe with starterStructure, walk each starter chatroom,
-      // match it by slug/name to the room we just created, and insert the
-      // declared channels into verse_chat_channels. This is what promotes
-      // the v1 composite-channelKey bridge to first-class data.
-      const starterChatrooms = Array.isArray(
-        compiled_payload?.manifest?.recipe?.starterStructure?.chatrooms
-      )
-        ? compiled_payload.manifest.recipe.starterStructure.chatrooms
-        : [];
-      const starterByKey = new Map();
-      for (const sc of starterChatrooms) {
-        if (!sc) continue;
-        const key = String(sc.slug || sc.name || "").trim().toLowerCase();
-        if (key) starterByKey.set(key, sc);
-      }
-
-      for (let i = 0; i < declaredRooms.length; i += 1) {
-        const r = declaredRooms[i];
-        if (!r || typeof r !== "object" || typeof r.name !== "string" || !r.name.trim()) continue;
-        const room = await verseModel.insertVerseRoom({
-          verseId:   newVerse.verse_id,
-          name:      r.name.trim().slice(0, 40),
-          topic:     String(r.topic || "").slice(0, 200),
-          isPrivate: r.is_private === true,
-          createdBy: userId,
-          sortIndex: i,
+      let recipeBootstrap = { instance: null, identity: { hasRecipe: false }, starterIndex: null };
+      try {
+        recipeBootstrap = await createRecipeInstanceForNewVerse({
+          verseId:         newVerse.verse_id,
+          builderConfig:   builder_config,
+          compiledPayload: compiled_payload,
+          createdBy:       userId,
+          traceId,
         });
-        if (room?.id && r.is_private === true) {
-          await verseModel.addRoomMember({
-            roomId: room.id,
-            userId,
-            invitedBy: userId,
-          });
-        }
+      } catch (recipeErr) {
+        logger.warn({ err: recipeErr, verseId: newVerse.verse_id, traceId },
+          "Fallback createRecipeInstanceForNewVerse threw");
+      }
+      recipeInstance = recipeBootstrap.instance;
+      const recipeInstanceId = recipeInstance?.id || null;
+      const starterIndex = recipeBootstrap.starterIndex;
 
-        if (room?.id) {
+      try {
+        const declaredRooms = Array.isArray(compiled_payload?.chatRooms)
+          ? compiled_payload.chatRooms
+          : [{ name: "main", topic: "", is_private: false }];
+
+        for (let i = 0; i < declaredRooms.length; i += 1) {
+          const r = declaredRooms[i];
+          if (!r || typeof r !== "object" || typeof r.name !== "string" || !r.name.trim()) continue;
+          const room = await verseModel.insertVerseRoom({
+            verseId:   newVerse.verse_id,
+            name:      r.name.trim().slice(0, 40),
+            topic:     String(r.topic || "").slice(0, 200),
+            isPrivate: r.is_private === true,
+            createdBy: userId,
+            sortIndex: i,
+          });
+          if (room?.id && r.is_private === true) {
+            await verseModel.addRoomMember({ roomId: room.id, userId, invitedBy: userId });
+          }
+
           const matchKey = String(r.name || "").trim().toLowerCase();
-          const starter = starterByKey.get(matchKey) || null;
-          const channels = starter && Array.isArray(starter.channels) ? starter.channels : [];
-          for (let j = 0; j < channels.length; j += 1) {
-            const ch = channels[j];
-            if (!ch || !ch.slug) continue;
+          const starterRoomEntry = starterIndex ? starterIndex.get(matchKey) : null;
+
+          if (room?.id && recipeInstanceId) {
             try {
-              await verseModel.insertVerseChannel({
-                roomId:       room.id,
-                verseId:      newVerse.verse_id,
-                slug:         String(ch.slug),
-                name:         String(ch.name || ch.slug),
-                kind:         String(ch.kind || "text"),
-                topic:        ch.topic || null,
-                writePolicy:  String(ch.writePolicy  || "members"),
-                readPolicy:   String(ch.readPolicy   || "members"),
-                postingMode:  String(ch.postingMode  || "free"),
-                sortIndex:    j,
-                createdBy:    userId,
+              await stampVerseChatRoomOrigin({
+                roomId:           room.id,
+                recipeInstanceId,
+                originKey:        matchKey || null,
+                originKind:       starterRoomEntry ? RECIPE_ORIGIN_KIND.STARTER_SEED : RECIPE_ORIGIN_KIND.OWNER_CREATED,
               });
-            } catch (chErr) {
-              logger.warn({ err: chErr, verseId: newVerse.verse_id, roomId: room.id, slug: ch.slug, context: "createVerseInstance.channels" }, "Failed to provision starter channel");
+              if (starterRoomEntry) seededRoomCount += 1;
+            } catch (stampErr) {
+              logger.warn({ err: stampErr, roomId: room.id, where: "fallback.stampRoom" });
+            }
+          }
+
+          if (room?.id) {
+            const channels = starterRoomEntry?.room?.channels && Array.isArray(starterRoomEntry.room.channels)
+              ? starterRoomEntry.room.channels
+              : [];
+            for (let j = 0; j < channels.length; j += 1) {
+              const ch = channels[j];
+              if (!ch || !ch.slug) continue;
+              try {
+                const insertedChannel = await verseModel.insertVerseChannel({
+                  roomId:       room.id,
+                  verseId:      newVerse.verse_id,
+                  slug:         String(ch.slug),
+                  name:         String(ch.name || ch.slug),
+                  kind:         String(ch.kind || "text"),
+                  topic:        ch.topic || null,
+                  writePolicy:  String(ch.writePolicy  || "members"),
+                  readPolicy:   String(ch.readPolicy   || "members"),
+                  postingMode:  String(ch.postingMode  || "free"),
+                  sortIndex:    j,
+                  createdBy:    userId,
+                });
+                if (insertedChannel?.id && recipeInstanceId) {
+                  await stampVerseChatChannelOrigin({
+                    channelId:        insertedChannel.id,
+                    recipeInstanceId,
+                    originKey:        String(ch.slug).toLowerCase(),
+                    originKind:       RECIPE_ORIGIN_KIND.STARTER_SEED,
+                  });
+                  seededChannelCount += 1;
+                }
+              } catch (chErr) {
+                logger.warn({ err: chErr, slug: ch.slug, where: "fallback.channel" });
+              }
             }
           }
         }
+      } catch (roomErr) {
+        logger.warn({ err: roomErr, where: "fallback.rooms" });
       }
-    } catch (roomErr) {
-      logger.warn({ err: roomErr, verseId: newVerse.verse_id, context: "createVerseInstance.rooms" }, "Failed to provision declared chat rooms");
+    }
+
+    // PHASE-10B: compile-restamp with canonical verse_id (runs after the
+    // RPC or the fallback path, same as before).
+    try {
+      const stamped = compileAndValidate(template_key, builder_config, { verseId: newVerse.verse_id });
+      const restamped = await verseModel.patchVerseAdminConfig(newVerse.verse_id, { compiled_payload: stamped });
+      compiled_payload = stamped;
+      if (restamped) newVerse.compiled_payload = stamped;
+    } catch (restampErr) {
+      logger.warn({ err: restampErr, verseId: newVerse.verse_id, traceId },
+        "Phase 10B compile-restamp after verse insert failed; row keeps preview-shaped compiled_payload");
+    }
+
+    // Create owner subaccount + membership AFTER verse/rooms are written
+    // (subaccount creation requires the verse_id but not the rooms).
+    await subAccCreation(user, template_key, newVerse.verse_id, "owner");
+
+    const recipeInstanceId = recipeInstance?.id || null;
+    if (recipeInstanceId && (seededRoomCount > 0 || seededChannelCount > 0)) {
+      recordRecipeAuditEvent({
+        verseId: newVerse.verse_id,
+        actorUserId: userId,
+        actionType: RECIPE_AUDIT_ACTIONS.STARTER_SEEDED,
+        summary: `Starter seeded: ${seededRoomCount} room(s), ${seededChannelCount} channel(s) (${usedRpc ? "rpc" : "fallback"})`,
+        afterState: {
+          recipe_instance_id: recipeInstanceId,
+          rooms_seeded:    seededRoomCount,
+          channels_seeded: seededChannelCount,
+          via_rpc:         usedRpc,
+        },
+        metadata: { recipe_instance_id: recipeInstanceId },
+        traceId,
+      }).catch(() => {});
     }
 
     // Load subaccount back
@@ -13808,6 +14164,12 @@ export async function createVerseInstance(req, res) {
         routes: compiled_payload.routes,
         governance: normalizeVerseGovernance(newVerse.governance),
       },
+      recipe_instance: recipeInstance
+        ? summarizeRecipeInstance(recipeInstance, {
+            seededRoomCount,
+            seededChannelCount,
+          })
+        : null,
       subAcc: subaccount,
       traceId,
     });
@@ -13815,6 +14177,132 @@ export async function createVerseInstance(req, res) {
     logError({ traceId, where: "createVerseInstance", req, err });
     return sendError(res, traceId, 500, "Failed to create verse");
   }
+}
+
+// Compare the active recipe instance against an incoming builder_config to
+// decide whether a recompile is safe in place or whether it would change
+// recipe identity (which requires a recipe-migration path, not a config
+// patch). Returns `{ blocked: false }` when the recompile is safe; returns
+// `{ blocked: true, reason, code, details }` when the patch would change
+// archetype/recipe/variant/mode/starter. designProfile changes are always
+// safe because they only stamp CSS tokens.
+function detectRecipeIdentityChange({ currentInstance, nextBuilderConfig }) {
+  if (!currentInstance || !nextBuilderConfig || typeof nextBuilderConfig !== "object") {
+    return { blocked: false };
+  }
+  const before = {
+    archetype: currentInstance.archetype_key || null,
+    recipe:    currentInstance.recipe_key    || null,
+    variant:   currentInstance.variant_key   || null,
+    mode:      currentInstance.mode_key      || null,
+    starter:   currentInstance.starter_key   || null,
+  };
+  const after = {
+    archetype: String(nextBuilderConfig.archetype || "").trim() || null,
+    recipe:    String(nextBuilderConfig.recipe    || "").trim() || null,
+    variant:   String(nextBuilderConfig.variant   || "").trim() || null,
+    mode:      String(nextBuilderConfig.mode      || "").trim() || null,
+    starter:   String(nextBuilderConfig.recipeStarter || "").trim() || null,
+  };
+
+  const diff = {};
+  for (const k of Object.keys(before)) {
+    // Treat missing keys in the incoming patch as "no change". The
+    // builder PATCH endpoint shallow-merges builder_config, so callers
+    // that don't supply a field should never trigger an identity check
+    // failure for that field.
+    if (after[k] === null) continue;
+    if (after[k] !== before[k]) diff[k] = { from: before[k], to: after[k] };
+  }
+  if (Object.keys(diff).length === 0) return { blocked: false };
+
+  // archetype/recipe/variant/mode/starter changes are all currently
+  // unsafe to apply via the in-place recompile path. The frontend should
+  // route these through a (future) /verses/:id/recipe/migrate endpoint
+  // that explicitly opts into archiving the current recipe instance and
+  // minting a new one.
+  return {
+    blocked: true,
+    reason: "Recipe identity cannot be changed via /admin/config — use the recipe migration path.",
+    code: "RECIPE_IDENTITY_CHANGE_BLOCKED",
+    details: diff,
+  };
+}
+
+// Suggestion #1 — Build the room-seed array the
+// create_verse_with_recipe_instance RPC expects. Walks declared chat
+// rooms, matches each against the manifest's starterStructure by slug or
+// name, attaches the manifest's channels, and tags every row with the
+// right recipe_origin_kind. Returns an array the RPC can iterate over.
+function buildRoomSeedsForRpc({ compiled_payload }) {
+  const declaredRooms = Array.isArray(compiled_payload?.chatRooms)
+    ? compiled_payload.chatRooms
+    : [{ name: "main", topic: "", is_private: false }];
+
+  const starter = compiled_payload?.manifest?.recipe?.starterStructure;
+  const starterByKey = new Map();
+  if (starter && Array.isArray(starter.chatrooms)) {
+    for (const sc of starter.chatrooms) {
+      if (!sc) continue;
+      const key = String(sc.slug || sc.name || "").trim().toLowerCase();
+      if (key) starterByKey.set(key, sc);
+    }
+  }
+
+  return declaredRooms.map((r) => {
+    if (!r || typeof r !== "object" || typeof r.name !== "string" || !r.name.trim()) return null;
+    const matchKey = String(r.name || "").trim().toLowerCase();
+    const starterRoom = starterByKey.get(matchKey) || null;
+    const channels = starterRoom && Array.isArray(starterRoom.channels)
+      ? starterRoom.channels.map((c) => ({
+          slug:         String(c.slug || ""),
+          name:         String(c.name || c.slug || ""),
+          kind:         String(c.kind || "text"),
+          topic:        c.topic || null,
+          write_policy: String(c.writePolicy || "members"),
+          read_policy:  String(c.readPolicy  || "members"),
+          posting_mode: String(c.postingMode || "free"),
+          recipe_origin_key:  String(c.slug || "").toLowerCase(),
+          recipe_origin_kind: "starter_seed",
+        }))
+      : [];
+    return {
+      name:               r.name.trim().slice(0, 40),
+      topic:              String(r.topic || "").slice(0, 200),
+      is_private:         r.is_private === true,
+      recipe_origin_key:  matchKey || null,
+      recipe_origin_kind: starterRoom ? "starter_seed" : "owner_created",
+      channels,
+    };
+  }).filter(Boolean);
+}
+
+// Public projection of verse_recipe_instances for create / recipeState
+// responses. Keeps internal columns (catalog_version, runtime_flags) inside
+// the response object but omits the large source_builder_config /
+// compiled_recipe_snapshot blobs unless explicitly requested.
+function summarizeRecipeInstance(instance, extras = {}) {
+  if (!instance) return null;
+  return {
+    id:                    instance.id,
+    verse_id:              instance.verse_id,
+    archetype_key:         instance.archetype_key,
+    recipe_key:            instance.recipe_key,
+    variant_key:           instance.variant_key || null,
+    mode_key:              instance.mode_key    || null,
+    starter_key:           instance.starter_key || null,
+    recipe_version:        instance.recipe_version || "1",
+    catalog_version:       instance.catalog_version || null,
+    compiled_recipe_hash:  instance.compiled_recipe_hash || null,
+    status:                instance.status || "active",
+    created_at:            instance.created_at || null,
+    updated_at:            instance.updated_at || null,
+    design_profile:        instance.design_profile || {},
+    runtime_flags:         instance.runtime_flags  || {},
+    drift_state:           instance.drift_state    || {},
+    rooms_seeded:          Number.isFinite(extras?.seededRoomCount)    ? extras.seededRoomCount    : null,
+    channels_seeded:       Number.isFinite(extras?.seededChannelCount) ? extras.seededChannelCount : null,
+  };
 }
 
 // 4B — GET /verses/mine
@@ -14099,6 +14587,29 @@ export async function updateVerseAdminConfig(req, res) {
       }
     }
 
+    // Recipe-identity guard. Changing variant/starter after publish is
+    // not a safe in-place recompile — it would change which starter
+    // chatrooms/channels were "supposed" to exist and create permanent
+    // drift between the recipe instance and the live tables. We block it
+    // here unless the owner explicitly opts into a migration path (not
+    // yet implemented). archetype/recipe changes are blocked outright
+    // because they would invalidate every live recipe-owned row.
+    const activeRecipeInstance = await getActiveRecipeInstanceForVerse(verseId).catch(() => null);
+    if (activeRecipeInstance) {
+      const recipeIdentityChange = detectRecipeIdentityChange({
+        currentInstance: activeRecipeInstance,
+        nextBuilderConfig: mergedConfig,
+      });
+      if (recipeIdentityChange.blocked) {
+        return res.status(409).json({
+          error: recipeIdentityChange.reason,
+          code:  recipeIdentityChange.code,
+          details: recipeIdentityChange.details,
+          traceId,
+        });
+      }
+    }
+
     // Compile & validate
     let compiled_payload;
     try {
@@ -14149,6 +14660,46 @@ export async function updateVerseAdminConfig(req, res) {
 
     if (governancePatchResult.provided) {
       invalidateVerseInternalModerationCache(verseId);
+    }
+
+    // Recipe-recompile audit + drift recheck. The recompile cannot change
+    // recipe identity (guarded above) so the live recipe instance is still
+    // the active one; we record one audit event and re-compute drift
+    // against the new manifest snapshot.
+    if (activeRecipeInstance) {
+      const refreshedRooms = await supabase
+        .from("verse_chat_rooms")
+        .select("id, recipe_origin_key, recipe_origin_kind")
+        .eq("verse_id", verseId)
+        .eq("status", "active")
+        .then((r) => r.data || [])
+        .catch(() => []);
+      const refreshedChannels = await supabase
+        .from("verse_chat_channels")
+        .select("id, recipe_origin_key, recipe_origin_kind")
+        .eq("verse_id", verseId)
+        .eq("status", "active")
+        .then((r) => r.data || [])
+        .catch(() => []);
+      const nextDrift = computeDriftSummary({
+        compiledPayload: compiled_payload,
+        liveRooms: refreshedRooms,
+        liveChannels: refreshedChannels,
+        storedRecipeHash: activeRecipeInstance.compiled_recipe_hash || null,
+      });
+      patchRecipeInstanceDriftState(activeRecipeInstance.id, nextDrift).catch(() => {});
+      recordRecipeAuditEvent({
+        verseId,
+        actorUserId: userId,
+        actionType:  RECIPE_AUDIT_ACTIONS.RECIPE_INSTANCE_MIGRATED,
+        summary:     "Recipe recompile applied — live rooms/channels preserved",
+        afterState:  {
+          recipe_instance_id: activeRecipeInstance.id,
+          drift: nextDrift,
+        },
+        metadata: { recipe_instance_id: activeRecipeInstance.id },
+        traceId,
+      }).catch(() => {});
     }
 
     // PHASE 11A Task 2 — durable owner audit. Apply path only; dry-run
@@ -15168,6 +15719,28 @@ export async function createVerseChannelHandler(req, res) {
       createdBy:   userId,
     });
 
+    // Stamp the new channel with recipe origin metadata so the database
+    // can distinguish owner-created channels from starter-seeded ones in
+    // the drift summary.
+    if (channel?.id) {
+      try {
+        const activeInstance = await getActiveRecipeInstanceForVerse(verseId);
+        if (activeInstance?.id) {
+          await stampVerseChatChannelOrigin({
+            channelId:        channel.id,
+            recipeInstanceId: activeInstance.id,
+            originKey:        slug,
+            originKind:       RECIPE_ORIGIN_KIND.OWNER_CREATED,
+          });
+        }
+      } catch (stampErr) {
+        logger.warn(
+          { err: stampErr, channelId: channel.id, context: "createVerseChannelHandler.stamp" },
+          "Failed to stamp owner-created channel with recipe origin"
+        );
+      }
+    }
+
     await recordVerseAuditEvent({
       verseId,
       actorUserId: userId,
@@ -15391,6 +15964,41 @@ export async function acceptSuggestedChannelHandler(req, res) {
       sortIndex:   999,
       createdBy:   userId,
     });
+
+    let activeInstanceId = null;
+    if (channel?.id) {
+      try {
+        const activeInstance = await getActiveRecipeInstanceForVerse(verseId);
+        if (activeInstance?.id) {
+          activeInstanceId = activeInstance.id;
+          await stampVerseChatChannelOrigin({
+            channelId:        channel.id,
+            recipeInstanceId: activeInstance.id,
+            originKey:        slug,
+            originKind:       RECIPE_ORIGIN_KIND.SUGGESTION_ACCEPT,
+          });
+          recordRecipeAuditEvent({
+            verseId,
+            actorUserId: userId,
+            actionType:  RECIPE_AUDIT_ACTIONS.GENERATED_CHANNEL_ACCEPTED,
+            summary:     `Suggested channel accepted: #${slug}`,
+            afterState:  {
+              recipe_instance_id: activeInstance.id,
+              channel_id:         channel.id,
+              slug,
+            },
+            metadata: { recipe_instance_id: activeInstance.id },
+            traceId,
+          }).catch(() => {});
+        }
+      } catch (stampErr) {
+        logger.warn(
+          { err: stampErr, channelId: channel.id, context: "acceptSuggestedChannelHandler.stamp" },
+          "Failed to stamp suggestion-accept channel with recipe origin"
+        );
+      }
+    }
+
     await recordVerseAuditEvent({
       verseId,
       actorUserId: userId,
@@ -15398,12 +16006,264 @@ export async function acceptSuggestedChannelHandler(req, res) {
       entityType: "verse_chat_channel",
       entityId: String(channel?.id || ""),
       summary: `Suggested channel accepted: #${slug}`,
-      metadata: { room_id: roomId, slug, from_suggestion: true },
+      metadata: { room_id: roomId, slug, from_suggestion: true, recipe_instance_id: activeInstanceId },
     });
     return res.status(201).json({ channel, traceId, from_suggestion: true });
   } catch (err) {
     logError({ traceId, where: "acceptSuggestedChannelHandler", req, err });
     return sendError(res, traceId, 500, "Failed to accept suggested channel");
+  }
+}
+
+// ─── Recipe migration (Suggestion #2 from architecture review) ───────────
+//
+// POST /verses/:id/recipe/migrate
+//
+// The owner-config PATCH path blocks identity changes through
+// `detectRecipeIdentityChange`. The migration handler is the only path
+// that legitimately changes recipe identity: it archives the active
+// recipe instance, recompiles the verse against the new builder_config,
+// and mints a new active instance.
+//
+// Live data (rooms, channels, messages) is NEVER deleted. The new
+// instance starts with the existing live rows unstamped relative to it
+// — drift will immediately show them as missing starter rows, which is
+// the truthful state. Optionally, when `seedStarter: true` is set, the
+// handler seeds any new starter rooms/channels declared in the new
+// manifest that don't already exist by name/slug match.
+export async function migrateVerseRecipeHandler(req, res) {
+  const traceId = getTraceId(req, res);
+  try {
+    const userId = req.user?.id;
+    if (!userId) return sendError(res, traceId, 401, "Unauthorized");
+
+    const verseId = Number(req.params.id);
+    if (!Number.isFinite(verseId)) return sendError(res, traceId, 400, "Invalid verse id");
+
+    const verse = await verseModel.fetchVerseById(verseId);
+    if (!verse) return sendError(res, traceId, 404, "Verse not found");
+    if (Number(verse.owner_user_id) !== Number(userId)) {
+      return res.status(403).json({
+        error: "Only the verse owner can migrate the recipe",
+        code:  "NOT_VERSE_OWNER",
+        traceId,
+      });
+    }
+
+    const body = req.body || {};
+    const incomingConfig = body.builder_config && typeof body.builder_config === "object"
+      ? body.builder_config
+      : null;
+    if (!incomingConfig) {
+      return res.status(400).json({
+        error: "Missing builder_config in migration request",
+        code:  "BUILDER_CONFIG_REQUIRED",
+        traceId,
+      });
+    }
+    const seedStarter = body.seedStarter === true;
+
+    // Shallow-merge the incoming config onto the stored one — same merge
+    // semantics as updateVerseAdminConfig — so callers can supply just the
+    // identity fields they're changing.
+    const mergedConfig = { ...(verse.builder_config || {}), ...incomingConfig };
+
+    let compiled_payload;
+    try {
+      compiled_payload = compileAndValidate(verse.template_key, mergedConfig, { verseId });
+    } catch (compileErr) {
+      return res.status(400).json({
+        error: compileErr.message,
+        code:  compileErr.code || "COMPILE_ERROR",
+        details: compileErr.details || [],
+        traceId,
+      });
+    }
+
+    const newIdentity = extractRecipeIdentity({
+      builderConfig: mergedConfig,
+      compiledPayload: compiled_payload,
+    });
+    if (!newIdentity.hasRecipe) {
+      return res.status(400).json({
+        error: "Migration target has no recipe identity",
+        code:  "RECIPE_IDENTITY_MISSING",
+        traceId,
+      });
+    }
+
+    const oldInstance = await getActiveRecipeInstanceForVerse(verseId);
+
+    // Persist the new builder_config + compiled_payload first so the new
+    // recipe instance reflects the patched verse state, not the old one.
+    await verseModel.patchVerseAdminConfig(verseId, {
+      builder_config:  mergedConfig,
+      compiled_payload,
+      payload_version: (verse.payload_version || 1) + 1,
+    });
+
+    // Archive the old instance (releases the partial-unique 'active' slot).
+    if (oldInstance) {
+      await archiveRecipeInstance(oldInstance.id).catch((err) => {
+        logger.warn({ err, verseId, oldInstance: oldInstance.id, where: "migrate.archive" });
+      });
+    }
+
+    const newInstance = await insertRecipeInstance({
+      verseId,
+      identity:        newIdentity,
+      builderConfig:   mergedConfig,
+      compiledPayload: compiled_payload,
+      createdBy:       userId,
+    });
+
+    if (!newInstance) {
+      return res.status(500).json({
+        error: "Failed to insert new recipe instance",
+        code:  "INSTANCE_INSERT_FAILED",
+        traceId,
+      });
+    }
+
+    // Optional starter seeding. The migration handler is the only path
+    // that can add new starter rows after publish, and only for rooms /
+    // channels declared in the new manifest that aren't already live.
+    let seededRoomCount = 0;
+    let seededChannelCount = 0;
+    if (seedStarter) {
+      try {
+        const starterRooms = Array.isArray(
+          compiled_payload?.manifest?.recipe?.starterStructure?.chatrooms
+        ) ? compiled_payload.manifest.recipe.starterStructure.chatrooms : [];
+
+        const { data: existingRooms = [] } = await supabase
+          .from("verse_chat_rooms")
+          .select("id, name")
+          .eq("verse_id", verseId)
+          .eq("status", "active");
+        const existingRoomByName = new Map(
+          existingRooms.map((r) => [String(r.name || "").trim().toLowerCase(), r])
+        );
+
+        for (let i = 0; i < starterRooms.length; i += 1) {
+          const r = starterRooms[i];
+          if (!r) continue;
+          const key = String(r.slug || r.name || "").trim().toLowerCase();
+          if (!key) continue;
+          let roomId;
+          if (existingRoomByName.has(key)) {
+            roomId = existingRoomByName.get(key).id;
+          } else {
+            const inserted = await verseModel.insertVerseRoom({
+              verseId,
+              name:      String(r.name || r.slug || "").trim().slice(0, 40),
+              topic:     String(r.topic || "").slice(0, 200),
+              isPrivate: r.isPrivate === true,
+              createdBy: userId,
+              sortIndex: i,
+            });
+            roomId = inserted?.id || null;
+            if (roomId) seededRoomCount += 1;
+          }
+
+          if (roomId) {
+            await stampVerseChatRoomOrigin({
+              roomId,
+              recipeInstanceId: newInstance.id,
+              originKey:        key,
+              originKind:       RECIPE_ORIGIN_KIND.MIGRATION,
+            }).catch(() => {});
+
+            const channels = Array.isArray(r.channels) ? r.channels : [];
+            for (let j = 0; j < channels.length; j += 1) {
+              const ch = channels[j];
+              if (!ch?.slug) continue;
+              const existing = await verseModel.getVerseChannelByRoomAndSlug({
+                roomId, slug: String(ch.slug),
+              }).catch(() => null);
+              if (existing?.id) {
+                await stampVerseChatChannelOrigin({
+                  channelId:        existing.id,
+                  recipeInstanceId: newInstance.id,
+                  originKey:        String(ch.slug).toLowerCase(),
+                  originKind:       RECIPE_ORIGIN_KIND.MIGRATION,
+                }).catch(() => {});
+                continue;
+              }
+              const insertedChannel = await verseModel.insertVerseChannel({
+                roomId, verseId,
+                slug:        String(ch.slug),
+                name:        String(ch.name || ch.slug),
+                kind:        String(ch.kind || "text"),
+                topic:       ch.topic || null,
+                writePolicy: String(ch.writePolicy || "members"),
+                readPolicy:  String(ch.readPolicy  || "members"),
+                postingMode: String(ch.postingMode || "free"),
+                sortIndex:   j,
+                createdBy:   userId,
+              }).catch((err) => {
+                logger.warn({ err, verseId, ch: ch.slug, where: "migrate.channelInsert" });
+                return null;
+              });
+              if (insertedChannel?.id) {
+                seededChannelCount += 1;
+                await stampVerseChatChannelOrigin({
+                  channelId:        insertedChannel.id,
+                  recipeInstanceId: newInstance.id,
+                  originKey:        String(ch.slug).toLowerCase(),
+                  originKind:       RECIPE_ORIGIN_KIND.MIGRATION,
+                }).catch(() => {});
+              }
+            }
+          }
+        }
+      } catch (seedErr) {
+        logger.warn({ err: seedErr, verseId, where: "migrate.starterSeed" });
+      }
+    }
+
+    recordRecipeAuditEvent({
+      verseId,
+      actorUserId: userId,
+      actionType:  RECIPE_AUDIT_ACTIONS.RECIPE_INSTANCE_MIGRATED,
+      summary:     `Recipe migrated: ${oldInstance?.recipe_key || "(none)"} -> ${newIdentity.recipeKey}`,
+      beforeState: oldInstance ? {
+        recipe_instance_id: oldInstance.id,
+        archetype_key:      oldInstance.archetype_key,
+        recipe_key:         oldInstance.recipe_key,
+        variant_key:        oldInstance.variant_key,
+        mode_key:           oldInstance.mode_key,
+        starter_key:        oldInstance.starter_key,
+      } : null,
+      afterState: {
+        recipe_instance_id: newInstance.id,
+        archetype_key:      newIdentity.archetypeKey,
+        recipe_key:         newIdentity.recipeKey,
+        variant_key:        newIdentity.variantKey,
+        mode_key:           newIdentity.modeKey,
+        starter_key:        newIdentity.starterKey,
+        seeded_rooms:       seededRoomCount,
+        seeded_channels:    seededChannelCount,
+      },
+      metadata: {
+        old_recipe_instance_id: oldInstance?.id || null,
+        recipe_instance_id:     newInstance.id,
+      },
+      traceId,
+    }).catch(() => {});
+
+    return res.status(200).json({
+      message: "Recipe migration applied",
+      recipe_instance: summarizeRecipeInstance(newInstance, {
+        seededRoomCount,
+        seededChannelCount,
+      }),
+      archived_instance_id: oldInstance?.id || null,
+      traceId,
+    });
+  } catch (err) {
+    logError({ traceId, where: "migrateVerseRecipeHandler", req, err });
+    return sendError(res, traceId, 500, "Failed to migrate recipe");
   }
 }
 
@@ -15432,7 +16292,90 @@ export async function getVerseRecipeStateHandler(req, res) {
       pins: [],
       dismissed_suggestions: [],
       access_requests: [],
+      recipe_instance: null,
+      rooms_live_count: 0,
+      channels_live_count: 0,
+      starter_expected_count: { rooms: 0, channels: 0 },
+      drift: { has_drift: false },
+      generated_resources: { rooms: [], channels: [] },
+      user_activity_summary: null,
     };
+
+    // Recipe-instance identity + drift summary. Pulls the active
+    // verse_recipe_instances row and the recipe-origin metadata stamped on
+    // live rooms/channels. The drift summary lets the frontend show "your
+    // live world has diverged from the recipe starter by N rooms / M
+    // channels" without re-running the compiler.
+    try {
+      const instance = await getActiveRecipeInstanceForVerse(verseId);
+      if (instance) {
+        const verseRow = await verseModel.fetchVerseById(verseId);
+        const compiledPayload = verseRow?.compiled_payload || null;
+        const [{ data: liveRooms = [] } = {}, { data: liveChannels = [] } = {}] = await Promise.all([
+          supabase
+            .from("verse_chat_rooms")
+            .select("id, name, recipe_instance_id, recipe_origin_key, recipe_origin_kind, is_private, status")
+            .eq("verse_id", verseId)
+            .eq("status", "active"),
+          supabase
+            .from("verse_chat_channels")
+            .select("id, room_id, slug, name, recipe_instance_id, recipe_origin_key, recipe_origin_kind, status")
+            .eq("verse_id", verseId)
+            .eq("status", "active"),
+        ]);
+
+        const drift = computeDriftSummary({
+          compiledPayload,
+          liveRooms,
+          liveChannels,
+          storedRecipeHash: instance.compiled_recipe_hash || null,
+        });
+        out.recipe_instance      = summarizeRecipeInstance(instance);
+        out.rooms_live_count     = liveRooms.length;
+        out.channels_live_count  = liveChannels.length;
+        out.starter_expected_count = drift.starter_expected;
+        out.drift                = drift;
+        out.generated_resources = {
+          rooms:    liveRooms.filter((r)    => r.recipe_instance_id === instance.id),
+          channels: liveChannels.filter((c) => c.recipe_instance_id === instance.id),
+        };
+
+        // Lightweight activity counter. We deliberately do not page through
+        // every message — Supabase's HEAD count is enough to power the
+        // owner-facing "X messages in your recipe channels" badge.
+        try {
+          const { count: messageCount } = await supabase
+            .from("verse_chat_messages")
+            .select("id", { count: "exact", head: true })
+            .eq("recipe_instance_id", instance.id);
+          out.user_activity_summary = {
+            messages_with_recipe_instance: Number(messageCount || 0),
+          };
+        } catch (countErr) {
+          logger.warn({ err: countErr, verseId, where: "recipeState.activitySummary" }, "Failed to count recipe messages");
+        }
+
+        // Persist drift on the instance row so the read snapshot survives
+        // even if the live tables shift between hydrations. Best-effort.
+        if (access.isOwner && drift.has_drift) {
+          patchRecipeInstanceDriftState(instance.id, drift).catch(() => {});
+          recordRecipeAuditEvent({
+            verseId,
+            actorUserId: userId,
+            actionType:  RECIPE_AUDIT_ACTIONS.RECIPE_DRIFT_DETECTED,
+            summary:     "Recipe drift detected between starter manifest and live state",
+            afterState:  drift,
+            metadata:    { recipe_instance_id: instance.id },
+            traceId,
+          }).catch(() => {});
+        }
+      }
+    } catch (recipeErr) {
+      logger.warn(
+        { err: recipeErr, verseId, where: "recipeState.recipeInstance" },
+        "Failed to enrich recipeState with recipe instance / drift summary"
+      );
+    }
 
     if (typeof verseModel.listVerseChannelReadsForUser === "function") {
       try { out.reads = await verseModel.listVerseChannelReadsForUser({ verseId, userId }); }

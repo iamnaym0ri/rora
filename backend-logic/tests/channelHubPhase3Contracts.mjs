@@ -151,16 +151,33 @@ function baseConfig(overrides = {}) {
 
 // 8. Two Verses on the same recipe with different variants render
 //    distinct suggested clusters AND distinct token accents.
+// Channel Hub v2 variant pass — suggestions are now consumed from the
+// canonical renderer-agnostic surface `manifest.recipe.suggestedChannelsResolved`
+// so variants that don't emit `channelList` (friend_group → bottomTabs,
+// creator_fan_hub → channelPills) still surface their cluster. The renderer
+// blocks read the same array via `props.data.suggestedChannels`, which is
+// asserted separately below.
 {
   const friend = compileVersePayload("aesthetic_club", baseConfig({ variant: "friend_group" }), { verseId: 400 });
   const club   = compileVersePayload("aesthetic_club", baseConfig({ variant: "creator_fan_hub" }), { verseId: 401 });
-  const friendSuggested = (friend.payload.routes.messages.features.find((f) => f.type === "channelList") || {}).props?.data?.suggestedChannels || [];
-  const clubSuggested   = (club.payload.routes.messages.features.find((f) => f.type === "channelList") || {}).props?.data?.suggestedChannels || [];
-  const friendSlugs = friendSuggested.map((s) => s.slug).sort();
-  const clubSlugs   = clubSuggested.map((s) => s.slug).sort();
+  const friendResolved = friend.payload.manifest.recipe.suggestedChannelsResolved || [];
+  const clubResolved   = club.payload.manifest.recipe.suggestedChannelsResolved || [];
+  const friendSlugs = friendResolved.map((s) => s.slug).sort();
+  const clubSlugs   = clubResolved.map((s) => s.slug).sort();
   assert("variants: suggested-cluster slugs differ", JSON.stringify(friendSlugs) !== JSON.stringify(clubSlugs));
   assert("variants: friend_group cluster includes 'plans'", friendSlugs.includes("plans"));
   assert("variants: creator_fan_hub cluster includes 'fan-art'", clubSlugs.includes("fan-art"));
+  // Renderer-agnostic check: whichever channel-nav block the variant emits
+  // (channelList / channelTopTabs / channelPills / bottomTabs) must carry
+  // the same suggestion list as the canonical resolved surface.
+  const friendNav = friend.payload.routes.messages.features.find((f) =>
+    ["channelList", "channelTopTabs", "channelPills", "bottomTabs"].includes(f.type),
+  );
+  const clubNav = club.payload.routes.messages.features.find((f) =>
+    ["channelList", "channelTopTabs", "channelPills", "bottomTabs"].includes(f.type),
+  );
+  assert("variants: friend_group nav block carries suggestions", Array.isArray(friendNav?.props?.data?.suggestedChannels) && friendNav.props.data.suggestedChannels.some((s) => s.slug === "plans"));
+  assert("variants: creator_fan_hub nav block carries suggestions", Array.isArray(clubNav?.props?.data?.suggestedChannels) && clubNav.props.data.suggestedChannels.some((s) => s.slug === "fan-art"));
   const friendAccent = friend.payload.manifest.runtime.designTokens.accent;
   const clubAccent   = club.payload.manifest.runtime.designTokens.accent;
   assert("variants: design accents differ", friendAccent !== clubAccent);

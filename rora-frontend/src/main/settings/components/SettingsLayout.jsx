@@ -1,6 +1,6 @@
-export default function SettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null }) {
+export default function SettingsLayout({ header, rail, status, children, footer, contentScrollerRef = null, rootClassName = "" }) {
   return (
-    <div className="main-settings-shell">
+    <div className={`main-settings-shell${rootClassName ? ` ${rootClassName}` : ""}`}>
       <header className="main-settings-top">{header}</header>
 
       <div className="main-settings-body">

@@ -13,6 +13,7 @@ import {
   Settings2,
   Share2,
   SquarePen,
+  UsersRound,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -23,6 +24,9 @@ import MainSurfaceModal from "../components/MainSurfaceModal.jsx";
 import ShareSheetModal from "../components/ShareSheetModal.jsx";
 import { buildSavePayload } from "../contracts/contentPacket.js";
 import { RENDERER_COMPONENTS, resolveRenderer } from "../contracts/rendererRegistry.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";
@@ -35,7 +39,7 @@ const FEED_LIMIT = 14;
 const FRIEND_POST_LIMIT = 10;
 const TRAPDOOR_CLOSE_MS = 340;
 const DEFAULT_BLEND_PATTERN = ["D", "D", "D", "O", "O"];
-const TABLET_FEED_END_THRESHOLD = 280;
+const FEED_AUTO_LOAD_END_THRESHOLD = 280;
 const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);
 
 function logFriendsCornerDebug(method, ...args) {
@@ -467,6 +471,7 @@ function JoinedVerseMediaTile({
   onEnterVerse,
   onOpenOverlay,
   onLikeChanged,
+  mobileMode = false,
 }) {
   const likeAction = getPacketAction(packet, "like");
   const { postEndpoint: commentPostEndpoint, getEndpoint: commentGetEndpoint } = deriveInteractionEndpoints(packet);
@@ -486,6 +491,7 @@ function JoinedVerseMediaTile({
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [commentCount, setCommentCount] = useState(initialCommentCount);
   const [likePending, setLikePending] = useState(false);
+  const [likeBurstKey, setLikeBurstKey] = useState(0);
 
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentsLoading, setCommentsLoading] = useState(false);
@@ -567,14 +573,23 @@ function JoinedVerseMediaTile({
     const endpoint = likeAction?.endpoint;
     if (!endpoint || likePending) return;
 
+    const optimisticLike = !likedByMe;
+    if (optimisticLike) {
+      setLikeBurstKey((prev) => prev + 1);
+    }
+
     setLikePending(true);
     try {
       const res = await axios.post(endpoint);
-      const nextLiked = !!res?.data?.liked;
+      const hasLikedResponse = typeof res?.data?.liked === "boolean";
+      const nextLiked = hasLikedResponse ? !!res.data.liked : optimisticLike;
       const nextCountRaw = Number(res?.data?.likeCount);
       setLikedByMe(nextLiked);
       const resolvedCount = Number.isFinite(nextCountRaw) ? nextCountRaw : Math.max(0, likeCount + (nextLiked ? 1 : -1));
       setLikeCount(resolvedCount);
+      if (nextLiked && !optimisticLike) {
+        setLikeBurstKey((prev) => prev + 1);
+      }
       onLikeChanged?.(packet, nextLiked, resolvedCount);
     } catch (err) {
       const code = err?.response?.data?.code;
@@ -586,7 +601,7 @@ function JoinedVerseMediaTile({
     } finally {
       setLikePending(false);
     }
-  }, [likeAction?.endpoint, likePending, likeCount, onLikeChanged, packet]);
+  }, [likeAction?.endpoint, likePending, likedByMe, likeCount, onLikeChanged, packet]);
 
   const onSubmitComment = useCallback(async () => {
     const text = String(draftText || "").trim();
@@ -684,7 +699,7 @@ function JoinedVerseMediaTile({
   const mediaDoubleTap = useDoubleTapAction({
     enabled: enableDoubleTapLike,
     onDoubleTap: handleMediaDoubleLike,
-    onSingleTap: openMediaOverlay,
+    onSingleTap: mobileMode ? undefined : openMediaOverlay,
   });
 
   const mediaInteractionHandlers = enableDoubleTapLike
@@ -805,7 +820,7 @@ function JoinedVerseMediaTile({
   };
 
   return (
-    <article className="main-media-tile">
+    <article className={`main-media-tile${mobileMode ? " is-mobile-feed-card" : ""}`}>
       <header className="main-media-tile-head">
         <button
           type="button"
@@ -834,11 +849,12 @@ function JoinedVerseMediaTile({
       </header>
 
       <div
-        className="main-media-tile-media"
-        role="button"
-        tabIndex={0}
+        className={`main-media-tile-media${likeBurstKey > 0 ? " has-like-burst" : ""}`}
+        role={mobileMode ? undefined : "button"}
+        tabIndex={mobileMode ? undefined : 0}
         onClick={!enableDoubleTapLike ? openMediaOverlay : undefined}
         onKeyDown={(event) => {
+          if (mobileMode) return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             openMediaOverlay();
@@ -846,6 +862,11 @@ function JoinedVerseMediaTile({
         }}
       >
         {renderMediaArea()}
+        {likeBurstKey > 0 ? (
+          <span key={`like-burst-${likeBurstKey}`} className="main-media-like-burst" aria-hidden="true">
+            <Heart size={52} fill="currentColor" />
+          </span>
+        ) : null}
       </div>
 
       {packet?.payload?.text ? (
@@ -913,6 +934,17 @@ function JoinedVerseMediaTile({
 
       <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
         <div className="main-media-tile-comments-inner">
+          {mobileMode ? (
+            <div className="main-media-comments-mobile-head">
+              <div>
+                <p>Comments</p>
+                <span>{formatCount(commentCount)} total</span>
+              </div>
+              <button type="button" onClick={() => setCommentsOpen(false)} aria-label="Close comments">
+                Close
+              </button>
+            </div>
+          ) : null}
           {commentsLoading ? (
             <LoadingState compact className="main-muted-copy" />
           ) : commentsError ? (
@@ -1045,8 +1077,12 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [tabletFriendsOpen, setTabletFriendsOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
+  const [mobileFriendsOpen, setMobileFriendsOpen] = useState(false);
   const packetListRef = useRef(null);
-  const tabletAutoLoadLockRef = useRef(false);
+  const feedAutoLoadLockRef = useRef(false);
+  const { isPhone: isPhoneFeedLayout } = useMobileViewport();
+  const shouldAutoLoadFeed = isTabletFeedLayout || isPhoneFeedLayout;
+  useBodyScrollLock(isPhoneFeedLayout && mobileFriendsOpen);
   const viewerFriendIdSet = useMemo(
     () => new Set(
       (friends || [])
@@ -1080,6 +1116,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (isTabletFeedLayout) return;
     setTabletActionsOpen(false);
   }, [isTabletFeedLayout]);
+
+  useEffect(() => {
+    if (!isPhoneFeedLayout) {
+      setMobileFriendsOpen(false);
+    }
+  }, [isPhoneFeedLayout]);
 
   useEffect(() => {
     if (!tabletActionsOpen) return undefined;
@@ -1341,25 +1383,25 @@ export default function FeedSection({ versePriorityContext = null }) {
     openProfileByUsername(username);
   }, [openProfileByUsername]);
 
-  const maybeAutoLoadTabletFeed = useCallback(() => {
-    if (!isTabletFeedLayout || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
-    if (tabletAutoLoadLockRef.current) return;
+  const maybeAutoLoadFeed = useCallback(() => {
+    if (!shouldAutoLoadFeed || loadingFeed || loadingMore || feedError || !hasMorePackets) return;
+    if (feedAutoLoadLockRef.current) return;
 
     const scrollSurface = packetListRef.current;
     if (!scrollSurface) return;
 
     const remainingScroll = scrollSurface.scrollHeight - scrollSurface.scrollTop - scrollSurface.clientHeight;
-    if (remainingScroll > TABLET_FEED_END_THRESHOLD) return;
+    if (remainingScroll > FEED_AUTO_LOAD_END_THRESHOLD) return;
 
-    tabletAutoLoadLockRef.current = true;
+    feedAutoLoadLockRef.current = true;
     void loadFeed({ append: true }).finally(() => {
-      tabletAutoLoadLockRef.current = false;
+      feedAutoLoadLockRef.current = false;
     });
-  }, [feedError, hasMorePackets, isTabletFeedLayout, loadFeed, loadingFeed, loadingMore]);
+  }, [feedError, hasMorePackets, loadFeed, loadingFeed, loadingMore, shouldAutoLoadFeed]);
 
   useEffect(() => {
-    if (!isTabletFeedLayout) {
-      tabletAutoLoadLockRef.current = false;
+    if (!shouldAutoLoadFeed) {
+      feedAutoLoadLockRef.current = false;
       return undefined;
     }
 
@@ -1367,19 +1409,19 @@ export default function FeedSection({ versePriorityContext = null }) {
     if (!scrollSurface) return undefined;
 
     const onScroll = () => {
-      maybeAutoLoadTabletFeed();
+      maybeAutoLoadFeed();
     };
 
     const onResize = () => {
       window.requestAnimationFrame(() => {
-        maybeAutoLoadTabletFeed();
+        maybeAutoLoadFeed();
       });
     };
 
     scrollSurface.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     const frameId = window.requestAnimationFrame(() => {
-      maybeAutoLoadTabletFeed();
+      maybeAutoLoadFeed();
     });
 
     return () => {
@@ -1387,7 +1429,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       window.removeEventListener("resize", onResize);
       window.cancelAnimationFrame(frameId);
     };
-  }, [isTabletFeedLayout, maybeAutoLoadTabletFeed, packets.length]);
+  }, [maybeAutoLoadFeed, packets.length, shouldAutoLoadFeed]);
 
   const loadShareTargets = useCallback(async ({ force = false } = {}) => {
     if (!force && shareTargets.length > 0) return;
@@ -1831,7 +1873,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           packet={packet}
           meta={meta}
           shareIncrement={shareIncrementsByPacketId[String(packet.packetId)] || 0}
-          enableDoubleTapLike={isTabletFeedLayout}
+          enableDoubleTapLike={isTabletFeedLayout || isPhoneFeedLayout}
           canOpenCommentProfile={canOpenCommentProfile}
           onOpenCommentProfile={openCommentProfile}
           onMentionClick={openMentionProfile}
@@ -1841,6 +1883,7 @@ export default function FeedSection({ versePriorityContext = null }) {
           onEnterVerse={enterVerseFromPacket}
           onOpenOverlay={openPostOverlay}
           onOpenAuthorProfile={(userId) => openProfileForUser(userId)}
+          mobileMode={isPhoneFeedLayout}
         />
       );
     } else {
@@ -1877,17 +1920,196 @@ export default function FeedSection({ versePriorityContext = null }) {
     metaMap,
     canOpenCommentProfile,
     openCommentProfile,
+    openMentionProfile,
     openPostOverlay,
     openProfileForUser,
     openShareModal,
     shareIncrementsByPacketId,
     toggleSave,
     isTabletFeedLayout,
+    isPhoneFeedLayout,
     user?.id,
   ]);
 
+  const friendsCornerContent = (
+    <>
+      <div className="main-friends-corner-tablet-head">
+        <div className="main-section-head main-friends-corner-head-copy">
+          <h3>Friends Corner</h3>
+          <p>Tap a friend row to expand activity.</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        className="main-friends-corner-tablet-close"
+        onClick={() => {
+          setTabletFriendsOpen(false);
+          setMobileFriendsOpen(false);
+        }}
+        aria-label="Close Friends Corner"
+        title="Close Friends Corner"
+      >
+        <ChevronLeft size={18} />
+      </button>
+
+      {loadingFriends ? (
+        <div className="main-empty-state">
+          <LoadingState />
+        </div>
+      ) : friendsError ? (
+        <div className="main-empty-state is-error">
+          <p>{friendsError}</p>
+          <button type="button" onClick={loadFriends}>Retry</button>
+        </div>
+      ) : orderedFriends.length === 0 ? (
+        <div className="main-empty-state">
+          <p>No friends found.</p>
+        </div>
+      ) : (
+        <div className="main-friends-list">
+          {orderedFriends.map((friend) => {
+            const friendId = Number(friend.userId);
+            const isExpanded = expandedFriendId === friendId;
+            const isClosing = closingFriendId === friendId;
+            const isTrapdoorVisible = isExpanded || isClosing;
+            const state = friendPostsState[friendId] || {};
+            const rows = Array.isArray(state.rows) ? state.rows : [];
+
+            return (
+              <article key={`friend-row-${friendId}`} className={`main-friend-row${isExpanded ? " is-expanded" : ""}${isClosing ? " is-closing" : ""}`}>
+                <div className="main-friend-sticky-shell">
+                  <button
+                    type="button"
+                    className="main-friend-sticky"
+                    onClick={() => onFriendToggle(friend)}
+                    aria-expanded={isExpanded}
+                  >
+                    <span className="main-friend-main">
+                      <span className="main-friend-avatar-wrap">
+                        {friend.profilePicture ? (
+                          <img src={friend.profilePicture} alt={friend.username || friend.displayName || "friend"} className="main-friend-avatar" />
+                        ) : (
+                          <span className="main-friend-avatar-fallback">
+                            {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
+                      </span>
+
+                      <span className="main-friend-row-copy">
+                        <p>{friend.displayName || friend.username || `User ${friendId}`}</p>
+                        <span>@{friend.username || `user-${friendId}`}</span>
+                      </span>
+                    </span>
+                  </button>
+
+                  <div className="main-friend-row-status-bar">
+                    <button
+                      type="button"
+                      className={`main-friend-row-status-trigger${Number(friend.unseenCount || 0) > 0 ? " is-unseen" : ""}`}
+                      onClick={() => onFriendToggle(friend)}
+                      aria-expanded={isExpanded}
+                      aria-label={friend.hasPosted ? "Toggle friend activity" : "Toggle friend post history"}
+                    >
+                      {Number(friend.unseenCount || 0) > 0 ? (
+                        <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
+                      ) : (
+                        <span className="main-friend-row-status-note">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`main-friend-trapdoor${isTrapdoorVisible ? " is-visible" : ""}${isExpanded ? " is-open" : ""}`}>
+                  <div className="main-friend-trapdoor-inner">
+                    {!friend.hasPosted ? (
+                      <p className="main-muted-copy">@{friend.username || "friend"} has not posted on Main yet.</p>
+                    ) : state.loading && rows.length === 0 ? (
+                      <LoadingState compact className="main-muted-copy" />
+                    ) : state.error ? (
+                      <p className="main-muted-copy">{state.error}</p>
+                    ) : rows.length === 0 ? (
+                      <p className="main-muted-copy">No post history available.</p>
+                    ) : (
+                      <div className="main-friend-post-list">
+                        {rows.map((post) => (
+                          <button
+                            key={`friend-post-${friendId}-${post.postId}`}
+                            type="button"
+                            className={`main-friend-post-entry${post.mediaUrl ? " is-media" : " is-tweet"}`}
+                            onClick={() => {
+                              openFriendPost(friendId, post.postId, post);
+                              if (isPhoneFeedLayout) setMobileFriendsOpen(false);
+                            }}
+                          >
+                            {post.mediaUrl ? (
+                              <>
+                                <div className="main-friend-post-media-wrap">
+                                  <img
+                                    src={post.mediaUrl}
+                                    alt={post.text || "Shared media content"}
+                                    className="main-friend-post-media"
+                                    loading="lazy"
+                                  />
+                                </div>
+                                <p className="main-friend-post-caption">
+                                  <MentionRichText text={post.text || "Shared media on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <div className="main-friend-post-tweet-head">
+                                  {friend.profilePicture ? (
+                                    <img
+                                      src={friend.profilePicture}
+                                      alt={friend.username || friend.displayName || "friend"}
+                                      className="main-friend-post-tweet-avatar"
+                                    />
+                                  ) : (
+                                    <span className="main-friend-post-tweet-avatar-fallback">
+                                      {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
+                                    </span>
+                                  )}
+                                  <span className="main-friend-post-tweet-author">
+                                    <strong>{friend.displayName || friend.username || `User ${friendId}`}</strong>
+                                    <small>@{friend.username || `user-${friendId}`}</small>
+                                  </span>
+                                </div>
+                                <p className="main-friend-post-tweet-body">
+                                  <MentionRichText text={post.text || "Shared a tweet on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
+                                </p>
+                              </>
+                            )}
+                            <span className="main-friend-post-meta">
+                              {Number(post.likeCount || 0)} likes · {Number(post.commentCount || 0)} comments · {formatShortDate(post.createdAt)}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {state.hasMore ? (
+                      <button
+                        type="button"
+                        className="main-friend-load-more"
+                        onClick={() => loadFriendPosts(friendId, { append: true })}
+                        disabled={!!state.loadingMore}
+                      >
+                        {state.loadingMore ? "Loading..." : "Load older"}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+
   return (
-    <section className="main-section main-feed-section">
+    <section className={`main-section main-feed-section${isPhoneFeedLayout ? " is-phone-feed" : ""}`}>
       <div className={`main-feed-tablet-fab-shell${tabletFriendsOpen ? " is-hidden" : ""}`}>
         <button
           type="button"
@@ -1901,8 +2123,23 @@ export default function FeedSection({ versePriorityContext = null }) {
       <div className="main-feed-grid">
         <div className="main-feed-stream">
           <div className="main-section-head main-feed-head">
-            <h2>Joined-Verse Feed</h2>
-            <p>Packet-native timeline with V2 interactions.</p>
+            <div>
+              <h2>Joined-Verse Feed</h2>
+            </div>
+            {isPhoneFeedLayout ? (
+              <button
+                type="button"
+                className="main-feed-mobile-friends-btn"
+                onClick={() => setMobileFriendsOpen(true)}
+                aria-label="Open Friends Corner"
+                title="Friends Corner"
+              >
+                <UsersRound size={17} aria-hidden="true" />
+                {orderedFriends.some((friend) => Number(friend.unseenCount || 0) > 0) ? (
+                  <strong>{orderedFriends.reduce((sum, friend) => sum + Number(friend.unseenCount || 0), 0)}</strong>
+                ) : null}
+              </button>
+            ) : null}
           </div>
 
           {loadingFeed ? (
@@ -1921,8 +2158,8 @@ export default function FeedSection({ versePriorityContext = null }) {
           ) : (
             <>
               <div ref={packetListRef} className="main-packet-list">
-                <div className={`main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}`}>
-                  {isTabletFeedLayout ? packets.map((packet) => renderPacketCard(packet)) : [0, 1].map((col) => (
+                <div className={`main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}${isPhoneFeedLayout ? " is-phone-single-column" : ""}`}>
+                  {isTabletFeedLayout || isPhoneFeedLayout ? packets.map((packet) => renderPacketCard(packet)) : [0, 1].map((col) => (
                     <div key={`col-${col}`} className="main-joined-column">
                       {packets
                         .filter((_, i) => i % 2 === col)
@@ -1932,7 +2169,7 @@ export default function FeedSection({ versePriorityContext = null }) {
                 </div>
               </div>
 
-              {!isTabletFeedLayout && hasMorePackets ? (
+              {!isTabletFeedLayout && !isPhoneFeedLayout && hasMorePackets ? (
                 <button
                   type="button"
                   className="main-load-more"
@@ -1957,176 +2194,23 @@ export default function FeedSection({ versePriorityContext = null }) {
         </div>
 
         <aside className={`main-friends-corner${tabletFriendsOpen ? " is-tablet-open" : ""}`}>
-          <div className="main-friends-corner-tablet-head">
-            <div className="main-section-head main-friends-corner-head-copy">
-              <h3>Friends Corner</h3>
-              <p>Tap a friend row to expand activity.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="main-friends-corner-tablet-close"
-            onClick={() => setTabletFriendsOpen(false)}
-            aria-label="Close Friends Corner"
-            title="Close Friends Corner"
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          {loadingFriends ? (
-            <div className="main-empty-state">
-              <LoadingState />
-            </div>
-          ) : friendsError ? (
-            <div className="main-empty-state is-error">
-              <p>{friendsError}</p>
-              <button type="button" onClick={loadFriends}>Retry</button>
-            </div>
-          ) : orderedFriends.length === 0 ? (
-            <div className="main-empty-state">
-              <p>No friends found.</p>
-            </div>
-          ) : (
-            <div className="main-friends-list">
-              {orderedFriends.map((friend) => {
-                const friendId = Number(friend.userId);
-                const isExpanded = expandedFriendId === friendId;
-                const isClosing = closingFriendId === friendId;
-                const isTrapdoorVisible = isExpanded || isClosing;
-                const state = friendPostsState[friendId] || {};
-                const rows = Array.isArray(state.rows) ? state.rows : [];
-
-                return (
-                  <article key={`friend-row-${friendId}`} className={`main-friend-row${isExpanded ? " is-expanded" : ""}${isClosing ? " is-closing" : ""}`}>
-                    <div className="main-friend-sticky-shell">
-                      <button
-                        type="button"
-                        className="main-friend-sticky"
-                        onClick={() => onFriendToggle(friend)}
-                        aria-expanded={isExpanded}
-                      >
-                        <span className="main-friend-main">
-                          <span className="main-friend-avatar-wrap">
-                            {friend.profilePicture ? (
-                              <img src={friend.profilePicture} alt={friend.username || friend.displayName || "friend"} className="main-friend-avatar" />
-                            ) : (
-                              <span className="main-friend-avatar-fallback">
-                                {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                            <span className={`main-presence-dot status-${friend.presenceStatus || "offline"}`} />
-                          </span>
-
-                          <span className="main-friend-row-copy">
-                            <p>{friend.displayName || friend.username || `User ${friendId}`}</p>
-                            <span>@{friend.username || `user-${friendId}`}</span>
-                          </span>
-                        </span>
-                      </button>
-
-                      <div className="main-friend-row-status-bar">
-                        <button
-                          type="button"
-                          className={`main-friend-row-status-trigger${Number(friend.unseenCount || 0) > 0 ? " is-unseen" : ""}`}
-                          onClick={() => onFriendToggle(friend)}
-                          aria-expanded={isExpanded}
-                          aria-label={friend.hasPosted ? "Toggle friend activity" : "Toggle friend post history"}
-                        >
-                          {Number(friend.unseenCount || 0) > 0 ? (
-                            <span className="main-friend-unseen-pill">{friend.unseenCount} new</span>
-                          ) : (
-                            <span className="main-friend-row-status-note">{friend.hasPosted ? "No new activity" : "No posts yet"}</span>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className={`main-friend-trapdoor${isTrapdoorVisible ? " is-visible" : ""}${isExpanded ? " is-open" : ""}`}>
-                      <div className="main-friend-trapdoor-inner">
-                        {!friend.hasPosted ? (
-                          <p className="main-muted-copy">@{friend.username || "friend"} has not posted on Main yet.</p>
-                        ) : state.loading && rows.length === 0 ? (
-                          <LoadingState compact className="main-muted-copy" />
-                        ) : state.error ? (
-                          <p className="main-muted-copy">{state.error}</p>
-                        ) : rows.length === 0 ? (
-                          <p className="main-muted-copy">No post history available.</p>
-                        ) : (
-                          <div className="main-friend-post-list">
-                            {rows.map((post) => (
-                              <button
-                                key={`friend-post-${friendId}-${post.postId}`}
-                                type="button"
-                                className={`main-friend-post-entry${post.mediaUrl ? " is-media" : " is-tweet"}`}
-                                onClick={() => {
-                                  openFriendPost(friendId, post.postId, post);
-                                }}
-                              >
-                                {post.mediaUrl ? (
-                                  <>
-                                    <div className="main-friend-post-media-wrap">
-                                      <img
-                                        src={post.mediaUrl}
-                                        alt={post.text || "Shared media content"}
-                                        className="main-friend-post-media"
-                                        loading="lazy"
-                                      />
-                                    </div>
-                                    <p className="main-friend-post-caption">
-                                      <MentionRichText text={post.text || "Shared media on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-                                    </p>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div className="main-friend-post-tweet-head">
-                                      {friend.profilePicture ? (
-                                        <img
-                                          src={friend.profilePicture}
-                                          alt={friend.username || friend.displayName || "friend"}
-                                          className="main-friend-post-tweet-avatar"
-                                        />
-                                      ) : (
-                                        <span className="main-friend-post-tweet-avatar-fallback">
-                                          {String(friend.displayName || friend.username || "F").charAt(0).toUpperCase()}
-                                        </span>
-                                      )}
-                                      <span className="main-friend-post-tweet-author">
-                                        <strong>{friend.displayName || friend.username || `User ${friendId}`}</strong>
-                                        <small>@{friend.username || `user-${friendId}`}</small>
-                                      </span>
-                                    </div>
-                                    <p className="main-friend-post-tweet-body">
-                                      <MentionRichText text={post.text || "Shared a tweet on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
-                                    </p>
-                                  </>
-                                )}
-                                <span className="main-friend-post-meta">
-                                  {Number(post.likeCount || 0)} likes · {Number(post.commentCount || 0)} comments · {formatShortDate(post.createdAt)}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {state.hasMore ? (
-                          <button
-                            type="button"
-                            className="main-friend-load-more"
-                            onClick={() => loadFriendPosts(friendId, { append: true })}
-                            disabled={!!state.loadingMore}
-                          >
-                            {state.loadingMore ? "Loading..." : "Load older"}
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+          {friendsCornerContent}
         </aside>
       </div>
+
+      {isPhoneFeedLayout ? (
+        <MobileBottomSheet
+          open={mobileFriendsOpen}
+          title="Friends Corner"
+          kicker="Feed"
+          onClose={() => setMobileFriendsOpen(false)}
+          labelledBy="main-feed-mobile-friends-title"
+        >
+          <div className="main-feed-mobile-friends-sheet">
+            {friendsCornerContent}
+          </div>
+        </MobileBottomSheet>
+      ) : null}
 
       {isTabletFeedLayout ? (
         <div

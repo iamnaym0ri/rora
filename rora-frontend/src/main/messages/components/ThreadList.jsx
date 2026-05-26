@@ -1,7 +1,26 @@
 import { Plus, RefreshCcw } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
-import { threadAvatar, userLabel } from "../lib/messageNormalize.js";
+import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
 import LoadingState from "../../../components/LoadingState.jsx";
+
+function threadPreviewText(thread = {}) {
+  const unreadCount = Number(thread?.unreadCount || 0);
+  if (unreadCount > 5) return "5+ new messages";
+  if (unreadCount > 1) return `${unreadCount} new messages`;
+  if (unreadCount === 1) return "1 new message";
+
+  const lastMessage = thread?.lastMessage || {};
+  const body = String(lastMessage?.body || "").trim();
+  if (body && body !== "[attachment]") return body;
+
+  const media = messageMedia(lastMessage);
+  const hasImage = media.some((item) => isImageMime(item?.type) || isImageUrl(item?.url));
+  if (body === "[attachment]" || media.length > 0) {
+    return hasImage || media.length === 0 ? "sent a pic" : "sent a file";
+  }
+
+  return "No messages yet";
+}
 
 export default function ThreadList({
   loadingThreads,
@@ -139,7 +158,7 @@ export default function ThreadList({
                       <span>{name}</span>
                       {thread.unreadCount > 0 ? <small>{thread.unreadCount}</small> : null}
                     </div>
-                    <p>{thread.lastMessage?.body === "[attachment]" ? "Attachment sent" : (thread.lastMessage?.body || "No messages yet")}</p>
+                    <p>{threadPreviewText(thread)}</p>
                     <time>{formatShortDate(thread.lastMessage?.createdAt || thread.updatedAt)}</time>
                   </div>
                 </div>

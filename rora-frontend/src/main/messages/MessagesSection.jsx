@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Phone, PhoneIncoming, PhoneOff, Settings, Settings2, SquarePen } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Info, Phone, PhoneOff, Settings, Settings2, SquarePen, Video } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -41,6 +41,8 @@ import SharedPostOverlay from "./components/SharedPostOverlay.jsx";
 import SharedBoardCard from "./components/SharedBoardCard.jsx";
 import JoinVerseModal from "./components/JoinVerseModal.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
 const COMPOSER_MAX_HEIGHT = 176;
@@ -170,6 +172,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const { user } = useAuth();
   const { inboxFocusIntent, clearInboxFocusIntent, setComposerOpen, setVerseSettingsOpen } = useMain();
   const navigate = useNavigate();
+  const { isPhone } = useMobileViewport();
   const fileInputRef = useRef(null);
   const composerInputRef = useRef(null);
   const composerDraftsRef = useRef([]);
@@ -258,6 +261,15 @@ export default function MessagesSection({ versePriorityContext = null }) {
   const [groupTitle, setGroupTitle] = useState("");
   const [groupMembers, setGroupMembers] = useState([]);
   const [creatingGroup, setCreatingGroup] = useState(false);
+
+  // Phase 3 phone stack: thread list <-> active thread, plus details sheet.
+  // Only consulted while the shell is in phone mode (<600px).
+  const [phoneThreadOpen, setPhoneThreadOpen] = useState(false);
+  const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
+  const closePhoneThread = useCallback(() => {
+    setPhoneThreadOpen(false);
+    setPhoneDetailsOpen(false);
+  }, []);
   const {
     roomStatus,
     participants: roomParticipants,
@@ -477,6 +489,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
                 id: newest.id,
                 senderId: newest.senderId,
                 body: newest.body,
+                attachments: messageMedia(newest),
+                meta: newest.meta || {},
                 createdAt: newest.createdAt,
               },
               updatedAt: nextUpdatedAt,
@@ -598,6 +612,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
       const pending = sessionStorage.getItem("main.messages.openThreadId");
       if (pending) {
         pendingThreadIdRef.current = pending;
+        setPhoneThreadOpen(true);
         sessionStorage.removeItem("main.messages.openThreadId");
       }
     } catch {
@@ -618,6 +633,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
     );
     if (threadId) {
       pendingThreadIdRef.current = threadId;
+      setPhoneThreadOpen(true);
       setSelectedThreadId(threadId);
       setActiveMode("main");
       setLeftRailTab("dms");
@@ -906,6 +922,8 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     id: next.id,
                     senderId: next.senderId,
                     body: next.body,
+                    attachments: messageMedia(next),
+                    meta: next.meta || {},
                     createdAt: next.createdAt,
                   },
                   updatedAt: next.createdAt || row.updatedAt,
@@ -1102,6 +1120,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
       });
       const threadId = res.data?.thread?.id;
       if (threadId) {
+        setPhoneThreadOpen(true);
         setActiveMode("main");
         setLeftRailTab("dms");
         setSelectedThreadId(threadId);
@@ -1139,6 +1158,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
       setGroupMembers([]);
       setGroupTitle("");
       if (id) {
+        setPhoneThreadOpen(true);
         setActiveMode("main");
         setLeftRailTab("dms");
         setSelectedThreadId(id);
@@ -1154,6 +1174,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
 
   const openMainThread = useCallback((threadId) => {
     if (!threadId) return;
+    setPhoneThreadOpen(true);
     setActiveMode("main");
     setLeftRailTab("dms");
     setSelectedThreadId(threadId);
@@ -1188,6 +1209,14 @@ export default function MessagesSection({ versePriorityContext = null }) {
     }
     await loadLookIntoThread(row, { since: null, markReadOnLoad: true });
   }, [loadLookIntoThread]);
+
+  // Phone-only: opening a Look Into row from the list pushes the active-thread
+  // screen. Auto-open/tab-switch paths keep using openLookIntoThread directly
+  // so they stay on the list screen.
+  const openLookIntoThreadFromList = useCallback((row, options = {}) => {
+    setPhoneThreadOpen(true);
+    return openLookIntoThread(row, options);
+  }, [openLookIntoThread]);
 
   useEffect(() => {
     if (leftRailTab !== "lookInto" || activeMode !== "lookInto") return;
@@ -1674,7 +1703,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
     if (closeOverlay) setVcOverlayOpen(false);
   }, [clearRoomError, disconnectRoom]);
 
-  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null) => {
+  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false } = {}) => {
     const tokenStatus = String(payload?.status || "").trim().toLowerCase();
     if (tokenStatus === "provider_not_configured") {
       setCallNotice(noticeFromTokenStatus(tokenStatus, "Voice provider not configured."));
@@ -1710,22 +1739,22 @@ export default function MessagesSection({ versePriorityContext = null }) {
       token,
       roomName,
       micEnabled: true,
-      camEnabled: false,
+      camEnabled: !!camEnabled,
     });
     if (!connected?.ok) {
       setCallNotice("Voice room connection failed. Retry from the room overlay.");
       return { ok: false, status: "connect_failed" };
     }
-    setCallNotice("Connected to voice room.");
+    setCallNotice(camEnabled ? "Connected to video room." : "Connected to voice room.");
     return { ok: true, status: tokenStatus };
   }, [connectRoom]);
 
-  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null) => {
+  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false } = {}) => {
     const tokenRes = await axios.post("/rora/main/calls/token", {
       sessionId,
       ...(scopeParams || {}),
     });
-    return connectToTokenRoom(tokenRes.data || {}, fallbackSession);
+    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled });
   }, [connectToTokenRoom]);
 
   const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
@@ -1772,7 +1801,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
     return () => clearInterval(timer);
   }, [activeCallThreadId, clearVcRoomState, isHidden, refreshActiveCall]);
 
-  const startCall = useCallback(async () => {
+  const startCall = useCallback(async ({ camEnabled = false } = {}) => {
     if (!activeCallThreadId) return;
     const scopeParams = buildCallScopeParams();
     if (!scopeParams) {
@@ -1794,7 +1823,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
       setCallSession(created.data?.session || { id: sessionId, ...scopeParams, thread_id: String(activeCallThreadId) });
 
       await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
-      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null);
+      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null, { camEnabled });
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
       const failure = normalizeCallFailure(error, "Failed to start call.");
@@ -1806,7 +1835,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
     }
   }, [acquireTokenAndConnect, activeCallThreadId, buildCallScopeParams, refreshActiveCall]);
 
-  const joinCall = useCallback(async () => {
+  const joinCall = useCallback(async ({ camEnabled = false } = {}) => {
     if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
       setVcOverlayOpen(true);
       return;
@@ -1825,7 +1854,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
         ...scopeParams,
       });
       setCallSession(activeCall);
-      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall);
+      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall, { camEnabled });
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
       const failure = normalizeCallFailure(error, "Failed to join call.");
@@ -1844,6 +1873,23 @@ export default function MessagesSection({ versePriorityContext = null }) {
     refreshActiveCall,
     roomStatus,
   ]);
+
+  // Single entry-point: tap voice/video. If a call exists join it; otherwise start one.
+  const handleVoiceCallClick = useCallback(() => {
+    if (activeCall?.id || ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id)) {
+      void joinCall({ camEnabled: false });
+      return;
+    }
+    void startCall({ camEnabled: false });
+  }, [activeCall?.id, callSession?.id, joinCall, roomStatus, startCall]);
+
+  const handleVideoCallClick = useCallback(() => {
+    if (activeCall?.id || ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id)) {
+      void joinCall({ camEnabled: true });
+      return;
+    }
+    void startCall({ camEnabled: true });
+  }, [activeCall?.id, callSession?.id, joinCall, roomStatus, startCall]);
 
   const leaveCurrentCall = useCallback(async () => {
     const scopeParams = buildCallScopeParams();
@@ -2129,6 +2175,10 @@ export default function MessagesSection({ versePriorityContext = null }) {
     )
   ) ? composerReply : null;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
+  // Phone stack screen: active-thread view is shown only when the user pushed
+  // into a thread AND there is a conversation to render. Otherwise the phone
+  // shows the thread list. Desktop/tablet ignore this entirely.
+  const phoneThreadScreen = isPhone && phoneThreadOpen && showComposer;
   const panelConversationTitle = activeMode === "main"
     ? (selectedMainThreadName || "No thread")
     : (() => {
@@ -2221,9 +2271,12 @@ export default function MessagesSection({ versePriorityContext = null }) {
   }, [cycleTabletLookIntoVerse, tabletCollapsedRailMode]);
 
   return (
-    <section className="main-section main-messages-section">
+    <section className={`main-section main-messages-section${isPhone ? " is-phone-messages" : ""}`} data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}>
       <div className="main-messages-layout">
-        <div className={`main-messaging-core${isTabletMessagesLayout ? " is-tablet-layout" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-rail-expanded" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-rail-collapsed" : ""}`}>
+        <div
+          className={`main-messaging-core${isTabletMessagesLayout ? " is-tablet-layout" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-rail-expanded" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-rail-collapsed" : ""}`}
+          data-phone-view={isPhone ? (phoneThreadScreen ? "thread" : "list") : undefined}
+        >
           <aside
             className={`main-messages-left${isTabletMessagesLayout ? " is-tablet-rail" : ""}${isTabletMessagesLayout && !tabletRailExpanded ? " is-tablet-collapsed" : ""}${isTabletMessagesLayout && tabletRailExpanded ? " is-tablet-expanded" : ""}`}
             data-collapsed-mode={tabletCollapsedRailMode}
@@ -2350,7 +2403,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     groupedRows={groupedLookInto}
                     activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
                     activeThread={activeMode === "lookInto" ? lookIntoThread : null}
-                    onOpenThread={openLookIntoThread}
+                    onOpenThread={openLookIntoThreadFromList}
                     onEnterVerse={enterVerseMessaging}
                     replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
                     activeSelectedTarget={activeMode === "lookInto" ? activeLookIntoSelectedTarget : null}
@@ -2370,6 +2423,16 @@ export default function MessagesSection({ versePriorityContext = null }) {
             ) : (
               <>
                 <header className={`main-chat-head${activeMode === "lookInto" ? " is-look-into-chat" : ""}`}>
+                  {isPhone ? (
+                    <button
+                      type="button"
+                      className="main-messages-mobile-back"
+                      onClick={closePhoneThread}
+                      aria-label="Back to conversations"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                  ) : null}
                   <div className="main-chat-head-main">
                     {activeMode === "main" ? (
                       <>
@@ -2400,6 +2463,16 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     )}
                   </div>
                   <div className={`main-chat-head-right${activeMode === "lookInto" ? " is-look-into-only" : ""}`}>
+                    {isPhone ? (
+                      <button
+                        type="button"
+                        className="main-messages-mobile-detail-btn"
+                        onClick={() => setPhoneDetailsOpen(true)}
+                        aria-label="Conversation details"
+                      >
+                        <Info size={16} />
+                      </button>
+                    ) : null}
                     {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
                       <button
                         type="button"
@@ -2411,22 +2484,40 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     ) : null}
                     {activeMode === "main" ? (
                       <div className="main-vc-ready main-vc-ready-inline">
-                        <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : (activeCall?.participantCount ? `${activeCall.participantCount} in call` : "Voice Call")}</p>
+                        {(roomParticipants.length > 0 || activeCall?.participantCount) ? (
+                          <p>{roomParticipants.length > 0 ? `${roomParticipants.length} in call` : `${activeCall.participantCount} in call`}</p>
+                        ) : null}
                         <div className="main-vc-actions">
-                          <button type="button" onClick={startCall} disabled={callBusy || !activeCallThreadId}>
-                            <Phone size={12} /> Start
+                          <button
+                            type="button"
+                            className="main-vc-icon-btn"
+                            onClick={handleVoiceCallClick}
+                            disabled={callBusy || !activeCallThreadId}
+                            aria-label={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
+                            title={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
+                          >
+                            <Phone size={16} />
                           </button>
-                          <button type="button" onClick={joinCall} disabled={callBusy || (!activeCall?.id && !hasRoomHandle)}>
-                            <PhoneIncoming size={12} /> {hasRoomHandle ? "Open room" : "Join"}
+                          <button
+                            type="button"
+                            className="main-vc-icon-btn"
+                            onClick={handleVideoCallClick}
+                            disabled={callBusy || !activeCallThreadId}
+                            aria-label={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
+                            title={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
+                          >
+                            <Video size={16} />
                           </button>
                           {callCreatedByMe ? (
                             <button
                               type="button"
-                              className="is-danger"
+                              className="main-vc-icon-btn is-danger"
                               onClick={cancelCall}
                               disabled={callBusy || (!activeCall?.id && !callSession?.id)}
+                              aria-label="End call"
+                              title="End call"
                             >
-                              <PhoneOff size={12} /> End
+                              <PhoneOff size={16} />
                             </button>
                           ) : null}
                         </div>
@@ -2915,6 +3006,75 @@ export default function MessagesSection({ versePriorityContext = null }) {
         onJoin={handleJoinVerseFromBoard}
         onClose={() => setJoinVerseModal(null)}
       />
+
+      {isPhone ? (
+        <MobileBottomSheet
+          open={phoneDetailsOpen && showComposer}
+          title="Conversation"
+          kicker="Details"
+          onClose={() => setPhoneDetailsOpen(false)}
+          labelledBy="main-messages-mobile-detail-title"
+        >
+          <div className="main-messages-mobile-detail-sheet">
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Conversation</p>
+              <h4 className={activeMode === "lookInto" ? (activeLookIntoVerseMeta?.fontClass || "") : ""}>
+                {panelConversationTitle}
+              </h4>
+              <small>{panelConversationMeta}</small>
+            </div>
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Messaging Status</p>
+              <div className="main-thread-detail-stat">
+                <span>Replies</span>
+                <strong className={composerCanReply ? "is-good" : "is-muted"}>
+                  {composerCanReply ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Media Uploads</span>
+                <strong className={composerCanSendMedia ? "is-good" : "is-muted"}>
+                  {composerCanSendMedia ? "Enabled" : "Blocked"}
+                </strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Realtime</span>
+                <strong className={panelRealtimeTone}>{panelRealtimeStatus}</strong>
+              </div>
+            </div>
+
+            <div className="main-thread-detail-card">
+              <p className="main-thread-detail-title">Call State</p>
+              <div className="main-thread-detail-stat">
+                <span>Status</span>
+                <strong>{panelCallStatus}</strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Participants</span>
+                <strong>{panelParticipants}</strong>
+              </div>
+              <div className="main-thread-detail-stat">
+                <span>Room</span>
+                <strong className="is-muted">{panelRoomName}</strong>
+              </div>
+            </div>
+
+            {activeMode === "lookInto" && (composerCanEnterVerse || lookIntoVerseComingSoon) ? (
+              <button
+                type="button"
+                className="main-inline-btn main-messages-mobile-detail-enter"
+                onClick={() => {
+                  setPhoneDetailsOpen(false);
+                  enterVerseMessaging();
+                }}
+              >
+                {lookIntoVerseComingSoon ? "Coming soon" : <>Enter Verse <ArrowUpRight size={14} /></>}
+              </button>
+            ) : null}
+          </div>
+        </MobileBottomSheet>
+      ) : null}
     </section>
   );
 }

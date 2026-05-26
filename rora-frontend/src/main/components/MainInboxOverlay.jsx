@@ -82,6 +82,7 @@ export default function MainInboxOverlay({
   onDismissBatch,
   onAction,
   onMarkAllRead,
+  mobileMode = false,
 }) {
   const panelRef = useRef(null);
   const [position, setPosition] = useState({
@@ -195,8 +196,8 @@ export default function MainInboxOverlay({
   return (
     <aside
       id="main-inbox-overlay"
-      className="main-inbox-overlay"
-      style={{
+      className={`main-inbox-overlay${mobileMode ? " is-mobile-sheet" : ""}`}
+      style={mobileMode ? undefined : {
         top: `${position.top}px`,
         left: `${position.left}px`,
         width: `${position.width}px`,

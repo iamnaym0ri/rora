@@ -2797,6 +2797,48 @@ export async function insertVerseInstance(row) {
   return data;
 }
 
+// Suggestion #1 from the recipe-instance architecture review.
+// Wraps verses INSERT + verse_recipe_instances INSERT + room/channel
+// seeding in a single Postgres transaction via the
+// public.create_verse_with_recipe_instance RPC. The caller still does the
+// JS-side compile/validate and resolves recipe identity; this call only
+// performs the multi-table write atomically.
+//
+// Returns { verse_id, recipe_instance_id, room_ids[], channel_ids[] }.
+// Throws on RPC error or missing function (un-migrated env). Callers can
+// catch and fall back to the legacy sequential-insert path.
+export async function createVerseWithRecipeInstance({
+  ownerUserId,
+  slug,
+  templateKey,
+  visibility,
+  status = "active",
+  isPredefined = false,
+  builderConfig,
+  compiledPayload,
+  payloadVersion = 1,
+  governance = null,
+  recipeIdentity = null,
+  roomSeeds = [],
+}) {
+  const { data, error } = await supabase.rpc("create_verse_with_recipe_instance", {
+    p_owner_user_id:    ownerUserId != null ? Number(ownerUserId) : null,
+    p_slug:             slug,
+    p_template_key:     templateKey,
+    p_visibility:       visibility,
+    p_status:           status,
+    p_is_predefined:    !!isPredefined,
+    p_builder_config:   builderConfig || {},
+    p_compiled_payload: compiledPayload || {},
+    p_payload_version:  Number.isFinite(payloadVersion) ? payloadVersion : 1,
+    p_governance:       governance,
+    p_recipe_identity:  recipeIdentity,
+    p_room_seeds:       Array.isArray(roomSeeds) ? roomSeeds : [],
+  });
+  if (error) throw error;
+  return data || null;
+}
+
 export async function fetchVerseById(verseId) {
   const { data, error } = await supabase
     .from("verses")
@@ -3350,7 +3392,7 @@ export async function insertVerseRoom({ verseId, name, topic, isPrivate, created
 // extra dimension on verse_chat_messages.
 
 const VERSE_CHANNEL_SELECT_COLS =
-  "id, room_id, verse_id, slug, name, kind, topic, write_policy, read_policy, posting_mode, sort_index, status, created_by, created_at, updated_at";
+  "id, room_id, verse_id, slug, name, kind, topic, write_policy, read_policy, posting_mode, sort_index, status, created_by, created_at, updated_at, recipe_instance_id, recipe_origin_key, recipe_origin_kind";
 
 export async function insertVerseChannel({
   roomId, verseId, slug, name, kind, topic, writePolicy, readPolicy, postingMode, sortIndex = 0, createdBy,
@@ -3969,6 +4011,10 @@ export async function sendRoomMessageByRoomId({
   // When supplied, persists the message as part of that channel so the
   // Channel Hub recipe can fetch by channel_id without parsing channel_key.
   channelId = null,
+  // Recipe instance soft link. Stamps the message so even after channel
+  // renames/archives we can trace it back to a recipe instance for
+  // analytics and the chat disappearance debugging trail. Nullable.
+  recipeInstanceId = null,
 }) {
   const insertRow = {
     verse_type: verseType,
@@ -3981,12 +4027,13 @@ export async function sendRoomMessageByRoomId({
     media_type: mediaType,
   };
   if (channelId != null) insertRow.channel_id = channelId;
+  if (recipeInstanceId != null) insertRow.recipe_instance_id = recipeInstanceId;
 
   const { data, error } = await supabase
     .from("verse_chat_messages")
     .insert([insertRow])
     .select(`
-      id, verse_type, channel_key, room_id, channel_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
+      id, verse_type, channel_key, room_id, channel_id, recipe_instance_id, sender_subaccount_id, content, reply_to_message_id, media_url, media_type, created_at,
       sender:verse_sub_accounts!verse_chat_messages_sender_subaccount_id_fkey (id, profiledata)
     `)
     .single();

@@ -43,6 +43,7 @@ export default function MainComposerOverlay({
   onClose,
   onPublished,
   onNavigateProfile,
+  mobileMode = false,
 }) {
   const composer = useComposerState({ open });
   const mediaEdits = useMediaEdits();
@@ -363,7 +364,7 @@ export default function MainComposerOverlay({
 
   return (
     <div
-      className="main-composer-overlay"
+      className={`main-composer-overlay${mobileMode ? " is-mobile-sheet" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label="Create on Main"
@@ -372,7 +373,7 @@ export default function MainComposerOverlay({
         closeWithGuard();
       }}
     >
-      <div className="main-composer-shell" onMouseDown={(event) => event.stopPropagation()}>
+      <div className={`main-composer-shell${mobileMode ? " is-mobile-sheet" : ""}`} onMouseDown={(event) => event.stopPropagation()}>
         <ComposerProgressHeader
           stepIndex={composer.state.stepIndex}
           onClose={closeWithGuard}

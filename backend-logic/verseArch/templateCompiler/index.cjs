@@ -24,6 +24,27 @@ const {
   validateBehaviorEntry,
   validateBehaviorsArray,
 } = require('./behaviorContract.cjs');
+// Channel Hub v2 variant pass — façade-level builder catalog API. The
+// creator flow (/verses/builder/catalog) and the dry-run preview endpoint
+// (/verses/builder/compile-preview) both go through these so the recipe-
+// first builder UI cannot drift from what the compiler actually emits.
+const {
+  listArchetypeOptions,
+  listRecipeOptions,
+  resolveRecipeSelection,
+} = require('./diversityCatalog.cjs');
+// Verse Creator Production-Grade Backend Pass (2026-05-22):
+//   listBuilderCatalog now returns the versioned v2 catalog shape — the
+//   compiler-truth tree from diversityCatalog merged with user-facing
+//   presentation metadata (menu copy, visual blueprints, design options).
+//   The frontend reads this exact shape; no React copy hardcoding needed.
+const { listBuilderCatalog, CATALOG_VERSION } = require('./builderCatalog.cjs');
+// Verse Creator Production-Grade Backend Pass (2026-05-22):
+//   buildProgressBuild turns a compiled+validated payload into the public
+//   `progressBuild` contract consumed by `POST /verses/builder/compile-
+//   preview`. The frontend uses this to render the accumulated build
+//   preview at every step without walking the raw manifest.
+const { buildProgressBuild } = require('./builderPreview.cjs');
 
 module.exports = {
   compileVersePayload,
@@ -35,4 +56,10 @@ module.exports = {
   getBehaviorPolicyDefaults,
   validateBehaviorEntry,
   validateBehaviorsArray,
+  listArchetypeOptions,
+  listRecipeOptions,
+  listBuilderCatalog,
+  CATALOG_VERSION,
+  resolveRecipeSelection,
+  buildProgressBuild,
 };

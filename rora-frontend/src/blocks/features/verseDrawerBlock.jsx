@@ -181,6 +181,19 @@ export default function VerseDrawerBlock({ ui, items }) {
     closeDrawer();
   };
 
+  // parking3 — Phone parity. On phone (<=640px) the member rail
+  // (region-right), command panel, design, and owner-settings strip
+  // controls are CSS-hidden, leaving the drawer as the only phone-reachable
+  // hub surface. These entries restore access by firing the SAME existing
+  // intents desktop/tablet use. We deliberately do NOT call closeDrawer():
+  // each of these intents replaces overlayOverride (member list / command
+  // panel / design sheet) or navigates (verse settings), so the new surface
+  // supersedes the drawer. emitIntent runs synchronously, so a trailing
+  // CLOSE_OVERLAY would tear the freshly-opened surface back down.
+  const openHubUtility = (intentType) => {
+    emitIntent({ type: intentType, from: "VerseDrawerBlock", payload: {} });
+  };
+
   if (!channelHubMode) {
     return (
       <div className="v-drawer" data-role="verse-drawer">
@@ -270,6 +283,50 @@ export default function VerseDrawerBlock({ ui, items }) {
               </button>
             );
           })}
+      </div>
+
+      <div className="v-drawer-mobile-utilities" data-role="drawer-mobile-utilities">
+        <div className="v-drawer-section-label">MORE</div>
+        <button
+          type="button"
+          className="v-drawer-utility"
+          data-role="drawer-members"
+          onClick={() => openHubUtility("OPEN_MEMBER_LIST")}
+        >
+          <span className="v-drawer-utility-glyph" aria-hidden="true">◉</span>
+          <span className="v-drawer-utility-name">Members</span>
+        </button>
+        <button
+          type="button"
+          className="v-drawer-utility"
+          data-role="drawer-command"
+          onClick={() => openHubUtility("OPEN_COMMAND_PANEL")}
+        >
+          <span className="v-drawer-utility-glyph" aria-hidden="true">⌘</span>
+          <span className="v-drawer-utility-name">Command Center</span>
+        </button>
+        {isOwner && (
+          <>
+            <button
+              type="button"
+              className="v-drawer-utility"
+              data-role="drawer-design"
+              onClick={() => openHubUtility("OPEN_DESIGN_CUSTOMIZE_SHEET")}
+            >
+              <span className="v-drawer-utility-glyph" aria-hidden="true">✎</span>
+              <span className="v-drawer-utility-name">Design</span>
+            </button>
+            <button
+              type="button"
+              className="v-drawer-utility"
+              data-role="drawer-settings"
+              onClick={() => openHubUtility("OPEN_VERSE_SETTINGS")}
+            >
+              <span className="v-drawer-utility-glyph" aria-hidden="true">⚙</span>
+              <span className="v-drawer-utility-name">Verse settings</span>
+            </button>
+          </>
+        )}
       </div>
 
       {resolvedItems.some((i) => i.type === "channelHubOwnerAction") && (

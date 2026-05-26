@@ -409,7 +409,27 @@ const BLOCK_ALLOWLIST = {
     // does not emit this directly into a region today.
     configurable: ['suggestedChannels', 'chatroomSlug', 'isOwner'],
     locked:       []
-  }
+  },
+
+  // Channel Hub variant navigation renderers. Each one is a self-verse-only
+  // block emitted by the channel_hub compiler when the active variant's
+  // route shape declares the matching region (`tabs` or `footer`). The
+  // frontend resolves these alongside `channelList` via the recipe's
+  // navigationModel slot; they consume the same `suggestedChannels` data
+  // surface the regular channelList does so a variant without channelList
+  // never silently loses its variant suggestions.
+  channelTopTabs: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       ['behavior.recipe']
+  },
+  channelPills: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       ['behavior.recipe']
+  },
+  bottomTabs: {
+    configurable: ['ui.title', 'ui.subtitle'],
+    locked:       ['behavior.recipe']
+  },
 };
 
 module.exports = {

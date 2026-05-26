@@ -653,6 +653,15 @@ function buildManifest({
       // The recipe is a CORE not a fixed flow; tasks are starter-overridable
       // per gap report §8.1 + core spec §3.6.
       firstRunTasks: buildFirstRunTasks(recipe, recipeStarter),
+      // Channel Hub v2 variant pass — canonical resolved suggested-channel
+      // list. The route assembly threads this exact array into whatever
+      // navigation renderer the variant emits (channelList / channelTopTabs
+      // / channelPills / bottomTabs). Variants that emit no channel-nav
+      // renderer at all still surface their suggestions through this field
+      // (and through `runtime.recipeStateSeed.suggestedChannels` below) so
+      // a recipe-state subscriber, owner setup block, or drawer can offer
+      // accept-to-create without re-resolving the variant cluster.
+      suggestedChannelsResolved: buildResolvedSuggestedChannels(recipeStarter, variant),
       starterStructure: recipeStarter ? {
         chatrooms: (recipeStarter.chatrooms || []).map((r) => ({
           slug:       String(r.slug || ''),
@@ -794,6 +803,15 @@ function buildManifest({
         variant,
         designProfile,
       }),
+      // Channel Hub v2 variant pass — recipe-state hydration seed. The
+      // frontend recipe-state slice reads this on first paint so members
+      // see the variant's suggested-channel cluster even before the live
+      // recipeState fetch resolves. Renderer-agnostic by design: this is
+      // the same array the channelList / channelTopTabs / channelPills /
+      // bottomTabs blocks consume via `props.data.suggestedChannels`.
+      recipeStateSeed: recipeKey ? {
+        suggestedChannels: buildResolvedSuggestedChannels(recipeStarter, variant),
+      } : null,
     },
     capabilities: {
       boards:        features.boards === true,
@@ -1370,6 +1388,50 @@ function buildThemeTokens(recipe, styleProfile, archetype) {
     radiusRow:        String(recipeTokens.radiusRow       || '8px'),
     radiusGlyph:      String(recipeTokens.radiusGlyph     || '10px'),
   };
+}
+
+// Channel Hub v2 variant pass — resolved suggested-channel list. Combines
+// the starter's own suggestedChannels with the variant's suggestedCluster
+// in a renderer-agnostic shape. The same array is threaded into:
+//   - manifest.recipe.suggestedChannelsResolved   (canonical declaration)
+//   - manifest.runtime.recipeStateSeed.suggestedChannels (hydrate seed)
+//   - the channel-nav feature blocks' `props.data.suggestedChannels`
+// Slug collisions resolve in favor of the starter so a deliberate per-
+// starter override is never silently shadowed by the variant cluster.
+function buildResolvedSuggestedChannels(recipeStarter, variant) {
+  const starterSuggested = (recipeStarter && Array.isArray(recipeStarter.suggestedChannels))
+    ? recipeStarter.suggestedChannels
+    : [];
+  const variantSuggested = (variant && Array.isArray(variant.suggestedCluster))
+    ? variant.suggestedCluster
+    : [];
+  const seen = new Set();
+  const out = [];
+  for (const s of starterSuggested) {
+    if (!s || typeof s !== 'object') continue;
+    const slug = String(s.slug || '').toLowerCase();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push({
+      slug:   String(s.slug || ''),
+      kind:   String(s.kind || 'text'),
+      reason: String(s.reason || ''),
+      source: 'starter',
+    });
+  }
+  for (const s of variantSuggested) {
+    if (!s || typeof s !== 'object') continue;
+    const slug = String(s.slug || '').toLowerCase();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push({
+      slug:   String(s.slug || ''),
+      kind:   String(s.kind || 'text'),
+      reason: String(s.reason || ''),
+      source: 'variant',
+    });
+  }
+  return out;
 }
 
 // PHASE 11UX v2 — First-run owner tasks. Emitted onto the manifest as
@@ -2050,16 +2112,11 @@ function buildMessagesRoute({
     // suggested cluster so two variants on the same starter still surface
     // distinct prompts (e.g. friend_group adds 'plans', creator_fan_hub
     // adds 'fan-art'). Slug collisions resolve in favor of the starter.
-    const starterSuggested = (recipeStarter && Array.isArray(recipeStarter.suggestedChannels))
-      ? recipeStarter.suggestedChannels.slice()
-      : [];
-    const variantSuggested = (variant && Array.isArray(variant.suggestedCluster))
-      ? variant.suggestedCluster
-      : [];
-    const starterSlugs = new Set(starterSuggested.map((s) => String(s.slug || '').toLowerCase()));
-    const combinedSuggestions = starterSuggested.concat(
-      variantSuggested.filter((s) => !starterSlugs.has(String(s.slug || '').toLowerCase()))
-    );
+    // Channel Hub v2 variant pass — shared resolver. Same array reaches the
+    // canonical manifest surface, the recipe-state seed, and every channel-
+    // nav renderer below, so variants without a channelList still surface
+    // their suggestions through whatever renderer the variant emits.
+    const combinedSuggestions = buildResolvedSuggestedChannels(recipeStarter, variant);
 
     const channelListFeature = {
       type: 'channelList',
@@ -2152,6 +2209,10 @@ function buildMessagesRoute({
           verseType: verseTypeNs,
           activeChatroomSlug: firstRoom ? firstRoom.slug : null,
           channels: firstRoom ? firstRoom.channels || [] : [],
+          // Channel Hub v2 variant pass — same renderer-agnostic suggestion
+          // list every channel-nav block reads. Variants that emit pills or
+          // tabs instead of channelList still surface their variant cluster.
+          suggestedChannels: combinedSuggestions,
         },
         behavior: { recipe: 'channel_hub' },
       },
@@ -2161,6 +2222,10 @@ function buildMessagesRoute({
       ...channelTabsFeature,
       type: 'channelPills',
       order: 2,
+      props: {
+        ...channelTabsFeature.props,
+        data: { ...channelTabsFeature.props.data },
+      },
     };
 
     const bottomTabsFeature = {
@@ -2169,7 +2234,15 @@ function buildMessagesRoute({
       region: 'footer',
       props: {
         ui: withShellUi({ title: 'Tabs' }, shell, 'sidebar'),
-        data: { verseType: verseTypeNs },
+        data: {
+          verseType: verseTypeNs,
+          activeChatroomSlug: firstRoom ? firstRoom.slug : null,
+          channels: firstRoom ? firstRoom.channels || [] : [],
+          // Channel Hub v2 variant pass — friend_group's only channel-nav
+          // renderer is bottomTabs; it must surface the variant suggestions
+          // ('plans' etc.) the same way channelList does for large variants.
+          suggestedChannels: combinedSuggestions,
+        },
         behavior: { recipe: 'channel_hub' },
       },
     };
@@ -2435,6 +2508,23 @@ function validateConfig(schema, config) {
 
 module.exports = {
   compileVersePayload,
+  // Verse Creator Production-Grade Backend Pass (2026-05-22):
+  //   builderCatalog.cjs reads the design token tables when materializing
+  //   the catalog's `designOptions`. Exposing them read-only keeps the
+  //   compiler the single source of token truth while letting the catalog
+  //   API surface user-facing labels alongside the resolved tokens.
+  DESIGN_TOKEN_TABLES: {
+    palettes:        DESIGN_PALETTE_TOKENS,
+    surfaces:        DESIGN_SURFACE_TOKENS,
+    densities:       DESIGN_DENSITY_TOKENS,
+    typography:      DESIGN_TYPOGRAPHY_TOKENS,
+    railStyles:      DESIGN_RAIL_TOKENS,
+    channelRowStyles:DESIGN_CHANNEL_ROW_TOKENS,
+    memberRailStyles:DESIGN_MEMBER_RAIL_TOKENS,
+    navigationSkins: DESIGN_NAV_SKINS,
+    presets:         DESIGN_PRESETS,
+  },
+  listDesignPresets,
   // Test surface: exposed only for the channel-hub-account contract test
   // suite, which exercises the resolver without driving a full compile.
   __test: { buildChannelHubAccountPolicy },

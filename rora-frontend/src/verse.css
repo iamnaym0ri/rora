@@ -16914,3 +16914,83 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     text-align: left;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   PHASE 7 — VERSE RUNTIME MOBILE ROOT + GENERIC OVERLAY HARDENING
+   ----------------------------------------------------------------------------
+   `.rora-verse-runtime.is-phone` is the runtime-owned phone marker, set by
+   verseNav.jsx via useMobileViewport (<600px). It is intentionally NOT
+   `.main-shell-root.is-phone` — the Verse runtime is a separate world and
+   never renders Main's five-slot bottom dock.
+
+   On desktop/tablet the wrapper is `display:contents` (zero layout impact, so
+   established PC/tablet runtime + Channel Hub layouts are untouched). Below
+   600px it becomes a real box so useKeyboardInset can publish
+   `--mobile-keyboard-inset` for descendants (e.g. the Channel Hub composer).
+
+   All phone runtime CSS lives under `@media (max-width: 599.98px)` and hangs
+   off this marker. No broad `.chat`/`.room`/`.member` rules. No tablet-query
+   or desktop edits. MAIN_TABLET_MEDIA_QUERY is never referenced here.
+   ════════════════════════════════════════════════════════════════════════ */
+.rora-verse-runtime {
+  display: contents;
+}
+
+@media (max-width: 599.98px) {
+  .rora-verse-runtime.is-phone {
+    display: block;
+    --verse-safe-top: env(safe-area-inset-top, 0px);
+    --verse-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mobile-keyboard-inset: 0px;
+  }
+
+  /* Entering / loading screen stays full-bleed and safe-area aware. */
+  .rora-verse-runtime.is-phone .verse-nav-loading-screen {
+    padding: calc(var(--verse-safe-top) + 16px) 18px calc(var(--verse-safe-bottom) + 16px);
+  }
+
+  .rora-verse-runtime.is-phone :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]) {
+    font-size: 16px !important;
+  }
+
+  /* ── Generic runtime overlay → bottom sheet ────────────────────────────
+     Every runtime overlay (drawer, action sheets, member/account/invite/
+     command/room+channel CRUD) renders through Verse.jsx's
+     `.v-overlay-root .v-overlay-panel`. On phone, modal-variant panels pin to
+     the bottom as a thumb-reachable sheet, lifting above the OS keyboard via
+     `--mobile-keyboard-inset` on the root. The Channel-Hub account sheet keeps
+     its own <=767px treatment (`.v-overlay-ch-account`) and is excluded here;
+     the dense owner admin panel goes full-screen instead of a squished sheet. */
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal,
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-popover {
+    place-items: end stretch;
+    padding: 0 0 var(--mobile-keyboard-inset, 0px);
+  }
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner),
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-popover > .v-overlay-panel {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: auto !important;
+    max-height: min(90dvh, calc(100dvh - var(--verse-safe-top) - 12px)) !important;
+    margin: 0 !important;
+    place-self: end stretch !important;
+    border-radius: 18px 18px 0 0 !important;
+    padding-bottom: calc(var(--verse-safe-bottom) + 8px) !important;
+    overflow-y: auto;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Dense owner admin workspace → full-screen on phone. */
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel.v-overlay-panel--verse-owner {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    place-self: stretch !important;
+    border-radius: 0 !important;
+  }
+}

@@ -16,6 +16,13 @@ import { ImageI, MessageS, OverviewS, PersonalS, SparklesI, UserI } from "./asse
 import { isVerseRouteAuthorized, normalizeVerseAvailabilityKey } from "./main/utils/verseAvailability.js";
 import { getSafeNavigationTarget, parseAllowedOrigins, toClientPath } from "./main/utils/safeNavigation.js";
 import { MAIN_TABLET_MEDIA_QUERY } from "./main/utils/tabletMedia.js";
+// PHASE 7 — Verse Runtime mobile hardening. Reuse the Phase 1 mobile
+// primitives WITHOUT borrowing Main's `.main-shell-root.is-phone` chrome.
+// `useMobileViewport` only reads the <600px media query; `useKeyboardInset`
+// publishes `--mobile-keyboard-inset` onto the runtime root so the Channel
+// Hub composer can lift above the OS keyboard. Neither touches Main state.
+import useMobileViewport from "./main/mobile/useMobileViewport.js";
+import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
 import "./verseNav.css";
 
 const AESTHETIC_TABLET_CLOSE_UI_EVENT = "rora:aesthetic-tablet-close-ui";
@@ -414,6 +421,19 @@ export default function VerseNav() {
   const navigate = useNavigate();
   const [isTabletViewport, setIsTabletViewport] = useState(false);
   const [shareSheetTarget, setShareSheetTarget] = useState(null);
+
+  // PHASE 7 — Verse Runtime phone marker. `.rora-verse-runtime.is-phone` is
+  // the runtime-owned phone root (distinct from Main's `.main-shell-root`).
+  // All runtime phone CSS hangs off it; below 600px it lets the keyboard
+  // hook write `--mobile-keyboard-inset` onto a real box (display:contents
+  // on desktop/tablet keeps the wrapper layout-invisible there).
+  const { isPhone: isVersePhone } = useMobileViewport();
+  const verseRuntimeRef = useRef(null);
+  useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
+  const verseRuntimeClassName = useMemo(
+    () => ["rora-verse-runtime", isVersePhone ? "is-phone" : ""].filter(Boolean).join(" "),
+    [isVersePhone]
+  );
 
   useEffect(() => {
     const mql = window.matchMedia(MAIN_TABLET_MEDIA_QUERY);
@@ -4277,15 +4297,17 @@ export default function VerseNav() {
     const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
 
     return (
-      <div className="verse-nav-loading-screen" role="status" aria-live="polite" aria-busy="true">
-        <div className="verse-nav-loading-spinner" aria-hidden="true" />
-        <p className="verse-nav-loading-copy">
-          Entering The{" "}
-          <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
-            {loadingVerseNativeName}
-          </span>{" "}
-          Verse
-        </p>
+      <div ref={verseRuntimeRef} className={verseRuntimeClassName} data-verse-phone={isVersePhone ? "true" : undefined}>
+        <div className="verse-nav-loading-screen" role="status" aria-live="polite" aria-busy="true">
+          <div className="verse-nav-loading-spinner" aria-hidden="true" />
+          <p className="verse-nav-loading-copy">
+            Entering The{" "}
+            <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()}>
+              {loadingVerseNativeName}
+            </span>{" "}
+            Verse
+          </p>
+        </div>
       </div>
     );
   }
@@ -4310,6 +4332,7 @@ export default function VerseNav() {
     aestheticTabletMessageDetailOpen || aestheticTabletBoardDetailOpen || aestheticTabletViewProfileOpen || aestheticTabletViewBoardOpen;
 
   return (
+    <div ref={verseRuntimeRef} className={verseRuntimeClassName} data-verse-phone={isVersePhone ? "true" : undefined}>
     <VerseContext.Provider value={ctxValue}>
       <Routes>
         <Route path="/" element={<Navigate to={defaultSurface} />} />
@@ -4398,5 +4421,6 @@ export default function VerseNav() {
         onClose={closeShareSheet}
       />
     </VerseContext.Provider>
+    </div>
   );
 }

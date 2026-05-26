@@ -201,6 +201,1167 @@ body.main-shell-viewport-lock {
   }
 }
 
+/* Phase 2 mobile feed layout. Phone-only and rooted on .main-shell-root.is-phone. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-tablet-fab-shell,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-tablet-actions-shell {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-grid {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-stream {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-stream::after {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 10px 12px;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-head h2 {
+    font-size: 1.16rem;
+    font-weight: 480;
+    letter-spacing: 0;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-head p {
+    max-width: 220px;
+    color: rgba(255, 255, 255, .5);
+    font-size: .68rem;
+    line-height: 1.32;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-btn strong {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--mobile-accent, #ff4f73);
+    color: #fff;
+    font-size: .62rem;
+    line-height: 1;
+    padding: 0 5px;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-packet-list {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 26px);
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-joined-grid,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-joined-grid.is-phone-single-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-feed-packet-shell {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-card,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-fallback-card,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-summary-widget,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .vf-rec-widget {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 16px;
+    border-color: rgba(255, 255, 255, .08);
+    background: rgba(5, 5, 7, .92);
+    box-shadow: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile {
+    padding: 10px;
+    gap: 9px;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-tile-media {
+    cursor: default;
+    touch-action: manipulation;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-head {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-author {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-avatar,
+  .main-shell-root.is-phone .main-media-author-fallback {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-author strong {
+    max-width: 140px;
+    font-size: .8rem;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-author small {
+    font-size: .64rem;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-verse-pill {
+    max-width: 42%;
+    min-width: 0;
+    overflow: hidden;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: .72rem;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-verse-pill span:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-media {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 14px;
+  }
+
+  .main-shell-root.is-phone .main-media-single,
+  .main-shell-root.is-phone .main-media-carousel,
+  .main-shell-root.is-phone .main-media-carousel-viewport,
+  .main-shell-root.is-phone .main-media-carousel-slide {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-asset,
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-media-asset.is-single {
+    width: 100%;
+    height: auto;
+    max-height: min(68dvh, 560px);
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-shell-root.is-phone .main-media-empty,
+  .main-shell-root.is-phone .main-media-empty-cell {
+    min-height: 180px;
+  }
+
+  .main-shell-root.is-phone .main-media-carousel-nav {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    background: rgba(0, 0, 0, .62);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-caption {
+    font-size: .83rem;
+    line-height: 1.42;
+    color: rgba(255, 255, 255, .86);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-action {
+    min-width: 0;
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 5px;
+    gap: 4px;
+    border-radius: 13px;
+    font-size: .66rem;
+    white-space: nowrap;
+    transition:
+      border-color .18s ease,
+      background-color .18s ease,
+      color .18s ease,
+      transform .16s cubic-bezier(.2, .76, .24, 1);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-action:active {
+    transform: scale(.96);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-action svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-action.is-liked {
+    color: #ff6c89;
+    border-color: rgba(255, 79, 115, .42);
+    background: rgba(255, 79, 115, .12);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-action.is-liked svg {
+    animation: main-feed-like-icon-pop .34s cubic-bezier(.2, .9, .24, 1.28);
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-load-more {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-empty-state {
+    min-height: 220px;
+    margin: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(5, 5, 7, .78);
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-friends-corner {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet {
+    min-height: 0;
+  }
+
+  .main-shell-root.is-phone .main-feed-section.is-phone-feed .main-mobile-sheet-layer {
+    position: fixed;
+    z-index: calc(var(--mobile-overlay-z) + 24);
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-corner-tablet-head {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-corner-tablet-close {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friends-list {
+    max-height: min(62dvh, 560px);
+    padding: 0 0 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-row {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .035);
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-row + .main-friend-row {
+    margin-top: 8px;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-sticky-shell {
+    position: relative;
+    border-radius: 0;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-sticky {
+    width: 100%;
+    min-height: 58px;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-trapdoor-inner {
+    max-height: min(46dvh, 380px);
+    overflow-y: auto;
+  }
+
+  .main-shell-root.is-phone .main-feed-mobile-friends-sheet .main-friend-post-entry {
+    width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-comments {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--mobile-overlay-z) + 2);
+    opacity: 1;
+    visibility: hidden;
+    transform: translateY(100%);
+    pointer-events: none;
+    grid-template-rows: none;
+    overflow: visible;
+    transition: visibility 0s linear .24s, transform .24s cubic-bezier(.2, .76, .24, 1);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-comments.is-open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition: transform .28s cubic-bezier(.2, .76, .24, 1);
+  }
+
+  .main-shell-root.is-phone .main-media-tile-comments.is-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .58);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    animation: main-mobile-scrim-in .22s ease both;
+  }
+
+  .main-shell-root.is-phone .main-media-tile-comments-inner {
+    position: relative;
+    width: 100%;
+    max-height: calc(88dvh - var(--mobile-keyboard-inset));
+    min-height: min(420px, 72dvh);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-bottom: 0;
+    background: rgba(4, 4, 6, .96);
+    box-shadow: 0 -22px 64px rgba(0, 0, 0, .62);
+    padding: 12px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-media-comments-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .main-shell-root.is-phone .main-media-comments-mobile-head p {
+    color: rgba(255, 255, 255, .94);
+    font-size: .98rem;
+    font-weight: 800;
+  }
+
+  .main-shell-root.is-phone .main-media-comments-mobile-head span {
+    display: block;
+    margin-top: 2px;
+    color: rgba(255, 255, 255, .48);
+    font-size: .7rem;
+  }
+
+  .main-shell-root.is-phone .main-media-comments-mobile-head button {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .055);
+    color: rgba(255, 255, 255, .82);
+    font-size: .72rem;
+    font-weight: 800;
+  }
+
+  .main-shell-root.is-phone .main-media-comments-list {
+    max-height: none;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0;
+  }
+
+  .main-shell-root.is-phone .main-media-comment-item {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .04);
+  }
+
+  .main-shell-root.is-phone .main-media-comment-composer {
+    flex: 0 0 auto;
+    border-radius: 16px;
+    border-color: rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .045);
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+
+  .main-shell-root.is-phone .main-media-comment-composer:focus-within {
+    border-color: rgba(255, 79, 115, .34);
+    background: rgba(255, 255, 255, .06);
+    box-shadow: 0 0 0 3px rgba(255, 79, 115, .08);
+  }
+
+  .main-shell-root.is-phone .main-media-comment-composer textarea {
+    min-height: 46px;
+    max-height: 120px;
+    resize: none;
+    font-size: .86rem;
+  }
+
+  .main-shell-root.is-phone .main-media-comment-submit {
+    min-height: 38px;
+    border-radius: 999px;
+    border-color: rgba(255, 79, 115, .34);
+    background: rgba(255, 79, 115, .16);
+    color: #fff;
+    padding: 0 14px;
+    font-weight: 800;
+    transition: transform .16s ease, background-color .18s ease, opacity .18s ease;
+  }
+
+  .main-shell-root.is-phone .main-media-comment-submit:active {
+    transform: scale(.96);
+  }
+
+  .main-shell-root.is-phone .main-feed-post-overlay-backdrop {
+    z-index: calc(var(--mobile-overlay-z) + 1);
+    padding: calc(var(--mobile-safe-top) + 8px) 8px calc(var(--mobile-safe-bottom) + var(--mobile-dock-height) + 10px);
+  }
+
+  .main-shell-root.is-phone .main-feed-post-overlay-shell {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 20px);
+    padding: 0;
+    border: 0;
+  }
+
+  .main-shell-root.is-phone .main-feed-post-overlay-media {
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 92px);
+  }
+
+  .main-shell-root.is-phone .main-feed-moderation-notice {
+    align-items: flex-start;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+}
+
+/* Phase 1 mobile shell tokens and primitives. Phone-only, rooted on .main-shell-root.is-phone. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone {
+    --mobile-safe-top: env(safe-area-inset-top, 0px);
+    --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mobile-safe-left: env(safe-area-inset-left, 0px);
+    --mobile-safe-right: env(safe-area-inset-right, 0px);
+    --mobile-topbar-height: 48px;
+    --mobile-dock-height: 58px;
+    --mobile-keyboard-inset: 0px;
+    --mobile-overlay-z: 240;
+    --mobile-dock-z: 180;
+    --mobile-topbar-z: 190;
+    --mobile-glass: rgba(8, 8, 12, .74);
+    --mobile-glass-strong: rgba(5, 5, 7, .92);
+    --mobile-border: rgba(255, 255, 255, .08);
+    --mobile-border-strong: rgba(255, 255, 255, .13);
+    --mobile-accent: #ff4f73;
+    width: 100vw;
+    min-width: 0;
+    height: 100dvh;
+    min-height: 100svh;
+    max-height: 100dvh;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .main-shell-root.is-phone :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]) {
+    font-size: 16px;
+  }
+
+  .main-shell-root.is-phone .main-top-chrome {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-shell-stage {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding:
+      calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 10px)
+      max(8px, var(--mobile-safe-right))
+      calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px)
+      max(8px, var(--mobile-safe-left));
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-shell-stage:has(.main-verses-section.is-library-mode) {
+    padding-bottom: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 18px);
+  }
+
+  .main-shell-root.is-phone .main-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 16px;
+  }
+
+  .main-shell-root.is-phone .main-shell-watermark {
+    display: none;
+  }
+
+  /* Phase 1 mobile topbar. */
+  .main-shell-root.is-phone .main-mobile-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--mobile-topbar-z);
+    padding:
+      calc(var(--mobile-safe-top) + 4px)
+      max(10px, var(--mobile-safe-right))
+      4px
+      max(10px, var(--mobile-safe-left));
+    background: linear-gradient(180deg, rgba(0, 0, 0, .94), rgba(0, 0, 0, .64));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+
+  .main-shell-root.is-phone .main-mobile-topbar-row {
+    height: var(--mobile-topbar-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-title-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-mobile-title-copy {
+    width: fit-content;
+    min-width: fit-content;
+    display: grid;
+    gap: 0;
+    max-width: none;
+  }
+
+  .main-shell-root.is-phone .main-mobile-title-copy p {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .95);
+    font-family: "Pacifico", cursive;
+    font-size: 1.62rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-title-copy span {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-mobile-topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-mobile-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-icon-btn:active {
+    transform: translateY(1px) scale(.98);
+  }
+
+  .main-shell-root.is-phone .main-mobile-inbox-btn.has-unread {
+    color: #fff;
+    border-color: rgba(255, 79, 115, .44);
+  }
+
+  .main-shell-root.is-phone .main-mobile-inbox-btn span {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--mobile-accent);
+    color: #fff;
+    font-size: .56rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .main-shell-root.is-phone .main-mobile-create-btn {
+    color: #fff;
+    border-color: rgba(255, 79, 115, .38);
+    background: rgba(255, 79, 115, .14);
+  }
+
+  .main-shell-root.is-phone .main-mobile-settings-btn {
+    border-color: rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .055);
+  }
+
+  /* Phase 1 mobile dock. */
+  .main-shell-root.is-phone .main-mobile-dock {
+    left: 50%;
+    bottom: calc(6px + var(--mobile-safe-bottom));
+    z-index: var(--mobile-dock-z);
+    width: min(340px, calc(100vw - 52px));
+    transform: translateX(-50%);
+    transition: transform .22s ease, opacity .22s ease;
+  }
+
+  .main-shell-root.is-phone .main-mobile-dock.is-keyboard-open {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, calc(100% + 24px));
+  }
+
+  .main-shell-root.is-phone .main-bottom-dock-inner {
+    min-height: var(--mobile-dock-height);
+    padding: 5px 7px;
+    gap: 3px;
+    justify-content: space-between;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(4, 4, 6, .56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .36);
+  }
+
+  .main-shell-root.is-phone .main-dock-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, .56);
+  }
+
+  .main-shell-root.is-phone .main-dock-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .main-shell-root.is-phone .main-dock-btn.is-active {
+    color: #fff;
+    border-color: rgba(255, 79, 115, .35);
+    background: rgba(255, 79, 115, .14);
+  }
+
+  .main-shell-root.is-phone .main-dock-btn.is-verse {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    max-width: 46px !important;
+    max-height: 46px !important;
+    flex-basis: 46px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .05);
+    transform: none;
+  }
+
+  .main-shell-root.is-phone .main-dock-btn.is-verse.is-active,
+  .main-shell-root.is-phone .main-dock-btn.is-verse:hover {
+    transform: none;
+  }
+
+  /* Phase 1 mobile overlay stack and sheets. */
+  .main-shell-root.is-phone .main-mobile-overlay-stack {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mobile-overlay-z);
+    pointer-events: none;
+  }
+
+  .main-shell-root.is-phone .main-mobile-overlay-stack.is-open {
+    pointer-events: auto;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-layer,
+  .main-shell-root.is-phone .main-mobile-drawer-layer {
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--mobile-overlay-z) + 20);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .main-shell-root.is-phone .main-mobile-scrim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: rgba(0, 0, 0, .62);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top) - 14px);
+    margin: 0;
+    padding: 8px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--mobile-border-strong);
+    border-bottom: 0;
+    background: var(--mobile-glass-strong);
+    color: rgba(255, 255, 255, .94);
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .58);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-layer.is-top {
+    align-items: flex-start;
+    padding: 0 max(8px, var(--mobile-safe-right)) 0 max(8px, var(--mobile-safe-left));
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.is-top {
+    max-height: calc(100dvh - var(--mobile-safe-bottom) - var(--mobile-keyboard-inset) - 10px);
+    padding: calc(var(--mobile-safe-top) + 8px) 12px calc(12px + var(--mobile-safe-bottom));
+    border-radius: 0 0 24px 24px;
+    border: 1px solid var(--mobile-border-strong);
+    border-top: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .58);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.is-top .main-mobile-sheet-handle {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-handle {
+    align-self: center;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .2);
+    margin: 2px 0 10px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-header,
+  .main-shell-root.is-phone .main-mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-kicker {
+    color: rgba(255, 255, 255, .48);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-header h2,
+  .main-shell-root.is-phone .main-mobile-drawer-header h2 {
+    color: rgba(255, 255, 255, .95);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-body,
+  .main-shell-root.is-phone .main-mobile-drawer-body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 0 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet-footer {
+    flex: 0 0 auto;
+    padding-top: 10px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-drawer {
+    position: relative;
+    z-index: 1;
+    width: min(88vw, 360px);
+    height: 100%;
+    padding: calc(var(--mobile-safe-top) + 10px) 12px calc(var(--mobile-safe-bottom) + 12px);
+    border-left: 1px solid var(--mobile-border-strong);
+    background: var(--mobile-glass-strong);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-shell-root.is-phone .main-mobile-drawer-layer {
+    justify-content: flex-end;
+    align-items: stretch;
+  }
+
+  .main-shell-root.is-phone .main-mobile-drawer.is-left {
+    border-left: 0;
+    border-right: 1px solid var(--mobile-border-strong);
+  }
+
+  .main-shell-root.is-phone .main-mobile-action-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-action-row {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-start;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .9);
+    font-weight: 700;
+  }
+
+  .main-shell-root.is-phone .main-mobile-action-row.is-primary {
+    border-color: rgba(255, 79, 115, .35);
+    background: rgba(255, 79, 115, .14);
+    color: #fff;
+  }
+
+  .main-shell-root.is-phone .main-mobile-action-row.is-destructive {
+    border-color: rgba(255, 96, 96, .34);
+    color: #ffd9d9;
+  }
+
+  .main-shell-root.is-phone .main-mobile-action-row.is-cancel {
+    justify-content: center;
+    color: rgba(255, 255, 255, .62);
+  }
+
+  /* Phase 1 mobile search sheet. */
+  .main-shell-root.is-phone .main-mobile-search-form {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: rgba(255, 255, 255, .045);
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .94);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-form input::placeholder {
+    color: rgba(255, 255, 255, .42);
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-clear {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-results {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 2px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-muted,
+  .main-shell-root.is-phone .main-mobile-search-errors p {
+    color: rgba(255, 255, 255, .54);
+    font-size: .82rem;
+    line-height: 1.45;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-errors {
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 96, 96, .2);
+    background: rgba(255, 96, 96, .08);
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-group {
+    display: grid;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-group-title {
+    color: rgba(255, 255, 255, .46);
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-user-row,
+  .main-shell-root.is-phone .main-mobile-search-verse-card {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background-color: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .92);
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-user-row img,
+  .main-shell-root.is-phone .main-mobile-search-avatar-fallback {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 999px;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, .08);
+    color: rgba(255, 255, 255, .88);
+    font-weight: 800;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-user-row span:not(.main-mobile-search-avatar-fallback),
+  .main-shell-root.is-phone .main-mobile-search-verse-card span {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-user-row strong,
+  .main-shell-root.is-phone .main-mobile-search-verse-card strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .9rem;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-user-row small,
+  .main-shell-root.is-phone .main-mobile-search-verse-card small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .54);
+    font-size: .74rem;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-verse-card {
+    min-height: 78px;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .main-shell-root.is-phone .main-mobile-search-request-btn {
+    min-height: 34px;
+    margin-left: auto;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 79, 115, .3);
+    background: rgba(255, 79, 115, .12);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 800;
+  }
+
+  /* Phase 1 mobile inbox and composer shell handling. */
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet {
+    position: fixed !important;
+    left: max(8px, var(--mobile-safe-left)) !important;
+    right: max(8px, var(--mobile-safe-right)) !important;
+    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 12px) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-topbar-height) - var(--mobile-safe-bottom) - var(--mobile-dock-height) - 28px) !important;
+    z-index: var(--mobile-overlay-z) !important;
+    border-radius: 20px;
+    border-color: var(--mobile-border-strong);
+    background: rgba(5, 5, 7, .94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-toolbar {
+    align-items: stretch;
+  }
+
+  .main-shell-root.is-phone .main-inbox-overlay.is-mobile-sheet .main-inbox-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-composer-overlay.is-mobile-sheet {
+    z-index: var(--mobile-overlay-z);
+    align-items: flex-end;
+    padding: calc(var(--mobile-safe-top) + 8px) 8px calc(var(--mobile-safe-bottom) + var(--mobile-keyboard-inset) + 8px);
+    background: rgba(0, 0, 0, .68);
+  }
+
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet {
+    width: 100%;
+    height: min(88dvh, calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-keyboard-inset) - 16px));
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - var(--mobile-keyboard-inset) - 16px);
+    border-radius: 24px 24px 16px 16px;
+    border-color: var(--mobile-border-strong);
+    background: #030304;
+  }
+
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet .main-composer-header {
+    padding: 14px 12px 10px;
+  }
+
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet .main-composer-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .main-shell-root.is-phone .main-composer-shell.is-mobile-sheet .main-composer-footer {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: calc(12px + var(--mobile-safe-bottom));
+  }
+
+  .main-shell-root.is-phone .main-verse-settings-drawer {
+    z-index: var(--mobile-overlay-z);
+    left: max(8px, var(--mobile-safe-left));
+    right: max(8px, var(--mobile-safe-right));
+    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 12px);
+    bottom: calc(var(--mobile-safe-bottom) + var(--mobile-dock-height) + 14px);
+    width: auto;
+    max-height: none;
+    border-radius: 20px;
+    background: rgba(5, 5, 7, .94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+}
+
 .main-top-chrome {
   position: fixed;
   top: 12px;
@@ -3293,11 +4454,24 @@ body.main-shell-viewport-lock {
 }
 
 .main-media-tile-media {
+  position: relative;
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 11px;
   background: rgba(1, 2, 3, 0.94);
   overflow: hidden;
   cursor: zoom-in;
+}
+
+.main-media-like-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 79, 115, .96);
+  pointer-events: none;
+  filter: drop-shadow(0 10px 24px rgba(0,0,0,.42));
+  animation: main-feed-like-burst .58s cubic-bezier(.2, .84, .18, 1) both;
 }
 
 .main-media-single {
@@ -3555,6 +4729,47 @@ body.main-shell-viewport-lock {
   }
 }
 
+@keyframes main-feed-like-burst {
+  0% {
+    opacity: 0;
+    transform: scale(.56);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  58% {
+    opacity: .92;
+    transform: scale(.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+@keyframes main-feed-like-icon-pop {
+  0% { transform: scale(.72); }
+  54% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes main-mobile-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes main-share-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .main-media-tile-caption {
   margin: 0;
   font-size: .82rem;
@@ -3602,6 +4817,10 @@ body.main-shell-viewport-lock {
   color: #ff4d69;
   border-color: rgba(255,77,105,.38);
   background: rgba(255,77,105,.1);
+}
+
+.main-media-tile-action.is-liked svg {
+  animation: main-feed-like-icon-pop .34s cubic-bezier(.2, .9, .24, 1.28);
 }
 
 .main-media-tile-action.is-saved {
@@ -4916,9 +6135,9 @@ body.main-shell-viewport-lock {
   padding: 10px;
 }
 
-.main-group-draft { 
+.main-group-draft {
   margin-left: 14px;
-  margin-right: 14px; 
+  margin-right: 14px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -10973,15 +12192,31 @@ body.main-shell-viewport-lock {
   padding: 8px 12px;
   font-size: .84rem;
   color: var(--main-muted);
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
 .main-profile-tabs button:hover {
   background: rgba(255,255,255,.08);
   color: var(--main-text);
 }
+.main-profile-tabs button:active {
+  transform: scale(.97);
+}
 .main-profile-tabs button.is-active {
   border-color: rgba(255,255,255,.26);
   background: rgba(255,255,255,.16);
   color: var(--main-text);
+}
+
+/* Cross-fade between Posts and Saved when the user flips tabs. The pane is
+   keyed on `mode` in JSX, so React remounts this node on every switch and
+   the animation re-runs from scratch (matching Feed's snappy reveal). */
+.main-profile-stream-pane {
+  animation: main-profile-stream-fade-in .22s ease both;
+}
+
+@keyframes main-profile-stream-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
 }
 .main-profile-stream-shell {
   margin-top: 12px;
@@ -11275,6 +12510,12 @@ body.main-shell-viewport-lock {
 .main-profile-tweet-like-btn:hover {
   color: #ff8faa;
 }
+.main-profile-tweet-like-btn .main-profile-tweet-like-icon {
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), fill .18s ease, color .18s ease;
+}
+.main-profile-tweet-like-btn:active:not(:disabled) .main-profile-tweet-like-icon {
+  transform: scale(1.32);
+}
 .main-profile-tweet-like-btn:disabled {
   opacity: .52;
   cursor: not-allowed;
@@ -11284,6 +12525,21 @@ body.main-shell-viewport-lock {
 }
 .main-profile-tweet-like-btn.is-liked .main-profile-tweet-like-icon {
   fill: rgba(255,77,105,.92);
+}
+
+/* Like-burst overlay on profile tweet rows — mirrors Feed's burst so the
+   interaction feels consistent across sections. Animation is the same
+   keyframes (`main-feed-like-burst`) defined for the feed media tile. */
+.main-profile-tweet-like-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 79, 115, .96);
+  pointer-events: none;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .42));
+  animation: main-feed-like-burst .58s cubic-bezier(.2, .84, .18, 1) both;
 }
 .main-profile-tweet-body {
   margin: 0;
@@ -11831,7 +13087,7 @@ body.main-shell-viewport-lock {
   top: 50%;
   transform: translateY(-50%);
   width: fit-content;
-  height: fit-content; 
+  height: fit-content;
   padding: 10px;
   min-height: 30px;
   border-radius: 50%;
@@ -18554,6 +19810,7 @@ body.main-shell-viewport-lock {
   background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  animation: main-mobile-scrim-in .2s ease both;
 }
 
 .main-share-sheet-card {
@@ -18566,6 +19823,7 @@ body.main-shell-viewport-lock {
   box-shadow:
     0 28px 80px rgba(0,0,0,.5),
     inset 0 1px 0 rgba(255,255,255,.05);
+  animation: main-share-sheet-enter .24s cubic-bezier(.2, .76, .24, 1) both;
 }
 
 .main-share-sheet-card.is-profile-sheet {
@@ -19791,5 +21049,2823 @@ body.main-shell-viewport-lock {
     margin-left: 0;
     width: 100%;
     justify-content: flex-start;
+  }
+}
+
+/* =====================================================================
+   Phase 3 mobile messages. Phone-only, rooted on .main-shell-root.is-phone
+   and gated by @media (max-width: 599.98px). Converts the desktop 3-column
+   messages layout into a stack: thread list <-> active thread, with the
+   meta panel surfaced as a bottom sheet. Desktop/tablet are untouched.
+   ===================================================================== */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messages-layout {
+    display: block;
+    grid-template-columns: none;
+    gap: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Desktop right-hand meta panel is replaced by the details bottom sheet. */
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messages-side-panel {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messaging-core {
+    display: block;
+    grid-template-columns: none;
+    height: 100%;
+    border: none;
+    border-radius: 16px;
+    background: #030405;
+  }
+
+  /* ---------------- Thread list screen ---------------- */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="list"] .main-messages-left {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-right: none;
+    border-radius: 16px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="list"] .main-messages-center {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messages-header-stack {
+    padding: 12px 12px 10px;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-messages-header-stack h2 {
+    font-size: 1.12rem;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list {
+    padding: 10px 10px 16px;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list .main-look-into-row,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-look-into-list .vf-summary-widget {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row {
+    border-radius: 22px;
+    padding: 13px 12px;
+    background: rgba(15, 15, 17, .9);
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row.is-selected {
+    border-color: rgba(255, 255, 255, .26);
+    background: rgba(24, 24, 27, .94);
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-row-body {
+    gap: 12px;
+  }
+
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-contact-grid,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-group-grid {
+    max-width: 100%;
+  }
+
+  /* ---------------- Active thread screen ---------------- */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-messages-left {
+    display: none;
+  }
+
+  /* Full-screen conversation surface between the mobile topbar and the
+     viewport bottom. Fixed positioning escapes the stage padding so the
+     composer can own the bottom edge while the mobile dock is hidden.
+     Top offset includes the topbar's 4+4px vertical padding so the chat
+     head clears the topbar instead of underlapping it. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-messages-center {
+    display: flex;
+    position: fixed;
+    top: calc(var(--mobile-safe-top) + var(--mobile-topbar-height) + 8px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 181;
+    background: #030405;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 14px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+    background: linear-gradient(180deg, rgba(7, 7, 10, .96), rgba(5, 5, 7, .92));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main {
+    flex: 1 1 auto;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main h3 {
+    font-size: 1.05rem;
+    line-height: 1.2;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-icon-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .9);
+    transition: background-color .16s ease, transform .16s ease, color .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-icon-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(.97);
+    background: rgba(255, 255, 255, .08);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-icon-btn:disabled {
+    opacity: .45;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-icon-btn.is-danger {
+    border-color: rgba(255, 116, 116, .42);
+    background: rgba(60, 24, 24, .9);
+    color: rgba(255, 228, 228, .96);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-right {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-ready-inline {
+    padding: 0;
+    gap: 6px;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-ready-inline p {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-ready-inline .main-vc-actions {
+    gap: 6px;
+  }
+
+  /* Drop the legacy pill button styles for the phone icon buttons so the
+     new circular .main-vc-icon-btn isn't double-styled. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-ready-inline .main-vc-actions button {
+    padding: 0;
+    border-radius: 999px;
+    gap: 0;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-back,
+  .main-shell-root.is-phone .main-messages-mobile-detail-btn {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .9);
+    padding: 0;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-back:active,
+  .main-shell-root.is-phone .main-messages-mobile-detail-btn:active {
+    transform: translateY(1px) scale(.98);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-body {
+    flex: 1 1 auto;
+    padding: 12px 10px 14px;
+  }
+
+  /* Discord-style rows: every message (self or other) sits on the left
+     with avatar + name/time inline + flat text. No row-reverse, no
+     right-side bubbles, no border-bordered chat bubbles. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row {
+    gap: 12px;
+    padding: 4px 12px;
+    border-radius: 0;
+    transition: background-color .16s ease;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row:active {
+    background: rgba(255, 255, 255, .025);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self {
+    flex-direction: row;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    margin-top: 2px;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-body,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-row-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-meta,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-row-meta {
+    gap: 6px;
+    justify-content: flex-start;
+    align-items: baseline;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-name {
+    font-weight: 700;
+    color: rgba(255, 255, 255, .96);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-handle {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-time {
+    color: rgba(255, 255, 255, .42);
+    font-size: .7rem;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-reply {
+    opacity: .72;
+    text-decoration: none;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-text,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-text {
+    width: auto;
+    max-width: 100%;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .92);
+    line-height: 1.35;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-text.is-emoji-only {
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-media,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row.is-self .main-chat-media {
+    justify-items: start;
+    margin-top: 4px;
+  }
+
+  /* The composer is pinned to the bottom of the fixed surface. Bottom
+     spacing clears the dock when the keyboard is closed and lifts above the
+     keyboard when it opens (dock auto-hides on keyboard-open from Phase 1). */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    padding-bottom: calc(var(--mobile-safe-bottom) + max(12px, calc(var(--mobile-keyboard-inset) + 10px)));
+    background: linear-gradient(0deg, rgba(5, 5, 7, .96), rgba(5, 5, 7, .82));
+    border-top: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose-row {
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .025);
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-compose-textarea {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .035);
+  }
+
+  .main-shell-root.is-phone:has(.main-messages-section.is-phone-messages[data-phone-view="thread"]) .main-mobile-dock {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, calc(100% + 24px));
+  }
+
+  /* Shared post/board cards and chat media fit phone width. */
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .shared-post-card,
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .shared-board-card {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-media img,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-attachment-link.is-image img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-attachment-link {
+    max-width: 100%;
+  }
+
+  /* ---------------- Details bottom sheet ---------------- */
+  .main-shell-root.is-phone .main-messages-mobile-detail-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-detail-sheet .main-thread-detail-card {
+    width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-messages-mobile-detail-enter {
+    justify-content: center;
+  }
+
+  /* The details sheet must paint above the fixed conversation surface. */
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-mobile-sheet-layer {
+    z-index: 230;
+  }
+
+  /* ---------------- Overlays: keep above topbar/dock ---------------- */
+  /* The voice-call overlay defaults to z-index 115, which sits below the
+     phone topbar/dock. Raise it so a live call covers the shell chrome. */
+  .main-shell-root.is-phone .main-vc-room-overlay {
+    z-index: 260;
+    padding: calc(var(--mobile-safe-top) + 8px) 8px calc(var(--mobile-safe-bottom) + 8px);
+  }
+
+  .main-shell-root.is-phone .main-vc-room-shell {
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+  }
+
+  /* GIF picker as a keyboard-safe bottom sheet. */
+  .main-shell-root.is-phone .main-gif-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .main-shell-root.is-phone .main-gif-modal-card {
+    width: 100%;
+    max-height: min(80dvh, calc(100dvh - var(--mobile-safe-top) - var(--mobile-topbar-height) - 12px));
+    border-radius: 22px 22px 0 0;
+    padding: 12px 12px calc(12px + var(--mobile-safe-bottom) + var(--mobile-keyboard-inset));
+  }
+
+  .main-shell-root.is-phone .main-gif-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  /* Shared post overlay safe-area padding. */
+  .main-shell-root.is-phone .shared-post-overlay {
+    padding: calc(var(--mobile-safe-top) + 10px) 10px calc(var(--mobile-safe-bottom) + 10px);
+  }
+}
+
+/* =====================================================================
+   Phase 4 mobile Verse Hub. Phone-only, rooted on .main-shell-root.is-phone
+   and gated by @media (max-width: 599.98px). Replaces the desktop hero +
+   recommendation-rail layout with a segmented Joined / Discover / Owned /
+   Create stack on top of the Phase 1 shell primitives. The phone tree reuses
+   all VersesSection state, data, and actions; desktop/tablet are untouched.
+   ===================================================================== */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #030405;
+  }
+
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-verses-mobile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* ---------------- Header + segmented nav (pinned above scroll) ---------------- */
+  .main-shell-root.is-phone .main-verses-mobile-head {
+    flex: 0 0 auto;
+    padding: 12px 12px 6px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, .96);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-title.is-personalized {
+    background: linear-gradient(96deg, #fff, #ffb9cb 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-subtitle {
+    margin: 3px 0 0;
+    font-size: .74rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .46);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tabs {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 6px 10px 10px;
+    border-bottom: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 4px;
+    border-radius: 13px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .62);
+    font-size: .68rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab.is-active {
+    color: #fff;
+    border-color: rgba(255, 79, 115, .4);
+    background: rgba(255, 79, 115, .15);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab.is-create {
+    color: rgba(255, 255, 255, .82);
+    border-color: rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .06);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-tab:active {
+    transform: translateY(1px) scale(.99);
+  }
+
+  /* ---------------- Internal scroll surface ---------------- */
+  .main-shell-root.is-phone .main-verses-mobile-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px calc(var(--mobile-safe-bottom) + 22px);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-discover {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-block-head,
+  .main-shell-root.is-phone .main-verses-mobile-shelf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-block-head h3 {
+    margin: 0;
+    font-size: .96rem;
+    font-weight: 680;
+    color: rgba(255, 255, 255, .9);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-head h4 {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 650;
+    color: rgba(255, 255, 255, .7);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-shelf-head span {
+    font-size: .68rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .4);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 58%;
+    font-size: .66rem;
+    font-weight: 650;
+    color: rgba(255, 255, 255, .5);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-filter select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .88);
+    font-size: .72rem;
+  }
+
+  /* ---------------- Verse card ---------------- */
+  .main-shell-root.is-phone .main-verses-mobile-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 18px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .035);
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card[data-coming-soon="true"] {
+    opacity: .78;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 132px;
+    border: 0;
+    padding: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip {
+    position: absolute;
+    top: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-default {
+    left: 9px;
+    color: #08110b;
+    background: #6bf0a8;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-fav {
+    right: 9px;
+    color: #f5c542;
+    background: rgba(0, 0, 0, .58);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-chip.is-status {
+    right: 9px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 11px 12px 12px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-copy strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .95);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-copy span {
+    font-size: .78rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, .56);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-chips .main-rec-chip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-enter {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 79, 115, .4);
+    background: rgba(255, 79, 115, .16);
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 700;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-enter:disabled {
+    opacity: .5;
+    border-color: var(--mobile-border);
+    background: rgba(255, 255, 255, .05);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .82);
+    padding: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-icon.is-on {
+    color: #f5c542;
+    border-color: rgba(245, 197, 66, .42);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-enter:active,
+  .main-shell-root.is-phone .main-verses-mobile-icon:active {
+    transform: translateY(1px) scale(.98);
+  }
+
+  /* ---------------- Empty / note states (dock-safe via stage padding) ---------------- */
+  .main-shell-root.is-phone .main-verses-mobile-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    margin-top: 32px;
+    padding: 22px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .03);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-empty strong {
+    font-size: .96rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .9);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-empty span {
+    font-size: .8rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .54);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-cta {
+    margin-top: 6px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 79, 115, .4);
+    background: rgba(255, 79, 115, .16);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-note {
+    padding: 14px 12px;
+    border-radius: 14px;
+    border: 1px dashed var(--mobile-border-strong);
+    color: rgba(255, 255, 255, .56);
+    font-size: .8rem;
+    text-align: center;
+  }
+
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-inline-loader.is-verse-center,
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-empty-state {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 30px;
+  }
+
+  /* ---------------- Detail bottom sheet ---------------- */
+  /* Detail and action sheets must paint above the topbar/dock chrome. */
+  .main-shell-root.is-phone .main-verses-section.is-phone-verses .main-mobile-sheet-layer {
+    z-index: 230;
+  }
+
+  /* Preview sheet wraps the same card chrome as the regular verse cards so
+     it reads as one coherent system. .main-verses-mobile-card supplies the
+     border + background + radius; the detail-sheet hook adds the spacing. */
+  .main-shell-root.is-phone .main-verses-mobile-detail-sheet.main-verses-mobile-card {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Hero matches the card-media height so the preview feels like an
+     expanded version of the card, not a new component. */
+  .main-shell-root.is-phone .main-verses-mobile-detail-hero {
+    height: 168px;
+    border-radius: 0;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-desc {
+    margin: 0;
+    font-size: .85rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .68);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Within the card body the copy block must allow wrapping so a long
+     description doesn't get clamped like in the small card. */
+  .main-shell-root.is-phone .main-verses-mobile-detail-sheet .main-verses-mobile-card-copy strong {
+    white-space: normal;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-sheet .main-verses-mobile-card-copy span {
+    -webkit-line-clamp: unset;
+    display: block;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-stats p {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .04);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-stats p span {
+    font-size: .64rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .44);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-stats p strong {
+    font-size: .92rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .92);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  /* Match the card primary button (.main-verses-mobile-enter): 42px tall pill
+     with pink accent. Secondaries use the lighter chrome from .main-verses-mobile-icon. */
+  .main-shell-root.is-phone .main-verses-mobile-detail-btn {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .85);
+    font-size: .86rem;
+    font-weight: 650;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(.98);
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-btn:disabled {
+    opacity: .5;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-btn.is-primary {
+    border-color: rgba(255, 79, 115, .4);
+    background: rgba(255, 79, 115, .16);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .main-shell-root.is-phone .main-verses-mobile-detail-btn.is-destructive {
+    border-color: rgba(255, 95, 95, .38);
+    color: #ff9d9d;
+  }
+
+  /* ---------------- Verse Creator flow on phone ----------------
+     The creator wizard renders inside the phone shell via .vc-root. Its base
+     styles live in index.css (which must stay phone-free), so phone-only
+     fitment is scoped here under .main-shell-root.is-phone. This makes the
+     entry + first creator surface phone-safe; deep per-step polish is deferred
+     to a later phase (documented in the Phase 4 report). */
+  .main-shell-root.is-phone .vc-root {
+    z-index: 250;
+  }
+
+  .main-shell-root.is-phone .vc-panel {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    padding-top: calc(var(--mobile-safe-top) + 8px);
+    padding-bottom: calc(var(--mobile-safe-bottom) + 10px);
+  }
+
+  .main-shell-root.is-phone .vc-body {
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .main-shell-root.is-phone .vc-main,
+  .main-shell-root.is-phone .vc-stage,
+  .main-shell-root.is-phone .vc-field {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .vc-menuGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PHASE 5 — Profile / Settings / Share / deep-link phone polish.
+   Scoped under route-specific roots + @media (max-width: 599.98px). Builds on
+   Phase 1 shell primitives and Phase 2/3/4 route-specific scoping. No
+   desktop/tablet rules, no MAIN_TABLET_MEDIA_QUERY edits, nothing in
+   index.css / App.css. Profile renders inside MainShell, so it is scoped
+   through .main-shell-root.is-phone. Settings and Share render outside the
+   shell, so they use their own phone-root markers (.is-phone-settings /
+   .is-phone-share) and define their own safe-area tokens.
+   ========================================================================== */
+
+@media (max-width: 599.98px) {
+  /* ---------------------------------------------------------------------- */
+  /* PROFILE (inside .main-shell-root.is-phone)                             */
+  /* ---------------------------------------------------------------------- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 16px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-grid {
+    display: block;
+    grid-template-columns: none;
+    gap: 0;
+    height: auto;
+    min-height: 0;
+    flex: none;
+  }
+
+  /* Friends move into a phone bottom sheet; hide the desktop sidebar. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-friends-panel {
+    display: none !important;
+  }
+
+  /* Actions surface through the mobile action row + action sheet, so the
+     desktop floating corner menu is hidden to avoid duplicate controls. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-corner-actions {
+    display: none !important;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-content-panel {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 2px 2px calc(var(--mobile-safe-bottom) + 20px);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-back-btn {
+    margin-bottom: 10px !important;
+    padding: 6px 16px 6px 11px;
+    font-size: 12px;
+  }
+
+  /* Identity header */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 11px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-main-avatar-wrap {
+    width: 92px;
+    height: 92px;
+    flex: 0 0 auto;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-pfp-fallback {
+    width: 92px;
+    height: 92px;
+    font-size: 34px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading {
+    width: 100%;
+    align-items: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-display-name {
+    font-size: 21px;
+    line-height: 1.18;
+    word-break: break-word;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-username {
+    justify-content: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-heading p {
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: break-word;
+    max-width: 100%;
+  }
+  /* Friend-request / message stack readable + full width in header */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-friend-request-stack {
+    width: 100%;
+    justify-content: center;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-friend-request-btn,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-message-btn {
+    max-width: 100%;
+  }
+  /* The header's inline friend Message button duplicates the phone action
+     row Message; suppress only that inline one (badge stays). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile[data-phone-profile-view="friend"] .main-profile-message-btn {
+    display: none;
+  }
+
+  /* Phone action row */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-actions {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 4px;
+    width: 100%;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border-strong);
+    background: var(--mobile-glass);
+    color: var(--main-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-primary {
+    background: var(--mobile-accent);
+    border-color: var(--mobile-accent);
+    color: #0a0204;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action.is-more {
+    flex: 0 0 46px;
+    padding: 0;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-mobile-action:disabled {
+    opacity: .55;
+  }
+
+  /* Stats / relationship row — 4 stat tiles in one line, stacked label+value. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 9px 4px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .035);
+    text-align: center;
+  }
+  /* Each tile contains <span>Label: <strong>value</strong></span>. Make the
+     span a flex column so the label text and the nested strong stack. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .52);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-count-row strong {
+    padding-left: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .95);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* ====================================================================
+     Activity bar on phone — Discord-inspired stacked cards.
+     The desktop layout uses a banner-as-background shell with 3 cards in a
+     row at ~24% width each, which clips and overflows on a 390px screen.
+     On phone we drop the banner, drop the shell border, and stack each
+     activity card vertically as a full-width Discord-style dark card.
+     ==================================================================== */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-activity-shell {
+    width: 100%;
+    max-width: 100%;
+    margin: 12px 0 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    /* JSX sets `style={{ backgroundImage: url(...) }}` inline for the desktop
+       banner. !important is the only way to drop it on phone without
+       branching the component on isPhone. */
+    background: none !important;
+    background-image: none !important;
+    overflow: visible;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-activity-row {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-activity-card,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-bar.self-view .profile-activity-card,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-bar.outsider-view .profile-activity-card {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(20, 21, 27, .92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    gap: 10px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card-head {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-card h4 {
+    margin: 0;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .52);
+  }
+
+  /* Refresh / sync icon in card head reads as a subtle ghost button. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-refresh-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .7);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* ----- Connector top row (Discord Spotify rich card) ----- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .06);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-thumb,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-thumb-fallback {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, .06);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, .56);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-copy strong {
+    font-size: .92rem;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-copy p {
+    margin: 0;
+    font-size: .78rem;
+    color: rgba(255, 255, 255, .58);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-top-copy small {
+    font-size: .68rem;
+    color: rgba(255, 255, 255, .42);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-state-pill {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .7);
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-state-pill.is-live {
+    color: #1db954;
+    border-color: rgba(29, 185, 84, .35);
+    background: rgba(29, 185, 84, .12);
+  }
+
+  /* ----- Recent connector activity (compact list) ----- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .025);
+    border: 1px solid rgba(255, 255, 255, .05);
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, .04);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-row:last-child {
+    border-bottom: 0;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-row span {
+    font-size: .8rem;
+    color: rgba(255, 255, 255, .76);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-recent-row small {
+    font-size: .68rem;
+    color: rgba(255, 255, 255, .42);
+    flex: 0 0 auto;
+  }
+
+  /* ----- Coming-soon service tiles (Discord-style integration list) ----- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-coming-soon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .connector-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .82);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .connector-tile.is-disabled {
+    opacity: .6;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .connector-tile > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .connector-tile strong {
+    font-size: .85rem;
+    font-weight: 650;
+    color: rgba(255, 255, 255, .88);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .connector-tile small {
+    font-size: .68rem;
+    color: rgba(255, 255, 255, .46);
+  }
+
+  /* ----- Empty / private states inside connector card ----- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-empty-state {
+    gap: 10px;
+    padding: 4px 0 2px;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-empty-state p {
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .68);
+    margin: 0;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-private {
+    padding: 14px 4px 6px;
+    color: rgba(255, 255, 255, .58);
+  }
+
+  /* ----- Disconnect button ----- */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-connector-disconnect-btn {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 2px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 95, 95, .28);
+    background: rgba(255, 95, 95, .08);
+    color: #ff9d9d;
+    font-size: .8rem;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Tabs / segmented control */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    gap: 6px;
+    padding: 8px 0;
+    margin-top: 12px;
+    background: linear-gradient(180deg, #000 72%, rgba(0,0,0,0));
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tabs button {
+    flex: 1 1 0;
+    min-height: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Content stream → single column, full-width cards */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream {
+    width: 100%;
+    min-width: 0;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-stream-shell.is-focused-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: visible;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tablet-post-focus-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 10px;
+    background: linear-gradient(180deg, #000 74%, rgba(0,0,0,0));
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tablet-post-focus-head h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-post-focus-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-focused-post-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-focused-post-media-viewport {
+    min-height: min(300px, 68vw) !important;
+    max-height: min(70dvh, 640px) !important;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-collapse.is-open,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-collapse.is-open .main-profile-collapse-inner {
+    overflow: visible;
+    transform: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-post-row,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-post-row.is-paired {
+    grid-template-columns: 1fr;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-media-card {
+    width: 100%;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-row {
+    width: 100%;
+    min-width: 0;
+    transition: background-color .16s ease, transform .16s ease, border-color .16s ease;
+  }
+  /* Subtle press feedback when tapping anywhere on a post row that is not
+     itself an interactive control. Matches Feed's tile-tap signal. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-row:active {
+    background: rgba(20, 21, 27, .65);
+    transform: scale(.995);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-media-row {
+    flex-wrap: wrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-media-item {
+    max-width: 100%;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-media-item img,
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-tweet-media-item video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Delete-selection toolbar (phone uses desktop selection mode) */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-delete-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    position: sticky;
+    top: 56px;
+    z-index: 5;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-delete-toolbar-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Private / limited / empty states stay intentional, not broken */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-empty-state {
+    padding: 26px 16px;
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  /* Friends bottom-sheet list */
+  .main-shell-root.is-phone .main-profile-mobile-friends-sheet .main-profile-friends-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .main-shell-root.is-phone .main-profile-mobile-friends-sheet .main-profile-friend-row {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  /* Profile edit overlay → full-screen, single column, keyboard-safe */
+  .main-shell-root.is-phone .main-profile-edit-overlay {
+    padding: 0;
+    z-index: 250;
+  }
+  .main-shell-root.is-phone .main-profile-edit-modal {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: calc(var(--mobile-safe-top) + 12px) 14px calc(var(--mobile-safe-bottom) + 12px);
+  }
+  .main-shell-root.is-phone .main-profile-edit-layout {
+    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    min-height: 0;
+    padding-bottom: calc(var(--mobile-keyboard-inset) + 8px);
+  }
+  .main-shell-root.is-phone .main-profile-edit-preview-shell {
+    min-height: 160px;
+  }
+  .main-shell-root.is-phone .main-profile-edit-form {
+    width: 100%;
+  }
+  .main-shell-root.is-phone .main-profile-edit-actions {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(0deg, rgba(5,5,7,.98) 60%, rgba(5,5,7,0));
+    padding-top: 10px;
+  }
+  .main-shell-root.is-phone .main-profile-edit-actions button {
+    flex: 1 1 0;
+    min-height: 46px;
+  }
+
+  /* Guest auth prompt fits phone width */
+  .main-shell-root.is-phone .main-profile-guest-auth-overlay {
+    padding: 16px;
+    z-index: 250;
+  }
+  .main-shell-root.is-phone .main-profile-guest-auth-modal {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Profile share sheet (ShareSheetModal, used from profile + content) */
+  .main-shell-root.is-phone .main-share-sheet-overlay {
+    z-index: 250;
+    align-items: flex-end;
+    padding: 0;
+  }
+  .main-shell-root.is-phone .main-share-sheet-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* SETTINGS (outside the shell; own phone root marker)                    */
+  /* ---------------------------------------------------------------------- */
+  .main-settings-shell.is-phone-settings {
+    --settings-safe-top: env(safe-area-inset-top, 0px);
+    --settings-safe-bottom: env(safe-area-inset-bottom, 0px);
+    padding: calc(var(--settings-safe-top) + 8px) 12px calc(var(--settings-safe-bottom) + 96px);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-head {
+    gap: 10px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-head-status {
+    display: none;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-page-title {
+    font-size: 20px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-page-subtitle {
+    font-size: 12px;
+  }
+
+  /* Stack rail → content → status into one dense column */
+  .main-settings-shell.is-phone-settings .main-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-wrap {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+    z-index: 20;
+    width: 100%;
+    max-width: 100%;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 2px;
+    scrollbar-width: none;
+    background: rgba(5,6,8,.95);
+    border-radius: 12px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-rail-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-content-shell,
+  .main-settings-shell.is-phone-settings .main-settings-content-scroller,
+  .main-settings-shell.is-phone-settings .main-settings-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
+    height: auto;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-status-wrap {
+    width: 100%;
+    max-width: 100%;
+    order: 99;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-status-card {
+    width: 100%;
+  }
+
+  /* Section cards → Discord-style dark grouped cards with subtle separators. */
+  .main-settings-shell.is-phone-settings .main-settings-card {
+    width: 100%;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    background: rgba(20, 21, 27, .92);
+    overflow: hidden;
+  }
+
+  .main-settings-shell.is-phone-settings .main-settings-card-head {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+  }
+
+  .main-settings-shell.is-phone-settings .main-settings-card-eyebrow {
+    display: inline-block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .42);
+  }
+
+  .main-settings-shell.is-phone-settings .main-settings-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .94);
+    margin: 0;
+  }
+
+  .main-settings-shell.is-phone-settings .main-settings-card-description {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, .54);
+    line-height: 1.4;
+  }
+
+  .main-settings-shell.is-phone-settings .main-settings-card-body {
+    padding: 4px 0 6px;
+  }
+
+  /* Rows → full-width touch row with hairline divider, label above control */
+  .main-settings-shell.is-phone-settings .main-settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .04);
+    border-radius: 0;
+    background: transparent;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-card-body > .main-settings-row:last-child,
+  .main-settings-shell.is-phone-settings .main-settings-card-body > *:last-child .main-settings-row:last-child {
+    border-bottom: 0;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-row-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .92);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-row-description {
+    font-size: 12px;
+    color: rgba(255, 255, 255, .5);
+    line-height: 1.4;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-row-copy {
+    width: 100%;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-select,
+  .main-settings-shell.is-phone-settings .main-settings-text-input {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-input,
+  .main-settings-shell.is-phone-settings .main-settings-chips input,
+  .main-settings-shell.is-phone-settings .main-support-field input,
+  .main-settings-shell.is-phone-settings .main-support-field select,
+  .main-settings-shell.is-phone-settings .main-support-field textarea {
+    font-size: 16px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-toggle-switch {
+    min-width: 52px;
+    min-height: 30px;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-connected-control {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-connected-btn,
+  .main-settings-shell.is-phone-settings .main-settings-connected-refresh,
+  .main-settings-shell.is-phone-settings .main-settings-session-btn,
+  .main-settings-shell.is-phone-settings .main-settings-legal-link {
+    min-height: 44px;
+  }
+  /* Destructive / session row clearly separated + reachable above footer */
+  .main-settings-shell.is-phone-settings .main-settings-session-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Pending-changes footer is fixed; keep it phone-safe + above content */
+  .main-settings-shell.is-phone-settings .main-settings-footer {
+    left: 0;
+    right: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  .main-settings-shell.is-phone-settings .main-settings-footer-actions {
+    width: 100%;
+  }
+  .main-settings-shell.is-phone-settings .main-settings-footer-btn {
+    flex: 1 1 0;
+    min-height: 46px;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* SHARE / DEEP-LINK (outside the shell; own phone root marker)           */
+  /* ---------------------------------------------------------------------- */
+  .main-share-public-shell {
+    --share-safe-top: env(safe-area-inset-top, 0px);
+    --share-safe-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  .main-share-public-shell .main-share-public-layout {
+    width: 100%;
+    max-width: 100%;
+    padding: calc(var(--share-safe-top) + 18px) 16px calc(var(--share-safe-bottom) + 18px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+  }
+  .main-share-public-shell .main-share-public-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 22px 18px;
+  }
+  .main-share-public-shell .main-share-public-card h1 {
+    font-size: 21px;
+    line-height: 1.22;
+    word-break: break-word;
+  }
+  .main-share-public-shell .main-share-public-state p {
+    word-break: break-word;
+  }
+  /* Login / register / retry CTAs are obvious and touch-safe */
+  .main-share-public-shell .main-share-public-cta-row {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .main-share-public-shell .main-share-public-primary,
+  .main-share-public-shell .main-share-public-secondary {
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* AUTH ROUTES (outside Main shell; keep phone input focus native) */
+  .auth-shell {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 12px)
+      12px
+      calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  .auth-shell .auth-content {
+    width: 100%;
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+    align-content: center;
+  }
+  .auth-shell .auth-card,
+  .auth-shell .auth-entry-card {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .auth-shell .auth-entry-field input,
+  .auth-shell .auth-entry-password-shell input,
+  .auth-shell input,
+  .auth-shell select,
+  .auth-shell textarea {
+    font-size: 16px;
+  }
+  .auth-shell .auth-entry-field input,
+  .auth-shell .auth-entry-password-shell input {
+    min-height: 44px;
+  }
+}
+
+/* ======================================================================== */
+/* Phase 6 mobile Overview cockpit.                                         */
+/* Phone-only, rooted on .main-shell-root.is-phone .is-phone-overview.      */
+/* Activates only below 600px. Never touches desktop/tablet Overview rules. */
+/* ======================================================================== */
+@media (max-width: 599.98px) {
+  /* ---------------- Root: one column inside the padded shell stage --------------- */
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #030405;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-overview-mobile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-overview-mobile.is-state {
+    justify-content: center;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-state {
+    margin: auto;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  /* ---------------- Header (pinned above the scroll) ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 12px 8px;
+    border-bottom: 1px solid var(--mobile-border);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-kicker {
+    margin: 0;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .42);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-title {
+    margin: 2px 0 0;
+    font-size: 1.22rem;
+    font-weight: 740;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, .97);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-edit {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .78);
+    font-size: .72rem;
+    font-weight: 650;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-edit.is-on {
+    border-color: rgba(255, 79, 115, .4);
+    background: rgba(255, 79, 115, .15);
+    color: #fff;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-edit:active {
+    transform: translateY(1px) scale(.99);
+  }
+
+  /* ---------------- Internal scroll surface (dock-safe) ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 10px calc(var(--mobile-safe-bottom) + 24px);
+  }
+
+  /* ---------------- Unread / badge summary chips ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-summary {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 4px;
+    border-radius: 13px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .56);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip svg {
+    opacity: .8;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip span {
+    font-size: .58rem;
+    font-weight: 650;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip strong {
+    font-size: .92rem;
+    font-weight: 760;
+    color: rgba(255, 255, 255, .96);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread {
+    border-color: rgba(255, 79, 115, .42);
+    background: rgba(255, 79, 115, .14);
+    color: #ffd7e0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-chip.is-unread strong {
+    color: #fff;
+  }
+
+  /* ---------------- Compact slot rail near top ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-slot-rail {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    width: calc(100% + 20px);
+    max-width: none;
+    margin: -2px -10px 0;
+    padding: 0 10px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip {
+    flex: 0 0 min(72vw, 268px);
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar copy"
+      "avatar flags";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 3px;
+    min-height: 64px;
+    padding: 9px 10px;
+    border-radius: 15px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .9);
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip.is-selected {
+    border-color: rgba(255, 79, 115, .46);
+    background: rgba(255, 79, 115, .12);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-avatar {
+    position: relative;
+    grid-area: avatar;
+    width: 42px;
+    height: 42px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-avatar img,
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-avatar > span:first-child {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(0, 0, 0, .5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy {
+    grid-area: copy;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong,
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy strong {
+    font-size: .84rem;
+    font-weight: 720;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-copy small {
+    color: rgba(255, 255, 255, .5);
+    font-size: .68rem;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flags {
+    grid-area: flags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(120, 200, 255, .45);
+    background: rgba(45, 124, 255, .18);
+    color: #cfe6ff;
+    font-size: .58rem;
+    font-weight: 720;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-chip-flag.is-pin {
+    border-color: rgba(255, 211, 106, .5);
+    background: rgba(255, 196, 64, .16);
+    color: #ffe6ab;
+  }
+
+  /* ---------------- Default / active verse primary card ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-primary {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 1px solid var(--mobile-border-strong);
+    background: linear-gradient(180deg, rgba(20, 20, 26, .92), rgba(0, 0, 0, .96));
+    padding: 0 0 12px;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-hero {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 132px;
+    padding: 14px 14px 12px;
+    text-align: left;
+    border: 0;
+    background: linear-gradient(160deg, rgba(28, 28, 36, .96), rgba(0, 0, 0, .98));
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-id > img,
+  .main-shell-root.is-phone .main-overview-mobile-avatar-fallback {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(0, 0, 0, .5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 720;
+    color: rgba(255, 255, 255, .9);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-name {
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-name strong {
+    display: block;
+    font-size: 1.04rem;
+    font-weight: 740;
+    line-height: 1.18;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-name span {
+    display: inline-flex;
+    margin-top: 2px;
+    font-size: .76rem;
+    color: rgba(255, 255, 255, .7);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: .62rem;
+    font-weight: 720;
+    letter-spacing: .02em;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(0, 0, 0, .42);
+    color: rgba(255, 255, 255, .82);
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-tag.is-default {
+    border-color: rgba(120, 200, 255, .5);
+    background: rgba(45, 124, 255, .2);
+    color: #cfe6ff;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-tag.is-pin {
+    border-color: rgba(255, 211, 106, .5);
+    background: rgba(255, 196, 64, .16);
+    color: #ffe6ab;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-tag.is-off {
+    border-color: rgba(255, 99, 99, .5);
+    background: rgba(180, 40, 40, .26);
+    color: #ffd0d0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-tag.is-signal {
+    border-color: rgba(255, 79, 115, .5);
+    background: rgba(255, 79, 115, .18);
+    color: #ffd7e0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-bio {
+    margin: 0;
+    padding: 0 14px;
+    font-size: .78rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, .6);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-metrics div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .03);
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-metrics strong {
+    font-size: .92rem;
+    font-weight: 760;
+    color: rgba(255, 255, 255, .96);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-metrics span {
+    font-size: .58rem;
+    font-weight: 620;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .5);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-primary-actions {
+    display: flex;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-action {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid var(--mobile-border-strong);
+    background: rgba(255, 255, 255, .05);
+    color: rgba(255, 255, 255, .9);
+    font-size: .8rem;
+    font-weight: 680;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-action.is-primary {
+    border-color: rgba(255, 79, 115, .5);
+    background: rgba(255, 79, 115, .9);
+    color: #fff;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-action.is-more {
+    flex: 0 0 auto;
+    width: 46px;
+    padding: 10px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-action:active {
+    transform: translateY(1px) scale(.99);
+  }
+
+  /* ---------------- Slot / subaccount list ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-slots {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slots-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slots-head.is-sub {
+    margin-top: 6px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slots-head h3 {
+    margin: 0;
+    font-size: .82rem;
+    font-weight: 720;
+    color: rgba(255, 255, 255, .82);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slots-head span {
+    font-size: .72rem;
+    font-weight: 680;
+    color: rgba(255, 255, 255, .42);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .03);
+    overflow: hidden;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot.is-selected {
+    border-color: rgba(255, 79, 115, .42);
+    background: rgba(255, 79, 115, .1);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot.is-deactivated {
+    opacity: .72;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-avatar {
+    position: relative;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-avatar img,
+  .main-shell-root.is-phone .main-overview-mobile-slot-avatar > span:first-child {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(0, 0, 0, .5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .9);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-dot {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--mobile-accent);
+    border: 2px solid #050507;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--mobile-accent);
+    border: 2px solid #050507;
+    color: #fff;
+    font-size: .6rem;
+    font-weight: 760;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-copy strong {
+    font-size: .86rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .94);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-copy small {
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .46);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-slot-tags {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  /* ---------------- Empty / no-active-verses cockpit ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-empty {
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 28px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .03);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-empty strong {
+    font-size: 1rem;
+    font-weight: 720;
+    color: rgba(255, 255, 255, .92);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-empty span {
+    font-size: .8rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .56);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-cta {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 79, 115, .5);
+    background: rgba(255, 79, 115, .9);
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+
+  /* ---------------- Panel drill-in (inside MobileBottomSheet) ---------------- */
+  .main-shell-root.is-phone .main-overview-mobile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-id > img,
+  .main-shell-root.is-phone .main-overview-mobile-panel-id .main-overview-mobile-avatar-fallback {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(0, 0, 0, .5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 720;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-id-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-id-copy strong {
+    display: block;
+    font-size: .92rem;
+    font-weight: 720;
+    color: rgba(255, 255, 255, .95);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-id-copy span {
+    display: inline-flex;
+    font-size: .74rem;
+    color: rgba(255, 255, 255, .62);
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-rail {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--mobile-border);
+    background: rgba(255, 255, 255, .04);
+    color: rgba(255, 255, 255, .64);
+    font-size: .74rem;
+    font-weight: 660;
+    white-space: nowrap;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-tab.is-active {
+    border-color: rgba(255, 79, 115, .45);
+    background: rgba(255, 79, 115, .16);
+    color: #fff;
+  }
+
+  /* Reused cockpit surfaces must flow naturally and stay width-safe inside the
+     sheet body (which owns the scroll). Override the desktop fixed heights. */
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .main-overview-native-aesthetic {
+    overflow: visible;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .aprof__scroll,
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .main-aesthetic-focus-scroll,
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .activity-list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .main-overview-content-scroll {
+    max-height: none;
+    flex: 0 0 auto;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface .main-overview-aesthetic-surface {
+    min-height: 0;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface img,
+  .main-shell-root.is-phone .main-overview-mobile-panel-surface video {
+    max-width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-footer {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .main-shell-root.is-phone .main-overview-mobile-panel-footer .main-overview-mobile-action {
+    flex: 1 1 auto;
+  }
+
+  /* Elevate the in-section bottom sheets above the dock + topbar (matches the
+     Phase 3/4 pattern) so the drill-in close and action-sheet controls are
+     tappable rather than intercepted by the chrome. */
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-mobile-sheet-layer {
+    z-index: 230;
+  }
+
+  /* A tall drill-in surface can grow the bottom sheet up under the topbar. Cap the
+     drill-in sheet so it stays visually clear of the topbar; its body keeps its
+     own scroll. */
+  .main-shell-root.is-phone .main-mobile-sheet:has(.main-overview-mobile-panel) {
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-topbar-height) - 16px);
+  }
+
+  /* ---------------- Reused control modals: phone-safe + above the dock ----------------
+     Scoped to the phone Overview section (the modals render inside it) so these
+     never leak to other phone routes that also use .main-modal-overlay/card. */
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-modal-overlay {
+    z-index: 950;
+    align-items: center;
+    padding: 16px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-overlay,
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-enter-verse-overlay {
+    padding: 16px;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-panel {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--mobile-safe-top) - var(--mobile-safe-bottom) - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-slot-edit-panel .main-cockpit-slot-edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main-shell-root.is-phone .main-overview-section.is-phone-overview .main-enter-verse-card {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 200px;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]),
+  .auth-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]) {
+    font-size: 16px !important;
   }
 }

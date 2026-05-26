@@ -16,10 +16,13 @@ export default defineConfig({
     },
   },
   server: {
-    watch: {
-      usePolling: true,
-      interval: 100,
-    },
+    // WSL native fs supports inotify — polling is only needed when working
+    // from /mnt/c (Windows fs). Opt into polling via VITE_USE_POLLING=1 if
+    // the tree ever moves to a mounted Windows path. Default off keeps CPU
+    // free for the backend instead of pinning a core scanning files.
+    watch: process.env.VITE_USE_POLLING === "1"
+      ? { usePolling: true, interval: 1000 }
+      : { usePolling: false },
     proxy: {
       "/rora": {
         target: process.env.VITE_DEV_BACKEND_URL || "http://127.0.0.1:5000",

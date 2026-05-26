@@ -33,8 +33,11 @@ const { validateBehaviorsArray } = require('./behaviorContract.cjs');
 // (chatroom glyph rail) are introduced for the channel_hub recipe. They
 // remain self-verse-only via the manifest.runtime.regionPolicy.shape
 // gate; predefined Verses keep `three_region` and never request `rail`.
+// Channel Hub v2 variant pass — `tabs` (top tabs / channel pills) and
+// `footer` (bottom tabs) are accepted regions for the variant route
+// shapes private_club, creator_fan_hub, and friend_group respectively.
 const VALID_LAYOUTS  = ['grid', 'stack', 'chat', 'chat_hub', 'freeform', 'panel', 'masonry'];
-const VALID_REGIONS  = ['topbar', 'rail', 'left', 'center', 'right'];
+const VALID_REGIONS  = ['topbar', 'rail', 'tabs', 'left', 'center', 'right', 'footer'];
 
 const VALID_MANIFEST_KINDS = ['self-verse', 'predefined'];
 const VALID_MANIFEST_PRIVACY = ['invite_only', 'unlisted', 'public'];

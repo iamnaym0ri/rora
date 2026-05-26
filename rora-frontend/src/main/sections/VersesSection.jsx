@@ -5,7 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LibraryBig, Settings, Settings2, SquarePen, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, LibraryBig, MoreHorizontal, Plus, Settings, Settings2, SquarePen, Star, Users } from "lucide-react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -33,6 +33,9 @@ import {
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import VerseCreatorFlow from "../../pages/VerseCreatorFlow.jsx";
 import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
+import useMobileViewport from "../mobile/useMobileViewport.js";
+import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 const PLACEHOLDER_VERSE_DESCRIPTIONS = {
   aesthetics: "A visual-first lane for style studies, moodboards, creator spotlights, and aesthetic culture. Track references, collect palettes, and share visual notes that turn inspiration into finished identity.",
@@ -297,6 +300,12 @@ export default function VersesSection({ versePriorityContext = null }) {
   const [myVerses, setMyVerses] = useState({ owned: [] });
   const [loadingMyVerses, setLoadingMyVerses] = useState(false);
   const [ownedIndex, setOwnedIndex] = useState(0);
+
+  // ── Phase 4 phone Verse Hub ──
+  const { isPhone } = useMobileViewport();
+  const [phoneDetail, setPhoneDetail] = useState(null);
+  const [phoneActions, setPhoneActions] = useState(null);
+  useBodyScrollLock(isPhone && (!!phoneDetail || !!phoneActions));
 
   const fetchMyVerses = useCallback(async () => {
     setLoadingMyVerses(true);
@@ -1127,6 +1136,31 @@ export default function VersesSection({ versePriorityContext = null }) {
     setTabletRecommendationsOpen(false);
   }, [toggleVerseBrowseMode]);
 
+  // Phone Verse Hub maps its 4 segments onto the existing browse/tab state so
+  // no Verse Hub data or MainContext state is duplicated. "discover" reuses
+  // the global verseBrowseMode (Browse Library), "joined"/"owned" reuse hubTab.
+  const phoneVerseView = verseBrowseMode
+    ? "discover"
+    : hubTab === "myVerses"
+      ? "owned"
+      : "joined";
+
+  const selectPhoneVerseView = useCallback((view) => {
+    setPhoneDetail(null);
+    setPhoneActions(null);
+    if (view === "create") {
+      setCreatorFlowOpen(true);
+      return;
+    }
+    if (view === "discover") {
+      setHubTab("discover");
+      if (!verseBrowseMode) toggleVerseBrowseMode();
+      return;
+    }
+    if (verseBrowseMode) toggleVerseBrowseMode();
+    setHubTab(view === "owned" ? "myVerses" : "discover");
+  }, [verseBrowseMode, toggleVerseBrowseMode]);
+
   const recommendationPanelContent = isTabletVersesLayout || !verseBrowseMode ? (
     <>
       <div className={`main-section-head${isTabletVersesLayout ? " main-verse-rec-tablet-head" : ""}`}>
@@ -1313,6 +1347,440 @@ export default function VersesSection({ versePriorityContext = null }) {
     if (browseTemplateFilter) values.add(browseTemplateFilter);
     return [...values].sort((left, right) => left.localeCompare(right));
   }, [browseTemplateFilter, browseVerses]);
+
+  if (isPhone) {
+    const phoneNavItems = [
+      { key: "joined", label: "Joined", icon: <Users size={15} /> },
+      { key: "discover", label: "Discover", icon: <Compass size={15} /> },
+      { key: "owned", label: "Owned", icon: <LibraryBig size={15} /> },
+      { key: "create", label: "Create", icon: <Plus size={15} /> },
+    ];
+
+    const phoneHeaderTitle = phoneVerseView === "discover"
+      ? "Discover"
+      : phoneVerseView === "owned"
+        ? nonBrowseHeaderTitle
+        : "Verse Hub";
+    const phoneHeaderSub = phoneVerseView === "discover"
+      ? "Browse and join new verses"
+      : phoneVerseView === "owned"
+        ? "Verses you own and run"
+        : "Your joined verses";
+
+    const phoneHeroStyle = (image) => (
+      image
+        ? { backgroundImage: `linear-gradient(180deg, rgba(4,5,8,0.14), rgba(4,5,8,0.88)), url(${image})` }
+        : { background: "linear-gradient(160deg, rgba(20,20,26,0.96), rgba(0,0,0,0.98))" }
+    );
+
+    // One action model feeds both the overflow action sheet and the detail
+    // sheet, so phone actions always map to the real VersesSection handlers.
+    const buildVerseActions = (descriptor) => {
+      if (!descriptor) return [];
+      const key = descriptor.verseKey;
+      const out = [];
+      if (descriptor.kind === "owned") {
+        out.push({ key: "open", label: "Enter verse", variant: "primary", onClick: () => navigateToOwnedVerse(navigate, descriptor.raw) });
+        return out;
+      }
+      if (descriptor.kind === "browse") {
+        out.push({
+          key: "preview",
+          label: descriptor.comingSoon ? "Coming soon" : "Preview verse",
+          variant: "primary",
+          disabled: descriptor.comingSoon,
+          onClick: () => { if (!descriptor.comingSoon && descriptor.raw?.slug) navigate(buildVersePreviewPath(descriptor.raw.slug)); },
+        });
+        return out;
+      }
+      if (descriptor.joined) {
+        out.push({
+          key: "enter",
+          label: descriptor.comingSoon ? "Coming soon" : "Enter verse",
+          variant: "primary",
+          disabled: descriptor.comingSoon,
+          onClick: () => enterVerse(descriptor.raw, { ui: "sheet" }),
+        });
+        out.push({ key: "fav", label: descriptor.favourited ? "Remove favourite" : "Favourite", onClick: () => toggleFavourite(key) });
+      } else {
+        const joining = updatingVerse === `join:${key}`;
+        out.push({
+          key: "join",
+          label: descriptor.comingSoon ? "Coming soon" : joining ? "Joining…" : "Join verse",
+          variant: "primary",
+          disabled: descriptor.comingSoon || joining,
+          onClick: () => joinVerse({ verseType: key, title: descriptor.title }),
+        });
+      }
+      out.push({ key: "like", label: descriptor.liked ? "Unlike" : "Like", onClick: () => toggleLike({ verseType: key }) });
+      if (descriptor.kind === "rec") {
+        out.push({
+          key: "dismiss",
+          label: descriptor.raw?.isHiddenByUser ? "Restore recommendation" : "Not interested",
+          variant: "destructive",
+          onClick: () => toggleDismiss(descriptor.raw),
+        });
+      }
+      return out;
+    };
+
+    const renderPhoneCard = (descriptor, { primaryLabel, onPrimary, primaryDisabled = false } = {}) => (
+      <article key={`${descriptor.kind}-${descriptor.verseKey}`} className="main-verses-mobile-card" data-coming-soon={descriptor.comingSoon ? "true" : "false"}>
+        <button
+          type="button"
+          className="main-verses-mobile-card-media"
+          style={phoneHeroStyle(descriptor.heroImage)}
+          onClick={() => setPhoneDetail(descriptor)}
+          aria-label={`Open details for ${descriptor.title}`}
+        >
+          {descriptor.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
+          {descriptor.favourited ? <span className="main-verses-mobile-chip is-fav"><Star size={11} fill="currentColor" /></span> : null}
+          {descriptor.statusLabel ? <span className="main-verses-mobile-chip is-status">{descriptor.statusLabel}</span> : null}
+        </button>
+        <div className="main-verses-mobile-card-body">
+          <div className="main-verses-mobile-card-copy">
+            <strong className={descriptor.titleClass}>{descriptor.title}</strong>
+            {descriptor.description ? <span>{descriptor.description}</span> : null}
+          </div>
+          {Array.isArray(descriptor.reasons) && descriptor.reasons.length > 0 ? (
+            <div className="main-verses-mobile-card-chips">
+              {descriptor.reasons.map((reason) => (
+                <span key={`${descriptor.verseKey}-${reason}`} className="main-rec-chip">{reason}</span>
+              ))}
+            </div>
+          ) : null}
+          <div className="main-verses-mobile-card-actions">
+            <button
+              type="button"
+              className="main-verses-mobile-enter"
+              onClick={onPrimary}
+              disabled={primaryDisabled}
+            >
+              {primaryLabel}
+            </button>
+            {descriptor.kind === "joined" || (descriptor.kind === "rec" && descriptor.joined) ? (
+              <button
+                type="button"
+                className={`main-verses-mobile-icon${descriptor.favourited ? " is-on" : ""}`}
+                onClick={() => toggleFavourite(descriptor.verseKey)}
+                aria-label={descriptor.favourited ? "Unfavourite verse" : "Favourite verse"}
+              >
+                <Star size={16} fill={descriptor.favourited ? "currentColor" : "none"} />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="main-verses-mobile-icon"
+              onClick={() => setPhoneActions(descriptor)}
+              aria-label={`More actions for ${descriptor.title}`}
+            >
+              <MoreHorizontal size={16} />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+
+    const renderJoinedCard = (row) => {
+      const key = normalizeVerseKey(row.verseType || row.verseKey);
+      const meta = getVerseMeta(key, metaMap);
+      const isAesthetic = isAestheticVerseKey(key);
+      const baseTitle = row.title || meta?.displayName || titleCaseVerse(key);
+      const title = isAesthetic ? aestheticNativeTitle : baseTitle;
+      const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+      const comingSoon = isComingSoonVerse(key);
+      const descriptor = {
+        kind: "joined",
+        verseKey: key,
+        title,
+        titleClass,
+        heroImage: meta?.heroImageUrl || row.image || null,
+        description: PLACEHOLDER_VERSE_DESCRIPTIONS[key] || row.description || meta?.description || "",
+        joined: true,
+        favourited: favouritesSet.has(key),
+        liked: likesSet.has(key),
+        isDefault: priorityConfig.defaultVerse === key,
+        comingSoon,
+        raw: row,
+      };
+      return renderPhoneCard(descriptor, {
+        primaryLabel: comingSoon ? "Coming soon" : "Enter",
+        primaryDisabled: comingSoon,
+        onPrimary: () => enterVerse(row, { ui: "card" }),
+      });
+    };
+
+    const renderRecCard = (entry) => {
+      const { verse, verseKey: key } = entry;
+      const meta = getVerseMeta(key, metaMap);
+      const isAesthetic = isAestheticVerseKey(key);
+      const baseTitle = verse.title || meta?.displayName || titleCaseVerse(key);
+      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+      const joined = joinedVerseSet.has(key);
+      const comingSoon = isComingSoonVerse(key);
+      const reasons = recommendationReasons(verse);
+      const descriptor = {
+        kind: "rec",
+        verseKey: key,
+        title,
+        titleClass,
+        heroImage: meta?.heroImageUrl || verse.image || null,
+        description: verse.description || meta?.description || "",
+        reasons,
+        joined,
+        favourited: favouritesSet.has(key),
+        liked: likesSet.has(key),
+        comingSoon,
+        raw: verse,
+      };
+      const joining = updatingVerse === `join:${key}`;
+      return renderPhoneCard(descriptor, {
+        primaryLabel: comingSoon ? "Coming soon" : joined ? "Enter" : joining ? "Joining…" : "Join",
+        primaryDisabled: comingSoon || joining,
+        onPrimary: () => (joined ? enterVerse(verse, { ui: "card" }) : joinVerse({ verseType: key, title })),
+      });
+    };
+
+    const renderBrowseCard = (shelfKey, row) => {
+      const key = resolveBrowseLibraryVerseKey(row);
+      const meta = getVerseMeta(key, metaMap);
+      const isAesthetic = key === "aesthetic" || key === "aesthetics";
+      const baseTitle = row.name || row.slug;
+      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+      const comingSoon = isBrowseLibraryComingSoon(row);
+      const statusLabel = comingSoon
+        ? "Coming soon"
+        : row?.visibility === "invite_only"
+          ? "Invite only"
+          : row?.is_predefined
+            ? "Core verse"
+            : "Public";
+      const descriptor = {
+        kind: "browse",
+        verseKey: key,
+        title,
+        titleClass,
+        heroImage: resolveBrowseHeroAsset(meta, row),
+        description: row.tagline || row.description || "A public verse in the Rora library.",
+        statusLabel,
+        comingSoon,
+        raw: row,
+      };
+      return renderPhoneCard(descriptor, {
+        primaryLabel: comingSoon ? "Coming soon" : "Preview",
+        primaryDisabled: comingSoon,
+        onPrimary: () => { if (!comingSoon && row.slug) navigate(buildVersePreviewPath(row.slug)); },
+      });
+    };
+
+    const renderOwnedCard = (showcase) => {
+      const key = normalizeVerseKey(showcase.template_key || showcase.slug);
+      const meta = getVerseMeta(key, metaMap);
+      const isAesthetic = key === "aesthetic" || key === "aesthetics";
+      const baseTitle = showcase.showcaseTitle || showcase.name || showcase.slug || "Your Verse";
+      const title = isAesthetic ? `✨ ${baseTitle} ✨` : baseTitle;
+      const titleClass = `${meta?.fontClass || ""}${isAesthetic ? " main-aesthetic-verse-label main-aesthetic-verse-native-title" : ""}`.trim();
+      const descriptor = {
+        kind: "owned",
+        verseKey: key,
+        title,
+        titleClass,
+        heroImage: showcase.showcaseHeroImageUrl || showcase.showcaseBackgroundImageUrl || meta?.heroImageUrl || null,
+        description: showcase.showcaseDescription || "",
+        stats: showcase.showcaseStats || [],
+        raw: showcase,
+      };
+      return renderPhoneCard(descriptor, {
+        primaryLabel: "Enter verse",
+        onPrimary: () => navigateToOwnedVerse(navigate, showcase),
+      });
+    };
+
+    const joinedPhoneRows = dedupeByVerse(hub.joined || []);
+    const phoneRecEntries = recommendationsEnabled ? recommendationEntries : [];
+    const detailActions = buildVerseActions(phoneDetail);
+
+    return (
+      <section className="main-section main-verses-section is-phone-verses" data-phone-verse-view={phoneVerseView}>
+        <div className="main-verses-mobile">
+          <header className="main-verses-mobile-head">
+            <h2 className={`main-verses-mobile-title${phoneVerseView === "owned" ? " is-personalized" : ""}`}>{phoneHeaderTitle}</h2>
+            <p className="main-verses-mobile-subtitle">{phoneHeaderSub}</p>
+          </header>
+
+          <nav className="main-verses-mobile-tabs" role="tablist" aria-label="Verse hub sections">
+            {phoneNavItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={phoneVerseView === item.key}
+                className={`main-verses-mobile-tab${phoneVerseView === item.key ? " is-active" : ""}${item.key === "create" ? " is-create" : ""}`}
+                onClick={() => selectPhoneVerseView(item.key)}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="main-verses-mobile-stage">
+            {hubError ? (
+              <div className="main-empty-state is-error">
+                <p>{hubError}</p>
+                <button type="button" onClick={loadHub}>Retry</button>
+              </div>
+            ) : loadingHub ? (
+              <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse hub" /></div>
+            ) : phoneVerseView === "joined" ? (
+              joinedPhoneRows.length === 0 ? (
+                <div className="main-verses-mobile-empty">
+                  <strong>You haven’t joined any verses yet.</strong>
+                  <span>Discover verses to join — they’ll show up here for one-tap entry.</span>
+                  <button type="button" className="main-verses-mobile-cta" onClick={() => selectPhoneVerseView("discover")}>Discover verses</button>
+                </div>
+              ) : (
+                <div className="main-verses-mobile-list">
+                  {joinedPhoneRows.map((row) => renderJoinedCard(row))}
+                </div>
+              )
+            ) : phoneVerseView === "discover" ? (
+              <div className="main-verses-mobile-discover">
+                {phoneRecEntries.length > 0 ? (
+                  <section className="main-verses-mobile-block">
+                    <div className="main-verses-mobile-block-head">
+                      <h3>Recommended for you</h3>
+                    </div>
+                    <div className="main-verses-mobile-list">
+                      {phoneRecEntries.map((entry) => renderRecCard(entry))}
+                    </div>
+                  </section>
+                ) : null}
+
+                <section className="main-verses-mobile-block">
+                  <div className="main-verses-mobile-block-head">
+                    <h3>Browse library</h3>
+                    <label className="main-verses-mobile-filter">
+                      <span>Template</span>
+                      <select value={browseTemplateFilter} onChange={(event) => setBrowseTemplateFilter(event.target.value)}>
+                        <option value="">All templates</option>
+                        {browseTemplateOptions.map((option) => (
+                          <option key={option} value={option}>{resolveTemplateLabel(option)}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  {loadingBrowse ? (
+                    <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse library" /></div>
+                  ) : browseLibraryShelves.length === 0 ? (
+                    phoneRecEntries.length === 0 ? (
+                      <div className="main-verses-mobile-empty">
+                        <strong>No verses to browse right now.</strong>
+                        <span>Try a different template filter or check back soon.</span>
+                      </div>
+                    ) : (
+                      <div className="main-verses-mobile-note">No library verses match this filter.</div>
+                    )
+                  ) : (
+                    browseLibraryShelves.map((shelf) => (
+                      <div key={shelf.key} className="main-verses-mobile-shelf">
+                        <div className="main-verses-mobile-shelf-head">
+                          <h4>{shelf.label}</h4>
+                          <span>{shelf.rows.length}</span>
+                        </div>
+                        <div className="main-verses-mobile-list">
+                          {shelf.rows.map((row) => renderBrowseCard(shelf.key, row))}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </section>
+              </div>
+            ) : phoneVerseView === "owned" ? (
+              loadingMyVerses ? (
+                <div className="main-inline-loader is-verse-center"><LoadingState compact label="Loading your verses" /></div>
+              ) : ownedCarousel.length === 0 ? (
+                <div className="main-verses-mobile-empty">
+                  <strong>You don’t own any verses yet.</strong>
+                  <span>Create your own verse and manage it from here.</span>
+                  <button type="button" className="main-verses-mobile-cta" onClick={() => selectPhoneVerseView("create")}>Create a verse</button>
+                </div>
+              ) : (
+                <div className="main-verses-mobile-list">
+                  {ownedCarousel.map((showcase) => renderOwnedCard(showcase))}
+                </div>
+              )
+            ) : null}
+          </div>
+        </div>
+
+        <MobileBottomSheet
+          open={!!phoneDetail}
+          title={phoneDetail?.title || "Verse"}
+          kicker="Verse"
+          onClose={() => setPhoneDetail(null)}
+          labelledBy="main-verses-mobile-detail-title"
+        >
+          {phoneDetail ? (
+            <div className="main-verses-mobile-detail-sheet main-verses-mobile-card" data-coming-soon={phoneDetail.comingSoon ? "true" : "false"}>
+              <div className="main-verses-mobile-card-media main-verses-mobile-detail-hero" style={phoneHeroStyle(phoneDetail.heroImage)}>
+                {phoneDetail.isDefault ? <span className="main-verses-mobile-chip is-default">Default</span> : null}
+                {phoneDetail.favourited ? <span className="main-verses-mobile-chip is-fav"><Star size={11} fill="currentColor" /></span> : null}
+                {phoneDetail.statusLabel ? <span className="main-verses-mobile-chip is-status">{phoneDetail.statusLabel}</span> : null}
+              </div>
+              <div className="main-verses-mobile-card-body">
+                <div className="main-verses-mobile-card-copy">
+                  <strong className={phoneDetail.titleClass}>{phoneDetail.title}</strong>
+                  {phoneDetail.description ? <span>{phoneDetail.description}</span> : null}
+                </div>
+                {Array.isArray(phoneDetail.reasons) && phoneDetail.reasons.length > 0 ? (
+                  <div className="main-verses-mobile-card-chips">
+                    {phoneDetail.reasons.map((reason) => (
+                      <span key={`detail-${reason}`} className="main-rec-chip">{reason}</span>
+                    ))}
+                  </div>
+                ) : null}
+                {Array.isArray(phoneDetail.stats) && phoneDetail.stats.length > 0 ? (
+                  <div className="main-verses-mobile-detail-stats">
+                    {phoneDetail.stats.map((stat) => (
+                      <p key={stat.id || stat.label}><span>{stat.label}</span><strong>{stat.value}</strong></p>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="main-verses-mobile-detail-actions">
+                  {detailActions.map((action, idx) => (
+                    <button
+                      key={action.key}
+                      type="button"
+                      disabled={action.disabled}
+                      className={`main-verses-mobile-detail-btn${action.variant === "primary" || idx === 0 ? " is-primary" : ""}${action.variant === "destructive" ? " is-destructive" : ""}`}
+                      onClick={() => {
+                        action.onClick?.();
+                        if (action.variant === "primary") setPhoneDetail(null);
+                      }}
+                    >
+                      {action.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </MobileBottomSheet>
+
+        <MobileActionSheet
+          open={!!phoneActions}
+          title={phoneActions?.title || "Verse actions"}
+          actions={buildVerseActions(phoneActions)}
+          onClose={() => setPhoneActions(null)}
+        />
+
+        {creatorFlowOpen ? <VerseCreatorFlow onClose={() => setCreatorFlowOpen(false)} /> : null}
+      </section>
+    );
+  }
 
   if (loadingHub) {
     return (

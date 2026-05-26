@@ -4,6 +4,7 @@ import axios from "../axios.jsx";
 import LoadingState from "../components/LoadingState.jsx";
 import { normalizeNextPath, withNextQuery } from "../main/utils/authNext.js";
 import { useAuth } from "../useAuth.js";
+import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import "../main/main.css";
 
 const AUTH_GATED_SHARE_TYPES = new Set(["post", "verse-post", "board"]);
@@ -135,6 +136,7 @@ export default function ShareLandingPage() {
   const { type, id } = useParams();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const { isPhone } = useMobileViewport();
 
   const [loading, setLoading] = useState(true);
   const [share, setShare] = useState(null);
@@ -220,7 +222,7 @@ export default function ShareLandingPage() {
 
   return (
     <div
-      className="main-share-public-shell"
+      className={`main-share-public-shell${isPhone ? " is-phone-share" : ""}`}
       style={share?.previewImage ? { "--main-share-public-bg": `url(${share.previewImage})` } : undefined}
     >
       <div className="main-share-public-backdrop" />
