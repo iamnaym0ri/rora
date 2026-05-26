@@ -4352,6 +4352,7 @@ export default function ProfileSection() {
                 onProfileRetry={() => void reloadProfileSurface()}
                 connectionsBackground={connectionsBackground}
                 onPostNavigate={openFriendPost}
+                isPhone={isPhone}
               />
 
               <div className="main-profile-tabs">

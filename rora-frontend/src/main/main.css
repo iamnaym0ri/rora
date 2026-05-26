@@ -22265,6 +22265,146 @@ body.main-shell-viewport-lock {
     overflow: visible;
   }
 
+  /* ===== Phone activity deck =====
+     Combines the three activity panels (Verse / Connections / Friends) into one
+     swipeable card so they stop eating vertical space as separate stacked
+     panels. The profile banner sits behind a frosted slide, and each tab carries
+     a Rora presence dot so activity on the hidden panels is visible at a glance. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(14, 15, 20, .94);
+    isolation: isolate;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.04);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 11, 15, .58) 0%, rgba(10, 11, 15, .82) 60%, rgba(10, 11, 15, .9) 100%);
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 6px;
+    padding: 10px 10px 8px;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .045);
+    color: rgba(255, 255, 255, .6);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab.is-active {
+    background: rgba(255, 255, 255, .13);
+    border-color: rgba(255, 255, 255, .2);
+    color: #fff;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-tab-badge {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #2dd4bf;
+    color: #04221d;
+    font-size: .62rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Rora presence indicator: live (teal, pulsing), recent (amber glow), quiet (slate). */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, .5);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-recent {
+    background: #f5b14c;
+    box-shadow: 0 0 0 3px rgba(245, 177, 76, .16);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live {
+    background: #2dd4bf;
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, .2);
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-presence.is-live::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 2px solid rgba(45, 212, 191, .55);
+    animation: roraPresencePulse 1.8s ease-out infinite;
+  }
+
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-track {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-track::-webkit-scrollbar {
+    display: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 240px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scrollbar-width: none;
+  }
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide::-webkit-scrollbar {
+    display: none;
+  }
+  /* Cards inside the deck go frosted so the banner reads through behind them. */
+  .main-shell-root.is-phone .main-profile-section.is-phone-profile .profile-activity-deck-slide .profile-activity-card {
+    min-height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: rgba(12, 14, 20, .5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
   .main-shell-root.is-phone .main-profile-section.is-phone-profile .main-profile-activity-row {
     flex-direction: column;
     align-items: stretch;
@@ -23868,4 +24008,13 @@ body.main-shell-viewport-lock {
   .auth-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select, [contenteditable="true"]) {
     font-size: 16px !important;
   }
+}
+
+/* Pulse ring for the "live" Rora presence dot on the phone activity deck. */
+@keyframes roraPresencePulse {
+  0% { transform: scale(.6); opacity: .85; }
+  100% { transform: scale(2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-activity-presence.is-live::after { animation: none; }
 }
