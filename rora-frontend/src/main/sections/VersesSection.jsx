@@ -517,17 +517,23 @@ export default function VersesSection({ versePriorityContext = null }) {
         const key = normalizeVerseKey(row?.verseType);
         if (!key || seen.has(key)) continue;
         seen.add(key);
+        const meta = getVerseMeta(key, metaMap);
+        const hasHero = !!(meta?.heroImageUrl || row?.image);
         entries.push({
           verse: { ...row, verseType: key },
           verseKey: key,
           bucket: source.bucket,
           rank: index + 1,
+          hasHero,
         });
       }
     }
 
-    return entries;
-  }, [hub]);
+    return entries.sort((left, right) => {
+      if (left.hasHero !== right.hasHero) return Number(right.hasHero) - Number(left.hasHero);
+      return 0;
+    });
+  }, [hub, metaMap]);
 
   const recommendationContextByKey = useMemo(() => {
     const map = new Map();
@@ -571,12 +577,21 @@ export default function VersesSection({ versePriorityContext = null }) {
       pinnedVerses: priorityConfig.pinnedVerses,
       favouriteVerses: priorityConfig.favouriteVerses,
       keyOf: (row) => normalizeVerseKey(row?.verseType),
-      // Keep backend relevance order inside each priority bucket.
-      fallback: () => 0,
+      // Within each priority bucket, surface verses with hero artwork first
+      // so the carousel/feed reads like a curated streaming wall.
+      fallback: (left, right) => {
+        const leftMeta = getVerseMeta(normalizeVerseKey(left?.verseType), metaMap);
+        const rightMeta = getVerseMeta(normalizeVerseKey(right?.verseType), metaMap);
+        const leftHasHero = !!(leftMeta?.heroImageUrl || left?.image);
+        const rightHasHero = !!(rightMeta?.heroImageUrl || right?.image);
+        if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
+        return 0;
+      },
     });
   }, [
     hub.joined,
     hub.directory,
+    metaMap,
     recommendationEntries,
     priorityConfig.defaultVerse,
     priorityConfig.favouriteVerses,
@@ -607,12 +622,16 @@ export default function VersesSection({ versePriorityContext = null }) {
   const placeholderDescription = PLACEHOLDER_VERSE_DESCRIPTIONS[activeVerseKey] || "";
   const ownedCarousel = useMemo(() => {
     const ownedRows = Array.isArray(myVerses?.owned) ? [...myVerses.owned] : [];
-    ownedRows.sort((left, right) => {
+    const showcases = ownedRows.map((row) => resolveOwnedShowcase(row));
+    showcases.sort((left, right) => {
+      const leftHasHero = !!(left?.showcaseHeroImageUrl || left?.showcaseBackgroundImageUrl);
+      const rightHasHero = !!(right?.showcaseHeroImageUrl || right?.showcaseBackgroundImageUrl);
+      if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
       const leftTime = new Date(left?.created_at || 0).getTime();
       const rightTime = new Date(right?.created_at || 0).getTime();
       return rightTime - leftTime;
     });
-    return ownedRows.map((row) => resolveOwnedShowcase(row));
+    return showcases;
   }, [myVerses?.owned]);
   const activeOwnedVerse = useMemo(
     () => ownedCarousel[ownedIndex] || ownedCarousel[0] || null,
@@ -1332,10 +1351,30 @@ export default function VersesSection({ versePriorityContext = null }) {
     </>
   );
 
-  const browseLibraryShelves = useMemo(
-    () => buildDiscoverShelves(browseVerses),
-    [browseVerses]
-  );
+  // Filter the library by the top-chrome search input (`verseBrowseSearch`,
+  // driven from MainShell). Matches against verse name / slug / tagline /
+  // description / template_key, and falls back to the meta displayName so
+  // a user typing "Aesthetic" matches even if the row stores it as "aesthetics".
+  const browseLibraryShelves = useMemo(() => {
+    const query = String(verseBrowseSearch || "").trim().toLowerCase();
+    if (!query) return buildDiscoverShelves(browseVerses);
+    const filtered = browseVerses.filter((row) => {
+      const meta = getVerseMeta(resolveBrowseLibraryVerseKey(row), metaMap);
+      const haystack = [
+        row?.name,
+        row?.slug,
+        row?.tagline,
+        row?.description,
+        row?.template_key,
+        row?.verseType,
+        meta?.displayName,
+      ]
+        .map((value) => String(value || "").toLowerCase())
+        .join(" ");
+      return haystack.includes(query);
+    });
+    return buildDiscoverShelves(filtered);
+  }, [browseVerses, metaMap, verseBrowseSearch]);
   const emptyOwnedShowcase = hubTab === "myVerses" && !verseBrowseMode && !loadingMyVerses && ownedCarousel.length === 0;
 
   const browseTemplateOptions = useMemo(() => {
@@ -1598,7 +1637,14 @@ export default function VersesSection({ versePriorityContext = null }) {
       });
     };
 
-    const joinedPhoneRows = dedupeByVerse(hub.joined || []);
+    const joinedPhoneRows = dedupeByVerse(hub.joined || []).slice().sort((left, right) => {
+      const leftMeta = getVerseMeta(normalizeVerseKey(left?.verseType), metaMap);
+      const rightMeta = getVerseMeta(normalizeVerseKey(right?.verseType), metaMap);
+      const leftHasHero = !!(leftMeta?.heroImageUrl || left?.image);
+      const rightHasHero = !!(rightMeta?.heroImageUrl || right?.image);
+      if (leftHasHero !== rightHasHero) return Number(rightHasHero) - Number(leftHasHero);
+      return 0;
+    });
     const phoneRecEntries = recommendationsEnabled ? recommendationEntries : [];
     const detailActions = buildVerseActions(phoneDetail);
 

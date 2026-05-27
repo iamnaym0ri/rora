@@ -102,6 +102,32 @@ export async function createSelfVerseIdentity(user, verse, role = "member") {
     throw new Error("createSelfVerseIdentity requires a verse.template_key");
   }
 
+  // Safety fence: this path is for self-verse instances only. Predefined
+  // verses (single global instance, e.g. aesthetics) MUST go through the
+  // legacy uniqueness path keyed on (user_id, versetype) — otherwise a
+  // user can end up with one legacy row (verse_id NULL) AND one
+  // self-verse row (verse_id = predefined_id), both surfacing as the
+  // same verse card. Refuse the insert and let the caller re-route.
+  try {
+    const { data: verseRow } = await supabase
+      .from("verses")
+      .select("verse_id, is_predefined")
+      .eq("verse_id", verseId)
+      .maybeSingle();
+    if (verseRow?.is_predefined === true) {
+      const err = new Error(
+        "createSelfVerseIdentity refused: target verse is predefined; route through legacy subAccCreation(user, versetype) instead."
+      );
+      err.code = "PREDEFINED_VERSE_REJECTED";
+      throw err;
+    }
+  } catch (err) {
+    if (err?.code === "PREDEFINED_VERSE_REJECTED") throw err;
+    // Lookup failure is non-fatal — fall through and let the insert
+    // proceed; existing uniqueness constraints + caller-side resolution
+    // remain in effect.
+  }
+
   const profiledata = buildDefaultProfileData(user, verseType, verseId);
   const safeRole = String(role || "member").trim().toLowerCase();
 

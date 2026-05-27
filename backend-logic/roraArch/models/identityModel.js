@@ -207,12 +207,37 @@ export async function subAccCreation(user, type, verseId, role = "member") {
   }
 
   const numericVerseId = verseId == null ? null : Number(verseId);
+
+  // If a verseId was passed, look up the verse to see whether it is
+  // predefined. Predefined verses (e.g. aesthetics) are single-instance
+  // by definition — a user should have exactly ONE subaccount row for
+  // them, keyed on (user_id, versetype) regardless of which call site
+  // is invoking us. Routing them through the self-verse path (keyed on
+  // verse_id) creates a second row alongside the legacy one and shows
+  // up as a duplicated card in the cockpit. Force the legacy path so
+  // the uniqueness contract is consistent.
   if (numericVerseId != null && Number.isFinite(numericVerseId) && numericVerseId > 0) {
-    return createSelfVerseIdentity(
-      user,
-      { verse_id: numericVerseId, template_key: verseType },
-      role
-    );
+    let isPredefined = false;
+    try {
+      const { data: verseRow, error: verseErr } = await supabase
+        .from("verses")
+        .select("verse_id, is_predefined")
+        .eq("verse_id", numericVerseId)
+        .maybeSingle();
+      if (!verseErr && verseRow?.is_predefined === true) isPredefined = true;
+    } catch {
+      // Best effort — if the lookup fails we fall through to the
+      // self-verse path; the caller's intent stands.
+    }
+    if (!isPredefined) {
+      return createSelfVerseIdentity(
+        user,
+        { verse_id: numericVerseId, template_key: verseType },
+        role
+      );
+    }
+    // Predefined → drop the verseId and take the legacy uniqueness path
+    // below so we don't create a second row.
   }
 
   const safeUsername = String(user.username || `user-${user.id}`);

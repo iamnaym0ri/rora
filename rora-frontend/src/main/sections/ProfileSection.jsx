@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -4196,7 +4196,14 @@ export default function ProfileSection() {
             </span>
             <div className="main-profile-heading">
               <div className="main-profile-heading-top">
-                <h2 className="main-profile-display-name">{profileDisplayName}</h2>
+                <h2 className="main-profile-display-name">
+                  <span>{profileDisplayName}</span>
+                  {!isSelf && isFriend ? (
+                    <span className="main-profile-friend-check" aria-label="Friends" title="Friends">
+                      <CheckCheck size={18} strokeWidth={1.55} aria-hidden="true" />
+                    </span>
+                  ) : null}
+                </h2>
                 {!isSelf && !isFriend ? (
                   friendRequestState === "sent" ? (
                     <div className="main-profile-friend-request-stack">
@@ -4252,7 +4259,6 @@ export default function ProfileSection() {
 
                 {!isSelf && isFriend ? (
                   <>
-                    <span className="main-profile-friends-badge">Friends!</span>
                     <button
                       type="button"
                       className="main-profile-message-btn"

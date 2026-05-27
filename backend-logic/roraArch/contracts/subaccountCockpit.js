@@ -116,6 +116,35 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = []) {
  * @param {number} userId
  * @returns {Promise<{visible: SubaccountSnapshot[], overflow: SubaccountSnapshot[], deactivated: SubaccountSnapshot[]}>}
  */
+// Resolve which versetypes correspond to predefined verses by consulting
+// the `verses` table. Returns a Set of lowercased versetype keys (which
+// match `template_key` / `versetype` for predefined rows). Cockpit needs
+// this so it can dedupe predefined-verse snapshots even when the duplicate
+// row is the legacy (verse_id=NULL) flavour that has no membership context.
+async function loadPredefinedVersetypeSet() {
+  try {
+    const { data, error } = await supabase
+      .from("verses")
+      .select("template_key, versetype")
+      .eq("is_predefined", true);
+    if (error) throw error;
+    const out = new Set();
+    for (const row of data || []) {
+      for (const value of [row?.template_key, row?.versetype]) {
+        const cleaned = String(value || "").trim().toLowerCase();
+        if (cleaned) out.add(cleaned);
+      }
+    }
+    // Aesthetics is always predefined; include it explicitly so the
+    // cockpit dedup never depends on the verses table being populated.
+    out.add("aesthetics");
+    return out;
+  } catch (err) {
+    logger.warn({ err, context: "loadPredefinedVersetypeSet" }, "Failed to resolve predefined versetypes; cockpit dedup will fall back to per-snapshot isPredefined flag");
+    return new Set(["aesthetics"]);
+  }
+}
+
 export async function buildCockpitData(userId) {
   const entitlement = await getBackerBadgeEntitlement(userId);
 
@@ -130,10 +159,10 @@ export async function buildCockpitData(userId) {
     return { visible: [], overflow: [], deactivated: [] };
   }
 
-  const membershipContext = await loadMembershipContextBySubaccount(
-    userId,
-    (subaccounts || []).map((sa) => sa.id)
-  );
+  const [membershipContext, predefinedVersetypes] = await Promise.all([
+    loadMembershipContextBySubaccount(userId, (subaccounts || []).map((sa) => sa.id)),
+    loadPredefinedVersetypeSet(),
+  ]);
 
   // Build snapshots with verse metadata
   const snapshots = [];
@@ -161,6 +190,7 @@ export async function buildCockpitData(userId) {
       showBackerBadge: sa?.show_backer_badge !== false,
     });
 
+    const versetypeKey = String(sa.versetype || "").trim().toLowerCase();
     snapshots.push({
       id: sa.id,
       userId: sa.user_id,
@@ -168,7 +198,11 @@ export async function buildCockpitData(userId) {
       verseId: instance.verseId || null,
       slug: instance.slug || null,
       templateKey: instance.templateKey || null,
-      isPredefined: instance.isPredefined === true,
+      // Legacy rows (verse_id NULL, no membership row) have no membership
+      // context, so `instance.isPredefined` is undefined. Fall back to the
+      // resolved-versetype set so the flag still reflects reality.
+      isPredefined: instance.isPredefined === true
+        || (!!versetypeKey && predefinedVersetypes.has(versetypeKey)),
       defaultSurface: instance.defaultSurface || null,
       archetype: instance.archetype || null,
       verseName: meta?.displayName || sa.versetype,
@@ -214,9 +248,39 @@ export async function buildCockpitData(userId) {
     return bTime - aTime;
   });
 
+  // Defense in depth: collapse duplicates for predefined verses. The
+  // application-level fix in subAccCreation prevents *new* duplicates
+  // and the dedupePredefinedSubaccounts script cleans up existing ones,
+  // but if either gets bypassed the cockpit should still render each
+  // predefined verse exactly once. Self-verses are NOT collapsed here —
+  // a user may legitimately own multiple instances of the same template.
+  //
+  // Detection uses two signals so we catch both flavours of duplicate:
+  //   - snapshot.isPredefined === true (Phase-2 row with membership row)
+  //   - versetype matches a predefined verse (legacy row with verse_id=NULL,
+  //     which has no membership row so the flag never gets set)
+  const deduped = [];
+  const seenPredefinedKeys = new Set();
+  for (const snapshot of snapshots) {
+    const versetypeKey = String(snapshot?.verseKey || "").trim().toLowerCase();
+    const isPredefinedSnapshot = snapshot?.isPredefined === true
+      || (versetypeKey && predefinedVersetypes.has(versetypeKey));
+    if (isPredefinedSnapshot && versetypeKey) {
+      if (seenPredefinedKeys.has(versetypeKey)) {
+        logger.warn(
+          { userId, verseKey: versetypeKey, duplicateId: snapshot.id, context: "buildCockpitData" },
+          "Dropping duplicate predefined-verse subaccount snapshot at cockpit read; run dedupePredefinedSubaccounts.js to backfill"
+        );
+        continue;
+      }
+      seenPredefinedKeys.add(versetypeKey);
+    }
+    deduped.push(snapshot);
+  }
+
   // Split into visible, overflow, deactivated
-  const active = snapshots.filter((s) => s.state !== SUBACCOUNT_STATE.DEACTIVATED);
-  const deactivated = snapshots.filter((s) => s.state === SUBACCOUNT_STATE.DEACTIVATED);
+  const active = deduped.filter((s) => s.state !== SUBACCOUNT_STATE.DEACTIVATED);
+  const deactivated = deduped.filter((s) => s.state === SUBACCOUNT_STATE.DEACTIVATED);
   const visible = active.slice(0, COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
   const overflow = active.slice(COCKPIT_CONFIG.MAX_VISIBLE_SLOTS);
 

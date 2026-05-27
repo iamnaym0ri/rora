@@ -1246,6 +1246,15 @@ export default function MessagesSection({ versePriorityContext = null }) {
     )) || openableRows[0];
   }, [groupedLookInto]);
 
+  // Open a specific verse-DM by clicking a target inside the per-verse target
+  // dropdown. Finds the matching row for that subaccount and pushes it through
+  // the phone thread-open flow (so the back button returns to the list).
+  const openLookIntoThreadForTarget = useCallback((verseKey, targetId) => {
+    const row = findLookIntoRowForTarget(verseKey, targetId);
+    if (!row) return;
+    void openLookIntoThreadFromList(row, { preferredReplyTargetId: String(targetId || "") });
+  }, [findLookIntoRowForTarget, openLookIntoThreadFromList]);
+
   const switchToDmRail = useCallback(() => {
     setTabletCollapsedRailMode("dms");
     const firstThreadId = threads?.[0]?.id || null;
@@ -2404,6 +2413,7 @@ export default function MessagesSection({ versePriorityContext = null }) {
                     activeKey={activeMode === "lookInto" ? `${lookIntoThread?.verseKey || ""}:${lookIntoThread?.threadId || ""}` : ""}
                     activeThread={activeMode === "lookInto" ? lookIntoThread : null}
                     onOpenThread={openLookIntoThreadFromList}
+                    onOpenForTarget={openLookIntoThreadForTarget}
                     onEnterVerse={enterVerseMessaging}
                     replyTargets={activeMode === "lookInto" ? lookIntoReplyTargets : []}
                     activeSelectedTarget={activeMode === "lookInto" ? activeLookIntoSelectedTarget : null}

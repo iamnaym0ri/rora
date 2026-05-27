@@ -16,6 +16,7 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../main/utils/tabletMedia.js";
 import { getVerseMeta, normalizeVerseKey } from "../main/utils/verseVisuals.js";
 import { isComingSoonVerse } from "../main/utils/verseAvailability.js";
 import SupportQuickActionButtons from "../main/support/SupportQuickActionButtons.jsx";
+import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import "../main/main.css";
 
 function formatCount(value) {
@@ -76,6 +77,12 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const [previewPayload, setPreviewPayload] = useState(null);
   const [isTabletLayout, setIsTabletLayout] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
+  const { isPhone } = useMobileViewport();
+  // Phone-only: the verse-details "rail" becomes a slide-up half-drawer so the
+  // hero collage stays the dominant element. Closed = peek with the title +
+  // tagline visible; open = drawer expands to cover most of the viewport with
+  // internal scroll so all the stat blocks become reachable.
+  const [previewDrawerOpen, setPreviewDrawerOpen] = useState(false);
   const tabletActionsRef = useRef(null);
 
   useEffect(() => {
@@ -219,7 +226,7 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   }, [backgroundImageUrl, setVerseShellBackground, usesShellBackground]);
 
   const content = (
-    <section className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}`}>
+    <section className={`main-section main-verses-section main-verse-preview-page${embeddedShell ? " is-shell-embedded" : " is-standalone"}${isTabletLayout ? " is-tablet-layout" : ""}${isPhone ? " is-phone-preview" : ""}${isPhone && previewDrawerOpen ? " is-phone-drawer-open" : ""}`}>
       {!usesShellBackground && backgroundImageUrl ? (
         <div
           className="main-verse-preview-viewportBg"
@@ -302,6 +309,17 @@ export default function VersePreviewPage({ embeddedShell = false }) {
 
                 {!isTabletLayout ? (
                   <aside className="main-myverses-showcaseRail is-preview-page">
+                    {isPhone ? (
+                      <button
+                        type="button"
+                        className="main-verse-preview-drawer-handle"
+                        onClick={() => setPreviewDrawerOpen((v) => !v)}
+                        aria-expanded={previewDrawerOpen}
+                        aria-label={previewDrawerOpen ? "Collapse verse details" : "Expand verse details"}
+                      >
+                        <span className="main-verse-preview-drawer-grip" aria-hidden="true" />
+                      </button>
+                    ) : null}
                     <article className="main-myverses-showcaseInfoCard is-preview-page">
                       <span className="main-myverses-showcaseLabel">Verse details</span>
                       <div className="main-myverses-showcaseInfoHead">

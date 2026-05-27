@@ -44,6 +44,13 @@ function formatAestheticVerseLabel(label, { full = false } = {}) {
   return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
 }
 
+function slotVerseLabel(slot, meta = null, { aesthetic = false, full = false } = {}) {
+  const instanceName = String(slot?.instanceName || "").trim();
+  if (instanceName) return instanceName;
+  const fallback = slot?.verseName || meta?.displayName || "Verse";
+  return aesthetic ? formatAestheticVerseLabel(fallback, { full }) : fallback;
+}
+
 function PacketHeader({ packet, meta, onOpenAuthorProfile }) {
   const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
   const author = packet?.content?.authorUsername || "unknown";
@@ -318,7 +325,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
         onClick={() => onClick?.(slot)}
       >
         <div className="vf-cockpit-minimal-body">
-          <div className="vf-cockpit-minimal-avatar">{String(slot?.verseName || "S").charAt(0).toUpperCase()}</div>
+          <div className="vf-cockpit-minimal-avatar">{String(slotVerseLabel(slot, meta) || "S").charAt(0).toUpperCase()}</div>
           <p>
             <UsernameWithBadge
               username={minimalUsername}
@@ -343,7 +350,7 @@ export function CockpitSlotWidget({ slot, meta, user, inheritedAvatar = "", sele
       onClick={() => onClick?.(slot)}
     >
       <div className="vf-cockpit-head">
-        <p>{slot?.verseName || meta?.displayName || "Verse"}</p>
+        <p>{slotVerseLabel(slot, meta)}</p>
         <div className="vf-cockpit-meta">
           {slot?.isDefault ? <Star size={12} /> : null}
           {slot?.isPinned ? <Pin size={12} /> : null}
@@ -374,7 +381,7 @@ export function AestheticCockpitSlotWidget(props) {
 
   const profile = slot?.profileData && typeof slot.profileData === "object" ? slot.profileData : {};
   const username = String(profile?.username || profile?.handle || slot?.username || slot?.handle || "subaccount").replace(/^@/, "");
-  const displayName = profile?.displayName || profile?.display_name || profile?.name || slot?.verseName || "Subaccount";
+  const displayName = profile?.displayName || profile?.display_name || profile?.name || slotVerseLabel(slot, meta) || "Subaccount";
   const avatar = normalizeAvatarSource(
     profile?.profile_picture ||
     profile?.profilePicture ||
@@ -396,7 +403,7 @@ export function AestheticCockpitSlotWidget(props) {
     "";
   const accent = meta?.accentColor || "#ff7ca3";
   const social = slot?.socialCounts && typeof slot.socialCounts === "object" ? slot.socialCounts : {};
-  const verseLabel = formatAestheticVerseLabel(slot?.verseName || meta?.displayName || "Aesthetics Verse", { full: true });
+  const verseLabel = slotVerseLabel(slot, meta, { aesthetic: true, full: true });
 
   const followers = Number.isFinite(Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count))
     ? Number(profile?.followers ?? profile?.followersCount ?? profile?.followers_count)

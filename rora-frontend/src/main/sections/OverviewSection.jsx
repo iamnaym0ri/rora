@@ -16,6 +16,7 @@ import {
   MessagesSquare,
   MoreHorizontal,
   Palette,
+  Search,
   Settings,
   Settings2,
   SlidersHorizontal,
@@ -58,7 +59,7 @@ import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from ".
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
-import { MobileBottomSheet, MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 function encodeRouteSegment(value) {
   return encodeURIComponent(String(value || "").trim());
@@ -589,6 +590,21 @@ function formatVerseLabel(verseKey, verseName, { full = false } = {}) {
   const fallback = verseName || "Verse";
   if (!isAestheticVerse(verseKey, fallback)) return fallback;
   return full ? "✨ Aesthetics Verse ✨" : "Aesthetics Verse";
+}
+
+function subaccountVerseLabel(row, meta = null, options = {}) {
+  // Predefined verses always render their canonical display name
+  // ("Aesthetics Verse", etc.) — the shared `verses.name` (which might be
+  // a bare slug like "Aesthetics") is not used here, so each card stays
+  // recognizable regardless of any per-instance label data.
+  if (row?.isPredefined === true) {
+    return formatVerseLabel(row?.verseKey, row?.verseName || meta?.displayName, options);
+  }
+  // Self-verses render their owner-chosen instance name (e.g. "My Anime
+  // Club"). Fall back to the template display name if no instance name
+  // is present yet.
+  const instanceName = String(row?.instanceName || "").trim();
+  return instanceName || formatVerseLabel(row?.verseKey, row?.verseName || meta?.displayName, options);
 }
 
 function mediaTypeFromUrl(url = "", explicitType = "") {
@@ -1394,7 +1410,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
     return <OverviewEmpty text="No panel available for this subaccount." />;
   }
 
-  if (loadingPanelData) {
+  if (loadingPanelData && !panelData) {
     return (
       <LoadingState compact className="main-inline-loader main-overview-inline-loader" />
     );
@@ -1413,7 +1429,7 @@ function PanelDataSurface({ selectedSubaccount, selectedPanel, panelData, loadin
       <div className="main-overview-panel-fallback is-unavailable">
         <p>
           This panel is currently unavailable for{" "}
-          {selectedSubaccount ? formatVerseLabel(selectedSubaccount?.verseKey, selectedSubaccount?.verseName, { full: true }) : "this verse"}.
+          {selectedSubaccount ? subaccountVerseLabel(selectedSubaccount, null, { full: true }) : "this verse"}.
         </p>
       </div>
     );
@@ -1569,14 +1585,15 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
-  // Phone cockpit drill-in + action sheet. Phone-only; desktop/tablet ignore these.
-  const [phonePanelOpen, setPhonePanelOpen] = useState(false);
+  // Phone cockpit action sheet. The selected panel lives in the phone scroll stack.
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
+  const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
 
   const pollingRef = useRef({ timer: null });
   const selectedSubIdRef = useRef(selectedSubId);
   const selectedPanelKeyRef = useRef(selectedPanelKey);
   const overviewTabletActionsRef = useRef(null);
+  const phonePanelRef = useRef(null);
 
   useEffect(() => { selectedSubIdRef.current = selectedSubId; }, [selectedSubId]);
   useEffect(() => { selectedPanelKeyRef.current = selectedPanelKey; }, [selectedPanelKey]);
@@ -1744,13 +1761,12 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   // linger behind the desktop/tablet cockpit.
   useEffect(() => {
     if (isPhone) return;
-    setPhonePanelOpen(false);
     setPhoneActionsOpen(false);
   }, [isPhone]);
 
   // Lock body scroll while any phone cockpit overlay is open (matches Phase 2–5).
   useBodyScrollLock(
-    isPhone && (phonePanelOpen || phoneActionsOpen || menuOpen || deactivatePrompt || enterVersePrompt.open || editMode)
+    isPhone && (phoneActionsOpen || menuOpen || deactivatePrompt || enterVersePrompt.open || editMode)
   );
 
   useEffect(() => {
@@ -2097,7 +2113,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     setEnterVersePrompt({
       open: true,
       verseKey: key,
-      verseName: String(row?.verseName || row?.instanceName || (!row ? verseName : "") || ""),
+      verseName: String(row?.instanceName || row?.verseName || (!row ? verseName : "") || ""),
       verseId: normalizeVerseId(row?.verseId || row?.verse_id),
       slug: String(row?.slug || "").trim(),
       isPredefined: row?.isPredefined === true || row?.is_predefined === true,
@@ -2203,13 +2219,21 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     loadAestheticActivity(aestheticActivityTab);
   }, [aestheticActivityTab, loadAestheticActivity, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
+  // Refetch panel data ONLY when the user actually changes subaccount or panel —
+  // not on every poll. Previously this effect depended on the `selectedSubaccount`
+  // object, whose identity changes on every cockpit poll, causing the panel area
+  // to flash a loader every 30s. The poll already updates panel data inline via
+  // syncPoll's `activePanelData` payload, so refetching here on a poll was double
+  // work and the source of the visible loading "spam".
   useEffect(() => {
-    if (!selectedSubaccount || !selectedPanelKey || selectedPanelKey === "profile") {
+    if (!selectedSubaccount?.id || !selectedPanelKey || selectedPanelKey === "profile") {
       setActivePanelData(null);
       return;
     }
+    setActivePanelData(null);
     fetchPanelData(selectedSubaccount, selectedPanelKey);
-  }, [fetchPanelData, selectedPanelKey, selectedSubaccount]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchPanelData, selectedPanelKey, selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
   const updateSlotDraft = useCallback((slotIndex, subId) => {
     setSlotDraft((prev) => {
@@ -2391,7 +2415,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const focusedAestheticPosts = focusedAestheticIndex >= 0 ? aestheticPosts.slice(focusedAestheticIndex) : [];
   const showAestheticPostFocus = showAestheticNativeProfile && focusedAestheticPosts.length > 0;
   const selectedVerseTitle = selectedSubaccount
-    ? formatVerseLabel(selectedSubaccount.verseKey, selectedSubaccount.verseName, { full: true })
+    ? subaccountVerseLabel(selectedSubaccount, selectedMeta, { full: true })
     : "Select a subaccount";
   const selectedIsDefault = !!selectedSubaccount && (
     selectedSubaccount?.isDefault === true
@@ -2762,7 +2786,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
               <p className="main-overflow-subtitle">Deactivated</p>
               {cockpit.deactivated.map((row) => (
                 <button key={`deact-${row.id}`} type="button" className="is-deactivated" onClick={() => setSelectedSubId(row.id)}>
-                  {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
+                  {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} ({row?.deactivationMeta?.duration || "indefinite"})
                 </button>
               ))}
             </>
@@ -2869,7 +2893,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   <option value="">Empty</option>
                   {activeAccounts.map((row) => (
                     <option key={`opt-${row.id}`} value={row.id}>
-                      {formatVerseLabel(row?.verseKey, row?.verseName, { full: true })} · @{profileUsername(row?.profileData || {}, row) || "subaccount"}
+                      {subaccountVerseLabel(row, getVerseMeta(row?.verseKey, metaMap), { full: true })} · @{profileUsername(row?.profileData || {}, row) || "subaccount"}
                     </option>
                   ))}
                 </select>
@@ -2891,7 +2915,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     deactivatePrompt && selectedSubaccount ? (
       <div className="main-modal-overlay">
         <div className="main-modal-card">
-          <h4>Deactivate {formatVerseLabel(selectedSubaccount?.verseKey, selectedSubaccount?.verseName, { full: true })} subaccount?</h4>
+          <h4>Deactivate {subaccountVerseLabel(selectedSubaccount, selectedMeta, { full: true })} subaccount?</h4>
           <label>
             Duration
             <select value={deactivateDuration} onChange={(e) => setDeactivateDuration(e.target.value)}>
@@ -2967,9 +2991,22 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       );
     }
 
-    const phoneActiveRows = activeAccounts;
+    // Dedup by id — guards against backend duplicates (e.g. the same
+    // subaccount appearing in both visible and overflow buckets) so the rail
+    // shows each subaccount exactly once.
+    const phoneActiveRowsRaw = (() => {
+      const seen = new Set();
+      const out = [];
+      for (const row of activeAccounts) {
+        const key = String(row?.id ?? "");
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(row);
+      }
+      return out;
+    })();
     const phoneDeactivatedRows = cockpit.deactivated || [];
-    const hasAnySubaccount = phoneActiveRows.length > 0 || phoneDeactivatedRows.length > 0;
+    const hasAnySubaccount = phoneActiveRowsRaw.length > 0 || phoneDeactivatedRows.length > 0;
 
     const isRowDefault = (row) => !!row && (
       row.isDefault === true || row.is_default === true ||
@@ -2977,17 +3014,49 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     );
     const rowMetaFor = (row) => getVerseMeta(row?.verseKey, metaMap);
     const rowAvatarFor = (row) => avatarFromProfile(normalizeProfileData(row?.profileData), rowMetaFor(row), user);
-    const rowTitleFor = (row) => formatVerseLabel(row?.verseKey, row?.verseName || rowMetaFor(row)?.displayName, { full: true });
+    const rowTitleFor = (row) => subaccountVerseLabel(row, rowMetaFor(row), { full: true });
     const rowUsernameFor = (row) => profileUsername(normalizeProfileData(row?.profileData), row, user);
+
+    // Sort the rail: default first, then pinned, then anything with an unread
+    // signal, then everything else. Within a bucket sort alphabetically so the
+    // ordering stays stable.
+    const phoneRowSortBucket = (row) => {
+      if (isRowDefault(row)) return 0;
+      if (row?.isPinned) return 1;
+      if ((extractBadgeTotal(row) || 0) > 0 || slotBadgeConfig(row)) return 2;
+      return 3;
+    };
+    const phoneActiveRows = [...phoneActiveRowsRaw].sort((a, b) => {
+      const ba = phoneRowSortBucket(a);
+      const bb = phoneRowSortBucket(b);
+      if (ba !== bb) return ba - bb;
+      return rowTitleFor(a).localeCompare(rowTitleFor(b));
+    });
+
+    const overviewPhoneSearchTrimmed = overviewPhoneSearch.trim().toLowerCase();
+    const phoneSwitcherRows = overviewPhoneSearchTrimmed
+      ? phoneActiveRows.filter((row) => {
+        const title = rowTitleFor(row).toLowerCase();
+        const username = String(rowUsernameFor(row) || "").toLowerCase();
+        return title.includes(overviewPhoneSearchTrimmed) || username.includes(overviewPhoneSearchTrimmed);
+      })
+      : phoneActiveRows;
+
+    const scrollPhonePanelIntoView = () => {
+      if (typeof window === "undefined") return;
+      window.requestAnimationFrame(() => {
+        phonePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    };
 
     const openSlotPanel = (row) => {
       if (!row?.id) return;
       setSelectedSubId(row.id);
-      setPhonePanelOpen(true);
+      scrollPhonePanelIntoView();
     };
 
     const phoneSubaccountActions = selectedSubaccount ? [
-      { key: "open", label: "Open panel", variant: "primary", onClick: () => { setSelectedSubId(selectedSubaccount.id); setPhonePanelOpen(true); } },
+      { key: "open", label: "Open panel", variant: "primary", onClick: () => { setSelectedSubId(selectedSubaccount.id); scrollPhonePanelIntoView(); } },
       { key: "enter", label: "Enter verse", onClick: () => promptEnterVerse(selectedSubaccount) },
       { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
@@ -3004,7 +3073,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     return (
       <section
         className="main-section main-overview-section is-phone-overview"
-        data-phone-overview-view={phonePanelOpen ? "panel" : "cockpit"}
+        data-phone-overview-view="cockpit"
       >
         <div className="main-overview-mobile">
           <header className="main-overview-mobile-head">
@@ -3046,39 +3115,65 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   </span>
                 </div>
 
-                <div className="main-overview-mobile-slot-rail" role="list" aria-label="Quick subaccount slots">
-                  {phoneActiveRows.map((row) => {
-                    const badge = slotBadgeConfig(row);
-                    const selected = String(selectedSubId) === String(row.id);
-                    const rowTitle = rowTitleFor(row);
-                    const rowUsername = rowUsernameFor(row) || "subaccount";
-                    return (
+                <div className="main-overview-mobile-switcher">
+                  <label className="main-overview-mobile-switcher-search">
+                    <Search size={14} aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={overviewPhoneSearch}
+                      onChange={(event) => setOverviewPhoneSearch(event.target.value)}
+                      placeholder="Search subaccounts"
+                      aria-label="Filter subaccounts by name or handle"
+                    />
+                    {overviewPhoneSearch ? (
                       <button
-                        key={`phone-slot-rail-${row.id}`}
                         type="button"
-                        className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
-                        onClick={() => openSlotPanel(row)}
-                        aria-label={`Open ${rowTitle} panel`}
+                        className="main-overview-mobile-switcher-clear"
+                        onClick={() => setOverviewPhoneSearch("")}
+                        aria-label="Clear search"
                       >
-                        <span className="main-overview-mobile-slot-chip-avatar">
-                          {renderSlotAvatar(row)}
-                          {badge ? (
-                            badge.type === "dot"
-                              ? <span className="main-overview-mobile-slot-dot" aria-label={badge.label} />
-                              : <span className="main-overview-mobile-slot-count" aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>
-                          ) : null}
-                        </span>
-                        <span className="main-overview-mobile-slot-chip-copy">
-                          <strong className={isAestheticVerse(row?.verseKey, row?.verseName) ? "main-aesthetic-verse-label" : ""}>{rowTitle}</strong>
-                          <small>@{rowUsername}</small>
-                        </span>
-                        <span className="main-overview-mobile-slot-chip-flags" aria-hidden="true">
-                          {isRowDefault(row) ? <span className="main-overview-mobile-slot-chip-flag">Default</span> : null}
-                          {row.isPinned ? <span className="main-overview-mobile-slot-chip-flag is-pin">Pin</span> : null}
-                        </span>
+                        <X size={12} />
                       </button>
-                    );
-                  })}
+                    ) : null}
+                  </label>
+                  <div className="main-overview-mobile-slot-rail" role="list" aria-label="Quick subaccount slots">
+                    {phoneSwitcherRows.length === 0 ? (
+                      <p className="main-overview-mobile-switcher-empty">
+                        No subaccounts match "{overviewPhoneSearch}".
+                      </p>
+                    ) : phoneSwitcherRows.map((row) => {
+                      const badge = slotBadgeConfig(row);
+                      const selected = String(selectedSubId) === String(row.id);
+                      const rowTitle = rowTitleFor(row);
+                      const rowUsername = rowUsernameFor(row) || "subaccount";
+                      return (
+                        <button
+                          key={`phone-slot-rail-${row.id}`}
+                          type="button"
+                          className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
+                          onClick={() => openSlotPanel(row)}
+                          aria-label={`Open ${rowTitle} panel`}
+                        >
+                          <span className="main-overview-mobile-slot-chip-avatar">
+                            {renderSlotAvatar(row)}
+                            {badge ? (
+                              badge.type === "dot"
+                                ? <span className="main-overview-mobile-slot-dot" aria-label={badge.label} />
+                                : <span className="main-overview-mobile-slot-count" aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>
+                            ) : null}
+                          </span>
+                          <span className="main-overview-mobile-slot-chip-copy">
+                            <strong className={isAestheticVerse(row?.verseKey, row?.verseName) ? "main-aesthetic-verse-label" : ""}>{rowTitle}</strong>
+                            <small>@{rowUsername}</small>
+                          </span>
+                          <span className="main-overview-mobile-slot-chip-flags" aria-hidden="true">
+                            {isRowDefault(row) ? <span className="main-overview-mobile-slot-chip-flag">Default</span> : null}
+                            {row.isPinned ? <span className="main-overview-mobile-slot-chip-flag is-pin">Pin</span> : null}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {selectedSubaccount ? (
@@ -3133,125 +3228,85 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   </article>
                 ) : null}
 
-                <section className="main-overview-mobile-slots">
-                  <div className="main-overview-mobile-slots-head">
-                    <h3>Slots</h3>
-                    <span>{phoneActiveRows.length}</span>
-                  </div>
-                  <div className="main-overview-mobile-slot-list">
-                    {phoneActiveRows.map((row) => {
-                      const badge = slotBadgeConfig(row);
-                      const selected = String(selectedSubId) === String(row.id);
-                      return (
-                        <div key={`phone-slot-${row.id}`} className={`main-overview-mobile-slot${selected ? " is-selected" : ""}`}>
-                          <button type="button" className="main-overview-mobile-slot-main" onClick={() => openSlotPanel(row)}>
-                            <span className="main-overview-mobile-slot-avatar">
-                              {renderSlotAvatar(row)}
-                              {badge ? (
-                                badge.type === "dot"
-                                  ? <span className="main-overview-mobile-slot-dot" aria-label={badge.label} />
-                                  : <span className="main-overview-mobile-slot-count" aria-label={badge.label}>{badge.value > 99 ? "99+" : badge.value}</span>
-                              ) : null}
-                            </span>
-                            <span className="main-overview-mobile-slot-copy">
-                              <strong className={isAestheticVerse(row?.verseKey, row?.verseName) ? "main-aesthetic-verse-label" : ""}>{rowTitleFor(row)}</strong>
-                              <small>@{rowUsernameFor(row) || "subaccount"}</small>
-                            </span>
-                            <span className="main-overview-mobile-slot-tags">
-                              {isRowDefault(row) ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
-                              {row.isPinned ? <span className="main-overview-mobile-tag is-pin">Pin</span> : null}
-                            </span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+                {selectedSubaccount ? (
+                  <section
+                    ref={phonePanelRef}
+                    className="main-overview-mobile-panel-shell"
+                    aria-labelledby="main-overview-mobile-panel-title"
+                  >
+                    <div className="main-overview-mobile-panel-grip" aria-hidden="true" />
+                    <div className="main-overview-mobile-panel-shell-head">
+                      <div>
+                        <p className="main-overview-mobile-panel-kicker">Cockpit panel</p>
+                        <h3 id="main-overview-mobile-panel-title">{selectedVerseTitle}</h3>
+                      </div>
+                      <button
+                        type="button"
+                        className="main-overview-mobile-panel-enter"
+                        onClick={() => promptEnterVerse(selectedSubaccount)}
+                      >
+                        Enter
+                      </button>
+                    </div>
 
-                  {phoneDeactivatedRows.length > 0 ? (
-                    <>
-                      <div className="main-overview-mobile-slots-head is-sub">
-                        <h3>Deactivated</h3>
-                        <span>{phoneDeactivatedRows.length}</span>
+                    <div className="main-overview-mobile-panel">
+                      <div className="main-overview-mobile-panel-id">
+                        {profileAvatar
+                          ? <img src={profileAvatar} alt={selectedDisplayName} />
+                          : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
+                        <div className="main-overview-mobile-panel-id-copy">
+                          <strong>{selectedDisplayName}</strong>
+                          <span><UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} /></span>
+                        </div>
+                        {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
                       </div>
-                      <div className="main-overview-mobile-slot-list">
-                        {phoneDeactivatedRows.map((row) => (
-                          <div key={`phone-deact-${row.id}`} className="main-overview-mobile-slot is-deactivated">
-                            <button type="button" className="main-overview-mobile-slot-main" onClick={() => openSlotPanel(row)}>
-                              <span className="main-overview-mobile-slot-avatar">{renderSlotAvatar(row)}</span>
-                              <span className="main-overview-mobile-slot-copy">
-                                <strong>{rowTitleFor(row)}</strong>
-                                <small>{row?.deactivationMeta?.duration ? `Off · ${row.deactivationMeta.duration}` : "Deactivated"}</small>
-                              </span>
-                            </button>
-                          </div>
-                        ))}
+
+                      {selectedSubaccount.state === "deactivated" ? (
+                        <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
+                      ) : null}
+
+                      {selectedPanels.length > 0 ? (
+                        <div className="main-overview-mobile-panel-rail" role="tablist" aria-label="Subaccount panels">
+                          {selectedPanels.map((panel) => {
+                            const Icon = panelIcon(panel.icon);
+                            const active = panel.panelKey === selectedPanelKey;
+                            return (
+                              <button
+                                key={`phone-panel-${panel.panelKey}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
+                                onClick={() => setSelectedPanelKey(panel.panelKey)}
+                              >
+                                <Icon size={14} />
+                                <span>{panel.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+
+                      <div className="main-overview-mobile-panel-surface">
+                        {renderCockpitSurface()}
                       </div>
-                    </>
-                  ) : null}
-                </section>
+                    </div>
+
+                    <div className="main-overview-mobile-panel-footer">
+                      <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
+                      <button type="button" className="main-overview-mobile-action is-primary" onClick={() => setPhoneActionsOpen(true)}>Actions</button>
+                    </div>
+                  </section>
+                ) : null}
+
+                {/* Slots list intentionally removed on phone — the x-axis
+                    switcher above + the expanded subaccount panel cover the
+                    same surface area without duplicating every subaccount
+                    twice. */}
               </>
             )}
           </div>
         </div>
-
-        <MobileBottomSheet
-          open={phonePanelOpen && !!selectedSubaccount}
-          title={selectedVerseTitle}
-          kicker="Cockpit panel"
-          onClose={() => setPhonePanelOpen(false)}
-          labelledBy="main-overview-mobile-panel-title"
-          footer={(
-            <div className="main-overview-mobile-panel-footer">
-              <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
-              <button type="button" className="main-overview-mobile-action is-primary" onClick={() => { setPhonePanelOpen(false); setPhoneActionsOpen(true); }}>Actions</button>
-            </div>
-          )}
-        >
-          {selectedSubaccount ? (
-            <div className="main-overview-mobile-panel">
-              <div className="main-overview-mobile-panel-id">
-                {profileAvatar
-                  ? <img src={profileAvatar} alt={selectedDisplayName} />
-                  : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
-                <div className="main-overview-mobile-panel-id-copy">
-                  <strong>{selectedDisplayName}</strong>
-                  <span><UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} /></span>
-                </div>
-                {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
-              </div>
-
-              {selectedSubaccount.state === "deactivated" ? (
-                <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
-              ) : null}
-
-              {selectedPanels.length > 0 ? (
-                <div className="main-overview-mobile-panel-rail" role="tablist" aria-label="Subaccount panels">
-                  {selectedPanels.map((panel) => {
-                    const Icon = panelIcon(panel.icon);
-                    const active = panel.panelKey === selectedPanelKey;
-                    return (
-                      <button
-                        key={`phone-panel-${panel.panelKey}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
-                        onClick={() => setSelectedPanelKey(panel.panelKey)}
-                      >
-                        <Icon size={14} />
-                        <span>{panel.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              <div className="main-overview-mobile-panel-surface">
-                {renderCockpitSurface()}
-              </div>
-            </div>
-          ) : null}
-        </MobileBottomSheet>
 
         <MobileActionSheet
           open={phoneActionsOpen && !!selectedSubaccount}
@@ -3349,9 +3404,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 />
                 {slot ? <SlotBadge badge={badge} verseKey={slot.verseKey} /> : null}
                 <span className="main-orbit-label">
-                  {slot ? (
-                    formatVerseLabel(slot.verseKey, slot.verseName || meta?.displayName, { full: true })
-                  ) : "Empty Slot"}
+                  {slot ? subaccountVerseLabel(slot, meta, { full: true }) : "Empty Slot"}
                 </span>
               </div>
             );

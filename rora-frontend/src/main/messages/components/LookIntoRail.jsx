@@ -18,12 +18,32 @@ function targetAvatar(target) {
   return target?.pfp || target?.profilePicture || target?.avatar || "";
 }
 
+// Pull the matching row's unread count for a given subaccount target inside
+// a verse group — used to badge each entry in the per-verse target dropdown so
+// the user sees how many new messages each person has sent since last open.
+function unreadCountForTarget(rows = [], targetId) {
+  const id = String(targetId || "").trim();
+  if (!id) return 0;
+  for (const row of rows) {
+    const parties = row?.otherParties || [];
+    const matches = parties.some((party) => {
+      const partyId = String(
+        party?.subaccountId ?? party?.subAccountId ?? party?.id ?? ""
+      ).trim();
+      return partyId === id;
+    });
+    if (matches) return Number(row?.unreadCount || 0);
+  }
+  return 0;
+}
+
 export default function LookIntoRail({
   loading,
   groupedRows,
   activeKey,
   activeThread = null,
   onOpenThread,
+  onOpenForTarget,
   onEnterVerse,
   replyTargets = [],
   activeSelectedTarget = null,
@@ -266,26 +286,41 @@ export default function LookIntoRail({
                               >
                                 <span>Everyone</span>
                               </button>
-                              {(replyTargets || []).map((target) => (
-                                <button
-                                  key={`target-${target.id}`}
-                                  type="button"
-                                  className={String(replyTargetSubaccountId || "") === String(target.id) ? "is-active" : ""}
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    event.stopPropagation();
-                                    onChangeReplyTarget?.(String(target.id));
-                                    setOpenTargetKey("");
-                                  }}
-                                >
-                                  {targetAvatar(target) ? (
-                                    <img src={targetAvatar(target)} alt={target.label || "target"} />
-                                  ) : (
-                                    <span className="is-fallback">{String((target.label || "U").charAt(0)).toUpperCase()}</span>
-                                  )}
-                                  <span>{target.shortLabel || target.label}</span>
-                                </button>
-                              ))}
+                              {(replyTargets || []).map((target) => {
+                                const targetUnread = unreadCountForTarget(rows, target.id);
+                                return (
+                                  <button
+                                    key={`target-${target.id}`}
+                                    type="button"
+                                    className={String(replyTargetSubaccountId || "") === String(target.id) ? "is-active" : ""}
+                                    onClick={(event) => {
+                                      event.preventDefault();
+                                      event.stopPropagation();
+                                      setOpenTargetKey("");
+                                      // Open the actual DM thread for this person inside the verse
+                                      // rather than just switching reply-target filter — clicking a
+                                      // name should jump straight into that conversation.
+                                      if (typeof onOpenForTarget === "function") {
+                                        onOpenForTarget(row.verseKey, String(target.id));
+                                      } else {
+                                        onChangeReplyTarget?.(String(target.id));
+                                      }
+                                    }}
+                                  >
+                                    {targetAvatar(target) ? (
+                                      <img src={targetAvatar(target)} alt={target.label || "target"} />
+                                    ) : (
+                                      <span className="is-fallback">{String((target.label || "U").charAt(0)).toUpperCase()}</span>
+                                    )}
+                                    <span>{target.shortLabel || target.label}</span>
+                                    {targetUnread > 0 ? (
+                                      <span className="main-look-into-target-unread" aria-label={`${targetUnread} unread`}>
+                                        {targetUnread > 9 ? "9+" : targetUnread}
+                                      </span>
+                                    ) : null}
+                                  </button>
+                                );
+                              })}
                             </div>
                           </div>
                         </div>
