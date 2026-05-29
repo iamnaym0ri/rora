@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, MessageCircle, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserRound, Wallpaper, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "../../axios.jsx";
@@ -895,6 +895,9 @@ export default function ProfileSection() {
     background: "",
   });
   const [profileEditDragField, setProfileEditDragField] = useState("");
+  // Phone-only: drag-down-to-close offset for the edit sheet (mirrors MobileBottomSheet).
+  const [editSheetDragY, setEditSheetDragY] = useState(0);
+  const editSheetDragRef = useRef(null);
   const [dmThreadState, setDmThreadState] = useState({ loading: false, hasThread: false, threadId: null });
   const [dmActionBusy, setDmActionBusy] = useState(false);
   const [highlightedPostKey, setHighlightedPostKey] = useState("");
@@ -2211,6 +2214,8 @@ export default function ProfileSection() {
     setProfileEditOpen(false);
     setProfileEditSaving(false);
     setProfileEditDragField("");
+    setEditSheetDragY(0);
+    editSheetDragRef.current = null;
     setProfileEditFiles({ pfp: null, banner: null, background: null });
     setProfileEditPreviewUrls((prev) => {
       for (const url of Object.values(prev || {})) {
@@ -2221,6 +2226,27 @@ export default function ProfileSection() {
       return { pfp: "", banner: "", background: "" };
     });
   }, []);
+
+  // Drag-down-to-close for the phone edit sheet. Attached to the grab handle +
+  // header only, so it never competes with scrolling the sheet body.
+  const onEditSheetTouchStart = useCallback((event) => {
+    const y = event.touches?.[0]?.clientY ?? 0;
+    editSheetDragRef.current = { startY: y, lastY: y };
+  }, []);
+  const onEditSheetTouchMove = useCallback((event) => {
+    if (!editSheetDragRef.current) return;
+    const y = event.touches?.[0]?.clientY ?? 0;
+    editSheetDragRef.current.lastY = y;
+    const delta = y - editSheetDragRef.current.startY;
+    setEditSheetDragY(delta > 0 ? delta : delta * 0.16);
+  }, []);
+  const onEditSheetTouchEnd = useCallback(() => {
+    if (!editSheetDragRef.current) return;
+    const delta = editSheetDragRef.current.lastY - editSheetDragRef.current.startY;
+    editSheetDragRef.current = null;
+    setEditSheetDragY(0);
+    if (delta > 96 && !profileEditSaving) closeProfileEditOverlay();
+  }, [closeProfileEditOverlay, profileEditSaving]);
 
   const openProfileEditOverlay = useCallback(() => {
     const nextDraft = buildProfileVisualDraft(profile);
@@ -5662,7 +5688,7 @@ export default function ProfileSection() {
 
       {isSelf && profileEditOpen ? (
         <div
-          className="main-profile-edit-overlay"
+          className={`main-profile-edit-overlay${isPhone ? " is-phone" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Edit profile visuals"
@@ -5671,21 +5697,43 @@ export default function ProfileSection() {
             closeProfileEditOverlay();
           }}
         >
-          <div className="main-profile-edit-modal" onMouseDown={(event) => event.stopPropagation()}>
-            <div className="main-profile-edit-head">
+          <div
+            className={`main-profile-edit-modal${isPhone ? " is-phone is-swipeable" : ""}`}
+            onMouseDown={(event) => event.stopPropagation()}
+            style={isPhone && editSheetDragY ? { transform: `translateY(${editSheetDragY}px)`, transition: "none" } : undefined}
+          >
+            {isPhone ? (
+              <span
+                className="main-profile-edit-grab"
+                aria-hidden="true"
+                onTouchStart={onEditSheetTouchStart}
+                onTouchMove={onEditSheetTouchMove}
+                onTouchEnd={onEditSheetTouchEnd}
+                onTouchCancel={onEditSheetTouchEnd}
+              />
+            ) : null}
+            <div
+              className="main-profile-edit-head"
+              onTouchStart={isPhone ? onEditSheetTouchStart : undefined}
+              onTouchMove={isPhone ? onEditSheetTouchMove : undefined}
+              onTouchEnd={isPhone ? onEditSheetTouchEnd : undefined}
+              onTouchCancel={isPhone ? onEditSheetTouchEnd : undefined}
+            >
               <div>
                 <h3>Edit profile</h3>
                 <p>Update your avatar, profile banner, and profile background.</p>
               </div>
-              <button
-                type="button"
-                className="main-profile-edit-close-btn"
-                onClick={closeProfileEditOverlay}
-                disabled={profileEditSaving}
-                aria-label="Close profile editor"
-              >
-                <X size={16} />
-              </button>
+              {!isPhone ? (
+                <button
+                  type="button"
+                  className="main-profile-edit-close-btn"
+                  onClick={closeProfileEditOverlay}
+                  disabled={profileEditSaving}
+                  aria-label="Close profile editor"
+                >
+                  <X size={16} />
+                </button>
+              ) : null}
             </div>
 
             <div className="main-profile-edit-layout">
@@ -5727,132 +5775,204 @@ export default function ProfileSection() {
               </div>
 
               <div className="main-profile-edit-form">
-                <div className="main-profile-edit-field">
-                  <label htmlFor="profile-edit-pfp-url">Profile picture URL</label>
-                  <input
-                    id="profile-edit-pfp-url"
-                    type="text"
-                    value={profileEditDraft.pfpUrl}
-                    onChange={(event) => updateProfileEditDraftField("pfpUrl", event.target.value)}
-                    placeholder="https://..."
-                  />
-                  <div
-                    className={`main-profile-edit-dropzone${profileEditDragField === "pfp" ? " is-dragging" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openProfileEditFilePicker("pfp")}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        openProfileEditFilePicker("pfp");
-                      }
-                    }}
-                    onDragEnter={(event) => onProfileEditDragEnter("pfp", event)}
-                    onDragOver={onProfileEditDragOver}
-                    onDragLeave={(event) => onProfileEditDragLeave("pfp", event)}
-                    onDrop={(event) => onProfileEditDrop("pfp", event)}
-                  >
-                    <p>Drop image here or click to upload</p>
-                    <small>{profileEditFiles.pfp?.name || "PNG, JPG, WEBP"}</small>
+                {isPhone ? (
+                  <div className="main-profile-edit-mobile-pickers">
+                    {[
+                      { field: "pfp", label: "Avatar", hint: "Square image works best", Icon: UserRound },
+                      { field: "banner", label: "Display banner", hint: "Wide image, around 3:1", Icon: ImageIcon },
+                      { field: "background", label: "Page background", hint: "Fills your profile backdrop", Icon: Wallpaper },
+                    ].map(({ field, label, hint, Icon }) => {
+                      const previewSrc = profileEditPreview[field];
+                      const staged = profileEditFiles[field];
+                      return (
+                        <div key={`edit-picker-${field}`} className="main-profile-edit-mobile-picker">
+                          <button
+                            type="button"
+                            className="main-profile-edit-mobile-picker-tap"
+                            onClick={() => openProfileEditFilePicker(field)}
+                            aria-label={`Choose ${label} image`}
+                          >
+                            <span
+                              className={`main-profile-edit-mobile-picker-thumb is-${field}`}
+                              style={previewSrc ? { backgroundImage: `url(${previewSrc})` } : undefined}
+                            >
+                              {previewSrc ? null : <Icon size={20} aria-hidden="true" />}
+                            </span>
+                            <span className="main-profile-edit-mobile-picker-copy">
+                              <strong>{label}</strong>
+                              <small>{staged ? staged.name : previewSrc ? "Tap to change" : hint}</small>
+                            </span>
+                            <span className="main-profile-edit-mobile-picker-cta" aria-hidden="true">
+                              <ImagePlus size={18} />
+                            </span>
+                          </button>
+                          {staged ? (
+                            <button
+                              type="button"
+                              className="main-profile-edit-mobile-picker-undo"
+                              onClick={() => updateProfileEditFile(field, null)}
+                            >
+                              <RotateCcw size={13} />
+                              <span>Undo</span>
+                            </button>
+                          ) : null}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="main-profile-edit-file-input"
+                            ref={(node) => { profileEditFileInputRefs.current[field] = node; }}
+                            onChange={(event) => updateProfileEditFile(field, event.target.files?.[0] || null)}
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="main-profile-edit-file-input"
-                    ref={(node) => { profileEditFileInputRefs.current.pfp = node; }}
-                    onChange={(event) => updateProfileEditFile("pfp", event.target.files?.[0] || null)}
-                  />
-                </div>
+                ) : (
+                  <>
+                    <div className="main-profile-edit-field">
+                      <label htmlFor="profile-edit-pfp-url">Profile picture URL</label>
+                      <input
+                        id="profile-edit-pfp-url"
+                        type="text"
+                        value={profileEditDraft.pfpUrl}
+                        onChange={(event) => updateProfileEditDraftField("pfpUrl", event.target.value)}
+                        placeholder="https://..."
+                      />
+                      <div
+                        className={`main-profile-edit-dropzone${profileEditDragField === "pfp" ? " is-dragging" : ""}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openProfileEditFilePicker("pfp")}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            openProfileEditFilePicker("pfp");
+                          }
+                        }}
+                        onDragEnter={(event) => onProfileEditDragEnter("pfp", event)}
+                        onDragOver={onProfileEditDragOver}
+                        onDragLeave={(event) => onProfileEditDragLeave("pfp", event)}
+                        onDrop={(event) => onProfileEditDrop("pfp", event)}
+                      >
+                        <p>Drop image here or click to upload</p>
+                        <small>{profileEditFiles.pfp?.name || "PNG, JPG, WEBP"}</small>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="main-profile-edit-file-input"
+                        ref={(node) => { profileEditFileInputRefs.current.pfp = node; }}
+                        onChange={(event) => updateProfileEditFile("pfp", event.target.files?.[0] || null)}
+                      />
+                    </div>
 
-                <div className="main-profile-edit-field">
-                  <label htmlFor="profile-edit-banner-url">Display bar banner URL</label>
-                  <input
-                    id="profile-edit-banner-url"
-                    type="text"
-                    value={profileEditDraft.bannerUrl}
-                    onChange={(event) => updateProfileEditDraftField("bannerUrl", event.target.value)}
-                    placeholder="https://..."
-                  />
-                  <div
-                    className={`main-profile-edit-dropzone${profileEditDragField === "banner" ? " is-dragging" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openProfileEditFilePicker("banner")}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        openProfileEditFilePicker("banner");
-                      }
-                    }}
-                    onDragEnter={(event) => onProfileEditDragEnter("banner", event)}
-                    onDragOver={onProfileEditDragOver}
-                    onDragLeave={(event) => onProfileEditDragLeave("banner", event)}
-                    onDrop={(event) => onProfileEditDrop("banner", event)}
-                  >
-                    <p>Drop image here or click to upload</p>
-                    <small>{profileEditFiles.banner?.name || "PNG, JPG, WEBP"}</small>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="main-profile-edit-file-input"
-                    ref={(node) => { profileEditFileInputRefs.current.banner = node; }}
-                    onChange={(event) => updateProfileEditFile("banner", event.target.files?.[0] || null)}
-                  />
-                </div>
+                    <div className="main-profile-edit-field">
+                      <label htmlFor="profile-edit-banner-url">Display bar banner URL</label>
+                      <input
+                        id="profile-edit-banner-url"
+                        type="text"
+                        value={profileEditDraft.bannerUrl}
+                        onChange={(event) => updateProfileEditDraftField("bannerUrl", event.target.value)}
+                        placeholder="https://..."
+                      />
+                      <div
+                        className={`main-profile-edit-dropzone${profileEditDragField === "banner" ? " is-dragging" : ""}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openProfileEditFilePicker("banner")}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            openProfileEditFilePicker("banner");
+                          }
+                        }}
+                        onDragEnter={(event) => onProfileEditDragEnter("banner", event)}
+                        onDragOver={onProfileEditDragOver}
+                        onDragLeave={(event) => onProfileEditDragLeave("banner", event)}
+                        onDrop={(event) => onProfileEditDrop("banner", event)}
+                      >
+                        <p>Drop image here or click to upload</p>
+                        <small>{profileEditFiles.banner?.name || "PNG, JPG, WEBP"}</small>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="main-profile-edit-file-input"
+                        ref={(node) => { profileEditFileInputRefs.current.banner = node; }}
+                        onChange={(event) => updateProfileEditFile("banner", event.target.files?.[0] || null)}
+                      />
+                    </div>
 
-                <div className="main-profile-edit-field">
-                  <label htmlFor="profile-edit-background-url">Page background URL</label>
-                  <input
-                    id="profile-edit-background-url"
-                    type="text"
-                    value={profileEditDraft.backgroundUrl}
-                    onChange={(event) => updateProfileEditDraftField("backgroundUrl", event.target.value)}
-                    placeholder="https://..."
-                  />
-                  <div
-                    className={`main-profile-edit-dropzone${profileEditDragField === "background" ? " is-dragging" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openProfileEditFilePicker("background")}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        openProfileEditFilePicker("background");
-                      }
-                    }}
-                    onDragEnter={(event) => onProfileEditDragEnter("background", event)}
-                    onDragOver={onProfileEditDragOver}
-                    onDragLeave={(event) => onProfileEditDragLeave("background", event)}
-                    onDrop={(event) => onProfileEditDrop("background", event)}
-                  >
-                    <p>Drop image here or click to upload</p>
-                    <small>{profileEditFiles.background?.name || "PNG, JPG, WEBP"}</small>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="main-profile-edit-file-input"
-                    ref={(node) => { profileEditFileInputRefs.current.background = node; }}
-                    onChange={(event) => updateProfileEditFile("background", event.target.files?.[0] || null)}
-                  />
-                </div>
+                    <div className="main-profile-edit-field">
+                      <label htmlFor="profile-edit-background-url">Page background URL</label>
+                      <input
+                        id="profile-edit-background-url"
+                        type="text"
+                        value={profileEditDraft.backgroundUrl}
+                        onChange={(event) => updateProfileEditDraftField("backgroundUrl", event.target.value)}
+                        placeholder="https://..."
+                      />
+                      <div
+                        className={`main-profile-edit-dropzone${profileEditDragField === "background" ? " is-dragging" : ""}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openProfileEditFilePicker("background")}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            openProfileEditFilePicker("background");
+                          }
+                        }}
+                        onDragEnter={(event) => onProfileEditDragEnter("background", event)}
+                        onDragOver={onProfileEditDragOver}
+                        onDragLeave={(event) => onProfileEditDragLeave("background", event)}
+                        onDrop={(event) => onProfileEditDrop("background", event)}
+                      >
+                        <p>Drop image here or click to upload</p>
+                        <small>{profileEditFiles.background?.name || "PNG, JPG, WEBP"}</small>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="main-profile-edit-file-input"
+                        ref={(node) => { profileEditFileInputRefs.current.background = node; }}
+                        onChange={(event) => updateProfileEditFile("background", event.target.files?.[0] || null)}
+                      />
+                    </div>
 
-                <div className="main-profile-edit-actions">
-                  <button type="button" onClick={closeProfileEditOverlay} disabled={profileEditSaving}>
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="is-primary"
-                    onClick={() => void saveProfileVisuals()}
-                    disabled={profileEditSaving || !profileEditHasChanges}
-                  >
-                    {profileEditSaving ? "Saving..." : "Save changes"}
-                  </button>
-                </div>
+                    <div className="main-profile-edit-actions">
+                      <button type="button" onClick={closeProfileEditOverlay} disabled={profileEditSaving}>
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="is-primary"
+                        onClick={() => void saveProfileVisuals()}
+                        disabled={profileEditSaving || !profileEditHasChanges}
+                      >
+                        {profileEditSaving ? "Saving..." : "Save changes"}
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
+
+            {isPhone ? (
+              <div className="main-profile-edit-actions main-profile-edit-mobile-footer">
+                <button type="button" onClick={closeProfileEditOverlay} disabled={profileEditSaving}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="is-primary"
+                  onClick={() => void saveProfileVisuals()}
+                  disabled={profileEditSaving || !profileEditHasChanges}
+                >
+                  {profileEditSaving ? "Saving..." : "Save changes"}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -5862,6 +5982,7 @@ export default function ProfileSection() {
           <MobileActionSheet
             open={phoneActionsOpen}
             title="Profile actions"
+            swipeToClose
             onClose={() => setPhoneActionsOpen(false)}
             actions={[
               ...(profileFriends.length > 0
@@ -5893,6 +6014,7 @@ export default function ProfileSection() {
             open={phoneFriendsOpen}
             title="Friends"
             kicker={`${profile.friends?.totalCount ?? profileFriends.length} total`}
+            swipeToClose
             onClose={() => setPhoneFriendsOpen(false)}
           >
             <div className="main-profile-mobile-friends-sheet">

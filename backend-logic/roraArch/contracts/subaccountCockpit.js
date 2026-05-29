@@ -37,7 +37,26 @@ function safeManifestRuntime(row) {
     : {};
 }
 
-async function loadMembershipContextBySubaccount(userId, subaccountIds = []) {
+// "joshua-verse" / "joshua_verse" -> "Joshua Verse"
+function humanizeSlug(slug) {
+  const text = String(slug || "").trim();
+  if (!text) return "";
+  return text
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+// The owner-chosen verse name lives in the compiled manifest, not a `name`
+// column. Prefer compiled_payload.name, then a humanized slug.
+function resolveVerseInstanceName(verse) {
+  const compiledName = String(verse?.compiled_payload?.name || "").trim();
+  if (compiledName) return compiledName;
+  return humanizeSlug(verse?.slug);
+}
+
+async function loadMembershipContextBySubaccount(userId, subaccountIds = [], subaccountVerseIds = new Map()) {
   const ids = [...new Set(
     (Array.isArray(subaccountIds) ? subaccountIds : [])
       .map((id) => Number(id))
@@ -54,7 +73,6 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = []) {
         status,
         verse:verses (
           slug,
-          name,
           template_key,
           is_predefined,
           compiled_payload
@@ -70,11 +88,23 @@ async function loadMembershipContextBySubaccount(userId, subaccountIds = []) {
     for (const row of data || []) {
       const subaccountId = Number(row?.subaccount_id);
       if (!Number.isFinite(subaccountId) || subaccountId <= 0) continue;
+      // A subaccount can hold memberships to sibling verses. Prefer the
+      // membership tied to the subaccount's OWN verse so its card shows its own
+      // name; otherwise keep the first seen.
+      const ownVerseId = Number(subaccountVerseIds.get(subaccountId)) || null;
+      const rowVerseId = Number(row?.verse_id) || null;
+      if (map.has(subaccountId) && !(ownVerseId && rowVerseId === ownVerseId)) continue;
       const runtime = safeManifestRuntime(row);
       map.set(subaccountId, {
         verseId: Number(row?.verse_id) || null,
         slug: row?.verse?.slug || null,
-        name: row?.verse?.name || null,
+        // `verses` has no `name` column — the owner-chosen name lives in the
+        // compiled manifest (`compiled_payload.name`). Selecting a `name`
+        // column here previously errored the whole join, so EVERY self-verse
+        // lost its instance name and fell back to the generic template label
+        // (e.g. six distinct verses all reading "Aesthetic…"). Resolve the real
+        // name from the manifest, falling back to a humanized slug.
+        name: resolveVerseInstanceName(row?.verse) || null,
         templateKey: row?.verse?.template_key || null,
         isPredefined: row?.verse?.is_predefined === true,
         defaultSurface: runtime?.defaultSurface || null,
@@ -125,15 +155,13 @@ async function loadPredefinedVersetypeSet() {
   try {
     const { data, error } = await supabase
       .from("verses")
-      .select("template_key, versetype")
+      .select("template_key")
       .eq("is_predefined", true);
     if (error) throw error;
     const out = new Set();
     for (const row of data || []) {
-      for (const value of [row?.template_key, row?.versetype]) {
-        const cleaned = String(value || "").trim().toLowerCase();
-        if (cleaned) out.add(cleaned);
-      }
+      const cleaned = String(row?.template_key || "").trim().toLowerCase();
+      if (cleaned) out.add(cleaned);
     }
     // Aesthetics is always predefined; include it explicitly so the
     // cockpit dedup never depends on the verses table being populated.
@@ -159,8 +187,11 @@ export async function buildCockpitData(userId) {
     return { visible: [], overflow: [], deactivated: [] };
   }
 
+  const subaccountVerseIds = new Map(
+    (subaccounts || []).map((sa) => [Number(sa.id), Number(sa.verse_id) || null])
+  );
   const [membershipContext, predefinedVersetypes] = await Promise.all([
-    loadMembershipContextBySubaccount(userId, (subaccounts || []).map((sa) => sa.id)),
+    loadMembershipContextBySubaccount(userId, (subaccounts || []).map((sa) => sa.id), subaccountVerseIds),
     loadPredefinedVersetypeSet(),
   ]);
 
@@ -262,7 +293,13 @@ export async function buildCockpitData(userId) {
   const deduped = [];
   const seenPredefinedKeys = new Set();
   for (const snapshot of snapshots) {
-    const versetypeKey = String(snapshot?.verseKey || "").trim().toLowerCase();
+    // Canonicalize the versetype so legacy aliases collapse with their modern
+    // key (mirrors the frontend's "aesthetic" -> "aesthetics" normalization).
+    // Without this, a stray versetype="aesthetic" row escapes the predefined
+    // set (which only holds "aesthetics") and renders a SECOND "Aesthetics
+    // Verse" card next to the real one.
+    const rawVersetypeKey = String(snapshot?.verseKey || "").trim().toLowerCase();
+    const versetypeKey = rawVersetypeKey === "aesthetic" ? "aesthetics" : rawVersetypeKey;
     const isPredefinedSnapshot = snapshot?.isPredefined === true
       || (versetypeKey && predefinedVersetypes.has(versetypeKey));
     if (isPredefinedSnapshot && versetypeKey) {

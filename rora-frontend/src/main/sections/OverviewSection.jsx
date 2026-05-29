@@ -59,7 +59,7 @@ import { normalizeAvatarSource, normalizeBioText, normalizeImageSource } from ".
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
-import { MobileActionSheet } from "../mobile/MobileOverlayPrimitives.jsx";
+import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
 function encodeRouteSegment(value) {
   return encodeURIComponent(String(value || "").trim());
@@ -1585,15 +1585,16 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   const [tabletDetailOpen, setTabletDetailOpen] = useState(false);
   const [tabletActionsOpen, setTabletActionsOpen] = useState(false);
 
-  // Phone cockpit action sheet. The selected panel lives in the phone scroll stack.
+  // Phone cockpit action sheet. The expanded cockpit panel is a swipe-down
+  // bottom sheet opened from "Open panel" (no longer always-open inline).
   const [phoneActionsOpen, setPhoneActionsOpen] = useState(false);
+  const [phonePanelOpen, setPhonePanelOpen] = useState(false);
   const [overviewPhoneSearch, setOverviewPhoneSearch] = useState("");
 
   const pollingRef = useRef({ timer: null });
   const selectedSubIdRef = useRef(selectedSubId);
   const selectedPanelKeyRef = useRef(selectedPanelKey);
   const overviewTabletActionsRef = useRef(null);
-  const phonePanelRef = useRef(null);
 
   useEffect(() => { selectedSubIdRef.current = selectedSubId; }, [selectedSubId]);
   useEffect(() => { selectedPanelKeyRef.current = selectedPanelKey; }, [selectedPanelKey]);
@@ -1762,11 +1763,17 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
   useEffect(() => {
     if (isPhone) return;
     setPhoneActionsOpen(false);
+    setPhonePanelOpen(false);
   }, [isPhone]);
+
+  // Close the cockpit panel sheet whenever the selected subaccount clears.
+  useEffect(() => {
+    if (!selectedSubId) setPhonePanelOpen(false);
+  }, [selectedSubId]);
 
   // Lock body scroll while any phone cockpit overlay is open (matches Phase 2–5).
   useBodyScrollLock(
-    isPhone && (phoneActionsOpen || menuOpen || deactivatePrompt || enterVersePrompt.open || editMode)
+    isPhone && (phoneActionsOpen || phonePanelOpen || menuOpen || deactivatePrompt || enterVersePrompt.open || editMode)
   );
 
   useEffect(() => {
@@ -2260,13 +2267,13 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       await axios.post("/rora/main/cockpit/slots", { slotMap });
       toast.success("Visible slot order updated.");
       setEditMode(false);
-      await loadCockpit();
+      await syncPoll();
     } catch {
       toast.error("Failed to update slots.");
     } finally {
       setSavingSlots(false);
     }
-  }, [loadCockpit, slotDraft]);
+  }, [syncPoll, slotDraft]);
 
   const setDefault = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -2278,14 +2285,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         verseId: verseId || undefined,
       });
       toast.success("Default subaccount updated.");
-      await loadCockpit();
+      await syncPoll();
       if (typeof refreshVersePriorityContext === "function") {
         await refreshVersePriorityContext();
       }
     } catch {
       toast.error("Failed to set default.");
     }
-  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
+  }, [syncPoll, refreshVersePriorityContext, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
 
   const togglePin = useCallback(async () => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -2298,14 +2305,14 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
         pinned: !selectedSubaccount?.isPinned,
       });
       toast.success(selectedSubaccount?.isPinned ? "Unpinned." : "Pinned.");
-      await loadCockpit();
+      await syncPoll();
       if (typeof refreshVersePriorityContext === "function") {
         await refreshVersePriorityContext();
       }
     } catch {
       toast.error("Failed to update pin.");
     }
-  }, [loadCockpit, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
+  }, [syncPoll, refreshVersePriorityContext, selectedSubaccount?.isPinned, selectedSubaccount?.verseId, selectedSubaccount?.verseKey]);
 
   const deactivateSubaccount = useCallback(async () => {
     if (!selectedSubaccount?.id) return;
@@ -2319,11 +2326,11 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       setDeactivatePrompt(false);
       setDeactivateReason("");
       setDeactivateDuration("7 days");
-      await loadCockpit();
+      await syncPoll();
     } catch {
       toast.error("Failed to deactivate subaccount.");
     }
-  }, [deactivateDuration, deactivateReason, loadCockpit, selectedSubaccount?.id]);
+  }, [deactivateDuration, deactivateReason, syncPoll, selectedSubaccount?.id]);
 
   const markActivityRead = useCallback(async (activityIds = []) => {
     const verseType = normalizeVerseKey(selectedSubaccount?.verseKey);
@@ -2399,6 +2406,24 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
     user,
     { allowMetaFallback: !isAestheticVerse(selectedSubaccount?.verseKey, selectedSubaccount?.verseName) }
   );
+  // Panel hero: the subaccount's OWN banner if it set one, otherwise the verse's
+  // hero image (NOT the main user's banner) so the panel identifies the verse.
+  const panelHeroImage = useMemo(() => {
+    const subBanner = normalizeImageSource(resolveAssetUrl(
+      selectedProfileData?.banner ||
+      selectedProfileData?.bannerUrl ||
+      selectedProfileData?.cover ||
+      selectedProfileData?.coverImage ||
+      selectedProfileData?.banner_picture ||
+      ""
+    ));
+    if (subBanner) return subBanner;
+    return normalizeImageSource(resolveAssetUrl(
+      selectedMeta?.heroImageUrl ||
+      selectedMeta?.fallbackConfig?.hero_image ||
+      ""
+    ));
+  }, [selectedProfileData, selectedMeta]);
   const selectedDisplayName = profileDisplayName(selectedProfileData, selectedSubaccount, user);
   const selectedUsername = profileUsername(selectedProfileData, selectedSubaccount, user);
   const selectedBackerBadge = useMemo(
@@ -3042,21 +3067,22 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
       })
       : phoneActiveRows;
 
-    const scrollPhonePanelIntoView = () => {
-      if (typeof window === "undefined") return;
-      window.requestAnimationFrame(() => {
-        phonePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    };
-
-    const openSlotPanel = (row) => {
+    // Tapping a slot chip just selects the subaccount (updates the showcase
+    // card); it no longer auto-expands the panel. The expanded cockpit panel
+    // opens only via "Open panel" / the showcase hero, as a swipe-down sheet.
+    const selectSlot = (row) => {
       if (!row?.id) return;
       setSelectedSubId(row.id);
-      scrollPhonePanelIntoView();
+    };
+
+    const openPhonePanel = (row) => {
+      if (!row?.id) return;
+      setSelectedSubId(row.id);
+      setPhonePanelOpen(true);
     };
 
     const phoneSubaccountActions = selectedSubaccount ? [
-      { key: "open", label: "Open panel", variant: "primary", onClick: () => { setSelectedSubId(selectedSubaccount.id); scrollPhonePanelIntoView(); } },
+      { key: "open", label: "Open panel", variant: "primary", onClick: () => openPhonePanel(selectedSubaccount) },
       { key: "enter", label: "Enter verse", onClick: () => promptEnterVerse(selectedSubaccount) },
       { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
@@ -3116,6 +3142,10 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                 </div>
 
                 <div className="main-overview-mobile-switcher">
+                  <div className="main-overview-mobile-switcher-head">
+                    <p className="main-overview-mobile-switcher-kicker">Subaccounts</p>
+                    <span className="main-overview-mobile-switcher-count">{phoneActiveRows.length}</span>
+                  </div>
                   <label className="main-overview-mobile-switcher-search">
                     <Search size={14} aria-hidden="true" />
                     <input
@@ -3151,8 +3181,8 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                           key={`phone-slot-rail-${row.id}`}
                           type="button"
                           className={`main-overview-mobile-slot-chip${selected ? " is-selected" : ""}`}
-                          onClick={() => openSlotPanel(row)}
-                          aria-label={`Open ${rowTitle} panel`}
+                          onClick={() => selectSlot(row)}
+                          aria-label={`Select ${rowTitle}`}
                         >
                           <span className="main-overview-mobile-slot-chip-avatar">
                             {renderSlotAvatar(row)}
@@ -3184,7 +3214,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       style={profileBanner
                         ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.84)), url(${profileBanner})` }
                         : undefined}
-                      onClick={() => openSlotPanel(selectedSubaccount)}
+                      onClick={() => openPhonePanel(selectedSubaccount)}
                       aria-label={`Open ${selectedVerseTitle} panel`}
                     >
                       <div className="main-overview-mobile-primary-id">
@@ -3219,7 +3249,7 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                       <div><strong>{compactCount(selectedSupplementalMetric.value)}</strong><span>{selectedSupplementalMetric.label}</span></div>
                     </div>
                     <div className="main-overview-mobile-primary-actions">
-                      <button type="button" className="main-overview-mobile-action is-primary" onClick={() => openSlotPanel(selectedSubaccount)}>Open panel</button>
+                      <button type="button" className="main-overview-mobile-action is-primary" onClick={() => openPhonePanel(selectedSubaccount)}>Open panel</button>
                       <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
                       <button type="button" className="main-overview-mobile-action is-more" onClick={() => setPhoneActionsOpen(true)} aria-label="Subaccount actions">
                         <MoreHorizontal size={18} />
@@ -3228,85 +3258,81 @@ export default function OverviewSection({ versePriorityContext = null, refreshVe
                   </article>
                 ) : null}
 
-                {selectedSubaccount ? (
-                  <section
-                    ref={phonePanelRef}
-                    className="main-overview-mobile-panel-shell"
-                    aria-labelledby="main-overview-mobile-panel-title"
-                  >
-                    <div className="main-overview-mobile-panel-grip" aria-hidden="true" />
-                    <div className="main-overview-mobile-panel-shell-head">
-                      <div>
-                        <p className="main-overview-mobile-panel-kicker">Cockpit panel</p>
-                        <h3 id="main-overview-mobile-panel-title">{selectedVerseTitle}</h3>
-                      </div>
-                      <button
-                        type="button"
-                        className="main-overview-mobile-panel-enter"
-                        onClick={() => promptEnterVerse(selectedSubaccount)}
-                      >
-                        Enter
-                      </button>
-                    </div>
-
-                    <div className="main-overview-mobile-panel">
-                      <div className="main-overview-mobile-panel-id">
-                        {profileAvatar
-                          ? <img src={profileAvatar} alt={selectedDisplayName} />
-                          : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
-                        <div className="main-overview-mobile-panel-id-copy">
-                          <strong>{selectedDisplayName}</strong>
-                          <span><UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} /></span>
-                        </div>
-                        {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
-                      </div>
-
-                      {selectedSubaccount.state === "deactivated" ? (
-                        <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
-                      ) : null}
-
-                      {selectedPanels.length > 0 ? (
-                        <div className="main-overview-mobile-panel-rail" role="tablist" aria-label="Subaccount panels">
-                          {selectedPanels.map((panel) => {
-                            const Icon = panelIcon(panel.icon);
-                            const active = panel.panelKey === selectedPanelKey;
-                            return (
-                              <button
-                                key={`phone-panel-${panel.panelKey}`}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
-                                onClick={() => setSelectedPanelKey(panel.panelKey)}
-                              >
-                                <Icon size={14} />
-                                <span>{panel.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-
-                      <div className="main-overview-mobile-panel-surface">
-                        {renderCockpitSurface()}
-                      </div>
-                    </div>
-
-                    <div className="main-overview-mobile-panel-footer">
-                      <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
-                      <button type="button" className="main-overview-mobile-action is-primary" onClick={() => setPhoneActionsOpen(true)}>Actions</button>
-                    </div>
-                  </section>
-                ) : null}
-
-                {/* Slots list intentionally removed on phone — the x-axis
-                    switcher above + the expanded subaccount panel cover the
-                    same surface area without duplicating every subaccount
-                    twice. */}
+                {/* Expanded cockpit panel moved to a swipe-down bottom sheet
+                    (opened via "Open panel"/showcase hero) so the cockpit no
+                    longer renders a giant always-open panel inline. The x-axis
+                    switcher + showcase card cover the at-a-glance surface. */}
               </>
             )}
           </div>
         </div>
+
+        <MobileBottomSheet
+          open={phonePanelOpen && !!selectedSubaccount}
+          title={selectedVerseTitle}
+          kicker="Cockpit panel"
+          swipeToClose
+          onClose={() => setPhonePanelOpen(false)}
+          labelledBy="main-overview-mobile-panel-title"
+          footer={selectedSubaccount ? (
+            <div className="main-overview-mobile-panel-footer">
+              <button type="button" className="main-overview-mobile-action" onClick={() => promptEnterVerse(selectedSubaccount)}>Enter verse</button>
+              <button type="button" className="main-overview-mobile-action is-primary" onClick={() => setPhoneActionsOpen(true)}>Actions</button>
+            </div>
+          ) : null}
+        >
+          {selectedSubaccount ? (
+            <div className="main-overview-mobile-panel">
+              {panelHeroImage ? (
+                <div
+                  className="main-overview-mobile-panel-hero"
+                  style={{ backgroundImage: `url(${panelHeroImage})` }}
+                  aria-hidden="true"
+                />
+              ) : null}
+              <div className={`main-overview-mobile-panel-id${panelHeroImage ? " has-hero" : ""}`}>
+                {profileAvatar
+                  ? <img src={profileAvatar} alt={selectedDisplayName} />
+                  : <span className="main-overview-mobile-avatar-fallback">{String(selectedDisplayName || "U").charAt(0).toUpperCase()}</span>}
+                <div className="main-overview-mobile-panel-id-copy">
+                  <strong>{selectedDisplayName}</strong>
+                  <span><UsernameWithBadge username={selectedUsername || "subaccount"} badgeState={selectedBackerBadge} badgeSize={18} /></span>
+                </div>
+                {selectedIsDefault ? <span className="main-overview-mobile-tag is-default">Default</span> : null}
+              </div>
+
+              {selectedSubaccount.state === "deactivated" ? (
+                <p className="main-deactivated-note">Red status active: this subaccount is deactivated.</p>
+              ) : null}
+
+              {selectedPanels.length > 0 ? (
+                <div className="main-overview-mobile-panel-rail" role="tablist" aria-label="Subaccount panels">
+                  {selectedPanels.map((panel) => {
+                    const Icon = panelIcon(panel.icon);
+                    const active = panel.panelKey === selectedPanelKey;
+                    return (
+                      <button
+                        key={`phone-panel-${panel.panelKey}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={`main-overview-mobile-panel-tab${active ? " is-active" : ""}`}
+                        onClick={() => setSelectedPanelKey(panel.panelKey)}
+                      >
+                        <Icon size={14} />
+                        <span>{panel.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              <div className="main-overview-mobile-panel-surface">
+                {renderCockpitSurface()}
+              </div>
+            </div>
+          ) : null}
+        </MobileBottomSheet>
 
         <MobileActionSheet
           open={phoneActionsOpen && !!selectedSubaccount}

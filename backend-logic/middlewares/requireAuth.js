@@ -3,18 +3,29 @@ import { supabase } from "../shared/db.js";
 import { clearSessionUser, validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
 import { logger } from "../shared/logger.js";
 
+// The moderation-state read runs on every authed request. Cache a "clean"
+// verdict per session for this long so we don't hammer the DB on the burst of
+// parallel requests the client fires, and so a single transient read error
+// can't 503 the entire app. A ban still propagates within this window.
+const ACCOUNT_BLOCK_CACHE_MS = 30 * 1000;
+
 async function getAccountBlock(userId) {
+  // Use order+limit instead of .maybeSingle(): maybeSingle() ERRORS when more
+  // than one row matches (duplicate moderation rows), which would otherwise
+  // throw on every request and lock the account out permanently.
   const { data, error } = await supabase
     .from("moderation_subject_state")
     .select("visibility_state, metadata")
     .eq("subject_type", "user_profile")
     .eq("subject_id", String(userId))
-    .maybeSingle();
+    .order("updated_at", { ascending: false })
+    .limit(1);
 
   if (error) throw error;
-  if (!data || data.visibility_state !== "removed") return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || row.visibility_state !== "removed") return null;
 
-  const meta = data.metadata || {};
+  const meta = row.metadata || {};
   if (meta.ban_type === "suspension" && meta.suspended_until) {
     const expiresAt = new Date(meta.suspended_until);
     if (expiresAt <= new Date()) {
@@ -56,21 +67,51 @@ export default async function requireAuth(req, res, next) {
     return res.status(401).json({ message, code });
   }
 
+  const userId = req.user.id;
+
+  // Serve a recent "clean" verdict from the session cache without re-querying,
+  // so a burst of parallel requests doesn't fan out into a query each.
+  const session = req.session || null;
+  const now = Date.now();
+  const cachedClean =
+    session
+    && session._accountBlockState === "clean"
+    && Number(session._accountBlockUserId) === Number(userId)
+    && now - Number(session._accountBlockAt || 0) <= ACCOUNT_BLOCK_CACHE_MS;
+  if (cachedClean) {
+    return next();
+  }
+
   try {
-    const accountBlock = await getAccountBlock(req.user.id);
+    const accountBlock = await getAccountBlock(userId);
     if (accountBlock) {
       await clearSessionUser(req, res);
       return res.status(403).json(accountBlock);
     }
+    if (session) {
+      session._accountBlockState = "clean";
+      session._accountBlockUserId = Number(userId);
+      session._accountBlockAt = now;
+    }
   } catch (err) {
     logger.error(
-      { err, userId: req.user?.id, context: "requireAuth.accountBlockCheck" },
+      { err, userId, context: "requireAuth.accountBlockCheck" },
       "Failed to verify account moderation state"
     );
-    return res.status(503).json({
-      message: "Unable to verify account status. Try again shortly.",
-      code: "account_status_unavailable",
-    });
+    // Fall back to a recent successful check rather than 503-ing every request
+    // on a transient moderation-state read error. Only allow through if THIS
+    // session was verified clean within the cache window.
+    const recentlyClean =
+      session
+      && session._accountBlockState === "clean"
+      && Number(session._accountBlockUserId) === Number(userId)
+      && now - Number(session._accountBlockAt || 0) <= ACCOUNT_BLOCK_CACHE_MS;
+    if (!recentlyClean) {
+      return res.status(503).json({
+        message: "Unable to verify account status. Try again shortly.",
+        code: "account_status_unavailable",
+      });
+    }
   }
 
   next();

@@ -439,6 +439,12 @@ function MainShellInner({ customStageContent = null }) {
 
   useEffect(() => {
     if (!searchOpen && !searchQuery.trim()) return undefined;
+    // The mobile search sheet renders its results in its own overlay (outside
+    // searchSurfaceRef/userSearchCardRef) and manages dismissal via its scrim +
+    // close button. Skipping this desktop click-outside handler while that sheet
+    // is open prevents a touch/scroll on the results from being read as an
+    // "outside click" and tearing the whole search down mid-scroll.
+    if (mobileSearchSheetOpen) return undefined;
 
     const handlePointerDown = (event) => {
       const target = event?.target;
@@ -450,7 +456,7 @@ function MainShellInner({ customStageContent = null }) {
 
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
-  }, [clearSearchUi, searchOpen, searchQuery]);
+  }, [clearSearchUi, mobileSearchSheetOpen, searchOpen, searchQuery]);
 
   const loadVerseSearchMetadata = useCallback(async () => {
     if (!user?.id) {

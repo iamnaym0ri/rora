@@ -246,6 +246,7 @@ export default function VersesSection({ versePriorityContext = null }) {
     verseBrowseSearch,
     clearVerseHubIntent,
     verseBrowseMode,
+    setVerseBrowseMode,
     setVerseShellBackground,
     setComposerOpen,
     setVerseSettingsOpen,
@@ -1164,6 +1165,10 @@ export default function VersesSection({ versePriorityContext = null }) {
       ? "owned"
       : "joined";
 
+  // Set the browse-mode + hubTab pair explicitly per segment (no toggle/guard).
+  // Toggling off a captured `verseBrowseMode` was racy — switching owned→discover
+  // could no-op or get stuck mid-transition. Driving the booleans directly makes
+  // every tap land on a deterministic phoneVerseView.
   const selectPhoneVerseView = useCallback((view) => {
     setPhoneDetail(null);
     setPhoneActions(null);
@@ -1173,12 +1178,18 @@ export default function VersesSection({ versePriorityContext = null }) {
     }
     if (view === "discover") {
       setHubTab("discover");
-      if (!verseBrowseMode) toggleVerseBrowseMode();
+      setVerseBrowseMode(true);
       return;
     }
-    if (verseBrowseMode) toggleVerseBrowseMode();
-    setHubTab(view === "owned" ? "myVerses" : "discover");
-  }, [verseBrowseMode, toggleVerseBrowseMode]);
+    if (view === "owned") {
+      setVerseBrowseMode(false);
+      setHubTab("myVerses");
+      return;
+    }
+    // "joined": browse off, and hubTab anything other than myVerses.
+    setVerseBrowseMode(false);
+    setHubTab("discover");
+  }, [setVerseBrowseMode]);
 
   const recommendationPanelContent = isTabletVersesLayout || !verseBrowseMode ? (
     <>
@@ -1718,7 +1729,7 @@ export default function VersesSection({ versePriorityContext = null }) {
                       </select>
                     </label>
                   </div>
-                  {loadingBrowse ? (
+                  {loadingBrowse && browseVerses.length === 0 ? (
                     <div className="main-inline-loader is-verse-center"><LoadingState compact label="loading verse library" /></div>
                   ) : browseLibraryShelves.length === 0 ? (
                     phoneRecEntries.length === 0 ? (

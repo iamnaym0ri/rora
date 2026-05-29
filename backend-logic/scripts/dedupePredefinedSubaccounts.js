@@ -31,6 +31,28 @@ import { supabase } from "../shared/db.js";
 
 const APPLY = process.argv.includes("--apply");
 
+// Legacy versetype aliases → canonical key. A subaccount stored as
+// versetype="aesthetic" is the SAME predefined verse as "aesthetics" (the
+// frontend normalizes them identically), so they must be grouped together or
+// the user ends up with two "Aesthetics Verse" cards. Extend this map if other
+// predefined verses ever pick up legacy aliases.
+const VERSETYPE_ALIASES = { aesthetic: "aesthetics" };
+
+function canonicalVersetype(versetype) {
+  const key = String(versetype || "").trim().toLowerCase();
+  return VERSETYPE_ALIASES[key] || key;
+}
+
+// All raw versetype strings that map to a given canonical key (the canonical
+// itself plus any aliases pointing at it) — used to fetch every variant row.
+function versetypeVariants(canonical) {
+  const variants = new Set([canonical]);
+  for (const [alias, target] of Object.entries(VERSETYPE_ALIASES)) {
+    if (target === canonical) variants.add(alias);
+  }
+  return [...variants];
+}
+
 // Dependent tables and the FK column that references verse_sub_accounts.id.
 // Mirrored from `purgeVerseSubaccounts.js` plus `verse_memberships` which is
 // the most important re-parenting target.
@@ -62,29 +84,33 @@ async function loadPredefinedTemplateKeys() {
   const keys = new Set();
   const { data, error } = await supabase
     .from("verses")
-    .select("template_key, versetype")
+    .select("template_key")
     .eq("is_predefined", true);
   if (error) throw error;
   for (const row of data || []) {
-    const candidates = [row?.template_key, row?.versetype];
-    for (const value of candidates) {
-      const cleaned = String(value || "").trim().toLowerCase();
-      if (cleaned) keys.add(cleaned);
-    }
+    const cleaned = String(row?.template_key || "").trim().toLowerCase();
+    if (cleaned) keys.add(cleaned);
   }
   // Aesthetics is the canonical example; include it explicitly so the
   // script remains correct even if the `verses` lookup returns no rows
   // for it on a fresh database.
   keys.add("aesthetics");
+  // Pull in legacy aliases too (e.g. "aesthetic") so those rows are fetched by
+  // the `.in(versetype, ...)` query and can be merged into their canonical key.
+  for (const [alias, target] of Object.entries(VERSETYPE_ALIASES)) {
+    if (keys.has(target)) keys.add(alias);
+  }
   return keys;
 }
 
 async function loadSubaccountsForUserVersetype(userId, versetype) {
+  // `versetype` here is the CANONICAL key; fetch every alias variant so e.g.
+  // "aesthetic" and "aesthetics" rows are merged into one group.
   const { data, error } = await supabase
     .from("verse_sub_accounts")
     .select("id, user_id, versetype, verse_id, last_active_at, deactivated_at, profiledata, acc_settings, is_default, is_pinned")
     .eq("user_id", userId)
-    .eq("versetype", versetype);
+    .in("versetype", versetypeVariants(versetype));
   if (error) throw error;
   return data || [];
 }
@@ -99,9 +125,9 @@ async function loadDuplicateGroups(predefinedKeys) {
     .in("versetype", versetypes);
   if (error) throw error;
 
-  const groups = new Map(); // "userId|versetype" -> [{id, ...}]
+  const groups = new Map(); // "userId|canonicalVersetype" -> [{id, ...}]
   for (const row of data || []) {
-    const key = `${row.user_id}|${String(row.versetype || "").toLowerCase()}`;
+    const key = `${row.user_id}|${canonicalVersetype(row.versetype)}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
@@ -192,8 +218,10 @@ async function processGroup(userId, versetype) {
 
   const canonical = pickCanonical(rows);
   const duplicates = rows.filter((row) => row.id !== canonical.id);
+  const canonicalKey = canonicalVersetype(versetype);
+  const survivorNeedsRetype = String(canonical.versetype || "").trim().toLowerCase() !== canonicalKey;
 
-  console.log(`\nuser=${userId} versetype=${versetype} rows=${rows.length} canonical=${canonical.id} (verse_id=${canonical.verse_id ?? "NULL"})`);
+  console.log(`\nuser=${userId} versetype=${versetype} rows=${rows.length} canonical=${canonical.id} (verse_id=${canonical.verse_id ?? "NULL"}, versetype=${canonical.versetype})`);
   for (const dup of duplicates) {
     console.log(`  duplicate id=${dup.id} verse_id=${dup.verse_id ?? "NULL"} last_active_at=${dup.last_active_at || "—"}`);
     const { issues } = await reparentDependents(dup.id, canonical.id);
@@ -223,6 +251,25 @@ async function processGroup(userId, versetype) {
         console.warn(`    profile merge into canonical ${canonical.id} failed:`, error.message);
       } else {
         console.log(`    merged richer profiledata from duplicate(s) into canonical ${canonical.id}`);
+      }
+    }
+  }
+
+  // If the surviving row carries a legacy alias versetype (e.g. "aesthetic"),
+  // rewrite it to the canonical key so it stops rendering as a stray card and
+  // matches the predefined verse for good.
+  if (survivorNeedsRetype) {
+    if (!APPLY) {
+      console.log(`    [dry-run] would retype canonical ${canonical.id} versetype "${canonical.versetype}" -> "${canonicalKey}"`);
+    } else {
+      const { error } = await supabase
+        .from("verse_sub_accounts")
+        .update({ versetype: canonicalKey })
+        .eq("id", canonical.id);
+      if (error) {
+        console.warn(`    retype of canonical ${canonical.id} -> "${canonicalKey}" failed:`, error.message);
+      } else {
+        console.log(`    [apply] retyped canonical ${canonical.id} versetype -> "${canonicalKey}"`);
       }
     }
   }

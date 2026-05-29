@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 
 function cx(...parts) {
@@ -26,8 +27,51 @@ export function MobileBottomSheet({
   footer = null,
   labelledBy = "main-mobile-sheet-title",
   placement = "bottom",
+  swipeToClose = false,
 }) {
+  // Opt-in swipe-down-to-close. Drag is captured on the handle + header (never
+  // the scrollable body), so dragging only happens from the grab zone like a
+  // native sheet. Existing sheets that don't pass `swipeToClose` are untouched.
+  const dragRef = useRef(null);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const canSwipe = swipeToClose && placement === "bottom";
+
   if (!open) return null;
+
+  const startDrag = (clientY) => {
+    if (!canSwipe) return;
+    dragRef.current = { startY: clientY, lastY: clientY };
+    setDragging(true);
+  };
+  const moveDrag = (clientY) => {
+    if (!canSwipe || !dragRef.current) return;
+    dragRef.current.lastY = clientY;
+    const delta = clientY - dragRef.current.startY;
+    // Downward drag follows the finger; upward drag resists (rubber-band).
+    setDragY(delta > 0 ? delta : delta * 0.16);
+  };
+  const endDrag = () => {
+    if (!canSwipe || !dragRef.current) return;
+    const delta = dragRef.current.lastY - dragRef.current.startY;
+    dragRef.current = null;
+    setDragging(false);
+    setDragY(0);
+    if (delta > 96) onClose?.();
+  };
+
+  const grabHandlers = canSwipe
+    ? {
+        onTouchStart: (event) => startDrag(event.touches[0]?.clientY ?? 0),
+        onTouchMove: (event) => moveDrag(event.touches[0]?.clientY ?? 0),
+        onTouchEnd: endDrag,
+        onTouchCancel: endDrag,
+      }
+    : {};
+
+  const sheetStyle = canSwipe && (dragY || dragging)
+    ? { transform: `translateY(${dragY}px)`, transition: dragging ? "none" : undefined }
+    : undefined;
 
   return (
     <div className={cx("main-mobile-sheet-layer", placement && `is-${placement}`)} role="presentation">
@@ -38,13 +82,14 @@ export function MobileBottomSheet({
         onClick={onClose}
       />
       <section
-        className={cx("main-mobile-sheet", placement && `is-${placement}`)}
+        className={cx("main-mobile-sheet", placement && `is-${placement}`, canSwipe && "is-swipeable")}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? labelledBy : undefined}
+        style={sheetStyle}
       >
-        <span className="main-mobile-sheet-handle" aria-hidden="true" />
-        <header className="main-mobile-sheet-header">
+        <span className="main-mobile-sheet-handle" aria-hidden="true" {...grabHandlers} />
+        <header className="main-mobile-sheet-header" {...grabHandlers}>
           <div>
             {kicker ? <p className="main-mobile-sheet-kicker">{kicker}</p> : null}
             {title ? <h2 id={labelledBy}>{title}</h2> : null}
@@ -112,11 +157,12 @@ export function MobileActionSheet({
   title = "",
   actions = [],
   onClose,
+  swipeToClose = false,
 }) {
   if (!open) return null;
 
   return (
-    <MobileBottomSheet open={open} title={title} onClose={onClose} labelledBy="main-mobile-action-sheet-title">
+    <MobileBottomSheet open={open} title={title} onClose={onClose} swipeToClose={swipeToClose} labelledBy="main-mobile-action-sheet-title">
       <div className="main-mobile-action-list">
         {actions.map((action) => (
           <button
